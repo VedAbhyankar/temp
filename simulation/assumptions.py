@@ -1,7 +1,9 @@
 """Every assumption the simulation layer makes, with where it is enforced and
 checked, in the engine's form (engine/tier0_kinematics_scalar/assumptions.py).
-Each enforcing piece of code cites its id; tests/test_simulation_scene.py fails
-the build if any named code or test is missing or the citation is not there.
+Each enforcing piece of code cites its id; tests/test_simulation_scene.py (for
+Tier 0's, ASSUMPTIONS) and tests/test_simulation_plane.py (for Tier 1's,
+TIER1_ASSUMPTIONS) fail the build if any named code or test is missing or the
+citation is not there.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -164,5 +166,88 @@ ASSUMPTIONS = (
         "the calculator reaches for it.",
         [f"{_SCENE}._run_ahead"],
         [f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s"],
+    ),
+)
+
+_READINGS = "simulation.readings"
+_PLANE = "tests/test_simulation_plane.py::"
+
+TIER1_ASSUMPTIONS = (
+    Assumption(
+        "S1.1",
+        "A scene states its number of axes",
+        "A scene has one axis, two or three, chosen while it holds no body. On a line its "
+        "values are quantities and its bodies Tier 0's Particle1D; in two or three axes its "
+        "values are vectors of exactly that many axes and its bodies Tier 1's Particle.",
+        [
+            f"{_SCENE}._checked_axes",
+            f"{_SCENE}.set_axes",
+            f"{_SCENE}._checked",
+            f"{_SCENE}.add_object",
+        ],
+        [
+            f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_peopled_one_keeps_it",
+        ],
+    ),
+    Assumption(
+        "S1.2",
+        "A watch names its axis",
+        "In two or three axes a watch asks about one named axis: when a component of position "
+        "or velocity reaches a value, or when two bodies line up along it. The simulation's "
+        "crossing and the calculator's moments are both found on that axis, the calculator's "
+        "by Tier 0's closed form on its components; on a line no axis is named.",
+        [f"{_SCENE}._watched_axis", f"{_SCENE}._difference", f"{_SCENE}._roots_from_phases"],
+        [
+            f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            f"{_PLANE}test_the_dart_aimed_at_the_falling_monkey_hits_it_5_1m_up_after_1s",
+            f"{_PLANE}test_watch_labels_name_the_axis",
+        ],
+    ),
+    Assumption(
+        "S1.3",
+        "Every step checks every axis",
+        "After every step each body's position and velocity agree with the calculator's on "
+        "every axis, or the step fails: an axis that drifts out of its range is never hidden "
+        "by the others.",
+        [f"{_SCENE}._validate"],
+        [
+            f"{_PLANE}test_every_step_checks_every_axis_against_the_calculator",
+            f"{_PLANE}test_edits_and_scheduled_changes_in_a_flat_scene_are_followed_by_the"
+            "_calculator",
+        ],
+    ),
+    Assumption(
+        "S1.4",
+        "An event's window holds every axis",
+        "The state window of an event holds each axis of position and velocity over the "
+        "event's proven time window: each axis's hull of its recorded ranges, the position's "
+        "widened by that axis's own bulge between boundaries, |a_i|*dt**2/8.",
+        [f"{_SCENE}._state_windows"],
+        [
+            f"{_PLANE}test_a_ball_launched_at_45_degrees_tops_out_at_10_2m_and_lands_40_8m_away",
+            f"{_PLANE}test_a_kick_turned_30_degrees_round_lands_40_8m_away_in_a_solid_scene",
+        ],
+    ),
+    Assumption(
+        "S1.5",
+        "A vector reads axis by axis",
+        "Whatever leaves the simulation gives a vector component by component, each with its "
+        "own range, and its length besides; a run records and writes out a column per axis.",
+        [f"{_READINGS}.figure", f"{_READINGS}.history_csv", "simulation.scene.Trace"],
+        [
+            f"{_PLANE}test_a_snapshot_of_a_flat_scene_reads_each_body_axis_by_axis_with_its"
+            "_telemetry",
+            f"{_PLANE}test_a_flat_run_writes_out_as_csv_with_a_column_per_axis",
+        ],
+    ),
+    Assumption(
+        "S1.6",
+        "Relative motion is read from the engine",
+        "One body's motion seen from another is the engine's Galilean subtraction of their "
+        "velocities and positions (T1.10), read by the simulation, never worked out by it; a "
+        "line scene, Tier 0's, has none.",
+        [f"{_READINGS}.relative"],
+        [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
     ),
 )

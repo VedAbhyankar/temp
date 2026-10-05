@@ -3,36 +3,66 @@
 Nothing here computes physics: each value is the scene's, or the engine's
 calculator evaluated along the scene's own phases. Every value travels as a
 figure, {"value", "radius", "unit"}: its nominal value in SI units, its error
-range and its unit, so nothing that leaves the simulation loses either.
+range and its unit, so nothing that leaves the simulation loses either. A
+vector travels as {"unit", "axes", "components", "magnitude"}: each component a
+{"value", "radius"} in the one unit, and its length a figure.
 
 snapshot() is the scene at one moment, the spec's SimulationState: plain data,
 writable as JSON. history_csv() is a whole run, a row per body per step.
 event_rows() are the events with their windows and verdicts.
-compare_step_sizes() runs copies of a scene at other step sizes.
+compare_step_sizes() runs copies of a scene at other step sizes. relative()
+is one body's motion seen from another.
 """
 
 import csv
 import io
 
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as ENGINE_ASSUMPTIONS
+from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
 from engine.tier0_kinematics_scalar.quantity import SECOND, require
-from simulation.assumptions import ASSUMPTIONS as SIMULATION_ASSUMPTIONS
+from engine.tier1_vectors import closed_form as vector_calculator
+from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
+from engine.tier1_vectors.telemetry import TELEMETRY
+from engine.tier1_vectors.vector import Vector
+from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
+from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.scene import Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
+AXIS_NAMES = ("x", "y", "z")  # along, up, across (T1.7)
 
 
-def figure(quantity):
-    """A quantity as plain data: {"value", "radius", "unit"}."""
-    return {"value": quantity.value, "radius": quantity.radius, "unit": str(quantity.dimension)}
+def figure(value):
+    """A quantity as plain data, {"value", "radius", "unit"}; a vector as
+    {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
+    every component with its own range, never the length alone (S1.5)."""
+    if isinstance(value, Vector):
+        return {
+            "unit": str(value.dimension),
+            "axes": value.axes,
+            "components": [{"value": c.value, "radius": c.radius} for c in value],
+            "magnitude": figure(value.magnitude()),
+        }
+    return {"value": value.value, "radius": value.radius, "unit": str(value.dimension)}
+
+
+def _values(value):
+    """A value as plain numbers: a float, or a list of one per axis."""
+    return [c.value for c in value] if isinstance(value, Vector) else value.value
 
 
 def watch_label(scene, watch):
-    """What a watch asks, in words: "Ball reaches x = 0 m"."""
+    """What a watch asks, in words: "Ball reaches x = 0 m"; in two or three
+    axes, naming the axis: "Ball reaches y = 0 m", "Dart reaches v_z = 0 m/s",
+    "Dart meets Monkey along x"."""
     first = scene.get_object(watch.object_ids[0]).name
+    axis = None if watch.axis is None else AXIS_NAMES[watch.axis]
     if watch.kind == "meeting":
-        return f"{first} meets {scene.get_object(watch.object_ids[1]).name}"
-    symbol = "x" if watch.kind == "position" else "v"
+        along = "" if axis is None else f" along {axis}"
+        return f"{first} meets {scene.get_object(watch.object_ids[1]).name}{along}"
+    if watch.kind == "position":
+        symbol = axis or "x"
+    else:
+        symbol = "v" if axis is None else f"v_{axis}"
     return f"{first} reaches {symbol} = {watch.target.value:g} {watch.target.dimension}"
 
 
@@ -47,10 +77,13 @@ def stop_label(scene):
 
 
 def snapshot(scene):
-    """The scene now, the spec's SimulationState, as plain data."""
+    """The scene now, the spec's SimulationState, as plain data. Each body
+    carries its telemetry, every quantity the implemented tiers compute about
+    it (T1.9): none for a body on a line, which Tier 0 moves."""
     objects = []
     for obj in scene.objects():
         reading = scene.reading(obj.id)
+        telemetry = TELEMETRY.read(obj.particle)
         objects.append(
             {
                 "id": obj.id,
@@ -62,9 +95,11 @@ def snapshot(scene):
                 "calculator_x": figure(reading.calculator_x),
                 "calculator_v": figure(reading.calculator_v),
                 "agrees": scene.agrees_with_calculator(obj.id),
+                "telemetry": {name: figure(value) for name, value in telemetry.items()},
             }
         )
     return {
+        "axes": scene.axes,
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -141,50 +176,79 @@ def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT):
     return runs
 
 
-HISTORY_COLUMNS = (
-    "object",
-    "name",
-    "time_s",
-    "time_radius_s",
-    "x_m",
-    "x_radius_m",
-    "v_m_per_s",
-    "v_radius_m_per_s",
-    "a_m_per_s2",
-    "a_radius_m_per_s2",
-    "calculator_x_m",
-    "calculator_x_radius_m",
-    "calculator_v_m_per_s",
-    "calculator_v_radius_m_per_s",
-)
+def _symbols(axes):
+    """Each recorded quantity's column stem and unit, axis by axis: on a line
+    x, v and a; in two or three axes x, y, z, v_x, v_y, ..., a_z."""
+    names = ("x",) if axes == 1 else AXIS_NAMES[:axes]
+    position = [(name, "m") for name in names]
+    if axes == 1:
+        return position, [("v", "m_per_s")], [("a", "m_per_s2")]
+    velocity = [(f"v_{name}", "m_per_s") for name in names]
+    return position, velocity, [(f"a_{name}", "m_per_s2") for name in names]
+
+
+def history_columns(axes=1):
+    """The CSV's column headings for a scene of `axes` axes: each value's, then
+    its radius's, the unit in every heading."""
+    position, velocity, acceleration = _symbols(axes)
+    columns = ["object", "name", "time_s", "time_radius_s"]
+    for stem, unit in position + velocity + acceleration:
+        columns += [f"{stem}_{unit}", f"{stem}_radius_{unit}"]
+    for stem, unit in position + velocity:
+        columns += [f"calculator_{stem}_{unit}", f"calculator_{stem}_radius_{unit}"]
+    return tuple(columns)
+
+
+HISTORY_COLUMNS = history_columns(1)
 
 
 def history_csv(scene):
     """The whole run as CSV text: a row per body per recorded step, the unit
-    in every column heading, each value beside its error range, and the
-    calculator's position and velocity at the same moment."""
+    in every column heading, each value beside its error range, axis by axis
+    (S1.5), and the calculator's position and velocity at the same moment."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(HISTORY_COLUMNS)
+    writer.writerow(history_columns(scene.axes))
+    axes = range(scene.axes)
     for obj in scene.objects():
         trace = scene.trace(obj.id)
         for i in range(len(trace.time)):
             moment, phase = scene.recorded(obj.id, i)
-            x_calc, v_calc = scene.calculator_state(obj.id, moment, phase)
-            writer.writerow(
-                [
-                    obj.id, obj.name, repr(trace.time[i]), repr(trace.time_radius[i]),
-                    repr(trace.x[i]), repr(trace.x_radius[i]), repr(trace.v[i]),
-                    repr(trace.v_radius[i]), repr(trace.a[i]), repr(trace.a_radius[i]),
-                    repr(x_calc.value), repr(x_calc.radius),
-                    repr(v_calc.value), repr(v_calc.radius),
-                ]
-            )  # fmt: skip
+            row = [obj.id, obj.name, repr(trace.time[i]), repr(trace.time_radius[i])]
+            for role in ("x", "v", "a"):
+                for axis in axes:
+                    row += [repr(trace.column(role, axis)[i]), repr(trace.radii(role, axis)[i])]
+            for value in scene.calculator_state(obj.id, moment, phase):
+                for component in value if isinstance(value, Vector) else (value,):
+                    row += [repr(component.value), repr(component.radius)]
+            writer.writerow(row)
     return out.getvalue()
 
 
+def relative(scene, of, seen_from):
+    """The motion of body `of` seen from body `seen_from`, now: the engine's
+    Galilean subtraction of their velocities and positions (T1.10), read, not
+    worked out here (S1.6), with the speed and the distance between them, each
+    with its range. Relative motion is Tier 1's: a line scene, Tier 0's, has
+    none."""
+    if scene.axes == 1:
+        raise ValueError("relative motion is Tier 1's: it needs a scene of two or three axes")
+    first, second = scene.reading(of), scene.reading(seen_from)
+    velocity = vector_calculator.relative_velocity(first.v, second.v)
+    position = vector_calculator.relative_position(first.x, second.x)
+    return {
+        "of": of,
+        "seen_from": seen_from,
+        "velocity": figure(velocity),
+        "speed": figure(velocity.magnitude()),
+        "position": figure(position),
+        "distance": figure(position.magnitude()),
+    }
+
+
 def assumptions_held():
-    """Every assumption the engine and the simulation make, as plain data."""
+    """Every assumption the engine and the simulation make, as plain data,
+    each with its layer and the tier that first makes it."""
     return [
         {
             "id": assumption.id,
@@ -193,10 +257,13 @@ def assumptions_held():
             "enforced_by": list(assumption.enforced_by),
             "checked_by": list(assumption.checked_by),
             "layer": layer,
+            "tier": tier,
         }
-        for layer, registry in (
-            ("engine", ENGINE_ASSUMPTIONS),
-            ("simulation", SIMULATION_ASSUMPTIONS),
+        for layer, tier, registry in (
+            ("engine", 0, TIER0_ENGINE),
+            ("engine", 1, TIER1_ENGINE),
+            ("simulation", 0, TIER0_SIMULATION),
+            ("simulation", 1, TIER1_SIMULATION),
         )
         for assumption in registry
     ]
@@ -210,6 +277,7 @@ def watch_rows(scene):
             "label": watch_label(scene, w),
             "kind": w.kind,
             "object_ids": list(w.object_ids),
+            "axis": w.axis,
             "target": None if w.target is None else figure(w.target),
             "watch": w,
             "is_stop": scene.stop is w,
@@ -236,12 +304,13 @@ def schedule_rows(scene, object_id=None):
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
-    on the phase in force then."""
+    on the phase in force then. In two or three axes x and v are lists, one
+    number per axis."""
     first, _ = scene.recorded(object_id, 0)
     span = scene.time - first
     samples = []
     for k in range(count):
         moment = first + span * (k / (count - 1)) if count > 1 else first
         x, v = scene.calculator_state(object_id, moment)
-        samples.append((moment.value, x.value, v.value))
+        samples.append((moment.value, _values(x), _values(v)))
     return samples

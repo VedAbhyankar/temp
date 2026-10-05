@@ -20,6 +20,14 @@ change the motion from that moment, and Reset discards them (S0.4). A
 scheduled change of acceleration takes effect at the first step whose time
 reaches its moment (S0.5). Nothing stops a body at a place or at another body
 (S0.10). run() steps to the scene's stop, and never forever (S0.12).
+
+A scene states its number of axes (S1.1): one, Tier 0's line, whose bodies are
+Particle1Ds and whose values are quantities; or two or three, Tier 1's flat and
+solid scenes, whose bodies are Particles and whose values are vectors. In a
+scene of two or three axes a watch names its axis, and every crossing, window
+and calculator's moment is worked out on that axis, by Tier 0's closed form on
+its components (S1.2); every step checks every axis (S1.3), and every window
+holds each axis's range (S1.4).
 """
 
 import bisect
@@ -34,13 +42,16 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    DimensionError,
     IndeterminateError,
     Quantity,
-    agrees,
     between,
     decimal,
     require,
 )
+from engine.tier1_vectors import closed_form as vector_calculator
+from engine.tier1_vectors.particle import Particle
+from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +69,7 @@ DEFAULT_COLOR_PALETTE = [
 DEFAULT_STEP_SIZE = decimal("0.01", SECOND)
 RUN_STEP_LIMIT = 2_000_000  # run() stops here whatever it waits for (S0.12)
 LOOKAHEAD_STEP_LIMIT = 200_000  # how far a copy may run ahead to close an event's window
+AXES = (1, 2, 3)  # a line, a flat scene, a solid one
 
 
 class ValidationError(Exception):
@@ -67,25 +79,30 @@ class ValidationError(Exception):
 
 class Phase:
     """A stretch of the calculator's motion for one body: from moment t0 it is
-    at x0, moving at v0, with constant acceleration a, in closed form."""
+    at x0, moving at v0, with constant acceleration a, in closed form: Tier 0's
+    calculator on a line, Tier 1's (the same arithmetic, axis by axis) for
+    vectors."""
 
     __slots__ = ("t0", "x0", "v0", "a")
 
     def __init__(self, t0, x0, v0, a):
         self.t0, self.x0, self.v0, self.a = t0, x0, v0, a
 
+    def _calculator(self):
+        return vector_calculator if isinstance(self.x0, Vector) else closed_form
+
     def position(self, t):
-        return closed_form.position_at(self.x0, self.v0, self.a, t - self.t0)
+        return self._calculator().position_at(self.x0, self.v0, self.a, t - self.t0)
 
     def velocity(self, t):
-        return closed_form.velocity_at(self.v0, self.a, t - self.t0)
+        return self._calculator().velocity_at(self.v0, self.a, t - self.t0)
 
     def state(self, t):
         """(x, v) at moment t, the time since t0 worked out once."""
-        elapsed = t - self.t0
+        elapsed, calculator = t - self.t0, self._calculator()
         return (
-            closed_form.position_at(self.x0, self.v0, self.a, elapsed),
-            closed_form.velocity_at(self.v0, self.a, elapsed),
+            calculator.position_at(self.x0, self.v0, self.a, elapsed),
+            calculator.velocity_at(self.v0, self.a, elapsed),
         )
 
 
@@ -122,15 +139,18 @@ class Watch:
     """A question asked of the motion. kind "position": when does the body
     object_ids[0] reach `target`, a position? "velocity": when does it reach
     `target`, a velocity? "meeting": when are the bodies object_ids[0] and [1]
-    at the same place (target None)?"""
+    at the same place (target None)? In a scene of two or three axes, `axis`
+    names the axis asked about (S1.2); on a line it is None."""
 
-    __slots__ = ("kind", "object_ids", "target")
+    __slots__ = ("kind", "object_ids", "target", "axis")
 
-    def __init__(self, kind, object_ids, target):
+    def __init__(self, kind, object_ids, target, axis=None):
         self.kind, self.object_ids, self.target = kind, tuple(object_ids), target
+        self.axis = axis
 
     def __repr__(self):
-        return f"Watch({self.kind!r}, {self.object_ids}, {self.target})"
+        along = "" if self.axis is None else f", axis {self.axis}"
+        return f"Watch({self.kind!r}, {self.object_ids}, {self.target}{along})"
 
 
 class Occurrence:
@@ -188,30 +208,58 @@ class Reading:
 
 class Trace:
     """Everything one body did, a sample at each step boundary since it entered
-    the scene or since Reset: time, x, v and a with their radii, and the index
-    of the calculator's phase in force. A body moved by hand mid-run gets a
-    second sample at the same moment, after the jump."""
+    the scene or since Reset: time, and each axis of x, v and a, with their
+    radii, each axis kept apart (S1.5), and the index of the calculator's phase
+    in force. A body moved by hand mid-run gets a second sample at the same
+    moment, after the jump.
 
-    __slots__ = ("time", "time_radius", "x", "x_radius", "v", "v_radius", "a", "a_radius", "phase")
+    column(role, axis) and radii(role, axis) give one axis of x, v or a; on a
+    line, x, x_radius, v, v_radius, a and a_radius name the one axis."""
 
-    def __init__(self):
-        for name in self.__slots__:
-            setattr(self, name, array("q" if name == "phase" else "d"))
+    __slots__ = ("axes", "time", "time_radius", "phase", "_columns")
+
+    def __init__(self, axes=1):
+        self.axes = axes
+        self.time, self.time_radius, self.phase = array("d"), array("d"), array("q")
+        self._columns = {
+            (role, axis, part): array("d")
+            for role in ("x", "v", "a")
+            for axis in range(axes)
+            for part in ("value", "radius")
+        }
 
     def append(self, time, particle, phase):
         self.phase.append(phase)
-        for values, radii, quantity in (
-            (self.time, self.time_radius, time),
-            (self.x, self.x_radius, particle.x),
-            (self.v, self.v_radius, particle.v),
-            (self.a, self.a_radius, particle.a),
-        ):
-            values.append(quantity.value)
-            radii.append(quantity.radius)
+        self.time.append(time.value)
+        self.time_radius.append(time.radius)
+        for role, whole in (("x", particle.x), ("v", particle.v), ("a", particle.a)):
+            for axis, component in enumerate(_parts(whole)):
+                self._columns[role, axis, "value"].append(component.value)
+                self._columns[role, axis, "radius"].append(component.radius)
 
     def drop_last(self):
-        for name in self.__slots__:
-            getattr(self, name).pop()
+        for values in (self.time, self.time_radius, self.phase, *self._columns.values()):
+            values.pop()
+
+    def column(self, role, axis=0):
+        """Every recorded value of one axis of x, v or a."""
+        return self._columns[role, axis, "value"]
+
+    def radii(self, role, axis=0):
+        """Every recorded radius of one axis of x, v or a."""
+        return self._columns[role, axis, "radius"]
+
+    def _line(self, role, part):
+        if self.axes != 1:
+            raise AttributeError(f"a body of {self.axes} axes: use column() and radii() by axis")
+        return self._columns[role, 0, part]
+
+    x = property(lambda self: self._line("x", "value"))
+    x_radius = property(lambda self: self._line("x", "radius"))
+    v = property(lambda self: self._line("v", "value"))
+    v_radius = property(lambda self: self._line("v", "radius"))
+    a = property(lambda self: self._line("a", "value"))
+    a_radius = property(lambda self: self._line("a", "radius"))
 
 
 class _Tracker:
@@ -254,10 +302,21 @@ def _hull(quantities):
     return functools.reduce(between, quantities)
 
 
-class Scene:
-    """Bodies on one straight line, moved together on one clock."""
+def _parts(value):
+    """A value's components: a vector's, or a quantity on its own."""
+    return value.components if isinstance(value, Vector) else (value,)
 
-    def __init__(self, step_size=DEFAULT_STEP_SIZE):
+
+def _whole(parts, axes):
+    """Components put back together: one quantity on a line, else a vector."""
+    return parts[0] if axes == 1 else Vector(*parts)
+
+
+class Scene:
+    """Bodies on a line, in a plane or in space, moved together on one clock."""
+
+    def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
+        self._axes = self._checked_axes(axes)
         self._objects = {}
         self._next_id = 1
         self._next_color = 0
@@ -305,12 +364,49 @@ class Scene:
     def _at_start(self):
         return self._steps == 0
 
+    # --- the number of axes -----------------------------------------------------------------
+
+    @property
+    def axes(self):
+        """How many axes the scene has: 1, 2 or 3 (S1.1)."""
+        return self._axes
+
+    def set_axes(self, axes):
+        """The scene's number of axes, set while it holds no body (S1.1)."""
+        if self._objects:
+            raise ValueError("a scene with bodies keeps its number of axes: remove them first")
+        self._axes = self._checked_axes(axes)
+        logger.info("set_axes: %s", axes)
+
+    @staticmethod
+    def _checked_axes(axes):
+        if axes not in AXES:  # S1.1
+            raise ValueError(f"a scene has 1, 2 or 3 axes, not {axes!r}")
+        return axes
+
+    def _checked(self, value, dimension, role):
+        """S1.1: a value of the dimension its role needs, and on a line a
+        quantity, else a vector of the scene's number of axes."""
+        if self._axes == 1:
+            return require(value, dimension, role)
+        if not isinstance(value, Vector):
+            raise TypeError(f"{role} in a scene of {self._axes} axes is a vector, not {value!r}")
+        if value.dimension != dimension:
+            raise DimensionError(f"{role} must be in {dimension}, not {value.dimension}: {value}")
+        if value.axes != self._axes:
+            raise AxisCountError(f"{role} needs {self._axes} axes in this scene, not {value.axes}")
+        return value
+
     # --- bodies -----------------------------------------------------------------------------
 
     def add_object(self, name, x, v, a, color=None):
         """A new body at position x, moving at v, with acceleration a. Its start
         is these values: at t = 0, whenever it was added."""
-        particle = Particle1D(x=x, v=v, a=a)
+        if self._axes == 1:  # S1.1: a line's bodies are Tier 0's, a plane's or a solid's Tier 1's
+            particle = Particle1D(x=x, v=v, a=a)
+        else:
+            particle = Particle(x=x, v=v, a=a)
+            self._checked(particle.x, METRE, "a position x")
         object_id = f"obj{self._next_id}"
         self._next_id += 1
         if color is None:
@@ -319,7 +415,7 @@ class Scene:
         phases = [Phase(self._time, particle.x, particle.v, particle.a)]
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
         self._objects[object_id] = obj
-        self._traces[object_id] = Trace()
+        self._traces[object_id] = Trace(self._axes)
         self._record(obj)
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
@@ -349,13 +445,13 @@ class Scene:
         logger.info("set_color: %s %s", object_id, color)
 
     def set_position(self, object_id, x):
-        self._edit(object_id, "x", require(x, METRE, "a position x"))
+        self._edit(object_id, "x", self._checked(x, METRE, "a position x"))
 
     def set_velocity(self, object_id, v):
-        self._edit(object_id, "v", require(v, METRE_PER_SECOND, "a velocity v"))
+        self._edit(object_id, "v", self._checked(v, METRE_PER_SECOND, "a velocity v"))
 
     def set_acceleration(self, object_id, a):
-        self._edit(object_id, "a", require(a, METRE_PER_SECOND_SQUARED, "an acceleration a"))
+        self._edit(object_id, "a", self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration a"))
 
     def _edit(self, object_id, name, value):
         """S0.4: at the start an edit sets the start; later it changes the motion
@@ -396,7 +492,7 @@ class Scene:
         """From `time` on, body `object_id` has acceleration a: it takes effect
         at the first step whose time reaches `time` (S0.5)."""
         require(time, SECOND, "a moment")
-        require(a, METRE_PER_SECOND_SQUARED, "an acceleration")
+        self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
         self._objects[object_id]  # a body that is there
         if time.upper < self._time.lower:
             raise ValueError(f"{time} has passed (t = {self._time}); edit the acceleration instead")
@@ -431,20 +527,35 @@ class Scene:
 
     # --- watches ----------------------------------------------------------------------------
 
-    def watch_position(self, object_id, x):
-        """When does the body reach position x?"""
-        return self._add_watch(Watch("position", [object_id], require(x, METRE, "a position")))
+    def watch_position(self, object_id, x, axis=None):
+        """When does the body reach position x (on `axis`, in two or three axes)?"""
+        target = require(x, METRE, "a position")
+        return self._add_watch(Watch("position", [object_id], target, self._watched_axis(axis)))
 
-    def watch_velocity(self, object_id, v):
-        """When does the body reach velocity v?"""
+    def watch_velocity(self, object_id, v, axis=None):
+        """When does the body reach velocity v (on `axis`, in two or three axes)?"""
         target = require(v, METRE_PER_SECOND, "a velocity")
-        return self._add_watch(Watch("velocity", [object_id], target))
+        return self._add_watch(Watch("velocity", [object_id], target, self._watched_axis(axis)))
 
-    def watch_meeting(self, first_id, second_id):
-        """When are the two bodies at the same place?"""
+    def watch_meeting(self, first_id, second_id, axis=None):
+        """When are the two bodies at the same place (on `axis`, in two or three axes)?"""
         if first_id == second_id:
             raise ValueError("a body is always where it is: a meeting needs two bodies")
-        return self._add_watch(Watch("meeting", [first_id, second_id], None))
+        return self._add_watch(
+            Watch("meeting", [first_id, second_id], None, self._watched_axis(axis))
+        )
+
+    def _watched_axis(self, axis):
+        """S1.2: on a line no axis is named; in two or three axes one must be."""
+        if self._axes == 1:
+            if axis not in (None, 0):
+                raise ValueError(f"a line has one axis; there is no axis {axis}")
+            return None
+        if axis is None:
+            raise ValueError(f"which axis? this scene has {self._axes}: 0 (x), 1 (y) or 2 (z)")
+        if not isinstance(axis, int) or not 0 <= axis < self._axes:
+            raise ValueError(f"this scene has {self._axes} axes; there is no axis {axis!r}")
+        return axis
 
     def _add_watch(self, watch):
         for object_id in watch.object_ids:
@@ -478,13 +589,15 @@ class Scene:
         return list(self._calculator_moments[watch])
 
     def _difference(self, watch):
-        """The watched difference, zero at the event."""
+        """The watched difference, zero at the event: on the watched axis (S1.2)."""
+        axis = watch.axis or 0
         first = self._objects[watch.object_ids[0]].particle
         if watch.kind == "position":
-            return first.x - watch.target
+            return _parts(first.x)[axis] - watch.target
         if watch.kind == "velocity":
-            return first.v - watch.target
-        return first.x - self._objects[watch.object_ids[1]].particle.x
+            return _parts(first.v)[axis] - watch.target
+        second = self._objects[watch.object_ids[1]].particle
+        return _parts(first.x)[axis] - _parts(second.x)[axis]
 
     def _refresh_watches(self, object_id, teleported):
         """After a change to a body: the calculator's moments for its watches
@@ -508,18 +621,23 @@ class Scene:
             return []
 
     def _roots_from_phases(self, watch):
+        """The calculator's moments: Tier 0's closed form on the watched axis (S1.2)."""
+        axis = watch.axis or 0
         first = self._objects[watch.object_ids[0]].phases[-1]
+        x0, v0, a = (_parts(value)[axis] for value in (first.x0, first.v0, first.a))
         if watch.kind == "position":
-            found = closed_form.times_at_position(first.x0, first.v0, first.a, watch.target)
+            found = closed_form.times_at_position(x0, v0, a, watch.target)
             return [first.t0 + t for t in found]
         if watch.kind == "velocity":
-            found = closed_form.time_at_velocity(first.v0, first.a, watch.target)
+            found = closed_form.time_at_velocity(v0, a, watch.target)
             return [] if found is None else [first.t0 + found]
         second = self._objects[watch.object_ids[1]].phases[-1]
         common = first.t0 if first.t0.value >= second.t0.value else second.t0
+        (x1, v1), (x2, v2) = first.state(common), second.state(common)
         found = closed_form.meeting_times(
-            *first.state(common), first.a, *second.state(common), second.a
-        )
+            _parts(x1)[axis], _parts(v1)[axis], _parts(first.a)[axis],
+            _parts(x2)[axis], _parts(v2)[axis], _parts(second.a)[axis],
+        )  # fmt: skip
         return [common + t for t in found]
 
     def _calculator_states(self, watch, time):
@@ -573,7 +691,7 @@ class Scene:
         for obj in self._objects.values():
             obj.particle.x, obj.particle.v, obj.particle.a = obj.start
             obj.phases = [Phase(self._time, *obj.start)]
-            self._traces[obj.id] = Trace()
+            self._traces[obj.id] = Trace(self._axes)
             self._record(obj)
         self._apply_due_changes()
         for watch in self._watches:
@@ -612,7 +730,8 @@ class Scene:
         return self._time.upper >= self._stop.lower > before.upper
 
     def _validate(self):
-        """S0.8: every body's ranges overlap the calculator's, or the step fails."""
+        """S0.8: every body's ranges overlap the calculator's, on every axis (S1.3),
+        or the step fails."""
         for obj in self._objects.values():
             particle, (x, v) = obj.particle, obj.phases[-1].state(self._time)
             if not (agrees(particle.x, x) and agrees(particle.v, v)):
@@ -703,18 +822,23 @@ class Scene:
         return ahead
 
     def _state_windows(self, occurrence, future):
-        """Each watched body's (x, v) ranges over the window: over its states
-        recorded since the window began, then those `future` holds. v is linear
-        within a step, so its range is the hull of its boundary ranges; x may
-        bulge between boundaries by up to |a|*dt**2/8, so its hull is widened by
-        that."""
+        """Each watched body's (x, v) ranges over the window, axis by axis (S1.4):
+        over its states recorded since the window began, then those `future`
+        holds. v is linear within a step, so its range is the hull of its
+        boundary ranges; x may bulge between boundaries by up to |a|*dt**2/8,
+        so its hull is widened by that."""
         windows = {}
         for object_id in occurrence.watch.object_ids:
             states = self._states_since(object_id, occurrence.window_start) + future[object_id]
-            steepest = _hull([abs(a) for _, _, a in states]).upper
-            bulge = steepest * METRE_PER_SECOND_SQUARED * self._step_size * self._step_size / 8.0
-            x_window = _hull([x for x, _, _ in states]).widened_by(bulge)
-            windows[object_id] = (x_window, _hull([v for _, v, _ in states]))
+            x_parts, v_parts = [], []
+            for axis in range(self._axes):
+                steepest = _hull([abs(_parts(a)[axis]) for _, _, a in states]).upper
+                bulge = (
+                    steepest * METRE_PER_SECOND_SQUARED * self._step_size * self._step_size / 8.0
+                )
+                x_parts.append(_hull([_parts(x)[axis] for x, _, _ in states]).widened_by(bulge))
+                v_parts.append(_hull([_parts(v)[axis] for _, v, _ in states]))
+            windows[object_id] = (_whole(x_parts, self._axes), _whole(v_parts, self._axes))
         return windows
 
     def _states_since(self, object_id, start_time):
@@ -722,11 +846,19 @@ class Scene:
         start_time (its first, if none is) to now. Samples are in time order."""
         trace = self._traces[object_id]
         first = max(bisect.bisect_right(trace.time, start_time.value) - 1, 0)
+
+        def recorded(role, dimension, i):
+            parts = [
+                Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
+                for axis in range(self._axes)
+            ]
+            return _whole(parts, self._axes)
+
         return [
             (
-                Quantity(trace.x[i], METRE, trace.x_radius[i]),
-                Quantity(trace.v[i], METRE_PER_SECOND, trace.v_radius[i]),
-                Quantity(trace.a[i], METRE_PER_SECOND_SQUARED, trace.a_radius[i]),
+                recorded("x", METRE, i),
+                recorded("v", METRE_PER_SECOND, i),
+                recorded("a", METRE_PER_SECOND_SQUARED, i),
             )
             for i in range(first, len(trace.time))
         ]
