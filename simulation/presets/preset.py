@@ -39,13 +39,8 @@ class Preset:
             raise ValueError(f"a view is vertical or horizontal, not {view!r}")
         self.key, self.name, self.description, self.build = key, name, description, build
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
-        self.focus, self.view, self.strobe, self.compare, self.tier = (
-            focus,
-            view,
-            strobe,
-            compare,
-            tier,
-        )
+        self.focus, self.view, self.strobe = focus, view, strobe
+        self.compare, self.tier = compare, tier
 
     def __repr__(self):
         return f"Preset({self.key!r})"

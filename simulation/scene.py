@@ -22,7 +22,9 @@ reaches its moment (S0.5). Nothing stops a body at a place or at another body
 (S0.10). run() steps to the scene's stop, and never forever (S0.12).
 """
 
+import bisect
 import copy
+import functools
 import logging
 from array import array
 
@@ -77,6 +79,14 @@ class Phase:
 
     def velocity(self, t):
         return closed_form.velocity_at(self.v0, self.a, t - self.t0)
+
+    def state(self, t):
+        """(x, v) at moment t, the time since t0 worked out once."""
+        elapsed = t - self.t0
+        return (
+            closed_form.position_at(self.x0, self.v0, self.a, elapsed),
+            closed_form.velocity_at(self.v0, self.a, elapsed),
+        )
 
 
 class SceneObject:
@@ -213,10 +223,21 @@ class _Tracker:
 
     __slots__ = ("previous", "last_sure", "began", "roots")
 
-    def __init__(self, previous, now):
-        self.previous, self.began, self.roots = previous, now, None
-        side = _side(previous)
-        self.last_sure = {side: now} if side else {}
+    def __init__(self, difference, now):
+        self.began, self.roots, self.last_sure = now, None, {}
+        self.observe(difference, now)
+
+    def observe(self, difference, now):
+        """The watched difference at the boundary `now`."""
+        self.previous = difference
+        side = _side(difference)
+        if side:
+            self.last_sure[side] = now
+
+
+def _sign(value):
+    """+1, -1 or 0: the side of zero a nominal value is on, as the simulation sees it."""
+    return (value > 0.0) - (value < 0.0)
 
 
 def _side(difference):
@@ -230,10 +251,7 @@ def _side(difference):
 
 def _hull(quantities):
     """A quantity whose range holds every given quantity's range."""
-    found = quantities[0]
-    for quantity in quantities[1:]:
-        found = between(found, quantity)
-    return found
+    return functools.reduce(between, quantities)
 
 
 class Scene:
@@ -302,7 +320,7 @@ class Scene:
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
         self._objects[object_id] = obj
         self._traces[object_id] = Trace()
-        self._traces[object_id].append(self._time, particle, 0)
+        self._record(obj)
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
 
@@ -346,23 +364,31 @@ class Scene:
         setattr(obj.particle, name, value)
         if self._at_start():
             obj.start = (obj.particle.x, obj.particle.v, obj.particle.a)
-            obj.phases = [Phase(self._time, *obj.start)]
-            trace = self._traces[object_id]
-            trace.drop_last()
-            trace.append(self._time, obj.particle, 0)
+            self._restart(obj)
         else:
-            self._begin_phase(obj, **({name: value} if name in ("x", "v") else {}))
-            self._traces[object_id].append(self._time, obj.particle, len(obj.phases) - 1)
+            self._begin_phase(obj, edited=name)
+            self._record(obj)
         self._refresh_watches(object_id, teleported=name in ("x", "v"))
         logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
 
-    def _begin_phase(self, obj, x=None, v=None):
+    def _begin_phase(self, obj, edited=None):
         """S0.11: the calculator starts a new stretch now, from its own state, or
-        from an edited position or velocity, with the body's acceleration."""
-        last = obj.phases[-1]
-        x0 = last.position(self._time) if x is None else x
-        v0 = last.velocity(self._time) if v is None else v
-        obj.phases.append(Phase(self._time, x0, v0, obj.particle.a))
+        from the body's edited position or velocity, with the body's acceleration."""
+        last, particle = obj.phases[-1], obj.particle
+        x0 = particle.x if edited == "x" else last.position(self._time)
+        v0 = particle.v if edited == "v" else last.velocity(self._time)
+        obj.phases.append(Phase(self._time, x0, v0, particle.a))
+
+    def _restart(self, obj):
+        """At the start: the calculator's motion, and the body's one sample,
+        begin again from its particle as it now is."""
+        obj.phases = [Phase(self._time, obj.particle.x, obj.particle.v, obj.particle.a)]
+        self._traces[obj.id].drop_last()
+        self._record(obj)
+
+    def _record(self, obj):
+        """The body's sample now, on the calculator's phase in force."""
+        self._traces[obj.id].append(self._time, obj.particle, len(obj.phases) - 1)
 
     # --- scheduled changes ----------------------------------------------------------------
 
@@ -398,10 +424,7 @@ class Scene:
                 obj = self._objects[change.object_id]
                 obj.particle.a = change.acceleration
                 if self._at_start():
-                    obj.phases = [Phase(self._time, obj.particle.x, obj.particle.v, obj.particle.a)]
-                    if obj.id in self._traces:  # the start's sample shows the acceleration in force
-                        self._traces[obj.id].drop_last()
-                        self._traces[obj.id].append(self._time, obj.particle, 0)
+                    self._restart(obj)  # the start's sample shows the acceleration in force
                 else:
                     self._begin_phase(obj)
                 self._refresh_watches(change.object_id, teleported=False)
@@ -476,15 +499,13 @@ class Scene:
                     self._trackers[watch].roots = None
 
     def _calculator_roots(self, watch):
-        """The calculator's moments for the watch, from the current phases."""
-        tracker = self._trackers[watch]
-        if tracker.roots is None:
-            try:
-                tracker.roots = self._roots_from_phases(watch)
-            except IndeterminateError as reason:
-                logger.warning("the calculator cannot answer %s: %s", watch, reason)
-                tracker.roots = []
-        return tracker.roots
+        """The calculator's moments for the watch, from the current phases; none
+        when it cannot tell."""
+        try:
+            return self._roots_from_phases(watch)
+        except IndeterminateError as reason:
+            logger.warning("the calculator cannot answer %s: %s", watch, reason)
+            return []
 
     def _roots_from_phases(self, watch):
         first = self._objects[watch.object_ids[0]].phases[-1]
@@ -497,19 +518,12 @@ class Scene:
         second = self._objects[watch.object_ids[1]].phases[-1]
         common = first.t0 if first.t0.value >= second.t0.value else second.t0
         found = closed_form.meeting_times(
-            first.position(common), first.velocity(common), first.a,
-            second.position(common), second.velocity(common), second.a,
-        )  # fmt: skip
+            *first.state(common), first.a, *second.state(common), second.a
+        )
         return [common + t for t in found]
 
     def _calculator_states(self, watch, time):
-        return {
-            i: (
-                self._objects[i].phases[-1].position(time),
-                self._objects[i].phases[-1].velocity(time),
-            )
-            for i in watch.object_ids
-        }
+        return {i: self._objects[i].phases[-1].state(time) for i in watch.object_ids}
 
     # --- stopping and running ---------------------------------------------------------------
 
@@ -560,7 +574,7 @@ class Scene:
             obj.particle.x, obj.particle.v, obj.particle.a = obj.start
             obj.phases = [Phase(self._time, *obj.start)]
             self._traces[obj.id] = Trace()
-            self._traces[obj.id].append(self._time, obj.particle, 0)
+            self._record(obj)
         self._apply_due_changes()
         for watch in self._watches:
             self._occurrences[watch], self._calculator_moments[watch] = [], []
@@ -584,7 +598,7 @@ class Scene:
         self._apply_due_changes()
         if not self._lookahead:
             for obj in self._objects.values():
-                self._traces[obj.id].append(self._time, obj.particle, len(obj.phases) - 1)
+                self._record(obj)
             for occurrence in noticed:
                 self._finish(occurrence)
         self._stopped = self._stop_reached(before, noticed)
@@ -600,8 +614,7 @@ class Scene:
     def _validate(self):
         """S0.8: every body's ranges overlap the calculator's, or the step fails."""
         for obj in self._objects.values():
-            phase, particle = obj.phases[-1], obj.particle
-            x, v = phase.position(self._time), phase.velocity(self._time)
+            particle, (x, v) = obj.particle, obj.phases[-1].state(self._time)
             if not (agrees(particle.x, x) and agrees(particle.v, v)):
                 raise ValidationError(
                     f"{obj.name} at t = {self._time}: "
@@ -615,30 +628,25 @@ class Scene:
         noticed = []
         for watch in self._watches:
             tracker = self._trackers[watch]
-            for root in self._calculator_roots(watch):
+            if tracker.roots is None:
+                tracker.roots = self._calculator_roots(watch)
+            for root in tracker.roots:
                 if before.value < root.value <= self._time.value:
                     states = self._calculator_states(watch, root)
                     self._calculator_moments[watch].append((root, states))
             difference = self._difference(watch)
-            previous = tracker.previous.value
-            if previous != 0.0 and (
-                difference.value == 0.0 or (difference.value > 0.0) != (previous > 0.0)
-            ):
+            came_from = _sign(tracker.previous.value)
+            if came_from and _sign(difference.value) != came_from:  # crossed, or reached zero
                 states = {
                     i: (self._objects[i].particle.x, self._objects[i].particle.v)
                     for i in watch.object_ids
                 }
                 number = len(self._occurrences[watch]) + 1
-                occurrence = Occurrence(
-                    watch, number, self._time, states, 1 if previous > 0.0 else -1
-                )
-                occurrence.window_start = tracker.last_sure.get(occurrence.came_from, tracker.began)
+                occurrence = Occurrence(watch, number, self._time, states, came_from)
+                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)
                 self._occurrences[watch].append(occurrence)
                 noticed.append(occurrence)
-            tracker.previous = difference
-            side = _side(difference)
-            if side:
-                tracker.last_sure[side] = self._time
+            tracker.observe(difference, self._time)
         return noticed
 
     # --- proving and validating an event (S0.7, S0.9) ---------------------------------------
@@ -648,63 +656,33 @@ class Scene:
         side it came from to the first surely on the other, running a copy ahead
         if that lies in the future; then S0.9: validate it against the
         calculator."""
-        watch = occurrence.watch
-        past = self._states_since(watch, occurrence.window_start)
-        end_time, future, calculator = self._run_ahead(
-            watch, -occurrence.came_from, occurrence.number
-        )
-        if end_time is None:
-            occurrence.reason = "the window did not close within the lookahead"
-        else:
+        end_time, future, calculator = self._run_ahead(occurrence)
+        if end_time is not None:
             occurrence.window = between(occurrence.window_start, end_time)
-            occurrence.state_windows = self._state_windows(watch, past, future)
+            occurrence.state_windows = self._state_windows(occurrence, future)
         if calculator is not None:
             occurrence.calculator, occurrence.calculator_states = calculator
         occurrence.validated, occurrence.reason = self._verdict(occurrence)
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
-            watch, occurrence.number, occurrence.noticed, occurrence.window, occurrence.calculator,
-            occurrence.validated, f" ({occurrence.reason})" if occurrence.reason else "",
+            occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,
+            occurrence.calculator, occurrence.validated,
+            f" ({occurrence.reason})" if occurrence.reason else "",
         )  # fmt: skip
 
-    def _indices_at(self, time):
-        """Each body's trace index for the boundary at `time`."""
-        found = {}
-        for object_id, trace in self._traces.items():
-            for index in range(len(trace.time) - 1, -1, -1):
-                if trace.time[index] <= time.value:
-                    found[object_id] = index
-                    break
-        return found
-
-    def _states_since(self, watch, start_time):
-        """Each watched body's (x, v, a) at every recorded boundary from
-        start_time to now."""
-        states = {}
-        for object_id in watch.object_ids:
-            trace = self._traces[object_id]
-            first = self._indices_at(start_time).get(object_id, 0)
-            states[object_id] = [
-                (
-                    Quantity(trace.x[i], METRE, trace.x_radius[i]),
-                    Quantity(trace.v[i], METRE_PER_SECOND, trace.v_radius[i]),
-                    Quantity(trace.a[i], METRE_PER_SECOND_SQUARED, trace.a_radius[i]),
-                )
-                for i in range(first, len(trace.time))
-            ]
-        return states
-
-    def _run_ahead(self, watch, toward, number):
+    def _run_ahead(self, occurrence):
         """A copy of the scene, stepped on until the watched difference is surely
-        on the `toward` side and the calculator has its number-th moment. Returns
-        (that boundary's time or None, the watched bodies' states on the way,
-        the calculator's moment or None). The scene itself does not move (S0.7).
-        The k-th event noticed is paired with the calculator's k-th moment (S0.17)."""
+        on the other side from the one the event came from, and the calculator
+        has its moment for the event. Returns (that boundary's time or None, the
+        watched bodies' states on the way, the calculator's moment or None). The
+        scene itself does not move (S0.7). The k-th event noticed is paired with
+        the calculator's k-th moment (S0.17)."""
+        watch, toward, number = occurrence.watch, -occurrence.came_from, occurrence.number
         ahead = self._lookahead_copy()
         twin = ahead._watches[self._watches.index(watch)]
+        moments = ahead._calculator_moments[twin]
         future = {i: [] for i in watch.object_ids}
         end_time = self._time if _side(self._difference(watch)) == toward else None
-        moments = ahead._calculator_moments[twin]
         for _ in range(LOOKAHEAD_STEP_LIMIT):
             if end_time is not None and len(moments) >= number:
                 break
@@ -719,33 +697,46 @@ class Scene:
         return end_time, future, calculator
 
     def _lookahead_copy(self):
-        traces, self._traces = self._traces, {}
-        try:
-            ahead = copy.deepcopy(self)
-        finally:
-            self._traces = traces
+        """A copy of the scene to run ahead in, without its records or its stop."""
+        ahead = copy.deepcopy(self, {id(self._traces): {}})  # the memo maps the records to {}
         ahead._lookahead, ahead._stop = True, None
         return ahead
 
-    def _state_windows(self, watch, past, future):
-        """Each watched body's (x, v) ranges over the window. v is linear within
-        a step, so its range is the hull of its boundary ranges; x may bulge
-        between boundaries by up to |a|*dt**2/8, so its hull is widened by that."""
+    def _state_windows(self, occurrence, future):
+        """Each watched body's (x, v) ranges over the window: over its states
+        recorded since the window began, then those `future` holds. v is linear
+        within a step, so its range is the hull of its boundary ranges; x may
+        bulge between boundaries by up to |a|*dt**2/8, so its hull is widened by
+        that."""
         windows = {}
-        for object_id in watch.object_ids:
-            states = past[object_id] + future[object_id]
+        for object_id in occurrence.watch.object_ids:
+            states = self._states_since(object_id, occurrence.window_start) + future[object_id]
             steepest = _hull([abs(a) for _, _, a in states]).upper
             bulge = steepest * METRE_PER_SECOND_SQUARED * self._step_size * self._step_size / 8.0
             x_window = _hull([x for x, _, _ in states]).widened_by(bulge)
             windows[object_id] = (x_window, _hull([v for _, v, _ in states]))
         return windows
 
+    def _states_since(self, object_id, start_time):
+        """A body's recorded (x, v, a), from its last sample at or before
+        start_time (its first, if none is) to now. Samples are in time order."""
+        trace = self._traces[object_id]
+        first = max(bisect.bisect_right(trace.time, start_time.value) - 1, 0)
+        return [
+            (
+                Quantity(trace.x[i], METRE, trace.x_radius[i]),
+                Quantity(trace.v[i], METRE_PER_SECOND, trace.v_radius[i]),
+                Quantity(trace.a[i], METRE_PER_SECOND_SQUARED, trace.a_radius[i]),
+            )
+            for i in range(first, len(trace.time))
+        ]
+
     @staticmethod
     def _verdict(occurrence):
         """S0.9: validated when the window holds the calculator's moment and every
         body's ranges hold the calculator's states; undetermined without both."""
         if occurrence.window is None:
-            return None, occurrence.reason
+            return None, "the window did not close within the lookahead"
         if occurrence.calculator is None:
             return False, "the calculator has no such moment"
         if not agrees(occurrence.window, occurrence.calculator):
@@ -763,14 +754,8 @@ class Scene:
     def reading(self, object_id):
         """The body now: the simulation's state and the calculator's."""
         obj = self._objects[object_id]
-        phase, particle = obj.phases[-1], obj.particle
-        return Reading(
-            particle.x,
-            particle.v,
-            particle.a,
-            phase.position(self._time),
-            phase.velocity(self._time),
-        )
+        particle = obj.particle
+        return Reading(particle.x, particle.v, particle.a, *obj.phases[-1].state(self._time))
 
     def trace(self, object_id):
         return self._traces[object_id]
@@ -786,7 +771,7 @@ class Scene:
         phases = self._objects[object_id].phases
         if phase is None:
             phase = max((i for i, p in enumerate(phases) if p.t0.value <= time.value), default=0)
-        return phases[phase].position(time), phases[phase].velocity(time)
+        return phases[phase].state(time)
 
     def agrees_with_calculator(self, object_id):
         """Whether the body's ranges overlap the calculator's now (S0.8)."""

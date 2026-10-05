@@ -111,7 +111,7 @@ class Dimension:
 
     def __mul__(self, other):
         if isinstance(other, Dimension):
-            return Dimension(self.length + other.length, self.time + other.time)
+            return _dimension(self.length + other.length, self.time + other.time)
         return Quantity(other, self) if _is_number(other) else NotImplemented
 
     def __rmul__(self, other):
@@ -119,7 +119,7 @@ class Dimension:
 
     def __truediv__(self, other):
         if isinstance(other, Dimension):
-            return Dimension(self.length - other.length, self.time - other.time)
+            return _dimension(self.length - other.length, self.time - other.time)
         return NotImplemented
 
     def __rtruediv__(self, other):
@@ -141,10 +141,9 @@ class Dimension:
         return Dimension(self.length // 2, self.time // 2)
 
     def __eq__(self, other):
-        return isinstance(other, Dimension) and (self.length, self.time) == (
-            other.length,
-            other.time,
-        )
+        if not isinstance(other, Dimension):
+            return False
+        return self.length == other.length and self.time == other.time
 
     def __hash__(self):
         return hash((self.length, self.time))
@@ -164,6 +163,18 @@ def _power(symbol, exponent):
     if exponent <= 0:
         return ""
     return symbol if exponent == 1 else f"{symbol}^{exponent}"
+
+
+_DIMENSIONS = {}  # (length, time) -> the one Dimension a product or quotient gives for them
+
+
+def _dimension(length, time):
+    """The Dimension with these exponents, made once: every product and quotient
+    of quantities asks for one, and a Dimension never changes."""
+    key = (length, time)
+    if key not in _DIMENSIONS:
+        _DIMENSIONS[key] = Dimension(length, time)
+    return _DIMENSIONS[key]
 
 
 DIMENSIONLESS = Dimension()

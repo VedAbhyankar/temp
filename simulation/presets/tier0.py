@@ -246,7 +246,7 @@ TIER0_PRESETS = [
     Preset(
         "THROWN_UP",
         "Ball thrown straight up",
-        "Up at 14.7 m/s: it stops 11.025 m up at 1.5 s and is back at 3 s, falling at " "14.7 m/s.",
+        "Up at 14.7 m/s: it stops 11.025 m up at 1.5 s and is back at 3 s, falling at 14.7 m/s.",
         thrown_up,
         focus="Ball",
         view="vertical",
@@ -315,7 +315,7 @@ TIER0_PRESETS = [
     Preset(
         "TRIP",
         "Accelerate, cruise, brake",
-        "2 m/s^2 for 10 s, 20 s at 20 m/s, then 4 m/s^2 of braking: stopped at 35 s, " "550 m on.",
+        "2 m/s^2 for 10 s, 20 s at 20 m/s, then 4 m/s^2 of braking: stopped at 35 s, 550 m on.",
         trip,
         focus="Car",
         view="horizontal",
