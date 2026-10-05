@@ -1,0 +1,448 @@
+"""Quantities: numbers that carry their dimension and their error range.
+
+Every physical number in the engine is a Quantity: a nominal value in SI units
+(metres, seconds), its dimension, and a radius. The radius is a proven bound:
+the exact value the number stands for lies within [value - radius,
+value + radius].
+
+Dimensions. Tier 0 names two base dimensions, length and time, and nothing
+else. Quantities of different dimensions cannot be added, subtracted or
+compared: 20 m + 2 s raises DimensionError. Multiplying and dividing combine
+dimensions, so 100 m / 10 s is a speed in m/s. The SI unit of each base
+dimension stands for it in the algebra: 9.8 * METRE / SECOND**2 is an
+acceleration.
+
+Error ranges. The arithmetic is IEEE 754 binary64, rounding to nearest, ties to
+even; this module checks that on import. Each operation's own rounding error is
+found exactly by an error-free transformation (TwoSum, Dekker's TwoProduct)
+where one applies, or bounded by half a unit in the last place where none does.
+That error, plus the spread of the operands' own radii, becomes the result's
+radius, and every radius is rounded upward, so no rounding anywhere can make a
+range narrower than the truth. An operation that loses nothing yields radius 0.
+
+A divisor whose range contains zero, or a square root of something whose range
+reaches below zero, raises IndeterminateError: the engine does not guess.
+Physical quantities are never compared with ==; agrees() asks whether two error
+ranges overlap, and a phenomenon is validated when they do.
+"""
+
+import math
+
+# --- the arithmetic every bound below is proven for ---------------------------
+
+UNIT_ROUNDOFF = 2.0**-53  # half the gap between 1.0 and the next binary64 number
+
+if not (
+    1.0 + UNIT_ROUNDOFF == 1.0  # a tie rounds to even, down here
+    and (1.0 + 2.0 * UNIT_ROUNDOFF) + UNIT_ROUNDOFF == 1.0 + 4.0 * UNIT_ROUNDOFF  # and up here
+    and 2.0**53 + 1.0 == 2.0**53  # 53 significant bits
+    and 2.0**52 + 1.0 > 2.0**52
+):
+    raise ArithmeticError("the engine's error bounds need IEEE 754 binary64, rounding to nearest, ties to even")
+
+_GROWTH = 1.0 + 2.0**-50  # covers the relative rounding of a radius formula of up to seven operations
+_SHRINK = 1.0 - 2.0**-50
+_TINY = 2.0**-1072  # covers the absolute rounding of a radius formula whose terms fall below the normal range
+_SPLITTER = 134217729.0  # 2**27 + 1, Veltkamp's splitting constant for 53-bit significands
+_SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
+
+
+class DimensionError(TypeError):
+    """Quantities of different dimensions were added, subtracted or compared,
+    or a dimension was asked of something that has none."""
+
+
+class IndeterminateError(ArithmeticError):
+    """A result's error range is too wide to decide something the operation
+    needs: whether a divisor is zero, whether a square root is real."""
+
+
+# --- dimensions -----------------------------------------------------------------
+
+
+class Dimension:
+    """A product of powers of length and time, the two base dimensions of
+    Tier 0. Printed as its SI unit: m, s, m/s, m/s^2, 1."""
+
+    __slots__ = ("length", "time")
+
+    def __init__(self, length=0, time=0):
+        for exponent in (length, time):
+            if isinstance(exponent, bool) or not isinstance(exponent, int):
+                raise TypeError(f"dimension exponents are whole numbers, not {exponent!r}")
+        object.__setattr__(self, "length", length)
+        object.__setattr__(self, "time", time)
+
+    def __setattr__(self, name, value):
+        raise AttributeError("a Dimension cannot be changed once made")
+
+    def __mul__(self, other):
+        if isinstance(other, Dimension):
+            return Dimension(self.length + other.length, self.time + other.time)
+        return Quantity(other, self) if _is_number(other) else NotImplemented
+
+    def __rmul__(self, other):
+        return Quantity(other, self) if _is_number(other) else NotImplemented
+
+    def __truediv__(self, other):
+        if isinstance(other, Dimension):
+            return Dimension(self.length - other.length, self.time - other.time)
+        return NotImplemented
+
+    def __rtruediv__(self, other):
+        return Quantity(other, Dimension(-self.length, -self.time)) if _is_number(other) else NotImplemented
+
+    def __pow__(self, exponent):
+        if isinstance(exponent, bool) or not isinstance(exponent, int):
+            return NotImplemented
+        return Dimension(self.length * exponent, self.time * exponent)
+
+    def root(self):
+        """The dimension whose square this is; DimensionError if none is."""
+        if self.length % 2 or self.time % 2:
+            raise DimensionError(f"{self} has no square root among dimensions")
+        return Dimension(self.length // 2, self.time // 2)
+
+    def __eq__(self, other):
+        return isinstance(other, Dimension) and (self.length, self.time) == (other.length, other.time)
+
+    def __hash__(self):
+        return hash((self.length, self.time))
+
+    def __str__(self):
+        above = [_power("m", self.length), _power("s", self.time)]
+        below = [_power("m", -self.length), _power("s", -self.time)]
+        top = " ".join(p for p in above if p) or "1"
+        bottom = " ".join(p for p in below if p)
+        return f"{top}/{bottom}" if bottom else top
+
+    def __repr__(self):
+        return f"Dimension(length={self.length}, time={self.time})"
+
+
+def _power(symbol, exponent):
+    if exponent <= 0:
+        return ""
+    return symbol if exponent == 1 else f"{symbol}^{exponent}"
+
+
+DIMENSIONLESS = Dimension()
+METRE = Dimension(length=1)  # the SI unit of length, and the dimension it measures
+SECOND = Dimension(time=1)  # the SI unit of time, and the dimension it measures
+
+
+# --- exact rounding errors and upward-rounded radii --------------------------------
+
+
+def _two_sum(a, b):
+    """s = fl(a + b) and the exact error e, with s + e == a + b (Knuth)."""
+    s = a + b
+    t = s - a
+    return s, (a - (s - t)) + (b - t)
+
+
+def _two_product(a, b):
+    """p = fl(a * b) and its exact error e, with p + e == a * b (Dekker), or
+    e = None where the operands' size puts exactness out of reach."""
+    p = a * b
+    if a == 0.0 or b == 0.0:
+        return p, 0.0
+    if not (_SAFE_LOW < abs(a) < _SAFE_HIGH and _SAFE_LOW < abs(b) < _SAFE_HIGH):
+        return p, None
+    c = _SPLITTER * a
+    a_high = c - (c - a)
+    a_low = a - a_high
+    c = _SPLITTER * b
+    b_high = c - (c - b)
+    b_low = b - b_high
+    return p, ((a_high * b_high - p) + a_high * b_low + a_low * b_high) + a_low * b_low
+
+
+def _rounding_of_product(p, e):
+    return abs(e) if e is not None else 0.5 * math.ulp(p)
+
+
+def _up(radius):
+    """An upper bound on a nonnegative radius formula's exact value, given its
+    rounded-to-nearest result; zero stays zero, since zero is only reached when
+    every term was exactly zero."""
+    if radius == 0.0:
+        return 0.0
+    return math.nextafter(radius * _GROWTH + _TINY, math.inf)
+
+
+def _down(positive):
+    """A lower bound on a positive quantity's exact value, given its rounded
+    result (one or two roundings)."""
+    return math.nextafter(positive * _SHRINK, 0.0)
+
+
+def _product_up(first, second):
+    """first * second, both nonnegative, never rounded down to zero."""
+    p = first * second
+    return math.ulp(0.0) if p == 0.0 and first != 0.0 and second != 0.0 else p
+
+
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+# --- quantities ---------------------------------------------------------------------
+
+
+class Quantity:
+    """A nominal value in SI units, its dimension, and a radius bounding its
+    distance from the exact value it stands for.
+
+    A plain number entering the arithmetic is exact and dimensionless: the
+    binary64 value it is, nothing rounded. Quantities cannot be changed once
+    made, cannot be compared with ==, and have no truth value.
+    """
+
+    __slots__ = ("value", "dimension", "radius")
+
+    def __init__(self, value, dimension=DIMENSIONLESS, radius=0.0):
+        if not _is_number(value):
+            raise TypeError(f"a quantity's value is a real number, not {value!r}")
+        if isinstance(value, int) and abs(value) > 2**53:
+            raise ValueError(f"{value} has no exact binary64 value")
+        if not _is_number(radius):
+            raise TypeError(f"a radius is a real number, not {radius!r}")
+        if not isinstance(dimension, Dimension):
+            raise TypeError(f"a quantity's dimension is a Dimension, not {dimension!r}")
+        if not (math.isfinite(value) and math.isfinite(radius)):
+            raise ValueError("space and time hold no infinite or undefined values (assumption A6)")
+        if radius < 0.0:
+            raise ValueError(f"a radius cannot be negative: {radius!r}")
+        _set(self, float(value), dimension, float(radius))
+
+    def __setattr__(self, name, value):
+        raise AttributeError("a Quantity cannot be changed once made")
+
+    # bounds
+
+    @property
+    def lower(self):
+        """A number at or below every value the range allows."""
+        s, e = _two_sum(self.value, -self.radius)
+        return math.nextafter(s, -math.inf) if e < 0.0 else s
+
+    @property
+    def upper(self):
+        """A number at or above every value the range allows."""
+        s, e = _two_sum(self.value, self.radius)
+        return math.nextafter(s, math.inf) if e > 0.0 else s
+
+    def widened_by(self, bound):
+        """The same nominal value with its radius grown by a nonnegative
+        `bound` of the same dimension: how a method declares an error of its
+        own, such as an integrator's truncation."""
+        _same_dimension(self, bound, "widen")
+        if bound.lower < 0.0:
+            raise ValueError(f"an error bound cannot be negative: {bound!r}")
+        return _make(self.value, self.dimension, _up(self.radius + bound.upper))
+
+    # arithmetic
+
+    def __add__(self, other):
+        other = _coerce(other)
+        if other is None:
+            return NotImplemented
+        _same_dimension(self, other, "add")
+        s, e = _two_sum(self.value, other.value)
+        return _make(s, self.dimension, _up(abs(e) + self.radius + other.radius))
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        other = _coerce(other)
+        if other is None:
+            return NotImplemented
+        return self + (-other)
+
+    def __rsub__(self, other):
+        other = _coerce(other)
+        if other is None:
+            return NotImplemented
+        return other + (-self)
+
+    def __neg__(self):
+        return _make(-self.value, self.dimension, self.radius)
+
+    def __abs__(self):
+        return _make(abs(self.value), self.dimension, self.radius)
+
+    def __mul__(self, other):
+        if isinstance(other, Dimension):
+            return _make(self.value, self.dimension * other, self.radius)
+        other = _coerce(other)
+        if other is None:
+            return NotImplemented
+        a, b = self.value, other.value
+        p, e = _two_product(a, b)
+        radius = (
+            _rounding_of_product(p, e)
+            + _product_up(abs(a), other.radius)
+            + _product_up(abs(b), self.radius)
+            + _product_up(self.radius, other.radius)
+        )
+        return _make(p, self.dimension * other.dimension, _up(radius))
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, other):
+        if isinstance(other, Dimension):
+            return _make(self.value, self.dimension / other, self.radius)
+        other = _coerce(other)
+        if other is None:
+            return NotImplemented
+        a, b = self.value, other.value
+        if b == 0.0 and other.radius == 0.0:
+            raise ZeroDivisionError(f"{self} divided by exactly zero")
+        if abs(b) <= other.radius:
+            raise IndeterminateError(f"the divisor {other!r} may be zero within its error range")
+        q = a / b
+        p, e = _two_product(q, b)
+        exact = e is not None and p == a and e == 0.0
+        radius = 0.0 if exact else 0.5 * math.ulp(q)
+        if self.radius or other.radius:
+            # |(a + da)/(b + db) - a/b| <= (|b| ra + |a| rb) / (|b| (|b| - rb))
+            spread = _product_up(abs(b), self.radius) + _product_up(abs(a), other.radius)
+            radius += spread / _down(abs(b) * _down(abs(b) - other.radius))
+        return _make(q, self.dimension / other.dimension, _up(radius))
+
+    def __rtruediv__(self, other):
+        other = _coerce(other)
+        if other is None:
+            return NotImplemented
+        return other / self
+
+    def __pow__(self, exponent):
+        if isinstance(exponent, bool) or not isinstance(exponent, int):
+            return NotImplemented
+        if exponent < 0:
+            return 1.0 / (self**-exponent)
+        result = Quantity(1.0)
+        for _ in range(exponent):
+            result = result * self
+        return result
+
+    # comparison
+
+    def __lt__(self, other):
+        return self._compare(other, "compare") < 0
+
+    def __le__(self, other):
+        return self._compare(other, "compare") <= 0
+
+    def __gt__(self, other):
+        return self._compare(other, "compare") > 0
+
+    def __ge__(self, other):
+        return self._compare(other, "compare") >= 0
+
+    def _compare(self, other, verb):
+        """The sign of the nominal difference: what a simulation sees. Whether a
+        difference is real is agrees()'s question, which counts the radii."""
+        other = _coerce(other)
+        if other is None:
+            raise TypeError(f"cannot compare a Quantity with {other!r}")
+        _same_dimension(self, other, verb)
+        return (self.value > other.value) - (self.value < other.value)
+
+    def __eq__(self, other):
+        raise TypeError("physical quantities are never compared with ==: use agrees(), which counts their error ranges")
+
+    __ne__ = __eq__
+    __hash__ = None
+
+    def __bool__(self):
+        raise TypeError("a quantity has no truth value; compare it with another quantity")
+
+    def __float__(self):
+        if self.dimension != DIMENSIONLESS:
+            raise DimensionError(f"{self} is a quantity of dimension {self.dimension}, not a plain number")
+        return self.value
+
+    # text
+
+    def __repr__(self):
+        return f"Quantity({self.value!r}, {self.dimension}, radius={self.radius!r})"
+
+    def __str__(self):
+        return self.__format__("")
+
+    def __format__(self, spec):
+        value = format(self.value, spec or "g")
+        unit = "" if self.dimension == DIMENSIONLESS else f" {self.dimension}"
+        return f"{value} ± {self.radius:.2g}{unit}" if self.radius else f"{value}{unit}"
+
+
+def _set(quantity, value, dimension, radius):
+    object.__setattr__(quantity, "value", value)
+    object.__setattr__(quantity, "dimension", dimension)
+    object.__setattr__(quantity, "radius", radius)
+
+
+def _make(value, dimension, radius):
+    """A result of arithmetic: checked for overflow, otherwise trusted."""
+    if not (math.isfinite(value) and math.isfinite(radius)):
+        raise OverflowError("a result left the range of binary64: space and time hold no infinite values (A6)")
+    quantity = object.__new__(Quantity)
+    _set(quantity, value, dimension, radius)
+    return quantity
+
+
+def _coerce(other):
+    if isinstance(other, Quantity):
+        return other
+    if _is_number(other):
+        return Quantity(other)
+    return None
+
+
+def _same_dimension(a, b, verb):
+    if a.dimension != b.dimension:
+        raise DimensionError(f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}")
+
+
+# --- functions of quantities ---------------------------------------------------------
+
+
+def sqrt(quantity):
+    """The square root, of dimension quantity.dimension.root()."""
+    dimension = quantity.dimension.root()
+    if quantity.upper < 0.0:
+        raise ValueError(f"{quantity!r} has no real square root")
+    if quantity.lower < 0.0:
+        raise IndeterminateError(f"{quantity!r} may be negative within its error range")
+    v, r = quantity.value, quantity.radius
+    s = math.sqrt(v)
+    p, e = _two_product(s, s)
+    radius = 0.0 if (e is not None and p == v and e == 0.0) else 0.5 * math.ulp(s)
+    if r:
+        # |sqrt(v') - sqrt(v)| = |v' - v| / (sqrt(v') + sqrt(v)) <= r / sqrt(v)
+        radius += r / _down(s) if s > 0.0 else math.nextafter(math.sqrt(r), math.inf)
+    return _make(s, dimension, _up(radius))
+
+
+def agrees(a, b):
+    """Whether the error ranges of a and b overlap: the test a reproduced
+    phenomenon passes, and the only way quantities are found equal."""
+    _same_dimension(a, b, "compare")
+    difference = a - b
+    return difference.lower <= 0.0 <= difference.upper
+
+
+def quoted(text, dimension):
+    """A figure as written, "2.02", standing for every value within half a unit
+    of its last digit (2.015 to 2.025), in units of `dimension`."""
+    mantissa, _, exponent = text.strip().lower().partition("e")
+    whole, _, decimals = mantissa.lstrip("+-").partition(".")
+    if not (whole + decimals).isdigit() or (exponent and not exponent.lstrip("+-").isdigit()):
+        raise ValueError(f"{text!r} is not a decimal figure")
+    last_place = (int(exponent) if exponent else 0) - len(decimals)
+    value = float(text)
+    # Half a unit of the last digit, rounded up, and the gap between the decimal and the binary64 value nearest it.
+    half_unit = math.nextafter(0.5 * 10.0**last_place, math.inf)
+    return Quantity(value, dimension, _up(half_unit + 0.5 * math.ulp(value)))

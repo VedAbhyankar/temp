@@ -1,0 +1,249 @@
+"""Tier 0 - the arithmetic every number in the engine goes through.
+
+A length and a time cannot be added: 20 m + 2 s is refused, as a careful student
+refuses it on paper. A distance over a time is a speed: 100 m in 10 s is 10 m/s.
+A speed gained over a time is an acceleration. The square root of an area is a
+length, and a length has no square root at all.
+
+Every number also carries an error range. A computer rounds: 0.1 + 0.2 comes out
+as 0.30000000000000004. The engine keeps a radius around every result wide
+enough to hold the exact answer, counting every rounding from the very first
+addition, and spreads the error ranges of uncertain inputs through each
+calculation. Exact operations stay exact. A divisor that might be zero, or a
+square root of something that might be negative, is refused rather than
+guessed at.
+
+A phenomenon counts as reproduced when its error range overlaps the
+reference's. Two physical quantities are never compared with ==. A figure quoted
+to three significant digits, like the spec's "2.02 s", stands for everything
+from 2.015 s to 2.025 s.
+
+These tests check each error range against exact rational arithmetic
+(fractions.Fraction), which only the tests use; the engine itself runs on
+floats and the math module.
+"""
+
+import math
+import random
+from fractions import Fraction
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    SECOND,
+    UNIT_ROUNDOFF,
+    DimensionError,
+    IndeterminateError,
+    Quantity,
+    agrees,
+    quoted,
+    sqrt,
+)
+
+METRE_PER_SECOND = METRE / SECOND
+METRE_PER_SECOND_SQUARED = METRE / SECOND**2
+
+
+def encloses(quantity, exact):
+    """The exact rational `exact` lies within the quantity's error range."""
+    return abs(Fraction(quantity.value) - exact) <= Fraction(quantity.radius)
+
+
+def test_a_length_and_a_time_cannot_be_added():
+    with pytest.raises(DimensionError):
+        20.0 * METRE + 2.0 * SECOND
+    with pytest.raises(DimensionError):
+        20.0 * METRE - 2.0 * SECOND
+    with pytest.raises(DimensionError):
+        20.0 * METRE < 2.0 * SECOND
+
+
+def test_a_length_is_no_plain_number():
+    with pytest.raises(DimensionError):
+        20.0 * METRE + 1.0
+    with pytest.raises(DimensionError):
+        float(20.0 * METRE)
+    assert float((20.0 * METRE) / (4.0 * METRE)) == 5.0  # a ratio of lengths is a plain number
+
+
+def test_100m_in_10s_is_a_speed_of_10m_per_s():
+    speed = (100.0 * METRE) / (10.0 * SECOND)
+
+    assert speed.dimension == METRE_PER_SECOND
+    assert str(speed.dimension) == "m/s"
+    assert agrees(speed, 10.0 * METRE_PER_SECOND)
+    assert speed.radius == 0.0  # 100 / 10 is exact in binary: nothing was rounded
+
+
+def test_a_speed_gained_over_a_time_is_an_acceleration():
+    acceleration = (20.0 * METRE_PER_SECOND) / (10.0 * SECOND)
+
+    assert acceleration.dimension == METRE_PER_SECOND_SQUARED
+    assert str(acceleration.dimension) == "m/s^2"
+    assert str((9.8 * METRE_PER_SECOND_SQUARED * (2.0 * SECOND) ** 2).dimension) == "m"
+    assert str(DIMENSIONLESS) == "1"
+
+
+def test_the_square_root_of_an_area_is_a_length_and_a_length_has_none():
+    side = sqrt(16.0 * METRE**2)
+
+    assert side.dimension == METRE
+    assert agrees(side, 4.0 * METRE)
+    with pytest.raises(DimensionError):
+        sqrt(16.0 * METRE)
+
+
+def test_no_two_physical_quantities_are_compared_with_equals():
+    with pytest.raises(TypeError):
+        _ = 2.0 * SECOND == 2.0 * SECOND
+    with pytest.raises(TypeError):
+        _ = 2.0 * SECOND != 3.0 * SECOND
+    with pytest.raises(TypeError):
+        bool(2.0 * SECOND)
+
+
+def test_a_quantity_cannot_be_changed_once_made():
+    length = 20.0 * METRE
+    with pytest.raises(AttributeError):
+        length.value = 21.0
+
+
+def test_0_1s_plus_0_2s_keeps_its_rounding_error_inside_its_radius():
+    total = 0.1 * SECOND + 0.2 * SECOND
+
+    assert total.value == 0.30000000000000004  # what the hardware gives
+    assert encloses(total, Fraction(0.1) + Fraction(0.2))
+    assert 0.0 < total.radius <= 1e-16
+
+
+def test_ten_thousand_additions_of_0_1s_count_every_rounding():
+    total = 0.0 * SECOND
+    for _ in range(10_000):
+        total = total + 0.1 * SECOND
+
+    assert encloses(total, 10_000 * Fraction(0.1))
+    # The hardware's own error here is 1.59e-10 s; the radius holds it, and is
+    # no looser than the textbook worst case, n * u * |sum|.
+    assert abs(Fraction(total.value) - 10_000 * Fraction(0.1)) > Fraction(1.5e-10)
+    assert total.radius <= 10_000 * UNIT_ROUNDOFF * 1000.0
+
+
+@pytest.mark.parametrize(
+    "a, b",
+    [(1.0, 3.0), (9.8, 2.0203050891044216), (-19.8, 0.001), (1e-3, 7.0), (123456.789, -0.000321)],
+)
+def test_products_and_quotients_keep_the_exact_answer_inside_their_radius(a, b):
+    x, y = a * METRE, b * SECOND
+
+    assert encloses(x * y, Fraction(a) * Fraction(b))
+    assert encloses(x / y, Fraction(a) / Fraction(b))
+    assert encloses(y / x, Fraction(b) / Fraction(a))
+    assert encloses(x - x * 3.0, Fraction(a) - 3 * Fraction(a))
+
+
+def test_a_square_root_keeps_the_exact_answer_inside_its_radius():
+    root = sqrt(2.0 * METRE**2)
+
+    assert Fraction(root.value - root.radius) ** 2 <= 2 <= Fraction(root.value + root.radius) ** 2
+
+
+def test_exact_arithmetic_stays_exact():
+    assert (20.0 * METRE * 1.0).radius == 0.0
+    assert (2.0 * SECOND + 2.0 * SECOND).radius == 0.0
+    assert (0.5 * (4.0 * SECOND) * (4.0 * SECOND)).radius == 0.0
+    assert sqrt(16.0 * METRE**2).radius == 0.0
+
+
+def test_uncertain_inputs_spread_through_a_product():
+    # 2 +- 0.1 m times 3 +- 0.2 s can be anything from 1.9*2.8 to 2.1*3.2 m s.
+    product = Quantity(2.0, METRE, radius=0.1) * Quantity(3.0, SECOND, radius=0.2)
+
+    widest = 2 * Fraction(0.2) + 3 * Fraction(0.1) + Fraction(0.1) * Fraction(0.2)
+    assert Fraction(product.radius) >= widest
+    assert product.radius < 0.72 + 1e-12
+
+
+def test_dividing_by_something_that_may_be_zero_is_refused():
+    with pytest.raises(ZeroDivisionError):
+        (1.0 * METRE) / (0.0 * SECOND)
+    with pytest.raises(IndeterminateError):
+        (1.0 * METRE) / Quantity(0.05, SECOND, radius=0.1)
+
+
+def test_the_square_root_of_something_that_may_be_negative_is_refused():
+    with pytest.raises(ValueError):
+        sqrt(-4.0 * METRE**2)
+    with pytest.raises(IndeterminateError):
+        sqrt(Quantity(0.01, METRE**2, radius=0.1))
+
+
+def test_space_and_time_hold_no_infinite_or_undefined_values():
+    with pytest.raises(ValueError):
+        Quantity(math.inf, METRE)
+    with pytest.raises(ValueError):
+        Quantity(math.nan, SECOND)
+    with pytest.raises(OverflowError):
+        Quantity(1e308, METRE) * 10.0
+
+
+def test_an_error_range_cannot_be_negative():
+    with pytest.raises(ValueError):
+        Quantity(1.0, METRE, radius=-0.1)
+
+
+def test_a_figure_quoted_to_three_digits_stands_for_half_a_unit_either_side_of_its_last():
+    landing = quoted("2.02", SECOND)
+
+    assert landing.dimension == SECOND
+    assert Fraction(landing.value - landing.radius) <= Fraction("2.015")
+    assert Fraction(landing.value + landing.radius) >= Fraction("2.025")
+    assert landing.radius < 0.005 + 1e-15
+    assert math.isclose(quoted("-19.8", METRE_PER_SECOND).radius, 0.05, rel_tol=1e-12)
+    assert math.isclose(quoted("20", METRE).radius, 0.5, rel_tol=1e-12)
+    assert math.isclose(quoted("1.5e3", METRE).radius, 50.0, rel_tol=1e-12)
+
+
+def test_a_phenomenon_is_validated_when_its_error_range_overlaps_the_references():
+    calculator = 2.0203050891044216 * SECOND
+
+    assert agrees(Quantity(2.0205, SECOND, radius=0.0005), calculator)
+    assert not agrees(2.1 * SECOND, calculator)
+    assert agrees(quoted("2.02", SECOND), calculator)
+    with pytest.raises(DimensionError):
+        agrees(2.02 * METRE, calculator)
+
+
+def test_the_engine_runs_on_binary64_rounding_to_nearest():
+    # Every error bound in quantity.py is proven for this arithmetic alone.
+    assert UNIT_ROUNDOFF == 2.0**-53
+    assert 1.0 + UNIT_ROUNDOFF == 1.0 and 1.0 + 2 * UNIT_ROUNDOFF > 1.0
+
+
+def test_three_thousand_uncertain_operations_hold_the_exact_answer_and_no_more_than_two_ulps_extra():
+    # Values across sixty orders of magnitude, half of them uncertain. For each
+    # operation, every exact combination of the operands' range ends must lie in
+    # the result's range, and the radius may exceed the exact spread by no more
+    # than two units in the last place.
+    rng = random.Random(20261005)
+
+    def draw():
+        value = rng.choice([-1, 1]) * 10.0 ** rng.uniform(-30, 30) * rng.random()
+        radius = 0.0 if rng.random() < 0.4 else abs(value) * 10.0 ** rng.uniform(-17, -1)
+        return value, radius
+
+    for _ in range(3000):
+        (a, ra), (b, rb) = draw(), draw()
+        x, y = Quantity(a, METRE, radius=ra), Quantity(b, METRE, radius=rb)
+        cases = [(x + y, lambda p, q: p + q), (x - y, lambda p, q: p - q), (x * y, lambda p, q: p * q)]
+        if abs(b) > rb:
+            cases.append((x / y, lambda p, q: p / q))
+        for result, exact in cases:
+            ends = [exact(p, q) for p in (Fraction(a) - Fraction(ra), Fraction(a) + Fraction(ra))
+                    for q in (Fraction(b) - Fraction(rb), Fraction(b) + Fraction(rb))]
+            assert all(encloses(result, end) for end in ends)
+            centre = exact(Fraction(a), Fraction(b))
+            spread = max(abs(end - centre) for end in ends)
+            allowance = spread * (1 + Fraction(1, 2**40)) + 2 * Fraction(math.ulp(result.value)) + Fraction(2.0**-1070)
+            assert Fraction(result.radius) <= allowance
