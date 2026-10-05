@@ -1,0 +1,30 @@
+"""Presets: named, complete scenes demonstrating each tier's physics.
+
+A preset is a plain function of a fresh Scene that builds it with the Scene's
+public methods alone: the calls the sandbox's controls make one at a time,
+made several in a row. Loading a preset replaces the current scene. Each has
+an explainer, explainers/<KEY>.md, whose code builds the very same scene.
+"""
+
+from simulation.presets.preset import Preset
+from simulation.presets.tier0 import TIER0_PRESETS
+from simulation.scene import Scene
+
+ALL = list(TIER0_PRESETS)
+
+__all__ = ["ALL", "Preset", "find_preset", "load"]
+
+
+def find_preset(key):
+    """The preset with this key, "BALL_DROP"; KeyError if there is none."""
+    for preset in ALL:
+        if preset.key == key:
+            return preset
+    raise KeyError(f"no preset {key!r}")
+
+
+def load(preset):
+    """A fresh scene, built by the preset."""
+    scene = Scene()
+    preset.build(scene)
+    return scene

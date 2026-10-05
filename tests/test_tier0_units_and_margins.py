@@ -313,3 +313,29 @@ def test_a_quantity_copies_as_itself_and_survives_pickling():
     restored = pickle.loads(pickle.dumps(speed))
     assert (restored.value, restored.radius) == (speed.value, speed.radius)
     assert restored.dimension == METRE_PER_SECOND
+
+
+def test_a_quantity_less_itself_is_exactly_zero():
+    # T0.17: whatever its range, a quantity is one number, and less itself it is zero.
+    fall = decimal("-9.8", METRE_PER_SECOND_SQUARED)
+    difference = fall - fall
+    assert difference.value == 0.0 and difference.radius == 0.0
+    assert difference.dimension == METRE_PER_SECOND_SQUARED
+    # Two different quantities with the same value and range may stand for different numbers.
+    a, b = Quantity(1.0, METRE, radius=0.1), Quantity(1.0, METRE, radius=0.1)
+    assert (a - b).radius >= 0.2
+
+
+def test_the_same_decimal_written_twice_is_one_number():
+    # T0.17: decimal("-9.8") stands for exactly -9.8 each time it is written, so
+    # it is the same quantity, and two bodies falling at it fall at one rate.
+    assert decimal("-9.8", METRE_PER_SECOND_SQUARED) is decimal("-9.80", METRE_PER_SECOND_SQUARED)
+    first, second = decimal("-9.8", METRE_PER_SECOND_SQUARED), decimal(
+        "-9.8", METRE_PER_SECOND_SQUARED
+    )
+    assert (first - second).radius == 0.0
+    # A different decimal that binary64 cannot tell apart is still a different number.
+    near, far = decimal("0.1", SECOND), decimal("0.10000000000000000001", SECOND)
+    assert near.value == far.value and near is not far
+    assert (near - far).radius > 0.0
+    assert decimal("-9.8", METRE) is not decimal("-9.8", SECOND)

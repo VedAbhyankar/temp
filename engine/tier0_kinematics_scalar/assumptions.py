@@ -239,6 +239,19 @@ ASSUMPTIONS = (
         [f"{_MOTION}test_calculator_gives_a_cart_at_rest_no_moment_of_reaching_anywhere"],
     ),
     Assumption(
+        "T0.17",
+        "One number is one number",
+        "A quantity less itself is exactly zero, however wide its range; and a decimal is "
+        "the same number each time it is written, so decimal() returns one quantity for it. "
+        "Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference "
+        "exactly zero, not merely within rounding of it.",
+        [f"{_QUANTITY}.Quantity.__sub__", f"{_QUANTITY}.decimal"],
+        [
+            f"{_ARITHMETIC}test_a_quantity_less_itself_is_exactly_zero",
+            f"{_ARITHMETIC}test_the_same_decimal_written_twice_is_one_number",
+        ],
+    ),
+    Assumption(
         "T0.16",
         "Continuity brackets every event",
         "Motion is continuous, so a body surely on one side of a place at one moment and surely "

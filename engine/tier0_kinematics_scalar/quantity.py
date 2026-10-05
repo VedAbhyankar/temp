@@ -28,6 +28,25 @@ ranges overlap, and a phenomenon is validated when they do.
 
 import math
 
+__all__ = [
+    "DIMENSIONLESS",
+    "METRE",
+    "SECOND",
+    "METRE_PER_SECOND",
+    "METRE_PER_SECOND_SQUARED",
+    "UNIT_ROUNDOFF",
+    "Dimension",
+    "Quantity",
+    "DimensionError",
+    "IndeterminateError",
+    "agrees",
+    "between",
+    "decimal",
+    "quoted",
+    "require",
+    "sqrt",
+]
+
 # --- the arithmetic every bound below is proven for (T0.3) -------------------
 
 UNIT_ROUNDOFF = 2.0**-53  # half the gap between 1.0 and the next binary64 number
@@ -288,6 +307,8 @@ class Quantity:
     __radd__ = __add__
 
     def __sub__(self, other):
+        if other is self:  # T0.17: one number, less itself, is exactly zero
+            return _make(0.0, self.dimension, 0.0)
         other = _coerce(other)
         if other is None:
             return NotImplemented
@@ -499,13 +520,25 @@ def between(a, b):
     return _make(middle, a.dimension, _up(max(high - middle, middle - low)))
 
 
+_DECIMALS = {}  # (significand, place, dimension) -> the one quantity for that decimal
+
+
 def decimal(text, dimension):
     """The decimal number as written, "14.7", taken as exact: the binary64
     value nearest it, with a radius covering the gap between the two. The gap
-    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5 (T0.6)."""
+    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5 (T0.6).
+
+    The same decimal is the same number however often it is written, "-9.8"
+    or "-9.80": it returns one quantity for it, so that two bodies given it
+    fall at one rate, their difference exactly zero (T0.17)."""
     significand, place = _parse_decimal(text)
-    value = float(text)
-    return Quantity(value, dimension, _representation_gap(value, significand, place))
+    while significand and significand % 10 == 0:
+        significand, place = significand // 10, place + 1
+    key = (significand, place if significand else 0, dimension)
+    if key not in _DECIMALS:
+        value = float(text)
+        _DECIMALS[key] = Quantity(value, dimension, _representation_gap(value, significand, place))
+    return _DECIMALS[key]
 
 
 def quoted(text, dimension):
