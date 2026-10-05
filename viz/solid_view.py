@@ -141,8 +141,10 @@ class SolidView(SpaceView):
         self._draw_scene(painter, projection, bounds, ink, detailed=True)
         painter.restore()
         self._draw_triad(painter, projection)
-        self._draw_titles(painter, ink, main)
-        self._draw_arrow_legend(painter, ink, main.right() - 8, 30)
+        below = self._draw_arrow_legend(
+            painter, ink, main.right() - 8, self.buttons.geometry().bottom() + 2
+        )
+        self._draw_titles(painter, ink, main, below)
         if self._side_width():
             self._draw_side_views(painter, bounds, ink)
         if not self._bodies:
@@ -323,34 +325,30 @@ class SolidView(SpaceView):
             painter.drawLine(origin, tip)
             painter.drawText(tip + QPointF(3 * dx - 3, 3 * dy + 4), AXIS_LABELS[axis][0])
 
-    def _draw_titles(self, painter, ink, main):
-        """The axes' names, the selected body's position and speed, the watched
-        planes, and the angles the view is turned to."""
-        width = main.width() - 8
-        self._backed_text(
-            painter,
-            QRectF(4, 4, width, 16),
-            "x (m) along, y (m) up, z (m) across: drawn orthographically",
-            ink,
-        )
+    def _draw_titles(self, painter, ink, main, below):
+        """The axes' names, the selected body's position and speed and the watched
+        planes, at the top left, or, where the buttons would cover them, from the
+        pixel row `below` (the arrow legend's foot) down; and the angles the view
+        is turned to."""
+        quiet = self._quiet(ink, 170)
+        lines = [("x (m) along, y (m) up, z (m) across: drawn orthographically", ink)]
         body = self._selected_body()
         if body is not None:
             x = values_of(body["x"])
-            self._backed_text(
-                painter,
-                QRectF(4, 20, width, 16),
-                f"{body['name']}: x = {number(x[0], 6)} m, y = {number(x[1], 6)} m, "
-                f"z = {number(x[2], 6)} m;  speed {number(body['v']['magnitude']['value'], 5)} m/s",
-                ink,
+            lines.append(
+                (
+                    f"{body['name']}: x = {number(x[0], 6)} m, y = {number(x[1], 6)} m, "
+                    f"z = {number(x[2], 6)} m;  "
+                    f"speed {number(body['v']['magnitude']['value'], 5)} m/s",
+                    ink,
+                )
             )
-        quiet = self._quiet(ink, 170)
-        for row, watch in enumerate(self._watches):
-            self._backed_text(
-                painter,
-                QRectF(4, 38 + 15 * row, width, 15),
-                f"dashed plane: {watch['label']}",
-                quiet,
-            )
+        lines += [(f"dashed plane: {watch['label']}", quiet) for watch in self._watches]
+        widest = max(painter.fontMetrics().horizontalAdvance(text) for text, _ in lines)
+        top = 4.0 if widest + 12 < self.buttons.x() else below + 4.0
+        for text, colour in lines:
+            self._backed_text(painter, QRectF(4, top, main.width() - 8, 16), text, colour)
+            top += 16
         self._backed_text(
             painter,
             QRectF(70, main.height() - 18, main.width() - 76, 16),

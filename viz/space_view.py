@@ -183,7 +183,8 @@ class SpaceView(QWidget):
                 self._draw_arrow(painter, point, offset, colour.darker(140), 1.8, dashed)
 
     def _draw_arrow_legend(self, painter, ink, right, top):
-        """The arrows' scales, at the top right: what an arrow ARROW long stands for."""
+        """The arrows' scales, at the top right: what an arrow ARROW long stands
+        for. Returns the pixel row just below the legend."""
         rows = []
         if self.show_velocity and self._speed_reference > 0.0:
             rows.append((False, f"{number(self._speed_reference, 4)} m/s"))
@@ -196,6 +197,7 @@ class SpaceView(QWidget):
             self._draw_arrow(painter, start, (ARROW, 0.0), ink, 1.4, dashed)
             painter.setPen(ink)
             painter.drawText(QPointF(right - wide, y + 4), text)
+        return top + 18 * len(rows)
 
     def _draw_disc(self, painter, point, body, ink, radius=BODY):
         painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 0.8))
