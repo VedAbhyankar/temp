@@ -11,9 +11,10 @@ kilogram to write it in, no mass to divide it by.
 
 This test asks Tier 1 for the push. It fails with Tier 1's vocabulary (a
 dimension with a mass in it cannot be made), and it is marked as an expected
-failure, strictly: the day a tier gives the engine mass and force (Tier 2:
-F = ma), it passes, the strict mark makes that a failure, and the mark must be
-removed deliberately.
+failure, strictly, for that reason alone: the record of what Tier 1 cannot do.
+Tier 2 answers it in its own vocabulary (F = ma). When the engine's dimensions
+gain a mass, this test fails another way (Tier 1's particle takes no push), and
+the strict mark makes that a failure to look at, the moment Tier 2 opens.
 """
 
 import pytest

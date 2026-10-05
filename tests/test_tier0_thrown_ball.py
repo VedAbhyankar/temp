@@ -13,9 +13,11 @@ how far it is from the thrower, and nothing moves it as one thing.
 
 This test asks Tier 0 for the ball as one object. It fails with Tier 0's
 vocabulary (a Particle1D refuses a position that is a pair of lengths), and it
-is marked as an expected failure, strictly: the day a tier gives a body a
-position of more than one number, Tier 1's Vector, it passes, the strict mark
-turns that into a failure, and the mark must be removed deliberately.
+is marked as an expected failure, strictly. Tier 0 is closed and Particle1D
+will never change, so it stays an expected failure: the record of what Tier 0
+cannot do. Tier 1 answers it in its own vocabulary, in
+tests/test_tier1_projectile.py; were this test ever to pass, or to fail in some
+other way, the strict mark would turn that into a failure to look at.
 """
 
 import math

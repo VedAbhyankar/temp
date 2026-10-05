@@ -191,7 +191,7 @@ Each is stated here with its reason, per the operating instructions.
 
 ## The trigger to leave
 
-`tests/test_tier0_thrown_ball.py` asks Tier 0 for a ball thrown at 20 m/s, 45° up, to land 40.8 m away (R = v²·sin 2θ / g). It is written in Tier 0's vocabulary and fails with it: a `Particle1D` refuses a position that is a pair of lengths. It is marked as an expected failure, strictly. The day a tier gives a body a position of more than one number, it passes, the strict mark turns that into a failure, and the mark must be removed deliberately. Two particles on one clock could carry the two motions side by side, one along the ground at a steady speed and one up and down: that is Galileo's independence of the axes, which Tier 0 can run. But then no one object is the ball, which is what Tier 1's `Vector` provides.
+`tests/test_tier0_thrown_ball.py` asks Tier 0 for a ball thrown at 20 m/s, 45° up, to land 40.8 m away (R = v²·sin 2θ / g). It is written in Tier 0's vocabulary and fails with it: a `Particle1D` refuses a position that is a pair of lengths. It is marked as an expected failure, strictly. Tier 0 is closed and `Particle1D` never changes, so the test stays an expected failure, the record of what Tier 0 cannot do, and Tier 1 answers it in its own vocabulary (`tests/test_tier1_projectile.py`). Were it ever to pass, or to fail another way, the strict mark would turn that into a failure to look at. Two particles on one clock could carry the two motions side by side, one along the ground at a steady speed and one up and down: that is Galileo's independence of the axes, which Tier 0 can run. But then no one object is the ball, which is what Tier 1's `Vector` provides.
 
 ## Literature
 
