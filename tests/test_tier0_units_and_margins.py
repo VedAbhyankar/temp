@@ -16,7 +16,10 @@ guessed at.
 A phenomenon counts as reproduced when its error range overlaps the
 reference's. Two physical quantities are never compared with ==. A figure quoted
 to three significant digits, like the spec's "2.02 s", stands for everything
-from 2.015 s to 2.025 s.
+from 2.015 s to 2.025 s. A decimal written as an exact value, like 14.7 m/s,
+cannot always be held exactly in binary; it enters with a range covering the
+gap, which is zero when the binary value is the decimal itself. A moment known
+only to lie between two others is a quantity too.
 
 These tests check each error range against exact rational arithmetic
 (fractions.Fraction), which only the tests use; the engine itself runs on
@@ -33,17 +36,19 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
     UNIT_ROUNDOFF,
     DimensionError,
     IndeterminateError,
     Quantity,
     agrees,
+    between,
+    decimal,
     quoted,
+    require,
     sqrt,
 )
-
-METRE_PER_SECOND = METRE / SECOND
-METRE_PER_SECOND_SQUARED = METRE / SECOND**2
 
 
 def encloses(quantity, exact):
@@ -221,7 +226,7 @@ def test_the_engine_runs_on_binary64_rounding_to_nearest():
     assert 1.0 + UNIT_ROUNDOFF == 1.0 and 1.0 + 2 * UNIT_ROUNDOFF > 1.0
 
 
-def test_three_thousand_uncertain_operations_hold_the_exact_answer_and_no_more_than_two_ulps_extra():
+def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ulps_extra():
     # Values across sixty orders of magnitude, half of them uncertain. For each
     # operation, every exact combination of the operands' range ends must lie in
     # the result's range, and the radius may exceed the exact spread by no more
@@ -236,14 +241,63 @@ def test_three_thousand_uncertain_operations_hold_the_exact_answer_and_no_more_t
     for _ in range(3000):
         (a, ra), (b, rb) = draw(), draw()
         x, y = Quantity(a, METRE, radius=ra), Quantity(b, METRE, radius=rb)
-        cases = [(x + y, lambda p, q: p + q), (x - y, lambda p, q: p - q), (x * y, lambda p, q: p * q)]
+        cases = [
+            (x + y, lambda p, q: p + q),
+            (x - y, lambda p, q: p - q),
+            (x * y, lambda p, q: p * q),
+        ]
         if abs(b) > rb:
             cases.append((x / y, lambda p, q: p / q))
         for result, exact in cases:
-            ends = [exact(p, q) for p in (Fraction(a) - Fraction(ra), Fraction(a) + Fraction(ra))
-                    for q in (Fraction(b) - Fraction(rb), Fraction(b) + Fraction(rb))]
+            ends = [
+                exact(p, q)
+                for p in (Fraction(a) - Fraction(ra), Fraction(a) + Fraction(ra))
+                for q in (Fraction(b) - Fraction(rb), Fraction(b) + Fraction(rb))
+            ]
             assert all(encloses(result, end) for end in ends)
             centre = exact(Fraction(a), Fraction(b))
             spread = max(abs(end - centre) for end in ends)
-            allowance = spread * (1 + Fraction(1, 2**40)) + 2 * Fraction(math.ulp(result.value)) + Fraction(2.0**-1070)
+            allowance = (
+                spread * (1 + Fraction(1, 2**40))
+                + 2 * Fraction(math.ulp(result.value))
+                + Fraction(2.0**-1070)
+            )
             assert Fraction(result.radius) <= allowance
+
+
+def test_a_decimal_enters_exactly_when_binary_can_hold_it_and_with_its_gap_when_not():
+    assert decimal("20", METRE).radius == 0.0
+    assert decimal("0.5", SECOND).radius == 0.0
+    assert decimal("-2.25e2", METRE).radius == 0.0
+    speed = decimal("14.7", METRE_PER_SECOND)
+    assert speed.dimension == METRE_PER_SECOND
+    assert encloses(speed, Fraction("14.7"))
+    assert 0.0 < speed.radius <= 0.5 * math.ulp(14.7)
+
+
+def test_14_7m_per_s_over_9_8m_per_s2_is_exactly_1_5s_as_decimals_and_not_quite_as_binary():
+    # Decimal 14.7 / 9.8 is 1.5 exactly; their nearest binary values are not in that ratio.
+    assert agrees(
+        decimal("14.7", METRE_PER_SECOND) / decimal("9.8", METRE_PER_SECOND_SQUARED), 1.5 * SECOND
+    )
+    assert not agrees((14.7 * METRE_PER_SECOND) / (9.8 * METRE_PER_SECOND_SQUARED), 1.5 * SECOND)
+
+
+def test_a_moment_known_only_to_lie_between_two_others():
+    window = between(2.02 * SECOND, 2.022 * SECOND)
+
+    assert window.dimension == SECOND
+    assert window.lower <= 2.02 and window.upper >= 2.022
+    assert window.radius < 0.001 + 1e-15
+    assert agrees(window, 2.0203 * SECOND)
+    assert not agrees(window, 2.03 * SECOND)
+    with pytest.raises(DimensionError):
+        between(2.02 * SECOND, 2.0 * METRE)
+
+
+def test_a_quantity_is_required_to_have_the_dimension_its_role_needs():
+    assert agrees(require(20.0 * METRE, METRE, "a height"), 20.0 * METRE)
+    with pytest.raises(DimensionError, match="a height"):
+        require(20.0 * SECOND, METRE, "a height")
+    with pytest.raises(TypeError, match="a height"):
+        require(20.0, METRE, "a height")

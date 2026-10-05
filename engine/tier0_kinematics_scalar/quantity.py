@@ -38,11 +38,17 @@ if not (
     and 2.0**53 + 1.0 == 2.0**53  # 53 significant bits
     and 2.0**52 + 1.0 > 2.0**52
 ):
-    raise ArithmeticError("the engine's error bounds need IEEE 754 binary64, rounding to nearest, ties to even")
+    raise ArithmeticError(
+        "the engine's error bounds need IEEE 754 binary64, rounding to nearest, ties to even"
+    )
 
-_GROWTH = 1.0 + 2.0**-50  # covers the relative rounding of a radius formula of up to seven operations
+_GROWTH = (
+    1.0 + 2.0**-50
+)  # covers the relative rounding of a radius formula of up to seven operations
 _SHRINK = 1.0 - 2.0**-50
-_TINY = 2.0**-1072  # covers the absolute rounding of a radius formula whose terms fall below the normal range
+_TINY = (
+    2.0**-1072
+)  # covers the absolute rounding of a radius formula whose terms fall below the normal range
 _SPLITTER = 134217729.0  # 2**27 + 1, Veltkamp's splitting constant for 53-bit significands
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
 
@@ -90,7 +96,11 @@ class Dimension:
         return NotImplemented
 
     def __rtruediv__(self, other):
-        return Quantity(other, Dimension(-self.length, -self.time)) if _is_number(other) else NotImplemented
+        return (
+            Quantity(other, Dimension(-self.length, -self.time))
+            if _is_number(other)
+            else NotImplemented
+        )
 
     def __pow__(self, exponent):
         if isinstance(exponent, bool) or not isinstance(exponent, int):
@@ -104,7 +114,10 @@ class Dimension:
         return Dimension(self.length // 2, self.time // 2)
 
     def __eq__(self, other):
-        return isinstance(other, Dimension) and (self.length, self.time) == (other.length, other.time)
+        return isinstance(other, Dimension) and (self.length, self.time) == (
+            other.length,
+            other.time,
+        )
 
     def __hash__(self):
         return hash((self.length, self.time))
@@ -129,6 +142,8 @@ def _power(symbol, exponent):
 DIMENSIONLESS = Dimension()
 METRE = Dimension(length=1)  # the SI unit of length, and the dimension it measures
 SECOND = Dimension(time=1)  # the SI unit of time, and the dimension it measures
+METRE_PER_SECOND = METRE / SECOND  # velocity
+METRE_PER_SECOND_SQUARED = METRE / SECOND**2  # acceleration
 
 
 # --- exact rounding errors and upward-rounded radii --------------------------------
@@ -351,7 +366,10 @@ class Quantity:
         return (self.value > other.value) - (self.value < other.value)
 
     def __eq__(self, other):
-        raise TypeError("physical quantities are never compared with ==: use agrees(), which counts their error ranges")
+        raise TypeError(
+            "physical quantities are never compared with ==: "
+            "use agrees(), which counts their error ranges"
+        )
 
     __ne__ = __eq__
     __hash__ = None
@@ -361,7 +379,9 @@ class Quantity:
 
     def __float__(self):
         if self.dimension != DIMENSIONLESS:
-            raise DimensionError(f"{self} is a quantity of dimension {self.dimension}, not a plain number")
+            raise DimensionError(
+                f"{self} is a quantity of dimension {self.dimension}, not a plain number"
+            )
         return self.value
 
     # text
@@ -387,7 +407,9 @@ def _set(quantity, value, dimension, radius):
 def _make(value, dimension, radius):
     """A result of arithmetic: checked for overflow, otherwise trusted."""
     if not (math.isfinite(value) and math.isfinite(radius)):
-        raise OverflowError("a result left the range of binary64: space and time hold no infinite values (A6)")
+        raise OverflowError(
+            "a result left the range of binary64: space and time hold no infinite values (A6)"
+        )
     quantity = object.__new__(Quantity)
     _set(quantity, value, dimension, radius)
     return quantity
@@ -404,6 +426,16 @@ def _coerce(other):
 def _same_dimension(a, b, verb):
     if a.dimension != b.dimension:
         raise DimensionError(f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}")
+
+
+def require(quantity, dimension, role):
+    """`quantity`, once it is checked to be a Quantity of `dimension`: the gate
+    every value passes on its way into a physical role ("a position x")."""
+    if not isinstance(quantity, Quantity):
+        raise TypeError(f"{role} must be a quantity in {dimension}, not {quantity!r}")
+    if quantity.dimension != dimension:
+        raise DimensionError(f"{role} must be in {dimension}, not {quantity.dimension}: {quantity}")
+    return quantity
 
 
 # --- functions of quantities ---------------------------------------------------------
@@ -434,15 +466,52 @@ def agrees(a, b):
     return difference.lower <= 0.0 <= difference.upper
 
 
+def between(a, b):
+    """A quantity known only to lie somewhere from a to b, either way round,
+    their own ranges included: a moment bracketed by two steps."""
+    _same_dimension(a, b, "span")
+    low, high = min(a.lower, b.lower), max(a.upper, b.upper)
+    middle = 0.5 * low + 0.5 * high
+    return _make(middle, a.dimension, _up(max(high - middle, middle - low)))
+
+
+def decimal(text, dimension):
+    """The decimal number as written, "14.7", taken as exact: the binary64
+    value nearest it, with a radius covering the gap between the two. The gap
+    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5."""
+    significand, place = _parse_decimal(text)
+    value = float(text)
+    return Quantity(value, dimension, _representation_gap(value, significand, place))
+
+
 def quoted(text, dimension):
     """A figure as written, "2.02", standing for every value within half a unit
     of its last digit (2.015 to 2.025), in units of `dimension`."""
+    significand, place = _parse_decimal(text)
+    value = float(text)
+    half_unit = math.nextafter(0.5 * 10.0**place, math.inf)
+    return Quantity(
+        value, dimension, _up(half_unit + _representation_gap(value, significand, place))
+    )
+
+
+def _parse_decimal(text):
+    """'-2.25e2' -> (-225, 0): an integer significand and the power of ten of
+    its last digit."""
     mantissa, _, exponent = text.strip().lower().partition("e")
+    sign = -1 if mantissa.startswith("-") else 1
     whole, _, decimals = mantissa.lstrip("+-").partition(".")
     if not (whole + decimals).isdigit() or (exponent and not exponent.lstrip("+-").isdigit()):
         raise ValueError(f"{text!r} is not a decimal figure")
-    last_place = (int(exponent) if exponent else 0) - len(decimals)
-    value = float(text)
-    # Half a unit of the last digit, rounded up, and the gap between the decimal and the binary64 value nearest it.
-    half_unit = math.nextafter(0.5 * 10.0**last_place, math.inf)
-    return Quantity(value, dimension, _up(half_unit + 0.5 * math.ulp(value)))
+    return sign * int(whole + decimals), (int(exponent) if exponent else 0) - len(decimals)
+
+
+def _representation_gap(value, significand, place):
+    """0 if binary64 `value` equals significand * 10**place exactly, else half
+    an ulp of `value`, which bounds the gap for a correctly rounded parse."""
+    numerator, denominator = value.as_integer_ratio()
+    if place >= 0:
+        exact = denominator == 1 and numerator == significand * 10**place
+    else:
+        exact = numerator * 10**-place == significand * denominator
+    return 0.0 if exact else 0.5 * math.ulp(value)

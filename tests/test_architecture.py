@@ -131,7 +131,9 @@ def test_no_tier_imports_a_later_tier():
         if own is None:
             continue
         later = sorted(name for name in imports_of(path) if (tier_of(name) or -1) > own)
-        assert not later, f"{path.relative_to(ROOT)} is tier {own} and imports a later tier: {later}"
+        assert (
+            not later
+        ), f"{path.relative_to(ROOT)} is tier {own} and imports a later tier: {later}"
 
 
 def test_the_engine_runs_on_the_math_module_alone():
@@ -151,7 +153,8 @@ def test_the_simulation_runs_on_the_standard_library_and_the_engine():
         outside = sorted(
             name
             for name in imports_of(path)
-            if top(name) not in sys.stdlib_module_names and top(name) not in {"engine", "simulation"}
+            if top(name) not in sys.stdlib_module_names
+            and top(name) not in {"engine", "simulation"}
         )
         assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
 
@@ -183,10 +186,14 @@ def test_no_tier_names_a_concept_from_a_later_tier():
     for path in python_files("engine"):
         own = tier_of(module_name(path))
         if own is not None:
-            assert not leaks(path, own), f"{path.relative_to(ROOT)} (tier {own}) names {leaks(path, own)}"
+            assert not leaks(
+                path, own
+            ), f"{path.relative_to(ROOT)} (tier {own}) names {leaks(path, own)}"
 
 
 def test_the_simulation_names_no_concept_beyond_the_engine_it_runs():
     allowed = highest_engine_tier()
     for path in python_files("simulation"):
-        assert not leaks(path, allowed), f"{path.relative_to(ROOT)} (engine up to tier {allowed}) names {leaks(path, allowed)}"
+        assert not leaks(
+            path, allowed
+        ), f"{path.relative_to(ROOT)} (engine up to tier {allowed}) names {leaks(path, allowed)}"
