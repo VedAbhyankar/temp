@@ -36,6 +36,7 @@ simulation/       the scene, its readings and its presets; the standard library 
 viz/              the sandbox and the lessons (PySide6); reads the simulation, never the engine
 tests/            a module per concern, scenario-named
 docs/tier_notes/  a note per tier
+docs/guide/       the correctness guide, built from template.html by tools/build_guide.py
 ```
 
 ## Running it
@@ -140,4 +141,14 @@ ball = scene.add_object("Ball", x=Vector2(0.0 * METRE, 0.0 * METRE),
 scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))   # y = 0, the landing
 scene.run()
 print(readings.event_rows(scene)[0])   # noticed 2.888 s; window 2.886 to 2.889 s; calculator 2.886150 s
+```
+
+## The correctness guide
+
+`docs/guide/correctness.html` is one page on how the engine keeps every number's dimension and proves every error range: the code itself, each derivation, the engine's own results, every assumption, and live instruments that run a port of the arithmetic (`docs/guide/quantity.js`) in the browser. The page is built, never edited by hand: it is made from `docs/guide/template.html`, with code cut from the sources at their line numbers and examples run by the engine as it is built.
+
+```
+python3 tools/build_guide.py           # rebuild the page after a change to the engine, the template or the scripts
+python3 tools/build_guide.py --check   # exit 1 if the page on disk is stale
+python3 -m pytest tests/test_guide.py  # the page is current, its code is the sources', the port matches bit for bit (needs Deno)
 ```
