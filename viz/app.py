@@ -99,10 +99,10 @@ class SandboxWindow(QMainWindow):
         self.compare_panel = ComparePanel(self)
         self.assumptions_panel = AssumptionsPanel(readings.assumptions_held())
         self.time_bar = TimeBar(self)
-        toolbar = QToolBar("Time")
-        toolbar.setMovable(False)
-        toolbar.addWidget(self.time_bar)
-        self.addToolBar(toolbar)
+        self.time_toolbar = QToolBar("Time")
+        self.time_toolbar.setMovable(False)
+        self.time_toolbar.addWidget(self.time_bar)
+        self.addToolBar(self.time_toolbar)
 
         self.docks = {}
         self._build_docks()
@@ -132,11 +132,7 @@ class SandboxWindow(QMainWindow):
             ("Events", self.events_panel, right),
             ("Readings", self.readings_panel, bottom),
         ):
-            dock = QDockWidget(title, self)
-            dock.setObjectName(title)
-            dock.setWidget(widget)
-            self.addDockWidget(area, dock)
-            self.docks[title] = dock
+            self._add_dock(title, widget, area)
         self.tabifyDockWidget(self.docks["Inspector"], self.docks["Watches"])
         for title in ("Presets", "Compare", "Assumptions"):
             self.tabifyDockWidget(self.docks["Explainer"], self.docks[title])
@@ -146,6 +142,15 @@ class SandboxWindow(QMainWindow):
         self.resizeDocks(
             [self.docks["Objects"], self.docks["Explainer"]], [330, 420], Qt.Orientation.Horizontal
         )
+
+    def _add_dock(self, title, widget, area):
+        """Dock `widget` under `title`; the Panels menu lists every dock added."""
+        dock = QDockWidget(title, self)
+        dock.setObjectName(title)
+        dock.setWidget(widget)
+        self.addDockWidget(area, dock)
+        self.docks[title] = dock
+        return dock
 
     def _build_menus(self):
         def action(menu, text, slot, shortcut=None, checkable=False, checked=False):

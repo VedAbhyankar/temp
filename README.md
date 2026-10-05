@@ -22,7 +22,7 @@ simulation/       the scene, its readings and its presets; the standard library 
     inputs.py        typed text as quantities
     presets/         fourteen Tier 0 scenes, each with an explainer
     assumptions.py   the simulation's assumptions
-viz/              the sandbox (PySide6); reads the simulation, never the engine
+viz/              the sandbox and the lessons (PySide6); reads the simulation, never the engine
 tests/            a module per concern, scenario-named
 docs/tier_notes/  a note per tier
 ```
@@ -46,6 +46,15 @@ python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (
 
 The preset keys are BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP.
 
+### Lessons
+
+```
+python3 -m viz.lessons                     # each tier's notes beside a live scene
+python3 -m viz.lessons --lesson 0 --preset CHASE --run --screenshot lessons.png   # render and exit
+```
+
+On the left, each tier's lesson (its notes, `docs/tier_notes/tier<N>.md`) with the tier's presets beneath it; in the middle, the lesson's text, where a preset's name is a link that loads it; on the right, the scene, which plays, steps and runs to its stop exactly as in the sandbox. Only a lesson's presets are offered: to change a scene, Open in the sandbox starts the sandbox on it.
+
 ## The sandbox
 
 - **The track** is the line the bodies move along, drawn upright or across (View menu). Wheel to zoom, drag to pan, double-click to fit, click a body to select it. A body is a disc, with a bar for its error range when the bar is wider than a pixel. A dotted ring marks the calculator's position for it, dashed lines mark watched places, and faint dots are strobe marks (View > Strobe interval).
@@ -66,6 +75,7 @@ python3 -m pytest tests/test_tier0_assumptions.py          # every engine assump
 python3 -m pytest tests/test_simulation_scene.py tests/test_simulation_readings.py \
                   tests/test_simulation_inputs.py tests/test_simulation_presets.py
 python3 -m pytest tests/test_viz_sandbox.py                # the sandbox, offscreen
+python3 -m pytest tests/test_lessons.py                    # the lessons, offscreen
 python3 -m pytest tests/test_architecture.py               # layers, tiers, later concepts kept out
 python3 -m pytest tests/test_tier0_thrown_ball.py -rx      # the trigger to leave: an expected failure
 python3 -m pytest tests/test_tier0_ball_drop.py --log-cli-level=INFO   # the logged dt measurements

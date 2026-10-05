@@ -1,6 +1,6 @@
 # Tier 0: scalar kinematics (Galilean, 1D)
 
-Tier 0 is motion along one straight line: bodies with a position, a velocity and an acceleration, the acceleration given, never explained. It has three cornerstones, each a package. The mathematics is quantities that carry their units and a proven error range, and the closed-form calculator (`engine/tier0_kinematics_scalar/quantity.py`, `closed_form.py`). The physics is `Particle1D`, stepped by forward Euler, which declares its own error (`particle.py`). The simulation is a scene of bodies on one clock, its events proven and validated, fourteen presets and a sandbox (`simulation/`, `viz/`). Everything below is checked by `pytest`; this file is checked by `tests/test_tier0_notes.py`.
+Tier 0 is motion along one straight line: bodies with a position, a velocity and an acceleration, the acceleration given, never explained. It has three cornerstones, each a package. The mathematics is quantities that carry their units and a proven error range, and the closed-form calculator (`engine/tier0_kinematics_scalar/quantity.py`, `closed_form.py`). The physics is `Particle1D`, stepped by forward Euler, which declares its own error (`particle.py`). The simulation is a scene of bodies on one clock, its events proven and validated, fourteen presets, a sandbox and the lessons (`simulation/`, `viz/`). Everything below is checked by `pytest`; this file is checked by `tests/test_tier0_notes.py`.
 
 ## Scope
 
@@ -73,20 +73,20 @@ Three layers run in one direction: `engine/` (mathematics and physics) → `simu
 
 **The presets** (`simulation/presets/`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
 
-1. Ball dropped from 20 m: the spec's first scenario
-2. Car accelerating from rest: the spec's second
-3. Halving the time step: the spec's third
-4. Heights as the squares of the times
-5. Distances as the odd numbers
-6. Ball thrown straight up
-7. Ball thrown up from a ledge
-8. Car braking to a stop
-9. Cruising at constant velocity
-10. Police car and speeder
-11. Two trains closing head-on
-12. A dropped ball and a thrown ball meet
-13. Rocket: burn, then coast
-14. Accelerate, cruise, brake
+1. [Ball dropped from 20 m](preset:BALL_DROP): the spec's first scenario
+2. [Car accelerating from rest](preset:CAR_FROM_REST): the spec's second
+3. [Halving the time step](preset:HALVING_THE_STEP): the spec's third
+4. [Heights as the squares of the times](preset:TIMES_SQUARED)
+5. [Distances as the odd numbers](preset:ODD_NUMBERS)
+6. [Ball thrown straight up](preset:THROWN_UP)
+7. [Ball thrown up from a ledge](preset:LEDGE_THROW)
+8. [Car braking to a stop](preset:BRAKING_CAR)
+9. [Cruising at constant velocity](preset:CRUISING)
+10. [Police car and speeder](preset:CHASE)
+11. [Two trains closing head-on](preset:HEAD_ON)
+12. [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
+13. [Rocket: burn, then coast](preset:ROCKET)
+14. [Accelerate, cruise, brake](preset:TRIP)
 
 Between them they use every kind of watch, several bodies, scheduled changes and a stop at a time (`tests/test_simulation_presets.py`).
 
@@ -98,6 +98,8 @@ Between them they use every kind of watch, several bodies, scheduled changes and
 - a time bar: step, play at any speed, run to the stop.
 
 Built by hand in the sandbox, the dropped ball lands exactly as the preset's does (`tests/test_viz_sandbox.py`).
+
+**The lessons** (`python3 -m viz.lessons`) set each tier's notes, this file for Tier 0, beside a live scene. The contents list each tier's lesson with the tier's presets beneath it, and each preset named above is a link that loads it. The scene is the sandbox's own window, its track, graphs, time bar, Explainer, Events, Compare and Readings; the panels that build a scene by hand stay in the sandbox, which the lessons open on the scene shown. Every preset is linked from its own tier's notes (`tests/test_lessons.py`).
 
 ## Assumptions
 
@@ -173,7 +175,7 @@ Cost on this machine: a particle step about 11 µs, a calculator evaluation abou
 - Events that trigger events. Acceleration changes are scheduled by time; a car that should stay stopped gets a scheduled change.
 - Non-SI units and conversions: no scenario states one yet.
 - The spec's TelemetryRegistry, which opens at Tier 1; Tier 0's three readings need none.
-- Scene files and a separate lessons app (UniverseBuilder has both): the presets and their explainers live in the sandbox.
+- Scene files (UniverseBuilder has them): a scene is a preset's code, or built by hand in the sandbox.
 
 ## Departures from the spec
 
