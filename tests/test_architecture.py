@@ -21,22 +21,26 @@ TIER_PACKAGE = re.compile(r"tier(\d+)_")
 # tier list and its growth table. A name is split into lower-case words, and a
 # word matching any pattern of a tier above the code's own is a leak.
 LATER_TIER_WORDS = {
-    1: r"vectors?|dot|cross|magnitude|normali[sz]e|relative",
+    1: r"vectors?|magnitude|relative",
     2: r"forces?|mass(es)?|weight|gravit\w*|newton\w*",
-    3: r"energ\w*|kinetic|potential",
+    3: r"dot|energ\w*|kinetic|potential",
     4: r"momentum|impulses?|collisions?|collid\w*|world|elastic|inelastic",
     5: r"verlet|symplectic|rk4|runge|kutta|kepler|orbit\w*",
-    6: r"torques?|rotat\w*|orientation|inertia|angular|quaternions?|rigid\w*|spin\w*",
+    6: r"cross|torques?|rotat\w*|orientation|inertia|angular|quaternions?|rigid\w*|spin\w*",
     7: r"restitution|contacts?|manifolds?|aabb|penetration",
     8: r"friction|constraints?|joints?|revolute|pendulum\w*",
     9: r"springs?|oscillat\w*|waves?|hooke|damp\w*|resonan\w*",
     10: r"lagrang\w*|hamilton\w*",
     11: r"charges?|coulomb|electr\w*|magnet\w*|lorentz",
     12: r"temperature|pressure|entropy|thermo\w*|ensembles?",
-    13: r"relativ\w*|minkowski|navier|stokes|fluids?",
+    13: r"relativi\w*|minkowski|navier|stokes|fluids?",  # relativity, not "relative" (Tier 1)
+    # Vector operations the spec holds back until a tier's own test needs them, tier not yet
+    # named: whichever tier adds one changes this line, visibly, in its own commit.
+    99: r"normali[sz]e\w*",
 }
-# Names that are a second or third axis outright: dimensionality enters at Tier 1.
-LATER_TIER_NAMES = {1: {"y", "z", "vy", "vz", "ay", "az"}}
+# Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
+# between two vectors waits, like normalize, for a tier to need it.
+LATER_TIER_NAMES = {1: {"y", "z", "vy", "vz", "ay", "az"}, 99: {"angle_between"}}
 
 
 def python_files(package):
