@@ -1,0 +1,214 @@
+"""Tier 1 - the mathematics of directions: vectors, and the angles that make them.
+
+A walk 3 m east and 4 m north ends 5 m from where it began. A displacement is a
+vector: one quantity per axis, every one a length. Vectors add and subtract axis
+by axis, and scale by a number or by a quantity: a velocity times a time is a
+displacement. A position cannot be added to a velocity, and a flat (two-axis)
+vector cannot be added to a solid (three-axis) one: the number of axes is
+stated, never assumed. A vector's length is the square root of the sum of its
+squared components, Pythagoras, and is never negative.
+
+Nothing more is built yet. A Vector has no dot product, no cross product, no
+normalize and no angle between two vectors: each waits for the tier whose
+scenario needs it, and this test fails the day one appears unasked.
+
+A launch is given as a speed and an angle: 20 m/s at 45 degrees is 14.142 m/s
+along and 14.142 m/s up. That needs sine and cosine, computed here from their
+series with a proven bound on what the series leaves out, so that sin 30 degrees
+is one half within its range, and sin^2 + cos^2 is one within its range, at
+every angle. Every result keeps its error range, as in Tier 0.
+"""
+
+import copy
+import math
+import random
+from decimal import Decimal, getcontext
+from fractions import Fraction
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    DimensionError,
+    Quantity,
+    decimal,
+    quoted,
+)
+from engine.tier1_vectors.angles import PI, cos, degrees, polar, sin, spherical
+from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3, agrees
+
+PI_50 = Fraction("3.14159265358979323846264338327950288419716939937510")
+
+
+def m(*values):
+    return Vector(*(value * METRE for value in values))
+
+
+def holds(quantity, exact):
+    return abs(Fraction(quantity.value) - exact) <= Fraction(quantity.radius)
+
+
+def test_a_walk_3m_east_and_4m_north_ends_5m_away():
+    walk = Vector2(3.0 * METRE, 4.0 * METRE)
+
+    assert walk.axes == 2 and walk.dimension == METRE
+    assert agrees(walk.magnitude(), 5.0 * METRE)
+    assert walk.magnitude().radius == 0.0  # 9 + 16 = 25, and its root, are exact
+    assert agrees(m(1, 2, 2).magnitude(), 3.0 * METRE)
+
+
+def test_vectors_add_subtract_and_scale_axis_by_axis():
+    assert agrees(m(1, 2) + m(3, 4), m(4, 6))
+    assert agrees(m(1, 2) - m(3, 5), m(-2, -3))
+    assert agrees(-m(1, -2), m(-1, 2))
+    assert agrees(m(1, 2) * 2.0, m(2, 4)) and agrees(2.0 * m(1, 2), m(2, 4))
+    velocity = Vector2(3.0 * METRE_PER_SECOND, -4.0 * METRE_PER_SECOND)
+    displacement = velocity * (2.0 * SECOND)
+    assert displacement.dimension == METRE and agrees(displacement, m(6, -8))
+    assert agrees(displacement[1], -8.0 * METRE) and len(displacement) == 2
+
+
+def test_a_position_cannot_be_added_to_a_velocity():
+    with pytest.raises(DimensionError):
+        m(1, 2) + Vector2(1.0 * METRE_PER_SECOND, 2.0 * METRE_PER_SECOND)
+
+
+def test_a_vector_holds_one_kind_of_quantity():
+    with pytest.raises(DimensionError):
+        Vector(1.0 * METRE, 2.0 * SECOND)
+    with pytest.raises(TypeError):
+        Vector(1.0 * METRE, 2.0)
+    with pytest.raises(ValueError):
+        Vector()
+
+
+def test_a_flat_vector_and_a_solid_one_cannot_be_combined():
+    with pytest.raises(AxisCountError):
+        m(1, 2) + m(1, 2, 3)
+    with pytest.raises(AxisCountError):
+        agrees(m(1, 2), m(1, 2, 0))
+
+
+@pytest.mark.parametrize("name", ["dot", "cross", "normalize", "angle_between"])
+def test_a_vector_has_no_dot_cross_normalize_or_angle_yet(name):
+    # Each enters with the tier whose scenario needs it (dot: work at Tier 3; cross:
+    # torque at Tier 6), as a deliberate, visible change.
+    with pytest.raises(AttributeError):
+        getattr(m(1, 2), name)
+    with pytest.raises(AttributeError):
+        getattr(Vector3(1.0 * METRE, 2.0 * METRE, 3.0 * METRE), name)
+
+
+def test_vectors_are_never_compared_with_equals_and_never_change():
+    walk = m(3, 4)
+    with pytest.raises(TypeError):
+        _ = walk == m(3, 4)
+    with pytest.raises(TypeError):
+        bool(walk)
+    with pytest.raises(AttributeError):
+        walk.components = ()
+    assert copy.deepcopy(walk) is walk
+
+
+def test_a_length_holds_the_exact_length_of_five_hundred_vectors():
+    rng = random.Random(1687)  # the Principia's year
+    for _ in range(500):
+        axes = rng.choice([2, 3])
+        values = [rng.uniform(-1e3, 1e3) for _ in range(axes)]
+        length = m(*values).magnitude()
+        exact_square = sum(Fraction(value) ** 2 for value in values)
+        low = max(Fraction(length.value) - Fraction(length.radius), Fraction(0))
+        assert low**2 <= exact_square <= (Fraction(length.value) + Fraction(length.radius)) ** 2
+        assert length.lower >= 0.0 or length.value - length.radius < 0.0
+
+
+def test_an_uncertain_vector_keeps_every_corner_of_its_box_inside_its_length():
+    box = Vector(Quantity(3.0, METRE, radius=0.1), Quantity(4.0, METRE, radius=0.2))
+    length = box.magnitude()
+    for dx in (-0.1, 0.1):
+        for dy in (-0.2, 0.2):
+            corner = (Fraction(3.0) + Fraction(dx)) ** 2 + (Fraction(4.0) + Fraction(dy)) ** 2
+            assert (Fraction(length.value) - Fraction(length.radius)) ** 2 <= corner
+            assert corner <= (Fraction(length.value) + Fraction(length.radius)) ** 2
+
+
+def test_pi_lies_within_its_range():
+    assert PI.dimension == DIMENSIONLESS
+    assert holds(PI, PI_50) and PI.radius <= 2.0**-51
+
+
+@pytest.mark.parametrize(
+    "angle, sine, cosine",
+    [
+        ("0", "0", "1"),
+        ("30", "0.5", None),
+        ("60", None, "0.5"),
+        ("90", "1", "0"),
+        ("180", "0", "-1"),
+    ],
+)
+def test_sines_and_cosines_of_the_textbook_angles_hold_their_exact_values(angle, sine, cosine):
+    turn = degrees(decimal(angle, DIMENSIONLESS))
+    if sine is not None:
+        assert holds(sin(turn), Fraction(sine))
+    if cosine is not None:
+        assert holds(cos(turn), Fraction(cosine))
+
+
+def _exact_sin_cos(x):
+    """sin and cos of the rational x by their series, to 40 digits, in Decimal."""
+    getcontext().prec = 60
+    x = Decimal(x.numerator) / Decimal(x.denominator)
+    s, c, term_s, term_c = Decimal(0), Decimal(0), x, Decimal(1)
+    for k in range(80):
+        s, c = s + term_s, c + term_c
+        term_s = -term_s * x * x / ((2 * k + 2) * (2 * k + 3))
+        term_c = -term_c * x * x / ((2 * k + 1) * (2 * k + 2))
+    return Fraction(s), Fraction(c)
+
+
+def test_sine_and_cosine_hold_their_exact_values_at_two_hundred_angles():
+    rng = random.Random(1638)
+    for _ in range(200):
+        x = rng.uniform(-6.5, 6.5)
+        exact_sin, exact_cos = _exact_sin_cos(Fraction(x))
+        angle = Quantity(x)
+        assert holds(sin(angle), exact_sin) and holds(cos(angle), exact_cos)
+        # Summed without reducing the angle first, the series' largest term, about
+        # e^|x|, sets the rounding left in the range: a few ulps of it, no more.
+        assert max(sin(angle).radius, cos(angle).radius) <= 16 * math.ulp(math.exp(abs(x)))
+        assert agrees(sin(angle) * sin(angle) + cos(angle) * cos(angle), Quantity(1.0))
+
+
+def test_an_angle_must_be_a_plain_number_and_not_too_large():
+    with pytest.raises(DimensionError):
+        sin(2.0 * METRE)
+    with pytest.raises(ValueError):
+        cos(Quantity(100.0))
+
+
+def test_20m_per_s_at_45_degrees_is_14_142m_per_s_along_and_up():
+    launch = polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS)))
+
+    assert launch.axes == 2 and launch.dimension == METRE_PER_SECOND
+    assert agrees(launch[0], quoted("14.142136", METRE_PER_SECOND))
+    assert agrees(launch[0], launch[1])
+    assert agrees(launch.magnitude(), 20.0 * METRE_PER_SECOND)
+
+
+def test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis():
+    # y is up; azimuth turns from the x axis toward the z axis.
+    kick = spherical(
+        decimal("20", METRE_PER_SECOND),
+        degrees(decimal("30", DIMENSIONLESS)),
+        degrees(decimal("90", DIMENSIONLESS)),
+    )
+
+    assert kick.axes == 3
+    assert agrees(kick[0], 0.0 * METRE_PER_SECOND)
+    assert agrees(kick[1], 10.0 * METRE_PER_SECOND)
+    assert agrees(kick[2], quoted("17.320508", METRE_PER_SECOND))
+    assert agrees(kick.magnitude(), 20.0 * METRE_PER_SECOND)

@@ -1,0 +1,168 @@
+"""Vector: one quantity per axis, all of one dimension.
+
+The first thing in the engine with a direction. A Vector states its number of
+axes (A2): two for a flat scene, three for a solid one, and vectors with
+different numbers of axes never combine (AxisCountError). Its components are
+quantities of one dimension (T1.1): a position's are all lengths. Vectors add,
+subtract and scale axis by axis, and every result is again a vector (A1). A
+vector's length is the square root of the sum of its squared components,
+Pythagoras, the Euclidean metric (A3).
+
+Nothing more exists yet (T1.3): no dot product (Tier 3, work), no cross product
+(Tier 6, torque), no normalize, no angle between two vectors. Like a Quantity, a
+Vector never changes once made and is never compared with ==; agrees() asks
+whether two vectors' error boxes overlap, axis by axis (T1.8).
+"""
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DimensionError,
+    Quantity,
+    agrees as quantities_agree,
+    between,
+    sqrt,
+)
+
+
+class AxisCountError(ValueError):
+    """Vectors with different numbers of axes were combined (A2)."""
+
+
+class Vector:
+    """One quantity per axis, every one of one dimension (T1.1). Immutable
+    (T1.8); no products of vectors yet (T1.3)."""
+
+    __slots__ = ("components",)
+
+    def __init__(self, *components):
+        if not components:
+            raise ValueError("a vector has at least one axis")
+        for component in components:
+            if not isinstance(component, Quantity):
+                raise TypeError(f"a vector's components are quantities, not {component!r}")
+        dimension = components[0].dimension
+        for component in components[1:]:
+            if component.dimension != dimension:  # T1.1
+                raise DimensionError(f"a vector's components share one dimension: {components}")
+        object.__setattr__(self, "components", tuple(components))
+
+    def __setattr__(self, name, value):
+        raise AttributeError("a Vector cannot be changed once made")  # T1.8
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __reduce__(self):
+        return Vector, self.components
+
+    @property
+    def axes(self):
+        """How many axes the vector has: the dimension N of its space (A2)."""
+        return len(self.components)
+
+    @property
+    def dimension(self):
+        return self.components[0].dimension
+
+    def __len__(self):
+        return len(self.components)
+
+    def __getitem__(self, axis):
+        return self.components[axis]
+
+    def __iter__(self):
+        return iter(self.components)
+
+    def _match(self, other, verb):
+        """A2: only vectors with as many axes combine; T1.1: of one dimension."""
+        if not isinstance(other, Vector):
+            raise TypeError(f"cannot {verb} a vector and {other!r}")
+        if other.axes != self.axes:
+            raise AxisCountError(
+                f"cannot {verb} a {self.axes}-axis vector and a {other.axes}-axis one"
+            )
+        if other.dimension != self.dimension:
+            raise DimensionError(
+                f"cannot {verb} {self} and {other}: {self.dimension} is not {other.dimension}"
+            )
+
+    def __add__(self, other):
+        """A1: the sum of two vectors of a kind is a vector of that kind."""
+        self._match(other, "add")
+        return Vector(*(a + b for a, b in zip(self.components, other.components)))
+
+    def __sub__(self, other):
+        self._match(other, "subtract")
+        return Vector(*(a - b for a, b in zip(self.components, other.components)))
+
+    def __neg__(self):
+        return Vector(*(-a for a in self.components))
+
+    def __mul__(self, scale):
+        """A1: a vector times a number or a quantity, axis by axis. A product of
+        two vectors does not exist yet (T1.3)."""
+        if isinstance(scale, Vector):
+            raise TypeError("no product of two vectors exists at Tier 1 (T1.3)")
+        return Vector(*(a * scale for a in self.components))
+
+    __rmul__ = __mul__
+
+    def magnitude(self):
+        """The vector's length, √(Σ component²), Pythagoras: the Euclidean metric
+        (A3). The sum of squares is never negative, so where rounding lets its
+        range reach below zero the range is cut at zero."""
+        total = self.components[0] * self.components[0]
+        for component in self.components[1:]:
+            total = total + component * component
+        if total.lower >= 0.0:
+            return sqrt(total)
+        largest = sqrt(Quantity(total.upper, total.dimension))
+        return between(0.0 * largest.dimension, Quantity(largest.upper, largest.dimension))
+
+    def widened_by(self, bounds):
+        """The same vector with each component's range grown by the matching
+        component of `bounds`: how a method declares its error axis by axis."""
+        self._match(bounds, "widen")
+        return Vector(*(a.widened_by(b) for a, b in zip(self.components, bounds.components)))
+
+    def __eq__(self, other):  # T1.8
+        raise TypeError("vectors are never compared with ==: use agrees(), axis by axis")
+
+    __ne__ = __eq__
+    __hash__ = None
+
+    def __bool__(self):
+        raise TypeError("a vector has no truth value")
+
+    def __repr__(self):
+        return f"Vector({', '.join(repr(c) for c in self.components)})"
+
+    def __str__(self):
+        return self.__format__("")
+
+    def __format__(self, spec):
+        parts = ", ".join(format(c.value, spec or "g") for c in self.components)
+        widest = max(c.radius for c in self.components)
+        spread = f" ± {widest:.2g}" if widest else ""
+        return f"({parts}){spread} {self.dimension}"
+
+
+def Vector2(x, y):
+    """A two-axis vector: x along, y up."""
+    return Vector(x, y)
+
+
+def Vector3(x, y, z):
+    """A three-axis vector: x along, y up, z across."""
+    return Vector(x, y, z)
+
+
+def agrees(a, b):
+    """Whether two quantities' ranges overlap, or two vectors' boxes do: every
+    axis's range overlapping (T1.8)."""
+    if isinstance(a, Vector) or isinstance(b, Vector):
+        a._match(b, "compare") if isinstance(a, Vector) else b._match(a, "compare")
+        return all(quantities_agree(p, q) for p, q in zip(a.components, b.components))
+    return quantities_agree(a, b)
