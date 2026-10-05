@@ -18,7 +18,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     DimensionError,
     Quantity,
     agrees as quantities_agree,
-    between,
     sqrt,
 )
 
@@ -118,8 +117,10 @@ class Vector:
             total = total + component * component
         if total.lower >= 0.0:
             return sqrt(total)
-        largest = sqrt(Quantity(total.upper, total.dimension))
-        return between(0.0 * largest.dimension, Quantity(largest.upper, largest.dimension))
+        # [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's
+        # lower end is exactly zero and its upper end exactly U.
+        reach = sqrt(Quantity(total.upper, total.dimension)).upper
+        return Quantity(0.5 * reach, total.dimension.root(), 0.5 * reach)
 
     def widened_by(self, bounds):
         """The same vector with each component's range grown by the matching
