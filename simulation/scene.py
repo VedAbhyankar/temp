@@ -178,15 +178,18 @@ class Reading:
 
 class Trace:
     """Everything one body did, a sample at each step boundary since it entered
-    the scene or since Reset: time, x, v with their radii, and a."""
+    the scene or since Reset: time, x, v and a with their radii, and the index
+    of the calculator's phase in force. A body moved by hand mid-run gets a
+    second sample at the same moment, after the jump."""
 
-    __slots__ = ("time", "time_radius", "x", "x_radius", "v", "v_radius", "a", "a_radius")
+    __slots__ = ("time", "time_radius", "x", "x_radius", "v", "v_radius", "a", "a_radius", "phase")
 
     def __init__(self):
         for name in self.__slots__:
-            setattr(self, name, array("d"))
+            setattr(self, name, array("q" if name == "phase" else "d"))
 
-    def append(self, time, particle):
+    def append(self, time, particle, phase):
+        self.phase.append(phase)
         for values, radii, quantity in (
             (self.time, self.time_radius, time),
             (self.x, self.x_radius, particle.x),
@@ -299,7 +302,7 @@ class Scene:
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
         self._objects[object_id] = obj
         self._traces[object_id] = Trace()
-        self._traces[object_id].append(self._time, particle)
+        self._traces[object_id].append(self._time, particle, 0)
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
 
@@ -346,9 +349,10 @@ class Scene:
             obj.phases = [Phase(self._time, *obj.start)]
             trace = self._traces[object_id]
             trace.drop_last()
-            trace.append(self._time, obj.particle)
+            trace.append(self._time, obj.particle, 0)
         else:
             self._begin_phase(obj, **({name: value} if name in ("x", "v") else {}))
+            self._traces[object_id].append(self._time, obj.particle, len(obj.phases) - 1)
         self._refresh_watches(object_id, teleported=name in ("x", "v"))
         logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
 
@@ -397,7 +401,7 @@ class Scene:
                     obj.phases = [Phase(self._time, obj.particle.x, obj.particle.v, obj.particle.a)]
                     if obj.id in self._traces:  # the start's sample shows the acceleration in force
                         self._traces[obj.id].drop_last()
-                        self._traces[obj.id].append(self._time, obj.particle)
+                        self._traces[obj.id].append(self._time, obj.particle, 0)
                 else:
                     self._begin_phase(obj)
                 self._refresh_watches(change.object_id, teleported=False)
@@ -556,7 +560,7 @@ class Scene:
             obj.particle.x, obj.particle.v, obj.particle.a = obj.start
             obj.phases = [Phase(self._time, *obj.start)]
             self._traces[obj.id] = Trace()
-            self._traces[obj.id].append(self._time, obj.particle)
+            self._traces[obj.id].append(self._time, obj.particle, 0)
         self._apply_due_changes()
         for watch in self._watches:
             self._occurrences[watch], self._calculator_moments[watch] = [], []
@@ -580,7 +584,7 @@ class Scene:
         self._apply_due_changes()
         if not self._lookahead:
             for obj in self._objects.values():
-                self._traces[obj.id].append(self._time, obj.particle)
+                self._traces[obj.id].append(self._time, obj.particle, len(obj.phases) - 1)
             for occurrence in noticed:
                 self._finish(occurrence)
         self._stopped = self._stop_reached(before, noticed)
@@ -770,6 +774,24 @@ class Scene:
 
     def trace(self, object_id):
         return self._traces[object_id]
+
+    def recorded(self, object_id, index):
+        """The moment of a body's index-th sample, and the calculator phase then."""
+        trace = self._traces[object_id]
+        return Quantity(trace.time[index], SECOND, trace.time_radius[index]), trace.phase[index]
+
+    def calculator_state(self, object_id, time, phase=None):
+        """The calculator's (x, v) for a body at `time`: on the given phase, or on
+        the last phase begun at or before `time` (S0.11)."""
+        phases = self._objects[object_id].phases
+        if phase is None:
+            phase = max((i for i, p in enumerate(phases) if p.t0.value <= time.value), default=0)
+        return phases[phase].position(time), phases[phase].velocity(time)
+
+    def agrees_with_calculator(self, object_id):
+        """Whether the body's ranges overlap the calculator's now (S0.8)."""
+        reading = self.reading(object_id)
+        return agrees(reading.x, reading.calculator_x) and agrees(reading.v, reading.calculator_v)
 
     def copy(self):
         """An independent copy of the scene, records and all."""
