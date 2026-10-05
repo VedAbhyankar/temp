@@ -18,12 +18,12 @@ T0.10); and the calculator never moves a particle (T0.14).
 """
 
 import ast
-import importlib
 import inspect
 from fractions import Fraction
-from pathlib import Path
 
 import pytest
+
+from registry_checks import ROOT, missing_tests, uncited_enforcers
 
 from engine.tier0_kinematics_scalar import Particle1D
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS
@@ -35,23 +35,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 ENGINE_TIER0 = ROOT / "engine" / "tier0_kinematics_scalar"
-
-
-def resolve(dotted):
-    """The object a dotted name names: the longest importable module prefix,
-    then attributes."""
-    parts = dotted.split(".")
-    for cut in range(len(parts), 0, -1):
-        try:
-            found = importlib.import_module(".".join(parts[:cut]))
-        except ModuleNotFoundError:
-            continue
-        for attribute in parts[cut:]:
-            found = getattr(found, attribute)
-        return found
-    raise ModuleNotFoundError(dotted)
 
 
 def test_ids_are_unique_and_every_entry_says_something():
@@ -63,19 +47,11 @@ def test_ids_are_unique_and_every_entry_says_something():
 
 
 def test_every_assumption_names_code_that_exists_and_cites_it_back():
-    for assumption in ASSUMPTIONS:
-        for dotted in assumption.enforced_by:
-            source = inspect.getsource(resolve(dotted))
-            assert assumption.id in source, f"{dotted} enforces {assumption.id} without citing it"
+    assert uncited_enforcers(ASSUMPTIONS) == []
 
 
 def test_every_assumption_names_a_test_that_exists():
-    for assumption in ASSUMPTIONS:
-        for reference in assumption.checked_by:
-            path, _, name = reference.partition("::")
-            tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
-            defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
-            assert name in defined, f"{assumption.id} names a missing test {reference}"
+    assert missing_tests(ASSUMPTIONS) == []
 
 
 def test_the_spec_registry_entries_in_force_at_tier_0_are_all_here():

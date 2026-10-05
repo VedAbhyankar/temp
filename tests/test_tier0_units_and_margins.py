@@ -26,7 +26,9 @@ These tests check each error range against exact rational arithmetic
 floats and the math module.
 """
 
+import copy
 import math
+import pickle
 import random
 from fractions import Fraction
 
@@ -301,3 +303,13 @@ def test_a_quantity_is_required_to_have_the_dimension_its_role_needs():
         require(20.0 * SECOND, METRE, "a height")
     with pytest.raises(TypeError, match="a height"):
         require(20.0, METRE, "a height")
+
+
+def test_a_quantity_copies_as_itself_and_survives_pickling():
+    # T0.8: a quantity never changes, so a copy of one is the same quantity.
+    speed = decimal("14.7", METRE_PER_SECOND)
+    assert copy.copy(speed) is speed and copy.deepcopy(speed) is speed
+    assert copy.deepcopy(METRE_PER_SECOND) is METRE_PER_SECOND
+    restored = pickle.loads(pickle.dumps(speed))
+    assert (restored.value, restored.radius) == (speed.value, speed.radius)
+    assert restored.dimension == METRE_PER_SECOND

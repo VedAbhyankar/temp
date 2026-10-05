@@ -81,6 +81,15 @@ class Dimension:
     def __setattr__(self, name, value):
         raise AttributeError("a Dimension cannot be changed once made")
 
+    def __copy__(self):
+        return self  # it never changes, so a copy is itself
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __reduce__(self):
+        return Dimension, (self.length, self.time)
+
     def __mul__(self, other):
         if isinstance(other, Dimension):
             return Dimension(self.length + other.length, self.time + other.time)
@@ -232,6 +241,15 @@ class Quantity:
 
     def __setattr__(self, name, value):
         raise AttributeError("a Quantity cannot be changed once made")  # T0.8
+
+    def __copy__(self):
+        return self  # it never changes, so a copy is itself (T0.8)
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __reduce__(self):
+        return Quantity, (self.value, self.dimension, self.radius)
 
     # bounds
 
