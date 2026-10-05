@@ -3,6 +3,7 @@
 from pathlib import Path
 
 EXPLAINERS = Path(__file__).resolve().parent / "explainers"
+VIEWS = ("vertical", "horizontal", "plane", "solid")  # a line upright or level; 2 axes; 3
 
 
 class Preset:
@@ -14,8 +15,9 @@ class Preset:
     the calls the sandbox's controls make one at a time.
 
     Hints for the sandbox, which change nothing in the scene: focus, the body
-    the explainer follows; view, "vertical" or "horizontal", the way the line
-    is drawn; strobe, the time between strobe marks, or None; compare, step
+    the explainer follows; view, the way the scene is drawn: a line
+    "vertical" or "horizontal", two axes as a "plane", three as a "solid";
+    strobe, the time between strobe marks, or None; compare, step
     sizes to run the scene at side by side; tier, the tier it belongs to.
     """
 
@@ -35,8 +37,8 @@ class Preset:
     def __init__(
         self, key, name, description, build, *, focus, view, strobe=None, compare=(), tier=0
     ):
-        if view not in ("vertical", "horizontal"):
-            raise ValueError(f"a view is vertical or horizontal, not {view!r}")
+        if view not in VIEWS:
+            raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
         self.key, self.name, self.description, self.build = key, name, description, build
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
