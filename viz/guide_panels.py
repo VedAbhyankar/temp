@@ -106,6 +106,11 @@ class ExplainerPanel(QWidget):
         layout.addWidget(self.browser)
         self._preset, self._openings, self._marked = None, [], None
 
+    def clear(self, text="A scene built by hand has no walkthrough: its readings tell its story."):
+        """Show no preset's walkthrough: a scene built by hand has none."""
+        self.browser.setPlainText(text)
+        self._preset, self._openings, self._marked = None, [], None
+
     def show_preset(self, preset):
         self.browser.setMarkdown(
             f"## {preset.name}\n\n*{preset.description}*\n\n{preset.explainer}"

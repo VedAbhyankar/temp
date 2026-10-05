@@ -3,6 +3,13 @@ one of the Scene's own public calls, the calls a preset makes and code can
 make directly. After each call it reads the scene back through
 simulation.readings and refreshes every view and panel.
 
+The scene is drawn by the view its number of axes calls for: the track for a
+line (Tier 0), the plane for two axes and the solid view for three (Tier 1).
+The views swap whenever a scene is shown, made, or given its number of axes.
+In a scene of two or three axes every value is typed and read component by
+component, the graphs plot the component chosen above them, and the Readings
+dock also shows the motion of one body seen from another.
+
 An edit the scene refuses (text that is no number, a value of the wrong
 dimension, a moment already passed, a calculator that will not guess) changes
 nothing and is reported in the status bar. A step that breaks an error bound
@@ -18,19 +25,28 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
     QDockWidget,
     QFileDialog,
+    QHBoxLayout,
     QInputDialog,
+    QLabel,
     QMainWindow,
     QMessageBox,
     QSplitter,
+    QStackedWidget,
+    QTabWidget,
     QToolBar,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
 
 from simulation import inputs, presets, readings
+from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.formatting import figure_text, number
-from viz.graph_view import GraphView
+from viz.graph_view import GraphView, thinned
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
 from viz.panels import (
     AssumptionsPanel,
@@ -38,13 +54,24 @@ from viz.panels import (
     InspectorPanel,
     ObjectsPanel,
     ReadingsPanel,
+    RelativePanel,
     WatchesPanel,
 )
+from viz.plane_view import PlaneView
+from viz.solid_view import VIEWS as SOLID_VIEWS
+from viz.solid_view import SolidView
 from viz.track_view import TrackView
 
 logger = logging.getLogger(__name__)
 
-TITLE = "Physics engine sandbox: Tier 0, scalar kinematics"
+TITLES = {
+    1: "Physics engine sandbox: Tier 0, scalar kinematics",
+    2: "Physics engine sandbox: Tier 1, vector kinematics",
+    3: "Physics engine sandbox: Tier 1, vector kinematics",
+}
+TITLE = TITLES[1]
+SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
+FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 FRAME_MS = 16  # the play timer's interval
 STEPS_PER_FRAME = (
     4000  # the most steps one frame of play takes; faster asked, the clock falls behind
@@ -59,9 +86,12 @@ SETTERS = {
     "velocity": "set_velocity",
     "acceleration": "set_acceleration",
 }
+READINGS = {"position": "x", "velocity": "v", "acceleration": "a"}  # a Reading's names
 
 
 class SandboxWindow(QMainWindow):
+    builds_scenes = True  # whether the window offers a new, empty scene to build
+
     def __init__(self):
         super().__init__()
         self.scene = Scene()
@@ -71,9 +101,11 @@ class SandboxWindow(QMainWindow):
         self.strobe = None
         self.comparisons = []
         self.horizon = 1.0
+        self.preview_extents = {}
         self.last_message = ""
         self.last_error = ""
         self.last_error_at_step = False
+        self._component_axes = None
         self._debt = 0.0
         self._last_tick = None
         self._timer = QTimer(self)
@@ -81,18 +113,44 @@ class SandboxWindow(QMainWindow):
         self._timer.timeout.connect(self._tick)
 
         self.track = TrackView()
+        self.plane = PlaneView()
+        self.solid = SolidView()
+        self.views = QStackedWidget()
+        for view in (self.track, self.plane, self.solid):
+            self.views.addWidget(view)
+            view.object_clicked.connect(self.select)
         self.graphs = GraphView()
+        self.graph_component = QComboBox()
+        self.graph_component.setToolTip("The component the graphs plot against time")
+        self.graph_header = QWidget()
+        header = QHBoxLayout(self.graph_header)
+        header.setContentsMargins(6, 2, 6, 0)
+        header.addWidget(QLabel("Graphs of the component"))
+        header.addWidget(self.graph_component)
+        header.addStretch(1)
+        self.graph_header.hide()
+        graph_box = QWidget()
+        box = QVBoxLayout(graph_box)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(0)
+        box.addWidget(self.graph_header)
+        box.addWidget(self.graphs, 1)
         splitter = QSplitter(Qt.Orientation.Vertical)
-        splitter.addWidget(self.track)
-        splitter.addWidget(self.graphs)
+        splitter.addWidget(self.views)
+        splitter.addWidget(graph_box)
         splitter.setSizes([380, 520])
         self.setCentralWidget(splitter)
-        self.track.object_clicked.connect(self.select)
+        self.graph_component.currentIndexChanged.connect(lambda _: self.refresh())
 
         self.objects_panel = ObjectsPanel(self)
         self.inspector = InspectorPanel(self)
         self.watches_panel = WatchesPanel(self)
         self.readings_panel = ReadingsPanel()
+        self.relative_panel = RelativePanel(self)
+        self.readings_tabs = QTabWidget()
+        self.readings_tabs.addTab(self.readings_panel, "Bodies")
+        self.readings_tabs.addTab(self.relative_panel, "Relative motion")
+        self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
         self.explainer = ExplainerPanel()
         self.presets_panel = PresetsPanel(self, presets.ALL)
@@ -107,6 +165,8 @@ class SandboxWindow(QMainWindow):
         self.docks = {}
         self._build_docks()
         self._build_menus()
+        if self.builds_scenes:
+            self._build_scene_toolbar()
         self.statusBar().showMessage(
             "Load a preset from the Presets panel, or add a body and build a scene."
         )
@@ -130,7 +190,7 @@ class SandboxWindow(QMainWindow):
             ("Compare", self.compare_panel, right),
             ("Assumptions", self.assumptions_panel, right),
             ("Events", self.events_panel, right),
-            ("Readings", self.readings_panel, bottom),
+            ("Readings", self.readings_tabs, bottom),
         ):
             self._add_dock(title, widget, area)
         self.tabifyDockWidget(self.docks["Inspector"], self.docks["Watches"])
@@ -165,6 +225,11 @@ class SandboxWindow(QMainWindow):
 
         bar = self.menuBar()
         file_menu = bar.addMenu("File")
+        self.new_scene_menu = None
+        if self.builds_scenes:
+            self.new_scene_menu = file_menu.addMenu("New scene")
+            for axes, text in SCENE_KINDS:
+                action(self.new_scene_menu, text, lambda _=False, n=axes: self.new_scene(n))
         action(file_menu, "Export run as CSV...", self._export_dialog, "Ctrl+E")
         action(file_menu, "Quit", self.close, "Ctrl+Q")
         run_menu = bar.addMenu("Run")
@@ -178,14 +243,48 @@ class SandboxWindow(QMainWindow):
         )
         action(view_menu, "Calculator ring and curves", self._set_calculator, None, True, True)
         action(view_menu, "Error ranges", self._set_ranges, None, True, True)
+        action(view_menu, "Velocity arrows", self._set_velocity_arrows, None, True, True)
+        action(view_menu, "Acceleration arrows", self._set_acceleration_arrows, None, True, False)
         action(view_menu, "Slopes on the graphs", self._set_slopes, None, True, True)
         action(view_menu, "Strobe interval...", self._strobe_dialog)
-        action(view_menu, "Fit the track", self.track.fit, "F")
+        action(view_menu, "Fit the view", self.fit_view, "F")
+        solid_menu = view_menu.addMenu("Solid view")
+        for text, (azimuth, elevation) in SOLID_VIEWS:
+            action(
+                solid_menu,
+                f"Turn to: {text}",
+                lambda _=False, a=azimuth, e=elevation: self.solid.turn_to(a, e),
+            )
+        self.side_views_action = action(
+            solid_menu, "Side views", self.solid.set_side_views, None, True, True
+        )
+        self.solid.side_button.toggled.connect(self.side_views_action.setChecked)
         panels_menu = bar.addMenu("Panels")
         for dock in self.docks.values():
             panels_menu.addAction(dock.toggleViewAction())
         help_menu = bar.addMenu("Help")
         action(help_menu, "About Tier 0", self._about)
+        action(help_menu, "About Tier 1", self._about_tier1)
+
+    def _build_scene_toolbar(self):
+        """New scene, of 1, 2 or 3 axes; and the number of axes of the scene shown,
+        which an empty scene can change."""
+        self.scene_toolbar = QToolBar("Scene")
+        self.scene_toolbar.setMovable(False)
+        new_button = QToolButton()
+        new_button.setText("New scene")
+        new_button.setToolTip("Start an empty scene: a line, a plane or space")
+        new_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        new_button.setMenu(self.new_scene_menu)
+        self.axes_choice = QComboBox()
+        for axes, text in SCENE_KINDS:
+            self.axes_choice.addItem(text, axes)
+        self.axes_choice.activated.connect(
+            lambda index: self.set_axes(self.axes_choice.itemData(index))
+        )
+        self.scene_toolbar.addWidget(new_button)
+        self.scene_toolbar.addWidget(self.axes_choice)
+        self.insertToolBar(self.time_toolbar, self.scene_toolbar)
 
     # --- the one place every edit goes through ----------------------------------------
 
@@ -215,18 +314,77 @@ class SandboxWindow(QMainWindow):
         self.statusBar().showMessage(message)
         logger.warning(message)
 
+    # --- scenes -----------------------------------------------------------------------
+
+    def new_scene(self, axes=1):
+        """Start an empty scene of `axes` axes: a line, a plane or space."""
+        scene = Scene()
+        try:
+            scene.set_axes(axes)
+        except REFUSED as refusal:
+            self._fail(f"A new scene refused: {refusal}")
+            return False
+        self.open_scene(scene)
+        self._say(f"A new scene of {axes} {'axis' if axes == 1 else 'axes'}: add a body to it.")
+        return True
+
+    def set_axes(self, axes):
+        """Give the scene shown `axes` axes; a scene with bodies keeps its own."""
+        result = self._attempt("The number of axes", lambda: self.scene.set_axes(axes))
+        if result:
+            self.fit_view()
+            self.setWindowTitle(self._title())
+            self._say(f"The scene has {axes} {'axis' if axes == 1 else 'axes'}.")
+        return result
+
+    def open_scene(self, scene):
+        """Show `scene`, built in code by the Scene's own calls, in place of the
+        current one; it has no preset, so no walkthrough."""
+        self._show_scene(scene, None)
+        self.explainer.clear()
+        self.setWindowTitle(self._title())
+        self._preview()
+        self.refresh()
+        return True
+
+    def _show_scene(self, scene, preset):
+        """Replace the scene and forget everything shown of the last one."""
+        self.pause()
+        self.scene, self.preset = scene, preset
+        self.selected = None
+        self.strobe = None
+        self.comparisons = []
+        self.compare_panel.table.setRowCount(0)
+        self.preview_extents = {}
+        self._component_axes = None
+        for view in (self.plane, self.solid):
+            view.reset_scales()
+        self.fit_view()
+
+    def _title(self):
+        return TITLES[self.scene.axes]
+
+    def scene_view(self):
+        """The view drawing the scene now: the track, the plane or the solid view."""
+        return self.views.currentWidget()
+
+    def fit_view(self):
+        """Forget any zoom or pan of every view: show the whole scene again."""
+        for view in (self.track, self.plane, self.solid):
+            view.fit()
+
     # --- bodies -----------------------------------------------------------------------
 
     def add_object(self, name=None):
         name = name or f"Body {len(self.scene.objects()) + 1}"
 
         def add():
-            body = self.scene.add_object(
-                name,
-                x=inputs.entered("position", "0"),
-                v=inputs.entered("velocity", "0"),
-                a=inputs.entered("acceleration", "0"),
-            )
+            if self.scene.axes == 1:
+                x, v, a = (inputs.entered(role, "0") for role in READINGS)
+            else:
+                zero = ["0"] * self.scene.axes
+                x, v, a = (inputs.entered_vector(role, zero) for role in READINGS)
+            body = self.scene.add_object(name, x=x, v=v, a=a)
             self.selected = body.id
             return body.id
 
@@ -255,27 +413,62 @@ class SandboxWindow(QMainWindow):
         setter = getattr(self.scene, SETTERS[role])
         return self._attempt(f"The {role}", lambda: setter(object_id, inputs.entered(role, text)))
 
-    def schedule(self, object_id, when, acceleration):
+    def apply_component(self, object_id, role, axis, text):
+        """Type `text` into one component, on `axis`, of a body's position,
+        velocity or acceleration; its other components stay exactly as they are."""
+        setter = getattr(self.scene, SETTERS[role])
+
+        def edit():
+            now = getattr(self.scene.reading(object_id), READINGS[role])
+            setter(object_id, inputs.entered_component(role, now, axis, text))
+
+        return self._attempt(f"The {role}", edit)
+
+    def apply_vector(self, object_id, role, texts):
+        """Type every component of a body's position, velocity or acceleration."""
+        setter = getattr(self.scene, SETTERS[role])
         return self._attempt(
-            "Scheduling a change",
-            lambda: self.scene.schedule_acceleration(
-                object_id,
-                inputs.entered("time", when),
-                inputs.entered("acceleration", acceleration),
-            ),
+            f"The {role}", lambda: setter(object_id, inputs.entered_vector(role, texts))
         )
+
+    def apply_by_angles(self, object_id, role, length, angles):
+        """Type a body's velocity (or another vector) as its length and its
+        direction in degrees: one angle in two axes, an elevation and an
+        azimuth in three."""
+        setter = getattr(self.scene, SETTERS[role])
+        return self._attempt(
+            f"The {role}",
+            lambda: setter(object_id, inputs.entered_by_angles(role, length, angles)),
+        )
+
+    def schedule(self, object_id, when, acceleration):
+        """Schedule a change of acceleration: `acceleration` is the text typed on a
+        line, or a text per component in two or three axes."""
+
+        def change():
+            moment = inputs.entered("time", when)
+            if isinstance(acceleration, str):
+                becomes = inputs.entered("acceleration", acceleration)
+            else:
+                becomes = inputs.entered_vector("acceleration", acceleration)
+            return self.scene.schedule_acceleration(object_id, moment, becomes)
+
+        return self._attempt("Scheduling a change", change)
 
     def unschedule(self, change):
         return self._attempt("Removing a change", lambda: self.scene.unschedule(change))
 
     # --- watches and the stop ---------------------------------------------------------
 
-    def add_watch(self, kind, object_ids, text=""):
+    def add_watch(self, kind, object_ids, text="", axis=None):
+        """Ask when a body reaches a position or a velocity, or when two meet: on a
+        line with no axis, in two or three axes along `axis`."""
+
         def add():
             if kind == "meeting":
-                return self.scene.watch_meeting(*object_ids)
+                return self.scene.watch_meeting(*object_ids, axis=axis)
             ask = self.scene.watch_position if kind == "position" else self.scene.watch_velocity
-            return ask(object_ids[0], inputs.entered(kind, text))
+            return ask(object_ids[0], inputs.entered(kind, text), axis=axis)
 
         return self._attempt("Adding a watch", add)
 
@@ -396,23 +589,20 @@ class SandboxWindow(QMainWindow):
         """Replace the scene with a preset's, built by its own calls."""
         self.pause()
         preset = presets.find_preset(key)
-        self.scene = presets.load(preset)
-        self.preset = preset
+        self._show_scene(presets.load(preset), preset)
         focus = [body.id for body in self.scene.objects() if body.name == preset.focus]
         self.selected = focus[0] if focus else None
         self.strobe = None if preset.strobe is None else readings.figure(preset.strobe)["value"]
-        self.comparisons = []
-        self.compare_panel.table.setRowCount(0)
         self.compare_panel.sizes.setText(
             ", ".join(number(readings.figure(size)["value"], 10) for size in preset.compare)
         )
-        self.track.set_vertical(preset.view == "vertical")
-        self.vertical_action.setChecked(preset.view == "vertical")
-        self.track.fit()
+        if preset.view in ("vertical", "horizontal"):  # a line's; a plane or a solid has its own
+            self.track.set_vertical(preset.view == "vertical")
+            self.vertical_action.setChecked(preset.view == "vertical")
         self.explainer.show_preset(preset)
         self.presets_panel.select(key)
         self.docks["Explainer"].raise_()
-        self.setWindowTitle(f"{TITLE}: {preset.name}")
+        self.setWindowTitle(f"{self._title()}: {preset.name}")
         self._preview()
         self._say(f"Loaded {preset.name}.")
         self.refresh()
@@ -432,8 +622,11 @@ class SandboxWindow(QMainWindow):
         return self._attempt("Comparing step sizes", run)
 
     def _preview(self):
-        """How long the scene runs to its stop, for the graphs' time axis."""
+        """How long the scene runs to its stop, for the graphs' time axis; and, in
+        two or three axes, where each body goes on the way, so a fitted view
+        shows the whole run from its start."""
         self.horizon = 1.0
+        self.preview_extents = {}
         if self.scene.stop is None:
             return
         try:
@@ -442,6 +635,14 @@ class SandboxWindow(QMainWindow):
             logger.info("no preview of the run: %s", reason)
             return
         self.horizon = run["time"]["value"]
+        copy = run["scene"]
+        if copy.axes > 1:
+            for body in copy.objects():
+                trace = copy.trace(body.id)
+                self.preview_extents[body.id] = [
+                    (min(trace.column("x", axis)), max(trace.column("x", axis)))
+                    for axis in range(copy.axes)
+                ]
 
     # --- files and dialogs ------------------------------------------------------------
 
@@ -484,15 +685,42 @@ class SandboxWindow(QMainWindow):
             "come with the tiers that need them.",
         )
 
+    def _about_tier1(self):
+        QMessageBox.about(
+            self,
+            "Tier 1: vector kinematics",
+            "Bodies in a plane (x along, y up) or in space (z across), each with a position, a "
+            "velocity and an acceleration that are vectors: one quantity per axis, each with its "
+            "own error range. Each axis moves as Tier 0's line does, so a projectile is a "
+            "steady motion along x beside a fall along y. A watch names its axis: when does "
+            "the ball reach y = 0? The motion of one body seen from another is the difference "
+            "of their velocities.\n\nFile > New scene starts a line, a plane or space; the "
+            "Inspector types a velocity component by component, or as a speed and its angles. "
+            "No mass, no force, no collisions: a body falls through y = 0, since nothing stops "
+            "it there until Tier 7.",
+        )
+
     def _set_vertical(self, on):
         self.track.set_vertical(on)
 
     def _set_calculator(self, on):
-        self.track.show_calculator = self.graphs.show_calculator = on
+        self.graphs.show_calculator = on
+        for view in (self.track, self.plane, self.solid):
+            view.show_calculator = on
         self.refresh()
 
     def _set_ranges(self, on):
-        self.track.show_ranges = self.graphs.show_ranges = on
+        self.graphs.show_ranges = on
+        for view in (self.track, self.plane, self.solid):
+            view.show_ranges = on
+        self.refresh()
+
+    def _set_velocity_arrows(self, on):
+        self.plane.show_velocity = self.solid.show_velocity = on
+        self.refresh()
+
+    def _set_acceleration_arrows(self, on):
+        self.plane.show_acceleration = self.solid.show_acceleration = on
         self.refresh()
 
     def _set_slopes(self, on):
@@ -501,33 +729,69 @@ class SandboxWindow(QMainWindow):
 
     # --- reading the scene back -------------------------------------------------------
 
+    def _positions(self, trace):
+        """A trace's recorded positions: one column on a line, one per axis otherwise."""
+        return [trace.column("x", axis) for axis in range(self.scene.axes)]
+
     def _strobe_marks(self):
         if not self.strobe:
             return {}
         marks = {}
         step = readings.figure(self.scene.step_size)["value"]
+        line = self.scene.axes == 1
         for body in self.scene.objects():
             trace = self.scene.trace(body.id)
+            columns = self._positions(trace)
             found, k = [], 0
             while trace.time and k * self.strobe <= trace.time[-1] + 1e-9 and len(found) < 2000:
                 i = bisect_left(trace.time, k * self.strobe - 1e-9)
                 if i < len(trace.time) and abs(trace.time[i] - k * self.strobe) <= step / 2:
-                    found.append(trace.x[i])
+                    found.append(columns[0][i] if line else tuple(c[i] for c in columns))
                 k += 1
             marks[body.id] = found
         return marks
 
-    def _graph_data(self):
+    def _paths(self):
+        """Each body's recorded positions, (x, y[, z]), thinned for drawing."""
+        paths = {}
+        for body in self.scene.objects():
+            trace = self.scene.trace(body.id)
+            columns = self._positions(trace)
+            paths[body.id] = [tuple(c[i] for c in columns) for i in thinned(len(trace.time))]
+        return paths
+
+    def _calculator_samples(self):
+        """The calculator's (t, x, v) for each body, when its curves are shown."""
+        if not self.graphs.show_calculator:
+            return {}
+        return {
+            body.id: readings.calculator_samples(self.scene, body.id, CALCULATOR_SAMPLES)
+            for body in self.scene.objects()
+        }
+
+    @property
+    def graph_axis(self):
+        """The axis whose component the graphs plot: 0 on a line."""
+        if self.scene.axes == 1 or self.graph_component.currentData() is None:
+            return 0
+        return self.graph_component.currentData()
+
+    def _graph_data(self, samples):
+        axis, line = self.graph_axis, self.scene.axes == 1
         traces, calculator = {}, {}
         for body in self.scene.objects():
             trace = self.scene.trace(body.id)
             traces[body.id] = {
-                "name": body.name, "color": body.color, "time": trace.time, "x": trace.x,
-                "x_radius": trace.x_radius, "v": trace.v, "v_radius": trace.v_radius, "a": trace.a,
+                "name": body.name, "color": body.color, "time": trace.time,
+                "x": trace.column("x", axis), "x_radius": trace.radii("x", axis),
+                "v": trace.column("v", axis), "v_radius": trace.radii("v", axis),
+                "a": trace.column("a", axis),
             }  # fmt: skip
-            if self.graphs.show_calculator:
-                calculator[body.id] = readings.calculator_samples(
-                    self.scene, body.id, CALCULATOR_SAMPLES
+            if body.id in samples:
+                calculator[body.id] = (
+                    samples[body.id]
+                    if line
+                    else [(t, x[axis], v[axis]) for t, x, v in samples[body.id]]
                 )
         overlays = []
         if self.compare_panel.overlay.isChecked():
@@ -537,12 +801,52 @@ class SandboxWindow(QMainWindow):
                     {
                         "label": f"dt = {figure_text(run['step_size'])}",
                         "curves": {
-                            b.id: (copy.trace(b.id).time, copy.trace(b.id).x)
+                            b.id: (copy.trace(b.id).time, copy.trace(b.id).column("x", axis))
                             for b in copy.objects()
                         },
                     }
                 )
         return traces, calculator, overlays
+
+    def _show_views(self, axes):
+        """The view, the graphs' component and the panels a scene of `axes` axes calls for."""
+        view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        if self.views.currentWidget() is not view:
+            self.views.setCurrentWidget(view)
+        self.vertical_action.setEnabled(axes == 1)
+        if self._component_axes != axes:
+            self._component_axes = axes
+            self.graph_component.blockSignals(True)
+            self.graph_component.clear()
+            if axes > 1:
+                for axis, name in enumerate(AXIS_NAMES[:axes]):
+                    self.graph_component.addItem(name, axis)
+                self.graph_component.setCurrentIndex(FIRST_COMPONENT)
+            self.graph_component.blockSignals(False)
+            self.graph_header.setVisible(axes > 1)
+            self.readings_tabs.tabBar().setVisible(axes > 1)
+        if axes == 1 and self.readings_tabs.currentWidget() is not self.readings_panel:
+            self.readings_tabs.setCurrentWidget(
+                self.readings_panel
+            )  # a line has no relative motion
+        self.graphs.set_component(None if axes == 1 else AXIS_NAMES[self.graph_axis])
+        if self.builds_scenes:
+            self.axes_choice.setCurrentIndex(self.axes_choice.findData(axes))
+            self.axes_choice.setEnabled(not self.scene.objects())
+            self.axes_choice.setToolTip(
+                "The scene's number of axes"
+                if not self.scene.objects()
+                else "A scene with bodies keeps its number of axes: File > New scene starts anew"
+            )
+
+    def _show_relative(self, snapshot):
+        """The motion of the body chosen seen from the other, read by the simulation."""
+        self.relative_panel.set_bodies(snapshot["objects"], self.selected)
+        of, seen_from = self.relative_panel.pair()
+        seen = None
+        if snapshot["axes"] > 1 and None not in (of, seen_from) and of != seen_from:
+            seen = readings.relative(self.scene, of=of, seen_from=seen_from)
+        self.relative_panel.show_motion(seen, snapshot["axes"])
 
     def refresh(self):
         """Read the scene back and redraw everything."""
@@ -552,12 +856,28 @@ class SandboxWindow(QMainWindow):
         if self.selected not in ids:
             self.selected = ids[0] if ids else None
         now = snapshot["time"]["value"]
-        extents = {}
-        for body in self.scene.objects():
-            xs = self.scene.trace(body.id).x
-            extents[body.id] = (min(xs), max(xs))
-        self.track.show_state(snapshot, watch_rows, self._strobe_marks(), self.selected, extents)
-        traces, calculator, overlays = self._graph_data()
+        axes = snapshot["axes"]
+        self._show_views(axes)
+        samples = self._calculator_samples()
+        if axes == 1:
+            extents = {}
+            for body in self.scene.objects():
+                xs = self.scene.trace(body.id).x
+                extents[body.id] = (min(xs), max(xs))
+            self.track.show_state(
+                snapshot, watch_rows, self._strobe_marks(), self.selected, extents
+            )
+        else:
+            self.scene_view().show_state(
+                snapshot,
+                watch_rows,
+                self._paths(),
+                {object_id: [x for _, x, _ in found] for object_id, found in samples.items()},
+                self._strobe_marks(),
+                self.selected,
+                self.preview_extents,
+            )
+        traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(
             traces,
             calculator,
@@ -571,10 +891,14 @@ class SandboxWindow(QMainWindow):
         body = next((b for b in snapshot["objects"] if b["id"] == self.selected), None)
         at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
         self.inspector.refresh(
-            body, at_start, readings.schedule_rows(self.scene, self.selected) if body else []
+            body,
+            at_start,
+            readings.schedule_rows(self.scene, self.selected) if body else [],
+            axes,
         )
-        self.watches_panel.refresh(watch_rows, snapshot["objects"])
+        self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
+        self._show_relative(snapshot)
         self.events_panel.refresh(snapshot["events"])
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)

@@ -77,7 +77,11 @@ class LessonsWindow(SandboxWindow):
     are made by SandboxWindow but never docked, so never shown. Every control
     kept is the sandbox's own, making the same Scene calls; loading a preset is
     the sandbox's load_preset, which here also shows the preset's lesson and
-    marks its place in the contents."""
+    marks its place in the contents. A preset of two or three axes is drawn
+    in the plane or the solid view, as in the sandbox; File offers no new
+    scene, which is the sandbox's to build."""
+
+    builds_scenes = False
 
     def __init__(self):
         super().__init__()  # builds the docks with _build_docks below
@@ -123,7 +127,7 @@ class LessonsWindow(SandboxWindow):
             ("Explainer", self.explainer, right),
             ("Events", self.events_panel, right),
             ("Compare", self.compare_panel, right),
-            ("Readings", self.readings_panel, bottom),
+            ("Readings", self.readings_tabs, bottom),
         ):
             self._add_dock(title, widget, area)
         self.splitDockWidget(

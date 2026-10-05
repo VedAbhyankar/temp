@@ -1,7 +1,14 @@
 """Text for the figures the simulation reads out, and tick marks for axes.
-Presentation only: nothing here changes a value, it only writes it down."""
+Presentation only: nothing here changes a value, it only writes it down.
+
+A figure is a quantity's {"value", "radius", "unit"}; a vector's figure is
+{"unit", "axes", "components", "magnitude"}, each component a {"value",
+"radius"} in the one unit. Each is written component by component, every
+component with its own range."""
 
 import math
+
+from simulation.readings import AXIS_NAMES
 
 
 def number(value, digits=6):
@@ -13,22 +20,83 @@ def number(value, digits=6):
     return text.replace("e+0", "e").replace("e-0", "e-")
 
 
+def is_vector(figure):
+    """Whether a figure is a vector's: components, each with its range."""
+    return figure is not None and "components" in figure
+
+
+def _value_text(part, digits):
+    if part["radius"] == 0.0:
+        return number(part["value"], digits)
+    return f"{number(part['value'], digits)} ± {number(part['radius'], 2)}"
+
+
+def _unit_text(figure):
+    return "" if figure["unit"] == "1" else f" {figure['unit']}"
+
+
 def figure_text(figure, digits=6):
-    """'2.021 ± 0.001 s': a figure's value, its error range, its unit."""
+    """'2.021 ± 0.001 s': a figure's value, its error range, its unit. A
+    vector's: '(40.8 ± 1e-12, 0 ± 3e-13) m', each component with its range."""
     if figure is None:
         return "-"
-    unit = "" if figure["unit"] == "1" else f" {figure['unit']}"
-    if figure["radius"] == 0.0:
-        return f"{number(figure['value'], digits)}{unit}"
-    return f"{number(figure['value'], digits)} ± {number(figure['radius'], 2)}{unit}"
+    if is_vector(figure):
+        parts = ", ".join(_value_text(part, digits) for part in figure["components"])
+        return f"({parts}){_unit_text(figure)}"
+    return f"{_value_text(figure, digits)}{_unit_text(figure)}"
+
+
+def _range_of(part, digits):
+    low, high = part["value"] - part["radius"], part["value"] + part["radius"]
+    return f"{number(low, digits)} to {number(high, digits)}"
 
 
 def range_text(figure, digits=6):
-    """'2.020 to 2.022 s': the range a figure stands for."""
+    """'2.020 to 2.022 s': the range a figure stands for. A vector's box:
+    '(40.81 to 40.82, -0.001 to 0.002) m', axis by axis."""
     if figure is None:
         return "-"
-    low, high = figure["value"] - figure["radius"], figure["value"] + figure["radius"]
-    return f"{number(low, digits)} to {number(high, digits)} {figure['unit']}"
+    if is_vector(figure):
+        parts = ", ".join(_range_of(part, digits) for part in figure["components"])
+        return f"({parts}) {figure['unit']}"
+    return f"{_range_of(figure, digits)} {figure['unit']}"
+
+
+def component_names(stem, axes):
+    """The names of a quantity's components: on a line the stem itself, x, v
+    or a; in two or three axes x, y, z for a position, v_x, v_y, v_z for a
+    velocity and a_x, a_y, a_z for an acceleration."""
+    if axes == 1:
+        return [stem]
+    if stem == "x":
+        return list(AXIS_NAMES[:axes])
+    return [f"{stem}_{name}" for name in AXIS_NAMES[:axes]]
+
+
+def component_figure(figure, axis):
+    """One component of a vector's figure as a figure of its own."""
+    part = figure["components"][axis]
+    return {"value": part["value"], "radius": part["radius"], "unit": figure["unit"]}
+
+
+def components_text(figure, names, digits=6):
+    """'x = 40.8 ± 1e-12 m, y = 0 m': each component named, with its range."""
+    if figure is None:
+        return "-"
+    return ", ".join(
+        f"{name} = {figure_text(component_figure(figure, axis), digits)}"
+        for axis, name in enumerate(names)
+    )
+
+
+def components_range_text(figure, names, digits=6):
+    """'x 40.81 to 40.82 m, y -0.001 to 0.002 m': each component's range, named."""
+    if figure is None:
+        return "-"
+    return ", ".join(
+        f"{name} {range_text(component_figure(figure, axis), digits)}"
+        for axis, name in enumerate(names)
+    )
 
 
 def verdict_text(validated):

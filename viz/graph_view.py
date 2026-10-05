@@ -5,7 +5,9 @@ is dashed. An event's proven window is shaded, its moment noticed is marked,
 and the calculator's moment is a diamond. With slopes shown, the selected body
 gets a tangent at the present moment: on x(t) its slope is the velocity, on
 v(t) the acceleration, the derivative read off the graph. Runs from the
-Compare panel are drawn over the position plot, dashed and labelled.
+Compare panel are drawn over the position plot, dashed and labelled. In a
+scene of two or three axes the plots show one component at a time, the one
+chosen above them: y(t), v_y(t) and a_y(t), say, each with its own range.
 
 Every value drawn is one the simulation recorded or computed; this file only
 chooses which samples to draw and where."""
@@ -53,6 +55,19 @@ class GraphView(QWidget):
         self._horizon = 1.0
         self._selected = None
         self._hover = None
+        self._symbols = ("x", "v", "a")
+        self._titles = [title for _, title in PLOTS]
+
+    def set_component(self, name=None):
+        """Which component the plots show: None on a line, x, v and a; in two or
+        three axes an axis's name, "y" giving y(t), v_y(t) and a_y(t)."""
+        if name is None:
+            self._symbols = ("x", "v", "a")
+            self._titles = [title for _, title in PLOTS]
+        else:
+            self._symbols = (name, f"v_{name}", f"a_{name}")
+            self._titles = [f"{name} (m)", f"v_{name} (m/s)", f"a_{name} (m/s²)"]
+        self.update()
 
     def show_state(self, traces, calculator, events, now, horizon, selected=None, comparisons=()):
         """traces: {id: {"name", "color", "time", "x", "x_radius", "v",
@@ -117,7 +132,7 @@ class GraphView(QWidget):
         ink = palette.text().color()
         quiet = QColor(ink)
         quiet.setAlpha(70)
-        for rect, (name, title) in zip(self._plot_rects(), PLOTS):
+        for rect, (name, _), title in zip(self._plot_rects(), PLOTS, self._titles):
             low, high = self._value_range(name)
             point = self._mapper(rect, self._horizon, low, high)
             self._draw_frame(painter, rect, title, low, high, ink, quiet)
@@ -297,9 +312,10 @@ class GraphView(QWidget):
         if not len(times):
             return ""
         i = min(bisect_left(times, t), len(times) - 1)
+        x, v, a = self._symbols
         return (
-            f"{trace['name']} at t = {number(times[i], 6)} s: x = {number(trace['x'][i], 6)} m, "
-            f"v = {number(trace['v'][i], 6)} m/s, a = {number(trace['a'][i], 6)} m/s²"
+            f"{trace['name']} at t = {number(times[i], 6)} s: {x} = {number(trace['x'][i], 6)} m, "
+            f"{v} = {number(trace['v'][i], 6)} m/s, {a} = {number(trace['a'][i], 6)} m/s²"
         )
 
     def _draw_hover(self, painter, ink):

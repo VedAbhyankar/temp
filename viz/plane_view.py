@@ -1,0 +1,237 @@
+"""The plane: a scene of two axes, x along and y up, drawn at one scale on
+both axes, so a circle stays a circle and an angle is the angle it is.
+
+A grid in metres lies behind the scene. The ground, y = 0, is a solid line
+with a faint tint below it; nothing stops a body there until collisions come
+(Tier 7), so a body falling past it is drawn below it. Each body is a disc
+in its colour, named, with its recorded path behind it, an arrow for its
+velocity (and, when chosen, a dashed one for its acceleration), and a box
+for its error ranges on x and y once the view is zoomed in far enough for
+the box to show. The calculator's position for it is a dotted ring, and its
+path is dashed. Faint dots are strobe marks; a watched place is a dashed
+line, upright for a watch on x and level for a watch on y.
+
+Wheel to zoom, drag to pan, double-click to fit, click a body to select it.
+"""
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
+
+from viz.formatting import nice_step, number
+from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
+from viz.space_view import BODY, SpaceView, values_of
+
+MARGIN = 40  # pixels between the widget's edge and a fitted view's content
+LABELS = 48  # pixels from the left edge at which labels along level lines begin
+GROUND_TINT = QColor(150, 110, 60, 22)
+
+
+class PlaneView(SpaceView):
+    AXES = 2
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setToolTip(
+            "Wheel to zoom, drag to pan, double-click to fit, click a body to select it"
+        )
+
+    def projection(self):
+        """Where the view draws the scene now: fitted to it, or as zoomed and panned."""
+        if self._view is None:
+            return fitted_plane(self.world_bounds(), self.width(), self.height(), MARGIN)
+        view = self._view
+        return PlaneProjection(
+            view.centre_x, view.centre_y, view.scale, self.width(), self.height()
+        )
+
+    def _point(self, projection, values):
+        return QPointF(*projection.to_screen(values[0], values[1]))
+
+    def _screen_points(self):
+        projection = self.projection()
+        return {body["id"]: self._point(projection, values_of(body["x"])) for body in self._bodies}
+
+    # --- drawing ----------------------------------------------------------------------
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        palette = self.palette()
+        painter.fillRect(self.rect(), palette.base())
+        ink = palette.text().color()
+        projection = self.projection()
+        font = QFont(painter.font())
+        font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
+        painter.setFont(font)
+        self._names = []
+        self._draw_grid(painter, projection, ink)
+        self._draw_watches(painter, projection, ink)
+        for body in self._bodies:
+            self._draw_paths(painter, projection, body)
+        for body in self._bodies:
+            self._draw_body(painter, projection, body, ink)
+        self._draw_titles(painter, ink)
+        self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
+        if not self._bodies:
+            painter.setPen(self._quiet(ink, 110))
+            painter.drawText(
+                self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
+            )
+        painter.end()
+
+    def _draw_grid(self, painter, projection, ink):
+        """Grid lines a 1-2-5 step apart, the same on both axes, labelled in metres;
+        the ground, y = 0, solid, with a tint below it."""
+        (x_low, x_high), (y_low, y_high) = projection.visible()
+        ground = projection.to_screen(0.0, 0.0)[1]
+        if ground < self.height():
+            top = max(ground, 0.0)
+            painter.fillRect(QRectF(0.0, top, self.width(), self.height() - top), GROUND_TINT)
+        step = nice_step(max(x_high - x_low, y_high - y_low), 10)
+        faint, axis = self._quiet(ink, 32), self._quiet(ink, 110)
+        for x in grid_values(x_low, x_high, step):
+            px = projection.to_screen(x, 0.0)[0]
+            painter.setPen(QPen(axis if x == 0.0 else faint, 1.0))
+            painter.drawLine(QPointF(px, 0.0), QPointF(px, self.height()))
+            painter.setPen(axis)
+            painter.drawText(
+                QRectF(px - 40, self.height() - 17, 80, 15),
+                Qt.AlignmentFlag.AlignCenter,
+                number(x, 6),
+            )
+        for y in grid_values(y_low, y_high, step):
+            py = projection.to_screen(0.0, y)[1]
+            if y != 0.0:
+                painter.setPen(QPen(faint, 1.0))
+                painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
+            painter.setPen(axis)
+            painter.drawText(QRectF(4, py - 15, 60, 14), Qt.AlignmentFlag.AlignLeft, number(y, 6))
+        if 0.0 <= ground <= self.height():
+            painter.setPen(QPen(ink, 1.6))
+            painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
+            painter.drawText(
+                QRectF(LABELS, ground + 2, self.width() - LABELS - 6, 15),
+                Qt.AlignmentFlag.AlignLeft,
+                "ground, y = 0: nothing stops a body here",
+            )
+
+    def _draw_watches(self, painter, projection, ink):
+        """A dashed line at each watched place: upright at x = c, level at y = c.
+        Watches on one line share it and stack their labels."""
+        pen = QPen(self._quiet(ink, 150), 1.0, Qt.PenStyle.DashLine)
+        stacked = {}
+        for watch in self._watches:
+            value = watch["target"]["value"]
+            upright = watch["axis"] == 0
+            at = projection.to_screen(value, value)[0 if upright else 1]
+            row = stacked.setdefault((upright, round(at)), 0)
+            stacked[upright, round(at)] += 1
+            painter.setPen(pen)
+            if upright:
+                if row == 0:
+                    painter.drawLine(QPointF(at, 0.0), QPointF(at, self.height()))
+                painter.drawText(
+                    QRectF(at + 4, 40 + 15 * row, 260, 15),
+                    Qt.AlignmentFlag.AlignLeft,
+                    watch["label"],
+                )
+            else:
+                if row == 0:
+                    painter.drawLine(QPointF(0.0, at), QPointF(self.width(), at))
+                painter.drawText(
+                    QRectF(LABELS, at - 17 - 15 * row, self.width() - LABELS - 6, 15),
+                    Qt.AlignmentFlag.AlignLeft,
+                    watch["label"],
+                )
+
+    def _polyline(self, painter, projection, points, pen):
+        screen = [projection.to_screen(p[0], p[1]) for p in points]
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for run in visible_runs(screen, self._clip_rect()):
+            painter.drawPolyline(QPolygonF([QPointF(x, y) for x, y in run]))
+
+    def _draw_paths(self, painter, projection, body):
+        colour = QColor(body["color"])
+        selected = body["id"] == self._selected
+        if self.show_calculator and len(self._calculator_paths.get(body["id"], [])) > 1:
+            pen = QPen(colour.darker(150), 1.2, Qt.PenStyle.DashLine)
+            self._polyline(painter, projection, self._calculator_paths[body["id"]], pen)
+        path = self._paths.get(body["id"], [])
+        if len(path) > 1:
+            self._polyline(painter, projection, path, QPen(colour, 2.6 if selected else 1.7))
+        faded = QColor(colour)
+        faded.setAlpha(110)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(faded))
+        for mark in self._strobe.get(body["id"], []):
+            point = self._point(projection, mark)
+            if self._on_screen(point):
+                painter.drawEllipse(point, 3.0, 3.0)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+    def _draw_body(self, painter, projection, body, ink):
+        colour = QColor(body["color"])
+        x = body["x"]
+        point = self._point(projection, values_of(x))
+        if not self._on_screen(point, 0):
+            self._draw_off_screen(painter, point, colour)
+            return
+        if self.show_ranges:
+            half_x = x["components"][0]["radius"] * projection.scale
+            half_y = x["components"][1]["radius"] * projection.scale
+            if max(half_x, half_y) >= 0.5:  # the box shows once it spans a pixel
+                half_x, half_y = max(half_x, 0.5), max(half_y, 0.5)
+                painter.setPen(QPen(colour.darker(130), 1.2))
+                painter.drawRect(
+                    QRectF(point.x() - half_x, point.y() - half_y, 2 * half_x, 2 * half_y)
+                )
+        if self.show_calculator:
+            ring = self._point(projection, values_of(body["calculator_x"]))
+            if self._on_screen(ring):
+                painter.setPen(QPen(ink, 1.2, Qt.PenStyle.DotLine))
+                painter.drawEllipse(ring, BODY + 3, BODY + 3)
+        self._draw_vectors(painter, projection, body, point, colour)
+        self._draw_disc(painter, point, body, ink)
+        self._draw_name(painter, point, body["name"], ink)
+
+    def _draw_titles(self, painter, ink):
+        """The axes' names, and the selected body's position, velocity and speed."""
+        self._backed_text(
+            painter, QRectF(4, 4, 520, 16), "x (m) along, y (m) up: one scale on both axes", ink
+        )
+        body = self._selected_body()
+        if body is None:
+            return
+        x, v = values_of(body["x"]), values_of(body["v"])
+        self._backed_text(
+            painter,
+            QRectF(4, 20, 640, 16),
+            f"{body['name']}: x = {number(x[0], 6)} m, y = {number(x[1], 6)} m;  "
+            f"v_x = {number(v[0], 5)} m/s, v_y = {number(v[1], 5)} m/s, "
+            f"speed {number(body['v']['magnitude']['value'], 5)} m/s",
+            ink,
+        )
+
+    # --- mouse ------------------------------------------------------------------------
+
+    def wheelEvent(self, event):
+        factor = 1 / 0.85 if event.angleDelta().y() > 0 else 0.85
+        position = event.position()
+        self._view = self.projection().zoomed(factor, position.x(), position.y())
+        self.update()
+
+    def mousePressEvent(self, event):
+        picked = self._picked(event.position())
+        if picked is not None:
+            self.object_clicked.emit(picked)
+            return
+        self._drag = (event.position(), self.projection())
+
+    def mouseMoveEvent(self, event):
+        if self._drag is None:
+            return
+        start, projection = self._drag
+        moved = event.position() - start
+        self._view = projection.panned(moved.x(), moved.y())
+        self.update()
