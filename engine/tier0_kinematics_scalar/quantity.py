@@ -28,7 +28,7 @@ ranges overlap, and a phenomenon is validated when they do.
 
 import math
 
-# --- the arithmetic every bound below is proven for ---------------------------
+# --- the arithmetic every bound below is proven for (T0.3) -------------------
 
 UNIT_ROUNDOFF = 2.0**-53  # half the gap between 1.0 and the next binary64 number
 
@@ -42,13 +42,11 @@ if not (
         "the engine's error bounds need IEEE 754 binary64, rounding to nearest, ties to even"
     )
 
-_GROWTH = (
-    1.0 + 2.0**-50
-)  # covers the relative rounding of a radius formula of up to seven operations
+# _GROWTH covers the relative rounding of a radius formula of up to seven operations;
+# _TINY, the absolute rounding of one whose terms fall below the normal range.
+_GROWTH = 1.0 + 2.0**-50
 _SHRINK = 1.0 - 2.0**-50
-_TINY = (
-    2.0**-1072
-)  # covers the absolute rounding of a radius formula whose terms fall below the normal range
+_TINY = 2.0**-1072
 _SPLITTER = 134217729.0  # 2**27 + 1, Veltkamp's splitting constant for 53-bit significands
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
 
@@ -68,7 +66,8 @@ class IndeterminateError(ArithmeticError):
 
 class Dimension:
     """A product of powers of length and time, the two base dimensions of
-    Tier 0. Printed as its SI unit: m, s, m/s, m/s^2, 1."""
+    Tier 0. Printed as its SI unit: m, s, m/s, m/s^2, 1. A value is always
+    held in the SI unit of its dimension; no other unit exists (T0.2)."""
 
     __slots__ = ("length", "time")
 
@@ -180,7 +179,7 @@ def _rounding_of_product(p, e):
 def _up(radius):
     """An upper bound on a nonnegative radius formula's exact value, given its
     rounded-to-nearest result; zero stays zero, since zero is only reached when
-    every term was exactly zero."""
+    every term was exactly zero. No range is ever narrower than the truth (T0.4)."""
     if radius == 0.0:
         return 0.0
     return math.nextafter(radius * _GROWTH + _TINY, math.inf)
@@ -232,7 +231,7 @@ class Quantity:
         _set(self, float(value), dimension, float(radius))
 
     def __setattr__(self, name, value):
-        raise AttributeError("a Quantity cannot be changed once made")
+        raise AttributeError("a Quantity cannot be changed once made")  # T0.8
 
     # bounds
 
@@ -265,6 +264,7 @@ class Quantity:
             return NotImplemented
         _same_dimension(self, other, "add")
         s, e = _two_sum(self.value, other.value)
+        # T0.4: the exact rounding error of the sum, plus both ranges.
         return _make(s, self.dimension, _up(abs(e) + self.radius + other.radius))
 
     __radd__ = __add__
@@ -295,6 +295,7 @@ class Quantity:
             return NotImplemented
         a, b = self.value, other.value
         p, e = _two_product(a, b)
+        # T0.4: the product's rounding error, plus |(a + da)(b + db) - ab| at its widest.
         radius = (
             _rounding_of_product(p, e)
             + _product_up(abs(a), other.radius)
@@ -314,9 +315,9 @@ class Quantity:
         a, b = self.value, other.value
         if b == 0.0 and other.radius == 0.0:
             raise ZeroDivisionError(f"{self} divided by exactly zero")
-        if abs(b) <= other.radius:
+        if abs(b) <= other.radius:  # T0.7
             raise IndeterminateError(f"the divisor {other!r} may be zero within its error range")
-        q = a / b
+        q = a / b  # T0.4: exact when q * b gives a back exactly, else within half an ulp
         p, e = _two_product(q, b)
         exact = e is not None and p == a and e == 0.0
         radius = 0.0 if exact else 0.5 * math.ulp(q)
@@ -365,7 +366,7 @@ class Quantity:
         _same_dimension(self, other, verb)
         return (self.value > other.value) - (self.value < other.value)
 
-    def __eq__(self, other):
+    def __eq__(self, other):  # T0.5
         raise TypeError(
             "physical quantities are never compared with ==: "
             "use agrees(), which counts their error ranges"
@@ -416,6 +417,7 @@ def _make(value, dimension, radius):
 
 
 def _coerce(other):
+    """A plain number joins the arithmetic as itself, exact and dimensionless (T0.6)."""
     if isinstance(other, Quantity):
         return other
     if _is_number(other):
@@ -424,13 +426,14 @@ def _coerce(other):
 
 
 def _same_dimension(a, b, verb):
+    """Only quantities of one dimension add, subtract or compare (T0.1)."""
     if a.dimension != b.dimension:
         raise DimensionError(f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}")
 
 
 def require(quantity, dimension, role):
     """`quantity`, once it is checked to be a Quantity of `dimension`: the gate
-    every value passes on its way into a physical role ("a position x")."""
+    every value passes on its way into a physical role ("a position x") (T0.1)."""
     if not isinstance(quantity, Quantity):
         raise TypeError(f"{role} must be a quantity in {dimension}, not {quantity!r}")
     if quantity.dimension != dimension:
@@ -442,7 +445,9 @@ def require(quantity, dimension, role):
 
 
 def sqrt(quantity):
-    """The square root, of dimension quantity.dimension.root()."""
+    """The square root, of dimension quantity.dimension.root(): its range holds
+    the exact root of every value the argument's range allows (T0.4), and an
+    argument that may be negative is refused (T0.7)."""
     dimension = quantity.dimension.root()
     if quantity.upper < 0.0:
         raise ValueError(f"{quantity!r} has no real square root")
@@ -460,7 +465,7 @@ def sqrt(quantity):
 
 def agrees(a, b):
     """Whether the error ranges of a and b overlap: the test a reproduced
-    phenomenon passes, and the only way quantities are found equal."""
+    phenomenon passes, and the only way quantities are found equal (T0.5)."""
     _same_dimension(a, b, "compare")
     difference = a - b
     return difference.lower <= 0.0 <= difference.upper
@@ -468,7 +473,8 @@ def agrees(a, b):
 
 def between(a, b):
     """A quantity known only to lie somewhere from a to b, either way round,
-    their own ranges included: a moment bracketed by two steps."""
+    their own ranges included: a moment bracketed by two steps. Continuity puts
+    an event between a moment surely before it and one surely after (T0.16)."""
     _same_dimension(a, b, "span")
     low, high = min(a.lower, b.lower), max(a.upper, b.upper)
     middle = 0.5 * low + 0.5 * high
@@ -478,7 +484,7 @@ def between(a, b):
 def decimal(text, dimension):
     """The decimal number as written, "14.7", taken as exact: the binary64
     value nearest it, with a radius covering the gap between the two. The gap
-    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5."""
+    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5 (T0.6)."""
     significand, place = _parse_decimal(text)
     value = float(text)
     return Quantity(value, dimension, _representation_gap(value, significand, place))
@@ -486,7 +492,7 @@ def decimal(text, dimension):
 
 def quoted(text, dimension):
     """A figure as written, "2.02", standing for every value within half a unit
-    of its last digit (2.015 to 2.025), in units of `dimension`."""
+    of its last digit (2.015 to 2.025), in units of `dimension` (T0.6)."""
     significand, place = _parse_decimal(text)
     value = float(text)
     half_unit = math.nextafter(0.5 * 10.0**place, math.inf)
