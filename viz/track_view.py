@@ -169,22 +169,31 @@ class TrackView(QWidget):
         painter.drawText(QRectF(4, 4, 220, 18), Qt.AlignmentFlag.AlignLeft, title)
 
     def _draw_watches(self, painter, quiet):
+        """A dashed line at each watched place; watches at one place share the line and
+        stack their labels."""
         pen = QPen(quiet, 1.0, Qt.PenStyle.DashLine)
-        across_end = self.width() - 6 if self.vertical else MARGIN
+        stacked = {}
         for watch in self._watches:
-            along = self.to_screen(watch["target"]["value"])
+            along = round(self.to_screen(watch["target"]["value"]))
+            row = stacked.setdefault(along, 0)
+            stacked[along] += 1
             painter.setPen(pen)
             if self.vertical:
-                painter.drawLine(QPointF(MARGIN + 34, along), QPointF(across_end, along))
+                if row == 0:
+                    painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self.width() - 6, along))
+                top = along - 17 - 15 * row
                 painter.drawText(
-                    QRectF(self.width() - 260, along - 17, 254, 15),
+                    QRectF(self.width() - 260, top, 254, 15),
                     Qt.AlignmentFlag.AlignRight,
                     watch["label"],
                 )
             else:
-                painter.drawLine(QPointF(along, 6), QPointF(along, self.height() - MARGIN))
+                if row == 0:
+                    painter.drawLine(QPointF(along, 6), QPointF(along, self.height() - MARGIN))
                 painter.drawText(
-                    QRectF(along + 4, 6, 260, 15), Qt.AlignmentFlag.AlignLeft, watch["label"]
+                    QRectF(along + 4, 6 + 15 * row, 260, 15),
+                    Qt.AlignmentFlag.AlignLeft,
+                    watch["label"],
                 )
 
     def _draw_body(self, painter, index, body, ink):
@@ -220,9 +229,13 @@ class TrackView(QWidget):
         painter.drawEllipse(self._point(along, across), BODY, BODY)
         painter.setPen(ink)
         v = body["v"]["value"]
+        if self.vertical and len(self._bodies) > 1:
+            # Lanes side by side: a name centred above each disc, so labels never run into
+            # the next lane; the readings are in the Readings panel.
+            wide = painter.fontMetrics().horizontalAdvance(body["name"])
+            painter.drawText(QPointF(across - wide / 2, along - BODY - 5), body["name"])
+            return
         text = f"{body['name']}  x = {number(x['value'], 5)} m  v = {number(v, 4)} m/s"
-        if self.vertical and len(self._bodies) > 2:
-            text = body["name"]
         wide = painter.fontMetrics().horizontalAdvance(text)
         if self.vertical:
             left = across + BODY + 8
