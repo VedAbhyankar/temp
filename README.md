@@ -1,0 +1,87 @@
+# Physics engine from scratch
+
+A physics engine built one tier at a time, each tier opened by a scenario the tier before it could not handle. Each tier has three cornerstones: the mathematics, the physics, and the simulation. The rules are in `CLAUDE.md`; the full specification is the linked spec document, with a copy in this repository's root.
+
+Every number in the engine carries its unit and a proven error range. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
+
+## Status: Tier 0, scalar kinematics (Galilean, 1D)
+
+Bodies on one straight line, each with a position, a velocity and an acceleration, moved together on one clock by forward Euler, which declares its own error. Each step is checked against the closed-form calculator, and each event is validated against the window the simulation proves around it. The derivations, the literature, every assumption, the measured figures and every departure from the spec are in `docs/tier_notes/tier0.md`.
+
+## Layout
+
+```
+engine/tier0_kinematics_scalar/   mathematics and physics, the math module alone
+    quantity.py      units algebra (length, time) and proven error ranges
+    closed_form.py   the calculator: constant-acceleration motion in closed form
+    particle.py      Particle1D, stepped by forward Euler, its error declared
+    assumptions.py   the engine's assumptions, each with where it is enforced
+simulation/       the scene, its readings and its presets; the standard library and the engine
+    scene.py         bodies on one clock; watches, events, proven windows, validation
+    readings.py      plain-data readings, CSV export, step-size comparison
+    inputs.py        typed text as quantities
+    presets/         fourteen Tier 0 scenes, each with an explainer
+    assumptions.py   the simulation's assumptions
+viz/              the sandbox (PySide6); reads the simulation, never the engine
+tests/            a module per concern, scenario-named
+docs/tier_notes/  a note per tier
+```
+
+## Running it
+
+The engine and the simulation need Python 3.11 and nothing else. The tests need pytest, and the sandbox needs PySide6:
+
+```
+pip install pytest==9.1.1 pyside6==6.11.2
+```
+
+Then:
+
+```
+python3 -m pytest                          # every test (the sandbox's run offscreen)
+python3 -m viz                             # the sandbox
+python3 -m viz --preset ROCKET             # the sandbox with a preset loaded
+python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (works offscreen)
+```
+
+The preset keys are BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP.
+
+## The sandbox
+
+- **The track** is the line the bodies move along, drawn upright or across (View menu). Wheel to zoom, drag to pan, double-click to fit, click a body to select it. A body is a disc, with a bar for its error range when the bar is wider than a pixel. A dotted ring marks the calculator's position for it, dashed lines mark watched places, and faint dots are strobe marks (View > Strobe interval).
+- **The graphs** plot x, v and a against time. Solid lines are the run, with error bands; dashed lines are the calculator. Shaded strips are events' proven windows, and the diamonds mark the calculator's moments. The tangent at the present moment shows v = dx/dt and a = dv/dt. Compared runs are drawn over the position plot.
+- **Objects** adds and removes bodies. **Inspector** types the selected body's name, colour, position, velocity and acceleration, and schedules changes of acceleration. **Watches** asks when a body reaches a position or a velocity, or when two bodies meet, and picks the one the scene stops at.
+- **Readings** shows every body's values beside the calculator's, each with its range, and whether they agree. **Events** shows each event's noticed time, proven window, the calculator's moment and the verdict.
+- **Presets** loads a scene and **Explainer** walks through it, marking the paragraph for the moment on the clock. **Compare** reruns the scene at other step sizes. **Assumptions** lists every assumption with where it is enforced.
+- **The time bar** has Reset, Step, Play (at a chosen speed), Run to stop, the step size and the stop. File > Export run as CSV writes the whole run. The shortcuts are Space to play or pause, Right to step, R to reset, F to fit and Ctrl+R to run to the stop.
+
+Typed values are taken as the exact decimals written, in the SI unit of the field. Text the scene cannot take is refused in the status bar, and nothing changes.
+
+## Verify Tier 0, layer by layer
+
+```
+python3 -m pytest tests/test_tier0_units_and_margins.py   # mathematics: units, error ranges
+python3 -m pytest tests/test_tier0_ball_drop.py            # physics: Particle1D, the calculator
+python3 -m pytest tests/test_tier0_assumptions.py          # every engine assumption enforced
+python3 -m pytest tests/test_simulation_scene.py tests/test_simulation_readings.py \
+                  tests/test_simulation_inputs.py tests/test_simulation_presets.py
+python3 -m pytest tests/test_viz_sandbox.py                # the sandbox, offscreen
+python3 -m pytest tests/test_architecture.py               # layers, tiers, later concepts kept out
+python3 -m pytest tests/test_tier0_thrown_ball.py -rx      # the trigger to leave: an expected failure
+python3 -m pytest tests/test_tier0_ball_drop.py --log-cli-level=INFO   # the logged dt measurements
+```
+
+In code, the scenes the sandbox builds:
+
+```python
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from simulation import readings
+from simulation.scene import Scene
+
+scene = Scene(step_size=decimal("0.001", SECOND))
+ball = scene.add_object("Ball", x=decimal("20", METRE), v=0.0 * METRE_PER_SECOND,
+                        a=decimal("-9.8", METRE_PER_SECOND_SQUARED))
+scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
+scene.run()
+print(readings.event_rows(scene)[0])   # noticed 2.021 s; window 2.020 to 2.022 s; calculator 2.0203 s; validated
+```

@@ -1,0 +1,202 @@
+# Tier 0: scalar kinematics (Galilean, 1D)
+
+Tier 0 is motion along one straight line: bodies with a position, a velocity and an acceleration, the acceleration given, never explained. It has three cornerstones, each a package. The mathematics is quantities that carry their units and a proven error range, and the closed-form calculator (`engine/tier0_kinematics_scalar/quantity.py`, `closed_form.py`). The physics is `Particle1D`, stepped by forward Euler, which declares its own error (`particle.py`). The simulation is a scene of bodies on one clock, its events proven and validated, fourteen presets and a sandbox (`simulation/`, `viz/`). Everything below is checked by `pytest`; this file is checked by `tests/test_tier0_notes.py`.
+
+## Scope
+
+**In.** Bodies on one straight line, any number of them, each with a position x (m), a velocity v (m/s) and an acceleration a (m/s²), all moved together by one clock. An acceleration is constant through every step and may be changed between steps: at the start, by hand mid-run, or at a scheduled moment. The questions Tier 0 answers: where a body is at a time; when it reaches a place; when it reaches a velocity (a stop, a top); when two bodies meet.
+
+**Forbidden at this tier** (spec, Tier 0). `Vector`; force; mass; energy; any second or third axis; any integrator but forward Euler. `tests/test_architecture.py` keeps every later tier's concepts out of the names in `engine/` and `simulation/`, keeps later tiers from being imported, and keeps the engine on the `math` module alone.
+
+**Trigger to leave.** A ball thrown, not dropped, has two positions at once, along and up, and one number cannot hold both (see *The trigger to leave*).
+
+## The mathematics
+
+### Quantities: units and error ranges
+
+Every physical number is a `Quantity`: a nominal value in SI units, its dimension and a radius r ≥ 0. The radius is a proof: the exact value the number stands for lies in [value − r, value + r].
+
+*Dimensions.* Tier 0 names two base dimensions, length and time. A dimension is a pair of integer exponents, printed as its SI unit (m, s, m/s, m/s^2, 1). Quantities of different dimensions cannot be added, subtracted or compared (`DimensionError`): 20 m + 2 s is refused, as is `float()` of a length and the square root of a length. Each physical role requires its dimension at its door (`require`).
+
+*Error ranges.* The arithmetic is IEEE 754 binary64, rounding to nearest, ties to even, checked when the engine loads. For a sum the exact rounding error e comes from Knuth's TwoSum (s + e = a + b exactly); for a product from Dekker's TwoProduct (p + e = ab exactly, for operands between 2^−450 and 2^450); a quotient and a square root are exact when the result times the divisor, or squared, gives the operand back exactly, and are otherwise bounded by half a unit in the last place. The operands' radii spread through:
+
+- a ± b: r = |e| + r_a + r_b
+- a·b: r = |e| + |a|·r_b + |b|·r_a + r_a·r_b
+- a/b: r = |e| + (|b|·r_a + |a|·r_b) / (|b|·(|b| − r_b)), refused (`IndeterminateError`) when |b| ≤ r_b
+- √a: r = |e| + r_a/√a, refused when a's range reaches below zero
+
+Every radius formula is rounded upward: its result is multiplied by 1 + 2^−50 and moved to the next float up, with an absolute floor of 2^−1072 for terms below the normal range. An operation that loses nothing keeps radius 0 (20 m × 1, 2 s + 2 s, √16 m²). A seeded test checks 3000 random operations across sixty orders of magnitude against exact rationals: every range holds every exact combination of its operands' range ends, and no radius exceeds the exact spread by more than two units in the last place.
+
+*Agreement.* Physical quantities are never compared with `==`, which raises. Two quantities agree when their ranges overlap (`agrees`), and a phenomenon is validated exactly then. A decimal meant exactly enters through `decimal("14.7", unit)`, with the gap to its binary value as its range: zero when binary holds it, as it holds 20 or 0.5. A measured figure enters through `quoted("2.02", unit)`, standing for 2.015 to 2.025. A moment known only to lie between two others is `between(a, b)`. One number is one number: a quantity less itself is exactly zero, and the same decimal written twice is one quantity (T0.17). Without that, two bodies given −9.8 m/s² would differ in acceleration by 0 ± 1.8 × 10⁻¹⁵ m/s², and the calculator could not tell their gap's motion from a parabola.
+
+### Kinematics in closed form: the calculator
+
+Velocity is the rate of change of position, and acceleration of velocity: v = dx/dt, a = dv/dt (the derivative as a rate, MIT 18.01 Lecture 1). With a constant, integrating twice from t = 0:
+
+- v(t) = v₀ + a·t
+- x(t) = x₀ + v₀·t + ½·a·t²
+- eliminating t: v² = v₀² + 2a(x − x₀)
+
+When does a body reach x? The roots of ½·a·t² + v₀·t + (x₀ − x) = 0. The calculator computes them without subtracting nearly equal numbers: k = −½(q + sign(q)·√(q² − 4pr)), roots k/p and r/k. Both roots are returned, negative ones included. The ledge throw's −1 s root is when a ball on the same arc would have left the ground. A discriminant whose range holds zero gives one root whose range covers both roots it might be. An acceleration whose range holds zero, neither surely a parabola nor surely a line, is refused. A body resting at x for all time never arrives there, so no root is given (T0.15). The same formula applied to the difference of two motions gives their meetings. A stop is t = (v − v₀)/a. The calculator never moves anything (T0.14).
+
+### Forward Euler and its declared error
+
+`Particle1D.step(dt)` is forward Euler, x ← x + v·dt then v ← v + a·dt, for a surely positive dt. Over one step of constant acceleration the exact motion moves the position by v·dt + ½·a·dt², so Euler's position misses by exactly ½·a·dt², and its velocity update is exact. The particle adds ½·|a|·dt² to its position's range every step, and declares no truncation for the velocity. By induction from the start, after n steps (t = n·dt):
+
+- v_n = v₀ + a·t exactly (rounding aside)
+- x_n = x₀ + v₀·t + ½·a·t² − ½·a·t·dt: Euler lags a body speeding up and leads one slowing down, by ½·|a|·t·dt
+- the declared range grows by the same ½·|a|·t·dt, so under constant acceleration the bound is the true error, attained: the car from rest is at 99.990 m ± 0.010 m at 10 s, and the calculator's 100 m lies at the range's edge
+
+With the acceleration changed between steps, the error is −½·dt²·Σa_k and the bound ½·dt²·Σ|a_k|. Errors of opposite sign cancel, bounds never do. The trip's lag while accelerating and lead while braking cancel to 550.000 m, inside a declared ±0.2 m.
+
+*When a dropped ball is noticed landing.* From height h under g, Euler's height is h − ½·g·t·(t − dt), zero at t* = (dt + √(dt² + 8h/g))/2 ≈ √(2h/g) + dt/2. The landing is noticed at the end of the first step at or after t*, within [t*, t* + dt): late, always, by between half a step and one and a half steps.
+
+*Halving the step.* The position error at a fixed time is proportional to dt: forward Euler is a first-order method (MIT 18.03 Lecture 2). Tier 0 demonstrates and logs this. It does not fix it.
+
+### Proving an event's window
+
+The simulation notices an event at the end of the step whose nominal values cross it (S0.6). The true event lies after the last boundary at which the watched difference was surely on the side it came from (its whole range above, or below, zero), and before the first at which it was surely on the other side. That holds by continuity: a continuous function surely positive at one moment and surely negative at a later one has a root between (T0.16). When the second boundary lies ahead, a copy of the scene runs on to find it; the scene itself does not move (S0.7). Over the window a body's velocity, linear within each step, lies within the hull of its boundary ranges. Its position, a parabola within each step, lies within that hull widened by |a|·dt²/8, the most a parabola strays from its chord over one step. An event is validated when the window holds the calculator's moment and every watched body's ranges hold the calculator's states (S0.9).
+
+## The physics
+
+Galileo's naturally accelerated motion: a falling body gains equal speeds in equal times. From rest the distance grows as the square of the time (heights 4.9, 19.6 and 44.1 m land at 1, 2 and 3 s), so the distances in successive equal times go as the odd numbers 1 : 3 : 5 : 7. A ball thrown up rises and falls symmetrically about its top, where its velocity is zero and its acceleration is still −9.8 m/s². Stopping distance grows as the square of the speed. Two bodies with one acceleration move uniformly relative to each other: a dropped ball and a thrown one close their gap at a steady 20 m/s.
+
+At Tier 0 a body's acceleration is given. Nothing says why it has the value it has, and nothing in a body could make two falling bodies fall differently. There is no mass, so Galileo's independence of the falling body is built in, not derived (T0.10; derived at Tier 2 from F = ma). For the same reason a braking car does not stay stopped: its −6 m/s² goes on acting and the car reverses, since friction, which stops pushing when the car stops, is a later tier's. And the ground at x = 0 is a place, not a floor: bodies pass through it and through each other (S0.10).
+
+## The simulation
+
+Three layers run in one direction: `engine/` (mathematics and physics) → `simulation/` → `viz/`. The simulation computes no physics of its own: every motion is `Particle1D.step`, every reference value `closed_form`. The sandbox never imports the engine: every number it shows comes from `simulation.readings`, with its unit and its range, and every edit it makes is one of the `Scene`'s public calls (`tests/test_architecture.py`).
+
+**The scene** (`simulation/scene.py`) holds the bodies on one clock, steps them together (S0.1, S0.2), and checks every body against the calculator after every step. A break raises `ValidationError` (S0.8); a test that removes Euler's declared error from the integrator is caught on the first step. The calculator follows the same history as the simulation: a phase of closed form per stretch of constant acceleration, re-anchored at each scheduled change and each edit (S0.11). Watches ask for positions, velocities and meetings; each event is noticed, proven and validated. Edits at the start set the start, later edits last until Reset (S0.4), and a hand-moved body crosses nothing (S0.15).
+
+**The readings** (`simulation/readings.py`): the snapshot (the spec's SimulationState, plain data, JSON-ready), event rows, a whole run as CSV with the unit in every heading and every value beside its range and the calculator's, step-size comparisons, and the assumptions held.
+
+**The presets** (`simulation/presets/`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
+
+1. Ball dropped from 20 m: the spec's first scenario
+2. Car accelerating from rest: the spec's second
+3. Halving the time step: the spec's third
+4. Heights as the squares of the times
+5. Distances as the odd numbers
+6. Ball thrown straight up
+7. Ball thrown up from a ledge
+8. Car braking to a stop
+9. Cruising at constant velocity
+10. Police car and speeder
+11. Two trains closing head-on
+12. A dropped ball and a thrown ball meet
+13. Rocket: burn, then coast
+14. Accelerate, cruise, brake
+
+Between them they use every kind of watch, several bodies, scheduled changes and a stop at a time (`tests/test_simulation_presets.py`).
+
+**The sandbox** (`python3 -m viz`) shows:
+
+- the track, drawn upright or across;
+- graphs of x, v and a against time, with error bands, the calculator's curves dashed, event windows shaded, and tangents showing v = dx/dt and a = dv/dt;
+- the panels: Objects, Inspector, Watches, Readings, Events, Presets, Explainer, Compare, Assumptions;
+- a time bar: step, play at any speed, run to the stop.
+
+Built by hand in the sandbox, the dropped ball lands exactly as the preset's does (`tests/test_viz_sandbox.py`).
+
+## Assumptions
+
+Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the test that checks it. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier0_kinematics_scalar/assumptions.py` and `simulation/assumptions.py` are authoritative. A1–A3 enter at Tier 1 and A5 at Tier 5. A9 (mass conserved apart from energy), which the spec lists for Tiers 0–12, needs mass, so it is registered at Tier 2.
+
+| Id | Title | Statement | Enforced by |
+|---|---|---|---|
+| **A4** | One clock for everything | Time is a single universal scalar t, identical for every object: a particle keeps no clock of its own, and whoever steps it supplies the time step, so one clock can drive every particle at once. | `tier0_kinematics_scalar.particle.Particle1D`, `tier0_kinematics_scalar.particle.Particle1D.step` |
+| **A6** | Space and time are continuous | Positions, velocities, accelerations and times are real numbers, never infinite or undefined; the one discreteness is the time step chosen to compute with. | `tier0_kinematics_scalar.quantity.Quantity.__init__`, `tier0_kinematics_scalar.quantity._make` |
+| **A7** | The system is closed | A particle's next state is computed from its own position, velocity and acceleration and the time step, and from nothing else. | `tier0_kinematics_scalar.particle.Particle1D.step` |
+| **A8** | Motion is deterministic | The same start and the same steps give the same numbers, bit for bit: the engine runs on arithmetic alone, with nothing random and no hidden state. | `tier0_kinematics_scalar.particle.Particle1D.step` |
+| **T0.1** | Dimensions are checked | Every physical number carries its dimension, a product of powers of length and time, the only base dimensions Tier 0 names; quantities of different dimensions are never added, subtracted or compared, and each physical role requires its own dimension. | `tier0_kinematics_scalar.quantity._same_dimension`, `tier0_kinematics_scalar.quantity.require` |
+| **T0.2** | SI units | Values are held in SI units, metres and seconds: a quantity's unit is the SI unit of its dimension, and no other unit exists to hold it in. | `tier0_kinematics_scalar.quantity.Dimension` |
+| **T0.3** | Binary64 arithmetic | Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even; every error bound is proven for that arithmetic, which is checked when the engine loads. | `tier0_kinematics_scalar.quantity` |
+| **T0.4** | Every range holds the truth | Every result's range holds the exact value of what it stands for: each operation's rounding error is counted exactly where an error-free transformation applies and bounded by half an ulp where none does, the operands' ranges are spread through, and every radius is rounded upward. | `tier0_kinematics_scalar.quantity.Quantity.__add__`, `tier0_kinematics_scalar.quantity.Quantity.__mul__`, `tier0_kinematics_scalar.quantity.Quantity.__truediv__`, `tier0_kinematics_scalar.quantity.sqrt`, `tier0_kinematics_scalar.quantity._up` |
+| **T0.5** | Validated by overlapping ranges | Physical quantities are never compared with ==; two agree when their error ranges overlap, and a phenomenon is validated only when its range overlaps the reference's. | `tier0_kinematics_scalar.quantity.Quantity.__eq__`, `tier0_kinematics_scalar.quantity.agrees` |
+| **T0.6** | Inputs mean what they say | A plain number is the binary64 value it is, exactly. A decimal meant exactly enters through decimal(), with the gap to its binary value as its range; a measured figure enters through quoted(), with half a unit of its last digit. | `tier0_kinematics_scalar.quantity._coerce`, `tier0_kinematics_scalar.quantity.decimal`, `tier0_kinematics_scalar.quantity.quoted` |
+| **T0.7** | No guessing | Where an error range is too wide to decide what an operation needs, a divisor that may be zero, a square root of what may be negative, an acceleration that may be zero, the engine raises IndeterminateError. | `tier0_kinematics_scalar.quantity.Quantity.__truediv__`, `tier0_kinematics_scalar.quantity.sqrt`, `tier0_kinematics_scalar.closed_form._real_roots`, `tier0_kinematics_scalar.closed_form.time_at_velocity` |
+| **T0.8** | Quantities do not change | A quantity, once made, never changes; motion changes a particle by giving it new quantities. | `tier0_kinematics_scalar.quantity.Quantity.__setattr__` |
+| **T0.9** | A point on a line | A particle is a point on one straight line: a position, a velocity and an acceleration along it, whose signs give direction along the line, and nothing else: no size, no shape, no second axis. | `tier0_kinematics_scalar.particle.Particle1D` |
+| **T0.10** | Falling does not depend on the body | How a particle accelerates is given, never derived from what it is: a particle carries no mass or any property that could make two bodies dropped together fall apart (Galileo's result, built in). | `tier0_kinematics_scalar.particle.Particle1D` |
+| **T0.11** | Acceleration is constant through a step | A particle's acceleration holds from the start of a step to its end; it changes only between steps, and Euler's error bound is proven for exactly that. | `tier0_kinematics_scalar.particle.Particle1D.step` |
+| **T0.12** | Forward Euler, its error declared | Forward Euler is Tier 0's one integrator: the position moves at the velocity the step began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 a step, is added to the position's range and never corrected. | `tier0_kinematics_scalar.particle.Particle1D.step` |
+| **T0.13** | Time steps forward | A time step must be surely positive: zero, negative, or possibly either, is refused. | `tier0_kinematics_scalar.particle.Particle1D.step` |
+| **T0.14** | The calculator is a reference | The closed forms never move a particle; they are the exact reference the stepped motion is validated against. | `tier0_kinematics_scalar.closed_form` |
+| **T0.15** | Resting is not arriving | A body at rest at a place for all time has no moment of arriving there, and two bodies moving as one have no moment of meeting: the calculator gives none. | `tier0_kinematics_scalar.closed_form._real_roots` |
+| **T0.17** | One number is one number | A quantity less itself is exactly zero, however wide its range; and a decimal is the same number each time it is written, so decimal() returns one quantity for it. Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference exactly zero, not merely within rounding of it. | `tier0_kinematics_scalar.quantity.Quantity.__sub__`, `tier0_kinematics_scalar.quantity.decimal` |
+| **T0.16** | Continuity brackets every event | Motion is continuous, so a body surely on one side of a place at one moment and surely on the other at a later one passed it in between: that bracket is the window an event is validated against. | `tier0_kinematics_scalar.quantity.between` |
+| **S0.1** | One clock per scene | A scene has one clock; each step advances it once and moves every body by the same time step at once, so every reading in the scene is taken at the same moment (the spec's A4, held by the scene). | `simulation.scene.Scene.step`, `simulation.scene.Scene.time` |
+| **S0.2** | Bodies never act on one another | Each body steps on its own particle and no body's step reads another body: a body moves the same alone or in company (the spec's A7, held by the scene). | `simulation.scene.Scene.step` |
+| **S0.3** | Every run starts at t = 0 | A scene starts at t = 0, and Reset returns it there, every body at its start, every record cleared. | `simulation.scene.Scene.reset` |
+| **S0.4** | Edits at the start set the start | An edit of a body's position, velocity or acceleration at the start sets its start; an edit later changes its motion from that moment on, and Reset discards it. | `simulation.scene.Scene._edit` |
+| **S0.5** | Scheduled changes land on a step | A scheduled change of acceleration takes effect at the first step boundary whose time range reaches its moment, since acceleration holds through each step (T0.11); a moment already passed cannot be scheduled. | `simulation.scene.Scene.schedule_acceleration`, `simulation.scene.Scene._apply_due_changes` |
+| **S0.6** | Events are noticed at a step's end | The simulation notices an event at the end of the step whose nominal values cross it; starting exactly at the watched value is no event. | `simulation.scene.Scene._watch_step` |
+| **S0.7** | Every event has a proven window | An event lies after the last boundary at which the watched difference was surely on the side it came from and before the first at which it was surely on the other; a copy of the scene runs ahead to find the second, and the scene itself does not move. | `simulation.scene.Scene._finish`, `simulation.scene.Scene._run_ahead` |
+| **S0.8** | Every step is checked | After every step every body's simulated ranges must overlap the calculator's; if they do not, an error bound was broken, and the step raises ValidationError. | `simulation.scene.Scene._validate` |
+| **S0.9** | An event is validated by its window | An event is validated when its window holds the calculator's moment and every watched body's ranges over the window hold the calculator's states; it is refuted when they do not, and undetermined when the window or the moment is missing. | `simulation.scene.Scene._verdict` |
+| **S0.10** | Nothing stops a body | At Tier 0 bodies pass through every place and through one another: the ground at x = 0 is a place, not a floor, and two bodies may be at one place at once. | `simulation.scene.Scene.step` |
+| **S0.11** | The calculator follows the same history | The calculator's motion for a body starts from the body's start and takes every edit and every change of acceleration at the moment the simulation does, in closed form. | `simulation.scene.Scene._begin_phase`, `simulation.scene.Scene._edit` |
+| **S0.12** | A run has a limit | run() steps to the scene's stop and never forever: at its time limit, or after RUN_STEP_LIMIT steps, it stops and says the stop was not reached. | `simulation.scene.Scene.run` |
+| **S0.13** | Names and colours are not physics | A body's id, name and colour are authoring facts: they change nothing in its motion. | `simulation.scene.SceneObject`, `simulation.scene.Scene.set_name`, `simulation.scene.Scene.set_color` |
+| **S0.14** | A step size is a surely positive time | The scene's step size is a time and surely positive, as every time step is (T0.13). | `simulation.scene.Scene._checked_step_size` |
+| **S0.15** | A jump is no motion | Moving a body by hand, an edit of its position or velocity mid-run, is no motion: its watches start over from that moment, so the jump crosses nothing and no window reaches back across it. | `simulation.scene.Scene._refresh_watches` |
+| **S0.16** | What depends on a body leaves with it | Removing a body removes every watch, scheduled change and stop that depends on it. | `simulation.scene.Scene.remove_object` |
+| **S0.17** | Events pair in order | The k-th event the simulation notices for a watch is checked against the k-th moment the calculator reaches for it. | `simulation.scene.Scene._run_ahead` |
+
+## Measured and logged
+
+Runs of the presets and their variations (each figure is also checked by a test):
+
+| Run | Noticed at | Proven window | Calculator |
+|---|---|---|---|
+| Ball dropped from 20 m, dt = 1 ms | 2.021 s, at −19.8058 m/s | 2.020 to 2.022 s; v −19.8156 to −19.7960 m/s | 2.0203050891 s, −19.79899 m/s |
+| Same, dt = 0.1 s | 2.10 s | 2.0 to 2.2 s | same |
+| Same, dt = 0.05 s | 2.05 s | 2.0 to 2.1 s | same |
+| Same, dt = 0.025 s and 0.0125 s | 2.05 s and 2.0375 s | | same |
+| Car from rest, 2 m/s², 10 s, dt = 1 ms | x = 99.990 ± 0.010 m, v = 20 m/s | | 100 m, 20 m/s |
+| Thrown up at 14.7 m/s: top / back | 1.500 s / 3.001 s | 1.499 to 1.501 s (x 11.0250 to 11.0397 m) / 2.999 to 3.003 s | 1.5 s at 11.025 m / 3 s |
+| Police chase, dt = 0.01 s | 20.01 s | 19.99 to 20.03 s (x 598.80 to 601.80 m) | 20 s at 600 m, 60 m/s |
+| Rocket: top / down, dt = 0.01 s | 30.41 s / 55.33 s | 30.40 to 30.41 s / 55.31 to 55.34 s (x ±7 m) | 30.408163 s at 3040.82 m / 55.319501 s at −244.131 m/s |
+| Trip, dt = 0.01 s | 35.00 s at x = 550.000 m | 34.99 to 35.01 s (x 549.80 to 550.20 m) | 35 s at 550 m |
+| Cruising at 5 m/s to 100 m, dt = 0.01 s | 20.01 s (rounding alone left x a hair short at 20.00 s) | 19.99 to 20.01 s | 20 s |
+
+Cost on this machine: a particle step about 11 µs, a calculator evaluation about 11.5 µs. The heaviest preset (the rocket, 5533 steps) runs to its stop in about 0.2 s of CPU.
+
+## Deliberately left out
+
+- Vectors, a second axis, relative velocity as a named reading: Tier 1. The sandbox's lanes beside the line are drawing, never an axis, and it draws no velocity arrows.
+- Mass, force, weight, gravity as a cause: Tier 2. The −9.8 m/s² is a given acceleration.
+- Energy of any kind: Tier 3. Collision and contact: the ground is a place.
+- Any integrator but forward Euler; any correction of its error. The error is declared and the step's dependence logged; Tier 5 brings better methods.
+- Interpolating an event's moment between steps: the window is what the steps prove.
+- Events that trigger events. Acceleration changes are scheduled by time; a car that should stay stopped gets a scheduled change.
+- Non-SI units and conversions: no scenario states one yet.
+- The spec's TelemetryRegistry, which opens at Tier 1; Tier 0's three readings need none.
+- Scene files and a separate lessons app (UniverseBuilder has both): the presets and their explainers live in the sandbox.
+
+## Departures from the spec
+
+Each is stated here with its reason, per the operating instructions.
+
+1. **Units algebra and error ranges from Tier 0.** The spec keeps units in names and docstrings and calls a units library "a later-tier-worthy abstraction nothing before Tier 9 needs". By the user's instruction, every number from Tier 0 on carries its dimension and a proven error range, and phenomena are validated by overlapping ranges.
+2. **Classes at Tier 0.** The growth table lists "any class at all" as forbidden at Tier 0, and Tier 1 calls `Vector` "the first new class". But the Tier 0 section itself names `Particle1D` with a `step(dt)`, which needs a class. `Quantity`, `Dimension` and `Assumption` exist because units, error ranges and stated assumptions were asked for from Tier 0.
+3. **Several bodies on one clock at Tier 0.** The spec's Tier 4 calls its `World` "the first time more than one particle exists in the same simulation step". But assumption A4, one clock "identical for every object", first holds at Tier 0. And the user's instruction that every scenario a tier covers be simulatable includes Tier 0's catch-ups and meetings. The scene steps independent bodies and never lets one act on another (S0.2). Tier 4's World keeps its own trigger, interaction.
+4. **Acceleration changed between steps.** "Constant acceleration" holds through every step (T0.11). Changes between steps, at the start, by hand or scheduled, give the multi-stage motions (rocket, trip) that are one-dimensional kinematics. Why an acceleration changes is Tier 2's question.
+5. **Readings at Tier 0.** The spec opens telemetry at Tier 1. A first-class simulation at Tier 0 needs the snapshot (`readings.snapshot`, the spec's SimulationState) without the registry.
+6. **Test modules.** The spec asks for one test module per tier. Tier 0 has one per cornerstone and concern, each scenario-named: physics, arithmetic, assumptions, notes and the trigger. The simulation and sandbox layers have modules of their own.
+7. **The sandbox.** The spec lists matplotlib, pygame and pyglet for `viz/`. The sandbox uses PySide6, as UniverseBuilder does, and is stricter than the spec's "imports engine read-only": it never imports the engine.
+
+## The trigger to leave
+
+`tests/test_tier0_thrown_ball.py` asks Tier 0 for a ball thrown at 20 m/s, 45° up, to land 40.8 m away (R = v²·sin 2θ / g). It is written in Tier 0's vocabulary and fails with it: a `Particle1D` refuses a position that is a pair of lengths. It is marked as an expected failure, strictly. The day a tier gives a body a position of more than one number, it passes, the strict mark turns that into a failure, and the mark must be removed deliberately. Two particles on one clock could carry the two motions side by side, one along the ground at a steady speed and one up and down: that is Galileo's independence of the axes, which Tier 0 can run. But then no one object is the ball, which is what Tier 1's `Vector` provides.
+
+## Literature
+
+- MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 1 (powers of ten, units, dimensions, measurements, uncertainties, dimensional analysis, scaling arguments) and Lecture 2 (one-dimensional kinematics: speed, velocity, acceleration). ocw.mit.edu/courses/8-01-physics-i-classical-mechanics-fall-1999
+- MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison. Lecture 1 (derivatives, slope, velocity, rate of change). ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006
+- MIT 18.03 *Differential Equations*, Spring 2010, Arthur Mattuck. Lecture 2 (Euler's numerical method for y′ = f(x, y)): the first-order error of forward Euler. ocw.mit.edu/courses/18-03-differential-equations-spring-2010
+- Galileo Galilei, *Discourses and Mathematical Demonstrations Relating to Two New Sciences* (1638), Third Day, "Naturally Accelerated Motion", Theorem II (Proposition II) and its Corollary I; translated by Henry Crew and Alfonso de Salvio (1914).
+- Donald E. Knuth, *The Art of Computer Programming*, Vol. 2, *Seminumerical Algorithms*, Section 4.2.2, "Accuracy of Floating Point Arithmetic" (the exact error of a floating-point sum).
+- T. J. Dekker, "A floating-point technique for extending the available precision", *Numerische Mathematik* 18 (1971), 224–242 (the exact error of a product).
+- IEEE 754-2019, *Standard for Floating-Point Arithmetic* (binary64, rounding to nearest, ties to even).
