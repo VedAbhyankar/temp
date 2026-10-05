@@ -2,7 +2,7 @@
 
 Full spec (tier-by-tier physics scope, math additions, forbidden items, acceptance
 scenarios, literature citations, assumptions registry, telemetry layer):
-https://claude.ai/artifact/4FwgEd1rBnA18yCN7kQQN4
+/Users/brokencryptex/Desktop/physics-engine/Physics Engine From Scratch — Tiered Build Specification.md
 
 Read that doc in full before writing any code. It is the source of truth; this file
 is just the distilled operating rules so you don't have to re-fetch it every turn.
