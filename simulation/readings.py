@@ -200,3 +200,48 @@ def assumptions_held():
         )
         for assumption in registry
     ]
+
+
+def watch_rows(scene):
+    """The scene's watches as plain rows: what each asks, and whether the
+    scene stops at it. "watch" is the handle to give back to the scene."""
+    return [
+        {
+            "label": watch_label(scene, w),
+            "kind": w.kind,
+            "object_ids": list(w.object_ids),
+            "target": None if w.target is None else figure(w.target),
+            "watch": w,
+            "is_stop": scene.stop is w,
+        }
+        for w in scene.watches()
+    ]
+
+
+def schedule_rows(scene, object_id=None):
+    """The scheduled changes of acceleration (all, or one body's), earliest
+    first. "change" is the handle to give back to the scene."""
+    return [
+        {
+            "object": scene.get_object(change.object_id).name,
+            "object_id": change.object_id,
+            "time": figure(change.time),
+            "acceleration": figure(change.acceleration),
+            "change": change,
+        }
+        for change in scene.scheduled_changes(object_id)
+    ]
+
+
+def calculator_samples(scene, object_id, count=200):
+    """The calculator's (t, x, v) for a body at `count` evenly spaced moments
+    from its first recorded moment to now, as plain numbers for a graph: each
+    on the phase in force then."""
+    first, _ = scene.recorded(object_id, 0)
+    span = scene.time - first
+    samples = []
+    for k in range(count):
+        moment = first + span * (k / (count - 1)) if count > 1 else first
+        x, v = scene.calculator_state(object_id, moment)
+        samples.append((moment.value, x.value, v.value))
+    return samples
