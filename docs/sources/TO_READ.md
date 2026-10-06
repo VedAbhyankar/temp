@@ -265,3 +265,32 @@ Sources the chapters cite whose passage was not read when they were written (`do
 | 8 | Simó's initial conditions as Chenciner and Montgomery print them | A. Chenciner and R. Montgomery, *Ann. Math.* 152, 881–901 (2000) |
 | 9 | Maskelyne's 11.6″ and his 1′18″ for Newton's mountain, and Hutton's 4500 kg/m³, in the printed papers | N. Maskelyne, *Phil. Trans.* 65, 495–499 and 500–542 (1775); C. Hutton, *Phil. Trans.* 68, 689–788 (1778); read here through Smallwood (2018) |
 | 9 | Siskind and Pearlmutter's example of perturbation confusion | J. M. Siskind and B. A. Pearlmutter, IFL 2005 |
+
+## The book, Chapter 10 (`docs/book/dossiers/10.md`)
+
+Traced on 2026-10-06 by web search; each source's host was out of reach, so each figure rests on a search summary.
+
+- Hudson and Ostro, *Science* 270, 84–86 (1995): Toutatis's periods, 5.41 and 7.35 days, and its dimensions, 4.60 × 2.40 × 1.92 km, with their uncertainties.
+- Bracewell and Garriott, *Nature* 182, 760–762 (1958): the account of Explorer 1's tumble, its timing after launch.
+- Euler, E292, *Mémoires de l'Académie des sciences de Berlin* 14 (1765): the volume's pages, 154–193, from memory; the place of the equations in it.
+- Euler, *Theoria motus* (1765): the chapters on the moment of inertia and the principal axes.
+- Segner, *Specimen theoriae turbinum* (1755): the proof of three free axes.
+- Poinsot, *Théorie nouvelle de la rotation des corps* (1834).
+- Archimedes, *On the Equilibrium of Planes*, I.6–7, Heath's page.
+- Lagrange, "Recherches sur la libration de la lune" (1764): the volume and pages of the *Œuvres*, 6: 5–61, from memory.
+- Williams and Boggs (2008), 16th International Workshop on Laser Ranging: γ = (227.7 ± 0.7) × 10⁻⁶ as printed, and whether its ± is a standard uncertainty.
+- Rambaux and Williams, *Celest. Mech. Dyn. Astron.* 109, 85–100 (2011): the free libration's period, 1056.13 days, and its uncertainty.
+- Williams et al., *J. Geophys. Res. Planets* 119, 1546 (2014): the Moon's mean moment of inertia, 0.392728 ± 0.000012, and the kind of its ±.
+- NASA's Moon Fact Sheet: the eccentricity, 0.0549.
+
+## The book, Chapter 11 (`docs/book/dossiers/11.md`)
+
+Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's host was out of reach.
+
+- International Tennis Federation, *Rules of Tennis*, Rule 3 and Appendix I: the rebound window, 53 to 58 inches from 100, in the current edition, and the conditions of the test.
+- Bridges, Hatzes and Lin, *Nature* 309, 333–335 (1984): the coefficients of restitution of ice against speed, with their scatter.
+- Johnson, *Contact Mechanics* (1985), §11.1: Hertz's duration of impact, the constant 2.87, as printed.
+- Hertz, *J. reine angew. Math.* 92, 156–171 (1882).
+- Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
+- Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
+- Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.
