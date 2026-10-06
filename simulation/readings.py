@@ -1,0 +1,1124 @@
+"""What a scene reads as: plain records for a person, a file, or the sandbox.
+
+Nothing here computes physics: each value is the scene's, or the engine's
+calculator evaluated along the scene's own phases. Every value travels as a
+figure, {"value", "radius", "unit"}: its nominal value in SI units, its error
+range and its unit, so nothing that leaves the simulation loses either. A
+vector travels as {"unit", "axes", "components", "magnitude"}: each component a
+{"value", "radius"} in the one unit, and its length a figure.
+
+snapshot() is the scene at one moment, the spec's SimulationState: plain data,
+writable as JSON. history_csv() is a whole run, a row per body per step.
+event_rows() are the events with their windows and verdicts.
+compare_step_sizes() runs copies of a scene at other step sizes. relative()
+is one body's motion seen from another.
+"""
+
+import csv
+import io
+import linecache
+import re
+
+from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    IndeterminateError,
+    Quantity,
+    require,
+)
+from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
+from engine.tier1_vectors import closed_form as vector_calculator
+from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
+from engine.tier1_vectors.telemetry import TELEMETRY
+from engine.tier1_vectors.vector import Vector
+from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics import closed_form as dynamics
+from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
+from engine.tier3_energy import energy as energies
+from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
+from engine.tier4_momentum import momentum as momenta
+from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
+from engine.tier5_gravitation import gravity as gravitation
+from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
+from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
+from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
+from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
+from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
+from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
+from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
+from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
+from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
+from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
+from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
+from simulation.scene import ScheduledForce, Watch
+
+COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
+AXIS_NAMES = ("x", "y", "z")  # along, up, across (A1.10)
+
+
+def figure(value):
+    """A quantity as plain data, {"value", "radius", "unit"}; a vector as
+    {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
+    every component with its own range, and the length with its own (A1.18)."""
+    if isinstance(value, Vector):
+        return {
+            "unit": str(value.dimension),
+            "axes": value.axes,
+            "components": [{"value": c.value, "radius": c.radius} for c in value],
+            "magnitude": figure(value.magnitude()),
+        }
+    return {"value": value.value, "radius": value.radius, "unit": str(value.dimension)}
+
+
+def _values(value):
+    """A value as plain numbers: a float, or a list of one per axis."""
+    return [c.value for c in value] if isinstance(value, Vector) else value.value
+
+
+def watch_label(scene, watch):
+    """What a watch asks, in words: "Ball reaches x = 0 m"; in two or three
+    axes, naming the axis: "Ball reaches y = 0 m", "Dart reaches v_z = 0 m/s",
+    "Dart meets Monkey along x"."""
+    first = scene.get_object(watch.object_ids[0]).name
+    axis = None if watch.axis is None else AXIS_NAMES[watch.axis]
+    if watch.kind == "meeting":
+        along = "" if axis is None else f" along {axis}"
+        return f"{first} meets {scene.get_object(watch.object_ids[1]).name}{along}"
+    if watch.kind == "position":
+        symbol = axis or "x"
+    else:
+        symbol = "v" if axis is None else f"v_{axis}"
+    return f"{first} reaches {symbol} = {watch.target.value:g} {watch.target.dimension}"
+
+
+def stop_label(scene):
+    """What the scene stops at, in words."""
+    stop = scene.stop
+    if stop is None:
+        return "none"
+    if isinstance(stop, Watch):
+        return f"when {watch_label(scene, stop)}"
+    return f"at t = {stop.value:g} {stop.dimension}"
+
+
+def snapshot(scene):
+    """The scene now, the spec's SimulationState, as plain data. Each body
+    carries its telemetry, every quantity the implemented tiers compute about
+    it (A1.12): none for a body on a line, which Tier 0 moves. A body with a
+    mass also carries its mass, its named forces, its weight in the scene's
+    field, the net force on it now, its energy and its momentum, m v, and its
+    radius if it has one; the scene carries its field, how its bodies collide,
+    the integrator its bodies with a mass are stepped by, whether they pull one
+    another, and the whole system's momentum and energy (system())."""
+    objects = []
+    for obj in scene.objects():
+        reading = scene.reading(obj.id)
+        telemetry = TELEMETRY.read(obj.particle)
+        body = {}
+        if obj.mass is not None:
+            weight = scene.weight(obj.id)
+            body = {
+                "mass": figure(obj.mass),
+                "forces": {name: figure(f) for name, f in scene.forces(obj.id).items()},
+                "weight": None if weight is None else figure(weight),
+                "net_force": figure(scene.net_force(obj.id)),
+                "pulls": {
+                    scene.get_object(other).name: figure(pull)
+                    for other, pull in scene.pulls(obj.id).items()
+                },
+                "undefined_pulls": {
+                    scene.get_object(other).name: reason
+                    for other, reason in scene.undefined_pulls(obj.id).items()
+                },
+                "energy": energy(scene, obj.id),
+                "momentum": figure(momenta.of(obj.mass, reading.v)),
+            }
+            if obj.radius is not None:
+                body["radius"] = figure(obj.radius)
+            if obj.shape is not None:
+                body["turning"] = turning(scene, obj.id)
+        objects.append(
+            body
+            | {
+                "id": obj.id,
+                "name": obj.name,
+                "color": obj.color,
+                "x": figure(reading.x),
+                "v": figure(reading.v),
+                "a": figure(reading.a),
+                "calculator_x": _figure_or_none(reading.calculator_x),
+                "calculator_v": _figure_or_none(reading.calculator_v),
+                "agrees": scene.agrees_with_calculator(obj.id),
+                "telemetry": {name: figure(value) for name, value in telemetry.items()},
+            }
+        )
+    return {
+        "axes": scene.axes,
+        "gravity": None if scene.gravity is None else figure(scene.gravity),
+        "planet": scene.planet,
+        "collision_kind": scene.collision_kind,
+        "collisions": collision_rows(scene),
+        "total_momentum": _figure_or_none(scene.total_momentum()),
+        "integrator": scene.integrator,
+        "gravitation": scene.gravitation,
+        "system": system(scene),
+        "environment": environment(scene),
+        "laws": laws(scene),
+        "law_checks": scene.law_checks(),
+        "law_warnings": law_warnings(scene),
+        "time": figure(scene.time),
+        "step_size": figure(scene.step_size),
+        "stop": stop_label(scene),
+        "stopped": scene.stopped,
+        "objects": objects,
+        "events": event_rows(scene),
+    }
+
+
+def event_rows(scene):
+    """Every event the scene has noticed, as plain data, in watch order."""
+    rows = []
+    for occurrence in scene.occurrences():
+        bodies = []
+        for object_id in occurrence.watch.object_ids:
+            x_now, v_now = occurrence.states[object_id]
+            body = {
+                "id": object_id,
+                "name": scene.get_object(object_id).name,
+                "x_noticed": figure(x_now),
+                "v_noticed": figure(v_now),
+            }
+            if object_id in occurrence.state_windows:
+                x_window, v_window = occurrence.state_windows[object_id]
+                body["x_window"], body["v_window"] = figure(x_window), figure(v_window)
+            if object_id in occurrence.calculator_states:
+                x_calc, v_calc = occurrence.calculator_states[object_id]
+                body["calculator_x"], body["calculator_v"] = figure(x_calc), figure(v_calc)
+            bodies.append(body)
+        rows.append(
+            {
+                "watch": watch_label(scene, occurrence.watch),
+                "number": occurrence.number,
+                "noticed": figure(occurrence.noticed),
+                "window": None if occurrence.window is None else figure(occurrence.window),
+                "calculator": (
+                    None if occurrence.calculator is None else figure(occurrence.calculator)
+                ),
+                "validated": occurrence.validated,
+                "reason": occurrence.reason,
+                "bodies": bodies,
+            }
+        )
+    return rows
+
+
+def calculator_curve(scene, object_id, times):
+    """The calculator's (t, x, v) for a body at each time given, along the
+    same history the body followed: each time read on the phase in force then."""
+    return [(figure(t), *(figure(q) for q in scene.calculator_state(object_id, t))) for t in times]
+
+
+def compare_step_sizes(scene, step_sizes, limit=COMPARISON_LIMIT):
+    """The scene from its start, run at each step size to its stop (or to
+    `limit`): one record per step size, each holding the copy that ran. The
+    scene itself does not move."""
+    if scene.stop is None:
+        raise ValueError("comparing step sizes needs a stop: a moment, or a watch to wait for")
+    runs = []
+    for step_size in step_sizes:
+        copy = scene.copy()
+        copy.reset()
+        copy.set_step_size(require(step_size, SECOND, "a step size"))
+        stopped = copy.run(limit=limit)
+        runs.append(
+            {
+                "step_size": figure(copy.step_size),
+                "stopped": stopped,
+                "time": figure(copy.time),
+                "events": event_rows(copy),
+                "scene": copy,
+            }
+        )
+    return runs
+
+
+def _symbols(axes):
+    """Each recorded quantity's column stem and unit, axis by axis: on a line
+    x, v and a; in two or three axes x, y, z, v_x, v_y, ..., a_z."""
+    names = ("x",) if axes == 1 else AXIS_NAMES[:axes]
+    position = [(name, "m") for name in names]
+    if axes == 1:
+        return position, [("v", "m_per_s")], [("a", "m_per_s2")]
+    velocity = [(f"v_{name}", "m_per_s") for name in names]
+    return position, velocity, [(f"a_{name}", "m_per_s2") for name in names]
+
+
+def history_columns(axes=1):
+    """The CSV's column headings for a scene of `axes` axes: each value's, then
+    its radius's, the unit in every heading."""
+    position, velocity, acceleration = _symbols(axes)
+    columns = ["object", "name", "time_s", "time_radius_s"]
+    for stem, unit in position + velocity + acceleration:
+        columns += [f"{stem}_{unit}", f"{stem}_radius_{unit}"]
+    for stem, unit in position + velocity:
+        columns += [f"calculator_{stem}_{unit}", f"calculator_{stem}_radius_{unit}"]
+    return tuple(columns)
+
+
+HISTORY_COLUMNS = history_columns(1)
+
+
+def history_csv(scene):
+    """The whole run as CSV text: a row per body per recorded step, the unit
+    in every column heading, each value beside its error range, axis by axis
+    (A1.18), and the calculator's position and velocity at the same moment."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(history_columns(scene.axes))
+    axes = range(scene.axes)
+    for obj in scene.objects():
+        trace = scene.trace(obj.id)
+        for i in range(len(trace.time)):
+            moment, phase = scene.recorded(obj.id, i)
+            row = [obj.id, obj.name, repr(trace.time[i]), repr(trace.time_radius[i])]
+            for role in ("x", "v", "a"):
+                for axis in axes:
+                    row += [repr(trace.column(role, axis)[i]), repr(trace.radii(role, axis)[i])]
+            for value in scene.calculator_state(obj.id, moment, phase):
+                for component in value if isinstance(value, Vector) else (value,):
+                    row += [repr(component.value), repr(component.radius)]
+            writer.writerow(row)
+    return out.getvalue()
+
+
+def relative(scene, of, seen_from):
+    """The motion of body `of` seen from body `seen_from`, now: the engine's
+    Galilean subtraction of their velocities and positions (A1.13), read out, and
+    not worked out here (A1.19), with the speed and the distance between them, each
+    with its range. Relative motion is Tier 1's: a line scene, Tier 0's, has
+    none."""
+    if scene.axes == 1:
+        raise ValueError("relative motion is Tier 1's: it needs a scene of two or three axes")
+    first, second = scene.reading(of), scene.reading(seen_from)
+    velocity = vector_calculator.relative_velocity(first.v, second.v)
+    position = vector_calculator.relative_position(first.x, second.x)
+    return {
+        "of": of,
+        "seen_from": seen_from,
+        "velocity": figure(velocity),
+        "speed": figure(velocity.magnitude()),
+        "position": figure(position),
+        "distance": figure(position.magnitude()),
+    }
+
+
+def assumptions_held():
+    """Every assumption the engine and the simulation make, as plain data,
+    each with its layer and the tier that first makes it."""
+    return [
+        {
+            "id": assumption.id,
+            "title": assumption.title,
+            "statement": assumption.statement,
+            "enforced_by": list(assumption.enforced_by),
+            "checked_by": list(assumption.checked_by),
+            "layer": layer,
+            "tier": tier,
+        }
+        for layer, tier, registry in (
+            ("engine", 0, TIER0_ENGINE),
+            ("engine", 1, TIER1_ENGINE),
+            ("engine", 2, TIER2_ENGINE),
+            ("engine", 3, TIER3_ENGINE),
+            ("engine", 4, TIER4_ENGINE),
+            ("engine", 5, TIER5_ENGINE),
+            ("engine", 6, TIER6_ENGINE),
+            ("simulation", 0, TIER0_SIMULATION),
+            ("simulation", 1, TIER1_SIMULATION),
+            ("simulation", 2, TIER2_SIMULATION),
+            ("simulation", 3, TIER3_SIMULATION),
+            ("simulation", 4, TIER4_SIMULATION),
+            ("simulation", 5, TIER5_SIMULATION),
+            ("simulation", 5, TIER5_ENVIRONMENT),
+            ("simulation", 6, TIER6_SIMULATION),
+        )
+        for assumption in registry
+    ]
+
+
+_ENFORCERS = None  # dotted name of each enforcer -> the ids of the assumptions it enforces
+
+
+def _enforcers():
+    global _ENFORCERS
+    if _ENFORCERS is None:
+        _ENFORCERS = {}
+        for entry in assumptions_held():
+            for name in entry["enforced_by"]:
+                _ENFORCERS.setdefault(name, []).append(entry["id"])
+    return _ENFORCERS
+
+
+def assumptions_behind(failure):
+    """A0.39: the assumptions a refusal or a failed check enforces. The code that
+    raises it cites them: the ids on the line nearest above the raise, within the
+    function that raised it, kept to those the registry names that function as
+    enforcing where it names any. A failure raised where nothing is cited is read
+    through the failures that caused it, and then through its whole traceback,
+    the innermost registered enforcer first. [] when no enforcer is found."""
+    enforcers, seen, chain = _enforcers(), set(), []
+    while failure is not None and id(failure) not in seen:
+        seen.add(id(failure))
+        chain.append(failure)
+        failure = failure.__cause__ or failure.__context__
+    for each in chain:  # the raise site of the failure, then of each cause
+        found = _cited_at_raise(each, enforcers)
+        if found:
+            return found
+    for each in chain:  # the innermost registered enforcer the failure passed through
+        frames = []
+        tb = each.__traceback__
+        while tb is not None:
+            frames.append(tb.tb_frame)
+            tb = tb.tb_next
+        for frame in reversed(frames):
+            found = enforcers.get(_dotted(frame), [])
+            if found:
+                return list(found)
+    return []
+
+
+def _dotted(frame):
+    return f"{frame.f_globals.get('__name__', '')}.{frame.f_code.co_qualname}"
+
+
+def _cited_at_raise(failure, enforcers):
+    """The ids cited nearest above the line that raised `failure`, in its function."""
+    tb = failure.__traceback__
+    if tb is None:
+        return []
+    while tb.tb_next is not None:
+        tb = tb.tb_next
+    code, known = tb.tb_frame.f_code, {i for ids in enforcers.values() for i in ids}
+    own = enforcers.get(_dotted(tb.tb_frame), [])
+    for number in range(tb.tb_lineno, code.co_firstlineno - 1, -1):
+        cited = [
+            i for i in _CITED.findall(linecache.getline(code.co_filename, number)) if i in known
+        ]
+        if cited:
+            mine = [i for i in cited if i in own]
+            return list(dict.fromkeys(mine or cited))
+    return []
+
+
+_CITED = re.compile(r"\bA\d+\.\d+\b")
+
+
+def watch_rows(scene):
+    """The scene's watches as plain rows: what each asks, and whether the
+    scene stops at it. "watch" is the handle to give back to the scene."""
+    return [
+        {
+            "label": watch_label(scene, w),
+            "kind": w.kind,
+            "object_ids": list(w.object_ids),
+            "axis": w.axis,
+            "target": None if w.target is None else figure(w.target),
+            "watch": w,
+            "is_stop": scene.stop is w,
+        }
+        for w in scene.watches()
+    ]
+
+
+def schedule_rows(scene, object_id=None):
+    """The scheduled changes (all, or one body's), earliest first: of a given
+    acceleration ("kind" "acceleration"), or of a named force ("kind" "force",
+    "name", and "force" None where it ends). "change" is the handle to give
+    back to the scene."""
+    rows = []
+    for change in scene.scheduled_changes(object_id):
+        row = {
+            "object": scene.get_object(change.object_id).name,
+            "object_id": change.object_id,
+            "time": figure(change.time),
+            "change": change,
+        }
+        if isinstance(change, ScheduledForce):
+            force = None if change.force is None else figure(change.force)
+            row |= {"kind": "force", "name": change.name, "force": force}
+        else:
+            row |= {"kind": "acceleration", "acceleration": figure(change.acceleration)}
+        rows.append(row)
+    return rows
+
+
+def calculator_samples(scene, object_id, count=200):
+    """The calculator's (t, x, v) for a body at `count` evenly spaced moments
+    from its first recorded moment to now, as plain numbers for a graph: each
+    on the phase in force then. In two or three axes x and v are lists, one
+    number per axis. None for a body with no closed form (A5.9)."""
+    if scene.reading(object_id).calculator_x is None:
+        return []
+    first, _ = scene.recorded(object_id, 0)
+    span = scene.time - first
+    samples = []
+    for k in range(count):
+        moment = first + span * (k / (count - 1)) if count > 1 else first
+        x, v = scene.calculator_state(object_id, moment)
+        samples.append((moment.value, _values(x), _values(v)))
+    return samples
+
+
+def error_history(scene, object_id):
+    """How far the simulation is from the calculator at every recorded step,
+    axis by axis: {"time", "x_error", "v_error"}, each error a list of figures
+    (one per axis), the simulated value less the calculator's on the phase in
+    force then. Its value is the error forward Euler has made so far; its
+    radius, the range the step declared for it, plus the calculator's rounding.
+    Read after the steps and nothing uses it: the error is shown and the position keeps its value (A0.29).
+    """
+    trace = scene.trace(object_id)
+    rows = []
+    if scene.reading(object_id).calculator_x is None:
+        raise ValueError("a body pulled by gravitation has no closed form to compare with (A5.9)")
+    for i, time in enumerate(trace.time):
+        moment, phase = scene.recorded(object_id, i)
+        x_calc, v_calc = scene.calculator_state(object_id, moment, phase)
+        errors = {}
+        for role, dimension, calculated in (
+            ("x", METRE, x_calc),
+            ("v", METRE_PER_SECOND, v_calc),
+        ):
+            error = _recorded(trace, role, dimension, i) - calculated
+            parts = error.components if isinstance(error, Vector) else (error,)
+            errors[f"{role}_error"] = [figure(part) for part in parts]
+        rows.append({"time": time} | errors)
+    return rows
+
+
+# --- energy and work (Tier 3) ---------------------------------------------------------
+
+
+def energy(scene, object_id):
+    """A body's energies now, worked out from its state after the step, and
+    nothing in the scene uses it (A3.9): {"kinetic", "potential", "mechanical"} as
+    figures, potential None where the scene has no field; None for a body
+    without a mass. Potential energy is zero at the scene's origin (A3.8)."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        return None
+    reading = scene.reading(object_id)
+    kinetic = energies.kinetic(obj.mass, reading.v)
+    potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
+    mechanical = kinetic if potential is None else kinetic + potential
+    if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
+        potential, mechanical = None, None
+    return {
+        "kinetic": figure(kinetic),
+        "potential": None if potential is None else figure(potential),
+        "mechanical": None if mechanical is None else figure(mechanical),
+    }
+
+
+def _recorded(trace, role, dimension, i):
+    """The i-th recorded x, v or a, each axis with its recorded range, read back
+    from the columns the trace keeps per axis (A1.18): one quantity on a line,
+    else a vector."""
+    parts = [
+        Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
+        for axis in range(trace.axes)
+    ]
+    return parts[0] if trace.axes == 1 else Vector(*parts)
+
+
+def power(scene, object_id):
+    """The rate each force on a body does work now, F . v, by the engine's
+    Tier 3 function, read after a step, and nothing uses it (A3.9): {name: figure} for each named
+    force, with "weight" in a field and "net" for their sum; None for a body
+    without a mass."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        return None
+    v = scene.reading(object_id).v
+    rates = {
+        name: figure(energies.power(force, v)) for name, force in scene.forces(object_id).items()
+    }
+    weight = scene.weight(object_id)
+    if weight is not None:
+        rates["weight"] = figure(energies.power(weight, v))
+    rates["net"] = figure(energies.power(scene.net_force(object_id), v))
+    return rates
+
+
+def energy_history(scene, object_id):
+    """A body's energies at every recorded step, for a graph (A3.9): one row per
+    sample, {"time", "kinetic", "potential", "mechanical"}, read from the
+    scene's own record after the run."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        raise ValueError(f"{obj.name} has no mass, and so no energy")
+    if scene.pulled(object_id):
+        raise ValueError("under gravitation energy belongs to the system: read system_history")
+    trace, rows = scene.trace(object_id), []
+    for i, time in enumerate(trace.time):
+        x = _recorded(trace, "x", METRE, i)
+        v = _recorded(trace, "v", METRE_PER_SECOND, i)
+        kinetic = energies.kinetic(obj.mass, v)
+        potential = scene.field_potential(object_id, x)  # A3.8, A5.27
+        mechanical = kinetic if potential is None else kinetic + potential
+        rows.append(
+            {
+                "time": time,
+                "kinetic": figure(kinetic),
+                "potential": None if potential is None else figure(potential),
+                "mechanical": figure(mechanical),
+            }
+        )
+    return rows
+
+
+def work_done(scene, object_id):
+    """The work each force has done on a body, and its kinetic energy's change,
+    since the start or since its velocity was last set by hand (A3.11): the
+    work-energy theorem, checked. Each named force and the weight do F . d over
+    every stretch in which they are constant, d the body's simulated
+    displacement over the steps that stretch drove; a jump by hand, at one
+    moment, is no displacement (A3.10)."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        raise ValueError(f"{obj.name} has no mass: no force does work on it")
+    if scene.pulled(object_id):
+        raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
+    trace, phases = scene.trace(object_id), obj.phases
+    first = max(
+        (k for k, phase in enumerate(phases) if phase.cause in ("v", "collision")), default=0
+    )  # A4.11: a collision's velocity, like one set by hand, starts the account over
+    samples = [i for i, k in enumerate(trace.phase) if k >= first]
+    by_force, by_weight = {}, None
+    start = samples[0]
+    while start <= samples[-1]:
+        k, end = trace.phase[start], start
+        while end + 1 <= samples[-1] and trace.phase[end + 1] == k:
+            end += 1
+        # the stretch drove the steps from its first sample to the next stretch's
+        # first, unless that one is a jump by hand at the same moment
+        stop = end + 1 if end + 1 <= samples[-1] and trace.time[end + 1] > trace.time[end] else end
+        displacement = _recorded(trace, "x", METRE, stop) - _recorded(trace, "x", METRE, start)
+        phase = phases[k]
+        for name, force in phase.forces.items():
+            done = energies.work(force, displacement)
+            by_force[name] = done if name not in by_force else by_force[name] + done
+        if phase.planet is not None:  # A5.27: a planet's pull does m (phi(start) - phi(end))
+            first, last = (_recorded(trace, "x", METRE, i) for i in (start, stop))
+            metric = scene.metric
+            done = (phase.planet.potential_at(first, metric=metric)
+                    - phase.planet.potential_at(last, metric=metric)) * obj.mass  # fmt: skip
+            pulled = dynamics.weight(
+                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)
+            )
+            rest = phase.weight - pulled  # a uniform field beside it, constant over the stretch
+            done = done + energies.work(rest, displacement)
+            by_weight = done if by_weight is None else by_weight + done
+        elif phase.weight is not None:
+            done = energies.work(phase.weight, displacement)
+            by_weight = done if by_weight is None else by_weight + done
+        start = end + 1
+    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]))
+    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]))
+    change = after - before
+    total = None
+    for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
+        total = done if total is None else total + done
+    if total is None:
+        total = 0.0 * change.dimension
+    return {
+        "since": figure(Quantity(trace.time[samples[0]], SECOND, trace.time_radius[samples[0]])),
+        "by_force": {name: figure(done) for name, done in by_force.items()},
+        "by_weight": None if by_weight is None else figure(by_weight),
+        "total": figure(total),
+        "kinetic_change": figure(change),
+        "agrees": quantities_agree(total, change),
+    }
+
+
+# --- momentum and collisions (Tier 4) ---------------------------------------------------
+
+
+def _figure_or_none(value):
+    return None if value is None else figure(value)
+
+
+def collision_rows(scene):
+    """Every collision so far, as plain data (A4.10): when, which bodies, how,
+    their velocities, total momentum and total kinetic energy before and after,
+    and whether momentum, and kinetic energy, were kept."""
+    rows = []
+    for found in scene.collisions():
+        rows.append(
+            {
+                "time": figure(found.time),
+                "ids": list(found.object_ids),
+                "bodies": [scene.get_object(i).name for i in found.object_ids],
+                "kind": found.kind,
+                "velocities_before": [figure(v) for v in found.velocities_before],
+                "velocities_after": [figure(v) for v in found.velocities_after],
+                "momentum_before": figure(found.momentum_before),
+                "momentum_after": figure(found.momentum_after),
+                "kinetic_before": figure(found.kinetic_before),
+                "kinetic_after": figure(found.kinetic_after),
+                "momentum_kept": found.momentum_kept,
+                "energy_kept": found.energy_kept,
+            }
+        )
+    return rows
+
+
+# --- the system's energy (Tier 5) -----------------------------------------------------
+
+
+def system_energy(scene, nominal=False):
+    """The mechanical energy of every body with a mass together: their kinetic
+    energy, their potential energy in the scene's field (zero at the origin),
+    and, under gravitation, every pair's -G m1 m2 / r (A5.10). Read after a step; nothing uses it.
+    With nominal=True, of the nominal values alone: the energy of the run the
+    integrator makes, which shows its drift even where the ranges have grown
+    too wide to decide the energy."""
+    bodies = [o for o in scene.objects() if o.mass is not None]
+    if not bodies:
+        return None
+    world = scene.world()
+    energy_now = world.nominal_mechanical_energy() if nominal else world.mechanical_energy()
+    return figure(energy_now)
+
+
+def _system_energies(scene, masses, positions, velocities):
+    """Kinetic, potential (None where no field acts) and mechanical energy of the
+    bodies with a mass together: their kinetic energy and the potential energy of
+    every acting field of the environment, each counting its members, by the
+    scene's metric (A5.10, A5.15)."""
+    kinetic = None
+    for mass, v in zip(masses, velocities):
+        k = energies.kinetic(mass, v)
+        kinetic = k if kinetic is None else kinetic + k
+    if not scene.acting_fields():
+        return kinetic, None, kinetic
+    potential = scene.potential_energy(masses, positions)
+    return kinetic, potential, kinetic + potential
+
+
+def system(scene):
+    """The bodies with a mass as one system now, beside the system at the start of
+    the present stretch (A5.10, A5.16): its first record, or the moment the
+    environment last changed or a body was set by hand, "since" (a figure) and
+    "since_reason" (None from the start). {"bodies", "momentum", "momentum_start", "momentum_kept",
+    "kinetic", "potential", "mechanical", "mechanical_start", "energy_kept",
+    "mechanical_nominal", "mechanical_nominal_start"}, each a figure (potential
+    None where nothing gives any). "mechanical" is None where the ranges are too
+    wide to decide it (explicit Euler's estimate grown past the bodies'
+    distance), and "energy_kept" then None; "mechanical_nominal" is always there:
+    the energy of the run the integrator makes, which shows its drift. A "kept"
+    is whether the quantity now agrees with its start within their ranges; a
+    force, a field or an edit by hand changes either legitimately. None for a
+    scene with no body with a mass. Read, and used by nothing."""
+    bodies = [o for o in scene.objects() if o.mass is not None]
+    if not bodies:
+        return None
+    masses = [o.mass for o in bodies]
+    traces = [scene.trace(o.id) for o in bodies]
+    now_x = [scene.reading(o.id).x for o in bodies]
+    now_v = [scene.reading(o.id).v for o in bodies]
+    start_x = [_recorded(t, "x", METRE, 0) for t in traces]
+    start_v = [_recorded(t, "v", METRE_PER_SECOND, 0) for t in traces]
+    start_omega = {o.id: o.start_spin[1] for o in bodies if o.start_spin}
+    since = scene.laws_since()
+    if since is not None:  # A5.16: from the moment the present stretch began
+        start_x = [since["x"].get(o.id, x) for o, x in zip(bodies, start_x)]
+        start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
+        start_omega |= since["omega"]
+    momentum_now = scene.total_momentum()
+    momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
+    found = {
+        "since": figure(since["time"] if since else 0.0 * SECOND),
+        "since_reason": since["reason"] if since else None,
+        "bodies": len(bodies),
+        "momentum": figure(momentum_now),
+        "momentum_start": figure(momentum_start),
+        "momentum_kept": vectors_agree(momentum_now, momentum_start),
+    }
+    if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
+        spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
+        spin_start = _angular_momentum(bodies, start_x, start_v, lambda o: start_omega.get(o.id))
+        found["angular_momentum"] = figure(spin_now)
+        found["angular_momentum_start"] = figure(spin_start)
+        found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
+    decided = {}
+    spinning = {"": None, "_start": None}  # A6.12: a rigid body's 1/2 I omega^2 is kinetic too
+    for obj in bodies:
+        if obj.shape is not None:
+            inertia = obj.particle.inertia
+            for when, omega in (("", obj.particle.omega), ("_start", start_omega[obj.id])):
+                k = inertia * omega * omega * 0.5
+                spinning[when] = k if spinning[when] is None else spinning[when] + k
+    for when, xs, vs in (("", now_x, now_v), ("_start", start_x, start_v)):
+        try:
+            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+            if spinning[when] is not None:
+                kinetic, mechanical = kinetic + spinning[when], mechanical + spinning[when]
+            decided[when] = mechanical
+            if not when:
+                found["kinetic"], found["mechanical"] = figure(kinetic), figure(mechanical)
+                found["potential"] = None if potential is None else figure(potential)
+            else:
+                found["mechanical_start"] = figure(mechanical)
+        except IndeterminateError:  # A0.11: a distance that may be zero within its range
+            if not when:
+                found |= {"kinetic": None, "potential": None, "mechanical": None}
+            else:
+                found["mechanical_start"] = None
+        _, _, nominal = _system_energies(
+            scene, masses, [x.nominal() for x in xs], [v.nominal() for v in vs]
+        )
+        if spinning[when] is not None:
+            nominal = nominal + Quantity(spinning[when].value, spinning[when].dimension)
+        found[f"mechanical_nominal{when}"] = figure(nominal)
+    both = "" in decided and "_start" in decided
+    found["energy_kept"] = quantities_agree(decided[""], decided["_start"]) if both else None
+    breaks = scene.law_breaks()  # A5.16: a law not kept at some step of the stretch is not kept
+    for key, law in (
+        ("momentum", "momentum"),
+        ("energy", "energy"),
+        ("angular_momentum", "angular momentum"),
+    ):
+        if law in breaks and found.get(f"{key}_kept") is not None:
+            found[f"{key}_kept"] = False
+    found["breaks"] = {law: figure(moment) for law, moment in breaks.items()}
+    return found
+
+
+def system_history(scene, nominal=True, most=2000):
+    """The system's energies at its recorded steps, for a graph (A5.10): rows of
+    {"time", "kinetic", "potential", "mechanical"}, at most `most` of them,
+    evenly spread with the first and last kept. With nominal=True, of the
+    recorded nominal values: the run the integrator makes, its drift plain;
+    with nominal=False, with their ranges, a row None where they cannot decide
+    the energy. Read from the scene's own record after the steps."""
+    bodies = [o for o in scene.objects() if o.mass is not None]
+    if not bodies:
+        raise ValueError("a system's energy needs a body with a mass")
+    traces = [scene.trace(o.id) for o in bodies]
+    count = min(len(t.time) for t in traces)
+    if count == 0:
+        return []
+    if count <= most:
+        picked = range(count)
+    else:  # evenly spread, the first and the last kept
+        picked = sorted({round(k * (count - 1) / (most - 1)) for k in range(most)})
+    masses = [o.mass for o in bodies]
+    rows = []
+    for i in picked:
+        xs = [_recorded(t, "x", METRE, i) for t in traces]
+        vs = [_recorded(t, "v", METRE_PER_SECOND, i) for t in traces]
+        if nominal:
+            xs, vs = [x.nominal() for x in xs], [v.nominal() for v in vs]
+        try:
+            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+        except IndeterminateError:
+            continue
+        rows.append(
+            {
+                "time": traces[0].time[i],
+                "kinetic": figure(kinetic),
+                "potential": None if potential is None else figure(potential),
+                "mechanical": figure(mechanical),
+            }
+        )
+    return rows
+
+
+# --- rigid bodies (Tier 6) ----------------------------------------------------------------
+
+
+def shape_text(shape):
+    """A shape in words: "a disc of radius 0.5 m", "a box 3 m by 4 m", "a dumbbell 100 m long"."""
+    if isinstance(shape, Disc):
+        return f"a disc of radius {shape.radius.value:g} m"
+    if isinstance(shape, Box):
+        if shape.height.value == 0.0:
+            return f"a rod {shape.width.value:g} m long"
+        return f"a box {shape.width.value:g} m by {shape.height.value:g} m"
+    if isinstance(shape, Dumbbell):
+        return f"a dumbbell {shape.length.value:g} m long"
+    return repr(shape)
+
+
+def turning(scene, object_id):
+    """A rigid body's turning now as plain data (A6.12): its shape, and as figures
+    its orientation, angular velocity and acceleration, moment of inertia, named
+    torques, angular momentum and rotational energy, beside the calculator's
+    orientation and angular velocity, and whether the two agree; its shape's
+    measures for drawing it."""
+    found = scene.turning_of(object_id)
+    shape = found["shape"]
+    agree = quantities_agree(found["orientation"], found["calculator_orientation"]) and (
+        quantities_agree(found["omega"], found["calculator_omega"])
+    )
+    measures = {"kind": type(shape).__name__.lower()}
+    for name in ("radius", "width", "height", "length"):
+        if hasattr(shape, name):
+            measures[name] = getattr(shape, name).value
+    return {
+        "shape": shape_text(shape),
+        "measures": measures,
+        "orientation": figure(found["orientation"]),
+        "omega": figure(found["omega"]),
+        "alpha": figure(found["alpha"]),
+        "inertia": figure(found["inertia"]),
+        "torques": {name: figure(tau) for name, tau in found["torques"].items()},
+        "angular_momentum": figure(found["angular_momentum"]),
+        "rotational_energy": figure(found["rotational_energy"]),
+        "calculator_orientation": figure(found["calculator_orientation"]),
+        "calculator_omega": figure(found["calculator_omega"]),
+        "agrees": agree,
+    }
+
+
+def _angular_momentum(bodies, positions, velocities, spin_of):
+    """The bodies' angular momentum about the origin in a plane: each one's
+    orbit, x cross m v, and a rigid body's spin, I omega, besides (A6.7)."""
+    total = None
+    for obj, x, v in zip(bodies, positions, velocities):
+        part = x.cross(v * obj.mass)
+        if obj.shape is not None:
+            omega = spin_of(obj)
+            if omega is not None:
+                part = part + obj.particle.inertia * omega
+        total = part if total is None else total + part
+    return total
+
+
+LAW_NAMES = ("energy", "momentum", "angular momentum")
+
+
+def laws(scene):
+    """The conservation laws, promised and observed (A5.13, A5.16): for energy,
+    momentum and angular momentum, whether the scene's environment promises it
+    and why, whether the run has kept it (the system's value at every step of
+    the present stretch agreeing with its value when the stretch began, within
+    their ranges; None where it cannot be decided or read), the first moment it
+    was not ("broken_at", a figure, or None), and the verdict: "kept",
+    "changes, as the environment allows", or, where a
+    promised law is broken, "BROKEN": a flag that the simulation and the
+    environment disagree, the integrator's error or a mistake."""
+    system_now = system(scene)
+    if system_now is None:
+        return []
+    promised = scene.laws()
+    observed = {
+        "energy": system_now["energy_kept"],
+        "momentum": system_now["momentum_kept"],
+        "angular momentum": system_now.get("angular_momentum_kept"),
+    }
+    rows = []
+    for law in LAW_NAMES:
+        expected, reason = promised[law]
+        kept = observed[law]
+        if kept is None:
+            verdict = "undecided"
+        elif kept:
+            verdict = "kept"
+        elif expected:
+            verdict = "BROKEN"
+        else:
+            verdict = "changes, as the environment allows"
+        broken_at = system_now["breaks"].get(law)
+        rows.append(
+            {
+                "law": law,
+                "expected": expected,
+                "reason": reason,
+                "kept": kept,
+                "broken_at": broken_at,
+                "verdict": verdict,
+            }
+        )
+    return rows
+
+
+def law_warnings(scene):
+    """A5.22: for each conservation law the scene watches, what goes against it:
+    a setting under which the environment does not promise it ("kind" "setting",
+    with the environment's reason), and the first step of the present stretch at
+    which the run did not keep it ("kind" "run", with "moment", a figure, and
+    whether the environment promised it). Each row: {"law", "kind", "reason",
+    "moment", "promised"}; [] when nothing goes against a watched law."""
+    checks = scene.law_checks()
+    if not checks or not scene.objects():
+        return []
+    promised, breaks, rows = scene.laws(), scene.law_breaks(), []
+    for law in checks:
+        expected, reason = promised[law]
+        if not expected:
+            rows.append(
+                {"law": law, "kind": "setting", "reason": reason, "moment": None,
+                 "promised": False}
+            )  # fmt: skip
+        if law in breaks:
+            if expected:
+                why = "the environment promises it, so the run and the environment disagree"
+            else:
+                why = f"as the environment allows: {reason}"
+            rows.append(
+                {"law": law, "kind": "run", "reason": why, "moment": figure(breaks[law]),
+                 "promised": expected}
+            )  # fmt: skip
+    return rows
+
+
+def environment(scene):
+    """The scene's environment as plain data (A5.15): its metric, and each field
+    with its kind, formulation, whether it is on, its members by name, and its
+    scheduled turnings on or off ("schedule": time, on, and whether done; the
+    handles are the scene's field_schedule())."""
+    found = []
+    for name in scene.fields():
+        info = scene.field(name)
+        entry = {
+            "name": name,
+            "kind": info["kind"],
+            "formulation": info["formulation"],
+            "on": info["on"],
+            "members": [scene.get_object(i).name for i in info["members"]],
+            "member_ids": list(info["members"]),
+            "schedule": [
+                {"time": figure(c.time), "on": c.on, "done": scene.applied(c)}
+                for c in scene.field_schedule(name)
+            ],
+        }
+        if "g" in info:
+            entry["g"] = figure(info["g"])
+        if "planet" in info:
+            entry["planet"] = info["planet"]
+        found.append(entry)
+    return {"metric": scene.metric.name, "fields": found}
+
+
+# --- the potential and the field over the plane (Tier 5, A5.12) -----------------------------
+
+
+def _grid(low, high, count):
+    """`count` evenly spaced values from low to high, both ends included."""
+    if count < 2:
+        return [0.5 * (low + high)]
+    return [low + (high - low) * k / (count - 1) for k in range(count)]
+
+
+def _read_at(read, place, reasons):
+    """`read(place)`, or None where the law gives no value there (A5.17): on top of a
+    body, where a distance may be zero, or on a kink of the taxicab metric, where the
+    potential has no slope. The reason is kept in `reasons`."""
+    try:
+        return read(place)
+    except ArithmeticError as reason:
+        reasons.append(str(reason))
+        return None
+
+
+def field_samples(scene, bounds, count, across=0.0, potential=True, field=True, plane=(0, 1)):
+    """The environment's potential phi and field g at the nodes of a grid over a stretch
+    of a plane, as plain data for a view to draw (A5.12). Each node's values are the
+    scene's potential_at and field_at: the potential energy per kilogram, and the
+    acceleration, that a test body of one kilogram there would have from every acting
+    field.
+
+    `plane` names the two axes the grid spans, (0, 1), the x-y plane, unless chosen; in a
+    scene of three axes the third axis is held at `across` metres: (0, 1) with across 0
+    is the plane z = 0, (0, 2) the plane y = across, (1, 2) the plane x = across. `bounds`
+    is [(low, high), (low, high)] along the two, in metres; `count` is the number of
+    nodes along each, (nx, ny), or one number for both. `potential` and `field` choose
+    what is read: the one left out is None at every node.
+
+    Returns {"xs", "ys": the nodes' coordinates along the plane's first and second axes;
+    "plane", "across"; "phi", "phi_radius": rows of values, one row per second
+    coordinate from low to high, each with a value per first coordinate, None where the
+    scene gives no potential; "g", "g_radius": rows of the field's components, one per
+    axis of the scene, and the largest of their radii, None where it gives no field;
+    "g_size": rows of |g|, the engine's length of g; "phi_unit", "g_unit"; "phi_range",
+    "g_range": the least and the greatest phi and |g| at the nodes, None where there are
+    none; "undefined": each reason a node has no value, once: a place on top of a body,
+    or on a kink of the taxicab metric, where the law has no slope (A5.17); "acting":
+    the names of the fields that are on}. None on a line, where no field acts (A2.17)."""
+    if scene.axes == 1:
+        return None
+    first, second = plane
+    held = ({0, 1, 2} - {first, second}).pop() if scene.axes == 3 else None
+    if scene.axes == 2 and tuple(plane) != (0, 1):
+        raise ValueError(f"a scene of two axes is the plane (0, 1) itself, not {plane!r}")
+    nx, ny = (count, count) if isinstance(count, int) else count
+    xs, ys = _grid(*bounds[0], nx), _grid(*bounds[1], ny)
+    rows = {key: [] for key in ("phi", "phi_radius", "g", "g_radius", "g_size")}
+    reasons, phi_seen, g_seen, units = [], [], [], {}
+    for y in ys:
+        row = {key: [] for key in rows}
+        for x in xs:
+            coordinates = [0.0] * scene.axes
+            coordinates[first], coordinates[second] = x, y
+            if held is not None:
+                coordinates[held] = across
+            place = Vector(*(c * METRE for c in coordinates))
+            phi = _read_at(scene.potential_at, place, reasons) if potential else None
+            g = _read_at(scene.field_at, place, reasons) if field else None
+            size = None if g is None else _read_at(lambda _: g.magnitude(), place, reasons)
+            if phi is not None:
+                units["phi"] = str(phi.dimension)
+                phi_seen.append(phi.value)
+            if size is None:
+                g = None
+            else:
+                units["g"] = str(g.dimension)
+                g_seen.append(size.value)
+            parts = None if g is None else g.components
+            row["phi"].append(None if phi is None else phi.value)
+            row["phi_radius"].append(None if phi is None else phi.radius)
+            row["g"].append(None if g is None else [p.value for p in parts])
+            row["g_radius"].append(None if g is None else max(p.radius for p in parts))
+            row["g_size"].append(None if g is None else size.value)
+        for key, found in row.items():
+            rows[key].append(found)
+    return {
+        "xs": xs,
+        "ys": ys,
+        "plane": [first, second],
+        "across": across if scene.axes == 3 else None,
+        **rows,
+        "phi_unit": units.get("phi"),
+        "g_unit": units.get("g"),
+        "phi_range": [min(phi_seen), max(phi_seen)] if phi_seen else None,
+        "g_range": [min(g_seen), max(g_seen)] if g_seen else None,
+        "undefined": list(dict.fromkeys(reasons)),
+        "acting": [name for name in scene.fields() if scene.field(name)["on"]],
+    }
+
+
+def field_key(scene):
+    """What the potential and the field over the scene's space depend on now, as one
+    plain value: the number of axes, the metric, and each field that is on, with its
+    formulation and its g if it is uniform, or else its members' masses and places. Two
+    moments with one key have one potential and one field everywhere, so a view
+    drawing them reads them once (A5.12)."""
+    parts = [scene.axes, scene.metric.name]
+    for name in scene.fields():
+        info = scene.field(name)
+        if not info["on"]:
+            continue
+        if "g" in info:
+            parts.append((name, info["formulation"], tuple(_values(info["g"]))))
+            continue
+        members = tuple(
+            (scene.get_object(i).mass.value, tuple(_values(scene.get_object(i).particle.x)))
+            for i in info["members"]
+        )
+        parts.append((name, info["formulation"], members))
+    return tuple(parts)

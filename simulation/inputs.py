@@ -1,0 +1,133 @@
+"""What a person types, as the quantities and vectors a scene takes.
+
+A typed number is taken as the decimal it is (decimal(), the engine's A0.10),
+in the SI unit of the role it is typed into: metres for a position, metres per
+second for a velocity, metres per second squared for an acceleration (and for
+a field, N/kg), seconds for a time; at Tier 2, kilograms for a mass and
+newtons, kg m/s^2, for a force. The same decimal typed twice is one number
+(A0.20). Text that is no decimal number is refused with ValueError before
+anything changes; a mass that is not surely positive is the scene's to refuse
+(A2.2), as a step size is.
+
+In a scene of two or three axes a position, a velocity, an acceleration or a
+force is a vector; a time and a mass never are. It is typed component by
+component (entered_vector), one component at a time with the others kept
+exactly as they are (entered_component), or as a length and its direction in
+degrees (entered_by_angles): one angle above the
+x axis in two axes, an elevation and an azimuth in three, y up (A1.10). Angles
+are converted by the engine's degrees() and turned into a vector by its
+polar() and spherical(), so a vector typed by its angles is the very vector a
+preset builds from the same numbers.
+"""
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from engine.tier1_vectors.angles import degrees, polar, spherical
+from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier6_rotation import shapes as shape_kinds
+from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
+
+UNITS = {
+    "position": METRE,
+    "velocity": METRE_PER_SECOND,
+    "acceleration": METRE_PER_SECOND_SQUARED,
+    "time": SECOND,
+    "mass": KILOGRAM,
+    "force": NEWTON,
+    "angle": RADIAN,
+    "spin": RADIAN_PER_SECOND,
+    "torque": NEWTON_METRE,
+}
+UNIT_SYMBOLS = {role: str(unit) for role, unit in UNITS.items()}
+VECTOR_ROLES = ("position", "velocity", "acceleration", "force")  # a time or a mass never is
+AXIS_COUNTS = (2, 3)  # a flat scene's vectors, a solid one's
+
+
+def _cleaned(text):
+    """The text as a number is written: a pasted minus is a minus. Text that
+    float() cannot read is refused here: the engine's decimal() reads "1e" as
+    1 once a 1 of that unit has been made (its parser lets an empty exponent
+    through, and only a number not yet made is read by float()), so without
+    this a typo would be taken or refused by what was typed before."""
+    cleaned = text.strip().replace("−", "-")
+    float(cleaned)  # ValueError for "1e", "", "abc"; decimal() refuses the rest
+    return cleaned
+
+
+def entered(role, text):
+    """The quantity typed as `text` into a field for `role`."""
+    if role not in UNITS:
+        raise KeyError(f"no field for {role!r}; the roles are {sorted(UNITS)}")
+    return decimal(_cleaned(text), UNITS[role])
+
+
+def _vector_role(role):
+    if role not in VECTOR_ROLES:
+        raise KeyError(f"no vector field for {role!r}; the roles are {list(VECTOR_ROLES)}")
+
+
+def entered_vector(role, texts):
+    """The vector typed as `texts`, one text per axis, two or three of them,
+    each the decimal written, in the SI unit of `role`."""
+    _vector_role(role)
+    texts = list(texts)
+    if len(texts) not in AXIS_COUNTS:
+        raise ValueError(f"a vector is typed as two or three components, not {len(texts)}")
+    return Vector(*(entered(role, text) for text in texts))
+
+
+def entered_component(role, vector, axis, text):
+    """`vector` with its component on `axis` typed as `text`, in the SI unit of
+    `role`; every other component is kept exactly as it was, range and all."""
+    _vector_role(role)
+    if not isinstance(vector, Vector):
+        raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
+    if not isinstance(axis, int) or not 0 <= axis < vector.axes:
+        raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
+    components = list(vector.components)
+    components[axis] = entered(role, text)
+    return Vector(*components)  # a component of another unit is refused here (A1.4)
+
+
+def entered_by_angles(role, length, angles):
+    """The vector typed as its length, in the SI unit of `role`, and its
+    direction, in degrees: one angle, above the x axis toward y, gives a
+    vector of two axes (polar); two angles, the elevation above the level and
+    the azimuth turned from the x axis toward the z axis, give a vector of
+    three (spherical), y up (A1.10). A length surely below zero is refused: a
+    direction is turned by its angles."""
+    _vector_role(role)
+    size = entered(role, length)
+    if size.upper < 0.0:
+        raise ValueError(f"a length is never negative, not {size}: turn the angle instead")
+    turns = [degrees(decimal(_cleaned(text), DIMENSIONLESS)) for text in angles]
+    if len(turns) == 1:
+        return polar(size, turns[0])
+    if len(turns) == 2:
+        return spherical(size, *turns)
+    raise ValueError(
+        f"a direction is one angle in two axes, or an elevation and an azimuth in three, "
+        f"not {len(turns)} angles"
+    )
+
+
+def shape(kind, size, height=None):
+    """A rigid body's shape (Tier 6) from its kind and its sizes, lengths already
+    entered: a "disc" of radius `size`, a "box" `size` by `height`, a "rod" (a box
+    of no height) or a "dumbbell" of length `size`."""
+    if kind == "disc":
+        return shape_kinds.Disc(size)
+    if kind == "box":
+        return shape_kinds.Box(size, height)
+    if kind == "rod":
+        return shape_kinds.Box(size, 0.0 * METRE)
+    if kind == "dumbbell":
+        return shape_kinds.Dumbbell(size)
+    raise ValueError(f"a shape is a disc, a box, a rod or a dumbbell, not {kind!r}")

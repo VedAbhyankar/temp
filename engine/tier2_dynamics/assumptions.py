@@ -1,0 +1,114 @@
+"""Every assumption Tier 2's engine adds, stated, with where it is enforced and
+checked, in Tier 0's form (engine/tier0_kinematics_scalar/assumptions.py).
+Tier 0's and Tier 1's assumptions still hold. A2.1 is the spec's Foundational
+Assumptions Registry entry that first needs a mass; T2.n are Tier 2's own.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PARTICLE = "engine.tier2_dynamics.particle.Particle"
+_CALCULATOR = "engine.tier2_dynamics.closed_form"
+_TESTS = "tests/test_tier2_dynamics.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A2.1",
+        "Mass is conserved (spec A9)",
+        "A body's mass never changes: no energy given to it or taken from it, and nothing "
+        "else, alters it.",
+        [f"{_PARTICLE}.mass"],
+        [f"{_TESTS}test_a_mass_never_changes_and_an_acceleration_is_never_set"],
+    ),
+    Assumption(
+        "A2.2",
+        "Mass is inertia, a surely positive number of kilograms",
+        "A body's mass is a scalar in kilograms, the SI unit Tier 2 names with the newton, "
+        "kg m/s^2; it is surely positive, zero, negative or possibly either is refused, and it "
+        "measures how much the body resists a change of velocity.",
+        [f"{_CALCULATOR}.checked_mass", "engine.tier2_dynamics.units"],
+        [
+            f"{_TESTS}test_a_mass_is_a_surely_positive_number_of_kilograms",
+            f"{_TESTS}test_a_newton_is_a_kilogram_metre_per_second_squared_and_weight_is_mass"
+            "_times_the_field",
+        ],
+    ),
+    Assumption(
+        "A2.3",
+        "The second law, F = ma",
+        "A body's acceleration in a step is the net force on it then times one over its mass, "
+        "and the step is Tier 1's forward Euler on that acceleration, axis by axis.",
+        [f"{_CALCULATOR}.acceleration", f"{_PARTICLE}.step"],
+        [
+            f"{_TESTS}test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a"
+            "_1000kg_car_to_0_4",
+            f"{_TESTS}test_a_1kg_block_under_5N_for_2s_reaches_10m_per_s_and_10m",
+            f"{_TESTS}test_a_step_is_tier_1s_step_on_the_acceleration_the_forces_give",
+        ],
+    ),
+    Assumption(
+        "A2.4",
+        "Forces add as vectors",
+        "The net force on a body is the vector sum of every force applied to it for a step; a "
+        "force is a vector of newtons with the body's number of axes, and has no class of its "
+        "own.",
+        [f"{_PARTICLE}.apply_force"],
+        [
+            f"{_TESTS}test_forces_add_as_vectors_3N_east_and_4N_north_give_a_1kg_body_5m_per_s2",
+            f"{_TESTS}test_a_force_is_a_vector_of_newtons_with_the_bodys_number_of_axes",
+        ],
+    ),
+    Assumption(
+        "A2.5",
+        "A force acts for one step",
+        "Forces are gathered for the next step, act through it, constant as acceleration is "
+        "(A0.15), and are then cleared: what should go on acting is applied again each step.",
+        [f"{_PARTICLE}.step"],
+        [f"{_TESTS}test_a_force_acts_for_one_step_and_is_then_cleared"],
+    ),
+    Assumption(
+        "A2.6",
+        "The first law",
+        "With no net force a body's velocity is unchanged, exactly: balanced forces sum to "
+        "zero, and zero acceleration changes nothing.",
+        [f"{_PARTICLE}.step"],
+        [f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly"],
+    ),
+    Assumption(
+        "A2.7",
+        "Weight is mass times the field",
+        "In a uniform field g a body's weight is m g; the mass that feels the field is the mass "
+        "that resists it, so every body falls at g, whatever its mass: Galileo's result, now "
+        "derived where Tier 0 built it in (A0.14).",
+        [f"{_CALCULATOR}.weight"],
+        [
+            f"{_TESTS}test_a_2kg_and_a_10kg_ball_dropped_from_20m_land_together_their_weights"
+            "_over_their_masses",
+        ],
+    ),
+    Assumption(
+        "A2.8",
+        "Acceleration comes from the net force",
+        "A body with a mass has no acceleration of its own to set: its acceleration is what "
+        "the forces on it give.",
+        [f"{_PARTICLE}.a"],
+        [f"{_TESTS}test_a_mass_never_changes_and_an_acceleration_is_never_set"],
+    ),
+    Assumption(
+        "A2.9",
+        "Forces come from outside",
+        "Every force on a body is given to it: a push, or a uniform field's pull. No force "
+        "depends on where another body is, so bodies never act on one another (two-body "
+        "interaction is Tier 4's and Tier 5's).",
+        [f"{_PARTICLE}.apply_force"],
+        [f"{_TESTS}test_a_force_is_a_vector_of_newtons_with_the_bodys_number_of_axes"],
+    ),
+    Assumption(
+        "A2.10",
+        "The frame is inertial",
+        "Newton's laws hold in the frame positions are given in, which is itself not "
+        "accelerating: a body's acceleration is the net force over its mass and nothing more, no "
+        "fictitious force ever added.",
+        [f"{_PARTICLE}.step"],
+        [f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly"],
+    ),
+)

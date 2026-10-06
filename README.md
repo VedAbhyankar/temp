@@ -1,0 +1,236 @@
+# Physics engine from scratch
+
+A physics engine built one tier at a time, each tier opened by a scenario the tier before it could not handle. Each tier has three cornerstones: the mathematics, the physics, and the simulation. The rules are in `CLAUDE.md`; the full specification is the linked spec document, with a copy in this repository's root.
+
+Every number in the engine carries its unit and a *range*: the interval value ± radius, which holds every value the number's inputs allow, rounding included. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
+
+The *simulation* is a scene stepped forward, step by step, by an integrator. A *preset* is a ready-made scene, and its *explainer* is the page that explains it. *The sandbox* is `python3 -m viz`, and *the lessons window* is `python3 -m viz.lessons`.
+
+## Status: Tier 6 closed, Tier 7 in progress
+
+**Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. See `docs/tier_notes/tier0.md`.
+
+**Tier 1, vector kinematics**, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. See `docs/tier_notes/tier1.md`.
+
+**Tier 2, Newtonian dynamics**, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it. The forces add as vectors, act for one step and are cleared, and the body's acceleration is their sum over its mass. This is a *body with a mass*; the bodies of Tiers 0 and 1 have none (*bodies without a mass*), and their acceleration is given directly. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Sixteen presets show every scenario the tier covers, from the same push on a cart and a car to a drone hovering. See `docs/tier_notes/tier2.md`.
+
+**Tier 3, work, energy and power**, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps, and no step uses it: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Seventeen presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
+
+**Tier 4, momentum, impulse and collisions**, gives a body with a mass a radius and lets a scene collide two bodies that touch while closing: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum alone. Every collision is logged and checked, and the sandbox lists it in the Collisions tab. Eighteen presets, from the stop shot to two balls colliding in mid-air. See `docs/tier_notes/tier4.md` and `docs/walkthrough/tier4.md`.
+
+**Tier 5, gravitation and integrators**, lets every body with a mass pull every other, F = G m₁ m₂ / r², and lets a scene choose its integrator: forward Euler, symplectic Euler or velocity Verlet. Forces come from potentials by exact differentiation with dual numbers. Under gravitation no closed form follows each body, and the system's momentum and energy are checked instead. Thirteen presets, from Tier 3's falling ball kept by Verlet to Mercury's ellipse and three bodies on a figure eight. See `docs/tier_notes/tier5.md` and `docs/walkthrough/tier5.md`.
+
+**The environment** (a re-opening of Tiers 1 and 5) makes space and its fields the scene's own. The metric of space is a choice, Euclidean, Manhattan or Chebyshev, with everything else the same. The uniform field and gravitation are fields of the environment: each acts on the set of bodies registered to it, is turned on or off at any moment or at a scheduled one, and is written either as a force, the cause, or as a potential φ, a scalar field whose negative gradient g = −∇φ is the force per kilogram. The scene checks energy, momentum and angular momentum at every step against what the environment promises, and flags a broken promise, an undefined force and every refusal with the assumption it enforces. In taxicab space the two formulations part: the potential keeps energy and loses angular momentum, the force law the reverse. Five presets and the Environment dock. See `docs/tier_notes/tier5.md`, "Force or potential".
+
+**Tier 6, rotation and rigid bodies**, gives a body a shape, a moment of inertia, an angle and a spin. Flat vectors gain the cross product (a logged re-opening of Tier 1), a force off the centre gives a torque r × F, and α = τ / I turns the body, checked every step against the turning's own calculator. Tier 5's tumbling asteroid is turned by the difference of a planet's pulls. Five presets. See `docs/tier_notes/tier6.md` and `docs/walkthrough/tier6.md`.
+
+Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec; each walkthrough (`docs/walkthrough/`, Tiers 0, 4, 5 and 6 so far) takes a reader through its presets in the sandbox, with the sandbox's numbers at each moment. The style the project is written in is `docs/STYLE.md`.
+
+**Tier 7, collision detection and impulse-based resolution**, is in progress: its engine (broad phase, the separating axis test, the contact manifold, impulses at contact points) is built and tested; its simulation, presets and notes are next. `HANDOVER.md` lists the open work.
+
+**The guides** (`docs/guide/index.html`) walk through each tier's hardest parts, built from the engine itself: dimensions and error ranges, proven sines and the metric, the calculator's check, the energy account, two points colliding, dual numbers and the curl, the Earth's pull, turning in a plane.
+
+## Layout
+
+```
+engine/tier0_kinematics_scalar/   mathematics and physics, the math module alone
+    quantity.py      units algebra (length, time) and proven error ranges
+    closed_form.py   the calculator: constant-acceleration motion in closed form
+    particle.py      Particle1D, stepped by forward Euler, its error declared
+    assumptions.py   the engine's assumptions, each with where it is enforced
+engine/tier1_vectors/             vectors, angles, Particle, its calculator, telemetry
+    vector.py        Vector of any number of axes, componentwise ranges, Euclidean length
+    angles.py        pi, degrees, sin and cos with proven ranges, polar and spherical
+    particle.py      Particle: forward Euler axis by axis, its telemetry
+    closed_form.py   the calculator on vectors; relative velocity and position
+    telemetry.py     the registry every tier adds its readings to
+    assumptions.py   A1.1-A1.3 and A1.4-A1.13
+engine/tier2_dynamics/            mass, force, F = ma
+    units.py         the kilogram and the newton
+    closed_form.py   a = F (1/m) and the weight m g, with ranges
+    particle.py      Particle: Tier 1's, given a mass, a force accumulator and a = F/m
+    assumptions.py   A2.1 and A2.2-A2.9
+simulation/       the scene, its readings and its presets; the standard library and the engine
+    scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
+    readings.py      plain-data readings, relative motion, CSV export, step-size comparison
+    inputs.py        typed text as quantities
+    presets/         fifteen Tier 0, eighteen Tier 1, sixteen Tier 2 and seventeen Tier 3 scenes, each with an explainer
+    assumptions.py   the simulation's assumptions
+viz/              the sandbox and the lessons (PySide6); reads the simulation and imports nothing from the engine
+tests/            a module per concern, scenario-named
+docs/tier_notes/  a note per tier
+docs/guide/       the correctness guide, built from template.html by tools/build_guide.py
+```
+
+## Running it
+
+The engine and the simulation need Python 3.11 and nothing else. The tests need pytest, and the sandbox needs PySide6:
+
+```
+pip install pytest==9.1.1 pyside6==6.11.2
+```
+
+Then:
+
+```
+python3 -m pytest                          # every test (the sandbox's run offscreen)
+python3 -m viz                             # the sandbox
+python3 -m viz --preset ROCKET             # the sandbox with a preset loaded
+python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (works offscreen)
+```
+
+The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET, TRIP and EULER_ERROR_GROWS; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR, SIDEWAYS_BURN, GALILEOS_CHORDS, SLANTED_ACCELERATION, THROWN_AT_A_WALL, PASSING_SHIPS, CROSSING_STRAIGHT_OVER, BALL_FROM_A_MOVING_CART and CLIMB_IN_A_CROSSWIND (three axes); for Tier 2, CART_AND_CAR, BLOCK_PUSHED, MASSES_FALL_TOGETHER, CANNON_PUSH, FIRST_LAW, FORCES_ADD, TUG_OF_WAR, SKATERS_PUSH_APART, PULLED_TOGETHER, CRATE_ON_THE_MOON, MASSES_ON_ONE_PATH, WIND_ON_LIGHT_AND_HEAVY, CROSSWIND_KICK (three axes), MODEL_ROCKET, DOCKING and HOVER; for Tier 3, DROP_ENERGY, EULER_ENERGY_DRIFT, BLOCK_WORK, THROWN_UP_ENERGY, LAUNCH_ENERGY, SAME_SPEED_ANY_DIRECTION, WORK_BY_WEIGHT, SIDEWAYS_WORK, CAR_POWER, ROCKET_WORK, BRAKING_WORK, SAME_WORK_TWO_RATES, PUSH_APART, ZERO_OF_POTENTIAL, HEAVY_AND_LIGHT_ENERGY, KICKS_IN_SPACE (three axes) and DRONE_CLIMB (three axes).
+
+### Lessons
+
+```
+python3 -m viz.lessons                     # each tier's notes beside a live scene
+python3 -m viz.lessons --lesson 0 --preset CHASE --run --screenshot lessons.png   # render and exit
+```
+
+On the left, each tier's lesson (its notes, `docs/tier_notes/tier<N>.md`) with the tier's presets beneath it; in the middle, the lesson's text, where a preset's name is a link that loads it; on the right, the scene, which plays, steps and runs to its stop exactly as in the sandbox. Only a lesson's presets are offered: to change a scene, Open in the sandbox starts the sandbox on it.
+
+## The sandbox
+
+- **The track** is the line the bodies move along, drawn upright or across (View menu). Wheel to zoom, drag to pan, double-click to fit, click a body to select it. A body is a disc, with a bar for its error range when the bar is wider than a pixel. A dotted ring marks the calculator's position for it, dashed lines mark watched places, and faint dots are strobe marks (View > Strobe interval).
+- **The graphs** plot x, v and a against time. Solid lines are the run, with error bands; dashed lines are the calculator. Shaded strips are events' proven windows, and the diamonds mark the calculator's moments. The tangent at the present moment shows v = dx/dt and a = dv/dt. Compared runs are drawn over the position plot.
+- **Objects** adds and removes bodies. **Inspector** types the selected body's name, colour, position, velocity and acceleration, and schedules changes of acceleration. **Watches** asks when a body reaches a position or a velocity, or when two bodies meet, and picks the one the scene stops at.
+- **Readings** shows every body's values beside the calculator's, each with its range, and whether they agree. **Events** shows each event's noticed time, proven window, the calculator's moment and the verdict.
+- **Presets** loads a scene and **Explainer** walks through it, marking the paragraph for the moment on the clock. **Compare** reruns the scene at other step sizes. **Assumptions** lists every assumption with where it is enforced.
+- **The time bar** has Reset, Step, Play (at a chosen speed), Run to stop, the step size and the stop. File > Export run as CSV writes the whole run. The shortcuts are Space to play or pause, Right to step, R to reset, F to fit and Ctrl+R to run to the stop.
+
+Scenes of two and three axes (Tier 1) are drawn by the view their axes call for, swapped in whenever a scene is shown; File > New scene (or the toolbar) starts a line, a plane or space, and an empty scene can change its number of axes.
+
+- **The plane** draws two axes, x along and y up, at one scale on both, over a grid in metres. The ground, y = 0, is a solid line with a tint below it; nothing stops a body there until Tier 7, so a body falling past it is drawn below it. Each body has its recorded path, an arrow for its velocity (View > Acceleration arrows adds dashed ones), and a box for its x and y ranges once zoomed in far enough for it to show; the calculator's path is dashed and its position a dotted ring. A watch on x is an upright dashed line, a watch on y a level one. Wheel to zoom, drag to pan, double-click to fit.
+- **The solid view** draws three axes orthographically over a grid on the ground, with each path's shadow and a line dropped from each body to the ground. Drag to turn it, Shift+drag to pan; its buttons face the scene from the front, from above or from the side, and three small side views show it from all three at once.
+- **The Inspector** types each component of a position, velocity or acceleration on its own (the others stay exactly as they are), or a velocity as a speed and its direction in degrees: one angle in a plane, an elevation and an azimuth in space. Below the fields every component is read out with its range, beside each vector's length, the body's telemetry and its agreement with the calculator. **Watches** asks along an axis: when does the ball reach y = 0? **The graphs** plot the component chosen above them. **Readings** shows each vector component by component with its length, and its Relative motion tab the motion of one body seen from another.
+
+In a plane or in space a body may have a mass (Tier 2), and then forces move it, and its acceleration is the one they give.
+
+- **Objects** adds a body with a mass from its name, mass (kg), position and velocity, typed below the list; the list gives each such body's mass. A line takes none.
+- **The Inspector** of a body with a mass shows its mass in place of acceleration fields, and the acceleration its forces give, F/m, read only. The mass is chosen before a run: typed mid-run, the scene refuses it and the status bar says why. Its **Forces** section lists each named force, its weight m g and the net force, every component with its range, beside each one's length. Below the list a named force is set by its components (N) or as a length and its angle(s), and ended; on the body alone, or as a pair with another body with a mass, equal and opposite; now, or, with a moment typed in *At t*, scheduled for then. Click a force in the list to edit it. The scheduled changes list shows "push = (200, 0) N" or "push ends".
+- **The scene toolbar** chooses the scene's field g before a run: none, Earth (9.8 m/s² down), Moon (1.62 m/s² down) or custom components. The Readings header shows it.
+- **The plane and the solid view** label a body with a mass with its mass and give its disc a dark core. View > Force arrows draws its forces from it on one newton scale shared by every body, with a legend: each named force solid and named at its tip, its weight dash-dot, the net force a wide pale band beneath them.
+- **Readings** adds each body's mass and the net force on it, with its length. The graphs plot a(t) as before, the net force over the mass; the net force has no graph of its own, since a run records x, v and a at each step and the forces are no part of the record.
+
+Typed values are taken as the exact decimals written, in the SI unit of the field. Text the scene cannot take is refused in the status bar, and nothing changes.
+
+## Verify Tier 0, layer by layer
+
+```
+python3 -m pytest tests/test_tier0_units_and_margins.py   # mathematics: units, error ranges
+python3 -m pytest tests/test_tier0_ball_drop.py            # physics: Particle1D, the calculator
+python3 -m pytest tests/test_tier0_assumptions.py          # every engine assumption enforced
+python3 -m pytest tests/test_simulation_scene.py tests/test_simulation_readings.py \
+                  tests/test_simulation_inputs.py tests/test_simulation_presets.py
+python3 -m pytest tests/test_viz_sandbox.py                # the sandbox, offscreen
+python3 -m pytest tests/test_lessons.py                    # the lessons, offscreen
+python3 -m pytest tests/test_architecture.py               # layers, tiers, later concepts kept out
+python3 -m pytest tests/test_tier0_thrown_ball.py -rx      # the trigger to leave: an expected failure
+python3 -m pytest tests/test_tier0_ball_drop.py --log-cli-level=INFO   # the logged dt measurements
+```
+
+## Verify Tier 1
+
+```
+python3 -m pytest tests/test_tier1_vectors.py              # mathematics: vectors, sin and cos with ranges
+python3 -m pytest tests/test_tier1_projectile.py           # physics: Particle, the calculator, the parabola
+python3 -m pytest tests/test_tier1_assumptions.py          # every Tier 1 engine assumption enforced
+python3 -m pytest tests/test_simulation_plane.py tests/test_tier1_presets.py   # scenes of 2 and 3 axes
+python3 -m pytest tests/test_tier1_notes.py                # the notes keep step with the code
+python3 -m pytest tests/test_tier1_pushed_cart.py -rx      # the trigger to leave: an expected failure
+```
+
+In code, the scenes the sandbox builds:
+
+```python
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from simulation import readings
+from simulation.scene import Scene
+
+scene = Scene(step_size=decimal("0.001", SECOND))
+ball = scene.add_object("Ball", x=decimal("20", METRE), v=0.0 * METRE_PER_SECOND,
+                        a=decimal("-9.8", METRE_PER_SECOND_SQUARED))
+scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
+scene.run()
+print(readings.event_rows(scene)[0])   # noticed 2.021 s; window 2.020 to 2.022 s; calculator 2.0203 s; validated
+```
+
+and in two axes, a ball launched at 20 m/s and 45 degrees:
+
+```python
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from engine.tier1_vectors.angles import degrees, polar
+from engine.tier1_vectors.vector import Vector2
+from simulation import readings
+from simulation.scene import Scene
+
+scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+ball = scene.add_object("Ball", x=Vector2(0.0 * METRE, 0.0 * METRE),
+                        v=polar(decimal("20", METRE / SECOND), degrees(decimal("45", DIMENSIONLESS))),
+                        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)))
+scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))   # y = 0, the landing
+scene.run()
+print(readings.event_rows(scene)[0])   # noticed 2.888 s; window 2.886 to 2.889 s; calculator 2.886150 s
+```
+
+## Verify Tier 2
+
+```
+python3 -m pytest tests/test_tier2_dynamics.py              # mathematics and physics: kg, N, a = F/m, the particle
+python3 -m pytest tests/test_tier2_assumptions.py           # every Tier 2 engine assumption enforced
+python3 -m pytest tests/test_simulation_dynamics.py tests/test_tier2_presets.py   # bodies with a mass in scenes
+python3 -m pytest tests/test_tier2_notes.py                 # the notes keep step with the code
+python3 -m pytest tests/test_tier2_billiards.py -rx         # the trigger to leave: an expected failure
+```
+
+In code, a 1 kg block pushed by 5 N:
+
+```python
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation import readings
+from simulation.scene import Scene
+
+scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+block = scene.add_body("Block", x=Vector2(0.0 * METRE, 0.0 * METRE),
+                       v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                       mass=decimal("1", KILOGRAM))
+scene.set_force(block.id, "push", Vector2(decimal("5", NEWTON), 0.0 * NEWTON))
+scene.stop_when(scene.watch_velocity(block.id, decimal("10", METRE_PER_SECOND), axis=0))
+scene.run()
+print(readings.event_rows(scene)[0])   # noticed 2.00 s; window 1.99 to 2.01 s; calculator 2 s; validated
+```
+
+## Verify Tier 3
+
+```
+python3 -m pytest tests/test_tier3_energy.py                # mathematics and physics: work, energy, power, the drift
+python3 -m pytest tests/test_tier3_assumptions.py           # every Tier 3 engine assumption enforced
+python3 -m pytest tests/test_simulation_energy.py tests/test_tier3_presets.py   # energy read from scenes
+python3 -m pytest tests/test_viz_energy.py                  # the sandbox's energy views, offscreen
+python3 -m pytest tests/test_tier3_notes.py                 # the notes keep step with the code
+python3 -m pytest tests/test_tier3_energy_drift.py -rx      # the trigger to leave: an expected failure
+```
+
+## Verify Tiers 4 to 6
+
+```
+python3 -m pytest tests/test_tier4_momentum.py tests/test_simulation_collisions.py      # momentum, collisions
+python3 -m pytest tests/test_tier5_gravitation.py tests/test_simulation_gravitation.py  # gravitation, integrators
+python3 -m pytest tests/test_tier6_rotation.py tests/test_simulation_rotation.py        # rigid bodies, torque
+python3 -m pytest tests/test_viz_momentum_and_gravitation.py tests/test_viz_handling.py # the sandbox, offscreen
+python3 -m pytest tests/test_tier4_spinning_disc.py tests/test_tier5_tumbling_asteroid.py tests/test_tier6_spinning_boxes.py -rx   # the triggers
+python3 -m viz --preset MERCURY_ELLIPSE    # or STOP_SHOT, SATELLITE_EULER, ONE_TORQUE_THREE_SHAPES
+```
+
+## The correctness guide
+
+`docs/guide/correctness.html` is one page on how the engine keeps every number's dimension and proves every error range: the code itself, each derivation, the engine's own results, every assumption, and live instruments that run a port of the arithmetic (`docs/guide/quantity.js`) in the browser. The build writes the page, and nobody edits it by hand: it is made from `docs/guide/template.html`, with code cut from the sources at their line numbers and examples run by the engine as it is built.
+
+```
+python3 tools/build_guide.py           # rebuild the page after a change to the engine, the template or the scripts
+python3 tools/build_guide.py --check   # exit 1 if the page on disk is stale
+python3 -m pytest tests/test_guide.py  # the page is current, its code is the sources', the port matches bit for bit (needs Deno)
+```

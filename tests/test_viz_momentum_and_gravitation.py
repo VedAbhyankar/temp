@@ -1,0 +1,147 @@
+"""The sandbox at Tiers 4 and 5: collisions, momentum, the integrator and gravitation.
+
+The scene toolbar chooses how bodies with a radius collide, the integrator the
+bodies with a mass are stepped by, and whether they pull one another: each the
+Scene's own call, each refused once a run has begun. The Inspector types a
+body's radius, blank for a point, and reads out its momentum, m v. The Readings
+give each body's momentum, and the bodies with a mass as one system: total
+momentum and mechanical energy now, beside their start. The Collisions tab lists
+each collision as readings.collision_rows reads it. Under gravitation a body has
+no calculator: its calculator columns read "none", the Error tab says why, the
+Energy tab reads the system, and each pull is drawn as a force.
+
+Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from simulation import readings  # noqa: E402
+from test_simulation_collisions import ball, table  # noqa: E402
+from test_simulation_gravitation import orbit  # noqa: E402
+from viz.formatting import figure_text  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+
+@pytest.fixture
+def window(app):
+    from viz.app import SandboxWindow
+
+    sandbox = SandboxWindow()
+    sandbox.resize(1600, 980)
+    sandbox.show()
+    app.processEvents()
+    yield sandbox
+    sandbox.pause()
+    sandbox.close()
+
+
+def choose(combo, data):
+    combo.setCurrentIndex(combo.findData(data))
+    combo.activated.emit(combo.currentIndex())
+
+
+def test_the_toolbar_chooses_collisions_the_integrator_and_gravitation_before_a_run(window):
+    window.new_scene(axes=2)
+    window.add_body("Ball")
+    choose(window.collisions_choice, "stick")
+    choose(window.integrator_choice, "velocity verlet")
+    window.gravitation_box.click()
+    assert window.scene.collision_kind == "stick"
+    assert window.scene.integrator == "velocity verlet" and window.scene.gravitation is True
+    window.step_once()
+    assert not window.collisions_choice.isEnabled() and window.gravitation_box.isEnabled()
+    assert window.set_collisions("elastic") is False and window.scene.collision_kind == "stick"
+    assert "refused" in window.last_error
+
+
+def test_the_inspector_types_a_radius_and_reads_out_the_momentum(window):
+    window.new_scene(axes=2)
+    window.add_body("Cart", mass="20", v=["3", "0"])
+    [cart] = window.scene.objects()
+    window.inspector.radius.setText("0.5")
+    window.inspector.radius.editingFinished.emit()
+    assert window.scene.radius(cart.id).value == 0.5
+    body = readings.snapshot(window.scene)["objects"][0]
+    assert window.inspector.momentum.text().startswith(figure_text(body["momentum"], 6))
+    assert body["momentum"]["components"][0]["value"] == 60.0  # 20 kg x 3 m/s
+    assert window.readings_panel.rows()[0][-1] == figure_text(body["momentum"], 9)
+    window.inspector.radius.setText("")
+    window.inspector.radius.editingFinished.emit()
+    assert window.scene.radius(cart.id) is None
+
+
+def test_the_collisions_tab_lists_each_collision_and_the_readings_the_system(window, app):
+    scene = table()
+    ball(scene, "Cue ball", "0", "2")
+    ball(scene, "Object ball", "1", "0")
+    window.open_scene(scene)
+    for _ in range(6000):
+        window.scene.step()
+    window.refresh()
+    assert window.readings_tabs.isTabVisible(3)
+    [row] = window.collisions_panel.rows()
+    assert row[1] == "Cue ball and Object ball" and row[2] == "elastic"
+    assert row[-2:] == ["yes", "yes"]
+    text = window.readings_panel.system.text()
+    assert text.startswith("The system (2 bodies with a mass): momentum") and "kept" in text
+
+
+def test_under_gravitation_a_body_has_no_calculator_and_the_energy_is_the_systems(window, app):
+    scene, planet, moon = orbit()
+    window.open_scene(scene)
+    for _ in range(20):
+        window.step_once()
+    window.select(moon.id)
+    row = window.readings_panel.rows()[1]
+    assert row[4] == row[5] == "none: no closed form" and row[6] == "-"
+    window.graph_tabs.setCurrentWidget(window.error_graph)
+    app.processEvents()
+    assert "no closed-form motion" in window.error_graph._note
+    window.graph_tabs.setCurrentWidget(window.energy_graph)
+    window.readings_tabs.setCurrentWidget(window.energy_panel)
+    app.processEvents()
+    assert window.energy_panel.energy_rows()[0][0] == "kinetic K"
+    assert "agrees" in window.energy_panel.verdict.text()
+    assert window.energy_graph.series("mechanical")
+    kinds = [kind for kind, *_ in window.plane.force_arrows[moon.id]]
+    assert kinds == ["pull", "net"]
+    assert window.last_error == ""
+
+
+def test_a_refusal_names_its_assumption_and_the_assumptions_panel_flags_it(window):
+    window.load_preset("FIELD_TURNED_OFF")
+    window.step_once()
+    assert window.set_metric("manhattan") is False
+    assert window.last_error.endswith("[A5.14]")
+    [(where, reason)] = window.assumptions_panel.flags()
+    assert where == "t = 0.001 ± 1.1e-19 s  A5.14" and "metric" in reason
+
+
+def test_a_watched_law_pops_up_a_warning_for_a_setting_and_pauses_the_run_that_breaks_it(window):
+    window.set_law_check("momentum", True)
+    window.load_preset("FIELD_WITH_MEMBERS")  # Earth's field pulls from outside
+    [(title, text)] = window.law_warnings_shown
+    assert title == "Momentum will not be kept" and "outside" in text
+    assert window.environment_panel.watch["momentum"].isChecked()
+    window.set_law_check("momentum", False)
+    window.set_law_check("angular momentum", True)
+    window.load_preset("TAXICAB_ORBIT_BY_POTENTIAL")  # the check carries from scene to scene
+    assert window.scene.law_checks() == ["angular momentum"]
+    assert window.law_warnings_shown[-1][0] == "Angular momentum will not be kept"
+    window.play()
+    window._advance(5)  # the first step turns it: the run stops there and warns
+    assert window.scene.time.value == 0.005 and not window.playing
+    assert window.law_warnings_shown[-1][0] == "Angular momentum was not kept"

@@ -1,0 +1,155 @@
+"""Tier 6 - a rigid body in a plane: orientation, spin, torque and moment of inertia.
+
+A body now has a size and a shape, and with them an orientation and a spin. A
+disc of mass m and radius r resists turning with a moment of inertia I = 1/2 m
+r^2; a box of width w and height h, I = m (w^2 + h^2) / 12, a thin rod of length
+L being a box of no height, m L^2 / 12. About an axis at distance d from the
+centre, I + m d^2 (the parallel-axis theorem): a rod about its end, m L^2 / 3.
+A torque is a position crossed with a force, tau = r x F, in N m; it changes the
+spin as a force changes the velocity, alpha = tau / I. Angular momentum, I omega
+about the centre, is kept when no torque acts.
+
+The spec's scenarios: a spinning disc with no torque keeps its angular
+momentum and its spin; a torque on a free body for a time changes its spin by
+tau dt / I; a rod falling with no torque does not turn; a rod released from rest
+held at one end turns at first with alpha = tau / I_end = 3 g / 2 L. Every number
+carries its range, and the turning, like the moving, declares Euler's error.
+"""
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    agrees,
+    decimal,
+)
+from engine.tier1_vectors.vector import Vector2, Vector3
+from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier6_rotation import closed_form, shapes
+from engine.tier6_rotation.body import RigidBody
+from engine.tier6_rotation.units import (
+    KILOGRAM_METRE_SQUARED,
+    NEWTON_METRE,
+    RADIAN_PER_SECOND,
+    RADIAN_PER_SECOND_SQUARED,
+)
+
+MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
+EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
+
+
+def at(x="0", y="0"):
+    return Vector2(decimal(x, METRE), decimal(y, METRE))
+
+
+def still():
+    return Vector2(0.0 * MS, 0.0 * MS)
+
+
+def test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis():
+    two_kg = decimal("2", KILOGRAM)
+    disc = shapes.Disc(decimal("0.5", METRE))
+    assert agrees(disc.inertia(two_kg), decimal("0.25", KILOGRAM_METRE_SQUARED))  # 1/2 m r^2
+    box = shapes.Box(decimal("3", METRE), decimal("4", METRE))
+    assert agrees(box.inertia(decimal("12", KILOGRAM)), decimal("25", KILOGRAM_METRE_SQUARED))
+    rod = shapes.Box(decimal("1.2", METRE), 0.0 * METRE)
+    end = closed_form.parallel_axis(rod.inertia(two_kg), two_kg, decimal("0.6", METRE))
+    assert agrees(end, decimal("0.96", KILOGRAM_METRE_SQUARED))  # m L^2 / 3
+    with pytest.raises(ValueError):
+        shapes.Disc(decimal("-1", METRE))
+
+
+def test_a_spinning_disc_with_no_torque_keeps_its_spin_and_its_angular_momentum():
+    disc = RigidBody(at(), still(), decimal("2", KILOGRAM), shapes.Disc(decimal("0.5", METRE)),
+                     omega=decimal("3", RADIAN_PER_SECOND))  # fmt: skip
+    start = disc.angular_momentum()
+    for _ in range(1000):
+        disc.step(decimal("0.001", SECOND))
+    assert agrees(disc.omega, decimal("3", RADIAN_PER_SECOND))
+    assert agrees(disc.angular_momentum(), start)
+    assert agrees(disc.orientation, decimal("3", DIMENSIONLESS))  # 3 rad in 1 s
+    assert start.dimension == KILOGRAM_METRE_SQUARED / SECOND
+
+
+def test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i():
+    wheel = RigidBody(at(), still(), decimal("4", KILOGRAM), shapes.Disc(decimal("0.5", METRE)))
+    # 10 N pushing sideways at the rim: tau = r x F = 0.5 m x 10 N = 5 N m
+    for _ in range(200):
+        wheel.apply_force_at(at("0.5"), Vector2(0.0 * NEWTON, decimal("10", NEWTON)))
+        wheel.step(decimal("0.01", SECOND))
+    i = wheel.inertia  # 1/2 x 4 x 0.25 = 0.5 kg m^2
+    assert agrees(i, decimal("0.5", KILOGRAM_METRE_SQUARED))
+    assert agrees(wheel.omega, decimal("20", RADIAN_PER_SECOND))  # 5 N m x 2 s / 0.5
+    assert agrees(wheel.orientation, closed_form.orientation_at(
+        0.0 * DIMENSIONLESS, 0.0 * RADIAN_PER_SECOND, decimal("10", RADIAN_PER_SECOND_SQUARED),
+        decimal("2", SECOND)))  # fmt: skip
+    assert vectors_agree(wheel.v, Vector2(0.0 * MS, decimal("5", MS)))  # the force moves it too
+    assert NEWTON_METRE == NEWTON * METRE
+
+
+def test_a_rod_falling_with_no_torque_does_not_turn():
+    rod = RigidBody(at("0", "20"), still(), decimal("2", KILOGRAM),
+                    shapes.Box(decimal("1.2", METRE), 0.0 * METRE))  # fmt: skip
+    for _ in range(100):
+        rod.apply_force(EARTH * rod.mass)  # the weight acts at the centre of mass
+        rod.step(decimal("0.01", SECOND))
+    assert agrees(rod.omega, 0.0 * RADIAN_PER_SECOND)
+    assert agrees(rod.orientation, 0.0 * DIMENSIONLESS)
+
+
+def test_a_rod_released_held_at_one_end_turns_at_first_with_three_g_over_two_l():
+    mass, length = decimal("2", KILOGRAM), decimal("1.2", METRE)
+    rod = shapes.Box(length, 0.0 * METRE)
+    i_end = closed_form.parallel_axis(rod.inertia(mass), mass, length * 0.5)
+    # level, held at its left end: the weight at the centre, L/2 out, turns it about the end
+    tau = closed_form.torque(Vector2(length * 0.5, 0.0 * METRE), EARTH * mass)
+    alpha = closed_form.angular_acceleration(tau, i_end)
+    assert agrees(alpha, -(decimal("9.8", MS2) * 1.5) / length)  # clockwise, 3 g / 2 L
+    assert agrees(alpha, decimal("-12.25", RADIAN_PER_SECOND_SQUARED))
+
+
+def test_a_rigid_body_turns_only_in_a_plane():
+    with pytest.raises(ValueError):
+        RigidBody(
+            Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
+            Vector3(0.0 * MS, 0.0 * MS, 0.0 * MS),
+            decimal("1", KILOGRAM),
+            shapes.Disc(decimal("1", METRE)),
+        )
+
+
+def test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular_momentum():
+    # Tier 5's trigger answered: two 1e9 kg lumps joined 100 m apart, 10 000 km from a planet
+    # on a circular orbit, lying at 45 degrees to the line to the planet and not turning. The
+    # near lump is pulled harder than the far one, and the planet turns the asteroid toward
+    # the line between them; a disc of the same mass, its mass at its centre, is not turned.
+    # The asteroid's spin and orbit about the planet's centre, together, are kept.
+    from engine.tier1_vectors.angles import degrees
+    from engine.tier5_gravitation import gravity
+    from engine.tier6_rotation import turning
+
+    planet, centre = decimal("6e24", KILOGRAM), at()
+    r = decimal("1e7", METRE)
+    speed = gravity.circular_speed(planet, r)
+
+    def tumbler(shape):
+        body = RigidBody(Vector2(r, 0.0 * METRE), Vector2(0.0 * MS, speed),
+                         decimal("2e9", KILOGRAM), shape,
+                         orientation=degrees(decimal("45", DIMENSIONLESS)))  # fmt: skip
+        return body, turning.Tumbling(body, [(planet, centre)])
+
+    asteroid, run = tumbler(shapes.Dumbbell(decimal("100", METRE)))
+    disc, disc_run = tumbler(shapes.Disc(decimal("50", METRE)))
+    start = asteroid.angular_momentum(about=centre)
+    for _ in range(600):
+        run.step(decimal("1", SECOND))
+        disc_run.step(decimal("1", SECOND))
+
+    assert asteroid.omega.upper < 0.0  # surely turned, clockwise, toward the planet's line
+    assert agrees(asteroid.angular_momentum(about=centre), start)
+    assert agrees(disc.omega, 0.0 * RADIAN_PER_SECOND)

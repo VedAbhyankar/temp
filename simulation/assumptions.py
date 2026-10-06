@@ -1,0 +1,758 @@
+"""Every assumption the simulation layer makes, with where it is enforced and
+checked, in the engine's form (engine/tier0_kinematics_scalar/assumptions.py).
+Each enforcing piece of code cites its id; tests/test_simulation_scene.py (for
+Tier 0's, ASSUMPTIONS), tests/test_simulation_plane.py (for Tier 1's,
+TIER1_ASSUMPTIONS) and tests/test_simulation_dynamics.py (for Tier 2's,
+TIER2_ASSUMPTIONS), tests/test_simulation_energy.py (for Tier 3's,
+TIER3_ASSUMPTIONS), tests/test_simulation_collisions.py (for Tier 4's,
+TIER4_ASSUMPTIONS) and tests/test_simulation_gravitation.py (for Tier 5's,
+TIER5_ASSUMPTIONS) fail the build if any named code or test is missing or the
+citation is not there.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_SCENE = "simulation.scene.Scene"
+_TESTS = "tests/test_simulation_scene.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A0.22",
+        "One clock per scene",
+        "A scene has one clock; each step advances it once and moves every body by the same "
+        "time step at once, so every reading in the scene is taken at the same moment (the "
+        "spec's A0.1, held by the scene).",
+        [f"{_SCENE}.step", f"{_SCENE}.time"],
+        [f"{_TESTS}test_two_bodies_in_one_scene_share_one_clock"],
+    ),
+    Assumption(
+        "A0.23",
+        "Bodies never act on one another",
+        "Each body steps on its own particle and no body's step reads another body: a body "
+        "moves the same alone or in company (the spec's A0.3, held by the scene).",
+        [f"{_SCENE}.step"],
+        [f"{_TESTS}test_a_body_moves_the_same_alone_or_in_company"],
+    ),
+    Assumption(
+        "A0.24",
+        "Every run starts at t = 0",
+        "A scene starts at t = 0, and Reset returns it there, every body at its start, every "
+        "record cleared.",
+        [f"{_SCENE}.reset"],
+        [f"{_TESTS}test_reset_returns_the_scene_to_its_start"],
+    ),
+    Assumption(
+        "A0.25",
+        "Edits at the start set the start",
+        "An edit of a body's position, velocity or acceleration at the start sets its start; "
+        "an edit later changes its motion from that moment on, and Reset discards it.",
+        [f"{_SCENE}._edit"],
+        [f"{_TESTS}test_an_edit_at_the_start_sets_the_start_and_a_later_edit_lasts_until_reset"],
+    ),
+    Assumption(
+        "A0.26",
+        "Scheduled changes land on a step",
+        "A scheduled change of acceleration takes effect at the first step boundary whose "
+        "time range reaches its moment, since acceleration holds through each step (A0.15); "
+        "a moment already passed cannot be scheduled.",
+        [f"{_SCENE}.schedule_acceleration", f"{_SCENE}._apply_due_changes"],
+        [
+            f"{_TESTS}test_a_scheduled_change_takes_effect_at_the_first_step_whose_time_reaches_it",
+            f"{_TESTS}test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down"
+            "_at_55_3195s",
+        ],
+    ),
+    Assumption(
+        "A0.27",
+        "Events are noticed at a step's end",
+        "The simulation notices an event at the end of the step whose nominal values cross it; "
+        "starting exactly at the watched value is no event.",
+        [f"{_SCENE}._watch_step"],
+        [
+            f"{_TESTS}test_a_ball_dropped_in_a_scene_lands_where_the_calculator_says",
+            f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s",
+        ],
+    ),
+    Assumption(
+        "A0.28",
+        "Every event has a proven window",
+        "An event lies after the last boundary at which the watched difference was surely on "
+        "the side it came from and before the first at which it was surely on the other; a "
+        "copy of the scene runs ahead to find the second, and the scene itself does not move.",
+        [f"{_SCENE}._finish", f"{_SCENE}._run_ahead"],
+        [
+            f"{_TESTS}test_a_ball_dropped_in_a_scene_lands_where_the_calculator_says",
+            f"{_TESTS}test_a_police_car_catches_a_speeder_passing_at_30m_per_s_after_20s_600m_on",
+        ],
+    ),
+    Assumption(
+        "A0.29",
+        "Every step is checked",
+        "After every step every body's simulated ranges must overlap the calculator's; if they "
+        "do not, an error bound was broken, and the step raises ValidationError.",
+        [f"{_SCENE}._validate"],
+        [f"{_TESTS}test_every_step_checks_every_body_against_the_calculator"],
+    ),
+    Assumption(
+        "A0.30",
+        "An event is validated by its window",
+        "An event is validated when its window holds the calculator's moment and every "
+        "watched body's ranges over the window hold the calculator's states; it is refuted "
+        "when they do not, and undetermined when the window or the moment is missing.",
+        [f"{_SCENE}._verdict"],
+        [
+            f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s",
+            f"{_TESTS}test_a_car_braking_from_30m_per_s_at_6m_per_s2_stops_after_5s_and_75m",
+        ],
+    ),
+    Assumption(
+        "A0.31",
+        "Nothing stops a body",
+        "At Tier 0 bodies pass through every place and through one another: the ground at "
+        "x = 0 is a place that stops no body, and two bodies may be at one place at once.",
+        [f"{_SCENE}.step"],
+        [f"{_TESTS}test_bodies_pass_through_the_ground_and_through_each_other"],
+    ),
+    Assumption(
+        "A0.32",
+        "The calculator follows the same history",
+        "The calculator's motion for a body starts from the body's start and takes every edit "
+        "and every change of acceleration at the moment the simulation does, in closed form.",
+        [f"{_SCENE}._begin_phase", f"{_SCENE}._edit"],
+        [
+            f"{_TESTS}test_an_edit_at_the_start_sets_the_start_and_a_later_edit_lasts_until_reset",
+            f"{_TESTS}test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down"
+            "_at_55_3195s",
+        ],
+    ),
+    Assumption(
+        "A0.33",
+        "A run has a limit",
+        "run() steps to the scene's stop, a finite one: at its time limit, or after "
+        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached.",
+        [f"{_SCENE}.run"],
+        [f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so"],
+    ),
+    Assumption(
+        "A0.34",
+        "Names and colours are not physics",
+        "A body's id, name and colour are authoring facts: they change nothing in its motion.",
+        ["simulation.scene.SceneObject", f"{_SCENE}.set_name", f"{_SCENE}.set_color"],
+        [f"{_TESTS}test_names_and_colours_change_nothing_physical"],
+    ),
+    Assumption(
+        "A0.35",
+        "A step size is a surely positive time",
+        "The scene's step size is a time and surely positive, as every time step is (A0.17).",
+        [f"{_SCENE}._checked_step_size"],
+        [f"{_TESTS}test_the_scene_refuses_wrong_dimensions_and_a_step_that_is_not_forward"],
+    ),
+    Assumption(
+        "A0.36",
+        "A jump is no motion",
+        "Moving a body by hand, an edit of its position or velocity mid-run, is no motion: its "
+        "watches start over from that moment, so the jump crosses nothing and no window "
+        "reaches back across it.",
+        [f"{_SCENE}._refresh_watches"],
+        [f"{_TESTS}test_moving_a_body_by_hand_across_a_watched_place_is_no_crossing"],
+    ),
+    Assumption(
+        "A0.37",
+        "What depends on a body leaves with it",
+        "Removing a body removes every watch, scheduled change and stop that depends on it.",
+        [f"{_SCENE}.remove_object"],
+        [f"{_TESTS}test_removing_a_body_removes_what_depends_on_it"],
+    ),
+    Assumption(
+        "A0.38",
+        "Events pair in order",
+        "The k-th event the simulation notices for a watch is checked against the k-th moment "
+        "the calculator reaches for it.",
+        [f"{_SCENE}._run_ahead"],
+        [f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s"],
+    ),
+    Assumption(
+        "A0.39",
+        "A refusal names the assumptions it enforces",
+        "When the scene refuses a call or a step fails its check, the assumptions behind it "
+        "are read from the code that raised it, which cites them: the ids on the line nearest "
+        "above the raise, kept to those the registry names that function as enforcing; where "
+        "nothing is cited there, from the failures that caused it, and then from the innermost "
+        "registered enforcer the failure passed through. The sandbox names them beside the "
+        "reason and flags them in the Assumptions panel, with the moment.",
+        ["simulation.readings.assumptions_behind"],
+        [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
+    ),
+)
+
+_READINGS = "simulation.readings"
+_PLANE = "tests/test_simulation_plane.py::"
+
+TIER1_ASSUMPTIONS = (
+    Assumption(
+        "A1.14",
+        "A scene states its number of axes",
+        "A scene has one axis, two or three, chosen freely while it holds no body. With "
+        "bodies, before a run, a plane becomes space, every vector it holds given a z of "
+        "exactly zero, so every body stays in the plane z = 0; and space becomes a plane "
+        "only when every vector's z is exactly zero and no watch asks along z, or the change "
+        "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
+        "and a rigid body its two. On a line the values are quantities and the bodies Tier "
+        "0's Particle1D; in two or three axes the values are vectors of exactly that many "
+        "axes and the bodies Tier 1's Particle.",
+        [
+            f"{_SCENE}._checked_axes",
+            f"{_SCENE}.set_axes",
+            f"{_SCENE}._change_dimension",
+            "simulation.scene._with_axes",
+            f"{_SCENE}._checked",
+            f"{_SCENE}.add_object",
+        ],
+        [
+            f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
+            f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
+            "_all_stay_there",
+        ],
+    ),
+    Assumption(
+        "A1.15",
+        "A watch names its axis",
+        "In two or three axes a watch asks about one named axis: when a component of position "
+        "or velocity reaches a value, or when two bodies line up along it. The simulation's "
+        "crossing and the calculator's moments are both found on that axis, the calculator's "
+        "by Tier 0's closed form on its components; on a line no axis is named.",
+        [f"{_SCENE}._watched_axis", f"{_SCENE}._difference", f"{_SCENE}._roots_from_phases"],
+        [
+            f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            f"{_PLANE}test_the_dart_aimed_at_the_falling_monkey_hits_it_5_1m_up_after_1s",
+            f"{_PLANE}test_watch_labels_name_the_axis",
+        ],
+    ),
+    Assumption(
+        "A1.16",
+        "Every step checks every axis",
+        "After every step each body's position and velocity agree with the calculator's on "
+        "every axis, or the step fails: an axis that drifts out of its range is never hidden "
+        "by the others.",
+        [f"{_SCENE}._validate"],
+        [
+            f"{_PLANE}test_every_step_checks_every_axis_against_the_calculator",
+            f"{_PLANE}test_edits_and_scheduled_changes_in_a_flat_scene_are_followed_by_the"
+            "_calculator",
+        ],
+    ),
+    Assumption(
+        "A1.17",
+        "An event's window holds every axis",
+        "The state window of an event holds each axis of position and velocity over the "
+        "event's proven time window: each axis's hull of its recorded ranges, the position's "
+        "widened by that axis's own bulge between boundaries, |a_i|*dt**2/8.",
+        [f"{_SCENE}._state_windows"],
+        [
+            f"{_PLANE}test_a_ball_launched_at_45_degrees_tops_out_at_10_2m_and_lands_40_8m_away",
+            f"{_PLANE}test_a_kick_turned_30_degrees_round_lands_40_8m_away_in_a_solid_scene",
+        ],
+    ),
+    Assumption(
+        "A1.18",
+        "A vector reads axis by axis",
+        "Whatever leaves the simulation gives a vector component by component, each with its "
+        "own range, and its length besides; a run records and writes out a column per axis.",
+        [f"{_READINGS}.figure", f"{_READINGS}.history_csv", "simulation.scene.Trace"],
+        [
+            f"{_PLANE}test_a_snapshot_of_a_flat_scene_reads_each_body_axis_by_axis_with_its"
+            "_telemetry",
+            f"{_PLANE}test_a_flat_run_writes_out_as_csv_with_a_column_per_axis",
+        ],
+    ),
+    Assumption(
+        "A1.19",
+        "Relative motion is read from the engine",
+        "One body's motion seen from another is the engine's Galilean subtraction of their "
+        "velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a "
+        "line scene, Tier 0's, has none.",
+        [f"{_READINGS}.relative"],
+        [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
+    ),
+)
+
+_DYNAMICS = "tests/test_simulation_dynamics.py::"
+
+TIER2_ASSUMPTIONS = (
+    Assumption(
+        "A2.11",
+        "A body with a mass is moved by its forces",
+        "A body with a mass is Tier 2's particle: each step every force on it, its weight and "
+        "its named forces, is applied to it for that step alone, and it is never given an "
+        "acceleration, by an edit or a schedule.",
+        [
+            f"{_SCENE}.step",
+            f"{_SCENE}.set_acceleration",
+            f"{_SCENE}.schedule_acceleration",
+        ],
+        [
+            f"{_DYNAMICS}test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a"
+            "_1000kg_car_to_0_4",
+            f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
+            "_chosen_before_a_run",
+        ],
+    ),
+    Assumption(
+        "A2.12",
+        "A force lasts until it is changed",
+        "A body's named force acts from the moment it is set, by hand or by a schedule, until "
+        "it is changed or ended; set at the start it is part of the start, and Reset brings "
+        "back the forces the body started with.",
+        [
+            f"{_SCENE}.set_force",
+            f"{_SCENE}.schedule_force",
+            f"{_SCENE}._apply_due_changes",
+            f"{_SCENE}.reset",
+        ],
+        [
+            f"{_DYNAMICS}test_reset_brings_back_the_start_forces_and_a_later_force_lasts_until"
+            "_reset",
+            f"{_DYNAMICS}test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a"
+            "_1000kg_car_to_0_4",
+        ],
+    ),
+    Assumption(
+        "A2.13",
+        "The calculator follows a = F / m",
+        "For a body with a mass, each stretch of the calculator's motion has the acceleration "
+        "its forces give, F / m, the forces summed from zero in the order the particle adds "
+        "them, weight first; each change of a force begins a new stretch.",
+        [f"{_SCENE}._forces_on", f"{_SCENE}._net_force", f"{_SCENE}._acceleration"],
+        [
+            f"{_DYNAMICS}test_a_1kg_block_under_5N_reaches_10m_per_s_and_10m_after_2s",
+            f"{_DYNAMICS}test_balanced_forces_leave_a_puck_at_its_velocity_and_forces_add_as"
+            "_vectors",
+        ],
+    ),
+    Assumption(
+        "A2.14",
+        "One uniform field per scene",
+        "A scene has at most one uniform field g, a field of its environment, set, changed or "
+        "taken away at any moment; every body with a mass registered to it weighs m g in it, "
+        "and a body without a mass is not pulled: its acceleration is given.",
+        [f"{_SCENE}.set_gravity", f"{_SCENE}._forces_on", f"{_SCENE}.weight"],
+        [
+            f"{_DYNAMICS}test_a_2kg_and_a_10kg_ball_dropped_together_from_20m_land_together_at"
+            "_2_0203s",
+            f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
+            "_chosen_before_a_run",
+        ],
+    ),
+    Assumption(
+        "A2.15",
+        "A push between two bodies is a pair",
+        "A push between two bodies is set, scheduled and ended as a pair: the force on one and "
+        "its opposite on the other, under one name (Newton's third law).",
+        [f"{_SCENE}.set_force_pair", f"{_SCENE}.schedule_force_pair"],
+        [f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite"],
+    ),
+    Assumption(
+        "A2.16",
+        "A mass is chosen before a run",
+        "A body's mass may be chosen at the start; during a run it never changes (the spec's "
+        "A2.1, held by the scene).",
+        [f"{_SCENE}.set_mass"],
+        [
+            f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
+            "_chosen_before_a_run"
+        ],
+    ),
+    Assumption(
+        "A2.17",
+        "A mass needs vectors",
+        "Bodies with a mass, their forces and the field are vectors: they live in scenes of two "
+        "or three axes; Tier 0's line has none.",
+        [f"{_SCENE}.add_body", f"{_SCENE}.set_gravity"],
+        [f"{_DYNAMICS}test_masses_and_forces_are_refused_where_they_do_not_belong"],
+    ),
+)
+
+_READ = "simulation.readings"
+_ENERGY = "tests/test_simulation_energy.py::"
+
+TIER3_ASSUMPTIONS = (
+    Assumption(
+        "A3.8",
+        "Potential energy is zero at the scene's origin",
+        "A body's potential energy in the scene's field is measured from the scene's origin, "
+        "where a ground at y = 0 would be: only its changes are physical, and the origin is the "
+        "one reference every reading shares.",
+        [f"{_SCENE}.field_potential", f"{_READ}.energy"],
+        [
+            f"{_ENERGY}test_a_body_without_a_mass_has_no_energy_and_a_snapshot_reads_each_bodys",
+            f"{_ENERGY}test_a_2kg_ball_dropped_from_20m_keeps_392J_in_range_while_its_nominal"
+            "_energy_climbs",
+        ],
+    ),
+    Assumption(
+        "A3.9",
+        "Energy is read after each step, and nothing in a step uses it",
+        "The scene never consults an energy: the readings work energies out with Tier 3's "
+        "functions from the scene's states after its steps, and reading them changes nothing in "
+        "the run.",
+        [f"{_READ}.energy", f"{_READ}.energy_history", f"{_READ}.power"],
+        [
+            f"{_ENERGY}test_reading_the_energy_changes_nothing_in_the_run",
+            f"{_ENERGY}test_the_power_of_each_force_is_force_dot_velocity_now",
+        ],
+    ),
+    Assumption(
+        "A3.10",
+        "Work is counted stretch by stretch",
+        "Each named force and the weight do work F . d over every stretch of the calculator's "
+        "motion in which they are constant, d the body's simulated displacement over the steps "
+        "that stretch drove; a body moved by hand jumps at one moment, with no displacement and "
+        "no work.",
+        [f"{_READ}.work_done", f"{_SCENE}._phase", "simulation.scene.Phase"],
+        [
+            f"{_ENERGY}test_a_1kg_block_pushed_by_5N_for_2s_has_50J_of_work_done_on_it_and"
+            "_gains_50J",
+            f"{_ENERGY}test_a_model_rockets_thrust_and_weight_together_do_the_work_its_kinetic"
+            "_energy_shows",
+            f"{_ENERGY}test_a_jump_by_hand_does_no_work_and_a_velocity_set_by_hand_starts_the"
+            "_account_over",
+        ],
+    ),
+    Assumption(
+        "A3.11",
+        "A velocity set by hand is no work",
+        "Setting a body's velocity by hand changes its kinetic energy with no force: the "
+        "work-energy account starts over from that moment.",
+        [f"{_READ}.work_done"],
+        [
+            f"{_ENERGY}test_a_jump_by_hand_does_no_work_and_a_velocity_set_by_hand_starts_the"
+            "_account_over"
+        ],
+    ),
+)
+
+_COLLIDE = "tests/test_simulation_collisions.py::"
+
+TIER4_ASSUMPTIONS = (
+    Assumption(
+        "A4.8",
+        "Radii and collisions are chosen before a run",
+        "A body with a mass may have a radius, a length; the scene's bodies pass through each "
+        "other, collide elastically or stick, as chosen; both are chosen before a run.",
+        [f"{_SCENE}.set_collisions", f"{_SCENE}.set_radius", f"{_SCENE}.add_body"],
+        [f"{_COLLIDE}test_collisions_are_chosen_before_a_run_and_a_radius_is_a_length"],
+    ),
+    Assumption(
+        "A4.9",
+        "Contacts are resolved at the end of a step",
+        "After each step every pair of bodies with a radius that touch while closing collides "
+        "there and then, pair after pair, by Tier 4's closed form; the true moment of contact "
+        "lies within that step. The calculator starts a new stretch for each body from its new "
+        "velocity, and every step is still checked against it.",
+        [f"{_SCENE}._collide", f"{_SCENE}._begin_phase"],
+        [
+            f"{_COLLIDE}test_a_billiard_ball_at_2m_per_s_stops_and_the_struck_one_leaves_at_2",
+            f"{_COLLIDE}test_equal_balls_meeting_off_centre_leave_at_right_angles",
+        ],
+    ),
+    Assumption(
+        "A4.10",
+        "Every contact is checked",
+        "Each contact is logged with its bodies' velocities, total momentum and total kinetic "
+        "energy before and after; the momentum must be kept, and the kinetic energy too if the "
+        "collision is elastic, or the step fails.",
+        [f"{_SCENE}._collide", "simulation.scene.Collision", "simulation.readings.collision_rows"],
+        [
+            f"{_COLLIDE}test_2kg_at_3m_per_s_sticking_to_1kg_at_rest_go_on_together_at_2_losing"
+            "_3_of_9_J",
+            f"{_COLLIDE}test_an_isolated_scenes_total_momentum_never_changes",
+        ],
+    ),
+    Assumption(
+        "A4.11",
+        "A collision's velocity is no motion for a watch",
+        "The velocity a collision sets is set in an instant: a watch starts over from it, as "
+        "from an edit by hand, and the work account starts over too.",
+        [f"{_SCENE}._collide", "simulation.readings.work_done"],
+        [
+            f"{_COLLIDE}test_a_collision_starts_the_work_account_over_and_a_snapshot_reads"
+            "_contacts_and_momentum"
+        ],
+    ),
+    Assumption(
+        "A4.12",
+        "A scene that does not collide lets bodies pass",
+        "Unless the scene collides its bodies, they pass through each other as at the tiers "
+        "before, whatever their radii.",
+        [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
+        [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
+    ),
+)
+
+_ORBIT = "tests/test_simulation_gravitation.py::"
+
+TIER5_ASSUMPTIONS = (
+    Assumption(
+        "A5.7",
+        "An integrator is chosen before a run",
+        "Every body with a mass is stepped by the scene's integrator, chosen before a run: "
+        "explicit Euler, Tier 0's and the default, symplectic Euler, or velocity Verlet, the "
+        "engine's World stepping them together.",
+        [f"{_SCENE}.set_integrator", f"{_SCENE}.step", f"{_SCENE}.world", f"{_SCENE}._own_world"],
+        [
+            f"{_ORBIT}test_the_integrator_is_chosen_before_a_run_and_gravitation_at_any_moment",
+            f"{_ORBIT}test_a_copy_of_a_scene_under_gravitation_steps_on_its_own_forces",
+            f"{_ORBIT}test_a_ball_falling_100s_under_verlet_keeps_its_energy_and_passes_every"
+            "_check",
+        ],
+    ),
+    Assumption(
+        "A5.8",
+        "Gravitation between bodies is a field of the environment",
+        "The bodies with a mass registered to it pull one another by Newton's gravitation, "
+        "turned on or off at any moment; the scene's field and their named forces act beside it. "
+        "Each pull is read as a force on the body, and the net force on it includes them.",
+        [
+            f"{_SCENE}.set_gravitation",
+            f"{_SCENE}._law",
+            f"{_SCENE}._acceleration",
+            f"{_SCENE}.pulls",
+            f"{_SCENE}.net_force",
+        ],
+        [
+            f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy",
+            f"{_ORBIT}test_each_pull_is_a_force_on_the_body_and_the_net_force_includes_them",
+        ],
+    ),
+    Assumption(
+        "A5.9",
+        "Under gravitation there is no calculator",
+        "Bodies pulling one another have no closed-form motion: they are not checked against a "
+        "calculator, their events are undetermined, and their ranges are the World's "
+        "estimates (A5.6). The acceleration read for such a body is the one the World's next "
+        "step applies, taken at the bodies' nominal places.",
+        [
+            f"{_SCENE}._calculated",
+            f"{_SCENE}._validate",
+            f"{_SCENE}._calculator_roots",
+            f"{_SCENE}._run_ahead",
+            f"{_SCENE}._acceleration",
+            f"{_SCENE}.reading",
+            f"{_SCENE}.calculator_state",
+        ],
+        [f"{_ORBIT}test_under_gravitation_there_is_no_calculator_and_events_are_undetermined"],
+    ),
+    Assumption(
+        "A5.10",
+        "The system's momentum and energy are read instead",
+        "Where nothing checks each body, the whole system's total momentum and mechanical "
+        "energy, kinetic plus the field's and every pair's potential, are read after each step: "
+        "diagnostics, and no step uses them.",
+        [
+            "simulation.readings.system_energy",
+            "simulation.readings.system",
+            "simulation.readings.system_history",
+            f"{_SCENE}.total_momentum",
+        ],
+        [
+            f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy",
+            f"{_ORBIT}test_explicit_euler_in_orbit_gains_energy_every_turn",
+            f"{_ORBIT}test_the_system_reading_holds_its_momentum_and_energy_beside_their_start",
+        ],
+    ),
+)
+
+_TURN = "tests/test_simulation_rotation.py::"
+
+TIER6_ASSUMPTIONS = (
+    Assumption(
+        "A6.9",
+        "A rigid body is a body with a mass and a shape, in a plane",
+        "A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a "
+        "spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings "
+        "back the start angle, spin and torques.",
+        [f"{_SCENE}.add_rigid_body", f"{_SCENE}.set_mass", f"{_SCENE}.reset"],
+        [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
+    ),
+    Assumption(
+        "A6.10",
+        "Torques by name",
+        "A rigid body's named torques act from when they are set until changed or ended, each "
+        "step, beside its forces; their sum over the moment of inertia turns it.",
+        [f"{_SCENE}.set_torque", f"{_SCENE}.torques", f"{_SCENE}.step"],
+        [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
+    ),
+    Assumption(
+        "A6.11",
+        "The turning is checked every step",
+        "A rigid body's angle and spin have a calculator of their own, in closed form under the "
+        "torques in force, begun again at every change of torque and every edit by hand; after "
+        "every step the simulated angle and spin must agree with it, or the step fails. Under "
+        "the World a rigid body turns by the scene's integrator.",
+        [
+            f"{_SCENE}._spin",
+            f"{_SCENE}._set_spin",
+            f"{_SCENE}._validate",
+            f"{_SCENE}.step",
+            "simulation.scene.Spin",
+        ],  # fmt: skip
+        [
+            f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start",
+            f"{_TURN}test_under_velocity_verlet_the_turning_is_exact_under_a_constant_torque",
+        ],
+    ),
+    Assumption(
+        "A6.12",
+        "The turning is read",
+        "A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular "
+        "momentum and rotational energy are read beside the calculator's angle and spin.",
+        [f"{_SCENE}.turning_of", "simulation.readings.turning"],
+        [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
+    ),
+)
+
+_ENV = "tests/test_simulation_environment.py::"
+
+TIER5_ENVIRONMENT_ASSUMPTIONS = (
+    Assumption(
+        "A5.14",
+        "The metric is the scene's, chosen before a run",
+        "A scene chooses the metric of its space before a run: Euclidean, manhattan or "
+        "chebyshev. Every distance a field or a collision measures is measured by it; vectors, "
+        "the dot product, kinetic energy and work stay as they are.",
+        [f"{_SCENE}.set_metric", f"{_SCENE}._touching"],
+        [
+            f"{_ENV}test_the_metric_is_chosen_before_a_run_and_measures_where_bodies_touch",
+        ],
+    ),
+    Assumption(
+        "A5.15",
+        "Fields are the environment's, with members, changed at any moment",
+        "The scene's uniform field and its gravitation are fields of its environment, each with "
+        "the set of bodies registered to it and a formulation; a body with a mass is registered "
+        "to every field when it is made, and may be taken out or put back. A field may be turned "
+        "on or off, re-formulated or changed at any moment, by hand or scheduled for a moment "
+        "ahead, as a force is: each member's calculator then starts a new stretch and the World "
+        "is made afresh. A reset turns each scheduled field back as it began.",
+        [
+            f"{_SCENE}.set_field_on",
+            f"{_SCENE}.remove_field",
+            f"{_SCENE}.set_formulation",
+            f"{_SCENE}.register",
+            f"{_SCENE}.unregister",
+            f"{_SCENE}._fields_changed",
+            f"{_SCENE}._law",
+            f"{_SCENE}._potential_energy",
+            f"{_SCENE}.set_gravity",
+            f"{_SCENE}.schedule_field",
+            f"{_SCENE}._apply_due_changes",
+        ],
+        [
+            f"{_ENV}test_a_field_acts_on_its_members_alone_and_turns_on_and_off_mid_run",
+            f"{_ENV}test_a_field_scheduled_off_lets_the_ball_coast_and_a_reset_turns_it_back_on",
+        ],
+    ),
+    Assumption(
+        "A5.16",
+        "The laws are checked, and a broken promise is flagged",
+        "After every step the system's energy, momentum and angular momentum are set beside "
+        "their totals when the present stretch began: the start of the run, or the moment the "
+        "environment last changed or a body was set by hand. A law whose total disagrees at any "
+        "step, within the ranges, is not kept from that moment on, though the total come back. "
+        "Each is set against what the environment promises: kept; changing, as the environment "
+        "allows; or BROKEN, where a promised law fails, the flag that the run and the "
+        "environment disagree.",
+        [
+            "simulation.readings.laws",
+            f"{_SCENE}.laws",
+            f"{_SCENE}._check_laws",
+            f"{_SCENE}._laws_restart",
+            f"{_SCENE}._system_totals",
+        ],
+        [
+            f"{_ENV}test_in_taxicab_space_each_formulation_keeps_what_it_promises_and_the_laws_say_so",
+            f"{_ENV}test_a_law_broken_at_one_step_stays_broken_though_its_total_comes_back",
+            f"{_ENV}test_a_field_scheduled_off_lets_the_ball_coast_and_a_reset_turns_it_back_on",
+        ],
+    ),
+    Assumption(
+        "A5.17",
+        "A law undefined at a place is flagged, and the step refused",
+        "Where the environment's law has no value, as a potential's gradient has none where the "
+        "metric has a kink (the taxicab distance wherever a component of the separation is zero), "
+        "the pull is read as undefined, with the reason, and a step that needs it is refused "
+        "with that reason, as a step that breaks a range is.",
+        [f"{_SCENE}.undefined_pulls", f"{_SCENE}.pulls", f"{_SCENE}.step"],
+        [f"{_ENV}test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused"],
+    ),
+    Assumption(
+        "A5.22",
+        "A watched law warns at once",
+        "Any of the three conservation laws may be watched, at any moment. While one is, a "
+        "setting under which the environment does not promise it (a uniform field for momentum, "
+        "a non-Euclidean metric, bodies that stick) is a warning with the environment's reason, "
+        "and so is the first step of a stretch at which the run does not keep it, with the "
+        "moment. The sandbox pops each warning up once, pauses a run that breaks a watched law, "
+        "and keeps the laws watched from scene to scene.",
+        [f"{_SCENE}.set_law_check", f"{_SCENE}.law_checks", "simulation.readings.law_warnings"],
+        [
+            f"{_ENV}test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the"
+            "_step_that_breaks_it",
+        ],
+    ),
+    Assumption(
+        "A5.27",
+        "A scene may stand on a planet, its real pull the background",
+        "No pull in nature is uniform. A scene may stand on the Earth or the Moon: a sphere of "
+        "geocentric constant G M and mean radius R, fixed, its centre straight below the origin "
+        "at depth R, so that y is the height above the ground beneath the origin. Its pull on a "
+        "body with a mass registered to it is Newton's, G M / r^2 toward the centre, r by the "
+        "scene's metric: 9.82022 m/s^2 at the Earth's ground, falling as the body rises and "
+        "tilting toward the centre as it moves along. Its potential is zero at that ground, "
+        "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
+        "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
+        "sphere is a model, exact by choice.",
+        [
+            "engine.tier5_gravitation.fields.PlanetField",
+            "engine.tier5_gravitation.fields.PlanetField.potential_at",
+            "engine.tier5_gravitation.fields.PlanetField.field_at",
+            f"{_SCENE}.set_planet",
+            f"{_SCENE}.field_potential",
+            f"{_SCENE}._g_on",
+        ],
+        [
+            "tests/test_tier5_planet.py::test_the_earths_pull_is_g_m_over_r_squared_toward_its"
+            "_centre_and_falls_with_height",
+            f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
+            "_within_its_bound",
+        ],
+    ),
+    Assumption(
+        "A5.28",
+        "A closed form follows a body in a planet's pull, its error bounded",
+        "A body in a planet's pull keeps its calculator: a closed form whose constant "
+        "acceleration is the pull where the stretch began. What that leaves out is bounded each "
+        "step by the pull's variation over a region holding every place the body can reach in "
+        "the step (the span of its ranges at the step's two ends, widened on each axis by "
+        "|a_i| dt^2), worked in the engine's arithmetic: the stretch's error in velocity grows by "
+        "the variation times dt, in position by that error times dt and half the variation times "
+        "dt^2, and every position, velocity and moment the calculator gives is widened by it. A "
+        "body stepped by forward Euler, its weight taken where the step began, has its own "
+        "ranges widened by the variation within the step. A moment where the error cannot be "
+        "turned into a time, at a turning point, is undetermined.",
+        [
+            "engine.tier5_gravitation.fields.PlanetField.variation",
+            f"{_SCENE}._bound_planet_model",
+            f"{_SCENE}._root_widened",
+            f"{_SCENE}._calculated",
+            "simulation.scene.Phase",
+        ],
+        [
+            "tests/test_tier5_planet.py::test_the_pulls_variation_over_a_region_bounds_how_far_it"
+            "_strays_from_one_place",
+            f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
+            "_within_its_bound",
+        ],
+    ),
+)

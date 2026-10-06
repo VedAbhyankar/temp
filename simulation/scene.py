@@ -1,0 +1,2264 @@
+"""The Scene: bodies on one line, one clock, and the questions asked of them.
+
+A Scene holds bodies (SceneObject), each moved by an engine Particle1D. step()
+is the one place time advances: every body takes the same step at once, on the
+scene's one clock (A0.22), each on its own particle with no effect on any other
+(A0.23). After each step the scene checks every body against the calculator,
+which follows the same history in closed form (A0.32), and raises
+ValidationError if a body's range no longer overlaps the calculator's (A0.29).
+
+A watch asks when something happens: a body reaching a position or a velocity,
+or two bodies meeting. The scene notices an event at the end of the step that
+crosses it (A0.27). It then proves a window around it: from the last moment the
+watched difference was surely on one side to the first it was surely on the
+other, running a copy of itself forward when the second moment lies ahead
+(A0.28). The calculator's own moment for the event, and the bodies' states,
+must lie inside the window for the event to be validated (A0.30).
+
+A scene starts at t = 0 (A0.24). Edits at the start set the start; edits later
+change the motion from that moment, and Reset discards them (A0.25). A
+scheduled change of acceleration takes effect at the first step whose time
+reaches its moment (A0.26). Nothing stops a body at a place or at another body
+(A0.31). run() steps to the scene's stop, a finite one (A0.33).
+
+A scene states its number of axes (A1.14): one, Tier 0's line, whose bodies are
+Particle1Ds and whose values are quantities; or two or three, Tier 1's flat and
+solid scenes, whose bodies are Particles and whose values are vectors. In a
+scene of two or three axes a watch names its axis, and every crossing, window
+and calculator's moment is worked out on that axis, by Tier 0's closed form on
+its components (A1.15); every step checks every axis (A1.16), and every window
+holds each axis's range (A1.17).
+
+In two or three axes a body may have a mass (A2.17): Tier 2's particle, moved by
+the forces on it; its acceleration comes from them (A2.11). Its named forces act
+from when they are set until changed (A2.12), a push between two bodies is set
+as an equal and opposite pair (A2.15), and the scene's one uniform field gives
+each such body its weight, m g (A2.14). The calculator follows a = F / m, the
+forces summed as the particle sums them, a new stretch at each change (A2.13).
+A mass is chosen before a run (A2.16).
+
+A body with a mass may have a radius, and a scene may collide its bodies,
+"elastic" or "stick", both chosen before a run (A4.8). After each step every
+pair touching while closing collides there and then, by Tier 4's closed form,
+and the calculator starts a new stretch for each body from its new velocity
+(A4.9). Every contact is logged and checked: momentum kept, and kinetic energy
+kept if elastic, or the step fails (A4.10). A velocity a collision sets is no
+motion for a watch, and starts the work account over (A4.11); a scene that does
+not collide lets its bodies pass through each other (A4.12).
+
+A scene chooses, before a run, the integrator its bodies with a mass are
+stepped by: explicit Euler, Tier 0's and the default, symplectic Euler, or
+velocity Verlet (A5.7); and whether they pull one another by gravitation
+(A5.8). Under gravitation the motion has no closed form: those bodies are not
+checked against a calculator and their events are undetermined (A5.9); the
+whole system's momentum and mechanical energy are read instead (A5.10).
+"""
+
+import bisect
+import copy
+import functools
+import logging
+from array import array
+
+from engine.tier0_kinematics_scalar import Particle1D, closed_form
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    DimensionError,
+    IndeterminateError,
+    Quantity,
+    between,
+    decimal,
+    require,
+)
+from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
+from engine.tier1_vectors import closed_form as vector_calculator
+from engine.tier1_vectors.particle import Particle
+from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
+from engine.tier2_dynamics import closed_form as dynamics
+from engine.tier2_dynamics.particle import Particle as MassiveParticle
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier3_energy import energy as energies
+from engine.tier4_momentum import collisions as two_bodies
+from engine.tier4_momentum import momentum as momenta
+from engine.tier5_gravitation import gravity
+from engine.tier5_gravitation import fields as environment
+from engine.tier5_gravitation import integrators as stepping
+from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
+from engine.tier6_rotation import closed_form as turning
+from engine.tier6_rotation.body import RigidBody
+from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
+
+logger = logging.getLogger(__name__)
+
+# Okabe-Ito colour-blind-safe palette: consecutive bodies stay distinguishable.
+DEFAULT_COLOR_PALETTE = [
+    "#E69F00",  # orange
+    "#56B4E9",  # sky blue
+    "#009E73",  # bluish green
+    "#F0E442",  # yellow
+    "#0072B2",  # blue
+    "#D55E00",  # vermillion
+    "#CC79A7",  # reddish purple
+    "#000000",  # black
+]
+DEFAULT_STEP_SIZE = decimal("0.01", SECOND)
+RUN_STEP_LIMIT = 2_000_000  # run() stops here whatever it waits for (A0.33)
+LOOKAHEAD_STEP_LIMIT = 200_000  # how far a copy may run ahead to close an event's window
+AXES = (1, 2, 3)  # a line, a flat scene, a solid one
+COLLISIONS = (None, "elastic", "stick")  # what touching bodies do (A4.8)
+LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
+
+
+class ValidationError(Exception):
+    """A body's simulated range stopped overlapping the calculator's: an error
+    bound the engine declared was broken."""
+
+
+class Phase:
+    """A stretch of the calculator's motion for one body: from moment t0 it is
+    at x0, moving at v0, with constant acceleration a, in closed form: Tier 0's
+    calculator on a line, Tier 1's (the same arithmetic, axis by axis) for
+    vectors. `cause` says what began it: "start", an edit by hand of "x", "v"
+    or "a", or None for a change of force or a scheduled change. For a body
+    with a mass it keeps the forces in force through it, its named forces and
+    its weight, so the work each does can be counted (A3.10).
+
+    In a planet's pull the constant acceleration is the pull where the stretch
+    began, `pulled_at`, and the stretch carries `model`: how far the closed form
+    may stand from the motion in the real field, (dx, dv) bounds axis by axis,
+    grown each step by the field's variation over the places the body visits;
+    every position and velocity it gives is widened by them (A5.28)."""
+
+    __slots__ = (
+        "t0", "x0", "v0", "a", "cause", "forces", "weight", "pulled_at", "planet", "model",
+    )  # fmt: skip
+
+    def __init__(
+        self, t0, x0, v0, a, cause="start", forces=None, weight=None, pulled_at=None, planet=None
+    ):
+        self.t0, self.x0, self.v0, self.a = t0, x0, v0, a
+        self.cause, self.forces, self.weight = cause, forces, weight
+        self.pulled_at, self.planet, self.model = pulled_at, planet, None
+
+    def _calculator(self):
+        return vector_calculator if isinstance(self.x0, Vector) else closed_form
+
+    def position(self, t):
+        x = self._calculator().position_at(self.x0, self.v0, self.a, t - self.t0)
+        return x if self.model is None else x.widened_by(self.model[0])
+
+    def velocity(self, t):
+        v = self._calculator().velocity_at(self.v0, self.a, t - self.t0)
+        return v if self.model is None else v.widened_by(self.model[1])
+
+    def state(self, t):
+        """(x, v) at moment t, the time since t0 worked out once, each widened by
+        the stretch's model error so far, if it has one (A5.28)."""
+        elapsed, calculator = t - self.t0, self._calculator()
+        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)
+        v = calculator.velocity_at(self.v0, self.a, elapsed)
+        if self.model is not None:
+            x, v = x.widened_by(self.model[0]), v.widened_by(self.model[1])
+        return (
+            x,
+            v,
+        )
+
+
+class Spin:
+    """A stretch of the calculator's turning for one rigid body (Tier 6): from
+    moment t0 at angle theta0, turning at omega0, with constant angular
+    acceleration alpha, the torques in force through it kept, and what began it:
+    "start", an edit of "orientation" or "omega", or None for a change of torque
+    (A6.11)."""
+
+    __slots__ = ("t0", "theta0", "omega0", "alpha", "cause", "torques")
+
+    def __init__(self, t0, theta0, omega0, alpha, cause="start", torques=None):
+        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha
+        self.cause, self.torques = cause, torques or {}
+
+    def state(self, t):
+        """(theta, omega) at moment t, in closed form (A6.4)."""
+        elapsed = t - self.t0
+        return (
+            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),
+            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),
+        )
+
+
+class SceneObject:
+    """A body in the scene. Its id, name and colour are authoring facts that
+    change nothing physical (A0.34); its particle is the engine's, and moves
+    it; start holds its position, velocity and acceleration at t = 0; phases
+    are the calculator's motion for it, one per stretch of constant
+    acceleration. A body with a mass (Tier 2) has its mass, the forces on it
+    by name, and the forces it starts with; a body without one has mass None.
+    Change it through the Scene's methods."""
+
+    __slots__ = (
+        "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
+        "radius", "shape", "torques", "start_torques", "spins", "start_spin",
+    )  # fmt: skip
+
+    def __init__(self, object_id, name, color, particle, start, phases, mass=None):
+        self.id, self.name, self.color = object_id, name, color
+        self.particle, self.start, self.phases = particle, start, phases
+        self.mass, self.forces, self.start_forces = mass, {}, {}
+        self.radius = None  # a length, for collisions (Tier 4), or None: a point
+        self.shape = None  # a rigid body's shape (Tier 6), or None: no orientation
+        self.torques, self.start_torques, self.spins, self.start_spin = {}, {}, [], None
+
+    def __repr__(self):
+        return f"SceneObject({self.id!r}, {self.name!r})"
+
+
+class ScheduledAcceleration:
+    """At `time`, the body `object_id` takes acceleration `acceleration`."""
+
+    __slots__ = ("time", "object_id", "acceleration")
+
+    def __init__(self, time, object_id, acceleration):
+        self.time, self.object_id, self.acceleration = time, object_id, acceleration
+
+    def __repr__(self):
+        return f"ScheduledAcceleration({self.object_id!r}, at {self.time}, a = {self.acceleration})"
+
+
+class ScheduledForce:
+    """At `time`, the body `object_id`'s force `name` becomes `force`, or ends
+    (force None)."""
+
+    __slots__ = ("time", "object_id", "name", "force")
+
+    def __init__(self, time, object_id, name, force):
+        self.time, self.object_id, self.name, self.force = time, object_id, name, force
+
+    def __repr__(self):
+        return f"ScheduledForce({self.object_id!r}, at {self.time}, {self.name} = {self.force})"
+
+
+class ScheduledField:
+    """At `time`, the field `name` turns on or off (A5.15). `before` is whether it
+    was on when the change was made, so that a reset can undo it."""
+
+    __slots__ = ("time", "name", "on", "before")
+
+    def __init__(self, time, name, on):
+        self.time, self.name, self.on, self.before = time, name, on, None
+
+    def __repr__(self):
+        return f"ScheduledField({self.name!r}, at {self.time}, {'on' if self.on else 'off'})"
+
+
+class Collision:
+    """Two bodies that collided at the end of a step: when, which, how, and
+    their velocities, total momentum and total kinetic energy before and after,
+    with whether each was kept (A4.10)."""
+
+    __slots__ = (
+        "time", "object_ids", "kind", "velocities_before", "velocities_after",
+        "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
+        "momentum_kept", "energy_kept",
+    )  # fmt: skip
+
+    def __init__(self, time, object_ids, kind, before, after, masses):
+        self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
+        self.velocities_before, self.velocities_after = before, after
+        self.momentum_before = momenta.total_momentum(zip(masses, before))
+        self.momentum_after = momenta.total_momentum(zip(masses, after))
+        self.kinetic_before = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, before))
+        self.kinetic_after = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, after))
+        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
+        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
+
+    def __repr__(self):
+        return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
+
+
+def _sum_of(quantities):
+    """The sum of one or more quantities, in order."""
+    total = None
+    for quantity in quantities:
+        total = quantity if total is None else total + quantity
+    return total
+
+
+class Watch:
+    """A question asked of the motion. kind "position": when does the body
+    object_ids[0] reach `target`, a position? "velocity": when does it reach
+    `target`, a velocity? "meeting": when are the bodies object_ids[0] and [1]
+    at the same place (target None)? In a scene of two or three axes, `axis`
+    names the axis asked about (A1.15); on a line it is None."""
+
+    __slots__ = ("kind", "object_ids", "target", "axis")
+
+    def __init__(self, kind, object_ids, target, axis=None):
+        self.kind, self.object_ids, self.target = kind, tuple(object_ids), target
+        self.axis = axis
+
+    def __repr__(self):
+        along = "" if self.axis is None else f", axis {self.axis}"
+        return f"Watch({self.kind!r}, {self.object_ids}, {self.target}{along})"
+
+
+class Occurrence:
+    """One answer to a watch, the number-th.
+
+    noticed: the time at the end of the step that crossed it, and states the
+    bodies' (x, v) then: what the simulation saw. came_from: +1 if the watched
+    difference was above zero before, -1 if below. window: the moment proven to
+    hold the event, None while unproven; state_windows: each body's
+    (x, v) ranges over that window. calculator, calculator_states: the
+    calculator's moment for the event and the bodies' (x, v) then, None if it
+    has none. validated: True when the window holds the calculator's moment and
+    each body's ranges hold its states, False when they do not, None when
+    undetermined; reason says why when it is not True.
+    """
+
+    __slots__ = (
+        "watch",
+        "number",
+        "noticed",
+        "states",
+        "came_from",
+        "window_start",
+        "window",
+        "state_windows",
+        "calculator",
+        "calculator_states",
+        "validated",
+        "reason",
+    )
+
+    def __init__(self, watch, number, noticed, states, came_from):
+        self.watch, self.number, self.noticed, self.states = watch, number, noticed, states
+        self.came_from, self.window_start = came_from, None
+        self.window = self.calculator = self.validated = None
+        self.state_windows, self.calculator_states, self.reason = {}, {}, ""
+
+    def __repr__(self):
+        return (
+            f"Occurrence({self.watch!r} #{self.number}, noticed {self.noticed}, "
+            f"validated={self.validated})"
+        )
+
+
+class Reading:
+    """A body at the scene's present moment: the simulation's x, v, a (for a
+    body with a mass, the acceleration its forces give now) and the
+    calculator's x, v; and its mass, or None."""
+
+    __slots__ = ("x", "v", "a", "calculator_x", "calculator_v", "mass")
+
+    def __init__(self, x, v, a, calculator_x, calculator_v, mass=None):
+        self.x, self.v, self.a = x, v, a
+        self.calculator_x, self.calculator_v = calculator_x, calculator_v
+        self.mass = mass
+
+
+class Trace:
+    """Everything one body did, a sample at each step boundary since it entered
+    the scene or since Reset: time, and each axis of x, v and a, with their
+    radii, each axis kept apart (A1.18), and the index of the calculator's phase
+    in force. A body moved by hand mid-run gets a second sample at the same
+    moment, after the jump.
+
+    column(role, axis) and radii(role, axis) give one axis of x, v or a; on a
+    line, x, x_radius, v, v_radius, a and a_radius name the one axis."""
+
+    __slots__ = ("axes", "time", "time_radius", "phase", "_columns")
+
+    def __init__(self, axes=1):
+        self.axes = axes
+        self.time, self.time_radius, self.phase = array("d"), array("d"), array("q")
+        self._columns = {
+            (role, axis, part): array("d")
+            for role in ("x", "v", "a")
+            for axis in range(axes)
+            for part in ("value", "radius")
+        }
+
+    def append(self, time, x, v, a, phase):
+        """A sample: the moment, x, v, the acceleration for the step ahead, and
+        the calculator's phase in force."""
+        self.phase.append(phase)
+        self.time.append(time.value)
+        self.time_radius.append(time.radius)
+        for role, whole in (("x", x), ("v", v), ("a", a)):
+            for axis, component in enumerate(_parts(whole)):
+                self._columns[role, axis, "value"].append(component.value)
+                self._columns[role, axis, "radius"].append(component.radius)
+
+    def drop_last(self):
+        for values in (self.time, self.time_radius, self.phase, *self._columns.values()):
+            values.pop()
+
+    def column(self, role, axis=0):
+        """Every recorded value of one axis of x, v or a."""
+        return self._columns[role, axis, "value"]
+
+    def radii(self, role, axis=0):
+        """Every recorded radius of one axis of x, v or a."""
+        return self._columns[role, axis, "radius"]
+
+    def _line(self, role, part):
+        if self.axes != 1:
+            raise AttributeError(f"a body of {self.axes} axes: use column() and radii() by axis")
+        return self._columns[role, 0, part]
+
+    x = property(lambda self: self._line("x", "value"))
+    x_radius = property(lambda self: self._line("x", "radius"))
+    v = property(lambda self: self._line("v", "value"))
+    v_radius = property(lambda self: self._line("v", "radius"))
+    a = property(lambda self: self._line("a", "value"))
+    a_radius = property(lambda self: self._line("a", "radius"))
+
+
+class _Tracker:
+    """What a watch remembers between steps: the watched difference at the last
+    boundary; the last boundary at which it was surely above zero and surely
+    below (absent until it has been), and the moment tracking began, the
+    earliest a window can start; and the calculator's moments for the current
+    phases (None when they must be worked out again)."""
+
+    __slots__ = ("previous", "last_sure", "began", "roots")
+
+    def __init__(self, difference, now):
+        self.began, self.roots, self.last_sure = now, None, {}
+        self.observe(difference, now)
+
+    def observe(self, difference, now):
+        """The watched difference at the boundary `now`."""
+        self.previous = difference
+        side = _side(difference)
+        if side:
+            self.last_sure[side] = now
+
+
+def _sign(value):
+    """+1, -1 or 0: the side of zero a nominal value is on, as the simulation sees it."""
+    return (value > 0.0) - (value < 0.0)
+
+
+def _side(difference):
+    """+1 surely above zero, -1 surely below, 0 if its range holds zero."""
+    if difference.lower > 0.0:
+        return 1
+    if difference.upper < 0.0:
+        return -1
+    return 0
+
+
+def _hull(quantities):
+    """A quantity whose range holds every given quantity's range."""
+    return functools.reduce(between, quantities)
+
+
+def _parts(value):
+    """A value's components: a vector's, or a quantity on its own."""
+    return value.components if isinstance(value, Vector) else (value,)
+
+
+def _whole(parts, axes):
+    """Components put back together: one quantity on a line, else a vector."""
+    return parts[0] if axes == 1 else Vector(*parts)
+
+
+def _with_axes(vector, axes):
+    """A1.14: a vector of a plane given a z of exactly zero, or a vector of space
+    with its z (checked zero) set aside."""
+    if axes == 3:
+        return Vector(*vector.components, Quantity(0.0, vector.dimension))
+    return Vector(*vector.components[:2])
+
+
+class Scene:
+    """Bodies on a line, in a plane or in space, moved together on one clock."""
+
+    def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
+        self._axes = self._checked_axes(axes)
+        self._objects = {}
+        self._next_id = 1
+        self._next_color = 0
+        self._step_size = self._checked_step_size(step_size)
+        self._epoch = 0.0 * SECOND
+        self._steps_in_epoch = 0
+        self._steps = 0
+        self._time = 0.0 * SECOND
+        self._schedule = []
+        self._field_schedule = []  # A5.15: fields turned on or off at a moment
+        self._applied = set()
+        self._watches = []
+        self._trackers = {}
+        self._occurrences = {}
+        self._calculator_moments = {}
+        self._stop = None
+        self._stopped = False
+        self._lookahead = False
+        self._traces = {}
+        self._collisions = None
+        self._log = []
+        self._integrator = "explicit euler"
+        self._metric = EUCLIDEAN
+        self._fields = {}  # name -> engine field (A5.15)
+        self._members = {}  # name -> set of the ids of the bodies registered to it
+        self._on = {}  # name -> whether the field acts
+        self._laws_since = None  # A5.16: the system the laws are checked from; None, the start
+        self._laws_start = None  # its totals: momentum, energy, angular momentum
+        self._law_breaks = {}  # law -> the first moment in the stretch it was not kept
+        self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
+        self._world = None
+
+    # --- the clock -------------------------------------------------------------------------
+
+    @property
+    def time(self):
+        """The scene's one clock (A0.22)."""
+        return self._time
+
+    @property
+    def step_size(self):
+        return self._step_size
+
+    def set_step_size(self, dt):
+        """The time each step advances, surely positive (A0.35); a change
+        mid-run takes effect from the next step."""
+        self._step_size = self._checked_step_size(dt)
+        self._epoch, self._steps_in_epoch = self._time, 0
+        logger.info("set_step_size: %s", self._step_size)
+
+    @staticmethod
+    def _checked_step_size(dt):
+        require(dt, SECOND, "a step size")
+        if dt.lower <= 0.0:  # A0.35, as the engine's A0.17
+            raise ValueError(f"a step size must be a surely positive time, not {dt!r}")
+        return dt
+
+    def _at_start(self):
+        return self._steps == 0
+
+    # --- the number of axes -----------------------------------------------------------------
+
+    @property
+    def axes(self):
+        """How many axes the scene has: 1, 2 or 3 (A1.14)."""
+        return self._axes
+
+    def set_axes(self, axes):
+        """The scene's number of axes (A1.14): chosen freely while it holds no body.
+        With bodies, before a run, a plane becomes space and space a plane. From two
+        axes to three, every vector the scene holds gains a z of exactly zero, so
+        every body stays in the plane z = 0, moving in it. From three to two, every
+        vector must have a z of exactly zero (every body in the plane z = 0, moving,
+        pushed and accelerated in it, the field lying in it) and no watch may ask
+        along z, or the change is refused, naming what lies out of the plane. A
+        line's bodies are Tier 0's and keep their one axis; a rigid body turns in a
+        plane (A6.9) and keeps its two."""
+        axes = self._checked_axes(axes)
+        if axes != self._axes and self._objects:
+            self._change_dimension(axes)
+        self._axes = axes
+        self._planet_in_axes()
+        logger.info("set_axes: %s", axes)
+
+    def _planet_in_axes(self):
+        """A5.27: the planet's centre straight below the origin, in the scene's axes;
+        a line has no planet."""
+        planet = self._fields.get("planet")
+        if planet is None or planet.centre.axes == self._axes:
+            return
+        if self._axes == 1:
+            for registry in (self._fields, self._members, self._on):
+                registry.pop("planet")
+            return
+        self._fields["planet"] = environment.PlanetField(
+            planet.planet, self._axes, planet.formulation
+        )
+
+    def _change_dimension(self, axes):
+        """A1.14: the plane made space, or space a plane, with every body kept where
+        it is; the scene then starts again from its start, in its new number of axes."""
+        if self._axes == 1:
+            raise ValueError("a scene with bodies on a line keeps its one axis: remove them first")
+        if axes == 1:
+            raise ValueError(
+                "a line holds Tier 0's bodies alone: a scene with bodies in a plane or in space "
+                "keeps two or three axes"
+            )
+        if not self._at_start():
+            raise ValueError("the number of axes is chosen before a run: reset first")
+        for obj in self._objects.values():
+            if obj.shape is not None:  # A6.9
+                raise ValueError(f"{obj.name} is a rigid body, which turns in a plane (A6.9)")
+        held = self._held_vectors()
+        if axes == 2:
+            for what, vector in held:
+                z = vector.components[2]
+                if z.value != 0.0 or z.radius != 0.0:
+                    raise ValueError(
+                        f"{what} has z = {z}: in a plane every body lies and moves in z = 0"
+                    )
+            for watch in self._watches:
+                if watch.axis == 2:
+                    raise ValueError(f"{watch} asks along z, which a plane has not")
+        made = {id(vector): _with_axes(vector, axes) for _, vector in held}
+        for obj in self._objects.values():
+            obj.start = tuple(None if v is None else made[id(v)] for v in obj.start)
+            obj.start_forces = {k: made[id(f)] for k, f in obj.start_forces.items()}
+            obj.forces = {k: made[id(f)] for k, f in obj.forces.items()}
+            if obj.mass is None:  # every particle made anew before any is read again
+                obj.particle = Particle(*obj.start)
+            else:
+                obj.particle = MassiveParticle(x=obj.start[0], v=obj.start[1], mass=obj.mass)
+        for change in self._schedule:
+            if isinstance(change, ScheduledForce):
+                change.force = None if change.force is None else made[id(change.force)]
+            else:
+                change.acceleration = made[id(change.acceleration)]
+        for found in self._fields.values():
+            if isinstance(found, environment.UniformField):
+                found.g = made[id(found.g)]
+        self._axes = axes
+        self._planet_in_axes()
+        self.reset()
+
+    def _held_vectors(self):
+        """[(what, vector)]: every vector the scene holds, named: each body's start
+        and forces, each scheduled change, the uniform field's g."""
+        found = []
+        for obj in self._objects.values():
+            for role, value in zip(("position", "velocity", "acceleration"), obj.start):
+                if value is not None:
+                    found.append((f"{obj.name}'s {role}", value))
+            for forces in (obj.start_forces, obj.forces):
+                found += [(f"{obj.name}'s force {k!r}", f) for k, f in forces.items()]
+        for change in self._schedule:
+            value = getattr(change, "force", None) or getattr(change, "acceleration", None)
+            if value is not None:
+                found.append((f"the change {change}", value))
+        for name, field in self._fields.items():
+            if isinstance(field, environment.UniformField):
+                found.append((f"the {name}'s g", field.g))
+        return found
+
+    @staticmethod
+    def _checked_axes(axes):
+        if axes not in AXES:  # A1.14
+            raise ValueError(f"a scene has 1, 2 or 3 axes, not {axes!r}")
+        return axes
+
+    def _checked(self, value, dimension, role):
+        """A1.14: a value of the dimension its role needs, and on a line a
+        quantity, else a vector of the scene's number of axes."""
+        if self._axes == 1:
+            return require(value, dimension, role)
+        if not isinstance(value, Vector):
+            raise TypeError(f"{role} in a scene of {self._axes} axes is a vector, not {value!r}")
+        if value.dimension != dimension:
+            raise DimensionError(f"{role} must be in {dimension}, not {value.dimension}: {value}")
+        if value.axes != self._axes:
+            raise AxisCountError(f"{role} needs {self._axes} axes in this scene, not {value.axes}")
+        return value
+
+    # --- bodies -----------------------------------------------------------------------------
+
+    def add_object(self, name, x, v, a, color=None):
+        """A new body at position x, moving at v, with acceleration a. Its start
+        is these values: at t = 0, whenever it was added."""
+        if self._axes == 1:  # A1.14: a line's bodies are Tier 0's, a plane's or a solid's Tier 1's
+            particle = Particle1D(x=x, v=v, a=a)
+        else:
+            particle = Particle(x=x, v=v, a=a)
+            self._checked(particle.x, METRE, "a position x")
+        object_id = f"obj{self._next_id}"
+        self._next_id += 1
+        if color is None:
+            color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
+            self._next_color += 1
+        phases = [Phase(self._time, particle.x, particle.v, particle.a)]  # given, no forces
+        obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
+        self._objects[object_id] = obj
+        self._traces[object_id] = Trace(self._axes)
+        self._record(obj)
+        logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
+        return obj
+
+    def add_body(self, name, x, v, mass, color=None, radius=None):
+        """A new body with a mass (Tier 2): at position x, moving at v, moved by
+        the forces set on it and by the scene's field. Only in two or three
+        axes (A2.17). A radius, a length, lets it collide (Tier 4, A4.8)."""
+        if self._axes == 1:  # A2.17
+            raise ValueError("a body with a mass needs a scene of two or three axes")
+        particle = MassiveParticle(x=x, v=v, mass=mass)
+        self._checked(particle.x, METRE, "a position x")
+        object_id = f"obj{self._next_id}"
+        self._next_id += 1
+        if color is None:
+            color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
+            self._next_color += 1
+        obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
+        obj.radius = None if radius is None else self._checked_radius(radius)
+        for name in self._fields:  # A5.15: a new body is registered to every field
+            self._members[name].add(object_id)
+        obj.phases = [self._phase(obj, particle.x, particle.v, "start")]
+        self._objects[object_id] = obj
+        self._traces[object_id] = Trace(self._axes)
+        self._world = None
+        self._record(obj)
+        logger.info("add_body: %s %r x=%s v=%s mass=%s", object_id, name, x, v, mass)
+        return obj
+
+    # --- rigid bodies (Tier 6) -----------------------------------------------------------
+
+    def add_rigid_body(self, name, x, v, mass, shape, orientation=None, omega=None, color=None):
+        """A new rigid body (Tier 6): a body with a mass and a shape, at x moving at
+        v, facing `orientation` (radians, counterclockwise from x; zero if None) and
+        turning at `omega` (rad/s; zero if None). Only in a plane (A6.9)."""
+        if self._axes != 2:
+            raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
+        obj = self.add_body(name, x, v, mass, color=color)
+        obj.particle = RigidBody(x, v, mass, shape, orientation, omega)
+        obj.shape = shape
+        obj.start_spin = (obj.particle.orientation, obj.particle.omega)
+        obj.spins = [self._spin(obj, *obj.start_spin, "start")]
+        self._world = None
+        logger.info("add_rigid_body: %s %r shape=%s", obj.id, name, shape)
+        return obj
+
+    def _rigid(self, object_id):
+        obj = self._objects[object_id]
+        if obj.shape is None:
+            raise ValueError(f"{obj.name} is no rigid body: it has no shape to turn")
+        return obj
+
+    def _spin(self, obj, theta0, omega0, cause):
+        """A new stretch of turning from now, under the torques in force (A6.11)."""
+        total = 0.0 * NEWTON_METRE
+        for tau in obj.torques.values():
+            total = total + tau
+        alpha = turning.angular_acceleration(total, obj.particle.inertia)
+        return Spin(self._time, theta0, omega0, alpha, cause, dict(obj.torques))
+
+    def torques(self, object_id):
+        """The rigid body's named torques now (A6.10)."""
+        return dict(self._rigid(object_id).torques)
+
+    def set_torque(self, object_id, name, torque):
+        """A6.10: the rigid body's torque `name`, in N m, counterclockwise positive,
+        from now until changed; None ends it. At the start it is part of the start."""
+        obj = self._rigid(object_id)
+        if torque is not None:
+            require(torque, NEWTON_METRE, "a torque")
+            obj.torques[name] = torque
+        else:
+            obj.torques.pop(name, None)
+        theta, omega = obj.particle.orientation, obj.particle.omega
+        if self._at_start():
+            obj.start_torques = dict(obj.torques)
+            obj.spins = [self._spin(obj, theta, omega, "start")]
+        else:
+            last = obj.spins[-1].state(self._time)
+            obj.spins.append(self._spin(obj, last[0], last[1], None))
+        logger.info("set_torque: %s %s = %s at t=%s", object_id, name, torque, self._time)
+
+    def set_orientation(self, object_id, orientation):
+        """A6.11: the rigid body's angle, in radians, set by hand: at the start its
+        start, later a jump from this moment."""
+        self._set_spin(object_id, orientation, None, "orientation")
+
+    def set_omega(self, object_id, omega):
+        """A6.11: the rigid body's angular velocity, rad/s, set by hand."""
+        self._set_spin(object_id, None, omega, "omega")
+
+    def _set_spin(self, object_id, orientation, omega, cause):
+        """An angle or a spin set by hand: at the start the start, later a new
+        stretch of the turning calculator from this moment (A6.11)."""
+        obj = self._rigid(object_id)
+        body = obj.particle
+        if orientation is not None:
+            require(orientation, DIMENSIONLESS, "an orientation")
+            body.orientation = orientation
+        if omega is not None:
+            require(omega, RADIAN_PER_SECOND, "an angular velocity")
+            body.omega = omega
+        if self._at_start():
+            obj.start_spin = (body.orientation, body.omega)
+            obj.spins = [self._spin(obj, body.orientation, body.omega, "start")]
+        else:
+            obj.spins.append(self._spin(obj, body.orientation, body.omega, cause))
+            self._laws_restart(f"a body's {cause} was set by hand")
+        logger.info("set_%s: %s at t=%s", cause, object_id, self._time)
+
+    def turning_of(self, object_id):
+        """The rigid body's turning now beside the calculator's: orientation,
+        angular velocity, angular acceleration, moment of inertia, named torques,
+        angular momentum about its centre and rotational kinetic energy (A6.12)."""
+        obj = self._rigid(object_id)
+        body = obj.particle
+        theta, omega = obj.spins[-1].state(self._time)
+        return {
+            "shape": obj.shape,
+            "orientation": body.orientation,
+            "omega": body.omega,
+            "alpha": obj.spins[-1].alpha,
+            "inertia": body.inertia,
+            "torques": dict(obj.torques),
+            "angular_momentum": body.angular_momentum(),
+            "rotational_energy": body.rotational_kinetic_energy(),
+            "calculator_orientation": theta,
+            "calculator_omega": omega,
+        }
+
+    def _massive(self, object_id):
+        obj = self._objects[object_id]
+        if obj.mass is None:
+            raise ValueError(f"{obj.name} has no mass: its acceleration is given, not caused")
+        return obj
+
+    def set_mass(self, object_id, mass):
+        """A2.16: a body's mass, chosen before a run; during one it never
+        changes (the spec's A2.1)."""
+        obj = self._massive(object_id)
+        if not self._at_start():
+            raise ValueError("a mass is chosen before a run and never changes during it (A2.1)")
+        if obj.shape is None:
+            obj.particle = MassiveParticle(x=obj.particle.x, v=obj.particle.v, mass=mass)
+        else:  # A6.9: a rigid body keeps its shape, angle and spin; its inertia follows the mass
+            old = obj.particle
+            obj.particle = RigidBody(old.x, old.v, mass, obj.shape, old.orientation, old.omega)
+            obj.spins = [self._spin(obj, *obj.start_spin, "start")]
+        obj.mass = obj.particle.mass
+        self._world = None
+        self._restart(obj)
+        self._refresh_watches(object_id, teleported=False)
+        logger.info("set_mass: %s %s", object_id, mass)
+
+    # --- integrators and gravitation (Tier 5) ----------------------------------------------
+
+    @property
+    def integrator(self):
+        """The integrator bodies with a mass are stepped by (A5.7)."""
+        return self._integrator
+
+    def set_integrator(self, method):
+        """A5.7: "explicit euler" (Tier 0's, the default), "symplectic euler" or
+        "velocity verlet", for every body with a mass; chosen before a run."""
+        if method not in stepping.METHODS:
+            raise ValueError(f"an integrator is one of {sorted(stepping.METHODS)}, not {method!r}")
+        if not self._at_start():
+            raise ValueError("the integrator is chosen before a run")
+        self._integrator, self._world = method, None
+        logger.info("set_integrator: %s", method)
+
+    # --- the environment: space and its fields (A5.15) ----------------------------------
+
+    @property
+    def metric(self):
+        """The metric of the scene's space (A1.3): Euclidean unless chosen."""
+        return self._metric
+
+    def set_metric(self, name):
+        """A1.3, A5.14: the scene's metric, "euclidean", "manhattan" or "chebyshev",
+        chosen before a run: every distance a field or a collision measures is
+        measured by it, and everything else stays as it is."""
+        if name not in METRICS:
+            raise ValueError(f"a metric is one of {sorted(METRICS)}, not {name!r}")
+        if not self._at_start():
+            raise ValueError("the metric of space is chosen before a run")
+        self._metric, self._world = METRICS[name], None
+        logger.info("set_metric: %s", name)
+
+    def fields(self):
+        """The names of the scene's fields, in the order they were made (A5.15)."""
+        return list(self._fields)
+
+    def field(self, name):
+        """A field as the scene holds it: {"kind", "formulation", "on", "members"
+        (body ids), and its own measures: "g" for a uniform field}."""
+        found = self._fields[name]
+        info = {
+            "kind": found.kind,
+            "formulation": found.formulation,
+            "on": self._on[name],
+            "members": sorted(self._members[name] & set(self._objects)),
+        }
+        if isinstance(found, environment.UniformField):
+            info["g"] = found.g
+        if isinstance(found, environment.PlanetField):  # A5.27: its pull at the ground
+            info["planet"] = found.planet
+            info["g"] = found.field_at(Vector.zero(self._axes, METRE), metric=self._metric)
+        return info
+
+    def _add_field(self, name, made):
+        """A field joins the scene with every body with a mass registered to it."""
+        self._fields[name], self._on[name] = made, True
+        self._members[name] = {o.id for o in self._massive_bodies()}
+
+    def set_field_on(self, name, on):
+        """A5.15: turn a field on or off, at any moment: off, it gives none of its
+        members anything, and each member's calculator starts a new stretch."""
+        if name not in self._fields:
+            raise ValueError(f"the scene has no field {name!r}; its fields are {self.fields()}")
+        self._on[name] = bool(on)
+        self._fields_changed()
+        logger.info("set_field_on: %s %s at t=%s", name, on, self._time)
+
+    def set_formulation(self, name, formulation):
+        """A5.12, A5.15: a field's formulation, "force" (the force is the cause) or
+        "potential" (the force is the negative gradient of its energy, -grad U)."""
+        if formulation not in environment.FORMULATIONS:
+            raise ValueError(f"a formulation is one of {environment.FORMULATIONS}")
+        self._fields[name].formulation = formulation
+        self._fields_changed()
+        logger.info("set_formulation: %s %s", name, formulation)
+
+    def register(self, name, object_id):
+        """A5.15: put a body with a mass in a field's set: the field acts on it."""
+        self._massive(object_id)
+        self._members[name].add(object_id)
+        self._fields_changed()
+
+    def unregister(self, name, object_id):
+        """A5.15: take a body out of a field's set: the field gives it nothing."""
+        self._members[name].discard(object_id)
+        self._fields_changed()
+
+    def remove_field(self, name):
+        """A5.15: take a field out of the environment, at any moment."""
+        if name not in self._fields:
+            raise ValueError(f"the scene has no field {name!r}")
+        for registry in (self._fields, self._members, self._on):
+            registry.pop(name)
+        self._field_schedule = [c for c in self._field_schedule if c.name != name]
+        self._fields_changed()
+        logger.info("remove_field: %s at t=%s", name, self._time)
+
+    def members(self, name):
+        """The ids of the bodies a field acts on, if it is on."""
+        return sorted(self._members[name] & set(self._objects))
+
+    def _acts_on(self, name, obj):
+        return name in self._fields and self._on[name] and obj.id in self._members[name]
+
+    def _fields_changed(self, record=True):
+        """Every body's forces may have changed: at the start each calculator begins
+        again, later each starts a new stretch, recorded now unless a step records
+        it; the World is made afresh (A5.15)."""
+        self._world = None
+        for obj in self._massive_bodies():
+            if self._at_start():
+                self._restart(obj)
+            else:
+                self._begin_phase(obj)
+                if record:
+                    self._record(obj)
+        for object_id in list(self._objects):
+            self._refresh_watches(object_id, teleported=False)
+        self._laws_restart("the environment changed")
+
+    def _laws_restart(self, reason):
+        """A5.16: the laws are checked from now: a change of the environment or a
+        body moved by hand begins a new stretch over which each law the environment
+        promises must hold. At the start, the start is that moment."""
+        if self._at_start():
+            return
+        bodies = self._massive_bodies()
+        self._laws_start, self._law_breaks = self._system_totals(), {}
+        self._laws_since = {
+            "time": self._time,
+            "reason": reason,
+            "x": {o.id: o.particle.x for o in bodies},
+            "v": {o.id: o.particle.v for o in bodies},
+            "omega": {o.id: o.particle.omega for o in bodies if o.shape is not None},
+        }
+
+    def _system_totals(self):
+        """A5.16: the bodies with a mass as one system now: {"momentum", "energy",
+        "angular momentum" (in a plane)}: the total momentum; the kinetic energy,
+        each rigid body's 1/2 I omega^2, and the potential energy of every acting
+        field; and the angular momentum about the origin, each body's x cross m v and
+        a rigid body's I omega. A total its ranges cannot decide is None (A0.11)."""
+        bodies = self._massive_bodies()
+        if not bodies:
+            return {}
+        masses = [o.mass for o in bodies]
+        xs, vs = [o.particle.x for o in bodies], [o.particle.v for o in bodies]
+        found = {"momentum": momenta.total_momentum(list(zip(masses, vs)))}
+        try:
+            total = None
+            for obj, m, v in zip(bodies, masses, vs):
+                k = energies.kinetic(m, v)
+                if obj.shape is not None:
+                    k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
+                total = k if total is None else total + k
+            if self.acting_fields():
+                total = total + self.potential_energy(masses, xs)
+            found["energy"] = total
+        except IndeterminateError:  # a distance that may be zero within its range
+            found["energy"] = None
+        if self._axes == 2:
+            spin = None
+            for obj, x, v in zip(bodies, xs, vs):
+                part = x.cross(v * obj.mass)
+                if obj.shape is not None:
+                    part = part + obj.particle.inertia * obj.particle.omega
+                spin = part if spin is None else spin + part
+            found["angular momentum"] = spin
+        return found
+
+    def _check_laws(self):
+        """A5.16: each law's total now against its total when the stretch began; the
+        first moment one disagrees is kept, so that a law broken and restored within
+        a stretch is still known to have been broken."""
+        if self._laws_start is None:
+            return
+        for law, now in self._system_totals().items():
+            start = self._laws_start.get(law)
+            if now is None or start is None or law in self._law_breaks:
+                continue
+            same = agrees(now, start) if isinstance(now, Vector) else quantities_agree(now, start)
+            if not same:
+                self._law_breaks[law] = self._time
+
+    def law_breaks(self):
+        """A5.16: {law: the first moment in the present stretch its total disagreed
+        with its total when the stretch began}, for every law not kept at some step."""
+        return dict(self._law_breaks)
+
+    def laws_since(self):
+        """A5.16: the system the laws are checked from, as it was when the present
+        stretch began: {"time", "reason", "x", "v", "omega" (each by body id)}; None
+        when the stretch is the whole run, from the start."""
+        return self._laws_since
+
+    @property
+    def gravitation(self):
+        """Whether the scene has gravitation between bodies, on (A5.8)."""
+        return "gravitation" in self._fields and self._on["gravitation"]
+
+    def set_gravitation(self, on):
+        """A5.8: whether the bodies with a mass pull one another by Newton's
+        gravitation, beside the scene's field and their named forces: a field of
+        the environment, every body with a mass registered to it (A5.15). Turned
+        on or off at any moment. Its members' motion has no closed form (A5.9)."""
+        if self._axes == 1:
+            raise ValueError("gravitation between bodies needs a scene of two or three axes")
+        if on and "gravitation" not in self._fields:
+            self._add_field("gravitation", environment.Gravitation("force"))
+            self._fields_changed()
+        elif "gravitation" in self._fields:
+            self.set_field_on("gravitation", bool(on))
+        logger.info("set_gravitation: %s", on)
+
+    def _calculated(self, obj):
+        """A5.9: whether a closed-form calculator follows the body: every body but
+        those a field acts on whose force depends on where the bodies are."""
+        if obj.mass is None:
+            return True
+        return not any(
+            self._acts_on(name, obj) and not made.uniform and not getattr(made, "approximable", 0)
+            for name, made in self._fields.items()
+        )  # A5.28: a planet's pull keeps a closed form, its error bounded
+
+    def pulled(self, object_id):
+        """Whether a field whose force depends on where the bodies are acts on the
+        body, so that no closed form follows it (A5.9)."""
+        return not self._calculated(self._objects[object_id])
+
+    def acting_fields(self):
+        """The names of the fields that are on and act on some body (A5.15)."""
+        return [n for n in self._fields if self._on[n] and self.members(n)]
+
+    def _massive_bodies(self):
+        return [o for o in self._objects.values() if o.mass is not None]
+
+    def _pulling_environment(self, bodies):
+        """The engine's environment of the fields whose force depends on where the
+        bodies are, each with its members as places in `bodies` (A5.15). The
+        uniform field acts through each member's weight, in the calculator and the
+        World alike."""
+        index = {obj.id: i for i, obj in enumerate(bodies)}
+        made = environment.Environment(self._metric)
+        for name, found in self._fields.items():
+            if not found.uniform:
+                members = {index[i] for i in self._members[name] if i in index}
+                made.add(name, found, members, self._on[name])
+        return made
+
+    def _law(self):
+        """What moves the bodies with a mass, for the World (A5.8, A5.15): each
+        one's named forces and its weight over its mass, and the force of every
+        acting field that holds it. The forces are read as they are when the World
+        asks, so a change of force takes effect for the World as for the calculator."""
+        bodies = self._massive_bodies()
+        pulling = self._pulling_environment(bodies)
+
+        def accelerations(masses, positions):
+            found = []
+            for obj, m, pull in zip(bodies, masses, pulling.forces(masses, positions)):
+                own = self._net_force(obj, planet=False)  # the planet's pull comes with `pull`
+                force = own if pull is None else own + pull
+                found.append(dynamics.acceleration(force, m))
+            return found
+
+        def potential_energy(masses, positions):
+            return self._potential_energy(bodies, masses, positions, pulling)
+
+        return stepping.Law(accelerations, potential_energy, uniform=pulling.uniform())
+
+    def _potential_energy(self, bodies, masses, positions, pulling=None):
+        """The potential energy of the bodies with a mass in every acting field,
+        each counting its members: the uniform field's -m g . x, zero at the origin,
+        and every other field's own (A5.15)."""
+        pulling = pulling or self._pulling_environment(bodies)
+        total = pulling.potential_energy(masses, positions)
+        for name, found in self._fields.items():
+            if found.uniform and self._on[name]:
+                chosen = [i for i, obj in enumerate(bodies) if obj.id in self._members[name]]
+                if chosen:
+                    u = found.potential_energy(
+                        [masses[i] for i in chosen], [positions[i] for i in chosen], self._metric
+                    )
+                    total = u if total is None else total + u
+        return total if total is not None else 0.0 * (NEWTON * METRE)
+
+    def potential_energy(self, masses, positions):
+        """The potential energy of the bodies with a mass, in their order, at the
+        places given (A5.15)."""
+        return self._potential_energy(self._massive_bodies(), masses, positions)
+
+    def _environment(self):
+        """The engine's environment of every field, its members by their place in
+        the list of the bodies with a mass, which it returns beside it."""
+        bodies = self._massive_bodies()
+        index = {obj.id: i for i, obj in enumerate(bodies)}
+        made = environment.Environment(self._metric)
+        for name, found in self._fields.items():
+            members = {index[i] for i in self._members[name] if i in index}
+            made.add(name, found, members, self._on[name])
+        return made, bodies
+
+    def potential_at(self, x):
+        """A5.12: the potential at the place x, in J/kg: the potential energy per
+        kilogram a test body there would have in every acting field, registered to
+        none; None where no field acts. A scalar field over the scene's space."""
+        self._checked(x, METRE, "a place")
+        made, bodies = self._environment()
+        return made.potential_at(x, [o.mass for o in bodies], [o.particle.x for o in bodies])
+
+    def field_at(self, x):
+        """A5.12: the field at the place x, in m/s^2 (N/kg): the acceleration a test
+        body there would have from every acting field, -grad phi in the potential
+        formulation, the law in the force formulation. A vector field over the
+        scene's space."""
+        self._checked(x, METRE, "a place")
+        made, bodies = self._environment()
+        return made.field_at(x, [o.mass for o in bodies], [o.particle.x for o in bodies])
+
+    def laws(self):
+        """The conservation laws the scene's environment promises, from its fields
+        and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
+        reason)}. Named forces or torques promise nothing. Each force law's curl is
+        computed where its members are, at their nominal places as the World's next
+        step takes them (A5.19). Bodies that stick when they meet (A4.8) lose kinetic
+        energy, and their pair's impulse, along their relative velocity, need not lie
+        along the line between them, so neither energy nor angular momentum is
+        promised where they can meet."""
+        made, bodies = self._environment()
+        outside = any(o.forces or o.torques for o in bodies) or any(
+            isinstance(c, ScheduledForce) for c in self._schedule
+        )
+        found = made.laws(
+            outside_forces=outside,
+            masses=[o.mass for o in bodies],
+            positions=[o.particle.x.nominal() for o in bodies],
+        )
+        if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
+            if found["energy"][0]:
+                found["energy"] = (False, "bodies that stick when they meet lose kinetic energy")
+            if found["angular momentum"][0]:
+                found["angular momentum"] = (
+                    False,
+                    "a sticking pair's impulse is along their relative velocity, off the line "
+                    "between them",
+                )
+        return found
+
+    def set_law_check(self, law, on):
+        """A5.22: ask that a conservation law be watched: while it is, any setting
+        under which the environment does not promise it, and any step at which the
+        run does not keep it, is a warning (readings.law_warnings). Set or cleared
+        at any moment."""
+        if law not in LAWS:
+            raise ValueError(f"a conservation law is one of {LAWS}, not {law!r}")
+        (self._law_checks.add if on else self._law_checks.discard)(law)
+        logger.info("set_law_check: %s %s", law, on)
+
+    def law_checks(self):
+        """A5.22: the conservation laws watched, in the order of LAWS."""
+        return [law for law in LAWS if law in self._law_checks]
+
+    def world(self):
+        """The engine's World stepping the bodies with a mass by the scene's
+        integrator (A5.7), made afresh whenever the bodies change."""
+        if self._world is None:
+            bodies = self._massive_bodies()
+            self._world = stepping.World(
+                [o.particle for o in bodies], self._law(), self._integrator
+            )
+        return self._world
+
+    def _restart_world(self):
+        """A body moved or its velocity set outside the World: its estimate starts again."""
+        if self._world is not None:
+            self._world.restart()
+
+    # --- collisions (Tier 4) ---------------------------------------------------------------
+
+    @staticmethod
+    def _checked_radius(radius):
+        require(radius, METRE, "a radius")
+        if radius.lower < 0.0:
+            raise ValueError(f"a radius is not negative, not {radius!r}")
+        return radius
+
+    def set_radius(self, object_id, radius):
+        """A4.8: a body's radius, a length, or None for a point that never
+        collides; chosen before a run."""
+        obj = self._massive(object_id)
+        if not self._at_start():
+            raise ValueError("a radius is chosen before a run")
+        obj.radius = None if radius is None else self._checked_radius(radius)
+        logger.info("set_radius: %s %s", object_id, radius)
+
+    def radius(self, object_id):
+        return self._objects[object_id].radius
+
+    @property
+    def collision_kind(self):
+        """What touching bodies do: None (pass through), "elastic" or "stick" (A4.8)."""
+        return self._collisions
+
+    def set_collisions(self, kind):
+        """A4.8: whether and how the scene's bodies collide, chosen before a run:
+        None, they pass through each other (A4.12); "elastic"; or "stick"."""
+        if kind not in COLLISIONS:
+            raise ValueError(f"bodies collide {COLLISIONS[1:]} or not at all (None), not {kind!r}")
+        if not self._at_start():
+            raise ValueError("how bodies collide is chosen before a run")
+        self._collisions = kind
+        logger.info("set_collisions: %s", kind)
+
+    def collisions(self):
+        """Every collision so far, in order (A4.10)."""
+        return list(self._log)
+
+    def total_momentum(self):
+        """The total momentum of the bodies with a mass now, or None if none has one;
+        under gravitation, read in place of each body's check (A5.10)."""
+        bodies = [(o.mass, o.particle.v) for o in self._objects.values() if o.mass is not None]
+        return momenta.total_momentum(bodies) if bodies else None
+
+    def _touching(self, x1, r1, x2, r2):
+        """A4.4 with the scene's metric (A1.3, A5.14): the centres no farther apart
+        than the radii's sum, the distance measured as the scene's space measures it:
+        in taxicab space two discs touch at the corners of their diamonds."""
+        if self._metric is EUCLIDEAN:
+            return two_bodies.touching(x1, r1, x2, r2)
+        return self._metric.distance(x1, x2).value <= (r1 + r2).value
+
+    def _collide(self):
+        """A4.9: after a step, every pair of bodies with a radius that touch while
+        closing collides there and then, pair after pair, by Tier 4's closed form;
+        each body's calculator starts a new stretch from its new velocity. A4.10:
+        each contact is logged and checked, momentum kept, and kinetic energy too
+        if elastic, or the step fails. A4.11: the velocity it sets is no motion for
+        a watch. A4.12: a scene that does not collide passes this by."""
+        if self._collisions is None:
+            return
+        bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
+        for i, first in enumerate(bodies):
+            for second in bodies[i + 1 :]:
+                p, q = first.particle, second.particle
+                if not (
+                    self._touching(p.x, first.radius, q.x, second.radius)
+                    and two_bodies.closing(p.x, p.v, q.x, q.v)
+                ):
+                    continue
+                before = (p.v, q.v)
+                if self._collisions == "elastic":
+                    after = two_bodies.elastic(first.mass, p.x, p.v, second.mass, q.x, q.v)
+                else:
+                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v)
+                    after = (together, together)
+                masses = (first.mass, second.mass)
+                found = Collision(
+                    self._time, (first.id, second.id), self._collisions, before, after, masses
+                )
+                broken = not found.momentum_kept or (
+                    self._collisions == "elastic" and not found.energy_kept
+                )
+                if broken:
+                    raise ValidationError(f"{found} broke a conservation law")
+                self._log.append(found)
+                for obj, velocity in ((first, after[0]), (second, after[1])):
+                    obj.particle.v = velocity
+                    self._begin_phase(obj, edited="collision")
+                    self._refresh_watches(obj.id, teleported=True)
+                self._restart_world()
+                logger.info("collision: %s", found)
+
+    @property
+    def gravity(self):
+        """The scene's uniform field, g in m/s^2, while it is on; else None (A2.14)."""
+        found = self._fields.get("uniform field")
+        return found.g if found is not None and self._on["uniform field"] else None
+
+    def set_gravity(self, field):
+        """A2.14: the scene's one uniform field, a vector in m/s^2 (N/kg), or None:
+        each body with a mass registered to it weighs m g in it. A field of the
+        environment (A5.15), every body with a mass registered to it when it is made;
+        set, changed or taken away at any moment."""
+        if self._axes == 1:  # A2.17
+            raise ValueError("a field needs a scene of two or three axes")
+        if field is None:
+            for registry in (self._fields, self._members, self._on):
+                registry.pop("uniform field", None)
+        else:
+            self._checked(field, METRE_PER_SECOND_SQUARED, "a field")
+            if "uniform field" in self._fields:
+                self._fields["uniform field"].g = field
+                self._on["uniform field"] = True
+            else:
+                self._add_field("uniform field", environment.UniformField(field))
+        self._fields_changed()
+        logger.info("set_gravity: %s", field)
+
+    @property
+    def planet(self):
+        """The planet the scene stands on, "earth" or "moon", while its pull is on;
+        else None (A5.27)."""
+        found = self._fields.get("planet")
+        return found.planet if found is not None and self._on["planet"] else None
+
+    def set_planet(self, planet):
+        """A5.27: the scene stands on a planet, "earth" or "moon", or on none (None):
+        its real pull, G M / r^2 toward its centre, the planet the scene's fixed
+        background, its centre straight below the origin, so that y is the height
+        above its surface. A field of the environment (A5.15), every body with a mass
+        registered to it; set or taken away at any moment. A closed form follows its
+        members, its error bounded by the pull's variation (A5.28)."""
+        if self._axes == 1:  # A2.17
+            raise ValueError("a planet's pull needs a scene of two or three axes")
+        if planet is None:
+            for registry in (self._fields, self._members, self._on):
+                registry.pop("planet", None)
+        elif "planet" in self._fields and self._fields["planet"].planet == planet:
+            self._on["planet"] = True
+        else:
+            formulation = self._fields["planet"].formulation if "planet" in self._fields else None
+            made = environment.PlanetField(planet, self._axes, formulation or "potential")
+            members = self._members.get("planet")
+            self._add_field("planet", made)
+            if members is not None:
+                self._members["planet"] = members
+        self._fields_changed()
+        logger.info("set_planet: %s", planet)
+
+    def field_potential(self, object_id, x=None):
+        """The body's potential energy in the fields that act on it alone, at the
+        place x (its own if None): -m g . x in the uniform field, zero at the origin,
+        and m phi(x) in the planet's pull, zero at the ground below the origin
+        (A3.8, A5.27); None where neither acts on it. Gravitation's pairs belong to
+        the system (A5.10)."""
+        obj = self._massive(object_id)
+        x = obj.particle.x if x is None else x
+        total = None
+        if self._acts_on("uniform field", obj):
+            g = self._fields["uniform field"].g
+            total = energies.potential(obj.mass, g, x, Vector.zero(self._axes, METRE))
+        if self._acts_on("planet", obj):
+            u = self._fields["planet"].potential_at(x, metric=self._metric) * obj.mass
+            total = u if total is None else total + u
+        return total
+
+    def gravity_on(self, object_id):
+        """The uniform field's g if it acts on this body, else None (A5.15)."""
+        return self._g_on(self._objects[object_id])
+
+    def _g_on(self, obj, planet=True):
+        """The field's pull per kilogram on the body where it is now: the uniform
+        field's g and, with `planet`, the planet's pull at its place (A5.27); None
+        where neither acts on it."""
+        g = self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
+        if planet and self._acts_on("planet", obj):
+            pull = self._fields["planet"].field_at(obj.particle.x, metric=self._metric)
+            g = pull if g is None else g + pull
+        return g
+
+    def weight(self, object_id):
+        """The body's weight in the scene's field, m g (A2.14), if the field acts on
+        it; else None."""
+        obj = self._massive(object_id)
+        g = self.gravity_on(object_id)
+        return None if g is None else dynamics.weight(obj.mass, g)
+
+    def forces(self, object_id):
+        """The body's named forces now, besides its weight."""
+        return dict(self._massive(object_id).forces)
+
+    def net_force(self, object_id):
+        """Every force on the body now, weight first, added as the particle adds
+        them; under gravitation, the other bodies' pulls with them (A5.8)."""
+        obj = self._massive(object_id)
+        total = self._net_force(obj)
+        for pull in self.pulls(object_id).values():
+            total = total + pull
+        return total
+
+    def pulls(self, object_id):
+        """A5.8: under gravitation, the pull of each other body with a mass on this
+        one, G m1 m2 / r^2 toward it, keyed by the other body's id; taken at the
+        bodies' nominal places, as the World's next step takes them (A5.9). None
+        is pulled in a scene without gravitation: {}."""
+        obj = self._massive(object_id)
+        if not self._acts_on("gravitation", obj):
+            return {}
+        field, here = self._fields["gravitation"], obj.particle.x.nominal()
+        found = {}
+        for other in self._massive_bodies():
+            if other is not obj and self._acts_on("gravitation", other):
+                try:
+                    found[other.id] = field.pair_force(
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self._metric
+                    )
+                except IndeterminateError:  # A5.17: no force where the law has no slope
+                    continue
+        return found
+
+    def undefined_pulls(self, object_id):
+        """A5.17: the other bodies whose pull on this one the environment's law
+        leaves undefined here, with the reason: a potential's gradient where the
+        metric has a kink, as the taxicab distance has wherever a component of the
+        separation is zero. {other body's id: reason}."""
+        obj = self._massive(object_id)
+        if not self._acts_on("gravitation", obj):
+            return {}
+        field, here = self._fields["gravitation"], obj.particle.x.nominal()
+        found = {}
+        for other in self._massive_bodies():
+            if other is not obj and self._acts_on("gravitation", other):
+                try:
+                    field.pair_force(
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self._metric
+                    )
+                except IndeterminateError as reason:
+                    found[other.id] = str(reason)
+        return found
+
+    def _forces_on(self, obj, planet=True):
+        """A2.13: the forces on a body with a mass, in the one order they are
+        added: its weight in the scene's field (A2.14), then its named forces as
+        they were set."""
+        g = self._g_on(obj, planet)
+        found = [] if g is None else [dynamics.weight(obj.mass, g)]
+        return found + list(obj.forces.values())
+
+    def _net_force(self, obj, planet=True):
+        """A2.13: the forces summed from zero in the particle's own order, so the
+        calculator's a = F / m is the particle's to the last bit. Without `planet`,
+        the planet's pull is left out: the World takes it where it places the body."""
+        total = Vector.zero(self._axes, NEWTON)
+        for force in self._forces_on(obj, planet):
+            total = total + force
+        return total
+
+    def _acceleration(self, obj):
+        """The acceleration in force for the step ahead: given, for a body
+        without a mass; F / m for one with (A2.13), and the others' pulls under
+        gravitation (A5.8)."""
+        if obj.mass is None:
+            return obj.particle.a
+        if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
+            try:
+                return self.world().applied_accelerations()[self._massive_bodies().index(obj)]
+            except IndeterminateError:  # A5.17: the pulls the law defines here, alone
+                return dynamics.acceleration(self.net_force(obj.id), obj.mass)
+        return dynamics.acceleration(self._net_force(obj), obj.mass)
+
+    def set_force(self, object_id, name, force):
+        """A2.12: the body's force `name` is `force`, a vector of newtons, from now
+        until changed; None ends it. At the start it is part of the start."""
+        obj = self._massive(object_id)
+        if force is not None:
+            self._checked(force, NEWTON, "a force")
+        self._put_force(obj, name, force)
+        if self._at_start():
+            obj.start_forces = dict(obj.forces)
+            self._restart(obj)
+        else:
+            self._begin_phase(obj)
+            self._record(obj)
+        self._refresh_watches(object_id, teleported=False)
+        logger.info("set_force: %s %s = %s at t=%s", object_id, name, force, self._time)
+
+    @staticmethod
+    def _put_force(obj, name, force):
+        if force is None:
+            obj.forces.pop(name, None)
+        else:
+            obj.forces[name] = force
+
+    def set_force_pair(self, first_id, second_id, name, force):
+        """A2.15: a push between two bodies, the third law: `force` on the first,
+        its opposite on the second, under one name; None ends both."""
+        if first_id == second_id:
+            raise ValueError("a pair of forces acts between two bodies")
+        self._massive(first_id), self._massive(second_id)
+        self.set_force(first_id, name, force)
+        self.set_force(second_id, name, None if force is None else -force)
+
+    def remove_object(self, object_id):
+        """Takes a body out, with every watch, scheduled change and stop that
+        depends on it (A0.37)."""
+        del self._objects[object_id]
+        del self._traces[object_id]
+        self._world = None
+        for watch in [w for w in self._watches if object_id in w.object_ids]:
+            self.unwatch(watch)
+        self._schedule = [c for c in self._schedule if c.object_id != object_id]
+        logger.info("remove_object: %s", object_id)
+
+    def get_object(self, object_id):
+        return self._objects[object_id]
+
+    def objects(self):
+        return list(self._objects.values())
+
+    def set_name(self, object_id, name):
+        self._objects[object_id].name = name  # A0.34: an authoring fact
+        logger.info("set_name: %s %r", object_id, name)
+
+    def set_color(self, object_id, color):
+        self._objects[object_id].color = color  # A0.34: an authoring fact
+        logger.info("set_color: %s %s", object_id, color)
+
+    def set_position(self, object_id, x):
+        self._edit(object_id, "x", self._checked(x, METRE, "a position x"))
+
+    def set_velocity(self, object_id, v):
+        self._edit(object_id, "v", self._checked(v, METRE_PER_SECOND, "a velocity v"))
+
+    def set_acceleration(self, object_id, a):
+        if self._objects[object_id].mass is not None:  # A2.11
+            raise ValueError("a body with a mass is accelerated by forces: set a force instead")
+        self._edit(object_id, "a", self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration a"))
+
+    def _edit(self, object_id, name, value):
+        """A0.25: at the start an edit sets the start; later it changes the motion
+        from now on, and the calculator follows it (A0.32)."""
+        obj = self._objects[object_id]
+        setattr(obj.particle, name, value)
+        if self._at_start():
+            obj.start = (obj.particle.x, obj.particle.v, obj.particle.a)
+            self._restart(obj)
+        else:
+            self._begin_phase(obj, edited=name)
+            self._record(obj)
+            if obj.mass is not None and name in ("x", "v"):
+                self._laws_restart(f"a body's {name} was set by hand")
+        self._refresh_watches(object_id, teleported=name in ("x", "v"))
+        self._restart_world()
+        logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
+
+    def _begin_phase(self, obj, edited=None):
+        """A0.32: the calculator starts a new stretch now, from its own state, or
+        from the body's edited position or velocity, or the velocity a collision
+        set (A4.9), with the body's acceleration."""
+        last, particle = obj.phases[-1], obj.particle
+        x0 = particle.x if edited == "x" else last.position(self._time)
+        v0 = particle.v if edited in ("v", "collision") else last.velocity(self._time)
+        obj.phases.append(self._phase(obj, x0, v0, edited))
+
+    def _phase(self, obj, x0, v0, cause):
+        """A new stretch from now, with the acceleration in force and, for a body
+        with a mass, the forces giving it (A3.10). The pulls of gravitation have no
+        closed form and stay out of it (A5.9)."""
+        if obj.mass is None:
+            return Phase(self._time, x0, v0, obj.particle.a, cause)
+        g = self._g_on(obj)
+        weight = None if g is None else dynamics.weight(obj.mass, g)
+        a = dynamics.acceleration(self._net_force(obj), obj.mass)  # A5.9: no pulls in a phase
+        planet = self._fields["planet"] if self._acts_on("planet", obj) else None  # A5.28
+        pulled_at = None if planet is None else obj.particle.x
+        return Phase(self._time, x0, v0, a, cause, dict(obj.forces), weight, pulled_at, planet)
+
+    def _restart(self, obj):
+        """At the start: the calculator's motion, and the body's one sample,
+        begin again from its particle as it now is."""
+        obj.phases = [self._phase(obj, obj.particle.x, obj.particle.v, "start")]
+        self._traces[obj.id].drop_last()
+        self._record(obj)
+
+    def _record(self, obj):
+        """The body's sample now, on the calculator's phase in force."""
+        particle = obj.particle
+        self._traces[obj.id].append(
+            self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
+        )
+
+    # --- scheduled changes ----------------------------------------------------------------
+
+    def schedule_acceleration(self, object_id, time, a):
+        """From `time` on, body `object_id` has acceleration a: it takes effect
+        at the first step whose time reaches `time` (A0.26)."""
+        require(time, SECOND, "a moment")
+        self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
+        if self._objects[object_id].mass is not None:  # A2.11
+            raise ValueError("a body with a mass is accelerated by forces: schedule a force")
+        if time.upper < self._time.lower:
+            raise ValueError(f"{time} has passed (t = {self._time}); edit the acceleration instead")
+        change = ScheduledAcceleration(time, object_id, a)
+        self._schedule.append(change)
+        logger.info("schedule_acceleration: %s", change)
+        self._apply_due_changes()
+        return change
+
+    def schedule_force(self, object_id, time, name, force):
+        """From `time` on, the body's force `name` is `force` (None ends it): it
+        takes effect at the first step whose time reaches `time` (A0.26, A2.12)."""
+        require(time, SECOND, "a moment")
+        self._massive(object_id)
+        if force is not None:
+            self._checked(force, NEWTON, "a force")
+        if time.upper < self._time.lower:
+            raise ValueError(f"{time} has passed (t = {self._time}); set the force instead")
+        change = ScheduledForce(time, object_id, name, force)
+        self._schedule.append(change)
+        logger.info("schedule_force: %s", change)
+        self._apply_due_changes()
+        return change
+
+    def schedule_force_pair(self, first_id, second_id, time, name, force):
+        """A2.15: a pair scheduled together, equal and opposite, one name."""
+        if first_id == second_id:
+            raise ValueError("a pair of forces acts between two bodies")
+        self._massive(first_id), self._massive(second_id)
+        opposite = None if force is None else -force
+        return (
+            self.schedule_force(first_id, time, name, force),
+            self.schedule_force(second_id, time, name, opposite),
+        )
+
+    def schedule_field(self, name, time, on):
+        """A5.15: from `time` on, the field `name` is on or off: it takes effect at
+        the first step whose time reaches `time`, as a scheduled force does (A0.26).
+        A reset turns it back as it was."""
+        require(time, SECOND, "a moment")
+        if name not in self._fields:
+            raise ValueError(f"the scene has no field {name!r}; its fields are {self.fields()}")
+        if time.upper < self._time.lower:
+            raise ValueError(f"{time} has passed (t = {self._time}); turn the field on or off")
+        change = ScheduledField(time, name, bool(on))
+        self._field_schedule.append(change)
+        logger.info("schedule_field: %s", change)
+        self._apply_due_changes()
+        return change
+
+    def field_schedule(self, name=None):
+        """Every field's scheduled turning on or off (or one field's), earliest first."""
+        found = [c for c in self._field_schedule if name is None or c.name == name]
+        return sorted(found, key=lambda c: c.time.value)
+
+    def applied(self, change):
+        """Whether a scheduled change has taken effect in this run."""
+        return change in self._applied
+
+    def unschedule(self, change):
+        if isinstance(change, ScheduledField):
+            self._field_schedule.remove(change)
+        else:
+            self._schedule.remove(change)
+        self._applied.discard(change)
+        logger.info("unschedule: %s", change)
+
+    def scheduled_changes(self, object_id=None):
+        """Every scheduled change (or one body's), earliest first."""
+        found = [c for c in self._schedule if object_id is None or c.object_id == object_id]
+        return sorted(found, key=lambda c: c.time.value)
+
+    def _apply_due_changes(self):
+        """A0.26: each change whose moment the clock's range has reached, once a run."""
+        for change in self.field_schedule():  # A5.15: a field turned on or off
+            if change not in self._applied and self._time.upper >= change.time.lower:
+                self._applied.add(change)
+                change.before, self._on[change.name] = self._on[change.name], change.on
+                self._fields_changed(record=False)
+                logger.info("field %s turned %s at t=%s", change.name, change.on, self._time)
+        for change in self.scheduled_changes():
+            if change not in self._applied and self._time.upper >= change.time.lower:
+                self._applied.add(change)
+                obj = self._objects[change.object_id]
+                if isinstance(change, ScheduledForce):  # A2.12
+                    self._put_force(obj, change.name, change.force)
+                else:
+                    obj.particle.a = change.acceleration
+                if self._at_start():
+                    self._restart(obj)  # the start's sample shows the acceleration in force
+                else:
+                    self._begin_phase(obj)
+                self._refresh_watches(change.object_id, teleported=False)
+
+    # --- watches ----------------------------------------------------------------------------
+
+    def watch_position(self, object_id, x, axis=None):
+        """When does the body reach position x (on `axis`, in two or three axes)?"""
+        target = require(x, METRE, "a position")
+        return self._add_watch(Watch("position", [object_id], target, self._watched_axis(axis)))
+
+    def watch_velocity(self, object_id, v, axis=None):
+        """When does the body reach velocity v (on `axis`, in two or three axes)?"""
+        target = require(v, METRE_PER_SECOND, "a velocity")
+        return self._add_watch(Watch("velocity", [object_id], target, self._watched_axis(axis)))
+
+    def watch_meeting(self, first_id, second_id, axis=None):
+        """When are the two bodies at the same place (on `axis`, in two or three axes)?"""
+        if first_id == second_id:
+            raise ValueError("a body is always where it is: a meeting needs two bodies")
+        return self._add_watch(
+            Watch("meeting", [first_id, second_id], None, self._watched_axis(axis))
+        )
+
+    def _watched_axis(self, axis):
+        """A1.15: on a line no axis is named; in two or three axes one must be."""
+        if self._axes == 1:
+            if axis not in (None, 0):
+                raise ValueError(f"a line has one axis; there is no axis {axis}")
+            return None
+        if axis is None:
+            raise ValueError(f"which axis? this scene has {self._axes}: 0 (x), 1 (y) or 2 (z)")
+        if not isinstance(axis, int) or not 0 <= axis < self._axes:
+            raise ValueError(f"this scene has {self._axes} axes; there is no axis {axis!r}")
+        return axis
+
+    def _add_watch(self, watch):
+        for object_id in watch.object_ids:
+            self._objects[object_id]  # bodies that are there
+        self._watches.append(watch)
+        self._occurrences[watch], self._calculator_moments[watch] = [], []
+        self._trackers[watch] = _Tracker(self._difference(watch), self._time)
+        logger.info("watch: %s", watch)
+        return watch
+
+    def unwatch(self, watch):
+        self._watches.remove(watch)
+        for table in (self._trackers, self._occurrences, self._calculator_moments):
+            del table[watch]
+        if self._stop is watch:
+            self._stop = None
+        logger.info("unwatch: %s", watch)
+
+    def watches(self):
+        return list(self._watches)
+
+    def occurrences(self, watch=None):
+        """The events the simulation noticed, each with its window and its
+        validation (all watches' in order of watch, or one watch's)."""
+        if watch is not None:
+            return list(self._occurrences[watch])
+        return [o for w in self._watches for o in self._occurrences[w]]
+
+    def calculator_moments(self, watch):
+        """The calculator's moments for a watch so far: (time, {id: (x, v)})."""
+        return list(self._calculator_moments[watch])
+
+    def _difference(self, watch):
+        """The watched difference, zero at the event: on the watched axis (A1.15)."""
+        axis = watch.axis or 0
+        first = self._objects[watch.object_ids[0]].particle
+        if watch.kind == "position":
+            return _parts(first.x)[axis] - watch.target
+        if watch.kind == "velocity":
+            return _parts(first.v)[axis] - watch.target
+        second = self._objects[watch.object_ids[1]].particle
+        return _parts(first.x - second.x)[axis]  # the gap between them, on the watched axis
+
+    def _refresh_watches(self, object_id, teleported):
+        """After a change to a body: the calculator's moments for its watches
+        must be worked out again; and after an edit of its position or velocity,
+        a jump that is no motion, its watches start over from now, so the jump
+        is no crossing and no window reaches back across it (A0.36)."""
+        for watch in self._watches:
+            if object_id in watch.object_ids:
+                if teleported:
+                    self._trackers[watch] = _Tracker(self._difference(watch), self._time)
+                else:
+                    self._trackers[watch].roots = None
+
+    def _calculator_roots(self, watch):
+        """The calculator's moments for the watch, from the current phases; none
+        when it cannot tell, or when a watched body has no closed form (A5.9)."""
+        if not all(self._calculated(self._objects[i]) for i in watch.object_ids):
+            return []
+        try:
+            return self._roots_from_phases(watch)
+        except IndeterminateError as reason:
+            logger.warning("the calculator cannot answer %s: %s", watch, reason)
+            return []
+
+    def _roots_from_phases(self, watch):
+        """The calculator's moments: Tier 0's closed form on the watched axis (A1.15)."""
+        axis = watch.axis or 0
+        first = self._objects[watch.object_ids[0]].phases[-1]
+        x0, v0, a = (_parts(value)[axis] for value in (first.x0, first.v0, first.a))
+        if watch.kind == "position":
+            found = closed_form.times_at_position(x0, v0, a, watch.target)
+            return [first.t0 + t for t in found]
+        if watch.kind == "velocity":
+            found = closed_form.time_at_velocity(v0, a, watch.target)
+            return [] if found is None else [first.t0 + found]
+        second = self._objects[watch.object_ids[1]].phases[-1]
+        common = first.t0 if first.t0.value >= second.t0.value else second.t0
+        (x1, v1), (x2, v2) = first.state(common), second.state(common)
+        found = closed_form.meeting_times(
+            _parts(x1)[axis], _parts(v1)[axis], _parts(first.a)[axis],
+            _parts(x2)[axis], _parts(v2)[axis], _parts(second.a)[axis],
+        )  # fmt: skip
+        return [common + t for t in found]
+
+    def _root_widened(self, watch, root, states):
+        """A5.28: a calculator's moment for a body whose stretch carries a model
+        error, widened by how long the closed form takes to move by that error on
+        the watched axis. Moving at a speed of at least |v| there, with an
+        acceleration of at most |a|, it covers d in t = 2 d / |v| so long as |a| t
+        stays under |v| / 2; a velocity watch's d in v is covered in 2 d / |a|.
+        Where neither holds, at a turning point, the moment is undetermined."""
+        axis = watch.axis or 0
+        phases = [self._objects[i].phases[-1] for i in watch.object_ids]
+        if all(phase.model is None for phase in phases):
+            return root
+        role = 1 if watch.kind == "velocity" else 0
+        error = None
+        for phase in phases:
+            if phase.model is not None:
+                part = _parts(phase.model[role])[axis]
+                error = part if error is None else error + part
+        (x1, v1) = states[watch.object_ids[0]]
+        a = _parts(phases[0].a)[axis]
+        if watch.kind == "meeting":
+            (x2, v2) = states[watch.object_ids[1]]
+            speed = abs(_parts(v1)[axis] - _parts(v2)[axis])
+            a = a - _parts(phases[1].a)[axis]
+        else:
+            speed = abs(_parts(v1)[axis])
+        size = abs(a)
+        if watch.kind == "velocity":
+            if size.lower <= 0.0:
+                raise IndeterminateError("a velocity watch's moment where nothing accelerates")
+            return root.widened_by(error * 2.0 / size)
+        if speed.lower <= 0.0:
+            raise IndeterminateError("the moment is a turning point: the model error moves it")
+        wait = error * 2.0 / speed
+        if (size * wait).upper >= 0.5 * speed.lower:
+            raise IndeterminateError("the body slows too fast there for the model error's moment")
+        return root.widened_by(wait)
+
+    def _calculator_states(self, watch, time):
+        return {i: self._objects[i].phases[-1].state(time) for i in watch.object_ids}
+
+    # --- stopping and running ---------------------------------------------------------------
+
+    @property
+    def stop(self):
+        """What run() stops at: a moment (a time quantity), a watch, or None."""
+        return self._stop
+
+    @property
+    def stopped(self):
+        """Whether the last step reached the stop."""
+        return self._stopped
+
+    def stop_at_time(self, time):
+        self._stop = require(time, SECOND, "a stopping time")
+        logger.info("stop_at_time: %s", time)
+
+    def stop_when(self, watch):
+        if watch not in self._watches:
+            raise ValueError(f"{watch} is not one of this scene's watches")
+        self._stop = watch
+        logger.info("stop_when: %s", watch)
+
+    def clear_stop(self):
+        self._stop = None
+
+    def run(self, limit=None):
+        """Steps until the stop is reached and returns True; or, at `limit` (a
+        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33)."""
+        if limit is not None:
+            require(limit, SECOND, "a time limit")
+        for _ in range(RUN_STEP_LIMIT):
+            self.step()
+            if self._stopped:
+                return True
+            if limit is not None and self._time.upper >= limit.lower:
+                logger.info("run: reached the limit %s before the stop %s", limit, self._stop)
+                return False
+        logger.warning("run: %d steps without reaching the stop %s", RUN_STEP_LIMIT, self._stop)
+        return False
+
+    def reset(self):
+        """A0.24: back to t = 0, every body at its start, every record cleared."""
+        self._epoch, self._steps_in_epoch, self._steps = 0.0 * SECOND, 0, 0
+        self._time = 0.0 * SECOND
+        for change in reversed(self.field_schedule()):  # A5.15: each field as it began
+            if change in self._applied:
+                self._on[change.name] = change.before
+        self._applied.clear()
+        self._laws_since, self._laws_start, self._law_breaks = None, None, {}
+        self._log = []
+        self._world = None
+        for obj in self._objects.values():
+            x, v, a = obj.start
+            if obj.mass is None:
+                obj.particle.x, obj.particle.v, obj.particle.a = x, v, a
+            elif obj.shape is None:  # A2.12: a fresh particle, and the forces it started with
+                obj.particle = MassiveParticle(x=x, v=v, mass=obj.mass)
+                obj.forces = dict(obj.start_forces)
+            else:  # A6.9: a fresh rigid body at its start angle and spin, its start torques
+                obj.particle = RigidBody(x, v, obj.mass, obj.shape, *obj.start_spin)
+                obj.forces, obj.torques = dict(obj.start_forces), dict(obj.start_torques)
+                obj.spins = [self._spin(obj, *obj.start_spin, "start")]
+            obj.phases = [self._phase(obj, x, v, "start")]
+            self._traces[obj.id] = Trace(self._axes)
+            self._record(obj)
+        self._apply_due_changes()
+        for watch in self._watches:
+            self._occurrences[watch], self._calculator_moments[watch] = [], []
+            self._trackers[watch] = _Tracker(self._difference(watch), self._time)
+        self._stopped = False
+        logger.info("reset")
+
+    def step(self):
+        """Every body takes one step of the same size at once, on the one clock
+        (A0.22), each on its own particle, reading no other body (A0.23); nothing
+        stops a body at a place or at another body (A0.31). Returns the events
+        noticed in this step.
+        A law the environment leaves undefined refuses the step (A5.17)."""
+        before = self._time
+        if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
+            self._laws_start, self._law_breaks = self._system_totals(), {}
+        planet_bodies = [o for o in self._massive_bodies() if self._acts_on("planet", o)]
+        was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
+        try:
+            world = self._integrator != "explicit euler" or not all(
+                self._calculated(o) for o in self._massive_bodies()
+            )
+            if world and self._massive_bodies():
+                self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
+            for obj in self._objects.values():
+                for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step
+                    obj.particle.apply_torque(tau)
+                if obj.mass is not None:
+                    if world:
+                        if obj.shape is not None:  # A6.11: it turns by the scene's integrator
+                            obj.particle.turn(self._step_size, self._integrator)
+                        continue
+                    for force in self._forces_on(obj):  # A2.11: applied for this step alone
+                        obj.particle.apply_force(force)
+                obj.particle.step(self._step_size)
+            self._steps += 1
+            self._steps_in_epoch += 1
+            self._time = self._epoch + self._steps_in_epoch * self._step_size
+            self._bound_planet_model(planet_bodies, was, world)
+            noticed = self._watch_step(before)
+            self._validate()
+            self._collide()
+            self._apply_due_changes()
+            if not self._lookahead:
+                self._check_laws()
+                for obj in self._objects.values():
+                    self._record(obj)
+                for occurrence in noticed:
+                    self._finish(occurrence)
+            self._stopped = self._stop_reached(before, noticed)
+            return noticed
+        except IndeterminateError as reason:  # A5.17: the law is undefined here
+            raise ValidationError(
+                f"at t = {self._time} the environment's law is undefined: {reason}. A force from "
+                f"a potential in {self._metric.name} space has no slope where the metric has a "
+                "kink; the step is refused"
+            ) from reason
+
+    def _bound_planet_model(self, bodies, was, world):
+        """A5.28: for each body in the planet's pull, the step's places are covered
+        by a region: the span of its places at the step's two ends, ranges and all,
+        widened on each axis by |a_i| dt^2, more than the dt^2 / 8 a path with that
+        acceleration strays from the chord between them. The pull's variation over
+        the region, against the pull where the calculator's stretch began, grows the
+        stretch's model error: dv by the variation times dt, dx by the dv before it
+        times dt and half the variation times dt^2. A body stepped by forward Euler
+        with its weight taken where the step began also has its own ranges widened
+        by the pull's variation within the step, 1/2 dg dt^2 on x and dg dt on v,
+        what a constant force over the step leaves out; the World's estimate covers
+        its own."""
+        planet, dt = self._fields.get("planet"), self._step_size
+        for obj in bodies:
+            x0, v0 = was[obj.id]
+            x1 = obj.particle.x
+            a = self._acceleration(obj)
+            margin = a.axis_sizes() * (dt * dt)
+            span = [between(p, q) for p, q in zip(_parts(x0), _parts(x1))]  # axis by axis (A1.17)
+            region = _whole(span, self._axes).widened_by(margin)
+            if not world:  # the step took the pull at x0: what it left out, on the body's ranges
+                within = planet.variation(region, x0, self._metric)
+                obj.particle.x = x1.widened_by(within * (0.5 * dt * dt))
+                obj.particle.v = obj.particle.v.widened_by(within * dt)
+            if not self._calculated(obj):
+                continue
+            phase = obj.phases[-1]
+            spread = planet.variation(region, phase.pulled_at, self._metric)
+            dx, dv = phase.model or (Vector.zero(self._axes, METRE),
+                                     Vector.zero(self._axes, METRE_PER_SECOND))  # fmt: skip
+            phase.model = (
+                dx + dv * dt + spread * (0.5 * dt * dt),
+                dv + spread * dt,
+            )
+
+    def _stop_reached(self, before, noticed):
+        if self._stop is None:
+            return False
+        if isinstance(self._stop, Watch):
+            return any(o.watch is self._stop for o in noticed)
+        return self._time.upper >= self._stop.lower > before.upper
+
+    def _validate(self):
+        """A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),
+        or the step fails."""
+        for obj in self._objects.values():
+            if not self._calculated(obj):  # A5.9: no closed form to check against
+                continue
+            particle, (x, v) = obj.particle, obj.phases[-1].state(self._time)
+            if not (agrees(particle.x, x) and agrees(particle.v, v)):
+                raise ValidationError(
+                    f"{obj.name} at t = {self._time}: "
+                    f"simulated x = {particle.x}, v = {particle.v}; "
+                    f"calculator x = {x}, v = {v}: the declared error ranges do not overlap"
+                )
+            if obj.shape is not None:  # A6.11: its turning, against the turning calculator
+                theta, omega = obj.spins[-1].state(self._time)
+                if not (
+                    quantities_agree(particle.orientation, theta)
+                    and quantities_agree(particle.omega, omega)
+                ):
+                    raise ValidationError(
+                        f"{obj.name} at t = {self._time}: simulated angle "
+                        f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "
+                        f"{omega}: the declared error ranges do not overlap"
+                    )
+
+    def _watch_step(self, before):
+        """A0.27: the events crossed in the step just taken, noticed at its end;
+        and the calculator's moments in the same interval."""
+        noticed = []
+        for watch in self._watches:
+            tracker = self._trackers[watch]
+            if tracker.roots is None:
+                tracker.roots = self._calculator_roots(watch)
+            for root in tracker.roots:
+                if before.value < root.value <= self._time.value:
+                    states = self._calculator_states(watch, root)
+                    try:
+                        root = self._root_widened(watch, root, states)  # A5.28
+                    except IndeterminateError as reason:  # A0.11: no moment where it cannot tell
+                        logger.warning("the calculator's moment for %s: %s", watch, reason)
+                        continue
+                    self._calculator_moments[watch].append((root, states))
+            difference = self._difference(watch)
+            came_from = _sign(tracker.previous.value)
+            if came_from and _sign(difference.value) != came_from:  # crossed, or reached zero
+                states = {
+                    i: (self._objects[i].particle.x, self._objects[i].particle.v)
+                    for i in watch.object_ids
+                }
+                number = len(self._occurrences[watch]) + 1
+                occurrence = Occurrence(watch, number, self._time, states, came_from)
+                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)
+                self._occurrences[watch].append(occurrence)
+                noticed.append(occurrence)
+            tracker.observe(difference, self._time)
+        return noticed
+
+    # --- proving and validating an event (A0.28, A0.30) ---------------------------------------
+
+    def _finish(self, occurrence):
+        """A0.28: prove the event's window, from the last boundary surely on the
+        side it came from to the first surely on the other, running a copy ahead
+        if that lies in the future; then A0.30: validate it against the
+        calculator."""
+        end_time, future, calculator = self._run_ahead(occurrence)
+        if end_time is not None:
+            occurrence.window = between(occurrence.window_start, end_time)
+            occurrence.state_windows = self._state_windows(occurrence, future)
+        if calculator is not None:
+            occurrence.calculator, occurrence.calculator_states = calculator
+        occurrence.validated, occurrence.reason = self._verdict(occurrence)
+        if not all(self._calculated(self._objects[i]) for i in occurrence.watch.object_ids):
+            occurrence.validated = None  # A5.9
+            occurrence.reason = "no closed form: bodies pulling one another have none"
+        logger.info(
+            "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
+            occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,
+            occurrence.calculator, occurrence.validated,
+            f" ({occurrence.reason})" if occurrence.reason else "",
+        )  # fmt: skip
+
+    def _run_ahead(self, occurrence):
+        """A copy of the scene, stepped on until the watched difference is surely
+        on the other side from the one the event came from, and the calculator
+        has its moment for the event. Returns (that boundary's time or None, the
+        watched bodies' states on the way, the calculator's moment or None). The
+        scene itself does not move (A0.28). The k-th event noticed is paired with
+        the calculator's k-th moment (A0.38)."""
+        watch, toward, number = occurrence.watch, -occurrence.came_from, occurrence.number
+        ahead = self._lookahead_copy()
+        twin = ahead._watches[self._watches.index(watch)]
+        moments = ahead._calculator_moments[twin]
+        future = {i: [] for i in watch.object_ids}
+        end_time = self._time if _side(self._difference(watch)) == toward else None
+        calculated = all(self._calculated(self._objects[i]) for i in watch.object_ids)
+        for _ in range(LOOKAHEAD_STEP_LIMIT):
+            if end_time is not None and (len(moments) >= number or not calculated):
+                break  # A5.9: a body with no closed form gives the calculator no moment
+            ahead.step()
+            if end_time is None:
+                for i in watch.object_ids:
+                    p = ahead._objects[i].particle
+                    future[i].append((p.x, p.v, p.a))
+                if _side(ahead._difference(twin)) == toward:
+                    end_time = ahead._time
+        calculator = moments[number - 1] if len(moments) >= number else None
+        return end_time, future, calculator
+
+    def _lookahead_copy(self):
+        """A copy of the scene to run ahead in, without its records or its stop."""
+        ahead = copy.deepcopy(self, {id(self._traces): {}})  # the memo maps the records to {}
+        ahead._lookahead, ahead._stop = True, None
+        return self._own_world(ahead)
+
+    def _state_windows(self, occurrence, future):
+        """Each watched body's (x, v) ranges over the window, axis by axis (A1.17):
+        over its states recorded since the window began, then those `future`
+        holds. v is linear within a step, so its range is the hull of its
+        boundary ranges; x may bulge between boundaries by up to |a|*dt**2/8,
+        so its hull is widened by that."""
+        windows = {}
+        for object_id in occurrence.watch.object_ids:
+            states = self._states_since(object_id, occurrence.window_start) + future[object_id]
+            x_parts, v_parts = [], []
+            for axis in range(self._axes):
+                steepest = _hull([abs(_parts(a)[axis]) for _, _, a in states]).upper
+                bulge = (
+                    steepest * METRE_PER_SECOND_SQUARED * self._step_size * self._step_size / 8.0
+                )
+                x_parts.append(_hull([_parts(x)[axis] for x, _, _ in states]).widened_by(bulge))
+                v_parts.append(_hull([_parts(v)[axis] for _, v, _ in states]))
+            windows[object_id] = (_whole(x_parts, self._axes), _whole(v_parts, self._axes))
+        return windows
+
+    def _states_since(self, object_id, start_time):
+        """A body's recorded (x, v, a), from its last sample at or before
+        start_time (its first, if none is) to now. Samples are in time order."""
+        trace = self._traces[object_id]
+        first = max(bisect.bisect_right(trace.time, start_time.value) - 1, 0)
+
+        def recorded(role, dimension, i):
+            parts = [
+                Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
+                for axis in range(self._axes)
+            ]
+            return _whole(parts, self._axes)
+
+        return [
+            (
+                recorded("x", METRE, i),
+                recorded("v", METRE_PER_SECOND, i),
+                recorded("a", METRE_PER_SECOND_SQUARED, i),
+            )
+            for i in range(first, len(trace.time))
+        ]
+
+    @staticmethod
+    def _verdict(occurrence):
+        """A0.30: validated when the window holds the calculator's moment and every
+        body's ranges hold the calculator's states; undetermined without both."""
+        if occurrence.window is None:
+            return None, "the window did not close within the lookahead"
+        if occurrence.calculator is None:
+            return False, "the calculator has no such moment"
+        if not agrees(occurrence.window, occurrence.calculator):
+            return False, "the calculator's moment lies outside the proven window"
+        for object_id, (x, v) in occurrence.calculator_states.items():
+            x_window, v_window = occurrence.state_windows[object_id]
+            if not agrees(x_window, x):
+                return False, f"{object_id}'s position lies outside its range"
+            if not agrees(v_window, v):
+                return False, f"{object_id}'s velocity lies outside its range"
+        return True, ""
+
+    # --- reading the scene ------------------------------------------------------------------
+
+    def reading(self, object_id):
+        """The body now: the simulation's state and the calculator's."""
+        obj = self._objects[object_id]
+        particle = obj.particle
+        calculated = obj.phases[-1].state(self._time) if self._calculated(obj) else (None, None)
+        return Reading(
+            particle.x,
+            particle.v,
+            self._acceleration(obj),
+            *calculated,  # A5.9: none under gravitation
+            mass=obj.mass,
+        )
+
+    def trace(self, object_id):
+        return self._traces[object_id]
+
+    def recorded(self, object_id, index):
+        """The moment of a body's index-th sample, and the calculator phase then."""
+        trace = self._traces[object_id]
+        return Quantity(trace.time[index], SECOND, trace.time_radius[index]), trace.phase[index]
+
+    def calculator_state(self, object_id, time, phase=None):
+        """The calculator's (x, v) for a body at `time`: on the given phase, or on
+        the last phase begun at or before `time` (A0.32). A body pulled by
+        gravitation has none (A5.9)."""
+        if not self._calculated(self._objects[object_id]):
+            raise ValueError("a body pulled by gravitation has no closed-form motion")
+        phases = self._objects[object_id].phases
+        if phase is None:
+            phase = max((i for i, p in enumerate(phases) if p.t0.value <= time.value), default=0)
+        return phases[phase].state(time)
+
+    def agrees_with_calculator(self, object_id):
+        """Whether the body's ranges overlap the calculator's now (A0.29); None for
+        a body with no closed form (A5.9)."""
+        reading = self.reading(object_id)
+        if reading.calculator_x is None:
+            return None
+        return agrees(reading.x, reading.calculator_x) and agrees(reading.v, reading.calculator_v)
+
+    def copy(self):
+        """An independent copy of the scene, records and all."""
+        return self._own_world(copy.deepcopy(self))
+
+    def _own_world(self, twin):
+        """A copy's World reads the copy's forces and bodies: its law is made again
+        from the copy, the World's run and its shadow carried over (A5.7)."""
+        if twin._world is not None:
+            twin._world.law = twin._law()
+        return twin

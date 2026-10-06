@@ -1,0 +1,259 @@
+"""Every assumption Tier 5's engine adds, stated, with where it is enforced and
+checked, in Tier 0's form. A5.1 is the spec's Foundational Assumptions Registry
+entry that first holds here; T5.n are Tier 5's own. The assumptions of Tiers 0
+to 4 still hold."""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_GRAVITY = "engine.tier5_gravitation.gravity"
+_WORLD = "engine.tier5_gravitation.integrators.World"
+_TESTS = "tests/test_tier5_gravitation.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A5.1",
+        "Forces act instantly at a distance (spec A5)",
+        "A body's gravitational pull on another depends on where the other is at the same "
+        "moment, however far apart they are: the force has no speed and no delay.",
+        [f"{_GRAVITY}.acceleration", "engine.tier5_gravitation.integrators.mutual_gravitation"],
+        [
+            f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
+            "_between"
+        ],
+    ),
+    Assumption(
+        "A5.2",
+        "G is a measured constant",
+        "Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range CODATA's "
+        "standard uncertainty: a measurement's range, carried into every "
+        "gravitational force and energy.",
+        ["engine.tier5_gravitation.units"],
+        [
+            f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
+            "_between"
+        ],
+    ),
+    Assumption(
+        "A5.3",
+        "Gravitation is G m1 m2 over r squared",
+        "Two bodies attract each other along the line between them with a force of size "
+        "G m1 m2 / r^2, equal and opposite: the first force that depends on where another "
+        "body is.",
+        [f"{_GRAVITY}.acceleration", f"{_GRAVITY}.force"],
+        [
+            f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
+            "_between"
+        ],
+    ),
+    Assumption(
+        "A5.4",
+        "A force is the negative gradient of its potential",
+        "A force that comes from a potential energy U is -grad U; the engine derives it "
+        "exactly, by differentiating U forward in its own interval arithmetic, with no "
+        "difference quotient and no step to choose.",
+        ["engine.tier5_gravitation.potential.force_from", f"{_GRAVITY}.potential_energy"],
+        [f"{_TESTS}test_the_force_is_the_negative_gradient_of_the_potential_derived_exactly"],
+    ),
+    Assumption(
+        "A5.5",
+        "Three integrators, one of them known bad",
+        "A World steps its bodies together by explicit Euler, Tier 0's, kept as the known-bad "
+        "baseline; by symplectic Euler, whose energy in an orbit oscillates without drifting; "
+        "or by velocity Verlet, second order and exact under a constant acceleration.",
+        [_WORLD, f"{_WORLD}._advance"],
+        [
+            f"{_TESTS}test_explicit_euler_spirals_out_and_symplectic_euler_and_verlet_do_not",
+            f"{_TESTS}test_a_ball_falling_100s_at_dt_0_1s_under_velocity_verlet_keeps_its_energy"
+            "_to_a_millionth",
+        ],
+    ),
+    Assumption(
+        "A5.6",
+        "Truncation proven where it can be, estimated where it cannot",
+        "Under a uniform field a step's truncation is known exactly and declared in the "
+        "ranges. Under forces that depend on position it is estimated: a shadow run at half "
+        "the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) "
+        "for an integrator of order p, is declared as the full-step run's global error. An "
+        "estimate's range may miss the truth; the closed-form orbit checks whether it does.",
+        [
+            f"{_WORLD}._proven_truncation",
+            f"{_WORLD}._estimated_step",
+            f"{_WORLD}.restart",
+            f"{_WORLD}.applied_accelerations",
+        ],
+        [
+            f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
+            f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
+            "_body_is",
+        ],
+    ),
+    Assumption(
+        "A5.11",
+        "Fields are properties of the environment, with members",
+        "An environment is space with its metric and the fields acting in it, each with the set "
+        "of bodies registered to it. A body's net force is the sum, over the fields that are on "
+        "and hold it, of each field's force on it; a field turned off, or a body taken out of "
+        "its set, gives it none.",
+        [
+            "engine.tier5_gravitation.fields.Environment",
+            "engine.tier5_gravitation.fields.Environment.forces",
+            "engine.tier5_gravitation.fields.Environment.law",
+            "engine.tier5_gravitation.fields.UniformField",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_an_environment_sums_the_fields_that_are_on_over_their_members"
+        ],
+    ),
+    Assumption(
+        "A5.12",
+        "A field is formulated as a force or as a potential",
+        "A field gives its force either as a law, the cause (the force formulation), or as the "
+        "negative gradient of its potential energy, derived exactly by dual numbers (the potential "
+        "formulation). Gravitation's force law points along the line between two bodies, its "
+        "length and direction by the metric; its potential is -G m1 m2 / r, r by the metric. In "
+        "Euclidean space the two agree. A field is read at any place as a test body of one "
+        "kilogram registered to nothing would feel it: its potential phi, in J/kg, a scalar field, "
+        "one number at each place; and its field g, in m/s^2, a vector field, -grad phi in the "
+        "potential formulation, the law in the force formulation. A body's potential energy is "
+        "U = m phi and its force F = m g = -grad U.",
+        [
+            "engine.tier5_gravitation.fields.Gravitation",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.fields.Field",
+            "engine.tier5_gravitation.fields.Field.potential_at",
+            "engine.tier5_gravitation.fields.Field.field_at",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_in_euclidean_space_the_force_law_and_the_gradient_agree",
+            "tests/test_tier5_fields.py::test_in_taxicab_space_the_gradient_leaves_the_line_and_the_"
+            "force_law_keeps_it",
+            "tests/test_tier5_fields.py::test_the_potential_is_a_scalar_field_and_the_field_its_"
+            "negative_gradient",
+        ],
+    ),
+    Assumption(
+        "A5.13",
+        "The laws a field keeps follow from its formulation and the metric",
+        "Energy is kept where every acting field's force is the negative gradient of its energy; "
+        "a force law whose curl where one of its members is has a range clear of zero is proven "
+        "to be no such gradient (A5.19). Momentum is kept where no acting field pulls from "
+        "outside; angular momentum where every pull is along the line between two bodies and "
+        "nothing pulls from outside. A potential in a non-Euclidean metric keeps energy and "
+        "breaks angular momentum; a force law there keeps angular momentum and breaks energy. "
+        "Named forces besides the fields promise nothing.",
+        [
+            "engine.tier5_gravitation.fields.Environment.laws",
+            "engine.tier5_gravitation.fields.Gravitation.conservative",
+            "engine.tier5_gravitation.fields.Gravitation.central",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_the_laws_an_environment_promises_follow_its_fields_and"
+            "_metric",
+            "tests/test_tier5_fields.py::test_a_taxicab_orbit_keeps_what_its_formulation_promises_and"
+            "_breaks_the_rest",
+        ],
+    ),
+    Assumption(
+        "A5.18",
+        "Vector calculus by dual numbers",
+        "A scalar field, a function giving one number at each place, has a gradient, the vector "
+        "of its partial derivatives; a vector field has a divergence, the sum of each component's "
+        "partial along its own axis, and a curl, dF_y/dx - dF_x/dy in two axes and a vector in "
+        "three. The engine takes each partial by one dual number seeded along its axis, exact "
+        "within its range, each rounding counted. Each seed has its own tag, a later seed's "
+        "larger; a dual whose parts are duals of an earlier seed carries second derivatives, and "
+        "a later seed takes an earlier one's dual as a constant, so derivatives along different "
+        "seeds never mix.",
+        [
+            "engine.tier5_gravitation.calculus.Dual",
+            "engine.tier5_gravitation.calculus.Dual._meets",
+            "engine.tier5_gravitation.calculus.partial",
+            "engine.tier5_gravitation.calculus.gradient",
+            "engine.tier5_gravitation.calculus.divergence",
+            "engine.tier5_gravitation.calculus.curl",
+            "engine.tier5_gravitation.calculus.sqrt",
+            "engine.tier5_gravitation.potential.force_from",
+        ],
+        [
+            "tests/test_tier5_calculus.py::test_the_gradient_of_the_potential_is_the_field_reversed"
+            "_and_the_force_is_m_times_it",
+            "tests/test_tier5_calculus.py::test_divergence_and_curl_of_a_field_that_spreads_and_one"
+            "_that_turns",
+            "tests/test_tier5_calculus.py::test_second_derivatives_by_nested_duals_agree_in_either"
+            "_order_and_seeds_never_mix",
+        ],
+    ),
+    Assumption(
+        "A5.19",
+        "A force law with a curl has no potential",
+        "A field that is -grad phi has no curl wherever phi is twice continuously "
+        "differentiable, since its second derivatives are symmetric, d2phi/dxdy = d2phi/dydx. So "
+        "a force law whose curl at some place has a range clear of zero is the negative gradient "
+        "of no energy: its work round a small loop there is the curl times the loop's area "
+        "(Stokes), and energy is not kept. On a region in which every loop can shrink to a point "
+        "and the field's curl is zero at every place, the field is -grad of a potential. The taxicab potential fails the "
+        "condition on the lines through each body parallel to the axes, where |dx| or |dy| has a "
+        "kink and no slope (A5.17). The environment computes each force law's curl where its "
+        "members are, and the laws it promises quote a curl that decides them.",
+        [
+            "engine.tier5_gravitation.fields.Field.curl_at",
+            "engine.tier5_gravitation.fields.Environment.curl_found",
+            "engine.tier5_gravitation.fields.Environment.laws",
+            "engine.tier5_gravitation.calculus.curl",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_the_taxicab_force_law_has_a_curl_so_it_is_the_negative"
+            "_gradient_of_no_energy",
+            "tests/test_tier5_fields.py::test_the_euclidean_law_and_every_gradient_have_no_curl_where"
+            "_phi_is_smooth",
+        ],
+    ),
+    Assumption(
+        "A5.20",
+        "A flat scene is a plane through space",
+        "In two axes gravitation keeps the inverse square of three, G M / r^2: the bodies move in "
+        "a plane through space, in the field of space. In three axes the field's divergence is "
+        "zero at every place away from the masses, Gauss's law in empty space, div g = "
+        "-4 pi G rho with rho = 0. In the plane the same inverse square spreads less, and its "
+        "divergence in empty space is G M / r^3, positive; a world of two dimensions, where "
+        "Gauss's law held in the plane, would pull with a force falling as 1 / r.",
+        [
+            "engine.tier5_gravitation.gravity.acceleration",
+            "engine.tier5_gravitation.fields.Gravitation.field_at",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_in_three_axes_the_field_has_no_divergence_in_empty"
+            "_space_and_in_a_plane_it_has",
+        ],
+    ),
+    Assumption(
+        "A5.21",
+        "A uniform field stands in for a planet's pull near its surface",
+        "Near the surface of a sphere of mass M and radius R, Newton's potential is a constant "
+        "plus g h to first order in h / R: phi(R + h) - phi(R) = g h - g h^2 / R + ..., with "
+        "g = G M / R^2. For 0 <= h < R the series alternates with shrinking terms, so what g h "
+        "leaves out is at most g h^2 / R. A uniform field built for the heights from 0 to H has "
+        "g's range widened to hold G M / (R + h)^2 at every one of them, so a closed form with "
+        "that g holds the Newtonian motion of a body that stays in that stretch. A rise in "
+        "potential is worked with G once, G M (r2 - r1) / (r1 r2), so that its range carries G's "
+        "share of the rise alone. G M / R^2 for the Earth's mass and mean radius is 9.820 m/s^2; "
+        "the presets' 9.8 m/s^2 is the standard 9.80665 rounded, a convention near the fall "
+        "measured at sea level at 45 degrees of latitude, which folds in the Earth's spin and "
+        "flattening.",
+        [
+            "engine.tier5_gravitation.gravity.surface_gravity",
+            "engine.tier5_gravitation.gravity.surface_field",
+            "engine.tier5_gravitation.gravity.surface_truncation",
+            "engine.tier5_gravitation.gravity.potential_rise",
+            "engine.tier5_gravitation.fields.UniformField",
+        ],
+        [
+            "tests/test_tier5_surface.py::test_g_at_the_earths_surface_is_g_m_over_r_squared_9_820"
+            "_above_the_standard_9_80665",
+            "tests/test_tier5_surface.py::test_the_uniform_potential_is_newtons_to_first_order_its"
+            "_remainder_at_most_g_h2_over_r",
+            "tests/test_tier5_surface.py::test_a_uniform_field_built_from_the_earth_holds_newtons"
+            "_pull_and_fall_up_to_its_height",
+        ],
+    ),
+)

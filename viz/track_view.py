@@ -1,0 +1,367 @@
+"""The track: the one straight line Tier 0's bodies move along, drawn upright
+or across. Each body has its own lane beside the line so bodies at one place
+stay visible; the lanes are drawing only and carry no second axis. A body is drawn
+at its simulated position, with a bar for its error range, and a hollow ring
+at the calculator's position; dashed lines mark watched places; strobe marks
+show where each body was at equal intervals of time. Wheel to zoom, drag the
+line to pan, double-click to fit.
+
+A body is handled by the pointer: pressing on it selects it, and dragging it
+moves it along the line, its position typed to the decimal place one pixel
+spans and passed to the Scene's own set_position; the view holds still until
+the drag ends. A right click offers to add a body at that place, and on a body
+to set it at rest or remove it."""
+
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
+from PySide6.QtWidgets import QMenu, QWidget
+
+from viz.formatting import number, ticks, typed
+
+MARGIN = 46  # pixels between the widget's edge and the drawn line's ends
+BODY = 8  # a body's radius in pixels
+PICK = 14  # how close a click must be to select a body
+NUDGE = 3  # pixels a press moves before it is a drag
+HINT = "Drag a body along the line to move it; right-click to add a body, or to stop or remove one"
+
+
+class TrackView(QWidget):
+    object_clicked = Signal(str)
+    edit_dragged = Signal(str, str, str, object)  # id, "position", "", {0: text}
+    drag_started = Signal()
+    drag_finished = Signal()
+    add_requested = Signal(object, bool)  # [text] in m, with a mass
+    rest_requested = Signal(str)
+    remove_requested = Signal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMinimumSize(320, 220)
+        self.setMouseTracking(True)
+        self.vertical = True
+        self.show_calculator = True
+        self.show_ranges = True
+        self._bodies = []
+        self._watches = []
+        self._strobe = {}
+        self._extents = {}
+        self._selected = None
+        self._range = None  # (low, high) in metres once a person zooms or pans
+        self._drag = None
+        self._grab = None  # the body being dragged: its id, where it began, the range held
+
+    # --- data -------------------------------------------------------------------------
+
+    def show_state(self, snapshot, watch_rows, strobe=None, selected=None, extents=None):
+        """Draw the scene as `snapshot` reads it; `extents` holds each body's
+        lowest and highest recorded position, so the fitted view shows the whole
+        run."""
+        self._bodies = snapshot["objects"]
+        self._watches = [w for w in watch_rows if w["kind"] == "position"]
+        self._strobe = strobe or {}
+        self._extents = extents or {}
+        self._selected = selected
+        self.update()
+
+    def set_vertical(self, vertical):
+        self.vertical = vertical
+        self.update()
+
+    def fit(self):
+        """Forget any zoom or pan: show everything again."""
+        self._range = None
+        self.update()
+
+    # --- geometry ---------------------------------------------------------------------
+
+    def _auto_range(self):
+        values = []
+        for body in self._bodies:
+            x = body["x"]
+            values += [
+                x["value"] - x["radius"],
+                x["value"] + x["radius"],
+                body["calculator_x"]["value"],
+            ]
+        values += [w["target"]["value"] for w in self._watches]
+        for low, high in self._extents.values():
+            values += [low, high]
+        for marks in self._strobe.values():
+            values += marks
+        if not values:
+            return -1.0, 10.0
+        low, high = min(values), max(values)
+        if high - low < 1.0:
+            middle = 0.5 * (low + high)
+            low, high = middle - 0.5, middle + 0.5
+        pad = 0.08 * (high - low)
+        return low - pad, high + pad
+
+    def visible_range(self):
+        return self._range or self._auto_range()
+
+    def _length(self):
+        return (self.height() if self.vertical else self.width()) - 2 * MARGIN
+
+    def to_screen(self, x):
+        """The pixel along the line for position x."""
+        low, high = self.visible_range()
+        fraction = (x - low) / (high - low)
+        if self.vertical:
+            return self.height() - MARGIN - fraction * self._length()
+        return MARGIN + fraction * self._length()
+
+    def to_position(self, pixel):
+        low, high = self.visible_range()
+        if self.vertical:
+            fraction = (self.height() - MARGIN - pixel) / self._length()
+        else:
+            fraction = (pixel - MARGIN) / self._length()
+        return low + fraction * (high - low)
+
+    def _lane(self, index):
+        """The pixel across the line for body `index`'s lane: lanes side by side
+        beside an upright line, stacked just above a line drawn across."""
+        count = max(1, len(self._bodies))
+        if self.vertical:
+            spacing = min(110.0, max(28.0, (self.width() - 2 * MARGIN - 80) / count))
+            return MARGIN + 70 + spacing * (index + 0.5)
+        axis = self.height() - MARGIN
+        spacing = min(60.0, max(22.0, (axis - 30) / count))
+        return axis - 34 - spacing * index
+
+    def _point(self, along, across):
+        return QPointF(across, along) if self.vertical else QPointF(along, across)
+
+    # --- drawing ----------------------------------------------------------------------
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        palette = self.palette()
+        painter.fillRect(self.rect(), palette.base())
+        ink = palette.text().color()
+        quiet = QColor(ink)
+        quiet.setAlpha(110)
+        self._draw_axis(painter, ink, quiet)
+        self._draw_watches(painter, quiet)
+        for index, body in enumerate(self._bodies):
+            self._draw_body(painter, index, body, ink)
+        if self._bodies:
+            painter.setPen(quiet)
+            painter.drawText(QPointF(6, self.height() - 6), HINT)
+        if not self._bodies:
+            painter.setPen(quiet)
+            painter.drawText(
+                self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
+            )
+        painter.end()
+
+    def _draw_axis(self, painter, ink, quiet):
+        low, high = self.visible_range()
+        axis = MARGIN + 34 if self.vertical else self.height() - MARGIN
+        painter.setPen(QPen(ink, 1.5))
+        painter.drawLine(
+            self._point(self.to_screen(low), axis), self._point(self.to_screen(high), axis)
+        )
+        font = QFont(painter.font())
+        font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
+        painter.setFont(font)
+        for value in ticks(low, high, 8):
+            along = self.to_screen(value)
+            painter.setPen(QPen(ink if value == 0.0 else quiet, 2.0 if value == 0.0 else 1.0))
+            painter.drawLine(self._point(along, axis - 5), self._point(along, axis + 5))
+            label = f"{number(value, 6)} m"
+            if self.vertical:
+                painter.drawText(
+                    QRectF(2, along - 8, axis - 9, 16),
+                    Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                    label,
+                )
+            else:
+                painter.drawText(
+                    QRectF(along - 40, axis + 7, 80, 16), Qt.AlignmentFlag.AlignCenter, label
+                )
+        painter.setPen(ink)
+        title = "x (m), up is +x" if self.vertical else "x (m) →"
+        painter.drawText(QRectF(4, 4, 220, 18), Qt.AlignmentFlag.AlignLeft, title)
+
+    def _draw_watches(self, painter, quiet):
+        """A dashed line at each watched place; watches at one place share the line and
+        stack their labels."""
+        pen = QPen(quiet, 1.0, Qt.PenStyle.DashLine)
+        stacked = {}
+        for watch in self._watches:
+            along = round(self.to_screen(watch["target"]["value"]))
+            row = stacked.setdefault(along, 0)
+            stacked[along] += 1
+            painter.setPen(pen)
+            if self.vertical:
+                if row == 0:
+                    painter.drawLine(QPointF(MARGIN + 34, along), QPointF(self.width() - 6, along))
+                top = along - 17 - 15 * row
+                painter.drawText(
+                    QRectF(self.width() - 260, top, 254, 15),
+                    Qt.AlignmentFlag.AlignRight,
+                    watch["label"],
+                )
+            else:
+                if row == 0:
+                    painter.drawLine(QPointF(along, 6), QPointF(along, self.height() - MARGIN))
+                painter.drawText(
+                    QRectF(along + 4, 6 + 15 * row, 260, 15),
+                    Qt.AlignmentFlag.AlignLeft,
+                    watch["label"],
+                )
+
+    def _draw_body(self, painter, index, body, ink):
+        color = QColor(body["color"])
+        across = self._lane(index)
+        x = body["x"]
+        along = self.to_screen(x["value"])
+        faded = QColor(color)
+        faded.setAlpha(90)
+        for mark in self._strobe.get(body["id"], []):
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QBrush(faded))
+            painter.drawEllipse(self._point(self.to_screen(mark), across), 3.0, 3.0)
+        if self.show_ranges:
+            low, high = self.to_screen(x["value"] - x["radius"]), self.to_screen(
+                x["value"] + x["radius"]
+            )
+            if abs(high - low) >= 1.0:
+                painter.setPen(QPen(color, 3.0))
+                painter.drawLine(
+                    self._point(low, across + BODY + 4), self._point(high, across + BODY + 4)
+                )
+        if self.show_calculator:
+            painter.setPen(QPen(ink, 1.2, Qt.PenStyle.DotLine))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(
+                self._point(self.to_screen(body["calculator_x"]["value"]), across),
+                BODY + 3,
+                BODY + 3,
+            )
+        painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 0.8))
+        painter.setBrush(QBrush(color))
+        painter.drawEllipse(self._point(along, across), BODY, BODY)
+        painter.setPen(ink)
+        v = body["v"]["value"]
+        if self.vertical and len(self._bodies) > 1:
+            # Lanes side by side: a name centred above each disc, so labels never run into
+            # the next lane; the readings are in the Readings panel.
+            wide = painter.fontMetrics().horizontalAdvance(body["name"])
+            painter.drawText(QPointF(across - wide / 2, along - BODY - 5), body["name"])
+            return
+        text = f"{body['name']}  x = {number(x['value'], 5)} m  v = {number(v, 4)} m/s"
+        wide = painter.fontMetrics().horizontalAdvance(text)
+        if self.vertical:
+            left = across + BODY + 8
+            left = left if left + wide < self.width() - 4 else across - BODY - 8 - wide
+            painter.drawText(QPointF(left, along + 4), text)
+        else:
+            left = along + BODY + 4
+            left = left if left + wide < self.width() - 4 else along - BODY - 4 - wide
+            painter.drawText(QPointF(left, across - BODY - 2), text)
+
+    # --- mouse ------------------------------------------------------------------------
+
+    def _along(self, position):
+        return position.y() if self.vertical else position.x()
+
+    def wheelEvent(self, event):
+        low, high = self.visible_range()
+        anchor = self.to_position(self._along(event.position()))
+        factor = 0.85 if event.angleDelta().y() > 0 else 1 / 0.85
+        self._range = (anchor - (anchor - low) * factor, anchor + (high - anchor) * factor)
+        self.update()
+
+    def _picked(self, position):
+        for index, body in enumerate(self._bodies):
+            spot = self._point(self.to_screen(body["x"]["value"]), self._lane(index))
+            if (spot - position).manhattanLength() <= PICK:
+                return body
+        return None
+
+    def mousePressEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        body = self._picked(event.position())
+        if body is not None:
+            self.object_clicked.emit(body["id"])
+            self._grab = {
+                "id": body["id"], "start": self._along(event.position()),
+                "began": body["x"]["value"], "held": self.visible_range(),
+                "moving": False, "sent": None,
+            }  # fmt: skip
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            return
+        self._drag = (self._along(event.position()), self.visible_range())
+
+    def dragging(self):
+        """Whether a body is being dragged now."""
+        return self._grab is not None and self._grab["moving"]
+
+    def _carry(self, event):
+        """A body dragged to the pointer: its position typed to the decimal place
+        one pixel spans, sent once it differs from where it began."""
+        grab = self._grab
+        along = self._along(event.position())
+        if not grab["moving"]:
+            if abs(along - grab["start"]) < NUDGE:
+                return
+            grab["moving"] = True
+            self._range = grab["held"]  # the view holds still while the body moves
+            self.drag_started.emit()
+        low, high = grab["held"]
+        per_pixel = (high - low) / self._length()
+        moved = (along - grab["start"]) * per_pixel
+        text = typed(grab["began"] + (-moved if self.vertical else moved), per_pixel)
+        if text != grab["sent"] and (grab["sent"] or text != typed(grab["began"], per_pixel)):
+            grab["sent"] = text
+            self.edit_dragged.emit(grab["id"], "position", "", {0: text})
+
+    def mouseMoveEvent(self, event):
+        if self._grab is not None:
+            self._carry(event)
+            return
+        if self._drag is None:
+            hovered = self._picked(event.position()) is not None
+            self.setCursor(Qt.CursorShape.OpenHandCursor) if hovered else self.unsetCursor()
+            return
+        start, (low, high) = self._drag
+        moved = (self._along(event.position()) - start) / self._length() * (high - low)
+        shift = moved if self.vertical else -moved  # the content follows the pointer
+        self._range = (low + shift, high + shift)
+        self.update()
+
+    def mouseReleaseEvent(self, event):
+        self._drag = None
+        grab, self._grab = self._grab, None
+        self.unsetCursor()
+        if grab is not None and grab["moving"]:
+            self.drag_finished.emit()
+
+    def context_actions(self, position):
+        """[(text, action)]: what a right click at the pixel `position` offers."""
+        found = []
+        body = self._picked(position)
+        if body is not None:
+            object_id, name = body["id"], body["name"]
+            found.append((f"Set {name} at rest", lambda: self.rest_requested.emit(object_id)))
+            found.append((f"Remove {name}", lambda: self.remove_requested.emit(object_id)))
+        low, high = self.visible_range()
+        place = [typed(self.to_position(self._along(position)), (high - low) / self._length())]
+        found.append(
+            (f"Add a body at x = {place[0]} m", lambda: self.add_requested.emit(place, False))
+        )
+        return found
+
+    def contextMenuEvent(self, event):
+        menu = QMenu(self)
+        for text, act in self.context_actions(QPointF(event.pos())):
+            menu.addAction(text).triggered.connect(act)
+        menu.exec(event.globalPos())
+
+    def mouseDoubleClickEvent(self, event):
+        self.fit()

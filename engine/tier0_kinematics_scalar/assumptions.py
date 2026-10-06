@@ -1,0 +1,280 @@
+"""Every assumption Tier 0's engine makes, stated, with where it is enforced.
+
+Each entry names the code that enforces it (dotted names; that code cites the
+entry's id back) and the test that checks it. tests/test_tier0_assumptions.py
+fails the build if any named code or test is missing, or the code does not cite
+the id. The ids A0.1-A0.4 are the spec's Foundational Assumptions Registry; T0.n are
+Tier 0's own. The simulation layer adds the assumptions it enforces itself.
+"""
+
+
+class Assumption:
+    """One assumption: its id, a short title, the statement, and where it is
+    enforced and checked."""
+
+    __slots__ = ("id", "title", "statement", "enforced_by", "checked_by")
+
+    def __init__(self, assumption_id, title, statement, enforced_by, checked_by):
+        self.id = assumption_id
+        self.title = title
+        self.statement = statement
+        self.enforced_by = tuple(enforced_by)
+        self.checked_by = tuple(checked_by)
+
+    def __repr__(self):
+        return f"Assumption({self.id!r}, {self.title!r})"
+
+
+_ENGINE = "engine.tier0_kinematics_scalar"
+_QUANTITY = f"{_ENGINE}.quantity"
+_PARTICLE = f"{_ENGINE}.particle.Particle1D"
+_CALCULATOR = f"{_ENGINE}.closed_form"
+_MOTION = "tests/test_tier0_ball_drop.py::"
+_ARITHMETIC = "tests/test_tier0_units_and_margins.py::"
+_REGISTRY = "tests/test_tier0_assumptions.py::"
+_LAYERS = "tests/test_architecture.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A0.1",
+        "One clock for everything (spec A4)",
+        "Time is a single universal scalar t, identical for every object: a particle keeps no "
+        "clock of its own, and whoever steps it supplies the time step, so one clock can drive "
+        "every particle at once.",
+        [_PARTICLE, f"{_PARTICLE}.step"],
+        [f"{_REGISTRY}test_a_particle_keeps_no_clock_of_its_own"],
+    ),
+    Assumption(
+        "A0.2",
+        "Space and time are continuous (spec A6)",
+        "Positions, velocities, accelerations and times are finite real numbers; the one discreteness is the time step chosen to compute with.",
+        [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make"],
+        [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values"],
+    ),
+    Assumption(
+        "A0.3",
+        "The system is closed (spec A7)",
+        "A particle's next state is computed from its own position, velocity and acceleration "
+        "and the time step, and from nothing else.",
+        [f"{_PARTICLE}.step"],
+        [f"{_REGISTRY}test_a_particles_motion_depends_on_its_own_state_alone"],
+    ),
+    Assumption(
+        "A0.4",
+        "Motion is deterministic (spec A8)",
+        "The same start and the same steps give the same numbers, bit for bit: the engine "
+        "runs on arithmetic alone, with nothing random and no hidden state.",
+        [f"{_PARTICLE}.step"],
+        [
+            f"{_REGISTRY}test_the_same_drop_run_twice_gives_identical_numbers",
+            f"{_LAYERS}test_the_engine_runs_on_the_math_module_alone",
+        ],
+    ),
+    Assumption(
+        "A0.5",
+        "Dimensions are checked",
+        "Every physical number carries its dimension, a product of powers of the base "
+        "dimensions: length and time, Tier 0's, and mass, added when Tier 2 opened; quantities "
+        "of different dimensions are never added, subtracted or compared, and each physical "
+        "role requires its own dimension.",
+        [f"{_QUANTITY}._same_dimension", f"{_QUANTITY}.require"],
+        [
+            f"{_ARITHMETIC}test_a_length_and_a_time_cannot_be_added",
+            f"{_ARITHMETIC}test_a_push_of_200_newtons_is_200_kilogram_metres_per_second_squared",
+            f"{_MOTION}test_a_particle_refuses_a_position_in_seconds_and_a_time_step_in_metres",
+        ],
+    ),
+    Assumption(
+        "A0.6",
+        "SI units",
+        "Values are held in SI units, metres, seconds and, from Tier 2, kilograms: a "
+        "quantity's unit is the SI unit of its dimension, and no other unit exists to hold "
+        "it in.",
+        [f"{_QUANTITY}.Dimension"],
+        [f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s"],
+    ),
+    Assumption(
+        "A0.7",
+        "Binary64 arithmetic",
+        "Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even; every error bound "
+        "is proven for that arithmetic, which is checked when the engine loads.",
+        [_QUANTITY],
+        [f"{_ARITHMETIC}test_the_engine_runs_on_binary64_rounding_to_nearest"],
+    ),
+    Assumption(
+        "A0.8",
+        "Every range holds the truth",
+        "Every result's range holds the exact value of what it stands for: each operation's "
+        "rounding error is counted exactly where an error-free transformation applies and "
+        "bounded by half an ulp where none does, or by 2**-1074 where the result is so small "
+        "that half an ulp would itself round to zero; the operands' ranges are spread through, "
+        "and every radius is rounded upward.",
+        [
+            f"{_QUANTITY}._half_ulp",
+            f"{_QUANTITY}.Quantity.__add__",
+            f"{_QUANTITY}.Quantity.__mul__",
+            f"{_QUANTITY}.Quantity.__truediv__",
+            f"{_QUANTITY}.sqrt",
+            f"{_QUANTITY}._up",
+        ],
+        [
+            f"{_ARITHMETIC}test_three_thousand_uncertain_operations_hold_the_exact_answer"
+            "_within_two_ulps_extra",
+            f"{_ARITHMETIC}test_results_too_small_for_a_normal_number_still_hold_the_exact_answer",
+        ],
+    ),
+    Assumption(
+        "A0.9",
+        "Validated by overlapping ranges",
+        "Physical quantities are never compared with ==; two agree when their error ranges "
+        "overlap, and a phenomenon is validated only when its range overlaps the reference's.",
+        [f"{_QUANTITY}.Quantity.__eq__", f"{_QUANTITY}.agrees"],
+        [
+            f"{_ARITHMETIC}test_no_two_physical_quantities_are_compared_with_equals",
+            f"{_ARITHMETIC}test_a_phenomenon_is_validated_when_its_error_range_overlaps_the"
+            "_references",
+        ],
+    ),
+    Assumption(
+        "A0.10",
+        "Inputs mean what they say",
+        "A plain number is the binary64 value it is, exactly. A decimal meant exactly enters "
+        "through decimal(), with the gap to its binary value as its range; a measured figure "
+        "enters through quoted(), with half a unit of its last digit. Text that is no decimal "
+        "figure is refused, whatever was written before it.",
+        [
+            f"{_QUANTITY}._coerce",
+            f"{_QUANTITY}.decimal",
+            f"{_QUANTITY}.quoted",
+            f"{_QUANTITY}._parse_decimal",
+        ],
+        [
+            f"{_ARITHMETIC}test_a_decimal_enters_exactly_when_binary_can_hold_it_and_with_its_gap"
+            "_when_not",
+            f"{_ARITHMETIC}test_a_figure_quoted_to_three_digits_stands_for_half_a_unit_either_side"
+            "_of_its_last",
+            f"{_ARITHMETIC}test_malformed_decimal_text_is_refused_even_when_its_number_is_known",
+        ],
+    ),
+    Assumption(
+        "A0.11",
+        "No guessing",
+        "Where an error range is too wide to decide what an operation needs, a divisor that may "
+        "be zero, a square root of what may be negative, an acceleration that may be zero, the "
+        "engine raises IndeterminateError.",
+        [
+            f"{_QUANTITY}.Quantity.__truediv__",
+            f"{_QUANTITY}.sqrt",
+            f"{_CALCULATOR}._real_roots",
+            f"{_CALCULATOR}.time_at_velocity",
+        ],
+        [
+            f"{_ARITHMETIC}test_dividing_by_something_that_may_be_zero_is_refused",
+            f"{_ARITHMETIC}test_the_square_root_of_something_that_may_be_negative_is_refused",
+            f"{_MOTION}test_calculator_will_not_guess_when_an_acceleration_may_be_zero",
+        ],
+    ),
+    Assumption(
+        "A0.12",
+        "Quantities do not change",
+        "A quantity, once made, never changes; motion changes a particle by giving it new "
+        "quantities.",
+        [f"{_QUANTITY}.Quantity.__setattr__"],
+        [f"{_ARITHMETIC}test_a_quantity_cannot_be_changed_once_made"],
+    ),
+    Assumption(
+        "A0.13",
+        "A point on a line",
+        "A particle is a point on one straight line: a position, a velocity and an acceleration "
+        "along it, whose signs give direction along the line, and nothing else: no size, no "
+        "shape, no second axis.",
+        [_PARTICLE],
+        [
+            f"{_REGISTRY}test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone",
+            f"{_LAYERS}test_no_tier_names_a_concept_from_a_later_tier",
+        ],
+    ),
+    Assumption(
+        "A0.14",
+        "Falling does not depend on the body",
+        "How a particle accelerates is given outright, and nothing about what it is derives it: a particle carries "
+        "no mass or any property that could make two bodies dropped together fall apart "
+        "(Galileo's result, built in).",
+        [_PARTICLE],
+        [f"{_REGISTRY}test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone"],
+    ),
+    Assumption(
+        "A0.15",
+        "Acceleration is constant through a step",
+        "A particle's acceleration holds from the start of a step to its end; it changes only "
+        "between steps, and Euler's error bound is proven for exactly that.",
+        [f"{_PARTICLE}.step"],
+        [
+            f"{_REGISTRY}test_an_acceleration_changed_between_steps_holds_the_exact_motion",
+            f"{_MOTION}test_eulers_declared_error_holds_the_exact_motion_at_every_step",
+        ],
+    ),
+    Assumption(
+        "A0.16",
+        "Forward Euler, its error declared",
+        "Forward Euler is Tier 0's one integrator: the position moves at the velocity the step "
+        "began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 "
+        "a step, is added to the position's range, and the position itself receives no correction.",
+        [f"{_PARTICLE}.step", f"{_QUANTITY}.Quantity.widened_by"],
+        [
+            f"{_MOTION}test_car_accelerating_from_rest_at_2m_per_s2_for_10s_reaches_20m_per_s"
+            "_after_100m",
+            f"{_MOTION}test_halving_dt_changes_when_the_dropped_ball_lands",
+            f"{_MOTION}test_a_body_whose_acceleration_may_be_zero_within_its_range_steps_on_and_holds"
+            "_its_motion",
+        ],
+    ),
+    Assumption(
+        "A0.17",
+        "Time steps forward",
+        "A time step must be surely positive: zero, negative, or possibly either, is refused.",
+        [f"{_PARTICLE}.step"],
+        [f"{_MOTION}test_time_only_steps_forward"],
+    ),
+    Assumption(
+        "A0.18",
+        "The calculator is a reference",
+        "The closed forms never move a particle; they are the exact reference the stepped "
+        "motion is validated against.",
+        [_CALCULATOR],
+        [f"{_REGISTRY}test_the_calculator_never_moves_a_particle"],
+    ),
+    Assumption(
+        "A0.19",
+        "Resting is not arriving",
+        "A body at rest at a place for all time has no moment of arriving there, and two bodies "
+        "moving as one have no moment of meeting: the calculator gives none.",
+        [f"{_CALCULATOR}._real_roots"],
+        [f"{_MOTION}test_calculator_gives_a_cart_at_rest_no_moment_of_reaching_anywhere"],
+    ),
+    Assumption(
+        "A0.20",
+        "One number is one number",
+        "A quantity less itself is exactly zero, however wide its range; and a decimal is "
+        "the same number each time it is written, so decimal() returns one quantity for it. "
+        "Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference "
+        "exactly zero, a range of radius zero.",
+        [f"{_QUANTITY}.Quantity.__sub__", f"{_QUANTITY}.decimal"],
+        [
+            f"{_ARITHMETIC}test_a_quantity_less_itself_is_exactly_zero",
+            f"{_ARITHMETIC}test_the_same_decimal_written_twice_is_one_number",
+        ],
+    ),
+    Assumption(
+        "A0.21",
+        "Continuity brackets every event",
+        "Motion is continuous, so a body surely on one side of a place at one moment and surely "
+        "on the other at a later one passed it in between: that bracket is the window an event "
+        "is validated against.",
+        [f"{_QUANTITY}.between"],
+        [
+            f"{_ARITHMETIC}test_a_moment_known_only_to_lie_between_two_others",
+            f"{_MOTION}test_ball_dropped_from_20m_hits_ground_at_2_02s_falling_at_19_8m_per_s",
+        ],
+    ),
+)
