@@ -501,7 +501,7 @@ TIER2_ASSUMPTIONS = (
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
-        "changes by the push's impulse. The switch is a bend of the scene's universe (A0.41): "
+        "changes by the push's impulse. The switch is a bend of the scene's universe (A0.43): "
         'set_third_law(on) is bend("A2.19", on), and the Universe panel shows it.',
         [
             f"{_SCENE}.set_third_law",

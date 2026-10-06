@@ -2706,7 +2706,7 @@ class Scene(
     @property
     def third_law(self):
         """Whether a push between two bodies acts on both, equal and opposite: A2.19 as the
-        scene's universe has it (A0.41)."""
+        scene's universe has it (A0.43)."""
         return self.rule("A2.19")  # A2.19, as the universe has it
 
     def set_third_law(self, on):
