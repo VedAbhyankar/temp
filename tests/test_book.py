@@ -707,7 +707,7 @@ def test_the_glossary_chronology_and_indexes_point_to_the_places_marked(built, b
     assert 'Defined in <a href="appendix-a-the-engines-arithmetic.html#ix-' in glossary
     chronology = built[build.CHRONOLOGY]
     dates = re.findall(r'<td class="chron-date">([^<]+)</td>', chronology)
-    years = [int(re.match(r"\d+", d).group()) for d in dates]
+    years = [int(re.search(r"\d{3,4}", d).group()) for d in dates]
     assert years == sorted(years)  # by date
     assert "1977–1985" in dates  # a range as a range
     experiments = built[build.EXPERIMENTS]
