@@ -172,6 +172,12 @@ pushes after every commit, and merges each finished step into `main` itself (fet
 touched, push to main; retry if main moved). `main` must always run. A tier's Scene support lives in its own module,
 held by the Scene as a component (the pattern of `simulation/contacts.py`).
 
+**An end-to-end check after every merge (the owner, 2026-10-06).** When an agent's work lands on `main`, a QA agent
+checks `main` end to end and fixes what it finds: the full suite; every preset run by `tools/run_preset.py`; the
+sandbox drawn offscreen (`tools/screenshot.py sandbox KEY`) with presets from every tier; the guide and the book
+built; README, HANDOVER and the lessons against the code. It fixes what is broken and makes the upgrades it judges
+worth making, each its own commit to `main`. One QA pass at a time; merges that land together share one pass.
+
 **Workstreams (queued 2026-10-06 19:50 UTC behind the account's spend limit, which resets at 00:00 UTC).**
 - Tier 8 (`wip/tier8`), Tier 9 (`wip/tier9`), Tier 10 (`wip/tier10`), Tier 11a (`wip/tier11a`), Tier 12
   (`wip/tier12`), each by its plan in `docs/plans/`, engines built in parallel, each trigger written against the
