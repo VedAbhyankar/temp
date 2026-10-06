@@ -116,8 +116,9 @@ class UpperLimit:
 
 
 def upper_limit(label, value, confidence, dimension, source, note=""):
-    """An UpperLimit from the figures as the source prints them, as decimal texts (A0.40)."""
-    bound = decimal(value, dimension)
+    """An UpperLimit from the figures as the source prints them, as decimal texts (A0.40); a
+    bound printed as a fraction, Maxwell's 1/21600, is given as the quantity worked from it."""
+    bound = value if isinstance(value, Quantity) else decimal(value, dimension)
     if bound.lower <= 0.0:  # A0.40: a bound on a size is above zero
         raise ValueError(f"an upper limit on a size is above zero, not {value}")
     return UpperLimit(label, bound, confidence, source, note)
