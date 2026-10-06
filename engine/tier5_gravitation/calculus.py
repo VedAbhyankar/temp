@@ -1,33 +1,10 @@
-"""Vector calculus by dual numbers: the gradient of a scalar field, and the
-divergence and the curl of a vector field, each exact within its range (A5.18).
+"""Vector calculus by dual numbers, each derivative exact within its range (A5.18).
 
-A field is a function of a place. A scalar field gives one number at each place:
-the potential phi(x), in J/kg. A vector field gives a vector at each place: the
-field g(x), in m/s^2. The engine differentiates such a function forward, in its
-own interval arithmetic. A dual number a + b e, with e^2 = 0, carries a value a
-and its slope b together: (a + b e)(c + d e) = a c + (a d + b c) e, and every
-function applied to it applies the chain rule on the way, each rounding counted.
-Seeding the place along one axis, x + e u_k (u_k the unit vector of axis k), and
-evaluating the function there gives the function and its partial derivative
-along x_k in one pass: no difference quotient, no step to choose, no error to
-guess. Of a field f:
+The gradient of a scalar field, and the divergence and the curl of a vector field. A
+dual number a + b e, with e^2 = 0, carries a value and its slope together. Its base and
+its slope may be duals of an earlier seed, so a derivative can be differentiated again.
 
-- the gradient, grad f = (df/dx_1, ..., df/dx_n): a vector field, of dimension
-  f's over a length. The field of a potential is g = -grad phi;
-- the divergence, div F = dF_1/dx_1 + ... + dF_n/dx_n: a scalar field, what a
-  small box at x lets out per unit volume;
-- the curl: in two axes the number dF_y/dx - dF_x/dy, in three the vector
-  (dF_z/dy - dF_y/dz, dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy). By Stokes's theorem
-  a field's circulation round a small loop, the integral of F . dl, is its curl
-  times the loop's area: for a force, the work it does round the loop.
-
-Each seed has a tag, drawn in order, so a later seed's tag is larger. A dual's
-value (its base) and its slope may themselves be duals of an earlier seed: so a
-field computed by differentiating, as -grad phi is, can be differentiated again,
-and its curl and divergence carry second derivatives of phi, exact within their
-ranges. Where a dual of an earlier seed meets one of a later seed, the later
-treats the earlier as a constant, so derivatives along different seeds never mix
-(A5.18).
+Derivation: docs/tier_notes/tier5.md, "The potential, the field and the force".
 """
 
 from engine.tier0_kinematics_scalar import quantity as q
@@ -40,9 +17,10 @@ _ONE, _ZERO = Quantity(1.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS)
 
 
 class Dual(Quantity):
-    """A quantity with its slope along one seeded coordinate, d(value)/dx_k: the
-    dual number base + slope e (A5.18). Its tag names the seed. Its base and its
-    slope are quantities, and either may be a dual of an earlier seed."""
+    """A dual number base + slope e: a quantity with its slope along one seeded axis (A5.18).
+
+    tag: the seed's; base and slope may each be a dual of an earlier seed.
+    """
 
     __slots__ = ("base", "slope", "tag")
 
@@ -56,10 +34,12 @@ class Dual(Quantity):
         return dual
 
     def _meets(self, other):
-        """How `other` enters an operation with this dual (A5.18): "same", a dual of
-        this seed; "later", a dual of a later seed, to which this one is a constant,
-        so the later one's operation is used; or "constant", anything else, whose
-        slope along this seed is zero."""
+        """How `other` enters an operation with this dual (A5.18).
+
+        - "same": a dual of this seed;
+        - "later": a dual of a later seed, whose operation is used, this one a constant to it;
+        - "constant": anything else, of slope zero along this seed.
+        """
         if isinstance(other, Dual):
             if other.tag == self.tag:
                 return "same"
@@ -128,8 +108,10 @@ class Dual(Quantity):
 
 
 def sqrt(x):
-    """The square root of a quantity or of a dual number, d sqrt(u) = du / (2 sqrt(u)),
-    at every level of a nested dual (A5.18)."""
+    """The square root of a quantity or a dual, at every level of a nested dual (A5.18).
+
+    d sqrt(u) = du / (2 sqrt(u))
+    """
     if isinstance(x, Dual):
         root = sqrt(x.base)
         return Dual.of(root, x.slope / (2.0 * root), x.tag)
@@ -137,16 +119,20 @@ def sqrt(x):
 
 
 def sin(x):
-    """The sine of an angle or of a dual number, d sin u = cos u du, at every level of a
-    nested dual (A5.18). An angle is first reduced by whole turns (A1.9)."""
+    """The sine of an angle or a dual, at every level of a nested dual (A5.18, A1.9).
+
+    d sin u = cos u du
+    """
     if isinstance(x, Dual):
         return Dual.of(sin(x.base), cos(x.base) * x.slope, x.tag)
     return _series(x, "sin")
 
 
 def cos(x):
-    """The cosine of an angle or of a dual number, d cos u = -sin u du, at every level of
-    a nested dual (A5.18). An angle is first reduced by whole turns (A1.9)."""
+    """The cosine of an angle or a dual, at every level of a nested dual (A5.18, A1.9).
+
+    d cos u = -sin u du
+    """
     if isinstance(x, Dual):
         return Dual.of(cos(x.base), -(sin(x.base) * x.slope), x.tag)
     return _series(x, "cos")
@@ -157,8 +143,10 @@ _TURN = 2.0 * angles.PI
 
 
 def _series(angle, name):
-    """Tier 1's series for sin or cos (A1.8), of the angle less its whole turns: the turns
-    are taken with pi's own range, so the reduced range holds the exact remainder (A1.9)."""
+    """Tier 1's series for sin or cos of the angle less its whole turns (A1.8, A1.9).
+
+    The turns are taken with pi's own range, so the reduced range holds the exact remainder.
+    """
     key = (name, angle.value, angle.radius)
     if key not in _SERIES:
         if len(_SERIES) > 4096:
@@ -176,25 +164,24 @@ def _new_tag():
 
 
 def _seeded(x, axis, tag):
-    """The place x + e u_axis: each component a dual of the seed `tag`, its slope
-    one along `axis` and zero along every other (A5.18)."""
+    """The place x + e u_axis, each component a dual of the seed `tag` (A5.18)."""
     return Vector(
         *(Dual.of(c, _ONE if k == axis else _ZERO, tag) for k, c in enumerate(x.components))
     )
 
 
 def _slope(value, tag, x):
-    """A function's slope along the seed `tag`, read from its value: zero, of the
-    value's dimension over x's, where the value does not depend on the seed."""
+    """A function's slope along the seed `tag`, read from its value; zero where it has none."""
     if isinstance(value, Dual) and value.tag == tag:
         return value.slope
     return 0.0 * (value.dimension / x.dimension)
 
 
 def partial(f, x, axis):
-    """df/dx_axis at the place x, exact within its range (A5.18): of a scalar field
-    a quantity, of a vector field the vector of its components' partials, each of
-    dimension f's over x's. One evaluation of f, at x seeded along the axis."""
+    """df/dx_axis at the place x, from one evaluation of f (A5.18).
+
+    Of a scalar field a quantity; of a vector field a vector of its components' partials.
+    """
     if not isinstance(x, Vector):
         raise TypeError(f"a field is differentiated at a place, a vector, not {x!r}")
     tag = _new_tag()
@@ -205,17 +192,20 @@ def partial(f, x, axis):
 
 
 def gradient(f, x):
-    """grad f at the place x, (df/dx_1, ..., df/dx_n), of a scalar field f: a vector
-    of dimension f's over x's (A5.18). The field of a potential is -grad phi, and a
-    force from a potential energy is -grad U."""
+    """The gradient of a scalar field f at the place x (A5.18).
+
+    grad f = (df/dx_1, ..., df/dx_n)
+    """
     if not isinstance(x, Vector):
         raise TypeError(f"a gradient is taken at a place, a vector, not {x!r}")
     return Vector(*(partial(f, x, axis) for axis in range(x.axes)))
 
 
 def divergence(F, x):
-    """div F at the place x, dF_1/dx_1 + ... + dF_n/dx_n, of a vector field F: a
-    quantity of dimension F's over x's (A5.18)."""
+    """The divergence of a vector field F at the place x (A5.18).
+
+    div F = dF_1/dx_1 + ... + dF_n/dx_n
+    """
     if not isinstance(x, Vector):
         raise TypeError(f"a divergence is taken at a place, a vector, not {x!r}")
     total = None
@@ -226,10 +216,11 @@ def divergence(F, x):
 
 
 def curl(F, x):
-    """curl F at the place x, of a vector field F, of dimension F's over x's (A5.18):
-    in two axes the number dF_y/dx - dF_x/dy, in three the vector (dF_z/dy - dF_y/dz,
-    dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy). A field that is -grad phi has none where
-    phi is twice continuously differentiable (A5.19)."""
+    """The curl of a vector field F at the place x, in two axes or three (A5.18, A5.19).
+
+    2 axes: dF_y/dx - dF_x/dy
+    3 axes: (dF_z/dy - dF_y/dz, dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy)
+    """
     if not isinstance(x, Vector):
         raise TypeError(f"a curl is taken at a place, a vector, not {x!r}")
     if x.axes not in (2, 3):

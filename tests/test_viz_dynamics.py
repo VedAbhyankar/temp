@@ -468,3 +468,40 @@ def test_the_cart_and_car_built_in_the_sandbox_run_as_the_scene_built_in_code(wi
         coded = next(b for b in readings.snapshot(made)["objects"] if b["name"] == name)
         assert body_named(window, name)["x"] == coded["x"]
         assert body_named(window, name)["v"] == coded["v"]
+
+
+def test_the_third_law_box_turns_the_reaction_off_before_a_run_and_says_why(window):
+    window.new_scene(2)
+    light = window.add_body("Light skater", "50")
+    heavy = window.add_body("Heavy skater", "100", ["1", "0"])
+    window.scene.set_force_pair(heavy, light, "push", newtons("200", "0"))
+    window.refresh()
+    box = window.third_law_box
+    assert box.isVisible() and box.isChecked() and box.isEnabled()
+    box.click()  # off: the push acts on the heavy skater alone (A2.19)
+    assert window.scene.third_law is False and not box.isChecked()
+    assert "push" not in window.scene.forces(light)
+    assert window.scene.laws()["momentum"][0] is False
+    box.click()  # on again: the reaction is made once more (A2.18)
+    assert values(readings.figure(window.scene.forces(light)["push"])) == [-200.0, 0.0]
+    window.step_once()
+    assert not box.isEnabled() and "Reset" in box.toolTip()
+    assert window.set_third_law(False) is False and "A2.19" in window.last_error
+
+
+def test_the_frame_tab_reads_the_scene_from_a_body_and_counts_its_forces(window):
+    window.new_scene(2)
+    window.set_gravity("earth")
+    window.add_body("Elevator", "1000", ["0", "100"])
+    window.add_body("Apple", "0.2", ["0", "101.5"])
+    panel = window.frame_panel
+    window.refresh()
+    assert panel.rider.currentData() is None and "inertial" in panel.heading.text()
+    panel.rider.activated.emit(panel.rider.findText("riding Elevator"))
+    assert window.scene.frame is not None and panel.counted.isChecked()
+    assert "hold for every body" in panel.heading.text()
+    assert [row[0] for row in panel.rows()] == ["Elevator", "Apple"]
+    panel.counted.click()  # uncounted: the weights act on bodies that do not fall
+    assert window.scene.fictitious_forces is False
+    assert "fail for Elevator, Apple" in panel.heading.text()
+    assert {row[-1] for row in panel.rows()} == {"no"}

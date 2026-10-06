@@ -85,6 +85,7 @@ from viz.energy_panel import EnergyPanel
 from viz.environment_panel import EnvironmentPanel
 from viz.energy_view import EnergyGraph
 from viz.error_view import ErrorGraph
+from viz.frame_panel import FramePanel
 from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
 from viz.paper import use_paper
@@ -281,6 +282,9 @@ class SandboxWindow(QMainWindow):
         self.contacts_panel = ContactsPanel()
         self.readings_tabs.addTab(self.contacts_panel, "Contacts")  # in contact mode (Tier 7)
         self.readings_tabs.setTabVisible(4, False)
+        self.frame_panel = FramePanel(self)
+        self.readings_tabs.addTab(self.frame_panel, "Frame")  # once a body has a mass (A2.20)
+        self.readings_tabs.setTabVisible(5, False)
         self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
         self.explainer = ExplainerPanel()
@@ -504,6 +508,9 @@ class SandboxWindow(QMainWindow):
             self.scene_toolbar.addWidget(widget)
             for widget in (self.collisions_choice, self.integrator_choice, self.gravitation_box)
         ]
+        self.third_law_box = QCheckBox("third law")
+        self.third_law_box.clicked.connect(self.set_third_law)
+        self.third_law_action = self.scene_toolbar.addWidget(self.third_law_box)
         self.restitution_field = QLineEdit()
         self.restitution_field.setMaximumWidth(60)
         self.restitution_field.editingFinished.connect(
@@ -1054,11 +1061,36 @@ class SandboxWindow(QMainWindow):
         """Whether the bodies with a mass pull one another; chosen before a run (A5.8)."""
         return self._attempt("Gravitation", lambda: self.scene.set_gravitation(bool(on)))
 
+    def set_frame(self, rider_id, turning=False):
+        """The frame the scene is read in: riding the body `rider_id`, turning with it
+        if asked; None, the scene's own (A2.20, A6.13)."""
+        chosen = (rider_id, True) if turning else (rider_id,)
+        return self._attempt("The frame", lambda: self.scene.set_frame(*chosen))
+
+    def set_fictitious_forces(self, on):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._attempt(
+            "The frame's forces", lambda: self.scene.set_fictitious_forces(bool(on))
+        )
+
+    def set_third_law(self, on):
+        """Whether a push between two bodies acts on both, equal and opposite; chosen
+        before a run (A2.19)."""
+        return self._attempt("The third law", lambda: self.scene.set_third_law(bool(on)))
+
     def _show_dynamics(self, snapshot, at_start):
-        """The toolbar's collisions, integrator and gravitation: the scene's, in two
-        or three axes, each chosen before a run."""
+        """The toolbar's third law, collisions, integrator and gravitation: the scene's,
+        the last three in two or three axes, each chosen before a run."""
         if not self.builds_scenes:
             return
+        self.third_law_box.setChecked(snapshot["third_law"])
+        self.third_law_box.setEnabled(at_start)
+        self.third_law_box.setToolTip(
+            "Newton's third law for the pushes set between two bodies (A2.18): off, each "
+            "push acts on its first body alone, and the pair's momentum is not kept (A2.19)"
+            if at_start
+            else "Chosen before a run: Reset to change it"
+        )
         flat = snapshot["axes"] > 1
         for action in self.dynamics_actions:
             action.setVisible(flat)
@@ -1978,5 +2010,9 @@ class SandboxWindow(QMainWindow):
         self.readings_tabs.setTabVisible(4, kind == "contact")
         if kind == "contact":
             self.contacts_panel.refresh(readings.contact_rows(self.scene), snapshot["restitution"])
+        massive = any(b.get("mass") is not None for b in snapshot["objects"])
+        self.readings_tabs.setTabVisible(5, massive and snapshot["axes"] > 1)
+        if massive:
+            self.frame_panel.refresh(snapshot)
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)

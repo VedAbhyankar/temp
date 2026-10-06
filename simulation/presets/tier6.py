@@ -98,7 +98,40 @@ def spinning_baton(scene):
     scene.stop_when(scene.watch_position(baton.id, decimal("1.5", METRE), axis=1))
 
 
+def ball_across_a_merry_go_round(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    ride = scene.add_rigid_body(
+        "Merry-go-round",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("200", KILOGRAM),
+        shape=shapes.Disc(decimal("2", METRE)),
+        omega=decimal("1", RADIAN_PER_SECOND),
+    )
+    scene.add_body(
+        "Ball",
+        x=Vector2(decimal("-2", METRE), 0.0 * METRE),
+        v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.5", KILOGRAM),
+    )
+    scene.set_frame(ride.id, turning=True)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 TIER6_PRESETS = [
+    Preset(
+        "BALL_ACROSS_A_MERRY_GO_ROUND",
+        "A ball across a merry-go-round",
+        "A ball slides straight across a merry-go-round turning at 1 rad/s; read from the "
+        "ride, it curves, pushed by no force, until the centrifugal and Coriolis forces are "
+        "counted.",
+        ball_across_a_merry_go_round,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=6,
+    ),
     Preset(
         "SPINNING_WHEEL",
         "A wheel keeps its spin",

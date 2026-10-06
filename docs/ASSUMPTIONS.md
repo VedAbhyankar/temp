@@ -91,6 +91,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.16 | 2 | simulation | A mass is chosen before a run | S2.6 |
 | A2.17 | 2 | simulation | A mass needs vectors | S2.7 |
 | A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
+| A2.19 | 2 | simulation | The third law may be turned off | - |
+| A2.20 | 2 | simulation | A frame that accelerates is read from the scene's own | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
@@ -174,4 +176,22 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.18 | 7 | simulation | The laws contacts keep | - |
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
-| A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
+| A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
+| A12.3 | 12 | engine | Smooth hard discs and spheres | - |
+| A12.4 | 12 | engine | Events in time order, each decided on its ranges | - |
+| A12.5 | 12 | engine | A place is proven until its first undecided event | - |
+| A12.6 | 12 | engine | An average over a run is a statistic | - |
+| A12.7 | 12 | engine | A statistical verdict at 3 and 5 sigma | - |
+| A12.8 | 12 | engine | The chi-squared test | - |
+| A12.9 | 12 | engine | Equal a-priori probability and molecular chaos | - |
+| A12.11 | 12 | engine | The kelvin and an exact Boltzmann constant | - |
+| A12.14 | 12 | engine | Neighbours by a grid of cells | - |
+| A12.17 | 12 | engine | A thermal wall re-emits at its temperature | - |
+| A12.18 | 12 | engine | The engine draws nothing at random | - |
+| A12.19 | 12 | engine | Equations of state and kinetic formulas are estimates | - |
+| A12.27 | 12 | engine | Binary64 past the horizon of proof | - |
+| A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
+| A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
+| A12.33 | 12 | engine | The box the centres reach | - |
