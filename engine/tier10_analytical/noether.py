@@ -116,7 +116,7 @@ def conserved_quantity(system, symmetry, q, q_dot, t):
 
 def verdict(system, symmetry, states):
     """PROMISED, EVIDENCE or BROKEN for a symmetry, from its slope at each (q, q_dot, t),
-    taken in the proven arithmetic so that rounding is a range, not a verdict (A10.6)."""
+    taken in the proven arithmetic so that rounding widens a range and decides no verdict (A10.6)."""
     found = PROMISED
     for q, q_dot, t in (_proven(system, state) for state in states):
         s = symmetry_slope(system, symmetry, q, q_dot, t)
