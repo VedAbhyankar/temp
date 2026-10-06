@@ -63,8 +63,16 @@ def _files():
     ).stdout.splitlines()  # fmt: skip
     return [
         name for name in listed
-        if name.endswith(TEXT) and not any(name.startswith(s) for s in SKIP) and (ROOT / name).exists()
+        if (name.endswith(TEXT) and not any(name.startswith(s) for s in SKIP) or _guide_text(name))
+        and (ROOT / name).exists()
     ]  # fmt: skip
+
+
+def _guide_text(name):
+    """A guide page's template, written by hand (the built pages are skipped)."""
+    return name.endswith(".html") and (
+        name.startswith("docs/guide/pages/") or name == "docs/guide/index.template.html"
+    )
 
 
 def _folded(text):

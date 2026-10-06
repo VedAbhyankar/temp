@@ -141,7 +141,7 @@
 
 <section id="corner">
   <h2><span class="sec">§9</span>Where there is no slope</h2>
-  <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size rather than pick a side:</p>
+  <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size: it will not pick a side:</p>
   {{code:engine/tier5_gravitation/calculus.py:Dual.__abs__}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> abs(Dual.of(0.0 * METRE, Quantity(1.0, DIMENSIONLESS), 2))

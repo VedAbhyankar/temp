@@ -624,7 +624,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="corner">
   <h2><span class="sec">§9</span>Where there is no slope</h2>
-  <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size rather than pick a side:</p>
+  <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size: it will not pick a side:</p>
   <figure class="code"><figcaption><span class="code-name">Dual.__abs__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 117–123</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="117" data-last="123"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">__abs__</span>(self):</span>
 <span class="ln" data-n="118">        <span class="t-k">if</span> self.lower &lt;= <span class="t-n">0.0</span> &lt;= self.upper:</span>
 <span class="ln" data-n="119">            <span class="t-k">raise</span> IndeterminateError(</span>
