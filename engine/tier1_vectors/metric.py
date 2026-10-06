@@ -5,7 +5,9 @@
 - chebyshev: |d| = the largest |d_i|, a king's moves on a chessboard.
 
 The dot product stays Euclidean, so a scene with another metric breaks laws, and
-Tier 5's scene flags which.
+Tier 5's scene flags which. A metric measures space within one frame, at one moment of
+that frame (A1.3); the interval between two events, the same in every frame, is Tier 13b's
+Minkowski product, whose square may be negative or zero and so is no norm.
 
 Derivation: docs/tier_notes/tier1.md, re-opening 3, and docs/tier_notes/tier5.md.
 """

@@ -6,9 +6,18 @@ presets), the estimate of how long the remaining work takes, and the ideas that 
 
 ## Using it
 
-Open a new cloud session on `VedAbhyankar/temp`, branch `main`, and paste the prompt below. If agents of an earlier
-session are still pushing (`HANDOVER.md`, section 8, lists every branch), the new session resumes their branches
-where they stopped; agents of both sessions merge into `main` by the same protocol, so they can run side by side.
+Open a new cloud session on `VedAbhyankar/temp`, branch `main`, and paste the prompt below.
+
+Agents keep in step through git alone. Within a session, the coordinator gives each agent its own worktree and
+`wip/` branch, and every agent merges into `main` by the protocol in the prompt; a conflict is resolved at the
+merge by the agent that meets it. Two sessions share only the repository: neither knows the other's agents, and
+both would read the same list of workstreams in `HANDOVER.md`. So one session coordinates at a time. When an
+earlier session's agents may still be running, the new session takes only workstreams no live session has claimed:
+the claims are the "Session" column of the workstream table in `HANDOVER.md`, section 8, and a claim is made by
+committing the session's id there and pushing it to `main` before an agent starts. A push refused because `main`
+moved means fetch, re-read the table, and claim again, so two sessions cannot claim the same row. An agent of a
+session whose container has ended stops; its pushed commits stay on its branch, and the next session resumes from
+them.
 
 Three plans the prompt relies on are being written on branch `wip/architecture-plan`, to land on `main`:
 `docs/plans/architecture.md` (the three engines), `docs/plans/language.md` (the scene language, its compiler, the
@@ -32,10 +41,16 @@ The goal, in order of priority, run in parallel wherever the work is independent
 3. Tier 14 (quantum mechanics: 14a waves of matter, 14b the atom, 14c spin, measurement and entanglement) in full,
    and Tier 15a to 15c (general relativity) beside it, by docs/plans/beyond_tier_13.md.
 4. A finish across every facet (below).
-5. Once Tier 13b's code is on main: the restructuring into a mathematics engine, a physics engine and a simulation
-   and UI engine (docs/plans/architecture.md); the scene language, its compiler and the parameter search that finds
-   the least a user must state (docs/plans/language.md); the platforms (docs/plans/platforms.md). The language's
-   front end may start earlier, compiling to today's Scene calls.
+5. At the end, once 1 to 4 are on main, and on top of that final state: the restructuring into a mathematics
+   engine, a physics engine and a simulation and UI engine (docs/plans/architecture.md), as one phase of commits
+   each leaving main running; then the scene language, its compiler and the parameter search that finds the least
+   a user must state (docs/plans/language.md), built on the three engines; then the platforms
+   (docs/plans/platforms.md). Nothing before the end is shaped toward the restructuring: the tiers keep today's
+   layout.
+
+Two sessions at once. Before launching an agent, claim its workstream: write this session's id in the "Session"
+column of the workstream table in HANDOVER section 8, commit, and push to main; if the push is refused, fetch,
+re-read the table, and claim again. Take only rows no live session holds. Resume a stopped row from its branch.
 
 Read first, in this order: CLAUDE.md; HANDOVER.md (all; section 8 lists every workstream and branch); the spec at
 the repository root; docs/plans/decisions.md; docs/plans/next_session.md; docs/plans/architecture.md, language.md
@@ -97,26 +112,49 @@ the guide and the book passing the QA pass on main.
 
 ## The estimate
 
-The basis: Tiers 0 to 7 took about two days of sessions (2026-10-05 and 06), much of it rework; on 2026-10-06 up to
-twenty agents ran at once, and a tier's agent landed its core in under a day. The binding constraint is the
-account's spend and rate limits: on 2026-10-06 the agents stopped three times and waited for the reset, and each
-stop costs its wait. The times below assume agents running through the day.
+Measured on 2026-10-06 between 15:00 and 20:45 UTC, from the agents' own transcripts and the repository: 57 agent
+runs logged 29.5 agent-hours of activity, and all branches gained 170 commits (merges aside) and 58,700 inserted
+lines, 18,400 deleted (rework included): about 6 commits and 2,000 lines an agent-hour, the plans' prose included.
+Twenty agents were launched, yet on average about five were working at any moment; the rest waited on the
+account's rate and spend limits, which stopped every agent three times that day.
 
-| Milestone | Agent-days | Wall clock |
-| --- | --- | --- |
-| Tiers 8 to 10 on main, rich | 4 to 6 | 1 to 2 days (running now) |
-| Tiers 11a to 11d and 12 on main, rich | 8 to 12 | 3 to 5 days (11a gates 11b and 11c; 11c gates 11d's waves) |
-| Tier 13b on main | 2 to 3 | 4 to 7 days from now (needs 11c and 12) |
-| The sandbox giving every tier a home, and the QA passes | 3 to 4 | alongside the tiers |
-| The book: 24 chapters, 5 interludes, the epilogue, the appendices | 15 to 25 | 2 to 3 weeks, each part a few days behind its tiers |
-| Tier 14a to 14c (quantum mechanics) | 5 to 8 | 1 week after 13b; 14a can start once 11c's grid is on main |
-| Tier 15a to 15c (general relativity) | 4 to 6 | beside Tier 14 |
-| The restructuring into three engines | 5 to 8 | 1 to 2 weeks, after 13b |
-| The scene language, its compiler, the parameter search | 6 to 10 | 1 to 2 weeks; the front end can start before the restructuring |
-| The browser, the server, the container | 4 to 6 | 1 week, after the restructuring |
+Where an agent's time goes, measured over all 57 runs:
 
-In sum: every tier through 13b in code in one to two weeks; with the book, two to three weeks; with Tiers 14 and
-15, the restructuring, the language and the platforms, five to eight weeks.
+| Task | Share of agent time |
+| --- | --- |
+| the model reading, reasoning and writing | 48 % |
+| running tests | 15 % |
+| other shell work (setup, searches, scripts written for one check) | 14 % |
+| running presets and checks in Python | 8 % |
+| builds (the guide, the book, the assumptions tables) | 5 % |
+| web research for sources | 4.5 % |
+| formatting, the style scan, git, screenshots | 4.5 % |
+
+By workstream, in agent-hours that day: tier builds 12.6 (43 %), lessons 5.0 (17 %), engine work across tiers
+(Newton's laws, alternate universes, the World's error model, the Earth's presets) 4.6 (16 %), the sandbox 2.5
+(8 %), readability 2.4 (8 %), the book 1.6 (5 %), the QA pass and the plans 0.8 (3 %). The model's share is what
+the spend limit counts; tests and runs cost container time, and a faster suite (a fast path in `Quantity`, the
+suite split across processes) buys back much of the 15 %.
+
+The work left, in agent-hours, estimated from that rate:
+
+| Work | Agent-hours |
+| --- | --- |
+| Tiers 8 to 13b on main, rich (nine sub-tiers, 6 to 10 each) | 55 to 90 |
+| The sandbox's home for each tier, the QA passes and their fixes | 15 to 25 |
+| The book (24 chapters, 5 interludes, the epilogue, the appendices, the apparatus) | 50 to 80 |
+| Tiers 14a to 14c and 15a to 15c | 35 to 60 |
+| At the end: the restructuring | 10 to 15 |
+| At the end: the scene language, its compiler, the parameter search | 15 to 25 |
+| At the end: the platforms | 10 to 20 |
+| Total | 190 to 315 |
+
+Wall clock is the agent-hours divided by the agents working at once, with a floor set by the chain of
+dependencies (11a, then 11c, then 11d and 13b, then Tier 14, then the restructuring, the language and the
+platforms in turn). At five agents working at once: every tier through 13b in code in about one day, the book
+alongside in one to two, Tiers 14 and 15 a day more, and the end phase about a day and a half: three to four days
+running round the clock. More agents at once shorten the first parts; the chain sets the floor. Each stop on a
+limit adds its wait.
 
 Quantum mechanics is Tier 14 (14a waves of matter, 14b the atom, 14c spin, measurement and entanglement, 14d
 quantum statistics); general relativity is Tier 15 (15a clocks in gravity, 15b geodesics in the Schwarzschild
@@ -147,3 +185,44 @@ Ranked by value per unit of effort; `docs/plans/platforms.md` gives each its cos
 8. The book's problems as programs, a reader's answer run and judged with its range.
 9. Classroom playlists: a teacher's sequence of presets and questions, run in the browser.
 10. The desktop app packaged, for a reader with no Python.
+
+## The forms it can ship in
+
+Each form is built at the end, on the three engines, by a script in the repository; where it is hosted or
+published is the owner's choice. The engine needs only Python's standard library, which keeps every form small.
+
+1. A website that runs offline. One folder of static files, `site/`, built by `tools/build_site.py`. It opens on
+   the gallery of presets; a click opens the sandbox drawn on a canvas (WebGL for 3D), with the inspector at the
+   side, the run strip below, and the lessons and the book a tab away, every figure live. The engine runs in the
+   browser under Pyodide, unchanged; nothing is sent to a server. Installable on a phone or tablet as a web app
+   that works without a network. The first visit downloads about 10 MB; runs are two to three times slower than
+   on the desktop, enough for every lesson and too slow for the largest gases and grids, which the server
+   (form 4) runs.
+2. A desktop app: an `.exe` for Windows, an `.app` for macOS, an AppImage for Linux. Today's PySide6 sandbox frozen
+   by PyInstaller or Briefcase, about 100 to 150 MB with Qt, built for each system by the CI. A double click opens
+   the sandbox with every preset, the lessons and the book, offline. Signing the installers avoids the systems'
+   warnings and needs the owner's developer accounts.
+3. Worlds: small games, each a subset of the engine around one idea, with a goal and levels. A world names the
+   tiers it needs, and because no tier imports a later one, its build ships only those modules: a Tier 5 world
+   carries Tiers 0 to 5 and nothing else. Each world is one page of the website and also a single HTML file to
+   send to someone. Examples: "The Moon test", where the player sets the Moon's fall from the apple's and is
+   scored on the 1/3600 within its range; "Billiards in another universe", restitution 1.2 and negative mass;
+   "The slinky", predicting when the bottom moves; "Rendezvous", catching a satellite by braking; "The bridge",
+   loading constraints until a joint fails; "Maxwell's demon", sorting molecules and paying for it in entropy;
+   "Michelson on a moving Earth". The levels follow the tiers: a level ends when the player finds the scenario the
+   tier cannot handle, the project's own trigger made into the game's way forward. A score is a verdict on proven
+   ranges: the shot lands in the hoop for every value the inputs allow.
+4. A server in a container. One image runs the service (a scene program in; frames, readings, verdicts and the
+   run's certificate out, as JSON), the website from form 1, and a worker for long runs under PyPy. A classroom
+   runs it on one machine; heavy scenes run there and stream to the browser.
+5. A command-line tool installed by pip: `mm run fall.mm --until 3s --render fall.gif`, `mm check run.cert`,
+   `mm lessons`. The smallest form, and the one the others call.
+6. An editor and a notebook for the language: an extension for VS Code with the scene language's colours,
+   dimension errors underlined as one types, and a preview pane; a `%%scene` cell in Jupyter, and JupyterLite
+   (Pyodide again) for the book's problems as notebooks in the browser.
+7. A web component to embed: `<motion-scene src="fall.mm">` on any page, the book's applets made available to
+   anyone writing about physics.
+
+Recommended: the website first (it covers the desktop, the phone and the classroom in one build, and the worlds
+and the embed are pages of it), the worlds next, the server when a scene outgrows the browser, the desktop app
+last.

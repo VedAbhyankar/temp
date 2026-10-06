@@ -175,31 +175,33 @@ above all: restitution above 1, negative mass, momentum broken). Relaxing an ass
 changes the code that enforces it, in a logged re-opening. Statistical mechanics, thermodynamics, electromagnetism
 and optics are covered exhaustively, with 2D and 3D scenes.
 
-Workstreams running (2026-10-06, 20:40 UTC), one agent each:
+Workstreams running (2026-10-06, 20:40 UTC), one agent each. The Session column is the claim: a session takes a row
+by writing its id there and pushing to `main` before its agent starts, and takes no row a live session holds
+(`docs/plans/next_session.md`, "Using it").
 
-| Workstream | Branch |
-| --- | --- |
-| Tier 8, constraints and friction | `wip/tier8` |
-| Tier 9, oscillation and waves | `wip/tier9` |
-| Tier 10, analytical mechanics | `wip/tier10` |
-| Tier 11a, charges, static fields, the Lorentz force | `wip/tier11a` |
-| Tier 11b, induction and circuits | `wip/tier11b` |
-| Tier 11c, Maxwell's equations on a Yee grid | `wip/tier11c` |
-| Tier 11d, optics (rays first, waves on 11c's grid) | `wip/tier11d` |
-| Tier 12, the gas's engine core | `wip/tier12` |
-| Tier 12 in full (cycles, entropy, phases, transport, on the core) | `wip/tier12-full` |
-| Tier 13b, special relativity | `wip/tier13b` |
-| Alternate universes (`scene.bend`) | `wip/universes` |
-| Newton's laws made explicit (the third law checked and bendable; non-inertial frames) | `wip/newton-laws` |
-| The lessons of Tiers 2 to 6 | `wip/lessons-tiers-0-6` |
-| The Earth's presets on its real pull | `wip/earth-presets-2` |
-| The sandbox redesign | `wip/sandbox-redesign` |
-| Emphasis markers removed, the rule enforced | `wip/no-emphasis` |
-| The book's build and apparatus | `wip/book` |
-| The book, Part I (Chapters 1 to 3) | `wip/book-part1` |
-| The book, Part II (Chapters 4 to 6) | `wip/book-part2` |
-| The QA pass on main | `wip/qa` |
-| The plans for the three engines, the scene language, the platforms | `wip/architecture-plan` |
+| Workstream | Branch | Session |
+| --- | --- | --- |
+| Tier 8, constraints and friction | `wip/tier8` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 9, oscillation and waves | `wip/tier9` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 10, analytical mechanics | `wip/tier10` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11a, charges, static fields, the Lorentz force | `wip/tier11a` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11b, induction and circuits | `wip/tier11b` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11c, Maxwell's equations on a Yee grid | `wip/tier11c` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11d, optics (rays first, waves on 11c's grid) | `wip/tier11d` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 12, the gas's engine core | `wip/tier12` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 12 in full (cycles, entropy, phases, transport, on the core) | `wip/tier12-full` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 13b, special relativity | `wip/tier13b` | `session_01VY74ta6zghaePx228pSmQu` |
+| Alternate universes (`scene.bend`) | `wip/universes` | `session_01VY74ta6zghaePx228pSmQu` |
+| Newton's laws made explicit (the third law checked and bendable; non-inertial frames) | `wip/newton-laws` | `session_01VY74ta6zghaePx228pSmQu` |
+| The lessons of Tiers 2 to 6 | `wip/lessons-tiers-0-6` | `session_01VY74ta6zghaePx228pSmQu` |
+| The Earth's presets on its real pull | `wip/earth-presets-2` | `session_01VY74ta6zghaePx228pSmQu` |
+| The sandbox redesign | `wip/sandbox-redesign` | `session_01VY74ta6zghaePx228pSmQu` |
+| Emphasis markers removed, the rule enforced | `wip/no-emphasis` | `session_01VY74ta6zghaePx228pSmQu` |
+| The book's build and apparatus | `wip/book` | `session_01VY74ta6zghaePx228pSmQu` |
+| The book, Part I (Chapters 1 to 3) | `wip/book-part1` | `session_01VY74ta6zghaePx228pSmQu` |
+| The book, Part II (Chapters 4 to 6) | `wip/book-part2` | `session_01VY74ta6zghaePx228pSmQu` |
+| The QA pass on main | `wip/qa` | `session_01VY74ta6zghaePx228pSmQu` |
+| The plans for the three engines, the scene language, the platforms | `wip/architecture-plan` | `session_01G7LmZVMQ358iQK7NFRUzch` |
 
 Next, as prerequisites land on main: the book's Parts III to IX as their tiers land; readability of Tiers 5 and 7,
 `scene.py` and `readings.py`; Tier 14a once 11c's grid is on main; the restructuring once 13b's code is on main.
