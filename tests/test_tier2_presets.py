@@ -110,6 +110,7 @@ EXPECTED_EVENTS = {
         ("Rear cart reaches v_x = 2 m/s", s("1"), at("1", "0")),
         ("Front cart reaches x = 2 m", s("1"), at("2", "0")),
     ],
+    "APPLE_IN_A_FALLING_ELEVATOR": [],
     "PULLED_TOGETHER": [
         ("Light skater meets Heavy skater along x", s("~4.714045"), at("~6.6667", "0")),
     ],
@@ -594,6 +595,20 @@ def try_pair_pushes_itself(scene):
     for obj in scene.objects():
         assert agrees(scene.reading(obj.id).v[0], decimal("0", MS))
     assert scene.occurrences() == []
+
+
+def try_apple_in_a_falling_elevator(scene):
+    scene.set_fictitious_forces(False)  # uncounted: the laws fail by the elevator's -A
+    for row in scene.frame_view():
+        assert not row["holds"] and row["unexplained"][1].value == pytest.approx(9.8199, abs=1e-4)
+    scene.set_fictitious_forces(True)
+    elevator, apple = scene.objects()
+    scene.set_force(elevator.id, "cable", Vector(0.0 * NEWTON, decimal("11780", NEWTON)))
+    for _ in range(3):
+        scene.step()
+    lift, fruit = scene.frame_view()
+    assert lift["holds"] and fruit["holds"]
+    assert fruit["a"][1].value == pytest.approx(-11.78, abs=0.01)  # g and the cable's 1.96 m/s^2
 
 
 def try_pulled_together(scene):

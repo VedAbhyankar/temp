@@ -122,6 +122,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   on Mathematical Software* 44, no. 1 (2017): the machine-checked proofs (Interlude A).
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
   no. 2 (1997), 5–16 (Interlude A).
+- R. Vergara Caffarelli, "How long is Galileo's punctus" (2005), on vergaracaffarelli.it (blocked by this session's
+  network): the length of the punto, and the reading of folio 107v's margin as a rule of 60 punti (Chapter 2).
+- Stillman Drake, *Galileo at Work* (1978): his estimate of the punto, about 0.94 mm, and where he states it
+  (Chapter 2, margin note of §2.1).
+- M. Segre, "Galileo, Viviani and the Tower of Pisa", *Studies in History and Philosophy of Science* 20 (1989),
+  435–451: the historians' positions on the tower story (Chapter 2, §2.4).
+- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7), in a translation with
+  Bekker pages.
 
 ## Tier 13b, special relativity
 
@@ -156,3 +164,17 @@ uncertainty.
 | D11b.7 | MacLatchy, Backman and Bogan, *Am. J. Phys.* 61, 1096 (1993): the terminal speeds against the wall's thickness | publisher; found by search with no figure | MAGNET_THROUGH_A_COPPER_TUBE |
 | D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
 | D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
+
+## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
+
+- D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
+- D11d.2: Newton, *Opticks*, Book II, Part I, Observation 6: the six thicknesses, from search summaries.
+- D11d.3: Young's table of undulations (1802): the violet entries, and the DOI, from memory.
+- D11d.4: Arago's report on the 1818 prize, its printing.
+- D11d.5: Descartes's 41°47′ and his index of water; the secondary bow's figure.
+- D11d.6: SCHOTT's N-BK7 data sheet: the Sellmeier coefficients, held from memory and confirmed by reproducing n_d, n_e and ν_d; the catalogue's tolerances.
+- D11d.7: the IAPWS (1997) formulation for water's index; 1.3330 stands as a labelled placeholder.
+- D11d.8: Brewster's table of polarizing angles (1815).
+- D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
+- D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
+- D11d.11: magnesium fluoride's index, for the coating.

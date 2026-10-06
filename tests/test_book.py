@@ -66,9 +66,8 @@ def plan(build):
 def test_the_book_on_disk_is_what_a_fresh_build_makes(built, build, plan):
     # A change to a chapter, a figure, the renderer or the engine without a rebuild
     # (python tools/build_book.py) fails here.
-    assert (
-        len(built) == len(plan.written()) + 5
-    )  # the pages, contents, figures, works cited, numbers
+    # the documents, the apparatus's pages, the contents and the two files of numbers
+    assert len(built) == len(plan.written()) + len(build.BACK_MATTER) + 3
     for path, page in built.items():
         assert path.exists(), f"build the book: {path.name} is missing"
         assert path.read_text(encoding="utf-8") == page, f"rebuild the book: {path.name} is stale"
@@ -377,7 +376,7 @@ def vector_cases(rng):
         {"kind": "vector", "op": "add", "a": two, "b": three},  # AxisCountError (A1.2)
         {"kind": "vector", "op": "add", "a": two, "b": seconds},  # DimensionError (A1.4)
         {"kind": "vector", "op": "times_vector", "a": two, "b": two},  # TypeError (A1.6)
-        {"kind": "vector", "op": "cross", "a": three, "b": three},  # ValueError
+        {"kind": "vector", "op": "cross", "a": three, "b": three},  # a vector (Tier 11a)
         {"kind": "vector", "op": "dot", "a": two, "b": three},
     ]
     return cases
@@ -499,7 +498,7 @@ def engine_vector_answer(case):
         "scale": lambda: port_arrow(a * scale),
         "rscale": lambda: port_arrow(scale * a),
         "dot": lambda: port_figure(a.dot(b)),
-        "cross": lambda: port_figure(a.cross(b)),
+        "cross": lambda: (port_arrow if a.axes == 3 else port_figure)(a.cross(b)),
         "magnitude": lambda: port_figure(a.magnitude()),
         "sizes": lambda: port_arrow(a.axis_sizes()),
         "widened": lambda: port_arrow(a.widened_by(b)),
@@ -698,3 +697,39 @@ def test_every_work_cited_is_in_the_bibliography_with_the_notes_that_cite_it(bui
     for key in set(re.findall(r'href="bibliography.html#ref-([\w-]+)"', sample)):
         entry = re.search(rf'<li class="work" id="ref-{key}">.*?</li>', bibliography, re.S)
         assert entry and "appendix-a-the-engines-arithmetic.html" in entry.group(0), key
+
+
+def test_the_glossary_chronology_and_indexes_point_to_the_places_marked(built, build):
+    sample = built[build.BOOK / "appendix-a-the-engines-arithmetic.html"]
+    assert '<dfn id="ix-1" title="The interval every number' in sample  # {{define:range}}
+    glossary = built[build.GLOSSARY]
+    assert '<dt id="g-unit-roundoff">unit roundoff</dt>' in glossary
+    assert 'Defined in <a href="appendix-a-the-engines-arithmetic.html#ix-' in glossary
+    chronology = built[build.CHRONOLOGY]
+    dates = re.findall(r'<td class="chron-date">([^<]+)</td>', chronology)
+    assert dates[:4] == ["1965", "1969", "1971", "1977–1985"]  # by date; a range as a range
+    experiments = built[build.EXPERIMENTS]
+    assert 'id="x-gao1992-clock"' in experiments
+    assert "Patriot Missile Defense</i>, 15" in experiments
+    index = built[build.GENERAL_INDEX]
+    assert re.search(r'<li>quotient of, <a class="ix-loc" href="[^"]+#ix-\d+">A\.3</a>', index)
+    assert re.search(r'<a class="ix-loc ix-def" href="[^"]+">A\.1</a>', index)  # binary64
+
+
+def test_a_mark_naming_nothing_in_the_apparatus_stops_the_build(build):
+    apparatus = build.Apparatus()
+    markdown = load("book_markdown")
+    for text in ("A {{define:no such term}} here.", "{{experiment:nobody1900}}", "{{index:a!b!c}}"):
+        document = build.Document("A", {}, apparatus=apparatus)
+        with pytest.raises(ValueError):
+            markdown.render(text + "\n", document)
+    schemas = load("book_apparatus")
+    root = json.loads((build.BOOK / "schemas" / "chronology.schema.json").read_text("utf-8"))
+    day = {"$ref": "#/$defs/day"}
+    assert schemas.check({"year": 1985, "month": 13}, day, root=root) == [
+        "the file.month: 13 lies outside 1 to 12"
+    ]
+    assert schemas.date_text({"year": -239}) == "240 BCE"
+    assert schemas.date_text({"year": 1985, "month": 3, "day": 21, "circa": True}) == (
+        "c. March 21, 1985"
+    )

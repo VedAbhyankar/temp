@@ -247,6 +247,26 @@ def pair_pushes_itself(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+def apple_in_a_falling_elevator(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    elevator = scene.add_body(
+        "Elevator",
+        x=Vector2(0.0 * METRE, decimal("100", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.add_body(
+        "Apple",
+        x=Vector2(0.0 * METRE, decimal("101.5", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.2", KILOGRAM),
+    )
+    scene.set_frame(elevator.id)
+    scene.stop_at_time(decimal("1", SECOND))
+
+
 def pulled_together(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
@@ -523,6 +543,18 @@ TIER2_PRESETS = [
         focus="Rear cart",
         view="plane",
         strobe=decimal("0.5", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "APPLE_IN_A_FALLING_ELEVATOR",
+        "An apple in a falling elevator",
+        "An elevator and an apple fall from 100 m in the Earth's real pull, read from the "
+        "elevator: the apple floats, its weight balanced by the frame's force -m A, and drifts "
+        "up 2.3 micrometres in a second, the tide.",
+        apple_in_a_falling_elevator,
+        focus="Apple",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
         tier=2,
     ),
     Preset(

@@ -96,8 +96,10 @@ from engine.tier7_collision.static import StaticBody
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
-from simulation import oscillation
-from simulation import interactions
+from simulation import frames, interactions, oscillation, rigidity
+from simulation.engines import EnginesMixin
+from simulation.spins import SpinsMixin
+from simulation.systems import SystemsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -491,7 +493,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene:
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -528,9 +530,12 @@ class Scene:
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
+        self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
+        self._frame = None  # A2.20: the frame the scene is read in; None, its own
+        self._fictitious = True  # A2.20: whether the frame's forces are counted there
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -932,6 +937,29 @@ class Scene:
         if obj.mass is None:
             raise ValueError(f"{obj.name} has no mass: its acceleration is given, not caused")
         return obj
+
+    def set_material(self, object_id, material):
+        """A9.20: the body's material, one of materials(), for its bar speed from the dataset
+        and the rigid limit's band in its contacts' records (A9.14); None makes it rigid by
+        assumption again (A7.21). A body with a shape alone has a length to cross."""
+        obj = self._objects[object_id]
+        if material is None:
+            self._materials.pop(object_id, None)
+            return
+        if obj.shape is None:  # A9.20: a point has no length for sound to cross
+            raise ValueError(f"{obj.name} is a point: a material's speed needs a body's length")
+        if material not in rigidity.materials():  # A9.21: a material is a dataset's row
+            raise ValueError(f"no material {material!r}; one of {', '.join(rigidity.materials())}")
+        self._materials[object_id] = material
+        logger.info("set_material: %s %s", object_id, material)
+
+    def material(self, object_id):
+        """The body's material, or None: rigid by assumption (A7.21)."""
+        return self._materials.get(object_id)
+
+    def materials(self):
+        """The materials a body may be given, from the sound dataset (A9.21)."""
+        return rigidity.materials()
 
     def set_mass(self, object_id, mass):
         """A2.16: a body's mass, chosen before a run; during one it never
@@ -1916,12 +1944,62 @@ class Scene:
         except interactions.PairError as reason:
             raise ValidationError(f"at t = {self._time}: {reason}") from reason
 
+    # --- the frame the scene is read in -----------------------------------------------------
+
+    @property
+    def frame(self):
+        """The frame the scene is read in, {"rider": id}; None, the scene's own (A2.20)."""
+        return None if self._frame is None else dict(self._frame)
+
+    @property
+    def fictitious_forces(self):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._fictitious
+
+    def set_frame(self, rider_id, turning=False):
+        """A2.20: read the scene from a frame riding a body with a mass, its origin at
+        the body's centre, its axes parallel to the scene's, or turning with a rigid
+        body (A6.13); None reads it in the scene's own frame. The scene still steps in
+        its own, inertial frame (A2.10). Chosen at any moment; the first law's verdict
+        there is checked every step."""
+        if rider_id is not None:
+            rider = self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+            if turning and rider.shape is None:  # A6.13: axes turn with a rigid body
+                raise ValueError(f"{rider.name} has no orientation: a frame turns with a rigid "
+                                 "body (A6.13)")  # fmt: skip
+        self._frame = None if rider_id is None else {"rider": rider_id, "turning": bool(turning)}
+        self._check_frame()
+        logger.info("set_frame: %s", rider_id)
+
+    def set_fictitious_forces(self, on):
+        """A2.20: whether the frame's own forces, -m A, are counted on every body there.
+        Uncounted, the first two laws fail in a frame that accelerates, and the
+        readings say so; counted, they hold, and every step checks it."""
+        self._fictitious = bool(on)
+        self._check_frame()
+        logger.info("set_fictitious_forces: %s", on)
+
+    def frame_view(self):
+        """A2.20: every body with a mass as the frame reads it (simulation.frames)."""
+        return [] if self._frame is None else frames.observe(self)
+
+    def _check_frame(self):
+        """After every step the first law's verdict in the frame is checked
+        (simulation.frames.check); a failure fails the step, naming its assumption."""
+        try:
+            frames.check(self)
+        except frames.FrameError as reason:
+            raise ValidationError(f"at t = {self._time}: {reason}") from reason
+
     def remove_object(self, object_id):
         """Takes a body out, with every watch, scheduled change and stop that
         depends on it (A0.37)."""
+        if self._frame is not None and self._frame["rider"] == object_id:  # A2.20
+            self._frame = None
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
+        self._materials.pop(object_id, None)
         self._oscillation.removed(object_id)
         self._pairs.removed(object_id)
         self._world = None
@@ -2330,6 +2408,7 @@ class Scene:
         self._contacts.reset()
         self._oscillation.reset()
         self._world = None
+        self._reset_systems()  # A12.67: each statistical system back to its start
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -2392,7 +2471,10 @@ class Scene:
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
             if not self._lookahead:
+                self._advance_systems()  # A12.66: each statistical system to the new time
+            if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
+                self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
                 for obj in self._objects.values():
                     self._record(obj)
