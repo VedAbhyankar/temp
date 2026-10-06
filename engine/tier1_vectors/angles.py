@@ -1,8 +1,9 @@
 """Angles, and the directions they give vectors.
 
 Angles are plain numbers, in radians (A1.9). sin() and cos() are summed from their
-series with proven ranges (A1.8). polar() and spherical() build a velocity from a
-speed and its angles, y up (A1.10).
+series with proven ranges (A1.8), for angles within 8 rad; reduced() brings any angle
+there by whole turns first. polar() and spherical() build a velocity from a speed and
+its angles, y up (A1.10).
 
 Derivation: docs/tier_notes/tier1.md, "Angles, sines and cosines with proven ranges".
 """
@@ -21,6 +22,18 @@ def degrees(angle):
     """An angle given in degrees, as radians (A1.9)."""
     require(angle, DIMENSIONLESS, "an angle in degrees")
     return angle * PI / 180.0
+
+
+def reduced(angle):
+    """The angle brought into (-π, π] by whole turns, so that its sine and cosine can be summed.
+
+        θ - 2π k, with k the nearest whole number of turns
+
+    2π's own range is counted k times (A1.9).
+    """
+    require(angle, DIMENSIONLESS, "an angle")
+    turns = round(angle.value / (2.0 * PI.value))  # A1.9: whole turns, 2π's range k times
+    return angle - PI * (2.0 * turns) if turns else angle
 
 
 def sin(angle):

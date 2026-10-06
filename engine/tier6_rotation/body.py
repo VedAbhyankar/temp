@@ -10,24 +10,13 @@ Derivation: docs/tier_notes/tier6.md, "Torque and angular acceleration" to "A pu
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, require
 from engine.tier1_vectors import angles
+from engine.tier1_vectors.angles import reduced  # Tier 1's; Tier 7 imports it from here
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.particle import Particle
 from engine.tier6_rotation import closed_form
 from engine.tier6_rotation.shapes import SHAPES
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
-
-
-def reduced(angle):
-    """The angle brought into (-π, π] by whole turns, so that its sine and cosine can be summed.
-
-        θ - 2π k, with k the nearest whole number of turns
-
-    2π's own range is counted k times.
-    """
-    require(angle, DIMENSIONLESS, "an angle")
-    turns = round(angle.value / (2.0 * angles.PI.value))
-    return angle - angles.PI * (2.0 * turns) if turns else angle
 
 
 def perpendicular(vector):
