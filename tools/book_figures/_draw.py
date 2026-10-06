@@ -117,7 +117,7 @@ def ticks(low, high, step, unit="", digits=None):
     for k in range(count + 1):
         value = low + k * step
         shown = f"{value:.{digits}f}" if digits is not None else f"{value:g}"
-        out.append((value, f"{shown}{unit}"))
+        out.append((value, f"{shown}{unit}".replace("-", "−")))
     return out
 
 

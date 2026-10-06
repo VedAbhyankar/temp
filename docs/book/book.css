@@ -228,6 +228,8 @@ pre.listing { background: var(--code-bg); border-radius: 6px; padding: 0.7rem 0.
 .key.truth { border-color: var(--truth); }
 .key.ink { border-color: var(--ink-2); }
 .key.faint { border-color: #c3ccd5; }
+.key.pass { border-color: var(--pass); }
+.key.amber { border-color: #b06d00; }
 .key.wash { height: 0.65rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
 
 /* footnotes, chapter turns, the index */
