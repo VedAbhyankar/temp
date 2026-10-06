@@ -107,6 +107,35 @@ def stop_label(scene):
     return f"at t = {stop.value:g} {stop.dimension}"
 
 
+def frame(scene):
+    """The frame the scene is read in, as plain data; None for the scene's own (A2.20).
+
+    Its rider's name, whether its forces are counted, and per body with a mass the
+    place, velocity and acceleration read there, the real net force, each of the
+    frame's forces by name, the forces counted, what they leave unexplained, and
+    whether the first two laws hold there: the unexplained acceleration holds zero.
+    """
+    chosen = scene.frame
+    if chosen is None:
+        return None
+    rows = [
+        {
+            "name": row["name"],
+            "holds": row["holds"],
+            "fictitious": {name: figure(f) for name, f in row["fictitious"].items()},
+            **{key: figure(row[key]) for key in ("x", "v", "a", "force", "counted")},
+            "unexplained": figure(row["unexplained"]),
+        }
+        for row in scene.frame_view()
+    ]
+    return {
+        "rider": scene.get_object(chosen["rider"]).name,
+        "turning": bool(chosen.get("turning")),
+        "counted": scene.fictitious_forces,
+        "bodies": rows,
+    }
+
+
 def snapshot(scene):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
@@ -180,6 +209,8 @@ def snapshot(scene):
         "laws": laws(scene),
         "law_checks": scene.law_checks(),
         "third_law": scene.third_law,  # A2.19
+        "frame": frame(scene),  # A2.20
+        "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
