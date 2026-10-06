@@ -71,11 +71,10 @@ ASSUMPTIONS = (
         "T5.5",
         "Truncation proven where it can be, estimated where it cannot",
         "Under a uniform field a step's truncation is known exactly and declared in the "
-        "ranges. Under forces that depend on position it is estimated from a shadow "
-        "run at half the step is carried beside the full-step run, and their gap, times "
-        "2^p / (2^p - 1) for an integrator of order p, is declared as the full-step run's "
-        "global error. An estimate's range may miss the truth; the closed-form orbit checks "
-        "whether it does.",
+        "ranges. Under forces that depend on position it is estimated: a shadow run at half "
+        "the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) "
+        "for an integrator of order p, is declared as the full-step run's global error. An "
+        "estimate's range may miss the truth; the closed-form orbit checks whether it does.",
         [
             f"{_WORLD}._proven_truncation",
             f"{_WORLD}._estimated_step",
