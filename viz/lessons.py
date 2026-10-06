@@ -5,10 +5,10 @@ lesson's sections beneath it, and below them the lesson's presets. In the middle
 the book's chapter, docs/book/chapter<N>.html, built by tools/build_book.py and shown by
 QtWebEngine (viz.book_view); where there is no chapter, or QtWebEngine cannot run, the tier's
 notes, docs/tier_notes/tier<N>.md, rendered at a comfortable width. Open in the browser opens
-the chapter in the system's browser. In either, a link to preset:KEY loads that preset, and the
-text stays where it is. On the right, the scene, shown and driven by the sandbox's own window:
-the view, the run bar, and a drawer with the Guide, the Body, the graphs, the readings, the
-events, the evidence and Compare.
+the chapter in the system's browser. In either, a link to preset:KEY loads that preset, as
+does a preset's card in the chapter, and the text stays where it is. On the right, the scene,
+shown and driven by the sandbox's own window: the view, the run bar, and a drawer with the
+Guide, the Body, the graphs, the readings, the events, the evidence and Compare.
 
 A lesson's presets are the only scenes offered here; building a scene by hand stays in the
 sandbox, python3 -m viz, which Open in the sandbox starts on the scene shown.

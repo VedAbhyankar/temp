@@ -331,7 +331,7 @@ def test_the_planet_and_the_uniform_field_are_chosen_in_the_environment_panel(wi
     assert window.scene.planet == "moon" and window.scene.gravity is not None
     choice.activated.emit(choice.findData(None))  # the Moon taken away, the uniform field kept
     assert window.scene.planet is None
-    summary = f"g = {figure_text(readings.figure(window.scene.gravity), 5)}"
+    summary = f"g = {figure_text(readings.figure(window.scene.gravity), 6, ranges=False)}"
     assert env.uniform.summary.text() == summary
     assert window.add_body("Probe", "3")
     header = window.readings_panel.clock.text()

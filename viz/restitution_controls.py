@@ -6,7 +6,15 @@ number within 0 (the points stay together) and 1 (elastic), chosen before a run 
 Every value shown is the simulation's (readings.snapshot's restitution and pair_restitutions).
 """
 
-from PySide6.QtWidgets import QComboBox, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from viz.formatting import figure_text, number
 from viz.icons import dot
@@ -55,25 +63,30 @@ class RestitutionControls(QWidget):
         self.clear_button = QPushButton("Clear")
         self.clear_button.setToolTip("Give this pair the scene's restitution again")
         self.pairs = caption()
-        grid = QGridLayout()
-        grid.setContentsMargins(0, 0, 0, 0)
-        grid.setHorizontalSpacing(6)
-        grid.addWidget(QLabel("Restitution e"), 0, 0)
-        grid.addWidget(self.scene_field, 0, 1)
-        grid.addWidget(caption("for every pair", wrap=False), 0, 2, 1, 2)
-        grid.addWidget(QLabel("A pair's own"), 1, 0)
-        grid.addWidget(self.first, 1, 1, 1, 2)
-        grid.addWidget(QLabel("and"), 1, 3)
-        grid.addWidget(self.second, 1, 4)
-        grid.addWidget(QLabel("e"), 2, 0)
-        grid.addWidget(self.pair_field, 2, 1)
-        grid.addWidget(self.set_button, 2, 2)
-        grid.addWidget(self.clear_button, 2, 3)
-        grid.setColumnStretch(5, 1)
+        pair = QHBoxLayout()
+        pair.setSpacing(6)
+        for widget in (self.first, QLabel("and"), self.second):
+            pair.addWidget(widget, 0 if isinstance(widget, QLabel) else 1)
+        own = QHBoxLayout()
+        own.setSpacing(6)
+        for widget in (self.pair_field, self.set_button, self.clear_button):
+            own.addWidget(widget)
+        own.addStretch(1)
+        every = QHBoxLayout()
+        every.setSpacing(6)
+        every.addWidget(self.scene_field)
+        every.addWidget(caption("for every pair without its own", wrap=False))
+        every.addStretch(1)
+        form = QFormLayout()
+        form.setContentsMargins(0, 0, 0, 0)
+        form.setVerticalSpacing(5)
+        form.addRow("Restitution e", every)
+        form.addRow("A pair", pair)
+        form.addRow("Its own e", own)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(4)
-        layout.addLayout(grid)
+        layout.addLayout(form)
         layout.addWidget(self.pairs)
         self._shown_scene = None
         self._bodies = None

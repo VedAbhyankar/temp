@@ -46,8 +46,12 @@ METRIC_CHOICES = (
     ("chebyshev", "Chebyshev: the largest component's size"),
 )
 FORMULATION_CHOICES = (
-    ("potential", "a potential: the force is the negative gradient of its energy"),
-    ("force", "a force: the force is the cause, given as a law"),
+    ("potential", "as a potential, F = −∇U"),
+    ("force", "as a force law"),
+)
+FORMULATION_TIP = (
+    "How the field is written (A5.12): as a potential, whose negative gradient is the force, "
+    "F = −∇U; or as a force law, the force given as the cause"
 )
 COLLISION_CHOICES = (
     (None, "Bodies pass through"),
@@ -114,7 +118,7 @@ class FieldControls(QWidget):
         self.on = QCheckBox("On")
         self.on.setToolTip("Turn the field on or off, at any moment (A5.15)")
         self.on.setVisible(switch)
-        self.formulation = _choices(FORMULATION_CHOICES, "How the field is written (A5.12)")
+        self.formulation = _choices(FORMULATION_CHOICES, FORMULATION_TIP)
         self.remove = QPushButton("Remove")
         self.remove.setToolTip("Take the field out of the environment (A5.15)")
         self.members = {}
@@ -362,7 +366,7 @@ class EnvironmentPanel(QWidget):
         if planet:
             state = "" if planet["on"] else ", off"
             self.planet.set_summary(
-                f"the {key.capitalize()}, {figure_text(planet['g'], 5)} at the ground{state}"
+                f"the {key.capitalize()}, {figure_text(planet['g'], 6, ranges=False)} at the ground{state}"
             )
         else:
             self.planet.set_summary("none")
@@ -371,7 +375,7 @@ class EnvironmentPanel(QWidget):
             for line, part in zip(self.uniform_components, uniform["g"]["components"]):
                 if not line.hasFocus():
                     line.setText(f"{part['value']:g}")
-        state = "none" if not uniform else f"g = {figure_text(uniform['g'], 5)}"
+        state = "none" if not uniform else f"g = {figure_text(uniform['g'], 6, ranges=False)}"
         self.uniform.set_summary(state + ("" if not uniform or uniform["on"] else ", off"))
         pulled = fields.get("gravitation")
         self.gravitation_box.setChecked(snapshot["gravitation"])

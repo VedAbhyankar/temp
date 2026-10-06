@@ -13,8 +13,9 @@ lesson's presets are offered; building a scene by hand is the sandbox's, which
 the window starts on the scene shown. The command line renders a screenshot.
 
 Where the book's chapter for a tier is built, the lesson is read in it, shown
-by QtWebEngine, and a link in it to preset:KEY loads that scene; the notes stay
-one click away, and the chapter opens in the system's browser. Where it is not
+by QtWebEngine, and a link in it to preset:KEY, a link to a preset's card or the
+card itself loads that scene; the notes stay one click away, and the chapter
+opens in the system's browser. Where it is not
 built, the notes are read, and the window says so. Every other test reads the
 notes: its window is given an empty book.
 
@@ -285,8 +286,11 @@ def test_each_body_of_a_lessons_scene_is_changed_on_its_own_in_the_inspector(win
 CHAPTER = """<!doctype html><html><body>
 <h1>Scalar kinematics</h1>
 <p>A chase: <a id="chase" href="preset:CHASE">Police car and speeder</a>.</p>
+<p>A drop: <a class="preset" id="drop" href="#preset-BALL_DROP">Ball dropped from 20 m</a>.</p>
+<aside class="preset-card" id="preset-ROCKET"><p class="preset-name">Rocket</p>
+<p class="preset-run">python -m viz --preset ROCKET</p></aside>
 <h2>The trigger to leave</h2>
-</body></html>"""
+</body></html>"""  # a link to preset:KEY, and the built book's link to a card and the card
 
 
 @pytest.fixture
@@ -340,6 +344,11 @@ def test_the_books_chapter_is_read_in_the_window_and_its_preset_links_load_the_s
         assert wait_for(app, lambda: lessons.preset is presets.find_preset("CHASE"))
         assert lessons.scene is not before and page.url().fileName() == "chapter0.html"
         assert lessons.lesson_presets.currentItem().text() == "Police car and speeder"
+        page.runJavaScript('document.getElementById("drop").click()')  # the book's link to a card
+        assert wait_for(app, lambda: lessons.preset is presets.find_preset("BALL_DROP"))
+        page.runJavaScript('document.getElementById("preset-ROCKET").click()')  # the card itself
+        assert wait_for(app, lambda: lessons.preset is presets.find_preset("ROCKET"))
+        assert page.url().fileName() == "chapter0.html"  # the chapter stays where it is
 
         lessons.reading_bar.switch.buttons[False].click()  # the notes, in place of the book
         assert not lessons.shows_book() and lessons.reading.currentWidget() is lessons.lesson_text
