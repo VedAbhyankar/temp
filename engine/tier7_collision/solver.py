@@ -41,10 +41,12 @@ BEGUN_BEFORE = "the pair may have touched at the step before"
 class Point:
     """One contact point as the solver holds it.
 
-    a, b: the bodies' indices; manifold, index: the point's place; e: the restitution;
-    within: the range e may take (A7.6); normal, r_a, r_b, rn_a, rn_b, k: the nominal
-    geometry; u0, target, impulse, after, residual: the closing speed before, its target,
-    the total impulse, the closing speed after, and what it still lacks.
+    a, b: the bodies' indices. manifold, index: the point's place. e: the restitution.
+    within: the range e may take (A7.6).
+    normal, r_a, r_b, rn_a, rn_b, k: the nominal geometry.
+    u0, target: the closing speed before, and its target.
+    impulse: the total impulse. after: the closing speed after.
+    residual: what the closing speed still lacks.
     """
 
     __slots__ = (
@@ -64,10 +66,11 @@ class Point:
 class Resolution:
     """What a solve did, held until it is applied.
 
-    velocities: body index -> (v, omega) after, ranges declared; widening: body index
-    -> (lengths, angle) its place and angle widen by; points: in the order solved;
-    islands: one dict per island, with its bodies, whether proven and why not, and its
-    totals before and after on the solver's run.
+    velocities: body index -> (v, omega) after, ranges declared.
+    widening: body index -> (lengths, angle) its place and angle widen by.
+    points: in the order solved.
+    islands: one dict per island: its bodies, whether proven and why not, and its totals
+    before and after on the solver's run.
     """
 
     def __init__(self):
@@ -141,18 +144,11 @@ def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
     moving = sorted(
         {k for i, j, _, _ in manifolds for k in (i, j) if not isinstance(bodies[k], StaticBody)}
     )
-    state = {
-        k: [bodies[k].v.nominal(), nominal(bodies[k].omega), inverse_mass(bodies[k]),
-            inverse_inertia(bodies[k])]
-        for k in moving
-    }  # fmt: skip
+    state = _island_state(bodies, moving)
     points, undecided = _points(bodies, manifolds, state, *rule)
     before = _totals(bodies, moving, state)
     pattern = _passes(points, state, iterations)
-    for point in points:
-        point.after = closing_speed(state, point)
-        gap = point.after - point.target
-        point.residual = gap if point.impulse.value > 0.0 else _below(gap)
+    _settle(points, state)
     reasons = ([SEVERAL] if len(points) > 1 else []) + ([] if all(fresh) else [BEGUN_BEFORE])
     reasons += undecided
     proven = not reasons
@@ -177,6 +173,23 @@ def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
             "points": len(points),
         }  # fmt: skip
     )
+
+
+def _island_state(bodies, moving):
+    """body index -> [v, omega, 1/m, 1/I], the nominal values the solve works on."""
+    return {
+        k: [bodies[k].v.nominal(), nominal(bodies[k].omega), inverse_mass(bodies[k]),
+            inverse_inertia(bodies[k])]
+        for k in moving
+    }  # fmt: skip
+
+
+def _settle(points, state):
+    """Each point's closing speed after the passes, and its residual against the target."""
+    for point in points:
+        point.after = closing_speed(state, point)
+        gap = point.after - point.target
+        point.residual = gap if point.impulse.value > 0.0 else _below(gap)
 
 
 def _points(bodies, manifolds, state, within=OURS, bent=""):

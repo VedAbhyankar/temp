@@ -58,7 +58,7 @@ scene.add_body(
     v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.8088", METRE_PER_SECOND)),
     mass=decimal("1", KILOGRAM),
 )
-scene.stop_at_time(decimal("8", SECOND))
+scene.stop_at_time(decimal("6", SECOND))
 ```
 
 ### Sources
