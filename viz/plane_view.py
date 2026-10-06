@@ -117,7 +117,7 @@ class PlaneView(SpaceView):
         self._draw_overlay_legend(painter, ink, scales, self.width())
         self._draw_hint(painter, ink, LABELS + 4)
         self._draw_hovered(painter, ink)
-        if not self._bodies:
+        if not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
                 self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
