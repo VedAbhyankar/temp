@@ -50,7 +50,7 @@ Every formula is the engine's arithmetic on quantities with ranges, so every vel
 
 **Momentum is conserved in an isolated system.** Every force between two bodies comes as an equal and opposite pair (Tier 2's third law), so it changes their two momenta by equal and opposite amounts in every instant, and their sum not at all (A4.3). A collision is such a pair of forces, brief and strong, so it only moves momentum between the two bodies. Four pucks on an air table collide four times and keep their total momentum, (0.2, 0.25) kg m/s, through all of them ([Four pucks on an air table](preset:AIR_TABLE)).
 
-**A force from outside changes the total by its impulse.** Two balls thrown at each other in Earth's field keep their momentum in the collision, and the field takes 7.84 N s of upward momentum from the pair every second, before and after ([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
+**A force from outside changes the total by its impulse.** Two balls thrown at each other on the Earth keep their momentum in the collision, and the Earth's pull takes 7.856 N s of upward momentum from the pair every second, before and after ([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
 
 **Kinetic energy is kept only in an elastic collision.** Momentum alone fixes the outcome of a sticking collision and leaves an elastic one with a free choice, which the kinetic energy then fixes. Real collisions lie between the two, and the share they keep (the coefficient of restitution) is Tier 7's. Tier 3's energy diagnostic sees the loss in a sticking collision: the kinetic energy before and after do not overlap.
 
@@ -147,7 +147,7 @@ Each figure was read from a run of its preset.
 | Glancing pucks, dt = 10 µs | (3.4007, −1.2002) and (4.7978, 3.6006) m/s | (3.4, −1.2) and (4.8, 3.6): the step's contact lag |
 | Row of five balls | four collisions at 0.075, 0.1501, 0.2252, 0.3003 s; the velocity ranges grow from 2.3e-13 to 7.5e-10 m/s | 0.075, 0.15, 0.225, 0.3 s |
 | Air table, four collisions in 2 s | total momentum (0.2, 0.25) kg m/s, range 1.3e-10 | (0.2, 0.25) kg m/s |
-| Balls thrown at each other, dt = 0.1 ms | after, (0 ± 0.0002, −4.636 ± 0.029) and (10 ± 0.0005, −4.636 ± 0.087) m/s | (0, −4.636) and (10, −4.636) m/s |
+| Balls thrown at each other on the Earth, dt = 0.1 ms | at 0.9832 s, after, (0 ± 0.00017, −4.6552 ± 0.029) and (10 ± 0.0005, −4.6552 ± 0.086) m/s; both land at 1.3257 s, the system's momentum (2.000001 ± 0.0002, −6.41493 ± 0.034) kg m/s | (0, −4.6552) and (10, −4.6552) m/s; 1.32559 s; (2, 4 − 7.856 × 1.32559) = (2, −6.414) kg m/s |
 
 The last row's wider ranges come from Euler's declared error on the positions under the field, about 0.5 mm, which leaves the line of centres uncertain by a few thousandths of a radian; the ranges still hold the exact answer.
 

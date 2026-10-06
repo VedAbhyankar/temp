@@ -1452,7 +1452,7 @@ class SandboxWindow(QMainWindow):
         drifts = []
         for run in runs:
             copy = run["scene"]
-            if copy.gravity is None:
+            if copy.gravity is None and copy.planet is None:  # A3.8, A5.27: no field, no potential
                 continue
             for body in copy.objects():
                 if body.mass is None:
