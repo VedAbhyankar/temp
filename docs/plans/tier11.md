@@ -150,6 +150,15 @@ as the model of a solid), gravity at the speed of light (Laplace's 1805 argument
 electromagnetism; each earlier instantaneous model kept as a limit, with its bound in the ratio of a crossing time to
 the time over which the sources move.
 
+## The regime of each scene
+
+A scene shows what it claims only in the regime its numbers put it in. Wherever charges move among one another, each
+sub-tier's plan states the ratio of their Coulomb energy to their kinetic energy and chooses charges, masses and
+distances to match the claim: 11a's trigger to Tier 12 holds 0.528 (Tier 12's plan found the draft's numbers at 53, a
+crowd of charges pressing on the walls, and asked for these); RUTHERFORD's α particles start where the ratio is
+4.55 × 10⁻⁴; two charges whose motion a scene is about are driven, so their push on each other cannot change it.
+The readings flag a preset pushed out of its regime, with the ratio shown.
+
 ## The data
 
 The owner asked for real data, historical above all, verified by search and fetch. The environment blocked every
@@ -186,6 +195,12 @@ Arago's 2 mm disc; Ptolemy's table of refraction; Descartes's 41°47′; N-BK7's
    proven from Heaviside's field; the acceleration's share estimated (11c; the overview's section 7 row to follow).
 10. The glass slab's reflection is set against N-BK7's measured index, 4.2165%, beside the trigger's chosen n = 1.5
     and its 4% (11d).
+11. The charged gas of the trigger to Tier 12 takes 10⁻¹⁹ C per disc, Tier 12's request: the draft's 10⁻¹⁸ C made
+    the Coulomb energy 53 times the kinetic.
+12. The two protons of the trigger's second test leave one place: they are run as members of the magnetic field
+    alone, since two protons at one place would hold an unbounded Coulomb energy.
+13. Coulomb's 1785 trials and Geiger and Marsden's counts carry uncertainties estimated from their scatter about the
+    model, labelled, in place of half a unit of their last printed digit.
 
 ## The order of work
 
@@ -203,254 +218,14 @@ Each sub-tier's plan lists its own questions; these cut across them.
 | Q11.1 | Where a body's charge lives (11a, Q1) | in the electromagnetic field's membership, Tier 5's idiom; the spec's text item 4 above |
 | Q11.2 | One CODATA edition for the whole engine | 2018, Tier 5's, until a single re-opening moves every constant |
 | Q11.3 | An upper limit in DATA.md (11a, Q5) | add it, with "allowed" and "excluded" |
-| Q11.4 | Figures printed without uncertainty (Coulomb, Fizeau, Weber and Kohlrausch, Geiger and Marsden) | historical statements with no verdict where no spread can be defended; √N for counts; DATA.md's `quoted()` where the source's last digit carries meaning, the lesson saying the comparison is optimistic |
+| Q11.4 | Historical figures printed without uncertainty (Coulomb, Fizeau, Weber and Kohlrausch, Geiger and Marsden, Ptolemy, Young, Newton, Brewster) | never `quoted()` alone, which understates the scatter (Tier 12's plan found Boyle's table "disagreeing" with Boyle's law at 7 to 8 σ that way): an uncertainty estimated from the table's scatter about the model, labelled so, the lesson saying it cannot test the model beyond that scatter; √N beside it for counts; a single figure with no repeated readings shown as history with no verdict |
 | Q11.5 | Who reads the unverified sources | an agent with access to Gallica, the Biodiversity Heritage Library, the Royal Society's archive and the APS archive, given the registers' "to read" rows as its brief |
 | Q11.6 | The run-time budget per preset (the overview's D18) | under two minutes by `tools/run_preset.py`; grids in floats with the proven rounding bound (decision D11) |
 
 ---
 
-The sections below are the draft of 11c and 11d as it stood on `wip/plans-tiers-8-13`, kept here until each is
-finished in its own file; the index above describes the finished plans.
-
-## 11c: fields that move
-
-### In one paragraph
-
-A current switched on here pushes a charge 1 m away at once in 11b's world. 11c relaxes A5 for electromagnetism.
-Maxwell's displacement current, forced by charge conservation, completes the four equations; a changing B makes a
-curling E and a changing E makes a curling B, and together they travel at c = 1/√(μ₀ ε₀). The engine holds the field
-two ways, the user's choice at any moment: on a Yee grid, E and B each a state stepped by alternating half-steps of
-Faraday's and Ampère–Maxwell's laws; and as the retarded field of each point charge, computed from the charge's own
-recorded trajectory at the moment its light left. Fields carry energy and momentum, and the momentum the third law
-loses between moving charges is found in the field.
-
-### The trigger
-
-`tests/test_tier11b_wiggle_and_wait.py` (above).
-
-### The physics, and why each law must be so
-
-- **The displacement current is forced by charge conservation.** The divergence of a curl is zero, so Ampère's law,
-  curl B = μ₀ J, demands div J = 0: charge could never pile up anywhere, and a capacitor could never charge. Charge
-  conservation says ∂ρ/∂t + div J = 0, and Gauss says ρ = ε₀ div E; so J + ε₀ ∂E/∂t has zero divergence, and
-  curl B = μ₀ (J + ε₀ ∂E/∂t) is the one law consistent with both (Maxwell, 1865). The capacitor's paradox of 11b is
-  resolved: the gap carries ε₀ ∂E/∂t.
-- **Each field's change makes the other.** Faraday: curl E = −∂B/∂t. Ampère–Maxwell: curl B = μ₀ J + μ₀ ε₀ ∂E/∂t.
-  In empty space, taking the curl of one and putting in the other gives ∂²E/∂t² = (1/μ₀ ε₀) ∇²E: a wave at
-  1/√(μ₀ ε₀) = 299 792 458 m/s, computed from two constants measured on a bench with capacitors and coils (Weber and
-  Kohlrausch measured their ratio in 1856). Light is this wave.
-- **Why the field at a place is the source's past.** Information about the source travels at c, so the field here and
-  now depends on the source where it was when its light left: the retarded time. Liénard and Wiechert's field has two
-  parts: one falling as 1/R², Coulomb's, squashed along the motion for a fast source; and one falling as 1/R, across
-  the line of sight, in proportion to the source's acceleration: radiation.
-- **Why radiation falls as 1/R (J. J. Thomson's kink).** A charge that stops suddenly: outside the sphere light has
-  reached since, the field lines still point to where the charge would be; inside, to where it is. The lines join
-  across a thin shell running outward at c, and the kink in them is a field across the line of sight whose size, from
-  the geometry alone, falls as 1/R. Energy flux E²/μ₀c through a sphere of area 4πR² is then the same at every R: the
-  energy leaves for good. Larmor's power, q² a²/(6π ε₀ c³), follows.
-- **Energy and momentum in the field.** u = ½(ε₀ E² + B²/μ₀) per unit volume; the Poynting vector S = E × B/μ₀ is its
-  flow; Poynting's theorem ∂u/∂t + div S = −J · E balances the field's energy against the work it does on charges.
-  Momentum per unit volume ε₀ E × B: two charges moving at right angles change their mechanical momentum, and the field's
-  changes by the opposite amount (THIRD_LAW_FAILS, the total kept).
-- **In two dimensions a flash never ends.** A 2D grid holds fields constant along z: its charges are lines. The wave
-  equation's response to a flash in two dimensions is nonzero at every time after the front arrives: the light lingers
-  in a fading wake. In three dimensions the front is sharp (FLASH_IN_FLATLAND).
-- **What if.** The displacement current removed: no waves, and a disturbance spreads by diffusion
-  (WITHOUT_DISPLACEMENT_CURRENT). Light slowed to 10 m/s: the delay visible at human scale (SLOW_LIGHT_UNIVERSE).
-
-### The mathematics
-
-- **The Yee grid.** In two axes with E in the plane: E_x at (i + ½, j), E_y at (i, j + ½), B_z at (i + ½, j + ½); E at
-  whole steps and B at half steps. Faraday's half: B_z ← B_z − (dt/ds)(ΔE_y − ΔE_x); Ampère–Maxwell's half:
-  E ← E + c² (dt/ds) curl B − (dt/ε₀) J. On the staggered grid div curl = 0 identically, so with charge-conserving
-  deposition div E − ρ/ε₀ stays at its starting value exactly, in exact arithmetic.
-- **Stability and dispersion.** Courant: c dt ≤ ds/√d in d dimensions. A plane wave e^(i(k·x − ωt)) on the grid obeys
-  (sin(ω dt/2)/(c dt))² = Σ_i (sin(k_i ds/2)/ds)², the scheme's exact phase error, mode by mode and direction by
-  direction. In one dimension at c dt = ds the scheme is exact on its nodes, as Tier 9's string is.
-- **The discrete energy.** In vacuum without sources the Yee scheme keeps W = ½ Σ (ε₀ |Eⁿ|² + B^(n−½) · B^(n+½)/μ₀) ds²
-  exactly, positive for a Courant number below 1 and equivalent to the plain energy within factors set by the Courant
-  number (Taflove and Hagness, ch. 4; the factors derived in the notes).
-- **Charge-conserving deposition** (Villasenor and Buneman, 1992): a charge moving from one place to another within a
-  step deposits the current whose divergence is exactly minus the change of the grid's charge density.
-- **The retarded time.** g(t_r) = c(t − t_r) − |x − r(t_r)| decreases strictly for |v| < c, so the root is unique and
-  bisection on a bracket of recorded steps finds it; between two steps the trajectory is the integrator's own polynomial
-  (Verlet's quadratic), so the root is that of the run's own path.
-- **Liénard–Wiechert.** E = (q/4π ε₀)[(n − β)(1 − β²)/(κ³ R²) + n × ((n − β) × β̇)/(c κ³ R)] at the retarded time,
-  κ = 1 − n · β, B = n × E/c.
-- **The Galilean test** (13b's trigger): E′ = E + v × B, B′ = B, x′ = x − vt; the Ampère–Maxwell residual of a
-  transformed plane wave, (c² − (c − v)²) ∂B′/∂x′.
-
-### Numerical methods and their declared error
-
-| What | Method | Error declared |
-|---|---|---|
-| The 1D grid at c dt = ds | Yee | exact on the nodes; rounding alone |
-| The 2D grid's truncation | Yee | estimated: a run at half the cell and half the step, the gap times 4/3 (second order); beside it, the dispersion relation's exact phase error for the dominant wavenumber, read in the panel |
-| The grid's rounding | floats in lists, one radius for the whole grid | proven: each step's rounding bounded from the largest field values, summed without growth by the discrete energy (A11.29) |
-| Gauss's law | the staggered identity and charge-conserving deposition | proven up to rounding; the residual div E − ρ/ε₀ read and drawn |
-| The absorbing boundary | a perfectly matched layer (Berenger, 1994) | measured: a test pulse's reflected energy, declared as the boundary's reflection |
-| Retarded fields | Liénard–Wiechert on the recorded trajectory | proven for the run's own path; the path's range is the integrator's |
-| Charges under retarded forces | Verlet with history | estimated by the half-step shadow |
-| Charges on the grid | Boris, fields interpolated with the deposition's weights (no force on a charge from its own field at rest) | estimated; the grid's self-force on a moving charge measured |
-
-### Engine additions
-
-`engine/tier11c_fields_that_move/`: `yee_line.py` (`YeeLine(cells, length, boundary)`, sheets of charge and current);
-`yee_plane.py` (`YeePlane(nx, ny, cell, polarization, boundary)`: `half_step_faraday(dt)`,
-`half_step_ampere(dt, current)`, `paint(component, centre, width, amplitude)`, `probe(at)`, `energy()`,
-`momentum()`, `poynting()`, `gauss_residual()`); `absorbing.py` (`MatchedLayer(thickness, grading)`); `deposition.py`
-(`deposit(charge, before, after, grid)`, `interpolate(grid, at)`); `rounding.py` (`GridRounding`); `retarded.py`
-(`Trajectory`, `retarded_time`, `lienard_wiechert`, `RetardedField(Field)`); `radiation.py` (`larmor_power`,
-`dipole_pattern`); `galilean.py` (`galilean_fields`, `ampere_maxwell_residual`); `assumptions.py`.
-
-**Excluded:** three-axis grids beyond tests (a 100³ grid has 25 times the cells of a 200² one and twice the components, about a second a step in floats);
-matter (11d); radiation reaction (A11.37, with its bound); dispersive media; relativistic charges (13b; 11c flags a
-charge past the Newtonian bound, main file section 7).
-
-### Re-openings
-
-| Earlier tier | What | Commit |
-|---|---|---|
-| 5 | A5.1 reworded: instantaneous action is gravitation's assumption | `tier5: instantaneous action is gravitation's assumption` |
-| 4 | A4.3 reworded: an isolated system's momentum includes its field's | `tier4: an isolated system's momentum includes its field's` |
-| 3 | A3.5: the energy account includes the field's; the ledger gains "radiated" | `tier3: the energy account includes the field's` |
-
-### Older models kept as limits
-
-- **Coulomb's and Biot–Savart's instantaneous fields** (11a, 11b) against the retarded field: the source has moved at
-  most v_max r/(c − v_max) since the field now arriving left it, so the instantaneous field's error is bounded by the
-  field's change over that displacement plus the radiation term k q a_max/(c² r). In WIGGLE_AND_WAIT the instantaneous
-  formulation's declared range grows past the field itself beyond r ≈ λ/2π, where the radiation term dominates: the
-  instantaneous model fails, shown as a range wider than the value.
-- **The quasi-static ring** (11b) is the instantaneous model; its ratio size/(c T) is the same bound's leading term.
-
-### Assumptions to register
-
-- **A11.25** Maxwell's equations are stepped on a Yee grid: E and B are states, alternating half-steps of Faraday's and
-  Ampère–Maxwell's laws.
-- **A11.26** The Courant number is surely at most 1/√d; a larger step is refused.
-- **A11.27** In one dimension at c dt = ds the grid is exact on its nodes.
-- **A11.28** The grid's truncation is estimated from a run at half the cell and half the step; the dispersion
-  relation's phase error per mode is exact and read.
-- **A11.29** The grid holds floats; its rounding is bounded each step from its largest values and summed without
-  growth, the discrete energy being kept.
-- **A11.30** Current is deposited so that charge is conserved on the grid; Gauss's law then holds to rounding.
-- **A11.31** The absorbing boundary's reflection is measured and declared.
-- **A11.32** A grid in two axes holds fields constant along z: its charges and currents are lines across the plane.
-- **A11.33** A retarded field is Liénard–Wiechert's, from the charge's recorded trajectory at its retarded time,
-  bracketed and found by bisection.
-- **A11.34** Electromagnetic influence travels at c: A5 is relaxed for electromagnetism; gravitation keeps A5.1.
-- **A11.35** Fields carry energy, u = ½(ε₀ E² + B²/μ₀), flowing as S = E × B/μ₀, and momentum ε₀ E × B.
-- **A11.36** Momentum and energy are promised counting the field's.
-- **A11.37** No radiation reaction: a charge's own field does not act on it; the energy it radiates is shown as radiated
-  and not taken from it, the fraction lost per radian of its motion bounded by τ₀ ω, τ₀ = 2kq²/(3mc³) (6.26 × 10⁻²⁴ s
-  for an electron).
-- **A11.38** Charges are slow: the Newtonian bound of section 7 is declared, and a charge past the scene's tolerance is
-  flagged.
-- **A11.39** (simulation) The electromagnetic field's formulation, instantaneous, retarded or grid, is chosen at any
-  moment, each change a new stretch for the laws.
-- **A11.40** (simulation) A painted disturbance keeps Gauss's law: any B_z, and E only as a swirl with no divergence.
-- **A11.41** (simulation) A "what if" speed of light, set by changing μ₀ ε₀, is flagged in every reading.
-
-### The Scene, the sandbox's controls and views
-
-| Scene call | Sandbox control |
-|---|---|
-| `set_field_formulation("electromagnetic", "instantaneous" or "retarded" or "grid")` | EM field panel: three buttons |
-| `add_field_grid(name, bounds, cells, polarization, boundary, courant)` | EM field panel: the grid's size, cell, polarization ("E in the plane", "E across the plane"), boundary |
-| `paint_field(name, component, centre, width, amplitude)` | B brush; E swirl brush |
-| `add_probe(name, at)` | Probe tool: a click; a graph of E and B at that place against time |
-| `add_source(name, kind, at, amplitude, angular_frequency, phase=0)` | Source tool: a dipole, a pulse, a switched current |
-| `set_displacement_current(on)`, `set_faraday(on)` | What if group |
-| `step_half(law)` | Lesson mode: "Faraday: B from the curl of E", "Ampère–Maxwell: E from the curl of B", the curl about to be applied drawn as its own layer |
-| `set_speed_of_light(c)` | What if group, flagged |
-| `set_gauge("coulomb" or "lorenz")` | the potential layers' gauge |
-
-Views: the layers E, B, φ, A, the energy density, the Poynting vector, ρ, J and the Gauss residual, each toggled;
-split view (E beside B on one clock); field lines; probes' graphs; the energy ledger with the field's energy and the
-radiated energy; the momentum ledger with the field's momentum.
-
-### Presets
-
-Acceptance (proposed):
-
-| Key | What it shows |
-|---|---|
-| WIGGLE_AND_WAIT | the trigger made to pass, in three formulations side by side: instantaneous (the far charge stirs at once), retarded and grid (it stirs at 3.33564 ns) |
-| SHEETS_IN_ONE_DIMENSION | a sheet shaken in its plane; the field −K(t − |x|/c)/(2 ε₀ c) reaches a sheet 1 m away at 3.33564 ns, exactly, the grid at Courant 1 |
-| DIPOLE_ANTENNA | the radiation pattern, strongest across the dipole and zero along it; power against Larmor's |
-| PAINT_B_WATCH_E | the lesson mode: a bump of B_z, a ring of E around it after one Ampère–Maxwell half-step, then a ring of B, spreading at c |
-
-Wacky:
-
-| Key | What it shows, and why it is vivid |
-|---|---|
-| FLASH_IN_FLATLAND | a flash on the 2D grid leaves a glowing wake behind its front; the same flash between sheets in one dimension, and from a point charge in the retarded formulation, leaves none |
-| KINKED_FIELD_LINES | a charge driven along a given path at 0.3 c and stopped in 1 ns: Thomson's kink runs out at c, field lines bent across it |
-| CHOCOLATE_IN_A_MICROWAVE | a cavity driven at 2.45 GHz: its standing wave's hot spots 6.12 cm apart; c = 2 × 6.12 cm × 2.45 GHz = 3.0 × 10⁸ m/s, measured as with a chocolate bar in a microwave oven |
-| WITHOUT_DISPLACEMENT_CURRENT | a "what if": the ε₀ ∂E/∂t term removed. The same bump of B spreads by diffusion, slower and slower, and nothing travels |
-| SLOW_LIGHT_UNIVERSE | a "what if": c = 10 m/s. A charge dragged by the mouse sends ripples that visibly crawl; a charge 5 m away answers half a second late |
-| THIRD_LAW_FAILS_AND_THE_FIELD_PAYS | two charges crossing at right angles on the grid: the mechanical momentum changes, the field's changes by the opposite amount, the total kept within its range |
-| PHASED_ARRAY | four dipoles a half wavelength apart; a phase delay between them steers the beam; change the delay and the beam swings |
-| WHY_THE_SKY_IS_BLUE | dipoles driven at two frequencies with equal amplitudes: the higher radiates ω⁴ times more, 5.86 times for blue (450 nm) against red (700 nm) |
-
-### The lesson
-
-- **The story.** Switch on a current here; when does a charge over there feel it? 11b said at once.
-- **Why.** The displacement current from charge conservation; each field's change making the other; c from two bench
-  constants; the retarded time; Thomson's kink; the field's energy and momentum; Flatland's wake.
-- **What if.** The displacement current removed; light at 10 m/s.
-- **The numbers.** 3.33564 ns; 6.12 cm; Larmor's power; ω⁴.
-- **Guide page.** `docs/guide/pages/tier11c_fields_that_move.html`, "Two curls that make a wave": the Yee cell; a
-  half-step at a time on a 5 × 5 grid with every number shown; the dispersion relation's curve against direction;
-  why div curl = 0 on the staggered grid.
-- **Literature.** MIT 8.02 Spring 2002 (Lewin): Lecture 18 (displacement current), 22 (Maxwell's equations), 27
-  (electromagnetic waves, the speed of light), 28 (Poynting vector, oscillating charges, radiation). MIT 8.03 Fall 2004
-  (Lewin): Lecture 13 (electromagnetic waves, Maxwell's equations), 14 (accelerated charges, Poynting vector, Rayleigh
-  scattering), 16 (standing electromagnetic waves, radiation pressure), 17 (wave guides, resonance cavities). Susskind,
-  *Special Relativity and Classical Field Theory* (2012), Lecture 8 (Maxwell's equations), 9 (the Lagrangian for
-  Maxwell's equations), 10 (mechanical, canonical and Noether momentum). Feynman, *Lectures*, Vol. II, ch. 18 (§18-4,
-  a travelling field), 21 (solutions of Maxwell's equations with currents and charges), 26-2 and 27 (field energy and
-  momentum); Vol. I, ch. 28. Griffiths, ch. 7.3, 8, 10, 11. J. C. Maxwell, "A Dynamical Theory of the Electromagnetic
-  Field", Phil. Trans. 155, 459 (1865). K. S. Yee, IEEE Trans. Antennas Propag. 14, 302 (1966). A. Taflove and S. C.
-  Hagness, *Computational Electrodynamics*, 3rd ed. (2005), ch. 3, 4, 7. J.-P. Berenger, J. Comput. Phys. 114, 185
-  (1994). J. Villasenor and O. Buneman, Comput. Phys. Commun. 69, 306 (1992). J. J. Thomson, *Electricity and Matter*
-  (1904), ch. 3.
-
-### Commits, in order
-
-1. `tier5: instantaneous action is gravitation's assumption` (re-opening).
-2. `tier11c: the field on a line, stepped by Faraday and Ampère–Maxwell` — the trigger passes for sheets, exactly.
-3. `tier11c: the grid's rounding, bounded by its discrete energy`.
-4. `tier11c: the field on a plane, its truncation estimated, its dispersion read`.
-5. `tier11c: an absorbing boundary`.
-6. `tier11c: charges on the grid, current deposited to keep Gauss's law`.
-7. `tier11c: retarded fields from a recorded trajectory` — the trigger passes for point charges.
-8. `tier11c: field energy, momentum and the Poynting vector`; `tier4: …`, `tier3: …` (re-openings).
-9. `tier11c: the Galilean test of Maxwell's equations` (13b's second trigger, a strict xfail).
-10. The engine's assumptions; Scene; sandbox (layers, brushes, probes, lesson mode); presets; notes, walkthrough,
-    guide page.
-11. `tier11c: a glass slab the grid cannot hold` (11d's trigger), a strict xfail.
-
-### Risks, and questions for the owner
-
-- **Speed.** 22.8 ms a step for a 200 × 200 grid in floats on this machine; with half-cell checking runs, four times
-  that. Question 1: accept floats with a proven global rounding bound (decision D11).
-- **Two pictures of a charge.** On the grid a charge is a line; in the retarded formulation a point. Question 2: keep
-  both, each labelled (the plan's choice)?
-- **Self-force and numerical Cherenkov radiation** on the grid for fast charges are known artefacts of particle-in-cell
-  methods. Question 3: flag charges faster than 0.3 c on the grid?
-- **Radiation reaction** (decision D13).
-
-### The triggers to leave
-
-- `tests/test_tier11c_glass_slab.py::test_a_plane_wave_meets_glass_and_four_percent_reflects`: a plane wave at normal
-  incidence on a slab of refractive index 1.5; (n − 1)²/(n + 1)² = 0.04 of its energy should reflect.
-  `grid.set_permittivity(region, 2.25)` raises `AttributeError`.
-- `tests/test_tier11c_maxwell_under_galileo.py` (13b's second trigger): the Ampère–Maxwell residual of the
-  Galilean-transformed wave, 0.75 c² ∂B′/∂x′ at 0.5 c, where the test asserts zero.
-
----
+The section below is the draft of 11d as it stood on `wip/plans-tiers-8-13`, kept here until it is finished in its
+own file; the index above describes the finished plans.
 
 ## 11d: optics, as the behaviour of the field in matter
 
