@@ -175,4 +175,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.18 | 7 | simulation | The laws contacts keep | - |
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
-| A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
