@@ -6,12 +6,13 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.engines import ENGINES
 from simulation.datasets.ising import ISING
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
 
-DATASETS = (GRAVITATION, PENDULUMS, CHAOS, DESCENTS, PARTICLES, RELATIVITY, ISING)
+DATASETS = (GRAVITATION, PENDULUMS, CHAOS, DESCENTS, PARTICLES, RELATIVITY, ISING, ENGINES)
 
 
 def find(key):

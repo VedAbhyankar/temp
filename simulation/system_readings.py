@@ -7,9 +7,11 @@ since a lattice's exact energy is the same at every frame of a stretch.
 """
 
 import functools
+import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier12_thermodynamics import ising_exact, montecarlo
+from engine.tier12_thermodynamics import cycles, ising_exact, montecarlo
+from engine.tier12_thermodynamics.units import BOLTZMANN
 from simulation import data
 
 RUN = data.Source("this run", where="the scene's own record")
@@ -226,4 +228,128 @@ def _spin_lines(scene, name):
     return lines
 
 
-REPORTERS = {"spin lattice": _spin_lines}
+# --- heat engines -----------------------------------------------------------------------
+
+
+def heat_engine(scene, name, most=2000):
+    """An engine now: its settings, each finished turn's books, the mean efficiency with its
+    standard error beside the quasi-static cycle's and Carnot's bound, the first law's books,
+    and the P-V path of the run beside the calculator's (A12.75, A12.76)."""
+    system = scene.system(name)
+    gas, ideal, k = system.gas, system.ideal, BOLTZMANN.value
+    change, books, bound = gas.books(system.start_energy)
+    step = max(1, len(system.record["time"]) // most)
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "cycle": system.cycle,
+        "molecules": system.count,
+        "axes": system.axes,
+        "hot": system.hot.value,
+        "cold": system.cold.value,
+        "piston speed": system.piston_speed.value,
+        "thermal speed": math.sqrt(k * system.cold.value / system.mass),
+        "seed": system.seed,
+        "turn time": system.turn_time,
+        "turns": system.turns,
+        "leg": ideal.legs[system.leg].kind,
+        "length now": gas.length,
+        "temperature now": gas.temperature(k),
+        "temperature across now": gas.temperature_across(k),
+        "first law": {"energy change": change, "heat less work": books, "bound": bound},
+        "finished": [dict(turn) for turn in system.finished],
+        "quasi-static efficiency": (ideal.efficiency().value, ideal.efficiency().radius),
+        "carnot": cycles.carnot_efficiency(system.hot, system.cold).value,
+        "ideal path": ideal.path(32),
+        "path": list(zip(system.record["length"][::step], system.record["force"][::step])),
+        "velocities": velocity_histogram(gas.v, system.mass, gas.temperature(k), k),
+        "average": None,
+        "predictions": [],
+    }
+    efficiencies = [t["efficiency"] for t in system.finished if t["efficiency"] is not None]
+    if len(efficiencies) < 2 or len(efficiencies) < len(system.finished):
+        return row
+    mean = montecarlo.mean(efficiencies)
+    error = math.sqrt(montecarlo.variance(efficiencies, mean) / len(efficiencies))
+    found = montecarlo.Estimate(mean, error, 0.5, len(efficiencies))  # A12.76: turn by turn
+    row["average"] = (mean, error)
+    where = f"seed {system.seed}, turns 1 to {system.turns}"
+    rows = [
+        (f"the quasi-static {ideal.name} cycle", ideal.efficiency()),
+        ("Carnot's bound, 1 - T_c/T_h", cycles.carnot_efficiency(system.hot, system.cold)),
+    ]
+    for theory, prediction in rows:
+        row["predictions"].append(verdict_row(theory, prediction, found, "efficiency", where))
+    return row
+
+
+def _engine_lines(scene, name):
+    row = heat_engine(scene, name)
+    law = row["first law"]
+    lines = [
+        f"  {name}: {row['cycle']}, {row['molecules']} molecules in {row['axes']} axis(es), "
+        f"baths {row['hot']:g} K and {row['cold']:g} K, piston {row['piston speed']:g} m/s "
+        f"({row['piston speed'] / row['thermal speed']:.3g} of sqrt(kT_c/m)), seed {row['seed']}; "
+        f"turn {row['turn time']:.6g} s, {row['turns']} turns; L = {row['length now']:.6g} m, "
+        f"T = {row['temperature now']:.6g} K"
+        + (f", T across = {row['temperature across now']:.6g} K"
+           if row["temperature across now"] is not None else ""),  # fmt: skip
+        f"    first law: dU = {law['energy change']:.10g} J, Q - W = {law['heat less work']:.10g} J,"
+        f" rounding bound {law['bound']:.2g} J",
+    ]
+    for i, turn in enumerate(row["finished"], 1):
+        eta = "none" if turn["efficiency"] is None else f"{turn['efficiency']:.4f}"
+        lines.append(
+            f"    turn {i}: W = {turn['work']:.6g} J, Q_hot = {turn['hot']:.6g} J, "
+            f"Q_cold = {turn['cold']:.6g} J, efficiency {eta}"
+        )
+    value, radius = row["quasi-static efficiency"]
+    lines.append(
+        f"    quasi-static efficiency {value:.6g} ± {radius:.1g}; Carnot {row['carnot']:.6g}"
+    )
+    if row["finished"]:
+        turns = row["finished"]
+        power = sum(turn["work"] for turn in turns) / (len(turns) * row["turn time"])
+        lines.append(f"    mean power {power:.4g} W over {len(turns)} turns")
+    if row["average"] is not None:
+        lines.append(f"    mean efficiency {row['average'][0]:.5g} ± {row['average'][1]:.2g}")
+    for p in row["predictions"]:
+        lines.append(
+            f"    {p['theory']}: {p['prediction']:.6g} against {p['measured']:.5g} ± "
+            f"{p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
+        )
+    return lines
+
+
+REPORTERS = {"spin lattice": _spin_lines, "heat engine": _engine_lines}
+
+
+def velocity_histogram(velocities, mass, temperature, boltzmann, bins=24):
+    """The velocities along one axis in `bins` equal bins over four spreads either side,
+    beside the count Maxwell and Boltzmann's distribution at `temperature` expects in each:
+    N (Phi(b) - Phi(a)), Phi the normal cumulative of spread sqrt(kT/m)."""
+    spread = math.sqrt(boltzmann * temperature / mass)
+    edges = [spread * (-4.0 + 8.0 * k / bins) for k in range(bins + 1)]
+    counts = [0] * bins
+    for v in velocities:
+        k = math.floor((v - edges[0]) / (edges[1] - edges[0]))
+        if 0 <= k < bins:
+            counts[k] += 1
+
+    def share(x):
+        return 0.5 * (1.0 + math.erf(x / (spread * math.sqrt(2.0))))
+
+    expected = [len(velocities) * (share(b) - share(a)) for a, b in zip(edges, edges[1:])]
+    return {"edges": edges, "counts": counts, "expected": expected}
+
+
+def view_rows(scene):
+    """Every system's reading for the sandbox's view: a heat engine's, or a lattice's with
+    its spins as rows of a plane."""
+    rows = []
+    for system in scene.systems():
+        if system.kind == "heat engine":
+            rows.append(heat_engine(scene, system.name))
+        elif system.kind == "spin lattice":
+            rows.append(dict(spin_lattice(scene, system.name), grid=system.grid()))
+    return rows

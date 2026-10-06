@@ -306,7 +306,7 @@ class HardDiscGas:
         return moment, moment, True, moment, moment
 
     def _edge_time(self, disc):
-        """(moment, axis and direction) when the disc's centre leaves its cell; never: inf."""
+        """(moment, axis and direction) when the disc's centre leaves its cell; inf if it stays."""
         t = max(self.now, BINARY64.number(disc.t))
         x = disc.nominal_place(t)
         v = BINARY64.vector(disc.v)

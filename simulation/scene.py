@@ -95,6 +95,7 @@ from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from simulation import contacts as touching
 from simulation import interactions
+from simulation.engines import EnginesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
 
@@ -490,7 +491,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene(SystemsMixin, SpinsMixin):
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):

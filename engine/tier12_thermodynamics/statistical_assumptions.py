@@ -12,6 +12,9 @@ _MC = f"{_PKG}.montecarlo"
 _ISING = f"{_PKG}.ising"
 _EXACT = f"{_PKG}.ising_exact"
 _TESTS = "tests/test_tier12_ising.py::"
+_CYCLES = f"{_PKG}.cycles"
+_PISTON = f"{_PKG}.piston"
+_CYCLE_TESTS = "tests/test_tier12_cycles.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -108,6 +111,68 @@ ASSUMPTIONS = (
             f"{_TESTS}test_kaufmans_torus_equals_every_state_counted",
             f"{_TESTS}test_onsager_and_yang_hold_their_exact_values",
             f"{_TESTS}test_the_ring_and_the_mean_field_hold_their_exact_values",
+        ],
+    ),
+    Assumption(
+        "A12.71",
+        "Quasi-static processes of an ideal gas",
+        "A leg passes through equilibrium states of an ideal gas: P V = N k T and U = (f/2) N k T, "
+        "f the quadratic terms of a molecule, 1 or more. Its work is the integral of P dV, its "
+        "heat follows from the first law, dQ = dU + P dV, and its entropy change is the integral "
+        "of dQ/T. Every temperature is absolute and lies above zero. Logarithms and powers carry "
+        "proven ranges (A12.61).",
+        [
+            f"{_CYCLES}._checked",
+            f"{_CYCLES}.isothermal",
+            f"{_CYCLES}.adiabatic",
+            f"{_CYCLES}.isochoric",
+            f"{_CYCLES}.isobaric",
+        ],
+        [
+            f"{_CYCLE_TESTS}test_every_cycle_closes_and_its_efficiency_equals_its_closed_form",
+            f"{_CYCLE_TESTS}test_the_area_inside_each_cycle_is_its_net_work",
+        ],
+    ),
+    Assumption(
+        "A12.72",
+        "A cycle and its efficiency",
+        "A cycle's legs end where they began, within the ranges of its temperature and size. "
+        "The heat taken in is the sum of the legs' positive heats; a leg whose heat may have "
+        "either sign is refused. Heat lent to a regenerator and taken back within the turn is "
+        "counted neither in nor out. The efficiency is the net work over the heat taken in. "
+        "Otto's heating at the smallest volume must heat: a compression that alone passes T_3 "
+        "is refused.",
+        [f"{_CYCLES}.Cycle.__init__", f"{_CYCLES}.Cycle.heat_in", f"{_CYCLES}.Cycle.heat_out",
+         f"{_CYCLES}.Cycle.efficiency", f"{_CYCLES}.otto", f"{_CYCLES}.stirling"],  # fmt: skip
+        [
+            f"{_CYCLE_TESTS}test_every_cycle_closes_and_its_efficiency_equals_its_closed_form",
+            f"{_CYCLE_TESTS}test_a_cycle_that_does_not_close_or_a_heating_that_cools_is_refused",
+        ],
+    ),
+    Assumption(
+        "A12.73",
+        "Molecules, a moving piston and a bath",
+        "A molecule rebounds from the piston as from a mirror moving at the piston's steady "
+        "speed, v' = 2u - v, and gives it the impulse m (v - v'). At the end wall it rebounds, "
+        "or, if the wall is a bath, leaves with a velocity drawn at the bath's temperature "
+        "(A12.17). Each rebound's change of kinetic energy is booked as work or heat, so "
+        "dU = Q - W rebound by rebound; in binary64 the books balance within a stated bound of "
+        "four units of rounding on each energy booked. The piston never reaches the end wall.",
+        [f"{_PISTON}.PistonGas.advance", f"{_PISTON}.PistonGas._molecule",
+         f"{_PISTON}.PistonGas.books"],  # fmt: skip
+        [f"{_CYCLE_TESTS}test_the_piston_gas_keeps_the_first_law_rebound_by_rebound"],
+    ),
+    Assumption(
+        "A12.74",
+        "A gas of one axis is ideal; across it, molecules that never meet",
+        "Along one axis two equal point molecules that meet exchange velocities, so the gas "
+        "with collisions is the gas without, labels aside: the ideal gas with f = 1 and "
+        "gamma = 3. In 2 or 3 axes the molecules carry motion across the axis that only the "
+        "bath changes: a gas whose molecules never meet, a bent universe.",
+        [f"{_PISTON}.PistonGas.__init__"],
+        [
+            f"{_CYCLE_TESTS}test_a_slow_stroke_keeps_t_l_squared_in_one_axis",
+            f"{_CYCLE_TESTS}test_molecules_that_never_meet_are_heated_along_the_axis_alone",
         ],
     ),
 )

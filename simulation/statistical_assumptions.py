@@ -9,6 +9,8 @@ _SYSTEMS = "simulation.systems.SystemsMixin"
 _SPINS = "simulation.spins"
 _READ = "simulation.system_readings"
 _TESTS = "tests/test_tier12_ising.py::"
+_ENGINES = "simulation.engines"
+_CYCLE_TESTS = "tests/test_tier12_cycles.py::"
 
 TIER12_STATISTICAL_ASSUMPTIONS = (
     Assumption(
@@ -76,5 +78,27 @@ TIER12_STATISTICAL_ASSUMPTIONS = (
         "agrees within 3 standard errors, disagrees beyond 5.",
         [f"{_READ}.statistic", f"{_READ}.verdict_row"],
         [f"{_TESTS}test_a_lattices_reading_sets_each_average_beside_its_exact_prediction"],
+    ),
+    Assumption(
+        "A12.75",
+        "A heat engine on the scene's clock",
+        "A heat engine holds 1 to 20 000 molecules in a cylinder of fixed cross-section, so its "
+        "length stands for its volume and the force on its piston for its pressure. Its cycle "
+        "is Carnot's, Stirling's or Otto's between a hot bath above a cold one, cut into legs "
+        "of the quasi-static cycle: a stroke at the piston's steady speed, or a stay of 40 "
+        "crossings at fixed volume. An isotherm's or a heating's end wall is the bath at that "
+        "temperature; an adiabat's is insulating. The legs repeat turn after turn.",
+        [f"{_ENGINES}.EnginesMixin.add_heat_engine", f"{_ENGINES}.HeatEngineSystem._legs"],
+        [f"{_CYCLE_TESTS}test_an_engine_on_the_scenes_clock_repeats_its_run_from_its_seed"],
+    ),
+    Assumption(
+        "A12.76",
+        "An engine's efficiency is a statistic of its turns",
+        "Each finished turn gives its work, the net heat from each bath and its efficiency, "
+        "the work over the hot bath's heat. The turns are read as independent samples: the "
+        "mean efficiency's standard error is the turns' spread over the square root of their "
+        "count. It is set beside the quasi-static cycle and Carnot's bound (A12.70).",
+        [f"{_READ}.heat_engine"],
+        [f"{_CYCLE_TESTS}test_a_carnot_engine_of_molecules_agrees_with_its_quasi_static_cycle"],
     ),
 )

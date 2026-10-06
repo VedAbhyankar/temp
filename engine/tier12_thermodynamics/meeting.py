@@ -36,7 +36,7 @@ def discs_meet(dx, dv, sigma, arithmetic):
 
 
 def _nominal_moment(dx, dv, sigma, arithmetic):
-    """The nominal moment an undecided pair meets, or comes closest; never below zero."""
+    """The nominal moment an undecided pair meets, or comes closest, at zero or later."""
     value = arithmetic.value
     b = value(dx.dot(dv))
     speed2 = value(dv.dot(dv))

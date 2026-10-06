@@ -111,6 +111,14 @@ def main(argv=None):
         if arguments.every and steps % arguments.every == 0:
             report(scene, f"step {steps}")
     report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
+    for row in readings.evidence(scene, presets.find_preset(arguments.key)):
+        sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
+        apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
+        print(
+            f"  evidence: {row['theory']}: {row['prediction']['value']:.6g} against "
+            f"{row['label']} {row['measured']['value']:.6g} ± {sigma} ({row['basis']}): "
+            f"{apart}{row['verdict']}"
+        )
     return 0
 
 

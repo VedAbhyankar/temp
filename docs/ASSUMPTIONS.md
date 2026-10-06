@@ -185,3 +185,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.68 | 12 | simulation | A change starts a new stretch | - |
 | A12.69 | 12 | simulation | A sweep stands for a stretch of time | - |
 | A12.70 | 12 | simulation | Readings say proven or statistical | - |
+| A12.71 | 12 | engine | Quasi-static processes of an ideal gas | - |
+| A12.72 | 12 | engine | A cycle and its efficiency | - |
+| A12.73 | 12 | engine | Molecules, a moving piston and a bath | - |
+| A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
+| A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
+| A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
