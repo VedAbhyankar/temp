@@ -208,9 +208,10 @@ for Tiers 8-13b are on `wip/plans-tiers-8-13`, one file per tier, being finished
   relativistic correction; a classical and a quantum packet), each prediction a band drawn over the measured data
   with its error bars: the trigger to the next tier seen as the moment a band leaves the data.
 - *Real orbits under simulated ones.* JPL Horizons ephemerides saved as datasets and drawn beneath a run.
-- *Speed.* The suite takes 34 minutes. Python 3.13's `math.fma` gives an exact product error in one call, where
-  Dekker's TwoProduct takes 17 operations: a faster `Quantity.__mul__`, with Dekker kept for 3.11 and 3.12. Profile
-  the presets the suite runs longest.
+- *Speed.* The suite takes 34 minutes. A profile of SPINNING_BATON (3.7 s) puts the time in `Quantity.__mul__`'s
+  bookkeeping and in making results (`_make`, `_set`'s three `object.__setattr__` calls, `isinstance` checks), with
+  Dekker's TwoProduct at 0.09 s: `math.fma` would gain under 3 %, setting the slots through their descriptors and a
+  leaner `_make` more. A Tier 0 re-opening, after the readability branch merges.
 - *A scene fuzzer.* Random scenes built from the Scene's public calls, run, and checked for the invariants (ranges
   that agree with the calculator, laws the environment promises): the differential tests that found the 10²³
   rounding, extended to the whole simulation.
