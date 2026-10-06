@@ -12,11 +12,11 @@ An air track seen from above, stepped every 0.1 ms, with bodies that collide ela
 
 ### Look
 
-*t = 0.1001.* The collision, one step after the first touch at 0.1 s: velocities (3, 0) and (−1, 0) m/s before, (−1, 0) and (3, 0) m/s after. Momentum 2 kg m/s and kinetic energy 5 J, both kept.
+At t = 0.1001 s, the collision, one step after the first touch at 0.1 s: velocities (3, 0) and (−1, 0) m/s before, (−1, 0) and (3, 0) m/s after. Momentum 2 kg m/s and kinetic energy 5 J, both kept.
 
-*t = 0.4005.* The left glider is back at x = 0: validated against the calculator's moment for the motion that began at the collision.
+At t = 0.4005 s, the left glider is back at x = 0: validated against the calculator's moment for the motion that began at the collision.
 
-*t = 0.5.* The left glider is at −0.0996 m moving at −1 m/s, the right one at 1.5996 m at 3 m/s. The momentum is still 2 kg m/s.
+At t = 0.5 s, the left glider is at −0.0996 m moving at −1 m/s, the right one at 1.5996 m at 3 m/s. The momentum is still 2 kg m/s.
 
 ### What it shows
 

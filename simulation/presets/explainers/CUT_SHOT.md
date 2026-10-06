@@ -12,9 +12,9 @@ A table seen from above, stepped every 10 µs, collisions elastic. The Cue ball 
 
 ### Look
 
-*t = 0.05.* The collision: (2, 0) and (0, 0) m/s before; (0.72, −0.96) and (1.28, 0.96) m/s after. Momentum and kinetic energy kept.
+At t = 0.05 s, the collision: (2, 0) and (0, 0) m/s before; (0.72, −0.96) and (1.28, 0.96) m/s after. Momentum and kinetic energy kept.
 
-*t = 0.15.* The cue ball at (0.172, −0.096) m and the object ball at (0.2736, 0.1302) m: their paths since the collision make a right angle at the point of contact.
+At t = 0.15 s, the cue ball at (0.172, −0.096) m and the object ball at (0.2736, 0.1302) m: their paths since the collision make a right angle at the point of contact.
 
 ### What it shows
 

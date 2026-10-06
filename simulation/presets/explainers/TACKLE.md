@@ -8,13 +8,13 @@ The total momentum is 100 × 3 + 75 × (−4) = 300 − 300 = 0. Stuck together 
 
 ### In the scene
 
-A field seen from above, stepped every 0.1 ms, *Collide and stick*. The Runner, 100 kg, at (0, 0) m at (3, 0) m/s; the Tackler, 75 kg, at (2.7, 0) m at (−4, 0) m/s. The scene stops at 0.6 s.
+A field seen from above, stepped every 0.1 ms, "Collide and stick". The Runner, 100 kg, at (0, 0) m at (3, 0) m/s; the Tackler, 75 kg, at (2.7, 0) m at (−4, 0) m/s. The scene stops at 0.6 s.
 
 ### Look
 
-*t = 0.3001.* The collision: stick, (3, 0) and (−4, 0) m/s before, (0, 0) m/s each after. Momentum 0 before and after, kept; kinetic energy 1050 J before, 0 after, lost.
+At t = 0.3001 s, the collision: stick, (3, 0) and (−4, 0) m/s before, (0, 0) m/s each after. Momentum 0 before and after, kept; kinetic energy 1050 J before, 0 after, lost.
 
-*t = 0.6.* Both stand where they met, at 0.9003 m and 1.4996 m.
+At t = 0.6 s, both stand where they met, at 0.9003 m and 1.4996 m.
 
 ### What it shows
 

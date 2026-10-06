@@ -12,13 +12,13 @@ Three balls start at rest, each with a = −9.8 m/s², and are stepped every 1 m
 
 ### Look
 
-*t = 0.* The three balls hang at 4.9 m, 19.6 m and 44.1 m.
+At t = 0 s, the three balls hang at 4.9 m, 19.6 m and 44.1 m.
 
-*t = 1.* The lowest ball's height has reached 0.0049 m ± 0.0049 m, its range. The step ending at 1.001 s notices the landing, an event. Its window runs from 0.999 s to 1.002 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. The ball lands at 9.8 m/s. The others have each fallen 4.9 m, to 14.7 m and 39.2 m: every ball falls alike, wherever it started.
+At t = 1 s, the lowest ball's height has reached 0.0049 m ± 0.0049 m, its range. The step ending at 1.001 s notices the landing, an event. Its window runs from 0.999 s to 1.002 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. The ball lands at 9.8 m/s. The others have each fallen 4.9 m, to 14.7 m and 39.2 m: every ball falls alike, wherever it started.
 
-*t = 2.* The middle ball lands, noticed at 2.001 s, window 1.999 s to 2.002 s, at 19.6 m/s: validated.
+At t = 2 s, the middle ball lands, noticed at 2.001 s, window 1.999 s to 2.002 s, at 19.6 m/s: validated.
 
-*t = 3.* The top ball lands, noticed at 3.001 s, window 2.999 s to 3.002 s, at 29.4 m/s, and the scene stops.
+At t = 3 s, the top ball lands, noticed at 3.001 s, window 2.999 s to 3.002 s, at 29.4 m/s, and the scene stops.
 
 ### What it shows
 

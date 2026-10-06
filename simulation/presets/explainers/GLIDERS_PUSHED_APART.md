@@ -12,11 +12,11 @@ An air track, stepped every 0.1 ms, collisions elastic. The Light glider, 1 kg, 
 
 ### Look
 
-*t = 0.0501.* Both watches answer: validated.
+At t = 0.0501 s, both watches answer: validated.
 
-*t = 0.1.* The push ends: velocities −6 and 3 m/s, momenta −6 and 6 kg m/s, the system's momentum (0, 0).
+At t = 0.1 s, the push ends: velocities −6 and 3 m/s, momenta −6 and 6 kg m/s, the system's momentum (0, 0).
 
-*t = 0.5.* The light glider at −2.6997 m, the heavy one at 1.44985 m. The system's momentum is still zero: kept.
+At t = 0.5 s, the light glider at −2.6997 m, the heavy one at 1.44985 m. The system's momentum is still zero: kept.
 
 ### What it shows
 

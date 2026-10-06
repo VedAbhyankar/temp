@@ -12,13 +12,13 @@ A flat scene with Earth's field. The Ball has a mass of 1 kg. It starts at (0, 4
 
 ### Look
 
-*t = 0.1.* The first step moved the ball at the velocity it began with, which was none. So it is still at y = 490 m, with a range of ±0.049 m that reaches the true 489.951 m. It now falls at 0.98 m/s, so it has 0.4802 J of kinetic energy, while its potential energy is still 4802 ± 0.48 J. The energy's nominal value is already 4802.4802 J.
+At t = 0.1 s, the first step moved the ball at the velocity it began with, which was none. So it is still at y = 490 m, with a range of ±0.049 m that reaches the true 489.951 m. It now falls at 0.98 m/s, so it has 0.4802 J of kinetic energy, while its potential energy is still 4802 ± 0.48 J. The energy's nominal value is already 4802.4802 J.
 
-*t = 1.* y = 485.59 ± 0.49 m, against the calculator's 485.1 m; v = 9.8 m/s, exactly. Kinetic 48.02 J, potential 4758.782 ± 4.8 J: 4806.802 ± 4.8 J together. That is 4.802 J above the start, ½ × 1 × 9.8² × 1 × 0.1.
+At t = 1 s, y = 485.59 ± 0.49 m, against the calculator's 485.1 m; v = 9.8 m/s, exactly. Kinetic 48.02 J, potential 4758.782 ± 4.8 J: 4806.802 ± 4.8 J together. That is 4.802 J above the start, ½ × 1 × 9.8² × 1 × 0.1.
 
-*t = 5.* y = 369.95 ± 2.5 m against 367.5 m, falling at 49 m/s. The energy reads 4826.01 ± 24 J, 24.01 J above the start.
+At t = 5 s, y = 369.95 ± 2.5 m against 367.5 m, falling at 49 m/s. The energy reads 4826.01 ± 24 J, 24.01 J above the start.
 
-*t = 10.* The calculator's ball is at the ground. Euler's is still 4.9 ± 4.9 m up, falling at exactly 98 m/s. Its kinetic energy is 4802 J, all of the start's, and on top of that it still has 48.02 ± 48.02 J of potential energy that it should no longer have. The energy reads 4850.02 ± 48.02 J: 48.02 J over the 4802 J it started with, which the range holds at its lower end. At 1 ms steps, the Compare's second run, the ball is 0.049 ± 0.049 m up at 10 s and its energy has climbed by 0.4802 J: a step a hundred times smaller, a drift a hundred times smaller. The scene stops.
+At t = 10 s, the calculator's ball is at the ground. Euler's is still 4.9 ± 4.9 m up, falling at exactly 98 m/s. Its kinetic energy is 4802 J, all of the start's, and on top of that it still has 48.02 ± 48.02 J of potential energy that it should no longer have. The energy reads 4850.02 ± 48.02 J: 48.02 J over the 4802 J it started with, which the range holds at its lower end. At 1 ms steps, the Compare's second run, the ball is 0.049 ± 0.049 m up at 10 s and its energy has climbed by 0.4802 J: a step a hundred times smaller, a drift a hundred times smaller. The scene stops.
 
 ### What it shows
 

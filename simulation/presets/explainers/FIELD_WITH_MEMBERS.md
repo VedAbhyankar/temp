@@ -12,9 +12,9 @@ A flat scene, x along and y up, stepped every millisecond, with Earth's uniform 
 
 ### Look
 
-*t = 1.* The ball in the field is at (3, 15.1) m, moving at (3, −9.8) m/s; the ball out of it at (3, 15) m, still moving level.
+At t = 1 s, the ball in the field is at (3, 15.1) m, moving at (3, −9.8) m/s; the ball out of it at (3, 15) m, still moving level.
 
-*t = 2.* The ball in the field reads (6, 0.4098 ± 0.0098) m, the calculator's (6, 0.4) inside the range, forward Euler's ½ a t dt; the ball out of it reads (6, 15) m exactly. In the Environment panel the uniform field's group has one box ticked, *Ball in the field*. The Laws table: energy *kept*; momentum and angular momentum *change, as the environment allows*: the field pulls from outside the bodies.
+At t = 2 s, the ball in the field reads (6, 0.4098 ± 0.0098) m, the calculator's (6, 0.4) inside the range, forward Euler's ½ a t dt; the ball out of it reads (6, 15) m exactly. In the Environment panel the uniform field's group has one box ticked, "Ball in the field". The Laws table: energy "kept"; momentum and angular momentum "change, as the environment allows": the field pulls from outside the bodies.
 
 ### What it shows
 
@@ -22,7 +22,7 @@ Each field acts on its own set of bodies, and a body's acceleration is the sum o
 
 ### Try
 
-Tick *Ball out of it* in the uniform field's group, mid-run: from that moment it falls too, and its calculator starts a new stretch.
+Tick "Ball out of it" in the uniform field's group, mid-run: from that moment it falls too, and its calculator starts a new stretch.
 
 ### Build it yourself
 

@@ -12,19 +12,19 @@ A flat scene seen from above, stepped every 2 ms, with no field. The Spacecraft,
 
 ### Look
 
-*t = 0.* The acceleration reads (0.5, 0) m/s².
+At t = 0 s, the acceleration reads (0.5, 0) m/s².
 
-*t = 5.002.* The first 2.5 m/s is noticed, an event. Its window runs from 4.998 s to 5.002 s and holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it. Over it the craft is between 6.2400 and 6.2550 m along, which holds 6.25 m.
+At t = 5.002 s, the first 2.5 m/s is noticed, an event. Its window runs from 4.998 s to 5.002 s and holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it. Over it the craft is between 6.2400 and 6.2550 m along, which holds 6.25 m.
 
-*t = 10.* The thruster stops. The craft is at 24.995 ± 0.005 m, against the calculator's 25 m, moving at 5 m/s.
+At t = 10 s, the thruster stops. The craft is at 24.995 ± 0.005 m, against the calculator's 25 m, moving at 5 m/s.
 
-*t = 25.002.* The 100 m is noticed. The window, 24.998 s to 25.004 s, holds 25 s: validated. The craft moves at 5 m/s all through it, with no force on it.
+At t = 25.002 s, the 100 m is noticed. The window, 24.998 s to 25.004 s, holds 25 s: validated. The craft moves at 5 m/s all through it, with no force on it.
 
-*t = 30.* The thruster fires the other way, (−500, 0) N. The craft is at 124.995 ± 0.005 m against 125 m.
+At t = 30 s, the thruster fires the other way, (−500, 0) N. The craft is at 124.995 ± 0.005 m against 125 m.
 
-*t = 35.* The second 2.5 m/s is noticed, in the step ending at 35 s. The window, 34.998 s to 35.002 s, holds 35 s: validated. Over it the craft is between 143.735 and 143.76 m along, which holds 143.75 m.
+At t = 35 s, the second 2.5 m/s is noticed, in the step ending at 35 s. The window, 34.998 s to 35.002 s, holds 35 s: validated. Over it the craft is between 143.735 and 143.76 m along, which holds 143.75 m.
 
-*t = 40.* The thruster stops. The craft is at rest, 150 ± 0.01 m on against the calculator's 150 m. Euler lagged 0.005 m behind during the first burn and ran 0.005 m ahead during the second, and the two cancel; the declared range keeps both, 0.01 m. The scene stops.
+At t = 40 s, the thruster stops. The craft is at rest, 150 ± 0.01 m on against the calculator's 150 m. Euler lagged 0.005 m behind during the first burn and ran 0.005 m ahead during the second, and the two cancel; the declared range keeps both, 0.01 m. The scene stops.
 
 ### What it shows
 

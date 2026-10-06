@@ -12,9 +12,9 @@ A flat scene, the floor at y = 0. The Rolled ball and the Dropped ball at (0, 1.
 
 ### Look
 
-*t = 0.25.* Both are 0.9188725 ± 0.00012 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
+At t = 0.25 s, both are 0.9188725 ± 0.00012 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
 
-*t = 0.5001.* Both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.4999 s to 0.5002 s. The window holds 0.5 s for each, so both events are validated. Over it the rolled ball is between 1.4997 and 1.5006 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
+At t = 0.5001 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.4999 s to 0.5002 s. The window holds 0.5 s for each, so both events are validated. Over it the rolled ball is between 1.4997 and 1.5006 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
 
 ### What it shows
 

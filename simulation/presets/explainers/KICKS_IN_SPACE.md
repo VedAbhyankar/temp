@@ -12,13 +12,13 @@ A solid scene of three axes, x along, y up, z across, with Earth's field, (0, �
 
 ### Look
 
-*t = 1.* The three balls are 5.1049, 9.24704 and 12.4254 m up, with kinetic energies of 67.509, 49.242 and 35.226 J. Each has 90.0216 ± 0.0216 J of mechanical energy, the ± being a range: the same number, to the last digit printed, whatever its direction.
+At t = 1 s, the three balls are 5.1049, 9.24704 and 12.4254 m up, with kinetic energies of 67.509, 49.242 and 35.226 J. Each has 90.0216 ± 0.0216 J of mechanical energy, the ± being a range: the same number, to the last digit printed, whatever its direction.
 
-*t = 2.042.* The low kick lands, an event. Its window runs from 2.040 s to 2.043 s and holds 2.040816 s, so the event is validated: its window holds the calculator's moment for it. The calculator has it arriving at (17.3205, −10, 0) m/s: 20 m/s.
+At t = 2.042 s, the low kick lands, an event. Its window runs from 2.040 s to 2.043 s and holds 2.040816 s, so the event is validated: its window holds the calculator's moment for it. The calculator has it arriving at (17.3205, −10, 0) m/s: 20 m/s.
 
-*t = 2.888.* The turned kick lands. The window, 2.886 s to 2.889 s, holds 2.886150 s: validated. It arrives at (12.2474, −14.1421, 7.07107) m/s: 20 m/s.
+At t = 2.888 s, the turned kick lands. The window, 2.886 s to 2.889 s, holds 2.886150 s: validated. It arrives at (12.2474, −14.1421, 7.07107) m/s: 20 m/s.
 
-*t = 3.536.* The high kick lands. The window, 3.534 s to 3.537 s, holds 3.534798 s: validated. It arrives at (7.07107, −17.3205, −7.07107) m/s: 20 m/s. The scene stops.
+At t = 3.536 s, the high kick lands. The window, 3.534 s to 3.537 s, holds 3.534798 s: validated. It arrives at (7.07107, −17.3205, −7.07107) m/s: 20 m/s. The scene stops.
 
 ### What it shows
 

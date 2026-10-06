@@ -8,13 +8,13 @@ Momentum is a vector and is kept as a vector. Before: (1000 × 20, 1500 × 10) =
 
 ### In the scene
 
-A crossroads seen from above, stepped every 1 ms, *Collide and stick*. The Eastbound car, 1000 kg, at (−40, 0) m moving at (20, 0) m/s; the Northbound van, 1500 kg, at (0, −20) m moving at (0, 10) m/s. The scene stops at 3 s.
+A crossroads seen from above, stepped every 1 ms, "Collide and stick". The Eastbound car, 1000 kg, at (−40, 0) m moving at (20, 0) m/s; the Northbound van, 1500 kg, at (0, −20) m moving at (0, 10) m/s. The scene stops at 3 s.
 
 ### Look
 
-*t = 1.799.* The collision, one step after the first touch: stick, (20, 0) and (0, 10) m/s before, (8, 6) m/s each after; momentum (20 000, 15 000) kg m/s kept; kinetic energy 275 kJ before, 125 kJ after, lost.
+At t = 1.799 s, the collision, one step after the first touch: stick, (20, 0) and (0, 10) m/s before, (8, 6) m/s each after; momentum (20 000, 15 000) kg m/s kept; kinetic energy 275 kJ before, 125 kJ after, lost.
 
-*t = 3.* The wreck has slid on 1.2 s at (8, 6) m/s; the car at (5.588, 7.206) m and the van at (9.608, 5.196) m, still side by side as they met.
+At t = 3 s, the wreck has slid on 1.2 s at (8, 6) m/s; the car at (5.588, 7.206) m and the van at (9.608, 5.196) m, still side by side as they met.
 
 ### What it shows
 

@@ -8,15 +8,15 @@ The true orbit is the circle of the Verlet preset, with an energy of −27.926 G
 
 ### In the scene
 
-As *A satellite under velocity Verlet*, under *Forward Euler*: stepped every 60 s, stopping at 18 000 s.
+As "A satellite under velocity Verlet", under forward Euler: stepped every 60 s, stopping at 18 000 s.
 
 ### Look
 
-*t = 6000.* One period of the true orbit. The satellite is 12 251 km from the Earth, its orbit an ellipse grown far beyond the circle. The system's energy, read from the run's own values, has climbed from −27.93 GJ to −18.20 GJ.
+At t = 6000 s, one period of the true orbit. The satellite is 12 251 km from the Earth, its orbit an ellipse grown far beyond the circle. The system's energy, read from the run's own values, has climbed from −27.93 GJ to −18.20 GJ.
 
-*t = 12 000.* −15.57 GJ. *t = 18 000.* −13.31 GJ, and the satellite 15 806 km out.
+At t = 12 000 s the energy is −15.57 GJ, and at t = 18 000 s it is −13.31 GJ, with the satellite 15 806 km out.
 
-*Throughout.* The estimated error on each position, from the run at half the step, grows with the spiral until the ranges cannot decide the energy: the Readings say the energy is undecided and give the run's own nominal energy beside its start. The engine refuses to state what it cannot know.
+Throughout the run, the estimated error on each position, from the run at half the step, grows with the spiral until the ranges cannot decide the energy: the Readings say the energy is undecided and give the run's own nominal energy beside its start. The engine refuses to state what it cannot know.
 
 ### What it shows
 

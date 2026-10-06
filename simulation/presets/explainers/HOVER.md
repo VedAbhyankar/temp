@@ -12,13 +12,13 @@ A flat scene, stepped every 1 ms, Earth's field (0, −9.8) m/s². The Drone, 2 
 
 ### Look
 
-*t = 1.* The drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N: 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and says so in the log.
+At t = 1 s, the drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N: 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and says so in the log.
 
-*t = 3.001.* The 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.001 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.2450 and 11.2525 m up, which holds 11.25 m.
+At t = 3.001 s, the 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.001 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.2450 and 11.2525 m up, which holds 11.25 m.
 
-*t = 4.* 14.9975 ± 0.0025 m up against the calculator's 15 m, moving at 5 m/s: Euler lags a body that speeds up, by exactly the error it declares. The forces cancel again.
+At t = 4 s, 14.9975 ± 0.0025 m up against the calculator's 15 m, moving at 5 m/s: Euler lags a body that speeds up, by exactly the error it declares. The forces cancel again.
 
-*t = 6.* 24.9975 ± 0.0025 m up against the calculator's 25 m, still at 5 m/s. Balanced forces added no error: with no acceleration Euler is exact. The scene stops.
+At t = 6 s, 24.9975 ± 0.0025 m up against the calculator's 25 m, still at 5 m/s. Balanced forces added no error: with no acceleration Euler is exact. The scene stops.
 
 ### What it shows
 

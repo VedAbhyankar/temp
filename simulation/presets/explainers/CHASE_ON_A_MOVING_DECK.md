@@ -12,11 +12,11 @@ A line, stepped every 0.01 s. The Mast of the ship, at 0 m moving at 5 m/s, mark
 
 ### Look
 
-*t = 2.* The mast is at 10 m. The cat on deck is at 11.99 ± 0.01 m and its mouse at 14 m; less the mast's 10 m, they are 1.99 m and 4 m along the deck. The cat on the quay is at 1.99 ± 0.01 m and its mouse at 4 m. The same numbers, to the last digit: the ± 0.01 m is Euler's lag, ½ a t dt = ½ × 1 × 2 × 0.01 m, the same for both cats.
+At t = 2 s, the mast is at 10 m. The cat on deck is at 11.99 ± 0.01 m and its mouse at 14 m; less the mast's 10 m, they are 1.99 m and 4 m along the deck. The cat on the quay is at 1.99 ± 0.01 m and its mouse at 4 m. The same numbers, to the last digit: the ± 0.01 m is Euler's lag, ½ a t dt = ½ × 1 × 2 × 0.01 m, the same for both cats.
 
-*t = 4.01.* Both meetings are noticed, the quay's at this step and the deck's at the next, 4.02 s. Euler's nominal gap between cat and mouse is exactly zero at 4.01 s in both chases, and rounding decides on which side of zero it falls. Both windows run from 3.99 to 4.03 s, both hold the calculator's 4 s, and both events are validated. Over its window the cat on the quay lies within 8.02 ± 0.1 m, holding 8 m; the cat on deck within 28.07 ± 0.2 m, holding 28 m.
+At t = 4.01 s, both meetings are noticed, the quay's at this step and the deck's at the next, 4.02 s. Euler's nominal gap between cat and mouse is exactly zero at 4.01 s in both chases, and rounding decides on which side of zero it falls. Both windows run from 3.99 to 4.03 s, both hold the calculator's 4 s, and both events are validated. Over its window the cat on the quay lies within 8.02 ± 0.1 m, holding 8 m; the cat on deck within 28.07 ± 0.2 m, holding 28 m.
 
-*t = 5.* The cats have passed their mice: on deck the cat is at 37.475 ± 0.025 m and its mouse at 35 m, 12.475 m and 10 m along the deck from the mast's 25 m; on the quay, 12.475 ± 0.025 m and 10 m. Each cat moves at 5 m/s relative to where it runs.
+At t = 5 s, the cats have passed their mice: on deck the cat is at 37.475 ± 0.025 m and its mouse at 35 m, 12.475 m and 10 m along the deck from the mast's 25 m; on the quay, 12.475 ± 0.025 m and 10 m. Each cat moves at 5 m/s relative to where it runs.
 
 ### What it shows
 

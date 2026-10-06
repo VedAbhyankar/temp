@@ -8,15 +8,15 @@ A circular orbit of radius r around a mass M has speed v = √(GM/r) and period 
 
 ### In the scene
 
-A flat scene seen from above, stepped every 60 s, under *Velocity Verlet*, with *gravitation between bodies* ticked (`set_gravitation(True)`). The Earth, 5.972 × 10²⁴ kg, at rest at the origin, drawn at its radius of 6371 km (the bodies pass through one another, so the radius only draws the Earth's size); the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s. The scene stops at 18 000 s, three periods.
+A flat scene seen from above, stepped every 60 s, under velocity Verlet, with "gravitation between bodies" ticked (`set_gravitation(True)`). The Earth, 5.972 × 10²⁴ kg, at rest at the origin, drawn at its radius of 6371 km (the bodies pass through one another, so the radius only draws the Earth's size); the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s. The scene stops at 18 000 s, three periods.
 
 ### Look
 
-*t = 1500.* A quarter turn: the satellite near (0, 7.137 Mm). Its pull reads 7.83 kN toward the Earth, drawn dashed in the view, and its net force is the pull.
+At t = 1500 s, a quarter turn: the satellite near (0, 7.137 Mm). Its pull reads 7.83 kN toward the Earth, drawn dashed in the view, and its net force is the pull.
 
-*t = 6000, 12 000, 18 000.* At each full period the satellite is back on the x axis, 7136.57 km out, a little behind its start: Verlet's orbit runs slightly slow, about 1.4° by the third. Over the three orbits the distance from the Earth stays between 7136.6 km and 7150.7 km.
+At t = 6000, 12 000 and 18 000 s, at each full period the satellite is back on the x axis, 7136.57 km out, a little behind its start: Verlet's orbit runs slightly slow, about 1.4° by the third. Over the three orbits the distance from the Earth stays between 7136.6 km and 7150.7 km.
 
-*t = 18 000.* The system's energy reads −27.926 GJ against −27.926 GJ at the start: kept, within 4 parts per million at its worst and back to its start each orbit. The momentum, the satellite's 7.47 × 10⁶ kg m/s, is kept.
+At t = 18 000 s, the system's energy reads −27.926 GJ against −27.926 GJ at the start: kept, within 4 parts per million at its worst and back to its start each orbit. The momentum, the satellite's 7.47 × 10⁶ kg m/s, is kept.
 
 ### What it shows
 
@@ -24,7 +24,7 @@ A second-order, symplectic integrator keeps an orbit: its energy oscillates slig
 
 ### Try
 
-Choose *Forward Euler* or *Symplectic Euler* before running, or load their presets: the same scene, the same step.
+Choose forward Euler or symplectic Euler before running, or load their presets: the same scene, the same step.
 
 ### Build it yourself
 

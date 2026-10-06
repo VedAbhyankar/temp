@@ -12,9 +12,9 @@ A flat scene, x downstream and y across, the far bank at y = 100 m. The Float st
 
 ### Look
 
-*t = 10.* The float is at (30, 0) m and the boat at (30, 40) m, moving at (3, 4) m/s, 5 m/s. The boat is always level with the float along the river, exactly.
+At t = 10 s, the float is at (30, 0) m and the boat at (30, 40) m, moving at (3, 4) m/s, 5 m/s. The boat is always level with the float along the river, exactly.
 
-*t = 25.* The far bank is noticed, an event, in the step ending at 25 s. Its window runs from 24.99 s to 25.01 s and holds the calculator's 25 s, so the event is validated: its window holds the calculator's moment for it. Over it the boat is between 74.97 and 75.03 m downstream. Seen from the float it moves at (0, 4) m/s and is (0, 100) m away. The scene stops.
+At t = 25 s, the far bank is noticed, an event, in the step ending at 25 s. Its window runs from 24.99 s to 25.01 s and holds the calculator's 25 s, so the event is validated: its window holds the calculator's moment for it. Over it the boat is between 74.97 and 75.03 m downstream. Seen from the float it moves at (0, 4) m/s and is (0, 100) m away. The scene stops.
 
 ### What it shows
 

@@ -12,9 +12,9 @@ Seen from above, stepped every 1 ms. The Disc at (−2, 0) m, the Square at the 
 
 ### Look
 
-*t = 1.* The spins read 1.333, 1 and 2 rad/s; the angles 0.6660, 0.4995 and 0.999 rad, each a little behind the calculator's ½ α t² by Euler's ½ α t dt.
+At t = 1 s, the spins read 1.333, 1 and 2 rad/s; the angles 0.6660, 0.4995 and 0.999 rad, each a little behind the calculator's ½ α t² by Euler's ½ α t dt.
 
-*t = 2.* The spins read 2.667, 2 and 4 rad/s, and the Inspector gives each the same angular momentum, 2 kg m²/s. The rod has turned 4 rad, the square 2 rad.
+At t = 2 s, the spins read 2.667, 2 and 4 rad/s, and the Inspector gives each the same angular momentum, 2 kg m²/s. The rod has turned 4 rad, the square 2 rad.
 
 ### What it shows
 

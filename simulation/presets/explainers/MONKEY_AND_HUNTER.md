@@ -12,9 +12,9 @@ A flat scene. The Dart starts at (0, 0) m, moving at (20, 10) m/s, and the Monke
 
 ### Look
 
-*t = 0.5.* The dart is at (10, 3.775245 ± 0.00025) m, where ± 0.00025 m is its range (the calculator: (10, 3.775) m), 1.225 m below its line of aim, which is 5 m up there. The monkey is at (20, 8.775245 ± 0.00025) m, 1.225 m below its branch. Each has fallen the same distance from where it would be without gravity.
+At t = 0.5 s, the dart is at (10, 3.775245 ± 0.00025) m, where ± 0.00025 m is its range (the calculator: (10, 3.775) m), 1.225 m below its line of aim, which is 5 m up there. The monkey is at (20, 8.775245 ± 0.00025) m, 1.225 m below its branch. Each has fallen the same distance from where it would be without gravity.
 
-*t = 1.0001.* The meeting along x is noticed, an event. Its window runs from 0.9999 s to 1.0001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the dart is between 5.09998 and 5.10100 m up and the monkey between 5.09902 and 5.10196 m: both hold 5.1 m, and each other. The dart is still rising, at 0.2 m/s; the monkey falls at 9.8 m/s. The scene stops.
+At t = 1.0001 s, the meeting along x is noticed, an event. Its window runs from 0.9999 s to 1.0001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the dart is between 5.09998 and 5.10100 m up and the monkey between 5.09902 and 5.10196 m: both hold 5.1 m, and each other. The dart is still rising, at 0.2 m/s; the monkey falls at 9.8 m/s. The scene stops.
 
 ### What it shows
 

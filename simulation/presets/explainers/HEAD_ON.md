@@ -12,9 +12,9 @@ The Eastbound train at x = 0 m, moving at +20 m/s; the Westbound train at x = 30
 
 ### Look
 
-*t = 5.* The eastbound train is at 100 m and the westbound at 250 m, 150 m apart. Both positions are exact up to rounding: with no acceleration, Euler's step is the exact motion.
+At t = 5 s, the eastbound train is at 100 m and the westbound at 250 m, 150 m apart. Both positions are exact up to rounding: with no acceleration, Euler's step is the exact motion.
 
-*t = 10.* Both reach 200 m at the step ending at 10.00 s. The meeting is an event, and its window runs from 9.99 s to 10.01 s. The window holds the calculator's 10 s, so the event is validated: its window holds the calculator's moment for it. Over it the eastbound train lies between 199.8 m and 200.2 m, and the westbound between 199.9 m and 200.1 m.
+At t = 10 s, both reach 200 m at the step ending at 10.00 s. The meeting is an event, and its window runs from 9.99 s to 10.01 s. The window holds the calculator's 10 s, so the event is validated: its window holds the calculator's moment for it. Over it the eastbound train lies between 199.8 m and 200.2 m, and the westbound between 199.9 m and 200.1 m.
 
 ### What it shows
 

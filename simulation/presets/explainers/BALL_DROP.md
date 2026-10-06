@@ -12,13 +12,13 @@ The Ball starts at x = 20 m, at rest, with a = −9.8 m/s², stepped every 1 ms 
 
 ### Look
 
-*t = 0.* x = 20 m, v = 0 m/s, each a range of radius zero. A range is the interval, value ± radius, that holds every value the number's inputs allow, rounding included. Nothing has been computed yet, and the simulation (the scene stepped forward, step by step, by Euler) and the calculator agree exactly: two ranges agree when they overlap.
+At t = 0 s, x = 20 m, v = 0 m/s, each a range of radius zero. A range is the interval, value ± radius, that holds every value the number's inputs allow, rounding included. Nothing has been computed yet, and the simulation (the scene stepped forward, step by step, by Euler) and the calculator agree exactly: two ranges agree when they overlap.
 
-*t = 1.* The ball is at 15.1049 m ± 0.0049 m; the calculator says 15.1000 m. Each Euler step moves the ball at the speed the step began with, a little slow for a ball that is speeding up, so the ball lags. The particle declares that lag, the error Euler leaves out of a step, in its range: ½ × 9.8 m/s² × 1 s × 0.001 s = 0.0049 m. The velocity, −9.800 m/s, has no lag at all.
+At t = 1 s, the ball is at 15.1049 m ± 0.0049 m; the calculator says 15.1000 m. Each Euler step moves the ball at the speed the step began with, a little slow for a ball that is speeding up, so the ball lags. The particle declares that lag, the error Euler leaves out of a step, in its range: ½ × 9.8 m/s² × 1 s × 0.001 s = 0.0049 m. The velocity, −9.800 m/s, has no lag at all.
 
-*t = 2.* The ball is at 0.4098 m ± 0.0098 m, against the calculator's 0.4000 m. The lag has doubled with the time, as ½·|a|·t·dt says it must.
+At t = 2 s, the ball is at 0.4098 m ± 0.0098 m, against the calculator's 0.4000 m. The lag has doubled with the time, as ½·|a|·t·dt says it must.
 
-*t = 2.021.* The step ending here takes the ball's nominal height below zero, to −0.0039 m, so the scene notices the landing, an event, and stops. The event's window runs from 2.020 s to 2.022 s: from the last step at which the whole range of the height was above the ground to the first at which all of it was below, found by running a copy ahead. The calculator's 2.020305 s lies inside, so the landing is validated: an event is validated when its window holds the calculator's moment for it. Over the window the velocity lies between −19.8156 and −19.7960 m/s, which holds both the calculator's −19.799 m/s and the spec's −19.8 m/s.
+At t = 2.021 s, the step ending here takes the ball's nominal height below zero, to −0.0039 m, so the scene notices the landing, an event, and stops. The event's window runs from 2.020 s to 2.022 s: from the last step at which the whole range of the height was above the ground to the first at which all of it was below, found by running a copy ahead. The calculator's 2.020305 s lies inside, so the landing is validated: an event is validated when its window holds the calculator's moment for it. Over the window the velocity lies between −19.8156 and −19.7960 m/s, which holds both the calculator's −19.799 m/s and the spec's −19.8 m/s.
 
 ### What it shows
 

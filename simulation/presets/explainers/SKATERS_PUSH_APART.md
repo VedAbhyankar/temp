@@ -12,13 +12,13 @@ A flat scene seen from above, stepped every 0.25 ms, with no field. The Light sk
 
 ### Look
 
-*t = 0.* The light skater's push reads (−200, 0) N and its acceleration (−4, 0) m/s²; the heavy skater's (200, 0) N and (2, 0) m/s². Both forces carry one name, "push".
+At t = 0 s, the light skater's push reads (−200, 0) N and its acceleration (−4, 0) m/s²; the heavy skater's (200, 0) N and (2, 0) m/s². Both forces carry one name, "push".
 
-*t = 0.25.* Both watches answer in the step ending at 0.25 s, two events. The window of each runs from 0.24975 s to 0.25025 s and holds the calculator's 0.25 s, so both events are validated. Over it the light skater is between −0.12525 and −0.12450 m, holding the calculator's −0.125 m, and the heavy one between 1.06225 and 1.06263 m, holding 1.0625 m.
+At t = 0.25 s, both watches answer in the step ending at 0.25 s, two events. The window of each runs from 0.24975 s to 0.25025 s and holds the calculator's 0.25 s, so both events are validated. Over it the light skater is between −0.12525 and −0.12450 m, holding the calculator's −0.125 m, and the heavy one between 1.06225 and 1.06263 m, holding 1.0625 m.
 
-*t = 0.5.* The push ends for both at once: the pair was scheduled together. The light skater is at −0.49975 ± 0.00025 m, moving at −2 m/s, the heavy one at 1.249875 ± 0.00013 m moving at 1 m/s.
+At t = 0.5 s, the push ends for both at once: the pair was scheduled together. The light skater is at −0.49975 ± 0.00025 m, moving at −2 m/s, the heavy one at 1.249875 ± 0.00013 m moving at 1 m/s.
 
-*t = 2.* The light skater is at −3.49975 ± 0.00025 m against the calculator's −3.5 m, the heavy one at 2.749875 ± 0.00013 m against 2.75 m, each at its own steady speed. The scene stops.
+At t = 2 s, the light skater is at −3.49975 ± 0.00025 m against the calculator's −3.5 m, the heavy one at 2.749875 ± 0.00013 m against 2.75 m, each at its own steady speed. The scene stops.
 
 ### What it shows
 

@@ -29,18 +29,20 @@ two bodies". "Rather than accumulate, it computes" becomes "it computes the plac
 
 Structure is carried by headings, lists and sentences. Typography adds no emphasis:
 
-- no bold in prose, and no italics for emphasis;
-- no bolded run-in label at the head of a paragraph or a list item: a label that heads a section is a heading of
-  the right level, and a label inside a list item is plain words in its sentence;
+- no bold anywhere, tables and lists included, and no italics for emphasis;
+- no run-in label, bold, italic or plain, at the head of a paragraph or a list item: a label that heads a section is
+  a heading of the right level, and every other label is rewritten as a sentence that says what the item is;
 - no callouts: no line opens on "Note:", "Important:", "Key point", "Warning:" or "Tip:";
 - no emoji and no exclamation marks.
 
 Italics have three uses. A term at its definition may be set in italics once ("*a range* is the interval a number
-carries"). The title of a work is in italics (*Two New Sciences*). The name of a sandbox control or menu is in
-italics as it reads on screen (*Run to stop*, View > *Track upright*), as an explainer's moment opens on its time
-(*t = 2.021.*). Bold appears only inside a table, where a reference id must stand out: the ids in the assumption
-tables of the tier notes (`**A0.29**`). `tools/style.py scan` flags bold outside tables and headings, and a callout
-word at the start of a line.
+carries"). The title of a work is in italics (*Two New Sciences*). A symbol may be in italics where prose names it
+(*m*, *dt*). Words that read on screen, a control's name, a menu path or a table's reading, are in double quotes as
+they read: press "Run to stop", choose View > "Track upright", the Laws table reads "kept". An explainer's moment is a
+sentence that opens on its time: "At t = 2.021 s, the step ending here takes the ball below zero." An assumption's id
+in a table is plain text, `A0.29`. `tools/style.py scan` flags bold, an italic or bold label at the head of a
+paragraph or a list item, italics around lowercase words outside a definition, and a callout word at the start of a
+line.
 
 ## Voice
 
@@ -120,8 +122,8 @@ tier's limit shown in the sandbox. Each tier's commits carry its walkthrough, ke
 
 Each explainer keeps its sections, each under a `###` heading, in this order: The question, The calculator's
 answer, In the scene, Look, What it shows, Try, Build it yourself, Sources. Look holds the moments, one paragraph
-each, opening on its time in italics (*t = 2.021.*); the sandbox reads that opening to mark the paragraph as the
-clock reaches it. The moments give the numbers the sandbox shows at that moment, each one checked by running the
+each, a sentence that opens on its time ("At t = 2.021 s, the step ending here..."); the sandbox reads that opening
+to mark the paragraph as the clock reaches it. The moments give the numbers the sandbox shows at that moment, each one checked by running the
 preset.
 
 ## The sandbox's words

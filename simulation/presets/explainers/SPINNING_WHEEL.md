@@ -12,9 +12,9 @@ A flat scene seen from above, stepped every 10 ms. The Wheel, a disc of 2 kg and
 
 ### Look
 
-*t = 1.* The angle reads 3 rad (172°), the spin 3 rad/s; the calculator's angle is 3 rad. With no angular acceleration forward Euler leaves nothing out, and the ranges are rounding alone.
+At t = 1 s, the angle reads 3 rad (172°), the spin 3 rad/s; the calculator's angle is 3 rad. With no angular acceleration forward Euler leaves nothing out, and the ranges are rounding alone.
 
-*t = 5.* The angle reads 15 ± 2e-13 rad against the calculator's 15 rad. The Inspector's Turning readout gives the angular momentum, 0.75 kg m²/s, and the rotational energy, 1.125 J, as at the start.
+At t = 5 s, the angle reads 15 ± 2e-13 rad against the calculator's 15 rad. The Inspector's Turning readout gives the angular momentum, 0.75 kg m²/s, and the rotational energy, 1.125 J, as at the start.
 
 ### What it shows
 

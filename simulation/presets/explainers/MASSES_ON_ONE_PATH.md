@@ -12,11 +12,11 @@ A flat scene, x along and y up, stepped every 1 ms, in Earth's field, (0, −9.8
 
 ### Look
 
-*t = 0.* The weights read (0, −0.98) N and (0, −98) N, and both accelerations (0, −9.8) m/s².
+At t = 0 s, the weights read (0, −0.98) N and (0, −98) N, and both accelerations (0, −9.8) m/s².
 
-*t = 1.* Both are at (14.1421, 9.2470 ± 0.0049) m, where ± 0.0049 m is its range, against the calculator's (14.1421, 9.2421) m, moving at (14.1421, 4.3421) m/s: the same numbers Tier 1's launched ball shows at 1 s. Their positions are the same binary64 numbers at every step; only the ranges of their heights differ, a little, by the rounding of each m g/m.
+At t = 1 s, both are at (14.1421, 9.2470 ± 0.0049) m, where ± 0.0049 m is its range, against the calculator's (14.1421, 9.2421) m, moving at (14.1421, 4.3421) m/s: the same numbers Tier 1's launched ball shows at 1 s. Their positions are the same binary64 numbers at every step; only the ranges of their heights differ, a little, by the rounding of each m g/m.
 
-*t = 2.888.* Both landings are events, noticed in the same step. The window of each runs from 2.886 s to 2.889 s and holds the calculator's 2.886150 s, so both events are validated. Over it each ball is between 40.8142 and 40.8566 m along, which holds 40.816 m. The scene stops.
+At t = 2.888 s, both landings are events, noticed in the same step. The window of each runs from 2.886 s to 2.889 s and holds the calculator's 2.886150 s, so both events are validated. Over it each ball is between 40.8142 and 40.8566 m along, which holds 40.816 m. The scene stops.
 
 ### What it shows
 

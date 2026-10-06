@@ -12,11 +12,11 @@ A flat scene. The Ball starts at (0, 44.1) m, moving at (10, 0) m/s, with a = (0
 
 ### Look
 
-*t = 1.* x = (10, 39.2049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator says (10, 39.2) m: 10 m along, 4.9 m down.
+At t = 1 s, x = (10, 39.2049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator says (10, 39.2) m: 10 m along, 4.9 m down.
 
-*t = 2.* x = (20, 24.5098 ± 0.0098) m against the calculator's (20, 24.5) m: twice as far along, four times as far down.
+At t = 2 s, x = (20, 24.5098 ± 0.0098) m against the calculator's (20, 24.5) m: twice as far along, four times as far down.
 
-*t = 3.001.* The landing is noticed. The landing is an event, and its window runs from 2.999 s to 3.002 s. It holds 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 29.99 and 30.02 m along, which holds 30 m. The scene stops.
+At t = 3.001 s, the landing is noticed. The landing is an event, and its window runs from 2.999 s to 3.002 s. It holds 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 29.99 and 30.02 m along, which holds 30 m. The scene stops.
 
 ### What it shows
 

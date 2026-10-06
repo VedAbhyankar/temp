@@ -12,11 +12,11 @@ A flat scene, the ground at y = 0. The Ball starts at (0, 30) m, launched by `po
 
 ### Look
 
-*t = 0.766.* The top is noticed, an event. Its window runs from 0.765 s to 0.766 s and holds 0.765306 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 9.9376 and 9.9506 m along and between 32.8699 and 32.8774 m up, which holds the calculator's (9.9416, 32.8699) m.
+At t = 0.766 s, the top is noticed, an event. Its window runs from 0.765 s to 0.766 s and holds 0.765306 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 9.9376 and 9.9506 m along and between 32.8699 and 32.8774 m up, which holds the calculator's (9.9416, 32.8699) m.
 
-*t = 2.* x = (25.9808, 25.4098 ± 0.0098) m, where ± 0.0098 m is its range, against the calculator's (25.9808, 25.4) m: below the clifftop now, falling at 12.1 m/s.
+At t = 2 s, x = (25.9808, 25.4098 ± 0.0098) m, where ± 0.0098 m is its range, against the calculator's (25.9808, 25.4) m: below the clifftop now, falling at 12.1 m/s.
 
-*t = 3.356.* The landing is noticed. The window, 3.355 s to 3.357 s, holds 3.355314 s: validated. Over it the ball is between 43.5827 and 43.6087 m along, which holds 43.587 m. The scene stops.
+At t = 3.356 s, the landing is noticed. The window, 3.355 s to 3.357 s, holds 3.355314 s: validated. Over it the ball is between 43.5827 and 43.6087 m along, which holds 43.587 m. The scene stops.
 
 ### What it shows
 

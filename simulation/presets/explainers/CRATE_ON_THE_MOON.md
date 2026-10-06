@@ -12,13 +12,13 @@ A flat scene, x along and y up, stepped every 1 ms, with the Moon's field, (0, �
 
 ### Look
 
-*t = 0.* Each crate's weight reads (0, −16.2) N. The pushed crate's net force is (50, −16.2) N and its acceleration (5, −1.62) m/s²; the dropped crate's acceleration is (0, −1.62) m/s².
+At t = 0 s, each crate's weight reads (0, −16.2) N. The pushed crate's net force is (50, −16.2) N and its acceleration (5, −1.62) m/s²; the dropped crate's acceleration is (0, −1.62) m/s².
 
-*t = 1.001.* The pushed crate's 5 m/s is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the crate is between 2.49 and 2.505 m along and between 4.1884 and 4.1932 m up, which holds (2.5, 4.19) m.
+At t = 1.001 s, the pushed crate's 5 m/s is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the crate is between 2.49 and 2.505 m along and between 4.1884 and 4.1932 m up, which holds (2.5, 4.19) m.
 
-*t = 2.* Both crates are at 1.7616 ± 0.0016 m up, against the calculator's 1.76 m: the push along changes nothing in the fall. The pushed one is at 9.995 ± 0.005 m along, the calculator's 10 m, moving at 10 m/s along.
+At t = 2 s, both crates are at 1.7616 ± 0.0016 m up, against the calculator's 1.76 m: the push along changes nothing in the fall. The pushed one is at 9.995 ± 0.005 m along, the calculator's 10 m, moving at 10 m/s along.
 
-*t = 2.486.* Both landings are noticed in the same step. Each window, 2.484 s to 2.486 s, holds 2.484520 s: validated. Over it the pushed crate is between 15.4132 and 15.4505 m along, which holds 15.432 m. The scene stops.
+At t = 2.486 s, both landings are noticed in the same step. Each window, 2.484 s to 2.486 s, holds 2.484520 s: validated. Over it the pushed crate is between 15.4132 and 15.4505 m along, which holds 15.432 m. The scene stops.
 
 ### What it shows
 

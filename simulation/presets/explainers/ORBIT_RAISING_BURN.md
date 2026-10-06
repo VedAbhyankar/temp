@@ -8,13 +8,13 @@ A satellite in a low circular orbit fires its engine forward for 100 s. Where do
 
 ### In the scene
 
-Stepped every 10 s, under *Velocity Verlet*, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s, with an "engine" force of (0, 23 000) N that ends at 100 s. A watch asks when the satellite crosses y = 0 again; it stops the scene.
+Stepped every 10 s, under velocity Verlet, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s, with an "engine" force of (0, 23 000) N that ends at 100 s. A watch asks when the satellite crosses y = 0 again; it stops the scene.
 
 ### Look
 
-*t = 100.* The engine stops. The satellite moves at 9773 m/s; the system's momentum has grown by 2.3 × 10⁶ kg m/s, the engine's impulse. The energy has grown by 19.8 GJ, the work the engine did; it is no longer kept, and the Readings say so.
+At t = 100 s, the engine stops. The satellite moves at 9773 m/s; the system's momentum has grown by 2.3 × 10⁶ kg m/s, the engine's impulse. The energy has grown by 19.8 GJ, the work the engine did; it is no longer kept, and the Readings say so.
 
-*t = 18 580.* The satellite crosses y = 0 on the far side, at its apogee: 41 894 km out, moving at 1666 m/s. That is 0.5% short of the instant burn's 42 121 km: the real burn took 100 s, and the satellite turned about 7° while the engine pushed in a fixed direction.
+At t = 18 580 s, the satellite crosses y = 0 on the far side, at its apogee: 41 894 km out, moving at 1666 m/s. That is 0.5% short of the instant burn's 42 121 km: the real burn took 100 s, and the satellite turned about 7° while the engine pushed in a fixed direction.
 
 ### What it shows
 

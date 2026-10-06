@@ -12,9 +12,9 @@ The Dropped ball starts at x = 20 m, at rest, and the Thrown ball at x = 0 m, ri
 
 ### Look
 
-*t = 0.5.* The dropped ball is at 18.775245 m and the thrown one at 8.775245 m (calculator: 18.775 m and 8.775 m): 10 m apart, half the gap gone in half the time, and both lagging by the same 0.000245 m.
+At t = 0.5 s, the dropped ball is at 18.775245 m and the thrown one at 8.775245 m (calculator: 18.775 m and 8.775 m): 10 m apart, half the gap gone in half the time, and both lagging by the same 0.000245 m.
 
-*t = 1.* Both reach 15.10049 m at the step ending at 1 s. The calculator says 15.1 m. Both balls run high by the same Euler lag, so the gap between them is exact, and the meeting is noticed at 1 s itself. The meeting is an event, and its window runs from 0.9999 s to 1.0001 s. The window holds 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the dropped ball's velocity lies between −9.80098 and −9.79902 m/s, and the thrown ball's between 10.19902 and 10.20098 m/s.
+At t = 1 s, both reach 15.10049 m at the step ending at 1 s. The calculator says 15.1 m. Both balls run high by the same Euler lag, so the gap between them is exact, and the meeting is noticed at 1 s itself. The meeting is an event, and its window runs from 0.9999 s to 1.0001 s. The window holds 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the dropped ball's velocity lies between −9.80098 and −9.79902 m/s, and the thrown ball's between 10.19902 and 10.20098 m/s.
 
 ### What it shows
 

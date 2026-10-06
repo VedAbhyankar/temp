@@ -12,11 +12,11 @@ A row seen from above, stepped every 0.1 ms, collisions elastic. Ball 1 at (0, 0
 
 ### Look
 
-*t = 0.075, 0.1501, 0.2252, 0.3003.* The Collisions tab fills row by row: Ball 1 and Ball 2, then 2 and 3, 3 and 4, 4 and 5, each elastic, each handing on (1, 0) m/s and 0.1 kg m/s, each keeping momentum and kinetic energy. Each is found up to a step late, and the delays add: 0.3003 s for the last.
+At t = 0.075, 0.1501, 0.2252 and 0.3003 s, the Collisions tab fills row by row: Ball 1 and Ball 2, then 2 and 3, 3 and 4, 4 and 5, each elastic, each handing on (1, 0) m/s and 0.1 kg m/s, each keeping momentum and kinetic energy. Each is found up to a step late, and the delays add: 0.3003 s for the last.
 
-*t = 0.4004.* Ball 5 reaches 0.5 m: validated.
+At t = 0.4004 s, Ball 5 reaches 0.5 m: validated.
 
-*t = 0.5.* Balls 1 to 4 sit still, each 0.075 m beyond where it started; Ball 5 runs on at 1 m/s.
+At t = 0.5 s, Balls 1 to 4 sit still, each 0.075 m beyond where it started; Ball 5 runs on at 1 m/s.
 
 ### What it shows
 

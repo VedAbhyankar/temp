@@ -8,13 +8,13 @@ A radial fall is a degenerate Kepler ellipse, squashed to a line, and has a clos
 
 ### In the scene
 
-Stepped every 2 minutes, under *Velocity Verlet*, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Probe, 1000 kg, at rest at (384 400 km, 0). Watches ask when it passes 192 200 km and 42 164 km; the second stops the scene.
+Stepped every 2 minutes, under velocity Verlet, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Probe, 1000 kg, at rest at (384 400 km, 0). Watches ask when it passes 192 200 km and 42 164 km; the second stops the scene.
 
 ### Look
 
-*t = 343 200 s.* The probe passes halfway, noticed within a step of the closed form's 343 111 s: undetermined, the scene following no calculator. It is moving at 1440 m/s.
+At t = 343 200 s, the probe passes halfway, noticed within a step of the closed form's 343 111 s: undetermined, the scene following no calculator. It is moving at 1440 m/s.
 
-*t = 412 680 s.* It passes the geostationary radius, within a step of 412 602 s, moving at 4120 m/s. The system's energy has held its start to 2.4 parts in 10⁴.
+At t = 412 680 s, it passes the geostationary radius, within a step of 412 602 s, moving at 4120 m/s. The system's energy has held its start to 2.4 parts in 10⁴.
 
 ### What it shows
 

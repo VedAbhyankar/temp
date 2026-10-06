@@ -12,13 +12,13 @@ A flat scene with Earth's field. The Ball has a mass of 1 kg. It starts at (0, 0
 
 ### Look
 
-*t = 0.5.* x = (7.07107, 5.84852 ± 0.0025) m, where ± 0.0025 m is a range, and v = (14.1421, 9.24214) m/s, a speed of 16.894 m/s. Kinetic 142.709 J, potential 57.315 ± 0.024 J: 200.024 ± 0.024 J together. The weight's power is −90.573 W: (0, −9.8) N · (14.1421, 9.24214) m/s, in which only the upward part of the velocity counts.
+At t = 0.5 s, x = (7.07107, 5.84852 ± 0.0025) m, where ± 0.0025 m is a range, and v = (14.1421, 9.24214) m/s, a speed of 16.894 m/s. Kinetic 142.709 J, potential 57.315 ± 0.024 J: 200.024 ± 0.024 J together. The weight's power is −90.573 W: (0, −9.8) N · (14.1421, 9.24214) m/s, in which only the upward part of the velocity counts.
 
-*t = 1.443.* The weight's power is down to −0.0072 W, because v_y is down to 0.00074 m/s.
+At t = 1.443 s, the weight's power is down to −0.0072 W, because v_y is down to 0.00074 m/s.
 
-*t = 1.444.* v_y = 0 is noticed, an event. The weight's power is now +0.0888 W: it has begun to give energy back. The event's window runs from 1.443 s to 1.444 s and holds 1.443075 s, so the event is validated: its window holds the calculator's moment for it. There the calculator's ball moves at (14.1421, 0) m/s, with ½ × 14.1421² = 100 J of kinetic energy, and is 10.204 m up, with 100 J of potential energy. The readings give a kinetic energy of 100.00004 J and a potential energy of 100.069 ± 0.069 J.
+At t = 1.444 s, v_y = 0 is noticed, an event. The weight's power is now +0.0888 W: it has begun to give energy back. The event's window runs from 1.443 s to 1.444 s and holds 1.443075 s, so the event is validated: its window holds the calculator's moment for it. There the calculator's ball moves at (14.1421, 0) m/s, with ½ × 14.1421² = 100 J of kinetic energy, and is 10.204 m up, with 100 J of potential energy. The readings give a kinetic energy of 100.00004 J and a potential energy of 100.069 ± 0.069 J.
 
-*t = 2.888.* The landing is noticed. The window, 2.886 s to 2.889 s, holds 2.886150 s: validated. The calculator lands the ball at (14.1421, −14.1421) m/s: 20 m/s, with 200 J of kinetic energy. The scene stops.
+At t = 2.888 s, the landing is noticed. The window, 2.886 s to 2.889 s, holds 2.886150 s: validated. The calculator lands the ball at (14.1421, −14.1421) m/s: 20 m/s, with 200 J of kinetic energy. The scene stops.
 
 ### What it shows
 

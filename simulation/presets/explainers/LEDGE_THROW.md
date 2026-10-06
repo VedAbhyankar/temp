@@ -12,11 +12,11 @@ The Ball at x = 9.8 m, thrown at 4.9 m/s, a = −9.8 m/s², stepped every 0.1 ms
 
 ### Look
 
-*t = 0.5.* The top is noticed in the step ending at 0.5 s, an event. Its window runs from 0.4999 s to 0.5001 s and holds 0.5 s, and the height over it, 11.02500 m to 11.02549 m, holds 11.025 m, so the event is validated: its window holds the calculator's moment for it. The same top as the ball thrown up at 14.7 m/s from the ground: the same arc.
+At t = 0.5 s, the top is noticed in the step ending at 0.5 s, an event. Its window runs from 0.4999 s to 0.5001 s and holds 0.5 s, and the height over it, 11.02500 m to 11.02549 m, holds 11.025 m, so the event is validated: its window holds the calculator's moment for it. The same top as the ball thrown up at 14.7 m/s from the ground: the same arc.
 
-*t = 1.* x = 9.80049 m ± 0.00049 m, its range (calculator: 9.8 m). v = −4.9 m/s: back at the ledge, as fast as it was thrown, falling.
+At t = 1 s, x = 9.80049 m ± 0.00049 m, its range (calculator: 9.8 m). v = −4.9 m/s: back at the ledge, as fast as it was thrown, falling.
 
-*t = 2.0001.* The landing is noticed. The window, 1.9999 s to 2.0002 s, holds 2 s, and the velocity over it, −14.70196 to −14.69902 m/s, holds −14.7 m/s: validated.
+At t = 2.0001 s, the landing is noticed. The window, 1.9999 s to 2.0002 s, holds 2 s, and the velocity over it, −14.70196 to −14.69902 m/s, holds −14.7 m/s: validated.
 
 ### What it shows
 

@@ -12,9 +12,9 @@ A flat scene. The Slow ball and the Fast ball start at (0, 0) m, launched at (5,
 
 ### Look
 
-*t = 1.5.* Both are 11.03235 ± 0.0074 m up, its range (the calculator: 11.025 m). Both v_y ranges hold 0: both at the top together. The slow ball is 7.5 m along, the fast one 37.5 m.
+At t = 1.5 s, both are 11.03235 ± 0.0074 m up, its range (the calculator: 11.025 m). Both v_y ranges hold 0: both at the top together. The slow ball is 7.5 m along, the fast one 37.5 m.
 
-*t = 3.001.* Both landings are noticed in the same step. Each landing is an event, and the window of each runs from 2.999 s to 3.003 s. The window holds the calculator's 3 s for each, so both events are validated. Over it the slow ball is between 14.995 and 15.015 m along and the fast one between 74.975 and 75.075 m: each holds its calculator's place. The scene stops.
+At t = 3.001 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 2.999 s to 3.003 s. The window holds the calculator's 3 s for each, so both events are validated. Over it the slow ball is between 14.995 and 15.015 m along and the fast one between 74.975 and 75.075 m: each holds its calculator's place. The scene stops.
 
 ### What it shows
 

@@ -12,9 +12,9 @@ A flat scene with Earth's field. The 2 kg ball starts at (0, 20) m and the 10 kg
 
 ### Look
 
-*t = 1.* Both balls are 15.1049 ± 0.0049 m up, falling at 9.8 m/s. Their kinetic energies are 96.04 J and 480.2 J, and the weight works on them at 192.08 W and 960.4 W.
+At t = 1 s, both balls are 15.1049 ± 0.0049 m up, falling at 9.8 m/s. Their kinetic energies are 96.04 J and 480.2 J, and the weight works on them at 192.08 W and 960.4 W.
 
-*t = 2.021.* Both landings are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. The weight has done 392.076 ± 0.194 J on the light ball and 1960.378 ± 0.970 J on the heavy one, holding 392 J and 1960 J. The calculator has both arriving at 19.799 m/s: 392 J and 1960 J of kinetic energy. The scene stops.
+At t = 2.021 s, both landings are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. The weight has done 392.076 ± 0.194 J on the light ball and 1960.378 ± 0.970 J on the heavy one, holding 392 J and 1960 J. The calculator has both arriving at 19.799 m/s: 392 J and 1960 J of kinetic energy. The scene stops.
 
 ### What it shows
 

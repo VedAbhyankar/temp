@@ -8,13 +8,13 @@ Each pulls the other with G m²/d² = 6.674 × 10⁻¹¹ × 10⁶ = 6.674 × 10�
 
 ### In the scene
 
-A flat scene, x along and y up, in Earth's field, stepped every 0.01 s, under *Velocity Verlet*, with gravitation. The Left ball and the Right ball, 1000 kg each, at rest at (∓0.5, 20) m. The right ball's arrival at y = 0 stops the scene.
+A flat scene, x along and y up, in Earth's field, stepped every 0.01 s, under velocity Verlet, with gravitation. The Left ball and the Right ball, 1000 kg each, at rest at (∓0.5, 20) m. The right ball's arrival at y = 0 stops the scene.
 
 ### Look
 
-*t = 1.* Each ball moves sideways at 6.674 × 10⁻⁸ m/s toward the other; its ranges, a few times 10⁻¹⁴ m, resolve the motion easily.
+At t = 1 s, each ball moves sideways at 6.674 × 10⁻⁸ m/s toward the other; its ranges, a few times 10⁻¹⁴ m, resolve the motion easily.
 
-*t = 2.03.* The balls reach y = 0, a step after the field's 2.0203 s, each moving at (±1.355 × 10⁻⁷, −19.894) m/s. The system's energy, 392 000 J of potential energy at the start, agrees with its start. The momentum along x is zero, the two sideways pulls equal and opposite.
+At t = 2.03 s, the balls reach y = 0, a step after the field's 2.0203 s, each moving at (±1.355 × 10⁻⁷, −19.894) m/s. The system's energy, 392 000 J of potential energy at the start, agrees with its start. The momentum along x is zero, the two sideways pulls equal and opposite.
 
 ### What it shows
 

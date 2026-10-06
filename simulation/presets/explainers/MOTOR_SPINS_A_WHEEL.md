@@ -12,9 +12,9 @@ Seen from above, stepped every 1 ms. The Wheel, at rest at the origin, with a na
 
 ### Look
 
-*t = 1.* The spin reads 10 rad/s and the angle 4.995 ± 0.005 rad against the calculator's ½ α t² = 5 rad. Forward Euler turns the wheel each step at the spin the step began with, so it lags the true angle by ½ α t dt = ½ × 10 × 1 × 0.001 = 0.005 rad, and declares exactly that in the range.
+At t = 1 s, the spin reads 10 rad/s and the angle 4.995 ± 0.005 rad against the calculator's ½ α t² = 5 rad. Forward Euler turns the wheel each step at the spin the step began with, so it lags the true angle by ½ α t dt = ½ × 10 × 1 × 0.001 = 0.005 rad, and declares exactly that in the range.
 
-*t = 2.* The spin reads 20 rad/s, the angle 19.99 ± 0.01 rad against 20 rad. The angular momentum is 10 kg m²/s, the rotational energy 100 J.
+At t = 2 s, the spin reads 20 rad/s, the angle 19.99 ± 0.01 rad against 20 rad. The angular momentum is 10 kg m²/s, the rotational energy 100 J.
 
 ### What it shows
 
@@ -22,7 +22,7 @@ Torque is to turning what force is to moving: α = τ / I as a = F / m, and the 
 
 ### Try
 
-Choose *Velocity Verlet* in the toolbar before running: the angle at 2 s reads 20 rad, its range rounding alone.
+Choose velocity Verlet in the toolbar before running: the angle at 2 s reads 20 rad, its range rounding alone.
 
 ### Build it yourself
 

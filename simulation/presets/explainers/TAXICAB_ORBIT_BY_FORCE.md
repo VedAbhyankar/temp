@@ -8,15 +8,15 @@ A pull along the line to the planet has no torque about it, so angular momentum 
 
 ### In the scene
 
-A flat scene, Manhattan space, gravitation in the force formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet* for 73 s, three turns of the Euclidean circle. 
+A flat scene, Manhattan space, gravitation in the force formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under velocity Verlet for 73 s, three turns of the Euclidean circle. 
 
 ### Look
 
-*t = 2.* The energy reading has fallen from −1.43021 to −2.352 J. The angular momentum: 25.83464 kg m²/s.
+At t = 2 s, the energy reading has fallen from −1.43021 to −2.352 J. The angular momentum: 25.83464 kg m²/s.
 
-*t = 16.* The energy is −0.663 J. The moon, pulled too weakly to turn round, swings out past 26.6 m.
+At t = 16 s, the energy is −0.663 J. The moon, pulled too weakly to turn round, swings out past 26.6 m.
 
-*t = 73.* The moon is 73.9 m from the planet at (−69.6, −24.9) m, still climbing slowly, and its energy reading −0.481 J. The angular momentum is 25.83464 kg m²/s, as at the start. The Laws table: energy *changes, as the environment allows*; momentum and angular momentum *kept*.
+At t = 73 s, the moon is 73.9 m from the planet at (−69.6, −24.9) m, still climbing slowly, and its energy reading −0.481 J. The angular momentum is 25.83464 kg m²/s, as at the start. The Laws table: energy "changes, as the environment allows"; momentum and angular momentum "kept".
 
 ### What it shows
 
@@ -24,7 +24,7 @@ Giving the force as a law keeps what the law's direction guarantees, angular mom
 
 ### Try
 
-Switch back to *a potential*: the laws trade places again. Raise the moon's speed: it climbs away for good, its angular momentum still exactly kept.
+Switch back to "a potential": the laws trade places again. Raise the moon's speed: it climbs away for good, its angular momentum still exactly kept.
 
 ### Build it yourself
 

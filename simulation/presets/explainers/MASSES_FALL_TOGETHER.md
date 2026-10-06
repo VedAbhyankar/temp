@@ -12,11 +12,11 @@ A flat scene, x along and y up, stepped every 1 ms. The scene's field is set to 
 
 ### Look
 
-*t = 0.* The readings show three weights, (0, −0.098), (0, −19.6) and (0, −98) N, and three accelerations, each (0, −9.8) m/s². The scene never gave any body 9.8 m/s²: each worked it out from its weight and its mass.
+At t = 0 s, the readings show three weights, (0, −0.098), (0, −19.6) and (0, −98) N, and three accelerations, each (0, −9.8) m/s². The scene never gave any body 9.8 m/s²: each worked it out from its weight and its mass.
 
-*t = 1.* All three are at 15.1049 ± 0.0049 m, against the calculator's 15.1 m, falling at 9.8 m/s. At every step the three heights are one and the same binary64 number: only their declared ranges differ, a little, by the rounding of each m g/m.
+At t = 1 s, all three are at 15.1049 ± 0.0049 m, against the calculator's 15.1 m, falling at 9.8 m/s. At every step the three heights are one and the same binary64 number: only their declared ranges differ, a little, by the rounding of each m g/m.
 
-*t = 2.021.* All three landings are events, noticed in the same step. The window of each runs from 2.020 s to 2.022 s and holds the calculator's 2.020305 s, so all three events are validated. Over it each body is between −0.0336 and 0.0258 m up, falling between 19.7960 and 19.8156 m/s, which holds 19.799 m/s. The scene stops.
+At t = 2.021 s, all three landings are events, noticed in the same step. The window of each runs from 2.020 s to 2.022 s and holds the calculator's 2.020305 s, so all three events are validated. Over it each body is between −0.0336 and 0.0258 m up, falling between 19.7960 and 19.8156 m/s, which holds 19.799 m/s. The scene stops.
 
 ### What it shows
 

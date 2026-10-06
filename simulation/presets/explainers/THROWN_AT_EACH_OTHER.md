@@ -14,9 +14,9 @@ A flat scene, x along and y up, stepped every 0.1 ms, in Earth's field, collisio
 
 ### Look
 
-*t = 0.9833.* The collision: (5, −4.636) and (−5, −4.636) m/s before; (0 ± 0.0002, −4.636 ± 0.03) and (10 ± 0.0005, −4.636 ± 0.09) m/s after. Momentum kept and kinetic energy kept. The ranges after the collision are wider than in the free collisions: each ball's position carries Euler's declared error under the field, ½ g t dt ≈ 0.5 mm, and that much uncertainty in where the centres are leaves the line of centres uncertain by a few thousandths of a radian.
+At t = 0.9833 s, the collision: (5, −4.636) and (−5, −4.636) m/s before; (0 ± 0.0002, −4.636 ± 0.03) and (10 ± 0.0005, −4.636 ± 0.09) m/s after. Momentum kept and kinetic energy kept. The ranges after the collision are wider than in the free collisions: each ball's position carries Euler's declared error under the field, ½ g t dt ≈ 0.5 mm, and that much uncertainty in where the centres are leaves the line of centres uncertain by a few thousandths of a radian.
 
-*t = 1.3279.* Both balls land together: validated. The basketball at x = −0.0835 m, having fallen straight down from where it was struck; the softball at 3.53 m.
+At t = 1.3279 s, both balls land together: validated. The basketball at x = −0.0835 m, having fallen straight down from where it was struck; the softball at 3.53 m.
 
 ### What it shows
 
@@ -24,7 +24,7 @@ Momentum is kept by the collision, an internal event. A field acting from outsid
 
 ### Try
 
-Choose *Bodies pass through* before running: each ball flies the other's mirror path and lands at the other's side, at x = ±1.64 m.
+Choose "Bodies pass through" before running: each ball flies the other's mirror path and lands at the other's side, at x = ±1.64 m.
 
 ### Build it yourself
 

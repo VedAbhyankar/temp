@@ -8,17 +8,17 @@ Kepler's second law: the line from the Sun sweeps equal areas in equal times, so
 
 ### In the scene
 
-A flat scene seen from above, stepped every 2 hours, under *Velocity Verlet*, with gravitation. The Sun, 1.989 × 10³⁰ kg, at rest at the origin, drawn at its radius of 695 700 km; Mercury, 3.301 × 10²³ kg, at (4.6 × 10¹⁰, 0) m moving at (0, 58 980) m/s. A watch asks when Mercury crosses y = 0. The scene stops at 88 days, 7 603 200 s.
+A flat scene seen from above, stepped every 2 hours, under velocity Verlet, with gravitation. The Sun, 1.989 × 10³⁰ kg, at rest at the origin, drawn at its radius of 695 700 km; Mercury, 3.301 × 10²³ kg, at (4.6 × 10¹⁰, 0) m moving at (0, 58 980) m/s. A watch asks when Mercury crosses y = 0. The scene stops at 88 days, 7 603 200 s.
 
 ### Look
 
-*t = 43.9 days.* Mercury is farthest from the Sun: 69.782 million km, moving at 38.880 km/s. 46.0 × 58.980 and 69.782 × 38.880 are both 2713 (×10¹⁵ m²/s): Kepler's second law, from Newton's.
+At t = 43.9 days, Mercury is farthest from the Sun: 69.782 million km, moving at 38.880 km/s. 46.0 × 58.980 and 69.782 × 38.880 are both 2713 (×10¹⁵ m²/s): Kepler's second law, from Newton's.
 
-*t = 44.0 days.* Mercury crosses y = 0, the far end of its orbit: the event is undetermined, with no closed form to check it against.
+At t = 44.0 days, Mercury crosses y = 0, the far end of its orbit: the event is undetermined, with no closed form to check it against.
 
-*t = 87.9 days.* Back at perihelion: 46.000 million km at 58.980 km/s, and the watch answers again. The system's energy has held its start to a part in a billion.
+At t = 87.9 days, Back at perihelion: 46.000 million km at 58.980 km/s, and the watch answers again. The system's energy has held its start to a part in a billion.
 
-*Throughout.* The Sun moves too: Mercury pulls it round a small circle of its own, 74 km from where it began by the end. The system's momentum is kept.
+Throughout the run, the Sun moves too: Mercury pulls it round a small circle of its own, 74 km from where it began by the end. The system's momentum is kept.
 
 ### What it shows
 

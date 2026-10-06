@@ -12,15 +12,15 @@ The momentum, m v = 0.17 × 2 = 0.34 kg m/s, and the kinetic energy, ½ m v² = 
 
 ### In the scene
 
-A flat table seen from above, stepped every 0.1 ms, with no field, and bodies that collide elastically (the toolbar's *Collide elastically*). The Cue ball and the Object ball, 0.17 kg and 0.0285 m in radius each, start at (0, 0) m moving at (2, 0) m/s and at (0.5, 0) m at rest. A watch asks when the centres meet along x; another when the object ball reaches x = 1 m. The scene stops at 0.5 s.
+A flat table seen from above, stepped every 0.1 ms, with no field, and bodies that collide elastically (the toolbar's "Collide elastically"). The Cue ball and the Object ball, 0.17 kg and 0.0285 m in radius each, start at (0, 0) m moving at (2, 0) m/s and at (0.5, 0) m at rest. A watch asks when the centres meet along x; another when the object ball reaches x = 1 m. The scene stops at 0.5 s.
 
 ### Look
 
-*t = 0.2216.* The step ending here finds the balls touching and closing, and the scene collides them there and then. The Collisions tab gains a row: elastic, velocities (2, 0) and (0, 0) m/s before, (0, 0) and (2, 0) m/s after, momentum 0.34 kg m/s before and after, kinetic energy 0.34 J before and after, both kept. The collision is found one step after the first touch at 0.2215 s: in that step the balls closed by 0.2 mm, which is the whole of Tier 4's error in the time of contact. Each ball's calculator starts a new stretch from its new velocity, and every later step is checked against it.
+At t = 0.2216 s, the step ending here finds the balls touching and closing, and the scene collides them there and then. The Collisions tab gains a row: elastic, velocities (2, 0) and (0, 0) m/s before, (0, 0) and (2, 0) m/s after, momentum 0.34 kg m/s before and after, kinetic energy 0.34 J before and after, both kept. The collision is found one step after the first touch at 0.2215 s: in that step the balls closed by 0.2 mm, which is the whole of Tier 4's error in the time of contact. Each ball's calculator starts a new stretch from its new velocity, and every later step is checked against it.
 
-*t = 0.4717.* The object ball reaches x = 1 m; the window holds the calculator's moment, and the event is validated. The cue ball sits at 0.4432 m. The watch on the centres meeting never answers: with collisions on, the centres never come nearer than 0.057 m.
+At t = 0.4717 s, the object ball reaches x = 1 m; the window holds the calculator's moment, and the event is validated. The cue ball sits at 0.4432 m. The watch on the centres meeting never answers: with collisions on, the centres never come nearer than 0.057 m.
 
-*t = 0.5.* The scene stops. The system's momentum reads 0.34 kg m/s, as at the start: kept.
+At t = 0.5 s, the scene stops. The system's momentum reads 0.34 kg m/s, as at the start: kept.
 
 ### What it shows
 
@@ -28,7 +28,7 @@ Momentum is mass times velocity, and a collision only moves it between bodies (A
 
 ### Try
 
-Choose *Bodies pass through* in the toolbar before running, or load *Balls that pass through*: the watch on the meeting answers at 0.25 s and the cue ball runs on.
+Choose "Bodies pass through" in the toolbar before running, or load "Balls that pass through": the watch on the meeting answers at 0.25 s and the cue ball runs on.
 
 ### Build it yourself
 

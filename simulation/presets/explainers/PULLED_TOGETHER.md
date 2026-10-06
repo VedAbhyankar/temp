@@ -12,11 +12,11 @@ A flat scene seen from above, stepped every 1 ms, with no field. The Light skate
 
 ### Look
 
-*t = 0.* The light skater reads (30, 0) N and (0.6, 0) m/s², the heavy one (−30, 0) N and (−0.3, 0) m/s².
+At t = 0 s, the light skater reads (30, 0) N and (0.6, 0) m/s², the heavy one (−30, 0) N and (−0.3, 0) m/s².
 
-*t = 2.* The light skater is at 1.1994 ± 0.0006 m, the calculator's 1.2 m, moving at 1.2 m/s; the heavy one at 9.4003 ± 0.0003 m, the calculator's 9.4 m, moving at −0.6 m/s. The light one has covered twice the heavy one's distance, as it will all the way.
+At t = 2 s, the light skater is at 1.1994 ± 0.0006 m, the calculator's 1.2 m, moving at 1.2 m/s; the heavy one at 9.4003 ± 0.0003 m, the calculator's 9.4 m, moving at −0.6 m/s. The light one has covered twice the heavy one's distance, as it will all the way.
 
-*t = 4.715.* The meeting is noticed, an event. Its window runs from 4.714 s to 4.716 s and holds the calculator's 4.714045 s, so the event is validated: its window holds the calculator's moment for it. Over it the light skater is between 6.6637 and 6.6722 m and the heavy one between 6.6639 and 6.6681 m, and both ranges hold 6.667 m. The light one moves at 2.8284 to 2.8296 m/s, holding 2.82843 m/s, the heavy one at −1.4148 to −1.4142 m/s, holding −1.41421 m/s. The scene stops; run on, they would pass through each other, since nothing in Tier 2 makes them touch (A0.31).
+At t = 4.715 s, the meeting is noticed, an event. Its window runs from 4.714 s to 4.716 s and holds the calculator's 4.714045 s, so the event is validated: its window holds the calculator's moment for it. Over it the light skater is between 6.6637 and 6.6722 m and the heavy one between 6.6639 and 6.6681 m, and both ranges hold 6.667 m. The light one moves at 2.8284 to 2.8296 m/s, holding 2.82843 m/s, the heavy one at −1.4148 to −1.4142 m/s, holding −1.41421 m/s. The scene stops; run on, they would pass through each other, since nothing in Tier 2 makes them touch (A0.31).
 
 ### What it shows
 

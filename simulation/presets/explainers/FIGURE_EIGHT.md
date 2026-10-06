@@ -8,13 +8,13 @@ No formula gives the three-body motion; that is the fact that makes numerical in
 
 ### In the scene
 
-A flat scene, stepped every 0.01 s, under *Velocity Verlet*, with gravitation. Body A, Body B and Body C, each of mass 1/G = 14 982 844 643 kg, so that G m = 1 m³/s², start as above. The scene stops at 6.33 s, one period.
+A flat scene, stepped every 0.01 s, under velocity Verlet, with gravitation. Body A, Body B and Body C, each of mass 1/G = 14 982 844 643 kg, so that G m = 1 m³/s², start as above. The scene stops at 6.33 s, one period.
 
 ### Look
 
-*t = 2.11.* A third of the period: each body is where another began. Body A is at the origin, Body C's start; Body B at (0.9708, −0.2421) m, Body A's; Body C at (−0.9695, 0.2435) m, Body B's. The three follow one curve, a third of a period apart.
+At t = 2.11 s, a third of the period: each body is where another began. Body A is at the origin, Body C's start; Body B at (0.9708, −0.2421) m, Body A's; Body C at (−0.9695, 0.2435) m, Body B's. The three follow one curve, a third of a period apart.
 
-*t = 6.33.* All three are back where they started: Body A at (0.9719, −0.2414) m against (0.9700, −0.2431) m. The system's energy agrees with its start to 1.4 parts in 10⁸, and its momentum is zero.
+At t = 6.33 s, all three are back where they started: Body A at (0.9719, −0.2414) m against (0.9700, −0.2431) m. The system's energy agrees with its start to 1.4 parts in 10⁸, and its momentum is zero.
 
 ### What it shows
 

@@ -8,13 +8,13 @@ Each star circles the centre at r = 0.5 AU = 74.8 million km, pulled by the othe
 
 ### In the scene
 
-Stepped every day, 86 400 s, under *Velocity Verlet*, with gravitation. Star A at (−74.8, 0) million km moving at (0, −21 064) m/s, Star B at (74.8, 0) million km moving at (0, 21 064) m/s, each 1.989 × 10³⁰ kg. The scene stops at 259 days.
+Stepped every day, 86 400 s, under velocity Verlet, with gravitation. Star A at (−74.8, 0) million km moving at (0, −21 064) m/s, Star B at (74.8, 0) million km moving at (0, 21 064) m/s, each 1.989 × 10³⁰ kg. The scene stops at 259 days.
 
 ### Look
 
-*t = 64.6 days.* A quarter turn: the stars on the y axis, each pulled toward the other with 1.18 × 10²⁸ N.
+At t = 64.6 days, a quarter turn: the stars on the y axis, each pulled toward the other with 1.18 × 10²⁸ N.
 
-*t = 259 days.* Each star is back near its start, 74.8 million km from the centre. The system's energy agrees with its start to a part in 10¹¹, and the total momentum is zero.
+At t = 259 days, each star is back near its start, 74.8 million km from the centre. The system's energy agrees with its start to a part in 10¹¹, and the total momentum is zero.
 
 ### What it shows
 

@@ -12,11 +12,11 @@ The Car on a level track at x = 0 m, at rest, a = 2 m/s², stepped every 0.1 s: 
 
 ### Look
 
-*t = 1.* The car is at 0.9 ± 0.1 m; the calculator says 1 m. The Error tab reads −0.1 ± 0.1 m: behind by 0.1 m, and the declared range reaches exactly to the true position. The velocity's error is −2 × 10⁻¹⁶ m/s, rounding alone.
+At t = 1 s, the car is at 0.9 ± 0.1 m; the calculator says 1 m. The Error tab reads −0.1 ± 0.1 m: behind by 0.1 m, and the declared range reaches exactly to the true position. The velocity's error is −2 × 10⁻¹⁶ m/s, rounding alone.
 
-*t = 5.1.* The 25 m is noticed in the step ending at 5.1 s, a step late, since at 5 s Euler's car is still 0.5 m short, at 24.5 ± 0.5 m. The event's window runs from 4.9 s to 5.2 s. It holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it.
+At t = 5.1 s, the 25 m is noticed in the step ending at 5.1 s, a step late, since at 5 s Euler's car is still 0.5 m short, at 24.5 ± 0.5 m. The event's window runs from 4.9 s to 5.2 s. It holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it.
 
-*t = 10.* The car is at 99 ± 1 m against the calculator's 100 m, moving at 20 m/s exactly. The error line in the Error tab has fallen in a straight line to −1 m, and its band's edge has ridden the zero line all the way: the declared error is the error, step for step. The scene stops.
+At t = 10 s, the car is at 99 ± 1 m against the calculator's 100 m, moving at 20 m/s exactly. The error line in the Error tab has fallen in a straight line to −1 m, and its band's edge has ridden the zero line all the way: the declared error is the error, step for step. The scene stops.
 
 ### What it shows
 

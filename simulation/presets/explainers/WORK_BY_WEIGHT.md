@@ -12,9 +12,9 @@ A flat scene with Earth's field. The Dropped ball, 2 kg, starts at (0, 20) m and
 
 ### Look
 
-*t = 1.* Both balls are at y = 15.1049 ± 0.0049 m, the thrown one 10 m along. The weight has done 95.944 ± 0.096 J of work on each, bit for bit the same, and each has gained 96.04 J of kinetic energy. The dropped ball has 96.04 J, the thrown one 196.04 J.
+At t = 1 s, both balls are at y = 15.1049 ± 0.0049 m, the thrown one 10 m along. The weight has done 95.944 ± 0.096 J of work on each, bit for bit the same, and each has gained 96.04 J of kinetic energy. The dropped ball has 96.04 J, the thrown one 196.04 J.
 
-*t = 2.021.* Both landings are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. The thrown ball is 20.21 ± 0.0099 m along. Its displacement, (20.21, −20.004) m, is 28.44 m long, against the dropped ball's 20.004 m. Yet the weight's work on each is 392.076 ± 0.194 J, which holds 392 J, and each has gained 392.270 J of kinetic energy. The calculator's landing velocities give 392 J and 492 J. The scene stops.
+At t = 2.021 s, both landings are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. The thrown ball is 20.21 ± 0.0099 m along. Its displacement, (20.21, −20.004) m, is 28.44 m long, against the dropped ball's 20.004 m. Yet the weight's work on each is 392.076 ± 0.194 J, which holds 392 J, and each has gained 392.270 J of kinetic energy. The calculator's landing velocities give 392 J and 492 J. The scene stops.
 
 ### What it shows
 

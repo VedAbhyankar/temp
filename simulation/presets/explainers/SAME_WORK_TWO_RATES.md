@@ -12,13 +12,13 @@ A flat scene with no field. Two blocks of 1 kg at rest, side by side, each a bod
 
 ### Look
 
-*t = 0.5.* The fast push ends. Its block moves at 10 m/s with 50 J, its push having done 49.95 ± 0.05 J of work (the ± is its range). The slow push's block moves at 2.5 m/s with 3.125 J, and is pushed at 12.5 W.
+At t = 0.5 s, the fast push ends. Its block moves at 10 m/s with 50 J, its push having done 49.95 ± 0.05 J of work (the ± is its range). The slow push's block moves at 2.5 m/s with 3.125 J, and is pushed at 12.5 W.
 
-*t = 0.7505.* The fast block reaches x = 5 m, an event. Its window runs from 0.7495 s to 0.751 s and holds 0.75 s, so the event is validated: its window holds the calculator's moment for it.
+At t = 0.7505 s, the fast block reaches x = 5 m, an event. Its window runs from 0.7495 s to 0.751 s and holds 0.75 s, so the event is validated: its window holds the calculator's moment for it.
 
-*t = 1.4145.* The slow block reaches x = 5 m. The window, 1.414 s to 1.415 s, holds √2 = 1.414214 s: validated.
+At t = 1.4145 s, the slow block reaches x = 5 m. The window, 1.414 s to 1.415 s, holds √2 = 1.414214 s: validated.
 
-*t = 2.* The slow push ends. Its block moves at 10 m/s with 50 J, its push having done 49.9875 ± 0.013 J. The fast block, gliding since 0.5 s, is 17.4975 ± 0.0025 m along with its 50 J. The scene stops.
+At t = 2 s, the slow push ends. Its block moves at 10 m/s with 50 J, its push having done 49.9875 ± 0.013 J. The fast block, gliding since 0.5 s, is 17.4975 ± 0.0025 m along with its 50 J. The scene stops.
 
 ### What it shows
 

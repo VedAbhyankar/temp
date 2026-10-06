@@ -12,9 +12,9 @@ Seen from above, stepped every 1 ms. The Flywheel, spinning at 50 rad/s, with a 
 
 ### Look
 
-*t = 2.* The spin reads 30 rad/s; the angle 80.01 rad against the calculator's 80 rad, Euler's lead of ½ |α| t dt = 0.01 rad declared in its range.
+At t = 2 s, the spin reads 30 rad/s; the angle 80.01 rad against the calculator's 80 rad, Euler's lead of ½ |α| t dt = 0.01 rad declared in its range.
 
-*t = 4.5.* The spin reads 5 rad/s, the angle 123.773 ± 0.023 rad against 123.75 rad, the angular momentum 4.5 kg m²/s and the rotational energy 11.25 J.
+At t = 4.5 s, the spin reads 5 rad/s, the angle 123.773 ± 0.023 rad against 123.75 rad, the angular momentum 4.5 kg m²/s and the rotational energy 11.25 J.
 
 ### What it shows
 

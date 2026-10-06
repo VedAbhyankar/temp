@@ -12,11 +12,11 @@ A flat scene seen from above, stepped every 1 ms, with no field. The Crate pulle
 
 ### Look
 
-*t = 0.* Both crates read a net force of (20, 0) N and an acceleration of (0.2, 0) m/s²; the first carries 1020 N of pulling to get there.
+At t = 0 s, both crates read a net force of (20, 0) N and an acceleration of (0.2, 0) m/s²; the first carries 1020 N of pulling to get there.
 
-*t = 5.001.* The 1 m/s is noticed in the step ending at 5.001 s, an event. Its window runs from 4.999 s to 5.001 s and holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it. Over it the crate is between 2.4980 and 2.5010 m along, which holds 2.5 m.
+At t = 5.001 s, the 1 m/s is noticed in the step ending at 5.001 s, an event. Its window runs from 4.999 s to 5.001 s and holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it. Over it the crate is between 2.4980 and 2.5010 m along, which holds 2.5 m.
 
-*t = 10.001.* The 10 m is noticed. The window, 9.999 s to 10.002 s, holds 10 s: validated. Over it the crate is between 9.9960 and 10.0040 m along, moving between 1.9998 and 2.0004 m/s, which holds 2 m/s. The two crates have been level at every step, bit for bit, each position and each range. The scene stops.
+At t = 10.001 s, the 10 m is noticed. The window, 9.999 s to 10.002 s, holds 10 s: validated. Over it the crate is between 9.9960 and 10.0040 m along, moving between 1.9998 and 2.0004 m/s, which holds 2 m/s. The two crates have been level at every step, bit for bit, each position and each range. The scene stops.
 
 ### What it shows
 

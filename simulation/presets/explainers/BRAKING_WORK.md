@@ -12,11 +12,11 @@ A flat scene with no field. The Car has a mass of 1000 kg. It starts at (0, 0) m
 
 ### Look
 
-*t = 1.* The car moves at 15 m/s, with 112.5 kJ of kinetic energy. The brakes have done −87.5125 ± 0.013 kJ of work (the ± is its range), which holds the −87.5 kJ the kinetic energy has lost, and they take energy at 75 kW.
+At t = 1 s, the car moves at 15 m/s, with 112.5 kJ of kinetic energy. The brakes have done −87.5125 ± 0.013 kJ of work (the ± is its range), which holds the −87.5 kJ the kinetic energy has lost, and they take energy at 75 kW.
 
-*t = 2.* The car moves at 10 m/s, half its speed, but has a quarter of its kinetic energy, 50 kJ. Three quarters has gone already, in 30.005 ± 0.005 m.
+At t = 2 s, the car moves at 10 m/s, half its speed, but has a quarter of its kinetic energy, 50 kJ. Three quarters has gone already, in 30.005 ± 0.005 m.
 
-*t = 4.* v_x = 0 is noticed, an event. Its window runs from 3.999 s to 4.001 s and holds 4 s, so the event is validated: its window holds the calculator's moment for it. The calculator's car is at 40 m. Euler's has gone 40.01 ± 0.01 m, so the brakes' work reads −200.05 ± 0.05 kJ, which holds −200 kJ, all the kinetic energy the car had. The scene stops there; otherwise the brakes, a given force, would push the car backward.
+At t = 4 s, v_x = 0 is noticed, an event. Its window runs from 3.999 s to 4.001 s and holds 4 s, so the event is validated: its window holds the calculator's moment for it. The calculator's car is at 40 m. Euler's has gone 40.01 ± 0.01 m, so the brakes' work reads −200.05 ± 0.05 kJ, which holds −200 kJ, all the kinetic energy the car had. The scene stops there; otherwise the brakes, a given force, would push the car backward.
 
 ### What it shows
 

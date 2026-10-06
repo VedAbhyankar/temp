@@ -8,13 +8,13 @@ In Euclidean space the force law, G M m / r² toward the planet, and the gradien
 
 ### In the scene
 
-A flat scene, Euclidean space, gravitation in the potential formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet* for 73 s, three turns of the Euclidean circle. 
+A flat scene, Euclidean space, gravitation in the potential formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under velocity Verlet for 73 s, three turns of the Euclidean circle. 
 
 ### Look
 
-*Throughout.* The moon stays between 9.9996 and 10.0005 m from the origin: a circle, closed every 24.32 s. The planet sways by less than a nanometre.
+Throughout the run, the moon stays between 9.9996 and 10.0005 m from the origin: a circle, closed every 24.32 s. The planet sways by less than a nanometre.
 
-*t = 73.* Three turns, the moon at (5.92, 8.06) m. The energy is −3.33716 J and the angular momentum 25.83464 kg m²/s, each within its range of its start. The Laws table reads *kept* three times.
+At t = 73 s, three turns, the moon at (5.92, 8.06) m. The energy is −3.33716 J and the angular momentum 25.83464 kg m²/s, each within its range of its start. The Laws table reads "kept" three times.
 
 ### What it shows
 
@@ -22,7 +22,7 @@ In Euclidean space it makes no difference whether the force is the cause or the 
 
 ### Try
 
-In the Environment panel switch gravitation to *a force* before running: the run is the same to the last digit shown. Then choose *Manhattan* under Space: see the two presets that follow.
+In the Environment panel switch gravitation to "a force" before running: the run is the same to the last digit shown. Then choose "Manhattan" under Space: see the two presets that follow.
 
 ### Build it yourself
 

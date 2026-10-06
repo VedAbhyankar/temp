@@ -12,11 +12,11 @@ A flat scene on the Earth, stepped every 0.2 ms, with e = 0.5. The Floor, a stat
 
 ### Look
 
-*t = 0.25.* The box falls flat out, its angle 0.523599 rad, its spin 0: a uniform pull acts at the centre of mass and turns nothing.
+At t = 0.25 s, the box falls flat out, its angle 0.523599 rad, its spin 0: a uniform pull acts at the centre of mass and turns nothing.
 
-*t = 0.2528.* The contact: one point, at (−0.123205, −0.0000744) m, the corner. The box meets the floor at 2.48255 m/s; the impulse is 3.89773 N s, by hand 1.5 × 2.48255 / 0.95538 = 3.8977 N s. The box's velocity becomes (0, −0.533689 ± 0.0015) m/s, by hand −2.48255 + 3.8977/2 = −0.5337 m/s, and its spin −14.4066 ± 0.011 rad/s, by hand 3.8977 × (−0.1232)/0.0333 = −14.41 rad/s. The corner's closing speed, −2.48255 m/s before, is +1.24127 m/s after: −e u.
+At t = 0.2528 s, the contact: one point, at (−0.123205, −0.0000744) m, the corner. The box meets the floor at 2.48255 m/s; the impulse is 3.89773 N s, by hand 1.5 × 2.48255 / 0.95538 = 3.8977 N s. The box's velocity becomes (0, −0.533689 ± 0.0015) m/s, by hand −2.48255 + 3.8977/2 = −0.5337 m/s, and its spin −14.4066 ± 0.011 rad/s, by hand 3.8977 × (−0.1232)/0.0333 = −14.41 rad/s. The corner's closing speed, −2.48255 m/s before, is +1.24127 m/s after: −e u.
 
-*t = 0.3.* The box tumbles clockwise at −14.4066 rad/s, its angle −0.156392 ± 0.0034 rad; of the 4.45358 J of kinetic energy it carries, 3.45916 J is in its turning, ½ I ω², and 0.99442 J in its fall. The ±0.0034 rad on its angle is the contact's lag: it began up to a step before it was found, and the spin it set would have turned the box by up to 14.4 × 0.0002 = 0.0029 rad in that step.
+At t = 0.3 s, the box tumbles clockwise at −14.4066 rad/s, its angle −0.156392 ± 0.0034 rad; of the 4.45358 J of kinetic energy it carries, 3.45916 J is in its turning, ½ I ω², and 0.99442 J in its fall. The ±0.0034 rad on its angle is the contact's lag: it began up to a step before it was found, and the spin it set would have turned the box by up to 14.4 × 0.0002 = 0.0029 rad in that step.
 
 ### What it shows
 

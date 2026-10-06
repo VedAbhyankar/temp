@@ -12,15 +12,15 @@ A flat scene seen from above, stepped every 1 ms, with no field. The Puck, 0.17 
 
 ### Look
 
-*t = 0.* The sled's net force reads (0, 0) N, and its acceleration (0, 0): two forces that cancel are, to the sled, no force at all.
+At t = 0 s, the sled's net force reads (0, 0) N, and its acceleration (0, 0): two forces that cancel are, to the sled, no force at all.
 
-*t = 2.5.* The puck is at 7.5 m and the sled at 5 m. Their velocities are 3 and 2 m/s exactly, each with a range of zero: with no acceleration Euler adds nothing to a velocity and declares no error, and the positions carry rounding alone, under 10⁻¹² m.
+At t = 2.5 s, the puck is at 7.5 m and the sled at 5 m. Their velocities are 3 and 2 m/s exactly, each with a range of zero: with no acceleration Euler adds nothing to a velocity and declares no error, and the positions carry rounding alone, under 10⁻¹² m.
 
-*t = 5.* The rope behind lets go. The sled is at 10 m, the calculator's 10 m to within 2 × 10⁻¹² m, and its net force is now (40, 0) N, its acceleration (2, 0) m/s².
+At t = 5 s, the rope behind lets go. The sled is at 10 m, the calculator's 10 m to within 2 × 10⁻¹² m, and its net force is now (40, 0) N, its acceleration (2, 0) m/s².
 
-*t = 6.001.* The sled's 4 m/s is noticed in the step ending at 6.001 s, an event. Its window runs from 5.999 s to 6.001 s and holds the calculator's 6 s, so the event is validated: its window holds the calculator's moment for it. Over it the sled is between 12.9940 and 13.0040 m along, which holds 13 m.
+At t = 6.001 s, the sled's 4 m/s is noticed in the step ending at 6.001 s, an event. Its window runs from 5.999 s to 6.001 s and holds the calculator's 6 s, so the event is validated: its window holds the calculator's moment for it. Over it the sled is between 12.9940 and 13.0040 m along, which holds 13 m.
 
-*t = 8.* The puck is at 24 m, still at exactly 3 m/s; the sled at 24.997 ± 0.003 m against the calculator's 25 m, moving at 8 m/s. The scene stops.
+At t = 8 s, the puck is at 24 m, still at exactly 3 m/s; the sled at 24.997 ± 0.003 m against the calculator's 25 m, moving at 8 m/s. The scene stops.
 
 ### What it shows
 

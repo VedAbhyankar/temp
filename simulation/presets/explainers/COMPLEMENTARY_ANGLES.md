@@ -20,13 +20,13 @@ A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `po
 
 ### Look
 
-*t = 0.5.* The 15° ball is near the top of its low arc, 1.3644 ± 0.0012 m up, its range (the calculator: 1.3632 m), and already 9.6593 m along; the 75° ball is 8.4355 m up but only 2.5882 m along.
+At t = 0.5 s, the 15° ball is near the top of its low arc, 1.3644 ± 0.0012 m up, its range (the calculator: 1.3632 m), and already 9.6593 m along; the 75° ball is 8.4355 m up but only 2.5882 m along.
 
-*t = 1.057.* The 15° ball lands. The landing is an event, and its window runs from 1.056 s to 1.0575 s. It holds 1.056404 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.4004 and 20.4293 m along, which holds 20.408 m.
+At t = 1.057 s, the 15° ball lands. The landing is an event, and its window runs from 1.056 s to 1.0575 s. It holds 1.056404 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.4004 and 20.4293 m along, which holds 20.408 m.
 
-*t = 2.0415, 2.887, 3.5355.* The 30°, 45° and 60° balls land, each window holding the calculator's moment: validated. The 30° ball is between 35.3425 and 35.3685 m along, the 60° ball between 35.345 and 35.36 m: one place, 1.494 s apart. The 45° ball, between 40.8142 and 40.8354 m, is the farthest.
+At t = 2.0415, 2.887 and 3.5355 s, the 30°, 45° and 60° balls land, each window holding the calculator's moment: validated. The 30° ball is between 35.3425 and 35.3685 m along, the 60° ball between 35.345 and 35.36 m: one place, 1.494 s apart. The 45° ball, between 40.8142 and 40.8354 m, is the farthest.
 
-*t = 3.9435.* The 75° ball lands. The window, 3.9425 s to 3.944 s, holds 3.942554 s: validated. It is between 20.4079 and 20.4156 m along: where the 15° ball landed, 2.886 s later. The scene stops.
+At t = 3.9435 s, the 75° ball lands. The window, 3.9425 s to 3.944 s, holds 3.942554 s: validated. It is between 20.4079 and 20.4156 m along: where the 15° ball landed, 2.886 s later. The scene stops.
 
 ### What it shows
 

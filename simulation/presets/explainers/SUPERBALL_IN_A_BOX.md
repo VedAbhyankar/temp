@@ -12,13 +12,13 @@ A flat scene on the Earth, stepped every 0.5 ms, e = 1. Floor, Ceiling, Left wal
 
 ### Look
 
-*t = 0.1985.* The ceiling: an impulse of 0.410137 N s downward, and the ball leaves at (4, −2.05069 ± 0.0098) m/s, v_y reversed, v_x untouched.
+At t = 0.1985 s, the ceiling: an impulse of 0.410137 N s downward, and the ball leaves at (4, −2.05069 ± 0.0098) m/s, v_y reversed, v_x untouched.
 
-*t = 0.4875.* The floor: 0.977746 N s upward; the ball leaves at (4, 4.88873 ± 0.02) m/s.
+At t = 0.4875 s, the floor: 0.977746 N s upward; the ball leaves at (4, 4.88873 ± 0.02) m/s.
 
-*t = 0.6.* The right wall: 0.8 N s, 2 m |v_x|; v_x turns to −4 m/s while v_y, 3.78396 m/s, runs on.
+At t = 0.6 s, the right wall: 0.8 N s, 2 m |v_x|; v_x turns to −4 m/s while v_y, 3.78396 m/s, runs on.
 
-*t = 2.* Nine contacts so far. The ball is at (1.396, 0.922625) ± 0.092 m, moving at (4, −2.79211) ± 0.069 m/s. The system's mechanical energy reads 2.09583 ± 0.2 J against 2.09101 J at the start: kept within its range. The 4.8 mJ above the start is forward Euler's drift over 2 s of flight (Tier 3).
+At t = 2 s, Nine contacts so far. The ball is at (1.396, 0.922625) ± 0.092 m, moving at (4, −2.79211) ± 0.069 m/s. The system's mechanical energy reads 2.09583 ± 0.2 J against 2.09101 J at the start: kept within its range. The 4.8 mJ above the start is forward Euler's drift over 2 s of flight (Tier 3).
 
 ### What it shows
 

@@ -12,13 +12,13 @@ A flat scene seen from above, stepped every 1 ms, with no field. The Block, 1 kg
 
 ### Look
 
-*t = 0.001.* After one step the velocities are 0.005 and 0.01 m/s, a·dt exactly. The positions are still 0 ± 2.5 × 10⁻⁶ m and 0 ± 5 × 10⁻⁶ m: in its first step Euler moved each block at the velocity the step began with, none. The calculator's 2.5 × 10⁻⁶ and 5 × 10⁻⁶ m are the edges of those ranges: the error Euler declares is the gap.
+At t = 0.001 s, after one step the velocities are 0.005 and 0.01 m/s, a·dt exactly. The positions are still 0 ± 2.5 × 10⁻⁶ m and 0 ± 5 × 10⁻⁶ m: in its first step Euler moved each block at the velocity the step began with, none. The calculator's 2.5 × 10⁻⁶ and 5 × 10⁻⁶ m are the edges of those ranges: the error Euler declares is the gap.
 
-*t = 1.* The block is at 2.4975 ± 0.0025 m, the calculator's 2.5 m, moving at 5 m/s.
+At t = 1 s, the block is at 2.4975 ± 0.0025 m, the calculator's 2.5 m, moving at 5 m/s.
 
-*t = 1.001.* The second block's 10 m/s is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the block is between 4.9800 and 5.0100 m along, which holds 5 m.
+At t = 1.001 s, the second block's 10 m/s is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. Over it the block is between 4.9800 and 5.0100 m along, which holds 5 m.
 
-*t = 2.* The first block's 10 m/s is noticed in the step ending at 2 s. The window, 1.999 s to 2.001 s, holds 2 s: validated. Over it the block is between 9.9800 and 10.0100 m along, which holds the calculator's 10 m. Now the block is at 9.995 ± 0.005 m and the second at 19.99 ± 0.01 m, the calculator's 20 m, moving at 20 m/s. The scene stops.
+At t = 2 s, the first block's 10 m/s is noticed in the step ending at 2 s. The window, 1.999 s to 2.001 s, holds 2 s: validated. Over it the block is between 9.9800 and 10.0100 m along, which holds the calculator's 10 m. Now the block is at 9.995 ± 0.005 m and the second at 19.99 ± 0.01 m, the calculator's 20 m, moving at 20 m/s. The scene stops.
 
 ### What it shows
 

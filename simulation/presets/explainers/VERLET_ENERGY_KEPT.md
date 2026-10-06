@@ -8,15 +8,15 @@ The ball falls ½ g t² = 490 m in 10 s, landing at 98 m/s. Its mechanical energ
 
 ### In the scene
 
-A flat scene, x along and y up, in Earth's field (0, −9.8) m/s², stepped every 0.1 s, as in Tier 3's *Euler's energy drift*, with the integrator chosen in the toolbar as *Velocity Verlet* (`set_integrator("velocity verlet")`). The Ball, 1 kg, starts at rest at (0, 490) m. The scene stops at 10 s. Under a uniform field the calculator still follows the ball, and every step is checked against it.
+A flat scene, x along and y up, in Earth's field (0, −9.8) m/s², stepped every 0.1 s, as in Tier 3's "Euler's energy drift", with the integrator chosen in the toolbar as velocity Verlet (`set_integrator("velocity verlet")`). The Ball, 1 kg, starts at rest at (0, 490) m. The scene stops at 10 s. Under a uniform field the calculator still follows the ball, and every step is checked against it.
 
 ### Look
 
-*t = 0.1.* The ball is at 489.951 m, ½ × 9.8 × 0.01 = 0.049 m down, its range rounding alone. Euler had it still at 490 m.
+At t = 0.1 s, the ball is at 489.951 m, ½ × 9.8 × 0.01 = 0.049 m down, its range rounding alone. Euler had it still at 490 m.
 
-*t = 5.* The ball is at 367.5 m, as the calculator says, moving at 49 m/s.
+At t = 5 s, the ball is at 367.5 m, as the calculator says, moving at 49 m/s.
 
-*t = 10.* The ball is at 1.5 × 10⁻¹² m: zero, to the rounding of 100 steps. The Readings' system line gives a mechanical energy of 4802 J, its range ± 6 × 10⁻¹¹ J, and the Energy graph's line is flat. Euler's had climbed to 4850.02 J.
+At t = 10 s, the ball is at 1.5 × 10⁻¹² m: zero, to the rounding of 100 steps. The Readings' system line gives a mechanical energy of 4802 J, its range ± 6 × 10⁻¹¹ J, and the Energy graph's line is flat. Euler's had climbed to 4850.02 J.
 
 ### What it shows
 
@@ -24,7 +24,7 @@ An integrator's error is a property of the integrator. Verlet's error depends on
 
 ### Try
 
-Choose *Forward Euler* in the toolbar before running: the energy at 10 s reads 4850.02 ± 48.02 J, Tier 3's drift.
+Choose forward Euler in the toolbar before running: the energy at 10 s reads 4850.02 ± 48.02 J, Tier 3's drift.
 
 ### Build it yourself
 

@@ -8,13 +8,13 @@ The weight acts at the centre of mass and has no torque about it, so the two mot
 
 ### In the scene
 
-A flat scene, x along and y up, in Earth's field, stepped every 1 ms under *Velocity Verlet*. The Baton, a rod of 0.5 kg and 0.8 m, at (0, 1.5) m, thrown at (2, 9.8) m/s, spinning at 12.566 rad/s. A watch asks when the baton's centre comes back to y = 1.5 m and stops the scene. The strobe marks its place every 0.1 s.
+A flat scene, x along and y up, in Earth's field, stepped every 1 ms under velocity Verlet. The Baton, a rod of 0.5 kg and 0.8 m, at (0, 1.5) m, thrown at (2, 9.8) m/s, spinning at 12.566 rad/s. A watch asks when the baton's centre comes back to y = 1.5 m and stops the scene. The strobe marks its place every 0.1 s.
 
 ### Look
 
-*t = 1.* The centre is at the top, (2, 6.4) m, moving at (2, 0) m/s; the baton has turned two full turns and lies as it began.
+At t = 1 s, the centre is at the top, (2, 6.4) m, moving at (2, 0) m/s; the baton has turned two full turns and lies as it began.
 
-*t = 2.* The centre is back at 1.5 m, (4, 1.5) m, noticed in the step ending at 2 s and validated. The angle reads 25.132 rad against the calculator's 25.132 rad. Verlet is exact under the constant field and the constant spin, so both ranges are rounding alone.
+At t = 2 s, the centre is back at 1.5 m, (4, 1.5) m, noticed in the step ending at 2 s and validated. The angle reads 25.132 rad against the calculator's 25.132 rad. Verlet is exact under the constant field and the constant spin, so both ranges are rounding alone.
 
 ### What it shows
 

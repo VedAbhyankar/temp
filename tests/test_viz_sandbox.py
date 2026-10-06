@@ -184,9 +184,9 @@ def test_the_explainer_marks_the_paragraph_for_the_moment_on_the_clock(window):
     assert window.explainer.marked_text() == ""
     for _ in range(1000):
         window.step_once()
-    assert window.explainer.marked_text().startswith("t = 1.")
+    assert window.explainer.marked_text().startswith("At t = 1 s,")
     window.run_to_stop()
-    assert window.explainer.marked_text().startswith("t = 3.001.")
+    assert window.explainer.marked_text().startswith("At t = 3.001 s,")
     window.reset()
     assert window.explainer.marked_text() == ""
 

@@ -12,11 +12,11 @@ A lane seen from above, stepped every 0.1 ms, collisions elastic. The Bowling ba
 
 ### Look
 
-*t = 0.1661.* The collision: (5, 0) and (0, 0) m/s before, (3, 0) and (8, 0) m/s after. Momentum 30 kg m/s and kinetic energy 75 J: kept.
+At t = 0.1661 s, the collision: (5, 0) and (0, 0) m/s before, (3, 0) and (8, 0) m/s after. Momentum 30 kg m/s and kinetic energy 75 J: kept.
 
-*t = 0.2912.* The pin reaches 2 m: validated.
+At t = 0.2912 s, the pin reaches 2 m: validated.
 
-*t = 0.5.* The ball at 1.8322 m, still rolling at 3 m/s; the pin at 3.6712 m at 8 m/s.
+At t = 0.5 s, the ball at 1.8322 m, still rolling at 3 m/s; the pin at 3.6712 m at 8 m/s.
 
 ### What it shows
 

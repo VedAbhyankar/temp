@@ -8,15 +8,15 @@ Nothing pushes either ball, so each keeps its velocity. The cue ball's centre re
 
 ### In the scene
 
-The stop shot's table, balls, step (0.1 ms) and watches, with *Bodies pass through* chosen in the toolbar (`set_collisions(None)`). The radii are still there, drawn as each ball's true size, and they say only whether two balls touch; a scene that does not collide never asks (A4.12).
+The stop shot's table, balls, step (0.1 ms) and watches, with "Bodies pass through" chosen in the toolbar (`set_collisions(None)`). The radii are still there, drawn as each ball's true size, and they say only whether two balls touch; a scene that does not collide never asks (A4.12).
 
 ### Look
 
-*t = 0.2216.* The balls overlap in the view, and no Collisions row appears: the scene does not collide them.
+At t = 0.2216 s, the balls overlap in the view, and no Collisions row appears: the scene does not collide them.
 
-*t = 0.2501.* The centres meet along x, noticed in the step ending here. The window holds the calculator's 0.25 s: validated.
+At t = 0.2501 s, the centres meet along x, noticed in the step ending here. The window holds the calculator's 0.25 s: validated.
 
-*t = 0.5.* The cue ball is at 1 m moving at 2 m/s, the object ball at 0.5 m at rest. The system's momentum is 0.34 kg m/s throughout: nothing acted on either ball.
+At t = 0.5 s, the cue ball is at 1 m moving at 2 m/s, the object ball at 0.5 m at rest. The system's momentum is 0.34 kg m/s throughout: nothing acted on either ball.
 
 ### What it shows
 
@@ -24,7 +24,7 @@ A radius changes nothing by itself. Collisions are a choice the scene makes befo
 
 ### Try
 
-Load *The stop shot*: the same scene with collisions on.
+Load "The stop shot": the same scene with collisions on.
 
 ### Build it yourself
 

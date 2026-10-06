@@ -12,11 +12,11 @@ A flat scene. Ship A starts at (0, 0) m, moving at (6, 0) m/s, and Ship B at (12
 
 ### Look
 
-*t = 5.* A is at (30, 0) m and B at (90, 30) m. Seen from A, B is at (60, 30) m, 67.082 m away, moving at (−12, 0) m/s.
+At t = 5 s, a is at (30, 0) m and B at (90, 30) m. Seen from A, B is at (60, 30) m, 67.082 m away, moving at (−12, 0) m/s.
 
-*t = 10.* The meeting along x is noticed in the step ending at 10 s, an event. Its window runs from 9.99 s to 10.01 s and holds the calculator's 10 s, so the event is validated: its window holds the calculator's moment for it. Over it both ships are between 59.94 and 60.06 m along, which holds 60 m. A is at y = 0 and B at y = 30 m, exactly. Seen from A, B is at (0, 30) m, 30 m away: the closest they come.
+At t = 10 s, the meeting along x is noticed in the step ending at 10 s, an event. Its window runs from 9.99 s to 10.01 s and holds the calculator's 10 s, so the event is validated: its window holds the calculator's moment for it. Over it both ships are between 59.94 and 60.06 m along, which holds 60 m. A is at y = 0 and B at y = 30 m, exactly. Seen from A, B is at (0, 30) m, 30 m away: the closest they come.
 
-*t = 20.* A is at (120, 0) m and B at (0, 30) m. They have changed places and are 123.693 m apart, as at the start. The scene stops.
+At t = 20 s, a is at (120, 0) m and B at (0, 30) m. They have changed places and are 123.693 m apart, as at the start. The scene stops.
 
 ### What it shows
 

@@ -1,6 +1,6 @@
 ### The question
 
-The river of *Crossing a river* again: 100 m wide, with a current of 3 m/s. This boat moves at 5 m/s through the water, and it must land straight across from where it starts. Which way does it head, how long does it take, and what does a float drifting with the current see?
+The river of "Crossing a river" again: 100 m wide, with a current of 3 m/s. This boat moves at 5 m/s through the water, and it must land straight across from where it starts. Which way does it head, how long does it take, and what does a float drifting with the current see?
 
 ### The calculator's answer
 
@@ -12,13 +12,13 @@ A flat scene, x downstream and y across. The Float starts at (0, 0) m, moving at
 
 ### Look
 
-*t = 10.* The float is at (30, 0) m and the boat at (0, 40) m. Seen from the float, the boat is at (−30, 40) m, 50 m away, moving at (−3, 4) m/s, 5 m/s.
+At t = 10 s, the float is at (30, 0) m and the boat at (0, 40) m. Seen from the float, the boat is at (−30, 40) m, 50 m away, moving at (−3, 4) m/s, 5 m/s.
 
-*t = 25.* The far bank is noticed in the step ending at 25 s, an event. Its window runs from 24.99 s to 25.01 s and holds 25 s, so the event is validated: its window holds the calculator's moment for it. Over it the boat is between 99.96 and 100.04 m across, and at x = 0 exactly, as it was all the way over. Seen from the float it is at (−75, 100) m, 125 m away, still moving at (−3, 4) m/s. The scene stops.
+At t = 25 s, the far bank is noticed in the step ending at 25 s, an event. Its window runs from 24.99 s to 25.01 s and holds 25 s, so the event is validated: its window holds the calculator's moment for it. Over it the boat is between 99.96 and 100.04 m across, and at x = 0 exactly, as it was all the way over. Seen from the float it is at (−75, 100) m, 125 m away, still moving at (−3, 4) m/s. The scene stops.
 
 ### What it shows
 
-Velocities add (A1.13): the boat over the ground moves at its velocity through the water plus the water's. Compare *Crossing a river*, where the boat heads straight across at 4 m/s through the water and lands 75 m downstream. Both crossings take 25 s, because only the part across, 4 m/s in both, carries the boat over. Heading upstream spends the boat's extra speed on cancelling the current.
+Velocities add (A1.13): the boat over the ground moves at its velocity through the water plus the water's. Compare "Crossing a river", where the boat heads straight across at 4 m/s through the water and lands 75 m downstream. Both crossings take 25 s, because only the part across, 4 m/s in both, carries the boat over. Heading upstream spends the boat's extra speed on cancelling the current.
 
 ### Try
 

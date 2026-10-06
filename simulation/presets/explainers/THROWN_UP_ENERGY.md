@@ -12,13 +12,13 @@ A flat scene with Earth's field. The Ball has a mass of 1 kg. It starts at (0, 0
 
 ### Look
 
-*t = 0.5.* y = 6.12745 ± 0.0025 m, rising at 9.8 m/s. Kinetic 48.02 J, potential 60.049 ± 0.024 J: 108.069 ± 0.024 J together. The weight has done −60.049 ± 0.024 J of work. It takes energy away while the ball rises against it, at a rate F · v of −96.04 W.
+At t = 0.5 s, y = 6.12745 ± 0.0025 m, rising at 9.8 m/s. Kinetic 48.02 J, potential 60.049 ± 0.024 J: 108.069 ± 0.024 J together. The weight has done −60.049 ± 0.024 J of work. It takes energy away while the ball rises against it, at a rate F · v of −96.04 W.
 
-*t = 1.5.* v_y = 0 is noticed, an event. Its window runs from 1.499 s to 1.501 s and holds 1.5 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 11.02499 and 11.03971 m up, which holds 11.025 m. Its kinetic energy is zero to within 2 × 10⁻²⁵ J. Its potential energy is 108.117 ± 0.072 J, which holds the 108.045 J it was thrown with. The weight's power is zero to within 3 × 10⁻¹² W: at the top the weight neither takes energy nor gives it.
+At t = 1.5 s, v_y = 0 is noticed, an event. Its window runs from 1.499 s to 1.501 s and holds 1.5 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 11.02499 and 11.03971 m up, which holds 11.025 m. Its kinetic energy is zero to within 2 × 10⁻²⁵ J. Its potential energy is 108.117 ± 0.072 J, which holds the 108.045 J it was thrown with. The weight's power is zero to within 3 × 10⁻¹² W: at the top the weight neither takes energy nor gives it.
 
-*t = 2.5.* y = 6.13725 ± 0.012 m, falling at 9.8 m/s. The kinetic energy is 48.02 J again, at the height the ball had at 0.5 s, and the weight now gives energy at 96.04 W.
+At t = 2.5 s, y = 6.13725 ± 0.012 m, falling at 9.8 m/s. The kinetic energy is 48.02 J again, at the height the ball had at 0.5 s, and the weight now gives energy at 96.04 W.
 
-*t = 3.001.* The landing is noticed. The window, 2.999 s to 3.003 s, holds 3 s: validated. The calculator has the ball arriving at 14.7 m/s, its 108.045 J all kinetic. Euler's ball is back at y = 0 one step late, at −7 × 10⁻¹³ ± 0.015 m. The weight's work over the round trip reads 7 × 10⁻¹² ± 0.144 J: zero. The scene stops.
+At t = 3.001 s, the landing is noticed. The window, 2.999 s to 3.003 s, holds 3 s: validated. The calculator has the ball arriving at 14.7 m/s, its 108.045 J all kinetic. Euler's ball is back at y = 0 one step late, at −7 × 10⁻¹³ ± 0.015 m. The weight's work over the round trip reads 7 × 10⁻¹² ± 0.144 J: zero. The scene stops.
 
 ### What it shows
 

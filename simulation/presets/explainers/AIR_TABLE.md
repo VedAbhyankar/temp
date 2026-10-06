@@ -12,9 +12,9 @@ An air table seen from above, stepped every 0.1 ms, collisions elastic. Puck A, 
 
 ### Look
 
-*t = 0.1765.* B and C collide. *t = 0.3218.* A and C. *t = 0.3986.* C strikes D, which starts to move at (0.610, −0.192) m/s. *t = 0.4846.* A and C again. Each row in the Collisions tab keeps its pair's momentum and kinetic energy.
+At t = 0.1765 s, B and C collide. At t = 0.3218 s, A and C collide. At t = 0.3986 s, C strikes D, which starts to move at (0.610, −0.192) m/s. At t = 0.4846 s, A and C collide again. Each row in the Collisions tab keeps its pair's momentum and kinetic energy.
 
-*t = 2.* The system's momentum reads (0.2, 0.25) kg m/s, kept, its range about 10⁻¹⁰ kg m/s after four collisions.
+At t = 2 s, the system's momentum reads (0.2, 0.25) kg m/s, kept, its range about 10⁻¹⁰ kg m/s after four collisions.
 
 ### What it shows
 
@@ -22,7 +22,7 @@ Conservation of momentum is a statement about the whole isolated system, whateve
 
 ### Try
 
-Choose *Collide and stick* before running: the pucks clump, the kinetic energy falls at each collision, and the total momentum is still (0.2, 0.25) kg m/s.
+Choose "Collide and stick" before running: the pucks clump, the kinetic energy falls at each collision, and the total momentum is still (0.2, 0.25) kg m/s.
 
 ### Build it yourself
 

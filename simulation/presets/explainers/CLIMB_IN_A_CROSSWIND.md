@@ -12,9 +12,9 @@ A solid scene of three axes: x along the wind, y up, z along the plane's heading
 
 ### Look
 
-*t = 50.* z = 2000 m is noticed in the step ending at 50 s, an event. Its window runs from 49.9 s to 50.1 s and holds 50 s, so the event is validated: its window holds the calculator's moment for it. The plane is at (450, 150, 2000) m. Over the window it is between 449.1 and 450.9 m along x, between 149.7 and 150.3 m up, and between 1996 and 2004 m along z. The balloon is at (450, 0, 0) m, so seen from it the plane is at (0, 150, 2000) m, 2005.617 m away.
+At t = 50 s, z = 2000 m is noticed in the step ending at 50 s, an event. Its window runs from 49.9 s to 50.1 s and holds 50 s, so the event is validated: its window holds the calculator's moment for it. The plane is at (450, 150, 2000) m. Over the window it is between 449.1 and 450.9 m along x, between 149.7 and 150.3 m up, and between 1996 and 2004 m along z. The balloon is at (450, 0, 0) m, so seen from it the plane is at (0, 150, 2000) m, 2005.617 m away.
 
-*t = 100.* y = 300 m is noticed in the step ending at 100 s. The window, 99.9 s to 100.1 s, holds 100 s: validated. The plane is at (900, 300, 4000) m, moving at 41.110 m/s. Seen from the balloon, still level with it along x, the plane is at (0, 300, 4000) m, 4011.234 m away, moving at (0, 3, 40) m/s, 40.112 m/s. The scene stops.
+At t = 100 s, y = 300 m is noticed in the step ending at 100 s. The window, 99.9 s to 100.1 s, holds 100 s: validated. The plane is at (900, 300, 4000) m, moving at 41.110 m/s. Seen from the balloon, still level with it along x, the plane is at (0, 300, 4000) m, 4011.234 m away, moving at (0, 3, 40) m/s, 40.112 m/s. The scene stops.
 
 ### What it shows
 

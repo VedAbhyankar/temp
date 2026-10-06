@@ -8,13 +8,13 @@ A probe escapes if its kinetic energy is at least the depth of the Earth's poten
 
 ### In the scene
 
-A flat scene, stepped every 10 s, under *Velocity Verlet*, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Fast probe, 1000 kg, at (0, 6371 km) moving straight up at 11 185.978 m/s; the Slow probe, 1000 kg, at (0, −6371 km) moving straight down, away from the Earth on its side, at 10 000 m/s. A watch on the slow probe's velocity stops the scene when it is at rest.
+A flat scene, stepped every 10 s, under velocity Verlet, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Fast probe, 1000 kg, at (0, 6371 km) moving straight up at 11 185.978 m/s; the Slow probe, 1000 kg, at (0, −6371 km) moving straight down, away from the Earth on its side, at 10 000 m/s. A watch on the slow probe's velocity stops the scene when it is at rest.
 
 ### Look
 
-*t = 9540.* The slow probe stops, 31 720 km from the Earth's centre: the top of its climb, which the watch answers within a step. The fast probe is then 56 088 km out, moving at 3769 m/s; the escape speed at that distance is √(2GM/r) = 3770 m/s. It has exactly enough to keep going.
+At t = 9540 s, the slow probe stops, 31 720 km from the Earth's centre: the top of its climb, which the watch answers within a step. The fast probe is then 56 088 km out, moving at 3769 m/s; the escape speed at that distance is √(2GM/r) = 3770 m/s. It has exactly enough to keep going.
 
-*Throughout.* The system's energy is kept to 5 parts in 10⁴, the error coming from the first steps near the surface, where the pull changes fastest.
+Throughout the run, the system's energy is kept to 5 parts in 10⁴, the error coming from the first steps near the surface, where the pull changes fastest.
 
 ### What it shows
 

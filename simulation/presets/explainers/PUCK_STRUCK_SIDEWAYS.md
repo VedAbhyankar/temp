@@ -12,11 +12,11 @@ Ice seen from above, stepped every 0.1 ms. The Puck, 0.17 kg, at (0, 0) m moving
 
 ### Look
 
-*t = 0.1.* The stick strikes. *t = 0.1025.* v_y = 5 m/s: validated.
+At t = 0.1 s, the stick strikes. At t = 0.1025 s, v_y = 5 m/s: validated.
 
-*t = 0.105.* The strike is over: velocity (10, 10) m/s, momentum (1.7, 1.7) kg m/s. In 5 ms the puck moved only 2.5 cm sideways.
+At t = 0.105 s, the strike is over: velocity (10, 10) m/s, momentum (1.7, 1.7) kg m/s. In 5 ms the puck moved only 2.5 cm sideways.
 
-*t = 0.3.* The puck at (3, 1.9745) m, against the calculator's 1.975 m.
+At t = 0.3 s, the puck at (3, 1.9745) m, against the calculator's 1.975 m.
 
 ### What it shows
 

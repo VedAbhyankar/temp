@@ -12,15 +12,15 @@ A flat scene, x along and y up, stepped every 1 ms, in Earth's field, (0, −9.8
 
 ### Look
 
-*t = 0.* The cannonball's net force is the cannon's push plus its weight, (70 710.678, 70 661.678) N, and its acceleration (14 142.136, 14 132.336) m/s². The launched ball has no forces and no weight: it has no mass.
+At t = 0 s, the cannonball's net force is the cannon's push plus its weight, (70 710.678, 70 661.678) N, and its acceleration (14 142.136, 14 132.336) m/s². The launched ball has no forces and no weight: it has no mass.
 
-*t = 0.001.* The push is over. The schedule has ended it, and the forces gathered for the step were cleared after it (A2.5): from now on only the weight is applied. The cannonball moves at (14.1421, 14.1323) m/s, the launched ball's velocity to every digit shown. Euler has left it at (0, 0) ± 0.0071 m, since in its one step it moved at the velocity the step began with, none. The calculator has it at (0.00707, 0.00707) m, 1 cm up the barrel; the launched ball is at (0.01414, 0.01414) m. Euler's declared error, ½·|a|·dt² = 0.00707 m on each axis, is that gap exactly.
+At t = 0.001 s, the push is over. The schedule has ended it, and the forces gathered for the step were cleared after it (A2.5): from now on only the weight is applied. The cannonball moves at (14.1421, 14.1323) m/s, the launched ball's velocity to every digit shown. Euler has left it at (0, 0) ± 0.0071 m, since in its one step it moved at the velocity the step began with, none. The calculator has it at (0.00707, 0.00707) m, 1 cm up the barrel; the launched ball is at (0.01414, 0.01414) m. Euler's declared error, ½·|a|·dt² = 0.00707 m on each axis, is that gap exactly.
 
-*t = 1.444.* The cannonball's top is noticed, an event. Its window runs from 1.443 s to 1.444 s and holds the calculator's 1.443075 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.3859 and 20.4142 m along and between 10.1829 and 10.2111 m up, which holds (20.401, 10.197) m. Both balls move at (14.1421, −0.0091) m/s: they top out together.
+At t = 1.444 s, the cannonball's top is noticed, an event. Its window runs from 1.443 s to 1.444 s and holds the calculator's 1.443075 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.3859 and 20.4142 m along and between 10.1829 and 10.2111 m up, which holds (20.401, 10.197) m. Both balls move at (14.1421, −0.0091) m/s: they top out together.
 
-*t = 2.887.* The cannonball's landing is noticed. The window, 2.884 s to 2.888 s, holds 2.885650 s: validated. Over it the ball is between 40.7647 and 40.8354 m along, which holds 40.802 m.
+At t = 2.887 s, the cannonball's landing is noticed. The window, 2.884 s to 2.888 s, holds 2.885650 s: validated. Over it the ball is between 40.7647 and 40.8354 m along, which holds 40.802 m.
 
-*t = 2.888.* The launched ball lands. Its window, 2.886 s to 2.889 s, holds 2.886150 s: validated, between 40.8142 and 40.8566 m along, which holds 40.816 m. Both still move at (14.1421, −14.1603) m/s. The scene stops.
+At t = 2.888 s, the launched ball lands. Its window, 2.886 s to 2.889 s, holds 2.886150 s: validated, between 40.8142 and 40.8566 m along, which holds 40.816 m. Both still move at (14.1421, −14.1603) m/s. The scene stops.
 
 ### What it shows
 

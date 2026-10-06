@@ -12,13 +12,13 @@ A solid scene of three axes with Earth's field. The Drone has a mass of 1 kg. It
 
 ### Look
 
-*t = 1.* x = (1.4985 ± 0.0015, 2.4975 ± 0.0025, 1.998 ± 0.002) m, where each ± is a range, against the calculator's (1.5, 2.5, 2) m, and v = (3, 5, 4) m/s, with 25 J of kinetic energy. The thrust has done 49.4505 ± 0.05 J of work and the weight −24.4755 ± 0.025 J. The thrust works at 99 W, 3 × 3 + 14.8 × 5 + 4 × 4, while the weight takes energy at 49 W.
+At t = 1 s, x = (1.4985 ± 0.0015, 2.4975 ± 0.0025, 1.998 ± 0.002) m, where each ± is a range, against the calculator's (1.5, 2.5, 2) m, and v = (3, 5, 4) m/s, with 25 J of kinetic energy. The thrust has done 49.4505 ± 0.05 J of work and the weight −24.4755 ± 0.025 J. The thrust works at 99 W, 3 × 3 + 14.8 × 5 + 4 × 4, while the weight takes energy at 49 W.
 
-*t = 2.* The thrust cuts out at (5.997 ± 0.003, 9.995 ± 0.005, 7.996 ± 0.004) m, the drone moving at (6, 10, 8) m/s with 100 J. The thrust has done 197.901 ± 0.099 J, which holds 198 J, and the weight −97.951 ± 0.15 J.
+At t = 2 s, the thrust cuts out at (5.997 ± 0.003, 9.995 ± 0.005, 7.996 ± 0.004) m, the drone moving at (6, 10, 8) m/s with 100 J. The thrust has done 197.901 ± 0.099 J, which holds 198 J, and the weight −97.951 ± 0.15 J.
 
-*t = 3.021.* v_y = 0 is noticed, an event. Its window runs from 3.020 s to 3.021 s and holds 3.020408 s, so the event is validated: its window holds the calculator's moment for it. At the top the calculator's drone moves at (6, 0, 8) m/s: 50 J is still kinetic, and 148 J is potential, at 15.102 m. The readings give 50.00002 J and 148.000 ± 0.098 J.
+At t = 3.021 s, v_y = 0 is noticed, an event. Its window runs from 3.020 s to 3.021 s and holds 3.020408 s, so the event is validated: its window holds the calculator's moment for it. At the top the calculator's drone moves at (6, 0, 8) m/s: 50 J is still kinetic, and 148 J is potential, at 15.102 m. The readings give 50.00002 J and 148.000 ± 0.098 J.
 
-*t = 4.777.* The landing is noticed. The window, 4.775 s to 4.778 s, holds 4.775985 s: validated. The calculator has the drone arriving at (6, −17.2047, 8) m/s, 19.900 m/s: 198 J, the thrust's work. The scene stops.
+At t = 4.777 s, the landing is noticed. The window, 4.775 s to 4.778 s, holds 4.775985 s: validated. The calculator has the drone arriving at (6, −17.2047, 8) m/s, 19.900 m/s: 198 J, the thrust's work. The scene stops.
 
 ### What it shows
 

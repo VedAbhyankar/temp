@@ -12,13 +12,13 @@ The Rocket at x = 0 m, at rest, a = 20 m/s², stepped every 0.01 s. A change to 
 
 ### Look
 
-*t = 10.* x = 999.000 m ± 1.000 m, its range (calculator: 1000 m). v = 200 m/s. The scheduled change takes effect at this step, and the calculator starts its second stretch of closed form here, from its own exact state.
+At t = 10 s, x = 999.000 m ± 1.000 m, its range (calculator: 1000 m). v = 200 m/s. The scheduled change takes effect at this step, and the calculator starts its second stretch of closed form here, from its own exact state.
 
-*t = 20.* x = 2509.49 m ± 1.5 m (calculator: 2510 m), v = 102 m/s. Coasting, Euler now runs ahead, the reverse of the burn, and the declared range keeps growing whichever way the error goes.
+At t = 20 s, x = 2509.49 m ± 1.5 m (calculator: 2510 m), v = 102 m/s. Coasting, Euler now runs ahead, the reverse of the burn, and the declared range keeps growing whichever way the error goes.
 
-*t = 30.41.* The top is noticed, an event. Its window runs from 30.40 s to 30.41 s and holds 30.408 s, and the height over it, 3038.82 m to 3042.82 m, holds 3040.82 m, so the event is validated: its window holds the calculator's moment for it.
+At t = 30.41 s, the top is noticed, an event. Its window runs from 30.40 s to 30.41 s and holds 30.408 s, and the height over it, 3038.82 m to 3042.82 m, holds 3040.82 m, so the event is validated: its window holds the calculator's moment for it.
 
-*t = 55.33.* The return is noticed. The window, 55.31 s to 55.34 s, holds 55.3195 s, and the velocity over it, −244.332 to −244.038 m/s, holds −244.131 m/s: validated. The scene stops.
+At t = 55.33 s, the return is noticed. The window, 55.31 s to 55.34 s, holds 55.3195 s, and the velocity over it, −244.332 to −244.038 m/s, holds −244.131 m/s: validated. The scene stops.
 
 ### What it shows
 

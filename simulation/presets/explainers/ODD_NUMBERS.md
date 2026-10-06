@@ -12,13 +12,13 @@ The Ball starts at x = 80 m, at rest, with a = −9.8 m/s², stepped every 1 ms;
 
 ### Look
 
-*t = 1.* x = 75.1049 m ± 0.0049 m, its range (calculator: 75.1 m). The ball has fallen 4.8951 m.
+At t = 1 s, x = 75.1049 m ± 0.0049 m, its range (calculator: 75.1 m). The ball has fallen 4.8951 m.
 
-*t = 2.* x = 60.4098 m ± 0.0098 m (calculator: 60.4 m): 14.6951 m in the second second, three times the first.
+At t = 2 s, x = 60.4098 m ± 0.0098 m (calculator: 60.4 m): 14.6951 m in the second second, three times the first.
 
-*t = 3.* x = 35.9147 m ± 0.015 m (calculator: 35.9 m): 24.4951 m in the third, five times.
+At t = 3 s, x = 35.9147 m ± 0.015 m (calculator: 35.9 m): 24.4951 m in the third, five times.
 
-*t = 4.* x = 1.6196 m ± 0.02 m (calculator: 1.6 m): 34.2951 m in the fourth, seven times. The scene stops.
+At t = 4 s, x = 1.6196 m ± 0.02 m (calculator: 1.6 m): 34.2951 m in the fourth, seven times. The scene stops.
 
 ### What it shows
 

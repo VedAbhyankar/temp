@@ -8,15 +8,15 @@ The circle is the same: 7136.57 km, 7473.4 m/s, a period of 6000 s and an energy
 
 ### In the scene
 
-As *A satellite under velocity Verlet*, under *Symplectic Euler*: the Earth at the origin, the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s, stepped every 60 s, stopping at 18 000 s.
+As "A satellite under velocity Verlet", under symplectic Euler: the Earth at the origin, the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s, stepped every 60 s, stopping at 18 000 s.
 
 ### Look
 
-*t = 0 to 6000.* The orbit is an oval, its distance from the Earth swinging between 6926 km and 7375 km, 3% either way. The system's energy rises by up to 0.40% within the turn and comes back.
+From t = 0 to 6000 s, the orbit is an oval, its distance from the Earth swinging between 6926 km and 7375 km, 3% either way. The system's energy rises by up to 0.40% within the turn and comes back.
 
-*t = 6000, 12 000, 18 000.* The energy at the end of each orbit reads −27.926 GJ, as at the start: no drift. The satellite is then 7139 km, 7142 km and 7144 km from the Earth.
+At t = 6000, 12 000 and 18 000 s, the energy at the end of each orbit reads −27.926 GJ, as at the start: no drift. The satellite is then 7139 km, 7142 km and 7144 km from the Earth.
 
-*t = 18 000.* The system's energy, −27.926 GJ ± 1.6 GJ, agrees with its start.
+At t = 18 000 s, the system's energy, −27.926 GJ ± 1.6 GJ, agrees with its start.
 
 ### What it shows
 

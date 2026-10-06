@@ -8,15 +8,15 @@ Together: (1500 × 20 + 1000 × 10)/2500 = 40 000/2500 = 16 m/s. Kinetic energy 
 
 ### In the scene
 
-A straight road seen from above, stepped every 1 ms, with *Collide and stick*. The Car behind, 1500 kg, at (0, 0) m at (20, 0) m/s; the Car ahead, 1000 kg, at (34.5, 0) m at (10, 0) m/s. A watch asks when the car behind reaches 76 m. The scene stops at 5 s.
+A straight road seen from above, stepped every 1 ms, with "Collide and stick". The Car behind, 1500 kg, at (0, 0) m at (20, 0) m/s; the Car ahead, 1000 kg, at (34.5, 0) m at (10, 0) m/s. A watch asks when the car behind reaches 76 m. The scene stops at 5 s.
 
 ### Look
 
-*t = 3.* The collision: stick, (20, 0) and (10, 0) m/s before, (16, 0) m/s each after; momentum 40 000 kg m/s kept; kinetic energy 350 kJ before, 320 kJ after, lost.
+At t = 3 s, the collision: stick, (20, 0) and (10, 0) m/s before, (16, 0) m/s each after; momentum 40 000 kg m/s kept; kinetic energy 350 kJ before, 320 kJ after, lost.
 
-*t = 4.* The car behind reaches 76 m: validated.
+At t = 4 s, the car behind reaches 76 m: validated.
 
-*t = 5.* The cars at 92 m and 96.5 m, moving at 16 m/s.
+At t = 5 s, the cars at 92 m and 96.5 m, moving at 16 m/s.
 
 ### What it shows
 

@@ -12,19 +12,19 @@ A flat scene, x along and y up, stepped every 1 ms, in Earth's field, (0, −9.8
 
 ### Look
 
-*t = 0.* The net force reads (0, 30.4) N, the thrust's 50 N up less the weight's 19.6 N down, and the acceleration (0, 15.2) m/s².
+At t = 0 s, the net force reads (0, 30.4) N, the thrust's 50 N up less the weight's 19.6 N down, and the acceleration (0, 15.2) m/s².
 
-*t = 1.* It is at 7.5924 ± 0.0076 m, against the calculator's 7.6 m, rising at 15.2 m/s.
+At t = 1 s, it is at 7.5924 ± 0.0076 m, against the calculator's 7.6 m, rising at 15.2 m/s.
 
-*t = 2.* Burnout. It is at 30.3848 ± 0.015 m against the calculator's 30.4 m, rising at 30.4 m/s. The thrust ends; the net force is now the weight alone, (0, −19.6) N, and the acceleration (0, −9.8) m/s².
+At t = 2 s, Burnout. It is at 30.3848 ± 0.015 m against the calculator's 30.4 m, rising at 30.4 m/s. The thrust ends; the net force is now the weight alone, (0, −19.6) N, and the acceleration (0, −9.8) m/s².
 
-*t = 2.001.* The way up past 30.4 m is noticed, an event. Its window runs from 1.999 s to 2.002 s and holds the calculator's 2 s, so the event is validated: its window holds the calculator's moment for it. Over it the rocket is between 30.3392 and 30.4608 m up.
+At t = 2.001 s, the way up past 30.4 m is noticed, an event. Its window runs from 1.999 s to 2.002 s and holds the calculator's 2 s, so the event is validated: its window holds the calculator's moment for it. Over it the rocket is between 30.3392 and 30.4608 m up.
 
-*t = 5.103.* The top is noticed. The window, 5.102 s to 5.103 s, holds 5.102041 s: validated. Over it the rocket is between 77.5206 and 77.5814 m up, which holds 77.551 m.
+At t = 5.103 s, the top is noticed. The window, 5.102 s to 5.103 s, holds 5.102041 s: validated. Over it the rocket is between 77.5206 and 77.5814 m up, which holds 77.551 m.
 
-*t = 8.205.* The way down past 30.4 m: the window, 8.203 s to 8.207 s, holds 8.204082 s: validated. Over it it falls at 30.389 to 30.429 m/s, which holds 30.4 m/s.
+At t = 8.205 s, the way down past 30.4 m: the window, 8.203 s to 8.207 s, holds 8.204082 s: validated. Over it it falls at 30.389 to 30.429 m/s, which holds 30.4 m/s.
 
-*t = 9.081.* The landing is noticed. The window, 9.079 s to 9.083 s, holds 9.080324 s: validated. Over it it falls at 38.974 to 39.013 m/s, which holds 38.987 m/s. The scene stops.
+At t = 9.081 s, the landing is noticed. The window, 9.079 s to 9.083 s, holds 9.080324 s: validated. Over it it falls at 38.974 to 39.013 m/s, which holds 38.987 m/s. The scene stops.
 
 ### What it shows
 

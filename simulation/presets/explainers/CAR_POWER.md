@@ -12,11 +12,11 @@ A flat scene with no field: the road holds the car up. The Car has a mass of 100
 
 ### Look
 
-*t = 1.* The car moves at 2 m/s, at x = 0.999 ± 0.001 m. Its kinetic energy is 2000 J; the drive has done 1998 ± 2 J of work, and works at 4000 W.
+At t = 1 s, the car moves at 2 m/s, at x = 0.999 ± 0.001 m. Its kinetic energy is 2000 J; the drive has done 1998 ± 2 J of work, and works at 4000 W.
 
-*t = 5.* v_x = 10 m/s is noticed in the step ending at 5 s, an event. Its window runs from 4.999 s to 5.001 s and holds 5 s, so the event is validated: its window holds the calculator's moment for it. At 5 s the kinetic energy is 50 kJ, a quarter of the end's at half the speed. The work reads 49.99 ± 0.01 kJ and the power 20 kW.
+At t = 5 s, v_x = 10 m/s is noticed in the step ending at 5 s, an event. Its window runs from 4.999 s to 5.001 s and holds 5 s, so the event is validated: its window holds the calculator's moment for it. At 5 s the kinetic energy is 50 kJ, a quarter of the end's at half the speed. The work reads 49.99 ± 0.01 kJ and the power 20 kW.
 
-*t = 10.* The car is at x = 99.99 ± 0.01 m, moving at 20 m/s, with 200 kJ of kinetic energy. The work reads 199.98 ± 0.02 kJ, which holds 200 kJ, and the power is 40 kW. The scene stops.
+At t = 10 s, the car is at x = 99.99 ± 0.01 m, moving at 20 m/s, with 200 kJ of kinetic energy. The work reads 199.98 ± 0.02 kJ, which holds 200 kJ, and the power is 40 kW. The scene stops.
 
 ### What it shows
 

@@ -12,11 +12,11 @@ Ice seen from above, stepped every 1 ms, no field. The Sled, 20 kg, at rest at (
 
 ### Look
 
-*t = 1.001.* v_x = 10 m/s is noticed: validated. The momentum reads (200, 0) kg m/s: half the impulse, half the time.
+At t = 1.001 s, v_x = 10 m/s is noticed: validated. The momentum reads (200, 0) kg m/s: half the impulse, half the time.
 
-*t = 2.* The push ends; the momentum reads (400, 0) kg m/s, which is F Δt.
+At t = 2 s, the push ends; the momentum reads (400, 0) kg m/s, which is F Δt.
 
-*t = 3.* The sled at 39.99 ± 0.01 m, against the calculator's 40 m (Euler's declared lag, ½ a t dt over the push), moving at 20 m/s.
+At t = 3 s, the sled at 39.99 ± 0.01 m, against the calculator's 40 m (Euler's declared lag, ½ a t dt over the push), moving at 20 m/s.
 
 ### What it shows
 

@@ -8,13 +8,13 @@ For two bodies the period is T = 2π √(d³ / G(M + m)), with d = 384 400 km, M
 
 ### In the scene
 
-Stepped every hour, under *Velocity Verlet*, with gravitation. The Earth at rest at the origin; the Moon at (384 400 km, 0) moving at (0, 1024.53) m/s. Each is drawn at its own radius, 6371 km and 1737 km. The scene stops at 2 358 000 s, 27.29 days.
+Stepped every hour, under velocity Verlet, with gravitation. The Earth at rest at the origin; the Moon at (384 400 km, 0) moving at (0, 1024.53) m/s. Each is drawn at its own radius, 6371 km and 1737 km. The scene stops at 2 358 000 s, 27.29 days.
 
 ### Look
 
-*Throughout.* The Earth does not stay put: it swings around the pair's centre of mass, 4670 km from its own centre, inside the Earth, while the whole pair drifts along y at 12.44 m/s. Trace the paths: the Earth's is a wave, the Moon's a stretched loop.
+Throughout the run, the Earth does not stay put: it swings around the pair's centre of mass, 4670 km from its own centre, inside the Earth, while the whole pair drifts along y at 12.44 m/s. Trace the paths: the Earth's is a wave, the Moon's a stretched loop.
 
-*t = 27.29 days.* The Moon is back where it started relative to the Earth, 0.08° past: the month of 27.28 days. The pair has drifted 29 330 km. The distance between them has stayed between 384 400 and 384 419 km; the energy and the momentum agree with their start.
+At t = 27.29 days, the Moon is back where it started relative to the Earth, 0.08° past: the month of 27.28 days. The pair has drifted 29 330 km. The distance between them has stayed between 384 400 and 384 419 km; the energy and the momentum agree with their start.
 
 ### What it shows
 

@@ -12,11 +12,11 @@ A solid scene of three axes, x along, y up and z across, stepped every 1 ms, in 
 
 ### Look
 
-*t = 0.* The windblown ball's net force reads (0, −4.41, 1) N, its weight and the wind, and its acceleration (0, −9.8, 2.2222) m/s².
+At t = 0 s, the windblown ball's net force reads (0, −4.41, 1) N, its weight and the wind, and its acceleration (0, −9.8, 2.2222) m/s².
 
-*t = 1.* Both balls are at (14.1421, 9.2470 ± 0.0049) m along and up, where ± 0.0049 m is its range; the windblown one is also 1.11 ± 0.0011 m across, against the calculator's 1.1111 m, moving across at 2.2222 m/s.
+At t = 1 s, both balls are at (14.1421, 9.2470 ± 0.0049) m along and up, where ± 0.0049 m is its range; the windblown one is also 1.11 ± 0.0011 m across, against the calculator's 1.1111 m, moving across at 2.2222 m/s.
 
-*t = 2.888.* Both landings are events, noticed in the same step. The window of each runs from 2.886 s to 2.889 s and holds the calculator's 2.886150 s, so both events are validated. Over it both balls are between 40.8142 and 40.8566 m along; the still-air kick is at 0 across, and the windblown one between 9.2480 and 9.2737 m across, which holds 9.2554 m. The scene stops.
+At t = 2.888 s, both landings are events, noticed in the same step. The window of each runs from 2.886 s to 2.889 s and holds the calculator's 2.886150 s, so both events are validated. Over it both balls are between 40.8142 and 40.8566 m along; the still-air kick is at 0 across, and the windblown one between 9.2480 and 9.2737 m across, which holds 9.2554 m. The scene stops.
 
 ### What it shows
 

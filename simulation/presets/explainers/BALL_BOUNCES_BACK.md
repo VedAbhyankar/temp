@@ -12,11 +12,11 @@ A flat scene, x along and y up, on the Earth, stepped every 0.2 ms. The Floor is
 
 ### Look
 
-*t = 0.4514.* The first contact, in the Contacts panel. The ball reaches the floor at 4.43285 m/s, in the step that ends at 0.4514 s; the run finds it 0.05 mm into the floor and gives it an impulse of 4.43285 N s, which turns its velocity to (0, 4.43285 ± 0.0039) m/s. The contact is *estimated*: the ball's height carries forward Euler's declared ±0.44 mm, more than the 0.05 mm it went in, so the ranges cannot say it touched within this step. Its kinetic energy reads 4.91253 J before and 4.91253 ± 0.0087 J after: kept.
+At t = 0.4514 s, the first contact, in the Contacts panel. The ball reaches the floor at 4.43285 m/s, in the step that ends at 0.4514 s; the run finds it 0.05 mm into the floor and gives it an impulse of 4.43285 N s, which turns its velocity to (0, 4.43285 ± 0.0039) m/s. The contact is "estimated": the ball's height carries forward Euler's declared ±0.44 mm, more than the 0.05 mm it went in, so the ranges cannot say it touched within this step. Its kinetic energy reads 4.91253 J before and 4.91253 ± 0.0087 J after: kept.
 
-*t = 0.9028.* The first top: the event's window, 0.9028 ± 0.0006 s, holds the calculator's 0.90280 s, validated. The ball's centre is at 1.10089 ± 0.0044 m, which holds 1.1 m.
+At t = 0.9028 s, the first top: the event's window, 0.9028 ± 0.0006 s, holds the calculator's 0.90280 s, validated. The ball's centre is at 1.10089 ± 0.0044 m, which holds 1.1 m.
 
-*t = 1.8062.* The second top, validated, at 1.10177 ± 0.012 m. The run's top creeps up 0.9 mm a bounce: forward Euler gains ½ m g² T dt = 2.2 mJ on each fall and each rise (Tier 3's drift), 4.4 mJ a bounce, which the system's mechanical energy shows, 5.40112 J at the start and 5.40548 ± 0.044 J at the first top. The declared range holds the true height throughout.
+At t = 1.8062 s, the second top, validated, at 1.10177 ± 0.012 m. The run's top creeps up 0.9 mm a bounce: forward Euler gains ½ m g² T dt = 2.2 mJ on each fall and each rise (Tier 3's drift), 4.4 mJ a bounce, which the system's mechanical energy shows, 5.40112 J at the start and 5.40548 ± 0.044 J at the first top. The declared range holds the true height throughout.
 
 ### What it shows
 

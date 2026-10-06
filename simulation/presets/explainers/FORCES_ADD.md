@@ -12,11 +12,11 @@ A flat scene seen from above, x east and y north, stepped every 1 ms, with no fi
 
 ### Look
 
-*t = 0.* The box's net force reads (3, 4) N and its acceleration (3, 4) m/s²; the ring's net force reads (0, 0) N exactly.
+At t = 0 s, the box's net force reads (3, 4) N and its acceleration (3, 4) m/s²; the ring's net force reads (0, 0) N exactly.
 
-*t = 1.* The box is at (1.4985 ± 0.0015, 1.998 ± 0.002) m, where each ± is its range. The calculator's is (1.5, 2) m. The box moves at (3, 4) m/s, a speed of 5 m/s. Each axis declares its own Euler error, ½·aᵢ·t·dt.
+At t = 1 s, the box is at (1.4985 ± 0.0015, 1.998 ± 0.002) m, where each ± is its range. The calculator's is (1.5, 2) m. The box moves at (3, 4) m/s, a speed of 5 m/s. Each axis declares its own Euler error, ½·aᵢ·t·dt.
 
-*t = 2.001.* Both of the box's watches answer in the step ending at 2.001 s, two events: Euler lags, so the box reaches 6 m and 8 m a step late. The window of each runs from 1.999 s to 2.002 s and holds the calculator's 2 s, so both events are validated. Over it the box is between 5.9880 and 6.0121 m east and between 7.9840 and 8.0160 m north, which holds (6, 8) m. It passes 8 m due north of the ring, which is at (6, 0) m, where it was at every step, exactly. The scene stops.
+At t = 2.001 s, both of the box's watches answer in the step ending at 2.001 s, two events: Euler lags, so the box reaches 6 m and 8 m a step late. The window of each runs from 1.999 s to 2.002 s and holds the calculator's 2 s, so both events are validated. Over it the box is between 5.9880 and 6.0121 m east and between 7.9840 and 8.0160 m north, which holds (6, 8) m. It passes 8 m due north of the ring, which is at (6, 0) m, where it was at every step, exactly. The scene stops.
 
 ### What it shows
 

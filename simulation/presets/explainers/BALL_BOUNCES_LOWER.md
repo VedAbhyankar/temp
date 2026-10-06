@@ -12,13 +12,13 @@ As in [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 0.
 
 ### Look
 
-*t = 0.4514.* The contact: the ball meets the floor at 4.43285 m/s and leaves at 2.21642 ± 0.0029 m/s, half as fast. Its kinetic energy falls from 4.91253 J to 1.22813 ± 0.0033 J, a quarter: e² of it. The Laws row for energy now reads *changes, as the environment allows*, since a contact with e below 1 loses kinetic energy.
+At t = 0.4514 s, the contact: the ball meets the floor at 4.43285 m/s and leaves at 2.21642 ± 0.0029 m/s, half as fast. Its kinetic energy falls from 4.91253 J to 1.22813 ± 0.0033 J, a quarter: e² of it. The Laws row for energy now reads "changes, as the environment allows", since a contact with e below 1 loses kinetic energy.
 
-*t = 0.6772.* The first top, validated: the window 0.677 ± 0.0004 s holds the calculator's 0.67710 s, and the ideal 0.6769 s too. The ball's centre is at 0.350294 ± 0.0027 m: its bottom 0.2503 ± 0.0027 m up, which holds 0.25 m.
+At t = 0.6772 s, the first top, validated: the window 0.677 ± 0.0004 s holds the calculator's 0.67710 s, and the ideal 0.6769 s too. The ball's centre is at 0.350294 ± 0.0027 m: its bottom 0.2503 ± 0.0027 m up, which holds 0.25 m.
 
-*t = 1.016.* The second top, validated, at 0.162701 ± 0.0048 m: 0.0627 ± 0.0048 m, which holds 0.0625 m.
+At t = 1.016 s, the second top, validated, at 0.162701 ± 0.0048 m: 0.0627 ± 0.0048 m, which holds 0.0625 m.
 
-*t = 1.186.* The third top, validated, at 0.115637 ± 0.0061 m: 0.0156 ± 0.0061 m, which holds 0.015625 m. Each bounce's range grows by about 2 mm: the contact is found at the end of a step and began up to a step before, and the ranges declare the difference.
+At t = 1.186 s, the third top, validated, at 0.115637 ± 0.0061 m: 0.0156 ± 0.0061 m, which holds 0.015625 m. Each bounce's range grows by about 2 mm: the contact is found at the end of a step and began up to a step before, and the ranges declare the difference.
 
 ### What it shows
 

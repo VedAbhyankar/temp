@@ -12,11 +12,11 @@ A flat scene with no field, seen from above, stepped every 0.1 ms, the discs mee
 
 ### Look
 
-*t = 0.1001.* The first contact, in the Contacts tab: Disc 1 and Disc 2, an impulse of 1 N s, m u. Disc 1's velocity becomes (0 ± 0.002, 0 ± 0.001) m/s and Disc 2's (1 ± 0.002, 0 ± 0.001) m/s; momentum, angular momentum and energy each kept, as they must be.
+At t = 0.1001 s, the first contact, in the Contacts tab: Disc 1 and Disc 2, an impulse of 1 N s, m u. Disc 1's velocity becomes (0 ± 0.002, 0 ± 0.001) m/s and Disc 2's (1 ± 0.002, 0 ± 0.001) m/s; momentum, angular momentum and energy each kept, as they must be.
 
-*t = 0.1063.* The fourth contact, Disc 4 and Disc 5, 1 N s again: the blow has run down the row in 6.2 ms, a gap of 2 mm closed at 1 m/s in each 2.1 ms, to the step.
+At t = 0.1063 s, the fourth contact, Disc 4 and Disc 5, 1 N s again: the blow has run down the row in 6.2 ms, a gap of 2 mm closed at 1 m/s in each 2.1 ms, to the step.
 
-*t = 0.5.* Disc 5 at (0.9997 ± 0.006, 0) m moving at 1 ± 0.015 m/s, by hand 0.606 + 1 × (0.5 − 0.1063) = 0.9997 m; the other four at rest. The system's momentum reads (1 ± 0.03, 0 ± 0.0082) kg m/s and its kinetic energy 0.5 ± 0.015 J, both kept.
+At t = 0.5 s, Disc 5 at (0.9997 ± 0.006, 0) m moving at 1 ± 0.015 m/s, by hand 0.606 + 1 × (0.5 − 0.1063) = 0.9997 m; the other four at rest. The system's momentum reads (1 ± 0.03, 0 ± 0.0082) kg m/s and its kinetic energy 0.5 ± 0.015 J, both kept.
 
 ### What it shows
 

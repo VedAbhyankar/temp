@@ -12,13 +12,13 @@ The Ball at x = 0 m, thrown at 14.7 m/s, a = −9.8 m/s², stepped every 1 ms. T
 
 ### Look
 
-*t = 1.* x = 9.8049 m ± 0.0049 m, its range (calculator: 9.8 m). v = 4.9 m/s, rising.
+At t = 1 s, x = 9.8049 m ± 0.0049 m, its range (calculator: 9.8 m). v = 4.9 m/s, rising.
 
-*t = 1.5.* The velocity crosses zero at the step ending at 1.500 s. The top is an event, and its window runs from 1.499 s to 1.501 s. It holds the calculator's 1.5 s, so the event is validated: its window holds the calculator's moment for it. Over the window the height lies between 11.0250 m and 11.0397 m. The calculator's 11.025 m is at its very edge: Euler's height runs high by exactly the error it declares, ½ × 9.8 × 1.5 × 0.001 = 0.00735 m.
+At t = 1.5 s, the velocity crosses zero at the step ending at 1.500 s. The top is an event, and its window runs from 1.499 s to 1.501 s. It holds the calculator's 1.5 s, so the event is validated: its window holds the calculator's moment for it. Over the window the height lies between 11.0250 m and 11.0397 m. The calculator's 11.025 m is at its very edge: Euler's height runs high by exactly the error it declares, ½ × 9.8 × 1.5 × 0.001 = 0.00735 m.
 
-*t = 2.* x = 9.8098 m ± 0.0098 m, v = −4.9 m/s, falling: the same height as at 1 s, the same speed the other way.
+At t = 2 s, x = 9.8098 m ± 0.0098 m, v = −4.9 m/s, falling: the same height as at 1 s, the same speed the other way.
 
-*t = 3.001.* The return is noticed. The window, 2.999 s to 3.003 s, holds 3 s; the velocity lies between −14.7294 and −14.6902 m/s and holds −14.7 m/s: validated. The scene stops.
+At t = 3.001 s, the return is noticed. The window, 2.999 s to 3.003 s, holds 3 s; the velocity lies between −14.7294 and −14.6902 m/s and holds −14.7 m/s: validated. The scene stops.
 
 ### What it shows
 

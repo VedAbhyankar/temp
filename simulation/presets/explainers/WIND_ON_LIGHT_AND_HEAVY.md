@@ -12,11 +12,11 @@ A flat scene, x along and y up, stepped every 1 ms, in Earth's field, (0, −9.8
 
 ### Look
 
-*t = 0.* The light ball's net force is (1, −4.9) N and its acceleration (2, −9.8) m/s²; the heavy ball's are (1, −49) N and (0.2, −9.8) m/s².
+At t = 0 s, the light ball's net force is (1, −4.9) N and its acceleration (2, −9.8) m/s²; the heavy ball's are (1, −49) N and (0.2, −9.8) m/s².
 
-*t = 1.* The light ball is at (0.999 ± 0.001, 15.1049 ± 0.0049) m, where each ± is its range, against the calculator's (1, 15.1) m; the heavy one at (0.0999 ± 0.0001, 15.1049 ± 0.0049) m against (0.1, 15.1) m. Their heights are the same binary64 number at every step.
+At t = 1 s, the light ball is at (0.999 ± 0.001, 15.1049 ± 0.0049) m, where each ± is its range, against the calculator's (1, 15.1) m; the heavy one at (0.0999 ± 0.0001, 15.1049 ± 0.0049) m against (0.1, 15.1) m. Their heights are the same binary64 number at every step.
 
-*t = 2.021.* Both landings are events, noticed in the same step. The window of each runs from 2.020 s to 2.022 s and holds the calculator's 2.020305 s, so both events are validated. Over it the light ball is between 4.0764 and 4.0885 m along, which holds 4.0816 m, and the heavy one between 0.4076 and 0.4088 m, which holds 0.40816 m. The scene stops.
+At t = 2.021 s, both landings are events, noticed in the same step. The window of each runs from 2.020 s to 2.022 s and holds the calculator's 2.020305 s, so both events are validated. Over it the light ball is between 4.0764 and 4.0885 m along, which holds 4.0816 m, and the heavy one between 0.4076 and 0.4088 m, which holds 0.40816 m. The scene stops.
 
 ### What it shows
 

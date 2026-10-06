@@ -12,11 +12,11 @@ Stepped every 0.1 ms, collisions elastic. The Tennis ball, 0.06 kg, at (0, 0) m 
 
 ### Look
 
-*t = 0.0851.* The collision: (10, 0) and (0, 0) m/s before, (−8, 0) and (2, 0) m/s after; momentum 0.6 kg m/s and kinetic energy 3 J kept.
+At t = 0.0851 s, the collision: (10, 0) and (0, 0) m/s before, (−8, 0) and (2, 0) m/s after; momentum 0.6 kg m/s and kinetic energy 3 J kept.
 
-*t = 0.1915.* The tennis ball is back at x = 0: validated.
+At t = 0.1915 s, the tennis ball is back at x = 0: validated.
 
-*t = 0.3.* The tennis ball at −0.8682 m, the basketball at 1.4298 m.
+At t = 0.3 s, the tennis ball at −0.8682 m, the basketball at 1.4298 m.
 
 ### What it shows
 

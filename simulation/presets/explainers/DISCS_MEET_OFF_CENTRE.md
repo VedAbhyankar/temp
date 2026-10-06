@@ -12,9 +12,9 @@ A flat scene with no field, seen from above, stepped every 0.1 ms; the bodies me
 
 ### Look
 
-*t = 0.4134.* The contact, proven: the pair was surely apart a step before and its one point decided. The point is at (−0.0866, 0) m, the normal (0.866019, −0.500011), the impulse 1.73204 N s. The disc at rest leaves at (1.49998 ± 0.0069, −0.866038 ± 0.0055) m/s, speed 1.73204 m/s; the spinning one at (0.500022 ± 0.0069, 0.866038 ± 0.0055) m/s, speed 1.00002 m/s. The spins read 5 and 0 rad/s, as before. The log's checks: momentum (2, 0) → (2 ± 0.014, 0 ± 0.011) kg m/s, angular momentum −0.075 → −0.075 ± 0.0016 kg m²/s, energy 2.0625 → 2.0625 ± 0.023 J: each kept.
+At t = 0.4134 s, the contact, proven: the pair was surely apart a step before and its one point decided. The point is at (−0.0866, 0) m, the normal (0.866019, −0.500011), the impulse 1.73204 N s. The disc at rest leaves at (1.49998 ± 0.0069, −0.866038 ± 0.0055) m/s, speed 1.73204 m/s; the spinning one at (0.500022 ± 0.0069, 0.866038 ± 0.0055) m/s, speed 1.00002 m/s. The spins read 5 and 0 rad/s, as before. The log's checks: momentum (2, 0) → (2 ± 0.014, 0 ± 0.011) kg m/s, angular momentum −0.075 → −0.075 ± 0.0016 kg m²/s, energy 2.0625 → 2.0625 ± 0.023 J: each kept.
 
-*t = 1.* The Laws table: energy, momentum and angular momentum each *kept*, as the environment promises, with no field and no static body.
+At t = 1 s, the Laws table: energy, momentum and angular momentum each "kept", as the environment promises, with no field and no static body.
 
 ### What it shows
 

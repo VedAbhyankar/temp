@@ -12,13 +12,13 @@ A flat scene with no field. The Probe has a mass of 1 kg. It starts at (0, 0) m,
 
 ### Look
 
-*t = 2.001.* The first step of the push gives v = (10, 0.002) m/s. The power is 0.004 W, F · v = 2 N × 0.002 m/s: the push, square to the 10 m/s along x, works only on the sideways speed it has made.
+At t = 2.001 s, the first step of the push gives v = (10, 0.002) m/s. The power is 0.004 W, F · v = 2 N × 0.002 m/s: the push, square to the 10 m/s along x, works only on the sideways speed it has made.
 
-*t = 4.501.* v_y = 5 m/s is noticed, an event. Its window runs from 4.499 s to 4.501 s and holds 4.5 s, so the event is validated: its window holds the calculator's moment for it. At 4.5 s the readings give 62.5 J of kinetic energy, 12.5 J more than at the start. The push has done 12.495 ± 0.005 J of work (the ± is its range), over Euler's 6.2475 ± 0.0025 m sideways, and its power is 10 W.
+At t = 4.501 s, v_y = 5 m/s is noticed, an event. Its window runs from 4.499 s to 4.501 s and holds 4.5 s, so the event is validated: its window holds the calculator's moment for it. At 4.5 s the readings give 62.5 J of kinetic energy, 12.5 J more than at the start. The push has done 12.495 ± 0.005 J of work (the ± is its range), over Euler's 6.2475 ± 0.0025 m sideways, and its power is 10 W.
 
-*t = 7.* The push has ended. The probe is at (70, 24.995 ± 0.005) m, moving at (10, 10) m/s, 14.1421 m/s, with 100 J of kinetic energy. The push did 49.99 ± 0.01 J of work, which holds 50 J.
+At t = 7 s, the push has ended. The probe is at (70, 24.995 ± 0.005) m, moving at (10, 10) m/s, 14.1421 m/s, with 100 J of kinetic energy. The push did 49.99 ± 0.01 J of work, which holds 50 J.
 
-*t = 12.* The probe is at (120, 74.995 ± 0.005) m with its 100 J: with no force there is no work and no change. The scene stops.
+At t = 12 s, the probe is at (120, 74.995 ± 0.005) m with its 100 J: with no force there is no work and no change. The scene stops.
 
 ### What it shows
 

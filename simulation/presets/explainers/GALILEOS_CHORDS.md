@@ -16,9 +16,9 @@ A flat scene, x along and y up. Three balls start at (0, 19.6) m, at rest, and a
 
 ### Look
 
-*t = 1.* The diameter ball is at (0, 14.7049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator's is (0, 14.7) m. The chords' balls are at (2.1196 ± 0.0021, 15.9287 ± 0.0037) and (2.1196 ± 0.0021, 18.3762 ± 0.0012) m, the calculator's (2.1218, 15.925) and (2.1218, 18.375) m. Each has gone a quarter of its chord. Euler is behind the calculator by the same 0.1% on all three, since from rest it moves ½at(t − dt). The calculator's three points are each 2.45 m from (0, 17.15) m: the balls lie on a circle 4.9 m across, hanging from the top.
+At t = 1 s, the diameter ball is at (0, 14.7049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator's is (0, 14.7) m. The chords' balls are at (2.1196 ± 0.0021, 15.9287 ± 0.0037) and (2.1196 ± 0.0021, 18.3762 ± 0.0012) m, the calculator's (2.1218, 15.925) and (2.1218, 18.375) m. Each has gone a quarter of its chord. Euler is behind the calculator by the same 0.1% on all three, since from rest it moves ½at(t − dt). The calculator's three points are each 2.45 m from (0, 17.15) m: the balls lie on a circle 4.9 m across, hanging from the top.
 
-*t = 2.001.* All three ends are events, noticed in the same step. The window of each runs from 1.999 s to 2.002 s and holds the calculator's 2 s, so all three events are validated. Over it, the diameter ball is between −0.0392 and 0.0392 m up. The 30° ball is between 8.4701 and 8.5040 m along and between 4.8706 and 4.9294 m up. The 60° ball is between 8.4701 and 8.5040 m along and between 14.6902 and 14.7098 m up. Each holds its chord's end. The scene stops.
+At t = 2.001 s, all three ends are events, noticed in the same step. The window of each runs from 1.999 s to 2.002 s and holds the calculator's 2 s, so all three events are validated. Over it, the diameter ball is between −0.0392 and 0.0392 m up. The 30° ball is between 8.4701 and 8.5040 m along and between 4.8706 and 4.9294 m up. The 60° ball is between 8.4701 and 8.5040 m along and between 14.6902 and 14.7098 m up. Each holds its chord's end. The scene stops.
 
 ### What it shows
 

@@ -12,9 +12,9 @@ A flat scene with no field: the floor holds the block up, and nothing but the pu
 
 ### Look
 
-*t = 1.001.* v_x = 5 m/s is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. There the calculator has the block 2.5 m along at 5 m/s, with 12.5 J of kinetic energy; the push has done 5 N × 2.5 m = 12.5 J. A quarter of the work in half the time, since the distance grows as t². One step earlier, at 1 s, the readings give 12.5 J of kinetic energy and 12.4875 ± 0.013 J of work (the ± is its range), F · d over Euler's 2.4975 ± 0.0025 m. The power, F · v, is 25 W.
+At t = 1.001 s, v_x = 5 m/s is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is validated: its window holds the calculator's moment for it. There the calculator has the block 2.5 m along at 5 m/s, with 12.5 J of kinetic energy; the push has done 5 N × 2.5 m = 12.5 J. A quarter of the work in half the time, since the distance grows as t². One step earlier, at 1 s, the readings give 12.5 J of kinetic energy and 12.4875 ± 0.013 J of work (the ± is its range), F · d over Euler's 2.4975 ± 0.0025 m. The power, F · v, is 25 W.
 
-*t = 2.* The scene stops. The block is at 9.995 ± 0.005 m, moving at 10 m/s. The push has done 49.975 ± 0.025 J of work and the kinetic energy has grown by 50 J: the work's range holds the 50 J at its upper end. Euler's displacement is short of the true 10 m by exactly the 0.005 m it declares, so F · d is short by 5 N × 0.005 m. The power is 5 N × 10 m/s = 50 W.
+At t = 2 s, the scene stops. The block is at 9.995 ± 0.005 m, moving at 10 m/s. The push has done 49.975 ± 0.025 J of work and the kinetic energy has grown by 50 J: the work's range holds the 50 J at its upper end. Euler's displacement is short of the true 10 m by exactly the 0.005 m it declares, so F · d is short by 5 N × 0.005 m. The power is 5 N × 10 m/s = 50 W.
 
 ### What it shows
 

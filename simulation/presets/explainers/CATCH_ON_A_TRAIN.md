@@ -12,9 +12,9 @@ A flat scene stepped every millisecond, six bodies without a mass. On the platfo
 
 ### Look
 
-*t = 0.5.* Both balls are at their highest, 1.22995 ± 0.0025 m up (the calculator: 1.2275 m; forward Euler, stepping each body at the velocity its step began with, runs ½ × 9.82 × 0.5 × 0.001 m high). The platform ball is 2 m along; the train's is at 17 m, its thrower at 15 m. The Relative motion tab, the train's ball seen from the train's thrower, reads position (2, 1.229955 ± 0.0025) m and velocity (4, 0) m/s, within rounding: the numbers of the platform ball seen from its thrower.
+At t = 0.5 s, both balls are at their highest, 1.22995 ± 0.0025 m up (the calculator: 1.2275 m; forward Euler, stepping each body at the velocity its step began with, runs ½ × 9.82 × 0.5 × 0.001 m high). The platform ball is 2 m along; the train's is at 17 m, its thrower at 15 m. The Relative motion tab, the train's ball seen from the train's thrower, reads position (2, 1.229955 ± 0.0025) m and velocity (4, 0) m/s, within rounding: the numbers of the platform ball seen from its thrower.
 
-*t = 1.* The platform ball meets its catcher along x: noticed at 1 s, window 0.999 to 1.001 s, holding the calculator's 1 s, validated, the ball over the window at (4 ± 0.004, 0.0049 ± 0.0098) m. The train's ball meets its catcher one step later in the nominal run, noticed at 1.001 s, in the same window, validated, at (34 ± 0.034, 0.0049 ± 0.0098) m. Seen from each thrower, the ball is at (4, 0.00491 ± 0.0049) m moving at (4, −4.91) m/s.
+At t = 1 s, the platform ball meets its catcher along x: noticed at 1 s, window 0.999 to 1.001 s, holding the calculator's 1 s, validated, the ball over the window at (4 ± 0.004, 0.0049 ± 0.0098) m. The train's ball meets its catcher one step later in the nominal run, noticed at 1.001 s, in the same window, validated, at (34 ± 0.034, 0.0049 ± 0.0098) m. Seen from each thrower, the ball is at (4, 0.00491 ± 0.0049) m moving at (4, −4.91) m/s.
 
 ### What it shows
 

@@ -12,9 +12,9 @@ A flat scene with Earth's field. The Ball above the origin, 2 kg, starts at (0, 
 
 ### Look
 
-*t = 1.* Both balls fall at 9.8 m/s, each with 96.04 J of kinetic energy. The upper ball's potential energy is 296.056 ± 0.096 J (the ± is its range) and the lower one's −95.944 ± 0.096 J: still 392 J apart, as they started. Their mechanical energies are 392.096 ± 0.096 J and 0.096 ± 0.096 J; each range holds its own start.
+At t = 1 s, both balls fall at 9.8 m/s, each with 96.04 J of kinetic energy. The upper ball's potential energy is 296.056 ± 0.096 J (the ± is its range) and the lower one's −95.944 ± 0.096 J: still 392 J apart, as they started. Their mechanical energies are 392.096 ± 0.096 J and 0.096 ± 0.096 J; each range holds its own start.
 
-*t = 2.021.* Both arrivals are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. Each ball has 392.270 J of kinetic energy. Their potential energies are −0.076 ± 0.194 J and −392.076 ± 0.194 J. The weight has done 392.076 ± 0.194 J of work on each. The scene stops.
+At t = 2.021 s, both arrivals are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. Each ball has 392.270 J of kinetic energy. Their potential energies are −0.076 ± 0.194 J and −392.076 ± 0.194 J. The weight has done 392.076 ± 0.194 J of work on each. The scene stops.
 
 ### What it shows
 

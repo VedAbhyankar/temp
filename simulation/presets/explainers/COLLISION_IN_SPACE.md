@@ -12,9 +12,9 @@ A solid scene, three axes, stepped every 10 µs, collisions elastic. The Thrown 
 
 ### Look
 
-*t = 0.03.* The collision: (4.5, 0, 0) and (0, 0, 0) m/s before, (2.5, −1, −2) and (2, 1, 2) m/s after; momentum and kinetic energy kept.
+At t = 0.03 s, the collision: (4.5, 0, 0) and (0, 0, 0) m/s before, (2.5, −1, −2) and (2, 1, 2) m/s after; momentum and kinetic energy kept.
 
-*t = 0.15.* The thrown ball at (0.435, −0.12, −0.24) m and the floating ball at (0.455, 0.16, 0.32) m.
+At t = 0.15 s, the thrown ball at (0.435, −0.12, −0.24) m and the floating ball at (0.455, 0.16, 0.32) m.
 
 ### What it shows
 

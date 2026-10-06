@@ -12,11 +12,11 @@ The same Ball as in the first preset, stepped every 0.1 s: dt = 0.1 s is the len
 
 ### Look
 
-*t = 1.* At 0.1 s steps the ball is at 15.59 m ± 0.49 m, its range. The calculator says 15.10 m. The lag, ½ × 9.8 × 1 × 0.1 = 0.49 m, is a hundred times the 1 ms run's.
+At t = 1 s, at 0.1 s steps the ball is at 15.59 m ± 0.49 m, its range. The calculator says 15.10 m. The lag, ½ × 9.8 × 1 × 0.1 = 0.49 m, is a hundred times the 1 ms run's.
 
-*t = 2.* 1.38 m ± 0.98 m against 0.40 m: still above the ground in the simulation, though the calculator has the true ball within 0.4 m of it.
+At t = 2 s, 1.38 m ± 0.98 m against 0.40 m: still above the ground in the simulation, though the calculator has the true ball within 0.4 m of it.
 
-*t = 2.1.* The landing is noticed: x = −0.58 m, v = −20.58 m/s. The landing is an event, and its window runs from 2.0 s to 2.2 s. The calculator's 2.0203 s lies inside it, so the event is validated, coarse as the run is: its window holds the calculator's moment for it. In the Compare panel, the 0.05 s run notices the landing at 2.05 s, with a window from 2.0 s to 2.1 s that also holds 2.0203 s.
+At t = 2.1 s, the landing is noticed: x = −0.58 m, v = −20.58 m/s. The landing is an event, and its window runs from 2.0 s to 2.2 s. The calculator's 2.0203 s lies inside it, so the event is validated, coarse as the run is: its window holds the calculator's moment for it. In the Compare panel, the 0.05 s run notices the landing at 2.05 s, with a window from 2.0 s to 2.1 s that also holds 2.0203 s.
 
 ### What it shows
 

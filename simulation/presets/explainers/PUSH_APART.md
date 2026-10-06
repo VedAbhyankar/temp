@@ -12,11 +12,11 @@ A flat scene with no field: the ice holds the skaters up. The Light skater, 50 k
 
 ### Look
 
-*t = 0.5.* The light skater moves at 1 m/s with 25 J, and its push works at 100 W. The heavy skater moves at 0.5 m/s with 12.5 J, and its push works at 50 W. The forces are equal but the powers are not: power is F · v, and the light skater moves twice as fast.
+At t = 0.5 s, the light skater moves at 1 m/s with 25 J, and its push works at 100 W. The heavy skater moves at 0.5 m/s with 12.5 J, and its push works at 50 W. The forces are equal but the powers are not: power is F · v, and the light skater moves twice as fast.
 
-*t = 1.* The push ends. The light skater moves at 2 m/s with 100 J, and its push did 99.9 ± 0.1 J of work (the ± is its range). The heavy skater moves at 1 m/s with 50 J, and its push did 49.95 ± 0.05 J.
+At t = 1 s, the push ends. The light skater moves at 2 m/s with 100 J, and its push did 99.9 ± 0.1 J of work (the ± is its range). The heavy skater moves at 1 m/s with 50 J, and its push did 49.95 ± 0.05 J.
 
-*t = 3.* They glide apart at constant speeds, the light skater at x = −5.499 ± 0.001 m and the heavy one at 2.9995 ± 0.0005 m, their energies unchanged. The scene stops.
+At t = 3 s, they glide apart at constant speeds, the light skater at x = −5.499 ± 0.001 m and the heavy one at 2.9995 ± 0.0005 m, their energies unchanged. The scene stops.
 
 ### What it shows
 

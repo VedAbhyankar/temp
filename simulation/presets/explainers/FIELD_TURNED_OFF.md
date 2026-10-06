@@ -12,9 +12,9 @@ A flat scene, stepped every millisecond, with Earth's uniform field, 9.8 m/s² d
 
 ### Look
 
-*t = 0.5.* The field turns off. The ball is at (2.5, 3.675) m moving at (5, 4.9) m/s, and its calculator starts a second stretch, a straight line. The Environment panel's line above the Laws table reads *Checked from t = 0.5 s, when the environment changed*.
+At t = 0.5 s, the field turns off. The ball is at (2.5, 3.675) m moving at (5, 4.9) m/s, and its calculator starts a second stretch, a straight line. The Environment panel's line above the Laws table reads "Checked from t = 0.5 s, when the environment changed".
 
-*t = 2.* The ball reads (10, 11.0274 ± 0.0025) m, still moving at (5, 4.9) m/s; the calculator's (10, 11.025) m lies in the range, which is forward Euler's ½ a t dt from the half second under the field, 0.00245 m, carried along since. The Laws table: all three *kept*, since 0.5 s.
+At t = 2 s, the ball reads (10, 11.0274 ± 0.0025) m, still moving at (5, 4.9) m/s; the calculator's (10, 11.025) m lies in the range, which is forward Euler's ½ a t dt from the half second under the field, 0.00245 m, carried along since. The Laws table: all three "kept", since 0.5 s.
 
 ### What it shows
 
@@ -22,7 +22,7 @@ A field is a switch in the environment: turning it off takes its share out of ev
 
 ### Try
 
-Untick the field's *on* box by hand at any moment of a run instead, or schedule it to turn on again at 1 s: the ball curves down again from there.
+Untick the field's "on" box by hand at any moment of a run instead, or schedule it to turn on again at 1 s: the ball curves down again from there.
 
 ### Build it yourself
 

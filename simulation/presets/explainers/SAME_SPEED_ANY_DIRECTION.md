@@ -12,13 +12,13 @@ A flat scene with Earth's field. Three balls, Thrown down, Thrown level and Thro
 
 ### Look
 
-*t = 0.765.* The ball thrown up is near its top, at (9.93764, 32.8736 ± 0.0037) m, where ± 0.0037 m is a range, moving at 12.9904 m/s. It has 84.375 J of kinetic energy and 322.162 ± 0.037 J of potential energy. The ball thrown down is 21.3986 m up, moving at 19.841 m/s. Each of the three has 406.537 ± 0.037 J of mechanical energy: equal at every step, though the balls are far apart.
+At t = 0.765 s, the ball thrown up is near its top, at (9.93764, 32.8736 ± 0.0037) m, where ± 0.0037 m is a range, moving at 12.9904 m/s. It has 84.375 J of kinetic energy and 322.162 ± 0.037 J of potential energy. The ball thrown down is 21.3986 m up, moving at 19.841 m/s. Each of the three has 406.537 ± 0.037 J of mechanical energy: equal at every step, though the balls are far apart.
 
-*t = 1.826.* The ball thrown down lands, an event. Its window runs from 1.824 s to 1.826 s and holds 1.824702 s, so the event is validated: its window holds the calculator's moment for it. The calculator has it arriving at (12.9904, −25.3821) m/s: 28.513 m/s, with 406.5 J.
+At t = 1.826 s, the ball thrown down lands, an event. Its window runs from 1.824 s to 1.826 s and holds 1.824702 s, so the event is validated: its window holds the calculator's moment for it. The calculator has it arriving at (12.9904, −25.3821) m/s: 28.513 m/s, with 406.5 J.
 
-*t = 2.475.* The level ball lands. The window, 2.474 s to 2.476 s, holds 2.474358 s: validated. It arrives at (15, −24.2487) m/s: again 28.513 m/s.
+At t = 2.475 s, the level ball lands. The window, 2.474 s to 2.476 s, holds 2.474358 s: validated. It arrives at (15, −24.2487) m/s: again 28.513 m/s.
 
-*t = 3.356.* The ball thrown up lands. The window, 3.355 s to 3.357 s, holds 3.355314 s: validated. It arrives at (12.9904, −25.3821) m/s, 28.513 m/s: the same velocity as the ball thrown down, at another time and another place. The scene stops. The first two balls have fallen on below y = 0, where nothing stops them.
+At t = 3.356 s, the ball thrown up lands. The window, 3.355 s to 3.357 s, holds 3.355314 s: validated. It arrives at (12.9904, −25.3821) m/s, 28.513 m/s: the same velocity as the ball thrown down, at another time and another place. The scene stops. The first two balls have fallen on below y = 0, where nothing stops them.
 
 ### What it shows
 

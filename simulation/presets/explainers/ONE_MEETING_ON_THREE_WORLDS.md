@@ -12,9 +12,9 @@ A line, upright, stepped every millisecond. For each world a Dropped ball at 20 
 
 ### Look
 
-*t = 0.5.* On the Earth the dropped ball is at 18.775 ± 0.0025 m and the thrown one at 8.775 ± 0.0025 m (the calculator: 18.7725 and 8.7725 m); on the Moon at 19.7979 and 9.7979 m; on Jupiter at 16.9074 and 6.9074 m. Each pair is 10.000 m apart, 20 m less 20 m/s × 0.5 s, although each world has pulled its balls a different distance below where they would be with no pull.
+At t = 0.5 s, on the Earth the dropped ball is at 18.775 ± 0.0025 m and the thrown one at 8.775 ± 0.0025 m (the calculator: 18.7725 and 8.7725 m); on the Moon at 19.7979 and 9.7979 m; on Jupiter at 16.9074 and 6.9074 m. Each pair is 10.000 m apart, 20 m less 20 m/s × 0.5 s, although each world has pulled its balls a different distance below where they would be with no pull.
 
-*t = 1.* The three meetings are noticed, the Moon's and Jupiter's at this step and the Earth's at 1.001 s. Each window holds the calculator's 1 s (0.999 to 1.001 s; Jupiter's, 0.998 to 1.002 s), so each event is validated. Over the windows the meeting places lie within 15.0949 ± 0.015 m, 19.1908 ± 0.0024 m and 7.6173 ± 0.062 m, holding 15.09, 19.19 and 7.605 m.
+At t = 1 s, the three meetings are noticed, the Moon's and Jupiter's at this step and the Earth's at 1.001 s. Each window holds the calculator's 1 s (0.999 to 1.001 s; Jupiter's, 0.998 to 1.002 s), so each event is validated. Over the windows the meeting places lie within 15.0949 ± 0.015 m, 19.1908 ± 0.0024 m and 7.6173 ± 0.062 m, holding 15.09, 19.19 and 7.605 m.
 
 ### What it shows
 

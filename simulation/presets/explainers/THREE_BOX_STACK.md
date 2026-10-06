@@ -12,11 +12,11 @@ A flat scene on the Earth, stepped every 1 ms, e = 0. The Floor, a static box 4 
 
 ### Look
 
-*t = 0.001.* The first contact holds the whole stack, six points in one island, *estimated*: several points, solved one after another. The floor's two corners take 0.01151 and 0.01297 N s, the first box's top 0.00726 and 0.00844, the second's 0.00355 and 0.00419: the second corner of each pair takes more, since the passes solve the first corner first and the second one closes what is left. The impulses fall short of the weight's: each box keeps a downward velocity, Box 3 −0.00208 m/s, and each starts to turn, Box 3 at 0.00765 rad/s. Ten passes over a chain of three boxes do not converge, and the next step starts again from nothing.
+At t = 0.001 s, the first contact holds the whole stack, six points in one island, "estimated": several points, solved one after another. The floor's two corners take 0.01151 and 0.01297 N s, the first box's top 0.00726 and 0.00844, the second's 0.00355 and 0.00419: the second corner of each pair takes more, since the passes solve the first corner first and the second one closes what is left. The impulses fall short of the weight's: each box keeps a downward velocity, Box 3 −0.00208 m/s, and each starts to turn, Box 3 at 0.00765 rad/s. Ten passes over a chain of three boxes do not converge, and the next step starts again from nothing.
 
-*t = 0.1.* Box 3 has sunk to 0.4997511 m and tilted 0.71 mrad.
+At t = 0.1 s, Box 3 has sunk to 0.4997511 m and tilted 0.71 mrad.
 
-*t = 0.2.* Box 3 has sunk 0.506 mm, to 0.4994937 m, and tilted 1.207 mrad; Box 2 has sunk 0.437 mm and Box 1 0.241 mm, each into the one below. The ranges have grown each step, Box 3's height to ±9.8 mm and its angle to ±0.024 rad. A resting contact is solved at every step as a new impact, found a step late, and each step's declared error is added to the last.
+At t = 0.2 s, Box 3 has sunk 0.506 mm, to 0.4994937 m, and tilted 1.207 mrad; Box 2 has sunk 0.437 mm and Box 1 0.241 mm, each into the one below. The ranges have grown each step, Box 3's height to ±9.8 mm and its angle to ±0.024 rad. A resting contact is solved at every step as a new impact, found a step late, and each step's declared error is added to the last.
 
 ### What it shows
 

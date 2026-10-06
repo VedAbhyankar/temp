@@ -25,7 +25,7 @@ from viz.formatting import figure_text, number, range_text, verdict_text
 from viz.panels import _table, _set_row
 
 _KEY = Qt.ItemDataRole.UserRole
-_MOMENT = re.compile(r"t = (\d+(?:\.\d+)?)")  # a paragraph opening on a moment: "t = 2.021."
+_MOMENT = re.compile(r"(?:At|From) t = (\d+(?:\.\d+)?)")  # a paragraph opening on a moment: "At t = 2.021 s, ..."
 _NOW_COLOUR = "#fff3b0"
 SPEEDS = (
     ("0.1×", 0.1), ("0.25×", 0.25), ("0.5×", 0.5), ("1×", 1.0), ("2×", 2.0), ("5×", 5.0),
@@ -76,7 +76,7 @@ class PresetsPanel(QWidget):
 
 
 def moment_opening(text):
-    """The moment a paragraph opens on, "t = 2.021. ...", or None."""
+    """The moment a paragraph opens on, "At t = 2.021 s, ...", or None."""
     found = _MOMENT.match(text.strip())
     return float(found.group(1)) if found else None
 
@@ -113,7 +113,7 @@ class ExplainerPanel(QWidget):
 
     def show_preset(self, preset):
         self.browser.setMarkdown(
-            f"## {preset.name}\n\n*{preset.description}*\n\n{preset.explainer}"
+            f"## {preset.name}\n\n{preset.description}\n\n{preset.explainer}"
         )
         self._preset, self._marked = preset, None
         document = self.browser.document()

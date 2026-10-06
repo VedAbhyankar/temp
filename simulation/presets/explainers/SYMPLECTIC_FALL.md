@@ -8,17 +8,17 @@ The true ball falls 490 m in 10 s. Symplectic Euler's ball moves each step at th
 
 ### In the scene
 
-The ball of *Verlet keeps the ball's energy*, dropped from 490 m in Earth's field, stepped every 0.1 s, under *Symplectic Euler*. A watch asks when the ball reaches y = 0. The scene stops at 10 s.
+The ball of "Verlet keeps the ball's energy", dropped from 490 m in Earth's field, stepped every 0.1 s, under symplectic Euler. A watch asks when the ball reaches y = 0. The scene stops at 10 s.
 
 ### Look
 
-*t = 0.1.* The ball is at 489.902 ± 0.049 m: Euler-with-the-new-velocity moved it 0.098 m, twice the true 0.049 m.
+At t = 0.1 s, the ball is at 489.902 ± 0.049 m: Euler-with-the-new-velocity moved it 0.098 m, twice the true 0.049 m.
 
-*t = 10.* The ball crosses y = 0 in the last step: the watch's window holds the calculator's 10 s, validated. The ball is at −4.9 ± 4.9 m, and the system's mechanical energy reads 4753.98 ± 48 J against 4802 J at the start: low by 48.02 J, inside its range.
+At t = 10 s, the ball crosses y = 0 in the last step: the watch's window holds the calculator's 10 s, validated. The ball is at −4.9 ± 4.9 m, and the system's mechanical energy reads 4753.98 ± 48 J against 4802 J at the start: low by 48.02 J, inside its range.
 
 ### What it shows
 
-Under a constant force symplectic Euler is no better than forward Euler; its error is the same size, the other way. Its virtue shows in an orbit, where forward Euler's error compounds and symplectic Euler's does not (*A satellite under symplectic Euler*).
+Under a constant force symplectic Euler is no better than forward Euler; its error is the same size, the other way. Its virtue shows in an orbit, where forward Euler's error compounds and symplectic Euler's does not ("A satellite under symplectic Euler").
 
 ### Try
 

@@ -12,11 +12,11 @@ As in [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER), on the Moon, s
 
 ### Look
 
-*t = 1.11.* The ball meets the floor at 1.80288 m/s, √(2 g h) = 1.80234 m/s and the up to 0.5 ms of fall before the contact is found; it leaves at 0.901441 ± 0.0012 m/s, half as fast. Its kinetic energy falls from 0.812595 J to 0.203149 ± 0.00055 J, a quarter.
+At t = 1.11 s, the ball meets the floor at 1.80288 m/s, √(2 g h) = 1.80234 m/s and the up to 0.5 ms of fall before the contact is found; it leaves at 0.901441 ± 0.0012 m/s, half as fast. Its kinetic energy falls from 0.812595 J to 0.203149 ± 0.00055 J, a quarter.
 
-*t = 1.665.* The first top, validated: the window 1.665 ± 0.001 s holds the calculator's 1.665 s and the ideal 1.6645 s. The ball's centre is at 0.350226 ± 0.0027 m, its lowest point 0.2502 m up, which holds 0.25 m. On the Earth the same top came at 0.6772 s: 1.665 / 0.6772 = 2.459.
+At t = 1.665 s, the first top, validated: the window 1.665 ± 0.001 s holds the calculator's 1.665 s and the ideal 1.6645 s. The ball's centre is at 0.350226 ± 0.0027 m, its lowest point 0.2502 m up, which holds 0.25 m. On the Earth the same top came at 0.6772 s: 1.665 / 0.6772 = 2.459.
 
-*t = 2.49825* and *t = 2.9155.* The second and third tops, validated, at 0.162613 ± 0.0049 m and 0.115626 ± 0.0062 m: 0.0626 and 0.0156 m up.
+At t = 2.49825 s and t = 2.9155 s the ball reaches its second and third tops, validated, at 0.162613 ± 0.0049 m and 0.115626 ± 0.0062 m: 0.0626 and 0.0156 m up.
 
 ### What it shows
 

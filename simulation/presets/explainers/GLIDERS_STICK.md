@@ -8,15 +8,15 @@ Stuck together they share one velocity, the total momentum over the total mass: 
 
 ### In the scene
 
-An air track, stepped every 0.1 ms, with *Collide and stick* chosen (`set_collisions("stick")`). The Heavy glider, 2 kg, at (0, 0) m at (3, 0) m/s; the Light glider, 1 kg, at (0.7, 0) m at rest. A watch asks when the light glider reaches x = 1 m. The scene stops at 0.6 s.
+An air track, stepped every 0.1 ms, with "Collide and stick" chosen (`set_collisions("stick")`). The Heavy glider, 2 kg, at (0, 0) m at (3, 0) m/s; the Light glider, 1 kg, at (0.7, 0) m at rest. A watch asks when the light glider reaches x = 1 m. The scene stops at 0.6 s.
 
 ### Look
 
-*t = 0.2.* The collision: stick, (3, 0) and (0, 0) m/s before, (2, 0) and (2, 0) m/s after. Momentum 6 kg m/s: kept. Kinetic energy 9 J before, 6 J after: lost, as a sticking collision must, and the row says so.
+At t = 0.2 s, the collision: stick, (3, 0) and (0, 0) m/s before, (2, 0) and (2, 0) m/s after. Momentum 6 kg m/s: kept. Kinetic energy 9 J before, 6 J after: lost, as a sticking collision must, and the row says so.
 
-*t = 0.3501.* The light glider reaches 1 m: validated.
+At t = 0.3501 s, the light glider reaches 1 m: validated.
 
-*t = 0.6.* The pair at 1.4 m and 1.5 m, moving together at 2 m/s.
+At t = 0.6 s, the pair at 1.4 m and 1.5 m, moving together at 2 m/s.
 
 ### What it shows
 
@@ -24,7 +24,7 @@ Momentum is kept in every collision, elastic or not (A4.3). Kinetic energy is ke
 
 ### Try
 
-Choose *Collide elastically* before running: the heavy glider goes on at 1 m/s, the light one leaves at 4 m/s, and the kinetic energy stays 9 J.
+Choose "Collide elastically" before running: the heavy glider goes on at 1 m/s, the light one leaves at 4 m/s, and the kinetic energy stays 9 J.
 
 ### Build it yourself
 
