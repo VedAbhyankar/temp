@@ -1257,7 +1257,11 @@ def evidence(scene, preset):
     Each row: the theory, the measurement's label and source, the prediction and the
     measured value as figures, sigma, the separation in sigmas, the least separation the
     prediction's range allows, and the verdict, "agrees", "in tension" or "disagrees",
-    which is statistical. [] for a preset with no evidence.
+    which is statistical. "basis" says where sigma comes from: "stated", "probable",
+    "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
+    verdict "undecided"), or "upper limit" (the measured figure a bound, the separation
+    |prediction| over it, the verdict "allowed" or "excluded"). [] for a preset with no
+    evidence.
     """
     if getattr(preset, "evidence", None) is None:
         return []
@@ -1273,7 +1277,8 @@ def evidence(scene, preset):
                 "where": source.where,
                 "prediction": figure(prediction),
                 "measured": figure(measurement.value),
-                "sigma": figure(measurement.sigma),
+                "sigma": None if measurement.sigma is None else figure(measurement.sigma),
+                "basis": measurement.basis,
                 "separation": found.separation,
                 "least": found.least,
                 "verdict": found.verdict,
