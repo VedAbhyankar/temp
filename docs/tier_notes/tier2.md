@@ -114,7 +114,15 @@ Between them they use every kind of watch (a position, a velocity, a meeting), o
 | A force reversed: speeding up, then slowing to rest | Law II; S2.2 | `DOCKING` |
 | A thrust that balances a weight: hovering, and a steady climb | Law I; T2.5 | `HOVER` |
 
-**The sandbox** (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views, and lists each scheduled change of a force by name (`tests/test_viz_sandbox.py`). As at the earlier tiers, it never imports the engine: every number it draws comes from `simulation.readings`, and every edit is one of the Scene's public calls.
+**The sandbox** (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views (`tests/test_viz_sandbox.py`), and builds Tier 2's scenes by hand (`tests/test_viz_dynamics.py`):
+
+- The Objects panel adds a body with a mass, and lists each body with its mass.
+- For a body with a mass, the Inspector takes its mass, refused once a run has begun. It reads out the acceleration the forces give in place of acceleration fields. Its Forces section lists each named force, the weight and the net force with their ranges, sets or ends a named force (as components, or as a length and angles) on the body alone or as a pair with another, now or scheduled for a moment, and lists the scheduled changes of force.
+- The scene toolbar chooses the field (none, Earth's, the Moon's, or components of one's own) before a run.
+- The views draw each force, the weight and the net force as arrows on one newton scale, toggled by View > Force arrows.
+- The Readings give each body's mass and net force, and the field.
+
+As at the earlier tiers, it never imports the engine: every number it draws comes from `simulation.readings`, and every edit is one of the Scene's public calls.
 
 **The lessons** (`python3 -m viz.lessons --lesson 2`) set these notes beside a live scene, each preset named above a link that loads it.
 
