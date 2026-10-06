@@ -61,9 +61,7 @@ class CellGrid:
             for axis, (k, n) in enumerate(zip(coordinates, self.counts)):
                 stride = self._strides[axis]
                 found = [
-                    base + j * stride
-                    for base in found
-                    for j in range(max(0, k - 1), min(n, k + 2))
+                    base + j * stride for base in found for j in range(max(0, k - 1), min(n, k + 2))
                 ]
             self._blocks[cell] = found
         return self._blocks[cell]

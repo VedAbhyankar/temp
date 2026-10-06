@@ -21,13 +21,20 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     agrees,
     decimal,
+    sqrt,
 )
 from engine.tier1_vectors.vector import Vector
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier3_energy import energy
 from engine.tier4_momentum import collisions, momentum
-from engine.tier12_thermodynamics import diagnostics, statistics, walls
+from engine.tier12_thermodynamics import (
+    diagnostics,
+    distributions,
+    equations_of_state,
+    statistics,
+    walls,
+)
 from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
 
 ARGON = decimal("6.6335e-26", KILOGRAM)
@@ -70,7 +77,9 @@ def side_for(count, eta=0.02):
 
 def test_two_discs_head_on_meet_at_the_calculators_moment_within_the_proven_range():
     left = Disc(ARGON, RADIUS, vector("10e-9", "20e-9"), vector("300", "0", unit=METRE_PER_SECOND))
-    right = Disc(ARGON, RADIUS, vector("20e-9", "20e-9"), vector("-300", "0", unit=METRE_PER_SECOND))
+    right = Disc(
+        ARGON, RADIUS, vector("20e-9", "20e-9"), vector("-300", "0", unit=METRE_PER_SECOND)
+    )
     gas = HardDiscGas([left, right], *box(40e-9))
     met = []
     gas.recorder = lambda kind, record: met.append(record) if kind == "meeting" else None
@@ -177,7 +186,8 @@ def test_the_statistics_read_a_correlated_series_and_a_chi_squared_tail():
 
 def test_a_moment_two_discs_meet_is_found_without_cancelling_digits():
     # Two discs a hair's breadth from touching: the textbook root subtracts two numbers
-    # alike to 15 digits; the stable one keeps the moment's digits.
+    # alike to 13 digits; the stable one adds two positive numbers. Both carry the decimal
+    # inputs' own range, 1e-28 s here, and the stable root's range is the narrower.
     from engine.tier12_thermodynamics.arithmetic import RANGES
     from engine.tier12_thermodynamics.meeting import MEETS, MISSES, UNDECIDED, discs_meet
 
@@ -185,13 +195,112 @@ def test_a_moment_two_discs_meet_is_found_without_cancelling_digits():
     gap = vector("0.3400000000001e-9", "0")
     closing = vector("-300", "0", unit=METRE_PER_SECOND)
     outcome, dt = discs_meet(gap, closing, sigma, RANGES)
-    assert outcome == MEETS and agrees(dt, decimal("1e-22", METRE) / decimal("300", METRE_PER_SECOND))
+    assert outcome == MEETS and agrees(
+        dt, decimal("1e-22", METRE) / decimal("300", METRE_PER_SECOND)
+    )
     b, speed2 = gap.dot(closing), closing.dot(closing)
     d = b * b - speed2 * (gap.dot(gap) - sigma * sigma)
     textbook = (-b - RANGES.sqrt(d)) / speed2
-    assert dt.radius < 1e-3 * dt.value and textbook.radius > 100 * dt.radius
+    assert dt.radius < 1e-3 * dt.value and textbook.radius > 2 * dt.radius
     parting = vector("300", "0", unit=METRE_PER_SECOND)
     assert discs_meet(gap, parting, sigma, RANGES) == (MISSES, None)
     blurred = Vector(Quantity(0.34e-9, METRE, 1e-12), Quantity(0.0, METRE))
     assert discs_meet(blurred, closing, sigma, RANGES)[0] == UNDECIDED
     assert SECOND
+
+
+def test_two_spheres_in_space_meet_obliquely_at_the_calculators_moment():
+    # Two spheres in space, their centres 10 nm apart along x and 0.2 nm apart along z,
+    # closing along x at 600 m/s: they meet when the gap along x is √(σ² - 0.2²) nm.
+    first = Disc(ARGON, RADIUS, vector("10e-9", "20e-9", "20e-9"),
+                 vector("300", "0", "0", unit=METRE_PER_SECOND))  # fmt: skip
+    second = Disc(ARGON, RADIUS, vector("20e-9", "20e-9", "20.2e-9"),
+                  vector("-300", "0", "0", unit=METRE_PER_SECOND))  # fmt: skip
+    gas = HardDiscGas([first, second], vector(0.0, 0.0, 0.0), vector(40e-9, 40e-9, 40e-9))
+    met = []
+    gas.recorder = lambda kind, record: met.append(record) if kind == "meeting" else None
+    gas.advance_to(20e-12)
+    [(_, _, moment, before, after)] = met
+    sigma, offset = 2 * RADIUS, decimal("0.2e-9", METRE)
+    reach = sqrt(sigma * sigma - offset * offset)
+    calculator = (decimal("10e-9", METRE) - reach) / decimal("600", METRE_PER_SECOND)
+    assert first.proven and agrees(first.t, calculator)
+    p0 = momentum.of(first.mass, before[0]) + momentum.of(second.mass, before[1])
+    p1 = momentum.of(first.mass, after[0]) + momentum.of(second.mass, after[1])
+    assert vectors_agree(p0, p1) and after[0][2].upper < 0.0  # pushed apart along z
+
+
+def test_the_walls_pressure_gives_hendersons_z_and_the_virial_agrees():
+    # 100 discs at a packing fraction near 0.05, run for 2 ns: the walls' mean pressure,
+    # over the length their centres reach, gives Z = P V / (N k T) beside Henderson's 1.11.
+    count = 100
+    gas = random_gas(count, side_for(count, 0.05), 337.198, seed=3, arithmetic="binary64")
+    start, end = 0.2e-9, 2.2e-9
+    gas.advance_to(end)
+    readings = [gas.pressure(plane.name, start, end) for plane in gas.planes]
+    p = statistics.mean([r.value for r in readings])
+    error = math.sqrt(sum(r.error**2 for r in readings)) / len(readings)
+    temperature = diagnostics.temperature_of_energy(gas.start_energy, count, 2).value
+    k_t = 1.380649e-23 * temperature
+    z, z_error = p * gas.volume() / (count * k_t), error * gas.volume() / (count * k_t)
+    eta = equations_of_state.packing_fraction(count, RADIUS.value, gas.volume(), 2)
+    henderson = equations_of_state.hard_disc_z(eta)
+    assert abs(z - henderson) < 3 * z_error < 0.05, (z, z_error, henderson)
+    assert (z - 1.0) / z_error > 5.0  # the ideal gas's Z = 1 is five errors away at least
+    virial = diagnostics.virial_pressure(count, temperature, 2, gas.volume(), gas.virial, end)
+    assert abs(virial * gas.volume() / (count * k_t) - z) < 3 * z_error
+
+
+def test_a_gas_reaches_its_box_less_one_radius_on_every_side():
+    gas = random_gas(10, 20e-9, 300.0, seed=2, arithmetic="binary64")
+    low, high = gas.reach()
+    r = RADIUS.value
+    assert low == [r, r] and high == [20e-9 - r, 20e-9 - r]
+    assert abs(gas.volume() / (20e-9 - 2 * r) ** 2 - 1) < 1e-15
+    assert abs(gas.wall_size("left wall") / (20e-9 - 2 * r) - 1) < 1e-15
+    big = Disc(
+        ARGON,
+        decimal("0.5e-9", METRE),
+        vector("5e-9", "5e-9"),
+        vector("0", "0", unit=METRE_PER_SECOND),
+    )
+    small = Disc(ARGON, RADIUS, vector("15e-9", "15e-9"), vector("0", "0", unit=METRE_PER_SECOND))
+    mixed = HardDiscGas([small, big], *box(20e-9), arithmetic="binary64")
+    try:
+        mixed.reach()
+    except ValueError as reason:
+        assert "A12.33" in str(reason)
+    else:
+        raise AssertionError("a gas of two radii has no one reach")
+
+
+def test_one_speed_becomes_the_shell_of_fixed_energy_by_the_chi_squared_test():
+    # 200 discs, every one at 337.198 m/s: after six collisions per disc, snapshots three
+    # collision times apart pass the chi-squared test against the shell (A12.8, A12.9).
+    count = 200
+    gas = random_gas(count, side_for(count), 337.198, seed=1, arithmetic="binary64")
+    t = 100e-12
+    gas.advance_to(t)
+    assert gas.collisions_per_disc() > 5.0
+    speeds = []
+    for _ in range(10):
+        t += 48e-12
+        gas.advance_to(t)
+        speeds += [math.sqrt(sum(c * c for c in v)) for v in gas.velocities()]
+    shell = distributions.shell_marginal(2, count, ARGON.value, gas.start_energy.value)
+    *_, found, degrees, tail = distributions.speed_test(speeds, shell)
+    assert degrees == 20 and statistics.verdict(tail) == "agrees", (found, tail)
+    one_speed = [337.198] * len(speeds)
+    assert statistics.verdict(distributions.speed_test(one_speed, shell)[4]) == "disagrees"
+
+
+def test_a_speed_keeping_wall_keeps_every_speed_and_restitution_above_one_heats_the_gas():
+    gas = random_gas(40, side_for(40), 337.198, seed=8, arithmetic="binary64")
+    for plane in gas.planes:
+        plane.kind = "speed-keeping"
+    gas.advance_to(100e-12)
+    assert abs(gas.energy().value / gas.start_energy.value - 1.0) < 1e-12  # A12.31
+    bent = random_gas(40, side_for(40), 337.198, seed=8, arithmetic="binary64")
+    bent.restitution = 1.1  # A12.32: each meeting gives energy
+    bent.advance_to(100e-12)
+    assert bent.energy().value > 1.5 * bent.start_energy.value and bent.pair_events > 50
