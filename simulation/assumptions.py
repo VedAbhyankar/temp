@@ -191,12 +191,18 @@ ASSUMPTIONS = (
         "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
         "prediction, a proven range, agrees with it when some value the prediction allows lies "
         "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
-        "between. Each verdict is statistical: a measurement proves no range.",
+        "between. Each verdict is statistical: a measurement proves no range. A figure printed "
+        "without an uncertainty takes its sigma from the scatter of its table about a model, "
+        "labelled so (it cannot test that model), or else is a statement, and every comparison "
+        "with it is undecided. A measured bound is an upper limit, and a prediction beside it is "
+        "allowed when some value it allows lies below the bound, else excluded.",
         [
             "simulation.data.measured",
             "simulation.data.compare",
             "simulation.data.Measurement.range",
             "simulation.readings.evidence",
+            "simulation.data.scatter_estimated",
+            "simulation.data.upper_limit",
         ],
         [
             "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
@@ -205,6 +211,12 @@ ASSUMPTIONS = (
             "_beyond_five_and_is_in_tension_between",
             "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
             "_standard_uncertainty",
+            "tests/test_simulation_data.py::test_a_prediction_beside_an_upper_limit_is_allowed"
+            "_or_excluded",
+            "tests/test_simulation_data.py::test_a_table_printed_without_uncertainties_takes"
+            "_sigma_from_its_scatter_labelled",
+            "tests/test_simulation_data.py::test_a_figure_printed_without_an_uncertainty_decides"
+            "_nothing",
         ],
     ),
 )
@@ -394,6 +406,52 @@ TIER2_ASSUMPTIONS = (
         "or three axes; Tier 0's line has none.",
         [f"{_SCENE}.add_body", f"{_SCENE}.set_gravity"],
         [f"{_DYNAMICS}test_masses_and_forces_are_refused_where_they_do_not_belong"],
+    ),
+    Assumption(
+        "A2.18",
+        "The third law: every interaction is a pair",
+        "Every interaction between two bodies is a pair at one instant: the push the first "
+        "gives the second and the push the second gives the first are equal and opposite, "
+        "F_12 = -F_21, and so are their integrals over an instant, a collision's or a contact "
+        "point's impulses. A push between two bodies, gravitation's pulls between two members, "
+        "a collision and a contact point are each made as such a pair, one end the other's "
+        "reaction, and one end of a push set as a pair is never changed alone. After every "
+        "step each pair's sum must hold zero within its ranges, or the step fails naming the "
+        "pair. Gravitation's pulls, a collision's impulses and a contact point's lie along one "
+        "line; a push between two bodies may point anywhere, so it keeps the total momentum "
+        "and may turn the pair about the origin. The law holds where action is instantaneous "
+        "(the spec's A5): a contact, and Newton's gravitation, which acts at once across any "
+        "distance. Between moving charges the field carries momentum, and the two forces are "
+        "unequal (Tier 11c).",
+        [
+            f"{_SCENE}.set_force_pair",
+            f"{_SCENE}.schedule_force_pair",
+            f"{_SCENE}.interactions",
+            f"{_SCENE}._check_pairs",
+            f"{_SCENE}.laws",
+            "simulation.interactions.Pairs.register",
+            "simulation.interactions.refuse_one_end",
+            "simulation.interactions.interactions",
+            "simulation.interactions.check",
+            "simulation.interactions.promises",
+            "simulation.scene.Collision",
+            "engine.tier2_dynamics.pairs.reaction",
+            "engine.tier2_dynamics.pairs.balanced",
+            "engine.tier4_momentum.collisions.elastic",
+            "engine.tier4_momentum.collisions.stuck",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.fields.Gravitation.forces",
+            "engine.tier7_collision.solver.apply_impulse",
+        ],
+        [
+            f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite",
+            f"{_DYNAMICS}test_every_interaction_is_a_pair_whose_sum_holds_zero_at_every_step",
+            f"{_DYNAMICS}test_a_pair_that_does_not_sum_to_zero_fails_the_step_naming_the_third"
+            "_law",
+            f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
+            "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
+            "_zero_within_its_ranges",
+        ],
     ),
 )
 

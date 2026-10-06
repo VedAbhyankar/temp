@@ -178,6 +178,12 @@ sandbox drawn offscreen (`tools/screenshot.py sandbox KEY`) with presets from ev
 built; README, HANDOVER and the lessons against the code. It fixes what is broken and makes the upgrades it judges
 worth making, each its own commit to `main`. One QA pass at a time; merges that land together share one pass.
 
+**Rich, with alternate universes (the owner, 2026-10-06).** Every tier carries many scenarios and cases, and
+alternate universes: an enforced assumption becomes a Scene switch (the universe's rules), the check on its line
+applies the bent rule, the Laws table and the Assumptions panel flag it, and presets show each universe (collisions
+above all: restitution above 1, negative mass, momentum broken). Relaxing an assumption, for a tier or a universe,
+changes the code that enforces it, in a logged re-opening.
+
 **Workstreams (queued 2026-10-06 19:50 UTC behind the account's spend limit, which resets at 00:00 UTC).**
 - Tier 8 (`wip/tier8`), Tier 9 (`wip/tier9`), Tier 10 (`wip/tier10`), Tier 11a (`wip/tier11a`), Tier 12
   (`wip/tier12`), each by its plan in `docs/plans/`, engines built in parallel, each trigger written against the

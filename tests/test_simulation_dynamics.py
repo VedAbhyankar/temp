@@ -30,11 +30,13 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics import pairs
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier6_rotation import shapes
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER2_ASSUMPTIONS
-from simulation.scene import Scene
+from simulation.scene import Scene, ValidationError
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
@@ -143,6 +145,106 @@ def test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite():
     assert agrees(scene.reading(heavy.id).v[0], decimal("1", MS))
     with pytest.raises(ValueError):
         scene.set_force_pair(light.id, light.id, "push", newtons("1", "0"))  # one body is no pair
+
+
+def skaters(step="0.01"):
+    scene = plane(step)
+    light = scene.add_body("Light skater", x=at(), v=moving(), mass=kg("50"))
+    heavy = scene.add_body("Heavy skater", x=at("1"), v=moving(), mass=kg("100"))
+    scene.set_force_pair(heavy.id, light.id, "push", newtons("200", "0"))
+    scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
+    return scene, light, heavy
+
+
+def kinds_of(scene):
+    return {pair["kind"] for pair in scene.interactions()}
+
+
+def test_every_interaction_is_a_pair_whose_sum_holds_zero_at_every_step():
+    scene, light, heavy = skaters()
+    [push] = scene.interactions()
+    assert push["ids"] == (heavy.id, light.id) and push["name"] == "push"
+    assert pairs.balanced(push["on_first"], push["on_second"])
+    scene.stop_at_time(decimal("1", SECOND))
+    assert scene.run()  # every step checked; the pair ended together at 0.5 s
+    assert scene.interactions() == []
+
+    # A collision's impulses, m (v' - v) each: 0.34 N s and -0.34 N s.
+    table = plane("0.0001")
+    table.set_collisions("elastic")
+    cue = table.add_body("Cue ball", x=at(), v=moving("2"), mass=kg("0.17"),
+                         radius=decimal("0.0285", METRE))  # fmt: skip
+    table.add_body("Object ball", x=at("0.1"), v=moving(), mass=kg("0.17"),
+                   radius=decimal("0.0285", METRE))  # fmt: skip
+    while not table.collisions():
+        table.step()
+    [strike] = [pair for pair in table.interactions() if pair["kind"] == "collision"]
+    assert agrees(strike["on_first"][0], decimal("-0.34", NEWTON * SECOND))
+    assert pairs.balanced(strike["on_first"], strike["on_second"])
+    table.step()
+    assert kinds_of(table) == set()  # a collision's pair lasts its instant
+
+    # Gravitation's pulls between two members, taken both ways.
+    sky = plane()
+    sky.add_body("Star", x=at(), v=moving(), mass=kg("1e30"))
+    sky.add_body("Planet", x=at("1e11"), v=moving("0", "3e4"), mass=kg("6e24"))
+    sky.set_gravitation(True)
+    sky.step()
+    [pull] = sky.interactions()
+    assert pull["kind"] == "gravitation" and pairs.balanced(pull["on_first"], pull["on_second"])
+    # G M m / r^2 = 6.6743e-11 x 1e30 x 6e24 / 1e22 N, toward the planet, within G's range
+    assert agrees(pull["on_first"][0], decimal("4.00458e22", NEWTON))
+
+    # A contact point's impulses: + on the ball, its reaction on the floor.
+    room = plane("0.001")
+    room.set_collisions("contact")
+    room.add_static_body("Floor", at("0", "-0.5"), shapes.Box(decimal("4", METRE),
+                                                             decimal("1", METRE)))  # fmt: skip
+    room.add_rigid_body("Ball", at("0", "0.15"), moving("0", "-2"), kg("0.5"),
+                        shapes.Disc(decimal("0.1", METRE)))  # fmt: skip
+    while not room.contacts():
+        room.step()
+    [point] = [pair for pair in room.interactions() if pair["kind"] == "contact"]
+    assert point["on_second"][1].value > 0.0  # the floor pushes the ball up
+    assert pairs.balanced(point["on_first"], point["on_second"])
+
+
+def test_a_pair_that_does_not_sum_to_zero_fails_the_step_naming_the_third_law():
+    scene, light, heavy = skaters()
+    scene.step()
+    light.forces["push"] = newtons("-150", "0")  # one end changed behind the scene's back,
+    scene._begin_phase(light)  # its calculator told, so that only the pair is wrong
+    with pytest.raises(ValidationError, match="Light skater") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A2.18"]
+    assert "sum to" in str(failure.value) and "push" in str(failure.value)
+
+
+def test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone():
+    scene, light, heavy = skaters()
+    promised = scene.laws()
+    assert promised["momentum"][0] is True
+    assert promised["energy"] == (False, "a push between two bodies does work on both")
+    assert promised["angular momentum"][0] is False
+    with pytest.raises(ValueError, match="A2.18") as refused:
+        scene.set_force(light.id, "push", newtons("-100", "0"))
+    assert readings.assumptions_behind(refused.value) == ["A2.18"]
+    with pytest.raises(ValueError, match="A2.18"):
+        scene.schedule_force(heavy.id, decimal("0.2", SECOND), "push", None)
+    third = scene.add_body("Third skater", x=at("3"), v=moving(), mass=kg("70"))
+    with pytest.raises(ValueError, match="one name, one pair"):
+        scene.set_force_pair(third.id, light.id, "push", newtons("10", "0"))
+    scene.set_force(third.id, "wind", newtons("1", "0"))  # a force on one body alone
+    assert scene.laws()["momentum"][0] is False
+    scene.set_force(third.id, "wind", None)
+    scene.schedule_force(third.id, decimal("1", SECOND), "wind", None)
+    scene.remove_object(third.id)
+    scene.stop_at_time(decimal("2", SECOND))
+    assert scene.run()
+    momentum = {row["law"]: row for row in readings.laws(scene)}["momentum"]
+    assert momentum["expected"] is True and momentum["verdict"] == "kept"
+    assert scene.pair_partner(light.id, "push") == heavy.id
+    assert scene.force_pairs() == [(heavy.id, light.id, "push")]
 
 
 def test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is_chosen_before_a_run():
