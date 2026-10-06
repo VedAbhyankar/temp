@@ -2,25 +2,25 @@
 
 **The calculator's answer.** Here a = 2 m/s², so at 10 s the car moves at v = 20 m/s and has gone d = 100 m. The work is 2000 N × 100 m = **200 kJ**, and the kinetic energy is ½ × 1000 × 20² = **200 kJ**. The power, F · v, grows with the speed: 4 kW at 1 s, 20 kW at 5 s and **40 kW** at 10 s. Its average is 200 kJ / 10 s = 20 kW, half the final power: a constant force needs more power the faster the car goes.
 
-**In the scene.** A flat scene with no field: the road holds the car up. The **Car** has a mass of 1000 kg. It starts at (0, 0) m and at rest, with one named force, drive = (2000, 0) N. It is stepped every 10 ms. A watch asks when v_x reaches 10 m/s, and the scene stops at t = 10 s.
+**In the scene.** A flat scene with no field: the road holds the car up. The **Car** has a mass of 1000 kg. It starts at (0, 0) m and at rest, with one named force, drive = (2000, 0) N. It is stepped every 1 ms. A watch asks when v_x reaches 10 m/s, and the scene stops at t = 10 s.
 
 **Look.**
 
-*t = 1.* The car moves at 2 m/s, at x = 0.99 ± 0.01 m. Its kinetic energy is 2000 J; the drive has done 1980 ± 20 J of work, and works at 4000 W.
+*t = 1.* The car moves at 2 m/s, at x = 0.999 ± 0.001 m. Its kinetic energy is 2000 J; the drive has done 1998 ± 2 J of work, and works at 4000 W.
 
-*t = 5.01.* v_x = 10 m/s is noticed, an event. Its window runs from 4.99 s to 5.01 s and holds 5 s, so the event is **validated**: its window holds the calculator's moment for it. At 5 s the kinetic energy is 50 kJ, a quarter of the end's at half the speed. The work reads 49.9 ± 0.1 kJ and the power 20 kW.
+*t = 5.* v_x = 10 m/s is noticed in the step ending at 5 s, an event. Its window runs from 4.999 s to 5.001 s and holds 5 s, so the event is **validated**: its window holds the calculator's moment for it. At 5 s the kinetic energy is 50 kJ, a quarter of the end's at half the speed. The work reads 49.99 ± 0.01 kJ and the power 20 kW.
 
-*t = 10.* The car is at x = 99.9 ± 0.1 m, moving at 20 m/s, with **200 kJ** of kinetic energy. The work reads **199.8 ± 0.2 kJ**, which holds 200 kJ, and the power is **40 kW**. The scene stops.
+*t = 10.* The car is at x = 99.99 ± 0.01 m, moving at 20 m/s, with **200 kJ** of kinetic energy. The work reads **199.98 ± 0.02 kJ**, which holds 200 kJ, and the power is **40 kW**. The scene stops.
 
 **What it shows.** Power is the rate at which a force does work, F · v, in watts: the same push delivers more power the faster the body it pushes moves. Kinetic energy grows as the square of the speed, so going from 10 to 20 m/s takes three times the work that reaching 10 m/s did.
 
-**Try.** Make the car 2000 kg. The same 2000 N gives it 10 m/s by 10 s and 100 kJ of kinetic energy, the work reading 99.9 ± 0.1 kJ, at a power of 20 kW. Its v_x = 10 m/s comes at the stop itself, and the watch is not answered before it.
+**Try.** Make the car 2000 kg. The same 2000 N gives it 10 m/s by 10 s and 100 kJ of kinetic energy, the work reading 99.99 ± 0.01 kJ, at a power of 20 kW. Its v_x = 10 m/s comes at the stop itself, and the watch is not answered before it.
 
 **Build it yourself.**
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
+scene.set_step_size(decimal("0.001", SECOND))
 car = scene.add_body(
     "Car",
     x=Vector2(0.0 * METRE, 0.0 * METRE),
