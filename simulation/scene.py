@@ -96,8 +96,7 @@ from engine.tier7_collision.static import StaticBody
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
-from simulation import oscillation, rigidity
-from simulation import interactions
+from simulation import frames, interactions, oscillation, rigidity
 
 logger = logging.getLogger(__name__)
 
@@ -532,6 +531,8 @@ class Scene:
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
+        self._frame = None  # A2.20: the frame the scene is read in; None, its own
+        self._fictitious = True  # A2.20: whether the frame's forces are counted there
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1940,9 +1941,54 @@ class Scene:
         except interactions.PairError as reason:
             raise ValidationError(f"at t = {self._time}: {reason}") from reason
 
+    # --- the frame the scene is read in -----------------------------------------------------
+
+    @property
+    def frame(self):
+        """The frame the scene is read in, {"rider": id}; None, the scene's own (A2.20)."""
+        return None if self._frame is None else dict(self._frame)
+
+    @property
+    def fictitious_forces(self):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._fictitious
+
+    def set_frame(self, rider_id):
+        """A2.20: read the scene from a frame riding a body with a mass, its origin at
+        the body's centre, its axes parallel to the scene's; None reads it in the
+        scene's own frame. The scene still steps in its own, inertial frame (A2.10).
+        Chosen at any moment; the first law's verdict there is checked every step."""
+        if rider_id is not None:
+            self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+        self._frame = None if rider_id is None else {"rider": rider_id}
+        self._check_frame()
+        logger.info("set_frame: %s", rider_id)
+
+    def set_fictitious_forces(self, on):
+        """A2.20: whether the frame's own forces, -m A, are counted on every body there.
+        Uncounted, the first two laws fail in a frame that accelerates, and the
+        readings say so; counted, they hold, and every step checks it."""
+        self._fictitious = bool(on)
+        self._check_frame()
+        logger.info("set_fictitious_forces: %s", on)
+
+    def frame_view(self):
+        """A2.20: every body with a mass as the frame reads it (simulation.frames)."""
+        return [] if self._frame is None else frames.observe(self)
+
+    def _check_frame(self):
+        """After every step the first law's verdict in the frame is checked
+        (simulation.frames.check); a failure fails the step, naming its assumption."""
+        try:
+            frames.check(self)
+        except frames.FrameError as reason:
+            raise ValidationError(f"at t = {self._time}: {reason}") from reason
+
     def remove_object(self, object_id):
         """Takes a body out, with every watch, scheduled change and stop that
         depends on it (A0.37)."""
+        if self._frame is not None and self._frame["rider"] == object_id:  # A2.20
+            self._frame = None
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
@@ -2418,6 +2464,7 @@ class Scene:
             self._apply_due_changes()
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
+                self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
                 for obj in self._objects.values():
                     self._record(obj)
