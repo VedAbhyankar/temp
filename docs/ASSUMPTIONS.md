@@ -199,3 +199,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
+| A12.34 | 12 | engine | A hole in the box lets a disc out | - |

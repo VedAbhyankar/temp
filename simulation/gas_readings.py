@@ -19,7 +19,9 @@ from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 def isolated(gas):
     """Whether the gas exchanges no energy: every wall keeps the speed, every meeting elastic."""
     engine = gas.engine
-    return engine.restitution is None and all(p.kind != "thermal" for p in engine.planes)
+    return engine.restitution is None and all(
+        p.kind != "thermal" and not p.holes for p in engine.planes
+    )
 
 
 def temperature(scene, name):
@@ -35,12 +37,12 @@ def temperature(scene, name):
         value = diagnostics.temperature_of_energy(engine.start_energy, gas.count, gas.axes)
         return {"value": value, "error": None, "label": "proven", "drift": drift}
     if len(gas.snapshots) >= 8:  # A12.28: an average over snapshots is a statistic
-        masses = [d.m for d in engine.discs]
-        found = diagnostics.mean_temperature([v for _, v in gas.snapshots], gas.axes, masses)
+        found = diagnostics.mean_temperature([v for _, v in gas.snapshots], gas.axes, _masses(gas))
         return {"value": Quantity(found.value, KELVIN), "error": found.error,
                 "label": "statistical", "drift": drift}  # fmt: skip
-    value = diagnostics.temperature_of_energy(engine.energy(), gas.count, gas.axes)
-    return {"value": value, "error": None, "label": "an instant", "drift": drift}
+    inside = engine.velocities_inside()
+    found = diagnostics.mean_temperature([inside], gas.axes, _masses(gas), blocks=False)
+    return {"value": Quantity(found, KELVIN), "error": None, "label": "an instant", "drift": drift}
 
 
 def pressure(scene, name):
@@ -49,8 +51,8 @@ def pressure(scene, name):
     gas = scene.gas(name)
     engine = gas.engine
     start, end = gas.settle, engine.now
-    if end <= start:
-        return None
+    if end <= start or any(p.holes for p in engine.planes):  # A12.34: a leaking gas has no
+        return None  # steady count, so no one pressure
     walls = {p.name: engine.pressure(p.name, start, end) for p in engine.planes}
     mean = statistics.mean([w.value for w in walls.values()])
     error = math.sqrt(math.fsum(w.error**2 for w in walls.values())) / len(walls)
@@ -100,6 +102,34 @@ def speeds(scene, name, bins=21):
             "label": "statistical"}  # fmt: skip
 
 
+def _masses(gas):
+    """Each disc's mass, as many as the gas has discs; a snapshot of fewer zips with its own."""
+    return [gas.mass.value] * gas.count
+
+
+def effusion(scene, name, bins=11):
+    """The speeds of the discs that passed out through holes in the walls after the settling
+    time, against the flux through a hole, ∝ v^d e^(-m v²/2kT), and against Maxwell and
+    Boltzmann's density inside, by the chi-squared test (A12.8, A12.34)."""
+    gas = scene.gas(name)
+    found = [p[3] for plane in gas.engine.planes for p in plane.passes if p[0] >= gas.settle]
+    if len(found) < 5 * bins:  # A12.8: five expected in every bin
+        return None
+    kelvin = gas.wall_temperature or temperature(scene, name)["value"].value
+    m, k = gas.mass.value, BOLTZMANN.value
+    references = {
+        "flux through a hole": distributions.effusion(gas.axes, m, kelvin, k),
+        "maxwell-boltzmann inside": distributions.maxwell_boltzmann(gas.axes, m, kelvin, k),
+    }
+    rows = {}
+    for key, cumulative in references.items():
+        counts, expected, chi2, degrees, tail = distributions.speed_test(found, cumulative, bins)
+        rows[key] = {"counts": counts, "expected": expected, "chi_squared": chi2,
+                     "degrees": degrees, "tail": tail, "verdict": statistics.verdict(tail)}  # fmt: skip
+    peak = distributions.most_probable_speed(gas.axes, m, kelvin, k, extra=1)
+    return {"passed": len(found), "tests": rows, "peak": peak, "label": "statistical"}
+
+
 def predictability(scene, name):
     """The share of discs whose place is proven, the meetings per disc, and why the others
     were lost (A12.5)."""
@@ -144,6 +174,14 @@ def report_lines(scene):
                 f"{found['z_predicted']:.4f}: {found['verdict']}; ideal 1: {found['ideal_verdict']}; "
                 f"virial Z {found['virial_z']:.4f}"
             )
+        beam = effusion(scene, gas.name)
+        if beam:
+            lines.append(f"    {beam['passed']} discs out through holes; the flux's peak "
+                         f"{beam['peak']:.1f} m/s")  # fmt: skip
+            for key, row in beam["tests"].items():
+                lines.append(f"    speeds out against the {key}: chi-squared "
+                             f"{row['chi_squared']:.2f} at {row['degrees']} degrees, tail "
+                             f"{row['tail']:.3g}: {row['verdict']}")  # fmt: skip
         histogram = speeds(scene, gas.name)
         for key, row in (histogram or {"tests": {}})["tests"].items():
             lines.append(f"    speeds against {key}: chi-squared {row['chi_squared']:.2f} at "

@@ -44,7 +44,7 @@ Start every disc at one speed. Each meeting keeps momentum and energy, and share
 
 in a plane. As N grows this tends to Maxwell and Boltzmann's 1 − e^(−m V²/2kT). [One speed becomes a spread of speeds](preset:MAXWELL_BOLTZMANN_FROM_ONE_SPEED) starts 400 discs at 337.198 m/s. By 0.3 ns, 20 meetings per disc, 2000 speeds from snapshots 48 ps apart give χ² = 22.98 at 20 degrees of freedom against the shell and 22.72 against Maxwell and Boltzmann: both agree, below the 42.08 that marks 3σ (A12.7, A12.8).
 
-Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). Their data points are still to be read from the paper, so no comparison is drawn here.
+Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). [Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, v³ e^(−m v²/2kT) (χ² = 9.96 at 10 degrees), and disagree with the spread inside (χ² = 52.09). Miller and Kusch's data points are still to be read from the paper, so no comparison with them is drawn here.
 
 ## Assumptions
 
@@ -72,6 +72,7 @@ Miller and Kusch measured the speeds of thallium atoms leaving an oven through a
 | A12.31 | A wall that keeps the speed (a universe bent) |
 | A12.32 | Restitution in a gas (a universe bent) |
 | A12.33 | The box the centres reach |
+| A12.34 | A hole in the box lets a disc out |
 
 ## Literature
 

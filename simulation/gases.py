@@ -40,6 +40,7 @@ class SceneGas:
         self.walls_kind, self.wall_temperature = walls_kind, wall_temperature
         self.settle, self.origin = settle, origin
         self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
+        self.holes = []  # (wall name, low, high): openings in the box's walls (A12.34)
         self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
         self.engine = None
         self.build()
@@ -69,6 +70,7 @@ class SceneGas:
         for plane in planes:
             plane.kind = self.walls_kind
             plane.temperature = self.wall_temperature
+            plane.holes = [(low, high) for name, low, high in self.holes if name == plane.name]
         stream = random.Random(f"{self.seed} walls").random  # A12.18: the walls' own numbers
         self.engine = HardDiscGas(
             discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
@@ -86,7 +88,7 @@ class SceneGas:
         while last + self.snapshot_spacing <= end:
             last += self.snapshot_spacing
             self.engine.advance_to(last)
-            self.snapshots.append((last + self.origin, self.engine.velocities()))
+            self.snapshots.append((last + self.origin, self.engine.velocities_inside()))
         self.engine.advance_to(end)
 
     def place(self, index):
@@ -220,6 +222,19 @@ class GasesMixin:
         if spacing.lower <= 0.0:  # A12.8
             raise ValueError(f"snapshots are spaced by a surely positive time, not {spacing!r}")
         self.gas(name).snapshot_spacing = spacing.value
+
+    def set_gas_hole(self, name, wall, low, high):
+        """Open a hole in one of the gas's box walls, from `low` to `high` (Vectors of the
+        other axes' lengths, from the gas's corner): a disc whose centre reaches the wall
+        there passes out of the gas, counted with its speed (A12.34). Made before a run."""
+        gas = self.gas(name)
+        plane = gas.engine.plane(wall)
+        lows = [c.value for c in checked_vector(low, METRE, "a hole's corner")]
+        highs = [c.value for c in checked_vector(high, METRE, "a hole's corner")]
+        if len(lows) != gas.axes - 1 or any(lo >= hi for lo, hi in zip(lows, highs)):
+            raise ValueError("a hole spans the wall's other axes, each from low to high (A12.34)")
+        gas.holes.append((plane.name, lows, highs))
+        plane.holes.append((lows, highs))
 
     def set_gas_arithmetic(self, name, arithmetic):
         """Run the gas on in binary64 from now, or rebuild it in ranges at a reset (A12.27)."""

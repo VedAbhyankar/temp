@@ -45,6 +45,22 @@ def ideal_gas_law(scene):
     scene.stop_at_time(decimal("3e-9", SECOND))
 
 
+def miller_kusch_beam(scene):
+    scene.set_axes(3)
+    scene.set_step_size(decimal("50e-12", SECOND))
+    side = decimal("20.2e-9", METRE)
+    scene.add_gas(
+        "Thallium", 400, Vector(side, side, side), decimal("870", KELVIN),
+        decimal("3.3938e-25", KILOGRAM), decimal(DIAMETER, METRE), seed=7,
+        walls_kind="thermal", wall_temperature=decimal("870", KELVIN),
+        settle=decimal("0.1e-9", SECOND),
+    )  # fmt: skip
+    low, high = decimal("6.1e-9", METRE), decimal("14.1e-9", METRE)
+    scene.set_gas_hole("Thallium", "right wall", Vector(low, low), Vector(high, high))
+    scene.set_gas_snapshots("Thallium", decimal("0.1e-9", SECOND))
+    scene.stop_at_time(decimal("2e-9", SECOND))
+
+
 BOYLE_SPACES = (48, 36, 24, 16, 12)
 
 
@@ -117,5 +133,16 @@ TIER12_GAS_PRESETS = [
         view="plane",
         tier=12,
         evidence=boyle_evidence,
+    ),
+    Preset(
+        "MILLER_KUSCH_BEAM",
+        "Atoms leaving an oven through a hole",
+        "400 thallium atoms in an oven 20.2 nm across with walls at 870 K: the atoms that "
+        "leave through an 8 nm hole carry the flux, their speeds weighted by v, faster than "
+        "the atoms inside.",
+        miller_kusch_beam,
+        focus=None,
+        view="solid",
+        tier=12,
     ),
 ]
