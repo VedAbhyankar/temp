@@ -91,6 +91,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.16 | 2 | simulation | A mass is chosen before a run | S2.6 |
 | A2.17 | 2 | simulation | A mass needs vectors | S2.7 |
 | A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
+| A2.19 | 2 | simulation | The third law may be turned off | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
@@ -175,3 +176,25 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A13.1 | 13 | engine | Light's speed is the same in every frame | - |
+| A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
+| A13.3 | 13 | engine | A separation's kind is decided on its range | - |
+| A13.4 | 13 | engine | Frames are related by Lorentz's transformation, below c | - |
+| A13.5 | 13 | engine | γ and the hyperbolic functions carry proven ranges | - |
+| A13.6 | 13 | engine | A body's state is its place and proper velocity | - |
+| A13.7 | 13 | engine | A force is the rate of change of momentum | - |
+| A13.8 | 13 | engine | Rest mass includes internal energy | - |
+| A13.9 | 13 | engine | Collisions keep the 4-momentum | - |
+| A13.10 | 13 | engine | Each body carries a proper time | - |
+| A13.11 | 13 | engine | Velocities compose by Lorentz's rule | - |
+| A13.13 | 13 | engine | Newton's mechanics is the slow limit | - |
+| A13.14 | 13 | simulation | No rigid body in a relativistic scene yet | - |
+| A13.15 | 13 | simulation | No force at a distance in a relativistic scene yet | - |
+| A13.16 | 13 | simulation | Gravitation stays Newton's, outside a relativistic scene | - |
+| A13.18 | 13 | engine | A flash of light moves at c | - |
+| A13.19 | 13 | simulation | Newton's or Einstein's mechanics, chosen before a run | - |
+| A13.20 | 13 | simulation | The scene's clock is its frame's; each body keeps its own | - |
+| A13.21 | 13 | simulation | An event is read in any inertial frame | - |
+| A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
+| A13.25 | 13 | simulation | A what-if speed of light | - |
+| A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |

@@ -95,8 +95,11 @@ from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
+from engine.tier13b_relativity import dynamics as dynamics_light
+from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import oscillation
+from simulation import relativity
 from simulation import interactions
 
 logger = logging.getLogger(__name__)
@@ -529,6 +532,7 @@ class Scene:
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
+        self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
 
@@ -702,6 +706,9 @@ class Scene:
             self._next_color += 1
         phases = [Phase(self._time, particle.x, particle.v, particle.a)]  # given, no forces
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
+        if self._relativity.on:  # A13.27: its given acceleration is its proper acceleration
+            self._relativity.adopt(obj, self)
+            obj.phases = [self._phase(obj, obj.particle.x, obj.particle.v, "start")]
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
         self._record(obj)
@@ -725,7 +732,9 @@ class Scene:
         obj.radius = None if radius is None else self._checked_radius(radius)
         for name in self._fields:  # A5.15: a new body is registered to every field
             self._members[name].add(object_id)
-        obj.phases = [self._phase(obj, particle.x, particle.v, "start")]
+        if self._relativity.on:  # A13.6: a body at any speed below c
+            self._relativity.adopt(obj, self)
+        obj.phases = [self._phase(obj, obj.particle.x, obj.particle.v, "start")]
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
         self._world = None
@@ -1097,6 +1106,8 @@ class Scene:
         each rigid body's 1/2 I omega^2, and the potential energy of every acting
         field; and the angular momentum about the origin, each body's x cross m v and
         a rigid body's I omega. A total its ranges cannot decide is None (A0.11)."""
+        if self._relativity.on:  # A13.9: the 4-momentum, rest energy and light included
+            return self._relativity.totals(self)
         bodies = self._massive_bodies()
         if not bodies:
             return {}
@@ -1322,7 +1333,8 @@ class Scene:
         for law, promise in interactions.promises(lone, paired, self._third_law).items():  # A2.19
             if found[law][0]:
                 found[law] = promise
-        if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
+        stick = self._collisions == "stick" and not self._relativity.on  # A13.8: heat weighs
+        if stick and len(bodies) > 1:  # A4.8, A5.16
             if found["energy"][0]:
                 found["energy"] = (False, "bodies that stick when they meet lose kinetic energy")
             if found["angular momentum"][0]:
@@ -1585,6 +1597,142 @@ class Scene:
             return two_bodies.touching(x1, r1, x2, r2)
         return self._metric.distance(x1, x2).value <= (r1 + r2).value
 
+    # --- special relativity (Tier 13b) ----------------------------------------------------
+
+    @property
+    def relativistic(self):
+        """Whether the scene's mechanics is Einstein's (A13.19)."""
+        return self._relativity.on
+
+    def set_relativity(self, on):
+        """Newton's mechanics (False) or Einstein's (True), chosen before a run (A13.19)."""
+        if not self._at_start():  # A13.19: one mechanics through a run
+            raise ValueError("the mechanics is chosen before a run; reset the scene first")
+        if on and (refused := self._relativity.refusals(self)):
+            raise relativity.RelativityError(refused)
+        self._relativity.on = bool(on)
+        for obj in self._objects.values():
+            if on:
+                self._relativity.adopt(obj, self)
+            elif obj.mass is None:
+                x, v, a = obj.start
+                obj.particle = Particle(x=x, v=v, a=a)
+            else:
+                x, v, _ = obj.start
+                obj.mass = self._relativity.start_masses.get(obj.id, obj.mass)
+                obj.particle = MassiveParticle(x=x, v=v, mass=obj.mass)
+            self._restart(obj)
+        self._world = None
+        logger.info("set_relativity: %s", on)
+
+    @property
+    def speed_of_light(self):
+        return self._relativity.c
+
+    def set_speed_of_light(self, c):
+        """A "what if" universe with light at c, chosen before a run; flagged (A13.25)."""
+        if not self._at_start():  # A13.25
+            raise ValueError("the speed of light is chosen before a run")
+        self._relativity.c = relativity.checked_speed_of_light(c)
+        if self._relativity.on:
+            for obj in self._objects.values():
+                self._relativity.adopt(obj, self)
+                self._restart(obj)
+        logger.info("set_speed_of_light: %s", c)
+
+    @property
+    def model_tolerance(self):
+        return self._relativity.tolerance
+
+    def set_model_tolerance(self, fraction):
+        """The share of Newton's model error past which a body is flagged (A13.13)."""
+        self._relativity.tolerance = require(fraction, DIMENSIONLESS, "a model tolerance")
+
+    def proper_time(self, object_id):
+        """The time the body's own clock reads; the scene's clock in a Newtonian scene (A0.1)."""
+        if not self._relativity.on:
+            return self._time
+        return self._objects[object_id].particle.proper_time  # A13.20
+
+    def clock(self, object_id):
+        """The body's clock at every recorded step: (times, proper times), plain numbers."""
+        return self._relativity.clocks.get(object_id, ((), ()))
+
+    def watch_proper_time(self, object_id, tau):
+        """When does the body's own clock read tau (A13.20)?"""
+        if not self._relativity.on:  # A13.20: one clock in a Newtonian scene
+            raise ValueError("a body's own clock runs in a relativistic scene: set_relativity")
+        target = require(tau, SECOND, "a proper time")
+        return self._add_watch(Watch("proper time", [object_id], target))
+
+    def set_lifetime(self, object_id, tau):
+        """The body's mean life at rest: it stands for a population that decays (A13.20)."""
+        require(tau, SECOND, "a mean life")
+        if tau.lower <= 0.0:
+            raise ValueError(f"a mean life is surely above zero, not {tau}")
+        self._relativity.lifetimes[self._objects[object_id].id] = tau
+
+    def survival(self, object_id):
+        """The share of the body's population left now, e^(-τ/τ0), τ its own clock."""
+        return self._relativity.survival(self._objects[object_id])
+
+    def add_flash(self, name, at, direction, energy, color=None):
+        """A flash of light leaving `at` along `direction`, a dimensionless vector of length
+        one, carrying `energy`; it moves at c (A13.18)."""
+        if not self._relativity.on:  # A13.18: light in a Newtonian scene has no speed of its own
+            raise ValueError("a flash of light belongs to a relativistic scene: set_relativity")
+        flash = dynamics_light.Flash(at, direction, energy, self._relativity.c)
+        self._relativity.on = False  # made as a body without a mass, then given the flash
+        try:
+            obj = self.add_object(name, at, Vector.zero(self._axes, METRE_PER_SECOND),
+                                  Vector.zero(self._axes, METRE_PER_SECOND_SQUARED), color)  # fmt: skip
+        finally:
+            self._relativity.on = True
+        obj.start = (at, flash.v, obj.start[2])
+        self._relativity.flashes[obj.id] = (direction, energy)
+        self._relativity.adopt(obj, self)
+        self._restart(obj)
+        return obj
+
+    def add_event(self, name, t, place):
+        """A named point of spacetime, (t, place), read in any frame (A13.21)."""
+        require(t, SECOND, "an event's time")
+        self._checked(place, METRE, "an event's place")
+        self._relativity.events[name] = (t, place)
+
+    def events(self, frame=None):
+        """Each named event as the chosen frame sees it: {name: (t', place')} (A13.21)."""
+        return {
+            name: self._relativity.event(t, place, frame)
+            for name, (t, place) in self._relativity.events.items()
+        }
+
+    def order(self, first, second):
+        """Whether two named events keep their order in every frame, and their interval's
+        kind (A13.22)."""
+        return self._relativity.order(first, second)
+
+    def frame(self):
+        """The velocity of the frame the scene is read in, or None for its own (A13.21)."""
+        return self._relativity.frame
+
+    def set_frame(self, velocity):
+        """Read the scene from a frame moving at `velocity` (None: its own); refused at c."""
+        if velocity is not None:
+            self._checked(velocity, METRE_PER_SECOND, "a frame's velocity")
+            lorentz.Boost(velocity, c=self._relativity.c)  # A13.4: a frame below c
+        self._relativity.frame = velocity
+
+    def _after_collision(self, found, first, second):
+        """A13.9: the relativistic collision logged, each body's calculator begun again."""
+        if not (found.momentum_kept and found.energy_kept):
+            raise ValidationError(f"{found} broke the 4-momentum's conservation (A13.9)")
+        self._log.append(found)
+        for obj in (first, second):
+            self._begin_phase(obj, edited="collision")
+            self._refresh_watches(obj.id, teleported=True)
+        logger.info("collision: %s", found)
+
     def _collide(self):
         """A4.9: after a step, every pair of bodies with a radius that touch while
         closing collides there and then, pair after pair, by Tier 4's closed form;
@@ -1603,6 +1751,10 @@ class Scene:
                     self._touching(p.x, first.radius, q.x, second.radius)
                     and two_bodies.closing(p.x, p.v, q.x, q.v)
                 ):
+                    continue
+                if self._relativity.on:  # A13.9: the 4-momentum kept
+                    found = self._relativity.collide(self, first, second, self._collisions)
+                    self._after_collision(found, first, second)
                     continue
                 before = (p.v, q.v)
                 if self._collisions == "elastic":
@@ -1797,6 +1949,9 @@ class Scene:
         """The acceleration in force for the step ahead: given, for a body
         without a mass; F / m for one with (A2.13), and the others' pulls under
         gravitation (A5.8)."""
+        if self._relativity.on:  # A13.7: dv/dt of F = dp/dt
+            force = None if obj.mass is None else self._net_force(obj)
+            return self._relativity.acceleration(obj, force)
         if obj.mass is None:
             return obj.particle.a
         if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
@@ -1953,6 +2108,9 @@ class Scene:
         """A new stretch from now, with the acceleration in force and, for a body
         with a mass, the forces giving it (A3.10). The pulls of gravitation have no
         closed form and stay out of it (A5.9)."""
+        if self._relativity.on:  # A13.7: the force held, along its exact closed form
+            force = None if obj.mass is None else self._net_force(obj)
+            return self._relativity.phase(self, obj, x0, v0, cause, force)
         if obj.mass is None:
             return Phase(self._time, x0, v0, obj.particle.a, cause)
         g = self._g_on(obj)
@@ -1975,6 +2133,8 @@ class Scene:
         self._traces[obj.id].append(
             self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
         )
+        if self._relativity.on:  # A13.20: each body's clock, beside the scene's
+            self._relativity.record(obj, self._time)
 
     # --- scheduled changes ----------------------------------------------------------------
 
@@ -2152,6 +2312,8 @@ class Scene:
         """The watched difference, zero at the event: on the watched axis (A1.15)."""
         axis = watch.axis or 0
         first = self._objects[watch.object_ids[0]].particle
+        if watch.kind == "proper time":  # A13.20: a body's own clock
+            return first.proper_time - watch.target
         if watch.kind == "position":
             return _parts(first.x)[axis] - watch.target
         if watch.kind == "velocity":
@@ -2171,12 +2333,14 @@ class Scene:
                 else:
                     self._trackers[watch].roots = None
 
-    def _calculator_roots(self, watch):
+    def _calculator_roots(self, watch, before=None):
         """The calculator's moments for the watch, from the current phases; none
         when it cannot tell, or when a watched body has no closed form (A5.9)."""
         if not all(self._calculated(self._objects[i]) for i in watch.object_ids):
             return []
         try:
+            if self._relativity.on:  # A13.7: the closed form's moments within the step
+                return self._relativity.roots(self, watch, before, self._time)
             return self._roots_from_phases(watch)
         except IndeterminateError as reason:
             logger.warning("the calculator cannot answer %s: %s", watch, reason)
@@ -2297,7 +2461,9 @@ class Scene:
         self._world = None
         for obj in self._objects.values():
             x, v, a = obj.start
-            if obj.mass is None:
+            if self._relativity.on:  # A13.20: each body at its start, its clock at zero
+                self._relativity.adopt(obj, self)
+            elif obj.mass is None:
                 obj.particle.x, obj.particle.v, obj.particle.a = x, v, a
             elif obj.shape is None:  # A2.12: a fresh particle, and the forces it started with
                 obj.particle = MassiveParticle(x=x, v=v, mass=obj.mass)
@@ -2328,8 +2494,9 @@ class Scene:
         planet_bodies = [o for o in self._world_bodies() if self._acts_on("planet", o)]
         was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
         try:
-            world = self._integrator != "explicit euler" or not all(
-                self._calculated(o) for o in self._world_bodies()
+            world = not self._relativity.on and (
+                self._integrator != "explicit euler"
+                or not all(self._calculated(o) for o in self._world_bodies())
             )
             if world and self._world_bodies():
                 self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
@@ -2420,6 +2587,8 @@ class Scene:
         """A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),
         or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""
         self._oscillation.check(self)
+        if self._relativity.on and (late := self._relativity.validate(self)):  # A13.10
+            raise ValidationError(f"at t = {self._time}: {late}")
         for obj in self._objects.values():
             if not self._calculated(obj):  # A5.9: no closed form to check against
                 continue
@@ -2448,8 +2617,8 @@ class Scene:
         noticed = []
         for watch in self._watches:
             tracker = self._trackers[watch]
-            if tracker.roots is None:
-                tracker.roots = self._calculator_roots(watch)
+            if tracker.roots is None or self._relativity.on:  # A13.7: found step by step
+                tracker.roots = self._calculator_roots(watch, before)
             for root in tracker.roots:
                 if before.value < root.value <= self._time.value:
                     states = self._calculator_states(watch, root)

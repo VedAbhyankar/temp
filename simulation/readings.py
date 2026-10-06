@@ -54,7 +54,10 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
+from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
 from simulation import data
+from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -358,6 +361,8 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("engine", 13, TIER13B_ENGINE),
+            ("simulation", 13, TIER13B_SIMULATION),
         )
         for assumption in registry
     ]
@@ -1329,3 +1334,26 @@ def evidence(scene, preset):
             }
         )
     return rows
+
+
+def relativity(scene):
+    """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
+    energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
+    return {
+        "relativistic": scene.relativistic,
+        "speed_of_light": scene.speed_of_light,
+        "frame": scene.frame(),
+        "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
+        "system": relativistic.system_row(scene) if scene.relativistic else None,
+    }
+
+
+def newtonian_domain(scene):
+    """Each body's Newtonian model error and the moment it passed the tolerance (A13.13)."""
+    return relativistic.newtonian_domain(scene)
+
+
+def spacetime(scene, frame=None):
+    """Each world line, light's included, in the chosen frame, for the spacetime diagram;
+    nominal values (A13.23)."""
+    return relativistic.world_lines(scene, frame)
