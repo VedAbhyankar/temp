@@ -175,6 +175,12 @@ def vector(*components):
     return Arrow(*components)
 
 
+def length(v):
+    """|v| = sqrt(v . v) in either arithmetic, its slope carried: Tier 1's magnitude takes
+    the root of a quantity and drops a dual's slope (A10.2)."""
+    return sqrt(v.dot(v))
+
+
 def sin(x):
     """sin x, d sin u = cos u du, in either arithmetic (A10.2)."""
     if type(x) is Jet:
