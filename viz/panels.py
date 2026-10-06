@@ -1106,7 +1106,16 @@ class ReadingsPanel(QWidget):
         bodies = snapshot["objects"]
         masses = any("mass" in body for body in bodies)
         field = ""
-        if axes > 1 and (masses or snapshot["gravity"] is not None):
+        planet = snapshot.get("planet")
+        if axes > 1 and planet is not None:  # A5.27: the planet's real pull, its g at the ground
+            pull = next(
+                f for f in snapshot["environment"]["fields"] if f.get("planet") == planet
+            )
+            field = (
+                f"    field g: the {planet.capitalize()}'s pull, G M / r^2, "
+                f"{figure_text(pull['g'])} at the ground"
+            )
+        elif axes > 1 and (masses or snapshot["gravity"] is not None):
             gravity = snapshot["gravity"]
             field = (
                 "    field g: none" if gravity is None else f"    field g = {figure_text(gravity)}"

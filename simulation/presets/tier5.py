@@ -28,9 +28,7 @@ def verlet_energy_kept(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.1", SECOND))
     scene.set_integrator("velocity verlet")
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("490", METRE)),
@@ -44,9 +42,7 @@ def symplectic_fall(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.1", SECOND))
     scene.set_integrator("symplectic euler")
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("490", METRE)),
@@ -252,9 +248,7 @@ def balls_pull_as_they_fall(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, x in (("Left ball", "-0.5"), ("Right ball", "0.5")):
         ball = scene.add_body(
             name,
@@ -356,9 +350,7 @@ def euclidean_orbit_by_potential(scene):
 def field_with_members(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball in the field",
         x=Vector2(0.0 * METRE, decimal("20", METRE)),
@@ -371,23 +363,21 @@ def field_with_members(scene):
         v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
         mass=decimal("1", KILOGRAM),
     )
-    scene.unregister("uniform field", floating.id)
+    scene.unregister("planet", floating.id)
     scene.stop_at_time(decimal("2", SECOND))
 
 
 def field_turned_off(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("5", METRE_PER_SECOND), decimal("9.8", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.schedule_field("uniform field", decimal("0.5", SECOND), False)
+    scene.schedule_field("planet", decimal("0.5", SECOND), False)
     scene.stop_at_time(decimal("2", SECOND))
 
 

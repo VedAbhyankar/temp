@@ -24,9 +24,7 @@ from simulation.presets.preset import Preset
 def drop_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("20", METRE)),
@@ -39,9 +37,7 @@ def drop_energy(scene):
 def euler_energy_drift(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.1", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("490", METRE)),
@@ -68,9 +64,7 @@ def block_work(scene):
 def thrown_up_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -84,9 +78,7 @@ def thrown_up_energy(scene):
 def launch_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -100,9 +92,7 @@ def launch_energy(scene):
 def same_speed_any_direction(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, angle in (("Thrown down", "-30"), ("Thrown level", "0"), ("Thrown up", "30")):
         ball = scene.add_body(
             name,
@@ -117,9 +107,7 @@ def same_speed_any_direction(scene):
 def work_by_weight(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along in (("Dropped ball", "0"), ("Thrown ball", "10")):
         ball = scene.add_body(
             name,
@@ -165,9 +153,7 @@ def car_power(scene):
 def rocket_work(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     rocket = scene.add_body(
         "Rocket",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -235,9 +221,7 @@ def push_apart(scene):
 def zero_of_potential(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along, top, bottom in (
         ("Ball above the origin", "0", "20", "0"),
         ("Ball below the origin", "5", "0", "-20"),
@@ -255,9 +239,7 @@ def zero_of_potential(scene):
 def heavy_and_light_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along, mass in (("2 kg ball", "0", "2"), ("10 kg ball", "2", "10")):
         ball = scene.add_body(
             name,
@@ -272,13 +254,7 @@ def heavy_and_light_energy(scene):
 def kicks_in_space(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            decimal("-9.8", METRE_PER_SECOND_SQUARED),
-            0.0 * METRE_PER_SECOND_SQUARED,
-        )
-    )
+    scene.set_planet("earth")
     for name, up, turn in (
         ("Low kick", "30", "0"),
         ("Kick turned 30 degrees", "45", "30"),
@@ -301,13 +277,7 @@ def kicks_in_space(scene):
 def drone_climb(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            decimal("-9.8", METRE_PER_SECOND_SQUARED),
-            0.0 * METRE_PER_SECOND_SQUARED,
-        )
-    )
+    scene.set_planet("earth")
     drone = scene.add_body(
         "Drone",
         x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),

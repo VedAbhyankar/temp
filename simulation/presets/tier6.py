@@ -87,9 +87,7 @@ def spinning_baton(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
     scene.set_integrator("velocity verlet")
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     baton = scene.add_rigid_body(
         "Baton",
         x=Vector2(0.0 * METRE, decimal("1.5", METRE)),

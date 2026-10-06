@@ -383,9 +383,7 @@ def gliders_pushed_apart(scene):
 def thrown_at_each_other(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.set_collisions("elastic")
     basketball = scene.add_body(
         "Basketball",
