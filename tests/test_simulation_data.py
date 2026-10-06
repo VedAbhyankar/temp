@@ -32,9 +32,10 @@ def test_a_measured_constant_keeps_its_source_and_its_range_spans_three_standard
 def test_a_prediction_agrees_within_three_sigma_disagrees_beyond_five_and_is_in_tension_between():
     g = find("GRAVITATION")["G"]
     assert data.compare("CODATA's own value", G, g).verdict == "agrees"
-    high = data.compare("0.01 % high", G * 1.0001, g)
+    high = data.compare("0.01 % high", decimal("6.674967e-11", G.dimension), g)
     assert high.verdict == "in tension" and 4.4 < high.separation < 4.5
-    assert high.least < high.separation  # the prediction's own range brings it nearer
+    widened = data.compare("0.01 % high, with G's range", G * 1.0001, g)
+    assert widened.least < widened.separation  # a prediction's own range brings it nearer
     far = data.compare("0.02 % high", decimal("6.6756e-11", G.dimension), g)
     assert far.verdict == "disagrees" and far.least > data.DISCOVERY
     with pytest.raises(Exception):  # a length is no gravitational constant
@@ -61,6 +62,9 @@ def test_the_engines_constants_are_the_figures_their_sources_print():
     assert G.value == found["G"].value.value
     assert EARTH_GM.value == found["Earth's GM"].value.value
     assert EARTH_GM.dimension == Dimension(length=3, time=-2)
+    for constant, label in ((G, "G"), (EARTH_GM, "Earth's GM")):  # three sigma, as A0.40 asks
+        sigma = found[label].sigma.value
+        assert abs(constant.radius - data.SIGMAS * sigma) <= 1e-12 * constant.radius
 
 
 def test_a_presets_evidence_reads_as_rows_with_statistical_verdicts():

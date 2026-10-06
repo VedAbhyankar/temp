@@ -1,10 +1,8 @@
-"""Tier 0's notes, docs/tier_notes/tier0.md: a lesson, then its reference. The
-lesson is a story in numbered sections, each law with why it must be so, what
-breaks without it and the numbers; the reference holds the derivations, the
-literature by course, instructor and lecture, every assumption by id, every
-preset by name, what the tier leaves out, where it departs from the spec and
-why, and the trigger to leave. These tests keep the notes in step with the code:
-an assumption or preset added without its place in the notes fails the build."""
+"""Tier 0's notes, docs/tier_notes/tier0.md, a lesson and then its reference, kept in step with the code.
+
+The notes fail here when a section is missing, a source of the literature is uncited,
+or an assumption or a preset has no place in them.
+"""
 
 from registry_checks import ROOT
 from simulation import presets, readings

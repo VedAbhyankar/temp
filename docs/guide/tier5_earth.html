@@ -450,11 +450,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS</span>
 <span class="in">&gt;&gt;&gt; earth = PlanetField("earth", 2)</span>
 <span class="in">&gt;&gt;&gt; print(earth.field_at(Vector2(0.0 * METRE, 0.0 * METRE)))</span>
-<span class="out">(-0, -9.82022) ± 2e-08 m/s^2</span>
+<span class="out">(-0, -9.82022) ± 5.9e-08 m/s^2</span>
 <span class="in">&gt;&gt;&gt; print(earth.field_at(Vector2(decimal("1000", METRE), 0.0 * METRE)))</span>
-<span class="out">(-0.00154139, -9.82022) ± 2e-08 m/s^2</span>
+<span class="out">(-0.00154139, -9.82022) ± 5.9e-08 m/s^2</span>
 <span class="in">&gt;&gt;&gt; print(earth.potential_at(Vector2(0.0 * METRE, decimal("20", METRE))))</span>
-<span class="out">196.404 ± 4e-07 m^2/s^2</span></code></pre></div></div>
+<span class="out">196.404 ± 1.2e-06 m^2/s^2</span></code></pre></div></div>
   <p class="note">9.82022 m/s² straight down at the ground. A kilometre along, the pull leans back toward the centre by 1.5 mm/s², the ground's curve. Twenty metres up, a kilogram has 196.404 J more potential energy.</p>
 </section>
 
@@ -472,11 +472,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; def up(h): return Vector2(0.0 * METRE, decimal(h, METRE))</span>
 <span class="in">&gt;&gt;&gt; def pull(h): return earth.field_at(up(h))[1]</span>
 <span class="in">&gt;&gt;&gt; for h in ("100", "1000", "10000", "100000", "400000"): print(f"{h:&gt;6} m: {pull(h)}, smaller by {1 + pull(h) / g0}")</span>
-<span class="out">   100 m: -9.81992 ± 2e-08 m/s^2, smaller by 3.13915e-05 ± 4e-09
-  1000 m: -9.81714 ± 2e-08 m/s^2, smaller by 0.000313848 ± 4e-09
- 10000 m: -9.78947 ± 2e-08 m/s^2, smaller by 0.00313184 ± 4e-09
-100000 m: -9.51905 ± 2e-08 m/s^2, smaller by 0.0306683 ± 4e-09
-400000 m: -8.69423 ± 2e-08 m/s^2, smaller by 0.114661 ± 3.8e-09</span></code></pre></div></div>
+<span class="out">   100 m: -9.81992 ± 5.9e-08 m/s^2, smaller by 3.13915e-05 ± 1.2e-08
+  1000 m: -9.81714 ± 5.9e-08 m/s^2, smaller by 0.000313848 ± 1.2e-08
+ 10000 m: -9.78947 ± 5.9e-08 m/s^2, smaller by 0.00313184 ± 1.2e-08
+100000 m: -9.51905 ± 5.9e-08 m/s^2, smaller by 0.0306683 ± 1.2e-08
+400000 m: -8.69423 ± 5.9e-08 m/s^2, smaller by 0.114661 ± 1.1e-08</span></code></pre></div></div>
   <p class="note">At 400 km, the height of the space station, the pull is still 8.69 m/s², 89% of the ground's. The station is in the pull, falling freely round the Earth.</p>
 </section>
 
@@ -497,16 +497,16 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; def exact(h): return earth.potential_at(up(h))</span>
 <span class="in">&gt;&gt;&gt; def bound(h): return g0 * decimal(h, METRE) * decimal(h, METRE) / EARTH_RADIUS</span>
 <span class="in">&gt;&gt;&gt; for h in ("20", "490", "10000"): print(f"{h:&gt;5} m: g h - exact = {g0 * decimal(h, METRE) - exact(h)}, bound {bound(h)}")</span>
-<span class="out">   20 m: g h - exact = 0.000616555 ± 7.9e-07 m^2/s^2, bound 0.000616557 ± 1.2e-12 m^2/s^2
-  490 m: g h - exact = 0.37006 ± 1.9e-05 m^2/s^2, bound 0.370088 ± 7.4e-10 m^2/s^2
-10000 m: g h - exact = 153.898 ± 0.00039 m^2/s^2, bound 154.139 ± 3.1e-07 m^2/s^2</span></code></pre></div></div>
+<span class="out">   20 m: g h - exact = 0.000616555 ± 2.4e-06 m^2/s^2, bound 0.000616557 ± 3.7e-12 m^2/s^2
+  490 m: g h - exact = 0.37006 ± 5.8e-05 m^2/s^2, bound 0.370088 ± 2.2e-09 m^2/s^2
+10000 m: g h - exact = 153.898 ± 0.0012 m^2/s^2, bound 154.139 ± 9.3e-07 m^2/s^2</span></code></pre></div></div>
   <p class="note">Per kilogram: at 20 m the uniform field's energy is 0.6 mJ too large, at 490 m 0.37 J, at 10 km 154 J. Each difference lies within its bound.</p>
 </section>
 
 <section id="tolerance">
   <h2><span class="sec">§6</span>When the difference matters</h2>
   <p>Six flights, each run twice by forward Euler at the step shown: once in a uniform field of the Earth's pull at the ground, once in the Earth's real pull. Both runs take the same number of steps, until the uniform one lands. The question is whether the run, as it declares its own error, could tell the two apart at all.</p>
-  <div class="table-scroll"><table><thead><tr><th>Flight</th><th>Steps</th><th>Flight time</th><th>Uniform and real runs apart</th><th>Real run's declared range</th><th>Closed form's model bound</th><th>The uniform field is</th></tr></thead><tbody><tr><td>a ball dropped from 20 m</td><td>0.001 s × 2019</td><td>2.019 s</td><td>0.000105 m</td><td>0.00991 m</td><td>2.12e-05 m</td><td style="color:var(--pass)">within its tolerance</td></tr><tr><td>a ball thrown at 30 m/s, 45 degrees up</td><td>0.001 s × 4322</td><td>4.322 s</td><td>0.00044 m</td><td>0.0212 m</td><td>0.000442 m</td><td style="color:var(--pass)">within its tolerance</td></tr><tr><td>a ball dropped from 490 m</td><td>0.01 s × 1000</td><td>10 s</td><td>0.0629 m</td><td>0.491 m</td><td>0.0128 m</td><td style="color:var(--pass)">within its tolerance</td></tr><tr><td>a shell fired at 300 m/s, 45 degrees up</td><td>0.01 s × 4322</td><td>43.22 s</td><td>4.4 m</td><td>2.15 m</td><td>4.42 m</td><td style="color:var(--fail)">beyond it: use the real pull</td></tr><tr><td>a probe dropped from 10 km</td><td>0.01 s × 4514</td><td>45.14 s</td><td>26.1 m</td><td>2.25 m</td><td>5.22 m</td><td style="color:var(--fail)">beyond it: use the real pull</td></tr><tr><td>a probe dropped from 100 km</td><td>0.05 s × 2855</td><td>142.75 s</td><td>2.58e+03 m</td><td>40.4 m</td><td>492 m</td><td style="color:var(--fail)">beyond it: use the real pull</td></tr></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>Flight</th><th>Steps</th><th>Flight time</th><th>Uniform and real runs apart</th><th>Real run's declared range</th><th>Closed form's model bound</th><th>The uniform field is</th></tr></thead><tbody><tr><td>a ball dropped from 20 m</td><td>0.001 s × 2019</td><td>2.019 s</td><td>0.000105 m</td><td>0.00991 m</td><td>2.13e-05 m</td><td style="color:var(--pass)">within its tolerance</td></tr><tr><td>a ball thrown at 30 m/s, 45 degrees up</td><td>0.001 s × 4322</td><td>4.322 s</td><td>0.00044 m</td><td>0.0212 m</td><td>0.000442 m</td><td style="color:var(--pass)">within its tolerance</td></tr><tr><td>a ball dropped from 490 m</td><td>0.01 s × 1000</td><td>10 s</td><td>0.0629 m</td><td>0.491 m</td><td>0.0128 m</td><td style="color:var(--pass)">within its tolerance</td></tr><tr><td>a shell fired at 300 m/s, 45 degrees up</td><td>0.01 s × 4322</td><td>43.22 s</td><td>4.4 m</td><td>2.15 m</td><td>4.42 m</td><td style="color:var(--fail)">beyond it: use the real pull</td></tr><tr><td>a probe dropped from 10 km</td><td>0.01 s × 4514</td><td>45.14 s</td><td>26.1 m</td><td>2.25 m</td><td>5.22 m</td><td style="color:var(--fail)">beyond it: use the real pull</td></tr><tr><td>a probe dropped from 100 km</td><td>0.05 s × 2855</td><td>142.75 s</td><td>2.58e+03 m</td><td>40.4 m</td><td>492 m</td><td style="color:var(--fail)">beyond it: use the real pull</td></tr></tbody></table></div>
   <p>For a ball dropped or thrown in a playground, and for a 490 m drop, the two runs end closer together than the run's own declared range: the uniform field is within the tolerance, and nothing the run can show distinguishes it from the real pull. For a shell fired at 300 m/s, flying 43 s and 9 km, and for drops of 10 and 100 km, the difference outgrows the declared range. There the uniform field gives a wrong answer that the run could detect, and the real pull is needed.</p>
   <p class="note">The last column but one is the bound on how far the calculator's closed form, with the pull where it began, may stand from the real motion: see the next section.</p>
 </section>
@@ -567,9 +567,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; scene.run()</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; print(scene.occurrences()[0].calculator)</span>
-<span class="out">2.01823 ± 2.1e-06 s</span>
+<span class="out">2.01823 ± 2.2e-06 s</span>
 <span class="in">&gt;&gt;&gt; print(ball.phases[-1].model[0])</span>
-<span class="out">(0, 2.09393e-05) ± 2.3e-07 m</span></code></pre></div></div>
+<span class="out">(0, 2.09393e-05) ± 3.9e-07 m</span></code></pre></div></div>
   <p class="note">The ball lands at 2.01823 s, against the 2.0203 s a uniform 9.8 m/s² gives. The closed form's model error by then is 21 µm on the height, and the moment carries it.</p>
 </section>
 

@@ -1,23 +1,13 @@
 """Tier 0's trigger to leave: a thrown ball.
 
-A ball thrown at 20 m/s, 45 degrees above the level ground, lands 40.8 m away:
-the textbook range v**2 * sin(2*theta) / g. Where is the ball as it flies? Two
-numbers at once: how far along the ground, and how high. A Particle1D's
-position is one number on one line, so Tier 0 cannot say where the ball is.
+A ball thrown at 20 m/s, 45 degrees above level ground, lands 40.8 m away. Where is it
+as it flies? It has two numbers at once, how far along and how high, and a Particle1D's
+position is one number. Two particles could carry the two motions side by side, but then
+no one object would be the ball.
 
-Two particles could carry the two motions side by side, one along the ground
-at a steady 14.14 m/s and one up and down under -9.8 m/s^2: that is Galileo's
-independence of the horizontal and the vertical, and Tier 0 can run it. But
-then no one object is the ball: nothing holds its position, nothing can say
-how far it is from the thrower, and nothing moves it as one thing.
-
-This test asks Tier 0 for the ball as one object. It fails with Tier 0's
-vocabulary (a Particle1D refuses a position that is a pair of lengths), and it
-is marked as an expected failure, strictly. Tier 0 is closed and Particle1D
-will never change, so it stays an expected failure: the record of what Tier 0
-cannot do. Tier 1 answers it in its own vocabulary, in
-tests/test_tier1_projectile.py; were this test ever to pass, or to fail in some
-other way, the strict mark would turn that into a failure to look at.
+The test asks Tier 0 for the ball as one object, and a Particle1D refuses a position
+that is a pair of lengths. The test is a strict expected failure, the lasting record of
+what Tier 0 cannot do. Tier 1 answers it in tests/test_tier1_projectile.py.
 """
 
 import math

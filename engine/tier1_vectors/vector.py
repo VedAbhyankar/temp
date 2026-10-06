@@ -1,22 +1,11 @@
 """Vector: one quantity per axis, all of one dimension.
 
-The first thing in the engine with a direction. A Vector states its number of
-axes (A1.2): two for a flat scene, three for a solid one, and vectors with
-different numbers of axes never combine (AxisCountError). Its components are
-quantities of one dimension (A1.4): a position's are all lengths. Vectors add,
-subtract and scale axis by axis, and every result is again a vector (A1.1). A
-vector's length is the square root of the sum of its squared components,
-Pythagoras, the Euclidean metric (A1.3).
+A vector states its number of axes, two or three, and vectors with different numbers
+never combine (A1.2). Vectors add, subtract and scale axis by axis (A1.1). Two of them
+multiply by dot() and, in a plane, cross() (A1.6). A Vector never changes, and agrees()
+compares two of them axis by axis (A1.11).
 
-Two vectors multiply by the dot product, added when Tier 3's work needed it,
-and two flat vectors by the cross product, added when Tier 6's torque needed it
-(each a logged re-opening of Tier 1). Nothing more exists yet (A1.6): no cross
-product of vectors in space, no normalize, no angle between two vectors. The
-zero vector, and a vector's nominal values, its radii and its components' sizes,
-each read as a vector, were added so that the later tiers' integrators write
-their error bounds as vector algebra (a logged re-opening). Like a Quantity, a
-Vector never changes once made and is never compared with ==; agrees() asks
-whether two vectors' error boxes overlap, axis by axis (A1.11).
+Derivation: docs/tier_notes/tier1.md, "Vectors", and its re-openings 1, 2 and 4.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -32,9 +21,11 @@ class AxisCountError(ValueError):
 
 
 class Vector:
-    """One quantity per axis, every one of one dimension (A1.4). Immutable
-    (A1.11); of products of two vectors, the dot product, and in a plane the
-    cross product (A1.6)."""
+    """One quantity per axis, every one of one dimension (A1.4).
+
+    It never changes once made (A1.11). Of products of two vectors it has dot() and,
+    in a plane, cross() (A1.6).
+    """
 
     __slots__ = ("components",)
 
@@ -81,7 +72,7 @@ class Vector:
         return iter(self.components)
 
     def _match(self, other, verb):
-        """A1.2: only vectors with as many axes combine; A1.4: of one dimension."""
+        """Refuse a vector with another number of axes (A1.2) or another dimension (A1.4)."""
         if not isinstance(other, Vector):
             raise TypeError(f"cannot {verb} a vector and {other!r}")
         if other.axes != self.axes:
@@ -94,7 +85,7 @@ class Vector:
             )
 
     def __add__(self, other):
-        """A1.1: the sum of two vectors of a kind is a vector of that kind."""
+        """The sum, axis by axis: again a vector of the same kind (A1.1)."""
         self._match(other, "add")
         return Vector(*(a + b for a, b in zip(self.components, other.components)))
 
@@ -106,8 +97,10 @@ class Vector:
         return Vector(*(-a for a in self.components))
 
     def __mul__(self, scale):
-        """A1.1: a vector times a number or a quantity, axis by axis. Two vectors
-        multiply by dot() and, in a plane, cross() (A1.6)."""
+        """The vector scaled by a number or a quantity, axis by axis (A1.1).
+
+        Two vectors multiply by dot() and, in a plane, cross() (A1.6).
+        """
         if isinstance(scale, Vector):
             raise TypeError("two vectors multiply by dot() or cross() (A1.6)")
         return Vector(*(a * scale for a in self.components))
@@ -115,9 +108,13 @@ class Vector:
     __rmul__ = __mul__
 
     def dot(self, other):
-        """The dot product, Σ a_i b_i, its dimension the product of the two: a
-        force dotted with a displacement is a work. Each product and sum counts
-        its rounding (A0.8). Re-opened at Tier 3, whose work needs it (A1.6, A3.1)."""
+        """The dot product, its dimension the product of the two: force · displacement is work.
+
+            a · b = Σ a_i b_i
+
+        Each product and sum counts its rounding (A0.8).
+        Re-opened at Tier 3, whose work needs it (A1.6, A3.1).
+        """
         if not isinstance(other, Vector):
             raise TypeError(f"a dot product needs two vectors, not {other!r}")
         if other.axes != self.axes:  # A1.2
@@ -132,13 +129,14 @@ class Vector:
         return total
 
     def cross(self, other):
-        """The cross product of two flat vectors, a_x b_y - a_y b_x: one number,
-        the signed area of the parallelogram they span, positive when `other`
-        lies counterclockwise of this one; its dimension the product of the two.
-        A position crossed with a force is a torque. Each product and the
-        difference count their rounding (A0.8). Of two vectors in space the cross
-        product is a vector, and waits for rotation in three axes. Re-opened at
-        Tier 6, whose torque needs it (A1.6, A6.2)."""
+        """The cross product of two flat vectors: the signed area of the parallelogram they span.
+
+            a × b = a_x b_y - a_y b_x
+
+        It is positive when `other` lies counterclockwise of this vector. Position × force
+        is a torque. Each product and the difference count their rounding (A0.8).
+        Re-opened at Tier 6, whose torque needs it (A1.6, A6.2).
+        """
         if not isinstance(other, Vector):
             raise TypeError(f"a cross product needs two vectors, not {other!r}")
         if other.axes != self.axes:  # A1.2
@@ -153,9 +151,13 @@ class Vector:
         return self[0] * other[1] - self[1] * other[0]
 
     def magnitude(self):
-        """The vector's length, √(Σ component²), Pythagoras: the Euclidean metric
-        (A1.3). The sum of squares is never negative, so where rounding lets its
-        range reach below zero the range is cut at zero."""
+        """The vector's Euclidean length, by Pythagoras (A1.3).
+
+            |v| = √(Σ v_i²)
+
+        A sum of squares is never negative: where rounding takes its range below zero,
+        the range is cut at zero.
+        """
         total = self.components[0] * self.components[0]
         for component in self.components[1:]:
             total = total + component * component
@@ -167,32 +169,36 @@ class Vector:
         return Quantity(0.5 * reach, total.dimension.root(), 0.5 * reach)
 
     def widened_by(self, bounds):
-        """The same vector with each component's range grown by the matching
-        component of `bounds`: how a method declares its error axis by axis."""
+        """The same vector, each component's range grown by that component of `bounds`.
+
+        It is how a method declares its error axis by axis.
+        """
         self._match(bounds, "widen")
         return Vector(*(a.widened_by(b) for a, b in zip(self.components, bounds.components)))
 
     @classmethod
     def zero(cls, axes, dimension):
-        """The zero vector of `axes` axes in `dimension`, every component exactly
-        zero: the sum of no forces, the origin of a scene (A1.1)."""
+        """The zero vector: `axes` components, each exactly zero in `dimension` (A1.1)."""
         return cls(*(Quantity(0.0, dimension) for _ in range(axes)))
 
     def nominal(self):
-        """The vector of its components' nominal values, each without its range:
-        the place an integrator's own run takes a body to be at."""
+        """The vector of its components' nominal values, each without its range.
+
+        It is the place an integrator's own run takes a body to be at.
+        """
         return Vector(*(Quantity(c.value, c.dimension) for c in self.components))
 
     def radii(self):
-        """The vector's range axis by axis: each component's radius, as an exact
-        quantity of the vector's dimension."""
+        """Each component's radius, as an exact quantity of the vector's dimension."""
         return Vector(*(Quantity(c.radius, c.dimension) for c in self.components))
 
     def axis_sizes(self):
-        """Each component's size, |c_i|, its range kept: the vector a bound worked
-        out axis by axis is built from, as forward Euler's truncation, 1/2 |a_i| dt^2
-        on each axis, is 0.5 * a.axis_sizes() * dt * dt (A1.7). The vector's own
-        length is magnitude()."""
+        """Each component's size |c_i|, its range kept; magnitude() is the vector's length.
+
+        A bound worked out axis by axis is built from it, as Euler's truncation is (A1.7):
+
+            0.5 * a.axis_sizes() * dt * dt
+        """
         return Vector(*(abs(c) for c in self.components))
 
     def __eq__(self, other):  # A1.11
@@ -228,8 +234,7 @@ def Vector3(x, y, z):
 
 
 def agrees(a, b):
-    """Whether two quantities' ranges overlap, or two vectors' boxes do: every
-    axis's range overlapping (A1.11)."""
+    """Whether two quantities' ranges overlap, or two vectors' ranges do on every axis (A1.11)."""
     if isinstance(a, Vector) or isinstance(b, Vector):
         a._match(b, "compare") if isinstance(a, Vector) else b._match(a, "compare")
         return all(quantities_agree(p, q) for p, q in zip(a.components, b.components))
