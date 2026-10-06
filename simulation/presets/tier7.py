@@ -224,6 +224,31 @@ def dominoes_on_ice(scene):
     scene.stop_at_time(decimal("0.4", SECOND))
 
 
+def block_on_a_frictionless_slope(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
+    across = Vector2(-angles.sin(tilt), angles.cos(tilt))  # the slope's outward normal
+    scene.add_static_body(
+        "Slope",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+        orientation=tilt,
+    )
+    scene.add_rigid_body(
+        "Block",
+        x=decimal("0.55", METRE) * across,
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Box(decimal("0.2", METRE), decimal("0.1", METRE)),
+        orientation=tilt,
+    )
+    scene.stop_at_time(decimal("0.2", SECOND))
+
+
 def ball_off_a_wall(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -397,6 +422,16 @@ TIER7_PRESETS = [
         "and every flight 2.46 times as long as on the Earth.",
         ball_bounces_on_the_moon,
         focus="Ball",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "BLOCK_ON_A_FRICTIONLESS_SLOPE",
+        "A block slides off a frictionless slope",
+        "A 1 kg block set at rest on a slope tilted 30° slides away at g sin 30° = 4.91 m/s²: "
+        "a contact that only pushes along its normal cannot hold it. Tier 8's second trigger.",
+        block_on_a_frictionless_slope,
+        focus="Block",
         view="plane",
         tier=7,
     ),
