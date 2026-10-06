@@ -410,14 +410,9 @@ def error_history(scene, object_id):
             ("x", METRE, x_calc),
             ("v", METRE_PER_SECOND, v_calc),
         ):
-            parts = calculated.components if isinstance(calculated, Vector) else (calculated,)
-            errors[f"{role}_error"] = [
-                figure(
-                    Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
-                    - part
-                )
-                for axis, part in enumerate(parts)
-            ]
+            error = _recorded(trace, role, dimension, i) - calculated
+            parts = error.components if isinstance(error, Vector) else (error,)
+            errors[f"{role}_error"] = [figure(part) for part in parts]
         rows.append({"time": time} | errors)
     return rows
 
@@ -431,7 +426,7 @@ def _energies(mass, field, x, v):
     kinetic = energies.kinetic(mass, v)
     if field is None:
         return kinetic, None, kinetic
-    origin = Vector(*(0.0 * METRE for _ in range(x.axes)))
+    origin = Vector.zero(x.axes, METRE)
     potential = energies.potential(mass, field, x, origin)
     return kinetic, potential, kinetic + potential
 
@@ -456,12 +451,14 @@ def energy(scene, object_id):
 
 
 def _recorded(trace, role, dimension, i):
-    return Vector(
-        *(
-            Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
-            for axis in range(trace.axes)
-        )
-    )
+    """The i-th recorded x, v or a, each axis with its recorded range, read back
+    from the columns the trace keeps per axis (A1.18): one quantity on a line,
+    else a vector."""
+    parts = [
+        Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
+        for axis in range(trace.axes)
+    ]
+    return parts[0] if trace.axes == 1 else Vector(*parts)
 
 
 def power(scene, object_id):
@@ -631,17 +628,13 @@ def _system_energies(scene, masses, positions, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
         if scene.gravity is not None:
-            u = energies.potential(mass, scene.gravity, x, Vector(*(0.0 * METRE for _ in x)))
+            u = energies.potential(mass, scene.gravity, x, Vector.zero(x.axes, METRE))
             potential = u if potential is None else potential + u
     if scene.gravitation:
         pairs = _pair_potential(masses, positions)
         if pairs is not None:
             potential = pairs if potential is None else potential + pairs
     return kinetic, potential, kinetic if potential is None else kinetic + potential
-
-
-def _nominal(vector):
-    return Vector(*(part.value * part.dimension for part in vector))
 
 
 def system(scene):
@@ -698,7 +691,7 @@ def system(scene):
             else:
                 found["mechanical_start"] = None
         _, _, nominal = _system_energies(
-            scene, masses, [_nominal(x) for x in xs], [_nominal(v) for v in vs]
+            scene, masses, [x.nominal() for x in xs], [v.nominal() for v in vs]
         )
         if spinning[when] is not None:
             nominal = nominal + Quantity(spinning[when].value, spinning[when].dimension)
@@ -732,7 +725,7 @@ def system_history(scene, nominal=True, most=2000):
         xs = [_recorded(t, "x", METRE, i) for t in traces]
         vs = [_recorded(t, "v", METRE_PER_SECOND, i) for t in traces]
         if nominal:
-            xs, vs = [_nominal(x) for x in xs], [_nominal(v) for v in vs]
+            xs, vs = [x.nominal() for x in xs], [v.nominal() for v in vs]
         try:
             kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
         except IndeterminateError:

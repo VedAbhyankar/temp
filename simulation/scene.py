@@ -943,7 +943,7 @@ class Scene:
     def _net_force(self, obj):
         """A2.13: the forces summed from zero in the particle's own order, so the
         calculator's a = F / m is the particle's to the last bit."""
-        total = Vector(*(0.0 * NEWTON for _ in range(self._axes)))
+        total = Vector.zero(self._axes, NEWTON)
         for force in self._forces_on(obj):
             total = total + force
         return total
@@ -1215,7 +1215,7 @@ class Scene:
         if watch.kind == "velocity":
             return _parts(first.v)[axis] - watch.target
         second = self._objects[watch.object_ids[1]].particle
-        return _parts(first.x)[axis] - _parts(second.x)[axis]
+        return _parts(first.x - second.x)[axis]  # the gap between them, on the watched axis
 
     def _refresh_watches(self, object_id, teleported):
         """After a change to a body: the calculator's moments for its watches
@@ -1599,4 +1599,4 @@ class Scene:
 def _nominal(vector):
     """A vector's nominal values, without their ranges: the place the World's
     run takes a body to be at (A5.9)."""
-    return Vector(*(part.value * part.dimension for part in vector))
+    return vector.nominal()
