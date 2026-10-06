@@ -24,7 +24,16 @@ directives are tools/build_guide.py's, imported from it, and the book's own:
   ending in {#sec:LABEL} are labelled;
 - {{ref:KIND:LABEL}} for fig, eq, sec, ex and prob, {{ref:KIND:DOC/LABEL}} in another
   document (DOC is 3, IA, A, Ep), {{ref:ch:DOC}} and {{ref:part:II}}: numbers, linked;
-- [Name](preset:KEY): the preset KEY, with a card naming the sandbox's command.
+- [Name](preset:KEY): the preset KEY, with a card naming the sandbox's command;
+- [@key, locus]: a citation, set as a footnote in Chicago's shortened form, and [^label]
+  a note the author writes, numbered with the citations;
+- {{define:TERM}}, {{index:TERM!SUB}}, {{experiment:ID}}, {{chronology:ID}}: marks that
+  the glossary, the general index, the index of experiments and data sets and the
+  chronology point to.
+
+The apparatus, docs/book/*.json checked against docs/book/schemas/ by
+tools/book_apparatus.py, becomes the pages after the documents: the chronology, the
+glossary, the bibliography and the two indexes.
 
 The per-tier lessons, docs/tier_notes/tierN.md, are no part of the book. The build
 numbers their figures and equations for the lessons window, docs/tier_notes/numbers.json.
