@@ -54,6 +54,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QDockWidget,
     QFileDialog,
@@ -82,6 +83,7 @@ from viz.graph_view import GraphView, thinned
 from viz.paper import use_paper
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
 from viz.panels import (
+    CollisionsPanel,
     AssumptionsPanel,
     EventsPanel,
     InspectorPanel,
@@ -111,6 +113,16 @@ FIELDS = (
     ("moon", "Moon: g = 1.62 m/s² down"),
     ("custom", "Custom g..."),
 )  # the scene toolbar's choices of field
+COLLISION_CHOICES = (
+    (None, "Bodies pass through"),
+    ("elastic", "Collide elastically"),
+    ("stick", "Collide and stick"),
+)  # the scene toolbar's choices of how bodies with a radius collide (Tier 4)
+INTEGRATORS = (
+    ("explicit euler", "Forward Euler"),
+    ("symplectic euler", "Symplectic Euler"),
+    ("velocity verlet", "Velocity Verlet"),
+)  # the scene toolbar's integrators (Tier 5)
 FIELD_STRENGTHS = {"earth": "9.8", "moon": "1.62"}  # m/s^2, typed as decimals, pointing down -y
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 FRAME_MS = 16  # the play timer's interval
@@ -212,6 +224,9 @@ class SandboxWindow(QMainWindow):
         self.energy_panel = EnergyPanel()
         self.readings_tabs.addTab(self.energy_panel, "Energy")  # shown once a body has a mass
         self.readings_tabs.setTabVisible(2, False)
+        self.collisions_panel = CollisionsPanel()
+        self.readings_tabs.addTab(self.collisions_panel, "Collisions")  # once bodies collide
+        self.readings_tabs.setTabVisible(3, False)
         self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
         self.explainer = ExplainerPanel()
@@ -332,6 +347,8 @@ class SandboxWindow(QMainWindow):
         action(help_menu, "About Tier 1", self._about_tier1)
         action(help_menu, "About Tier 2", self._about_tier2)
         action(help_menu, "About Tier 3", self._about_tier3)
+        action(help_menu, "About Tier 4", self._about_tier4)
+        action(help_menu, "About Tier 5", self._about_tier5)
 
     def _build_scene_toolbar(self):
         """New scene, of 1, 2 or 3 axes; the number of axes of the scene shown,
@@ -364,7 +381,26 @@ class SandboxWindow(QMainWindow):
         self.scene_toolbar.addWidget(new_button)
         self.scene_toolbar.addWidget(self.axes_choice)
         self.field_action = self.scene_toolbar.addWidget(field)
+        self.collisions_choice = QComboBox()
+        for kind, text in COLLISION_CHOICES:
+            self.collisions_choice.addItem(text, kind)
+        self.collisions_choice.activated.connect(
+            lambda index: self.set_collisions(self.collisions_choice.itemData(index))
+        )
+        self.integrator_choice = QComboBox()
+        for method, text in INTEGRATORS:
+            self.integrator_choice.addItem(text, method)
+        self.integrator_choice.activated.connect(
+            lambda index: self.set_integrator(self.integrator_choice.itemData(index))
+        )
+        self.gravitation_box = QCheckBox("gravitation between bodies")
+        self.gravitation_box.clicked.connect(self.set_gravitation)
+        self.dynamics_actions = [
+            self.scene_toolbar.addWidget(widget)
+            for widget in (self.collisions_choice, self.integrator_choice, self.gravitation_box)
+        ]
         self.insertToolBar(self.time_toolbar, self.scene_toolbar)
+        self.insertToolBarBreak(self.time_toolbar)  # the clock's controls on a row of their own
 
     # --- the one place every edit goes through ----------------------------------------
 
@@ -640,6 +676,58 @@ class SandboxWindow(QMainWindow):
         else:
             self.field_choice.setItemText(custom, FIELDS[custom][1])
         self.field_choice.setCurrentIndex(index)
+
+    def apply_radius(self, object_id, text):
+        """Type a body's radius, in m, or clear it for a point: chosen before a run;
+        mid-run the scene refuses it (S4.1)."""
+        radius = None if not text.strip() else text
+        return self._attempt(
+            "The radius",
+            lambda: self.scene.set_radius(
+                object_id, None if radius is None else inputs.entered("position", radius)
+            ),
+        )
+
+    def set_collisions(self, kind):
+        """How the scene's bodies collide: None, "elastic" or "stick"; chosen before
+        a run (S4.1)."""
+        return self._attempt("Collisions", lambda: self.scene.set_collisions(kind))
+
+    def set_integrator(self, method):
+        """The integrator the bodies with a mass are stepped by; chosen before a run (S5.1)."""
+        return self._attempt("The integrator", lambda: self.scene.set_integrator(method))
+
+    def set_gravitation(self, on):
+        """Whether the bodies with a mass pull one another; chosen before a run (S5.2)."""
+        return self._attempt("Gravitation", lambda: self.scene.set_gravitation(bool(on)))
+
+    def _show_dynamics(self, snapshot, at_start):
+        """The toolbar's collisions, integrator and gravitation: the scene's, in two
+        or three axes, each chosen before a run."""
+        if not self.builds_scenes:
+            return
+        flat = snapshot["axes"] > 1
+        for action in self.dynamics_actions:
+            action.setVisible(flat)
+        if not flat:
+            return
+        later = "Chosen before a run: Reset to change it"
+        for widget, data, tip in (
+            (self.collisions_choice, snapshot["collision_kind"],
+             "How bodies with a radius collide (S4.1)"),
+            (self.integrator_choice, snapshot["integrator"],
+             "The integrator the bodies with a mass are stepped by (S5.1)"),
+        ):  # fmt: skip
+            widget.setEnabled(at_start)
+            widget.setToolTip(tip if at_start else later)
+            widget.setCurrentIndex(widget.findData(data))
+        self.gravitation_box.setEnabled(at_start)
+        self.gravitation_box.setChecked(snapshot["gravitation"])
+        self.gravitation_box.setToolTip(
+            "Whether the bodies with a mass pull one another, F = G m₁ m₂ / r² (S5.2)"
+            if at_start
+            else later
+        )
 
     def _add_here(self, place, with_mass):
         """A right click's "Add a body at ...": the place typed as the view read it."""
@@ -1088,6 +1176,36 @@ class SandboxWindow(QMainWindow):
             "sizes). An integrator that keeps the energy is Tier 5's.",
         )
 
+    def _about_tier4(self):
+        QMessageBox.about(
+            self,
+            "Tier 4: momentum and collisions",
+            "A body with a mass has a momentum, p = m v, read out in the Inspector and the "
+            "Readings. A force acting for a time gives it an impulse, F dt, which is its change "
+            "of momentum.\n\nGive bodies a radius in the Inspector and choose in the toolbar how "
+            "they collide. Two bodies collide when their centres are no farther apart than the "
+            "sum of their radii and they are closing. In an elastic collision they keep both "
+            "their momentum and their kinetic energy; when they stick, they keep their momentum "
+            "and lose kinetic energy. The Collisions tab of the Readings lists every collision "
+            "with both bodies' velocities before and after, and checks what was kept.",
+        )
+
+    def _about_tier5(self):
+        QMessageBox.about(
+            self,
+            "Tier 5: gravitation and integrators",
+            'Tick "gravitation between bodies" in the toolbar and every body with a mass pulls '
+            "every other one, F = G m₁ m₂ / r² along the line between them. Their motion then "
+            "has no closed form: no calculator follows them, and their events are undetermined. "
+            "What is checked is the system: its total momentum and its mechanical energy, "
+            "kinetic plus every pair's potential −G m₁ m₂ / r, in the Readings and the Energy "
+            "tabs.\n\nThe toolbar also chooses the integrator. Forward Euler, Tier 0's, makes an "
+            "orbit spiral outward, its energy climbing every turn. Symplectic Euler updates the "
+            "velocity first and then moves the body with the new velocity: its energy "
+            "oscillates and does not drift. Velocity Verlet is of second order: exact under a "
+            "constant acceleration, and its energy oscillates far less.",
+        )
+
     def _set_vertical(self, on):
         self.track.set_vertical(on)
 
@@ -1258,6 +1376,15 @@ class SandboxWindow(QMainWindow):
                 self.graph_tabs.blockSignals(False)
             return
         massive = body is not None and "mass" in body
+        if snapshot["gravitation"]:  # Tier 5: energy is the system's
+            self.energy_panel.show_system(
+                snapshot["system"],
+                body,
+                readings.power(self.scene, body["id"]) if massive else None,
+            )
+            if self.graph_tabs.currentWidget() is self.energy_graph:
+                self._show_system_energy(now)
+            return
         self.energy_panel.refresh(
             body,
             readings.work_done(self.scene, body["id"]) if massive else None,
@@ -1281,6 +1408,19 @@ class SandboxWindow(QMainWindow):
         self._energy_due = time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started))
         self.energy_graph.show_state(history, body_label(body), now, horizon)
 
+    def _show_system_energy(self, now):
+        """The system's energies against time, the run's own nominal values, read
+        from the record (while playing, no more often than reading it allows)."""
+        if self.playing and time.monotonic() < self._energy_due:
+            return
+        started = time.monotonic()
+        history = readings.system_history(self.scene)
+        self._energy_due = time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started))
+        name = (
+            f"the system of {len([b for b in self.scene.objects() if b.mass is not None])} bodies"
+        )
+        self.energy_graph.show_state(history, name, now, max(self.horizon, now))
+
     def _show_error(self, body, now):
         """The error graph, when its tab is shown: the selected body's simulated
         position and velocity less the calculator's at every step, on the
@@ -1291,6 +1431,14 @@ class SandboxWindow(QMainWindow):
         horizon = max(self.horizon, now)
         if body is None:
             self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
+            return
+        if body["calculator_x"] is None:  # S5.3
+            note = (
+                f"{body['name']} is pulled by the others' gravitation, and has no closed-form "
+                "motion to measure an error from. The Readings give the system's momentum and "
+                "energy, which are what is checked."
+            )
+            self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
             return
         if self.playing and time.monotonic() < self._error_due:
             return
@@ -1354,11 +1502,16 @@ class SandboxWindow(QMainWindow):
             snapshot["objects"],
         )
         self._show_field(snapshot, at_start)
+        self._show_dynamics(snapshot, at_start)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
         self._show_energy(snapshot, body, now)
         self._show_error(body, now)
         self.events_panel.refresh(snapshot["events"])
+        collide = snapshot["collision_kind"] is not None or bool(snapshot["collisions"])
+        self.readings_tabs.setTabVisible(3, collide)
+        if collide:
+            self.collisions_panel.refresh(snapshot)
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)

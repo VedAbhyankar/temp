@@ -10,6 +10,13 @@ by hand (S3.4), their total, the change in its kinetic energy, and whether
 the two agree within their ranges; and beneath, the power of each force now,
 F . v (readings.power), the rate it is doing work.
 
+Under gravitation between bodies (Tier 5) a pull's potential energy belongs to
+the pair, and the panel reads the bodies with a mass as one system
+(show_system): their kinetic, potential and mechanical energy now beside the
+energy they started with, the run's own nominal energy, and the system's
+momentum; the selected body's kinetic energy and momentum; and the power of
+its named forces.
+
 A body without a mass has no energy: its acceleration is given, not caused.
 Energy is a diagnostic (T3.5, S3.2): the panel only reads it."""
 
@@ -45,6 +52,53 @@ class EnergyPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(self.heading)
         layout.addLayout(columns, 1)
+
+    def show_system(self, system, body, rates=None):
+        """system: readings.system; body: the selected body's snapshot record, or
+        None; rates: readings.power for it."""
+        if system is None:
+            self.refresh(None, None)
+            return
+        self.heading.setText(
+            f"<b>The system</b>: {system['bodies']} bodies with a mass, pulling one another. "
+            "A pull's potential energy, −G m₁ m₂ / r, belongs to the pair, so energy is read for "
+            "the system as a whole."
+        )
+        undecided = "too wide to decide: see the run's own"
+        rows = [
+            ("kinetic K", figure_text(system["kinetic"], 10) if system["kinetic"] else undecided),
+            ("potential U", "none" if system["potential"] is None
+             else figure_text(system["potential"], 10)),
+            ("mechanical E = K + U", figure_text(system["mechanical"], 10)
+             if system["mechanical"] else undecided),
+            ("E at the start", figure_text(system["mechanical_start"], 10)
+             if system["mechanical_start"] else undecided),
+            ("the run's own E (nominal)", figure_text(system["mechanical_nominal"], 10)),
+            ("the run's own E at the start", figure_text(system["mechanical_nominal_start"], 10)),
+        ]  # fmt: skip
+        self._fill(self.energies, rows)
+        account = [("momentum of the system", figure_text(system["momentum"], 10)),
+                   ("at the start", figure_text(system["momentum_start"], 10))]  # fmt: skip
+        if body is not None and "mass" in body:
+            account += [
+                (f"{body['name']}: kinetic energy", figure_text(body["energy"]["kinetic"], 10)),
+                (f"{body['name']}: momentum", figure_text(body["momentum"], 10)),
+            ]
+        self._fill(self.work, account)
+        self._fill(
+            self.power,
+            [(f"of {name}", figure_text(rate, 10)) for name, rate in (rates or {}).items()
+             if name not in ("weight", "net")],
+        )  # fmt: skip
+        kept = system["energy_kept"]
+        if kept is None:
+            text, colour = "The energy is undecided: the ranges are too wide to say.", None
+        elif kept:
+            text, colour = "E now agrees with E at the start, within their ranges ✓", True
+        else:
+            text, colour = "E now and E at the start do not overlap ✗", False
+        self.verdict.setText(text)
+        self.verdict.setStyleSheet(f"color: {VERDICT_COLOURS[colour]};")
 
     def refresh(self, body, account, rates=None):
         """body: the selected body's snapshot record, or None; account:

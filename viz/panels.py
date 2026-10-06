@@ -321,7 +321,11 @@ class InspectorPanel(QWidget):
     angles; on the body alone, or as a pair, on it and, equal and opposite,
     on another body with a mass (S2.5); now, or at a moment to come (S2.2).
     Its scheduled changes are changes of force. The Inspector scrolls when
-    the dock is too short for it."""
+    the dock is too short for it.
+
+    A body with a mass may have a radius (Tier 4), typed in metres before a
+    run, blank for a point; with one it collides, if the scene's bodies
+    collide. Its momentum, m v, is read out beside its acceleration."""
 
     ROLES = (("x", "position"), ("v", "velocity"), ("a", "acceleration"))
 
@@ -337,6 +341,14 @@ class InspectorPanel(QWidget):
         self.mass = _field("mass")
         self.mass.setToolTip("Chosen before a run (A9): mid-run the scene refuses a new mass")
         self._mass_row = _with_unit(self.mass, "mass")
+        self.radius = _field("blank: a point")
+        self.radius.setToolTip(
+            "Its radius, chosen before a run (S4.1): with one it collides when the scene's "
+            "bodies collide; blank, it is a point and passes through every body"
+        )
+        self._radius_row = _with_unit(self.radius, "position")
+        self.momentum = QLabel()
+        self.momentum.setToolTip("Its momentum, p = m v (T4.1), read out")
         self.caused = QLabel()
         self.caused.setToolTip("The acceleration its forces give, F/m: read, never typed (S2.1)")
         self.fields = {symbol: _field() for symbol, _ in self.ROLES}
@@ -363,6 +375,7 @@ class InspectorPanel(QWidget):
         self.form.addRow("Name", self.name)
         self.form.addRow("Colour", self.colour)
         self.form.addRow("Mass", self._mass_row)
+        self.form.addRow("Radius", self._radius_row)
         self._line_rows = []
         for symbol, role in self.ROLES:
             row = _with_unit(self.fields[symbol], role)
@@ -373,6 +386,7 @@ class InspectorPanel(QWidget):
             if symbol == "v":
                 self.form.addRow("Speed, direction", self._direction_row)
         self.form.addRow("Acceleration", self.caused)
+        self.form.addRow("Momentum", self.momentum)
         self._build_forces()
         self.schedule_title = QLabel("Scheduled changes of acceleration")
         self.schedule = _table(["at t", "acceleration becomes"])
@@ -408,6 +422,7 @@ class InspectorPanel(QWidget):
         self.name.editingFinished.connect(self._rename)
         self.colour.clicked.connect(self._recolour)
         self.mass.editingFinished.connect(self._edit_mass)
+        self.radius.editingFinished.connect(self._edit_radius)
         for symbol, role in self.ROLES:
             self.fields[symbol].editingFinished.connect(lambda s=symbol, r=role: self._edit(s, r))
             for axis in range(3):
@@ -522,7 +537,9 @@ class InspectorPanel(QWidget):
         vector = self.axes > 1
         self.form.setRowVisible(self._component_rows["a"], vector and not massive)
         self.form.setRowVisible(self._mass_row, massive)
+        self.form.setRowVisible(self._radius_row, massive and vector)
         self.form.setRowVisible(self.caused, massive)
+        self.form.setRowVisible(self.momentum, massive)
         self.forces_box.setVisible(massive)
         self._adding.setVisible(not massive)
         self._becomes_vector.setVisible(vector and not massive)
@@ -543,6 +560,7 @@ class InspectorPanel(QWidget):
             self.name,
             self.colour,
             self.mass,
+            self.radius,
             *self.fields.values(),
             *self.components.values(),
             self.speed,
@@ -613,12 +631,18 @@ class InspectorPanel(QWidget):
             "refuses a new mass"
         )
         self.caused.setText(f"{figure_text(body['a'], 6)}  (F/m)")
+        self.momentum.setText(f"{figure_text(body['momentum'], 6)}  (m v)")
+        if not self.radius.hasFocus():
+            shown = "" if "radius" not in body else number(body["radius"]["value"], 10)
+            self._shown[self.radius] = shown
+            self.radius.setText(shown)
 
     def _show_forces(self, body, bodies):
         """The body's forces now, as the simulation reads them out: each named
         force, its weight in the scene's field and the net force; and the other
         bodies with a mass it may be paired with."""
         rows = [("force", name, figure) for name, figure in body["forces"].items()]
+        rows += [("pull", f"pull of {name}", f) for name, f in body.get("pulls", {}).items()]
         rows += [("weight", "weight m g", body["weight"]), ("net", "net force", body["net_force"])]
         self._force_rows = rows
         self.forces.setRowCount(len(rows))
@@ -671,11 +695,16 @@ class InspectorPanel(QWidget):
                 ("net force F", figure_text(body["net_force"], 12)),
                 ("length |F|", figure_text(body["net_force"]["magnitude"], 12)),
             ]
-        rows.append(("calculator position", figure_text(body["calculator_x"], 12)))
-        rows.append(("calculator velocity", figure_text(body["calculator_v"], 12)))
+        none = "none: no closed form under gravitation"
+        for key, label in (("calculator_x", "position"), ("calculator_v", "velocity")):
+            shown = none if body[key] is None else figure_text(body[key], 12)
+            rows.append((f"calculator {label}", shown))
         for name, figure in body["telemetry"].items():
             rows.append((f"telemetry: {name}", figure_text(figure, 12)))
-        rows.append(("agrees with the calculator", "yes" if body["agrees"] else "NO"))
+        if "momentum" in body:
+            rows.append(("momentum p = m v", figure_text(body["momentum"], 12)))
+        verdict = {True: "yes", False: "NO", None: "-: nothing to agree with"}[body["agrees"]]
+        rows.append(("agrees with the calculator", verdict))
         self.values.setRowCount(len(rows))
         for row, texts in enumerate(rows):
             _set_row(self.values, row, list(texts))
@@ -719,6 +748,14 @@ class InspectorPanel(QWidget):
             return
         if not self.sandbox.apply_mass(self.sandbox.selected, self.mass.text()):
             self.mass.setText(self._shown.get(self.mass, ""))
+
+    def _edit_radius(self):
+        """A radius typed, or cleared for a point: applied unless unchanged; refused,
+        the field shows the body's radius again."""
+        if self.sandbox.selected is None or self.radius.text() == self._shown.get(self.radius):
+            return
+        if not self.sandbox.apply_radius(self.sandbox.selected, self.radius.text()):
+            self.radius.setText(self._shown.get(self.radius, ""))
 
     def _direct(self):
         if self.sandbox.selected is not None and self.axes and self.axes > 1:
@@ -897,17 +934,25 @@ class ReadingsPanel(QWidget):
     each with its error range, and whether the ranges overlap. In two or
     three axes each vector is read component by component, every component
     with its range, and its length beside it. Once a body has a mass or the
-    scene a field (Tier 2), each body with a mass has its mass and the net
-    force on it in columns of their own, and the field g heads the table."""
+    scene a field (Tier 2), each body with a mass has its mass, the net
+    force on it and its momentum in columns of their own, and the field g
+    heads the table. A body pulled by the others' gravitation (Tier 5) has no
+    calculator: its calculator columns read "none" and its agreement "-".
+    Beneath the clock, the bodies with a mass as one system: their total
+    momentum and mechanical energy now, each beside its start and whether it
+    is kept within its range (readings.system)."""
 
     HEADINGS = ["Body", "x", "v", "a", "calculator x", "calculator v", "agrees"]
 
     def __init__(self):
         super().__init__()
         self.clock = QLabel()
+        self.system = QLabel()
+        self.system.setWordWrap(True)
         self.table = _table(self.HEADINGS)
         layout = QVBoxLayout(self)
         layout.addWidget(self.clock)
+        layout.addWidget(self.system)
         layout.addWidget(self.table, 1)
 
     @classmethod
@@ -933,6 +978,7 @@ class ReadingsPanel(QWidget):
         ]
         if masses:
             found += ["mass", f"net force ({', '.join(component_names('F', axes))})", "length |F|"]
+            found += [f"momentum ({', '.join(component_names('p', axes))})"]
         return found
 
     def refresh(self, snapshot):
@@ -945,28 +991,120 @@ class ReadingsPanel(QWidget):
             field = (
                 "    field g: none" if gravity is None else f"    field g = {figure_text(gravity)}"
             )
+        how = ""
+        if axes > 1 and masses:
+            collide = {None: "bodies pass through", "elastic": "elastic collisions",
+                       "stick": "colliding bodies stick"}[snapshot["collision_kind"]]  # fmt: skip
+            pulls = "    gravitation between bodies" if snapshot["gravitation"] else ""
+            how = f"    {snapshot['integrator']}    {collide}{pulls}"
         self.clock.setText(
             f"t = {figure_text(snapshot['time'], 9)}    "
             f"step = {figure_text(snapshot['step_size'])}    "
-            f"stop: {snapshot['stop']}{field}"
+            f"stop: {snapshot['stop']}{field}{how}"
         )
+        self.system.setText(system_text(snapshot["system"]))
+        self.system.setVisible(snapshot["system"] is not None)
         _set_headings(self.table, self.headings(axes, masses))
         self.table.setRowCount(len(bodies))
         for row, body in enumerate(bodies):
-            texts = [body["name"]] + [
-                figure_text(body[key], 9) for key in ("x", "v", "a", "calculator_x", "calculator_v")
-            ]
-            texts.append("yes" if body["agrees"] else "NO")
+            texts = [body["name"]] + [figure_text(body[key], 9) for key in ("x", "v", "a")]
+            for key in ("calculator_x", "calculator_v"):
+                calculated = body[key] is not None
+                texts.append(figure_text(body[key], 9) if calculated else "none: no closed form")
+            texts.append({True: "yes", False: "NO", None: "-"}[body["agrees"]])
             if axes > 1:
                 texts += [figure_text(body[key]["magnitude"], 9) for key in ("x", "v", "a")]
             if masses and "mass" in body:
                 net = body["net_force"]
                 texts += [figure_text(body["mass"], 9), figure_text(net, 9)]
                 texts.append(figure_text(net["magnitude"], 9))
+                texts.append(figure_text(body["momentum"], 9))
             elif masses:
-                texts += ["-", "-", "-"]
+                texts += ["-", "-", "-", "-"]
             _set_row(self.table, row, texts)
             self.table.item(row, 0).setForeground(QColor(body["color"]).darker(115))
+
+    def rows(self):
+        return _rows(self.table)
+
+
+def system_text(system):
+    """The bodies with a mass as one system, in a line or two: their total
+    momentum and mechanical energy now, each beside its start, and whether it
+    is kept within its range; where the ranges cannot decide the energy, the
+    run's own nominal energy beside its start."""
+    if system is None:
+        return ""
+    kept = {True: "kept", False: "CHANGED", None: "undecided"}
+    momentum = (
+        f"The system ({system['bodies']} bodies with a mass): momentum "
+        f"{figure_text(system['momentum'], 7)}, at the start "
+        f"{figure_text(system['momentum_start'], 7)}: {kept[system['momentum_kept']]}."
+    )
+    if system["mechanical"] is not None and system["mechanical_start"] is not None:
+        energy = (
+            f" Mechanical energy {figure_text(system['mechanical'], 9)}, at the start "
+            f"{figure_text(system['mechanical_start'], 9)}: {kept[system['energy_kept']]}."
+        )
+    else:
+        energy = (
+            " Mechanical energy: the ranges are too wide to decide it; the run's own, "
+            f"{figure_text(system['mechanical_nominal'], 9)}, began at "
+            f"{figure_text(system['mechanical_nominal_start'], 9)}."
+        )
+    return momentum + energy
+
+
+class CollisionsPanel(QWidget):
+    """Every collision so far (Tier 4), as readings.collision_rows reads them:
+    when, which two bodies, how, their velocities before and after, the pair's
+    momentum and kinetic energy before and after, and whether each was kept.
+    Momentum is kept in every collision; kinetic energy in an elastic one, and
+    lost in one where the bodies stick."""
+
+    HEADINGS = [
+        "t", "bodies", "kind", "velocities before", "velocities after",
+        "momentum before", "momentum after", "kinetic before", "kinetic after",
+        "momentum kept", "kinetic energy kept",
+    ]  # fmt: skip
+
+    def __init__(self):
+        super().__init__()
+        self.heading = QLabel()
+        self.heading.setWordWrap(True)
+        self.table = _table(self.HEADINGS)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.heading)
+        layout.addWidget(self.table, 1)
+
+    def refresh(self, snapshot):
+        rows, kind = snapshot["collisions"], snapshot["collision_kind"]
+        how = {None: "Bodies pass through one another: choose how they collide in the toolbar.",
+               "elastic": "Bodies with a radius collide elastically: momentum and kinetic "
+                          "energy are both kept.",
+               "stick": "Bodies with a radius stick when they collide: momentum is kept, and "
+                        "kinetic energy is lost."}[kind]  # fmt: skip
+        self.heading.setText(f"{how} {len(rows)} collision{'s' if len(rows) != 1 else ''} so far.")
+        self.table.setRowCount(len(rows))
+        for row, found in enumerate(rows):
+            yes = {True: "yes", False: "no"}
+            _set_row(
+                self.table,
+                row,
+                [
+                    figure_text(found["time"], 7),
+                    " and ".join(found["bodies"]),
+                    found["kind"],
+                    "; ".join(figure_text(v, 5) for v in found["velocities_before"]),
+                    "; ".join(figure_text(v, 5) for v in found["velocities_after"]),
+                    figure_text(found["momentum_before"], 7),
+                    figure_text(found["momentum_after"], 7),
+                    figure_text(found["kinetic_before"], 7),
+                    figure_text(found["kinetic_after"], 7),
+                    yes[found["momentum_kept"]],
+                    yes[found["energy_kept"]],
+                ],
+            )
 
     def rows(self):
         return _rows(self.table)

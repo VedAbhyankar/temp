@@ -56,9 +56,10 @@ FORCE_COLOUR = "#9b1d42"  # every force arrow's: apart from the bodies' own colo
 FORCE_STYLES = {  # kind: (pen style, width, alpha, what the legend calls it)
     "net": (Qt.PenStyle.SolidLine, 7.0, 70, "the net force"),
     "weight": (Qt.PenStyle.DashDotLine, 1.8, 255, "its weight, m g"),
+    "pull": (Qt.PenStyle.DashLine, 1.8, 255, "a pull of gravitation"),
     "force": (Qt.PenStyle.SolidLine, 1.8, 255, "a named force"),
 }
-FORCE_ORDER = ("net", "weight", "force")  # drawn in this order: the net force beneath
+FORCE_ORDER = ("net", "weight", "pull", "force")  # drawn in this order: the net force beneath
 RING = 5  # pixels: the radius of a ring at an arrow's tip
 GRAB = 9  # how close a press must be to a ring to take it
 NUDGE = 3  # pixels a press moves before it is a drag
@@ -117,6 +118,7 @@ def force_arrows_of(body):
     if "mass" not in body:
         return []
     arrows = [("force", name, figure) for name, figure in body["forces"].items()]
+    arrows += [("pull", f"pull of {name}", f) for name, f in body.get("pulls", {}).items()]
     if body["weight"] is not None:
         arrows.append(("weight", "weight", body["weight"]))
     return arrows + [("net", "net force", body["net_force"])]
@@ -243,7 +245,9 @@ class SpaceView(QWidget):
         place, padded as the track pads its line."""
         points = []
         for body in self._bodies:
-            points += [values_of(body["x"]), values_of(body["calculator_x"])]
+            points.append(values_of(body["x"]))
+            if body["calculator_x"] is not None:  # none under gravitation (S5.3)
+                points.append(values_of(body["calculator_x"]))
         for collection in (self._paths, self._calculator_paths, self._strobe):
             for found in collection.values():
                 points += found
@@ -407,6 +411,23 @@ class SpaceView(QWidget):
             painter.setPen(ink)
             painter.drawText(QPointF(right - wide, y + 4), text)
         return top + 18 * len(rows)
+
+    def _draw_size(self, painter, point, body, scale):
+        """A body with a radius (Tier 4): its true size at the view's scale, a
+        faint disc in its colour with a rim, once it is more than a few pixels
+        across; the body's own disc, drawn over it, stays the place to grab."""
+        if "radius" not in body:
+            return
+        across = body["radius"]["value"] * scale
+        if across < 3.0 or not math.isfinite(across):
+            return
+        colour = QColor(body["color"])
+        rim, fill = colour.darker(130), QColor(colour)
+        fill.setAlpha(45)
+        painter.setPen(QPen(rim, 1.4))
+        painter.setBrush(QBrush(fill))
+        painter.drawEllipse(point, across, across)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_disc(self, painter, point, body, ink, radius=BODY):
         """A body's disc in its colour; a body with a mass has a dark core."""

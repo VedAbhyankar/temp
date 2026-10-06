@@ -193,11 +193,12 @@ class PlaneView(SpaceView):
                 painter.drawRect(
                     QRectF(point.x() - half_x, point.y() - half_y, 2 * half_x, 2 * half_y)
                 )
-        if self.show_calculator:
+        if self.show_calculator and body["calculator_x"] is not None:
             ring = self._point(projection, values_of(body["calculator_x"]))
             if self._on_screen(ring):
                 painter.setPen(QPen(ink, 1.2, Qt.PenStyle.DotLine))
                 painter.drawEllipse(ring, BODY + 3, BODY + 3)
+        self._draw_size(painter, point, body, projection.scale)
         self._draw_vectors(painter, projection, body, point, colour)
         self._draw_disc(painter, point, body, ink)
         self._draw_name(painter, point, body_label(body), ink)

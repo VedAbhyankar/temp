@@ -133,6 +133,39 @@ def test_a_copy_of_a_scene_under_gravitation_steps_on_its_own_forces():
     assert scene.forces(moon.id) == {}
 
 
+def test_each_pull_is_a_force_on_the_body_and_the_net_force_includes_them():
+    scene, planet, moon = orbit()
+    [pull] = scene.pulls(moon.id).values()
+    expected = gravity.force(moon.mass, at("10"), planet.mass, at("0"))
+    assert vectors_agree(pull, expected) and pull[0].value < 0.0  # toward the planet
+    assert vectors_agree(scene.net_force(moon.id), expected)
+    assert vectors_agree(scene.pulls(planet.id)[moon.id], -expected)  # equal and opposite
+    body = readings.snapshot(scene)["objects"][1]
+    assert list(body["pulls"]) == ["Planet"]
+    flat = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    alone = flat.add_body("Ball", x=at("0"), v=Vector2(0.0 * MS, 0.0 * MS), mass=moon.mass)
+    assert flat.pulls(alone.id) == {}
+
+
+def test_the_system_reading_holds_its_momentum_and_energy_beside_their_start():
+    scene, planet, moon = orbit()
+    for _ in range(100):
+        scene.step()
+    system = readings.system(scene)
+    assert system["bodies"] == 2 and system["momentum_kept"] is True
+    assert system["energy_kept"] is True
+    assert abs(system["mechanical"]["value"] - system["mechanical_start"]["value"]) < 1e-3
+    history = readings.system_history(scene)
+    assert len(history) == 101 and history[0]["time"] == 0.0
+    assert history[0]["mechanical"]["value"] == system["mechanical_nominal_start"]["value"]
+    euler, _, _ = orbit("explicit euler")
+    for _ in range(500):
+        euler.step()
+    drifted = readings.system(euler)
+    gained = drifted["mechanical_nominal"]["value"] - drifted["mechanical_nominal_start"]["value"]
+    assert gained > 0.0  # the run's own energy climbs
+
+
 def test_explicit_euler_in_orbit_gains_energy_every_turn():
     scene, _, _ = orbit("explicit euler")
     start = readings.system_energy(scene, nominal=True)["value"]

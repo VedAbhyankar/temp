@@ -393,21 +393,23 @@ def test_the_readings_give_each_bodys_mass_and_net_force(window):
     scene.add_object("Marker", x=at("0", "9"), v=moving(), a=Vector2(0.0 * MS2, 0.0 * MS2))
     window.open_scene(scene)
     headings = ReadingsPanel.headings(2, masses=True)
-    assert headings[-3:] == ["mass", "net force (F_x, F_y)", "length |F|"]
-    assert ReadingsPanel.headings(2) == headings[:-3]  # Tier 1's columns, unchanged
+    assert headings[-4:-1] == ["mass", "net force (F_x, F_y)", "length |F|"]
+    assert headings[-1] == "momentum (p_x, p_y)"  # Tier 4's column, last
+    assert ReadingsPanel.headings(2) == headings[:-4]  # Tier 1's columns, unchanged
     rows = window.readings_panel.rows()
     for row, body in zip(rows, readings.snapshot(window.scene)["objects"]):
         if "mass" in body:
             net = body["net_force"]
-            assert row[-3:] == [
+            assert row[-4:-1] == [
                 figure_text(body["mass"], 9),
                 figure_text(net, 9),
                 figure_text(net["magnitude"], 9),
             ]
+            assert row[-1] == figure_text(body["momentum"], 9)
         else:
-            assert row[-3:] == ["-", "-", "-"]
-    assert rows[0][-2] == "(200, 0) N"
-    assert window.readings_panel.clock.text().endswith("field g: none")
+            assert row[-4:] == ["-", "-", "-", "-"]
+    assert rows[0][-3] == "(200, 0) N"
+    assert "field g: none" in window.readings_panel.clock.text()
 
 
 @pytest.mark.parametrize("build", [falling, pushed, skaters])

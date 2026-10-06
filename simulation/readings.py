@@ -22,6 +22,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
+    IndeterminateError,
     Quantity,
     require,
 )
@@ -30,10 +31,13 @@ from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
+from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
 from engine.tier3_energy import energy as energies
 from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
+from engine.tier4_momentum import momentum as momenta
 from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
+from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -97,7 +101,10 @@ def snapshot(scene):
     carries its telemetry, every quantity the implemented tiers compute about
     it (T1.9): none for a body on a line, which Tier 0 moves. A body with a
     mass also carries its mass, its named forces, its weight in the scene's
-    field and the net force on it now; the scene carries its field."""
+    field, the net force on it now, its energy and its momentum, m v, and its
+    radius if it has one; the scene carries its field, how its bodies collide,
+    the integrator its bodies with a mass are stepped by, whether they pull one
+    another, and the whole system's momentum and energy (system())."""
     objects = []
     for obj in scene.objects():
         reading = scene.reading(obj.id)
@@ -110,7 +117,12 @@ def snapshot(scene):
                 "forces": {name: figure(f) for name, f in scene.forces(obj.id).items()},
                 "weight": None if weight is None else figure(weight),
                 "net_force": figure(scene.net_force(obj.id)),
+                "pulls": {
+                    scene.get_object(other).name: figure(pull)
+                    for other, pull in scene.pulls(obj.id).items()
+                },
                 "energy": energy(scene, obj.id),
+                "momentum": figure(momenta.of(obj.mass, reading.v)),
             }
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
@@ -135,6 +147,9 @@ def snapshot(scene):
         "collision_kind": scene.collision_kind,
         "collisions": collision_rows(scene),
         "total_momentum": _figure_or_none(scene.total_momentum()),
+        "integrator": scene.integrator,
+        "gravitation": scene.gravitation,
+        "system": system(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -423,10 +438,12 @@ def energy(scene, object_id):
         return None
     reading = scene.reading(object_id)
     kinetic, potential, mechanical = _energies(obj.mass, scene.gravity, reading.x, reading.v)
+    if scene.gravitation:  # S5.4: the pairs' energy is the system's, read by system()
+        potential, mechanical = None, None
     return {
         "kinetic": figure(kinetic),
         "potential": None if potential is None else figure(potential),
-        "mechanical": figure(mechanical),
+        "mechanical": None if mechanical is None else figure(mechanical),
     }
 
 
@@ -465,6 +482,8 @@ def energy_history(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         raise ValueError(f"{obj.name} has no mass, and so no energy")
+    if scene.gravitation:
+        raise ValueError("under gravitation energy belongs to the system: read system_history")
     trace = scene.trace(object_id)
     rows = []
     for i, time in enumerate(trace.time):
@@ -583,3 +602,128 @@ def system_energy(scene, nominal=False):
     world = scene.world()
     energy_now = world.nominal_mechanical_energy() if nominal else world.mechanical_energy()
     return figure(energy_now)
+
+
+def _pair_potential(masses, positions):
+    """Every pair's -G m1 m2 / r, summed (T5.3); None for fewer than two bodies."""
+    total = None
+    for i in range(len(positions)):
+        for j in range(i + 1, len(positions)):
+            u = gravitation.potential_energy(masses[i], positions[i], masses[j], positions[j])
+            total = u if total is None else total + u
+    return total
+
+
+def _system_energies(scene, masses, positions, velocities):
+    """Kinetic, potential (None where nothing gives any) and mechanical energy of
+    the bodies with a mass together: their kinetic energy, their potential in the
+    scene's field (zero at the origin), and under gravitation every pair's."""
+    kinetic, potential = None, None
+    for mass, x, v in zip(masses, positions, velocities):
+        k = energies.kinetic(mass, v)
+        kinetic = k if kinetic is None else kinetic + k
+        if scene.gravity is not None:
+            u = energies.potential(mass, scene.gravity, x, Vector(*(0.0 * METRE for _ in x)))
+            potential = u if potential is None else potential + u
+    if scene.gravitation:
+        pairs = _pair_potential(masses, positions)
+        if pairs is not None:
+            potential = pairs if potential is None else potential + pairs
+    return kinetic, potential, kinetic if potential is None else kinetic + potential
+
+
+def _nominal(vector):
+    return Vector(*(part.value * part.dimension for part in vector))
+
+
+def system(scene):
+    """The bodies with a mass as one system now, beside the system at its first
+    record (S5.4): {"bodies", "momentum", "momentum_start", "momentum_kept",
+    "kinetic", "potential", "mechanical", "mechanical_start", "energy_kept",
+    "mechanical_nominal", "mechanical_nominal_start"}, each a figure (potential
+    None where nothing gives any). "mechanical" is None where the ranges are too
+    wide to decide it (explicit Euler's estimate grown past the bodies'
+    distance), and "energy_kept" then None; "mechanical_nominal" is always there:
+    the energy of the run the integrator makes, which shows its drift. A "kept"
+    is whether the quantity now agrees with its start within their ranges; a
+    force, a field or an edit by hand changes either legitimately. None for a
+    scene with no body with a mass. Read, and used by nothing."""
+    bodies = [o for o in scene.objects() if o.mass is not None]
+    if not bodies:
+        return None
+    masses = [o.mass for o in bodies]
+    traces = [scene.trace(o.id) for o in bodies]
+    now_x = [scene.reading(o.id).x for o in bodies]
+    now_v = [scene.reading(o.id).v for o in bodies]
+    start_x = [_recorded(t, "x", METRE, 0) for t in traces]
+    start_v = [_recorded(t, "v", METRE_PER_SECOND, 0) for t in traces]
+    momentum_now = scene.total_momentum()
+    momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
+    found = {
+        "bodies": len(bodies),
+        "momentum": figure(momentum_now),
+        "momentum_start": figure(momentum_start),
+        "momentum_kept": vectors_agree(momentum_now, momentum_start),
+    }
+    decided = {}
+    for when, xs, vs in (("", now_x, now_v), ("_start", start_x, start_v)):
+        try:
+            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+            decided[when] = mechanical
+            if not when:
+                found["kinetic"], found["mechanical"] = figure(kinetic), figure(mechanical)
+                found["potential"] = None if potential is None else figure(potential)
+            else:
+                found["mechanical_start"] = figure(mechanical)
+        except IndeterminateError:  # T0.7: a distance that may be zero within its range
+            if not when:
+                found |= {"kinetic": None, "potential": None, "mechanical": None}
+            else:
+                found["mechanical_start"] = None
+        _, _, nominal = _system_energies(
+            scene, masses, [_nominal(x) for x in xs], [_nominal(v) for v in vs]
+        )
+        found[f"mechanical_nominal{when}"] = figure(nominal)
+    both = "" in decided and "_start" in decided
+    found["energy_kept"] = quantities_agree(decided[""], decided["_start"]) if both else None
+    return found
+
+
+def system_history(scene, nominal=True, most=2000):
+    """The system's energies at its recorded steps, for a graph (S5.4): rows of
+    {"time", "kinetic", "potential", "mechanical"}, at most `most` of them,
+    evenly spread with the first and last kept. With nominal=True, of the
+    recorded nominal values: the run the integrator makes, its drift plain;
+    with nominal=False, with their ranges, a row None where they cannot decide
+    the energy. Read from the scene's own record after the steps."""
+    bodies = [o for o in scene.objects() if o.mass is not None]
+    if not bodies:
+        raise ValueError("a system's energy needs a body with a mass")
+    traces = [scene.trace(o.id) for o in bodies]
+    count = min(len(t.time) for t in traces)
+    if count == 0:
+        return []
+    if count <= most:
+        picked = range(count)
+    else:  # evenly spread, the first and the last kept
+        picked = sorted({round(k * (count - 1) / (most - 1)) for k in range(most)})
+    masses = [o.mass for o in bodies]
+    rows = []
+    for i in picked:
+        xs = [_recorded(t, "x", METRE, i) for t in traces]
+        vs = [_recorded(t, "v", METRE_PER_SECOND, i) for t in traces]
+        if nominal:
+            xs, vs = [_nominal(x) for x in xs], [_nominal(v) for v in vs]
+        try:
+            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+        except IndeterminateError:
+            continue
+        rows.append(
+            {
+                "time": traces[0].time[i],
+                "kinetic": figure(kinetic),
+                "potential": None if potential is None else figure(potential),
+                "mechanical": figure(mechanical),
+            }
+        )
+    return rows

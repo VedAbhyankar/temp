@@ -489,9 +489,19 @@ TIER5_ASSUMPTIONS = (
         "S5.2",
         "Gravitation between bodies is chosen before a run",
         "The bodies with a mass may pull one another by Newton's gravitation, chosen before a "
-        "run; the scene's field and their named forces act beside it.",
-        [f"{_SCENE}.set_gravitation", f"{_SCENE}._law", f"{_SCENE}._acceleration"],
-        [f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy"],
+        "run; the scene's field and their named forces act beside it. Each pull is read as a "
+        "force on the body, and the net force on it includes them.",
+        [
+            f"{_SCENE}.set_gravitation",
+            f"{_SCENE}._law",
+            f"{_SCENE}._acceleration",
+            f"{_SCENE}.pulls",
+            f"{_SCENE}.net_force",
+        ],
+        [
+            f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy",
+            f"{_ORBIT}test_each_pull_is_a_force_on_the_body_and_the_net_force_includes_them",
+        ],
     ),
     Assumption(
         "S5.3",
@@ -517,10 +527,16 @@ TIER5_ASSUMPTIONS = (
         "Where nothing checks each body, the whole system's total momentum and mechanical "
         "energy, kinetic plus the field's and every pair's potential, are read after each step: "
         "diagnostics, never drivers.",
-        ["simulation.readings.system_energy", f"{_SCENE}.total_momentum"],
+        [
+            "simulation.readings.system_energy",
+            "simulation.readings.system",
+            "simulation.readings.system_history",
+            f"{_SCENE}.total_momentum",
+        ],
         [
             f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy",
             f"{_ORBIT}test_explicit_euler_in_orbit_gains_energy_every_turn",
+            f"{_ORBIT}test_the_system_reading_holds_its_momentum_and_energy_beside_their_start",
         ],
     ),
 )

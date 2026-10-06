@@ -776,8 +776,28 @@ class Scene:
         return dict(self._massive(object_id).forces)
 
     def net_force(self, object_id):
-        """Every force on the body now, weight first, added as the particle adds them."""
-        return self._net_force(self._massive(object_id))
+        """Every force on the body now, weight first, added as the particle adds
+        them; under gravitation, the other bodies' pulls with them (S5.2)."""
+        obj = self._massive(object_id)
+        total = self._net_force(obj)
+        for pull in self.pulls(object_id).values():
+            total = total + pull
+        return total
+
+    def pulls(self, object_id):
+        """S5.2: under gravitation, the pull of each other body with a mass on this
+        one, G m1 m2 / r^2 toward it, keyed by the other body's id; taken at the
+        bodies' nominal places, as the World's next step takes them (S5.3). None
+        is pulled in a scene without gravitation: {}."""
+        obj = self._massive(object_id)
+        if not self._gravitation:
+            return {}
+        here = _nominal(obj.particle.x)
+        return {
+            other.id: gravity.force(obj.mass, here, other.mass, _nominal(other.particle.x))
+            for other in self._massive_bodies()
+            if other is not obj
+        }
 
     def _forces_on(self, obj):
         """S2.3: the forces on a body with a mass, in the one order they are
@@ -1421,3 +1441,9 @@ class Scene:
         if twin._world is not None:
             twin._world.law = twin._law()
         return twin
+
+
+def _nominal(vector):
+    """A vector's nominal values, without their ranges: the place the World's
+    run takes a body to be at (S5.3)."""
+    return Vector(*(part.value * part.dimension for part in vector))
