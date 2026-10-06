@@ -1,14 +1,17 @@
-"""Tier 3's thought experiments: energy, and the law that keeps it.
+"""Tier 3's thought experiments: work seen from two frames, speed counted twice, and a law
+that changes with time.
 
-A ball is thrown up while the Earth's pull is switched off, and the pull is
-switched on when the ball is 10 m up: it comes back down faster than it was
-thrown, because a law that changes with time keeps no energy. A ball is thrown
-forward on a train and on the platform by the same push: the push does 100 J on
-the platform ball and 700 J on the train's, and each gains exactly the work done
-on it. Two cars are dropped from the heights that give them 100 and 200 km/h at
-the ground: twice the speed takes four times the height. Each build function
-calls the Scene's public methods and nothing else, written out in full so its
-explainer can show the very same code.
+A ball is thrown up while the Earth's pull is off, and the pull comes on when the ball
+is 10 m up: it passes its starting height on the way down at 17.2 m/s, faster than it
+was thrown, because energy is kept only by a law that stays the same in time. One push
+throws a ball on the platform and one on a moving train: it does 100 J on the first and
+700 J on the second, each ball gains exactly the work done on it, and the train, pushed
+back by the thrower's feet, gives up the 600 J between them. Two cars dropped from the
+heights that give them 100 and 200 km/h at the ground show that twice the speed takes
+four times the height. Each build function calls the Scene's public methods and
+nothing else, written out in full so its explainer can show the very same code.
+
+Derivations: docs/tier_notes/tier3.md, sections 1 to 3.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -54,9 +57,16 @@ def work_seen_from_a_train(scene):
         v=Vector2(decimal("30", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
         mass=decimal("2", KILOGRAM),
     )
-    for ball in (on_the_platform, on_the_train):
-        scene.set_force(ball.id, "hand", push)
-        scene.schedule_force(ball.id, decimal("0.2", SECOND), "hand", None)
+    train = scene.add_body(
+        "Train",
+        x=Vector2(0.0 * METRE, decimal("6", METRE)),
+        v=Vector2(decimal("30", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("40000", KILOGRAM),
+    )
+    scene.set_force(on_the_platform.id, "hand", push)
+    scene.schedule_force(on_the_platform.id, decimal("0.2", SECOND), "hand", None)
+    scene.set_force_pair(on_the_train.id, train.id, "hand", push)
+    scene.schedule_force_pair(on_the_train.id, train.id, decimal("0.2", SECOND), "hand", None)
     scene.stop_at_time(decimal("1", SECOND))
 
 
@@ -84,8 +94,8 @@ TIER3_THOUGHT_PRESETS = [
         "PULL_SWITCHED_ON_MID_FLIGHT",
         "The pull switched on mid-flight",
         "A 1 kg ball thrown up at 10 m/s with the Earth's pull switched off; the pull comes on "
-        "1 s later, 10 m up, and the ball comes back down at 17.2 m/s: 98 J more than it left "
-        "with, created where the law changed with time.",
+        "1 s later, 10 m up, and the ball comes back down past its start at 17.2 m/s: 98.2 J "
+        "more than it left with, made where the law changed with time.",
         pull_switched_on_mid_flight,
         focus="Ball",
         view="plane",
@@ -95,8 +105,9 @@ TIER3_THOUGHT_PRESETS = [
     Preset(
         "WORK_SEEN_FROM_A_TRAIN",
         "Work seen from a train",
-        "One 100 N push for 0.2 s on a 2 kg ball at rest and on one already at 30 m/s: it "
-        "does 100 J on the first and 700 J on the second, and each gains exactly that.",
+        "One 100 N push for 0.2 s on a 2 kg ball at rest and on one riding a train at 30 m/s: "
+        "it does 100 J on the first and 700 J on the second, each gains exactly that, and the "
+        "train the thrower stands on gives up the 600 J between them.",
         work_seen_from_a_train,
         focus="Ball thrown on the train",
         view="plane",
@@ -107,7 +118,7 @@ TIER3_THOUGHT_PRESETS = [
         "CRASH_AS_A_FALL",
         "A crash as a fall",
         "A 1500 kg car dropped 39.29 m in the Earth's real pull hits the ground at 100 km/h; "
-        "to hit at 200 km/h it must fall 157.15 m, four times as far.",
+        "to hit it at 200 km/h it must fall 157.15 m, four times as far.",
         crash_as_a_fall,
         focus="Car at 100 km/h",
         view="plane",

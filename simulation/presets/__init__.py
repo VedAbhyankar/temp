@@ -14,6 +14,7 @@ from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier2_thought import TIER2_THOUGHT_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
+from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
@@ -29,6 +30,7 @@ ALL = (
     + TIER2_PRESETS
     + TIER2_THOUGHT_PRESETS
     + TIER3_PRESETS
+    + TIER3_THOUGHT_PRESETS
     + TIER4_PRESETS
     + TIER5_PRESETS
     + TIER5_SURFACE_PRESETS
