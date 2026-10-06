@@ -156,6 +156,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.10 | 6 | simulation | Torques by name | S6.2 |
 | A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
+| A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
