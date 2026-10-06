@@ -454,11 +454,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="127">        <span class="t-k">for</span> first, second <span class="t-k">in</span> pairs:</span>
 <span class="ln" data-n="128">            total = total + first * second</span>
 <span class="ln" data-n="129">        <span class="t-k">return</span> total</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">work</span><span class="code-where">engine/tier3_energy/energy.py · lines 20–24</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="20" data-last="24"><span class="ln" data-n="20"><span class="t-k">def</span> <span class="t-f">work</span>(force, displacement):</span>
-<span class="ln" data-n="21">    <span class="t-d">"""The work a constant force does over a displacement: F . d, in joules (A3.2)."""</span></span>
-<span class="ln" data-n="22">    checked_vector(force, NEWTON, <span class="t-s">"a force"</span>)</span>
-<span class="ln" data-n="23">    checked_vector(displacement, METRE, <span class="t-s">"a displacement"</span>)</span>
-<span class="ln" data-n="24">    <span class="t-k">return</span> force.dot(displacement)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">work</span><span class="code-where">engine/tier3_energy/energy.py · lines 20–27</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="20" data-last="27"><span class="ln" data-n="20"><span class="t-k">def</span> <span class="t-f">work</span>(force, displacement):</span>
+<span class="ln" data-n="21">    <span class="t-d">"""The work a constant force does over a displacement, in joules (A3.2).</span></span>
+<span class="ln" data-n="22"></span>
+<span class="ln" data-n="23"><span class="t-d">    W = F · d</span></span>
+<span class="ln" data-n="24"><span class="t-d">    """</span></span>
+<span class="ln" data-n="25">    checked_vector(force, NEWTON, <span class="t-s">"a force"</span>)</span>
+<span class="ln" data-n="26">    checked_vector(displacement, METRE, <span class="t-s">"a displacement"</span>)</span>
+<span class="ln" data-n="27">    <span class="t-k">return</span> force.dot(displacement)</span></code></pre></div></figure>
   <p>A probe gliding at 10 m/s along <var>x</var> is pushed across its motion by 2 N for 5 s. It travels 50 m along and 25 m across, 55.9 m in all, and the push does work only through the 25 m along itself:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
@@ -479,10 +482,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>and the kinetic energy gained is</p>
   <p class="formula">½ <var>m</var> (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) · (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) − ½ <var>m</var> <var>v</var><sub>0</sub> · <var>v</var><sub>0</sub> = <var>m</var> <var>a</var> · <var>v</var><sub>0</sub> <var>t</var> + ½ <var>m</var> |<var>a</var>|² <var>t</var>²</p>
   <p>The same expression: the work done on a body is the kinetic energy it gains, exactly. Energy is worked out from a body's state after a step, and nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.5">A3.5</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">kinetic</span><span class="code-where">engine/tier3_energy/energy.py · lines 34–37</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="34" data-last="37"><span class="ln" data-n="34"><span class="t-k">def</span> <span class="t-f">kinetic</span>(mass, velocity):</span>
-<span class="ln" data-n="35">    <span class="t-d">"""1/2 m v . v, in joules (A3.3)."""</span></span>
-<span class="ln" data-n="36">    checked_vector(velocity, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="37">    <span class="t-k">return</span> <span class="t-n">0.5</span> * checked_mass(mass) * velocity.dot(velocity)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">kinetic</span><span class="code-where">engine/tier3_energy/energy.py · lines 40–46</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="40" data-last="46"><span class="ln" data-n="40"><span class="t-k">def</span> <span class="t-f">kinetic</span>(mass, velocity):</span>
+<span class="ln" data-n="41">    <span class="t-d">"""The kinetic energy of a mass moving at `velocity`, in joules (A3.3).</span></span>
+<span class="ln" data-n="42"></span>
+<span class="ln" data-n="43"><span class="t-d">    K = ½ m v · v</span></span>
+<span class="ln" data-n="44"><span class="t-d">    """</span></span>
+<span class="ln" data-n="45">    checked_vector(velocity, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="46">    <span class="t-k">return</span> <span class="t-n">0.5</span> * checked_mass(mass) * velocity.dot(velocity)</span></code></pre></div></figure>
 </section>
 
 <section id="short">
@@ -598,14 +604,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§5</span>Potential energy, and what is kept</h2>
   <p>A uniform field's work depends only on where a body starts and ends: −<var>m</var><var>g</var> · (<var>x</var><sub>end</sub> − <var>x</var><sub>start</sub>). So it can be written as the loss of a potential energy, zero at a reference point chosen for it <a class="aid" href="correctness.html#assumption-A3.4">A3.4</a>:</p>
   <p class="formula"><var>U</var> = −<var>m</var> <var>g</var> · (<var>x</var> − <var>x</var><sub>ref</sub>) = <var>m</var> |<var>g</var>| <var>h</var> for <var>g</var> pointing down, <var>h</var> the height above the reference</p>
-  <figure class="code"><figcaption><span class="code-name">potential</span><span class="code-where">engine/tier3_energy/energy.py · lines 40–47</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="40" data-last="47"><span class="ln" data-n="40"><span class="t-k">def</span> <span class="t-f">potential</span>(mass, field, position, reference):</span>
-<span class="ln" data-n="41">    <span class="t-d">"""A mass's potential energy in a uniform field g: -m g . (x - x_ref), zero at</span></span>
-<span class="ln" data-n="42"><span class="t-d">    the reference point; for g pointing down it is m |g| h, h the height above the</span></span>
-<span class="ln" data-n="43"><span class="t-d">    reference (A3.4)."""</span></span>
-<span class="ln" data-n="44">    checked_vector(field, METRE_PER_SECOND_SQUARED, <span class="t-s">"a field"</span>)</span>
-<span class="ln" data-n="45">    checked_vector(position, METRE, <span class="t-s">"a position"</span>)</span>
-<span class="ln" data-n="46">    checked_vector(reference, METRE, <span class="t-s">"a reference position"</span>)</span>
-<span class="ln" data-n="47">    <span class="t-k">return</span> -(checked_mass(mass) * field.dot(position - reference))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">potential</span><span class="code-where">engine/tier3_energy/energy.py · lines 49–59</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="49" data-last="59"><span class="ln" data-n="49"><span class="t-k">def</span> <span class="t-f">potential</span>(mass, field, position, reference):</span>
+<span class="ln" data-n="50">    <span class="t-d">"""A mass's potential energy in a uniform field, zero at `reference` (A3.4).</span></span>
+<span class="ln" data-n="51"></span>
+<span class="ln" data-n="52"><span class="t-d">        U = -m g · (x - x_ref)</span></span>
+<span class="ln" data-n="53"></span>
+<span class="ln" data-n="54"><span class="t-d">    With g pointing down it is m |g| h, for a height h above the reference.</span></span>
+<span class="ln" data-n="55"><span class="t-d">    """</span></span>
+<span class="ln" data-n="56">    checked_vector(field, METRE_PER_SECOND_SQUARED, <span class="t-s">"a field"</span>)</span>
+<span class="ln" data-n="57">    checked_vector(position, METRE, <span class="t-s">"a position"</span>)</span>
+<span class="ln" data-n="58">    checked_vector(reference, METRE, <span class="t-s">"a reference position"</span>)</span>
+<span class="ln" data-n="59">    <span class="t-k">return</span> -(checked_mass(mass) * field.dot(position - reference))</span></code></pre></div></figure>
   <p>The scene measures it from its origin <a class="aid" href="correctness.html#assumption-A3.8">A3.8</a>. Where the weight alone acts, the work–energy theorem says <var>K</var> gains what <var>U</var> loses, so the mechanical energy <var>E</var> = <var>K</var> + <var>U</var> stays the same in the exact motion. Worked out after each step of the simulation, it checks the step.</p>
 </section>
 

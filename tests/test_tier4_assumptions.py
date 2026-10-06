@@ -1,6 +1,8 @@
-"""Tier 4 - every assumption momentum and collisions bring is stated, enforced
-in code, and checked, by the same checks as the tiers before it, and no id is
-used twice."""
+"""Tier 4: every assumption momentum and collisions bring is stated, enforced in code, and checked.
+
+The registry is held to the code by the checks of the tiers before it, and no id is used
+twice.
+"""
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 

@@ -1,6 +1,10 @@
-"""Newton's second law in closed form, the calculator's: the acceleration a
-net force gives a mass (A2.3), and the weight a uniform field gives it (A2.7).
-The motion that follows is Tier 1's calculator's, on that acceleration."""
+"""Newton's second law in closed form, for the calculator.
+
+It holds the acceleration a net force gives a mass (A2.3) and the weight a uniform field
+gives it (A2.7). Tier 1's calculator works out the motion that follows.
+
+Derivation: docs/tier_notes/tier2.md, "a = F·(1/m), with its range".
+"""
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND_SQUARED,
@@ -12,28 +16,36 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
 
 def acceleration(net_force, mass):
-    """a = F / m: the net force, a vector of newtons, times one over the mass (A2.3)."""
+    """The acceleration a net force, a vector of newtons, gives a mass (A2.3).
+
+    a = F * (1/m)
+    """
     checked_vector(net_force, NEWTON, "a net force")
     return net_force * (1 / checked_mass(mass))
 
 
 def weight(mass, field):
-    """The force a uniform field of strength g, in m/s^2 (N/kg), gives a mass:
-    m g. One mass both feels the field and resists it, so its weight over its
-    mass is g again, whatever the mass (A2.7)."""
+    """The weight a uniform field gives a mass.
+
+        W = m g
+
+    field: g, in m/s^2, which is N/kg
+    One mass both feels the field and resists it, so W / m is g whatever the mass (A2.7).
+    """
     checked_vector(field, METRE_PER_SECOND_SQUARED, "a field")
     return field * checked_mass(mass)
 
 
 def checked_mass(mass):
-    """A2.2: a mass is a number of kilograms, surely positive."""
+    """`mass`, checked to be a surely positive number of kilograms (A2.2)."""
     require(mass, KILOGRAM, "a mass")
-    if mass.lower <= 0.0:
+    if mass.lower <= 0.0:  # A2.2
         raise ValueError(f"a mass is surely positive, not {mass!r}")
     return mass
 
 
 def checked_vector(value, dimension, role):
+    """`value`, checked to be a Vector of `dimension`; `role` names it in a refusal."""
     if not isinstance(value, Vector):
         raise TypeError(f"{role} is a vector in {dimension}, not {value!r}")
     if value.dimension != dimension:
