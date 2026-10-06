@@ -156,3 +156,17 @@ uncertainty.
 | D11b.7 | MacLatchy, Backman and Bogan, *Am. J. Phys.* 61, 1096 (1993): the terminal speeds against the wall's thickness | publisher; found by search with no figure | MAGNET_THROUGH_A_COPPER_TUBE |
 | D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
 | D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
+
+## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
+
+- D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
+- D11d.2: Newton, *Opticks*, Book II, Part I, Observation 6: the six thicknesses, from search summaries.
+- D11d.3: Young's table of undulations (1802): the violet entries, and the DOI, from memory.
+- D11d.4: Arago's report on the 1818 prize, its printing.
+- D11d.5: Descartes's 41°47′ and his index of water; the secondary bow's figure.
+- D11d.6: SCHOTT's N-BK7 data sheet: the Sellmeier coefficients, held from memory and confirmed by reproducing n_d, n_e and ν_d; the catalogue's tolerances.
+- D11d.7: the IAPWS (1997) formulation for water's index; 1.3330 stands as a labelled placeholder.
+- D11d.8: Brewster's table of polarizing angles (1815).
+- D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
+- D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
+- D11d.11: magnesium fluoride's index, for the coating.
