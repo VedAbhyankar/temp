@@ -56,11 +56,14 @@ RUN_IN = re.compile(
     r"(?=[ \t]+\S)",
     re.M,
 )
+# The book sets a term in italics where its prose defines it, often with {{define:...}}; its
+# sheet, docs/book/STYLE.md, holds that use, so its italics are left to its review.
+BOOK = "docs/book/"
 # A definition beside a term in italics: a verb or a gloss after it, a naming word before it.
 DEFINED_AFTER = re.compile(
     r"(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]*(?:,|\(|:|—|–|;)"
     r"|(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]+(?:is|are|was|were|means|asks|holds|counts|when|if)\b"
-    r"|[ \t]+or\b"
+    r"|[ \t]+or\b|\{\{(?:define|index):"
 )
 DEFINED_BEFORE = re.compile(
     r"(?:\b(?:is|are|called|calls|call|named|termed|labelled|labeled|known as|said to|defines)"
@@ -172,7 +175,7 @@ def _emphasis(name, text):
             labels.append(match.span())
             line = text.count("\n", 0, match.start()) + 1
             found.append((name, line, "run-in label", match.group(0).strip()[:80]))
-        for match in ITALIC.finditer(prose):
+        for match in ITALIC.finditer(prose) if not name.startswith(BOOK) else ():
             inner = match.group(1) or match.group(2)
             if any(start <= match.start() < end for start, end in labels):
                 continue  # found as a run-in label

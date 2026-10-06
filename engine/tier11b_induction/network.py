@@ -129,7 +129,7 @@ class CoupledCircuits:
         return total
 
     def step(self, h):
-        """One step of the implicit midpoint rule (A5.6, A11.23):
+        """One step of the implicit midpoint rule (A5.6, A11.23, A11.28):
 
         (L/h + R/2 + S h/4) I1 = EMF(t + h/2) + (L/h - R/2 - S h/4) I0 - S q0,
         q1 = q0 + h (I0 + I1)/2"""

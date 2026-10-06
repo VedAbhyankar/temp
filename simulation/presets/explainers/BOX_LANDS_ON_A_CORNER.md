@@ -8,7 +8,7 @@ The lowest corner sits at (−0.1232, −0.1866) m from the centre, 0.3134 m abo
 
 ### In the scene
 
-A flat scene on the Earth, stepped every 0.2 ms, with e = 0.5. The Floor, a static box 4 m wide with its top at y = 0; the Box, 2 kg, 0.4 m by 0.2 m, its centre at (0, 0.5) m, tilted 30° counterclockwise, at rest. The scene stops at 0.3 s, before the box's other corner strikes.
+A flat scene on the Earth, stepped every 0.2 ms, with e = 0.5. The Floor, a static box 4 m wide with its top at y = 0; the Box, 2 kg, 0.4 m by 0.2 m, its centre at (0, 0.5) m, tilted 30° counterclockwise, at rest. The scene stops at 0.3 s, before the box's other corner strikes. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0342 m/s² to a body's acceleration, 0.35% of its pull, at 2.48 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 

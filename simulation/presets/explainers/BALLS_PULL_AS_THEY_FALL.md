@@ -1,28 +1,28 @@
 ### The question
 
-Two 1-tonne lead balls 1 m apart are dropped 20 m in Earth's field. They pull each other too. By how much does that change their fall?
+Two 1-tonne lead balls 1 m apart are dropped 20 m on the Earth. They pull each other too. By how much does that change their fall?
 
 ### The calculator's answer
 
-Each pulls the other with G m²/d² = 6.674 × 10⁻¹¹ × 10⁶ = 6.674 × 10⁻⁵ N, an acceleration of 6.674 × 10⁻⁸ m/s² toward the other: a hundred-millionth of a millionth of g, nearly. In the 2.02 s of the fall each moves ½ a t² = 1.4 × 10⁻⁷ m, a seventh of a micrometre, toward the other, and arrives moving sideways at 1.35 × 10⁻⁷ m/s. The fall itself is the field's, 20 m in √(40/9.8) = 2.0203 s. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions hold two parts: the World's estimate of its truncation, from a run at half the step (A5.6), and its proven bound on how far the run its inputs' true values make, G's range among them, can be from its own (A5.23 to A5.25). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
+Each pulls the other with G m²/d² = 6.6743 × 10⁻¹¹ × 10⁶ = 6.674 × 10⁻⁵ N, an acceleration of 6.674 × 10⁻⁸ m/s² toward the other: 7 parts in a billion of g. In the 2.02 s of the fall each moves ½ a t² = 1.4 × 10⁻⁷ m, a seventh of a micrometre, toward the other, and arrives moving sideways at 1.35 × 10⁻⁷ m/s. The Earth draws them together more strongly. Its pull on each points to its centre, 6371 km below the origin, and so leans inward by x/R of itself: 0.5 m/6371 km × 9.82 m/s² = 7.71 × 10⁻⁷ m/s², eleven times the balls' own pull. The fall itself is the Earth's, 20 m in 2.0182 s. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions hold two parts: the World's estimate of its truncation, from a run at half the step (A5.6), and its proven bound on how far the run its inputs' true values make, G's range among them, can be from its own (A5.23 to A5.25). What is checked is the system: its total momentum and its mechanical energy, kinetic plus the Earth's potential plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
 
 ### In the scene
 
-A flat scene, x along and y up, in Earth's field, stepped every 0.01 s, under velocity Verlet, with gravitation. The Left ball and the Right ball, 1000 kg each, at rest at (∓0.5, 20) m. The right ball's arrival at y = 0 stops the scene.
+A flat scene, x along and y up, standing on the Earth (`set_planet("earth")`), stepped every 0.01 s, under velocity Verlet, with gravitation. The Left ball and the Right ball, 1000 kg each, at rest at (∓0.5, 20) m. The right ball's arrival at y = 0 stops the scene. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.37% of its pull, at 19.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 
-At t = 1 s, each ball moves sideways at 6.674 × 10⁻⁸ m/s toward the other; its ranges, a few times 10⁻¹⁴ m, resolve the motion easily.
+At t = 1 s, each ball moves sideways at 8.374 × 10⁻⁷ m/s toward the other: 6.674 × 10⁻⁸ m/s from their own pull and 7.71 × 10⁻⁷ m/s from the Earth's lean. Its ranges, a few times 10⁻¹² m, resolve the motion easily.
 
-At t = 2.03 s, the balls reach y = 0, a step after the field's 2.0203 s, each moving at (±1.355 × 10⁻⁷, −19.894) m/s. The system's energy, 392 000 J of potential energy at the start, agrees with its start. The momentum along x is zero, the two sideways pulls equal and opposite.
+At t = 2.02 s, the balls reach y = 0 in the step from 2.01 s to 2.02 s, around the Earth's 2.0182 s, each moving at (±1.692 × 10⁻⁶, −19.837) m/s and 1.709 × 10⁻⁶ m closer to the other than it began. The system's energy, 392 807.70 J of potential energy at the start, reads 392 807.70 ± 0.0095 J and agrees with its start. The momentum along x is zero: the balls' own pulls are equal and opposite, and the Earth's two leans mirror each other about the origin.
 
 ### What it shows
 
-Gravitation between ordinary objects is real and tiny: Cavendish measured G in 1798 by twisting a fibre with exactly this pull between lead balls. The engine keeps it, because its ranges are far smaller than the effect.
+Gravitation between ordinary objects is real and tiny: Cavendish measured G in 1798 by twisting a fibre with exactly this pull between lead balls. The engine keeps it, because its ranges are far smaller than the effect. Beside it the Earth's own convergence is eleven times larger: two balls dropped side by side both fall toward one point, the Earth's centre, and close on each other as they fall.
 
 ### Try
 
-Untick gravitation before running: the balls fall straight down, their sideways velocity exactly zero.
+Untick gravitation before running: the balls still close on each other, by the Earth's lean alone, 1.572 × 10⁻⁶ m by the ground, moving sideways at 1.557 × 10⁻⁶ m/s. The difference, 1.37 × 10⁻⁷ m and 1.35 × 10⁻⁷ m/s, is their own pull. Without gravitation the calculator follows each ball again, and the landing is validated at 2.01823 s.
 
 ### Build it yourself
 
@@ -31,9 +31,7 @@ scene.set_axes(2)
 scene.set_step_size(decimal("0.01", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_gravitation(True)
-scene.set_gravity(
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-)
+scene.set_planet("earth")
 for name, x in (("Left ball", "-0.5"), ("Right ball", "0.5")):
     ball = scene.add_body(
         name,

@@ -8,7 +8,7 @@ No: only differences of potential energy are physical. Measured from the origin,
 
 ### In the scene
 
-A flat scene with Earth's field. The Ball above the origin, 2 kg, starts at (0, 20) m, and the Ball below the origin, 2 kg, at (5, 0) m, both at rest. Two watches ask when the first reaches y = 0 and when the second reaches y = −20 m, and the scene stops at the second. It is stepped every 1 ms.
+A flat scene in a uniform field, (0, −9.8) m/s², typed as an idealisation of the Earth's pull (A2.14). The scene keeps it because its lower ball falls to 20 m below the ground: the Earth's real pull of `set_planet("earth")`, Newton's G M / r², holds for a body outside the sphere (A5.27), and beneath its surface only the mass deeper than the body pulls it (Newton's shell theorem). The Ball above the origin, 2 kg, starts at (0, 20) m, and the Ball below the origin, 2 kg, at (5, 0) m, both at rest. Two watches ask when the first reaches y = 0 and when the second reaches y = −20 m, and the scene stops at the second. It is stepped every 1 ms.
 
 ### Look
 

@@ -8,7 +8,7 @@ The true ball falls 490 m in 10 s. Symplectic Euler's ball moves each step at th
 
 ### In the scene
 
-The ball of "Verlet keeps the ball's energy", dropped from 490 m in Earth's field, stepped every 0.1 s, under symplectic Euler. A watch asks when the ball reaches y = 0. The scene stops at 10 s.
+The ball of "Verlet keeps the ball's energy", dropped from 490 m in a uniform field, (0, −9.8) m/s², stepped every 0.1 s, under symplectic Euler. On the Earth's real pull (`set_planet("earth")`) the ball starts with 4811.54 J and ends 48.21 J low, at 4763.33 ± 96 J: the same mirror image of forward Euler. The uniform field is the limit of that pull near the ground: over the 490 m it leaves out at most g h²/R = 0.37 J of the ball's potential energy (A5.21). A watch asks when the ball reaches y = 0. The scene stops at 10 s.
 
 ### Look
 

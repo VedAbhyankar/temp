@@ -1,0 +1,76 @@
+"""The sandbox's Universe panel: each bendable assumption with its control (A0.43).
+
+The panel lists every assumption a scene may bend, our rule beside this universe's. Typing a
+range into A7.6's field bends it, the scene's own bend; the restitution field then takes
+1.5, which our universe refuses naming A7.6. The bent assumption turns purple in the
+Assumptions panel; a bend chosen before a run is refused mid-run, naming A0.43; and Ours
+gives the rule back.
+
+Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
+"""
+
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+
+from simulation import readings  # noqa: E402
+from viz.widgets import BENT_COLOUR  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+
+@pytest.fixture
+def window(app):
+    from viz.app import SandboxWindow
+
+    sandbox = SandboxWindow()
+    yield sandbox
+    sandbox.pause()
+    sandbox.close()
+
+
+def type_into(field, text):
+    field.setText(text)
+    field.editingFinished.emit()
+
+
+def test_the_universe_panel_bends_restitution_and_the_assumptions_panel_shows_it(window, app):
+    window.load_preset("BALL_BOUNCES_LOWER")
+    panel = window.universe_panel
+    titles = [row[0] for row in panel.rows()]
+    assert any(title.startswith("A7.6") for title in titles)
+    assert any(title.startswith("A1.3") for title in titles)
+    assert window.set_restitution("1.5") is False and "A7.6" in window.last_error
+    type_into(panel.groups["A7.6"]["control"], "-1 to 2")
+    assert window.scene.bends() and panel.groups["A7.6"]["row"]["bent"]
+    assert "e lies within -1 and 2" in panel.groups["A7.6"]["here"].text()
+    assert window.set_restitution("1.5") is not False
+    assert window.scene.restitution.value == 1.5
+    item = window.assumptions_panel._items["A7.6"]
+    assert item.foreground(0).color().name() == BENT_COLOUR
+    [energy] = [row for row in readings.laws(window.scene) if row["law"] == "energy"]
+    assert energy["bent"] == ["A7.6"]
+    window.scene.step()
+    window.refresh()
+    assert not panel.groups["A7.6"]["control"].isEnabled()
+    assert window.unbend("A7.6") is False and "A0.43" in window.last_error
+    window.reset()
+    assert window.set_restitution("1") is not False
+    panel.groups["A7.6"]["restore"].click()
+    assert window.scene.bends() == {}
+    assert item.foreground(0).color().name() != BENT_COLOUR
+
+
+def test_the_metric_is_chosen_from_the_universe_panel_as_from_the_environment(window, app):
+    window.new_scene(2)
+    control = window.universe_panel.groups["A1.3"]["control"]
+    control.activated.emit(control.findData("manhattan"))
+    assert window.scene.metric.name == "manhattan"
+    window.refresh()
+    assert window.environment_panel.metric.currentData() == "manhattan"

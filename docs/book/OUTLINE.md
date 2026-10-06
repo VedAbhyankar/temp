@@ -28,7 +28,7 @@ are cut by the argument and not by the tiers: a tier may give two chapters, two 
 1. Numbers that know their own error. Why a simulation must say how wrong it may be; binary64, rounding,
    ranges, dimensions; the engine's arithmetic (Tier 0's `Quantity`). Opens on a calculation that goes quietly
    wrong.
-2. Falling. Galileo's inclined planes and the odd numbers (his own data, folio 116v); uniform acceleration; the
+2. Falling. Galileo's inclined planes and the odd numbers (his own data, folio 107v; folio 116v is the projection experiment of Chapter 3); uniform acceleration; the
    first integrator and its error, halving dt; the calculator that checks the simulation. Zeno's race as the limit
    the step approaches.
 3. Space. Why a position is a vector; independence of the axes; projectiles; Galileo's ship, the first

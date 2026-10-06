@@ -8,7 +8,7 @@ At rest, each contact carries the weight above it: the floor 3 m g, the first bo
 
 ### In the scene
 
-A flat scene on the Earth, stepped every 1 ms, e = 0. The Floor, a static box 4 m wide, its top at y = 0; Box 1, Box 2 and Box 3 at heights 0.1, 0.3 and 0.5 m, each touching the one below. The scene stops at 0.2 s.
+A flat scene on the Earth, stepped every 1 ms, e = 0. The Floor, a static box 4 m wide, its top at y = 0; Box 1, Box 2 and Box 3 at heights 0.1, 0.3 and 0.5 m, each touching the one below. The scene stops at 0.2 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0339 m/s² to a body's acceleration, 0.34% of its pull, at 0.0314 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 

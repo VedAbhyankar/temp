@@ -8,7 +8,7 @@ The ball falls ½ g t² = 490 m in 10 s, landing at 98 m/s. Its mechanical energ
 
 ### In the scene
 
-A flat scene, x along and y up, in Earth's field (0, −9.8) m/s², stepped every 0.1 s, as in Tier 3's "Euler's energy drift", with the integrator chosen in the toolbar as velocity Verlet (`set_integrator("velocity verlet")`). The Ball, 1 kg, starts at rest at (0, 490) m. The scene stops at 10 s. Under a uniform field the calculator still follows the ball, and every step is checked against it.
+A flat scene, x along and y up, in a uniform field, (0, −9.8) m/s², stepped every 0.1 s, as in Tier 3's "Euler's energy drift", with the integrator chosen in the toolbar as velocity Verlet (`set_integrator("velocity verlet")`). The scene keeps a uniform field because its subject is Verlet's exactness under a constant acceleration. That field is the limit of a planet's pull near its ground: over this 490 m fall it leaves out at most g h²/R = 0.37 J of the ball's potential energy (A5.21). On the Earth's real pull (`set_planet("earth")`, A5.27), which grows by 0.015% on the way down, Verlet is no longer exact, and it still keeps the energy: 4811.53939 J at the start, 4811.53942 ± 0.00017 J at 10 s. The Ball, 1 kg, starts at rest at (0, 490) m. The scene stops at 10 s. Under a uniform field the calculator still follows the ball, and every step is checked against it.
 
 ### Look
 

@@ -4,38 +4,36 @@ A 1 kg ball is thrown straight up at 14.7 m/s. Where does its energy go on the w
 
 ### The calculator's answer
 
-The ball starts with ½ × 1 × 14.7² = 108.045 J of kinetic energy and, at the origin, no potential energy. It stops rising at t = 14.7/9.8 = 1.5 s, at 14.7²/19.6 = 11.025 m. There its kinetic energy is zero and its potential energy is m g h = 1 × 9.8 × 11.025 = 108.045 J: all of it. On the way up the weight does negative work, −108.045 J by the top; on the way down it gives it back. The ball is back at y = 0 at 3 s, at 14.7 m/s, with its 108.045 J of kinetic energy, and the weight's work over the round trip is zero.
+The ball starts with ½ × 1 × 14.7² = 108.045 J of kinetic energy and, on the ground at the origin, no potential energy. The Earth's pull there is 9.82022 m/s², so the ball stops rising at t = 14.7/9.82022 = 1.49691 s, at 14.7²/(2 × 9.82022) = 11.0023 m. There its kinetic energy is zero and its potential energy, m G M (1/R − 1/(R + h)), is 108.045 J: all of it. On the way up the weight does negative work, −108.045 J by the top; on the way down it gives it back. The ball is back at y = 0 at 2.99382 s, at 14.7 m/s, with its 108.045 J of kinetic energy, and the weight's work over the round trip is zero. The calculator keeps the pull at the ground for the whole flight. At the top the real pull is weaker by 2h/R of itself, 3.5 parts in a million, and the calculator carries what that leaves out as a bounded error, 14 µs on the landing's moment (A5.28).
 
 ### In the scene
 
-A flat scene with Earth's field. The Ball has a mass of 1 kg. It starts at (0, 0) m, thrown at (0, 14.7) m/s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second.
+A flat scene standing on the Earth (`set_planet("earth")`): its real pull, G M / r² toward its centre below the origin. The Ball has a mass of 1 kg. It starts at (0, 0) m, thrown at (0, 14.7) m/s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.036 m/s² to a body's acceleration, 0.37% of its pull, at 14.7 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 
-At t = 0.5 s, y = 6.12745 ± 0.0025 m, rising at 9.8 m/s. Kinetic 48.02 J, potential 60.049 ± 0.024 J: 108.069 ± 0.024 J together. The weight has done −60.049 ± 0.024 J of work. It takes energy away while the ball rises against it, at a rate F · v of −96.04 W.
+At t = 0.5 s, y = 6.12493 ± 0.0025 m, rising at 9.78989 m/s. Kinetic 47.921 J, potential 60.148 ± 0.048 J: 108.069 ± 0.048 J together. The weight has done −60.148 ± 0.048 J of work. It takes energy away while the ball rises against it, at a rate F · v of −96.139 W.
 
-At t = 1.5 s, v_y = 0 is noticed, an event. Its window runs from 1.499 s to 1.501 s and holds 1.5 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 11.02499 and 11.03971 m up, which holds 11.025 m. Its kinetic energy is zero to within 2 × 10⁻²⁵ J. Its potential energy is 108.117 ± 0.072 J, which holds the 108.045 J it was thrown with. The weight's power is zero to within 3 × 10⁻¹² W: at the top the weight neither takes energy nor gives it.
+At t = 1.497 s, v_y = 0 is noticed, an event. Its window runs from 1.496 s to 1.497 s and holds the calculator's 1.49691 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 11.00231 and 11.01702 m up, which holds 11.0023 m. Its kinetic energy is 3.5 × 10⁻⁷ J, the ball 0.84 mm/s past its top. Its potential energy is 108.117 ± 0.14 J, which holds the 108.045 J it was thrown with. The weight's power is +0.0083 W: just past the top, the weight has begun to give energy back.
 
-At t = 2.5 s, y = 6.13725 ± 0.012 m, falling at 9.8 m/s. The kinetic energy is 48.02 J again, at the height the ball had at 0.5 s, and the weight now gives energy at 96.04 W.
+At t = 2.5 s, y = 6.07415 ± 0.012 m, falling at 9.85050 m/s, with 48.516 J of kinetic energy. The top came at 1.4969 s, so 2.5 s lies 6 ms past the mirror image of 0.5 s, and the ball is 5 cm lower than it was then. The weight now gives energy at 96.734 W.
 
-At t = 3.001 s, the landing is noticed. The window, 2.999 s to 3.003 s, holds 3 s: validated. The calculator has the ball arriving at 14.7 m/s, its 108.045 J all kinetic. Euler's ball is back at y = 0 one step late, at −7 × 10⁻¹³ ± 0.015 m. The weight's work over the round trip reads 7 × 10⁻¹² ± 0.144 J: zero. The scene stops.
+At t = 2.995 s, the landing is noticed. The window, 2.993 s to 2.996 s, holds 2.99382 s: validated. The calculator has the ball arriving at 14.7 m/s, its 108.045 J all kinetic. Euler's ball is back at y = 0 one step late, at −0.0025 ± 0.015 m. The weight's work over the round trip reads 0.025 ± 0.29 J: zero. The scene stops.
 
 ### What it shows
 
-Kinetic energy turned into potential energy and back, by the weight's work. The weight is conservative: the work it does depends only on where the ball starts and ends, so over a round trip it is zero, and the potential energy keeps account of it. Kinetic plus potential holds 108.045 J within its range at every step.
+Kinetic energy turned into potential energy and back, by the weight's work. The Earth's pull is conservative: the work it does depends only on where the ball starts and ends, so over a round trip it is zero, and the potential energy keeps account of it. Kinetic plus potential holds 108.045 J within its range at every step.
 
 ### Try
 
-Throw it twice as fast, at 29.4 m/s: four times the energy, 432.18 J, carries it four times as high. It tops out 44.1 m up at 3 s and is back at 6 s, falling at 29.4 m/s.
+Throw it twice as fast, at 29.4 m/s: four times the energy, 432.18 J, carries it four times as high. It tops out 44.0092 m up at 2.99382 s and is back at 5.98764 s, falling at 29.4 m/s.
 
 ### Build it yourself
 
 ```python
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
-scene.set_gravity(
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-)
+scene.set_planet("earth")
 ball = scene.add_body(
     "Ball",
     x=Vector2(0.0 * METRE, 0.0 * METRE),

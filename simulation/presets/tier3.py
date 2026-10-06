@@ -18,15 +18,14 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation.datasets.galileo import GALILEO
 from simulation.presets.preset import Preset
 
 
 def drop_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("20", METRE)),
@@ -68,9 +67,7 @@ def block_work(scene):
 def thrown_up_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -84,9 +81,7 @@ def thrown_up_energy(scene):
 def launch_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     ball = scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -100,9 +95,7 @@ def launch_energy(scene):
 def same_speed_any_direction(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, angle in (("Thrown down", "-30"), ("Thrown level", "0"), ("Thrown up", "30")):
         ball = scene.add_body(
             name,
@@ -117,9 +110,7 @@ def same_speed_any_direction(scene):
 def work_by_weight(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along in (("Dropped ball", "0"), ("Thrown ball", "10")):
         ball = scene.add_body(
             name,
@@ -165,9 +156,7 @@ def car_power(scene):
 def rocket_work(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     rocket = scene.add_body(
         "Rocket",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -255,9 +244,7 @@ def zero_of_potential(scene):
 def heavy_and_light_energy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along, mass in (("2 kg ball", "0", "2"), ("10 kg ball", "2", "10")):
         ball = scene.add_body(
             name,
@@ -272,13 +259,7 @@ def heavy_and_light_energy(scene):
 def kicks_in_space(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            decimal("-9.8", METRE_PER_SECOND_SQUARED),
-            0.0 * METRE_PER_SECOND_SQUARED,
-        )
-    )
+    scene.set_planet("earth")
     for name, up, turn in (
         ("Low kick", "30", "0"),
         ("Kick turned 30 degrees", "45", "30"),
@@ -301,13 +282,7 @@ def kicks_in_space(scene):
 def drone_climb(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            decimal("-9.8", METRE_PER_SECOND_SQUARED),
-            0.0 * METRE_PER_SECOND_SQUARED,
-        )
-    )
+    scene.set_planet("earth")
     drone = scene.add_body(
         "Drone",
         x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
@@ -324,17 +299,32 @@ def drone_climb(scene):
     scene.stop_when(scene.watch_position(drone.id, 0.0 * METRE, axis=1))
 
 
+
+def _projection_evidence(scene):
+    """Folio 116v: a ball let roll from a height h leaves the shelf at a speed, and runs a
+    distance in proportion to it. Energy kept, 1/2 m v^2 = m g h (the rolling's share a
+    constant factor), gives v and the distance as h^(1/2); a speed in proportion to the
+    height fallen, the rule Galileo first held (Two New Sciences, pp. 167-168), as h^1."""
+    power = GALILEO["Folio 116v, the power of the height"]
+    return [
+        ("Energy kept, v^2 = 2 g h: d as h^(1/2)", decimal("0.5", DIMENSIONLESS), power),
+        ("Speed in proportion to height: d as h^1", decimal("1", DIMENSIONLESS), power),
+    ]
+
+
 TIER3_PRESETS = [
     Preset(
         "DROP_ENERGY",
         "Energy of a dropped ball",
-        "The spec's first Tier 3 scenario: 2 kg dropped from 20 m keeps its 392 J, kinetic plus "
-        "potential, at every step, and lands with 392 J of kinetic energy, m g h.",
+        "The spec's first Tier 3 scenario: 2 kg dropped from 20 m on the Earth keeps its "
+        "392.81 J, kinetic plus potential, at every step, and lands with all of it as kinetic "
+        "energy.",
         drop_energy,
         focus="Ball",
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=3,
+        evidence=_projection_evidence,
     ),
     Preset(
         "EULER_ENERGY_DRIFT",
@@ -362,8 +352,8 @@ TIER3_PRESETS = [
     Preset(
         "THROWN_UP_ENERGY",
         "Energy of a ball thrown up",
-        "1 kg thrown up at 14.7 m/s: its 108.045 J is all potential at the top, 11.025 m up at "
-        "1.5 s, and all kinetic again when it is back at 3 s.",
+        "1 kg thrown up at 14.7 m/s on the Earth: its 108.045 J is all potential at the top, "
+        "11.002 m up at 1.497 s, and all kinetic again when it is back at 2.994 s.",
         thrown_up_energy,
         focus="Ball",
         view="plane",
@@ -385,7 +375,7 @@ TIER3_PRESETS = [
         "SAME_SPEED_ANY_DIRECTION",
         "One speed, any direction",
         "From a 30 m cliff at 15 m/s, thrown down, level and up at 30 degrees: all three land "
-        "at 28.513 m/s, at 1.825, 2.474 and 3.355 s.",
+        "at 28.534 m/s, at 1.823, 2.472 and 3.351 s.",
         same_speed_any_direction,
         focus="Thrown up",
         view="plane",
@@ -395,8 +385,8 @@ TIER3_PRESETS = [
     Preset(
         "WORK_BY_WEIGHT",
         "The weight's work, by two paths",
-        "2 kg dropped and 2 kg thrown level at 10 m/s, both from 20 m: the weight does 392 J, "
-        "m g h, on each.",
+        "2 kg dropped and 2 kg thrown level at 10 m/s, both from 20 m: the weight does "
+        "392.81 J, the potential energy lost, on each.",
         work_by_weight,
         focus="Thrown ball",
         view="plane",
@@ -428,8 +418,8 @@ TIER3_PRESETS = [
     Preset(
         "ROCKET_WORK",
         "The work on a rocket",
-        "50 N of thrust on 2 kg for 2 s: the thrust does 1520 J, the weight takes 595.84 J "
-        "back on the way up and returns it on the way down, and it lands with 1520 J.",
+        "50 N of thrust on 2 kg for 2 s: the thrust does 1517.98 J, the weight takes 596.27 J "
+        "back on the way up and returns it on the way down, and it lands with 1517.98 J.",
         rocket_work,
         focus="Rocket",
         view="plane",
@@ -483,8 +473,8 @@ TIER3_PRESETS = [
     Preset(
         "HEAVY_AND_LIGHT_ENERGY",
         "Heavy and light, one speed",
-        "2 kg and 10 kg dropped from 20 m: the weight does 392 J on one and 1960 J on the other, "
-        "and both land at 19.799 m/s.",
+        "2 kg and 10 kg dropped from 20 m: the weight does 392.81 J on one and 1964.04 J on the "
+        "other, and both land at 19.819 m/s.",
         heavy_and_light_energy,
         focus="10 kg ball",
         view="plane",
@@ -505,8 +495,8 @@ TIER3_PRESETS = [
     Preset(
         "DRONE_CLIMB",
         "A drone's slanted thrust",
-        "Thrust (3, 14.8, 4) N on 1 kg for 2 s: 198 J of work along all three axes against the "
-        "weight's -98 J; it lands with all 198 J as kinetic energy.",
+        "Thrust (3, 14.8, 4) N on 1 kg for 2 s: 197.40 J of work along all three axes against "
+        "the weight's -97.81 J; it lands with all 197.40 J as kinetic energy.",
         drone_climb,
         focus="Drone",
         view="solid",

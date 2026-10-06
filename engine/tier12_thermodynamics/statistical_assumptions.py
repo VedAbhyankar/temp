@@ -1,0 +1,231 @@
+"""The assumptions of Tier 12's statistical mechanics beyond the gas of discs: proven
+exponentials, the statistics of correlated runs, lattices of spins and their exact results,
+and the models that follow. Each states where it is enforced and where it is checked, in
+Tier 0's form. Their ids run from A12.61, leaving A12.1 to A12.60 to the gas's registry
+(engine/tier12_thermodynamics/assumptions.py)."""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier12_thermodynamics"
+_EXP = f"{_PKG}.exponential"
+_MC = f"{_PKG}.montecarlo"
+_ISING = f"{_PKG}.ising"
+_EXACT = f"{_PKG}.ising_exact"
+_TESTS = "tests/test_tier12_ising.py::"
+_CYCLES = f"{_PKG}.cycles"
+_PISTON = f"{_PKG}.piston"
+_CYCLE_TESTS = "tests/test_tier12_cycles.py::"
+_COUNTING = f"{_PKG}.counting"
+_COUNTING_TESTS = "tests/test_tier12_counting.py::"
+_VDW = f"{_PKG}.van_der_waals"
+_VAPOUR_TESTS = "tests/test_tier12_fluids.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A12.61",
+        "Exponentials and logarithms with proven ranges",
+        "e^x is summed from its series after x is reduced to k ln 2 + t with |t| at most 0.35, "
+        "and ln x from the series of 2 atanh((m - 1)/(m + 1)) after x is reduced to m 2^e with "
+        "m within a factor sqrt 2 of 1; in each the terms left out sum to at most twice the "
+        "first of them, which widens the range. Both rise with their argument, so the range of "
+        "a range is the span of the two ends' ranges. The arithmetic-geometric mean lies "
+        "between every step's pair.",
+        [
+            f"{_EXP}.exp",
+            f"{_EXP}.log",
+            f"{_EXP}._exp_at",
+            f"{_EXP}._log_at",
+            f"{_EXP}.log_of_whole",
+            f"{_EXP}.mean_of_means",
+        ],
+        [
+            f"{_TESTS}test_exponentials_and_logarithms_hold_the_exact_values",
+            f"{_TESTS}test_the_elliptic_integral_and_the_mean_of_means_hold_the_exact_values",
+        ],
+    ),
+    Assumption(
+        "A12.62",
+        "A Monte Carlo average is a statistic",
+        "The samples of a Markov chain are correlated. A mean's standard error is "
+        "sqrt(2 tau var / n), tau the integrated autocorrelation time summed to the first lag "
+        "at least six times tau (Sokal's window); a function of several means, such as a "
+        "susceptibility or Binder's cumulant, takes its error from the jackknife over blocks. "
+        "Each is an estimate of a spread, and a verdict reads it in standard deviations "
+        "(A0.40). Every sum is correctly rounded.",
+        [f"{_MC}.integrated_time", f"{_MC}.estimate", f"{_MC}.jackknife"],
+        [f"{_TESTS}test_a_correlated_series_gives_back_its_own_standard_error"],
+    ),
+    Assumption(
+        "A12.63",
+        "The Ising lattice",
+        "Spins of +1 and -1 sit on a hypercubic lattice of 2 or more sites a side in 1 to 4 "
+        "axes, closed on itself, each coupled to its 2d nearest neighbours: "
+        "E = -J sum s_i s_j - mu B sum s_i. Temperature and field are reduced, t = kT/J above "
+        "zero and h = mu B/J, so the lattice has no units of its own; its energy and "
+        "magnetization are whole numbers changed exactly at each flip.",
+        [
+            f"{_ISING}.SpinLattice",
+            f"{_ISING}.neighbour_table",
+            f"{_ISING}.metropolis_sweep",
+            f"{_ISING}.wolff_step",
+            f"{_EXACT}._reduced",
+        ],
+        [
+            f"{_TESTS}test_a_lattice_keeps_its_energy_and_magnetization_exact_through_every_flip",
+            f"{_TESTS}test_a_lattice_refuses_a_temperature_at_or_below_zero",
+        ],
+    ),
+    Assumption(
+        "A12.64",
+        "Sampling at a temperature",
+        "A sweep offers as many flips as there are sites, each at a site drawn at random and "
+        "accepted with probability min(1, e^(-dE/kT)) (Metropolis), which keeps detailed "
+        "balance with Boltzmann's weights; or grows and turns Wolff's clusters, each aligned "
+        "neighbour joining with probability 1 - e^(-2J/kT), in zero field alone; a sweep of "
+        "clusters is a number fixed for the stretch from 50 trial clusters, so no sweep ends at "
+        "a moment the state chooses. Every random number is read from a stream the "
+        "caller gives. The acceptance is binary64's exponential, within a few parts in 10^16, "
+        "so the chain samples a temperature within 1e-15 of its own share of t.",
+        [
+            f"{_ISING}.acceptance",
+            f"{_ISING}.metropolis_sweep",
+            f"{_ISING}.wolff_step",
+            f"{_ISING}.wolff_sweep",
+            f"{_ISING}.clusters_per_sweep",
+            f"{_ISING}.sweep",
+        ],
+        [
+            f"{_TESTS}test_metropolis_on_a_4x4_torus_agrees_with_every_state_counted",
+            f"{_TESTS}test_wolff_and_metropolis_sample_the_same_lattice_alike",
+        ],
+    ),
+    Assumption(
+        "A12.65",
+        "The exact results a run is set against",
+        "A lattice of up to 24 spins has every state counted. Kaufman's partition function of "
+        "the square torus, Onsager's critical temperature and energy, Yang's magnetization and "
+        "the ring's transfer matrix are summed with proven ranges, their derivatives taken by "
+        "dual numbers. Weiss's mean-field magnetization is bracketed between two points where "
+        "m - tanh((2d m + h)/t) is proven of opposite signs, which holds a root by continuity.",
+        [
+            f"{_EXACT}.density_of_states",
+            f"{_EXACT}.mean_field_magnetization",
+        ],
+        [
+            f"{_TESTS}test_kaufmans_torus_equals_every_state_counted",
+            f"{_TESTS}test_onsager_and_yang_hold_their_exact_values",
+            f"{_TESTS}test_the_ring_and_the_mean_field_hold_their_exact_values",
+        ],
+    ),
+    Assumption(
+        "A12.71",
+        "Quasi-static processes of an ideal gas",
+        "A leg passes through equilibrium states of an ideal gas: P V = N k T and U = (f/2) N k T, "
+        "f the quadratic terms of a molecule, 1 or more. Its work is the integral of P dV, its "
+        "heat follows from the first law, dQ = dU + P dV, and its entropy change is the integral "
+        "of dQ/T. Every temperature is absolute and lies above zero. Logarithms and powers carry "
+        "proven ranges (A12.61).",
+        [
+            f"{_CYCLES}._checked",
+            f"{_CYCLES}.isothermal",
+            f"{_CYCLES}.adiabatic",
+            f"{_CYCLES}.isochoric",
+            f"{_CYCLES}.isobaric",
+        ],
+        [
+            f"{_CYCLE_TESTS}test_every_cycle_closes_and_its_efficiency_equals_its_closed_form",
+            f"{_CYCLE_TESTS}test_the_area_inside_each_cycle_is_its_net_work",
+        ],
+    ),
+    Assumption(
+        "A12.72",
+        "A cycle and its efficiency",
+        "A cycle's legs end where they began, within the ranges of its temperature and size. "
+        "The heat taken in is the sum of the legs' positive heats; a leg whose heat may have "
+        "either sign is refused. Heat lent to a regenerator and taken back within the turn is "
+        "counted neither in nor out. The efficiency is the net work over the heat taken in. "
+        "Otto's heating at the smallest volume must heat: a compression that alone passes T_3 "
+        "is refused.",
+        [f"{_CYCLES}.Cycle.__init__", f"{_CYCLES}.Cycle.heat_in", f"{_CYCLES}.Cycle.heat_out",
+         f"{_CYCLES}.Cycle.efficiency", f"{_CYCLES}.otto", f"{_CYCLES}.stirling"],  # fmt: skip
+        [
+            f"{_CYCLE_TESTS}test_every_cycle_closes_and_its_efficiency_equals_its_closed_form",
+            f"{_CYCLE_TESTS}test_a_cycle_that_does_not_close_or_a_heating_that_cools_is_refused",
+        ],
+    ),
+    Assumption(
+        "A12.73",
+        "Molecules, a moving piston and a bath",
+        "A molecule rebounds from the piston as from a mirror moving at the piston's steady "
+        "speed, v' = 2u - v, and gives it the impulse m (v - v'). At the end wall it rebounds, "
+        "or, if the wall is a bath, leaves with a velocity drawn at the bath's temperature "
+        "(A12.17). Each rebound's change of kinetic energy is booked as work or heat, so "
+        "dU = Q - W rebound by rebound; in binary64 the books balance within a stated bound of "
+        "four units of rounding on each energy booked. The piston never reaches the end wall.",
+        [f"{_PISTON}.PistonGas.advance", f"{_PISTON}.PistonGas._molecule",
+         f"{_PISTON}.PistonGas.books"],  # fmt: skip
+        [f"{_CYCLE_TESTS}test_the_piston_gas_keeps_the_first_law_rebound_by_rebound"],
+    ),
+    Assumption(
+        "A12.74",
+        "A gas of one axis is ideal; across it, molecules that never meet",
+        "Along one axis two equal point molecules that meet exchange velocities, so the gas "
+        "with collisions is the gas without, labels aside: the ideal gas with f = 1 and "
+        "gamma = 3. In 2 or 3 axes the molecules carry motion across the axis that only the "
+        "bath changes: a gas whose molecules never meet, a bent universe.",
+        [f"{_PISTON}.PistonGas.__init__"],
+        [
+            f"{_CYCLE_TESTS}test_a_slow_stroke_keeps_t_l_squared_in_one_axis",
+            f"{_CYCLE_TESTS}test_molecules_that_never_meet_are_heated_along_the_axis_alone",
+        ],
+    ),
+    Assumption(
+        "A12.77",
+        "Counted systems visit every arrangement equally often",
+        "Two Einstein solids hold whole quanta, Omega(N, q) = C(q + N - 1, q) ways each. A hop "
+        "takes a quantum from an oscillator chosen at random to another chosen at random; a hop "
+        "and its reverse are offered with the same chance, so in a long run every arrangement "
+        "of the pair is visited equally often, and a macrostate as often as its share of the "
+        "arrangements. Ehrenfest's urns are the same rule for balls: each tick one ball chosen "
+        "at random changes urn. Every count is a whole number held exactly.",
+        [f"{_COUNTING}.einstein_multiplicity", f"{_COUNTING}.pair_table",
+         f"{_COUNTING}.EinsteinPair.__init__", f"{_COUNTING}.Urns.__init__"],  # fmt: skip
+        [
+            f"{_COUNTING_TESTS}test_the_counts_are_exact_and_the_pair_peaks_where_omega_does",
+            f"{_COUNTING_TESTS}test_a_long_run_visits_each_macrostate_as_often_as_its_share",
+        ],
+    ),
+    Assumption(
+        "A12.78",
+        "Kac's ring is deterministic and reversible",
+        "Every ball moves one site a tick, and a ball that crosses a marked edge changes colour. "
+        "Turned round, every ball retraces its ticks, each colour changing back at the same "
+        "edges, so the ring returns to any earlier state exactly. With m marks every ball "
+        "crosses each once in N ticks: the ring returns to its start after N ticks if m is "
+        "even, 2N if odd.",
+        [f"{_COUNTING}.KacRing.__init__", f"{_COUNTING}.KacRing.reverse"],
+        [f"{_COUNTING_TESTS}test_kacs_ring_returns_after_its_period_and_retraces_when_reversed"],
+    ),
+    Assumption(
+        "A12.80",
+        "Van der Waals's fluid",
+        "Molecules of a fixed volume b that attract one another weakly obey "
+        "(P + a N^2/V^2)(V - N b) = N k T; in reduced units p = 8t/(3v - 1) - 3/v^2, the same "
+        "for every substance, with v above 1/3, where the molecules fill the volume. The "
+        "attraction is a mean field: each molecule feels the average of the others.",
+        [f"{_VDW}.pressure"],
+        [f"{_VAPOUR_TESTS}test_van_der_waals_holds_its_critical_point_and_corresponding_states"],
+    ),
+    Assumption(
+        "A12.81",
+        "Maxwell's equal areas, by bisection on proven brackets",
+        "Below t = 1 the loop between the spinodal points, where dp/dv > 0, is unstable; the "
+        "fluid there is liquid and vapour at the pressure that makes the areas above and below "
+        "the level line equal, which gives the two phases the same free energy. Each root is "
+        "found by bisection between two points where its function is shown of opposite signs, "
+        "narrowed to a share 1e-13 of its value; a bracket with no change of sign is refused. "
+        "Inside the region the shares follow the lever rule.",
+        [f"{_VDW}._bisect", f"{_VDW}.spinodal", f"{_VDW}.coexistence"],
+        [f"{_VAPOUR_TESTS}test_maxwells_line_has_equal_areas_and_the_tables_vapour_pressure"],
+    ),
+)

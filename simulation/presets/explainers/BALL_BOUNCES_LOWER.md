@@ -8,7 +8,7 @@ The ball meets the floor at u = √(2gh) and leaves at e u. Rising, it turns kin
 
 ### In the scene
 
-As in [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 0.5, stopped at 1.2 s, before the bounces shrink below a millimetre.
+As in [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 0.5, stopped at 1.2 s, before the bounces shrink below a millimetre. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0345 m/s² to a body's acceleration, 0.35% of its pull, at 4.43 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 

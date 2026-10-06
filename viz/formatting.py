@@ -26,8 +26,8 @@ def is_vector(figure):
     return figure is not None and "components" in figure
 
 
-def _value_text(part, digits):
-    if part["radius"] == 0.0:
+def _value_text(part, digits, ranges=True):
+    if part["radius"] == 0.0 or not ranges:
         return number(part["value"], digits)
     return f"{number(part['value'], digits)} ± {number(part['radius'], 2)}"
 
@@ -36,13 +36,23 @@ NAMED_UNITS = {
     "kg m/s^2": "N",  # the newton (Tier 2)
     "kg m^2/s^2": "J",  # the joule, a newton metre (Tier 3)
     "kg m^2/s^3": "W",  # the watt, a joule per second (Tier 3)
+    "s A": "C",  # the coulomb, an ampere second (Tier 11a)
+    "kg m^2/s^3 A": "V",  # the volt, a joule per coulomb
+    "kg m/s^3 A": "V/m",  # the volt per metre, a newton per coulomb: E
+    "kg/s^2 A": "T",  # the tesla, a newton per coulomb per metre per second: B
+    "kg m/s^2 A": "T m",  # the tesla metre: the vector potential A
+    "kg m^2/s^2 A": "Wb",  # the weber, a tesla square metre
+    "kg m^2/s^2 A^2": "H",  # the henry, a weber per ampere
+    "s^4 A^2/kg m^2": "F",  # the farad, a coulomb per volt
+    "kg m^2/s^3 A^2": "Ω",  # the ohm, a volt per ampere
 }  # the units the sandbox writes by their names
 
 
 def unit_symbol(unit):
     """A unit as the sandbox writes it: the simulation's own text, except the
     units the simulation reads out as what they are, kg m/s^2 (A2.2), kg m^2/s^2
-    and kg m^2/s^3 (A3.7), which the sandbox writes by their names: N, J and W."""
+    and kg m^2/s^3 (A3.7), which the sandbox writes by their names: N, J and W; and
+    Tier 11a's electrical units: C, V, V/m, T, T m, Wb, H, F and Ω."""
     return NAMED_UNITS.get(unit, unit)
 
 
@@ -50,19 +60,19 @@ def _unit_text(figure):
     return "" if figure["unit"] == "1" else f" {unit_symbol(figure['unit'])}"
 
 
-def figure_text(figure, digits=6, unit=None):
+def figure_text(figure, digits=6, unit=None, ranges=True):
     """'2.021 ± 0.001 s': a figure's value, its error range, its unit. A
     vector's: '(40.8 ± 1e-12, 0 ± 3e-13) m', each component with its range.
     `unit` names the unit where its dimension alone would name it wrongly: a
     torque is kg m^2/s^2 as a joule is, and is written "N m"; an angular
-    velocity, "rad/s"."""
+    velocity, "rad/s". With `ranges` False, the values alone: '(40.8, 0) m'."""
     if figure is None:
         return "-"
     named = _unit_text(figure) if unit is None else f" {unit}"
     if is_vector(figure):
-        parts = ", ".join(_value_text(part, digits) for part in figure["components"])
+        parts = ", ".join(_value_text(part, digits, ranges) for part in figure["components"])
         return f"({parts}){named}"
-    return f"{_value_text(figure, digits)}{named}"
+    return f"{_value_text(figure, digits, ranges)}{named}"
 
 
 def _range_of(part, digits):
@@ -90,6 +100,11 @@ def component_names(stem, axes):
     if stem == "x":
         return list(AXIS_NAMES[:axes])
     return [f"{stem}_{name}" for name in AXIS_NAMES[:axes]]
+
+
+def values_of(figure):
+    """A vector figure's component values, as a tuple of numbers."""
+    return tuple(part["value"] for part in figure["components"])
 
 
 def component_figure(figure, axis):

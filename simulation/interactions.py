@@ -152,12 +152,15 @@ def _pulls(scene):
 
 
 def _collisions(scene):
-    """A collision's impulses at this moment, m (v' - v) each (A4.10)."""
-    return [
-        _pair("collision", c.object_ids, c.kind, *c.impulses)
-        for c in scene.collisions()
-        if c.time is scene.time
-    ]
+    """A collision's impulses at this moment, m (v' - v) each (A4.10), with its reaction λ
+    where a bend of A4.3 sets one."""
+    found = []
+    for c in scene.collisions():
+        if c.time is scene.time:
+            found.append(_pair("collision", c.object_ids, c.kind, *c.impulses))
+            if scene.universe.is_bent("A4.3"):  # A4.3 bent: the first's impulse is λ to 1
+                found[-1]["reaction"] = c.reaction
+    return found
 
 
 def _contacts(scene):
@@ -185,11 +188,14 @@ def check(scene):
                     "(A2.19)"
                 )
             continue
-        if not pairs.balanced(pair["on_first"], pair["on_second"]):
+        reaction = pair.get("reaction")  # A4.3 as the universe has it: λ, or a pair
+        on_second = pair["on_second"] if reaction is None else pair["on_second"] * reaction
+        if not pairs.balanced(pair["on_first"], on_second):
             first, second = (scene.get_object(i).name for i in pair["ids"])
-            left = pairs.imbalance(pair["on_first"], pair["on_second"])
+            left = pairs.imbalance(pair["on_first"], on_second)
+            scaled = "" if reaction is None else f" times the reaction {reaction.value:g}"
             raise PairError(  # A2.18: equal and opposite, at one instant
                 f"the {pair['kind']} {pair['name']!r} between {first} and {second} is no pair: "
-                f"{pair['on_first']} on {first} and {pair['on_second']} on {second} sum to "
-                f"{left}, which is not zero within its ranges (A2.18)"
+                f"{pair['on_first']} on {first} and {pair['on_second']} on {second}{scaled} "
+                f"sum to {left}, which is not zero within its ranges (A2.18)"
             )

@@ -8,7 +8,7 @@ In the exact motion, y = 490 − 4.9t² and v = −9.8t, and ½ m v² + m g y = 
 
 ### In the scene
 
-A flat scene with Earth's field. The Ball has a mass of 1 kg. It starts at (0, 490) m and at rest. It is stepped every 0.1 s, and the scene stops at t = 10 s. Its Compare runs it at 0.1 s and at 1 ms.
+A flat scene in a uniform field, (0, −9.8) m/s², typed as an idealisation of the Earth's pull (A2.14). The scene keeps it because its subject is forward Euler's drift, which Tier 3's notes and its guide page derive exactly for a constant g. On the Earth's real pull (`set_planet("earth")`, A5.27) the same drop starts with 4811.54 J, the pull 490 m up being 9.81871 m/s², and gains 48.2035 J by 10 s: ½ m g² t dt with that pull, to 3 parts in a million. Its range there, ± 97 J, still holds the start. The uniform field is the limit of that pull near the ground: over the 490 m it leaves out at most g h²/R = 0.37 J of the ball's potential energy (A5.21). The Ball has a mass of 1 kg. It starts at (0, 490) m and at rest. It is stepped every 0.1 s, and the scene stops at t = 10 s. Its Compare runs it at 0.1 s and at 1 ms.
 
 ### Look
 

@@ -1,0 +1,337 @@
+"""Tier 9's presets: springs, damping, resonance, chains, and a push that takes time.
+
+The spec's acceptance scenarios: a block bounces on a spring in the Earth's pull; three
+copies damped below, at and above the critical damping; a drive at resonance and one
+beside it; chains of masses whose pulses approach the continuum's speed. Then a push that
+takes time: a slinky let go at its top, and a steel bar pushed at one end. Each build
+function calls the Scene's public methods and nothing else, so its explainer can show the
+very same code.
+"""
+
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
+from simulation.presets.preset import Preset
+
+
+def spring_and_mass(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("symplectic euler")
+    scene.set_planet("earth")
+    block = scene.add_body(
+        "Block",
+        x=Vector2(0.0 * METRE, decimal("-0.1982022", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_spring(
+        "Spring",
+        block.id,
+        decimal("100", STIFFNESS),
+        anchor=Vector2(0.0 * METRE, decimal("1", METRE)),
+        rest_length=decimal("1", METRE),
+    )
+    scene.watch_velocity(block.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_at_time(decimal("0.7", SECOND))
+
+
+def damped_three_ways(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    for name, top, damping in (
+        ("Under", "1", "4"),
+        ("Critical", "-1", "20"),
+        ("Over", "-3", "50"),
+    ):
+        anchor = Vector2(0.0 * METRE, decimal(top, METRE))
+        block = scene.add_body(
+            name,
+            x=anchor + Vector2(0.0 * METRE, decimal("-1.1982022", METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+        )
+        scene.add_spring(
+            f"{name} spring",
+            block.id,
+            decimal("100", STIFFNESS),
+            anchor=anchor,
+            rest_length=decimal("1", METRE),
+        )
+        scene.add_dashpot(f"{name} dashpot", block.id, decimal(damping, DAMPING), anchor=anchor)
+    scene.stop_at_time(decimal("1.5", SECOND))
+
+
+def resonance(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    for name, height, drive in (("At 10 rad/s", "0.5", "10"), ("At 8 rad/s", "-0.5", "8")):
+        block = scene.add_body(
+            name,
+            x=Vector2(0.0 * METRE, decimal(height, METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+        )
+        scene.add_spring(
+            f"{name} spring",
+            block.id,
+            decimal("100", STIFFNESS),
+            anchor=Vector2(decimal("-1", METRE), decimal(height, METRE)),
+            rest_length=decimal("1", METRE),
+        )
+        scene.set_driving_force(
+            block.id,
+            "Drive",
+            Vector2(decimal("1", NEWTON), 0.0 * NEWTON),
+            decimal(drive, PER_SECOND),
+        )
+    scene.stop_at_time(decimal("1.6", SECOND))
+
+
+def chain_wave_speed(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.004", SECOND))
+    scene.set_integrator("velocity verlet")
+    for name, count, height, spacing in (
+        ("Ten", 10, "0.5", decimal("5", METRE) * (1.0 / 9)),
+        ("Twenty-five", 25, "-0.5", decimal("5", METRE) * (1.0 / 24)),
+    ):
+        ids = scene.add_chain(
+            name,
+            count,
+            Vector2(0.0 * METRE, decimal(height, METRE)),
+            Vector2(decimal("5", METRE), decimal(height, METRE)),
+            spacing * decimal("1", KILOGRAM / METRE),
+            decimal("25", NEWTON) / spacing,
+            ends="free",
+        )
+        scene.set_velocity(
+            ids[0], Vector2(decimal("0.1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+        )
+        scene.watch_arrival(ids[count // 5], decimal("0.001", METRE), axis=0)
+        scene.watch_arrival(ids[(4 * count) // 5], decimal("0.001", METRE), axis=0)
+    scene.stop_at_time(decimal("1", SECOND))
+
+
+def falling_slinky(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    ids = scene.add_slinky(
+        "Slinky",
+        decimal("0.25", KILOGRAM),
+        decimal("1", STIFFNESS),
+        20,
+        Vector2(0.0 * METRE, decimal("2", METRE)),
+    )
+    scene.remove_spring("Slinky top")
+    scene.add_body(
+        "Rigid bottom",
+        x=Vector2(decimal("0.3", METRE), scene.reading(ids[-1]).x[1]),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.0125", KILOGRAM),
+    )
+    scene.watch_arrival(ids[-1], decimal("-0.001", METRE), axis=1)
+    scene.stop_at_time(decimal("0.35", SECOND))
+
+
+def steel_rod_pushed(scene):
+    scene.set_axes(2)
+    scene.set_integrator("velocity verlet")
+    spacing = decimal("1", METRE) * (1.0 / 19)
+    scene.set_step_size(spacing / decimal("5200", METRE_PER_SECOND) * 0.2)
+    ids = scene.add_chain(
+        "Bar",
+        20,
+        Vector2(0.0 * METRE, 0.0 * METRE),
+        Vector2(decimal("1", METRE), 0.0 * METRE),
+        decimal("0.05", KILOGRAM),
+        decimal("0.05", KILOGRAM) * decimal("5200", METRE_PER_SECOND) ** 2 / (spacing * spacing),
+        ends="free",
+    )
+    scene.set_force(ids[0], "Push", Vector2(decimal("1000", NEWTON), 0.0 * NEWTON))
+    rigid = scene.add_body(
+        "Rigid bar",
+        x=Vector2(decimal("0.5", METRE), decimal("0.2", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.set_force(rigid.id, "Push", Vector2(decimal("1000", NEWTON), 0.0 * NEWTON))
+    scene.watch_arrival(ids[-1], decimal("0.000001", METRE), axis=0)
+    scene.stop_at_time(decimal("0.0006", SECOND))
+
+
+def springy_newtons_cradle(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.000005", SECOND))
+    scene.set_integrator("velocity verlet")
+    reach = decimal("0.02", METRE)
+    for row, count, law, height in (
+        ("Pair", 2, "hooke", "0.1"),
+        ("Hooke", 3, "hooke", "0"),
+        ("Hertz", 3, "hertz", "-0.1"),
+    ):
+        ids = []
+        for j in range(count):
+            gap = decimal("-0.0002", METRE) if j == 0 else 0.0 * METRE
+            speed = decimal("1", METRE_PER_SECOND) if j == 0 else 0.0 * METRE_PER_SECOND
+            ball = scene.add_body(
+                f"{row} {j + 1}",
+                x=Vector2(reach * float(j) + gap, decimal(height, METRE)),
+                v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+                mass=decimal("0.1", KILOGRAM),
+            )
+            ids.append(ball.id)
+        for j in range(count - 1):
+            scene.add_contact_spring(
+                f"{row} contact {j + 1}",
+                ids[j],
+                reach,
+                second_id=ids[j + 1],
+                law=law,
+                stiffness=decimal("1000000", STIFFNESS),
+                modulus=decimal("1000000000", NEWTON / (METRE * METRE)),
+                radius=decimal("0.005", METRE),
+            )
+    scene.stop_at_time(decimal("0.003", SECOND))
+
+
+def soft_floor(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    ball = scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, decimal("0.5", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_contact_spring(
+        "Floor",
+        ball.id,
+        decimal("1", METRE),
+        anchor=Vector2(0.0 * METRE, decimal("-1", METRE)),
+        stiffness=decimal("1000", STIFFNESS),
+    )
+    scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_at_time(decimal("0.8", SECOND))
+
+
+def plucked_at_a_fifth(scene):
+    scene.set_axes(2)
+    scene.set_integrator("velocity verlet")
+    length, speed = decimal("0.65", METRE), decimal("143", METRE_PER_SECOND)
+    scene.set_step_size(length * (1.0 / 65) / speed)
+    scene.add_string(
+        "String",
+        length,
+        65,
+        speed,
+        ends=("fixed", "fixed"),
+        mass_per_length=decimal("0.005", KILOGRAM / METRE),
+    )
+    scene.pluck("String", decimal("0.13", METRE), decimal("0.13", METRE), decimal("0.003", METRE))
+    scene.stop_at_time(decimal("0.00909", SECOND))
+
+
+TIER9_PRESETS = [
+    Preset(
+        "SPRING_AND_MASS",
+        "A block bounces on a spring",
+        "1 kg hung from a 100 N/m spring in the Earth's pull, pulled 0.1 m below its balance "
+        "and let go: it swings as -0.1 cos 10t m, period 0.62832 s, beside its closed form.",
+        spring_and_mass,
+        focus="Block",
+        view="vertical",
+        tier=9,
+    ),
+    Preset(
+        "DAMPED_THREE_WAYS",
+        "Damped three ways",
+        "Three blocks on 100 N/m springs with dashpots of 4, 20 and 50 kg/s: one rings down "
+        "inside e^(-2t), one returns as fast as it can with no overshoot, one creeps back.",
+        damped_three_ways,
+        focus="Under",
+        view="vertical",
+        tier=9,
+    ),
+    Preset(
+        "RESONANCE",
+        "Driven at its own frequency",
+        "1 N at 10 rad/s on a block whose own frequency is 10 rad/s grows its swing by 0.05 m "
+        "a second; at 8 rad/s the swing beats within 0.0556 m, every pi seconds.",
+        resonance,
+        focus="At 10 rad/s",
+        view="plane",
+        tier=9,
+    ),
+    Preset(
+        "CHAIN_WAVE_SPEED",
+        "A pulse along a chain",
+        "Chains of 10 and 25 masses over 5 m, 25 N of stiffness times spacing and 1 kg/m: a "
+        "push at one end crosses at nearly 5 m/s, the continuum's speed of sound.",
+        chain_wave_speed,
+        focus="Ten 1",
+        view="plane",
+        tier=9,
+    ),
+    Preset(
+        "FALLING_SLINKY",
+        "The falling slinky",
+        "A 0.25 kg slinky of 1 N/m let go at its top: its bottom hangs still for the collapse "
+        "time, 0.2887 s in the continuum, while a rigid body's bottom falls at once.",
+        falling_slinky,
+        focus="Slinky 20",
+        view="vertical",
+        tier=9,
+    ),
+    Preset(
+        "STEEL_ROD_PUSHED",
+        "A steel bar pushed at one end",
+        "A 1 m, 1 kg bar of mild steel as 20 masses, pushed with 1000 N: its far end waits "
+        "about 192 us for the push, then keeps within 24.65 um of a rigid bar.",
+        steel_rod_pushed,
+        focus="Bar 20",
+        view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "SPRINGY_NEWTONS_CRADLE",
+        "A Newton's cradle on springs",
+        "Balls that touch pass a push through contact springs: two exchange exactly, but three "
+        "part at (-0.130, 0.150, 0.980) v under Hooke's law and (-0.071, 0.076, 0.995) v under "
+        "Hertz's.",
+        springy_newtons_cradle,
+        focus="Hooke 3",
+        view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "SOFT_FLOOR",
+        "A ball on a soft floor",
+        "A 1 kg ball dropped 0.5 m onto a floor of 1000 N/m stays in contact 0.1056 s, 6.3% "
+        "longer than half a swing on the floor alone; an instant bounce is its limit.",
+        soft_floor,
+        focus="Ball",
+        view="vertical",
+        tier=9,
+    ),
+    Preset(
+        "PLUCKED_AT_A_FIFTH",
+        "A string plucked at a fifth",
+        "A 0.65 m string plucked at a fifth of its length: its 5th, 10th and 15th harmonics are "
+        "silent, since sin(n pi / 5) = 0 for them, and at r = 1 every node keeps to "
+        "d'Alembert's solution exactly.",
+        plucked_at_a_fifth,
+        focus=None,
+        view="horizontal",
+        tier=9,
+    ),
+]

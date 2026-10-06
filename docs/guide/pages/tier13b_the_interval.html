@@ -1,0 +1,134 @@
+<title>The Interval Every Frame Agrees On</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 13b · events, the Lorentz boost, γ with proven ranges, a constant force in closed form, and the rest mass of a system</p>
+  <h1>The Interval Every Frame Agrees On</h1>
+  <p class="lede">An electron pushed through a megavolt leaves at 0.941 c, two balls that stick at 0.6 c weigh 2.5 kg, and a ship at one g for a year ages 0.875 years. Tier 13b gets each number from one quantity every inertial frame agrees on, the interval between two events, and from the 4-vectors it measures. This page shows the parts where the arithmetic is hardest: subtractions of nearly equal numbers avoided, a boost with no unit vector, and a closed form that moves a body exactly.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#interval"><span>1</span>The interval, a Minkowski product</a></li>
+    <li><a href="#boost"><span>2</span>The boost, with no unit vector</a></li>
+    <li><a href="#gamma"><span>3</span>γ − 1 with no cancellation</a></li>
+    <li><a href="#force"><span>4</span>A constant force, in closed form</a></li>
+    <li><a href="#mass"><span>5</span>The rest mass of a system</a></li>
+    <li><a href="#newton"><span>6</span>Newton's error, exact</a></li>
+    <li><a href="#sources"><span>7</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="interval">
+  <h2><span class="sec">§1</span>The interval, a Minkowski product</h2>
+  <p>An event is a time and a place, written as the 4-vector (<var>c t</var>, <var>x</var>), every component in metres. Two frames disagree on the time between two events and on the distance between them. They agree on one combination, the interval <var>s</var>² = −(<var>c</var> Δ<var>t</var>)² + |Δ<var>x</var>|², the Minkowski product of the separation with itself <a class="aid" href="correctness.html#assumption-A13.2">A13.2</a>:</p>
+  {{code:engine/tier13b_relativity/spacetime.py:minkowski}}
+  <p>A flash leaves the origin and arrives 1 μs later, 299.792458 m along x. In the lab the interval is zero. A frame moving at 0.6 c sees the arrival at a different time and place; the interval is again zero, while the Euclidean length of the separation, which the engine refuses, changes from frame to frame.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2
+>>> from engine.tier2_dynamics.units import KILOGRAM
+>>> from engine.tier13b_relativity import closed_form, collisions, dynamics, limits, lorentz, spacetime
+>>> C = spacetime.C
+>>> MS = METRE_PER_SECOND
+>>> def along(f): return Vector2(decimal(f, DIMENSIONLESS) * C, 0.0 * MS)
+>>> sent = spacetime.event(0.0 * SECOND, Vector2(0.0 * METRE, 0.0 * METRE))
+>>> got = spacetime.event(decimal("1e-6", SECOND), Vector2(decimal("299.792458", METRE), 0.0 * METRE))
+>>> spacetime.interval(sent, got)
+>>> train = lorentz.Boost(along("0.6"))
+>>> spacetime.interval(train.event(sent), train.event(got))
+>>> (got - sent).magnitude()
+{{/session}}</code></pre></div></div>
+</section>
+
+<section id="boost">
+  <h2><span class="sec">§2</span>The boost, with no unit vector</h2>
+  <p>The usual form of Lorentz's transformation splits a vector into its parts along and across the frame's velocity, and the split divides by |<var>v</var>|, which is zero for a frame at rest. With <var>w</var> = γ<var>v</var>/<var>c</var> the boost needs no division by a speed:</p>
+  <p class="formula"><var>a</var>₀′ = γ <var>a</var>₀ − <var>w</var> · <var>a</var>,&emsp;&emsp;<var>a</var>′ = <var>a</var> + ((<var>w</var> · <var>a</var>)/(γ + 1)) <var>w</var> − <var>a</var>₀ <var>w</var></p>
+  {{code:engine/tier13b_relativity/lorentz.py:Boost.four_vector}}
+  <p>A flash at the middle of a train 300 m long moving at 0.6 c reaches its rear and its front at once in the train's frame, 0.500346 μs after it is sent. Boosted back to the ground, the two events are 0.750519 μs apart, the rear first:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> lit = decimal("150", METRE) / C
+>>> rear = spacetime.event(lit, Vector2(decimal("-150", METRE), 0.0 * METRE))
+>>> front = spacetime.event(lit, Vector2(decimal("150", METRE), 0.0 * METRE))
+>>> ground = lorentz.Boost(along("-0.6"))
+>>> print(spacetime.time_of(ground.event(rear)), spacetime.time_of(ground.event(front)))
+>>> spacetime.separation_kind(rear, front)
+{{/session}}</code></pre></div></div>
+  <p class="note">The pair is spacelike, so its order depends on the frame <a class="aid" href="correctness.html#assumption-A13.3">A13.3</a>.</p>
+</section>
+
+<section id="gamma">
+  <h2><span class="sec">§3</span>γ − 1 with no cancellation</h2>
+  <p>The kinetic energy is (γ − 1) <var>m c</var>². At 30 m/s, γ = 1 + 5.0 × 10⁻¹⁵, and subtracting 1 from γ computed in double precision keeps two significant digits. From the proper velocity <var>u</var> = γ<var>v</var> the engine writes γ − 1 as a quotient of positive numbers <a class="aid" href="correctness.html#assumption-A13.5">A13.5</a>:</p>
+  {{code:engine/tier13b_relativity/lorentz.py:gamma_minus_one}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> car = lorentz.proper_velocity(Vector2(decimal("30", MS), 0.0 * MS))
+>>> lorentz.gamma_minus_one(car)
+>>> lorentz.gamma(car) - 1.0
+{{/session}}</code></pre></div></div>
+  <p class="note">The quotient carries a range of 5 parts in 10¹⁶ of its value. The difference of γ and 1 reads 4.885 × 10⁻¹⁵ with a range of 2.7% of its value: the rounding of γ near 1 is a fixed 10⁻¹⁶, and subtracting 1 leaves it standing beside a number of 10⁻¹⁵.</p>
+</section>
+
+<section id="force">
+  <h2><span class="sec">§4</span>A constant force, in closed form</h2>
+  <p>A constant force <var>F</var> gives a body a constant proper acceleration α = <var>F</var>/<var>m</var>, and its proper velocity grows in a straight line. Its place and its clock follow in closed form. The clock is (<var>c</var>/α) asinh(<var>D</var>); the form of <var>D</var> below has no subtraction of nearly equal numbers, so a step of 10 ps adds rounding alone <a class="aid" href="correctness.html#assumption-A13.10">A13.10</a>:</p>
+  {{code:engine/tier13b_relativity/closed_form.py:ConstantForce.proper_time}}
+  <p>A ship at 9.82022 m/s² by its accelerometer for a Julian year:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> year = decimal("31557600", SECOND)
+>>> g = Vector2(decimal("9.82022", METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED)
+>>> ship = closed_form.ConstantForce(Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * MS, 0.0 * MS), g)
+>>> ship.velocity(year)[0] / C
+>>> ship.position(year)[0] / (C * year)
+>>> ship.proper_time(year) / year
+{{/session}}</code></pre></div></div>
+</section>
+
+<section id="mass">
+  <h2><span class="sec">§5</span>The rest mass of a system</h2>
+  <p>A system's rest mass is the length of its total 4-momentum, <var>M c</var> = √((<var>E</var>/<var>c</var>)² − |<var>p</var>|²). The engine writes the difference of squares as a product, so a fast system keeps its digits <a class="aid" href="correctness.html#assumption-A13.8">A13.8</a>:</p>
+  {{code:engine/tier13b_relativity/collisions.py:rest_mass}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> one = decimal("1", KILOGRAM)
+>>> left = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("0.6"), one)
+>>> right = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("-0.6"), one)
+>>> collisions.sticking(left, right)
+{{/session}}</code></pre></div></div>
+  <p class="note">Two balls of 1 kg at ±0.6 c stick into 2.5 kg at rest: the kinetic energy became heat, and heat weighs.</p>
+</section>
+
+<section id="newton">
+  <h2><span class="sec">§6</span>Newton's error, exact</h2>
+  <p>Newton's velocity after an impulse is relativity's proper velocity. The share by which Newton's speed exceeds relativity's is γ − 1, computed as in §3 <a class="aid" href="correctness.html#assumption-A13.13">A13.13</a>:</p>
+  {{code:engine/tier13b_relativity/limits.py:speed_error}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> limits.speed_error(along("0.044733"))
+>>> limits.speed_error(Vector2(decimal("30", MS), 0.0 * MS))
+>>> limits.kinetic_energy_error(along("0.6"))
+{{/session}}</code></pre></div></div>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§7</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A13.1">A13.1</a> {{assumption:A13.1}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A13.2">A13.2</a> {{assumption:A13.2}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A13.3">A13.3</a> {{assumption:A13.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A13.5">A13.5</a> {{assumption:A13.5}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A13.8">A13.8</a> {{assumption:A13.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A13.10">A13.10</a> {{assumption:A13.10}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A13.13">A13.13</a> {{assumption:A13.13}}</p>
+  <ul>
+    <li>L. Susskind and A. Friedman, Special Relativity and Classical Field Theory (The Theoretical Minimum, Stanford Continuing Studies), lectures 1 to 3: the Lorentz transformation, 4-vectors, relativistic laws of motion.</li>
+    <li>E. F. Taylor and J. A. Wheeler, Spacetime Physics, chapters 3, 7 and 8: the interval, momenergy, and the rest mass of a system.</li>
+    <li>W. Rindler, Relativity: Special, General and Cosmological, section 3.8: hyperbolic motion.</li>
+  </ul>
+</section>
+</main>
+</div>

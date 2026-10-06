@@ -54,6 +54,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
+| A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -157,6 +158,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
 | A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
+| A6.14 | 6 | engine | A rigid body passes a push across itself at once | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
@@ -178,6 +180,75 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A9.1 | 9 | engine | Hooke's law | - |
+| A9.2 | 9 | engine | A spring has no mass | - |
+| A9.3 | 9 | engine | Damping is linear | - |
+| A9.4 | 9 | engine | A drive comes from outside | - |
+| A9.5 | 9 | engine | exp and log with proven ranges | - |
+| A9.6 | 9 | engine | A linear oscillator's truncation is proven; any other spring run's is estimated | - |
+| A9.7 | 9 | engine | A step past the stable limit is refused | - |
+| A9.8 | 9 | engine | The string is a field with a state of its own | - |
+| A9.9 | 9 | engine | The Courant number is at most 1 | - |
+| A9.10 | 9 | engine | A string's ends are fixed, free or joined | - |
+| A9.11 | 9 | engine | Small slopes | - |
+| A9.12 | 9 | engine | A contact spring pushes and cannot pull | - |
+| A9.13 | 9 | engine | Masses that meet stick | - |
+| A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
+| A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
+| A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
+| A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A11.1 | 11 | engine | Charge is a property of a body | - |
+| A11.2 | 11 | engine | The constants of electromagnetism are written once | - |
+| A11.3 | 11 | engine | Coulomb's law | - |
+| A11.4 | 11 | engine | Fields superpose | - |
+| A11.5 | 11 | engine | A static E is the negative gradient of a potential | - |
+| A11.6 | 11 | engine | The Lorentz force | - |
+| A11.7 | 11 | engine | In a flat scene B lies across the plane | - |
+| A11.8 | 11 | engine | Fields are those of the sources where they are now | - |
+| A11.9 | 11 | engine | B from currents by Biot-Savart | - |
+| A11.10 | 11 | engine | Functions with proven ranges | - |
+| A11.11 | 11 | engine | A magnet is a point dipole | - |
+| A11.12 | 11 | engine | Charges are stepped by Boris | - |
+| A11.13 | 11 | engine | Magnetic forces between moving charges are no equal and opposite pair | - |
+| A11.14 | 11 | engine | Charges are slow | - |
+| A11.15 | 11 | simulation | Charges and sources are named and changed at any moment | - |
+| A11.16 | 11 | simulation | The field layers are readings, and field lines are drawing | - |
+| A11.17 | 11 | simulation | The laws the charges promise | - |
+| A11.18 | 11 | simulation | A what if is flagged in every reading | - |
+| A11.19 | 11 | engine | Flux through a ring | - |
+| A11.20 | 11 | engine | Faraday's law | - |
+| A11.21 | 11 | engine | Lenz's law | - |
+| A11.22 | 11 | engine | A ring's resistance and self-inductance | - |
+| A11.23 | 11 | engine | Mutual inductance of coaxial rings | - |
+| A11.24 | 11 | engine | A ring's exact step | - |
+| A11.25 | 11 | engine | The induced electric field | - |
+| A11.26 | 11 | engine | The quasi-static limit | - |
+| A11.27 | 11 | engine | Joule heat is booked | - |
+| A11.28 | 11 | engine | A circuit is a damped oscillator | - |
+| A11.29 | 11 | engine | Eddy currents as rings | - |
+| A11.30 | 11 | simulation | Induction in a scene | - |
+| A11.31 | 11 | simulation | The induction's energy account | - |
+| A11.32 | 11 | simulation | What ifs are flagged | - |
+| A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
+| A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
+| A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |
+| A11.60 | 11 | engine | The ray model holds where the Fresnel number is large | - |
+| A11.61 | 11 | engine | Rays in graded air follow the ray equation | - |
+| A11.62 | 11 | engine | An index follows its material's dispersion formula within its fitted range | - |
+| A11.67 | 11 | engine | Inverse functions are enclosed through the forward ones | - |
+| A11.68 | 11 | engine | A stack of layers is exact for one plane wave | - |
+| A11.69 | 11 | engine | Light that interferes is coherent and monochromatic | - |
+| A11.70 | 11 | engine | Diffraction is computed by the scalar theory | - |
+| A11.71 | 11 | engine | Matter's index is positive; a negative index is a what-if | - |
+| A11.72 | 11 | engine | Lenses and mirrors in the paraxial limit | - |
+| A11.73 | 11 | engine | A drop and a prism turn rays by Snell's law at each face | - |
+| A11.74 | 11 | engine | Air scatters as independent dipoles far smaller than the wavelength | - |
+| A11.75 | 11 | engine | Polarization is Jones's vector | - |
+| A11.76 | 11 | engine | Guides keep light by total reflection or by conducting walls | - |
+| A11.77 | 11 | simulation | Light leaves at time zero; its paths stand and its front moves at c/n | - |
+| A11.78 | 11 | simulation | A medium is a dataset's or a typed index labelled chosen | - |
+| A11.79 | 11 | simulation | Elements on a table do not overlap | - |
+| A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -196,3 +267,49 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
+| A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
+| A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
+| A12.63 | 12 | engine | The Ising lattice | - |
+| A12.64 | 12 | engine | Sampling at a temperature | - |
+| A12.65 | 12 | engine | The exact results a run is set against | - |
+| A12.66 | 12 | simulation | Statistical systems on the scene's clock | - |
+| A12.67 | 12 | simulation | Every random number from a recorded seed | - |
+| A12.68 | 12 | simulation | A change starts a new stretch | - |
+| A12.69 | 12 | simulation | A sweep stands for a stretch of time | - |
+| A12.70 | 12 | simulation | Readings say proven or statistical | - |
+| A12.71 | 12 | engine | Quasi-static processes of an ideal gas | - |
+| A12.72 | 12 | engine | A cycle and its efficiency | - |
+| A12.73 | 12 | engine | Molecules, a moving piston and a bath | - |
+| A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
+| A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
+| A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |
+| A12.80 | 12 | engine | Van der Waals's fluid | - |
+| A12.81 | 12 | engine | Maxwell's equal areas, by bisection on proven brackets | - |
+| A12.82 | 12 | simulation | A fluid on the scene's clock | - |
+| A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
+| A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
+| A13.1 | 13 | engine | Light's speed is the same in every frame | - |
+| A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
+| A13.3 | 13 | engine | A separation's kind is decided on its range | - |
+| A13.4 | 13 | engine | Frames are related by Lorentz's transformation, below c | - |
+| A13.5 | 13 | engine | γ and the hyperbolic functions carry proven ranges | - |
+| A13.6 | 13 | engine | A body's state is its place and proper velocity | - |
+| A13.7 | 13 | engine | A force is the rate of change of momentum | - |
+| A13.8 | 13 | engine | Rest mass includes internal energy | - |
+| A13.9 | 13 | engine | Collisions keep the 4-momentum | - |
+| A13.10 | 13 | engine | Each body carries a proper time | - |
+| A13.11 | 13 | engine | Velocities compose by Lorentz's rule | - |
+| A13.13 | 13 | engine | Newton's mechanics is the slow limit | - |
+| A13.14 | 13 | simulation | No rigid body in a relativistic scene yet | - |
+| A13.15 | 13 | simulation | No force at a distance in a relativistic scene yet | - |
+| A13.16 | 13 | simulation | Gravitation stays Newton's, outside a relativistic scene | - |
+| A13.18 | 13 | engine | A flash of light moves at c | - |
+| A13.19 | 13 | simulation | Newton's or Einstein's mechanics, chosen before a run | - |
+| A13.20 | 13 | simulation | The scene's clock is its frame's; each body keeps its own | - |
+| A13.21 | 13 | simulation | An event is read in any inertial frame | - |
+| A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
+| A13.25 | 13 | simulation | A what-if speed of light | - |
+| A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |

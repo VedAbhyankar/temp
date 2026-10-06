@@ -377,3 +377,20 @@ def test_the_moons_bounce_tops_at_the_same_heights_2_459_times_as_late(runs):
         assert on_earth.window.value * ratio - 1e-3 <= on_moon.window.upper
     for height, h in zip(tops(moon, body(moon, "Ball")), (0.25, 0.0625, 0.015625)):
         assert height.lower <= h <= height.upper
+
+
+def test_a_block_on_a_frictionless_slope_slides_at_g_sin_30_and_refuses_when_run_on():
+    # Tier 8's second trigger, measured: tests/test_tier7_block_on_a_slope.py asks for friction.
+    scene = load("BLOCK_ON_A_FRICTIONLESS_SLOPE")
+    block = body(scene, "Block")
+    scene.step()
+    [first] = scene.contacts()
+    assert [round(p.impulse.value, 8) for p in first.points] == [0.00425228, 0.00425228]
+    assert scene.run()
+    speed = block.particle.v.nominal().magnitude().value
+    assert abs(speed - 0.982022) < 1e-6  # g sin 30 x 0.2 s, g = 9.82022 m/s^2
+    scene.stop_at_time(decimal("1", SECOND))  # Try: run on
+    with pytest.raises(ValidationError, match="too wide to place its outline") as refusal:
+        scene.run()
+    assert readings.assumptions_behind(refusal.value) == ["A7.19"]
+    assert abs(scene.time.value - 0.337) < 1e-9

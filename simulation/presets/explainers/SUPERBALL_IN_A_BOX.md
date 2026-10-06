@@ -8,7 +8,7 @@ A wall's normal is level, so its impulse reverses v_x and leaves v_y alone; the 
 
 ### In the scene
 
-A flat scene on the Earth, stepped every 0.5 ms, e = 1. Floor, Ceiling, Left wall and Right wall, static boxes enclosing the region from x = −1.5 to 1.5 m and y = 0 to 1.2 m. The Superball starts at (−1, 0.5) m moving at (4, 4) m/s. The scene stops at 2 s.
+A flat scene on the Earth, stepped every 0.5 ms, e = 1. Floor, Ceiling, Left wall and Right wall, static boxes enclosing the region from x = −1.5 to 1.5 m and y = 0 to 1.2 m. The Superball starts at (−1, 0.5) m moving at (4, 4) m/s. The scene stops at 2 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0348 m/s² to a body's acceleration, 0.36% of its pull, at 6.32 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 

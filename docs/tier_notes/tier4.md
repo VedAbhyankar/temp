@@ -10,9 +10,7 @@ The tier has the project's three cornerstones. The mathematics is the newton sec
 
 A body's momentum, p = m v, a vector in kg m/s. The impulse of a constant force acting for a time, J = F Δt, which is the momentum it adds. The conservation of momentum in an isolated system. Two bodies with a radius that touch while closing collide in an instant: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum and losing kinetic energy. Collisions in one, two and three axes, and one after another.
 
-### Forbidden at this tier (spec, Tier 4)
-
-Rotation, angular momentum and torque: a collision changes only linear velocities. A body's shape: the radius is a placeholder that says only whether two bodies touch. Friction at the contact.
+Forbidden at this tier (spec, Tier 4). Rotation, angular momentum and torque: a collision changes only linear velocities. A body's shape: the radius is a placeholder that says only whether two bodies touch. Friction at the contact.
 
 ### Trigger to leave
 
@@ -60,7 +58,7 @@ Every force between two bodies comes as an equal and opposite pair (Tier 2's thi
 
 ### A force from outside changes the total by its impulse
 
-Two balls thrown at each other in Earth's field keep their momentum in the collision, and the field takes 7.84 N s of upward momentum from the pair every second, before and after ([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
+Two balls thrown at each other on the Earth keep their momentum in the collision, and the Earth's pull takes 7.856 N s of upward momentum from the pair every second, before and after ([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
 
 ### Kinetic energy is kept only in an elastic collision
 
@@ -82,9 +80,7 @@ After each step the scene checks every pair of bodies with a radius. A pair that
 
 Every collision is checked and logged (A4.10): when, which two bodies, how, both velocities before and after, the pair's momentum and kinetic energy before and after, and whether each was kept. Momentum must be kept, and kinetic energy too in an elastic collision, or the step fails. The velocity a collision sets is set in an instant, as by an edit by hand, so a watch starts over from it and the work account starts over too (A4.11).
 
-### The readings (`simulation/readings.py`)
-
-`collision_rows(scene)`, the log as plain data; each body's `momentum` in the snapshot; `system(scene)`, the bodies with a mass as one system, their total momentum and energy beside their start and whether each is kept.
+The readings (`simulation/readings.py`): `collision_rows(scene)`, the log as plain data; each body's `momentum` in the snapshot; `system(scene)`, the bodies with a mass as one system, their total momentum and energy beside their start and whether each is kept.
 
 The sandbox gains the toolbar's collision choice, the Inspector's Radius and Momentum, a momentum column in the Readings, the system's line beneath the clock, and the Collisions tab, which lists every collision with its verdicts. Help > About Tier 4 says how to use them.
 
@@ -165,9 +161,15 @@ Each figure was read from a run of its preset.
 | Glancing pucks, dt = 10 µs | (3.4007, −1.2002) and (4.7978, 3.6006) m/s | (3.4, −1.2) and (4.8, 3.6): the step's contact lag |
 | Row of five balls | four collisions at 0.075, 0.1501, 0.2252, 0.3003 s; the velocity ranges grow from 2.3e-13 to 7.5e-10 m/s | 0.075, 0.15, 0.225, 0.3 s |
 | Air table, four collisions in 2 s | total momentum (0.2, 0.25) kg m/s, range 1.3e-10 | (0.2, 0.25) kg m/s |
-| Balls thrown at each other, dt = 0.1 ms | after, (0 ± 0.0002, −4.636 ± 0.029) and (10 ± 0.0005, −4.636 ± 0.087) m/s | (0, −4.636) and (10, −4.636) m/s |
+| Balls thrown at each other on the Earth, dt = 0.1 ms | at 0.9832 s, after, (0 ± 0.00017, −4.6552 ± 0.029) and (10 ± 0.0005, −4.6552 ± 0.086) m/s; both land at 1.3257 s, the system's momentum (2.000001 ± 0.0002, −6.41493 ± 0.034) kg m/s | (0, −4.6552) and (10, −4.6552) m/s; 1.32559 s; (2, 4 − 7.856 × 1.32559) = (2, −6.414) kg m/s |
 
 The last row's wider ranges come from Euler's declared error on the positions under the field, about 0.5 mm, which leaves the line of centres uncertain by a few thousandths of a radian; the ranges still hold the exact answer.
+
+### Measured data
+
+Three presets set Tier 4's collisions beside Newton's pendulums (`simulation/datasets/collisions.py`; A0.40). Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet, read each body's motion from the chord of its arc, and found the changes of motion equal and opposite "without an error of 3 inches" (Principia, 1729, the Scholium after the Laws). Read as a share of the least descent, it bounds |Δp₁ + Δp₂| / |Δp₁| below 3/96 = 1/32, with no stated confidence. [The stop shot](preset:STOP_SHOT), [gliders that exchange speeds](preset:GLIDERS_EXCHANGE) and [gliders that stick](preset:GLIDERS_STICK) each give an imbalance of 10⁻¹² or less after their collision, and 0 before it: allowed.
+
+The same Scholium gives the ratio of the speed two balls part with to the one they met with: "about 5 to 9" for wool, "almost the same" for steel, "about 15 to 16" for glass. Tier 4's two collision laws give 1 (hard bodies, the rule of Huygens and Wren, 1669 and 1668) and 0 (bodies that stick), each read from the run after the collision; each preset sets its law beside the nearer of Newton's ratios, glass or wool. Both of Newton's ratios lie between the two laws, so neither law describes a real ball, and Tier 7's coefficient of restitution takes their place. The verdicts are undecided: Newton printed his ratios as "about", with no account of their precision (docs/sources/TO_READ.md).
 
 ## Deliberately left out
 

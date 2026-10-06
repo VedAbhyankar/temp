@@ -8,7 +8,7 @@ The heights do not depend on the pull. h' = e² h comes from energy, ½ u² = g 
 
 ### In the scene
 
-As in [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER), on the Moon, stepped every 0.5 ms, stopped at 3 s.
+As in [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER), on the Moon, stepped every 0.5 ms, stopped at 3 s. The Moon does not turn here (A5.27). Turning once a sidereal month, it would add at most Ω² r + 2 Ω |v| = 2.19 × 10⁻⁵ m/s² to a body's acceleration, 14 parts in a million of its pull, at 1.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 

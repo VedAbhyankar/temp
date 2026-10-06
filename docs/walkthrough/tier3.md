@@ -12,9 +12,10 @@ Text in `code` is copied from the sandbox, exactly as it prints it, read from a 
 
 ## Where energy is shown
 
-Once a scene has a body with a mass, the Readings dock gains an "Energy" tab and the graphs gain an "Energy" tab. Select a body. The Readings' Energy tab heads itself with the body and its mass, then gives three tables: its energy now (`kinetic K`, `potential U`, `mechanical E = K + U`); the work done on it since the account began (`by` each named force, `by its weight`, `total work W` and `change in kinetic energy ΔK`), with a verdict beneath, `W = ΔK  ✓ agrees within their ranges, since t = 0 s`; and its power now, F · v (`of` each named force, `of its weight`, `of the net force`). The Energy graph draws K, U and E against time above, and below, at a scale of its own, E alone beside a dashed line at its value at the start, with a line giving it now and at the start and the change between their nominal values.
+Once a scene has a body with a mass, the Readings dock gains an Energy tab and the graphs gain an Energy tab. Select a body. The Readings' Energy tab heads itself with the body and its mass, then gives three tables: its energy now (`kinetic K`, `potential U`, `mechanical E = K + U`); the work done on it since the account began (`by` each named force, `by its weight`, `total work W` and `change in kinetic energy ΔK`), with a verdict beneath, `W = ΔK  ✓ agrees within their ranges, since t = 0 s`; and its power now, F · v (`of` each named force, `of its weight`, `of the net force`). The Energy graph draws K, U and E against time above, and below, at a scale of its own, E alone beside a dashed line at its value at the start, with a line giving it now and at the start and the change between their nominal values.
 
 ## The path
+
 
 1. The energy of a fall: [Energy of a dropped ball](preset:DROP_ENERGY)
 2. A push's work, and its power: [Work on a pushed block](preset:BLOCK_WORK)
@@ -34,25 +35,25 @@ Once a scene has a body with a mass, the Readings dock gains an "Energy" tab and
 
 ### Load it
 
-Presets > "Tier 3: Energy of a dropped ball", or `python3 -m viz --preset DROP_ENERGY`. The title reads `Physics engine sandbox: Tier 3, work and energy: Energy of a dropped ball`. A 2 kg ball hangs at (0, 20) m in Earth's field, stepped every 0.1 ms: the spec's first Tier 3 scenario. The Readings' tab bar now offers "Energy", and so do the graphs.
+Presets > Tier 3: Energy of a dropped ball, or `python3 -m viz --preset DROP_ENERGY`. The title reads `Physics engine sandbox: Tier 3, work and energy: Energy of a dropped ball`. A 2 kg ball hangs at (0, 20) m, on the Earth, stepped every 0.1 ms: the spec's first Tier 3 scenario. The Readings' tab bar now offers Energy, and so do the graphs.
 
-At t = 0 s, Choose the Readings' "Energy" tab: `kinetic K` `0 J`, `potential U` `392 ± 6.4e-14 J`, `mechanical E = K + U` `392 ± 6.4e-14 J`; the work account reads `by its weight` `0 J`, `total work W` `0 J`, `change in kinetic energy ΔK` `0 J`, and the verdict `W = ΔK  ✓ agrees within their ranges, since t = 0 s`. By hand U = m g h = 2 × 9.8 × 20 = 392 J. Beneath the clock the Readings read the ball as a system: `Mechanical energy 392 ± 6.4e-14 J, at the start 392 ± 6.4e-14 J: kept.`
+At t = 0 s, Choose the Readings' Energy tab: `kinetic K` `0 J`, `potential U` `392.8077012 ± 2.4e-6 J`, `mechanical E = K + U` `392.8077012 ± 2.4e-6 J`; the work account reads `by its weight` `0 ± 4.7e-6 J`, `total work W` `0 ± 4.7e-6 J`, `change in kinetic energy ΔK` `0 J`, and the verdict `W = ΔK  ✓ agrees within their ranges, since t = 0 s`. By hand the Earth's potential energy 20 m up is m G M (1/R − 1/(R + h)) = m g₀ h R/(R + h) = 2 × 9.82022 × 20 × (1 − 3.1 × 10⁻⁶) = 392.8077 J; its range is the range of the Earth's G M. Beneath the clock the Readings read the ball as a system: `Mechanical energy 392.807701 ± 2.4e-6 J, at the start 392.807701 ± 2.4e-6 J: kept.`
 
 ### One step
 
-By hand the ball moves at 9.8 × 0.0001 = 0.00098 m/s, so K = ½ × 2 × 0.00098² = 9.604 × 10⁻⁷ J, and Euler left it at 20 m. The Energy tab: `kinetic K` `9.604e-7 ± 4.4e-22 J`, `potential U` `392 ± 9.6e-7 J`, `mechanical E = K + U` `392.000001 ± 9.6e-7 J`, `by its weight` `0 ± 9.6e-7 J`. Euler moved the ball at the velocity the step began with, none, so the weight did no work over its displacement; the range of the work, ± 9.6 × 10⁻⁷ J, is the declared error, ½ × 9.8 × 0.0001² m, times the 19.6 N weight. The power of the weight, F · v, reads `0.019208 ± 7.4e-18 W`: 19.6 N × 0.00098 m/s.
+By hand the ball moves at 9.82016 × 0.0001 = 0.000982016 m/s, so K = ½ × 2 × 0.000982016² = 9.6436 × 10⁻⁷ J, and Euler left it at 20 m. The Energy tab: `kinetic K` `9.643557588e-7 ± 3.5e-14 J`, `potential U` `392.8077012 ± 4.3e-6 J`, `mechanical E = K + U` `392.8077022 ± 4.3e-6 J`, `by its weight` `0 ± 6.7e-6 J`. Euler moved the ball at the velocity the step began with, none, so the weight did no work over its displacement. The power of the weight, F · v, reads `0.01928711518 ± 4.6e-10 W`: 19.6403 N × 0.000982016 m/s.
 
-At t = 0.5 s, by hand the ball falls at 4.9 m/s, K = ½ × 2 × 4.9² = 24.01 J, and the true ball is 1.225 m down, U = 392 − 24.01 = 367.99 J. The Readings: `(0, 18.775245 ± 0.00025) m` against `(0, 18.775 ± 1.7e-15) m`. The Energy tab: `kinetic K` `24.01 ± 6.2e-12 J`, `potential U` `367.994802 ± 0.0048 J`, `mechanical E = K + U` `392.004802 ± 0.0048 J`, whose range holds 392 J at its lower end; `by its weight` `24.005198 ± 0.0048 J` against `change in kinetic energy ΔK` `24.01 ± 6.2e-12 J`. Euler's position runs high by the 0.000245 m it declares, so the weight's work runs short by 19.6 × 0.000245 = 0.0048 J and the energy's nominal value high by as much. The verdict still reads `W = ΔK  ✓`. The power: `of its weight` `96.04 ± 1.2e-11 W`, 19.6 × 4.9.
+At t = 0.5 s, by hand the true ball falls at 4.91008 m/s, K = ½ × 2 × 4.91008² = 24.1089 J, and is 1.2275 m down. The Readings: `(0, 18.7727252 ± 0.00025) m` against the calculator's `(0, 18.7724798 ± 1e-7) m`. The Energy tab: `kinetic K` `24.10890016 ± 9e-7 J`, `potential U` `368.7036229 ± 0.0096 J`, `mechanical E = K + U` `392.812523 ± 0.0096 J`, whose range holds 392.8077 J; `by its weight` `24.10407838 ± 0.0096 J` against `change in kinetic energy ΔK` `24.10890016 ± 9e-7 J`. Euler's position runs high by the 0.000245 m it declares, so the weight's work runs short by 19.64 × 0.000245 = 0.0048 J and the energy's nominal value high by as much. The potential energy's range, ± 0.0096 J, is twice that: the potential is worked out from the distance to the Earth's centre, a square root, whose range the engine bounds at twice the least it could be. The verdict still reads `W = ΔK  ✓`. The power: `of its weight` `96.43562541 ± 2.4e-6 W`, 19.6403 × 4.91008.
 
-At t = 1 s, `kinetic K` `96.04 ± 3.2e-11 J`, `potential U` `295.969604 ± 0.0096 J`, `mechanical E = K + U` `392.009604 ± 0.0096 J`; the weight's power `192.08 ± 3.2e-11 W`, twice as large at twice the speed.
+At t = 1 s, `kinetic K` `96.43567494 ± 3.7e-6 J`, `potential U` `296.3816699 ± 0.019 J`, `mechanical E = K + U` `392.8173448 ± 0.019 J`; the weight's power `192.8715481 ± 5.1e-6 W`, twice as large at twice the speed.
 
-At t = 2 s, `kinetic K` `384.16 ± 3.4e-10 J`, by hand ½ × 2 × 19.6²; `potential U` `7.859208 ± 0.019 J`; `mechanical E = K + U` `392.019208 ± 0.019 J`.
+At t = 2 s, `kinetic K` `385.7438888 ± 1.6e-5 J`, by hand ½ × 2 × 19.6404²; `potential U` `7.083099547 ± 0.039 J`; `mechanical E = K + U` `392.8269883 ± 0.039 J`.
 
-At t = 2.0204 s, `Stopped when Ball reaches y = 0 m; the clock reads 2.0204 ± 2.6e-16 s.` The Events row: `Ball reaches y = 0 m`, `2.0204 ± 2.6e-16 s`, window `2.0203 to 2.0205 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`; v_y over the window `-19.8009 to -19.79894 m/s`. By hand √(2gh) = 19.799 m/s, K = ½ × 2 × 19.799² = 392 J: all of m g h. One step past the ground the Energy tab reads `kinetic K` `392.036832 ± 3.6e-10 J`, `potential U` `-0.01742808484 ± 0.019 J` and `mechanical E = K + U` `392.0194039 ± 0.019 J`, still holding 392 J.
+At t = 2.0183 s, `Stopped when Ball reaches y = 0 m; the clock reads 2.0183 ± 2.5e-16 s.` The Events row: `Ball reaches y = 0 m`, `2.0183 ± 2.5e-16 s`, window `2.0182 to 2.0184 s`, calculator `2.01823009 ± 2.2e-6 s`, `validated`; v_y over the window `-19.821056 to -19.819091 m/s`. By hand the calculator, keeping the pull at 20 m, lands the ball at √(2 × 9.82016 × 20) = 19.8193 m/s, K = ½ × 2 × 19.8193² = 392.806 J: all the potential energy it started with, to the calculator's own ± 0.002 J. One step past the ground the Energy tab reads `kinetic K` `392.8353271 ± 1.6e-5 J`, `potential U` `-0.008162275124 ± 0.039 J` and `mechanical E = K + U` `392.8271648 ± 0.039 J`, still holding 392.8077 J.
 
 ### The Energy graph
 
-Choose the graphs' "Energy" tab. The upper plot, titled `Ball · 2 kg: energy (J)`, draws `kinetic K` rising as `potential U` falls, and `mechanical E = K + U` level between them. The lower plot, `mechanical energy E (J), at a scale of its own`, magnifies E alone beside the dashed `E at the start`, and its line reads `now 392.0194 ± 0.019 J;  at the start 392 ± 6.4e-14 J;  change +0.0194039 J (nominal)`. By hand forward Euler's drift is ½ m g² t dt = ½ × 2 × 96.04 × 2.0204 × 0.0001 = 0.0194 J: the line climbs while its band, the error declared, still reaches the start.
+Choose the graphs' Energy tab. The upper plot, titled `Ball · 2 kg: energy (J)`, draws `kinetic K` rising as `potential U` falls, and `mechanical E = K + U` level between them. The lower plot, `mechanical energy E (J), at a scale of its own`, magnifies E alone beside the dashed `E at the start`, and its line reads `now 392.82716 ± 0.039 J;  at the start 392.8077 ± 2.4e-6 J;  change +0.0194636 J (nominal)`. By hand forward Euler's drift is ½ m g² t dt = ½ × 2 × 9.8202² × 2.0183 × 0.0001 = 0.0195 J: the line climbs while its band, the error declared, still reaches the start.
 
 ## 2. A push's work, and its power: [Work on a pushed block](preset:BLOCK_WORK)
 
@@ -66,55 +67,55 @@ At t = 2 s, `Stopped at t = 2 s; the clock reads 2 ± 2.6e-16 s.` The block is a
 
 ### [Energy of a ball thrown up](preset:THROWN_UP_ENERGY)
 
-Load it. A 1 kg ball thrown up at 14.7 m/s from the origin. At t = 0: `kinetic K` `108.045 ± 1.5e-14 J`, `potential U` `0 J`, and the weight's power `-144.06 ± 2.3e-14 W`. By hand K = ½ × 14.7² = 108.045 J and F · v = −9.8 × 14.7 = −144.06 W: the weight takes energy from a rising ball.
+Load it. A 1 kg ball thrown up at 14.7 m/s from the origin, on the Earth. At t = 0: `kinetic K` `108.045 ± 1.5e-14 J`, `potential U` `0 ± 4.8e-9 J`, and the weight's power `-144.3572834 ± 8.7e-7 W`. By hand K = ½ × 14.7² = 108.045 J and F · v = −9.82022 × 14.7 = −144.357 W: the weight takes energy from a rising ball.
 
-At t = 0.5 s, the ball is at `(0, 6.12745 ± 0.0025) m`, rising at 9.8 m/s. `kinetic K` `48.02 ± 1.3e-12 J`, `potential U` `60.04901 ± 0.024 J`, `mechanical E = K + U` `108.06901 ± 0.024 J`; `by its weight` `-60.04901 ± 0.024 J` against `change in kinetic energy ΔK` `-60.025 ± 1.3e-12 J`; `of its weight` `-96.04 ± 1.3e-12 W`. By hand 9.8 × 6.125 = 60.025 J.
+At t = 0.5 s, the ball is at `(0, 6.124928 ± 0.0025) m`, rising at 9.78989 m/s. `kinetic K` `47.92100587 ± 1.5e-6 J`, `potential U` `60.14810316 ± 0.048 J`, `mechanical E = K + U` `108.069109 ± 0.048 J`; `by its weight` `-60.14810316 ± 0.048 J` against `change in kinetic energy ΔK` `-60.12399413 ± 1.5e-6 J`; `of its weight` `-96.13875447 ± 2.5e-6 W`. By hand 9.82022 × 6.12247 = 60.124 J, the calculator's height.
 
-At t = 1.5 s, the top: `Ball reaches v_y = 0 m/s`, `1.5 ± 1.9e-16 s`, window `1.499 to 1.501 s`, `validated`, y over the window `11.024994 to 11.039706 m`. `kinetic K` `2.924779518e-26 ± 1.3e-25 J`, zero; `potential U` `108.11703 ± 0.072 J`, holding m g h = 9.8 × 11.025 = 108.045 J; the weight's power `2.370214441e-12 ± 3.2e-12 W`, zero within its range: at the top the weight neither takes energy nor gives it.
+At t = 1.497 s, the top: `Ball reaches v_y = 0 m/s`, `1.497 ± 2.4e-16 s`, window `1.496 to 1.497 s`, calculator `1.49691096 ± 7e-6 s`, `validated`, y over the window `11.002309 to 11.017017 m`. `kinetic K` `3.532343001e-7 ± 4.7e-10 J`, the ball 0.84 mm/s past its top; `potential U` `108.1171821 ± 0.14 J`, holding 108.045 J; the weight's power `0.008254034822 ± 5.4e-6 W`: just past the top, the weight has begun to give energy back. By hand 14.7/9.82022 = 1.49691 s and 14.7²/(2 × 9.82022) = 11.0023 m.
 
-At t = 2.5 s, `kinetic K` `48.02 ± 5.1e-12 J` again, at the height of 0.5 s, and `of its weight` `96.04 ± 5.1e-12 W`: now it gives the energy back.
+At t = 2.5 s, `kinetic K` `48.51613159 ± 1.1e-5 J` and `of its weight` `96.73388234 ± 1.4e-5 W`: now it gives the energy back. The top came at 1.4969 s, so 2.5 s lies 6 ms past the mirror image of 0.5 s, the ball 5 cm lower and faster than it was then.
 
-At t = 3.001 s, the return: window `2.999 to 3.003 s`, calculator `3 ± 8.9e-16 s`, `validated`. The ball reads `(0, -7.25895039e-13 ± 0.015) m`, back at the ground a step late, and the weight's work over the round trip reads `7.113771378e-12 ± 0.14 J`: zero. The weight's work depends only on where the ball starts and ends.
+At t = 2.995 s, the return: window `2.993 to 2.996 s`, calculator `2.99382193 ± 1.4e-5 s`, `validated`. The ball reads `(0, -0.00251731702 ± 0.015) m`, back at the ground a step late, and the weight's work over the round trip reads `0.02472061936 ± 0.29 J`: zero. The weight's work depends only on where the ball starts and ends.
 
 ### [Energy of a launched ball](preset:LAUNCH_ENERGY)
 
-Load it. A 1 kg ball launched at 20 m/s and 45°. At t = 0, `kinetic K` `200 ± 1.5e-13 J`, ½ × 20², and the weight's power `-138.5929291 ± 7.8e-14 W`, −9.8 × 14.1421 W.
+Load it. A 1 kg ball launched at 20 m/s and 45°, on the Earth. At t = 0, `kinetic K` `200 ± 1.5e-13 J`, ½ × 20², and the weight's power `-138.8789306 ± 8.4e-7 W`, −9.82022 × 14.1421 W.
 
-At t = 0.5 s, `kinetic K` `142.7085354 ± 1.3e-12 J`, `potential U` `57.31547456 ± 0.024 J`, `mechanical E = K + U` `200.02401 ± 0.024 J`; `of its weight` `-90.57292911 ± 1.3e-12 W`, (0, −9.8) N · (14.1421, 9.2421) m/s, where only the upward part of the velocity counts.
+At t = 0.5 s, `kinetic K` `142.615139 ± 1.6e-6 J`, `potential U` `57.4089701 ± 0.048 J`, `mechanical E = K + U` `200.0241091 ± 0.048 J`; `of its weight` `-90.6605722 ± 2.4e-6 W`, (0, −9.82021) N · (14.1421, 9.23203) m/s, where only the upward part of the velocity counts.
 
-At t = 1.443 s, `of its weight` `-0.007209112561 ± 3.1e-12 W`: v_y is down to 0.00074 m/s.
+At t = 1.44 s, `of its weight` `-0.01069740552 ± 5.1e-6 W`: v_y is down to 0.00104 m/s.
 
-At t = 1.444 s, the top is noticed (`1.444 ± 2.4e-16 s`, window `1.443 to 1.444 s`, `validated`), and the weight's power has turned: `0.08883088744 ± 3.1e-12 W`. `kinetic K` `100.0000411 ± 7.9e-14 J` and `potential U` `100.0692998 ± 0.069 J`. By hand at the top K = ½ × 14.1421² = 100 J, the part of the energy that carries the ball along, and U = 9.8 × 10.204 = 100 J. At 45° the energy splits half and half; the kinetic energy at the top is not zero.
+At t = 1.441 s, the top is noticed (`1.441 ± 1.8e-16 s`, window `1.44 to 1.441 s`, calculator `1.44010326 ± 6.2e-6 s`, `validated`), and the weight's power has turned: `0.08573845603 ± 5.1e-6 W`. `kinetic K` `99.99971867 ± 4.5e-7 J` and `potential U` `100.0697638 ± 0.14 J`. By hand at the top K = ½ × 14.1421² = 100 J, the part of the energy that carries the ball along, and U = 100 J at 14.1421²/(2 × 9.82022) = 10.1831 m. At 45° the energy splits half and half; the kinetic energy at the top is not zero. The 0.28 mJ it lacks the Earth's pull took from the motion along, leaning back toward the Earth's centre by x/R of itself.
 
-At t = 2.888 s, the landing, window `2.886 to 2.889 s`, `validated`; one step past it `kinetic K` `200.2565436 ± 8.9e-12 J`.
+At t = 2.882 s, the landing, window `2.88 to 2.883 s`, calculator `2.88020651 ± 1.2e-5 s`, `validated`; one step past it `kinetic K` `200.2470988 ± 2.1e-5 J`.
 
 ## 4. Energy fixes a speed: [One speed, any direction](preset:SAME_SPEED_ANY_DIRECTION), [Heavy and light, one speed](preset:HEAVY_AND_LIGHT_ENERGY)
 
 ### [One speed, any direction](preset:SAME_SPEED_ANY_DIRECTION)
 
-Load it. Three 1 kg balls leave a 30 m cliff at 15 m/s: thrown down 30°, level, and up 30°. By hand each starts with ½ × 15² + 9.8 × 30 = 112.5 + 294 = 406.5 J, so each reaches the ground at √(2 × 406.5) = 28.513 m/s, whatever its direction.
+Load it. Three 1 kg balls leave a 30 m cliff at 15 m/s, on the Earth: thrown down 30°, level, and up 30°. At t = 0 each reads `kinetic K` `112.5 J` and `potential U` `294.6053135 ± 1.8e-6 J`. By hand the potential energy 30 m up is m g₀ h R/(R + h) = 9.82022 × 30 × (1 − 4.7 × 10⁻⁶) = 294.605 J, so each starts with 407.105 J and reaches the ground at √(2 × 407.105) = 28.5343 m/s, whatever its direction.
 
-At t = 0.765 s, the ball thrown up is near its top, `(9.93764151 ± 1.7e-13, 32.873646 ± 0.0037) m`; select it: `kinetic K` `84.3750045 ± 7.3e-14 J`, `potential U` `322.1617308 ± 0.037 J`. The ball thrown down, at `21.398646 ± 0.0037` m up: `kinetic K` `196.8300045 ± 3.1e-12 J`, `potential U` `209.7067308 ± 0.037 J`. The level one: `140.6025045 ± 1e-12 J` and `265.9342308 ± 0.037 J`. Each reads `mechanical E = K + U` `406.5367353 ± 0.037 J`: one number, three places.
+At t = 1.824 s, the ball thrown down lands: `Thrown down reaches y = 0 m`, `1.824 ± 2.3e-16 s`, window `1.823 to 1.825 s`, calculator `1.82338329 ± 3e-6 s`, `validated`. Select the ball thrown up, past its top at `(23.6944348 ± 5e-8, 27.3532955 ± 0.009) m`: `kinetic K` `138.5785113 ± 7.7e-6 J`, `potential U` `268.614751 ± 0.18 J`. The level one, `13.6732722 ± 0.009` m up: `272.918387 ± 1.4e-5 J` and `134.2748755 ± 0.18 J`. Each of the three reads `mechanical E = K + U` `407.193262 ± 0.18 J` to the last digit but one: one number, three places.
 
-The landings: `Thrown down reaches y = 0 m` at `1.826 ± 2.3e-16 s` (window `1.824 to 1.826 s`, calculator `1.82470207 ± 7.9e-16 s`), `Thrown level` at `2.475 ± 3.1e-16 s` (`2.474 to 2.476 s`, `2.4743583 ± 1e-15 s`), `Thrown up` at `3.356 ± 5.6e-16 s` (`3.355 to 3.357 s`, `3.35531432 ± 1.8e-15 s`), all `validated`. Over their windows the balls thrown down and up fall at `-25.3948 to -25.3752 m/s` and `-25.3986 to -25.379 m/s` with v_x 12.990381 m/s, and the level ball at `-24.2648 to -24.2452 m/s` with v_x 15 m/s: by hand √(12.9904² + 25.3821²) = √(15² + 24.2487²) = 28.513 m/s.
+The other landings: `Thrown level` at `2.473 ± 4.5e-16 s` (`2.471 to 2.473 s`, `2.47182083 ± 4e-6 s`), `Thrown up` at `3.352 ± 5.6e-16 s` (`3.35 to 3.353 s`, `3.35085784 ± 4.9e-6 s`), both `validated`. Over their windows the balls thrown down and up fall at `-25.421809 to -25.402167 m/s` and `-25.426961 to -25.397496 m/s` with v_x 12.990348 and 12.990268 m/s, and the level ball at `-24.285261 to -24.265618 m/s` with v_x 14.99993 m/s. By hand √(12.9904² + 25.4059²) = √(15² + 24.2736²) = 28.5343 m/s.
 
 ### [Heavy and light, one speed](preset:HEAVY_AND_LIGHT_ENERGY)
 
-Load it. A 2 kg and a 10 kg ball dropped from 20 m. At t = 1 s, `kinetic K` `96.04 ± 3.8e-12 J` and `480.2 ± 1.9e-11 J`, the weight working at `192.08 ± 3.9e-12 W` and `960.4 ± 2e-11 W`: five times the energy for five times the mass. At t = 2.021 s, both land in one step, window `2.02 to 2.022 s`; the weight has done `392.0756168 ± 0.19 J` and `1960.378084 ± 0.97 J`, by hand m g h = 392 J and 1960 J, and both fall at `-19.8156 to -19.796 m/s` over the window. The mass cancels from the speed and stays in the energy.
+Load it. A 2 kg and a 10 kg ball dropped from 20 m, on the Earth. At t = 1 s, `kinetic K` `96.43567467 ± 6e-6 J` and `482.1783734 ± 3e-5 J`, the weight working at `192.8715475 ± 8.8e-6 W` and `964.3577377 ± 4.4e-5 W`: five times the energy for five times the mass. At t = 2.019 s, both land in one step, window `2.018 to 2.02 s`; the weight has done `392.9131613 ± 0.39 J` and `1964.565806 ± 1.9 J`, by hand the potential energies they started with, 392.8077 J and 1964.0385 J, and both fall at `-19.836769 to -19.817127 m/s` over the window. The mass cancels from the speed and stays in the energy.
 
 ## 5. The weight's work, by any path, from any zero: [The weight's work, by two paths](preset:WORK_BY_WEIGHT), [Where potential energy is zero](preset:ZERO_OF_POTENTIAL)
 
 ### [The weight's work, by two paths](preset:WORK_BY_WEIGHT)
 
-Load it. Two 2 kg balls leave 20 m together, one dropped and one thrown level at 10 m/s. The weight is (0, −19.6) N, so its work over (Δx, Δy) is −19.6 N × Δy: only the drop counts.
+Load it. Two 2 kg balls leave 20 m together, on the Earth, one dropped and one thrown level at 10 m/s. The weight is (0, −19.6403) N 20 m up, so its work over (Δx, Δy) is −19.6403 N × Δy: only the drop counts.
 
-At t = 1 s, Select each: both read `by its weight` `95.94396 ± 0.096 J` and `change in kinetic energy ΔK` `96.04 ± 3.8e-12 J`; the dropped ball has `kinetic K` `96.04 ± 3.8e-12 J` and the thrown one `196.04 ± 3.8e-12 J`, its 100 J of motion along added.
+At t = 1 s, Select each: the dropped ball reads `by its weight` `96.3392391 ± 0.19 J` and the thrown one `96.33908496 ± 0.19 J`, the two the same to 0.2 mJ, against `change in kinetic energy ΔK` `96.43567467 ± 6e-6 J` and `96.43552069 ± 6.3e-6 J`. The dropped ball has `kinetic K` `96.43567467 ± 6e-6 J` and the thrown one `196.4355207 ± 6.3e-6 J`, its 100 J of motion along added.
 
-At t = 2.021 s, both land in one step. The thrown ball is at `(20.21 ± 9.6e-13, -0.003858 ± 0.0099) m`: its displacement, (20.21, −20.004) m, is 28.44 m long against the dropped ball's 20.004 m. Yet the weight's work on each reads `392.0756168 ± 0.19 J`, holding m g h = 392 J, and each has gained `392.2697136 ± 3.8e-11 J`. The weight is a conservative force: its work depends on where a body starts and ends.
+At t = 2.019 s, both land in one step. The thrown ball is at `(20.1899789 ± 4.7e-8, -0.00536953467 ± 0.0099) m`: its displacement, (20.19, −20.005) m, is 28.42 m long against the dropped ball's 20.005 m. Yet the weight's work on each reads `392.9131613 ± 0.39 J` and `392.912533 ± 0.39 J`, both holding the 392.8077 J of potential energy each started with. They differ by 0.6 mJ: 20 m along, the sphere of the Earth's ground lies x²/2R = 32 µm below the level y = 0, so the thrown ball lands that much higher in the Earth's potential. The weight is a conservative force: its work depends on where a body starts and ends.
 
 ### [Where potential energy is zero](preset:ZERO_OF_POTENTIAL)
 
-Load it. Two 2 kg balls fall 20 m: one from 20 m above the origin down to it, one from the origin to 20 m below. Select the lower one at t = 0: `potential U` `0 J`. At t = 1 s, the upper ball reads `potential U` `296.05604 ± 0.096 J`, the lower one `-95.94396 ± 0.096 J`: still 392 J apart. Their mechanical energies read `392.09604 ± 0.096 J` and `0.09604 ± 0.096 J`, each holding its own start. At t = 2.021 s, both arrivals noticed, window `2.02 to 2.022 s`; the potential energies read `-0.0756168 ± 0.19 J` and `-392.0756168 ± 0.19 J`, and the weight's work on each `392.0756168 ± 0.19 J`. Moving the zero of potential energy shifts every U by one constant and changes no difference, no work and no motion (A3.8).
+Load it. This scene keeps a uniform field, (0, −9.8) m/s², typed as an idealisation: its lower ball falls to 20 m below the ground, beneath the sphere outside which the Earth's real pull is G M / r² (its explainer says why). Two 2 kg balls fall 20 m: one from 20 m above the origin down to it, one from the origin to 20 m below. Select the lower one at t = 0: `potential U` `0 J`. At t = 1 s, the upper ball reads `potential U` `296.05604 ± 0.096 J`, the lower one `-95.94396 ± 0.096 J`: still 392 J apart. Their mechanical energies read `392.09604 ± 0.096 J` and `0.09604 ± 0.096 J`, each holding its own start. At t = 2.021 s, both arrivals noticed, window `2.02 to 2.022 s`; the potential energies read `-0.0756168 ± 0.19 J` and `-392.0756168 ± 0.19 J`, and the weight's work on each `392.0756168 ± 0.19 J`. Moving the zero of potential energy shifts every U by one constant and changes no difference, no work and no motion (A3.8).
 
 ## 6. Work along a displacement: [Work done by a sideways push](preset:SIDEWAYS_WORK)
 
@@ -140,7 +141,7 @@ At t = 10 s, `Stopped at t = 10 s; the clock reads 10 ± 1.3e-15 s.` `(99.99 ± 
 
 ### [One work, two powers](preset:SAME_WORK_TWO_RATES)
 
-Load it. Two 1 kg blocks: the "Slow push", 5 N for 2 s, and the "Fast push", 20 N for 0.5 s, stepped every 0.5 ms. By hand each moves its block to 10 m/s and does ½ × 1 × 10² = 50 J: 5 N × 10 m and 20 N × 2.5 m.
+Load it. Two 1 kg blocks: the Slow push, 5 N for 2 s, and the Fast push, 20 N for 0.5 s, stepped every 0.5 ms. By hand each moves its block to 10 m/s and does ½ × 1 × 10² = 50 J: 5 N × 10 m and 20 N × 2.5 m.
 
 At t = 0.5 s, the fast push ends: its block's `kinetic K` `50 ± 1.7e-12 J`, `by push` `49.95 ± 0.05 J`. The slow block's `kinetic K` `3.125 ± 1.1e-13 J`, `by push` `3.121875 ± 0.0031 J`, `of push` `12.5 ± 2.2e-13 W`. The fast push delivered 50 J in a quarter of the time: on average 100 W against 25 W, and at its end 20 N × 10 m/s = 200 W.
 
@@ -162,15 +163,15 @@ At t = 4 s, `Stopped when Car reaches v_x = 0 m/s; the clock reads 4 ± 5.2e-16 
 
 ### [The work on a rocket](preset:ROCKET_WORK)
 
-Load it. Tier 2's model rocket, read for energy: 2 kg, a `thrust` of (0, 50) N until 2 s, Earth's field, stepped every 1 ms. By hand at burnout the rocket is 30.4 m up at 30.4 m/s: the thrust has done 50 × 30.4 = 1520 J and the weight −19.6 × 30.4 = −595.84 J, together the 924.16 J of K = ½ × 2 × 30.4².
+Load it. Tier 2's model rocket, read for energy: 2 kg, a `thrust` of (0, 50) N until 2 s, on the Earth, stepped every 1 ms. By hand the weight at the ground is 2 × 9.82022 = 19.6404 N, a = 30.3596/2 = 15.1798 m/s², and at burnout the rocket is 30.3596 m up at 30.3596 m/s: the thrust has done 50 × 30.3596 = 1517.98 J and the weight −596.27 J, the potential energy gained, together the 921.71 J of K = ½ × 2 × 30.3596².
 
-At t = 1 s, `(0, 7.5924 ± 0.0076) m`: `by thrust` `379.62 ± 0.38 J`, `by its weight` `-148.81104 ± 0.15 J`, `kinetic K` `231.04 ± 3e-12 J`; `of thrust` `760 ± 5e-12 W` and `of its weight` `-297.92 ± 2e-12 W`.
+At t = 1 s, `(0, 7.58230037 ± 0.0076) m`: `by thrust` `379.1150185 ± 0.38 J`, `by its weight` `-148.9195892 ± 0.3 J`, `kinetic K` `230.425855 ± 1.1e-5 J`; `of thrust` `758.9892209 ± 1.9e-5 W` and `of its weight` `-298.1370374 ± 1.3e-5 W`.
 
-At t = 2 s, Burnout: `(0, 30.3848 ± 0.015) m`, `kinetic K` `924.16 ± 1.2e-11 J`, `by thrust` `1519.24 ± 0.76 J`, `by its weight` `-595.54208 ± 0.89 J`. The system line: `Mechanical energy 1519.70208 ± 0.3 J, at the start 0 J: CHANGED.` A force other than the weight changes the mechanical energy, by its work.
+At t = 2 s, Burnout: `(0, 30.3444046 ± 0.015) m`, `kinetic K` `921.7062584 ± 7e-5 J`, `by thrust` `1517.220231 ± 0.76 J`, `by its weight` `-595.9748233 ± 1.8 J`. The system line: `Mechanical energy 1517.68108 ± 0.6 J, at the start 0 ± 9.5e-9 J: CHANGED.` A force other than the weight changes the mechanical energy, by its work.
 
-At t = 5.103 s, the top: `Rocket reaches v_y = 0 m/s`, window `5.102 to 5.103 s`, calculator `5.10204082 ± 1.8e-15 s`, `validated`, y over the window `77.520615 to 77.581427 m`. `potential U` `1520.000004 ± 0.6 J`, `kinetic K` `8.835999996e-5 ± 5.3e-14 J`: the thrust's work, stored. By hand 2 × 9.8 × 77.551 = 1520 J.
+At t = 5.092 s, the top: `Rocket reaches v_y = 0 m/s`, window `5.091 to 5.092 s`, calculator `5.09156334 ± 6.8e-5 s`, `validated`, y over the window `77.258991 to 77.319737 m`. `potential U` `1517.979234 ± 1.2 J`, `kinetic K` `1.542577558e-5 ± 3.7e-8 J`: the thrust's work, stored. By hand the calculator's top, 30.3596 + 30.3596²/(2 × 9.82013) = 77.289 m, with the pull 30 m up.
 
-At t = 9.081 s, `Stopped when Rocket reaches y = 0 m; the clock reads 9.081 ± 1.7e-15 s.` The weight's work over the whole flight reads `0.1342991997 ± 1.6 J`, zero, and `kinetic K` `1520.516438 ± 5.3e-10 J`. The Energy graph's line: `now 1520.3821 ± 0.98 J;  at the start 0 J;  change +1520.38 J (nominal)`; the curve rises through the burn and stays level after it, while the weight alone acts.
+At t = 9.06 s, `Stopped when Rocket reaches y = 0 m; the clock reads 9.06 ± 1.3e-15 s.` The weight's work over the whole flight reads `0.2946040792 ± 3.2 J`, zero, and `kinetic K` `1518.656496 ± 0.00094 J`. The Energy graph's line: `now 1518.3619 ± 2 J;  at the start 0 ± 9.5e-9 J;  change +1518.36 J (nominal)`; the curve rises through the burn and stays level after it, while the weight alone acts.
 
 ### [Skaters pushing apart](preset:PUSH_APART)
 
@@ -184,27 +185,27 @@ At t = 1 s, the push ends: `by push` `99.9 ± 0.1 J` and `49.95 ± 0.05 J`, agai
 
 ### [Kicks in three directions](preset:KICKS_IN_SPACE)
 
-Load it: a solid scene. Three 0.45 kg balls kicked at 20 m/s, 30°, 45° and 60° up, turned 0°, 30° and −45°. By hand each starts with ½ × 0.45 × 20² = 90 J and lands at the height it left, so with 90 J, at 20 m/s.
+Load it: a solid scene on the Earth, its centre straight below the origin along −y. Three 0.45 kg balls kicked at 20 m/s, 30°, 45° and 60° up, turned 0°, 30° and −45°. By hand each starts with ½ × 0.45 × 20² = 90 J and lands at the height it left, so with 90 J, at 20 m/s.
 
-At t = 1 s, the balls are `5.1049 ± 0.0049`, `9.24703562 ± 0.0049` and `12.4254081 ± 0.0049` m up, with `kinetic K` `67.509 ± 8.5e-14 J`, `49.2421819 ± 5.9e-13 J` and `35.22555939 ± 1.6e-12 J`; each reads `mechanical E = K + U` `90.021609 ± 0.022 J`. Kinetic energy is ½ m (v_x² + v_y² + v_z²): turning a kick changes nothing in it.
+At t = 1 s, the balls are `5.0948023 ± 0.0049`, `9.23694005 ± 0.0049` and `12.4153141 ± 0.0049` m up, with `kinetic K` `67.50716882 ± 2.3e-7 J`, `49.20272154 ± 7.9e-7 J` and `35.15724933 ± 1.3e-6 J`; they read `mechanical E = K + U` `90.02169831 ± 0.043 J`, `90.02169821 ± 0.043 J` and `90.0216981 ± 0.043 J`, the same to 2 × 10⁻⁷ J: the pull leans each toward the Earth's centre by its own x/R and z/R. Kinetic energy is ½ m (v_x² + v_y² + v_z²): turning a kick changes nothing in it.
 
-The landings: `2.042 ± 4.4e-16 s` (window `2.04 to 2.043 s`), `2.888 ± 4.7e-16 s` (`2.886 to 2.889 s`) and `3.536 ± 4.3e-16 s` (`3.534 to 3.537 s`), all `validated`; the high kick's z over its window is `-25.010367 to -24.989154 m`, turned back 45°.
+The landings: `2.038 ± 4.3e-16 s` (window `2.036 to 2.039 s`, calculator `2.03661355 ± 4.4e-6 s`), `2.882 ± 3.7e-16 s` (`2.88 to 2.883 s`, `2.88020651 ± 1.2e-5 s`) and `3.529 ± 5.4e-16 s` (`3.527 to 3.53 s`, `3.52751815 ± 2.3e-5 s`), all `validated`; the high kick's z over its window is `-24.96079 to -24.939576 m`, turned back 45°.
 
 ### [A drone's slanted thrust](preset:DRONE_CLIMB)
 
-Load it. A 1 kg drone with a `thrust` of (3, 14.8, 4) N for 2 s in Earth's field. By hand the net force is (3, 5, 4) N; at 2 s the drone is at (6, 10, 8) m, and the thrust's work is 3 × 6 + 14.8 × 10 + 4 × 8 = 198 J along all three axes, the weight's −9.8 × 10 = −98 J.
+Load it. A 1 kg drone with a `thrust` of (3, 14.8, 4) N for 2 s, on the Earth. By hand the net force is (3, 14.8 − 9.82022, 4) = (3, 4.97978, 4) N; at 2 s the drone is at (6, 9.95955, 8) m, and the thrust's work is 3 × 6 + 14.8 × 9.95955 + 4 × 8 = 197.401 J along all three axes, the weight's −9.82022 × 9.95955 = −97.805 J.
 
-At t = 1 s, `(1.4985 ± 0.0015, 2.4975 ± 0.0025, 1.998 ± 0.002) m`: `by thrust` `49.4505 ± 0.05 J`, `by its weight` `-24.4755 ± 0.025 J`, `of thrust` `99 ± 1.6e-12 W` (3 × 3 + 14.8 × 5 + 4 × 4), `of its weight` `-49 ± 8.7e-13 W`.
+At t = 1 s, `(1.49849981 ± 0.0015, 2.48739907 ± 0.0025, 1.99799974 ± 0.002) m`: `by thrust` `49.30100461 ± 0.049 J`, `by its weight` `-24.4268097 ± 0.049 J`, `of thrust` `98.70072564 ± 3.6e-6 W` (3 × 3 + 14.8 × 4.97978 + 4 × 4), `of its weight` `-48.90252501 ± 2.9e-6 W`.
 
-At t = 2 s, `(5.997 ± 0.003, 9.995 ± 0.005, 7.996 ± 0.004) m`: `kinetic K` `100 ± 9.4e-12 J`, `by thrust` `197.901 ± 0.099 J`, `by its weight` `-97.951 ± 0.15 J`.
+At t = 2 s, `(5.99699693 ± 0.003, 9.95458371 ± 0.005, 7.9959959 ± 0.004) m`: `kinetic K` `99.59645175 ± 6.5e-6 J`, `by thrust` `197.3028133 ± 0.099 J`, holding 197.401 J at its upper end, `by its weight` `-97.75615972 ± 0.29 J`.
 
-At t = 3.021 s, the top, window `3.02 to 3.021 s`, calculator `3.02040816 ± 1.2e-15 s`, `validated`: `kinetic K` `50.00001682 ± 4.7e-12 J`, `potential U` `148.0000116 ± 0.098 J`. By hand at the top the drone moves at (6, 0, 8) m/s, ½ × (36 + 64) = 50 J: the 50 J the sideways thrust gave is kept as horizontal motion, and 148 J is potential.
+At t = 3.015 s, the top, window `3.014 to 3.015 s`, calculator `3.01419123 ± 4.4e-6 s`, `validated`: `kinetic K` `49.999693 ± 7.9e-7 J`, `potential U` `147.4018598 ± 0.2 J`. By hand at the top the drone moves at (6, 0, 8) m/s, ½ × (36 + 64) = 50 J: the 50 J the sideways thrust gave is kept as horizontal motion, and 147.40 J is potential.
 
-At t = 4.777 s, `Stopped when Drone reaches y = 0 m; the clock reads 4.777 ± 5.5e-16 s.` `kinetic K` `198.1712266 ± 2.6e-11 J`: all the thrust's work, √396 = 19.900 m/s.
+At t = 4.764 s, `Stopped when Drone reaches y = 0 m; the clock reads 4.764 ± 6.5e-16 s.` `kinetic K` `197.6339821 ± 4.4e-5 J`; the calculator lands it at (6, −17.1698, 8) m/s, √394.80 = 19.8696 m/s, with all the thrust's 197.40 J.
 
 ## 11. Forward Euler's drift: [Euler's energy drift](preset:EULER_ENERGY_DRIFT)
 
-Load it. A 1 kg ball 490 m up, stepped every 0.1 s, a step chosen large so that the drift shows: the spec's second Tier 3 scenario. By hand it starts with 9.8 × 490 = 4802 J, and Euler's position stays above the true one by ½ g t dt, so its energy climbs by ½ m g² t dt.
+Load it. A 1 kg ball 490 m up, stepped every 0.1 s, a step chosen large so that the drift shows: the spec's second Tier 3 scenario. The scene keeps a uniform field, (0, −9.8) m/s², the condition under which Euler's drift is exactly ½ m g² t dt (its explainer gives the run on the Earth's real pull). By hand it starts with 9.8 × 490 = 4802 J, and Euler's position stays above the true one by ½ g t dt, so its energy climbs by ½ m g² t dt.
 
 ### One step
 
@@ -216,13 +217,13 @@ At t = 10 s, `Stopped at t = 10 s; the clock reads 10 ± 1.2e-15 s.` The calcula
 
 ### Compare
 
-The field holds `0.1, 0.001`. "Run comparison": the drift table reads `4802 ± 7.8e-13 J`, `4850.02 ± 48 J`, `+48.02 J`, `100×` at 0.1 s, and `4802 ± 7.8e-13 J`, `4802.4802 ± 0.48 J`, `+0.4802 J`, `1×` at 1 ms; the error table, `4.9 m` and `0.049 m`. A step a hundred times smaller, a drift a hundred times smaller: the drift comes from the integrator, and the physics keeps the energy.
+The field holds `0.1, 0.001`. Run comparison: the drift table reads `4802 ± 7.8e-13 J`, `4850.02 ± 48 J`, `+48.02 J`, `100×` at 0.1 s, and `4802 ± 7.8e-13 J`, `4802.4802 ± 0.48 J`, `+0.4802 J`, `1×` at 1 ms; the error table, `4.9 m` and `0.049 m`. A step a hundred times smaller, a drift a hundred times smaller: the drift comes from the integrator, and the physics keeps the energy.
 
 ## 12. An energy account kept by hand
 
 ### The account
 
-"New scene" > "A plane, 2 axes", step `0.001`. Add a body with a mass, `Block`, 1 kg at (0, 10) m: the Readings and the graphs gain their "Energy" tabs. Choose Earth's field and set a force `push` of (2, 0) N. The Energy tab: `potential U` `98 ± 1.6e-14 J`, `by push` `0 J`, `by its weight` `0 J`.
+New scene > A plane, 2 axes, step `0.001`. Add a body with a mass, `Block`, 1 kg at (0, 10) m: the Readings and the graphs gain their Energy tabs. Choose `A uniform field g, an idealisation...` and keep its `0, -9.8`, for round numbers to work by hand, and set a force `push` of (2, 0) N. The Energy tab: `potential U` `98 ± 1.6e-14 J`, `by push` `0 J`, `by its weight` `0 J`.
 
 At t = 1 s, the block is at `(0.999 ± 0.001, 5.1049 ± 0.0049) m` at `(2 ± 2.4e-15, -9.8 ± 2e-13) m/s`. The account: `by push` `1.998 ± 0.002 J`, `by its weight` `47.97198 ± 0.048 J`, `total work W` `49.96998 ± 0.05 J`, `change in kinetic energy ΔK` `50.02 ± 1.9e-12 J`, the verdict `W = ΔK  ✓`. By hand the push did 2 × 1 = 2 J and the weight 9.8 × 4.9 = 48.02 J: K = ½ × (2² + 9.8²) = 50.02 J.
 
@@ -238,7 +239,7 @@ Type the position (0, 10). The block jumps back up: `potential U` `98 ± 1.6e-14
 
 ## 13. The limit: a hundred seconds of drift
 
-The spec's trigger: take off forward Euler's mask. A 1 kg ball dropped from 20 m, stepped every 0.1 s for 100 s, ought to keep the 196 J it starts with. Build it: "New scene" > "A plane, 2 axes", step `0.1`; a body with a mass, 1 kg at (0, 20) m; Earth's field; the stop at `100` s; run. `Stopped at t = 100 s; the clock reads 100 ± 1.2e-14 s.` The ball is at `(0, -48931 ± 49) m`, falling through a ground that stops nothing, at `(0, -980 ± 1.5e-11) m/s`. The Energy tab: `kinetic K` `480200 ± 1.5e-8 J`, `potential U` `-479523.8 ± 4.8e2 J`, `mechanical E = K + U` `676.2 ± 4.8e2 J`. The Energy graph's line: `now 676.2 ± 4.8e2 J;  at the start 196 ± 3.2e-14 J;  change +480.2 J (nominal)`. By hand ½ m g² t dt = ½ × 96.04 × 100 × 0.1 = 480.2 J. Compare at `0.1, 0.01` gives `+480.2 J` and `+48.02 J`, `10×` and `1×`. The range still holds 196 J, since the engine declares Euler's error; an integrator that kept the energy would have nothing to declare.
+The spec's trigger: take off forward Euler's mask. A 1 kg ball dropped from 20 m, stepped every 0.1 s for 100 s, ought to keep the 196 J it starts with. Build it: New scene > A plane, 2 axes, step `0.1`; a body with a mass, 1 kg at (0, 20) m; the uniform field `0, -9.8`; the stop at `100` s; run. `Stopped at t = 100 s; the clock reads 100 ± 1.2e-14 s.` The ball is at `(0, -48931 ± 49) m`, falling through a ground that stops nothing, at `(0, -980 ± 1.5e-11) m/s`. The Energy tab: `kinetic K` `480200 ± 1.5e-8 J`, `potential U` `-479523.8 ± 4.8e2 J`, `mechanical E = K + U` `676.2 ± 4.8e2 J`. The Energy graph's line: `now 676.2 ± 4.8e2 J;  at the start 196 ± 3.2e-14 J;  change +480.2 J (nominal)`. By hand ½ m g² t dt = ½ × 96.04 × 100 × 0.1 = 480.2 J. Compare at `0.1, 0.01` gives `+480.2 J` and `+48.02 J`, `10×` and `1×`. The range still holds 196 J, since the engine declares Euler's error; an integrator that kept the energy would have nothing to declare.
 
 `tests/test_tier3_energy_drift.py` asks Tier 3 to keep that energy to a millionth over the 100 s and fails on that assertion. It is marked as an expected failure, strictly. Run it:
 

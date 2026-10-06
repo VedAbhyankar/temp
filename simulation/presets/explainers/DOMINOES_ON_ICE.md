@@ -8,7 +8,7 @@ On a table a domino falls because friction holds its foot while the blow near it
 
 ### In the scene
 
-A flat scene on the Earth, stepped every 0.5 ms. The Ice, a static box 4 m wide with its top at y = 0. Domino 1 to Domino 4 stand on it at x = 0, 0.1, 0.2 and 0.3 m, their centres 0.15 m up; Domino 1 moves at 1 m/s. The scene's e is 0, and each pair of neighbouring dominoes has its own, e = 1. The scene stops at 0.4 s.
+A flat scene on the Earth, stepped every 0.5 ms. The Ice, a static box 4 m wide with its top at y = 0. Domino 1 to Domino 4 stand on it at x = 0, 0.1, 0.2 and 0.3 m, their centres 0.15 m up; Domino 1 moves at 1 m/s. The scene's e is 0, and each pair of neighbouring dominoes has its own, e = 1. The scene stops at 0.4 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0341 m/s² to a body's acceleration, 0.35% of its pull, at 1 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 

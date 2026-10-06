@@ -12,7 +12,7 @@ Stepped every 10 s, under velocity Verlet, with gravitation. The Earth at the or
 
 ### Look
 
-At t = 100 s, the engine stops. The satellite moves at 9773 m/s; the system's momentum has grown by 2.3 × 10⁶ kg m/s, the engine's impulse. The energy has grown by 19.8 GJ, the work the engine did; it is no longer kept, and the Readings say so.
+At t = 100 s, the engine stops. The satellite moves at 9760 m/s, (−780.1, 9728.3) m/s, short of 7473.4 + 2300 m/s: the pull took some back as it climbed 13 km, and the engine pushed along a fixed direction while the satellite turned. The system's momentum has grown by 2.3 × 10⁶ kg m/s, the engine's impulse. The energy has grown by 19.8 GJ, the work the engine did; it is no longer kept, and the Readings say so.
 
 At t = 18 580 s, the satellite crosses y = 0 on the far side, at its apogee: 41 894 km out, moving at 1666 m/s. That is 0.5% short of the instant burn's 42 121 km: the real burn took 100 s, and the satellite turned about 7° while the engine pushed in a fixed direction.
 

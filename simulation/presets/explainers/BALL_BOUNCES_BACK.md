@@ -8,7 +8,7 @@ The ball falls h = 1 m in the Earth's pull, 9.82022 m/s² at the ground, and mee
 
 ### In the scene
 
-A flat scene, x along and y up, on the Earth, stepped every 0.2 ms. The Floor is a static body, a box 4 m wide and 1 m deep with its top at y = 0. The Ball, a rigid disc of 0.5 kg and radius 0.1 m, starts at rest with its centre at (0, 1.1) m. The scene's bodies meet by contact with e = 1. A watch asks when the ball's v_y reaches 0, the top of each bounce. The scene stops at 2.3 s.
+A flat scene, x along and y up, on the Earth, stepped every 0.2 ms. The Floor is a static body, a box 4 m wide and 1 m deep with its top at y = 0. The Ball, a rigid disc of 0.5 kg and radius 0.1 m, starts at rest with its centre at (0, 1.1) m. The scene's bodies meet by contact with e = 1. A watch asks when the ball's v_y reaches 0, the top of each bounce. The scene stops at 2.3 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0345 m/s² to a body's acceleration, 0.35% of its pull, at 4.44 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 ### Look
 
