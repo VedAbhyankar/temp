@@ -91,6 +91,25 @@ class SceneCalls:
 
         return self._attempt("Adding a rigid body", add)
 
+    def add_static_body(self, name, x, kind, size, height="", angle=""):
+        """Add a static body (Tier 7), a floor or a wall: a box `size` by `height` or a disc
+        of radius `size`, in metres, at `x`, turned by `angle` in radians (blank: none); only
+        in a plane (A7.12)."""
+        name = name or f"Static body {len(self.scene.objects()) + 1}"
+
+        def add():
+            length = inputs.entered("position", size)
+            if kind == "disc":
+                shape = inputs.shape("disc", length)
+            else:
+                shape = inputs.shape("box", length, inputs.entered("position", height))
+            at = inputs.entered_vector("position", x)
+            turned = inputs.entered("angle", angle) if angle.strip() else None
+            body = self.scene.add_static_body(name, x=at, shape=shape, orientation=turned)
+            return self._added(body)
+
+        return self._attempt("Adding a static body", add)
+
     def remove_object(self, object_id):
         def remove():
             self.scene.remove_object(object_id)
@@ -366,10 +385,30 @@ class SceneCalls:
         return self._attempt("The metric", lambda: self.scene.set_metric(name))
 
     def set_collisions(self, kind):
-        """How bodies collide: None, "elastic" or "stick"; chosen before a run (A4.8)."""
+        """How bodies collide: None, "elastic" or "stick" (A4.8), or shapes meet at their
+        contact points, "contact" (A7.13); chosen before a run."""
         result = self._attempt("Collisions", lambda: self.scene.set_collisions(kind))
         self._retitle()
         return result
+
+    def set_restitution(self, text):
+        """The scene's coefficient of restitution, typed: within 0 and 1, chosen before a
+        run (A7.14)."""
+        return self._attempt(
+            "Restitution", lambda: self.scene.set_restitution(inputs.restitution(text))
+        )
+
+    def set_pair_restitution(self, first_id, second_id, text):
+        """A pair's own coefficient of restitution, typed; blank gives the pair the scene's
+        again. Chosen before a run (A7.14)."""
+
+        def put():
+            if first_id is None or second_id is None:
+                raise ValueError("a restitution belongs to a pair of two bodies: choose both")
+            e = inputs.restitution(text) if text.strip() else None
+            self.scene.set_pair_restitution(first_id, second_id, e)
+
+        return self._attempt("A pair's restitution", put)
 
     def set_integrator(self, method):
         """The integrator bodies with a mass are stepped by; chosen before a run (A5.7)."""

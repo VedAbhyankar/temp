@@ -243,8 +243,10 @@ class SandboxWindow(
         self.stage.addWidget(self.scene_split)
         self.side_tabs = QTabWidget()
         self.side_tabs.setDocumentMode(True)
-        for title, widget in zip(self.side_titles, (self.explainer, self.body_page,
-                                                    self.environment_panel, self.assumptions_panel)):
+        for title, widget in zip(
+            self.side_titles,
+            (self.explainer, self.body_page, self.environment_panel, self.assumptions_panel),
+        ):
             self.side_tabs.addTab(widget, title)  # fmt: skip
         for index, title in enumerate(self.side_titles):
             tip = f"{SIDE_TIPS[title]} (Ctrl+{index + 1})"
@@ -269,7 +271,9 @@ class SandboxWindow(
         presets_button.setDefaultAction(self.gallery_action)
         presets_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         if self.builds_scenes:
-            bar.add_left(menu_button("New", self.new_scene_menu, "Start an empty line, plane or space"))
+            bar.add_left(
+                menu_button("New", self.new_scene_menu, "Start an empty line, plane or space")
+            )
             for item in self.axes_actions.values():
                 bar.add_right(QToolButton()).setDefaultAction(item)
             bar.add_divider()
@@ -433,9 +437,13 @@ class SandboxWindow(
         if self.preset is not None:
             return self.preset.tier
         scene, bodies = self.scene, self.scene.objects()
-        massive = scene.gravity is not None or scene.planet is not None or any(
-            b.mass is not None for b in bodies
+        massive = (
+            scene.gravity is not None
+            or scene.planet is not None
+            or any(b.mass is not None for b in bodies)
         )
+        if scene.collision_kind == "contact" or any(b.static for b in bodies):
+            return 7
         if any(b.shape is not None for b in bodies):
             return 6
         if scene.gravitation or scene.integrator != "explicit euler":

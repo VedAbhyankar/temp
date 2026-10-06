@@ -2,7 +2,9 @@
 
 The planet the scene stands on (its real pull, A5.27); a uniform field, an idealisation typed
 by hand (A2.14); gravitation between the bodies (A5.8); the metric of space (A5.14); how bodies
-collide (A4.8); the integrator (A5.7); and the laws, promised and watched (A5.16, A5.22). Each
+collide (A4.8) or meet at contact points (A7.13), with the restitution of every pair and of one
+pair (A7.14, viz.restitution_controls); the integrator (A5.7); and the laws, promised and
+watched (A5.16, A5.22). Each
 section folds, its summary beside its title. A field's section also holds the field's own
 controls: on or off at any moment, its formulation, the bodies it acts on, and a turn on or off
 scheduled ahead (A5.15). Every number and verdict is the simulation's (readings.environment and
@@ -24,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from viz.formatting import figure_text
 from viz.icons import dot
+from viz.restitution_controls import RestitutionControls
 from viz.widgets import (
     VERDICT_COLOURS,
     Section,
@@ -50,7 +53,17 @@ COLLISION_CHOICES = (
     (None, "Bodies pass through"),
     ("elastic", "Collide elastically"),
     ("stick", "Collide and stick"),
+    ("contact", "Meet at contact points"),
 )
+COLLISION_NOTES = {
+    None: "Every body passes through every other (A4.12).",
+    "elastic": "Bodies with a radius collide when they touch and are closing (A4.8); momentum and "
+    "kinetic energy are kept. Give a body its radius in Body, Mass and size.",
+    "stick": "Bodies with a radius stick when they touch and are closing (A4.8); momentum is "
+    "kept, and kinetic energy is lost. Give a body its radius in Body, Mass and size.",
+    "contact": "Static bodies and rigid bodies with an outline meet at their contact points "
+    "(A7.13), each contact solved after its step with the pair's restitution (A7.14).",
+}
 INTEGRATORS = (
     ("explicit euler", "Forward Euler"),
     ("symplectic euler", "Symplectic Euler"),
@@ -110,9 +123,7 @@ class FieldControls(QWidget):
         for index, (object_id, label, colour) in enumerate(bodies):
             box = QCheckBox(label)
             box.setIcon(dot(colour))
-            box.toggled.connect(
-                lambda checked, i=object_id: sandbox.set_member(name, i, checked)
-            )
+            box.toggled.connect(lambda checked, i=object_id: sandbox.set_member(name, i, checked))
             self.members[object_id] = box
             members.addWidget(box, index // 3, 1 + index % 3)
         if not bodies:
@@ -186,8 +197,15 @@ class EnvironmentPanel(QWidget):
         layout.setContentsMargins(6, 6, 6, 8)
         layout.setSpacing(2)
         layout.addWidget(self.line_note)
-        for section in (self.planet, self.uniform, self.gravitation, self.space,
-                        self.collisions, self.stepping, self.laws_section):
+        for section in (
+            self.planet,
+            self.uniform,
+            self.gravitation,
+            self.space,
+            self.collisions,
+            self.stepping,
+            self.laws_section,
+        ):
             layout.addWidget(section)  # fmt: skip
         layout.addStretch(1)
         outer = QVBoxLayout(self)
@@ -242,13 +260,15 @@ class EnvironmentPanel(QWidget):
         self.metric = _choices(METRIC_CHOICES, "The metric of space, chosen before a run (A5.14)")
         self.space.add(QLabel("Distance is measured by"))
         self.space.add(self.metric)
-        self.collisions = Section("Collisions", expanded=False)
-        self.collisions_choice = _choices(COLLISION_CHOICES, "How bodies with a radius collide")
-        self.collisions.add(self.collisions_choice)
-        self.collisions.add(
-            caption("Bodies with a radius collide when they touch and are closing (A4.8). Give a "
-                    "body its radius in Body, Mass and size.")  # fmt: skip
+        self.collisions = Section("Collisions and contacts", expanded=False)
+        self.collisions_choice = _choices(
+            COLLISION_CHOICES, "How bodies meet, chosen before a run (A4.8, A7.13)"
         )
+        self.collisions_note = caption()
+        self.restitution = RestitutionControls(self.sandbox)
+        self.collisions.add(self.collisions_choice)
+        self.collisions.add(self.collisions_note)
+        self.collisions.add(self.restitution)
         self.stepping = Section("Integrator", expanded=False)
         self.integrator_choice = _choices(INTEGRATORS, "The integrator bodies with a mass follow")
         self.integrator_note = caption()
@@ -300,8 +320,15 @@ class EnvironmentPanel(QWidget):
         env, flat = snapshot["environment"], snapshot["axes"] > 1
         self.axes = snapshot["axes"]
         self.line_note.setVisible(not flat)
-        for section in (self.planet, self.uniform, self.gravitation, self.space,
-                        self.collisions, self.stepping, self.laws_section):
+        for section in (
+            self.planet,
+            self.uniform,
+            self.gravitation,
+            self.space,
+            self.collisions,
+            self.stepping,
+            self.laws_section,
+        ):
             section.setEnabled(flat)  # fmt: skip
         for widget in self._third_g:
             widget.setVisible(snapshot["axes"] == 3)
@@ -367,6 +394,13 @@ class EnvironmentPanel(QWidget):
                 combo.setToolTip(BEFORE_A_RUN)
             section.set_summary(combo.currentText().split(":")[0])
         self.integrator_note.setText(INTEGRATOR_NOTES[snapshot["integrator"]])
+        kind = snapshot["collision_kind"]
+        self.collisions_note.setText(COLLISION_NOTES[kind])
+        self.restitution.setVisible(kind == "contact")
+        if kind == "contact":
+            self.restitution.refresh(snapshot, at_start)
+            e = figure_text(snapshot["restitution"], 4)
+            self.collisions.set_summary(f"contact points, e = {e}")
 
     def _show_laws(self, snapshot):
         since = snapshot["system"] and snapshot["system"].get("since")

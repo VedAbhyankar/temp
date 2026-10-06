@@ -122,8 +122,10 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self._bodies = snapshot["objects"]
         # A ground is drawn where something falls toward it: a field, or a body without a
         # mass given an upright acceleration. A table or the ice seen from above has none.
-        self.has_ground = snapshot.get("gravity") is not None or any(
-            values_of(body["a"])[1] != 0.0 for body in self._bodies if "mass" not in body
+        self.has_ground = (
+            snapshot.get("gravity") is not None
+            or snapshot.get("planet") is not None
+            or any(values_of(body["a"])[1] != 0.0 for body in self._bodies if "mass" not in body)
         )
         self._watches = [w for w in watch_rows if w["kind"] == "position"]
         self._paths, self._calculator_paths = paths or {}, calculator_paths or {}

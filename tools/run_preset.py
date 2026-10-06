@@ -4,6 +4,7 @@ the source of every number an explainer, a note or a walkthrough quotes.
     python tools/run_preset.py KEY                     run to the stop; print the end
     python tools/run_preset.py KEY --at 0.5 1 2        also print at these times (s)
     python tools/run_preset.py KEY --every 100         also print every 100 steps
+    python tools/run_preset.py KEY --contacts          also print every contact as it is logged
     python tools/run_preset.py --list                  every preset's key, tier and title
 
 Each report gives the clock, every body's position and velocity with their ranges
@@ -51,11 +52,36 @@ def report(scene, label):
         )
 
 
+def contact_report(row):
+    """A contact as the Contacts panel shows it (readings.contact_rows)."""
+    proven = "proven" if row["proven"] else f"estimated ({'; '.join(row['reasons'])})"
+    print(f"  contact at t = {figure_text(row['time'], 8)}: {', '.join(row['bodies'])}, {proven}")
+    for point in row["points"]:
+        print(
+            f"    point {' / '.join(point['bodies'])} at {figure_text(point['position'])}, "
+            f"n = {figure_text(point['normal'])}, depth {figure_text(point['depth'])}, "
+            f"j = {figure_text(point['impulse'])}"
+        )
+    for body, before in row["velocities_before"].items():
+        after = row["velocities_after"][body]
+        print(
+            f"    {body}: v {figure_text(before['v'])} -> {figure_text(after['v'])}, "
+            f"omega {figure_text(before['omega'], unit='rad/s')} -> "
+            f"{figure_text(after['omega'], unit='rad/s')}"
+        )
+    for law in ("momentum", "angular momentum", "energy"):
+        print(
+            f"    {law}: {figure_text(row['before'][law])} -> {figure_text(row['after'][law])}"
+            f" (must keep {row['expected'][law]}, kept {row['kept'][law]})"
+        )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("key", nargs="?")
     parser.add_argument("--at", nargs="*", type=float, default=[], help="times to report at, s")
     parser.add_argument("--every", type=int, default=0, help="report every N steps")
+    parser.add_argument("--contacts", action="store_true", help="print each contact")
     parser.add_argument("--list", action="store_true", help="list every preset")
     arguments = parser.parse_args(argv)
     if arguments.list or not arguments.key:
@@ -68,6 +94,9 @@ def main(argv=None):
     while not scene.stopped and steps < 2_000_000:
         scene.step()
         steps += 1
+        if arguments.contacts:
+            for row in readings.contact_rows(scene, at=scene.time):
+                contact_report(row)
         while pending and scene.time.value >= pending[0] - 1e-12:
             report(scene, f"at {pending.pop(0)} s")
         if arguments.every and steps % arguments.every == 0:

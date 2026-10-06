@@ -25,11 +25,16 @@ or the region shown changes. A pointer over a field arrow names g and phi there.
 Wheel to zoom, drag empty ground to pan, double-click to fit. A body, its
 arrows' rings and a right click are handled as the space view says: drag a
 body to move it, a ring to set its velocity, acceleration or a named force.
+
+A static body (Tier 7), a floor or a wall, is its shape at its true size, filled
+with its colour (a grey unless chosen) and hatched. With Show > Contacts, each contact's points, normals and pushes
+are drawn over the bodies (viz.contact_overlay).
 """
+
+import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
-
 
 from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
@@ -38,6 +43,7 @@ from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = 48  # pixels from the left edge at which labels along level lines begin
 GROUND_TINT = QColor(150, 110, 60, 22)
+STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 
 class PlaneView(SpaceView):
@@ -149,11 +155,12 @@ class PlaneView(SpaceView):
         if self.has_ground and 0.0 <= ground <= self.height():
             painter.setPen(QPen(ink, 1.6))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
-            painter.drawText(
-                QRectF(LABELS, ground + 2, self.width() - LABELS - 6, 15),
-                Qt.AlignmentFlag.AlignLeft,
-                "ground, y = 0: nothing stops a body here",
-            )
+            text = "ground, y = 0: nothing stops a body here"
+            if any("static" in body for body in self._bodies):
+                text = "ground, y = 0: only a static body stops a body"
+            place = QRectF(LABELS, ground + 2, painter.fontMetrics().horizontalAdvance(text), 15)
+            painter.drawText(place, Qt.AlignmentFlag.AlignLeft, text)
+            self._names.append(place)  # a name drawn later moves below it
 
     def _draw_watches(self, painter, projection, ink):
         """A dashed line at each watched place: upright at x = c, level at y = c.
@@ -211,7 +218,43 @@ class PlaneView(SpaceView):
                 painter.drawEllipse(point, 3.0, 3.0)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
+    def _draw_static(self, painter, projection, body, ink):
+        """A static body at its true size, turned to its angle: its colour (a grey unless
+        chosen) faded and hatched, named."""
+        measures = body["static"]["measures"]
+        angle = body["static"]["orientation"]["value"]
+        cx, cy = values_of(body["x"])
+        c, s = math.cos(angle), math.sin(angle)
+
+        def at(along, across):
+            return self._point(
+                projection, (cx + along * c - across * s, cy + along * s + across * c)
+            )
+
+        fill = QColor(body["color"])
+        fill.setAlpha(STATIC_ALPHA)
+        painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 1.2))
+        for brush in (
+            QBrush(fill),
+            QBrush(self._quiet(ink, 60), Qt.BrushStyle.BDiagPattern),
+        ):
+            painter.setBrush(brush)
+            if measures["kind"] == "disc":
+                r = measures["radius"] * projection.scale
+                painter.drawEllipse(at(0.0, 0.0), r, r)
+            else:
+                w, h = 0.5 * measures["width"], 0.5 * measures["height"]
+                painter.drawPolygon(QPolygonF([at(w, h), at(-w, h), at(-w, -h), at(w, -h)]))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        corner = at(0.0, 0.0)
+        if measures["kind"] != "disc":
+            corner = at(-0.5 * measures["width"], 0.5 * measures["height"])
+        self._draw_name(painter, QPointF(corner.x() + 4, corner.y() + 18), body["name"], ink)
+
     def _draw_body(self, painter, projection, body, ink):
+        if "static" in body:
+            self._draw_static(painter, projection, body, ink)
+            return
         colour = QColor(body["color"])
         x = body["x"]
         point = self._point(projection, values_of(x))

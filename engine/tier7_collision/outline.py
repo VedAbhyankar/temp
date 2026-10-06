@@ -1,21 +1,8 @@
 """Where a body's shape lies in the plane now: its outline (A7.1).
 
-Tier 6's shapes give a body its moment of inertia; Tier 7 needs where the shape
-is. A disc's outline is its centre and its radius. A box's outline is a convex
-polygon: its four corners, counterclockwise, and the outward unit normal of each
-face, every one turned by the body's angle. The body's own x axis points along
-the unit vector u = (cos theta, sin theta) and its own y axis along u turned a
-quarter turn, u_perp = (-sin theta, cos theta); a corner of a box w by h lies at
-x + (+-w/2) u + (+-h/2) u_perp, and its faces' normals are u, u_perp, -u and
--u_perp. Each is worked in the engine's arithmetic, so a corner's range holds
-the true corner of every place and angle the body's ranges allow.
-
-A rod (a box of no height) and a dumbbell (two lumps on a massless rod) have no
-inside for another shape to enter, and have no outline (A7.1).
-
-An outline's bounding box is the smallest box with sides along the scene's axes
-that holds it: a disc's is its centre -+ (r, r); a polygon's runs from its
-corners' least to their greatest coordinate on each axis.
+A disc's outline is its centre and radius; a box's is a convex polygon, its corners and
+face normals turned by the body's angle. A rod and a dumbbell have none. Derivation:
+docs/tier_notes/tier7.md, "Which pairs to test".
 """
 
 from engine.tier0_kinematics_scalar.quantity import Quantity, between
@@ -39,9 +26,8 @@ class Round:
 
 
 class Polygon:
-    """A convex polygon: its centre (the body's centre of mass), its corners
-    counterclockwise, and for each face i, from corner i to corner i + 1, its
-    outward unit normal."""
+    """A convex polygon: its centre, its corners counterclockwise, and each face's
+    outward unit normal, face i running from corner i to corner i + 1."""
 
     __slots__ = ("centre", "corners", "normals")
     kind = "polygon"
@@ -59,14 +45,15 @@ class Polygon:
 
 
 def has_outline(shape):
-    """Whether a shape has an inside another can enter: a disc, or a box whose
-    height is surely more than zero (A7.1)."""
+    """Whether a shape has an inside: a disc, or a box of surely positive height (A7.1)."""
     return isinstance(shape, Disc) or (isinstance(shape, Box) and shape.height.lower > 0.0)
 
 
 def outline(shape, x, theta):
-    """The outline of a body of `shape` with its centre at x, turned by theta
-    (A7.1): a Round for a disc, a Polygon for a box. A rod or a dumbbell is refused."""
+    """A Round for a disc, a Polygon for a box, centred at x and turned by theta (A7.1).
+
+    A rod or a dumbbell is refused.
+    """
     if isinstance(shape, Disc):
         return Round(x, shape.radius)
     if not has_outline(shape):  # A7.1
@@ -88,8 +75,7 @@ def of(body):
 
 
 def least(values):
-    """A quantity holding the least of several: from the least of their lower
-    ends to the least of their upper ends."""
+    """A quantity holding the least of several."""
     values = list(values)
     dimension = values[0].dimension
     low, high = min(v.lower for v in values), min(v.upper for v in values)
@@ -105,8 +91,7 @@ def greatest(values):
 
 
 def bounds(shape_outline):
-    """The bounding box of an outline, (low, high): two places whose components
-    hold the outline's least and greatest coordinate on each axis (A7.2)."""
+    """The outline's bounding box, (low, high), its sides along the scene's axes (A7.2)."""
     if isinstance(shape_outline, Round):
         r = shape_outline.radius
         reach = Vector2(r, r)

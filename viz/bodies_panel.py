@@ -3,7 +3,8 @@
 Add makes a body whose acceleration is given (Tiers 0 and 1); its menu also makes a body with a
 mass of 1 kg (Tier 2, two or three axes only, A2.17) and opens the form for one typed in full:
 its name, mass, position, velocity and shape, a point or a rigid body that turns (Tier 6, a
-plane only, A6.9). The list gives each body with a mass its mass beside its name.
+plane only, A6.9). A second form adds a static body, a floor or a wall that never moves (Tier
+7, a plane only, A7.12). The list gives each body with a mass its mass beside its name.
 """
 
 from PySide6.QtCore import QSize, Qt
@@ -33,6 +34,7 @@ SHAPE_CHOICES = (
     ("rod", "a rod"),
     ("dumbbell", "a dumbbell"),
 )  # the shapes a new body with a mass may have (Tier 6)
+STATIC_SHAPES = (("box", "a box"), ("disc", "a disc"))  # a static body's shapes (Tier 7)
 ROW = 24  # pixels: a row of the list
 
 
@@ -58,6 +60,7 @@ class BodiesPanel(QWidget):
         self.add_kinematic = self.add_menu.addAction("A body, its acceleration given")
         self.add_massive = self.add_menu.addAction("A body with a mass of 1 kg")
         self.add_typed = self.add_menu.addAction("A body with a mass, typed in full...")
+        self.add_static = self.add_menu.addAction("A static body: a floor or a wall...")
         self.remove_button = QToolButton()
         self.remove_button.setText("Remove")
         self.remove_button.setToolTip("Remove the selected body (Delete)")
@@ -73,11 +76,14 @@ class BodiesPanel(QWidget):
         layout.addLayout(top)
         layout.addWidget(self.list)
         layout.addWidget(self.new_body)
+        layout.addWidget(self.new_static)
         self.add_button.clicked.connect(lambda: self.sandbox.add_object())
         self.add_kinematic.triggered.connect(lambda: self.sandbox.add_object())
         self.add_massive.triggered.connect(lambda: self.sandbox.add_body())
         self.add_typed.triggered.connect(self._open_form)
         self.add_massive_button.clicked.connect(self._add_massive)
+        self.add_static.triggered.connect(self._open_static_form)
+        self.add_static_button.clicked.connect(self._add_static)
         self.remove_button.clicked.connect(self._remove)
         self.list.itemClicked.connect(self._picked)
         self.list.currentItemChanged.connect(lambda item, _: self._picked(item))
@@ -125,6 +131,43 @@ class BodiesPanel(QWidget):
         form.addRow("Shape", shape_row)
         self.new_body.add(form)
         self.new_body.add(self.add_massive_button)
+        self._build_static_form()
+
+    def _build_static_form(self):
+        """The folded form for a static body (Tier 7): its name, place, shape and angle."""
+        self.new_static = Section("New static body", expanded=False)
+        self.static_name = field("name")
+        position_row, _, self.static_position = components_row("x", "position")
+        for line in self.static_position:
+            line.setText("0")
+        self.static_shape = QComboBox()
+        for kind, text in STATIC_SHAPES:
+            self.static_shape.addItem(text, kind)
+        self.static_shape.setToolTip("A box of a width and a height, or a disc of a radius")
+        self.static_size = field("width or radius")
+        self.static_size.setText("4")
+        self.static_height = field("height")
+        self.static_height.setText("0.5")
+        self.static_angle = field("0")
+        self.static_angle.setToolTip("Its angle from the x axis, counterclockwise, in radians")
+        shape_row = QHBoxLayout()
+        shape_row.addWidget(self.static_shape, 2)
+        shape_row.addWidget(with_unit(self.static_size, "position"), 2)
+        shape_row.addWidget(with_unit(self.static_height, "position"), 2)
+        self.add_static_button = QPushButton("Add static body")
+        self.add_static_button.setToolTip(
+            "A floor or a wall that never moves (Tier 7, a plane only, A7.12): the scene's "
+            "bodies meet it when they meet at contact points (Environment, Collisions and "
+            "contacts)"
+        )
+        form = QFormLayout()
+        form.setContentsMargins(0, 0, 0, 0)
+        form.addRow("Name", self.static_name)
+        form.addRow("Position", position_row)
+        form.addRow("Shape", shape_row)
+        form.addRow("Angle", with_unit(self.static_angle, "angle"))
+        self.new_static.add(form)
+        self.new_static.add(self.add_static_button)
 
     def _show_axes(self, axes):
         """A body with a mass is added only in two or three axes (A2.17)."""
@@ -134,6 +177,8 @@ class BodiesPanel(QWidget):
         self.new_body.setVisible(axes > 1 and self.builds)
         for action in (self.add_massive, self.add_typed):
             action.setEnabled(axes > 1)
+        self.new_static.setVisible(axes == 2 and self.builds)  # a static body lies in a plane
+        self.add_static.setEnabled(axes == 2)
         for widget in self._third_axis:
             widget.setVisible(axes == 3)
         self.new_shape.setEnabled(axes == 2)  # a rigid body turns in a plane (A6.9)
@@ -143,6 +188,10 @@ class BodiesPanel(QWidget):
     def _open_form(self):
         self.new_body.set_expanded(True)
         self.new_name.setFocus()
+
+    def _open_static_form(self):
+        self.new_static.set_expanded(True)
+        self.static_name.setFocus()
 
     def refresh(self, bodies, selected, axes=1):
         self._show_axes(axes)
@@ -180,3 +229,13 @@ class BodiesPanel(QWidget):
             self.sandbox.add_rigid_body(
                 name, self.new_mass.text(), x, v, kind, self.new_size.text(), self.new_height.text()
             )
+
+    def _add_static(self):
+        self.sandbox.add_static_body(
+            self.static_name.text().strip() or None,
+            [line.text() for line in self.static_position[:2]],
+            self.static_shape.currentData(),
+            self.static_size.text(),
+            self.static_height.text(),
+            self.static_angle.text(),
+        )

@@ -6,7 +6,8 @@ exactly, and the velocity also as a speed and its direction. A body with a mass 
 acceleration read out (the one its forces give, A2.11) and its momentum (Tier 4); Mass and size
 gives its mass, chosen before a run (A2.16), and its radius (A4.8). Forces, Turning (Tier 6) and
 Scheduled changes follow, and last, folded, every value with its range, the calculator's
-position and velocity, the telemetry and whether the body agrees with its calculator.
+position and velocity, the telemetry and whether the body agrees with its calculator. A static
+body (Tier 7) never moves: it shows its place and its shape, and no velocity or acceleration.
 """
 
 from PySide6.QtCore import QSize
@@ -56,6 +57,7 @@ class InspectorPanel(QWidget):
         self.sandbox = sandbox
         self.axes = None
         self.massive = None
+        self.static = None
         self._shown = {}  # field -> the text last shown in it
         self.heading = caption("No body selected: click one in the view or the list, or add one.")
         self._build_header()
@@ -79,8 +81,14 @@ class InspectorPanel(QWidget):
         layout.setSpacing(2)
         layout.addWidget(self.heading)
         layout.addWidget(self.header)
-        for section in (self.motion_section, self.mass_section, self.forces_section,
-                        self.turning_section, self.schedule_section, self.values_section):
+        for section in (
+            self.motion_section,
+            self.mass_section,
+            self.forces_section,
+            self.turning_section,
+            self.schedule_section,
+            self.values_section,
+        ):
             layout.addWidget(section)  # fmt: skip
         layout.addStretch(1)
         self.scroll = UpAndDown(content)
@@ -89,6 +97,7 @@ class InspectorPanel(QWidget):
         outer.addWidget(self.scroll)
         self._show_axes(1)
         self._show_massive(False)
+        self._show_static(False)
         self._sections_shown(None)
 
     # --- building ---------------------------------------------------------------------
@@ -150,8 +159,10 @@ class InspectorPanel(QWidget):
         self.form.addRow("Acceleration", self.caused)
         self.form.addRow("Momentum", self.momentum)
         self.note = caption()
+        self.static_note = caption()
         self.motion_section = Section("Motion")
         self.motion_section.add(self.form)
+        self.motion_section.add(self.static_note)
         self.motion_section.add(self.note)
         for symbol, role in self.ROLES:
             self.fields[symbol].editingFinished.connect(lambda s=symbol, r=role: self._edit(s, r))
@@ -220,6 +231,21 @@ class InspectorPanel(QWidget):
         changed = "force" if massive else "acceleration"
         self.schedule_section.header.setText(f"Scheduled changes of {changed}")
 
+    def _show_static(self, static):
+        """A static body (Tier 7) has a place and no motion: its velocity and acceleration
+        rows give way to a line naming its shape."""
+        if static == self.static:
+            return
+        self.static = static
+        vector = self.axes > 1
+        for symbol in ("v", "a"):
+            self.form.setRowVisible(self._component_rows[symbol], vector and not static)
+        self.form.setRowVisible(self._direction_row, vector and not static)
+        if not static:
+            self.form.setRowVisible(self._component_rows["a"], vector and not self.massive)
+        self.static_note.setVisible(static)
+        self.motion_section.header.setText("Place" if static else "Motion")
+
     def _sections_shown(self, body):
         """The sections a body of this kind has; none without a body."""
         has = body is not None
@@ -229,7 +255,7 @@ class InspectorPanel(QWidget):
         self.mass_section.setVisible(has and bool(self.massive))
         self.forces_section.setVisible(has and bool(self.massive))
         self.turning_section.setVisible(has and body.get("turning") is not None)
-        self.schedule_section.setVisible(has)
+        self.schedule_section.setVisible(has and "static" not in body)
         self.values_section.setVisible(has and self.axes > 1)
 
     # --- reading the body -------------------------------------------------------------
@@ -237,10 +263,12 @@ class InspectorPanel(QWidget):
     def refresh(self, body, at_start, schedule_rows, axes=1, bodies=()):
         """Show `body`, a snapshot's record, or none; `bodies`, every body in the snapshot,
         gives those a force may be paired with."""
-        if axes != self.axes:
-            self.massive = None  # the axes' rows are shown afresh: so are a mass's
+        massive = body is not None and "mass" in body
+        if axes != self.axes or massive != self.massive:
+            self.massive = self.static = None  # the rows are shown afresh
         self._show_axes(axes)
-        self._show_massive(body is not None and "mass" in body)
+        self._show_massive(massive)
+        self._show_static(body is not None and "static" in body)
         self._sections_shown(body)
         if body is None:
             self.schedule_editor.refresh([])
@@ -257,6 +285,13 @@ class InspectorPanel(QWidget):
             self.forces_editor.refresh(body, bodies)
         if body.get("turning") is not None:
             self.turning_editor.refresh(body["turning"])
+        if "static" in body:
+            static = body["static"]
+            self.static_note.setText(
+                f"A static body: {static['shape']}, at θ = "
+                f"{figure_text(static['orientation'], 6, 'rad')}. It never moves; the scene's "
+                "bodies meet it at contact points (A7.12)."
+            )
         self.note.setText(
             "At t = 0 an edit sets this body's start."
             if at_start
@@ -322,7 +357,9 @@ class InspectorPanel(QWidget):
             ]
         none = "none: no closed form under gravitation"
         for key, label in (("calculator_x", "position"), ("calculator_v", "velocity")):
-            found.append((f"calculator {label}", none if body[key] is None else figure_text(body[key], 12)))
+            found.append(
+                (f"calculator {label}", none if body[key] is None else figure_text(body[key], 12))
+            )
         for name, figure in body["telemetry"].items():
             found.append((f"telemetry: {name}", figure_text(figure, 12)))
         if "momentum" in body:
@@ -413,4 +450,3 @@ class InspectorPanel(QWidget):
                 self.speed.text(),
                 [line.text() for line in self.angles[: self.axes - 1]],
             )
-

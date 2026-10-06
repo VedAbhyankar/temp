@@ -1,5 +1,5 @@
 """The readings drawn as tables: every body now, the motion of one body seen from another,
-and every collision so far.
+every collision so far, and every contact so far (Tier 7).
 
 The Bodies table shows the values a person first wants (position, velocity, acceleration,
 whether the body agrees with its calculator, and for a body with a mass its mass and the net
@@ -16,6 +16,12 @@ from viz.widgets import caption, rows, set_headings, set_row, table
 
 LENGTH_NAMES = {"x": "length |x|", "v": "speed |v|", "a": "length |a|"}
 KEPT = {True: "kept", False: "CHANGED", None: "undecided"}
+COLLIDE = {
+    None: "bodies pass through",
+    "elastic": "elastic collisions",
+    "stick": "colliding bodies stick",
+    "contact": "shapes meet at contact points",
+}  # how the scene's bodies meet, in the scene's line
 
 
 def system_text(system):
@@ -159,11 +165,11 @@ class ReadingsPanel(QWidget):
         ]
         if snapshot["axes"] > 1 and (masses or snapshot["gravity"] is not None):
             gravity = snapshot["gravity"]
-            parts.append("field g: none" if gravity is None else f"field g = {figure_text(gravity)}")
+            parts.append(
+                "field g: none" if gravity is None else f"field g = {figure_text(gravity)}"
+            )
         if snapshot["axes"] > 1 and masses:
-            collide = {None: "bodies pass through", "elastic": "elastic collisions",
-                       "stick": "colliding bodies stick"}[snapshot["collision_kind"]]  # fmt: skip
-            parts += [snapshot["integrator"], collide]
+            parts += [snapshot["integrator"], COLLIDE[snapshot["collision_kind"]]]
             if snapshot["gravitation"]:
                 parts.append("gravitation between bodies")
         return "    ".join(parts)
@@ -296,6 +302,7 @@ class CollisionsPanel(QWidget):
         "both kept.",
         "stick": "Bodies with a radius stick when they collide: momentum is kept, and kinetic "
         "energy is lost.",
+        "contact": "Shapes meet at contact points (Tier 7): the Contacts page lists each contact.",
     }
 
     def __init__(self):
@@ -327,6 +334,69 @@ class CollisionsPanel(QWidget):
                 figure_text(each["kinetic_after"], 7),
                 yes[each["momentum_kept"]],
                 yes[each["energy_kept"]],
+            ]
+            set_row(self.table, row, texts)
+            self.table.item(row, 1).setIcon(dots(colours.get(i, "#ffffff") for i in each["ids"]))
+
+    def rows(self):
+        return rows(self.table)
+
+
+class ContactsPanel(QWidget):
+    """Every contact so far (Tier 7), island by island, as readings.contact_rows reads them.
+
+    When, which bodies, each point's place, normal and impulse, whether the contact's ranges
+    are proven, and each law it had to keep and kept (A7.17).
+    """
+
+    HEADINGS = [
+        "t", "bodies", "points", "normals", "impulses", "proven", "momentum",
+        "angular momentum", "kinetic energy",
+    ]  # fmt: skip
+
+    def __init__(self):
+        super().__init__()
+        self.heading = caption()
+        self.table = table(self.HEADINGS)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 6, 8, 8)
+        layout.addWidget(self.heading)
+        layout.addWidget(self.table, 1)
+
+    @staticmethod
+    def _law(row, law):
+        before, after = row["before"][law], row["after"][law]
+        verdict = "kept" if row["kept"][law] else "changed"
+        must = ", as it must" if row["expected"][law] else ""
+        return f"{figure_text(before, 6)} to {figure_text(after, 6)}: {verdict}{must}"
+
+    def refresh(self, found, snapshot):
+        """Show readings.contact_rows' rows, under the scene's restitution and each pair's."""
+        pairs = "".join(
+            f" {' and '.join(pair['bodies'])} meet with e = {figure_text(pair['e'], 4)}."
+            for pair in snapshot["pair_restitutions"]
+        )
+        count = f"{len(found)} contact{'s' if len(found) != 1 else ''} so far"
+        self.heading.setText(
+            f"Shapes meet at contact points with e = {figure_text(snapshot['restitution'], 4)} "
+            f"unless a pair has its own.{pairs} {count}; each is solved after its step and "
+            "checked against the laws it must keep."
+        )
+        colours = {body["id"]: body["color"] for body in snapshot["objects"]}
+        self.table.setRowCount(len(found))
+        for row, each in enumerate(found):
+            points = each["points"]
+            proven = "proven" if each["proven"] else "estimated: " + "; ".join(each["reasons"])
+            texts = [
+                figure_text(each["time"], 7),
+                " and ".join(each["bodies"]),
+                "; ".join(figure_text(point["position"], 5) for point in points),
+                "; ".join(figure_text(point["normal"], 4) for point in points),
+                "; ".join(figure_text(point["impulse"], 6) for point in points),
+                proven,
+                self._law(each, "momentum"),
+                self._law(each, "angular momentum"),
+                self._law(each, "energy"),
             ]
             set_row(self.table, row, texts)
             self.table.item(row, 1).setIcon(dots(colours.get(i, "#ffffff") for i in each["ids"]))

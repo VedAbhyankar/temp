@@ -5,26 +5,34 @@ holds, and `read(scene, snapshot, page)` fills it after every call and every fra
 joins the views with add_overlay: an object with show_state(snapshot) and paint(painter,
 projection, view) (viz.space_view), drawn over the bodies, with its switch in the Show menu.
 
-Tier 7 (branch wip/tier7-contacts) joins here. In install(window):
-
-    window.add_readings_page(
-        "contacts", "Contacts", ContactsPanel(), "Every contact so far",
-        shown=lambda snapshot: snapshot["collision_kind"] == "contact",
-        read=lambda scene, snapshot, page: page.refresh(
-            readings.contact_rows(scene), snapshot["restitution"]),
-    )
-    window.add_overlay(ContactOverlay(), "Contacts: points, normals and pushes", tip, ("plane",))
-
-Its ContactsPanel goes beside CollisionsPanel in viz.readings_panels; viz.contact_overlay's
-recent() and draw() become an overlay's show_state and paint. The contact choice and the
-restitution field join the Environment's Collisions section (viz.environment_panel).
+Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
+contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
+are in the Environment's Contacts section (viz.environment_panel).
 """
 
 from PySide6.QtGui import QAction
 
+from simulation import readings
+from viz.contact_overlay import ContactOverlay
+from viz.readings_panels import ContactsPanel
+
+CONTACTS_TIP = (
+    "Each contact's points, its normal from the first body toward the second, and the impulse "
+    "on each moving body (Tier 7), fading over a quarter of a second"
+)
+
 
 def install(window):
-    """Add the later tiers' pages and overlays to `window`; Tier 7's calls go here."""
+    """Add the later tiers' pages and overlays to `window`."""
+    window.contacts_panel = window.add_readings_page(
+        "contacts", "Contacts", ContactsPanel(), "Every contact so far, and the laws it kept",
+        shown=lambda snapshot: snapshot["collision_kind"] == "contact",
+        read=lambda scene, snapshot, page: page.refresh(readings.contact_rows(scene), snapshot),
+    )  # fmt: skip
+    window.contact_overlay = ContactOverlay()
+    window.contacts_action = window.add_overlay(
+        window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
+    )
 
 
 class Additions:

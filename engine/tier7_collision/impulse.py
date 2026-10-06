@@ -1,0 +1,85 @@
+"""The impulse at one contact point, and what it does to the two bodies (A7.5, A7.6).
+
+An impulse j n on body b and -j n on body a, at the point p, changes each body's
+velocity and spin. The closing speed u changes by j K, so j = -(1 + e) u / K turns u
+into -e u. Derivation: docs/tier_notes/tier7.md, "The impulse at a point".
+"""
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
+from engine.tier6_rotation.shapes import Disc
+from engine.tier7_collision.rounding import up
+from engine.tier7_collision.static import StaticBody
+
+
+def inverse_mass(body):
+    """1/m, or zero for a static body (A7.8)."""
+    return body.inverse_mass if isinstance(body, StaticBody) else 1.0 / body.mass
+
+
+def inverse_inertia(body):
+    """1/I, or zero for a static body (A7.8)."""
+    return body.inverse_inertia if isinstance(body, StaticBody) else 1.0 / body.inertia
+
+
+def checked_restitution(e):
+    """A coefficient of restitution, a plain number surely within 0 and 1 (A7.6)."""
+    require(e, DIMENSIONLESS, "a coefficient of restitution")
+    if e.lower < 0.0 or e.upper > 1.0:  # A7.6
+        raise ValueError(f"a coefficient of restitution lies within 0 to 1, not {e!r} (A7.6)")
+    return e
+
+
+def impulse(closing, k, e):
+    """The impulse at one point, nothing where the point separates.
+
+        j = (1 + e) max(-u, 0) / K
+
+    (A7.5, A7.6)
+    """
+    checked_restitution(e)
+    return (1.0 + e) * push(closing) / k
+
+
+def push(u):
+    """max(-u, 0): how fast a point closes; for a range across zero, zero to its most (A7.6)."""
+    if u.upper <= 0.0:
+        return -u
+    if u.lower >= 0.0:
+        return 0.0 * u.dimension
+    top = -u.lower
+    return Quantity(0.5 * top, u.dimension, up(0.5 * top))
+
+
+def square(q):
+    """q^2, its range never below zero."""
+    if q.radius == 0.0:
+        return q * q
+    low, high = q.lower, q.upper
+    near = 0.0 if low <= 0.0 <= high else min(abs(low), abs(high))
+    far = max(abs(low), abs(high))
+    middle = 0.5 * near * near + 0.5 * far * far
+    return Quantity(middle, q.dimension * q.dimension, up(up(far * far) - middle))
+
+
+def lever_arm(body, offset, normal):
+    """r x n, the turning effect of a push along n at the offset r (A7.5).
+
+    A disc's contact point lies on the normal through its centre, so its lever arm is
+    exactly zero.
+    """
+    if isinstance(body.shape, Disc):  # A7.5: a push between discs passes through the centre
+        return 0.0 * METRE
+    return offset.cross(normal)
+
+
+def inverse_effective_mass(a, b, rn_a, rn_b):
+    """K, how much the closing speed changes per unit of impulse.
+
+        K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b
+
+    (A7.5)
+    """
+    return (
+        inverse_mass(a) + inverse_mass(b)
+        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)
+    )  # fmt: skip

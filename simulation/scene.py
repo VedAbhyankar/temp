@@ -91,6 +91,8 @@ from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
+from engine.tier7_collision.static import StaticBody
+from simulation import contacts as touching
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +111,8 @@ DEFAULT_STEP_SIZE = decimal("0.01", SECOND)
 RUN_STEP_LIMIT = 2_000_000  # run() stops here whatever it waits for (A0.33)
 LOOKAHEAD_STEP_LIMIT = 200_000  # how far a copy may run ahead to close an event's window
 AXES = (1, 2, 3)  # a line, a flat scene, a solid one
-COLLISIONS = (None, "elastic", "stick")  # what touching bodies do (A4.8)
+COLLISIONS = (None, "elastic", "stick", "contact")  # what touching bodies do (A4.8, A7.13)
+STATIC_COLOR = "#8c8c8c"  # a static body's colour unless chosen: a floor reads as grey
 LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
 
 
@@ -202,7 +205,7 @@ class SceneObject:
 
     __slots__ = (
         "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
-        "radius", "shape", "torques", "start_torques", "spins", "start_spin",
+        "radius", "shape", "torques", "start_torques", "spins", "start_spin", "static",
     )  # fmt: skip
 
     def __init__(self, object_id, name, color, particle, start, phases, mass=None):
@@ -212,6 +215,7 @@ class SceneObject:
         self.radius = None  # a length, for collisions (Tier 4), or None: a point
         self.shape = None  # a rigid body's shape (Tier 6), or None: no orientation
         self.torques, self.start_torques, self.spins, self.start_spin = {}, {}, [], None
+        self.static = False  # a static body (Tier 7): its particle a StaticBody
 
     def __repr__(self):
         return f"SceneObject({self.id!r}, {self.name!r})"
@@ -513,6 +517,7 @@ class Scene:
         self._law_breaks = {}  # law -> the first moment in the stretch it was not kept
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
+        self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -595,6 +600,8 @@ class Scene:
         for obj in self._objects.values():
             if obj.shape is not None:  # A6.9
                 raise ValueError(f"{obj.name} is a rigid body, which turns in a plane (A6.9)")
+            if obj.static:  # A7.12
+                raise ValueError(f"{obj.name} is a static body, which lies in a plane (A7.12)")
         held = self._held_vectors()
         if axes == 2:
             for what, vector in held:
@@ -786,6 +793,7 @@ class Scene:
         if omega is not None:
             require(omega, RADIAN_PER_SECOND, "an angular velocity")
             body.omega = omega
+        self._contacts.forget(object_id)  # A7.16: turned by hand, no longer known apart
         if self._at_start():
             obj.start_spin = (body.orientation, body.omega)
             obj.spins = [self._spin(obj, body.orientation, body.omega, "start")]
@@ -813,6 +821,98 @@ class Scene:
             "calculator_orientation": theta,
             "calculator_omega": omega,
         }
+
+    # --- contacts (Tier 7) -------------------------------------------------------------
+
+    def add_static_body(self, name, x, shape, orientation=None, color=None):
+        """A static body (A7.12): a floor or a wall of `shape` at x, turned by
+        `orientation` (radians; zero if None). It never moves, has no mass, and stands
+        outside the system. Only in a plane."""
+        if self._axes != 2:  # A7.12
+            raise ValueError("a static body lies in a plane: its scene has two axes (A7.12)")
+        particle = StaticBody(x, shape, orientation)
+        object_id = f"obj{self._next_id}"
+        self._next_id += 1
+        start = (particle.x, particle.v, particle.a)
+        phases = [Phase(self._time, *start)]
+        obj = SceneObject(object_id, name, color or STATIC_COLOR, particle, start, phases)
+        obj.static = True
+        self._objects[object_id] = obj
+        self._traces[object_id] = Trace(self._axes)
+        self._record(obj)
+        logger.info("add_static_body: %s %r x=%s shape=%s", object_id, name, x, shape)
+        return obj
+
+    @property
+    def restitution(self):
+        """The coefficient of restitution of every pair without its own (A7.14)."""
+        return self._contacts.restitution
+
+    def set_restitution(self, e):
+        """A7.14: the scene's coefficient of restitution, a plain number within 0
+        (sticking) and 1 (elastic), chosen before a run."""
+        if not self._at_start():  # A7.14
+            raise ValueError("restitution is chosen before a run (A7.14)")
+        self._contacts.set_restitution(e)
+        logger.info("set_restitution: %s", e)
+
+    def set_pair_restitution(self, first_id, second_id, e):
+        """A7.14: the restitution of one pair of bodies, or None to give it the scene's
+        again; chosen before a run."""
+        if not self._at_start():  # A7.14
+            raise ValueError("restitution is chosen before a run (A7.14)")
+        if first_id == second_id:
+            raise ValueError("a restitution belongs to a pair of two bodies")
+        self._objects[first_id], self._objects[second_id]  # bodies that are there
+        self._contacts.set_pair(first_id, second_id, e)
+        logger.info("set_pair_restitution: %s %s %s", first_id, second_id, e)
+
+    def pair_restitution(self, first_id, second_id):
+        """The restitution the pair meets with: its own, or the scene's (A7.14)."""
+        return self._contacts.restitution_of(first_id, second_id)
+
+    def pair_restitutions(self):
+        """Each pair with its own restitution: [(first id, second id, e)]."""
+        return [(*sorted(key), e) for key, e in self._contacts.pairs.items()]
+
+    def contacts(self):
+        """Every contact so far, island by island, in order (A7.17)."""
+        return list(self._contacts.log)
+
+    def contact_state(self):
+        """The scene's contact state, for the contact step (simulation.contacts)."""
+        return self._contacts
+
+    def begin_after_contact(self, obj):
+        """A7.15: a body a contact touched begins a new stretch of its calculator and of
+        its turning calculator from the velocity and spin the contact set; its watches
+        start over (A4.11)."""
+        self._begin_phase(obj, edited="contact")
+        theta, _ = obj.spins[-1].state(self._time)
+        obj.spins.append(self._spin(obj, theta, obj.particle.omega, "contact"))
+        self._refresh_watches(obj.id, teleported=True)
+
+    def planet_variation(self, region, at):
+        """How far the planet's pull anywhere in `region` can differ from its pull at
+        `at`, axis by axis (A5.28): the lag's bound on a contact (A7.20); zero with no planet."""
+        planet = self._fields.get("planet")
+        if planet is None:
+            return Vector.zero(self._axes, METRE_PER_SECOND_SQUARED)
+        return planet.variation(region, at, self._metric)
+
+    def _resolve_contacts(self, was):
+        """In contact mode, every touching pair solved after the step. A contact the step
+        cannot resolve fails it; the failure's cause names the assumption it breaks."""
+        if self._collisions != "contact":
+            return
+        try:
+            found = touching.resolve(self, was)
+        except touching.ContactError as reason:
+            raise ValidationError(f"at t = {self._time}: {reason}") from reason
+        if found:
+            self._restart_world()
+            for contact in found:
+                logger.info("contact: %s", contact)
 
     def _massive(self, object_id):
         obj = self._objects[object_id]
@@ -1187,6 +1287,9 @@ class Scene:
                     "a sticking pair's impulse is along their relative velocity, off the line "
                     "between them",
                 )
+        for law, reason in touching.withheld(self).items():  # A7.18
+            if found[law][0]:
+                found[law] = (False, reason)
         return found
 
     def set_law_check(self, law, on):
@@ -1246,8 +1349,10 @@ class Scene:
 
     def set_collisions(self, kind):
         """A4.8: whether and how the scene's bodies collide, chosen before a run:
-        None, they pass through each other (A4.12); "elastic"; or "stick"."""
-        if kind not in COLLISIONS:
+        None, they pass through each other (A4.12); "elastic"; "stick"; or, for shapes,
+        "contact" (A7.13): every static body and rigid body with an outline meets the
+        others at its contact points, with the scene's restitution."""
+        if kind not in COLLISIONS:  # A4.8, A7.13
             raise ValueError(f"bodies collide {COLLISIONS[1:]} or not at all (None), not {kind!r}")
         if not self._at_start():
             raise ValueError("how bodies collide is chosen before a run")
@@ -1278,8 +1383,9 @@ class Scene:
         each body's calculator starts a new stretch from its new velocity. A4.10:
         each contact is logged and checked, momentum kept, and kinetic energy too
         if elastic, or the step fails. A4.11: the velocity it sets is no motion for
-        a watch. A4.12: a scene that does not collide passes this by."""
-        if self._collisions is None:
+        a watch. A4.12: a scene that does not collide passes this by; one whose shapes
+        meet by contact resolves them in _resolve_contacts (A7.13)."""
+        if self._collisions in (None, "contact"):
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
         for i, first in enumerate(bodies):
@@ -1528,6 +1634,7 @@ class Scene:
         depends on it (A0.37)."""
         del self._objects[object_id]
         del self._traces[object_id]
+        self._contacts.removed(object_id)
         self._world = None
         for watch in [w for w in self._watches if object_id in w.object_ids]:
             self.unwatch(watch)
@@ -1564,6 +1671,7 @@ class Scene:
         from now on, and the calculator follows it (A0.32)."""
         obj = self._objects[object_id]
         setattr(obj.particle, name, value)
+        self._contacts.forget(object_id)  # A7.16: moved by hand, no longer known apart
         if self._at_start():
             obj.start = (obj.particle.x, obj.particle.v, obj.particle.a)
             self._restart(obj)
@@ -1582,7 +1690,8 @@ class Scene:
         set (A4.9), with the body's acceleration."""
         last, particle = obj.phases[-1], obj.particle
         x0 = particle.x if edited == "x" else last.position(self._time)
-        v0 = particle.v if edited in ("v", "collision") else last.velocity(self._time)
+        set_now = ("v", "collision", "contact")  # A4.9, A7.15: a velocity set in an instant
+        v0 = particle.v if edited in set_now else last.velocity(self._time)
         obj.phases.append(self._phase(obj, x0, v0, edited))
 
     def _phase(self, obj, x0, v0, cause):
@@ -1621,6 +1730,8 @@ class Scene:
         self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
         if self._objects[object_id].mass is not None:  # A2.11
             raise ValueError("a body with a mass is accelerated by forces: schedule a force")
+        if self._objects[object_id].static:  # A7.12
+            raise ValueError("a static body never moves: it takes no acceleration (A7.12)")
         if time.upper < self._time.lower:
             raise ValueError(f"{time} has passed (t = {self._time}); edit the acceleration instead")
         change = ScheduledAcceleration(time, object_id, a)
@@ -1848,10 +1959,10 @@ class Scene:
             if phase.model is not None:
                 part = _parts(phase.model[role])[axis]
                 error = part if error is None else error + part
-        (x1, v1) = states[watch.object_ids[0]]
+        x1, v1 = states[watch.object_ids[0]]
         a = _parts(phases[0].a)[axis]
         if watch.kind == "meeting":
-            (x2, v2) = states[watch.object_ids[1]]
+            x2, v2 = states[watch.object_ids[1]]
             speed = abs(_parts(v1)[axis] - _parts(v2)[axis])
             a = a - _parts(phases[1].a)[axis]
         else:
@@ -1921,6 +2032,7 @@ class Scene:
         self._applied.clear()
         self._laws_since, self._laws_start, self._law_breaks = None, None, {}
         self._log = []
+        self._contacts.reset()
         self._world = None
         for obj in self._objects.values():
             x, v, a = obj.start
@@ -1978,6 +2090,7 @@ class Scene:
             noticed = self._watch_step(before)
             self._validate()
             self._collide()
+            self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
             if not self._lookahead:
                 self._check_laws()
@@ -2146,7 +2259,8 @@ class Scene:
 
     def _lookahead_copy(self):
         """A copy of the scene to run ahead in, without its records or its stop."""
-        ahead = copy.deepcopy(self, {id(self._traces): {}})  # the memo maps the records to {}
+        records = {id(self._traces): {}, id(self._contacts.log): []}  # the memo maps them empty
+        ahead = copy.deepcopy(self, records)
         ahead._lookahead, ahead._stop = True, None
         return self._own_world(ahead)
 

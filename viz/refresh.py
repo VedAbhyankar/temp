@@ -52,7 +52,7 @@ class Refresh:
         self._show_error(body, now)
         colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         self.events_panel.refresh(snapshot["events"], colours)
-        collide = snapshot["collision_kind"] is not None or bool(snapshot["collisions"])
+        collide = snapshot["collision_kind"] in ("elastic", "stick") or bool(snapshot["collisions"])
         self.readings_page.set_shown("collisions", collide)
         if collide:
             self.collisions_panel.refresh(snapshot)
@@ -216,7 +216,9 @@ class Refresh:
                     b.id: (copy.trace(b.id).time, copy.trace(b.id).column("x", axis))
                     for b in copy.objects()
                 }
-                overlays.append({"label": f"dt = {figure_text(run['step_size'])}", "curves": curves})
+                overlays.append(
+                    {"label": f"dt = {figure_text(run['step_size'])}", "curves": curves}
+                )
         return traces, calculator, overlays
 
     def _show_relative(self, snapshot):
