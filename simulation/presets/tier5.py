@@ -288,6 +288,109 @@ def orbit_raising_burn(scene):
     scene.stop_when(scene.watch_position(satellite.id, 0.0 * METRE, axis=1))
 
 
+def taxicab_orbit_by_potential(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_metric("manhattan")
+    scene.set_gravitation(True)
+    scene.set_formulation("gravitation", "potential")
+    scene.add_body(
+        "Planet",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e12", KILOGRAM),
+    )
+    scene.add_body(
+        "Moon",
+        x=Vector2(decimal("6", METRE), decimal("8", METRE)),
+        v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("73", SECOND))
+
+
+def taxicab_orbit_by_force(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_metric("manhattan")
+    scene.set_gravitation(True)
+    scene.set_formulation("gravitation", "force")
+    scene.add_body(
+        "Planet",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e12", KILOGRAM),
+    )
+    scene.add_body(
+        "Moon",
+        x=Vector2(decimal("6", METRE), decimal("8", METRE)),
+        v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("73", SECOND))
+
+
+def euclidean_orbit_by_potential(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.set_formulation("gravitation", "potential")
+    scene.add_body(
+        "Planet",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e12", KILOGRAM),
+    )
+    scene.add_body(
+        "Moon",
+        x=Vector2(decimal("6", METRE), decimal("8", METRE)),
+        v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("73", SECOND))
+
+
+def field_with_members(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_gravity(
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    )
+    scene.add_body(
+        "Ball in the field",
+        x=Vector2(0.0 * METRE, decimal("20", METRE)),
+        v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    floating = scene.add_body(
+        "Ball out of it",
+        x=Vector2(0.0 * METRE, decimal("15", METRE)),
+        v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.unregister("uniform field", floating.id)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
+def field_turned_off(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_gravity(
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    )
+    scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(decimal("5", METRE_PER_SECOND), decimal("9.8", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.schedule_field("uniform field", decimal("0.5", SECOND), False)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 TIER5_PRESETS = [
     Preset(
         "VERLET_ENERGY_KEPT",
@@ -417,6 +520,56 @@ TIER5_PRESETS = [
         focus="Satellite",
         view="plane",
         strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "EUCLIDEAN_ORBIT",
+        "A circular orbit in Euclidean space",
+        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, keeping its energy and its angular momentum: force law and potential agree.",
+        euclidean_orbit_by_potential,
+        focus="Moon",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "TAXICAB_ORBIT_BY_POTENTIAL",
+        "A taxicab orbit, its force a potential's gradient",
+        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings from 21.5 to 35.0 kg m^2/s.",
+        taxicab_orbit_by_potential,
+        focus="Moon",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "TAXICAB_ORBIT_BY_FORCE",
+        "A taxicab orbit, its force a law",
+        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and the moon climbs out to 74 m.",
+        taxicab_orbit_by_force,
+        focus="Moon",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "FIELD_WITH_MEMBERS",
+        "A field acts on its members alone",
+        "Two balls thrown level at 3 m/s: the one registered to Earth's field falls 19.6 m in 2 s; the one taken out of the field's set flies straight on at its height.",
+        field_with_members,
+        focus="Ball in the field",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=5,
+    ),
+    Preset(
+        "FIELD_TURNED_OFF",
+        "The field turned off mid-flight",
+        "A ball thrown at (5, 9.8) m/s in Earth's field, the field turned off at 0.5 s: from (2.5, 3.675) m it goes straight on at (5, 4.9) m/s, and from then on every law is kept.",
+        field_turned_off,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
         tier=5,
     ),
 ]
