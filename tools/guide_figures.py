@@ -64,7 +64,9 @@ def _field_panel(field, title, metric, half, count, size, ox, members=((), ())):
             sizes.append(math.hypot(gx, gy))
     low, high = math.log(min(sizes)), math.log(max(sizes))
     parts = [f'<g transform="translate({ox},0)">']
-    parts.append(f'<rect x="0" y="0" width="{size}" height="{size}" fill="#fbfcfd" stroke="#d4dde5"/>')
+    parts.append(
+        f'<rect x="0" y="0" width="{size}" height="{size}" fill="#fbfcfd" stroke="#d4dde5"/>'
+    )
     scale = (size - 30) / (2.0 * half)
     for x, y, g in rows:
         sx, sy = 15 + (x + half) * scale, 15 + (half - y) * scale
@@ -123,3 +125,238 @@ def euclidean_field():
                        EUCLIDEAN, 10.0, 11, size, 0, (masses, positions))  # fmt: skip
         + "</svg>"
     )
+
+
+# --- charts: a frame, axes and marks, in the guides' colours ----------------------------
+#
+# The charts below take their colours from the page's own CSS, by class (.axis, .grid,
+# .band) or by its custom properties (var(--range) and the rest), so that each reads on
+# white and in the dark theme alike.
+
+_INK = {
+    "range": "var(--range)",
+    "truth": "var(--truth)",
+    "pass": "var(--pass)",
+    "refuse": "var(--refuse)",
+    "ink": "var(--ink)",
+    "ink-2": "var(--ink-2)",
+    "ink-3": "var(--ink-3)",
+}
+
+
+def _svg(width, height, label, body):
+    """One drawing, scaled to the column's width."""
+    return (
+        f'<svg class="guide-figure" viewBox="0 0 {width} {height}" role="img" '
+        f'aria-label="{html.escape(label)}" style="font-family:var(--font-mono)">{body}</svg>'
+    )
+
+
+def _text(x, y, words, anchor="start", strong=False, colour=None, size=11):
+    css = ' class="label-strong"' if strong else ""
+    fill = f' style="fill:{_INK.get(colour, colour)}"' if colour else ""
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}"{css}{fill}>'
+        f"{html.escape(words)}</text>"
+    )
+
+
+def _segment(x1, y1, x2, y2, colour="ink-3", width=1.2, dash=None):
+    style = f"stroke:{_INK.get(colour, colour)};stroke-width:{width}"
+    if dash:
+        style += f";stroke-dasharray:{dash}"
+    return f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="{style}"/>'
+
+
+def _pointer(x, y, dx, dy, colour, width=2.0, head=7.0):
+    """An arrow from (x, y) to (x + dx, y + dy), in SVG coordinates, its head drawn."""
+    size = math.hypot(dx, dy)
+    if size == 0.0:
+        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" style="fill:{_INK.get(colour, colour)}"/>'
+    ux, uy = dx / size, dy / size
+    x2, y2 = x + dx, y + dy
+    left = (x2 - ux * head - uy * head * 0.5, y2 - uy * head + ux * head * 0.5)
+    right = (x2 - ux * head + uy * head * 0.5, y2 - uy * head - ux * head * 0.5)
+    ink = _INK.get(colour, colour)
+    return (
+        f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x2 - ux * head * 0.6:.1f}" '
+        f'y2="{y2 - uy * head * 0.6:.1f}" style="stroke:{ink};stroke-width:{width}"/>'
+        f'<polygon points="{x2:.1f},{y2:.1f} {left[0]:.1f},{left[1]:.1f} {right[0]:.1f},'
+        f'{right[1]:.1f}" style="fill:{ink}"/>'
+    )
+
+
+class _Frame:
+    """A plotting area: data to pixels, on a linear or a log scale on each axis."""
+
+    def __init__(self, left, top, width, height, xs, ys, xlog=False, ylog=False):
+        self.left, self.top, self.width, self.height = left, top, width, height
+        self.xlog, self.ylog = xlog, ylog
+        self.xs = tuple(math.log10(v) for v in xs) if xlog else tuple(xs)
+        self.ys = tuple(math.log10(v) for v in ys) if ylog else tuple(ys)
+
+    def x(self, value):
+        value = math.log10(value) if self.xlog else value
+        return self.left + (value - self.xs[0]) / (self.xs[1] - self.xs[0]) * self.width
+
+    def y(self, value):
+        value = math.log10(value) if self.ylog else value
+        return self.top + (self.ys[1] - value) / (self.ys[1] - self.ys[0]) * self.height
+
+    def axes(self, xticks, yticks, xlabel="", ylabel=""):
+        """The frame's axes with gridlines at the ticks, each tick (value, label)."""
+        right, bottom = self.left + self.width, self.top + self.height
+        parts = []
+        for value, label in yticks:
+            y = self.y(value)
+            parts.append(
+                f'<line class="grid" x1="{self.left:.1f}" y1="{y:.1f}" x2="{right:.1f}" '
+                f'y2="{y:.1f}"/>'
+            )
+            parts.append(_text(self.left - 6, y + 4, label, "end"))
+        for value, label in xticks:
+            x = self.x(value)
+            parts.append(
+                f'<line class="grid" x1="{x:.1f}" y1="{self.top:.1f}" x2="{x:.1f}" '
+                f'y2="{bottom:.1f}"/>'
+            )
+            parts.append(_text(x, bottom + 16, label, "middle"))
+        parts.append(
+            f'<line class="axis" x1="{self.left:.1f}" y1="{bottom:.1f}" x2="{right:.1f}" '
+            f'y2="{bottom:.1f}"/><line class="axis" x1="{self.left:.1f}" y1="{self.top:.1f}" '
+            f'x2="{self.left:.1f}" y2="{bottom:.1f}"/>'
+        )
+        if xlabel:
+            parts.append(_text(self.left + self.width / 2, bottom + 34, xlabel, "middle"))
+        if ylabel:
+            parts.append(_text(self.left - 6, self.top - 10, ylabel, "start"))
+        return "".join(parts)
+
+    def line(self, points, colour="range", width=2.0, dash=None):
+        """A polyline through (x, y) data points."""
+        drawn = " ".join(f"{self.x(a):.1f},{self.y(b):.1f}" for a, b in points)
+        style = f"fill:none;stroke:{_INK[colour]};stroke-width:{width};stroke-linejoin:round"
+        if dash:
+            style += f";stroke-dasharray:{dash}"
+        return f'<polyline points="{drawn}" style="{style}"/>'
+
+    def band(self, xs, lows, highs):
+        """The region between two curves: a range, value ± radius, over time."""
+        top = [f"{self.x(a):.1f},{self.y(b):.1f}" for a, b in zip(xs, highs)]
+        bottom = [f"{self.x(a):.1f},{self.y(b):.1f}" for a, b in zip(reversed(xs), reversed(lows))]
+        return f'<polygon class="band" points="{" ".join(top + bottom)}"/>'
+
+    def dots(self, points, colour="range", radius=2.6):
+        return "".join(
+            f'<circle cx="{self.x(a):.1f}" cy="{self.y(b):.1f}" r="{radius}" '
+            f'style="fill:{_INK[colour]};stroke:var(--sheet);stroke-width:1"/>'
+            for a, b in points
+        )
+
+
+def _legend(x, y, entries, step=18):
+    """A key of short lines, each (colour, words), from (x, y) down."""
+    parts = []
+    for colour, words in entries:
+        parts.append(_segment(x, y - 4, x + 22, y - 4, colour, 2.4))
+        parts.append(_text(x + 30, y, words, colour=colour))
+        y += step
+    return "".join(parts)
+
+
+def _powers_of_ten(low, high, every=1):
+    return [(10.0**k, f"1e{k}") for k in range(low, high + 1, every)]
+
+
+# --- Tier 1: sines and cosines with proven ranges, and the metric -------------------------
+
+
+def sine_series_terms():
+    """The size of each term of sin x's series, x - x^3/3! + x^5/5! - ..., at three
+    angles, worked in the engine's arithmetic as engine/tier1_vectors/angles.py's
+    _series works them (each term the last times -x^2 / ((n+1)(n+2))), up to the first
+    term below 1e-20, the one left out, whose size bounds the rest (A1.8)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier1_vectors import angles
+
+    frame = _Frame(70, 24, 470, 250, (0, 55), (1e-22, 1e4), ylog=True)
+    parts = [frame.axes([(n, str(n)) for n in range(0, 56, 5)], _powers_of_ten(-22, 4, 2),
+                        "the power n of the term xⁿ/n!", "size of the term")]  # fmt: skip
+    limit = frame.y(angles.NEGLIGIBLE_TERM)
+    parts.append(_segment(frame.left, limit, frame.left + frame.width, limit, "refuse", 1.4, "5 4"))
+    parts.append(_text(frame.x(35), limit + 15, "the sum stops below 1e-20", colour="refuse"))
+    key = []
+    for x, colour in ((0.5, "range"), (3.0, "pass"), (8.0, "truth")):
+        angle = Quantity(x)
+        term, power, points = angle, 1, [(1, x)]
+        while True:
+            term = -term * angle * angle / float((power + 1) * (power + 2))
+            power += 2
+            size = abs(term).upper
+            points.append((power, max(size, 1e-22)))
+            if size < angles.NEGLIGIBLE_TERM:
+                break
+        parts.append(frame.line(points, colour, 1.8))
+        parts.append(frame.dots(points[:-1], colour))
+        last = points[-1]
+        parts.append(
+            f'<circle cx="{frame.x(last[0]):.1f}" cy="{frame.y(last[1]):.1f}" r="3.8" '
+            f'style="fill:var(--sheet);stroke:{_INK[colour]};stroke-width:1.8"/>'
+        )
+        key.append((colour, f"x = {x:g} rad: {len(points) - 1} terms summed"))
+    parts.append(_legend(frame.x(28), frame.y(1e3), key))
+    return _svg(
+        560, 320, "The sizes of the terms of the sine series at three angles", "".join(parts)
+    )
+
+
+def sine_radius():
+    """The radius of the engine's sin x and cos x for x from 0 to 8 rad (A1.8): the
+    rounding of the series, which grows with its largest term, about e^x / sqrt(2 pi x)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier1_vectors import angles
+
+    frame = _Frame(70, 24, 470, 230, (0, 8), (1e-17, 1e-11), ylog=True)
+    parts = [frame.axes([(n, str(n)) for n in range(0, 9)], _powers_of_ten(-17, -11),
+                        "the angle x, in radians", "radius of the range")]  # fmt: skip
+    xs = [k * 0.05 for k in range(0, 161)]
+    for function, colour in ((angles.sin, "range"), (angles.cos, "truth")):
+        points = [(x, max(function(Quantity(x)).radius, 1e-17)) for x in xs]
+        parts.append(frame.line(points, colour, 1.6))
+    parts.append(_legend(frame.x(0.3), frame.y(3e-12), [("range", "sin x"), ("truth", "cos x")]))
+    return _svg(560, 300, "The radius of the engine's sine and cosine against the angle",
+                "".join(parts))  # fmt: skip
+
+
+def unit_circles():
+    """The places one metre from the origin, by each of the three metrics (A1.3): each
+    direction (cos t, sin t), from the engine's own cos and sin, scaled to length one by
+    the metric's direction(). The marks are the walk (3, 4) m scaled so: (0.6, 0.8) by
+    Pythagoras, (3/7, 4/7) by the taxicab, (0.75, 1) by the largest component."""
+    from engine.tier1_vectors import angles
+    from engine.tier1_vectors.metric import CHEBYSHEV
+
+    size = 340
+    frame = _Frame(40, 20, size - 60, size - 60, (-1.25, 1.25), (-1.25, 1.25))
+    ticks = [(v, f"{v:g}") for v in (-1, -0.5, 0, 0.5, 1)]
+    parts = [frame.axes(ticks, ticks)]
+    walk = Vector2(decimal("3", METRE), decimal("4", METRE))
+    count, legend_y = 96, 40
+    for metric, colour, name in ((EUCLIDEAN, "range", "Euclidean: √(x² + y²) = 1"),
+                                 (MANHATTAN, "truth", "manhattan: |x| + |y| = 1"),
+                                 (CHEBYSHEV, "pass", "chebyshev: max(|x|, |y|) = 1")):  # fmt: skip
+        points = []
+        for k in range(count + 1):
+            t = angles.PI * (2.0 * k / count)
+            unit = metric.direction(Vector2(angles.cos(t) * METRE, angles.sin(t) * METRE))
+            points.append((unit[0].value, unit[1].value))
+        parts.append(frame.line(points, colour, 1.8))
+        mark = metric.direction(walk)
+        parts.append(frame.dots([(mark[0].value, mark[1].value)], colour, 4.0))
+        parts.append(_text(size, legend_y, name, colour=colour, strong=True))
+        parts.append(_text(size, legend_y + 16,
+                           f"(3, 4) scaled to it: ({mark[0].value:.4g}, {mark[1].value:.4g})"))  # fmt: skip
+        legend_y += 50
+    parts.append(_segment(frame.x(0), frame.y(0), frame.x(0.75), frame.y(1), "ink-3", 1, "3 3"))
+    return _svg(size + 250, size, "The places one metre from the origin by three metrics",
+                "".join(parts))  # fmt: skip

@@ -1,0 +1,171 @@
+<title>Proven Sines, Chosen Lengths</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 1 · sines and cosines with proven ranges, and the metric of space</p>
+  <h1>Proven Sines, Chosen Lengths</h1>
+  <p class="lede">A launch at 20 m/s and 45° needs cos 45° and sin 45°, and a range that surely holds each. A vector needs a length, and space needs a rule for it. Tier 1 sums its own sines from their series and bounds what it leaves out; it measures a length by the metric the scene chooses, and refuses a slope where the largest component is undecided. This page shows how, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawings plot values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#why"><span>1</span>Why the engine sums its own sines</a></li>
+    <li><a href="#series"><span>2</span>The series, one term from the last</a></li>
+    <li><a href="#remainder"><span>3</span>What is left out</a></li>
+    <li><a href="#angle"><span>4</span>The angle's own range</a></li>
+    <li><a href="#large"><span>5</span>Large angles cost digits</a></li>
+    <li><a href="#length"><span>6</span>A length that never goes below zero</a></li>
+    <li><a href="#metrics"><span>7</span>Three ways to measure a distance</a></li>
+    <li><a href="#largest"><span>8</span>The largest component, undecided</a></li>
+    <li><a href="#sources"><span>9</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="why">
+  <h2><span class="sec">§1</span>Why the engine sums its own sines</h2>
+  <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
+  <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.angles import sin, cos, degrees, PI
+>>> PI
+>>> thirty = degrees(decimal("30", DIMENSIONLESS))
+>>> thirty
+>>> sin(thirty)
+>>> agrees(sin(thirty), Quantity(0.5))
+{{/session}}</code></pre></div></div>
+  <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 2.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
+</section>
+
+<section id="series">
+  <h2><span class="sec">§2</span>The series, one term from the last</h2>
+  <p>The sine and the cosine are the sums of their Taylor series about zero:</p>
+  <p class="formula">sin <var>x</var> = <var>x</var> − <var>x</var>³/3! + <var>x</var>⁵/5! − <var>x</var>⁷/7! + …</p>
+  <p class="formula">cos <var>x</var> = 1 − <var>x</var>²/2! + <var>x</var>⁴/4! − <var>x</var>⁶/6! + …</p>
+  <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
+  <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
+  <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
+  {{code:engine/tier1_vectors/angles.py:_series}}
+  <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
+</section>
+
+<section id="remainder">
+  <h2><span class="sec">§3</span>What is left out</h2>
+  <p>Stopping a series leaves out its tail. Lagrange's form of the remainder says how large that tail can be. For a function <var>f</var> and its Taylor polynomial <var>P</var><sub><var>n</var></sub> of degree <var>n</var> about zero, there is some ξ between 0 and <var>x</var> with</p>
+  <p class="formula"><var>f</var>(<var>x</var>) − <var>P</var><sub><var>n</var></sub>(<var>x</var>) = <var>f</var><sup>(<var>n</var>+1)</sup>(ξ) · <var>x</var><sup><var>n</var>+1</sup> / (<var>n</var> + 1)!</p>
+  <p>Every derivative of sin and of cos is ±sin or ±cos, at most 1 in size, so the tail is at most |<var>x</var>|<sup><var>n</var>+1</sup>/(<var>n</var> + 1)!. One more step makes this the size of the first term left out. The sine's series has only odd powers. When its last term summed is the one in <var>x</var><sup><var>p</var>−2</sup>, the coefficient of <var>x</var><sup><var>p</var>−1</sup> is zero, so the sum is also the polynomial of degree <var>p</var> − 1, and the bound is</p>
+  <p class="formula">|sin <var>x</var> − sum| ≤ |<var>x</var>|<sup><var>p</var></sup>/<var>p</var>!, the size of the first term left out</p>
+  <p>and likewise for the cosine with its even powers. That is the line <code>total.widened_by(abs(term) + …)</code>: the term left out, with its own range, bounds everything after it.</p>
+  <div class="chart" style="max-width: 40rem">{{svg:sine_series_terms}}</div>
+  <p class="note">The size of each term the engine works out, on a log scale; the open circle on each line is the first term left out, below the dashed line. At 0.5 rad the terms fall at once and nine are summed. At 8 rad they climb to 416 at the seventh and eighth powers before they fall, and 25 are summed. A sine below 1 comes out of terms of several hundred that cancel, and §5 shows what that costs.</p>
+</section>
+
+<section id="angle">
+  <h2><span class="sec">§4</span>The angle's own range</h2>
+  <p>An angle may carry a range, [<var>a</var> − <var>r</var>, <var>a</var> + <var>r</var>]: 30° carries π's. The sine must hold the sine of every angle in it. The mean value theorem gives that bound in one line: for any two angles <var>a</var> and <var>b</var> there is a ξ between them with</p>
+  <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),   so   |sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
+  <p>and the same for the cosine. A sine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in the last line of <code>_series</code>, is enough.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> sin(Quantity(0.5, DIMENSIONLESS, 0.01))
+>>> s, c = sin(Quantity(1.0)), cos(Quantity(1.0))
+>>> s * s + c * c
+>>> agrees(s * s + c * c, Quantity(1.0))
+{{/session}}</code></pre></div></div>
+  <p class="note">An angle of 0.5 ± 0.01 rad gives a sine of 0.479426 ± 0.01: the angle's radius, passed on whole. The sine and cosine of 1 rad, each with its range, give sin² + cos² a range that holds 1.</p>
+</section>
+
+<section id="large">
+  <h2><span class="sec">§5</span>Large angles cost digits</h2>
+  <p>Each partial sum rounds to about 2⁻⁵³ of its own size, so the rounding of the whole sum is set by its largest term. By Stirling's formula the largest term, near <var>n</var> ≈ <var>x</var>, is about <var>e</var><sup><var>x</var></sup>/√(2π<var>x</var>): under 1 at 0.5 rad, 416 at 8 rad. The radius grows with it:</p>
+  <div class="chart" style="max-width: 40rem">{{svg:sine_radius}}</div>
+  <p class="note" style="margin-bottom: 1.2rem">The radius of the engine's sin <var>x</var> and cos <var>x</var>, from 0 to 8 rad, on a log scale. Near zero it is about one rounding of the result; at 8 rad it is 4.5 × 10⁻¹³, some two thousand times as wide.</p>
+  <p>The series could be summed at any angle, but past 8 rad the rounding outgrows any use, so larger angles are refused <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> sin(Quantity(0.5))
+>>> sin(Quantity(8.0))
+>>> sin(Quantity(8.5))
+{{/session}}</code></pre></div></div>
+  <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>engine/tier6_rotation/body.py</code>, <code>reduced</code>).</p>
+</section>
+
+<section id="length">
+  <h2><span class="sec">§6</span>A length that never goes below zero</h2>
+  <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
+  <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
+  {{code:engine/tier1_vectors/vector.py:Vector.magnitude}}
+  <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors.vector import Vector2
+>>> Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()
+>>> resting = Vector2(Quantity(0.0, METRE_PER_SECOND, 1e-9), Quantity(0.0, METRE_PER_SECOND, 1e-9))
+>>> speed = resting.magnitude()
+>>> speed
+>>> speed.lower, speed.upper
+{{/session}}</code></pre></div></div>
+  <p class="note">The resting body's speed is 7.07 × 10⁻¹⁰ ± 7.07 × 10⁻¹⁰ m/s: every value from exactly 0 to √2 × 10⁻⁹ m/s, which holds every speed its velocity's ranges allow.</p>
+</section>
+
+<section id="metrics">
+  <h2><span class="sec">§7</span>Three ways to measure a distance</h2>
+  <p>How far apart two places are is a property of space, and a scene chooses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>. Each metric is a norm of the displacement <var>d</var> between the places:</p>
+  <dl class="terms">
+    <dt>Euclidean</dt><dd>|<var>d</var>| = √(Σ <var>d</var><sub><var>i</var></sub>²): Pythagoras, the default, and the one metric a rotation leaves unchanged.</dd>
+    <dt>manhattan</dt><dd>|<var>d</var>|<sub>1</sub> = Σ |<var>d</var><sub><var>i</var></sub>|: the distance a taxi drives along a grid.</dd>
+    <dt>chebyshev</dt><dd>|<var>d</var>|<sub>∞</sub> = max |<var>d</var><sub><var>i</var></sub>|: a king's moves on a chessboard.</dd>
+  </dl>
+  {{code:engine/tier1_vectors/metric.py:Metric.length}}
+  <p>A metric also gives a direction: the vector scaled to length one by that metric, the unit a force given as a cause points along at Tier 5. The same walk has three lengths and three unit directions:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest
+>>> walk = Vector2(decimal("3", METRE), decimal("4", METRE))
+>>> [str(metric.length(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]
+>>> [str(metric.direction(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 42rem">{{svg:unit_circles}}</div>
+  <p class="note" style="margin-bottom: 1.2rem">The places one metre from the origin by each metric, each point a direction (cos <var>t</var>, sin <var>t</var>) from the engine's own sines, scaled by the metric's <code>direction()</code>: a circle, a diamond and a square. The dots are the walk's direction scaled to each.</p>
+  <p>Vectors still add and scale axis by axis whatever the metric, and the dot product, from which kinetic energy and work are made, stays Euclidean. In another metric the parts of the physics no longer fit together, and Tier 5's laws flag what breaks.</p>
+</section>
+
+<section id="largest">
+  <h2><span class="sec">§8</span>The largest component, undecided</h2>
+  <p>The chebyshev length needs the largest of several ranges. When one range lies wholly above every other, that component is the largest, and it is returned as it is. When the ranges overlap, the largest is undecided. It is still bounded. For <var>a</var> in [<var>a</var><sub>−</sub>, <var>a</var><sub>+</sub>] and <var>b</var> in [<var>b</var><sub>−</sub>, <var>b</var><sub>+</sub>],</p>
+  <p class="formula">max(<var>a</var>, <var>b</var>) lies in [max(<var>a</var><sub>−</sub>, <var>b</var><sub>−</sub>), max(<var>a</var><sub>+</sub>, <var>b</var><sub>+</sub>)]</p>
+  {{code:engine/tier1_vectors/metric.py:largest}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(2.0, METRE, 0.1)))
+>>> CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(3.05, METRE, 0.01)))
+{{/session}}</code></pre></div></div>
+  <p class="note" style="margin-bottom: 1.2rem">In the first, 3 ± 0.1 m lies wholly above 2 ± 0.1 m and is returned. In the second, 3 ± 0.1 m and 3.05 ± 0.01 m overlap. The largest is at least 3.04 m, since the second is, and at most 3.1 m, since neither exceeds it: 3.07 ± 0.03 m, a range neither component has.</p>
+  <p>A slope is another matter. Tier 5 differentiates a field by carrying dual numbers through the metric. The function max(|<var>x</var>|, |<var>y</var>|) has a crease where |<var>x</var>| = |<var>y</var>|: on one side its slope along <var>x</var> is 1, on the other 0. Where the ranges cannot say which side a place is on, there is no slope to give, and the engine refuses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier5_gravitation.calculus import partial
+>>> partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 0)
+>>> partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 1)
+>>> partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("3", METRE)), 0)
+{{/session}}</code></pre></div></div>
+  <p class="note">At (3, 2) m the length is the <var>x</var> component, so it rises 1 m per metre along <var>x</var> and not at all along <var>y</var>. At (3, 3) m the two components tie, and the slope is refused. A step of a scene whose force needs that slope is refused with this reason.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§9</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A1.8">A1.8</a> {{assumption:A1.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.9">A1.9</a> {{assumption:A1.9}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.3">A1.3</a> {{assumption:A1.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.8">A0.8</a> {{assumption:A0.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.11">A0.11</a> {{assumption:A0.11}}</p>
+  <ul>
+    <li>MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 38, "Taylor's Series": the series of sin and cos and the Lagrange form of the remainder.</li>
+    <li>Brook Taylor, <em>Methodus Incrementorum</em> (1715), and Joseph-Louis Lagrange, <em>Théorie des fonctions analytiques</em> (1797): the series and the remainder bound.</li>
+    <li>ISO/IEC 9899:2011, the C standard, §5.2.4.2.2, paragraph 6: the accuracy of the library functions in <code>&lt;math.h&gt;</code> is implementation-defined.</li>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 3, "Vectors": vectors by components, and their length.</li>
+    <li>Daniel Shiffman, <em>The Nature of Code</em> (2024 edition), Chapter 1, "Vectors": the same build of a vector type and its magnitude.</li>
+  </ul>
+</section>
+</main>
+</div>

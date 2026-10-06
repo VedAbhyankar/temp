@@ -1,0 +1,638 @@
+<title>Proven Sines, Chosen Lengths</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 1 · sines and cosines with proven ranges, and the metric of space</p>
+  <h1>Proven Sines, Chosen Lengths</h1>
+  <p class="lede">A launch at 20 m/s and 45° needs cos 45° and sin 45°, and a range that surely holds each. A vector needs a length, and space needs a rule for it. Tier 1 sums its own sines from their series and bounds what it leaves out; it measures a length by the metric the scene chooses, and refuses a slope where the largest component is undecided. This page shows how, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawings plot values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#why"><span>1</span>Why the engine sums its own sines</a></li>
+    <li><a href="#series"><span>2</span>The series, one term from the last</a></li>
+    <li><a href="#remainder"><span>3</span>What is left out</a></li>
+    <li><a href="#angle"><span>4</span>The angle's own range</a></li>
+    <li><a href="#large"><span>5</span>Large angles cost digits</a></li>
+    <li><a href="#length"><span>6</span>A length that never goes below zero</a></li>
+    <li><a href="#metrics"><span>7</span>Three ways to measure a distance</a></li>
+    <li><a href="#largest"><span>8</span>The largest component, undecided</a></li>
+    <li><a href="#sources"><span>9</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="why">
+  <h2><span class="sec">§1</span>Why the engine sums its own sines</h2>
+  <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
+  <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import sin, cos, degrees, PI</span>
+<span class="in">&gt;&gt;&gt; PI</span>
+<span class="out">Quantity(3.141592653589793, 1, radius=2.220446049250313e-16)</span>
+<span class="in">&gt;&gt;&gt; thirty = degrees(decimal("30", DIMENSIONLESS))</span>
+<span class="in">&gt;&gt;&gt; thirty</span>
+<span class="out">Quantity(0.5235987755982988, 1, radius=1.3199318181654676e-16)</span>
+<span class="in">&gt;&gt;&gt; sin(thirty)</span>
+<span class="out">Quantity(0.49999999999999994, 1, radius=2.1426093064960098e-16)</span>
+<span class="in">&gt;&gt;&gt; agrees(sin(thirty), Quantity(0.5))</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 2.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
+</section>
+
+<section id="series">
+  <h2><span class="sec">§2</span>The series, one term from the last</h2>
+  <p>The sine and the cosine are the sums of their Taylor series about zero:</p>
+  <p class="formula">sin <var>x</var> = <var>x</var> − <var>x</var>³/3! + <var>x</var>⁵/5! − <var>x</var>⁷/7! + …</p>
+  <p class="formula">cos <var>x</var> = 1 − <var>x</var>²/2! + <var>x</var>⁴/4! − <var>x</var>⁶/6! + …</p>
+  <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
+  <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
+  <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">engine/tier1_vectors/angles.py · lines 44–61</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="44" data-last="61"><span class="ln" data-n="44"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+<span class="ln" data-n="45">    <span class="t-d">"""sin (first power 1) or cos (first power 0) by its Taylor series about 0,</span></span>
+<span class="ln" data-n="46"><span class="t-d">    at the angle's nominal value, widened by the remainder and by the angle's</span></span>
+<span class="ln" data-n="47"><span class="t-d">    own range."""</span></span>
+<span class="ln" data-n="48">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="49">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:</span>
+<span class="ln" data-n="50">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
+<span class="ln" data-n="51">    x = Quantity(angle.value)</span>
+<span class="ln" data-n="52">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
+<span class="ln" data-n="53">    total, power = term, first_power</span>
+<span class="ln" data-n="54">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
+<span class="ln" data-n="55">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
+<span class="ln" data-n="56">        power += <span class="t-n">2</span></span>
+<span class="ln" data-n="57">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
+<span class="ln" data-n="58">            <span class="t-k">break</span></span>
+<span class="ln" data-n="59">        total = total + term</span>
+<span class="ln" data-n="60">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
+<span class="ln" data-n="61">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
+  <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
+</section>
+
+<section id="remainder">
+  <h2><span class="sec">§3</span>What is left out</h2>
+  <p>Stopping a series leaves out its tail. Lagrange's form of the remainder says how large that tail can be. For a function <var>f</var> and its Taylor polynomial <var>P</var><sub><var>n</var></sub> of degree <var>n</var> about zero, there is some ξ between 0 and <var>x</var> with</p>
+  <p class="formula"><var>f</var>(<var>x</var>) − <var>P</var><sub><var>n</var></sub>(<var>x</var>) = <var>f</var><sup>(<var>n</var>+1)</sup>(ξ) · <var>x</var><sup><var>n</var>+1</sup> / (<var>n</var> + 1)!</p>
+  <p>Every derivative of sin and of cos is ±sin or ±cos, at most 1 in size, so the tail is at most |<var>x</var>|<sup><var>n</var>+1</sup>/(<var>n</var> + 1)!. One more step makes this the size of the first term left out. The sine's series has only odd powers. When its last term summed is the one in <var>x</var><sup><var>p</var>−2</sup>, the coefficient of <var>x</var><sup><var>p</var>−1</sup> is zero, so the sum is also the polynomial of degree <var>p</var> − 1, and the bound is</p>
+  <p class="formula">|sin <var>x</var> − sum| ≤ |<var>x</var>|<sup><var>p</var></sup>/<var>p</var>!, the size of the first term left out</p>
+  <p>and likewise for the cosine with its even powers. That is the line <code>total.widened_by(abs(term) + …)</code>: the term left out, with its own range, bounds everything after it.</p>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 320" role="img" aria-label="The sizes of the terms of the sine series at three angles" style="font-family:var(--font-mono)"><line class="grid" x1="70.0" y1="274.0" x2="540.0" y2="274.0"/><text x="64.0" y="278.0" text-anchor="end" font-size="11">1e-22</text><line class="grid" x1="70.0" y1="254.8" x2="540.0" y2="254.8"/><text x="64.0" y="258.8" text-anchor="end" font-size="11">1e-20</text><line class="grid" x1="70.0" y1="235.5" x2="540.0" y2="235.5"/><text x="64.0" y="239.5" text-anchor="end" font-size="11">1e-18</text><line class="grid" x1="70.0" y1="216.3" x2="540.0" y2="216.3"/><text x="64.0" y="220.3" text-anchor="end" font-size="11">1e-16</text><line class="grid" x1="70.0" y1="197.1" x2="540.0" y2="197.1"/><text x="64.0" y="201.1" text-anchor="end" font-size="11">1e-14</text><line class="grid" x1="70.0" y1="177.8" x2="540.0" y2="177.8"/><text x="64.0" y="181.8" text-anchor="end" font-size="11">1e-12</text><line class="grid" x1="70.0" y1="158.6" x2="540.0" y2="158.6"/><text x="64.0" y="162.6" text-anchor="end" font-size="11">1e-10</text><line class="grid" x1="70.0" y1="139.4" x2="540.0" y2="139.4"/><text x="64.0" y="143.4" text-anchor="end" font-size="11">1e-8</text><line class="grid" x1="70.0" y1="120.2" x2="540.0" y2="120.2"/><text x="64.0" y="124.2" text-anchor="end" font-size="11">1e-6</text><line class="grid" x1="70.0" y1="100.9" x2="540.0" y2="100.9"/><text x="64.0" y="104.9" text-anchor="end" font-size="11">1e-4</text><line class="grid" x1="70.0" y1="81.7" x2="540.0" y2="81.7"/><text x="64.0" y="85.7" text-anchor="end" font-size="11">1e-2</text><line class="grid" x1="70.0" y1="62.5" x2="540.0" y2="62.5"/><text x="64.0" y="66.5" text-anchor="end" font-size="11">1e0</text><line class="grid" x1="70.0" y1="43.2" x2="540.0" y2="43.2"/><text x="64.0" y="47.2" text-anchor="end" font-size="11">1e2</text><line class="grid" x1="70.0" y1="24.0" x2="540.0" y2="24.0"/><text x="64.0" y="28.0" text-anchor="end" font-size="11">1e4</text><line class="grid" x1="70.0" y1="24.0" x2="70.0" y2="274.0"/><text x="70.0" y="290.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="112.7" y1="24.0" x2="112.7" y2="274.0"/><text x="112.7" y="290.0" text-anchor="middle" font-size="11">5</text><line class="grid" x1="155.5" y1="24.0" x2="155.5" y2="274.0"/><text x="155.5" y="290.0" text-anchor="middle" font-size="11">10</text><line class="grid" x1="198.2" y1="24.0" x2="198.2" y2="274.0"/><text x="198.2" y="290.0" text-anchor="middle" font-size="11">15</text><line class="grid" x1="240.9" y1="24.0" x2="240.9" y2="274.0"/><text x="240.9" y="290.0" text-anchor="middle" font-size="11">20</text><line class="grid" x1="283.6" y1="24.0" x2="283.6" y2="274.0"/><text x="283.6" y="290.0" text-anchor="middle" font-size="11">25</text><line class="grid" x1="326.4" y1="24.0" x2="326.4" y2="274.0"/><text x="326.4" y="290.0" text-anchor="middle" font-size="11">30</text><line class="grid" x1="369.1" y1="24.0" x2="369.1" y2="274.0"/><text x="369.1" y="290.0" text-anchor="middle" font-size="11">35</text><line class="grid" x1="411.8" y1="24.0" x2="411.8" y2="274.0"/><text x="411.8" y="290.0" text-anchor="middle" font-size="11">40</text><line class="grid" x1="454.5" y1="24.0" x2="454.5" y2="274.0"/><text x="454.5" y="290.0" text-anchor="middle" font-size="11">45</text><line class="grid" x1="497.3" y1="24.0" x2="497.3" y2="274.0"/><text x="497.3" y="290.0" text-anchor="middle" font-size="11">50</text><line class="grid" x1="540.0" y1="24.0" x2="540.0" y2="274.0"/><text x="540.0" y="290.0" text-anchor="middle" font-size="11">55</text><line class="axis" x1="70.0" y1="274.0" x2="540.0" y2="274.0"/><line class="axis" x1="70.0" y1="24.0" x2="70.0" y2="274.0"/><text x="305.0" y="308.0" text-anchor="middle" font-size="11">the power n of the term xⁿ/n!</text><text x="64.0" y="14.0" text-anchor="start" font-size="11">size of the term</text><line x1="70.0" y1="254.8" x2="540.0" y2="254.8" style="stroke:var(--refuse);stroke-width:1.4;stroke-dasharray:5 4"/><text x="369.1" y="269.8" text-anchor="start" font-size="11" style="fill:var(--refuse)">the sum stops below 1e-20</text><polyline points="78.5,65.4 95.6,78.6 112.7,96.9 129.8,118.3 146.9,142.0 164.0,167.4 181.1,194.3 198.2,222.4 215.3,251.6 232.4,274.0" style="fill:none;stroke:var(--range);stroke-width:1.8;stroke-linejoin:round"/><circle cx="78.5" cy="65.4" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="95.6" cy="78.6" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="112.7" cy="96.9" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="129.8" cy="118.3" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="146.9" cy="142.0" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="164.0" cy="167.4" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="181.1" cy="194.3" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="198.2" cy="222.4" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="215.3" cy="251.6" r="2.6" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="232.4" cy="274.0" r="3.8" style="fill:var(--sheet);stroke:var(--range);stroke-width:1.8"/><polyline points="78.5,57.9 95.6,56.2 112.7,59.5 129.8,65.9 146.9,74.6 164.0,85.1 181.1,97.0 198.2,110.2 215.3,124.4 232.4,139.6 249.5,155.6 266.5,172.4 283.6,190.0 300.7,208.2 317.8,227.0 334.9,246.3 352.0,266.2" style="fill:none;stroke:var(--pass);stroke-width:1.8;stroke-linejoin:round"/><circle cx="78.5" cy="57.9" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="95.6" cy="56.2" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="112.7" cy="59.5" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="129.8" cy="65.9" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="146.9" cy="74.6" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="164.0" cy="85.1" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="181.1" cy="97.0" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="198.2" cy="110.2" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="215.3" cy="124.4" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="232.4" cy="139.6" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="249.5" cy="155.6" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="266.5" cy="172.4" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="283.6" cy="190.0" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="300.7" cy="208.2" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="317.8" cy="227.0" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="334.9" cy="246.3" r="2.6" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><circle cx="352.0" cy="266.2" r="3.8" style="fill:var(--sheet);stroke:var(--pass);stroke-width:1.8"/><polyline points="78.5,53.8 95.6,43.9 112.7,39.0 129.8,37.3 146.9,37.8 164.0,40.0 181.1,43.8 198.2,48.7 215.3,54.8 232.4,61.8 249.5,69.6 266.5,78.2 283.6,87.6 300.7,97.6 317.8,108.2 334.9,119.4 352.0,131.1 369.1,143.3 386.2,156.0 403.3,169.1 420.4,182.6 437.5,196.6 454.5,210.9 471.6,225.6 488.7,240.7 505.8,256.0" style="fill:none;stroke:var(--truth);stroke-width:1.8;stroke-linejoin:round"/><circle cx="78.5" cy="53.8" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="95.6" cy="43.9" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="112.7" cy="39.0" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="129.8" cy="37.3" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="146.9" cy="37.8" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="164.0" cy="40.0" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="181.1" cy="43.8" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="198.2" cy="48.7" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="215.3" cy="54.8" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="232.4" cy="61.8" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="249.5" cy="69.6" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="266.5" cy="78.2" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="283.6" cy="87.6" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="300.7" cy="97.6" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="317.8" cy="108.2" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="334.9" cy="119.4" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="352.0" cy="131.1" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="369.1" cy="143.3" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="386.2" cy="156.0" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="403.3" cy="169.1" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="420.4" cy="182.6" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="437.5" cy="196.6" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="454.5" cy="210.9" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="471.6" cy="225.6" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="488.7" cy="240.7" r="2.6" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><circle cx="505.8" cy="256.0" r="3.8" style="fill:var(--sheet);stroke:var(--truth);stroke-width:1.8"/><line x1="309.3" y1="29.6" x2="331.3" y2="29.6" style="stroke:var(--range);stroke-width:2.4"/><text x="339.3" y="33.6" text-anchor="start" font-size="11" style="fill:var(--range)">x = 0.5 rad: 9 terms summed</text><line x1="309.3" y1="47.6" x2="331.3" y2="47.6" style="stroke:var(--pass);stroke-width:2.4"/><text x="339.3" y="51.6" text-anchor="start" font-size="11" style="fill:var(--pass)">x = 3 rad: 16 terms summed</text><line x1="309.3" y1="65.6" x2="331.3" y2="65.6" style="stroke:var(--truth);stroke-width:2.4"/><text x="339.3" y="69.6" text-anchor="start" font-size="11" style="fill:var(--truth)">x = 8 rad: 25 terms summed</text></svg></div>
+  <p class="note">The size of each term the engine works out, on a log scale; the open circle on each line is the first term left out, below the dashed line. At 0.5 rad the terms fall at once and nine are summed. At 8 rad they climb to 416 at the seventh and eighth powers before they fall, and 25 are summed. A sine below 1 comes out of terms of several hundred that cancel, and §5 shows what that costs.</p>
+</section>
+
+<section id="angle">
+  <h2><span class="sec">§4</span>The angle's own range</h2>
+  <p>An angle may carry a range, [<var>a</var> − <var>r</var>, <var>a</var> + <var>r</var>]: 30° carries π's. The sine must hold the sine of every angle in it. The mean value theorem gives that bound in one line: for any two angles <var>a</var> and <var>b</var> there is a ξ between them with</p>
+  <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),   so   |sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
+  <p>and the same for the cosine. A sine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in the last line of <code>_series</code>, is enough.</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; sin(Quantity(0.5, DIMENSIONLESS, 0.01))</span>
+<span class="out">Quantity(0.479425538604203, 1, radius=0.010000000000000137)</span>
+<span class="in">&gt;&gt;&gt; s, c = sin(Quantity(1.0)), cos(Quantity(1.0))</span>
+<span class="in">&gt;&gt;&gt; s * s + c * c</span>
+<span class="out">Quantity(0.9999999999999999, 1, radius=5.699762389547957e-16)</span>
+<span class="in">&gt;&gt;&gt; agrees(s * s + c * c, Quantity(1.0))</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">An angle of 0.5 ± 0.01 rad gives a sine of 0.479426 ± 0.01: the angle's radius, passed on whole. The sine and cosine of 1 rad, each with its range, give sin² + cos² a range that holds 1.</p>
+</section>
+
+<section id="large">
+  <h2><span class="sec">§5</span>Large angles cost digits</h2>
+  <p>Each partial sum rounds to about 2⁻⁵³ of its own size, so the rounding of the whole sum is set by its largest term. By Stirling's formula the largest term, near <var>n</var> ≈ <var>x</var>, is about <var>e</var><sup><var>x</var></sup>/√(2π<var>x</var>): under 1 at 0.5 rad, 416 at 8 rad. The radius grows with it:</p>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 300" role="img" aria-label="The radius of the engine&#x27;s sine and cosine against the angle" style="font-family:var(--font-mono)"><line class="grid" x1="70.0" y1="254.0" x2="540.0" y2="254.0"/><text x="64.0" y="258.0" text-anchor="end" font-size="11">1e-17</text><line class="grid" x1="70.0" y1="215.7" x2="540.0" y2="215.7"/><text x="64.0" y="219.7" text-anchor="end" font-size="11">1e-16</text><line class="grid" x1="70.0" y1="177.3" x2="540.0" y2="177.3"/><text x="64.0" y="181.3" text-anchor="end" font-size="11">1e-15</text><line class="grid" x1="70.0" y1="139.0" x2="540.0" y2="139.0"/><text x="64.0" y="143.0" text-anchor="end" font-size="11">1e-14</text><line class="grid" x1="70.0" y1="100.7" x2="540.0" y2="100.7"/><text x="64.0" y="104.7" text-anchor="end" font-size="11">1e-13</text><line class="grid" x1="70.0" y1="62.3" x2="540.0" y2="62.3"/><text x="64.0" y="66.3" text-anchor="end" font-size="11">1e-12</text><line class="grid" x1="70.0" y1="24.0" x2="540.0" y2="24.0"/><text x="64.0" y="28.0" text-anchor="end" font-size="11">1e-11</text><line class="grid" x1="70.0" y1="24.0" x2="70.0" y2="254.0"/><text x="70.0" y="270.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="128.8" y1="24.0" x2="128.8" y2="254.0"/><text x="128.8" y="270.0" text-anchor="middle" font-size="11">1</text><line class="grid" x1="187.5" y1="24.0" x2="187.5" y2="254.0"/><text x="187.5" y="270.0" text-anchor="middle" font-size="11">2</text><line class="grid" x1="246.2" y1="24.0" x2="246.2" y2="254.0"/><text x="246.2" y="270.0" text-anchor="middle" font-size="11">3</text><line class="grid" x1="305.0" y1="24.0" x2="305.0" y2="254.0"/><text x="305.0" y="270.0" text-anchor="middle" font-size="11">4</text><line class="grid" x1="363.8" y1="24.0" x2="363.8" y2="254.0"/><text x="363.8" y="270.0" text-anchor="middle" font-size="11">5</text><line class="grid" x1="422.5" y1="24.0" x2="422.5" y2="254.0"/><text x="422.5" y="270.0" text-anchor="middle" font-size="11">6</text><line class="grid" x1="481.2" y1="24.0" x2="481.2" y2="254.0"/><text x="481.2" y="270.0" text-anchor="middle" font-size="11">7</text><line class="grid" x1="540.0" y1="24.0" x2="540.0" y2="254.0"/><text x="540.0" y="270.0" text-anchor="middle" font-size="11">8</text><line class="axis" x1="70.0" y1="254.0" x2="540.0" y2="254.0"/><line class="axis" x1="70.0" y1="24.0" x2="70.0" y2="254.0"/><text x="305.0" y="288.0" text-anchor="middle" font-size="11">the angle x, in radians</text><text x="64.0" y="14.0" text-anchor="start" font-size="11">radius of the range</text><polyline points="70.0,254.0 72.9,254.0 75.9,246.9 78.8,230.5 81.8,227.2 84.7,237.3 87.6,221.0 90.6,214.9 93.5,221.2 96.4,216.5 99.4,212.0 102.3,201.2 105.2,206.3 108.2,200.3 111.1,201.1 114.1,214.7 117.0,204.6 119.9,199.8 122.9,199.7 125.8,205.0 128.8,207.1 131.7,198.5 134.6,200.3 137.6,195.4 140.5,196.5 143.4,192.9 146.4,202.7 149.3,193.9 152.2,192.3 155.2,199.9 158.1,200.7 161.1,192.5 164.0,189.9 166.9,190.3 169.9,197.4 172.8,189.2 175.8,191.7 178.7,189.2 181.6,186.5 184.6,186.1 187.5,191.8 190.4,183.9 193.4,186.4 196.3,188.6 199.2,185.7 202.2,197.3 205.1,178.5 208.1,184.8 211.0,177.7 213.9,177.5 216.9,183.9 219.8,190.1 222.8,177.3 225.7,180.4 228.6,182.3 231.6,181.7 234.5,174.9 237.4,181.5 240.4,170.2 243.3,167.2 246.2,192.1 249.2,165.5 252.1,165.7 255.1,163.9 258.0,161.6 260.9,176.1 263.9,163.1 266.8,160.9 269.8,166.8 272.7,160.2 275.6,162.6 278.6,158.6 281.5,156.6 284.4,157.2 287.4,152.8 290.3,183.2 293.2,145.7 296.2,146.1 299.1,149.6 302.1,154.7 305.0,154.5 307.9,139.6 310.9,141.6 313.8,147.8 316.8,139.4 319.7,145.7 322.6,142.8 325.6,134.4 328.5,139.5 331.4,137.1 334.4,153.7 337.3,129.6 340.3,129.9 343.2,127.4 346.1,133.8 349.1,134.1 352.0,126.6 354.9,127.3 357.9,126.8 360.8,129.2 363.8,128.0 366.7,121.4 369.6,132.1 372.6,122.2 375.5,122.5 378.4,134.5 381.4,121.6 384.3,121.8 387.2,123.6 390.2,117.6 393.1,117.7 396.1,118.7 399.0,113.8 401.9,113.6 404.9,116.6 407.8,115.1 410.8,107.9 413.7,109.4 416.6,104.0 419.6,104.0 422.5,116.1 425.4,101.0 428.4,100.2 431.3,103.0 434.2,99.6 437.2,101.6 440.1,97.7 443.1,96.4 446.0,93.9 448.9,92.0 451.9,102.5 454.8,95.2 457.8,95.5 460.7,95.3 463.6,93.5 466.6,104.9 469.5,92.7 472.4,90.4 475.4,87.6 478.3,86.6 481.2,85.7 484.2,84.7 487.1,85.9 490.1,83.0 493.0,82.5 495.9,86.4 498.9,80.0 501.8,80.6 504.8,77.3 507.7,74.8 510.6,95.3 513.6,75.4 516.5,71.3 519.4,71.0 522.4,70.6 525.3,69.8 528.2,70.1 531.2,69.0 534.1,70.6 537.1,68.4 540.0,75.6" style="fill:none;stroke:var(--range);stroke-width:1.6;stroke-linejoin:round"/><polyline points="70.0,254.0 72.9,216.4 75.9,221.5 78.8,214.0 81.8,213.4 84.7,216.5 87.6,212.0 90.6,211.1 93.5,199.2 96.4,199.7 99.4,208.3 102.3,214.9 105.2,204.8 108.2,201.6 111.1,199.2 114.1,207.8 117.0,203.7 119.9,209.7 122.9,206.2 125.8,197.8 128.8,201.8 131.7,209.7 134.6,213.4 137.6,210.5 140.5,211.2 143.4,210.2 146.4,204.5 149.3,220.6 152.2,214.8 155.2,218.8 158.1,229.1 161.1,210.7 164.0,205.4 166.9,205.9 169.9,205.1 172.8,213.2 175.8,206.8 178.7,206.5 181.6,190.8 184.6,203.1 187.5,203.1 190.4,187.6 193.4,189.0 196.3,188.5 199.2,190.6 202.2,195.8 205.1,184.7 208.1,183.4 211.0,181.3 213.9,177.1 216.9,189.1 219.8,183.7 222.8,174.8 225.7,176.3 228.6,177.6 231.6,184.0 234.5,173.6 237.4,188.8 240.4,171.2 243.3,167.0 246.2,189.9 249.2,168.1 252.1,167.3 255.1,163.0 258.0,162.4 260.9,174.0 263.9,162.6 266.8,167.1 269.8,158.4 272.7,168.9 275.6,168.7 278.6,156.7 281.5,160.5 284.4,154.3 287.4,168.5 290.3,192.2 293.2,148.3 296.2,149.2 299.1,162.0 302.1,158.0 305.0,161.0 307.9,140.9 310.9,144.3 313.8,145.7 316.8,150.8 319.7,155.5 322.6,146.4 325.6,136.1 328.5,143.4 331.4,137.9 334.4,162.4 337.3,135.2 340.3,141.3 343.2,137.3 346.1,138.1 349.1,144.6 352.0,133.2 354.9,133.2 357.9,127.3 360.8,131.0 363.8,135.5 366.7,127.6 369.6,126.2 372.6,122.3 375.5,118.6 378.4,143.5 381.4,119.1 384.3,125.2 387.2,117.6 390.2,115.9 393.1,121.2 396.1,122.5 399.0,114.9 401.9,112.2 404.9,126.1 407.8,121.0 410.8,113.0 413.7,109.2 416.6,107.3 419.6,111.4 422.5,120.3 425.4,103.7 428.4,106.4 431.3,106.2 434.2,101.1 437.2,109.5 440.1,100.7 443.1,102.2 446.0,95.1 448.9,98.3 451.9,101.7 454.8,108.0 457.8,95.6 460.7,97.2 463.6,98.8 466.6,106.1 469.5,88.2 472.4,89.7 475.4,94.8 478.3,87.8 481.2,93.6 484.2,87.0 487.1,82.2 490.1,85.0 493.0,85.4 495.9,89.6 498.9,79.8 501.8,88.9 504.8,85.8 507.7,76.3 510.6,101.9 513.6,75.0 516.5,70.2 519.4,75.4 522.4,70.3 525.3,75.6 528.2,74.4 531.2,75.6 534.1,73.2 537.1,70.1 540.0,79.3" style="fill:none;stroke:var(--truth);stroke-width:1.6;stroke-linejoin:round"/><line x1="87.6" y1="40.0" x2="109.6" y2="40.0" style="stroke:var(--range);stroke-width:2.4"/><text x="117.6" y="44.0" text-anchor="start" font-size="11" style="fill:var(--range)">sin x</text><line x1="87.6" y1="58.0" x2="109.6" y2="58.0" style="stroke:var(--truth);stroke-width:2.4"/><text x="117.6" y="62.0" text-anchor="start" font-size="11" style="fill:var(--truth)">cos x</text></svg></div>
+  <p class="note" style="margin-bottom: 1.2rem">The radius of the engine's sin <var>x</var> and cos <var>x</var>, from 0 to 8 rad, on a log scale. Near zero it is about one rounding of the result; at 8 rad it is 4.5 × 10⁻¹³, some two thousand times as wide.</p>
+  <p>The series could be summed at any angle, but past 8 rad the rounding outgrows any use, so larger angles are refused <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; sin(Quantity(0.5))</span>
+<span class="out">Quantity(0.479425538604203, 1, radius=1.2431571681216508e-16)</span>
+<span class="in">&gt;&gt;&gt; sin(Quantity(8.0))</span>
+<span class="out">Quantity(0.9893582466234142, 1, radius=4.49887030587944e-13)</span>
+<span class="in">&gt;&gt;&gt; sin(Quantity(8.5))</span>
+<span class="out err">ValueError: angle 8.5 is beyond ±8.0 rad: reduce it first</span></code></pre></div></div>
+  <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>engine/tier6_rotation/body.py</code>, <code>reduced</code>).</p>
+</section>
+
+<section id="length">
+  <h2><span class="sec">§6</span>A length that never goes below zero</h2>
+  <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
+  <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 155–167</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="155" data-last="167"><span class="ln" data-n="155">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+<span class="ln" data-n="156">        <span class="t-d">"""The vector's length, √(Σ component²), Pythagoras: the Euclidean metric</span></span>
+<span class="ln" data-n="157"><span class="t-d">        (A1.3). The sum of squares is never negative, so where rounding lets its</span></span>
+<span class="ln" data-n="158"><span class="t-d">        range reach below zero the range is cut at zero."""</span></span>
+<span class="ln" data-n="159">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="160">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="161">            total = total + component * component</span>
+<span class="ln" data-n="162">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="163">            <span class="t-k">return</span> sqrt(total)</span>
+<span class="ln" data-n="164">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
+<span class="ln" data-n="165">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
+<span class="ln" data-n="166">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
+<span class="ln" data-n="167">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
+  <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()</span>
+<span class="out">Quantity(5.0, m, radius=0.0)</span>
+<span class="in">&gt;&gt;&gt; resting = Vector2(Quantity(0.0, METRE_PER_SECOND, 1e-9), Quantity(0.0, METRE_PER_SECOND, 1e-9))</span>
+<span class="in">&gt;&gt;&gt; speed = resting.magnitude()</span>
+<span class="in">&gt;&gt;&gt; speed</span>
+<span class="out">Quantity(7.071067811865485e-10, m/s, radius=7.071067811865485e-10)</span>
+<span class="in">&gt;&gt;&gt; speed.lower, speed.upper</span>
+<span class="out">(0.0, 1.414213562373097e-09)</span></code></pre></div></div>
+  <p class="note">The resting body's speed is 7.07 × 10⁻¹⁰ ± 7.07 × 10⁻¹⁰ m/s: every value from exactly 0 to √2 × 10⁻⁹ m/s, which holds every speed its velocity's ranges allow.</p>
+</section>
+
+<section id="metrics">
+  <h2><span class="sec">§7</span>Three ways to measure a distance</h2>
+  <p>How far apart two places are is a property of space, and a scene chooses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>. Each metric is a norm of the displacement <var>d</var> between the places:</p>
+  <dl class="terms">
+    <dt>Euclidean</dt><dd>|<var>d</var>| = √(Σ <var>d</var><sub><var>i</var></sub>²): Pythagoras, the default, and the one metric a rotation leaves unchanged.</dd>
+    <dt>manhattan</dt><dd>|<var>d</var>|<sub>1</sub> = Σ |<var>d</var><sub><var>i</var></sub>|: the distance a taxi drives along a grid.</dd>
+    <dt>chebyshev</dt><dd>|<var>d</var>|<sub>∞</sub> = max |<var>d</var><sub><var>i</var></sub>|: a king's moves on a chessboard.</dd>
+  </dl>
+  <figure class="code"><figcaption><span class="code-name">Metric.length</span><span class="code-where">engine/tier1_vectors/metric.py · lines 58–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/metric.py" data-first="58" data-last="72"><span class="ln" data-n="58">    <span class="t-k">def</span> <span class="t-f">length</span>(self, v, root=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="59">        <span class="t-d">"""The vector's length by this metric (A1.3). `root` is the square root to</span></span>
+<span class="ln" data-n="60"><span class="t-d">        use, for a Euclidean length whose slope must be carried; plain sqrt otherwise."""</span></span>
+<span class="ln" data-n="61">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(v, Vector):</span>
+<span class="ln" data-n="62">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a length is measured of a vector, not {v!r}"</span>)</span>
+<span class="ln" data-n="63">        <span class="t-k">if</span> self.name == <span class="t-s">"euclidean"</span>:</span>
+<span class="ln" data-n="64">            <span class="t-k">return</span> v.magnitude() <span class="t-k">if</span> root <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> root(v.dot(v))</span>
+<span class="ln" data-n="65">        <span class="t-k">if</span> self.name == <span class="t-s">"manhattan"</span>:</span>
+<span class="ln" data-n="66">            total = <span class="t-b">abs</span>(v[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="67">            <span class="t-k">for</span> component <span class="t-k">in</span> v.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="68">                total = total + <span class="t-b">abs</span>(component)</span>
+<span class="ln" data-n="69">            <span class="t-k">return</span> total</span>
+<span class="ln" data-n="70">        <span class="t-k">if</span> self.name == <span class="t-s">"chebyshev"</span>:</span>
+<span class="ln" data-n="71">            <span class="t-k">return</span> largest(<span class="t-b">abs</span>(component) <span class="t-k">for</span> component <span class="t-k">in</span> v)</span>
+<span class="ln" data-n="72">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"no metric {self.name!r}"</span>)</span></code></pre></div></figure>
+  <p>A metric also gives a direction: the vector scaled to length one by that metric, the unit a force given as a cause points along at Tier 5. The same walk has three lengths and three unit directions:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest</span>
+<span class="in">&gt;&gt;&gt; walk = Vector2(decimal("3", METRE), decimal("4", METRE))</span>
+<span class="in">&gt;&gt;&gt; [str(metric.length(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]</span>
+<span class="out">['5 m', '7 m', '4 m']</span>
+<span class="in">&gt;&gt;&gt; [str(metric.direction(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]</span>
+<span class="out">['(0.6, 0.8) ± 9.7e-17 1', '(0.428571, 0.571429) ± 5.6e-17 1', '(0.75, 1) 1']</span></code></pre></div></div>
+  <div class="chart" style="max-width: 42rem"><svg class="guide-figure" viewBox="0 0 590 340" role="img" aria-label="The places one metre from the origin by three metrics" style="font-family:var(--font-mono)"><line class="grid" x1="40.0" y1="272.0" x2="320.0" y2="272.0"/><text x="34.0" y="276.0" text-anchor="end" font-size="11">-1</text><line class="grid" x1="40.0" y1="216.0" x2="320.0" y2="216.0"/><text x="34.0" y="220.0" text-anchor="end" font-size="11">-0.5</text><line class="grid" x1="40.0" y1="160.0" x2="320.0" y2="160.0"/><text x="34.0" y="164.0" text-anchor="end" font-size="11">0</text><line class="grid" x1="40.0" y1="104.0" x2="320.0" y2="104.0"/><text x="34.0" y="108.0" text-anchor="end" font-size="11">0.5</text><line class="grid" x1="40.0" y1="48.0" x2="320.0" y2="48.0"/><text x="34.0" y="52.0" text-anchor="end" font-size="11">1</text><line class="grid" x1="68.0" y1="20.0" x2="68.0" y2="300.0"/><text x="68.0" y="316.0" text-anchor="middle" font-size="11">-1</text><line class="grid" x1="124.0" y1="20.0" x2="124.0" y2="300.0"/><text x="124.0" y="316.0" text-anchor="middle" font-size="11">-0.5</text><line class="grid" x1="180.0" y1="20.0" x2="180.0" y2="300.0"/><text x="180.0" y="316.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="236.0" y1="20.0" x2="236.0" y2="300.0"/><text x="236.0" y="316.0" text-anchor="middle" font-size="11">0.5</text><line class="grid" x1="292.0" y1="20.0" x2="292.0" y2="300.0"/><text x="292.0" y="316.0" text-anchor="middle" font-size="11">1</text><line class="axis" x1="40.0" y1="300.0" x2="320.0" y2="300.0"/><line class="axis" x1="40.0" y1="20.0" x2="40.0" y2="300.0"/><polyline points="292.0,160.0 291.8,152.7 291.0,145.4 289.8,138.1 288.2,131.0 286.1,124.0 283.5,117.1 280.4,110.5 277.0,104.0 273.1,97.8 268.9,91.8 264.2,86.2 259.2,80.8 253.8,75.8 248.2,71.1 242.2,66.9 236.0,63.0 229.5,59.6 222.9,56.5 216.0,53.9 209.0,51.8 201.9,50.2 194.6,49.0 187.3,48.2 180.0,48.0 172.7,48.2 165.4,49.0 158.1,50.2 151.0,51.8 144.0,53.9 137.1,56.5 130.5,59.6 124.0,63.0 117.8,66.9 111.8,71.1 106.2,75.8 100.8,80.8 95.8,86.2 91.1,91.8 86.9,97.8 83.0,104.0 79.6,110.5 76.5,117.1 73.9,124.0 71.8,131.0 70.2,138.1 69.0,145.4 68.2,152.7 68.0,160.0 68.2,167.3 69.0,174.6 70.2,181.9 71.8,189.0 73.9,196.0 76.5,202.9 79.6,209.5 83.0,216.0 86.9,222.2 91.1,228.2 95.8,233.8 100.8,239.2 106.2,244.2 111.8,248.9 117.8,253.1 124.0,257.0 130.5,260.4 137.1,263.5 144.0,266.1 151.0,268.2 158.1,269.8 165.4,271.0 172.7,271.8 180.0,272.0 187.3,271.8 194.6,271.0 201.9,269.8 209.0,268.2 216.0,266.1 222.9,263.5 229.5,260.4 236.0,257.0 242.2,253.1 248.2,248.9 253.8,244.2 259.2,239.2 264.2,233.8 268.9,228.2 273.1,222.2 277.0,216.0 280.4,209.5 283.5,202.9 286.1,196.0 288.2,189.0 289.8,181.9 291.0,174.6 291.8,167.3 292.0,160.0" style="fill:none;stroke:var(--range);stroke-width:1.8;stroke-linejoin:round"/><circle cx="247.2" cy="70.4" r="4.0" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><text x="340.0" y="40.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--range)">Euclidean: √(x² + y²) = 1</text><text x="340.0" y="56.0" text-anchor="start" font-size="11">(3, 4) scaled to it: (0.6, 0.8)</text><polyline points="292.0,160.0 285.1,153.1 279.0,147.0 273.4,141.4 268.3,136.3 263.6,131.6 259.2,127.2 255.0,123.0 251.0,119.0 247.1,115.1 243.4,111.4 239.7,107.7 236.0,104.0 232.3,100.3 228.6,96.6 224.9,92.9 221.0,89.0 217.0,85.0 212.8,80.8 208.4,76.4 203.7,71.7 198.6,66.6 193.0,61.0 186.9,54.9 180.0,48.0 173.1,54.9 167.0,61.0 161.4,66.6 156.3,71.7 151.6,76.4 147.2,80.8 143.0,85.0 139.0,89.0 135.1,92.9 131.4,96.6 127.7,100.3 124.0,104.0 120.3,107.7 116.6,111.4 112.9,115.1 109.0,119.0 105.0,123.0 100.8,127.2 96.4,131.6 91.7,136.3 86.6,141.4 81.0,147.0 74.9,153.1 68.0,160.0 74.9,166.9 81.0,173.0 86.6,178.6 91.7,183.7 96.4,188.4 100.8,192.8 105.0,197.0 109.0,201.0 112.9,204.9 116.6,208.6 120.3,212.3 124.0,216.0 127.7,219.7 131.4,223.4 135.1,227.1 139.0,231.0 143.0,235.0 147.2,239.2 151.6,243.6 156.3,248.3 161.4,253.4 167.0,259.0 173.1,265.1 180.0,272.0 186.9,265.1 193.0,259.0 198.6,253.4 203.7,248.3 208.4,243.6 212.8,239.2 217.0,235.0 221.0,231.0 224.9,227.1 228.6,223.4 232.3,219.7 236.0,216.0 239.7,212.3 243.4,208.6 247.1,204.9 251.0,201.0 255.0,197.0 259.2,192.8 263.6,188.4 268.3,183.7 273.4,178.6 279.0,173.0 285.1,166.9 292.0,160.0" style="fill:none;stroke:var(--truth);stroke-width:1.8;stroke-linejoin:round"/><circle cx="228.0" cy="96.0" r="4.0" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><text x="340.0" y="90.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">manhattan: |x| + |y| = 1</text><text x="340.0" y="106.0" text-anchor="start" font-size="11">(3, 4) scaled to it: (0.4286, 0.5714)</text><polyline points="292.0,160.0 292.0,152.7 292.0,145.3 292.0,137.7 292.0,130.0 292.0,122.0 292.0,113.6 292.0,104.8 292.0,95.3 292.0,85.2 292.0,74.1 292.0,61.8 292.0,48.0 278.2,48.0 265.9,48.0 254.8,48.0 244.7,48.0 235.2,48.0 226.4,48.0 218.0,48.0 210.0,48.0 202.3,48.0 194.7,48.0 187.3,48.0 180.0,48.0 172.7,48.0 165.3,48.0 157.7,48.0 150.0,48.0 142.0,48.0 133.6,48.0 124.8,48.0 115.3,48.0 105.2,48.0 94.1,48.0 81.8,48.0 68.0,48.0 68.0,61.8 68.0,74.1 68.0,85.2 68.0,95.3 68.0,104.8 68.0,113.6 68.0,122.0 68.0,130.0 68.0,137.7 68.0,145.3 68.0,152.7 68.0,160.0 68.0,167.3 68.0,174.7 68.0,182.3 68.0,190.0 68.0,198.0 68.0,206.4 68.0,215.2 68.0,224.7 68.0,234.8 68.0,245.9 68.0,258.2 68.0,272.0 81.8,272.0 94.1,272.0 105.2,272.0 115.3,272.0 124.8,272.0 133.6,272.0 142.0,272.0 150.0,272.0 157.7,272.0 165.3,272.0 172.7,272.0 180.0,272.0 187.3,272.0 194.7,272.0 202.3,272.0 210.0,272.0 218.0,272.0 226.4,272.0 235.2,272.0 244.7,272.0 254.8,272.0 265.9,272.0 278.2,272.0 292.0,272.0 292.0,258.2 292.0,245.9 292.0,234.8 292.0,224.7 292.0,215.2 292.0,206.4 292.0,198.0 292.0,190.0 292.0,182.3 292.0,174.7 292.0,167.3 292.0,160.0" style="fill:none;stroke:var(--pass);stroke-width:1.8;stroke-linejoin:round"/><circle cx="264.0" cy="48.0" r="4.0" style="fill:var(--pass);stroke:var(--sheet);stroke-width:1"/><text x="340.0" y="140.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--pass)">chebyshev: max(|x|, |y|) = 1</text><text x="340.0" y="156.0" text-anchor="start" font-size="11">(3, 4) scaled to it: (0.75, 1)</text><line x1="180.0" y1="160.0" x2="264.0" y2="48.0" style="stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3"/></svg></div>
+  <p class="note" style="margin-bottom: 1.2rem">The places one metre from the origin by each metric, each point a direction (cos <var>t</var>, sin <var>t</var>) from the engine's own sines, scaled by the metric's <code>direction()</code>: a circle, a diamond and a square. The dots are the walk's direction scaled to each.</p>
+  <p>Vectors still add and scale axis by axis whatever the metric, and the dot product, from which kinetic energy and work are made, stays Euclidean. In another metric the parts of the physics no longer fit together, and Tier 5's laws flag what breaks.</p>
+</section>
+
+<section id="largest">
+  <h2><span class="sec">§8</span>The largest component, undecided</h2>
+  <p>The chebyshev length needs the largest of several ranges. When one range lies wholly above every other, that component is the largest, and it is returned as it is. When the ranges overlap, the largest is undecided. It is still bounded. For <var>a</var> in [<var>a</var><sub>−</sub>, <var>a</var><sub>+</sub>] and <var>b</var> in [<var>b</var><sub>−</sub>, <var>b</var><sub>+</sub>],</p>
+  <p class="formula">max(<var>a</var>, <var>b</var>) lies in [max(<var>a</var><sub>−</sub>, <var>b</var><sub>−</sub>), max(<var>a</var><sub>+</sub>, <var>b</var><sub>+</sub>)]</p>
+  <figure class="code"><figcaption><span class="code-name">largest</span><span class="code-where">engine/tier1_vectors/metric.py · lines 30–46</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/metric.py" data-first="30" data-last="46"><span class="ln" data-n="30"><span class="t-k">def</span> <span class="t-f">largest</span>(values):</span>
+<span class="ln" data-n="31">    <span class="t-d">"""The largest of several quantities. One that is surely the largest (its</span></span>
+<span class="ln" data-n="32"><span class="t-d">    range lies wholly above every other's) is returned as it is, slope and all.</span></span>
+<span class="ln" data-n="33"><span class="t-d">    Where the ranges leave the largest undecided, plain quantities give the range</span></span>
+<span class="ln" data-n="34"><span class="t-d">    that holds every candidate's top; a quantity carrying a slope has none to give</span></span>
+<span class="ln" data-n="35"><span class="t-d">    there, and that is refused (A1.3)."""</span></span>
+<span class="ln" data-n="36">    values = <span class="t-b">list</span>(values)</span>
+<span class="ln" data-n="37">    <span class="t-k">for</span> candidate <span class="t-k">in</span> values:</span>
+<span class="ln" data-n="38">        <span class="t-k">if</span> <span class="t-b">all</span>(candidate <span class="t-k">is</span> other <span class="t-k">or</span> candidate.lower &gt; other.upper <span class="t-k">for</span> other <span class="t-k">in</span> values):</span>
+<span class="ln" data-n="39">            <span class="t-k">return</span> candidate</span>
+<span class="ln" data-n="40">    <span class="t-k">if</span> <span class="t-b">any</span>(<span class="t-b">hasattr</span>(value, <span class="t-s">"slope"</span>) <span class="t-k">for</span> value <span class="t-k">in</span> values):</span>
+<span class="ln" data-n="41">        <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="42">            <span class="t-s">"the largest component is undecided, and the metric has no slope there"</span></span>
+<span class="ln" data-n="43">        )</span>
+<span class="ln" data-n="44">    low, high = <span class="t-b">max</span>(v.lower <span class="t-k">for</span> v <span class="t-k">in</span> values), <span class="t-b">max</span>(v.upper <span class="t-k">for</span> v <span class="t-k">in</span> values)</span>
+<span class="ln" data-n="45">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
+<span class="ln" data-n="46">    <span class="t-k">return</span> _make(middle, values[<span class="t-n">0</span>].dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(2.0, METRE, 0.1)))</span>
+<span class="out">Quantity(3.0, m, radius=0.1)</span>
+<span class="in">&gt;&gt;&gt; CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(3.05, METRE, 0.01)))</span>
+<span class="out">Quantity(3.07, m, radius=0.03000000000000028)</span></code></pre></div></div>
+  <p class="note" style="margin-bottom: 1.2rem">In the first, 3 ± 0.1 m lies wholly above 2 ± 0.1 m and is returned. In the second, 3 ± 0.1 m and 3.05 ± 0.01 m overlap. The largest is at least 3.04 m, since the second is, and at most 3.1 m, since neither exceeds it: 3.07 ± 0.03 m, a range neither component has.</p>
+  <p>A slope is another matter. Tier 5 differentiates a field by carrying dual numbers through the metric. The function max(|<var>x</var>|, |<var>y</var>|) has a crease where |<var>x</var>| = |<var>y</var>|: on one side its slope along <var>x</var> is 1, on the other 0. Where the ranges cannot say which side a place is on, there is no slope to give, and the engine refuses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.calculus import partial</span>
+<span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 0)</span>
+<span class="out">Quantity(1.0, 1, radius=0.0)</span>
+<span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 1)</span>
+<span class="out">Quantity(0.0, 1, radius=0.0)</span>
+<span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("3", METRE)), 0)</span>
+<span class="out err">IndeterminateError: the largest component is undecided, and the metric has no slope there</span></code></pre></div></div>
+  <p class="note">At (3, 2) m the length is the <var>x</var> component, so it rises 1 m per metre along <var>x</var> and not at all along <var>y</var>. At (3, 3) m the two components tie, and the slope is refused. A step of a scene whose force needs that slope is refused with this reason.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§9</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A1.8">A1.8</a> sin and cos are summed from their series in Quantity arithmetic; the first term left out bounds the rest, and an uncertain angle widens the result by its own range. pi is math.pi within half an ulp.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.9">A1.9</a> An angle is dimensionless and in radians; degrees convert by pi/180; angles beyond 8 rad are refused.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.3">A1.3</a> A vector's Euclidean length is the square root of the sum of its squared components (Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. Distance is a property of space, chosen per scene: Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); the dot product stays Euclidean whatever the metric.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.8">A0.8</a> Every result's range holds the exact value of what it stands for: each operation's rounding error is counted exactly where an error-free transformation applies and bounded by half an ulp where none does, or by 2**-1074 where the result is so small that half an ulp would itself round to zero; the operands' ranges are spread through, and every radius is rounded upward.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.11">A0.11</a> Where an error range is too wide to decide what an operation needs, a divisor that may be zero, a square root of what may be negative, an acceleration that may be zero, the engine raises IndeterminateError.</p>
+  <ul>
+    <li>MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 38, "Taylor's Series": the series of sin and cos and the Lagrange form of the remainder.</li>
+    <li>Brook Taylor, <em>Methodus Incrementorum</em> (1715), and Joseph-Louis Lagrange, <em>Théorie des fonctions analytiques</em> (1797): the series and the remainder bound.</li>
+    <li>ISO/IEC 9899:2011, the C standard, §5.2.4.2.2, paragraph 6: the accuracy of the library functions in <code>&lt;math.h&gt;</code> is implementation-defined.</li>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 3, "Vectors": vectors by components, and their length.</li>
+    <li>Daniel Shiffman, <em>The Nature of Code</em> (2024 edition), Chapter 1, "Vectors": the same build of a vector type and its magnitude.</li>
+  </ul>
+</section>
+</main>
+</div>
