@@ -10,7 +10,8 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 - **A measured figure keeps its source and its uncertainty.** `simulation.data.measured(label, value, uncertainty,
   dimension, source)` takes the figures as the source prints them, as decimal text. The uncertainty is a standard
   uncertainty, one standard deviation. A probable error, which nineteenth-century sources give, is converted:
-  σ = PE / 0.6745.
+  σ = PE / 0.6745. An error the source says is never exceeded, a stated maximum a, is read as a rectangle:
+  σ = a/√3 (JCGM 100:2008, §4.3.7), `kind="maximum"`.
 - **Its range spans 3σ either side** (`Measurement.range`), for use where a figure enters a scene.
 - **A comparison is statistical.** `simulation.data.compare(theory, prediction, measurement)` sets a theory's
   prediction, a proven range, beside a measurement. It gives the separation in σ at the nominal values, and the
@@ -33,7 +34,9 @@ prediction beside the measurement, and the tier that fails it is the next tier's
      compared only with a different model.
 
   Without any of these, a comparison with the figure is undecided, and says so. `quoted()` stays for a figure whose
-  source states that its digits are its precision.
+  source states that its digits are its precision. Such a figure enters through `simulation.data.printed(label,
+  text, unit, value, source)`: the text and unit as printed, the value converted in code, and no σ; a dataset holds
+  it in `Dataset.printed`, and `compare` gives it the verdict "undecided".
 
 ## Provenance: no figure without its source
 

@@ -78,3 +78,32 @@ def test_a_presets_evidence_reads_as_rows_with_statistical_verdicts():
     assert [row["verdict"] for row in rows] == ["agrees", "disagrees"]
     assert all(row["statistical"] and row["source"] for row in rows)
     assert readings.evidence(None, object()) == []
+
+
+def test_a_figure_printed_without_an_uncertainty_is_compared_as_undecided():
+    # Boyle printed 117 9/16 inches and no uncertainty: its digits measure no precision, so a
+    # comparison with it alone decides nothing (A0.40, docs/DATA.md).
+    source = data.Source("R. Boyle, A Defence of the Doctrine (1662)", where="the table")
+    figure = data.printed(
+        "D at 12 spaces", "117 9/16", "inches", decimal("117.5625", METRE), source
+    )
+    found = data.compare("Boyle's hypothesis", decimal("116.5", METRE), figure)
+    assert found.verdict == "undecided" and found.separation is None and found.least is None
+    held = data.Dataset("A TABLE", "a table", source, [], printed=[figure])
+    assert held["D at 12 spaces"] is figure and held.measurements == {}
+
+    class Shown:
+        @staticmethod
+        def evidence(scene):
+            return [("Boyle's hypothesis", decimal("116.5", METRE), figure)]
+
+    [row] = readings.evidence(None, Shown)
+    assert row["verdict"] == "undecided" and row["sigma"] is None and row["statistical"]
+
+
+def test_a_stated_maximum_error_becomes_a_standard_uncertainty_by_the_rectangle():
+    # "an absolute error of less than 7 x 10^-10 sec": a rectangle of half-width a has
+    # sigma = a / sqrt(3) (JCGM 100:2008, section 4.3.7; decision 3 of docs/plans/decisions.md).
+    source = data.Source("a time of flight", where="its stated error")
+    flight = data.measured("t", "28.1e-9", "7e-10", METRE, source, kind="maximum")
+    assert abs(flight.sigma.value - 7e-10 / 3**0.5) < 1e-24
