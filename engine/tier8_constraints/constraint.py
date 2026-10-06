@@ -19,9 +19,11 @@ from engine.tier7_collision.solver import Resolution, _closing_undecided, _recor
 from engine.tier7_collision.solver import _totals
 from engine.tier7_collision.static import StaticBody
 from engine.tier8_constraints import declared
+from engine.tier8_constraints.friction import SLIDES, STICKS
 from engine.tier8_constraints.rows import FRICTION, JOINT, NORMAL, ROPE, apply, rate
 
 CORRECTIONS = ("none", "projection", "baumgarte")
+LOOSE = 1e-6  # m/s: a point still sliding this fast at its ceiling after the passes slides (A8.2)
 FRACTION = decimal("0.2", DIMENSIONLESS)  # Baumgarte's fraction, box2d-lite's biasFactor (A8.7)
 SLOP = decimal("0.00001", METRE)  # the overlap a contact keeps, so that it persists (A8.7)
 
@@ -169,9 +171,12 @@ def _solve_island(found, bodies, constraints, dt, rates, start, applied, setting
     if settings.memory:
         for constraint in constraints:
             for row, impulse in constraint.warm():  # A8.6: the step before's impulse first
-                row.impulse = impulse
-                apply(state, row, impulse)
+                row.impulse = nominal(impulse)  # the solve runs on nominal values (A8.8)
+                apply(state, row, row.impulse)
     pattern, passes = _passes(units, state, settings.iterations)
+    if _broke_loose(rows, state):  # A8.2: what static friction cannot hold slides, all the step
+        more, after = _passes(units, state, settings.iterations)
+        pattern, passes = pattern + more, passes + after
     for row in rows:
         _finish(state, row)
     limit = all(r.kind == NORMAL and not r.persistent and r.bias is None for r in rows)
@@ -237,7 +242,7 @@ def _update(unit, state):
         unit.update(state)
         return None
     row = unit
-    change = (row.target - rate(state, row)) / row.k
+    change = nominal((row.target - rate(state, row)) / row.k)  # nominal values alone (A8.8)
     total = row.impulse + change
     clamp = None
     if row.kind in (NORMAL, ROPE):
@@ -258,6 +263,22 @@ def _update(unit, state):
         row.impulse = total
     apply(state, row, change)
     return clamp
+
+
+def _broke_loose(rows, state):
+    """Each sticking point whose friction ends the passes at its ceiling, mu_s times its push,
+    slides instead: static friction cannot hold it, so it slides from the step's start, and
+    kinetic friction acts (A8.2). Returns whether any did."""
+    loose = False
+    for row in rows:
+        if row.kind != FRICTION or row.state != STICKS or row.partner.impulse.value <= 0.0:
+            continue
+        ceiling = row.mu.value * row.partner.impulse.value
+        moving = abs(rate(state, row).value) > LOOSE  # friction could not stop it
+        if moving and abs(row.impulse.value) >= ceiling * (1.0 - 1e-12):  # A8.2: at its ceiling
+            row.state, row.mu = SLIDES, row.friction.coefficient(SLIDES)
+            loose = True
+    return loose
 
 
 def _largest_residual(units, state):

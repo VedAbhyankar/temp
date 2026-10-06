@@ -23,6 +23,7 @@ from engine.tier8_constraints.correction import project
 from engine.tier8_constraints.friction import SLIDES
 from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
 from engine.tier8_constraints.rows import FRICTION, NORMAL
+from engine.tier7_collision import broad, outline
 from simulation import contacts
 from simulation.surfaces import Surfaces
 
@@ -146,8 +147,22 @@ def capture(scene, at_start):
     if at_start and state.memory:
         takers = [o for o in scene.objects() if contacts.takes_part(o)]
         if scene.collision_kind == "contact" and len(takers) >= 2:
-            _, touching = contacts._pairs(takers, scene.contact_state())
-            state.touching = {frozenset((takers[i].id, takers[j].id)) for i, j, _, _ in touching}
+            outlines = [contacts._outline(obj) for obj in takers]
+            fixed = [obj.static for obj in takers]
+            near = broad.pairs([outline.bounds(o) for o in outlines], fixed)
+            state.touching = {
+                frozenset((takers[i].id, takers[j].id))
+                for i, j in near
+                if _at_rest(takers[i]) and _at_rest(takers[j])
+            }  # A8.6: bodies placed touching and at rest rest in contact from the start
+
+
+def _at_rest(obj):
+    """Whether a body is surely still: a static body, or one whose velocity and spin are zero."""
+    if obj.static:
+        return True
+    v, omega = obj.particle.v, obj.particle.omega
+    return all(q.lower == 0.0 == q.upper for q in list(v) + [omega])
 
 
 def resolve(scene, was):
@@ -348,7 +363,11 @@ def _contact(scene, members, island, solution, before, touching, rows):
         point.friction = point.tangent = point.state = point.ceiling = None
         for other in rows:
             if other.kind == FRICTION and other.partner is row:
-                point.friction, point.tangent, point.state = other.impulse, other.normal, other.state
+                point.friction, point.tangent, point.state = (
+                    other.impulse,
+                    other.normal,
+                    other.state,
+                )
                 point.ceiling = other.mu * row.impulse
         points.append(point)
     velocities_before = {members[k].id: before[k] for k in island["bodies"]}
@@ -408,7 +427,7 @@ def _still(obj, after, start):
 
 def _sliding(scene, members, island, k, solution):
     """((kind), a, scale) where a body slides on one fixed face, every point sliding the same
-    way, not turning: its closed form, a = a_free - (a_free . n) n + mu_k (a_free . n) s,
+    way, and it does not turn: its closed form, a = a_free - (a_free . n) n + mu_k (a_free . n) s,
     with n the face's outward normal and s the direction it slides (A8.19); else None."""
     if len(island["constraints"]) != 1:
         return None

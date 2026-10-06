@@ -47,7 +47,9 @@ class Anchor:
         if self.body is None:
             return self.place if ranged else self.place.nominal()
         body = bodies[self.body]
-        x, theta = (body.x, body.orientation) if ranged else (body.x.nominal(), nominal(body.orientation))
+        x, theta = (
+            (body.x, body.orientation) if ranged else (body.x.nominal(), nominal(body.orientation))
+        )
         if moved and self.body in moved:
             dx, dtheta = moved[self.body]
             x, theta = x + dx, theta + dtheta
@@ -176,7 +178,7 @@ class Block:
         first, second = self.rows
         gap = (first.target - rate(state, first), second.target - rate(state, second))
         (k11, k12), (k21, k22) = self.inverse
-        changes = (k11 * gap[0] + k12 * gap[1], k21 * gap[0] + k22 * gap[1])
+        changes = (nominal(k11 * gap[0] + k12 * gap[1]), nominal(k21 * gap[0] + k22 * gap[1]))
         for row, change in zip(self.rows, changes):
             row.impulse = row.impulse + change
             apply(state, row, change)
@@ -269,7 +271,9 @@ def block_inverse(bodies, rows):
     k12 = coupling(bodies, first, second)
     det = k11 * k22 - k12 * k12
     if det.lower <= 0.0:  # A8.14: a moving pair's block is never singular
-        raise IndeterminateError(f"a revolute joint's block has a determinant {det!r} that may be zero (A8.14)")
+        raise IndeterminateError(
+            f"a revolute joint's block has a determinant {det!r} that may be zero (A8.14)"
+        )
     return ((k22 / det, -k12 / det), (-k12 / det, k11 / det))
 
 

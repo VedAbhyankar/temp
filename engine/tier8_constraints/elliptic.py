@@ -15,7 +15,7 @@ STEPS = 40  # more than enough: from b/a = 1e-6 the gap is below rounding in eig
 def arithmetic_geometric_mean(a, b):
     """M(a, b) for two positive numbers, its range the last bracket [b_n, a_n] (A8.11).
 
-        a' = (a + b) / 2,  b' = sqrt(a b),  b_n <= M <= a_n
+    a' = (a + b) / 2,  b' = sqrt(a b),  b_n <= M <= a_n
     """
     require(a, b.dimension, "an arithmetic-geometric mean's first number")
     if a.lower <= 0.0 or b.lower <= 0.0:  # A8.11: the means of two positive numbers

@@ -100,7 +100,7 @@ def inverse_effective_mass(bodies, row):
 def coupling(bodies, first, second):
     """K's entry for two rows: how much the second's impulse changes the first's rate.
 
-        sum over shared bodies of s_1 s_2 (d_1 . d_2 / m + (r x d_1)(r x d_2) / I)
+    sum over shared bodies of s_1 s_2 (d_1 . d_2 / m + (r x d_1)(r x d_2) / I)
 
     """
     total = None

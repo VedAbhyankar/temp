@@ -39,7 +39,7 @@ def small_angle_error(amplitude):
     k = angles.sin(_half(amplitude))
     k2 = k * k
     if k2.upper >= 1.0:  # A8.11: a swing to the top has no period
-        raise ValueError("a pendulum swung to the top, 180 degrees, never comes back")
+        raise ValueError("a pendulum swung to the top, 180 degrees, does not come back")
     return k2 * 0.25, k2 / (4.0 * (1.0 - k2))
 
 

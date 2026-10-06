@@ -14,11 +14,11 @@ impact found a step late, grow until the step refuses at 0.337 s (A7.19).
 
 This test asks for surfaces and their friction, Tier 8's vocabulary, and for the
 block to stay within a hundredth of a millimetre of where it was put for a second.
-It fails with Tier 7's, a scene having no surfaces to give its bodies, and is marked
-as an expected failure, strictly, for that reason alone.
+It failed with Tier 7's, a scene having no surfaces to give its bodies. Tier 8's
+contact grips along the slope up to 0.74 times its push (A8.1), and its memory lets
+the grip act through each step, so that the step's pull never moves the block
+first (A8.6): it passes.
 """
-
-import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -34,11 +34,6 @@ from engine.tier6_rotation import shapes
 from simulation.scene import Scene
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AttributeError,
-    reason="Tier 7's contact pushes along its normal alone: no surfaces, no friction",
-)
 def test_a_steel_block_on_a_steel_slope_at_30_degrees_stays_put():
     scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
     scene.set_planet("earth")

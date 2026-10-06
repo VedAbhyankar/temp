@@ -928,7 +928,8 @@ class Scene:
 
     def set_solver(self, kind):
         """A8.20: "tier 7", sequential impulses with no memory (the default), or "tier 8", which
-        solves joints and friction and can remember. Chosen before a run. Tier 7's is refused
+        solves joints and friction and remembers (warm starting, on when chosen; A8.6). Chosen
+        before a run. Tier 7's is refused
         where joints or friction need Tier 8's."""
         kind = holding.checked_solver(kind)
         if not self._at_start():
@@ -938,6 +939,8 @@ class Scene:
             raise ValueError(
                 "Tier 7's solver has no joints, no friction and no memory: remove them first"
             )
+        if kind == "tier 8" and state.solver != kind:
+            state.memory = True  # A8.6: warm started by default; set_warm_starting(False) after
         state.solver = kind
         logger.info("set_solver: %s", kind)
 
@@ -947,7 +950,8 @@ class Scene:
             if not self._at_start():
                 raise ValueError(f"{what} needs Tier 8's solver, chosen before a run")
             self._constraints.solver = "tier 8"
-            logger.info("the scene's solver becomes Tier 8's, for %s", what)
+            self._constraints.memory = True  # A8.6: Tier 8's solver remembers unless told not to
+            logger.info("the scene's solver becomes Tier 8's, warm started, for %s", what)
 
     @property
     def warm_starting(self):

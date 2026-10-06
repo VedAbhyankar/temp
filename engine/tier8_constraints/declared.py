@@ -46,10 +46,10 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
     residual = unfinished(rows, entries)
     extra = [[] for _ in range(size)]
     reasons = [ESTIMATED]
+    for i, part in enumerate(geometric(rows, bodies, entries, state, rates, dt, lagged)):
+        extra[i].append(part)
     for row in rows:
         kick = kicks(row, entries)
-        for i, part in enumerate(_spread(row, bodies, entries, rates, dt, lagged)):
-            extra[i].append(part)
         for i, part in enumerate(_coefficient(row, kick)):
             extra[i].append(part)
         broke = _broke_loose(row, kick)
@@ -148,6 +148,110 @@ def unfinished(rows, entries):
         ]
     growth = 1.0 + 64.0 * (len(active) + 1) ** 3 * ROUNDING  # the floats' own rounding
     return [up(value * growth) for value in found]
+
+
+def _system(rows, entries):
+    """The rows that act, each one's kick M^-1 c~^T (a friction row at its bound moving with its
+    normal row, +-mu), its coefficients c, and A = [c_p . kick_q] (A8.8)."""
+    active = [row for row in rows if _acts(row)]
+    effective = {}
+    for row in active:
+        kick = kicks(row, entries)
+        for friction in rows:
+            if friction.kind == FRICTION and friction.partner is row and not _acts(friction):
+                sign = 1.0 if friction.impulse.value > 0.0 else -1.0
+                fk = kicks(friction, entries)
+                kick = [a + sign * friction.mu.value * b for a, b in zip(kick, fk)]
+        effective[id(row)] = kick
+    c = {id(row): coefficients(row, entries) for row in active}
+    matrix = [[_dot(c[id(p)], effective[id(q)]) for q in active] for p in active]
+    return active, effective, c, matrix
+
+
+def geometric(rows, bodies, entries, state, rates, dt, lagged):
+    """How far the velocities after the solve can reach over the geometries the ranges allow
+    (A8.8), to first order in the geometry's spread.
+
+    The exact solve of the rows that act gives w' = w + M^-1 J^T A^-1 (t - J w). A change dJ
+    of the rows moves it by dw' = (I - P) M^-1 dJ^T z - M^-1 J^T A^-1 dJ w', where z holds the
+    rows' impulses and P = M^-1 J^T A^-1 J projects onto the directions the rows keep. The
+    first term is each row's impulse along its ranged direction, less what the rows that act
+    take back: a box resting flat on a floor rests at any tilt its range allows, and only the
+    part no row holds (a sideways push where nothing grips) remains. The second is each row's
+    rate over its ranged direction at the velocities after. Where A has no inverse, each
+    row's spread is declared whole, as though no other row took any of it back.
+    """
+    size = len(entries)
+    pushes = [0.0] * size  # sum over rows of |M^-1 dJ^T z|, each velocity's reach
+    rates_wide = []  # (row, |dJ w'|): each row's rate over its ranged direction
+    after = [abs(state[k][0][axis].value) if axis < 2 else abs(state[k][1].value)
+             for k, axis, _, _ in entries]  # fmt: skip
+    after = [a + r for a, (_, _, _, r) in zip(after, entries)]
+    for row in rows:
+        d, rn_a, rn_b, _ = wide(row, bodies, rates, dt, lagged)
+        rate_reach = 0.0
+        for index, (k, axis, im, _) in enumerate(entries):
+            for body, sign, rn_w, rn in ((row.b, 1.0, rn_b, row.rn_b),
+                                         (row.a, -1.0, rn_a, row.rn_a)):  # fmt: skip
+                if body != k:
+                    continue
+                along = rn_w if axis == 2 else d[axis]
+                nominal_along = rn if axis == 2 else row.normal[axis]
+                reach = spread(along, nominal_along)  # |dc| on this velocity
+                rate_reach += reach * after[index]
+                if row.impulse.value != 0.0:
+                    pushes[index] += mul_up(abs(row.impulse.value), im.value, reach)
+        rates_wide.append((row, up(rate_reach)))
+    active, effective, c, matrix = _system(rows, entries)
+    if not active:
+        return [up(p) for p in pushes]
+    columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
+    if columns is None:  # A singular: no row takes any of it back
+        return [up(p) for p in pushes]
+    found = []
+    for i in range(size):
+        total = 0.0
+        for j in range(size):  # |(I - P)_ij|, P_ij = sum_p kick_p[i] (A^-1 c_.j)_p
+            p_ij = sum(effective[id(row)][i] * x for row, x in zip(active, columns[j]))
+            total += abs((1.0 if i == j else 0.0) - p_ij) * pushes[j]
+        found.append(total)
+    reach = {id(row): r for row, r in rates_wide}
+    units = _solve_many(matrix, [[1.0 if q is p else 0.0 for q in active] for p in active])
+    if units is not None:  # |M^-1 J^T A^-1| times each acting row's reach
+        for p, column in zip(active, units):
+            if reach[id(p)] == 0.0:
+                continue
+            for i in range(size):
+                share = abs(sum(effective[id(row)][i] * x for row, x in zip(active, column)))
+                found[i] += share * reach[id(p)]
+    growth = 1.0 + 64.0 * (len(active) + size + 1) ** 3 * ROUNDING  # the floats' own rounding
+    return [up(value * growth) for value in found]
+
+
+def _solve_many(matrix, rights):
+    """x for each right side, matrix x = right, by one Gaussian elimination with partial
+    pivoting, in floats; None where a pivot falls below 1e-12 of the largest entry."""
+    n = len(matrix)
+    rows = [list(r) + [right[i] for right in rights] for i, r in enumerate(matrix)]
+    largest = max((abs(a) for r in matrix for a in r), default=1.0) or 1.0
+    width = n + len(rights)
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(rows[r][col]))
+        if abs(rows[pivot][col]) < 1e-12 * largest:
+            return None
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        for r in range(col + 1, n):
+            factor = rows[r][col] / rows[col][col]
+            if factor != 0.0:
+                for k in range(col, width):
+                    rows[r][k] -= factor * rows[col][k]
+    found = []
+    for m in range(len(rights)):
+        x = [0.0] * n
+        for r in range(n - 1, -1, -1):
+            x[r] = (rows[r][n + m] - sum(rows[r][k] * x[k] for k in range(r + 1, n))) / rows[r][r]
+        found.append(x)
+    return found
 
 
 def _acts(row):
@@ -251,7 +355,9 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
         for axis in range(2):
             change = bound(v_after[axis] - v0[axis])
             stated = 0.5 * abs(body.a[axis]).lower * dt.lower * dt.lower
-            places.append(Quantity(_beyond(mul_up(0.5, change, step), stated), v.dimension * dt.dimension))
+            places.append(
+                Quantity(_beyond(mul_up(0.5, change, step), stated), v.dimension * dt.dimension)
+            )
         change = bound(omega_after - omega0)
         stated = 0.5 * abs(body.alpha).lower * dt.lower * dt.lower
         turn = Quantity(_beyond(mul_up(0.5, change, step), stated), (omega * dt).dimension)
@@ -259,7 +365,7 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
 
 
 def _beyond(needed, stated):
-    """needed less stated, never below zero, rounded up."""
+    """needed less stated, at least zero, rounded up."""
     return up(max(needed - stated, 0.0)) if needed > stated else 0.0
 
 
