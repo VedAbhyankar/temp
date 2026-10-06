@@ -2,15 +2,15 @@
 
 **The calculator's answer.** Solve 0 = 9.8 + 4.9t − 4.9t², that is t² − t − 2 = 0, giving t = **2 s** or t = **−1 s**. The ball lands at 2 s, moving at 4.9 − 9.8 × 2 = **−14.7 m/s**. The root at −1 s is when a ball on the very same arc would have left the ground. Thrown up from x = 0 at 14.7 m/s, it would pass the ledge going up at 4.9 m/s exactly when this one is thrown. The top comes at t = 0.5 s, 11.025 m up.
 
-**In the scene.** The **Ball** at x = 9.8 m, thrown at 4.9 m/s, a = −9.8 m/s², stepped every 1 ms. Two watches ask when v = 0 and when x = 0, and the scene stops at the second.
+**In the scene.** The **Ball** at x = 9.8 m, thrown at 4.9 m/s, a = −9.8 m/s², stepped every 0.1 ms. Two watches ask when v = 0 and when x = 0, and the scene stops at the second.
 
 **Look.**
 
-*t = 0.5.* The top is noticed at 0.501 s, an event. Its window runs from 0.499 s to 0.501 s and holds 0.5 s, and the height over it, 11.0250 m to 11.0299 m, holds 11.025 m, so the event is **validated**: its window holds the calculator's moment for it. The same top as the ball thrown up at 14.7 m/s from the ground: the same arc.
+*t = 0.5.* The top is noticed in the step ending at 0.5 s, an event. Its window runs from 0.4999 s to 0.5001 s and holds 0.5 s, and the height over it, 11.02500 m to 11.02549 m, holds 11.025 m, so the event is **validated**: its window holds the calculator's moment for it. The same top as the ball thrown up at 14.7 m/s from the ground: the same arc.
 
-*t = 1.* x = 9.8049 m ± 0.0049 m, its range (calculator: 9.8 m). v = −4.9 m/s: back at the ledge, as fast as it was thrown, falling.
+*t = 1.* x = 9.80049 m ± 0.00049 m, its range (calculator: 9.8 m). v = −4.9 m/s: back at the ledge, as fast as it was thrown, falling.
 
-*t = 2.001.* The landing is noticed. The window, 1.999 s to 2.002 s, holds 2 s, and the velocity over it, −14.7196 to −14.6902 m/s, holds −14.7 m/s: validated.
+*t = 2.0001.* The landing is noticed. The window, 1.9999 s to 2.0002 s, holds 2 s, and the velocity over it, −14.70196 to −14.69902 m/s, holds −14.7 m/s: validated.
 
 **What it shows.** A quadratic's two roots belong to one parabola. The motion that x(t) describes runs before t = 0 as well as after, and the negative root is a real moment of that motion, outside the part this scene runs. The calculator returns both roots and the scene watches forward in time, so only the landing at 2 s is an event here.
 
@@ -19,7 +19,7 @@
 **Build it yourself.**
 
 ```python
-scene.set_step_size(decimal("0.001", SECOND))
+scene.set_step_size(decimal("0.0001", SECOND))
 ball = scene.add_object(
     "Ball",
     x=decimal("9.8", METRE),

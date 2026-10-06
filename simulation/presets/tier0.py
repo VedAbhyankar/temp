@@ -95,7 +95,7 @@ def thrown_up(scene):
 
 
 def ledge_throw(scene):
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0001", SECOND))
     ball = scene.add_object(
         "Ball",
         x=decimal("9.8", METRE),
@@ -163,7 +163,7 @@ def head_on(scene):
 
 
 def dropped_and_thrown(scene):
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0001", SECOND))
     dropped = scene.add_object(
         "Dropped ball",
         x=decimal("20", METRE),
