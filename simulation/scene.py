@@ -2627,6 +2627,11 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         if not all(self._calculated(self._objects[i]) for i in occurrence.watch.object_ids):
             occurrence.validated = None  # A5.9
             occurrence.reason = "no closed form: bodies pulling one another have none"
+            if any(self._oscillation.holds(i) for i in occurrence.watch.object_ids):  # A9.25
+                occurrence.reason = (
+                    "no closed-form moment for a body on springs; a body alone on its line is "
+                    "held to the oscillator's closed form at every step (A9.25)"
+                )
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
             occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,

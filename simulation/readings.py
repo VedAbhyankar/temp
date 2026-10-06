@@ -865,6 +865,9 @@ def _ledger(scene, since, decided):
     with that heat added and that work taken away, agrees with the energy at the start."""
     heat, work = scene.spring_heat(), scene.drive_work()
     found = {"heat": figure(heat), "drive_work": figure(work), "ledger_kept": None}
+    pushed = any(scene.forces(o.id) for o in scene.objects() if scene.held(o.id))
+    if pushed:  # A9.18: a named force's work stands outside the springs' account
+        return found
     if since is None and "" in decided and "_start" in decided:  # A9.18: one stretch, one sum
         found["ledger_kept"] = quantities_agree(decided[""] + heat - work, decided["_start"])
     return found
