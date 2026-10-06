@@ -318,7 +318,8 @@ written; the notes give the closed form through the exponential integral).
   (ACTION_AT_A_DISTANCE_SEEN_FROM_A_TRAIN).
 - Light at 10 m/s: a cyclist at 5 m/s is 13.4% shorter, a thrown ball's path bends into a catenary, a runner's watch
   lags (MR_TOMPKINS_TOWN; Gamow, 1940).
-- Newton's gravity sent at c with nothing else changed: orbits spiral outward (RETARDED_NEWTON_ORBIT).
+- Newton's gravity sent at c with nothing else changed: a binary star's orbit spirals outward
+  (RETARDED_NEWTON_ORBIT).
 
 ## Finite propagation: no signal and no force faster than light
 
@@ -575,7 +576,7 @@ reserving spacetime's own words (commit 5).
 | `juttner.py` | `tail_fraction(energy, rest_energy, kT)`, `mean_kinetic_energy`, `fraction_faster_than(speed, rest_energy, kT)`, `equipartition_temperature(momenta, velocities, axes)` (A13.17) | the hot gas: none faster than light, the histogram within the χ² band of Jüttner's tail (commit 24) |
 | `limits.py` | `newtonian_bound(speed_range, force, mass, dt)`, `kinetic_energy_bound(mass, speed)`, `momentum_bound`, `clock_bound`, `galilean_addition_bound(u, v)`, `coulomb_bound(beta)` (A13.13) | ELECTRON_THROUGH_A_MEGAVOLT in a Newtonian scene is flagged at 0.0447 c, 0.511 mm into the field (commit 29) |
 | `rigid.py` | `declared_bounds(size, speed, rim_speed, sound_speed=None)` (A13.14) | a disc spun until its rim reaches c is refused (commit 36) |
-| `retarded_gravity.py` | `RetardedNewton(Field)`: Newton's pull toward the source's retarded place, a "what if" labelled so | RETARDED_NEWTON_ORBIT's angular momentum grows at (v/c) G M m/r (commit 38) |
+| `retarded_gravity.py` | `RetardedNewton(Field)`: Newton's pull toward the source's retarded place, a "what if" labelled so | RETARDED_NEWTON_ORBIT's binary gains angular momentum, each star pulled forward by v/c of the attraction (commit 38) |
 | `assumptions.py` | A13.1 to A13.18 | commit 39 |
 
 **Excluded, though tempting:**
@@ -837,9 +838,9 @@ matches the time-dilation formula)". The triggers, made to pass, join them.
 | AROUND_THE_WORLD_CLOCKS | Clocks flown round the equator at 250 m/s ground speed (chosen): the kinematic part −263.1 ns eastward and +151.6 ns westward; beside Hafele and Keating's −184 and +96 ns for their routes, and their observed −59 ± 10 and +273 ± 7 ns with the gravitational part labelled as theirs (D13.7). |
 | GPS_CLOCK | A clock on a GPS orbit (3873.83 m/s, from the unverified 26 561.75 km) loses 7.2131 μs a day to its speed; Ashby's 7 μs (D13.10). |
 | TERRELL_ROTATION | A cube passing at 0.9 c, seen from far away across its path, appears turned by asin 0.9 = 64.158° with its contraction hidden; the frame view, beside it, shows the contracted cube (Terrell, 1959; Penrose, 1959). |
-| RETARDED_NEWTON_ORBIT | A "what if": Newton's pull aimed at the Sun's retarded place. The orbit's angular momentum grows at (v/c) G M m/r, doubling in about c r²/(G M) = 1602 years for the Earth; with a "what if" c the spiral is seen in seconds. Gravity does travel at c (D13.15): general relativity cancels the aberration (D13.16). |
+| RETARDED_NEWTON_ORBIT | A "what if": two stars of one solar mass each, 1 AU apart, each pulled toward the other's retarded place. The other's retarded place lags behind it, so each star is pulled forward along its motion by v/c of the attraction, and the orbit's angular momentum grows on a time scale of c d²/(G m) = 1602 years; with a "what if" c the spiral is seen in seconds. Gravity does travel at c (D13.15), and in general relativity velocity-dependent terms cancel this aberration (D13.16). |
 | MUON_RACE | The classroom version (chosen numbers): a muon made 15 km up at 0.9994 c (γ = 28.8718) takes 50.0647 μs of the ground's time and 1.73403 μs of its own, surviving with probability 45.42%; without dilation it would cover 658.2 m in a mean life and survive with probability 1.27 × 10⁻¹⁰; in its frame the air is 519.5 m thick. |
-| CAUSALITY_KEEPS_ITS_ORDER | Two events joined by a thrown ball and two joined by nothing: the slider reverses the second pair and never the first. |
+| CAUSALITY_KEEPS_ITS_ORDER | Two events joined by a thrown ball and two joined by nothing: the slider reverses the second pair and leaves the first in its order at every speed. |
 | MOMENTUM_OF_BETA_RAYS | Once D13.13 is read: Rogers, McReynolds and Rogers's three β groups, momentum against speed, beside γ m v and m v. |
 
 ## The lesson: a chapter of the book
@@ -915,3 +916,119 @@ are written.
   (1991), §15-4; J.-L. Vay (2008).
 - Gravity's speed: S. Carlip (2000) †; B. P. Abbott et al. (2017) †; N. Ashby (2003) †.
 - The data: the register D13.1 to D13.19.
+
+## Commits, in order
+
+Each commit starts from a failing test written before the code and carries CLAUDE.md's message. Roles as in the
+overview: the engine (E), the simulation (S), the sandbox (V), the presets (P), the notes, walkthrough and guide (D),
+and the data (R). A re-opening of an earlier tier is its own commit (R1 to R25 above), placed before the commit that
+needs it.
+
+| # | Role | Commit title | The failing test or the check that opens it |
+|---|---|---|---|
+| 1 | R | `tier13b: the relativity dataset, each figure traced to its source` | `simulation/datasets/relativity.py` and `particles.py`; a test that every figure has a `Source` with its page, table or figure. D13.1's flight times and bars, D13.3, D13.6's counts and heights, D13.12, D13.13, D13.14 and D13.18 are traced first (question Q9); what cannot be traced stays out, and the notes say so |
+| 2 | S | `tier0: a measurement may be an upper limit` (R1, question Q7) | Michelson and Morley's "less than the twentieth part" cannot be entered |
+| 3 | E | `tier12: an electron pushed past the speed of light, the spec's trigger` | a strict expected failure, if Tier 12's last commit has not added it (question Q10) |
+| 4 | E | `tier11c: an interferometer turned through a right angle, under Galileo's rule` | a strict expected failure, if 11c's last commit has not added it |
+| 5 | E | `tier13b: the architecture test reserves spacetime's words` | a name `rapidity` in a Tier 1 file passes the test today; the sub-tier order (13, "b") from 11a's re-opening checked |
+| 6 | E | `tier13b: sinh, cosh, tanh, asinh and atanh with proven ranges` | 0.5 c on 0.5 c composes to 0.8 c through tanh(2 atanh 0.5) |
+| 7 | E | `tier1: a vector's operations keep its kind` (R2) | a `FourVector` plus a `FourVector` returns a `Vector` |
+| 8 | E | `tier1: the metric measures space; spacetime's interval is Tier 13b's` (R3) | A1.3's wording test |
+| 9 | E | `tier13b: events, 4-vectors and the Minkowski interval` | a flash's interval agrees with zero in two frames; `FourVector.magnitude` raises (A13.2) |
+| 10 | E | `tier13b: the Lorentz boost, rapidities and the composition of velocities` | `tests/test_tier11c_michelson_morley.py` passes; its expected-failure marker is removed in this commit |
+| 11 | E | `tier1: velocities add as the limit of Lorentz's composition` (R7) | Galileo's 1.0 c for the ball on the train lies outside `relative_velocity`'s declared domain |
+| 12 | E | `tier13b: electric and magnetic fields seen from a moving frame` | `tests/test_tier11c_maxwell_under_galileo.py` passes, marker removed; the invariants agree in two frames |
+| 13 | E | `tier2: F = m a as the limit of F = dp/dt` (R9) | A2.3's wording against `limits.newtonian_bound` |
+| 14 | E | `tier13b: the relativistic particle, its proper velocity and its pushers` | trigger 1 (commit 3) passes, marker removed; the Boris phase error in a pure B equals 2 atan(θ̃/2) − θ̃ |
+| 15 | E | `tier10: a kinetic term may be any function of the velocities` (R21, question Q11), then `tier13b: the action's equations of motion agree with dp/dt = F` | Tier 10's accelerations from L = −m c² √(1 − v²/c²) − U beside 13b's |
+| 16 | E | `tier13b: closed forms for steady motion, a constant force, a helix and crossed fields` | Bertozzi's five speeds from one stretch; the catenary's 0.937850 MeV; the crossed fields' drift |
+| 17 | E | `tier0: one clock per frame, and a proper time for each body` (R4) | A0.1's statement against `limits.clock_bound` |
+| 18 | E | `tier13b: proper time, exact or in a proven enclosure` | ONE_G_FOR_A_YEAR's 0.875495 years; the enclosure's width halves with the step |
+| 19 | E | `tier3: kinetic energy as the limit of (γ − 1) m c²` (R11) | ½ m v² at Bertozzi's 0.5 MeV point gives 0.19022 MeV |
+| 20 | E | `tier4: momentum as the limit of γ m v` (R13) | MOMENTUM_IN_TWO_FRAMES's m v |
+| 21 | E | `tier2: mass is kept in Newtonian scenes` (R8) | A2.1's wording |
+| 22 | E | `tier4: collisions keep the 4-momentum in a relativistic scene` (R14) | A4.6 and A4.7's wording |
+| 23 | E | `tier13b: collisions that keep the 4-momentum` | two balls at ±0.6 c stick into 2.5 kg |
+| 24 | E | `tier13b: Jüttner's distribution and the relativistic thermometer` | the closed forms against numerical integration; ⟨p · v⟩/2 = kT |
+| 25 | E | `tier12: temperature from ⟨p · v⟩, of which ⟨m v · v⟩ is the limit` (R24) | Tier 12's thermometer reads 0.75663 kT at 10⁹ K |
+| 26 | E | `tier12: the gas collides by the 4-momentum in a relativistic scene` (R25) | `tests/test_tier12_hot_electron_gas.py` passes, marker removed |
+| 27 | E | `tier11a: the Boris pusher as the limit of its relativistic form` (R22) | CYCLOTRON_FALLS_OUT_OF_STEP's 2.13% |
+| 28 | E | `tier11c: charges on the grid move by the relativistic pusher` (R23) | a charge on the grid driven past c |
+| 29 | E | `tier13b: the Newtonian bounds, declared in every Newtonian scene` | ELECTRON_THROUGH_A_MEGAVOLT flagged at 0.0447 c; the bounds' worked values at 0.1 c |
+| 30 | E | `tier5: gravitation stays Newton's, flagged in a relativistic scene` (R15) | a relativistic scene with a planet's pull raises no flag |
+| 31 | E | `tier2: a push between two bodies acts at a distance, flagged in a relativistic scene` (R10) | the push pair's momentum jump of 1.25 N s |
+| 32 | E | `tier8: a joint acts at a distance, flagged in a relativistic scene` (R19) | a pendulum seen from 0.6 c raises no flag |
+| 33 | E | `tier9: a massless spring acts at a distance, flagged in a relativistic scene` (R20) | a spring 1 light-second long raises no flag |
+| 34 | E | `tier6: a rim faster than light is refused in a relativistic scene` (R17) | EHRENFESTS_DISC spins past 5.99585 × 10⁸ rad/s |
+| 35 | E | `tier7: a rigid body in a relativistic scene declares its size over c` (R18) | PUSHED_ROD's rigid rod moves its far end in the step of the push, with no declared lag |
+| 36 | E | `tier13b: a rigid body's declared bounds` | the contraction, the lag and the rim speed declared |
+| 37 | E | `tier13b: a flash of light, and mass carried off as energy` | EINSTEINS_TWO_FLASHES: the body weighs 0.9 kg after |
+| 38 | E | `tier13b: Newton's gravity sent at the speed of light, a what if` | RETARDED_NEWTON_ORBIT's binary gains angular momentum, each star pulled forward by v/c of the attraction |
+| 39 | E | `tier13b: the engine's assumptions A13.1 to A13.18` | `tests/test_tier13b_assumptions.py`, in the form of `tests/test_tier5_assumptions.py`, finds each enforcer citing its id |
+| 40 | S | `tier0: the Scene's clock is its frame's, and each body keeps its own` (R5) | `scene.proper_time(muon)` raises `AttributeError` |
+| 41 | S | `tier0: the Scene's events are points of spacetime` (R6) | `readings.events(scene, frame)` raises |
+| 42 | S | `tier3: the energy account books rest energy` (R12) | HEAVIER_WHEN_STUCK's ledger loses 0.5 c² J |
+| 43 | S | `tier5: the laws gain the 4-momentum and the boost charge` (R16) | HEAVIER_WHEN_STUCK's Laws table reads energy BROKEN |
+| 44 | S | `tier13b: relativistic scenes: mechanics, frames, proper time, flashes and light clocks` | each call of the Scene table, with A13.19 to A13.27 and the readings |
+| 45 | V | `tier13b: the spacetime diagram and the frame slider` | `tools/screenshot.py sandbox` on TWIN_PARADOX and BARN_AND_POLE |
+| 46 | V | `tier13b: the plane view in a moving frame, and the view as seen` | the same on TERRELL_ROTATION and BARN_AND_POLE |
+| 47 | P | `tier13b: the acceptance presets` | the seven, each explainer's numbers read from runs (`tools/run_preset.py`) |
+| 48 | P | `tier13b: …`, two or three inventive presets a commit | each with its explainer and evidence rows |
+| 49 | D | `tier13b: the notes`, `tier13b: the walkthrough`, `tier13b: a guide to the interval every frame agrees on`, the README's status and the window's title | `tests/test_tier13b_notes.py`; `tools/style.py scan` |
+| 50 | D | `tier13b: a GPS clock gains 38 μs a day, the spec's edge` (question Q13) | a strict expected failure: the trigger to leave |
+
+## Risks
+
+1. **Run time.** A boost in Quantities is a 4 × 4 matrix on a 4-vector, 16 multiplications and 12 additions, about
+   45 μs at the overview's 2.03 μs a multiplication and 1.13 μs an addition (P10). Drawing 400 gas discs in a moving
+   frame needs a bisection per disc of some 20 boosts: about 0.4 s a frame, too slow for a live slider. Mitigation: the
+   view is a spectator, so it draws from plain floats, labelled nominal, and the readings keep their Quantities.
+2. **Memory.** The record of every body at every step: a 10 000-step run of 400 discs is 4 × 10⁶ events of four
+   numbers, 128 MB in arrays of doubles. Mitigation: record every k-th step with the integrator's polynomial between,
+   which the bisection needs (question Q8).
+3. **Unverified data.** D13.1's flight times, D13.3, D13.6's sea-level count and heights, D13.12 to D13.14 and D13.18.
+   Until commit 1 traces them, the presets that would use them run on labelled figures, and no verdict is printed.
+4. **Bertozzi's 1 MeV point** lies 0.058 below Einstein's v²/c². If the paper's bars do not cover it, the lesson says
+   so and reports the paper's own account of its energies.
+5. **The Newtonian bound in every older scene** widens ranges at about the fifteenth digit; tests that pin a range's
+   radius are re-read, and explainers are regenerated where a printed digit moves (question Q1).
+6. **Flags crowding the Laws table.** A relativistic scene with gravitation, joints and springs raises three flags;
+   the table groups them under "acts at a distance" with one line each.
+7. **Tier 10's kinetic term** may hold a quadratic form only; R21 is then needed (question Q11).
+8. **Crossed fields at relativistic speeds** drift wrongly under Boris's pusher (question Q12).
+9. **The architecture test's sub-tier order** comes from 11a's re-opening; if 11a's regular expression differs, 13b's
+   package is invisible to the test until commit 5 checks it.
+10. **11c's grid seen from a moving frame** needs the grid's history: a 200 × 200 grid's three fields are about 1 MB a
+    step. Frame views of grid fields are limited to the one-dimensional grid and to stored snapshots (question Q8).
+
+## Decisions for the owner
+
+| Id | Question | Recommendation |
+|---|---|---|
+| Q1 | Declare the Newtonian bound in every Newtonian scene, or only in scenes past a speed (the draft's 10⁻⁴ c) | every scene with a body that has a mass: rigour, at one multiplication a body a step, its effect below the printed digits at everyday speeds |
+| Q2 | The Minkowski product in 13b's `spacetime.py`, where the overview put `MINKOWSKI` in Tier 1's `metric.py` | 13b's own module: `Metric` holds norms, its `direction` divides by a length the interval makes zero for light, and `minkowski` is a Tier 13 word; Tier 1's re-opening is A1.3's wording (rule 8: the boundary moves, said here) |
+| Q3 | `FourVector(Vector)`, refusing the Euclidean `magnitude` and `dot`, with Tier 1's operations returning `type(self)` | accept: A13.2 enforced on the line of the check |
+| Q4 | A body without a mass in a relativistic scene: its given acceleration read as its proper acceleration | accept: an accelerometer's reading is the physical meaning, and the calculator's closed form is hyperbolic motion |
+| Q5 | Restitution strictly between 0 and 1 in a relativistic scene | refuse until a rule shares the heat between the two rest masses; Tier 12's heat capacities could supply one later |
+| Q6 | Rigid bodies in a relativistic scene: admit with declared bounds, or refuse a contact whose lag exceeds a step (the draft) | admit with the contraction, the lag and the rim speed declared; refuse a rim reaching c |
+| Q7 | `simulation.data.limit` for a bound, and Michelson and Morley's readings transcribed with σ computed from their scatter | both |
+| Q8 | Views in other frames limited to recorded scenes, recording every k-th step with the path between; grid fields in other frames for the one-dimensional grid only | accept, k chosen so a preset's record stays under 50 MB |
+| Q9 | Who traces the data no search reached: Bertozzi's figure, Frisch and Smith's tables, Kennedy and Thorndike's arms, Alväger's k, Rogers's β groups, CODATA's entries, Cockcroft and Walton | an agent with access to the AJP, Phys. Rev., Nature, Science and JOSA archives, before commit 1 |
+| Q10 | The spec's own trigger, an electron pushed past c, added in Tier 12's last commit beside Tier 12's hot gas | accept: it is the spec's wording, and it sets the trigger against Bertozzi |
+| Q11 | Tier 10's kinetic term generalised, and the relativistic Lagrangian as a cross-check of dp/dt = F | accept, if Tier 10's `kinetic` holds quadratic forms alone |
+| Q12 | Boris's or Vay's pusher in crossed fields | Vay's where E and B are both present, checked against the closed form of the frame where E vanishes; Boris's elsewhere |
+| Q13 | The GPS clock's gain of 38 μs a day as a strict expected failure beyond the spec's scope | keep it: the spec forbids opening general relativity, and the test records where 13b ends |
+| Q14 | The model tolerance's default | 10⁻³ of the speed, chosen per scene |
+| Q15 | Units in relativistic scenes: speeds as fractions of c, energies in MeV, beside SI | accept, in `viz/formatting.py` (P7) |
+
+## The trigger to leave
+
+`tests/test_tier13b_gps_clock.py::test_a_gps_clock_gains_38_microseconds_a_day`. A clock on a circular orbit of
+26 561.75 km about Tier 5's Earth (G M from DATA.md's IERS 2010 figure), compared with a clock at rest on the
+equator. 13b knows the speed's part alone: the orbiting clock loses v²/(2c²) of each day, 7.2131 μs, against a clock at
+rest in the Earth-centred frame. The clocks gain about 38 μs a day (D13.10). The difference, about 45 μs a day, is the
+clock's height in the Earth's potential: G M (1/R − 1/r)/c² of a day is 45.65 μs with R the equatorial radius, the
+weak-field term of general relativity (Ashby's 45.7 uses the geoid). The spec forbids general relativity "until their
+own future trigger"; this test is that trigger, written and kept as a strict expected failure (question Q13), and the
+flag on gravitation in every relativistic scene (A13.16) points to it. Mercury's perihelion, 43″ a century beyond
+Newton's planets (Le Verrier, 1859; Newcomb, 1882; DATA.md names it), is the second, once traced.
