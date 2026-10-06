@@ -14,7 +14,7 @@ both ends. Against the rigid body's motion (A9.14):
   stays within Delta v tau of the rigid motion.
 
 As c grows without bound both vanish: the rigid body is the limit, and Tiers 6 to 8, which
-pass a push across a body within the step it acts (A6.13), are this limit taken. Set beside a
+pass a push across a body within the step it acts (A6.14), are this limit taken. Set beside a
 step dt: the steady push's error is below half a dt^2 when tau < (sqrt 3 / 2) dt.
 
 Derivation: docs/tier_notes/tier9.md, "A push takes time".

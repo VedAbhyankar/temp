@@ -103,7 +103,7 @@
   {{code:engine/tier6_rotation/body.py:perpendicular}}
   {{code:engine/tier6_rotation/body.py:turned}}
   <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times:</p>
-  {{code:engine/tier6_rotation/body.py:reduced}}
+  {{code:engine/tier1_vectors/angles.py:reduced}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from engine.tier6_rotation.body import perpendicular, turned, reduced
 >>> perpendicular(Vector2(decimal("3", METRE), decimal("4", METRE)))
