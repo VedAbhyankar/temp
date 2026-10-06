@@ -50,6 +50,8 @@ LATER_TIER_WORDS = {
 REOPENED = {
     # The units algebra gained its third base dimension, mass, when Tier 2 opened.
     ("engine/tier0_kinematics_scalar/quantity.py", "mass"),
+    # And its fifth, temperature, in kelvins, when Tier 12 opened (A0.42).
+    ("engine/tier0_kinematics_scalar/quantity.py", "temperature"),
     # Vectors gained the dot product when Tier 3's work needed it.
     ("engine/tier1_vectors/vector.py", "dot"),
     # Flat vectors gained the cross product when Tier 6's torque needed it.
