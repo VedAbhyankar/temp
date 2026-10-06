@@ -170,3 +170,17 @@ uncertainty.
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
+
+## The book, Part III (Chapters 7 to 9, Interlude B)
+
+Sources the chapters cite whose passage was not read when they were written (`docs/book/dossiers/07.md` to `09.md`, `intb.md`).
+
+| Chapter | What is missing | Source to read |
+|---|---|---|
+| 7 | Westfall's argument on the Moon test's precision, at its pages | R. S. Westfall, "Newton and the Fudge Factor", *Science* 179, 751–758 (1973) |
+| 7 | Book I, Props. 1, 59, 70, 71 and Book III, Props. 6–7, in the edition cited | Newton, *Principia*, 3rd ed., in Bruce's translation (book1s2 to s12; book3s1 holds Book III's Props. 1–20) |
+| 7 | Cavendish's table of 29 results and his mean 5.48, at the page; Michell's apparatus, p. 469 | H. Cavendish, *Phil. Trans.* 88, 469–526 (1798); royalsocietypublishing.org refused the request |
+| 7 | Stigler's account of the 4.88 read as 5.88 | S. M. Stigler, *Ann. Statist.* 5, 1055–1098 (1977) |
+| 7 | The date of Newton's letter to Bentley | H. W. Turnbull (ed.), *The Correspondence of Isaac Newton*, vol. 3 (1961), letter 406 |
+| 7 | CODATA's statement of the disagreement among determinations of G | Tiesinga et al., *Rev. Mod. Phys.* 93, 025010 (2021), the section on G |
+| 7 | Kepler's dates of publication | Kepler, *Astronomia nova* (1609) and *Harmonices mundi* (1619), title pages |
