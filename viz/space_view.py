@@ -38,7 +38,11 @@ readings.snapshot reads them out (force_arrows); nothing is summed or worked out
 here.
 
 A body is handled by the pointer. Pressing on it selects it, and dragging it
-moves it within the plane of the screen. The selected body carries a ring at
+moves it: in the plane view across the plane, in the solid view within the plane
+through its own place that the view faces (the axis it looks along held, as
+UniverseBuilder reads a drag where the pointer's ray meets a plane), so a body
+of a flat scene made space stays in z = 0 unless it is dragged from above or from
+the side. The selected body carries a ring at
 the tip of each arrow that can be set: its velocity, its acceleration when it
 has no mass and acceleration arrows are shown, and each of its named forces;
 dragging a ring sets that vector, its tip following the pointer. A short
@@ -128,18 +132,19 @@ class Ring:
 
 class Grab:
     """A drag under way: what it sets, where it began, the projection and the
-    arrow scale it holds, the components it began from, and the axes it has
-    changed so far, which it keeps sending."""
+    arrow scale it holds, the components it began from, the axis it holds fixed
+    (in the solid view, the one the view faces; None in the plane), and the axes
+    it has changed so far, which it keeps sending."""
 
     __slots__ = (
         "object_id", "role", "name", "press", "base", "projection", "per_unit", "values",
-        "moving", "touched", "sent",
+        "axis", "moving", "touched", "sent",
     )  # fmt: skip
 
-    def __init__(self, object_id, role, name, press, base, projection, per_unit, values):
+    def __init__(self, object_id, role, name, press, base, projection, per_unit, values, axis):
         self.object_id, self.role, self.name = object_id, role, name
         self.press, self.base, self.projection = press, base, projection
-        self.per_unit, self.values = per_unit, values
+        self.per_unit, self.values, self.axis = per_unit, values, axis
         self.moving, self.touched, self.sent = False, set(), None
 
 
@@ -419,7 +424,7 @@ class SpaceView(QWidget):
             per_unit = self._arrow_scale(reference)
             if not per_unit:
                 return None
-            if size > 0.0 and math.hypot(dx, dy) * per_unit < SHORTEST:
+            if 0.0 < size * per_unit < SHORTEST:  # by its size: one seen end on is no small one
                 self._too_short += 1
         offset = (dx * per_unit, dy * per_unit)
         head = 18.0 if kind == "net" else None
@@ -778,6 +783,10 @@ class SpaceView(QWidget):
         refit as the body moves, and slide away from under the pointer."""
         raise NotImplementedError
 
+    def _held_axis(self, projection):
+        """The axis a drag holds fixed: none in the plane, where every drag is in it."""
+        return None
+
     def _world_at(self, projection, position):
         """The point of the scene drawn at the pixel `position`: in the solid view,
         in the plane of the screen through the view's centre."""
@@ -872,7 +881,7 @@ class SpaceView(QWidget):
             setattr(self, REFERENCES[role], reference)  # drawn at the scale the drag uses
             per_unit = ARROW / reference
         self._grab = Grab(object_id, role, name, QPointF(press), QPointF(base), projection,
-                          per_unit, tuple(values))  # fmt: skip
+                          per_unit, tuple(values), self._held_axis(projection))  # fmt: skip
         held = Qt.CursorShape.ClosedHandCursor if role == "position" else Qt.CursorShape.CrossCursor
         self.setCursor(held)
 
@@ -891,15 +900,15 @@ class SpaceView(QWidget):
             self._hold_view(grab.projection)
             self.drag_started.emit()
         projection = grab.projection
-        if grab.role == "position":  # the body follows the pointer across the screen
-            step = projection.unturned(position.x() - grab.press.x(), position.y() - grab.press.y())
+        axis = grab.axis  # held fixed: the body and the tip move in the plane faced
+        if grab.role == "position":  # the body follows the pointer
+            dx, dy = position.x() - grab.press.x(), position.y() - grab.press.y()
+            step = projection.in_plane(dx, dy, axis, 0.0)
             values = [v + s / grab.per_unit for v, s in zip(grab.values, step)]
-        else:  # the tip goes to the pointer; the part out of the screen's plane is kept
-            drawn = projection.unturned(*projection.offset(*grab.values))
-            pointer = projection.unturned(
-                position.x() - grab.base.x(), position.y() - grab.base.y()
-            )
-            values = [v - d + p / grab.per_unit for v, d, p in zip(grab.values, drawn, pointer)]
+        else:  # the tip goes to the pointer, its component along the axis held kept
+            kept = 0.0 if axis is None else grab.values[axis] * grab.per_unit
+            dx, dy = position.x() - grab.base.x(), position.y() - grab.base.y()
+            values = [t / grab.per_unit for t in projection.in_plane(dx, dy, axis, kept)]
         resolution = 1.0 / grab.per_unit
         changes = {}
         for axis, (began, now) in enumerate(zip(grab.values, values)):

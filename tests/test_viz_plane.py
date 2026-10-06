@@ -262,14 +262,14 @@ def test_a_new_scene_has_one_two_or_three_axes_and_an_empty_one_changes_its_own(
     assert texts == ["A line, 1 axis", "A plane, 2 axes", "Space, 3 axes"]
     window.new_scene_menu.actions()[2].trigger()
     assert window.scene.axes == 3 and window.scene_view() is window.solid
-    assert window.axes_choice.currentData() == 3 and window.axes_choice.isEnabled()
+    assert window.axes_actions[3].isChecked() and window.axes_actions[3].isEnabled()
 
-    window.axes_choice.activated.emit(1)  # the empty scene takes two axes
+    window.axes_actions[2].trigger()  # the empty scene takes two axes
     assert window.scene.axes == 2 and window.scene_view() is window.plane
     window.objects_panel.add_button.click()
     [body] = readings.snapshot(window.scene)["objects"]
     assert body["x"]["axes"] == 2 and components(body["v"]) == [0.0, 0.0]
-    assert not window.axes_choice.isEnabled()
+    assert window.axes_actions[2].isChecked() and window.axes_actions[3].isEnabled()
     assert window.set_axes(1) is False and window.scene.axes == 2  # a line holds Tier 0's
     assert "keeps two or three axes" in window.last_error
     assert window.set_axes(3) and window.scene.axes == 3  # the body stays in z = 0
@@ -604,7 +604,7 @@ def test_the_lessons_open_a_tier_1_preset_in_its_view_and_offer_no_new_scene(
         assert lessons.open_lesson(1) and lessons.scene_view() is lessons.solid  # a lesson's own
         lessons.load_preset(tier1_presets[0].key)
         assert lessons.scene_view() is lessons.plane
-        assert lessons.new_scene_menu is None and not hasattr(lessons, "axes_choice")
+        assert lessons.new_scene_menu is None and not hasattr(lessons, "axes_actions")
         assert lessons.docks["Readings"].widget() is lessons.readings_tabs
     finally:
         lessons.close()

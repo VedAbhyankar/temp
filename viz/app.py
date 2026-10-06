@@ -6,6 +6,11 @@ simulation.readings and refreshes every view and panel.
 The scene is drawn by the view its number of axes calls for: the track for a
 line (Tier 0), the plane for two axes and the solid view for three (Tier 1).
 The views swap whenever a scene is shown, made, or given its number of axes.
+The scene toolbar's switch, Line, 2D and 3D, gives the scene shown its number of
+axes, as UniverseBuilder's view toolbar turns between its flat and solid views: a
+plane made space keeps every body in z = 0 and turns the solid view to face it,
+where a new body is made too; space flattens when every body lies in z = 0, and a
+refusal says what lies out of the plane.
 In a scene of two or three axes every value is typed and read component by
 component, the graphs plot the component chosen above them, and the Readings
 dock also shows the motion of one body seen from another.
@@ -51,7 +56,7 @@ import time
 from bisect import bisect_left
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -94,6 +99,7 @@ from viz.panels import (
     WatchesPanel,
 )
 from viz.plane_view import PlaneView
+from viz.solid_view import TURNED
 from viz.solid_view import VIEWS as SOLID_VIEWS
 from viz.solid_view import SolidView
 from viz.track_view import TrackView
@@ -116,6 +122,11 @@ TIER_TITLES = {
     6: "Tier 6, rotation and rigid bodies",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
+AXES_SWITCH = (
+    (1, "Line", "A line, one axis (Tier 0); a scene with bodies keeps its own"),
+    (2, "2D", "A plane, x along and y up: space flattens when every body lies in z = 0"),
+    (3, "3D", "Space, z across: every body of a plane stays in z = 0"),
+)  # the scene toolbar's switch between a line, a plane and space
 FIELDS = (
     ("none", "No field g"),
     ("earth", "Earth: g = 9.8 m/s² down"),
@@ -407,12 +418,16 @@ class SandboxWindow(QMainWindow):
         new_button.setToolTip("Start an empty scene: a line, a plane or space")
         new_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         new_button.setMenu(self.new_scene_menu)
-        self.axes_choice = QComboBox()
-        for axes, text in SCENE_KINDS:
-            self.axes_choice.addItem(text, axes)
-        self.axes_choice.activated.connect(
-            lambda index: self.set_axes(self.axes_choice.itemData(index))
-        )
+        self.axes_actions = {}  # the switch between a line, 2D and 3D, as UniverseBuilder's views
+        switch = QActionGroup(self)
+        switch.setExclusive(True)
+        for axes, text, tip in AXES_SWITCH:
+            item = QAction(text, self)
+            item.setCheckable(True)
+            item.setToolTip(tip)
+            item.triggered.connect(lambda _=False, n=axes: self.set_axes(n))
+            switch.addAction(item)
+            self.axes_actions[axes] = item
         self.field_choice = QComboBox()
         for key, text in FIELDS:
             self.field_choice.addItem(text, key)
@@ -424,8 +439,13 @@ class SandboxWindow(QMainWindow):
         row.setContentsMargins(8, 0, 0, 0)
         row.addWidget(QLabel("field"))
         row.addWidget(self.field_choice)
+        self.scene_toolbar.setStyleSheet(CHECKED_STYLE)
         self.scene_toolbar.addWidget(new_button)
-        self.scene_toolbar.addWidget(self.axes_choice)
+        self.scene_toolbar.addSeparator()
+        self.scene_toolbar.addWidget(QLabel(" Axes: "))
+        for item in self.axes_actions.values():
+            self.scene_toolbar.addAction(item)
+        self.scene_toolbar.addSeparator()
         self.field_action = self.scene_toolbar.addWidget(field)
         self.collisions_choice = QComboBox()
         for kind, text in COLLISION_CHOICES:
@@ -503,12 +523,28 @@ class SandboxWindow(QMainWindow):
         return True
 
     def set_axes(self, axes):
-        """Give the scene shown `axes` axes; a scene with bodies keeps its own."""
+        """The 2D/3D switch: give the scene shown `axes` axes, the Scene's set_axes. An
+        empty scene takes any; with bodies, before a run, a plane becomes space with
+        every body kept in the plane z = 0, the solid view turned to face it, so a new
+        body is made in it too; space becomes a plane when every body lies and moves in
+        z = 0, and is refused otherwise, the status bar saying what lies out of it."""
+        before, peopled = self.scene.axes, bool(self.scene.objects())
         result = self._attempt("The number of axes", lambda: self.scene.set_axes(axes))
-        if result:
-            self.fit_view()
-            self.setWindowTitle(self._title())
-            self._say(f"The scene has {axes} {'axis' if axes == 1 else 'axes'}.")
+        if not result:
+            self.refresh()  # the switch shows the axes the scene kept
+            return result
+        if axes == 3 and before == 2:
+            self.solid.turn_to(*TURNED)  # facing the x-y plane, the bodies' own
+        self._preview()
+        self.fit_view()
+        self.setWindowTitle(self._title())
+        message = f"The scene has {axes} {'axis' if axes == 1 else 'axes'}."
+        if peopled and (before, axes) == (2, 3):
+            message += " Every body stays in the plane z = 0, and a new body is made there."
+        elif peopled and (before, axes) == (3, 2):
+            message += " Every body lay and moved in the plane z = 0."
+        self._say(message)
+        self.refresh()
         return result
 
     def open_scene(self, scene):
@@ -1570,14 +1606,8 @@ class SandboxWindow(QMainWindow):
                 self.readings_panel
             )  # a line has no relative motion
         self.graphs.set_component(None if axes == 1 else AXIS_NAMES[self.graph_axis])
-        if self.builds_scenes:
-            self.axes_choice.setCurrentIndex(self.axes_choice.findData(axes))
-            self.axes_choice.setEnabled(not self.scene.objects())
-            self.axes_choice.setToolTip(
-                "The scene's number of axes"
-                if not self.scene.objects()
-                else "A scene with bodies keeps its number of axes: File > New scene starts anew"
-            )
+        if self.builds_scenes:  # the switch shows the scene's axes, whatever was pressed
+            self.axes_actions[axes].setChecked(True)
 
     def _show_relative(self, snapshot):
         """The motion of the body chosen seen from the other, read by the simulation."""

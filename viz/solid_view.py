@@ -19,9 +19,15 @@ the main view to the same angles, or back to the turned view.
 
 Drag empty space to turn, Shift+drag (or the middle button) to pan, wheel to
 zoom, double-click to fit. A body, its arrows' rings and a right click are
-handled as the space view says: a dragged body moves across the screen, its
-depth into the screen kept, and a ring sets its arrow within the screen's
-plane, the part out of it kept.
+handled as the space view says, in the plane the view faces, as UniverseBuilder's
+flat views have it: the coordinate plane the view looks at most squarely, x-y from
+the front and in the turned view first shown, x-z from above, z-y from the side,
+drawn as a faint pane through the origin and named above. A right click makes a
+body on that pane (z = 0 from the front, the plane a flat scene lies in, y = 0 from
+above, x = 0 from the side); a dragged body moves within the plane through its own
+place parallel to it, and a ring sets its arrow within it, the component along the
+line of sight kept, so a flat scene made space stays flat until a body is moved
+from another side.
 """
 
 import math
@@ -46,6 +52,8 @@ SIDE_VIEWS = (("from above: x, z", (0.0, 90.0)), ("from the front: x, y", (0.0, 
               ("from the side: z, y", (-90.0, 0.0)))  # fmt: skip
 AXIS_COLOURS = ("#b03a2e", "#2e7d32", "#1f5fa8")  # x, y, z
 AXIS_LABELS = ("x", "y (up)", "z")
+PLANE_NAMES = ("z–y", "x–z", "x–y")  # the coordinate plane faced, by the axis looked along
+FACED_COLOUR = "#4b6584"  # the plane faced: a quiet slate, apart from the axes' colours
 DEGREES_PER_PIXEL = 0.5  # how far a drag turns the view
 GROUND_TINT = QColor(150, 110, 60, 18)
 
@@ -167,6 +175,8 @@ class SolidView(SpaceView):
         `projection` sees them; `detailed` adds the labels, arrows, rings and
         dropped lines the small side views leave out."""
         self._draw_ground(painter, projection, bounds, ink, detailed)
+        if detailed:
+            self._draw_faced_plane(painter, projection, bounds, ink)
         self._draw_watches(painter, projection, bounds, ink)
         for body in self._bodies:
             self._draw_paths(painter, projection, body, detailed)
@@ -226,6 +236,31 @@ class SolidView(SpaceView):
             painter.drawLine(QPointF(spot[0] - 3, spot[1]), QPointF(spot[0] + 3, spot[1]))
             painter.drawText(QPointF(spot[0] - 6 - painter.fontMetrics().horizontalAdvance(
                 number(y, 5)), spot[1] + 4), number(y, 5))  # fmt: skip
+
+    def _draw_faced_plane(self, painter, projection, bounds, ink):
+        """The coordinate plane through the origin the view faces, where a new body is
+        made and within which a drag moves: a faint pane over the scene's other two
+        axes, its rim dashed, named at a corner. From the front and in the turned view
+        first shown it is z = 0, the plane a flat scene lies in."""
+        axis = projection.facing_axis()
+        others = [k for k in range(3) if k != axis]
+        span = {k: (min(bounds[k][0], 0.0), max(bounds[k][1], 0.0)) for k in others}
+        corners = []
+        for first, second in ((0, 0), (1, 0), (1, 1), (0, 1)):
+            point = [0.0, 0.0, 0.0]
+            point[others[0]] = span[others[0]][first]
+            point[others[1]] = span[others[1]][second]
+            corners.append(QPointF(*projection.to_screen(*point)[:2]))
+        painter.setPen(QPen(QColor(FACED_COLOUR), 1.0, Qt.PenStyle.DashLine))
+        fill = QColor(FACED_COLOUR)
+        fill.setAlpha(14)
+        painter.setBrush(QBrush(fill))
+        painter.drawPolygon(QPolygonF(corners))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        label = f"{AXIS_LABELS[axis][0]} = 0: new bodies are made here"
+        top_left = min(corners, key=lambda c: (c.y(), c.x()))
+        painter.setPen(QColor(FACED_COLOUR))
+        painter.drawText(QPointF(top_left.x() + 4, top_left.y() + 14), label)
 
     def _draw_watches(self, painter, projection, bounds, ink):
         """A dashed plane at each watched place: x, y or z = c, as wide as the scene;
@@ -354,6 +389,15 @@ class SolidView(SpaceView):
             )
             if "mass" in body:
                 lines.append((dynamics_line(body), ink))
+        axis = self.projection().facing_axis()
+        held = AXIS_LABELS[axis][0]
+        lines.append(
+            (
+                f"facing the {PLANE_NAMES[axis]} plane: a new body is made at {held} = 0, "
+                f"a drag keeps {held}",
+                QColor(FACED_COLOUR),
+            )
+        )
         lines += [(f"dashed plane: {watch['label']}", quiet) for watch in self._watches]
         widest = max(painter.fontMetrics().horizontalAdvance(text) for text, _ in lines)
         top = 4.0 if widest + 12 < self.buttons.x() else below + 4.0
@@ -410,6 +454,20 @@ class SolidView(SpaceView):
 
     def _hold_view(self, projection):
         self._view = (projection.centre, projection.scale)
+
+    def _held_axis(self, projection):
+        """The axis the view looks along most squarely: a drag holds it fixed, so a
+        body dragged in the turned view first shown, or from the front, keeps its z,
+        from above its height, from the side its x (UniverseBuilder: a dragged body
+        moves within the plane through its own place that the view shows)."""
+        return projection.facing_axis()
+
+    def _world_at(self, projection, position):
+        """Where a body made at the pixel `position` goes: on the coordinate plane
+        through the origin that the view faces, z = 0 from the front and in the turned
+        view first shown (the plane a flat scene lies in), y = 0 from above, x = 0
+        from the side, as UniverseBuilder makes a body on the plane its view shows."""
+        return projection.on_plane(position.x(), position.y(), projection.facing_axis(), 0.0)
 
     def mouseMoveEvent(self, event):
         if self._carry(event):

@@ -23,9 +23,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtCore import QPointF  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
 
 from simulation import readings  # noqa: E402
 from viz import field_overlay as overlay  # noqa: E402
+from viz.app import REGION_MS  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +49,9 @@ def window(app):
 
 
 def painted(window):
-    """The plane painted once, so what it drew can be read back."""
+    """The plane painted once, so what it drew can be read back, after the pause the
+    window leaves for the view to settle before it reads the field for its region."""
+    QTest.qWait(REGION_MS + 60)
     window.plane.grab()
     return window.plane
 
