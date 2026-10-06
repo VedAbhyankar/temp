@@ -187,6 +187,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.5 | 9 | engine | exp and log with proven ranges | - |
 | A9.6 | 9 | engine | A linear oscillator's truncation is proven; any other spring run's is estimated | - |
 | A9.7 | 9 | engine | A step past the stable limit is refused | - |
+| A9.8 | 9 | engine | The string is a field with a state of its own | - |
+| A9.9 | 9 | engine | The Courant number is at most 1 | - |
+| A9.10 | 9 | engine | A string's ends are fixed, free or joined | - |
+| A9.11 | 9 | engine | Small slopes | - |
 | A9.12 | 9 | engine | A contact spring pushes and cannot pull | - |
 | A9.13 | 9 | engine | Masses that meet stick | - |
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
