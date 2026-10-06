@@ -41,6 +41,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
 from simulation import presets, readings  # noqa: E402
+from viz.tiers import tier_order  # noqa: E402
 
 PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
 
@@ -50,7 +51,9 @@ def tier_of(note):
     return int(name) if name.isdigit() else name  # a sub-tier, 13b, by its name
 
 
-NOTES = sorted((ROOT / "docs" / "tier_notes").glob("tier*.md"), key=tier_of)
+NOTES = sorted(
+    (ROOT / "docs" / "tier_notes").glob("tier*.md"), key=lambda note: tier_order(tier_of(note))
+)
 
 
 def links_in(note):
