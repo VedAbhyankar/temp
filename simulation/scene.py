@@ -97,6 +97,9 @@ from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
+from simulation.engines import EnginesMixin
+from simulation.spins import SpinsMixin
+from simulation.systems import SystemsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -490,7 +493,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene:
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -1953,14 +1956,18 @@ class Scene:
         """Whether the frame's own forces are counted on every body there (A2.20)."""
         return self._fictitious
 
-    def set_frame(self, rider_id):
+    def set_frame(self, rider_id, turning=False):
         """A2.20: read the scene from a frame riding a body with a mass, its origin at
-        the body's centre, its axes parallel to the scene's; None reads it in the
-        scene's own frame. The scene still steps in its own, inertial frame (A2.10).
-        Chosen at any moment; the first law's verdict there is checked every step."""
+        the body's centre, its axes parallel to the scene's, or turning with a rigid
+        body (A6.13); None reads it in the scene's own frame. The scene still steps in
+        its own, inertial frame (A2.10). Chosen at any moment; the first law's verdict
+        there is checked every step."""
         if rider_id is not None:
-            self._massive(rider_id)  # A2.20: a frame rides a body with a mass
-        self._frame = None if rider_id is None else {"rider": rider_id}
+            rider = self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+            if turning and rider.shape is None:  # A6.13: axes turn with a rigid body
+                raise ValueError(f"{rider.name} has no orientation: a frame turns with a rigid "
+                                 "body (A6.13)")  # fmt: skip
+        self._frame = None if rider_id is None else {"rider": rider_id, "turning": bool(turning)}
         self._check_frame()
         logger.info("set_frame: %s", rider_id)
 
@@ -2401,6 +2408,7 @@ class Scene:
         self._contacts.reset()
         self._oscillation.reset()
         self._world = None
+        self._reset_systems()  # A12.67: each statistical system back to its start
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -2462,6 +2470,8 @@ class Scene:
             self._collide()
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
+            if not self._lookahead:
+                self._advance_systems()  # A12.66: each statistical system to the new time
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame

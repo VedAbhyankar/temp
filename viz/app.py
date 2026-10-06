@@ -78,7 +78,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from simulation import inputs, presets, readings
+from simulation import inputs, presets, readings, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
@@ -105,6 +105,7 @@ from viz.plane_view import PlaneView
 from viz.solid_view import TURNED
 from viz.solid_view import VIEWS as SOLID_VIEWS
 from viz.solid_view import SolidView
+from viz.systems_view import SystemsView
 from viz.track_view import TrackView
 
 logger = logging.getLogger(__name__)
@@ -134,6 +135,7 @@ TIER_TITLES = {
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
     7: "Tier 7, collision detection and contacts",
+    12: "Tier 12, statistical mechanics and thermodynamics",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 AXES_SWITCH = (
@@ -219,6 +221,7 @@ class SandboxWindow(QMainWindow):
         self.track = TrackView()
         self.plane = PlaneView()
         self.solid = SolidView()
+        self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views = QStackedWidget()
         for view in (self.track, self.plane, self.solid):
             self.views.addWidget(view)
@@ -229,6 +232,7 @@ class SandboxWindow(QMainWindow):
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
+        self.views.addWidget(self.systems_view)
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs = GraphView()
@@ -1684,6 +1688,8 @@ class SandboxWindow(QMainWindow):
         shows, or on the plane the solid view faces. Read again when the field or that
         region changes, and while playing no more often than reading it allows."""
         view = self.scene_view()
+        if view is self.systems_view:  # a system's panel has no field to sample
+            return
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:
                 other.show_field_samples(None)
@@ -1803,6 +1809,9 @@ class SandboxWindow(QMainWindow):
     def _show_views(self, axes):
         """The view, the graphs' component and the panels a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        if self.scene.systems():  # a scene of statistical systems shows them
+            view = self.systems_view
+            self.systems_view.show_state(system_readings.view_rows(self.scene))
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)
@@ -1948,7 +1957,7 @@ class SandboxWindow(QMainWindow):
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )
         else:
-            self.scene_view().show_state(
+            {2: self.plane, 3: self.solid}[axes].show_state(
                 snapshot,
                 watch_rows,
                 self._paths(),
