@@ -34,6 +34,19 @@
     "issued": {"date-parts": [[2002]]}
   },
   {
+    "id": "huygens1669",
+    "type": "article-journal",
+    "author": [{"family": "Huygens", "given": "Christiaan"}],
+    "title": "A Summary Account of the Laws of Motion",
+    "title-short": "Laws of Motion",
+    "container-title": "Philosophical Transactions of the Royal Society of London",
+    "volume": "4",
+    "issue": "46",
+    "page": "925-928",
+    "issued": {"date-parts": [[1669]]},
+    "note": "The rules in Latin, printed in French in the Journal des Sçavans of 18 March 1669; read in JSTOR's Early Journal Content scan."
+  },
+  {
     "id": "ieee754-2019",
     "type": "standard",
     "author": [{"literal": "IEEE"}],
@@ -56,6 +69,18 @@
     "URL": "https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"
   },
   {
+    "id": "joule1850",
+    "type": "article-journal",
+    "author": [{"family": "Joule", "given": "James Prescott"}],
+    "title": "On the Mechanical Equivalent of Heat",
+    "title-short": "Mechanical Equivalent of Heat",
+    "container-title": "Philosophical Transactions of the Royal Society of London",
+    "volume": "140",
+    "page": "61-82",
+    "issued": {"date-parts": [[1850]]},
+    "URL": "http://www.jstor.org/stable/108427"
+  },
+  {
     "id": "kahan1997status",
     "type": "manuscript",
     "author": [{"family": "Kahan", "given": "William"}],
@@ -63,6 +88,44 @@
     "publisher": "University of California, Berkeley",
     "issued": {"date-parts": [[1997, 10, 1]]},
     "URL": "https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF"
+  },
+  {
+    "id": "kiraly2007",
+    "type": "manuscript",
+    "author": [{"family": "Király", "given": "Péter"}],
+    "title": "Universality of Free Fall and General Relativity: The Eötvös-Pekár-Fekete Experiments and Their Lasting Effects",
+    "title-short": "Universality of Free Fall",
+    "publisher": "KFKI Research Institute for Particle and Nuclear Physics",
+    "publisher-place": "Budapest",
+    "issued": {"date-parts": [[2007]]},
+    "note": "Lecture slides, 60 pages, dated 7 September 2007."
+  },
+  {
+    "id": "lange1885",
+    "type": "article-journal",
+    "author": [{"family": "Lange", "given": "Ludwig"}],
+    "translator": [{"family": "Pfister", "given": "Herbert"}],
+    "title": "On the Law of Inertia",
+    "title-short": "Law of Inertia",
+    "container-title": "The European Physical Journal H",
+    "volume": "39",
+    "page": "251-262",
+    "issued": {"date-parts": [[2014]]},
+    "original-title": "Ueber das Beharrungsgesetz",
+    "original-date": {"date-parts": [[1885]]},
+    "DOI": "10.1140/epjh/e2013-40040-5"
+  },
+  {
+    "id": "leibniz1686",
+    "type": "book",
+    "author": [{"family": "Leibniz", "given": "Gottfried Wilhelm"}],
+    "translator": [{"family": "Montgomery", "given": "George R."}],
+    "title": "Discourse on Metaphysics",
+    "publisher": "Open Court",
+    "publisher-place": "Chicago",
+    "issued": {"date-parts": [[1908]]},
+    "original-date": {"date-parts": [[1686]]},
+    "URL": "https://en.wikisource.org/wiki/Discourse_on_Metaphysics"
   },
   {
     "id": "lewin1999lecture1",
@@ -74,6 +137,30 @@
     "issued": {"date-parts": [[1999]]},
     "URL": "https://archive.org/details/MIT8.01F99",
     "note": "Recording titled \"Powers of Ten - Units - Dimensions - Measurements - Uncertainties - Dimensional Analysis - Scaling Arguments\"."
+  },
+  {
+    "id": "lewin1999lecture7",
+    "type": "speech",
+    "author": [{"family": "Lewin", "given": "Walter"}],
+    "title": "Lecture 7: Weight, Perceived Gravity, and Weightlessness",
+    "title-short": "Lecture 7",
+    "container-title": "8.01 Physics I: Classical Mechanics, Fall 1999",
+    "publisher": "Massachusetts Institute of Technology",
+    "issued": {"date-parts": [[1999]]},
+    "URL": "https://archive.org/details/MIT8.01F99",
+    "note": "Recording titled \"Weight - Perceived Gravity - Weightlessness Free Fall - Zero Gravity in Orbit (misnomer)\"."
+  },
+  {
+    "id": "mach1893",
+    "type": "book",
+    "author": [{"family": "Mach", "given": "Ernst"}],
+    "translator": [{"family": "McCormack", "given": "Thomas J."}],
+    "title": "The Science of Mechanics: A Critical and Historical Exposition of Its Principles",
+    "title-short": "Science of Mechanics",
+    "publisher": "Open Court",
+    "publisher-place": "Chicago",
+    "issued": {"date-parts": [[1893]]},
+    "note": "Translated from the second German edition."
   },
   {
     "id": "mco1999phase1",
@@ -93,6 +180,20 @@
     "publisher": "Prentice-Hall",
     "publisher-place": "Englewood Cliffs, NJ",
     "issued": {"date-parts": [[1966]]}
+  },
+  {
+    "id": "newton1729",
+    "type": "book",
+    "author": [{"family": "Newton", "given": "Isaac"}],
+    "translator": [{"family": "Motte", "given": "Andrew"}],
+    "title": "The Mathematical Principles of Natural Philosophy",
+    "title-short": "Mathematical Principles",
+    "publisher": "Benjamin Motte",
+    "publisher-place": "London",
+    "issued": {"date-parts": [[1729]]},
+    "original-date": {"date-parts": [[1687]]},
+    "URL": "https://en.wikisource.org/wiki/The_Mathematical_Principles_of_Natural_Philosophy_(1729)",
+    "note": "Read in the Wikisource transcription."
   },
   {
     "id": "nist2008sp811",
@@ -120,17 +221,61 @@
   {
     "id": "tiesinga2021codata",
     "type": "article-journal",
-    "author": [
-      {"family": "Tiesinga", "given": "Eite"},
-      {"family": "Mohr", "given": "Peter J."},
-      {"family": "Newell", "given": "David B."},
-      {"family": "Taylor", "given": "Barry N."}
-    ],
+    "author": [{"family": "Tiesinga", "given": "Eite"}, {"family": "Mohr", "given": "Peter J."}, {"family": "Newell", "given": "David B."}, {"family": "Taylor", "given": "Barry N."}],
     "title": "CODATA Recommended Values of the Fundamental Physical Constants: 2018",
     "container-title": "Reviews of Modern Physics",
     "volume": "93",
     "page": "025010",
     "issued": {"date-parts": [[2021]]},
     "DOI": "10.1103/RevModPhys.93.025010"
+  },
+  {
+    "id": "touboul2022",
+    "type": "article-journal",
+    "author": [{"family": "Touboul", "given": "Pierre"}, {"family": "Métris", "given": "Gilles"}, {"family": "Rodrigues", "given": "Manuel"}],
+    "title": "MICROSCOPE Mission: Final Results of the Test of the Equivalence Principle",
+    "title-short": "MICROSCOPE Mission",
+    "container-title": "Physical Review Letters",
+    "volume": "129",
+    "page": "121102",
+    "issued": {"date-parts": [[2022]]},
+    "DOI": "10.1103/PhysRevLett.129.121102",
+    "note": "With many coauthors; read in the arXiv abstract, 2209.15487."
+  },
+  {
+    "id": "wallis1668",
+    "type": "article-journal",
+    "author": [{"family": "Wallis", "given": "John"}],
+    "title": "A Summary Account of the General Laws of Motion",
+    "title-short": "General Laws of Motion",
+    "container-title": "Philosophical Transactions of the Royal Society of London",
+    "volume": "3",
+    "issue": "43",
+    "page": "864-866",
+    "issued": {"date-parts": [[1668]]}
+  },
+  {
+    "id": "will2014",
+    "type": "article-journal",
+    "author": [{"family": "Will", "given": "Clifford M."}],
+    "title": "The Confrontation between General Relativity and Experiment",
+    "title-short": "Confrontation",
+    "container-title": "Living Reviews in Relativity",
+    "volume": "17",
+    "page": "4",
+    "issued": {"date-parts": [[2014]]},
+    "DOI": "10.12942/lrr-2014-4"
+  },
+  {
+    "id": "wren1668",
+    "type": "article-journal",
+    "author": [{"family": "Wren", "given": "Christopher"}],
+    "title": "Lex Naturae de Collisione Corporum",
+    "title-short": "Lex Naturae",
+    "container-title": "Philosophical Transactions of the Royal Society of London",
+    "volume": "3",
+    "issue": "43",
+    "page": "867-868",
+    "issued": {"date-parts": [[1668]]}
   }
 ]
