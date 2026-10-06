@@ -8,7 +8,7 @@
 
 *t = 0.5.* The field turns off. The ball is at (2.5, 3.675) m moving at (5, 4.9) m/s, and its calculator starts a second stretch, a straight line. The Environment panel's line above the Laws table reads *Checked from t = 0.5 s, when the environment changed*.
 
-*t = 2.* The ball is at (10, 11.025) m, the calculator's answer, still moving at (5, 4.9) m/s. The Laws table: all three *kept*, since 0.5 s.
+*t = 2.* The ball reads (10, 11.0274 ± 0.0025) m, still moving at (5, 4.9) m/s; the calculator's (10, 11.025) m lies in the range, which is forward Euler's ½ a t dt from the half second under the field, 0.00245 m, carried along since. The Laws table: all three *kept*, since 0.5 s.
 
 **What it shows.** A field is a switch in the environment: turning it off takes its share out of every member's acceleration at that moment, and the laws are judged afresh from there. Reset turns the field back on, as it began.
 

@@ -112,7 +112,7 @@ The satellite of section 2, with an engine of 23 kN pointing along its velocity 
 
 1. **File > New scene > A plane, 2 axes.**
 2. In the Objects panel type a mass of 1e12 kg and press **Add body with mass**: a heavy body at the origin. Type a mass of 1 kg and a position of (10, 0) m and add a light one.
-3. Tick *gravitation between bodies* in the toolbar and choose *Velocity Verlet*. Both are chosen before a run; mid-run the scene refuses them and says so in the status bar.
+3. Tick *gravitation between bodies* in the toolbar and choose *Velocity Verlet*. The integrator is chosen before a run, and mid-run the scene refuses it and says so in the status bar; gravitation, a field of the environment, may be turned on or off at any moment.
 4. Give the light body its circular speed, √(GM/r) = √(6.6743 × 10⁻¹¹ × 10¹² / 10) = 2.583 m/s, upward: type 2.583 into v_y, or Alt-drag from the body and watch the speed in the view's title line as you drag.
 5. Set the step to 0.05 s and **Play**. The body circles once every 2π r / v = 24.3 s. The Readings' system line stays *kept*.
 
@@ -120,7 +120,45 @@ The satellite of section 2, with an engine of 23 kN pointing along its velocity 
 
 Every step has its call in code: `set_gravitation(True)`, `set_integrator("velocity verlet")`, `add_body(...)`, `set_velocity(...)`, as the presets' "Build it yourself" sections show.
 
-## 11. The limit: a tumbling asteroid
+## 11. One moon, two spaces, two formulations: [A circular orbit in Euclidean space](preset:EUCLIDEAN_ORBIT), [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL), [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE)
+
+The three presets build the same scene and differ in one line each. A 1 kg moon at (6, 8) m, 10 m from a 10¹² kg planet, moving at (−2.06677, 1.55008) m/s, the Euclidean circular speed; Verlet, 5 ms steps, 73 s. Open the **Environment** dock (right, beside the Explainer): *Space* shows the metric, the *Gravitation* group its formulation, and the *Laws* table what the environment promises and what the run does.
+
+**Euclidean.** *Throughout*, the moon stays within half a millimetre of 10 m from the planet, round once every 24.32 s. The Laws table reads *kept* three times. Switch the formulation to *a force* and run again: after 20 s the moon reads `(9.82202, -1.87819) ± 3.6e-05 m` either way. In Euclidean space the force law and −∇ of the potential are one force.
+
+**Taxicab, the potential.** Under *Space* the metric is *Manhattan*: distance is |Δx| + |Δy|, the potential energy −G M m / (|Δx| + |Δy|), and the force its negative gradient.
+
+*t = 0.005.* After one step the Laws row for angular momentum reads `changes, as the environment allows` and its *kept* column `no, from t = 0.005 ± 4.3e-19 s`. The angular momentum is `25.8381 ± 2e-6 kg m^2/s` against 25.83464 at the start: the force points along (−1, −1), 8° off the line to the planet, and has a torque about it.
+
+*t = 33.* The moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.029) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.47 kg m^2/s`. The energy reads `-1.43317 ± 0.021 J`: *kept*.
+
+*t = 50.* Coming back in, the angular momentum is `35.0413 ± 2 kg m^2/s`. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
+
+*t = 73.* Energy `-1.42976 ± 0.36 J`, *kept*. The moon's range has grown to 0.87 m: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
+
+**Taxicab, the force law.** Switch the formulation to *a force*, or open the third preset.
+
+*t = 2.* The angular momentum reads `25.8346 ± 3.5e-6 kg m^2/s`, as at the start, and the energy `-2.3521 ± 0.00012 J`, against `-1.43021` at the start. The energy row reads `changes, as the environment allows`, from t = 0.005 s.
+
+*t = 73.* The moon is at `(-69.611 ± 0.00012, -24.917 ± 8.2e-5) m`, 73.9 m out and still climbing. Angular momentum `25.8346 ± 0.00019 kg m^2/s`, *kept*; energy `-0.48126 ± 1.9e-5 J`.
+
+The laws trade places. A potential guarantees energy: the force is a gradient, and the work round any loop is zero. A pull along the line to the planet guarantees angular momentum: it has no torque. In Euclidean space one law does both, because Euclidean space looks the same turned any way (Noether: each symmetry keeps a quantity). Taxicab space does not, and each formulation keeps one law and loses the other. In code: `scene.set_metric("manhattan")`, `scene.set_formulation("gravitation", "potential")`, and `readings.laws(scene)`.
+
+## 12. A field's members and its switch: [A field acts on its members alone](preset:FIELD_WITH_MEMBERS), [The field turned off mid-flight](preset:FIELD_TURNED_OFF)
+
+**Members.** Two balls thrown level at 3 m/s, one from 20 m and one from 15 m. In the Environment dock the *Uniform field* group's *acts on* row has *Ball in the field* ticked and *Ball out of it* not.
+
+*t = 2.* The ball in the field reads `(6 ± 1.9e-13, 0.4098 ± 0.0098) m`, the calculator's (6, 0.4) inside the range; the ball out of it reads `(6 ± 1.9e-13, 15) m`, level all the way. The Laws table: energy *kept*; momentum and angular momentum `changes, as the environment allows`, from t = 0.001 s, the field pulling from outside. Tick *Ball out of it* mid-run: from that moment it falls too.
+
+**The switch.** A ball thrown at (5, 9.8) m/s; the uniform field's group shows `Scheduled: off at 0.5 s`. Type a moment into *at t =*, choose *turn off* or *turn on*, and press **Schedule** to add another.
+
+*t = 0.5.* The field turns off and the schedule line reads `off at 0.5 s (done)`. The ball is at `(2.5 ± 3.3e-14, 3.67745 ± 0.0025) m` moving at `(5, 4.9 ± 1.3e-13) m/s`, and goes straight on. The line above the Laws table reads `Checked from t = 0.5 ± 6.5e-17 s, when the environment changed`: each law is judged over a stretch in which the environment is the same.
+
+*t = 2.* The ball reads `(10 ± 4.6e-13, 11.0274 ± 0.0025) m`, the calculator's (10, 11.025) in range. All three laws *kept* since 0.5 s: energy `24.505 ± 6.3e-13 J`, the kinetic energy at 5 and 4.9 m/s. **Reset** turns the field back on.
+
+In code: `scene.unregister("uniform field", ball.id)`, `scene.schedule_field("uniform field", decimal("0.5", SECOND), False)`, `scene.set_field_on("uniform field", True)`.
+
+## 13. The limit: a tumbling asteroid
 
 An elongated asteroid, two lumps joined 100 m apart, drifts past a planet turning end over end. The planet pulls the nearer lump harder than the farther one, so the asteroid's spin changes. Tier 5's bodies are points: none has an orientation, a spin or a moment of inertia, so the sandbox can place two lumps but cannot join them or turn them. `tests/test_tier5_tumbling_asteroid.py` records the limit: it asks for the asteroid's angular velocity and fails, as expected. Rotation and rigid bodies are Tier 6's.
 

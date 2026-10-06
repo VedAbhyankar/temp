@@ -8,7 +8,7 @@
 
 *t = 1.* The ball in the field is at (3, 15.1) m, moving at (3, −9.8) m/s; the ball out of it at (3, 15) m, still moving level.
 
-*t = 2.* (6, 0.4) and (6, 15): the calculator's answers. In the Environment panel the uniform field's group has one box ticked, *Ball in the field*. The Laws table: energy *kept*; momentum and angular momentum *change, as the environment allows*: the field pulls from outside the bodies.
+*t = 2.* The ball in the field reads (6, 0.4098 ± 0.0098) m, the calculator's (6, 0.4) inside the range, forward Euler's ½ a t dt; the ball out of it reads (6, 15) m exactly. In the Environment panel the uniform field's group has one box ticked, *Ball in the field*. The Laws table: energy *kept*; momentum and angular momentum *change, as the environment allows*: the field pulls from outside the bodies.
 
 **What it shows.** Each field acts on its own set of bodies, and a body's acceleration is the sum over the fields that hold it. Taking a body out of a set is the whole of turning a field off for it.
 
