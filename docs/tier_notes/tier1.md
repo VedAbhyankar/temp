@@ -2,11 +2,11 @@
 
 A ship sails at a steady 5 m/s, and a sailor at the top of its mast lets a stone fall. Where does it land: at the foot of the mast, or some way behind it, since the ship moves on while the stone falls? For two thousand years the answer taught was "behind", and the argument against the Earth's motion rested on it: if the Earth turned, a stone dropped from a tower would land far to the west of its foot. Galileo answered that the stone lands at the foot of the mast, and that the reason is the same reason a thrown ball runs a parabola.
 
-Tier 0 could not even pose the question. A falling stone on a moving ship has two motions at once, along the deck and down, and a line holds one number. Tier 1 gives each body a position, a velocity and an acceleration that are *vectors*, in a plane of two axes (x along, y up) or a space of three (z across), and asks three questions of them. Why do velocities add? Why do the horizontal and the vertical motions not disturb each other? And what, if anything, can a passenger on the ship learn about its motion? As at Tier 0, every body is a *body without a mass*, its acceleration given; the *calculator* follows each body in closed form, now axis by axis, and every *step* is checked against it on every axis.
+Tier 0 could not even pose the question. A falling stone on a moving ship has two motions at once, along the deck and down, and a line holds one number. Tier 1 gives each body a position, a velocity and an acceleration that are vectors, in a plane of two axes (x along, y up) or a space of three (z across), and asks three questions of them. Why do velocities add? Why do the horizontal and the vertical motions not disturb each other? And what, if anything, can a passenger on the ship learn about its motion? As at Tier 0, every body is a body without a mass, its acceleration given; the *calculator* follows each body in closed form, now axis by axis, and every step is checked against it on every axis.
 
 ## Terms
 
-The terms of Tier 0 hold unchanged: *the simulation*, *a step* of length *dt*, *the calculator*, *a range* and two ranges that *agree*, *the declared error*, *a watch* and its *event*, noticed at a step, with *its window*, and *validated* when the window holds the calculator's moment. *A vector* is one number per axis, every one of one dimension: a position's are all lengths. A watch in a plane asks about one axis. The *Relative motion* tab of the sandbox reads one body's position and velocity as seen from another.
+The terms of Tier 0 hold unchanged: the simulation, a step of length *dt*, the calculator, a range and two ranges that agree, the declared error, a watch and its event, noticed at a step, with its window, and validated when the window holds the calculator's moment. *A vector* is one number per axis, every one of one dimension: a position's are all lengths. A watch in a plane asks about one axis. The "Relative motion" tab of the sandbox reads one body's position and velocity as seen from another.
 
 ## 1. Two numbers at once: why a position is a vector
 
@@ -100,7 +100,7 @@ Force and mass, or anything saying why an acceleration has its value (Tier 2). D
 
 #### Trigger to leave
 
-The same push speeds a shopping cart fifty times more than a car. Kinematics has no vocabulary for a push or for heaviness (see *The trigger to leave*).
+The same push speeds a shopping cart fifty times more than a car. Kinematics has no vocabulary for a push or for heaviness (see "The trigger to leave").
 
 ### The mathematics
 
@@ -233,7 +233,7 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative position | Level along an axis is not meeting; the closest approach when the relative velocity lies along an axis | [Ships passing](preset:PASSING_SHIPS) |
 | The method | A smaller step: Euler's error and the window shrink | [Ball launched at 45 degrees](preset:LAUNCH_45) (its Compare) |
 
-What no preset can show yet, and why, is under *Deliberately left out*.
+What no preset can show yet, and why, is under "Deliberately left out".
 
 #### The sandbox and the lessons
 
@@ -253,25 +253,25 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **A1.1** | Space is a vector space | Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of a kind. | `tier1_vectors.vector.Vector.__add__`, `tier1_vectors.vector.Vector.__mul__` |
-| **A1.2** | The number of axes is stated | Every vector states its number of axes, two or three, the choice of the scenario; vectors with different numbers never combine, and a particle's position, velocity and acceleration share one number. | `tier1_vectors.vector.Vector._match`, `tier1_vectors.vector.Vector.axes`, `tier1_vectors.particle.Particle.__init__` |
-| **A1.3** | Lengths are Euclidean | A vector's length is the square root of the sum of its squared components (Pythagoras): flat space, and nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. | `tier1_vectors.vector.Vector.magnitude` |
-| **A1.4** | One dimension per vector | A vector's components are quantities of one dimension: a position's are all lengths. | `tier1_vectors.vector.Vector.__init__` |
-| **A1.5** | The axes are independent | Each component of a particle's position moves under its own components of velocity and acceleration and nothing else, exactly as a Tier 0 particle on that axis would (Galileo: the horizontal and vertical motions of a projectile do not interfere). | `tier1_vectors.particle.Particle.step`, `tier1_vectors.closed_form` |
-| **A1.6** | No products of vectors yet | A vector has no dot product, no cross product, no normalize and no angle between two vectors, and two vectors cannot be multiplied: each waits for the tier that needs it. | `tier1_vectors.vector.Vector`, `tier1_vectors.vector.Vector.__mul__` |
-| **A1.7** | Euler's error, axis by axis | Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a step in that component's range; the velocity's components carry rounding alone. | `tier1_vectors.particle.Particle.step` |
-| **A1.8** | Sines and cosines with proven ranges | sin and cos are summed from their series in Quantity arithmetic; the first term left out bounds the rest, and an uncertain angle widens the result by its own range. pi is math.pi within half an ulp. | `tier1_vectors.angles`, `tier1_vectors.angles.sin`, `tier1_vectors.angles.cos` |
-| **A1.9** | Angles are plain numbers, in radians | An angle is dimensionless and in radians; degrees convert by pi/180; angles beyond 8 rad are refused. | `tier1_vectors.angles.degrees`, `tier1_vectors.angles` |
-| **A1.10** | y is up | x runs along the level ground and y up; in three axes z runs across, and an azimuth turns from x toward z. | `tier1_vectors.angles.spherical` |
-| **A1.11** | Vectors never change and are never compared with == | A vector, once made, never changes; two agree when every axis's ranges overlap. | `tier1_vectors.vector.Vector.__setattr__`, `tier1_vectors.vector.Vector.__eq__`, `tier1_vectors.vector.agrees` |
-| **A1.12** | Telemetry only grows | Each quantity a body reports is registered once, by the tier that computes it, and never replaced or removed; a body reports every quantity registered for its kind. | `tier1_vectors.telemetry.TelemetryRegistry.register`, `tier1_vectors.particle.Particle.telemetry` |
-| **A1.13** | Velocities add | The velocity of one body seen from another is the difference of their velocities, with no limit on its size: Galilean relative motion. | `tier1_vectors.closed_form.relative_velocity` |
-| **A1.14** | A scene states its number of axes | A scene has one axis, two or three, chosen while it holds no body. On a line its values are quantities and its bodies Tier 0's Particle1D; in two or three axes its values are vectors of exactly that many axes and its bodies Tier 1's Particle. | `simulation.scene.Scene._checked_axes`, `simulation.scene.Scene.set_axes`, `simulation.scene.Scene._checked`, `simulation.scene.Scene.add_object` |
-| **A1.15** | A watch names its axis | In two or three axes a watch asks about one named axis: when a component of position or velocity reaches a value, or when two bodies line up along it. The simulation's crossing and the calculator's moments are both found on that axis, the calculator's by Tier 0's closed form on its components; on a line no axis is named. | `simulation.scene.Scene._watched_axis`, `simulation.scene.Scene._difference`, `simulation.scene.Scene._roots_from_phases` |
-| **A1.16** | Every step checks every axis | After every step each body's position and velocity agree with the calculator's on every axis, or the step fails: an axis that drifts out of its range is never hidden by the others. | `simulation.scene.Scene._validate` |
-| **A1.17** | An event's window holds every axis | The state window of an event holds each axis of position and velocity over the event's proven time window: each axis's hull of its recorded ranges, the position's widened by that axis's own bulge between boundaries, |a_i|*dt**2/8. | `simulation.scene.Scene._state_windows` |
-| **A1.18** | A vector reads axis by axis | Whatever leaves the simulation gives a vector component by component, each with its own range, and its length besides; a run records and writes out a column per axis. | `simulation.readings.figure`, `simulation.readings.history_csv`, `simulation.scene.Trace` |
-| **A1.19** | Relative motion is read from the engine | One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a line scene, Tier 0's, has none. | `simulation.readings.relative` |
+| A1.1 | Space is a vector space | Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of a kind. | `tier1_vectors.vector.Vector.__add__`, `tier1_vectors.vector.Vector.__mul__` |
+| A1.2 | The number of axes is stated | Every vector states its number of axes, two or three, the choice of the scenario; vectors with different numbers never combine, and a particle's position, velocity and acceleration share one number. | `tier1_vectors.vector.Vector._match`, `tier1_vectors.vector.Vector.axes`, `tier1_vectors.particle.Particle.__init__` |
+| A1.3 | Lengths are Euclidean | A vector's length is the square root of the sum of its squared components (Pythagoras): flat space, and nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. | `tier1_vectors.vector.Vector.magnitude` |
+| A1.4 | One dimension per vector | A vector's components are quantities of one dimension: a position's are all lengths. | `tier1_vectors.vector.Vector.__init__` |
+| A1.5 | The axes are independent | Each component of a particle's position moves under its own components of velocity and acceleration and nothing else, exactly as a Tier 0 particle on that axis would (Galileo: the horizontal and vertical motions of a projectile do not interfere). | `tier1_vectors.particle.Particle.step`, `tier1_vectors.closed_form` |
+| A1.6 | No products of vectors yet | A vector has no dot product, no cross product, no normalize and no angle between two vectors, and two vectors cannot be multiplied: each waits for the tier that needs it. | `tier1_vectors.vector.Vector`, `tier1_vectors.vector.Vector.__mul__` |
+| A1.7 | Euler's error, axis by axis | Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a step in that component's range; the velocity's components carry rounding alone. | `tier1_vectors.particle.Particle.step` |
+| A1.8 | Sines and cosines with proven ranges | sin and cos are summed from their series in Quantity arithmetic; the first term left out bounds the rest, and an uncertain angle widens the result by its own range. pi is math.pi within half an ulp. | `tier1_vectors.angles`, `tier1_vectors.angles.sin`, `tier1_vectors.angles.cos` |
+| A1.9 | Angles are plain numbers, in radians | An angle is dimensionless and in radians; degrees convert by pi/180; angles beyond 8 rad are refused. | `tier1_vectors.angles.degrees`, `tier1_vectors.angles` |
+| A1.10 | y is up | x runs along the level ground and y up; in three axes z runs across, and an azimuth turns from x toward z. | `tier1_vectors.angles.spherical` |
+| A1.11 | Vectors never change and are never compared with == | A vector, once made, never changes; two agree when every axis's ranges overlap. | `tier1_vectors.vector.Vector.__setattr__`, `tier1_vectors.vector.Vector.__eq__`, `tier1_vectors.vector.agrees` |
+| A1.12 | Telemetry only grows | Each quantity a body reports is registered once, by the tier that computes it, and never replaced or removed; a body reports every quantity registered for its kind. | `tier1_vectors.telemetry.TelemetryRegistry.register`, `tier1_vectors.particle.Particle.telemetry` |
+| A1.13 | Velocities add | The velocity of one body seen from another is the difference of their velocities, with no limit on its size: Galilean relative motion. | `tier1_vectors.closed_form.relative_velocity` |
+| A1.14 | A scene states its number of axes | A scene has one axis, two or three, chosen while it holds no body. On a line its values are quantities and its bodies Tier 0's Particle1D; in two or three axes its values are vectors of exactly that many axes and its bodies Tier 1's Particle. | `simulation.scene.Scene._checked_axes`, `simulation.scene.Scene.set_axes`, `simulation.scene.Scene._checked`, `simulation.scene.Scene.add_object` |
+| A1.15 | A watch names its axis | In two or three axes a watch asks about one named axis: when a component of position or velocity reaches a value, or when two bodies line up along it. The simulation's crossing and the calculator's moments are both found on that axis, the calculator's by Tier 0's closed form on its components; on a line no axis is named. | `simulation.scene.Scene._watched_axis`, `simulation.scene.Scene._difference`, `simulation.scene.Scene._roots_from_phases` |
+| A1.16 | Every step checks every axis | After every step each body's position and velocity agree with the calculator's on every axis, or the step fails: an axis that drifts out of its range is never hidden by the others. | `simulation.scene.Scene._validate` |
+| A1.17 | An event's window holds every axis | The state window of an event holds each axis of position and velocity over the event's proven time window: each axis's hull of its recorded ranges, the position's widened by that axis's own bulge between boundaries, |a_i|*dt**2/8. | `simulation.scene.Scene._state_windows` |
+| A1.18 | A vector reads axis by axis | Whatever leaves the simulation gives a vector component by component, each with its own range, and its length besides; a run records and writes out a column per axis. | `simulation.readings.figure`, `simulation.readings.history_csv`, `simulation.scene.Trace` |
+| A1.19 | Relative motion is read from the engine | One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a line scene, Tier 0's, has none. | `simulation.readings.relative` |
 
 ### Measured and logged
 
@@ -306,9 +306,9 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 
 - Dot and cross products, normalize, the angle between two vectors (A1.6): Tier 3 (work) and Tier 6 (torque) bring the first two, each as a logged re-opening of Tier 1.
 - Mass, force, and anything that says why an acceleration has its value: Tier 2. The trigger to leave is exactly this. Galileo's chords take the acceleration along each chord as given for this reason.
-- A ground, a floor, a wall: collisions are Tier 7's. Bodies pass through y = 0. So no preset can stop a body at a wall or the ground: *Thrown at a wall* notices the wall, and the ball would fly on through it.
+- A ground, a floor, a wall: collisions are Tier 7's. Bodies pass through y = 0. So no preset can stop a body at a wall or the ground: "Thrown at a wall" notices the wall, and the ball would fly on through it.
 - Uniform circular motion (MIT 8.01, Lecture 5). Its acceleration turns with the body at every moment, which a given acceleration, constant through each step, cannot follow. The spec's Tier 1 scope does not include it, so it has no preset.
-- The closest approach of two bodies, in general. It comes when their relative velocity is square to the line between them, a dot product (Tier 3). *Ships passing* shows the one case Tier 1 can answer, a relative velocity along an axis, and its explainer shows a case it cannot.
+- The closest approach of two bodies, in general. It comes when their relative velocity is square to the line between them, a dot product (Tier 3). "Ships passing" shows the one case Tier 1 can answer, a relative velocity along an axis, and its explainer shows a case it cannot.
 - Rotation and orientation of a body: Tier 6.
 - Inverse trigonometry: no reading says "the rain slants at 36.87°", because nothing needs an angle out of a vector yet. For the same reason no preset aims: the angle that sends a ball of a given speed to a given point is an inverse tangent.
 - Watches on a vector's length or direction, or on the distance between two bodies: no event yet needs one. A watch asks about one axis.

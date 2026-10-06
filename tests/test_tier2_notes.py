@@ -61,7 +61,7 @@ def test_the_notes_state_every_tier_2_assumption_by_its_id_with_its_registered_s
     held = [entry for entry in readings.assumptions_held() if entry["tier"] == 2]
     assert {f"A2.{n}" for n in range(1, 18)} <= {entry["id"] for entry in held}
     for entry in held:
-        assert f"**{entry['id']}**" in notes, entry["id"]
+        assert f"| {entry['id']} |" in notes, entry["id"]
         assert entry["statement"] in notes, entry["id"]
 
 

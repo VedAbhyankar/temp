@@ -2,9 +2,9 @@
 
 Tier 3 measures what Tier 2's forces do: the work a force does over a displacement, the kinetic energy a body carries, the potential energy a uniform field gives it, and the rate at which a force does work. The tier has three cornerstones: the mathematics, the physics and the simulation.
 
-The mathematics is the dot product, joules and watts, each formula with a proven *range*. A range is the interval value ± radius that holds every value a number's inputs allow, rounding included (`engine/tier1_vectors/vector.py`'s `dot`, `engine/tier3_energy/units.py`). The physics is the work–energy theorem and the conservation of mechanical energy in a uniform field (`engine/tier3_energy/energy.py`). It applies to a *body with a mass*, Tier 2's body, whose acceleration is the net force over its mass; a *body without a mass*, whose acceleration is given directly, has no energy.
+The mathematics is the dot product, joules and watts, each formula with a proven *range*. A range is the interval value ± radius that holds every value a number's inputs allow, rounding included (`engine/tier1_vectors/vector.py`'s `dot`, `engine/tier3_energy/units.py`). The physics is the work–energy theorem and the conservation of mechanical energy in a uniform field (`engine/tier3_energy/energy.py`). It applies to a *body with a mass*, Tier 2's body, whose acceleration is the net force over its mass; a body without a mass, whose acceleration is given directly, has no energy.
 
-The simulation is a scene advanced step by step, a *step* being one advance of the clock, of length dt, and each body is checked against the *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin. The simulation reads energy, work and power from the scene's own run, after its steps, and shows them in the sandbox. A *preset* is a ready-made scene, and its *explainer* is the page that explains it (`simulation/readings.py`, `viz/energy_panel.py`, `viz/energy_view.py`). Energy is a diagnostic throughout: nothing uses it to move or stop anything.
+The simulation is a scene advanced step by step, a step being one advance of the clock, of length dt, and each body is checked against the *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin. The simulation reads energy, work and power from the scene's own run, after its steps, and shows them in the sandbox. A preset is a ready-made scene, and its explainer is the page that explains it (`simulation/readings.py`, `viz/energy_panel.py`, `viz/energy_view.py`). Energy is a diagnostic throughout: nothing uses it to move or stop anything.
 
 ## Scope
 
@@ -18,13 +18,13 @@ Energy used to solve for a motion (Tier 10). Momentum (Tier 4). Any potential no
 
 ### Trigger to leave
 
-Forward Euler does not keep a falling ball's energy: the spec's own trigger, measured, and recorded as `tests/test_tier3_energy_drift.py` (see *The trigger to leave*).
+Forward Euler does not keep a falling ball's energy: the spec's own trigger, measured, and recorded as `tests/test_tier3_energy_drift.py` (see "The trigger to leave").
 
 ## The mathematics
 
 ### The dot product
 
-Work needs a force dotted with a displacement, and Tier 1 closed with no product of two vectors (A1.6). The dot product therefore entered Tier 1's vectors as a logged re-opening (`tier1.md`, *Re-openings*, item 1): `Vector.dot` sums the products of the components, Σ aᵢbᵢ, each product's and each sum's rounding counted (A0.8), and multiplies the dimensions: newtons dotted with metres give kg m²/s² (A3.1). A test of three hundred random pairs holds the exact answer, in fractions, in every range.
+Work needs a force dotted with a displacement, and Tier 1 closed with no product of two vectors (A1.6). The dot product therefore entered Tier 1's vectors as a logged re-opening (`tier1.md`, "Re-openings", item 1): `Vector.dot` sums the products of the components, Σ aᵢbᵢ, each product's and each sum's rounding counted (A0.8), and multiplies the dimensions: newtons dotted with metres give kg m²/s² (A3.1). A test of three hundred random pairs holds the exact answer, in fractions, in every range.
 
 ### Joules and watts
 
@@ -140,17 +140,17 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **A3.1** | The dot product | Two vectors of one number of axes multiply by the dot product, the sum of their components' products, its dimension the product of theirs, every rounding counted; it entered Tier 1's vectors when Tier 3's work needed it. | `tier1_vectors.vector.Vector.dot` |
-| **A3.2** | Work is force dot displacement | The work a constant force does on a body over a displacement is F . d, in joules: only the part of the force along the motion does work. | `tier3_energy.energy.work` |
-| **A3.3** | Kinetic energy is half m v dot v | A body's kinetic energy is 1/2 m v . v; with the work-energy theorem, the work done on a body is the kinetic energy it gains. | `tier3_energy.energy.kinetic` |
-| **A3.4** | A uniform field's potential energy | In a uniform field g a mass's potential energy is -m g . (x - x_ref), zero at a reference point chosen for it: m |g| h for a height h above the reference. Only a difference of potential energy is physical; the reference is a choice. | `tier3_energy.energy.potential` |
-| **A3.5** | Energy is a diagnostic of the motion | Energy is worked out from a body's state after a step, and nothing uses it to move the body: the functions read a particle and leave it as it was, and no step calls them. In the exact motion under a uniform field alone the mechanical energy is constant; the simulated energy's range holds that constant, and its nominal value drifts by Euler's error. | `tier3_energy.energy.total_mechanical_energy`, `tier3_energy.energy` |
-| **A3.6** | Power is force dot velocity | The rate a force does work on a body is F . v, in watts. | `tier3_energy.energy.power` |
-| **A3.7** | Joules and watts | A joule is a newton metre, kg m^2/s^2; a watt is a joule per second. Work, energy and power carry these dimensions and add only to their own kind. | `tier3_energy.units` |
-| **A3.8** | Potential energy is zero at the scene's origin | A body's potential energy in the scene's field is measured from the scene's origin, where a ground at y = 0 would be: only its changes are physical, and the origin is the one reference every reading shares. | `simulation.readings._energies`, `simulation.readings.energy` |
-| **A3.9** | Energy is read after each step, and nothing in a step uses it | The scene never consults an energy: the readings work energies out with Tier 3's functions from the scene's states after its steps, and reading them changes nothing in the run. | `simulation.readings.energy`, `simulation.readings.energy_history`, `simulation.readings.power` |
-| **A3.10** | Work is counted stretch by stretch | Each named force and the weight do work F . d over every stretch of the calculator's motion in which they are constant, d the body's simulated displacement over the steps that stretch drove; a body moved by hand jumps at one moment, with no displacement and no work. | `simulation.readings.work_done`, `simulation.scene.Scene._phase`, `simulation.scene.Phase` |
-| **A3.11** | A velocity set by hand is no work | Setting a body's velocity by hand changes its kinetic energy with no force: the work-energy account starts over from that moment. | `simulation.readings.work_done` |
+| A3.1 | The dot product | Two vectors of one number of axes multiply by the dot product, the sum of their components' products, its dimension the product of theirs, every rounding counted; it entered Tier 1's vectors when Tier 3's work needed it. | `tier1_vectors.vector.Vector.dot` |
+| A3.2 | Work is force dot displacement | The work a constant force does on a body over a displacement is F . d, in joules: only the part of the force along the motion does work. | `tier3_energy.energy.work` |
+| A3.3 | Kinetic energy is half m v dot v | A body's kinetic energy is 1/2 m v . v; with the work-energy theorem, the work done on a body is the kinetic energy it gains. | `tier3_energy.energy.kinetic` |
+| A3.4 | A uniform field's potential energy | In a uniform field g a mass's potential energy is -m g . (x - x_ref), zero at a reference point chosen for it: m |g| h for a height h above the reference. Only a difference of potential energy is physical; the reference is a choice. | `tier3_energy.energy.potential` |
+| A3.5 | Energy is a diagnostic of the motion | Energy is worked out from a body's state after a step, and nothing uses it to move the body: the functions read a particle and leave it as it was, and no step calls them. In the exact motion under a uniform field alone the mechanical energy is constant; the simulated energy's range holds that constant, and its nominal value drifts by Euler's error. | `tier3_energy.energy.total_mechanical_energy`, `tier3_energy.energy` |
+| A3.6 | Power is force dot velocity | The rate a force does work on a body is F . v, in watts. | `tier3_energy.energy.power` |
+| A3.7 | Joules and watts | A joule is a newton metre, kg m^2/s^2; a watt is a joule per second. Work, energy and power carry these dimensions and add only to their own kind. | `tier3_energy.units` |
+| A3.8 | Potential energy is zero at the scene's origin | A body's potential energy in the scene's field is measured from the scene's origin, where a ground at y = 0 would be: only its changes are physical, and the origin is the one reference every reading shares. | `simulation.readings._energies`, `simulation.readings.energy` |
+| A3.9 | Energy is read after each step, and nothing in a step uses it | The scene never consults an energy: the readings work energies out with Tier 3's functions from the scene's states after its steps, and reading them changes nothing in the run. | `simulation.readings.energy`, `simulation.readings.energy_history`, `simulation.readings.power` |
+| A3.10 | Work is counted stretch by stretch | Each named force and the weight do work F . d over every stretch of the calculator's motion in which they are constant, d the body's simulated displacement over the steps that stretch drove; a body moved by hand jumps at one moment, with no displacement and no work. | `simulation.readings.work_done`, `simulation.scene.Scene._phase`, `simulation.scene.Phase` |
+| A3.11 | A velocity set by hand is no work | Setting a body's velocity by hand changes its kinetic energy with no force: the work-energy account starts over from that moment. | `simulation.readings.work_done` |
 
 ## Measured and logged
 
@@ -182,7 +182,7 @@ Cost on this machine: reading a body's energy now takes about 68 µs, its work a
 
 1. The potential's reference is a point. The spec names `gravitational_pe(particle, g, reference_height)`. The engine's field is a vector of any direction, so the reference is a position: U = −m g · (x − x_ref). For g pointing down it is m g h, h the height above the reference's.
 2. Energy in the simulation. The spec keeps energy to tests and diagnostics. The simulation reads it too, after the steps and at no point inside one (A3.9), so the sandbox can show the drift the spec asks to be measured.
-3. The dot product as a re-opening of Tier 1. The spec says `Vector2.dot()` is added here. Tier 1 is closed, so it entered as a logged re-opening, in its own commit, with its failing test in Tier 1's own test file (`tier1.md`, *Re-openings*).
+3. The dot product as a re-opening of Tier 1. The spec says `Vector2.dot()` is added here. Tier 1 is closed, so it entered as a logged re-opening, in its own commit, with its failing test in Tier 1's own test file (`tier1.md`, "Re-openings").
 
 ## The trigger to leave
 

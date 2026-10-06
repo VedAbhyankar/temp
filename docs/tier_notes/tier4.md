@@ -16,7 +16,7 @@ Rotation, angular momentum and torque: a collision changes only linear velocitie
 
 ### Trigger to leave
 
-Two discs colliding off centre with the cloth gripping at the contact: the struck ball spins, and momentum alone cannot say how fast (`tests/test_tier4_spinning_disc.py`, see *The trigger to leave*).
+Two discs colliding off centre with the cloth gripping at the contact: the struck ball spins, and momentum alone cannot say how fast (`tests/test_tier4_spinning_disc.py`, see "The trigger to leave").
 
 ## The mathematics
 
@@ -76,7 +76,7 @@ The total momentum over the total mass is the velocity of the centre of mass. In
 
 A body with a mass may be given a radius, a length, chosen before a run (A4.8): in code `add_body(..., radius=)` or `set_radius`, in the sandbox the Inspector's Radius field, blank for a point. The views draw it at its true size.
 
-How bodies collide is the scene's choice before a run (A4.8): `set_collisions(None)`, they pass through each other as at the tiers before (A4.12); `"elastic"`; or `"stick"`. In the sandbox it is the scene toolbar's *Bodies pass through*, *Collide elastically* or *Collide and stick*.
+How bodies collide is the scene's choice before a run (A4.8): `set_collisions(None)`, they pass through each other as at the tiers before (A4.12); `"elastic"`; or `"stick"`. In the sandbox it is the scene toolbar's "Bodies pass through", "Collide elastically" or "Collide and stick".
 
 After each step the scene checks every pair of bodies with a radius. A pair that touches while closing collides there and then by the closed form, pair after pair (A4.9). The true moment of first contact lies within the step: in the stop shot, stepped every 0.1 ms, the balls first touch at 0.2215 s and the scene finds them touching at 0.2216 s, 0.2 mm nearer than at first touch. Where the line of centres matters, that lag turns it slightly: in the glancing pucks, stepped every 10 µs, the light puck leaves at (4.7978, 3.6006) m/s against the first-touch answer of (4.8, 3.6). The step sizes of the presets are chosen so the lag is a fraction of a millimetre. Each body's calculator starts a new stretch from its new velocity, and every later step is checked against it as before.
 
@@ -138,18 +138,18 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **A4.1** | Momentum is mass times velocity | A body's momentum is m v, a vector in N s = kg m/s; it is read from the body after a step, and nothing in a step uses it. | `tier4_momentum.momentum.of`, `tier4_momentum.units` |
-| **A4.2** | An impulse is the change of momentum | A constant force acting for a time gives an impulse F dt, and that is the momentum it adds to the body. | `tier4_momentum.momentum.impulse` |
-| **A4.3** | An isolated system keeps its momentum | With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. | `tier4_momentum.momentum.total_momentum`, `tier4_momentum.collisions.elastic`, `tier4_momentum.collisions.stuck` |
-| **A4.4** | A radius says only whether two bodies touch | A body is still a point; its radius is a placeholder for a size, used only to say that two bodies touch when their centres are no farther apart than the sum of their radii, decided on the values the steps reached, as an event is noticed. | `tier4_momentum.collisions.touching` |
-| **A4.5** | A collision is instant, along the line of centres | Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins. | `tier4_momentum.collisions.closing`, `tier4_momentum.collisions.elastic` |
-| **A4.6** | An elastic collision keeps kinetic energy | In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles. | `tier4_momentum.collisions.elastic` |
-| **A4.7** | Bodies that stick lose kinetic energy | Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. | `tier4_momentum.collisions.stuck` |
-| **A4.8** | Radii and collisions are chosen before a run | A body with a mass may have a radius, a length; the scene's bodies pass through each other, collide elastically or stick, as chosen; both are chosen before a run. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene.set_radius`, `simulation.scene.Scene.add_body` |
-| **A4.9** | Contacts are resolved at the end of a step | After each step every pair of bodies with a radius that touch while closing collides there and then, pair after pair, by Tier 4's closed form; the true moment of contact lies within that step. The calculator starts a new stretch for each body from its new velocity, and every step is still checked against it. | `simulation.scene.Scene._collide`, `simulation.scene.Scene._begin_phase` |
-| **A4.10** | Every contact is checked | Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. | `simulation.scene.Scene._collide`, `simulation.scene.Collision`, `simulation.readings.collision_rows` |
-| **A4.11** | A collision's velocity is no motion for a watch | The velocity a collision sets is set in an instant: a watch starts over from it, as from an edit by hand, and the work account starts over too. | `simulation.scene.Scene._collide`, `simulation.readings.work_done` |
-| **A4.12** | A scene that does not collide lets bodies pass | Unless the scene collides its bodies, they pass through each other as at the tiers before, whatever their radii. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene._collide` |
+| A4.1 | Momentum is mass times velocity | A body's momentum is m v, a vector in N s = kg m/s; it is read from the body after a step, and nothing in a step uses it. | `tier4_momentum.momentum.of`, `tier4_momentum.units` |
+| A4.2 | An impulse is the change of momentum | A constant force acting for a time gives an impulse F dt, and that is the momentum it adds to the body. | `tier4_momentum.momentum.impulse` |
+| A4.3 | An isolated system keeps its momentum | With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. | `tier4_momentum.momentum.total_momentum`, `tier4_momentum.collisions.elastic`, `tier4_momentum.collisions.stuck` |
+| A4.4 | A radius says only whether two bodies touch | A body is still a point; its radius is a placeholder for a size, used only to say that two bodies touch when their centres are no farther apart than the sum of their radii, decided on the values the steps reached, as an event is noticed. | `tier4_momentum.collisions.touching` |
+| A4.5 | A collision is instant, along the line of centres | Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins. | `tier4_momentum.collisions.closing`, `tier4_momentum.collisions.elastic` |
+| A4.6 | An elastic collision keeps kinetic energy | In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles. | `tier4_momentum.collisions.elastic` |
+| A4.7 | Bodies that stick lose kinetic energy | Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. | `tier4_momentum.collisions.stuck` |
+| A4.8 | Radii and collisions are chosen before a run | A body with a mass may have a radius, a length; the scene's bodies pass through each other, collide elastically or stick, as chosen; both are chosen before a run. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene.set_radius`, `simulation.scene.Scene.add_body` |
+| A4.9 | Contacts are resolved at the end of a step | After each step every pair of bodies with a radius that touch while closing collides there and then, pair after pair, by Tier 4's closed form; the true moment of contact lies within that step. The calculator starts a new stretch for each body from its new velocity, and every step is still checked against it. | `simulation.scene.Scene._collide`, `simulation.scene.Scene._begin_phase` |
+| A4.10 | Every contact is checked | Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. | `simulation.scene.Scene._collide`, `simulation.scene.Collision`, `simulation.readings.collision_rows` |
+| A4.11 | A collision's velocity is no motion for a watch | The velocity a collision sets is set in an instant: a watch starts over from it, as from an edit by hand, and the work account starts over too. | `simulation.scene.Scene._collide`, `simulation.readings.work_done` |
+| A4.12 | A scene that does not collide lets bodies pass | Unless the scene collides its bodies, they pass through each other as at the tiers before, whatever their radii. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene._collide` |
 
 ## Measured and logged
 
