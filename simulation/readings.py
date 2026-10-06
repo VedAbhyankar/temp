@@ -717,7 +717,7 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not scene.acting_fields():
+    if not scene.acting_fields() and not scene.springs():  # A9.18: a spring stores energy too
         return kinetic, None, kinetic
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
@@ -809,7 +809,49 @@ def system(scene):
         if law in breaks and found.get(f"{key}_kept") is not None:
             found[f"{key}_kept"] = False
     found["breaks"] = {law: figure(moment) for law, moment in breaks.items()}
+    if scene.springs() or scene.dashpots() or scene.drags() or scene.drives():
+        found |= _ledger(scene, since, decided)
     return found
+
+
+def _ledger(scene, since, decided):
+    """A9.18: the energy account of springs, dashpots, drag and drives. The heat the dashpots,
+    drag and meetings have made and the work the drives have done, since the run began; and,
+    while the present stretch is the run's whole length, whether the mechanical energy now,
+    with that heat added and that work taken away, agrees with the energy at the start."""
+    heat, work = scene.spring_heat(), scene.drive_work()
+    found = {"heat": figure(heat), "drive_work": figure(work), "ledger_kept": None}
+    if since is None and "" in decided and "_start" in decided:  # A9.18: one stretch, one sum
+        found["ledger_kept"] = quantities_agree(decided[""] + heat - work, decided["_start"])
+    return found
+
+
+def springs(scene):
+    """A9.21: each spring now, by name: its ends, stiffness, rest length, length, stretch,
+    tension and stored energy (A9.1, A9.2), each a figure, and where its parameters come
+    from, "chosen" or the dataset row."""
+    rows = []
+    for name, record in scene.springs().items():
+        here = scene.get_object(record.first).particle.x
+        there = record.anchor
+        if record.second is not None:
+            there = scene.get_object(record.second).particle.x
+        spring, length = record.element, (there - here).magnitude()
+        rows.append(
+            {
+                "name": name,
+                "first": record.first,
+                "second": record.second,
+                "stiffness": figure(spring.stiffness),
+                "rest_length": figure(spring.rest_length),
+                "length": figure(length),
+                "stretch": figure(length - spring.rest_length),
+                "tension": figure(spring.tension(length)),
+                "energy": figure(spring.energy(length)),
+                "provenance": record.provenance,
+            }
+        )
+    return rows
 
 
 def system_history(scene, nominal=True, most=2000):

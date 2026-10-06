@@ -2578,6 +2578,8 @@ class Scene:
         obj = self._objects[object_id]
         particle = obj.particle
         calculated = obj.phases[-1].state(self._time) if self._calculated(obj) else (None, None)
+        if self._oscillation.holds(object_id):  # A9.25: a body on springs, the oscillator's
+            calculated = self.oscillator_state(object_id) or (None, None)
         return Reading(
             particle.x,
             particle.v,
