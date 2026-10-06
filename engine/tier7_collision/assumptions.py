@@ -102,11 +102,14 @@ ASSUMPTIONS = (
         "A7.6",
         "Restitution, and a contact only pushes",
         "The coefficient of restitution e is a plain number surely within 0 (the points stay "
-        "together) and 1 (elastic). At a point approaching before the solve, u < 0, the closing "
+        "together) and 1 (elastic): a parameter of the check, which a universe may bend to a "
+        "range whose lowest is at least -1, so that 1 + e is never below zero and the impulse "
+        "never pulls. At a point approaching before the solve, u < 0, the closing "
         "speed after is -e u; a point separating gets no impulse; and a point's total impulse is "
         "never below zero. Whether a point closes is decided on the values the step reached, and "
         "flagged where the ranges leave it open.",
         [
+            f"{_PKG}.impulse.checked_range",
             f"{_PKG}.impulse.checked_restitution",
             f"{_PKG}.impulse.impulse",
             f"{_PKG}.impulse.push",

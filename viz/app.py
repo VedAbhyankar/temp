@@ -79,6 +79,7 @@ from PySide6.QtWidgets import (
 )
 
 from simulation import inputs, presets, readings
+from simulation import universe as universes
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
@@ -105,6 +106,7 @@ from viz.solid_view import TURNED
 from viz.solid_view import VIEWS as SOLID_VIEWS
 from viz.solid_view import SolidView
 from viz.track_view import TrackView
+from viz.universe_panel import UniversePanel
 
 logger = logging.getLogger(__name__)
 
@@ -288,6 +290,7 @@ class SandboxWindow(QMainWindow):
         self.compare_panel = ComparePanel(self)
         self.assumptions_panel = AssumptionsPanel(readings.assumptions_held())
         self.environment_panel = EnvironmentPanel(self)
+        self.universe_panel = UniversePanel(self)
         self.time_bar = TimeBar(self)
         self.time_toolbar = QToolBar("Time")
         self.time_toolbar.setMovable(False)
@@ -319,6 +322,7 @@ class SandboxWindow(QMainWindow):
             ("Inspector", self.inspector, left),
             ("Watches", self.watches_panel, left),
             ("Environment", self.environment_panel, right),
+            ("Universe", self.universe_panel, right),
             ("Explainer", self.explainer, right),
             ("Presets", self.presets_panel, right),
             ("Compare", self.compare_panel, right),
@@ -329,7 +333,7 @@ class SandboxWindow(QMainWindow):
             self._add_dock(title, widget, area)
         self.tabifyDockWidget(self.docks["Inspector"], self.docks["Watches"])
         self.tabifyDockWidget(self.docks["Explainer"], self.docks["Environment"])
-        for title in ("Presets", "Compare", "Assumptions"):
+        for title in ("Presets", "Compare", "Assumptions", "Universe"):
             self.tabifyDockWidget(self.docks["Explainer"], self.docks[title])
         self.docks["Inspector"].raise_()
         self.docks["Presets"].raise_()
@@ -909,6 +913,19 @@ class SandboxWindow(QMainWindow):
     def set_metric(self, name):
         """The metric of space, chosen before a run (A5.14)."""
         return self._attempt("The metric", lambda: self.scene.set_metric(name))
+
+    def bend(self, assumption_id, text):
+        """Bend an assumption to the value typed or chosen as `text`, the Scene's bend:
+        within its allowed range, and before a run unless its bend allows any moment
+        (A0.41)."""
+        return self._attempt(
+            f"Bending {assumption_id}",
+            lambda: self.scene.bend(assumption_id, universes.bend_of(assumption_id).parse(text)),
+        )
+
+    def unbend(self, assumption_id):
+        """Give an assumption our universe's rule again, the Scene's unbend (A0.41)."""
+        return self._attempt(f"Unbending {assumption_id}", lambda: self.scene.unbend(assumption_id))
 
     def set_field_on(self, name, on):
         """Turn a field on or off, at any moment (A5.15)."""
@@ -1949,6 +1966,9 @@ class SandboxWindow(QMainWindow):
         self._show_field(snapshot, at_start)
         self._show_dynamics(snapshot, at_start)
         self.environment_panel.refresh(snapshot, at_start)
+        universe = readings.universe(self.scene)
+        self.universe_panel.refresh(universe, at_start)
+        self.assumptions_panel.mark_bent(universe)
         self._warn_laws(snapshot)
         broken = [law["law"] for law in snapshot["laws"] if law["verdict"] == "BROKEN"]
         for law in snapshot["laws"]:  # A5.16: a broken promise is flagged once, with its moment

@@ -20,6 +20,7 @@ from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 from engine.tier7_collision import declared
 from engine.tier7_collision.impulse import (
+    OURS,
     checked_restitution,
     impulse,
     inverse_effective_mass,
@@ -41,13 +42,13 @@ class Point:
     """One contact point as the solver holds it.
 
     a, b: the bodies' indices; manifold, index: the point's place; e: the restitution;
-    normal, r_a, r_b, rn_a, rn_b, k: the nominal geometry; u0, target, impulse, after,
-    residual: the closing speed before, its target, the total impulse, the closing speed
-    after, and what it still lacks.
+    within: the range e may take (A7.6); normal, r_a, r_b, rn_a, rn_b, k: the nominal
+    geometry; u0, target, impulse, after, residual: the closing speed before, its target,
+    the total impulse, the closing speed after, and what it still lacks.
     """
 
     __slots__ = (
-        "a", "b", "manifold", "index", "e", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
+        "a", "b", "manifold", "index", "e", "within", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
         "u0", "target", "impulse", "after", "residual",
     )  # fmt: skip
 
@@ -88,13 +89,14 @@ class Resolution:
             body.orientation = body.orientation.widened_by(dtheta)
 
 
-def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS):
+def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=OURS, bent=""):
     """Solve every contact by sequential impulses, returning a Resolution (A7.5 to A7.10).
 
     bodies: the rigid and static bodies, by index
     manifolds: (i, j, Manifold, e) for each touching pair, e its restitution
     rates: (a, alpha) for each body through the step just taken, for the lag
     fresh: for each manifold, whether its pair was surely apart at the step before
+    within, bent: the range e may take, and the words naming a universe's bend of it (A7.6)
     """
     require(dt, SECOND, "a time step dt")
     if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1:  # A7.7
@@ -103,7 +105,7 @@ def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS):
     for island in islands(bodies, manifolds):
         _solve_island(
             found, bodies, [manifolds[k] for k in island], [fresh[k] for k in island], dt, rates,
-            iterations,
+            iterations, (within, bent),
         )  # fmt: skip
     return found
 
@@ -131,8 +133,11 @@ def islands(bodies, manifolds):
     return list(groups.values())
 
 
-def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations):
-    """One island: its points, the passes, the declared ranges, the record (A7.7)."""
+def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
+    """One island: its points, the passes, the declared ranges, the record (A7.7).
+
+    rule: (within, bent), the range e may take and the words naming its bend (A7.6)
+    """
     moving = sorted(
         {k for i, j, _, _ in manifolds for k in (i, j) if not isinstance(bodies[k], StaticBody)}
     )
@@ -141,7 +146,7 @@ def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations):
             inverse_inertia(bodies[k])]
         for k in moving
     }  # fmt: skip
-    points, undecided = _points(bodies, manifolds, state)
+    points, undecided = _points(bodies, manifolds, state, *rule)
     before = _totals(bodies, moving, state)
     pattern = _passes(points, state, iterations)
     for point in points:
@@ -174,17 +179,18 @@ def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations):
     )
 
 
-def _points(bodies, manifolds, state):
+def _points(bodies, manifolds, state, within=OURS, bent=""):
     """Every point of the island on the nominal geometry, with its closing speed before
     and its target, and what the ranges leave undecided (A7.5, A7.6)."""
     points, undecided = [], []
     for i, j, manifold, e in manifolds:
-        checked_restitution(e)  # A7.6
+        checked_restitution(e, within, bent)  # A7.6, within the universe's range
         undecided += [reason for reason in manifold.undecided if reason not in undecided]
         n = manifold.normal.nominal()
         for index, contact_point in enumerate(manifold.points):
             point = Point()
             point.a, point.b, point.manifold, point.index, point.e = i, j, manifold, index, e
+            point.within = within
             p = contact_point.position.nominal()
             point.normal = n
             point.r_a, point.r_b = p - bodies[i].x.nominal(), p - bodies[j].x.nominal()

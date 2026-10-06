@@ -51,7 +51,7 @@ def type_into(field, text):
 def test_the_sandbox_opens_with_its_views_and_every_panel(window):
     assert set(window.docks) == {
         "Objects", "Inspector", "Watches", "Explainer", "Presets", "Compare", "Assumptions",
-        "Events", "Readings", "Environment",
+        "Events", "Readings", "Environment", "Universe",
     }  # fmt: skip
     assert window.scene.objects() == [] and window.selected is None
     assert window.presets_panel.list.count() == len(presets.ALL)

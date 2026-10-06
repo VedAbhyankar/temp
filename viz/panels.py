@@ -55,6 +55,7 @@ from viz.formatting import (
 
 _ID = Qt.ItemDataRole.UserRole
 VERDICT_COLOURS = {True: "#1b7f3b", False: "#b3261e", None: "#8a6d00"}
+BENT_COLOUR = "#6a3d9a"  # an assumption the scene's universe bends (A0.41)
 ROLE_TITLES = {"x": "position", "v": "velocity", "a": "acceleration"}
 LENGTH_NAMES = {"x": "length |x|", "v": "speed |v|", "a": "length |a|"}
 DIRECTION_HINTS = {
@@ -1495,6 +1496,23 @@ class AssumptionsPanel(QTreeWidget):
         self.expandAll()
         self.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
 
+    def mark_bent(self, rows):
+        """A0.41: each assumption the scene's universe bends in purple, its tooltip leading
+        with this universe's rule; every other row as it was."""
+        for row in rows:
+            item = self._items.get(row["id"])
+            if item is None:
+                continue
+            base = item.data(0, Qt.ItemDataRole.UserRole) or item.toolTip(0)
+            item.setData(0, Qt.ItemDataRole.UserRole, base)
+            if row["bent"]:
+                item.setForeground(0, QColor(BENT_COLOUR))
+                item.setToolTip(0, f"Bent in this universe: {row['rule']}\n\n{base}")
+            else:  # red where a refusal flagged it, else black (A0.39)
+                flagged = item.data(0, Qt.ItemDataRole.UserRole + 1) == "flagged"
+                item.setForeground(0, QColor(VERDICT_COLOURS[False] if flagged else "#000000"))
+                item.setToolTip(0, base)
+
     def flag(self, ids, when, message):
         """A0.39: a refusal or a failed check, flagged: a row under "Flagged" at the
         top with the moment, the assumptions and the reason, and each assumption's
@@ -1516,6 +1534,7 @@ class AssumptionsPanel(QTreeWidget):
         for found in ids:
             item = self._items.get(found)
             if item is not None:
+                item.setData(0, Qt.ItemDataRole.UserRole + 1, "flagged")
                 item.setForeground(0, QColor(VERDICT_COLOURS[False]))
                 item.setToolTip(0, f"Flagged at t = {when}: {message}\n\n" + item.toolTip(0))
 

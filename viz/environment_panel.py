@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from viz.formatting import figure_text
-from viz.panels import VERDICT_COLOURS, _rows, _set_row, _table
+from viz.panels import BENT_COLOUR, VERDICT_COLOURS, _rows, _set_row, _table
 
 METRIC_CHOICES = (
     ("euclidean", "Euclidean: the square root of the sum of the squares"),
@@ -181,6 +181,8 @@ class EnvironmentPanel(QWidget):
             colour = VERDICT_COLOUR.get(law["verdict"])
             if colour:
                 self.laws.item(row, 4).setForeground(QColor(colour))
+            if law.get("bent"):  # A0.41: withdrawn by a bend of the scene's universe
+                self.laws.item(row, 2).setForeground(QColor(BENT_COLOUR))
 
     def _rebuild(self, fields, bodies):
         while self.fields_layout.count():

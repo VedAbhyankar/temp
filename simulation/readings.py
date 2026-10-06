@@ -55,6 +55,7 @@ from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRO
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
 from simulation import data
+from simulation import universe as universes
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -180,6 +181,7 @@ def snapshot(scene):
         "laws": laws(scene),
         "law_checks": scene.law_checks(),
         "law_warnings": law_warnings(scene),
+        "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -925,11 +927,12 @@ def laws(scene):
     was not ("broken_at", a figure, or None), and the verdict: "kept",
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
-    environment disagree, the integrator's error or a mistake."""
+    environment disagree, the integrator's error or a mistake. "bent": the ids of
+    the assumptions the scene's universe bends that withdraw the law (A0.41)."""
     system_now = system(scene)
     if system_now is None:
         return []
-    promised = scene.laws()
+    promised, bent = scene.laws(), scene.law_bends()
     observed = {
         "energy": system_now["energy_kept"],
         "momentum": system_now["momentum_kept"],
@@ -956,9 +959,18 @@ def laws(scene):
                 "kept": kept,
                 "broken_at": broken_at,
                 "verdict": verdict,
+                "bent": bent.get(law, []),
             }
         )
     return rows
+
+
+def universe(scene):
+    """A0.41: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
+    rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
+    range, what a bend means ("meaning"), "when" it is chosen, its "value" here and ours
+    ("ours_value") in words, whether it is "bent", and this universe's "rule"."""
+    return universes.rows(scene.universe)
 
 
 def law_warnings(scene):

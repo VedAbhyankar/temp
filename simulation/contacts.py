@@ -21,10 +21,12 @@ from engine.tier3_energy import energy
 from engine.tier4_momentum import momentum
 from engine.tier6_rotation.units import RADIAN_PER_SECOND_SQUARED
 from engine.tier7_collision import broad, narrow, outline, solver
-from engine.tier7_collision.impulse import checked_restitution
+from engine.tier7_collision.impulse import OURS, checked_range, checked_restitution
+from simulation import universe
 
 ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)
 LAWS = ("momentum", "angular momentum", "energy")
+HIGHEST = 10.0  # a bent restitution's top: each contact multiplies a closing speed by at most it
 
 
 class ContactError(ValueError):
@@ -98,16 +100,21 @@ class Contacts:
         """The pair's own restitution, or the scene's (A7.14)."""
         return self.pairs.get(frozenset((first_id, second_id)), self.restitution)  # A7.14
 
-    def set_restitution(self, e):
-        self.restitution = checked_restitution(e)  # A7.14, by the engine's check (A7.6)
+    def set_restitution(self, e, rule=(OURS, "")):
+        """The scene's restitution, within the universe's rule, (range, words) (A7.14)."""
+        self.restitution = checked_restitution(e, *rule)  # A7.14, by the engine's check (A7.6)
 
-    def set_pair(self, first_id, second_id, e):
+    def set_pair(self, first_id, second_id, e, rule=(OURS, "")):
         """A pair's own restitution, or None to give it the scene's again (A7.14)."""
         key = frozenset((first_id, second_id))
         if e is None:
             self.pairs.pop(key, None)
         else:
-            self.pairs[key] = checked_restitution(e)  # A7.14
+            self.pairs[key] = checked_restitution(e, *rule)  # A7.14, by the engine's check (A7.6)
+
+    def all(self):
+        """The scene's restitution and every pair's own."""
+        return [self.restitution, *self.pairs.values()]
 
     def forget(self, object_id):
         """A body moved by hand: its pairs are no longer known apart (A7.16)."""
@@ -147,7 +154,10 @@ def resolve(scene, was):
     bodies = [obj.particle for obj in candidates]
     rates = [_rates(scene, obj, was) for obj in candidates]
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(candidates) if not o.static}
-    resolution = solver.resolve(bodies, touching, scene.step_size, rates, fresh)
+    within, bent = restitution_rule(scene)
+    resolution = solver.resolve(
+        bodies, touching, scene.step_size, rates, fresh, within=within, bent=bent
+    )  # A7.6: the restitution's range is the universe's
     resolution.apply(bodies)  # A7.21: each impulse moves the whole body at once
     records = [
         _record(scene, candidates, island, resolution, before, touching)
@@ -318,3 +328,87 @@ def withheld(scene):
             "origin and change the system's angular momentum"
         )
     return found
+
+
+# --- the bends of Tier 7's assumptions (A0.41, docs/UNIVERSES.md) --------------------------
+
+
+def restitution_rule(scene):
+    """(range, words): the range e may take in the scene's universe, as plain numbers, and the
+    words a refusal adds naming its bend of A7.6; ((0, 1), "") in ours."""
+    lowest, highest = scene.rule("A7.6")
+    return (lowest.value, highest.value), scene.universe.named("A7.6")
+
+
+def _restitution_range(value):
+    """A bend of A7.6: (lowest, highest), plain numbers, holding ours, 0 to 1."""
+    lowest, highest = value
+    for end in (lowest, highest):
+        if end.dimension != DIMENSIONLESS:
+            raise ValueError(f"a restitution is a plain number, not {end}")
+    checked_range((lowest.value, highest.value))  # A7.6: the lowest at least -1
+    if lowest.upper > 0.0 or highest.lower < 1.0 or highest.upper > HIGHEST:
+        raise ValueError(f"the range runs from -1 to 0 up to 1 to {HIGHEST:g}, not {lowest} to "
+                         f"{highest}")  # fmt: skip
+    return (lowest, highest)
+
+
+def _restitution_rule(value):
+    """This universe's rule for e, in words."""
+    lowest, highest = value
+    found = f"e lies within {lowest.value:g} and {highest.value:g}"
+    if highest.value > 1.0:
+        found += "; above 1 a contact gives the pair more kinetic energy than it met with"
+    if lowest.value < 0.0:
+        found += "; below 0 the points still close after it"
+    return found
+
+
+def _restitution_withholds(scene, value):
+    """Energy, where a pair can meet with e above 1 or below 0 (A7.6 bent)."""
+    if scene.collision_kind != "contact":
+        return {}
+    state = scene.contact_state()
+    candidates = [o for o in scene.objects() if takes_part(o)]
+    for a, b in itertools.combinations(candidates, 2):
+        e = state.restitution_of(a.id, b.id)
+        if a.static and b.static:
+            continue
+        if e.upper > 1.0:
+            return {"energy": f"{a.name} and {b.name} meet with e = {e.value:g}, above 1: each "
+                              "contact gives them kinetic energy from nowhere"}  # fmt: skip
+        if e.lower < 0.0:
+            return {"energy": f"{a.name} and {b.name} meet with e = {e.value:g}, below 0: the "
+                              "points still close after each contact, and it repeats until "
+                              "they close no more"}  # fmt: skip
+    return {}
+
+
+def _restitution_admits(scene, value):
+    """The scene's restitution and each pair's lie within the new range (A7.6)."""
+    lowest, highest = value
+    for e in scene.contact_state().all():
+        if e.lower < lowest.value or e.upper > highest.value:  # A7.6
+            raise ValueError(
+                f"the scene holds a restitution of {e.value:g}, outside {lowest.value:g} to "
+                f"{highest.value:g}: set it within first (A7.6)"
+            )
+
+
+universe.register_bend(
+    "A7.6",
+    "Restitution's range",
+    tier=7,
+    ours="e lies within 0, the points staying together, and 1, elastic",
+    parameter="the range e may take",
+    kind="range",
+    ours_value=(decimal("0", DIMENSIONLESS), decimal("1", DIMENSIONLESS)),
+    allowed="a lowest within -1 and 0 and a highest within 1 and 10",
+    meaning="Above 1 a contact gives back more speed than it met, and a ball bounces higher "
+    "each time, with energy from nowhere. Below 0 the points go on closing after the contact, "
+    "and it repeats at every step until they close no more.",
+    checked=_restitution_range,
+    rule=_restitution_rule,
+    withholds=_restitution_withholds,
+    admits=_restitution_admits,
+)
