@@ -148,6 +148,7 @@ Every choice is a Scene call and a sandbox control:
 | Walls change v_x and floors v_y, energy kept at e = 1 | a wacky scene: a closed box | `SUPERBALL_IN_A_BOX` |
 | With no friction a struck domino skates and does not topple | a wacky scene: the world without friction | `DOMINOES_ON_ICE` |
 | The heights of a bounce are the pull's to time and restitution's to set | a wacky scene: the Moon | `BALL_BOUNCES_ON_THE_MOON` |
+| A block set at rest on a 30° slope slides away at g sin 30°, measured as Tier 8's second trigger | Tier 8's plan, prerequisite P1 | `BLOCK_ON_A_FRICTIONLESS_SLOPE` |
 | A push at one corner moves the far corner in the same step | the rigid body (A7.21) | `tests/test_simulation_contacts.py` |
 
 ## Assumptions
@@ -197,6 +198,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | Superball, 0.1 kg, in a closed box on the Earth, e = 1, dt = 0.5 ms | nine contacts in 2 s; mechanical energy 2.09583 ± 0.2 J against 2.09101 J | kept |
 | Four dominoes, 0.1 kg, on ice, e = 1 between them and 0 on the ice | strikes at 0.05, 0.1, 0.15 s; Domino 4 at 1 m/s; every angle −4.2 × 10⁻⁵ rad; refused at 2.158 s when run on | each skates upright |
 | The e = 0.5 ball on the Moon, dt = 0.5 ms | tops at 1.665, 2.498, 2.916 s, lowest point 0.2502, 0.0626, 0.0156 m up | the Earth's heights, times × 2.4589 |
+| Block, 1 kg, 0.2 m × 0.1 m, at rest on a slope tilted 30° on the Earth, e = 0, dt = 1 ms | two points of 0.00425228 N s each a step; at 0.2 s, 0.982022 m/s down the slope, ranges ±3.6 and ±2.1 m/s; refused at 0.337 s, A7.19 | g sin 30° = 4.91011 m/s², 0.982022 m/s at 0.2 s |
 
 ### Measured data
 
@@ -221,6 +223,8 @@ The coefficient of restitution was first measured by Newton, with balls hung as 
 ## The trigger to leave
 
 `tests/test_tier7_stacking.py` asks Tier 7 for what it cannot do. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another on a floor on the Earth with e = 0, and should rest there for good. Tier 7 solves each step's contacts afresh, one point after another for ten passes, with no memory of the step before ([Three stacked boxes drift](preset:THREE_BOX_STACK)). Measured at 1 ms steps, in 200 steps the top box sinks 0.506 mm and tilts 1.207 mrad, every box turning from the first step, since the first point of each pair is solved before the second; and each step's contact, declared as a new impact found a step late, widens the ranges until at step 232 they can no longer place Box 2's outline and the step refuses (A7.19). The test asks for warm starting, the impulses of the step before kept and applied first, and for the top box to rest within a hundredth of a millimetre for a second; it fails with Tier 7's vocabulary, a scene having no warm starting to turn on, and is marked as an expected failure, strictly. Contact persistence, warm starting and friction are Tier 8's.
+
+A second trigger, `tests/test_tier7_block_on_a_slope.py`, added when Tier 8's plan was written (a re-opening of these notes): a 1 kg block set at rest on a slope tilted 30° slides away at g sin 30° = 4.91011 m/s², read from the run ([A block slides off a frictionless slope](preset:BLOCK_ON_A_FRICTIONLESS_SLOPE)), since a contact that only pushes along its normal meets nothing along the slope (A7.5). Mild steel on mild steel, 0.74 at rest, would hold it. The test asks for surfaces and their friction, Tier 8's vocabulary, and is a strict expected failure.
 
 ## Concepts and code
 
