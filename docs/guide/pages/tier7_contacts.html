@@ -53,6 +53,8 @@
   <h2><span class="sec">§2</span>The separating axis test</h2>
   <p>Two convex shapes that do not overlap have a line between them: the line at right angles to the segment joining their nearest points, through its middle. For two convex polygons such a line can always be taken along one of their faces, so it is enough to try each face's outward normal <var>n</var> as an axis. Through a corner <var>v</var> of that face, the other polygon's corners <var>w</var> lie at signed distances <var>n</var> · (<var>w</var> − <var>v</var>); the least is the separation along that axis <a class="aid" href="correctness.html#assumption-A7.3">A7.3</a>:</p>
   <p class="formula"><var>s</var>(<var>n</var>) = min<sub><var>w</var></sub> <var>n</var> · (<var>w</var> − <var>v</var>),&emsp;&emsp;apart if some <var>s</var>(<var>n</var>) &gt; 0</p>
+  <div class="chart" style="max-width: 44rem">{{svg:separating_axes}}</div>
+  <p class="note">The same box 5 cm above the floor. On the floor's normal (0, 1) its shadow, from its lowest corner to its highest, and the floor's, up to y = 0, leave a gap of 50 mm: a line runs between the two shapes, and they are apart. One axis with a gap is enough; the test tries every face's normal until it finds one, and when none has a gap, the shapes touch.</p>
   {{code:engine/tier7_collision/narrow.py:separations}}
   <p>The box of the lede, its corner 0.149 mm into a floor 4 m wide whose top lies at y = 0, the moment the run finds it:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -82,6 +84,8 @@
   <p class="formula"><var>K</var> = 1/<var>m</var><sub>a</sub> + 1/<var>m</var><sub>b</sub> + (<var>r</var><sub>a</sub> × <var>n</var>)² / <var>I</var><sub>a</sub> + (<var>r</var><sub>b</sub> × <var>n</var>)² / <var>I</var><sub>b</sub>,&emsp;&emsp;<var>j</var> = −(1 + <var>e</var>) <var>u</var> / <var>K</var></p>
   {{code:engine/tier7_collision/impulse.py:inverse_effective_mass}}
   {{code:engine/tier7_collision/impulse.py:impulse}}
+  <div class="chart" style="max-width: 40rem">{{svg:corner_impulse}}</div>
+  <p class="note">The push acts up through the corner. Its line passes 0.1232 m to the left of the centre: that distance, <var>r</var> × <var>n</var>, is the lever arm, and the push turns the box clockwise by <var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>. A push whose line passed through the centre would turn nothing.</p>
   <p>The floor is static, 1/<var>m</var> = 1/<var>I</var> = 0, and drops out of <var>K</var> <a class="aid" href="correctness.html#assumption-A7.8">A7.8</a>. The box's corner lies at <var>r</var> = (−0.123205, −0.186603) m and <var>n</var> = (0, 1), so <var>r</var> × <var>n</var> = −0.123205 m:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> lever = decimal("-0.123205", METRE)
