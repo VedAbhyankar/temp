@@ -159,3 +159,373 @@ figure need care:
   the engine)".
 
 A figure with no uncertainty is a definition and enters through `decimal()`: c = 299 792 458 m/s, e and k exactly.
+
+## The physics, and why each law must be so
+
+**Two principles.**
+
+- *Relativity.* Galileo's sailor below decks (*Dialogue*, 1632; GALILEOS_SHIP, the thread's Tier 2 retrofit) finds no
+  experiment that tells the ship's steady speed. The principle: the laws take one form in every frame moving steadily
+  with respect to an inertial one. Tier 2 holds it for mechanics with Galileo's transformation x′ = x − vt, t′ = t
+  (A1.13, A2.10).
+- *The speed of light is a law.* Maxwell's equations give waves at c = 1/√(μ₀ ε₀) with no frame named, and 11c's grid
+  carries a pulse at that speed from μ₀ and ε₀ alone. If the laws hold in every frame, c holds in every frame, whatever
+  the source's motion: γ-rays from pions moving at 0.99975 c travel at c (D13.12).
+- *Einstein's entry* (1905, its first paragraph): a magnet moved past a conductor and a conductor moved past a magnet
+  drive the same current, and Maxwell–Lorentz theory explains the first by an electric field and the second by a
+  magnetic force. What is measured depends on the relative motion alone. 11b's induction presets show the two
+  currents equal.
+
+Galileo's transformation keeps the first principle for mechanics and breaks the second: the trigger. Einstein kept
+both and changed the transformation.
+
+**Three experiments fix the transformation (Robertson, 1949; Mansouri and Sexl, 1977).** Let S be a frame in which
+light runs at c in every direction, and S′ an apparatus moving through it at v along x. Take the transformation linear
+(a steady motion stays steady) and symmetric about the x axis, with three unknown functions of v: lengths along the
+motion scaled by 1/b(v) as S sees them, lengths across it by 1/d(v), and a clock at rest in S′ advancing α(v) seconds
+for each second of S. Galileo's transformation has α = b = d = 1.
+
+- *Michelson–Morley* compares light's round trips along and across the motion over arms of equal length L′ in S′. In
+  S the arms measure L′/b and L′/d, and the round trips take 2(L′/b)γ²/c and 2(L′/d)γ/c. Equal times in every
+  orientation require b = γ d.
+- *Kennedy–Thorndike* compares round trips over unequal arms, L₁ along and L₂ across, while the Earth's velocity
+  changes through the year. The source's phase advances ν₀ α cycles per second of S, so with b = γ d the count of
+  fringes is N = ν₀ α (2γ/(c d))(L₁ − L₂). A count fixed while v changes requires α γ/d = 1.
+- *Ives–Stilwell* measures α itself: the light of moving atoms, seen forward and backward, has its centre of gravity
+  moved to the red by the factor 1/α. They found 1/α = γ within their plates' accuracy (D13.4, figures to read).
+
+Together: α = 1/γ (time dilation), d = 1, b = γ (contraction along the motion). What remains, the term in x of t′,
+depends on how S′'s clocks are set; Einstein's convention (light's one-way speed taken as c each way) fixes it, and the
+transformation is Lorentz's. Contraction alone (b = γ, α = d = 1) passes Michelson–Morley and fails the other two.
+THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION runs the three experiments under Galileo's transformation, contraction alone
+and Lorentz's, side by side.
+
+**The same transformation from the two principles.** Homogeneity makes it linear; isotropy and the principle make the
+inverse the same with v → −v; a flash from the common origin is a sphere of radius ct in S and ct′ in S′. These give,
+for a frame moving at velocity v with γ = 1/√(1 − v²/c²),
+
+    c t′ = γ (c t − (v · x)/c),    x′ = x + (γ²/((γ + 1) c²)) (v · x) v − γ t v,
+
+written as vector operations with no division by |v| (the coefficient (γ − 1)/|v|² equals γ²/((γ + 1) c²)). It keeps
+the interval s² = −(c Δt)² + |Δx|² between any two events, as a rotation keeps a length (Einstein 1905, §3; Susskind,
+*Special Relativity and Classical Field Theory*, Lecture 1).
+
+**The light clock.** Two mirrors 1 m apart with light between them tick every 2 m/c = 6.67128 ns. Carried across its
+length at v, the light runs a diagonal: (c t/2)² = (1 m)² + (v t/2)², so t = γ (2 m/c). At 0.6 c, γ = 1.25 and a tick
+takes 8.33910 ns (LIGHT_CLOCK). Every clock that keeps time by physics (an atom, a muon's decay) must slow by the same
+factor, or two clocks in one cabin would drift apart and tell the cabin's speed, against the principle. Muons from a
+mountain top reach the sea in the numbers time dilation predicts (D13.5, D13.6), and muons in a ring live 29.33 times
+their lifetime at rest (D13.8).
+
+**Simultaneity.** A flash at the middle of a train 300 m long reaches both ends after 0.500346 μs, by the train's
+clocks. Seen from the ground with the train at 0.6 c, the train is 240 m long; the light meets the rear after
+120 m/(1.6 c) = 0.250173 μs and the front after 120 m/(0.4 c) = 1.000692 μs. Events at one time in one frame are at
+different times in another, Δt′ = γ v Δx/c², 0.750519 μs here (SIMULTANEITY_ON_A_TRAIN). The spec's A4, one universal
+time (A0.1, A0.22), is the limit v Δx/c² → 0.
+
+**The interval and causality.** The interval's sign sorts every pair of events: timelike (s² < 0, so a body can travel
+from one to the other), lightlike (s² = 0) or spacelike (s² > 0). A boost keeps the order of a timelike pair and can
+reverse a spacelike pair's. A signal faster than light joins a spacelike pair, so in some frame it arrives before it
+leaves: a signal at 2 c across 1 light-second arrives 0.5 s before it was sent, seen from a frame at 0.8 c
+(Δt′ = γ(Δt − v Δx/c²) = (5/3)(0.5 s − 0.8 s); Tolman, 1917; EFFECT_BEFORE_CAUSE). Causes precede their effects in
+every frame only if no signal and no force travels faster than light. The next section rests on that.
+
+**Length contraction, and the pole in the barn.** A rod's length is the distance between its ends at one moment of
+the frame that measures it. The two ends' events at one moment of the ground are at different moments of the rod, so
+the lengths differ: L = L₀/γ. A 20 m pole carried at 0.866025 c (γ = 2) into a 10 m barn: in the barn's frame the pole
+is 10 m long and both doors can shut on it at one moment; in the pole's frame the barn is 5 m long, and the two
+shuttings, simultaneous for the barn and 10 m apart, happen 57.7750 ns apart, the far door's first (BARN_AND_POLE;
+Taylor and Wheeler). If the far door stays shut, the pole's front stops, and its back learns of it no sooner than light
+could tell it: the pole is crushed, since no rigid pole exists.
+
+**Velocities compose, and rapidities add.** Two boosts along one line compose into one: w = (u + v)/(1 + u v/c²). With
+the rapidity φ = atanh(v/c), boosts along a line add their rapidities as rotations add their angles. 0.5 c on 0.5 c is
+tanh(2 × 0.549306) c = 0.8 c (BALL_THROWN_FROM_A_FAST_TRAIN), and ten boosts of 0.5 c, each from the last frame, give
+tanh(5.49306) c = 0.999966 c, where Galileo's sum says 5 c (TEN_HALF_LIGHT_BOOSTS). Fizeau's water: light runs at c/n
+in water at rest, and in water moving at v the composition gives (c/n + v)/(1 + v/(nc)) = c/n + v (1 − 1/n²) less a
+term of order v²/(nc). The factor 1 − 1/n² = 0.43722 at n = 1.333 is Fresnel's "drag coefficient", which Fresnel drew
+from an ether partly carried along and relativity draws from composition alone (Laue, 1907). Its fringe shift is
+0.2069, against Fizeau's 0.23 and Michelson and Morley's measured coefficient 0.434 ± 0.02 (D13.11;
+FIZEAUS_MOVING_WATER).
+
+**Proper time, and the twins.** A clock carried along a world line counts τ = ∫ √(1 − v²/c²) dt. Between two events
+the unaccelerated world line has the longest proper time: the interval's triangle inequality runs backwards. A twin who
+flies to a star 4 light-years away at 0.8 c and back ages 6 years while 10 pass at home (TWIN_PARADOX; Langevin, 1911).
+The data: Hafele and Keating's clocks (D13.7), and the CERN ring's muons (D13.8), which circle with a proper
+acceleration near 10¹⁸ g (1.1 × 10¹⁸ g for a ring of 7 m radius, the radius unverified) and still decay on the schedule
+their speed alone sets. Proper time depends on the speed along the world line, and acceleration adds nothing to it
+(the clock hypothesis, which the ring tests).
+
+**Why p = γ m v (Lewis and Tolman, 1909).** Two equal balls in a glancing collision, seen from a frame that moves with
+one of them: each ball's transverse velocity is the same in its own frame, but the other's clock runs slow, so its
+transverse velocity is smaller by γ. With m v the transverse momenta fail to balance; with γ m v they balance in every
+frame. The action gives the same: a free particle's action is −m c² times its proper time, so
+L = −m c² √(1 − v²/c²) − U and p = ∂L/∂v = γ m v (Susskind, Lecture 3). Tier 10's `LagrangianSystem`, given this
+kinetic term, derives the equations of motion by its own dual numbers; a test sets them beside 13b's
+a = (1/(γ m))(F − ((F · v)/c²) v) (commit 14).
+
+**Why E = γ m c².** The 4-momentum p^μ = m dx^μ/dτ = (γ m c, γ m v) has a time component, and c times it is the energy.
+Its Minkowski square is the same in every frame: E² − (pc)² = (m c²)². The work–energy theorem holds as it stands,
+dE/dt = F · v. At rest E = m c²; the excess, (γ − 1) m c², is the kinetic energy, ½ m v² when v ≪ c within the bound
+below. Bertozzi's electrons (D13.1) show the speed levelling at c while the energy grows from 0.5 to 15 MeV.
+
+**Mass and energy are one (spec A9 relaxed).** Einstein's second paper of 1905: a body at rest sends out two equal
+flashes of total energy L in opposite directions and stays at rest. Seen from a frame moving at v, the flashes carry
+γ L between them (one Doppler-shifted up, one down), and the body, its speed unchanged, has lost kinetic energy
+(γ − 1) L: its mass fell by L/c² (EINSTEINS_TWO_FLASHES). Two 1 kg balls meeting head-on at 0.6 c and sticking make one
+ball at rest of mass 2 × 1.25 kg = 2.5 kg: their kinetic energy became rest energy (HEAVIER_WHEN_STUCK). A box of hot
+gas weighs Σ E/c² in its rest frame, its heat included. Rest mass is the same in every frame, and it does not add: a
+composite's M = √((Σ E)² − |Σ p|² c²)/c² is at least Σ m.
+
+**Nothing reaches c.** A constant force F from rest gives p = F t exactly, since dp/dt = F; so
+v = a₀ t/√(1 + (a₀ t/c)²) with a₀ = F/m climbs toward c without reaching it, while E = m c² √(1 + (a₀ t/c)²) grows
+without bound. A rocket at 9.82022 m/s² by its own accelerometer for a year of the Earth's time reaches 0.718733 c
+(Newton: 1.03372 c), 0.423960 light-years out, with 0.875495 years gone on board (ONE_G_FOR_A_YEAR). With a starting
+velocity across the force the path is a catenary: the momentum across the force stays fixed, so the velocity across
+it, p⊥ c²/E, falls as the energy grows. An electron entering a field of 1 MV/m at 0.9 c across it slows sideways to
+0.5 c by the time it has gained 0.937850 MeV, though no force acts sideways (CATENARY_IN_A_CAPACITOR).
+
+**Magnetism is electricity seen from a moving frame (Purcell).** A charge q moving at v beside a neutral wire that
+carries a current I feels the magnetic force q v μ₀ I/(2π r) in the lab. In its own frame it is at rest and feels no
+magnetic force; there the wire's ions and electrons move at different speeds, contract by different factors, and the
+wire carries a line charge γ v I/c², whose electric force is γ times the lab's; a transverse force seen from the
+frame where its body rests is γ times larger, and the two accounts agree. For 10 A at 1 cm and an electron at
+10⁶ m/s, B = 2.0 × 10⁻⁴ T and the force is 3.2044 × 10⁻¹⁷ N in both (MAGNETISM_FROM_A_MOVING_FRAME). E and B are one
+field F^μν, and a boost mixes them: E′∥ = E∥, B′∥ = B∥, E′⊥ = γ (E + v × B)⊥, B′⊥ = γ (B − v × E/c²)⊥; E · B and
+E² − c² B² are the same in every frame. Where E ⊥ B and |E| < c|B|, the frame moving at E × B/B² has no electric field:
+the drift 11a found "whatever the charge or the mass" is that frame's velocity. The field of a charge passing at 0.9 c
+is squashed into a disc: across its motion γ = 2.29416 times Coulomb's at the same distance, along it 1 − β² = 0.19
+times, a ratio γ³ = 12.0745 (HEAVISIDES_SQUASHED_FIELD, from 11c's retarded field).
+
+**Maxwell–Jüttner.** In equilibrium a state's probability is e^(−E/kT) with E = γ m c²; over the plane of momenta that
+is Jüttner's distribution (1911), and it puts no particle at c. Maxwell–Boltzmann is its limit kT ≪ m c², where
+E − m c² → p²/2m. In two dimensions every moment has an elementary closed form, since p dp = E dE/c²: the fraction above
+an energy E₁ is ((E₁ + kT)/(m c² + kT)) e^(−(E₁ − m c²)/kT); the mean kinetic energy is kT (m c² + 2kT)/(m c² + kT);
+and ⟨p · v⟩ = 2kT exactly. Tier 12's thermometer, kT = ⟨½ m v · v⟩ in two dimensions, is the limit of that last law,
+and the relativistic thermometer is kT = ⟨p · v⟩/2 (Cubero and colleagues compare such thermometers, D13.17). At
+10⁹ K: 0.0979% of the electrons above 0.9 c, none above c, a mean kinetic energy of 1.14430 kT.
+
+**What breaks without each law.**
+
+- Galileo's transformation kept: Maxwell's equations hold in one frame alone, light's speed tells the lab's motion, and
+  Michelson's fringes move 0.40 (the trigger; MICHELSON_MORLEY's "what if").
+- m v kept as momentum: a collision that keeps it in the lab breaks it in a frame at 0.6 c (MOMENTUM_IN_TWO_FRAMES).
+- A signal faster than light: an effect before its cause, in some frame (EFFECT_BEFORE_CAUSE).
+- Action at a distance kept: the third law holds in one frame and momentum jumps in another
+  (ACTION_AT_A_DISTANCE_SEEN_FROM_A_TRAIN).
+- Light at 10 m/s: a cyclist at 5 m/s is 13.4% shorter, a thrown ball's path bends into a catenary, a runner's watch
+  lags (MR_TOMPKINS_TOWN; Gamow, 1940).
+- Newton's gravity sent at c with nothing else changed: orbits spiral outward (RETARDED_NEWTON_ORBIT).
+
+## Finite propagation: no signal and no force faster than light
+
+The owner's thread from 11c, carried through every force the engine has. Relativity forbids a signal faster than light
+(causality, above), and a force that acts at once across a distance is a signal at infinite speed. Three consequences
+follow.
+
+**No rigid body.** A rigid body passes a push across itself at once: Tier 4's discs (A4.5, A4.9) and Tier 7's polygons
+(A7.5 to A7.10) change their whole velocity in the step of the impulse. Born (1909) called a body rigid in relativity
+when each element keeps its proper distance to its neighbours. Herglotz and Noether (1910) showed that such a body has
+the freedom of one point's world line and, a uniform rotation aside, no more. Ehrenfest (1909) showed that a disc at
+rest cannot be set spinning that way, since its rim would contract while its radius could not. A push crosses a body at
+its speed of sound, √(E/ρ) for a thin rod: about 5.05 km/s for steel (E = 200 GPa, ρ = 7850 kg/m³, typical figures,
+chosen: no handbook traced). A 1 km steel rod pushed at one end moves its far end 0.198 s later; light would cross it
+in 3.336 μs; Tier 7's rigid rod moves it in the same step (PUSHED_ROD, built from Tier 9's chain of masses).
+Relativity asks E/ρ < c² of every material, and steel meets it with nine orders of magnitude to spare.
+
+**Bell's spaceships (Dewan and Beran, 1959; Bell, 1976).** Two rockets start together and follow the same program of
+acceleration in the launch frame, a thread tied between them. In the launch frame their distance stays L, and the
+thread, moving, must contract to L/γ to stay unstrained: it stretches by γ − 1 of its length and breaks. With a thread
+that breaks at 1% strain (chosen) and rockets at 9.82022 m/s² by their own accelerometers, it breaks at β = 0.140371,
+after 50.09 days (BELLS_SPACESHIPS). In the rockets' frame the front rocket's clock is ahead, and it has pulled away.
+
+**The third law needs a simultaneity, and relativity gives none.** Newton's third law for two separated bodies says
+the forces are equal and opposite at one moment, and a moment of one frame is a slanted slice of another's. Two 1 kg
+bodies 1 light-second apart exchange an equal and opposite push of 1 N s at one moment of the lab (Tier 2's push pair,
+A2.15). Seen from a frame at 0.6 c, the far body's push comes 0.75 s before the near body's, and for those 0.75 s the
+total momentum differs from its value before and after by 1.25 N s (ACTION_AT_A_DISTANCE_SEEN_FROM_A_TRAIN). The law
+that survives is local: energy and momentum are kept because they flow continuously through space, ∂_μ T^μν = 0, and a
+force between separated bodies is carried by something between them: a field with momentum density ε₀ E × B (11c),
+the stress in a rod moving at the speed of sound. At a contact, action and reaction act at one event, and there the
+third law holds in every frame.
+
+**What 13b changes for each force the engine has.**
+
+| Force | Where | How it acts now | What relativity says | In a relativistic scene |
+|---|---|---|---|---|
+| A given acceleration (Tiers 0, 1) | `Particle1D`, `Particle` without a mass | the acceleration is given; the speed is unbounded | a coordinate acceleration held long enough passes c | read as the body's proper acceleration, so its path is hyperbolic motion (A13.27, question Q4); a speed range reaching c is refused (A13.4) |
+| A named force on one body (Tier 2) | `Particle.apply_force` | F = m a | F = dp/dt | the relativistic pusher on u = γ v (A13.7) |
+| A push between two bodies (Tier 2, A2.15) | the Scene's pairs | equal and opposite at one moment, at two places | equal and opposite at one moment of one frame alone | flagged as action at a distance (A13.15) |
+| The uniform field, a planet's pull, gravitation (Tiers 2, 5) | `gravity`, `integrators.World` | at once (A5.1) | gravity travels at c (D13.15); naive retardation fails (D13.16); its theory is general relativity, outside the spec | kept as it is and flagged (A13.16), its error estimated at order β² + G M/(r c²) |
+| Collisions of discs (Tier 4) | `tier4_momentum/collisions.py` | at once, along the line of centres, both velocities changed at one moment at centres r₁ + r₂ apart | the 4-momentum is kept; the two changes are simultaneous in the lab frame alone | collisions keep the 4-momentum (A13.9); the lab frame's privilege over the distance r₁ + r₂ is declared |
+| Contacts of rigid bodies (Tiers 6, 7) | `tier7_collision/solver.py` | a push crosses the body at once | no rigid body; the push crosses at the speed of sound | admitted as the limit of an elastic body, with declared bounds (A13.14); a rim reaching c is refused |
+| Friction (Tier 8) | `tier8_constraints/contact.py` | at the contact point | local, so unchanged; its heat is rest energy | the heat books into the bodies' rest masses (A13.8) |
+| Joints (Tier 8) | `tier8_constraints/joints.py` | a rigid length kept at once across the joint | as a rigid body | flagged as action at a distance (A13.15) |
+| Springs (Tier 9) | the spring force | a massless spring pushes both ends at once | a spring is a body, its signal crossing at its sound speed | flagged as action at a distance; Tier 9's chain of masses carries the signal at a√(k/m) |
+| Coulomb's and Biot–Savart's fields (11a, 11b) | `tier11a_charge` | at once (A5.1 until 11c) | the retarded field of Liénard and Wiechert, exact | kept as 11c's limits, with 11c's bound |
+| Retarded fields and the Yee grid (11c) | `tier11c_fields_that_move` | at c, Lorentz-covariant already | the charges' motion changes | charges pushed by the relativistic Boris pusher (A13.7) |
+| Collisions in the hard-disc gas (Tier 12) | Tier 12's event queue | as Tier 4 | as Tier 4 | as Tier 4; the lab frame's privilege over one diameter σ is declared |
+
+## The mathematics
+
+**4-vectors on Tier 1's `Vector`.** An event is (ct, x) with every component in metres, so A1.4 (one dimension per
+vector) holds; a 4-momentum (E/c, p) is in kg m/s; a 4-velocity (γ c, γ v) in m/s. Spacetime has one axis more than
+the scene: two on Tier 0's line, three in a flat scene, four in a solid one (A1.14). Addition, subtraction and scaling
+are Tier 1's: this is the spec's "generalizing Vector". The Minkowski product with signature (−, +, +, +),
+a · b = −a₀ b₀ + Σ aᵢ bᵢ, takes the dot product's place, and a separation's square, its interval, can be negative,
+zero or positive.
+
+Two code-level facts decide where the product lives (question Q2):
+
+- `Metric` in `engine/tier1_vectors/metric.py` holds norms. Its `length` returns a size at least zero and its
+  `direction` divides by that size, and Tier 5's force formulation calls `metric.direction`. The Minkowski square of a
+  lightlike separation is zero for two distinct events, and that of a timelike one is negative: no `Metric` can hold
+  it, and a scene that chose it as its metric of space would divide by zero in its first force. The overview's
+  re-opening "`MINKOWSKI` joins `metric.py`" is therefore changed, as CLAUDE.md's rule 8 asks: the product lives in
+  13b's `spacetime.py`, and Tier 1's re-opening is A1.3's wording and `metric.py`'s docstring (lengths in space are the
+  metric's; spacetime's interval is 13b's). The architecture test agrees: `minkowski` is a Tier 13 word, and a Tier 1
+  file holding it would need a recorded exception.
+- A plain `Vector` of four axes has `magnitude()` and `dot()`, the Euclidean ones, and a 4-vector given to them
+  returns a number that changes from frame to frame. A13.2 refuses them on the line of the check: `FourVector(Vector)`
+  overrides both to raise. Tier 1's operations build their results as `Vector(...)`, so a `FourVector` would leave an
+  addition as a plain `Vector`. The re-opening `tier1: a vector's operations keep its kind` builds them as
+  `type(self)(...)`, one line in each method that returns a vector.
+
+A separation's kind is decided on the range of s²: surely below zero, timelike; surely above, spacelike; a range
+holding zero is lightlike where the scene states it (a flash's own path) and undecided otherwise, and flagged (A13.3,
+A0.11).
+
+**Functions with proven ranges.** sinh, cosh, tanh, asinh and atanh, from Tier 9's `exp` and `log` (A9.5). Near zero,
+where e^x − e^(−x) loses digits, each is summed as its series with a proven remainder: sinh x = Σ x^(2k+1)/(2k+1)!,
+whose tail after the term in x^(2n−1) is at most (|x|^(2n+1)/(2n+1)!)/(1 − x²/((2n+2)(2n+3))) for |x| < 1; and
+atanh x = Σ x^(2k+1)/(2k+1), the series Tier 9's `log` already sums, whose tail is at most |x|^(2n+1)/((2n+1)(1 − x²)).
+Away from zero, sinh x = (e^x − e^(−x))/2 and atanh x = ½ log((1 + x)/(1 − x)), with Tier 9's ranges carried;
+asinh x = log(x + √(x² + 1)) for x ≥ 0, and odd (A13.5).
+
+**γ without cancellation.** At 10 m/s, β² = 1.1 × 10⁻¹⁵, and γ − 1 computed as 1/√(1 − β²) − 1 keeps about one
+significant digit. At 0.9994 c, 1 − β² = 0.00119964 loses three of β's digits. The state of a body is therefore its
+place and its proper velocity u = γ v (A13.6), from which
+
+    γ = √(1 + u · u/c²),    v = (1/γ) u,    γ − 1 = (u · u/c²)/(γ + 1),
+
+with no subtraction of nearly equal numbers at any speed. A speed given as v is turned into u once, with γ from
+1/√((1 − β)(1 + β)) and β's range checked surely below 1 (A13.4).
+
+**The Lorentz boost.** For a frame at velocity v: c t′ = γ (c t − (v · x)/c), x′ = x + (γ²/((γ + 1) c²)) (v · x) v − γ t v
+(above). As a matrix on (ct, x) with β = v/c: Λ = [[γ, −γ βᵀ], [−γ β, 𝟙 + (γ²/(γ + 1)) β βᵀ]]. Along one line,
+rapidities add (`lorentz.rapidity`). Two boosts along different lines compose into a boost and a rotation (the
+Thomas–Wigner rotation): `lorentz.compose` multiplies the matrices in ranges and reads the rotation's angle from the
+product. Velocities compose by
+
+    u′ = (1/(1 − u · v/c²)) [ (1/γ_v) u − v + (γ_v/((1 + γ_v) c²)) (u · v) v ],
+
+the velocity of a body moving at u, seen from a frame moving at v.
+
+**Dynamics.** dp/dt = F with p = m u gives a = (1/(γ m))(F − ((F · v)/c²) v): along v the inertia is γ³ m, across it
+γ m. The Lorentz force is dp/dt = q (E + v × B) with v = (1/γ) u.
+
+- *The relativistic Boris pusher* (J. P. Boris, 1970; Birdsall and Langdon, *Plasma Physics via Computer Simulation*,
+  §15-4, to check): u⁻ = uⁿ + (q dt/2m) E; rotate u⁻ about B by θ = 2 atan(q |B| dt/(2 γ̄ m)), γ̄ = √(1 + |u⁻|²/c²), to
+  u⁺; uⁿ⁺¹ = u⁺ + (q dt/2m) E; x advances by (dt/γⁿ⁺¹) uⁿ⁺¹. In a uniform B with E = 0, |u| is kept to rounding and
+  the phase error per step is 2 atan(θ̃/2) − θ̃ with θ̃ = q B dt/(γ m): 11a's closed form with m replaced by γ m, so
+  proven. In crossed fields at relativistic speeds Boris's pusher gives a wrong drift where E + v × B = 0 (J.-L. Vay,
+  *Phys. Plasmas* 15, 056701 (2008)): question Q12.
+- *A force from a potential.* H = √(m² c⁴ + |p|² c²) + U(x) is separable, so the leapfrog on (x, p) is symplectic:
+  p½ = p − (dt/2) ∇U(x), x′ = x + dt v(p½), p′ = p½ − (dt/2) ∇U(x′), with v(p) = (c²/E(p)) p.
+
+**Closed forms for the calculator.**
+
+- *Steady motion:* x = x₀ + v t, τ = t/γ.
+- *A constant force, any starting momentum p₀:* p(t) = p₀ + F t exactly. With F̂ = (1/|F|) F, p∥ = p · F̂,
+  p⊥ = p₀ − (p₀ · F̂) F̂ (fixed) and E⊥ = √(m² c⁴ + |p⊥|² c²):
+  - along F, x∥(t) − x∥(0) = (E(t) − E(0))/|F|;
+  - across it, x⊥(t) − x⊥(0) = (c/|F|)(φ(t) − φ(0)) p⊥, with φ = asinh(c p∥/E⊥);
+  - proper time, τ = (m c/|F|)(φ(t) − φ(0)).
+
+  From rest this is hyperbolic motion, x = (c²/a₀)(√(1 + (a₀ t/c)²) − 1), τ = (c/a₀) asinh(a₀ t/c). With p⊥ ≠ 0 the
+  path is a catenary: E = E⊥ cosh φ, so x∥ − x∥(0) = (E⊥/|F|)(cosh(|F| x⊥/(|p⊥| c) + φ(0)) − cosh φ(0)), measuring x⊥
+  from its start along p⊥.
+- *A uniform B, with E = 0:* the speed is kept, and the path is a helix whose circle has radius |p⊥|/(|q| B) and angular
+  frequency ω = q B/(γ m), 11a's cyclotron with m replaced by γ m; τ = t/γ.
+- *Crossed uniform fields, E ⊥ B:* where |E| < c|B|, the frame at w = E × B/B² has E′ = 0 and B′ = (1/γ_w) B, and there
+  the motion is the uniform-B helix; where |E| > c|B|, the frame at c² E × B/|E|² has no magnetic field, and there the
+  force is constant. Each closed form is the frame's motion boosted back.
+
+**Collisions.** Both kinds keep P = Σ p and E = Σ E exactly (A13.9).
+
+- *Sticking:* the composite has M = √(E² − |P|² c²)/c² and velocity (c²/E) P (A13.8).
+- *Elastic, two bodies:* in the centre-of-momentum frame, at velocity (c²/E) P, each momentum keeps its size and turns;
+  for discs, the components along the line of centres are reversed (Tier 4's rule, A4.5); then boost back. Tier 4's
+  elastic formula is its limit.
+- *Restitution between 0 and 1* needs a rule for sharing the heat between the two rest masses: refused for now (A13.26,
+  question Q5).
+
+**Maxwell–Jüttner in two dimensions.** f(p) d²p = (1/Z) e^(−E(p)/kT) d²p with
+Z = (2π/c²) kT (m c² + kT) e^(−m c²/kT); the fraction above E₁, the mean kinetic energy and ⟨p · v⟩ as above. Starting
+states are drawn in the simulation layer from a seeded `random.Random` (A0.4): the energy by inverting the tail with
+Tier 9's `log`, by bisection on the monotone tail; the direction uniform.
+
+**The Newtonian bounds**, proven, the overview's §7.1 with remainders. With β = v/c, γ = Σ c_n β^(2n),
+c_n = binom(2n, n)/4ⁿ: c₀ = 1, c₁ = 1/2, c₂ = 3/8, c₃ = 5/16, every c_n positive and falling.
+
+- *Kinetic energy:* (γ − 1) m c² − ½ m v² = m c² Σ_(n≥2) c_n β^(2n), so
+  (3/8) m v⁴/c² ≤ (γ − 1) m c² − ½ m v² ≤ (3/8) m v⁴/c² + (5/16) m c² β⁶/(1 − β²). At 0.1 c the error is
+  3.78153 × 10⁻⁵ m c², between the bounds 3.75000 × 10⁻⁵ and 3.78157 × 10⁻⁵; at 30 km/s it is 7.51 × 10⁻⁹ of ½ m v².
+- *Momentum:* ½ m v β² ≤ γ m v − m v ≤ ½ m v β²/(1 − β²).
+- *Time:* β²/2 ≤ 1 − 1/γ ≤ β²/(2 − β²): a body's own clock lags the scene's by at most that fraction of the time (the
+  limit that A0.1, one clock for everything, is).
+- *Acceleration:* Newton's F/m and the true a differ by (1/m)(1 − γ⁻³) F∥ + (1/m)(1 − γ⁻¹) F⊥, of size at most
+  (1 − γ⁻³)|F|/m ≤ (3/2) β² |F|/m, since (1 − β²)^(3/2) ≥ 1 − (3/2) β² (Bernoulli's inequality, exponent at least 1).
+- *Velocities:* for u and v along one line in one sense, w = (u + v)/(1 + u v/c²) and 0 ≤ (u + v) − w ≤ (u + v) u v/c².
+  For any directions, Lorentz's u′ and Galileo's u − v differ by at most
+  [|u| β_v² + β_u β_v (|u| + ½ |v|)]/(1 − β_u β_v): the difference's numerator is
+  (1/γ_v − 1) u + (u · v/c²)(u − v/(1 + γ_v)), with |1/γ_v − 1| ≤ β_v² and |u − v/(1 + γ_v)| ≤ |u| + ½|v|, and its
+  denominator 1 − u · v/c² is at least 1 − β_u β_v. Over 200 000 random pairs below c the difference reached 0.9995 of
+  the bound.
+
+*The bound's accumulation in a stretch.* The calculator's acceleration is F/m, constant over its stretch. The true
+(relativistic) acceleration differs from it by at most δa = (3/2) β_max² |F|/m, where β_max is the largest speed the
+body's range allows over the step. So |v_true − v_calc| ≤ Σ δa dt, and |x_true − x_calc| ≤ Σ (|Δv| dt + ½ δa dt²),
+added to the stretch's `phase.model` as A5.28 adds the pull's variation (the overview's §7). The bound is proven
+because the calculator's acceleration does not depend on the state. For bodies stepped by the World (A5.6) there is no
+stretch, and the laws' totals are widened instead, by the momentum and kinetic-energy bounds summed over the bodies.
+
+**Proper time.** Over a step a body's speed lies in a range [s_lo, s_hi], proven from the velocities at the step's ends
+and the acceleration's range over the step (v(t) ∈ v₀ + [0, dt] a). 1/γ falls as the speed rises, so
+dτ ∈ [dt/γ(s_hi), dt/γ(s_lo)]: a proven enclosure that needs no bound on any derivative. Its nominal value is the
+trapezoid, (dt/2)(1/γ₀ + 1/γ₁), of second order. The enclosure's width per step is about dt γ β Δβ with
+Δβ ≈ |a| dt/c, so over a run it shrinks in proportion to dt. Steady motion and a constant force use the closed forms.
+
+**Events in another frame.** An event's window [t₁, t₂] at place x (a range) maps to t′ = γ (t − (v · x)/c²), a range
+computed from ranges. Validation is the same in every frame: if the window and the calculator's moment share a point
+in the lab, both images hold that point's image, so an event validated in the lab is validated in every frame
+(A13.21).
+
+**A frame's moment, drawn.** A body's recorded world line is a list of events (tᵢ, xᵢ). Its event at t′ = T solves
+g(t) = γ (t − (v · x(t))/c²) − T = 0, and g rises, since dg/dt = γ (1 − (v · ẋ)/c²) > 0 while |ẋ| < c. Bisection on the
+bracket of recorded steps finds the root, with the integrator's own path between steps: the bracket 11c's retarded
+time uses (A13.23).
+
+## The Scene's step in a relativistic scene
+
+Today's step (`Scene.step`, A0.22): every body takes one step of dt on the one clock, by the World or by its own
+particle; the calculator validates each body (A0.29); the watches notice events (A0.27); collisions; scheduled changes;
+the laws; the record. In a relativistic scene:
+
+1. The clock is the coordinate time of the scene's frame, the lab, and t advances by dt as now (A13.20). A step is a
+   slice of constant t.
+2. Each body steps by its pusher: the relativistic Boris pusher where its forces are Lorentz forces in uniform fields,
+   the leapfrog on (x, p) otherwise, and a body without a mass by its proper acceleration (A13.27).
+3. Each body's proper time advances by its enclosure (A13.10), or by its closed form where the calculator has one.
+4. The calculator's stretch is the relativistic closed form (steady motion, a constant force, a helix in B, crossed
+   fields), and validation is as now (A0.29).
+5. The watches: position and velocity as now, and proper time (`watch_proper_time`); each event is recorded as (t, x)
+   with its window (A13.21).
+6. Collisions keep the 4-momentum (A13.9).
+7. The laws: the 4-momentum, the angular momentum, and the boost charge Σ (E x/c² − p t), which says the centre of
+   energy moves steadily; the flags for action at a distance (A13.15), gravitation (A13.16) and rigid bodies' declared
+   bounds (A13.14).
+8. The record: each body's (t, x, τ), for the spacetime diagram and the views in other frames.
+
+In a Newtonian scene the step is the step of Tiers 0 to 12, with `limits.newtonian_bound` added to each stretch's model
+error and the laws' ranges widened (A13.13, A13.19).
