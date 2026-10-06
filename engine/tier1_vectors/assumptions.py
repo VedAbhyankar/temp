@@ -120,10 +120,15 @@ ASSUMPTIONS = (
     Assumption(
         "A1.9",
         "Angles are plain numbers, in radians",
-        "An angle is dimensionless and in radians; degrees convert by pi/180; angles beyond "
-        "8 rad are refused.",
-        [f"{_ANGLES}.degrees", _ANGLES],
-        [f"{_MATH}test_an_angle_must_be_a_plain_number_and_not_too_large"],
+        "An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse "
+        "angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns "
+        "first, 2 pi's range counted once a turn.",
+        [f"{_ANGLES}.degrees", f"{_ANGLES}.reduced", _ANGLES],
+        [
+            f"{_MATH}test_an_angle_must_be_a_plain_number_and_not_too_large",
+            f"{_MATH}test_an_oscillators_phase_of_10_rad_is_reduced_by_whole_turns_and_its"
+            "_cosine_holds_its_exact_value",
+        ],
     ),
     Assumption(
         "A1.10",
