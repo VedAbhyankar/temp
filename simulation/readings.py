@@ -45,6 +45,10 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
+from engine.tier12_thermodynamics.statistical_assumptions import (
+    ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
+)
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -54,7 +58,11 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.statistical_assumptions import (
+    TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
+)
 from simulation import data
+from simulation import rigidity as limits
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -105,6 +113,35 @@ def stop_label(scene):
     if isinstance(stop, Watch):
         return f"when {watch_label(scene, stop)}"
     return f"at t = {stop.value:g} {stop.dimension}"
+
+
+def frame(scene):
+    """The frame the scene is read in, as plain data; None for the scene's own (A2.20).
+
+    Its rider's name, whether its forces are counted, and per body with a mass the
+    place, velocity and acceleration read there, the real net force, each of the
+    frame's forces by name, the forces counted, what they leave unexplained, and
+    whether the first two laws hold there: the unexplained acceleration holds zero.
+    """
+    chosen = scene.frame
+    if chosen is None:
+        return None
+    rows = [
+        {
+            "name": row["name"],
+            "holds": row["holds"],
+            "fictitious": {name: figure(f) for name, f in row["fictitious"].items()},
+            **{key: figure(row[key]) for key in ("x", "v", "a", "force", "counted")},
+            "unexplained": figure(row["unexplained"]),
+        }
+        for row in scene.frame_view()
+    ]
+    return {
+        "rider": scene.get_object(chosen["rider"]).name,
+        "turning": bool(chosen.get("turning")),
+        "counted": scene.fictitious_forces,
+        "bodies": rows,
+    }
 
 
 def snapshot(scene):
@@ -179,6 +216,9 @@ def snapshot(scene):
         "environment": environment(scene),
         "laws": laws(scene),
         "law_checks": scene.law_checks(),
+        "third_law": scene.third_law,  # A2.19
+        "frame": frame(scene),  # A2.20
+        "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
@@ -348,6 +388,8 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 12, TIER12_ENGINE),
+            ("engine", 12, TIER12_STATISTICAL_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -357,6 +399,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
         )
         for assumption in registry
     ]
@@ -717,7 +760,7 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not scene.acting_fields():
+    if not scene.acting_fields() and not scene.springs():  # A9.18: a spring stores energy too
         return kinetic, None, kinetic
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
@@ -809,7 +852,49 @@ def system(scene):
         if law in breaks and found.get(f"{key}_kept") is not None:
             found[f"{key}_kept"] = False
     found["breaks"] = {law: figure(moment) for law, moment in breaks.items()}
+    if scene.springs() or scene.dashpots() or scene.drags() or scene.drives():
+        found |= _ledger(scene, since, decided)
     return found
+
+
+def _ledger(scene, since, decided):
+    """A9.18: the energy account of springs, dashpots, drag and drives. The heat the dashpots,
+    drag and meetings have made and the work the drives have done, since the run began; and,
+    while the present stretch is the run's whole length, whether the mechanical energy now,
+    with that heat added and that work taken away, agrees with the energy at the start."""
+    heat, work = scene.spring_heat(), scene.drive_work()
+    found = {"heat": figure(heat), "drive_work": figure(work), "ledger_kept": None}
+    if since is None and "" in decided and "_start" in decided:  # A9.18: one stretch, one sum
+        found["ledger_kept"] = quantities_agree(decided[""] + heat - work, decided["_start"])
+    return found
+
+
+def springs(scene):
+    """A9.21: each spring now, by name: its ends, stiffness, rest length, length, stretch,
+    tension and stored energy (A9.1, A9.2), each a figure, and where its parameters come
+    from, "chosen" or the dataset row."""
+    rows = []
+    for name, record in scene.springs().items():
+        here = scene.get_object(record.first).particle.x
+        there = record.anchor
+        if record.second is not None:
+            there = scene.get_object(record.second).particle.x
+        spring, length = record.element, (there - here).magnitude()
+        rows.append(
+            {
+                "name": name,
+                "first": record.first,
+                "second": record.second,
+                "stiffness": figure(spring.stiffness),
+                "rest_length": figure(spring.rest_length),
+                "length": figure(length),
+                "stretch": figure(length - spring.rest_length),
+                "tension": figure(spring.tension(length)),
+                "energy": figure(spring.energy(length)),
+                "provenance": record.provenance,
+            }
+        )
+    return rows
 
 
 def system_history(scene, nominal=True, most=2000):
@@ -1285,4 +1370,33 @@ def evidence(scene, preset):
                 "statistical": True,
             }
         )
+    return rows
+
+
+def rigidity(scene):
+    """A9.20, A9.14: each body with a shape, by id: its material ("rigid by assumption" where
+    it has none), and with a material its bar speed, longest chord, crossing time tau, tau
+    over the step, and the band of its last contact's blow, Delta v tau (None before one)."""
+    last = {}
+    for contact in scene.contacts():
+        last.update(contact.crossings)
+    rows = {}
+    for obj in scene.objects():
+        if obj.shape is None or obj.static:
+            continue
+        material = scene.material(obj.id)
+        if material is None:
+            rows[obj.id] = {"material": None, "flag": limits.RIGID}
+            continue
+        tau = limits.crossing(obj, material)
+        blow = last.get(obj.id)
+        rows[obj.id] = {
+            "material": material,
+            "flag": None,
+            "bar_speed": figure(limits.bar_speed(material)),
+            "length": figure(limits.longest(obj.shape)),
+            "crossing": figure(tau),
+            "per_step": figure(tau / scene.step_size),
+            "band": None if not isinstance(blow, dict) else figure(blow["band"]),
+        }
     return rows

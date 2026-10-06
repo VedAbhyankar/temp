@@ -78,13 +78,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from simulation import inputs, presets, readings
+from simulation import inputs, presets, readings, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
 from viz.environment_panel import EnvironmentPanel
 from viz.energy_view import EnergyGraph
 from viz.error_view import ErrorGraph
+from viz.frame_panel import FramePanel
 from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
 from viz.paper import use_paper
@@ -104,6 +105,7 @@ from viz.plane_view import PlaneView
 from viz.solid_view import TURNED
 from viz.solid_view import VIEWS as SOLID_VIEWS
 from viz.solid_view import SolidView
+from viz.systems_view import SystemsView
 from viz.track_view import TrackView
 
 logger = logging.getLogger(__name__)
@@ -133,6 +135,7 @@ TIER_TITLES = {
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
     7: "Tier 7, collision detection and contacts",
+    12: "Tier 12, statistical mechanics and thermodynamics",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 AXES_SWITCH = (
@@ -218,6 +221,7 @@ class SandboxWindow(QMainWindow):
         self.track = TrackView()
         self.plane = PlaneView()
         self.solid = SolidView()
+        self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views = QStackedWidget()
         for view in (self.track, self.plane, self.solid):
             self.views.addWidget(view)
@@ -228,6 +232,7 @@ class SandboxWindow(QMainWindow):
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
+        self.views.addWidget(self.systems_view)
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs = GraphView()
@@ -281,6 +286,9 @@ class SandboxWindow(QMainWindow):
         self.contacts_panel = ContactsPanel()
         self.readings_tabs.addTab(self.contacts_panel, "Contacts")  # in contact mode (Tier 7)
         self.readings_tabs.setTabVisible(4, False)
+        self.frame_panel = FramePanel(self)
+        self.readings_tabs.addTab(self.frame_panel, "Frame")  # once a body has a mass (A2.20)
+        self.readings_tabs.setTabVisible(5, False)
         self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
         self.explainer = ExplainerPanel()
@@ -504,6 +512,9 @@ class SandboxWindow(QMainWindow):
             self.scene_toolbar.addWidget(widget)
             for widget in (self.collisions_choice, self.integrator_choice, self.gravitation_box)
         ]
+        self.third_law_box = QCheckBox("third law")
+        self.third_law_box.clicked.connect(self.set_third_law)
+        self.third_law_action = self.scene_toolbar.addWidget(self.third_law_box)
         self.restitution_field = QLineEdit()
         self.restitution_field.setMaximumWidth(60)
         self.restitution_field.editingFinished.connect(
@@ -1054,11 +1065,36 @@ class SandboxWindow(QMainWindow):
         """Whether the bodies with a mass pull one another; chosen before a run (A5.8)."""
         return self._attempt("Gravitation", lambda: self.scene.set_gravitation(bool(on)))
 
+    def set_frame(self, rider_id, turning=False):
+        """The frame the scene is read in: riding the body `rider_id`, turning with it
+        if asked; None, the scene's own (A2.20, A6.13)."""
+        chosen = (rider_id, True) if turning else (rider_id,)
+        return self._attempt("The frame", lambda: self.scene.set_frame(*chosen))
+
+    def set_fictitious_forces(self, on):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._attempt(
+            "The frame's forces", lambda: self.scene.set_fictitious_forces(bool(on))
+        )
+
+    def set_third_law(self, on):
+        """Whether a push between two bodies acts on both, equal and opposite; chosen
+        before a run (A2.19)."""
+        return self._attempt("The third law", lambda: self.scene.set_third_law(bool(on)))
+
     def _show_dynamics(self, snapshot, at_start):
-        """The toolbar's collisions, integrator and gravitation: the scene's, in two
-        or three axes, each chosen before a run."""
+        """The toolbar's third law, collisions, integrator and gravitation: the scene's,
+        the last three in two or three axes, each chosen before a run."""
         if not self.builds_scenes:
             return
+        self.third_law_box.setChecked(snapshot["third_law"])
+        self.third_law_box.setEnabled(at_start)
+        self.third_law_box.setToolTip(
+            "Newton's third law for the pushes set between two bodies (A2.18): off, each "
+            "push acts on its first body alone, and the pair's momentum is not kept (A2.19)"
+            if at_start
+            else "Chosen before a run: Reset to change it"
+        )
         flat = snapshot["axes"] > 1
         for action in self.dynamics_actions:
             action.setVisible(flat)
@@ -1652,6 +1688,8 @@ class SandboxWindow(QMainWindow):
         shows, or on the plane the solid view faces. Read again when the field or that
         region changes, and while playing no more often than reading it allows."""
         view = self.scene_view()
+        if view is self.systems_view:  # a system's panel has no field to sample
+            return
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:
                 other.show_field_samples(None)
@@ -1771,6 +1809,9 @@ class SandboxWindow(QMainWindow):
     def _show_views(self, axes):
         """The view, the graphs' component and the panels a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        if self.scene.systems():  # a scene of statistical systems shows them
+            view = self.systems_view
+            self.systems_view.show_state(system_readings.view_rows(self.scene))
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)
@@ -1916,7 +1957,7 @@ class SandboxWindow(QMainWindow):
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )
         else:
-            self.scene_view().show_state(
+            {2: self.plane, 3: self.solid}[axes].show_state(
                 snapshot,
                 watch_rows,
                 self._paths(),
@@ -1978,5 +2019,9 @@ class SandboxWindow(QMainWindow):
         self.readings_tabs.setTabVisible(4, kind == "contact")
         if kind == "contact":
             self.contacts_panel.refresh(readings.contact_rows(self.scene), snapshot["restitution"])
+        massive = any(b.get("mass") is not None for b in snapshot["objects"])
+        self.readings_tabs.setTabVisible(5, massive and snapshot["axes"] > 1)
+        if massive:
+            self.frame_panel.refresh(snapshot)
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)

@@ -4,6 +4,38 @@ Figures a plan's register names whose source could not be read when the tier was
 `simulation/datasets/` until it is read in the printed source (`docs/DATA.md`: a number that cannot be traced is
 left out). The owner may place scans or PDFs beside this file, and agents read them here.
 
+## Tier 9 (`docs/plans/tier9.md`, the register D9.1 to D9.25)
+
+Traced on 2026-10-06 by web search. "In the datasets" marks a figure entered from a search summary, its source's page
+to be checked; "out" marks one left out.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| D9.2 | Galileo's pendulums at 80° and at a few degrees, keeping the same count | G. Galileo, *Discorsi* (1638), First Day, the page and the wording; S. Drake, *Isis* 66, 92–95 (1975) | out: a claim, in the lesson |
+| D9.3 | A replication at 80° and 10°, 30 swings in 1¾ minutes | unidentified | out |
+| D9.4 | Palmieri's repetitions of Galileo's pendulums, their counts and amplitudes | P. Palmieri, *Brit. J. Hist. Sci.* 42(4), 479–513 (2009) | out |
+| D9.5, D9.6 | Huygens's clocks, the half hour to regain the opposite step; the replica's rates | C. Huygens, *Œuvres complètes* V; M. Bennett et al., *Proc. R. Soc. Lond. A* 458, 563–579 (2002) | out: claims, in the lesson |
+| D9.7, D9.8 | Kater's seconds pendulum, 39.13929 in and 39.13858 in, and the inch of Shuckburgh's scale | H. Kater, *Phil. Trans. R. Soc.* 108, 33–102 (1818) | out |
+| D9.9 | Tacoma Narrows: 12 cycles a minute, a period of 5 s, by stopwatch | F. B. Farquharson (1949), via D. W. Olson, S. F. Wolf and J. M. Hook, *Physics Today* 68(11), 64 (2015) | in the datasets, a statement; Farquharson's report unread |
+| D9.11 | The vertical waves before the twist, 36 to 38 cycles a minute | Olson et al. (2015) | out: one summary contradicts itself |
+| D9.12 | Vortices at about 1 Hz in a 42 mph wind | K. Y. Billah and R. H. Scanlan, *Am. J. Phys.* 59(2), 118–124 (1991) | out: an estimate, in the lesson as the paper's argument |
+| D9.13 | The Millennium Bridge's lateral frequencies, 0.49, 0.77 and 1.05 Hz | "Stabilising the London Millennium Bridge", *Ingenia* (authors and issue to read); P. Dallard et al., *The Structural Engineer* 79(22) (2001) | in the datasets, statements |
+| D9.13 | The spans' modal masses and damping ratios | P. Dallard et al. (2001) | out: the preset's are chosen |
+| — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), as cited by I. Belykh et al., *Nature Communications* 12, 7223 (2021) | in the datasets, a statement |
+| D9.14 | The critical crowd, about 165 walkers | S. H. Strogatz et al., *Nature* 438, 43–44 (2005) | in the datasets, a statement |
+| D9.15 | Speeds of sound in metals; the handbook's edition and page | CRC Handbook of Chemistry and Physics, "Speed of sound in various media" | in the datasets, precision as printed; edition unread |
+| D9.16 | Wong's 331.29 m/s, 200 ppm at most | G. S. K. Wong, *J. Acoust. Soc. Am.* 79(5), 1359–1366 (1986) | in the datasets |
+| — | Hardy, Telfair and Pielemeier's 331.44 ± 0.05 m/s: is the ± a standard uncertainty, a probable error or a bound? | *J. Acoust. Soc. Am.* 13(3), 226–233 (1942) | in the datasets, read as a standard uncertainty until checked |
+| — | The density of dry air at 0 °C and 760 mm Hg, 1.2929 kg/m³ | CRC Handbook, 61st ed. (1980), as quoted by The Physics Factbook | in the datasets, one source |
+| D9.17 | The Paris Academy's 332 m/s of 1738, in toises, and its observers | an encyclopaedia's history | out |
+| D9.18 | The slinkies' masses, stiffnesses and measured collapse times | R. C. Cross and M. S. Wheatland, *Am. J. Phys.* 80(12), 1051–1060 (2012), arXiv 1208.4629, its tables | the abstract's "about 0.3 s" in the datasets as a statement; the tables out |
+| D9.19 | The measurement Newton set beside his 979 ft/s and 1142 ft/s, and who made it | I. Newton, *Principia*, Book II, Prop. 50 and its scholium (3rd ed., 1726) | out |
+| D9.20 | The measured velocities of a cradle's balls | S. Hutzler et al., *Am. J. Phys.* 72(12), 1508–1516 (2004) | out |
+| D9.21 | Berg's fifteen pendulums, 51 to 65 swings in 60 s | R. E. Berg, *Am. J. Phys.* 59(2), 186–187 (1991) | out: a design, in the lesson |
+| D9.22 | Hooke's weights and extensions | R. Hooke, *De Potentia Restitutiva* (1678) | out |
+| D9.23 | A spring's own mass adding a third: the measured periods | Lord Rayleigh, *The Theory of Sound* I (1877), the section; *Am. J. Phys.* 47, 1076 (1979) | out |
+| D9.24 | The wine glass's frequency and the sound's level | W. Lewin, MIT 8.03 Fall 2004, Lecture 10 | out |
+
 ## Tier 10 (`docs/plans/tier10.md`, the register D10.1 to D10.26)
 
 Traced on 2026-10-06 by web search and download. Read and entered: D10.4 (Scatena and Cammarosano 2026, four runs,
@@ -90,6 +122,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   on Mathematical Software* 44, no. 1 (2017): the machine-checked proofs (Interlude A).
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
   no. 2 (1997), 5–16 (Interlude A).
+- R. Vergara Caffarelli, "How long is Galileo's punctus" (2005), on vergaracaffarelli.it (blocked by this session's
+  network): the length of the punto, and the reading of folio 107v's margin as a rule of 60 punti (Chapter 2).
+- Stillman Drake, *Galileo at Work* (1978): his estimate of the punto, about 0.94 mm, and where he states it
+  (Chapter 2, margin note of §2.1).
+- M. Segre, "Galileo, Viviani and the Tower of Pisa", *Studies in History and Philosophy of Science* 20 (1989),
+  435–451: the historians' positions on the tower story (Chapter 2, §2.4).
+- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7), in a translation with
+  Bekker pages.
 
 ## Tier 13b, special relativity
 
@@ -125,3 +165,38 @@ Works the book cites that have not yet been read at the place cited, with what e
   Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
 - E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
   Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+
+## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
+
+Traced on 2026-10-06 by web search; every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`:
+D11b.1 (Faraday's First Series, its DOI 10.1098/rstl.1832.0006 and the ring's six inches), D11b.5 (Weber and
+Kohlrausch's ratio as Maxwell quoted it), D11b.9 (Kerst's 2.3 MeV), and D11b.10, added: Levin, da Silveira and
+Rizzato, *Am. J. Phys.* 74, 815 (2006), a copper pipe 1.7 m long, 7.85 mm in radius, its wall 1.9 mm, and the times
+of passage of one, two and three 6 g neodymium magnets, 22.9 s, 26.7 s and 23.7 s, each printed with no
+uncertainty.
+
+| Id | What is missing | Why it is unread | Where it is needed |
+|---|---|---|---|
+| D11b.1 | Faraday's paragraphs 27 to 30 as printed: the iron's thickness, the coils' wire lengths, the battery, the galvanometer's swing | Project Gutenberg's eBook 14986 holds the text; the site is blocked here | FARADAYS_RING's explainer |
+| D11b.2 | Faraday's disc: the paragraph of the First Series where a revolving copper plate gives a steady current | the same | FARADAY_DISC |
+| D11b.3 | Lenz, *Ann. Phys. Chem.* 31, 483 (1834): the rule's wording | untraced | the lesson; LENZ_REVERSED |
+| D11b.4 | Henry, *Am. J. Sci.* 22, 403 (1832): the spark at the break | untraced | the lesson |
+| D11b.5 | Kohlrausch and Weber (1857): their individual determinations, to estimate an uncertainty from their scatter | untraced | TWO_BENCH_CONSTANTS_MAKE_A_SPEED |
+| D11b.6 | The IACS, US Bureau of Standards Circular 31 (1913): 1/58 Ω mm²/m at 20 °C, used as a definition | untraced | every copper ring |
+| D11b.7 | MacLatchy, Backman and Bogan, *Am. J. Phys.* 61, 1096 (1993): the terminal speeds against the wall's thickness | publisher; found by search with no figure | MAGNET_THROUGH_A_COPPER_TUBE |
+| D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
+| D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
+
+## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
+
+- D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
+- D11d.2: Newton, *Opticks*, Book II, Part I, Observation 6: the six thicknesses, from search summaries.
+- D11d.3: Young's table of undulations (1802): the violet entries, and the DOI, from memory.
+- D11d.4: Arago's report on the 1818 prize, its printing.
+- D11d.5: Descartes's 41°47′ and his index of water; the secondary bow's figure.
+- D11d.6: SCHOTT's N-BK7 data sheet: the Sellmeier coefficients, held from memory and confirmed by reproducing n_d, n_e and ν_d; the catalogue's tolerances.
+- D11d.7: the IAPWS (1997) formulation for water's index; 1.3330 stands as a labelled placeholder.
+- D11d.8: Brewster's table of polarizing angles (1815).
+- D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
+- D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
+- D11d.11: magnesium fluoride's index, for the coating.
