@@ -89,7 +89,16 @@ class Arrow(Vector):
 def test_a_vectors_operations_keep_its_kind_and_two_kinds_never_combine():
     a = Arrow(1.0 * METRE, 2.0 * METRE)
     b = Arrow(0.5 * METRE, -1.0 * METRE)
-    made = [a + b, a - b, -a, 2.0 * a, a * 2.0, a.widened_by(b.axis_sizes()), a.nominal(), a.radii()]
+    made = [
+        a + b,
+        a - b,
+        -a,
+        2.0 * a,
+        a * 2.0,
+        a.widened_by(b.axis_sizes()),
+        a.nominal(),
+        a.radii(),
+    ]
     made.append(a.axis_sizes())
     assert all(type(vector) is Arrow for vector in made)
     assert type(copy.deepcopy(a)) is Arrow and repr(a).startswith("Arrow(")
