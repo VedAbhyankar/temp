@@ -275,3 +275,487 @@ def earth_tolerances():
         + "".join(rows)
         + "</tbody></table></div>"
     )
+
+
+# --- charts: a frame, axes and marks, in the guides' colours ----------------------------
+#
+# The charts below take their colours from the page's own CSS, by class (.axis, .grid,
+# .band) or by its custom properties (var(--range) and the rest), so that each reads on
+# white and in the dark theme alike.
+
+_INK = {
+    "range": "var(--range)",
+    "truth": "var(--truth)",
+    "pass": "var(--pass)",
+    "refuse": "var(--refuse)",
+    "ink": "var(--ink)",
+    "ink-2": "var(--ink-2)",
+    "ink-3": "var(--ink-3)",
+}
+
+
+def _svg(width, height, label, body):
+    """One drawing, scaled to the column's width."""
+    return (
+        f'<svg class="guide-figure" viewBox="0 0 {width} {height}" role="img" '
+        f'aria-label="{html.escape(label)}" style="font-family:var(--font-mono)">{body}</svg>'
+    )
+
+
+def _text(x, y, words, anchor="start", strong=False, colour=None, size=11):
+    css = ' class="label-strong"' if strong else ""
+    fill = f' style="fill:{_INK.get(colour, colour)}"' if colour else ""
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}"{css}{fill}>'
+        f"{html.escape(words)}</text>"
+    )
+
+
+def _segment(x1, y1, x2, y2, colour="ink-3", width=1.2, dash=None):
+    style = f"stroke:{_INK.get(colour, colour)};stroke-width:{width}"
+    if dash:
+        style += f";stroke-dasharray:{dash}"
+    return f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="{style}"/>'
+
+
+def _pointer(x, y, dx, dy, colour, width=2.0, head=7.0):
+    """An arrow from (x, y) to (x + dx, y + dy), in SVG coordinates, its head drawn."""
+    size = math.hypot(dx, dy)
+    if size == 0.0:
+        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" style="fill:{_INK.get(colour, colour)}"/>'
+    ux, uy = dx / size, dy / size
+    x2, y2 = x + dx, y + dy
+    left = (x2 - ux * head - uy * head * 0.5, y2 - uy * head + ux * head * 0.5)
+    right = (x2 - ux * head + uy * head * 0.5, y2 - uy * head - ux * head * 0.5)
+    ink = _INK.get(colour, colour)
+    return (
+        f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x2 - ux * head * 0.6:.1f}" '
+        f'y2="{y2 - uy * head * 0.6:.1f}" style="stroke:{ink};stroke-width:{width}"/>'
+        f'<polygon points="{x2:.1f},{y2:.1f} {left[0]:.1f},{left[1]:.1f} {right[0]:.1f},'
+        f'{right[1]:.1f}" style="fill:{ink}"/>'
+    )
+
+
+class _Frame:
+    """A plotting area: data to pixels, on a linear or a log scale on each axis."""
+
+    def __init__(self, left, top, width, height, xs, ys, xlog=False, ylog=False):
+        self.left, self.top, self.width, self.height = left, top, width, height
+        self.xlog, self.ylog = xlog, ylog
+        self.xs = tuple(math.log10(v) for v in xs) if xlog else tuple(xs)
+        self.ys = tuple(math.log10(v) for v in ys) if ylog else tuple(ys)
+
+    def x(self, value):
+        value = math.log10(value) if self.xlog else value
+        return self.left + (value - self.xs[0]) / (self.xs[1] - self.xs[0]) * self.width
+
+    def y(self, value):
+        value = math.log10(value) if self.ylog else value
+        return self.top + (self.ys[1] - value) / (self.ys[1] - self.ys[0]) * self.height
+
+    def axes(self, xticks, yticks, xlabel="", ylabel=""):
+        """The frame's axes with gridlines at the ticks, each tick (value, label)."""
+        right, bottom = self.left + self.width, self.top + self.height
+        parts = []
+        for value, label in yticks:
+            y = self.y(value)
+            parts.append(
+                f'<line class="grid" x1="{self.left:.1f}" y1="{y:.1f}" x2="{right:.1f}" '
+                f'y2="{y:.1f}"/>'
+            )
+            parts.append(_text(self.left - 6, y + 4, label, "end"))
+        for value, label in xticks:
+            x = self.x(value)
+            parts.append(
+                f'<line class="grid" x1="{x:.1f}" y1="{self.top:.1f}" x2="{x:.1f}" '
+                f'y2="{bottom:.1f}"/>'
+            )
+            parts.append(_text(x, bottom + 16, label, "middle"))
+        parts.append(
+            f'<line class="axis" x1="{self.left:.1f}" y1="{bottom:.1f}" x2="{right:.1f}" '
+            f'y2="{bottom:.1f}"/><line class="axis" x1="{self.left:.1f}" y1="{self.top:.1f}" '
+            f'x2="{self.left:.1f}" y2="{bottom:.1f}"/>'
+        )
+        if xlabel:
+            parts.append(_text(self.left + self.width / 2, bottom + 34, xlabel, "middle"))
+        if ylabel:
+            parts.append(_text(self.left - 6, self.top - 10, ylabel, "start"))
+        return "".join(parts)
+
+    def line(self, points, colour="range", width=2.0, dash=None):
+        """A polyline through (x, y) data points."""
+        drawn = " ".join(f"{self.x(a):.1f},{self.y(b):.1f}" for a, b in points)
+        style = f"fill:none;stroke:{_INK[colour]};stroke-width:{width};stroke-linejoin:round"
+        if dash:
+            style += f";stroke-dasharray:{dash}"
+        return f'<polyline points="{drawn}" style="{style}"/>'
+
+    def band(self, xs, lows, highs):
+        """The region between two curves: a range, value ± radius, over time."""
+        top = [f"{self.x(a):.1f},{self.y(b):.1f}" for a, b in zip(xs, highs)]
+        bottom = [f"{self.x(a):.1f},{self.y(b):.1f}" for a, b in zip(reversed(xs), reversed(lows))]
+        return f'<polygon class="band" points="{" ".join(top + bottom)}"/>'
+
+    def dots(self, points, colour="range", radius=2.6):
+        return "".join(
+            f'<circle cx="{self.x(a):.1f}" cy="{self.y(b):.1f}" r="{radius}" '
+            f'style="fill:{_INK[colour]};stroke:var(--sheet);stroke-width:1"/>'
+            for a, b in points
+        )
+
+
+def _legend(x, y, entries, step=18):
+    """A key of short lines, each (colour, words), from (x, y) down."""
+    parts = []
+    for colour, words in entries:
+        parts.append(_segment(x, y - 4, x + 22, y - 4, colour, 2.4))
+        parts.append(_text(x + 30, y, words, colour=colour))
+        y += step
+    return "".join(parts)
+
+
+def _powers_of_ten(low, high, every=1):
+    return [(10.0**k, f"1e{k}") for k in range(low, high + 1, every)]
+
+
+# --- Tier 1: sines and cosines with proven ranges, and the metric -------------------------
+
+
+def sine_series_terms():
+    """The size of each term of sin x's series, x - x^3/3! + x^5/5! - ..., at three
+    angles, worked in the engine's arithmetic as engine/tier1_vectors/angles.py's
+    _series works them (each term the last times -x^2 / ((n+1)(n+2))), up to the first
+    term below 1e-20, the one left out, whose size bounds the rest (A1.8)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier1_vectors import angles
+
+    frame = _Frame(70, 24, 470, 250, (0, 55), (1e-22, 1e4), ylog=True)
+    parts = [frame.axes([(n, str(n)) for n in range(0, 56, 5)], _powers_of_ten(-22, 4, 2),
+                        "the power n of the term xⁿ/n!", "size of the term")]  # fmt: skip
+    limit = frame.y(angles.NEGLIGIBLE_TERM)
+    parts.append(_segment(frame.left, limit, frame.left + frame.width, limit, "refuse", 1.4, "5 4"))
+    parts.append(_text(frame.x(35), limit + 15, "the sum stops below 1e-20", colour="refuse"))
+    key = []
+    for x, colour in ((0.5, "range"), (3.0, "pass"), (8.0, "truth")):
+        angle = Quantity(x)
+        term, power, points = angle, 1, [(1, x)]
+        while True:
+            term = -term * angle * angle / float((power + 1) * (power + 2))
+            power += 2
+            size = abs(term).upper
+            points.append((power, max(size, 1e-22)))
+            if size < angles.NEGLIGIBLE_TERM:
+                break
+        parts.append(frame.line(points, colour, 1.8))
+        parts.append(frame.dots(points[:-1], colour))
+        last = points[-1]
+        parts.append(
+            f'<circle cx="{frame.x(last[0]):.1f}" cy="{frame.y(last[1]):.1f}" r="3.8" '
+            f'style="fill:var(--sheet);stroke:{_INK[colour]};stroke-width:1.8"/>'
+        )
+        key.append((colour, f"x = {x:g} rad: {len(points) - 1} terms summed"))
+    parts.append(_legend(frame.x(28), frame.y(1e3), key))
+    return _svg(
+        560, 320, "The sizes of the terms of the sine series at three angles", "".join(parts)
+    )
+
+
+def sine_radius():
+    """The radius of the engine's sin x and cos x for x from 0 to 8 rad (A1.8): the
+    rounding of the series, which grows with its largest term, about e^x / sqrt(2 pi x)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier1_vectors import angles
+
+    frame = _Frame(70, 24, 470, 230, (0, 8), (1e-17, 1e-11), ylog=True)
+    parts = [frame.axes([(n, str(n)) for n in range(0, 9)], _powers_of_ten(-17, -11),
+                        "the angle x, in radians", "radius of the range")]  # fmt: skip
+    xs = [k * 0.05 for k in range(0, 161)]
+    for function, colour in ((angles.sin, "range"), (angles.cos, "truth")):
+        points = [(x, max(function(Quantity(x)).radius, 1e-17)) for x in xs]
+        parts.append(frame.line(points, colour, 1.6))
+    parts.append(_legend(frame.x(0.3), frame.y(3e-12), [("range", "sin x"), ("truth", "cos x")]))
+    return _svg(560, 300, "The radius of the engine's sine and cosine against the angle",
+                "".join(parts))  # fmt: skip
+
+
+def unit_circles():
+    """The places one metre from the origin, by each of the three metrics (A1.3): each
+    direction (cos t, sin t), from the engine's own cos and sin, scaled to length one by
+    the metric's direction(). The marks are the walk (3, 4) m scaled so: (0.6, 0.8) by
+    Pythagoras, (3/7, 4/7) by the taxicab, (0.75, 1) by the largest component."""
+    from engine.tier1_vectors import angles
+    from engine.tier1_vectors.metric import CHEBYSHEV
+
+    size = 340
+    frame = _Frame(40, 20, size - 60, size - 60, (-1.25, 1.25), (-1.25, 1.25))
+    ticks = [(v, f"{v:g}") for v in (-1, -0.5, 0, 0.5, 1)]
+    parts = [frame.axes(ticks, ticks)]
+    walk = Vector2(decimal("3", METRE), decimal("4", METRE))
+    count, legend_y = 96, 40
+    for metric, colour, name in ((EUCLIDEAN, "range", "Euclidean: √(x² + y²) = 1"),
+                                 (MANHATTAN, "truth", "manhattan: |x| + |y| = 1"),
+                                 (CHEBYSHEV, "pass", "chebyshev: max(|x|, |y|) = 1")):  # fmt: skip
+        points = []
+        for k in range(count + 1):
+            t = angles.PI * (2.0 * k / count)
+            unit = metric.direction(Vector2(angles.cos(t) * METRE, angles.sin(t) * METRE))
+            points.append((unit[0].value, unit[1].value))
+        parts.append(frame.line(points, colour, 1.8))
+        mark = metric.direction(walk)
+        parts.append(frame.dots([(mark[0].value, mark[1].value)], colour, 4.0))
+        parts.append(_text(size, legend_y, name, colour=colour, strong=True))
+        parts.append(_text(size, legend_y + 16,
+                           f"(3, 4) scaled to it: ({mark[0].value:.4g}, {mark[1].value:.4g})"))  # fmt: skip
+        legend_y += 50
+    parts.append(_segment(frame.x(0), frame.y(0), frame.x(0.75), frame.y(1), "ink-3", 1, "3 3"))
+    return _svg(size + 250, size, "The places one metre from the origin by three metrics",
+                "".join(parts))  # fmt: skip
+
+
+# --- Tier 2: a = F / m, Euler's declared error, and the calculator's check ----------------
+
+
+def _pushed_cart():
+    """A 20 kg cart pushed by 200 N along x for 2 s, then coasting to 3 s, stepped every
+    10 ms: the scene the Tier 2 guide runs."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND
+    from engine.tier2_dynamics.units import NEWTON
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    cart = scene.add_body("Cart", Vector2(0.0 * METRE, 0.0 * METRE), rest, decimal("20", KILOGRAM))
+    scene.set_force(cart.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.schedule_force(cart.id, decimal("2", SECOND), "push", None)
+    scene.stop_at_time(decimal("3", SECOND))
+    scene.run()
+    return scene, cart
+
+
+def euler_error_axis():
+    """The pushed cart's simulated position less the calculator's, along x, at every
+    recorded step, with the range forward Euler declared for it (simulation.readings.
+    error_history): the band's top edge is the calculator, zero, from the first step to
+    the last. The lag grows as 1/2 a t dt while the push acts, and stays at 0.1 m once it
+    ends (A1.7, A0.29)."""
+    from simulation import readings
+
+    scene, cart = _pushed_cart()
+    rows = readings.error_history(scene, cart.id)
+    times = [row["time"] for row in rows]
+    values = [row["x_error"][0]["value"] for row in rows]
+    radii = [row["x_error"][0]["radius"] for row in rows]
+    frame = _Frame(78, 30, 470, 240, (0, 3), (-0.3, 0.04))
+    ticks = [(v / 100, f"{v / 100:g}") for v in range(-30, 5, 5)]
+    parts = [frame.axes([(t, f"{t:g} s") for t in (0, 0.5, 1, 1.5, 2, 2.5, 3)], ticks,
+                        "time", "simulated x − calculator's x, m")]  # fmt: skip
+    parts.append(frame.band(times, [v - r for v, r in zip(values, radii)],
+                            [v + r for v, r in zip(values, radii)]))  # fmt: skip
+    parts.append(frame.line([(0, 0), (3, 0)], "truth", 2.2))
+    parts.append(frame.line(list(zip(times, values)), "range", 2.0))
+    parts.append(_segment(frame.x(2), frame.top, frame.x(2), frame.top + frame.height, "ink-3",
+                          1, "4 3"))  # fmt: skip
+    parts.append(_text(frame.x(2) + 6, frame.top + 12, "the push ends at 2 s"))
+    parts.append(_legend(frame.x(0.08), frame.y(-0.215), [
+        ("truth", "the calculator: zero by definition"),
+        ("range", "the simulation's nominal x, lagging"),
+    ]))  # fmt: skip
+    parts.append(_text(frame.x(0.11), frame.y(-0.215) + 36, "shaded: the range Euler declared",
+                       colour="range"))  # fmt: skip
+    return _svg(570, 320, "The cart's simulated position less the calculator's, with its range",
+                "".join(parts))  # fmt: skip
+
+
+# --- Tier 3: work stretch by stretch, and forward Euler's energy drift ---------------------
+
+
+def energy_drift():
+    """The EULER_ENERGY_DRIFT preset, a 1 kg ball dropped from 490 m and stepped every
+    0.1 s for 10 s: its mechanical energy less the 4802 J it started with, at every
+    recorded step (simulation.readings.energy_history), with its range. The nominal value
+    climbs by 1/2 m g^2 t dt, 48.02 J at 10 s; the range is as wide, and its lower edge
+    stays on the energy the ball started with (A3.5)."""
+    from simulation import readings
+    from simulation.presets import find_preset, load
+
+    scene = load(find_preset("EULER_ENERGY_DRIFT"))
+    ball = scene.objects()[0]
+    scene.run()
+    rows = readings.energy_history(scene, ball.id)
+    start = rows[0]["mechanical"]["value"]
+    times = [row["time"] for row in rows]
+    gains = [row["mechanical"]["value"] - start for row in rows]
+    radii = [row["mechanical"]["radius"] for row in rows]
+    frame = _Frame(70, 30, 470, 230, (0, 10), (-10, 100))
+    parts = [frame.axes([(t, f"{t:g} s") for t in range(0, 11, 2)],
+                        [(e, f"{e:g}") for e in range(0, 101, 20)],
+                        "time", "mechanical energy − its start, J")]  # fmt: skip
+    parts.append(frame.band(times, [g - r for g, r in zip(gains, radii)],
+                            [g + r for g, r in zip(gains, radii)]))  # fmt: skip
+    parts.append(frame.line([(0, 0), (10, 0)], "truth", 2.2))
+    parts.append(frame.line(list(zip(times, gains)), "range", 2.0))
+    parts.append(frame.dots([(times[-1], gains[-1])], "range", 3.4))
+    parts.append(_text(frame.x(times[-1]) - 6, frame.y(gains[-1]) - 10,
+                       f"+{gains[-1]:.2f} J ± {radii[-1]:.2f} J", "end", colour="range"))  # fmt: skip
+    parts.append(_legend(frame.x(0.4), frame.y(88), [
+        ("truth", "the exact motion: mechanical energy kept"),
+        ("range", "forward Euler's nominal energy, climbing"),
+    ]))  # fmt: skip
+    parts.append(_text(frame.x(0.45), frame.y(88) + 36, "shaded: its declared range",
+                       colour="range"))  # fmt: skip
+    return _svg(560, 310, "A falling ball's mechanical energy under forward Euler, with its range",
+                "".join(parts))  # fmt: skip
+
+
+# --- Tier 4: two point masses colliding ----------------------------------------------------
+
+
+def cut_shot():
+    """A cut shot at the moment of contact: a 0.17 kg cue ball at 2 m/s strikes an
+    identical ball at rest, whose centre lies 0.057 m away along (0.6, 0.8). The
+    velocities after are tier4_momentum.collisions.elastic's: each ball's change lies
+    along the line of centres, and the two leave at right angles (A4.5, A4.6)."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
+    from engine.tier4_momentum import collisions
+
+    mass = decimal("0.17", KILOGRAM)
+    cue, struck = Vector2(0.0 * METRE, 0.0 * METRE), Vector2(decimal("0.0342", METRE),
+                                                            decimal("0.0456", METRE))  # fmt: skip
+    before = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    after_cue, after_struck = collisions.elastic(mass, cue, before, mass, struck, still)
+    metres, speed = 1400.0, 110.0  # pixels per metre of the table, per m/s of velocity
+    ox, oy = 130.0, 250.0
+
+    def place(v):
+        return ox + v[0].value * metres, oy - v[1].value * metres
+
+    def arrow(start, v, colour, dash=False):
+        x, y = start
+        if dash:
+            return _segment(x, y, x + v[0].value * speed, y - v[1].value * speed, colour, 1.6,
+                            "6 4") + _pointer(x + v[0].value * speed * 0.9,
+                                              y - v[1].value * speed * 0.9,
+                                              v[0].value * speed * 0.1,
+                                              -v[1].value * speed * 0.1, colour, 1.6)  # fmt: skip
+        return _pointer(x, y, v[0].value * speed, -v[1].value * speed, colour, 2.4, 9)
+
+    radius = 0.0285 * metres
+    parts = []
+    a, b = place(cue), place(struck)
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    parts.append(_segment(a[0] - dx * 1.0, a[1] - dy * 1.0, b[0] + dx * 2.4, b[1] + dy * 2.4,
+                          "ink-3", 1.0, "2 4"))  # fmt: skip
+    parts.append(_text(b[0] + dx * 2.4 + 6, b[1] + dy * 2.4 + 4, "line of centres", colour="ink-2"))
+    for centre, colour in ((a, "range"), (b, "truth")):
+        ink = _INK[colour]
+        parts.append(
+            f'<circle cx="{centre[0]:.1f}" cy="{centre[1]:.1f}" r="{radius:.1f}" '
+            f'style="fill:color-mix(in srgb, {ink} 10%, transparent);stroke:{ink};'
+            f'stroke-width:1.6"/>'
+        )
+    parts.append(arrow(a, before, "ink-2", dash=True))
+    parts.append(arrow(a, after_cue, "range"))
+    parts.append(arrow(b, after_struck, "truth"))
+    tip_cue = (a[0] + after_cue[0].value * speed, a[1] - after_cue[1].value * speed)
+    tip_struck = (b[0] + after_struck[0].value * speed, b[1] - after_struck[1].value * speed)
+    tip_before = (a[0] + before[0].value * speed, a[1] - before[1].value * speed)
+    parts.append(_text(tip_before[0] + 8, tip_before[1] + 4, "cue ball before: (2, 0) m/s",
+                       colour="ink-2"))  # fmt: skip
+    parts.append(_text(tip_cue[0] + 8, tip_cue[1] + 14,
+                       f"cue ball after: ({after_cue[0].value:.2f}, {after_cue[1].value:.2f}) m/s",
+                       colour="range"))  # fmt: skip
+    parts.append(_text(tip_struck[0] + 10, tip_struck[1] - 2,
+                       f"struck ball after: ({after_struck[0].value:.2f}, "
+                       f"{after_struck[1].value:.2f}) m/s", colour="truth"))  # fmt: skip
+    return _svg(560, 380, "A cut shot: the cue ball and the struck ball leave at right angles",
+                "".join(parts))  # fmt: skip
+
+
+# --- Tier 6: rotation in a plane ------------------------------------------------------------
+
+
+def cross_area():
+    """Two flat vectors, a = (3, 0) m and b = (1, 2) m, and the parallelogram they span:
+    its signed area is Vector.cross, a x b = a_x b_y - a_y b_x, worked out by the engine,
+    positive because b lies counterclockwise of a (A1.6)."""
+    a = Vector2(decimal("3", METRE), 0.0 * METRE)
+    b = Vector2(decimal("1", METRE), decimal("2", METRE))
+    area, back = a.cross(b), b.cross(a)
+    frame = _Frame(50, 20, 420, 210, (-0.5, 4.5), (-0.25, 2.25))
+    parts = [frame.axes([(v, f"{v:g}") for v in range(0, 5)], [(v, f"{v:g}") for v in (0, 1, 2)],
+                        "x, m", "y, m")]  # fmt: skip
+    corners = [(0, 0), (a[0].value, a[1].value), ((a + b)[0].value, (a + b)[1].value),
+               (b[0].value, b[1].value)]  # fmt: skip
+    drawn = " ".join(f"{frame.x(p):.1f},{frame.y(q):.1f}" for p, q in corners)
+    parts.append(f'<polygon class="band" points="{drawn}" style="stroke-dasharray:4 3"/>')
+    for v, colour, name in ((a, "range", "a = (3, 0) m"), (b, "truth", "b = (1, 2) m")):
+        x1, y1 = frame.x(v[0].value), frame.y(v[1].value)
+        parts.append(_pointer(frame.x(0), frame.y(0), x1 - frame.x(0), y1 - frame.y(0), colour,
+                              2.4, 9))  # fmt: skip
+        parts.append(_text(x1 + 8, y1 + (16 if v is a else -6), name, colour=colour, strong=True))
+    middle = frame.x((a + b)[0].value / 2), frame.y((a + b)[1].value / 2)
+    parts.append(_text(middle[0], middle[1] - 4, f"a × b = {area.value:g} m²", "middle",
+                       strong=True))  # fmt: skip
+    parts.append(_text(middle[0], middle[1] + 14, f"b × a = {back.value:g} m²", "middle"))
+    # the turn from a to b: counterclockwise, a quarter-circle arc near the origin
+    r0 = 34.0
+    ox, oy = frame.x(0), frame.y(0)
+    end_angle = math.atan2(b[1].value, b[0].value)
+    ex, ey = ox + r0 * math.cos(end_angle), oy - r0 * math.sin(end_angle)
+    parts.append(
+        f'<path d="M{ox + r0:.1f},{oy:.1f} A{r0},{r0} 0 0 0 {ex:.1f},{ey:.1f}" '
+        f'style="fill:none;stroke:var(--ink-2);stroke-width:1.2"/>'
+    )
+    return _svg(500, 280, "The parallelogram two flat vectors span, and its signed area",
+                "".join(parts))  # fmt: skip
+
+
+def _asteroid(shape, sources, speed):
+    """Tier 5's asteroid as a rigid body: 2e9 kg, 10 000 km from a 6e24 kg planet, on
+    a circular orbit, lying at 45 degrees to the line to the planet and not turning."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND
+    from engine.tier1_vectors.angles import degrees
+    from engine.tier6_rotation import turning
+    from engine.tier6_rotation.body import RigidBody
+
+    body = RigidBody(Vector2(decimal("1e7", METRE), 0.0 * METRE),
+                     Vector2(0.0 * METRE_PER_SECOND, speed), decimal("2e9", KILOGRAM), shape,
+                     orientation=degrees(decimal("45", DIMENSIONLESS)))  # fmt: skip
+    return body, turning.Tumbling(body, sources)
+
+
+def asteroid_spin():
+    """The asteroid's spin over 600 one-second steps of velocity Verlet (engine/
+    tier6_rotation/turning.py's Tumbling), with the range the half-step estimate
+    declares (A6.8): the planet pulls its near lump harder than its far one, and turns it
+    clockwise, toward the line between them (A6.6)."""
+    from engine.tier0_kinematics_scalar.quantity import SECOND
+    from engine.tier5_gravitation import gravity
+    from engine.tier6_rotation import shapes
+
+    planet, centre = decimal("6e24", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
+    speed = gravity.circular_speed(planet, decimal("1e7", METRE))
+    body, run = _asteroid(shapes.Dumbbell(decimal("100", METRE)), [(planet, centre)], speed)
+    times, spins, radii = [0.0], [0.0], [0.0]
+    for k in range(1, 601):
+        run.step(decimal("1", SECOND))
+        times.append(float(k))
+        spins.append(body.omega.value * 1e4)
+        radii.append(body.omega.radius * 1e4)
+    frame = _Frame(70, 26, 470, 220, (0, 600), (-3.6, 0.4))
+    parts = [frame.axes([(t, f"{t:g} s") for t in range(0, 601, 100)],
+                        [(v, f"{v:g}") for v in (-3, -2, -1, 0)],
+                        "time", "spin ω, 10⁻⁴ rad/s")]  # fmt: skip
+    parts.append(frame.band(times, [s - r for s, r in zip(spins, radii)],
+                            [s + r for s, r in zip(spins, radii)]))  # fmt: skip
+    parts.append(frame.line([(0, 0), (600, 0)], "ink-3", 1.2, "4 3"))
+    parts.append(frame.line(list(zip(times, spins)), "range", 2.0))
+    end = times[-1], spins[-1]
+    parts.append(frame.dots([end], "range", 3.4))
+    parts.append(_text(frame.x(end[0]) - 8, frame.y(end[1]) + 18,
+                       f"{spins[-1]:.3f} ± {radii[-1]:.3f} × 10⁻⁴ rad/s", "end",
+                       colour="range"))  # fmt: skip
+    parts.append(_text(frame.x(10), frame.y(0) - 8, "not turning at the start", colour="ink-2"))
+    return _svg(560, 300, "The asteroid's spin, turned by the planet's pull, with its range",
+                "".join(parts))  # fmt: skip

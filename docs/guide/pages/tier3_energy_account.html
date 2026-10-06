@@ -1,0 +1,166 @@
+<title>The Energy Account</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 3 · the work–energy theorem with ranges, and forward Euler's energy drift</p>
+  <h1>The Energy Account</h1>
+  <p class="lede">The work the forces do on a body is the kinetic energy it gains. Tier 3 checks that account on every body, from the simulation's own run, stretch by stretch of constant force, with every number in a range. It also measures what forward Euler does to a falling ball's energy: the nominal value climbs, and the declared range still holds the energy the ball started with. This page shows both, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawing plots values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#dot"><span>1</span>Work, a dot product with a range</a></li>
+    <li><a href="#theorem"><span>2</span>The theorem under a constant force</a></li>
+    <li><a href="#short"><span>3</span>Euler's displacement falls short</a></li>
+    <li><a href="#stretches"><span>4</span>The account, stretch by stretch</a></li>
+    <li><a href="#potential"><span>5</span>Potential energy, and what is kept</a></li>
+    <li><a href="#drift"><span>6</span>Why Euler's energy climbs</a></li>
+    <li><a href="#holds"><span>7</span>The range still holds the start</a></li>
+    <li><a href="#smaller"><span>8</span>A smaller step, a smaller drift</a></li>
+    <li><a href="#sources"><span>9</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="dot">
+  <h2><span class="sec">§1</span>Work, a dot product with a range</h2>
+  <p>A constant force <var>F</var> does work on a body that moves through a displacement <var>d</var>:</p>
+  <p class="formula"><var>W</var> = <var>F</var> · <var>d</var> = <var>F</var><sub><var>x</var></sub><var>d</var><sub><var>x</var></sub> + <var>F</var><sub><var>y</var></sub><var>d</var><sub><var>y</var></sub> (+ <var>F</var><sub><var>z</var></sub><var>d</var><sub><var>z</var></sub>)</p>
+  <p>Only the part of the force along the motion does work <a class="aid" href="correctness.html#assumption-A3.2">A3.2</a>. The dot product entered Tier 1's vectors when work needed it: each product and each sum is the engine's arithmetic, its rounding counted, and the dimensions multiply, newtons by metres into joules <a class="aid" href="correctness.html#assumption-A3.1">A3.1</a>.</p>
+  {{code:engine/tier1_vectors/vector.py:Vector.dot}}
+  {{code:engine/tier3_energy/energy.py:work}}
+  <p>A probe gliding at 10 m/s along <var>x</var> is pushed across its motion by 2 N for 5 s. It travels 50 m along and 25 m across, 55.9 m in all, and the push does work only through the 25 m along itself:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2, agrees
+>>> from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+>>> from engine.tier3_energy import energy
+>>> across = Vector2(0.0 * NEWTON, decimal("2", NEWTON))
+>>> energy.work(across, Vector2(decimal("50", METRE), decimal("25", METRE)))
+>>> energy.work(Vector2(decimal("0.1", NEWTON), decimal("0.2", NEWTON)), Vector2(decimal("0.3", METRE), decimal("0.7", METRE)))
+{{/session}}</code></pre></div></div>
+  <p class="note">The push does 50 J, exactly: 0 × 50 + 2 × 25. A force and a displacement with no exact binary value give a work with a range, here 0.16999999999999998 J ± 4.1 × 10⁻¹⁷ J, which holds 0.1 × 0.3 + 0.2 × 0.7 = 0.17 exactly.</p>
+</section>
+
+<section id="theorem">
+  <h2><span class="sec">§2</span>The theorem under a constant force</h2>
+  <p>A body's kinetic energy is <var>K</var> = ½ <var>m</var> <var>v</var> · <var>v</var> <a class="aid" href="correctness.html#assumption-A3.3">A3.3</a>. Under a constant net force <var>F</var> = <var>m</var><var>a</var>, from <var>x</var><sub>0</sub> at <var>v</var><sub>0</sub>, the exact motion has <var>v</var> = <var>v</var><sub>0</sub> + <var>a</var><var>t</var> and <var>x</var> − <var>x</var><sub>0</sub> = <var>v</var><sub>0</sub><var>t</var> + ½ <var>a</var><var>t</var>². The work done is then</p>
+  <p class="formula"><var>F</var> · (<var>x</var> − <var>x</var><sub>0</sub>) = <var>m</var> <var>a</var> · <var>v</var><sub>0</sub> <var>t</var> + ½ <var>m</var> |<var>a</var>|² <var>t</var>²</p>
+  <p>and the kinetic energy gained is</p>
+  <p class="formula">½ <var>m</var> (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) · (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) − ½ <var>m</var> <var>v</var><sub>0</sub> · <var>v</var><sub>0</sub> = <var>m</var> <var>a</var> · <var>v</var><sub>0</sub> <var>t</var> + ½ <var>m</var> |<var>a</var>|² <var>t</var>²</p>
+  <p>The same expression: the work done on a body is the kinetic energy it gains, exactly. Energy is worked out from a body's state after a step, and nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.5">A3.5</a>:</p>
+  {{code:engine/tier3_energy/energy.py:kinetic}}
+</section>
+
+<section id="short">
+  <h2><span class="sec">§3</span>Euler's displacement falls short</h2>
+  <p>The simulation's displacement is forward Euler's. Its velocity is exact under a constant force, but its position lags the exact one by ½ <var>a</var> <var>t</var> <var>dt</var> (the Tier 2 guide derives it). So the work worked out from its displacement falls short of the kinetic energy gained by</p>
+  <p class="formula"><var>F</var> · (½ <var>a</var> <var>t</var> <var>dt</var>)</p>
+  <p>Euler declared that lag in the position's range, ½ |<var>a</var><sub><var>i</var></sub>| <var>t</var> <var>dt</var> on each axis <a class="aid" href="correctness.html#assumption-A1.7">A1.7</a>, and the dot product carries the range into the work. So the work's range reaches the kinetic energy gained, and the two agree. A 1 kg block pushed by 5 N for 2 s, stepped every 10 ms:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation.scene import Scene
+>>> scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+>>> rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+>>> block = scene.add_body("Block", x=Vector2(0.0 * METRE, 0.0 * METRE), v=rest, mass=decimal("1", KILOGRAM))
+>>> push = Vector2(decimal("5", NEWTON), 0.0 * NEWTON)
+>>> scene.set_force(block.id, "push", push)
+>>> scene.stop_at_time(decimal("2", SECOND))
+>>> scene.run()
+>>> now = scene.reading(block.id)
+>>> done = energy.work(push, now.x - Vector2(0.0 * METRE, 0.0 * METRE))
+>>> gained = energy.kinetic(decimal("1", KILOGRAM), now.v) - energy.kinetic(decimal("1", KILOGRAM), rest)
+>>> print(done, "done;", gained, "gained")
+>>> agrees(done, gained)
+{{/session}}</code></pre></div></div>
+  <p class="note">The block has gone 9.95 ± 0.05 m against the exact 10 m. The push's work from that displacement is 49.75 ± 0.25 J; the kinetic energy gained, ½ × 1 kg × (10 m/s)², is 50 J. The shortfall, 5 N × ½ × 5 m/s² × 2 s × 0.01 s = 0.25 J, is the work's radius, so the range reaches 50 J.</p>
+</section>
+
+<section id="stretches">
+  <h2><span class="sec">§4</span>The account, stretch by stretch</h2>
+  <p>In a scene a force may start, change or stop. The work is then a sum over the stretches of the calculator's motion, in each of which every force is constant <a class="aid" href="correctness.html#assumption-A3.10">A3.10</a>:</p>
+  <p class="formula"><var>W</var> = Σ<sub><var>k</var></sub> <var>F</var><sub><var>k</var></sub> · <var>d</var><sub><var>k</var></sub></p>
+  <p>Here <var>d</var><sub><var>k</var></sub> is the body's simulated displacement over the steps stretch <var>k</var> drove. Each stretch keeps the forces in force through it, by name, and its weight, so the account can be kept force by force. A body moved by hand jumps at one moment, with no displacement and no work; a velocity set by hand, or by a collision, changes the kinetic energy with no force, and the account starts over from that moment <a class="aid" href="correctness.html#assumption-A3.11">A3.11</a>. The readings keep the account after the run; nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.9">A3.9</a>:</p>
+  {{code:simulation/readings.py:work_done}}
+  <p>The preset <code>ROCKET_WORK</code> is a 2 kg rocket under a 50 N thrust for 2 s, in Earth's field, which then coasts up and falls back to its launch height. Two stretches, two forces:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation import readings
+>>> from simulation.presets import find_preset, load
+>>> flight = load(find_preset("ROCKET_WORK"))
+>>> rocket = flight.objects()[0]
+>>> flight.run()
+>>> account = readings.work_done(flight, rocket.id)
+>>> def shown(figure): return f"{figure['value']:.2f} ± {figure['radius']:.2g} J"
+>>> print("thrust", shown(account["by_force"]["thrust"]), "| weight", shown(account["by_weight"]))
+>>> print("total", shown(account["total"]), "| kinetic energy gained", shown(account["kinetic_change"]))
+>>> account["agrees"]
+{{/session}}</code></pre></div></div>
+  <p class="note">The thrust does 1519.24 ± 0.76 J over the 30.4 m of its burn, where 50 N × 30.4 m is 1520 J; its radius is 50 N times Euler's lag at the burn's end. The weight takes energy on the way up and gives it back on the way down, 0.13 ± 1.6 J in all, for a flight that ends where it began; its range is wider, since it carries the position's declared error over the whole flight. Together they agree with the 1520.52 J of kinetic energy the rocket has when it is noticed back at its launch height, a little below it.</p>
+</section>
+
+<section id="potential">
+  <h2><span class="sec">§5</span>Potential energy, and what is kept</h2>
+  <p>A uniform field's work depends only on where a body starts and ends: −<var>m</var><var>g</var> · (<var>x</var><sub>end</sub> − <var>x</var><sub>start</sub>). So it can be written as the loss of a potential energy, zero at a reference point chosen for it <a class="aid" href="correctness.html#assumption-A3.4">A3.4</a>:</p>
+  <p class="formula"><var>U</var> = −<var>m</var> <var>g</var> · (<var>x</var> − <var>x</var><sub>ref</sub>) = <var>m</var> |<var>g</var>| <var>h</var> for <var>g</var> pointing down, <var>h</var> the height above the reference</p>
+  {{code:engine/tier3_energy/energy.py:potential}}
+  <p>The scene measures it from its origin <a class="aid" href="correctness.html#assumption-A3.8">A3.8</a>. Where the weight alone acts, the work–energy theorem says <var>K</var> gains what <var>U</var> loses, so the mechanical energy <var>E</var> = <var>K</var> + <var>U</var> stays the same in the exact motion. Worked out after each step of the simulation, it checks the step.</p>
+</section>
+
+<section id="drift">
+  <h2><span class="sec">§6</span>Why Euler's energy climbs</h2>
+  <p>Drop a ball of mass <var>m</var> from rest at height <var>h</var> and step it by forward Euler. After <var>n</var> steps, at <var>t</var> = <var>n</var> <var>dt</var>, its velocity is −<var>g</var><var>t</var>, exact, and its height is <var>h</var> − ½ <var>g</var> <var>t</var>(<var>t</var> − <var>dt</var>), ½ <var>g</var> <var>t</var> <var>dt</var> above the exact one. Its mechanical energy is</p>
+  <p class="formula"><var>E</var><sub><var>n</var></sub> = ½ <var>m</var> <var>g</var>² <var>t</var>² + <var>m</var> <var>g</var> (<var>h</var> − ½ <var>g</var> <var>t</var>² + ½ <var>g</var> <var>t</var> <var>dt</var>) = <var>m</var> <var>g</var> <var>h</var> + ½ <var>m</var> <var>g</var>² <var>t</var> <var>dt</var></p>
+  <p>The kinetic energy is right and the potential energy too large, because Euler moves the ball at the velocity each step began with, always the slower one on the way down. The energy climbs by ½ <var>m</var> <var>g</var>² <var>t</var> <var>dt</var>, in proportion to the time and to the step, and it only rises. For 1 kg stepped every 0.1 s that is 48.02 J after 10 s.</p>
+</section>
+
+<section id="holds">
+  <h2><span class="sec">§7</span>The range still holds the start</h2>
+  <p>The height's declared radius is ½ <var>g</var> <var>t</var> <var>dt</var>, Euler's lag. The potential energy, <var>m</var><var>g</var> times the height, carries it as a radius of <var>m</var> <var>g</var> · ½ <var>g</var> <var>t</var> <var>dt</var> = ½ <var>m</var> <var>g</var>² <var>t</var> <var>dt</var>: exactly the drift. So the energy's range always reaches back to <var>m</var><var>g</var><var>h</var>, the energy the ball started with, and the engine claims nothing it does not know <a class="aid" href="correctness.html#assumption-A3.5">A3.5</a>.</p>
+  <div class="chart" style="max-width: 40rem">{{svg:energy_drift}}</div>
+  <p class="note" style="margin-bottom: 1.2rem">The preset <code>EULER_ENERGY_DRIFT</code>: 1 kg dropped from 490 m, stepped every 0.1 s for 10 s. Its mechanical energy less the 4802 J it started with, at each of its 101 recorded steps, with the range. The nominal energy climbs in a straight line to 48.02 J; the bottom edge of its range stays on zero.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> drop = load(find_preset("EULER_ENERGY_DRIFT"))
+>>> ball = drop.objects()[0]
+>>> start = energy.total_mechanical_energy(ball.particle, drop.gravity, Vector2(0.0 * METRE, 0.0 * METRE))
+>>> drop.run()
+>>> end = energy.total_mechanical_energy(ball.particle, drop.gravity, Vector2(0.0 * METRE, 0.0 * METRE))
+>>> print(start, "at the start;", end, "at 10 s")
+>>> agrees(start, end)
+{{/session}}</code></pre></div></div>
+  <p class="note">An integrator that keeps the energy would not need that admission; Tier 5 brings symplectic Euler and velocity Verlet. Tier 3 measures the drift, logs it, and admits it in the ranges.</p>
+</section>
+
+<section id="smaller">
+  <h2><span class="sec">§8</span>A smaller step, a smaller drift</h2>
+  <p>The drift is ½ <var>m</var> <var>g</var>² <var>t</var> <var>dt</var>: a tenth of the step, a tenth of the drift. Forward Euler is a method of the first order. The same drop at three step sizes:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> def drift(dt): s = load(find_preset("EULER_ENERGY_DRIFT")); s.set_step_size(decimal(dt, SECOND)); i = s.objects()[0].id; e0 = readings.energy(s, i)["mechanical"]["value"]; s.run(); e = readings.energy(s, i)["mechanical"]; return e["value"] - e0, e["radius"]
+>>> for dt in ("0.1", "0.01", "0.001"): climb, radius = drift(dt); print(f"dt = {dt} s: the energy climbs {climb:.4f} J, its range ± {radius:.4f} J")
+{{/session}}</code></pre></div></div>
+  <p class="note">48.02 J, 4.802 J and 0.4802 J: the drift falls with the step, and at every step size the range is exactly as wide as the drift.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§9</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A3.1">A3.1</a> {{assumption:A3.1}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.2">A3.2</a> {{assumption:A3.2}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.3">A3.3</a> {{assumption:A3.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.4">A3.4</a> {{assumption:A3.4}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.5">A3.5</a> {{assumption:A3.5}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.8">A3.8</a> {{assumption:A3.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.9">A3.9</a> {{assumption:A3.9}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.10">A3.10</a> {{assumption:A3.10}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A3.11">A3.11</a> {{assumption:A3.11}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.7">A1.7</a> {{assumption:A1.7}}</p>
+  <ul>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 11, "Work - Kinetic Energy - Potential Energy - Conservative Forces - Conservation of Mechanical Energy - Newton's Law of Universal Gravitation": work, kinetic and potential energy, and the conservation of mechanical energy.</li>
+    <li>MIT 8.01 Fall 1999 (Lewin), Lecture 3, "Vectors": the dot product.</li>
+    <li>MIT 18.03 <em>Differential Equations</em>, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": the first-order error of forward Euler, which the energy drift measures.</li>
+  </ul>
+</section>
+</main>
+</div>

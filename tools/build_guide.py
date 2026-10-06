@@ -14,7 +14,9 @@ Nothing in a page is copied by hand:
 - {{session}} ... {{/session}} holds lines of Python, each after ">>> ". Each is
   run here, in one namespace for the whole page, in page order, and printed
   with what the interpreter would print: an expression's repr, or the error
-  raised, as "ErrorName: message".
+  raised, as "ErrorName: message": a refusal (a TypeError, a ValueError, an
+  ArithmeticError, an AttributeError), or any error the engine or the
+  simulation defines, such as the scene's ValidationError.
 - {{eval:EXPR}} is str() of EXPR, run the same way; {{repr:EXPR}} its repr();
   {{dimrow:EXPR}} three table cells: EXPR, its result and its dimension.
 - {{assumption:ID}} is that assumption's statement, and {{assumptions}} the
@@ -221,6 +223,12 @@ def code_figure(file_key, spec):
 # --- the engine, run as the page is built ------------------------------------------------
 
 
+def _raised_by_the_engine(error):
+    """Whether an error is one the engine or the simulation defines and raises, such as
+    the scene's ValidationError: shown on the page like a refusal."""
+    return type(error).__module__.split(".")[0] in ("engine", "simulation")
+
+
 class Session:
     """One namespace for the whole page, run in page order, as an interpreter would."""
 
@@ -238,7 +246,10 @@ class Session:
                 return eval(code, self.names), None  # noqa: S307 - the page's own lines
             exec(compile(source, "<guide>", "exec"), self.names)  # noqa: S102
             return None, None
-        except (TypeError, ValueError, ArithmeticError, AttributeError) as error:
+        except Exception as error:  # noqa: BLE001 - shown only when the engine raised it
+            refused = isinstance(error, (TypeError, ValueError, ArithmeticError, AttributeError))
+            if not (refused or _raised_by_the_engine(error)):
+                raise  # the page's own mistake, a NameError or an ImportError, stops the build
             return None, f"{type(error).__name__}: {error}"
 
     def transcript(self, block):
