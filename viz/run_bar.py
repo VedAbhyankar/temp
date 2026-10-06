@@ -1,5 +1,6 @@
 """The run bar under the view: reset, play or pause, one step, run to the stop; the clock; the
-playing speed; the step; the stop; and, at its end, a flag naming a law the run breaks.
+playing speed; the step; the stop; and, at its end, the assumptions this universe bends, in
+purple, and a flag naming a law the run breaks.
 
 Every control's width is set by a count of characters, so the bar keeps its size as the clock
 and the stop's text change, and the window around it never lays itself out again during a run.
@@ -125,6 +126,11 @@ class RunBar(QFrame):
         layout.addWidget(self.stop_time)
         layout.addWidget(self.stop_unit)
         layout.addStretch(1)
+        self.bent = Flag()  # A0.41: what this universe bends, in purple
+        self.bent.setObjectName("Bent")
+        self.bent.hide()
+        self.bent.clicked.connect(self.sandbox.show_universe)
+        layout.addWidget(self.bent)
         self.flag = Flag()
         self.flag.setObjectName("Flag")
         self.flag.hide()
@@ -189,6 +195,12 @@ class RunBar(QFrame):
         self.stop_time.setEnabled(at_a_time)
         self.stop_time.setVisible(at_a_time)
         self.stop_unit.setVisible(at_a_time)
+
+    def show_bent(self, short, tip):
+        """What the scene's universe bends (viz.universe_panel.bent_text); hidden in ours."""
+        self.bent.setText(short)
+        self.bent.setToolTip(f"{tip}\n\nClick to open the Universe panel." if tip else "")
+        self.bent.setVisible(bool(short))
 
     def _stop_chosen(self, index):
         if index == 0:

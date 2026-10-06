@@ -40,7 +40,7 @@ from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
 from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
-from viz.universe_panel import UniversePanel
+from viz.universe_panel import BentBadge, UniversePanel, bent_text
 from viz.error_view import ErrorGraph
 from viz.events_panel import EventsPanel, WatchesPanel, events_page
 from viz.evidence_panel import EvidencePanel
@@ -153,6 +153,7 @@ class SandboxWindow(
             view.remove_requested.connect(self.remove_object)
         self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views.addWidget(self.systems_view)
+        self.bent_badge = BentBadge(self.views, self.show_universe)  # A0.41, over the view
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()
@@ -354,6 +355,16 @@ class SandboxWindow(
         """The Environment's Laws, opened: the laws promised, kept or broken (A5.16)."""
         self._raise_panel("Environment")
         self.environment_panel.laws_section.set_expanded(True)
+
+    def show_universe(self):
+        """The Universe panel, in front: what this universe bends, and our rule (A0.41)."""
+        self._raise_panel("Universe")
+
+    def show_bends(self, rows):
+        """What this universe bends, in the run bar and over the view (A0.41)."""
+        short, tip = bent_text(rows)
+        self.time_bar.show_bent(short, tip)
+        self.bent_badge.show_bent(short, tip)
 
     def _show_drawer(self, shown):
         self.drawer.set_folded(not shown)

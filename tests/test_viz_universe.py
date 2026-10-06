@@ -74,3 +74,19 @@ def test_the_metric_is_chosen_from_the_universe_panel_as_from_the_environment(wi
     assert window.scene.metric.name == "manhattan"
     window.refresh()
     assert window.environment_panel.metric.currentData() == "manhattan"
+
+
+def test_a_bent_universe_shows_in_the_run_bar_and_over_the_view_and_goes_back_to_ours(window, app):
+    window.load_preset("MOMENTUM_FROM_NOWHERE")
+    for flag in (window.time_bar.bent, window.bent_badge):
+        assert not flag.isHidden() and "A4.3" in flag.text()
+    assert "A4.3" in window.universe_panel.summary.text()
+    window.scene.step()
+    window.refresh()
+    assert window.unbend_all() is True
+    assert window.scene.bends() == {} and readings.figure(window.scene.time)["value"] == 0.0
+    for flag in (window.time_bar.bent, window.bent_badge):
+        assert flag.isHidden()
+    assert not window.universe_panel.ours_button.isEnabled()
+    window.show_universe()
+    assert window.side_tabs.tabText(window.side_tabs.currentIndex()) == "Universe"

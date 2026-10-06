@@ -6,7 +6,7 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
-from simulation import inputs
+from simulation import inputs, readings
 from simulation import universe as universes
 
 SETTERS = {
@@ -409,6 +409,19 @@ class SceneCalls:
     def unbend(self, assumption_id):
         """Give an assumption our universe's rule again, the Scene's unbend (A0.41)."""
         return self._attempt(f"Unbending {assumption_id}", lambda: self.scene.unbend(assumption_id))
+
+    def unbend_all(self):
+        """Give every bent assumption our universe's rule again, each the Scene's unbend; a
+        bend chosen before a run resets the run first (A0.41). False at the first refusal."""
+        bent = [universes.bend_of(i) for i in self.scene.bends()]
+        started = readings.figure(self.scene.time)["value"] != 0.0
+        if started and any(found.when == universes.BEFORE_A_RUN for found in bent):
+            self.reset()
+        for found in bent:
+            if self.unbend(found.assumption_id) is False:
+                return False
+        self._say("Back to our universe: every assumption has our rule.")
+        return True
 
     def set_metric(self, name):
         """The metric of space, chosen before a run (A5.14)."""

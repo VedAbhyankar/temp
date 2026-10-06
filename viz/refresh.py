@@ -52,6 +52,7 @@ class Refresh:
         universe = readings.universe(self.scene)  # A0.41: the bends, in their panel and as purple
         self.universe_panel.refresh(universe, at_start)
         self.assumptions_panel.mark_bent(universe)
+        self.show_bends(universe)
         self._warn_laws(snapshot)
         self._flag_broken_laws(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)

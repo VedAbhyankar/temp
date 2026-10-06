@@ -24,6 +24,7 @@ LINE = "#e2e5e9"  # the hairlines between the parts
 ACCENT = "#1f6feb"  # the chosen tab, the checked switch, the Play button
 ACCENT_SOFT = "#e3edfd"  # a checked button's ground, a selected row's
 BAD = "#b3261e"  # a refusal, a broken law
+BENT = "#6a3d9a"  # an assumption the scene's universe bends (A0.41)
 
 _ROLES = {
     QPalette.ColorRole.Window: PAPER,
@@ -111,6 +112,8 @@ QToolButton#SectionHeader:hover {{ background: transparent; color: {ACCENT}; }}
 QLabel#Caption, QLabel#Unit, QLabel#Summary {{ color: {QUIET}; }}
 QLabel#Heading {{ font-weight: 600; }}
 QToolButton#Flag {{ color: {BAD}; font-weight: 600; }}
+QToolButton#Bent {{ color: {BENT}; font-weight: 600; background: {PAPER};
+    border: 1px solid {BENT}; border-radius: 4px; padding: 2px 8px; }}
 """
 
 
