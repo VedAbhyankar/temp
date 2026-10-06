@@ -303,3 +303,243 @@ becomes Maxwell's (a gas of points that pass through each other, a "what if"). N
 discs of EQUIPARTITION_HEAVY_AND_LIGHT keep whatever they started with. A demon by fiat: the second law falls
 (MAXWELLS_DEMON_BY_FIAT, flagged in every reading). Exact arithmetic: the arrow of a reversed run disappears
 (EXACT_REVERSAL). A rigid rod in place of a gas column: a push arrives at once (ROD_AGAINST_GAS_COLUMN).
+
+## Finite propagation: pressure and sound from molecules
+
+The owner's thread: every idealization is named with its limit, and a rigid body is the idealization of an infinite
+speed of sound. Tier 12 is where the engine first carries a mechanical force through matter at a finite speed, made
+by the molecules themselves, with nothing added to the laws.
+
+**A force that arrives with each collision.** The wall feels nothing between hits. A gauge, a stretch ℓ of wall, is
+hit at the rate R = n ℓ √(kT/(2πm)) in two dimensions (the flux of a Maxwellian across a line), and each hit delivers
+J = 2 m v_n, with v_n drawn from the flux-weighted density ∝ v_n e^(−m v_n²/2kT): ⟨v_n⟩ = √(πkT/2m) and
+⟨v_n²⟩ = 2kT/m, so ⟨J²⟩/⟨J⟩² = 4/π. For a stream of independent hits the pressure read over a window τ has a
+relative standard deviation √(4/(π R τ)). In the 400-disc box of argon-like discs at 273.15 K (packing fraction 0.02,
+side 42.6 nm, P = n k T = 8.307 × 10⁻⁴ N m⁻¹ for the ideal gas, 8.650 × 10⁻⁴ N m⁻¹ with the hard discs' Z = 1.0413),
+one wall is hit 893 times a nanosecond: the pressure over 10 ps scatters by 38%, over 100 ps by 12%, over 1 ns by
+3.8%. In a closed box the same discs return, the hits are correlated, and the engine measures the scatter by block
+averages; the formula is its check (PRESSURE_IS_A_HAIL_OF_KICKS).
+
+**A push travels with the molecules.** A piston moved inward at u for a moment sends the discs it hits back with 2u
+more speed. They carry the extra momentum into the gas and share it at their collisions; the far wall's pressure does
+not change until the disturbance reaches it. Collisions keep the gas near local equilibrium, so its density, velocity
+and temperature obey the continuum laws of mass, momentum and energy, and their small disturbances obey the wave
+equation with c² = (∂P/∂ρ) at constant entropy. For the ideal gas of discs, P ρ^(−γ) is constant along an adiabat with
+γ = 2, so c² = γ P/ρ = 2 k T/m: sound travels at the discs' root-mean-square speed, √(2kT/m) = 337.20 m s⁻¹ for argon-
+like discs at 273.15 K. In space, c = √(5kT/3m) = 0.745 v_rms = 0.81 ⟨v⟩, 307.82 m s⁻¹ for argon at 273.15 K, the gas of
+Moldover's resonator (D12.13). Sound moves at about the speed of the molecules because the molecules are what carries
+it. The fastest molecules of the Maxwellian tail run ahead of the main front, a precursor exponentially small in the
+tail's weight, visible in an ensemble's space-time view.
+
+**Hard discs at a finite density.** The entropy of a hard-disc gas is S/N = k ln T − k ln n − f(η) + constant, the
+packing term f a function of η alone and the heat capacity k per disc, since the discs hold no potential energy. Along
+an adiabat dT/T = Z dn/n with Z = P/(n k T), so
+
+  c² = (kT/m) [d(ηZ)/dη + Z²],
+
+which is 2kT/m for Z = 1. With Henderson's Z at η = 0.02 the bracket is 1.08389 + 1.08427 and c = 351.09 m s⁻¹, 4.1%
+above the ideal 337.20; at η = 0.3, c = 680.2 m s⁻¹. The sound preset uses the hard-disc value as its prediction, the
+ideal one as its limit.
+
+**Newton against Laplace, inside the engine.** Newton took Boyle's law as the air's spring: at fixed temperature the
+stiffness is P, and c = √(P/ρ). A compression slow beside the time heat needs to cross the gas to the walls is
+isothermal: Boyle's tube, minutes per reading. A sound wave alternates compression and rarefaction in a time Λ/c for
+a wavelength Λ, while heat crosses half a wavelength by diffusion in a time of order Λ²/χ, with the diffusivity χ of
+order the mean free path times c. The ratio is of order Λ/λ, huge for any audible sound, so sound is adiabatic and the
+stiffness is γ P. Newton's speed is slow by √γ: by √2 in the engine's discs (238.43 m s⁻¹ against 337.20 for the ideal
+gas; 248.23 against 351.09 with the hard discs' Z), by √1.4 = 1.18 in air (D12.9, D12.10). The engine settles the
+question with its own molecules: a pulse crosses a 400 nm channel in 1.139 ns, where Newton's speed would need
+1.611 ns (NEWTON_AGAINST_LAPLACE).
+
+**The gas is Tier 9's chain with molecules for springs.** Tier 9's chain of masses m at spacing a joined by springs k
+carries waves at v = a √(k/m): the stiffness times the spacing over the mass per length, square-rooted. A gas has an
+adiabatic stiffness γ P (a bulk modulus, in N m⁻¹ in a plane) and a mass per area ρ = n m, and c = √(γ P/ρ) is the
+same formula. A row of pistons of mass M separated by cells of gas of length a and width L_y is a chain whose springs
+are the cells, k = γ P L_y/a; for long waves each cell's own mass adds to its piston's, so v² = a γ P L_y/(M + N_cell m).
+With cells 40 nm by 20 nm at the packing fraction 0.02 (176 discs each), v = 130.5 m s⁻¹ for M = 1000 m_Ar,
+269.3 m s⁻¹ for M = 100 m_Ar, and 337.2 m s⁻¹ as M → 0, the gas's own speed of sound (GAS_SPRINGS_IN_A_CHAIN).
+
+**A rigid body is the limit c → ∞.** Tier 6's rigid rod, pushed at one end, moves its far end at the same instant: the
+rigid body is a solid with an infinite speed of sound. The gas column beside it carries the same push in 1.139 ns
+over 400 nm (ROD_AGAINST_GAS_COLUMN). The spec's A5, forces acting at once, is relaxed here for the forces a gas
+transmits, by the molecules and no new law; the rigid bodies, joints and contacts of Tiers 6 to 8 keep it, and the
+Laws table's row of idealizations names it whenever a scene holds one.
+
+## The mathematics
+
+**The kelvin** (a re-opening of Tier 0). `Dimension` gains a fifth exponent, temperature, beside length, time, mass
+and 11a's current: the kelvin, K. Boltzmann's constant k = 1.380649 × 10⁻²³ J K⁻¹ is exact (SI 2019), so k T is an
+energy with no range of its own beyond T's. Heat capacity and entropy are in J K⁻¹, and a temperature in kelvins has a
+range like every other quantity (decision D14).
+
+**When two discs meet.** Discs of radii r₁ and r₂, σ = r₁ + r₂, at separation Δx = x₂ − x₁ with relative velocity
+Δv = v₂ − v₁, touch when |Δx + Δv t| = σ. With b = Δx · Δv and the discriminant D = b² − |Δv|² (|Δx|² − σ²), they meet
+when b < 0 and D > 0, at
+
+  t = (|Δx|² − σ²)/(−b + √D),
+
+the earlier root of the quadratic written in the form that adds two positive numbers in its denominator: the textbook
+form (−b − √D)/|Δv|² subtracts nearly equal numbers when the discs are close to touching (|Δx| near σ, so √D near
+−b), the case that follows every collision with a third disc, and loses digits there. With ranges, the meeting
+is decided when b's range lies below zero and D's above it, decided missed when b's range lies at or above zero or D's
+at or below it, and undecided otherwise (A12.4). The time's range is the arithmetic of the ranges.
+
+**Walls, pistons and tethers.**
+
+- A static wall at distance s along its normal: t = (s − r)/(v · n̂) for v · n̂ > 0, linear.
+- A wall on a path at velocity u (Tier 8's `Steady`): t = (s − r)/((v − u) · n̂), linear; the reflection v′ = v − 2((v
+  − u) · n̂) n̂, whose energy change, 2 m (u · n̂)((v − u) · n̂), is the wall's work on the disc.
+- A free piston of mass M under its weight M g and the gas's kicks: the relative motion is a quadratic in t; the
+  outcome is Tier 4's elastic exchange along the piston's axis.
+- In a uniform field every disc falls alike, so two discs' relative motion is linear and their meeting time is the
+  quadratic above; a disc and the floor meet at a quadratic's root.
+- Two beads on a tether of length ℓ reach its end when |Δx + Δv t| = ℓ, at the later root
+  t = (−b + √(b² − |Δv|² (|Δx|² − ℓ²)))/|Δv|², real whenever |Δx| < ℓ; the outcome is an elastic exchange along the
+  tether, inward.
+
+**An event no formula inverts.** A disc meets a segment turning at ω about a hinge h (a paddle, a flap) when the
+distance from its centre to the segment's line, (x₀ + v t − h) · n̂(θ₀ + ω t) with n̂(θ) = (−sin θ, cos θ), equals its
+radius plus the segment's half-width, or when it meets the segment's tip, which moves on a circle. A disc tethered by
+Tier 9's spring moves on x(t) = x_c + A cos ω t + B sin ω t between hits. Neither equation has a closed-form root. The
+engine finds the earliest root on [0, t_max] by interval bisection with ranges: f evaluated on an interval with Tier
+1's proven sines and cosines gives a range; an interval whose range excludes zero holds no root and is dropped; the
+earliest surviving interval is narrowed until f changes sign at its ends and the range of f′ excludes zero, which
+proves exactly one root inside (the interval Newton test). The root's range is that interval: proven (A12.13).
+
+**The outcome of each event.**
+
+- Two discs: Tier 4's `collisions.elastic`, v₁′ = v₁ − (2 m₂/(m₁ + m₂)) ((v₁ − v₂) · n̂) n̂ with n̂ = (1/σ)(x₂ − x₁) at
+  contact, unchanged. Energy and momentum are kept within the rounding of the formula, proven per collision.
+- A thermal wall at temperature T_w re-emits the disc with a normal speed drawn from the flux-weighted density,
+  v_n = √(−(2 k T_w/m) ln(1 − U₁)) (the exact inverse of its cumulative distribution 1 − e^(−m v_n²/2kT_w)), and each
+  tangential component from Box and Muller's exact transform, √(k T_w/m) √(−2 ln U₂) cos(2π U₃), with U₁, U₂, U₃
+  uniform numbers from the simulation's seeded stream (A12.17, A12.18). The energy it brings or takes is heat.
+
+**Neighbours and the queue.** A grid of square cells at least as wide as the largest σ: a disc meets only discs in
+its own cell and the eight around it (twenty-six in space), and its crossing of a cell's edge is an event, a linear
+root. The events wait in a binary heap written in the engine, since the engine imports `math` alone (overview, P11).
+Each event carries the collision counts its discs had when it was predicted; an event whose discs have collided since
+is stale and is dropped when it surfaces (B. J. Alder and T. E. Wainwright's bookkeeping, 1959). Each disc stores
+(x, v, t₀) and is moved to a time t only when needed, x + (t − t₀) v: exact flight, its range carried.
+
+**Temperature, pressure and their errors.**
+
+- A hard-disc gas holds all its energy as kinetic energy E, so T = 2E/(d N k), with E's range the starting energy's
+  widened by each collision's rounding bound: proven.
+- A gas with potential energy (11a's charges, a crystal): T is the time average of 2K/(d N k), a statistic.
+- A wall's pressure over a run of length τ: P̂ = Σ |J|/(τ ℓ). Its standard error comes from block averages: the run is
+  cut into n_b blocks, the block means' standard deviation is divided by √n_b, and the block length is doubled until
+  the estimate stops growing, the plateau marking blocks longer than the correlation time (H. Flyvbjerg and H. G.
+  Petersen, *J. Chem. Phys.* 91, 461 (1989)).
+- The virial pressure of hard discs: P̂_vir A = N k T + (1/(d τ)) Σ σ |J| over the discs' collisions in the run. For 11a's
+  charges, P̂_vir A = N k T + ½ ⟨U⟩ in a plane. For a rectangle centred on the origin, x · n̂ is constant along each wall
+  (half the box's width or height), so the walls' term is exactly A (P_x + P_y): the virial gives the mean of the two
+  pairs of walls with no assumption that the pressure is the same on every wall.
+
+**Distributions and the χ² test.** The speeds of every disc at snapshots spaced by more than the correlation time are
+binned; the expected count of a bin is the sample size times the reference's integral over it, each in closed form:
+
+- Maxwell–Boltzmann in a plane: P(v_a < v < v_b) = e^(−x_a) − e^(−x_b), x = m v²/2kT;
+- the shell of fixed energy in a plane: (1 − x_a/N)^(N−1) − (1 − x_b/N)^(N−1);
+- Maxwell–Boltzmann in space: erf(√x) − 2√(x/π) e^(−x), with erf from its alternating series, whose remainder past
+  the point where the terms start to fall is below the first term omitted: proven;
+- the flux through a pinhole (effusion): ∝ v² e^(−x) in a plane, v³ e^(−x) in space, and v⁴ e^(−x) behind a helical
+  selector, whose window widens in proportion to v; peaks at √(2kT/m), √(3kT/m) and 2√(kT/m).
+
+χ² = Σ (O_i − E_i)²/E_i over bins holding at least five expected counts. The temperature is the gas's conserved energy
+and is fitted to nothing, so the degrees of freedom are the bins less one; the plan takes an odd number of bins
+(21, for 20 degrees of freedom), because for an even number 2m the tail has the closed form
+Q(χ²) = e^(−χ²/2) Σ_(j<m) (χ²/2)^j/j!, a finite sum with ranges: proven. The verdict uses A0.40's thresholds as tail
+probabilities: at least 2.70 × 10⁻³ (3σ, two-sided) agrees, below 5.73 × 10⁻⁷ (5σ) disagrees, in tension between
+(A12.7). At 20 degrees of freedom, χ² ≤ 42.08 agrees and χ² ≥ 66.93 disagrees, found by bisection on the closed form.
+The test counts the discs of one snapshot as independent draws; the fixed total energy ties them by a correlation of
+order 1/N, declared.
+
+**Boltzmann's H.** H = Σ_i f_i ln(f_i/g_i) Δv over the histogram's bins, f the measured density and g the shell's: a
+relative entropy, at least zero, and zero only for f = g. Boltzmann's theorem says H falls; in a run it falls with
+fluctuations of order the histogram's noise, and in the exact reversal it climbs back to its start (EXACT_REVERSAL).
+
+**Counting.** For N discs in cells with counts n_i, ln W = ln N! − Σ ln n_i!, each ln n! summed as Σ ln j with ranges
+(a few thousand operations for N ≤ 10⁴), or for larger n bracketed by Robbins's bounds,
+√(2π) n^(n+½) e^(−n) e^(1/(12n+1)) < n! < √(2π) n^(n+½) e^(−n) e^(1/(12n)) (H. Robbins, *Amer. Math. Monthly* 62, 26
+(1955); to verify). Two species of N discs each, mixed from equal halves, gain ΔS = 2 N k ln 2; two halves of one
+species gain nothing, since swapping identical discs makes no new arrangement (Gibbs).
+
+**Kinetic formulas, each an estimate with its domain.**
+
+- The mean free path, λ = 1/(√2 n s), with the cross-section s = 2σ in a plane and π σ² in space; the collision rate
+  ν = ⟨v⟩/λ. At η = 0.02 in a plane, λ = πσ/(8√2 η) = 13.9 σ.
+- The drag on a heavy disc of contact radius a moving slowly through a dilute gas whose discs reflect specularly: a
+  wall moving into the gas at u feels the pressure P + 4 n √(m k T/2π) u to first order, and integrating over the
+  disc's rim gives ζ = 2 a n √(2π m k T) in a plane; in space, Epstein's ζ = (4π/3) a² n m √(8kT/πm) (P. S. Epstein,
+  *Phys. Rev.* 23, 710 (1924); to verify).
+- The equation of state of hard discs, Z = 1 + 2η + O(η²), and Henderson's (1 + η²/8)/(1 − η)² (D. Henderson, *Mol.
+  Phys.* 30, 971 (1975)); of hard spheres, Z = 1 + 4η + O(η²), and Carnahan and Starling's (1 + η + η² − η³)/(1 − η)³
+  (*J. Chem. Phys.* 51, 635 (1969); to verify).
+- The growth of an error per collision, 2λ/σ; the predictability horizon, ln(σ/δ₀)/ln(2λ/σ) collisions per disc.
+
+**The rubber band.** For a chain of N tethers, each letting its two beads take any separation up to ℓ, the free
+separation is uniform over a disc of radius ℓ, so ⟨ℓ²⟩ = ℓ²/2 in a plane, and the chain's tension is f = d k T x/(N
+⟨ℓ²⟩) = 4 k T x/(N ℓ²) for small x. Twenty tethers of 1 nm at 273.15 K give a stiffness of 7.54 × 10⁻⁴ N m⁻¹, and at
+373.15 K 1.030 × 10⁻³ N m⁻¹, in the ratio of the temperatures.
+
+**Szilard's engine.** One disc in a box of area A with thermal walls at T has P A = k T as a time average. A partition
+dropped in the middle and moved as a piston from A/2 to A extracts W = ∫ (k T/A) dA = k T ln 2, 2.871 × 10⁻²¹ J at
+300 K, the price Landauer puts on erasing the bit that said which side the disc was on.
+
+## The order of events within a run
+
+1. **Start.** Each disc gets (x, v, t₀ = 0) and a collision count of zero, and its cell. For each disc, the earliest
+   event with each neighbour, each wall and each of its cell's edges is pushed on the heap.
+2. **Pop** the earliest event. If a participant's count has changed since the event was predicted, drop it.
+3. **Order.** If the next event that shares a participant has a time range overlapping this one's, the order is
+   undecided: flag it (A12.4), take the two in the fixed order (nominal time, then the lower index), and declare the
+   participants' places unproven from here (A12.5). Events that share no disc commute: either order gives the same
+   state, bit for bit, so they need no decision.
+4. **Advance** the participants to the event's time.
+5. **Apply** the outcome: an elastic exchange (counts up by one; σ |J| added to the virial sum); a reflection from a
+   static wall (J added to the wall's gauges); from a wall on a path (J · u added to the work account); a thermal
+   re-emission (the energy change added to the heat account); a cell crossing (the disc changes cell); a scheduled
+   event (a partition lifted, a snapshot, the Scene's frame).
+6. **Predict** again every event of the participants, and push them.
+7. **At the Scene's frame time**, move every disc to t; read the temperature, the gauges, the counts and the
+   predictability.
+
+One event equals Tier 4's `collisions.elastic`, since it calls it, and agrees with Tier 7's solve at e = 1 without
+friction within the ranges (a test). A run stepped by Tier 7's contacts finds each contact up to one step late, so its
+places differ from the event-driven run's by at most |Δv| dt per collision: the stepped gas is the limit dt → 0 of the
+event-driven one, a bound proven and tested at three steps.
+
+## Numerical methods and their declared error
+
+| What | Method | Error declared |
+|---|---|---|
+| A disc's flight between events | x + (t − t₀) v | exact; the ranges carried: proven |
+| The moment two discs meet | the stable root above, with ranges | proven where decided; an undecided meeting or order flagged (A12.4) |
+| Walls, moving walls, pistons, tethers, the floor in a field | linear and quadratic roots with ranges | proven |
+| A turning paddle or flap, a disc on a spring | the earliest root by interval bisection, with the interval Newton test | proven: the root's range is the final interval |
+| Each collision | Tier 4's closed form | energy and momentum kept within the formula's rounding, proven per collision; the gas's energy range is their sum |
+| Each disc's place | carried with its range through every collision | proven until the disc's first undecided event; from there nominal, and the disc counts as lost in the predictability reading (A12.5) |
+| Temperature of a hard-disc gas | 2E/(d N k) from the conserved energy | proven |
+| Temperature of a gas with potential energy, of a crystal | the time average of the kinetic energy | statistical: a mean with a block-average standard error (A12.6) |
+| Pressure, at a wall and by the virial | time averages | statistical (A12.6) |
+| Distributions | χ² against the shell's marginal and against Maxwell–Boltzmann | statistical, A0.40's thresholds as tail probabilities (A12.7, A12.8) |
+| Entropy on a grid | an exact count of a snapshot, logarithms summed with ranges | proven while places are proven; a disc whose range straddles a cell edge counted both ways; statistical once places are lost |
+| An ensemble | runs from recorded seeds, their mean and its standard error across runs | statistical (A12.25) |
+| The lattice gas | integer leapfrog | exact by construction (A12.12) |
+| Crystals and FPUT's chain | Tier 9's velocity Verlet | Tier 9's declared error: proven for linear springs (the energy-norm bound), estimated from a run at half the step for the nonlinear term |
+| 11a's charged gas | the World under Coulomb's law | A5.6's estimate, which the chaos factor makes grow by encounters; T and P statistical |
+| Kinetic formulas (λ, ζ, Henderson's and Carnahan and Starling's Z, the horizon) | closed forms | estimates: each formula's own model error, named in the readings as "kinetic theory's estimate" |
+| The planet's pull across a tall box | the pull at the box's floor, uniform | declared: 2h/R relative, 1.26 × 10⁻⁶ over 4 m (A5.28) |
+| The stepped gas against the event-driven one | Tier 7's contacts at e = 1 | proven bound |Δv| dt per collision |
+
+**Where the meaning of a run's error changes.** Up to about ten collisions per disc the engine proves where each disc
+is. After that it proves the energy, and with it the hard-disc gas's temperature, and states everything else as a
+statistic with an error bar. The readings say which is which, and the calculator's role changes with them: for a gas
+the calculator's answer is kinetic theory's prediction (Maxwell–Boltzmann, P A = N k T Z(η), the speed of sound, the
+scale height), each with its own model error, and a reading agrees with it when the statistical verdict does.
+
+**Speed past the horizon (question Q4).** Once a disc's place is lost, carrying its range costs Quantity arithmetic
+(1.13 µs an addition, 2.03 µs a multiplication; overview, P10) for no proof. The plan proposes that a gas past its
+horizon continue in binary64 with each collision's rounding bounded for the energy alone, a factor of about twenty
+in speed; the readings name the mode.
