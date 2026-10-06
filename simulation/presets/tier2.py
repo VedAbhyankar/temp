@@ -371,8 +371,8 @@ TIER2_PRESETS = [
     Preset(
         "MASSES_FALL_TOGETHER",
         "Heavy and light fall together",
-        "10 g, 2 kg and 10 kg dropped from 20 m: weights of 0.098, 19.6 and 98 N, one "
-        "acceleration, all down at 2.0203 s.",
+        "10 g, 2 kg and 10 kg dropped from 20 m on the Earth: weights of 0.0982, 19.64 and "
+        "98.20 N, one acceleration, all down at 2.0182 s.",
         masses_fall_together,
         focus="2 kg ball",
         view="plane",
@@ -449,8 +449,8 @@ TIER2_PRESETS = [
     Preset(
         "CRATE_ON_THE_MOON",
         "A crate on the Moon",
-        "10 kg weighs 16.2 N on the Moon, yet 50 N still gives it 5 m/s^2, as on Earth; from "
-        "5 m it lands at 2.4845 s.",
+        "10 kg weighs 16.24 N on the Moon, yet 50 N still gives it 5 m/s^2, as on the Earth; "
+        "from 5 m it lands at 2.4813 s.",
         crate_on_the_moon,
         focus="Pushed crate",
         view="plane",
@@ -460,8 +460,8 @@ TIER2_PRESETS = [
     Preset(
         "MASSES_ON_ONE_PATH",
         "Launched masses share one path",
-        "0.1 kg and 10 kg launched at 20 m/s and 45 degrees: one path, both down 40.816 m away "
-        "at 2.886 s.",
+        "0.1 kg and 10 kg launched at 20 m/s and 45 degrees: one path, both down 40.732 m away "
+        "at 2.880 s.",
         masses_on_one_path,
         focus="10 kg ball",
         view="plane",
@@ -471,8 +471,8 @@ TIER2_PRESETS = [
     Preset(
         "WIND_ON_LIGHT_AND_HEAVY",
         "One wind, a light and a heavy ball",
-        "A 1 N wind on 0.5 kg and 5 kg balls dropped from 20 m: both land at 2.0203 s, the light "
-        "one 4.082 m downwind, ten times as far.",
+        "A 1 N wind on 0.5 kg and 5 kg balls dropped from 20 m: both land at 2.0182 s, the light "
+        "one 4.073 m downwind, ten times as far.",
         wind_on_light_and_heavy,
         focus="0.5 kg ball",
         view="plane",
@@ -482,8 +482,8 @@ TIER2_PRESETS = [
     Preset(
         "CROSSWIND_KICK",
         "A kick in a crosswind",
-        "0.45 kg kicked at 20 m/s and 45 degrees with 1 N of wind across: down at 2.886 s, "
-        "40.816 m along as in still air and 9.255 m to the side.",
+        "0.45 kg kicked at 20 m/s and 45 degrees with 1 N of wind across: down at 2.880 s, "
+        "40.732 m along as in still air and 9.217 m to the side.",
         crosswind_kick,
         focus="Kick in a crosswind",
         view="solid",
@@ -493,8 +493,8 @@ TIER2_PRESETS = [
     Preset(
         "MODEL_ROCKET",
         "A model rocket's thrust",
-        "2 kg, 50 N up for 2 s: 15.2 m/s^2, 30.4 m up at 30.4 m/s at burnout; top 77.551 m at "
-        "5.102 s; down at 9.080 s.",
+        "2 kg, 50 N up for 2 s on the Earth: 15.18 m/s^2, 30.36 m up at 30.36 m/s at burnout; "
+        "top 77.289 m at 5.092 s; down at 9.059 s.",
         model_rocket,
         focus="Rocket",
         view="plane",
@@ -515,8 +515,8 @@ TIER2_PRESETS = [
     Preset(
         "HOVER",
         "A drone hovers, climbs, and climbs on",
-        "2 kg on 19.6 N of rotors hovers at 10 m; 24.6 N for 2 s lifts it to 5 m/s; 19.6 N again "
-        "and it climbs on at 5 m/s, 25 m up at 6 s.",
+        "2 kg on rotors set to its weight at 10 m, 19.640 N, hovers there; 5 N more for 2 s lifts "
+        "it to 5 m/s; its weight again and it climbs on at 5 m/s, 25 m up at 6 s.",
         hover,
         focus="Drone",
         view="plane",

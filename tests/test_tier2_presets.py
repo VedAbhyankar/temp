@@ -469,12 +469,14 @@ def test_the_drone_hovers_at_10m_then_climbs_on_at_5m_per_s_a_little_faster_as_t
     [drone] = scene.objects()
     stepped_to(scene, "1")
     hovering = scene.reading(drone.id)
-    assert agrees(hovering.x[1], decimal("10", METRE)) and hovering.x[1].radius < 1e-7
+    assert agrees(hovering.x[1], decimal("10", METRE)) and hovering.x[1].radius < 1.3e-7
     net = scene.net_force(drone.id)[1]
     assert net.lower < 0.0 < net.upper  # its weight turned round: zero within G M's range
     scene.run()
     reading = scene.reading(drone.id)
-    assert agrees(reading.x[1], decimal("25", METRE)) and agrees(reading.v[1], quoted("5.00007", MS))
+    assert agrees(reading.x[1], decimal("25", METRE)) and agrees(
+        reading.v[1], quoted("5.00007", MS)
+    )
     assert agrees(reading.calculator_x[1], decimal("25", METRE))
     assert scene.net_force(drone.id)[1].lower > 0.0  # 25 m up, the rotors outweigh its weight
 
