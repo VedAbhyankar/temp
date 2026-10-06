@@ -143,6 +143,11 @@ RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
 RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
 CALCULATOR_SAMPLES = 160
+REGION_MS = 90  # ms the plane rests after a zoom or a pan before its field is read again
+CHECKED_STYLE = (
+    "QToolButton:checked:enabled { background-color: palette(highlight); "
+    "color: palette(highlighted-text); border-radius: 4px; }"
+)  # a toolbar's chosen setting, read at a glance, as UniverseBuilder's view toolbar has it
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 SETTERS = {
     "position": "set_position",
@@ -175,6 +180,12 @@ class SandboxWindow(QMainWindow):
         self._timer = QTimer(self)
         self._timer.setInterval(FRAME_MS)
         self._timer.timeout.connect(self._tick)
+        self._field_key = None  # what the plane's field samples were read for
+        self._field_due = 0.0  # while playing, the field is read again from then
+        self._region_timer = QTimer(self)
+        self._region_timer.setSingleShot(True)
+        self._region_timer.setInterval(REGION_MS)
+        self._region_timer.timeout.connect(self._show_overlay)
 
         self.track = TrackView()
         self.plane = PlaneView()
@@ -189,6 +200,7 @@ class SandboxWindow(QMainWindow):
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
+        self.plane.region_changed.connect(self._region_changed)
         self.graphs = GraphView()
         self.graph_component = QComboBox()
         self.graph_component.setToolTip("The component the graphs plot against time")
@@ -255,6 +267,7 @@ class SandboxWindow(QMainWindow):
         self._build_menus()
         if self.builds_scenes:
             self._build_scene_toolbar()
+        self._build_view_toolbar()
         self.statusBar().showMessage(
             "Load a preset from the Presets panel, or add a body and build a scene."
         )
@@ -338,6 +351,26 @@ class SandboxWindow(QMainWindow):
         self.force_arrows_action = action(
             view_menu, "Force arrows", self._set_force_arrows, None, True, True
         )
+        self.equal_arrows_action = action(
+            view_menu, "Arrows of one length, size by shade", self.set_equal_arrows, None, True,
+            False,
+        )  # fmt: skip
+        view_menu.addSeparator()
+        self.vector_field_action = action(
+            view_menu, "Show the vector field", self.set_vector_field_shown, None, True, False
+        )
+        self.vector_field_action.setToolTip(
+            "The field g = -grad φ over the plane (A5.12): arrows of one length giving its "
+            "direction, coloured by |g|, on a log scale where it spans decades"
+        )
+        self.potential_field_action = action(
+            view_menu, "Show the potential field", self.set_potential_field_shown, None, True, False
+        )
+        self.potential_field_action.setToolTip(
+            "The potential φ over the plane (A5.12), the potential energy per kilogram of a test "
+            "body: a heat map, and equipotentials at even steps of φ"
+        )
+        view_menu.addSeparator()
         action(view_menu, "Slopes on the graphs", self._set_slopes, None, True, True)
         action(view_menu, "Strobe interval...", self._strobe_dialog)
         action(view_menu, "Fit the view", self.fit_view, "F")
@@ -414,6 +447,18 @@ class SandboxWindow(QMainWindow):
         ]
         self.insertToolBar(self.time_toolbar, self.scene_toolbar)
         self.insertToolBarBreak(self.time_toolbar)  # the clock's controls on a row of their own
+
+    def _build_view_toolbar(self):
+        """What the views draw over every scene, as UniverseBuilder's view toolbar has
+        it: the vector field and the potential field, the View menu's own two actions,
+        each a setting of the sandbox kept whatever scene or preset is shown."""
+        self.view_toolbar = QToolBar("View")
+        self.view_toolbar.setMovable(False)
+        self.view_toolbar.setStyleSheet(CHECKED_STYLE)
+        self.view_toolbar.addWidget(QLabel(" Show: "))
+        self.view_toolbar.addAction(self.vector_field_action)
+        self.view_toolbar.addAction(self.potential_field_action)
+        self.addToolBar(self.view_toolbar)
 
     # --- the one place every edit goes through ----------------------------------------
 
@@ -1352,9 +1397,75 @@ class SandboxWindow(QMainWindow):
         self.plane.show_forces = self.solid.show_forces = on
         self.refresh()
 
+    def set_equal_arrows(self, on):
+        """Draw the bodies' arrows of one length, each shaded by its size, pale for the
+        least and deep for the greatest, or to scale: for sizes that span decades."""
+        self.plane.equal_arrows = self.solid.equal_arrows = bool(on)
+        self.equal_arrows_action.blockSignals(True)
+        self.equal_arrows_action.setChecked(bool(on))
+        self.equal_arrows_action.blockSignals(False)
+        self.refresh()
+
     def _set_slopes(self, on):
         self.graphs.show_slopes = on
         self.refresh()
+
+    # --- the environment's potential and field over the plane (A5.12) -----------------
+
+    def set_vector_field_shown(self, on):
+        """Show the vector field, g = -grad phi, over every scene the plane draws: arrows
+        of one length coloured by |g|. A setting of the sandbox, kept when a preset is
+        loaded, the scene is reset or a new scene is made."""
+        self.plane.show_field = bool(on)
+        self._overlay_toggled()
+
+    def set_potential_field_shown(self, on):
+        """Show the potential field, phi, over every scene the plane draws: a heat map with
+        its equipotentials. A setting of the sandbox, kept as the vector field's is."""
+        self.plane.show_potential = bool(on)
+        self._overlay_toggled()
+
+    def _overlay_toggled(self):
+        for item, on in ((self.potential_field_action, self.plane.show_potential),
+                         (self.vector_field_action, self.plane.show_field)):  # fmt: skip
+            item.blockSignals(True)
+            item.setChecked(on)
+            item.blockSignals(False)
+        self._field_key = None
+        self.refresh()
+        if self.plane.overlay_shown() and self.scene.axes != 2:
+            self._say("The fields are drawn in the plane: they show in a scene of two axes.")
+
+    def _show_overlay(self):
+        """The potential and the field sampled for the plane view, readings.field_samples
+        over the lattice the view asks for: read again when the field or the region
+        shown has changed, and while playing no more often than reading it allows."""
+        view = self.plane
+        if self.scene.axes != 2 or not view.overlay_shown():
+            if view.field_samples is not None:
+                view.show_field_samples(None)
+            self._field_key = None
+            return
+        moving = self.playing or view.dragging()
+        request = view.field_request(coarse=moving)
+        key = readings.field_key(self.scene)
+        if key == self._field_key and view.field_covers(request):
+            return
+        if moving and time.monotonic() < self._field_due:
+            return
+        started = time.monotonic()
+        samples = readings.field_samples(
+            self.scene, *request, potential=view.show_potential, field=view.show_field
+        )
+        self._field_due = time.monotonic() + max(0.2, 3.0 * (time.monotonic() - started))
+        self._field_key = key
+        view.show_field_samples(samples, request)
+
+    def _region_changed(self):
+        """The plane zoomed, panned or resized: its samples are read again shortly after,
+        once the pointer rests, so a drag across the view is not held up by them."""
+        if self.plane.overlay_shown():
+            self._region_timer.start()
 
     # --- reading the scene back -------------------------------------------------------
 
@@ -1600,6 +1711,7 @@ class SandboxWindow(QMainWindow):
                 self.selected,
                 self.preview_extents,
             )
+        self._show_overlay()
         traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(
             traces,

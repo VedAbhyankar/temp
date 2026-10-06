@@ -138,7 +138,7 @@ class SolidView(SpaceView):
         font = QFont(painter.font())
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
         painter.setFont(font)
-        self._names, self._rings = [], []
+        self._begin_paint()
         projection = self.projection()
         bounds = self.world_bounds()
         main = QRectF(0, 0, projection.width, projection.height)
@@ -154,6 +154,7 @@ class SolidView(SpaceView):
         self._draw_hint(painter, ink, 72)
         if self._side_width():
             self._draw_side_views(painter, bounds, ink)
+        self._draw_hovered(painter, ink)
         if not self._bodies:
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
