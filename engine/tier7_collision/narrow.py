@@ -37,12 +37,17 @@ class ContactPoint:
     depth: how far the outlines overlap there, positive where they do
     owner: 0 or 1, the body whose corner or disc's surface point it is; None for two discs
     clipped: whether it was cut from an edge at the reference face's end, so no corner
+    feature: what made it, the same a step later for the same point (Tier 8's A8.6):
+    ("centres",) for two discs; ("face", i) or ("corner", i) of the polygon a disc meets;
+    for two polygons (reference body, reference face, incident face) and the incident
+    corner kept, ("corner", k), or the strip's side that cut it, ("cut", "start" or "end")
     """
 
-    __slots__ = ("position", "depth", "owner", "clipped")
+    __slots__ = ("position", "depth", "owner", "clipped", "feature")
 
-    def __init__(self, position, depth, owner, clipped=False):
+    def __init__(self, position, depth, owner, clipped=False, feature=None):
         self.position, self.depth, self.owner, self.clipped = position, depth, owner, clipped
+        self.feature = feature
 
     def __repr__(self):
         return f"ContactPoint({self.position}, depth={self.depth})"
@@ -69,7 +74,9 @@ class Manifold:
         """The same contact seen from the other body: the normal turned round."""
         kind, *which = self.normal_from
         points = [
-            ContactPoint(p.position, p.depth, None if p.owner is None else 1 - p.owner, p.clipped)
+            ContactPoint(
+                p.position, p.depth, None if p.owner is None else 1 - p.owner, p.clipped, p.feature
+            )
             for p in self.points
         ]
         normal = None if self.normal is None else -self.normal
@@ -128,7 +135,7 @@ def _discs(a, b):
         )
     normal = (1.0 / distance) * gap
     position = 0.5 * (a.centre + a.radius * normal + b.centre - b.radius * normal)
-    point = ContactPoint(position, abs(separation), None)
+    point = ContactPoint(position, abs(separation), None, feature=("centres",))
     return Manifold(normal, [point], separation, ("centres",), True, _undecided_touch(separation))
 
 
@@ -148,7 +155,7 @@ def _polygon_disc(polygon, disc):
     v1, v2, n = polygon.face(i)
     if s.value > r.value:  # A7.3: beyond a face's line by more than the radius
         return _apart(s - r, ("face", 0))
-    normal_from = ("face", 0)
+    normal_from, feature = ("face", 0), ("face", i)
     if s.value >= 0.0:  # the centre outside the polygon: the face, or one of its corners
         for corner, other in ((v1, v2), (v2, v1)):
             if (c - corner).dot(other - corner).value <= 0.0:
@@ -162,10 +169,11 @@ def _polygon_disc(polygon, disc):
                         "corner to push along (A7.3)"
                     )
                 n, s, normal_from = (1.0 / distance) * gap, distance, ("corner", 0)
+                feature = ("corner", i if corner is v1 else (i + 1) % len(polygon.corners))
                 break
     separation = s - r
     position = c - (r + 0.5 * separation) * n
-    point = ContactPoint(position, abs(separation), 1)
+    point = ContactPoint(position, abs(separation), 1, feature=feature)
     return Manifold(n, [point], separation, normal_from, True, _undecided_touch(separation))
 
 
@@ -230,19 +238,23 @@ def _clipped(reference, i, incident, k, incident_owner):
     v1, v2, n = reference.face(i)
     along = perpendicular(n)  # along the face, from v1 toward v2
     e1, e2, _ = incident.face(k)
-    ends = _clip([(e1, False), (e2, False)], -along, -along.dot(v1))
-    ends = _clip(ends, along, along.dot(v2))
+    corners = len(incident.corners)
+    ends = [(e1, ("corner", k % corners)), (e2, ("corner", (k + 1) % corners))]
+    ends = _clip(ends, -along, -along.dot(v1), "start")
+    ends = _clip(ends, along, along.dot(v2), "end")
     found = []
-    for place, cut in ends:
+    for place, made in ends:
         s = n.dot(place - v1)
         if s.value <= 0.0:  # A7.4: beneath the reference face
-            found.append(ContactPoint(place - (0.5 * s) * n, abs(s), incident_owner, cut))
+            feature = (1 - incident_owner, i, k) + made
+            cut = made[0] == "cut"
+            found.append(ContactPoint(place - (0.5 * s) * n, abs(s), incident_owner, cut, feature))
     return found
 
 
-def _clip(points, side, offset):
+def _clip(points, side, offset, which):
     """The points of a segment on the inner side of the line side . p = offset
-    (box2d-lite's ClipSegmentToLine).
+    (box2d-lite's ClipSegmentToLine), each with what made it; a crossing is ("cut", which).
 
         crossing = p0 + (p1 - p0) d0 / (d0 - d1)
 
@@ -256,7 +268,7 @@ def _clip(points, side, offset):
         if d0.value * d1.value < 0.0:
             gap = d0 - d1
             if gap.lower > 0.0 or gap.upper < 0.0:
-                kept.append((p0 + (d0 / gap) * (p1 - p0), True))
+                kept.append((p0 + (d0 / gap) * (p1 - p0), ("cut", which)))
     return kept
 
 
