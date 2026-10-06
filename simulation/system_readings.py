@@ -502,5 +502,5 @@ REPORTERS = {
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
     "optical table": optics_readings.report_lines,
-    "induction": lambda scene, name: induction.report_lines(scene, name),  # read at the call
+    "induction": induction.report_lines,
 }
