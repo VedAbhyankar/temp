@@ -16,6 +16,7 @@ Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
 
 import os
+import time
 
 import pytest
 
@@ -48,11 +49,22 @@ def window(app):
     sandbox.close()
 
 
+def settled(window, view, timeout=10.0):
+    """Wait until `view`'s field samples answer the region it shows. The window reads them
+    again REGION_MS after a zoom, a pan or a resize, and a relayout after a preset loads
+    resizes the view; under load both can come later than any fixed pause."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        QTest.qWait(REGION_MS // 3)
+        quiet = not window._region_timer.isActive()
+        if quiet and (not view.overlay_shown() or view.field_covers(view.field_request())):
+            return view
+    raise AssertionError(f"the field samples did not settle within {timeout} s")
+
+
 def painted(window):
-    """The plane painted once, so what it drew can be read back, after the pause the
-    window leaves for the view to settle before it reads the field for its region."""
-    QTest.qWait(REGION_MS + 60)
-    window.plane.grab()
+    """The plane painted once its samples have settled, so what it drew can be read back."""
+    settled(window, window.plane).grab()
     return window.plane
 
 
@@ -174,8 +186,7 @@ def test_in_space_the_fields_are_drawn_on_the_plane_the_solid_view_faces(window)
     window.set_potential_field_shown(True)
     window.load_preset("EARTH_AND_MOON")
     window.set_axes(3)
-    solid = window.solid
-    QTest.qWait(REGION_MS + 60)
+    solid = settled(window, window.solid)
     samples = solid.field_samples
     assert samples["plane"] == [0, 1] and samples["across"] == 0.0
     assert len(samples["g"][0][0]) == 3  # every component of g, to draw it as space sees it
@@ -184,6 +195,6 @@ def test_in_space_the_fields_are_drawn_on_the_plane_the_solid_view_faces(window)
     centre = solid._field_arrows[0][0]
     assert solid._hover_text(centre).startswith("field at (")
     solid.turn_to(0.0, 90.0)
-    QTest.qWait(REGION_MS + 60)
+    settled(window, solid)
     assert solid.field_samples["plane"] == [0, 2]  # the plane y = 0, faced from above
     assert solid.field_covers(solid.field_request())

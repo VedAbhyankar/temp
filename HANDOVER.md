@@ -195,9 +195,23 @@ message says "work in progress, stopped mid-step" is unreviewed and untested.
 (A0.40; G and the planets' G M brought to it, Tier 5 re-opening 6). The Tier 11 split (static fields, induction,
 Maxwell's equations on a grid, optics), relaxing the spec's A5. Real, historical data in every trigger.
 
-**Plans.** `docs/plans/beyond_tier_13.md` (quantum mechanics, general relativity; on the working branch). The plans
-for Tiers 8-13b are on `wip/plans-tiers-8-13`, one file per tier, being finished one agent per tier, each pushed to
-`wip/plan-tierN`; the owner asked to see each tier's plan as it is finished.
+**Plans.** Finished and merged on the working branch, one agent per tier, each in Tier 8's form (trigger and data
+register, physics and why, methods and their declared error, engine additions, assumptions, re-openings, older
+models as limits, presets, a book chapter, commits, risks, the owner's decisions): `docs/plans/tier8.md`,
+`tier9.md`, `tier10.md`, `tier11.md` (an index of `tier11a.md` to `tier11d.md`), `tier12.md`, `tier13b.md`, the
+overview `tiers_8_to_13.md`, and `beyond_tier_13.md` (quantum mechanics, general relativity). Web fetches were
+blocked for the agents: many figures are marked "verify" or "to read" and stay out of the datasets until traced.
+Each plan ends with the owner's decisions (Tier 8: 14; Tier 10: 15; Tier 12: 16; Tier 13b: 15; others in their
+files), none taken yet. Findings: Tier 9's frequency checks carry the amplitude correction (A9.23, A9.24); a reversed
+gas returns only within about 3 collisions per disc; historical figures without a stated uncertainty take sigma
+from a cited source or the scatter (`docs/DATA.md`); their printed digits measure no precision.
+
+**Workstreams running (2026-10-06, about 18:00 UTC), each pushing to its branch after every commit.** Tier 7
+(`wip/tier7-contacts`), the World's error model (`wip/world-error-rebased`), the interactive book (`wip/book`:
+`tools/build_book.py` turning each tier's notes into `docs/book/chapterN.html`; figures in
+`tools/book_figures/tierN.py`, applets in `docs/book/applets/tierN.js`), the Tier 2-6 lessons
+(`wip/lessons-tiers-0-6`), the sandbox redesign (`wip/sandbox-redesign`), readability of Tiers 2-4 and 6
+(`wip/readability`). A stopped workstream resumes from its branch; a commit marked "work in progress" is unreviewed.
 
 **Upgrades proposed (not yet built).**
 - *Explainers computed from runs.* An explainer's numbers written as placeholders, `{{run:KEY t=10 x.y}}`, filled

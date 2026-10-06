@@ -759,3 +759,116 @@ def asteroid_spin():
     parts.append(_text(frame.x(10), frame.y(0) - 8, "not turning at the start", colour="ink-2"))
     return _svg(560, 300, "The asteroid's spin, turned by the planet's pull, with its range",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 7: the separating axis test and the impulse at a corner ------------------------
+
+
+def _tier7_box(height):
+    """The guide's 0.4 m by 0.2 m box tilted 30 degrees, its centre `height` m up, and a
+    floor 4 m wide with its top at y = 0: their outlines, worked by the engine (A7.1)."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+    from engine.tier1_vectors import angles
+    from engine.tier6_rotation import shapes
+    from engine.tier7_collision import outline
+
+    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
+    box = outline.outline(shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+                          Vector2(0.0 * METRE, decimal(height, METRE)), tilt)  # fmt: skip
+    floor = outline.outline(shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+                            Vector2(0.0 * METRE, decimal("-0.5", METRE)), 0.0 * DIMENSIONLESS)  # fmt: skip
+    return box, floor
+
+
+def separating_axes():
+    """The box 0.05 m above the floor, its lowest corner nearest, and each outline's
+    shadow on two axes: the floor's top normal (0, 1), where a gap shows, so a line
+    separates them (A7.3); and the box's own face normal at 30 degrees, where the shadows
+    overlap. The separations are the engine's narrow.separations."""
+    from engine.tier7_collision import narrow
+
+    box, floor = _tier7_box("0.2366")
+    gaps = narrow.separations(floor, box)
+    corners = [(c[0].value, c[1].value) for c in box.corners]
+    scale, ox, oy = 520.0, 230.0, 250.0
+
+    def at(x, y):
+        return ox + x * scale, oy - y * scale
+
+    parts = []
+    left, top = at(-0.42, 0.0)
+    right, _ = at(0.42, 0.0)
+    parts.append(f'<rect x="{left:.1f}" y="{top:.1f}" width="{right - left:.1f}" height="40" '
+                 f'class="band"/>')  # fmt: skip
+    parts.append(_text(left + 6, top + 26, "Floor: top at y = 0"))
+    drawn = " ".join("{:.1f},{:.1f}".format(*at(x, y)) for x, y in corners)
+    parts.append(f'<polygon points="{drawn}" style="fill:none;stroke:var(--range);'
+                 f'stroke-width:2"/>')  # fmt: skip
+    lowest = min(corners, key=lambda c: c[1])
+    # the floor's normal: shadows on a vertical axis at the right
+    axis_x = at(0.5, 0.0)[0]
+    parts.append(_segment(axis_x, at(0, -0.06)[1], axis_x, at(0, 0.45)[1], "ink-3", 1.2))
+    parts.append(_text(axis_x + 6, at(0, 0.45)[1] + 4, "axis n = (0, 1)", strong=True))
+    parts.append(_text(axis_x + 10, at(0, 0.3)[1], "the box's shadow"))
+    parts.append(_text(axis_x + 10, at(0, -0.04)[1], "the floor's"))
+    high = max(c[1] for c in corners)
+    parts.append(_segment(axis_x, at(0, lowest[1])[1], axis_x, at(0, high)[1], "range", 5))
+    parts.append(_segment(axis_x, at(0, 0.0)[1], axis_x, at(0, -0.06)[1], "ink-2", 5))
+    gap_y = 0.5 * lowest[1]
+    parts.append(_text(axis_x + 10, at(0, gap_y)[1] + 4,
+                       f"gap {gaps[1].value * 1000:.1f} mm: apart"))  # fmt: skip
+    parts.append(_segment(at(lowest[0], lowest[1])[0], at(0, lowest[1])[1], axis_x,
+                          at(0, lowest[1])[1], "ink-3", 0.8, "3 3"))  # fmt: skip
+    parts.append(_segment(at(-0.42, 0)[0], at(0, 0)[1], axis_x, at(0, 0)[1], "ink-3", 0.8,
+                          "3 3"))  # fmt: skip
+    parts.append(_text(at(lowest[0], lowest[1])[0] - 8, at(0, lowest[1])[1] - 4,
+                       "lowest corner", "end"))  # fmt: skip
+    # the separating line, dashed, through the gap's middle
+    parts.append(_segment(at(-0.42, gap_y)[0], at(0, gap_y)[1], at(0.42, gap_y)[0],
+                          at(0, gap_y)[1], "truth", 1.4, "6 4"))  # fmt: skip
+    parts.append(_text(at(-0.42, gap_y)[0], at(0, gap_y)[1] - 6, "a separating line",
+                       colour="truth", strong=True))  # fmt: skip
+    return _svg(700, 300, "A box above a floor and its shadow on the floor's normal",
+                "".join(parts))  # fmt: skip
+
+
+def corner_impulse():
+    """The box at the moment its lowest corner meets the floor: the offset r from its
+    centre to the corner, the push j n at the corner along n = (0, 1), and the lever arm
+    r x n, the distance from the centre to the push's line, which turns the box (A7.5)."""
+    box, _ = _tier7_box("0.186603")
+    corners = [(c[0].value, c[1].value) for c in box.corners]
+    centre = (box.centre[0].value, box.centre[1].value)
+    lowest = min(corners, key=lambda c: c[1])
+    r = (lowest[0] - centre[0], lowest[1] - centre[1])
+    lever = r[0] * 1.0 - r[1] * 0.0  # r x n with n = (0, 1)
+    scale, ox, oy = 560.0, 260.0, 262.0
+
+    def at(x, y):
+        return ox + x * scale, oy - y * scale
+
+    parts = []
+    left, top = at(-0.34, 0.0)
+    right, _ = at(0.34, 0.0)
+    parts.append(f'<rect x="{left:.1f}" y="{top:.1f}" width="{right - left:.1f}" height="24" '
+                 f'class="band"/>')  # fmt: skip
+    drawn = " ".join("{:.1f},{:.1f}".format(*at(x, y)) for x, y in corners)
+    parts.append(f'<polygon points="{drawn}" style="fill:none;stroke:var(--range);'
+                 f'stroke-width:2"/>')  # fmt: skip
+    cx, cy = at(*centre)
+    px, py = at(*lowest)
+    parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" style="fill:var(--ink)"/>')
+    parts.append(_text(cx + 8, cy + 16, "centre"))
+    parts.append(_pointer(cx, cy, px - cx, py - cy, "ink-2", 1.6, 8))
+    parts.append(_text((cx + px) / 2 + 10, (cy + py) / 2 + 12,
+                       f"r = ({r[0]:.4f}, {r[1]:.4f}) m"))  # fmt: skip
+    parts.append(_pointer(px, py, 0.0, -80.0, "truth", 2.4, 10))
+    parts.append(_text(px - 10, py - 50, "j n, n = (0, 1)", "end", colour="truth",
+                       strong=True))  # fmt: skip
+    # the push's line, and the lever arm from the centre to it
+    parts.append(_segment(px, py, px, at(0, 0.36)[1], "truth", 1.0, "5 4"))
+    parts.append(_segment(cx, cy, px, cy, "refuse", 2.2))
+    parts.append(_text((cx + px) / 2, cy - 10, f"lever arm r × n = {lever:.4f} m", "middle",
+                       colour="refuse", strong=True))  # fmt: skip
+    return _svg(560, 300, "The push at a box's corner and its lever arm about the centre",
+                "".join(parts))  # fmt: skip
