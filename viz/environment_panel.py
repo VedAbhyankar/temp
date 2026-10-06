@@ -1,17 +1,17 @@
 """The Environment panel: the scene's space and its fields, each with a panel of
 its own, and the conservation laws set against what the run does (A5.14-A5.16).
 
-**Space** chooses the metric before a run: Euclidean, manhattan or chebyshev,
+The Space group chooses the metric before a run: Euclidean, manhattan or chebyshev,
 every distance a field or a collision measures being measured by it.
 
-**Each field** has a group of its own: on or off, at any moment, or at a
+Each field has a group of its own: on or off, at any moment, or at a
 moment typed ahead, as a scheduled force is; its formulation, the force given
 as the cause or derived as the gradient of a potential; and the bodies
 registered to it, a box each, ticked for a member. A uniform field also shows
 its g. Fields are added from the buttons below the groups and taken away from
 their own group.
 
-**Laws** gives energy, momentum and angular momentum: whether the environment
+The Laws table gives energy, momentum and angular momentum: whether the environment
 promises each and why, whether the run has kept it, and the verdict. A promised
 law that the run breaks is flagged BROKEN, in red: the simulation and the
 environment disagree. The laws are checked over the present stretch: from the

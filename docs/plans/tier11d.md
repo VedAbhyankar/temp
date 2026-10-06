@@ -52,7 +52,9 @@ ran out before the items marked unverified (the index, *The data*).
 
 ### What each model predicts beside the data
 
-**Ptolemy's table against Snell's law.** Snell's law, sin i = n sin r with water's n, gives the refraction angles
+#### Ptolemy's table against Snell's law
+
+Snell's law, sin i = n sin r with water's n, gives the refraction angles
 below. Ptolemy's columns have a property no set of readings has: their second differences are exactly −½° at every
 step (the first differences 7½°, 7°, 6½°, …, 4½°), so the table is the quadratic r = 0.825 i − 0.0025 i², which
 reproduces every entry. He measured some angles and filled the rest by a rule, a reading the lesson shows step by
@@ -75,7 +77,9 @@ fitted (0.71°, six degrees of freedom), labelled so; the residuals' S-shaped pa
 is the lesson's real finding: the table is a smooth rule, and Snell's sine law is a different curve. Each pair's own
 index runs from 1.248 at 10° to 1.336 at 50°.
 
-**Newton's rings against the thin film.** In reflection, a film of air between glass surfaces reflects twice: once
+#### Newton's rings against the thin film
+
+In reflection, a film of air between glass surfaces reflects twice: once
 off the glass above it (no flip) and once off the glass below it (a half-wave flip, since the second medium is
 denser). The two waves add where their path difference 2t makes up the flip: bright at t = (2m + 1) λ/4. So the
 brightest parts sit at 1 : 3 : 5 : 7 : 9 : 11 times the first thickness, as Newton measured (D11d.2), and the first
@@ -85,26 +89,34 @@ glasses touch would be bright; it is dark (NEWTONS_RINGS). Newton's own theory, 
 to reproduce the same odd sequence, and the lesson sets the two explanations side by side. The figures carry no
 uncertainty and no verdict is given.
 
-**Young's wavelengths.** Young computed his table from Newton's rings: his yellow, 0.0000227 inch = 576.6 nm, is
+#### Young's wavelengths
+
+Young computed his table from Newton's rings: his yellow, 0.0000227 inch = 576.6 nm, is
 within 1% of λ = 4t from Newton's first ring, 570.8 nm; his extreme red is 675.6 nm and red 650.2 nm. Colour names
 have no defined wavelengths, so the comparison with modern figures is no test; the conversion is exact
 (1 inch = 25.4 mm), and the lesson shows the table as the first measurement of a wavelength.
 
-**Arago's spot.** Ray optics predicts darkness at the centre of a disc's shadow. Scalar wave optics (Fresnel's
+#### Arago's spot
+
+Ray optics predicts darkness at the centre of a disc's shadow. Scalar wave optics (Fresnel's
 integral) predicts that on the axis behind an opaque disc lit by a plane wave the intensity equals the unobstructed
 intensity, at every distance where the Fresnel approximation holds. Arago saw a bright spot (D11d.4): the wave theory's
 prediction, the ray theory's failure. The engine computes the disc's on-axis intensity in closed form and the full
 pattern by the scalar integral; on the two-axis grid a strip stands for the disc, and its shadow's central line is
 bright too, though not equal to the open wave's: labelled.
 
-**The rainbow.** A ray through a spherical drop with one internal reflection is turned through D(i) = 180° + 2i − 4r,
+#### The rainbow
+
+A ray through a spherical drop with one internal reflection is turned through D(i) = 180° + 2i − 4r,
 least where cos² i = (n² − 1)/3. Many rays bunch at that least deviation: the bow, 180° − D_min from the antisolar
 point. With n = 1.3330 (D11d.7, placeholder) the primary bow lies at 42.08° and the secondary (two reflections) at
 50.89°. Descartes's 41°47′ is the bow of n = 1.3350 by the same formula: his figure is a computation from his index,
 and the dataset says so once his index is read. The ray model also predicts a sharp outer edge; nature adds faint
 supernumerary bows inside the primary, which waves alone explain (G. B. Airy, 1838, to source).
 
-**Light in water.** Newton's emission theory explained refraction by a pull of the denser medium on light's corpuscles,
+#### Light in water
+
+Newton's emission theory explained refraction by a pull of the denser medium on light's corpuscles,
 and so predicted light faster in water, by n; the wave theory predicts it slower, c/n. Foucault's mirror found it
 slower (D11d.10, to read): LIGHT_SLOWER_IN_WATER.
 
@@ -119,97 +131,123 @@ brush. `quoted()` alone is used for none of them (the index, Q11.4).
 
 ## The physics, and why each law must be so
 
-**Why light slows in glass.** The passing wave shakes the glass's electrons. Each shaken electron radiates (11c), and
+### Why light slows in glass
+
+The passing wave shakes the glass's electrons. Each shaken electron radiates (11c), and
 in a thin layer their waves add to the passing one a quarter cycle late; through many layers the phase lag grows with
 depth, and the sum is a wave whose crests advance more slowly, at c/n (Feynman, *Lectures* Vol. I, ch. 31). In a
 medium that responds in proportion to the field, n = √ε_r (μ_r = 1 for glass and water). The response stays in
 proportion while the light's field is small beside the atoms' own, about 10¹¹ V/m; beyond that, nonlinear optics,
 outside 11d.
 
-**The boundary conditions.** Maxwell's laws in integral form, applied to a thin loop and a thin box straddling a
+### The boundary conditions
+
+Maxwell's laws in integral form, applied to a thin loop and a thin box straddling a
 boundary, give: the tangential E and the tangential B/μ continuous; the normal ε E and the normal B continuous. Every
 law of reflection and refraction below follows from these.
 
-**Snell's law from crests that keep in step.** Along the interface the incoming, the reflected and the transmitted
+### Snell's law from crests that keep in step
+
+Along the interface the incoming, the reflected and the transmitted
 waves must rise and fall together, or the boundary conditions fail somewhere along it. So their wavenumbers along the
 surface agree: k₁ sin θ₁ = k₂ sin θ₂, that is n₁ sin θ₁ = n₂ sin θ₂, and the reflected angle equals the incident one.
 
-**Fermat's principle from waves.** Among the paths from a point to a point, those near the path of stationary optical
+### Fermat's principle from waves
+
+Among the paths from a point to a point, those near the path of stationary optical
 length ∫ n ds arrive in phase and add; paths elsewhere cancel their neighbours. A ray is the path that survives.
 Snell's law is Fermat's least time at a boundary (the lifeguard who runs fast on sand and swims slowly bends her path
 at the waterline by the ratio of her speeds, LIFEGUARD_FERMAT). Rays are the wave's limit as λ → 0, valid where the
 apertures are many wavelengths across: the Fresnel number a²/(λ L) ≫ 1.
 
-**Fresnel's coefficients.** From the boundary conditions, for E across the plane of incidence (s) and in it (p):
+### Fresnel's coefficients
+
+From the boundary conditions, for E across the plane of incidence (s) and in it (p):
 r_s = (n₁ cos θ₁ − n₂ cos θ₂)/(n₁ cos θ₁ + n₂ cos θ₂), r_p = (n₂ cos θ₁ − n₁ cos θ₂)/(n₂ cos θ₁ + n₁ cos θ₂); the
 reflected fraction R = |r|², the transmitted T = 1 − R for a lossless boundary. At normal incidence both give
 ((n₁ − n₂)/(n₁ + n₂))². r is negative from a lower to a higher index: the half-wave flip that makes a thin film's
 thinnest part black.
 
-**Brewster's angle.** The reflected wave is radiated by the glass's shaken electrons, and a dipole does not radiate
+### Brewster's angle
+
+The reflected wave is radiated by the glass's shaken electrons, and a dipole does not radiate
 along its own axis. When the reflected and refracted directions are at right angles, the electrons, shaken along the
 refracted wave's E in the plane of incidence, point along the reflected direction: no p-light reflects. Then
 tan θ_B = n₂/n₁: 56.60° for N-BK7, 53.12° for water. The s-polarization reflects at every angle (BREWSTER_TWO_WAYS;
 D11d.8).
 
-**Total internal reflection, and light that tunnels.** From glass to air past the critical angle, asin(1/n) = 41.25° for
+### Total internal reflection, and light that tunnels
+
+From glass to air past the critical angle, asin(1/n) = 41.25° for
 N-BK7, no transmitted wave can keep in step along the surface; a field decays into the air within about a wavelength,
 its amplitude falling e-fold in λ/(2π √(n² sin² θ − 1)), 225.1 nm for n = 1.5 at 45° and λ = 500 nm. Bring a second
 glass block within that distance and light crosses the gap where no ray can: 63.1% of s-light through a 100 nm gap,
 26.1% through 200 nm, 1.70% through 500 nm (LIGHT_TUNNELS), the optical twin of a particle tunnelling through a
 barrier.
 
-**Interference and diffraction.** Waves from one source split in two add with the phase of their path difference
+### Interference and diffraction
+
+Waves from one source split in two add with the phase of their path difference
 (Young): bright where d sin θ = m λ. Every point of a wavefront is a source of wavelets (Huygens), whose sum, with
 Fresnel's phases, gives every diffraction pattern: the single slit's minima at a sin θ = m λ, the grating's sharp
 maxima, the disc's bright spot. Two slits 1.5 λ apart give bright fringes at 0° and asin(1/1.5) = 41.81° and dark ones
 at asin(1/3) = 19.47° and at 90°.
 
-**Thin films.** A film of thickness t and index n between two media reflects at both faces; the two reflections
+### Thin films
+
+A film of thickness t and index n between two media reflects at both faces; the two reflections
 interfere, with a half-wave flip at each face where the index rises. A soap film in air has one flip, so a film far
 thinner than a wavelength reflects nothing: its top, drained thinnest, turns black. A quarter-wave layer of index
 √n_glass on glass cancels the reflection at one wavelength: the anti-reflection coating, 1.2316 ideal on N-BK7.
 
-**Rays in graded media.** Where n varies smoothly a ray bends toward the higher index: d/ds (n dr/ds) = ∇n. Over a hot
+### Rays in graded media
+
+Where n varies smoothly a ray bends toward the higher index: d/ds (n dr/ds) = ∇n. Over a hot
 road the air is hottest, thinnest and of lowest index at the ground; rays from the sky grazing the road bend up into
 the eye, and the sky is seen on the road. Where n² grows linearly with height the rays are parabolas in closed form.
 
-**Conductors.** In a perfect conductor E's tangential part is zero: a wave reflects entirely, and a closed conducting
+### Conductors
+
+In a perfect conductor E's tangential part is zero: a wave reflects entirely, and a closed conducting
 box keeps the field outside from the inside (FARADAY_CAGE). In a conductor of conductivity σ a wave of angular
 frequency ω dies within the skin depth √(2/(μ₀ σ ω)). Between parallel conducting plates a distance a apart, waves
 with E across the plates travel only above the cutoff c/(2a), 1.49896 GHz for 10 cm (WAVEGUIDE_CUTOFF).
 
-**Cherenkov light.** A charge moving through a medium faster than light does there, v > c/n, leaves a cone of light at
+### Cherenkov light
+
+A charge moving through a medium faster than light does there, v > c/n, leaves a cone of light at
 cos θ = 1/(n β) to its path: the optical sonic boom, 51.32° for β = 0.8 in n = 2.
 
-**What breaks without each law.** Light made of rays alone: no fringes, no bright spot, no light across the gap, no
+### What breaks without each law
+
+Light made of rays alone: no fringes, no bright spot, no light across the gap, no
 supernumerary bows, and a slit's shadow sharp at any width. An index independent of colour: a white rainbow. No
 half-wave flip: a soap film's top bright, and Newton's centre bright.
 
 ## The mathematics
 
-- **Complex numbers with ranges** (`Complex`, a pair of quantities), e^(iθ) by Tier 1's sines, phasors for steady
+- Complex numbers with ranges (`Complex`, a pair of quantities), e^(iθ) by Tier 1's sines, phasors for steady
   waves.
-- **Fresnel's coefficients** for both polarizations in complex arithmetic (past the critical angle cos θ₂ is
+- Fresnel's coefficients for both polarizations in complex arithmetic (past the critical angle cos θ₂ is
   imaginary, and |r| = 1 exactly); the critical and Brewster angles; the evanescent length; the frustrated
   transmission through a gap d for s-light, T = 1/(1 + ((k₁² + κ²)/(2 k₁ κ))² sinh²(κ d)), with k₁ the normal
   wavenumber in the glass and κ the decay constant in the gap.
-- **Airy's sum for a thin film**: the reflected amplitude r = (r₁₂ + r₂₃ e^(2iδ))/(1 + r₁₂ r₂₃ e^(2iδ)),
+- Airy's sum for a thin film: the reflected amplitude r = (r₁₂ + r₂₃ e^(2iδ))/(1 + r₁₂ r₂₃ e^(2iδ)),
   δ = (2π/λ) n₂ t cos θ₂, exact for one layer.
-- **The double slit**: the exact path difference to each point of a screen at a finite distance; the Fraunhofer
+- The double slit: the exact path difference to each point of a screen at a finite distance; the Fraunhofer
   limit cos²(π d sin θ/λ) sinc²(π a sin θ/λ); a grating's maxima d sin θ = m λ.
-- **Scalar diffraction**: the Fresnel–Kirchhoff integral over an aperture, computed by Gauss–Legendre quadrature with
+- Scalar diffraction: the Fresnel–Kirchhoff integral over an aperture, computed by Gauss–Legendre quadrature with
   its error estimated by refinement; the disc's on-axis intensity in closed form.
-- **Rays**: intersections of a line with segments and circles in the engine's arithmetic, proven; Snell's law and total
+- Rays: intersections of a line with segments and circles in the engine's arithmetic, proven; Snell's law and total
   reflection at each; Fresnel's weights for the split; the optical path ∫ n ds. In a medium with n² = n₀² + α y, the
   invariant n cos θ = β (the horizontal wavenumber, kept by the symmetry along x) gives y″ = α/(2β²): a parabola. The
   ray equation elsewhere, stepped by Verlet in the arc length.
-- **The drop**: D(i) = 180° + 2i − 4r for one internal reflection, 2(i − r) + k(180° − 2r) for k; the least deviation
+- The drop: D(i) = 180° + 2i − 4r for one internal reflection, 2(i − r) + k(180° − 2r) for k; the least deviation
   at cos² i = (n² − 1)/(k(k + 2)), solved in closed form and checked by bisection with ranges.
-- **Indices**: Sellmeier's formula n² − 1 = Σ B_j λ²/(λ² − C_j) for glass, IAPWS's for water, Edlén's for air, each with
+- Indices: Sellmeier's formula n² − 1 = Σ B_j λ²/(λ² − C_j) for glass, IAPWS's for water, Edlén's for air, each with
   its dataset's range; Cauchy's two-term n = A + B/λ² as a labelled fit, the limit of Sellmeier's far from the
   absorption lines.
-- **Matter on the grid**: the Ampère–Maxwell half-step with ε₀ ε_r per cell; a lossy cell's update exact for its
+- Matter on the grid: the Ampère–Maxwell half-step with ε₀ ε_r per cell; a lossy cell's update exact for its
   conductivity over a step (an exponential factor e^(−σ dt/(ε₀ ε_r))); the Courant number fixed by vacuum's c, the
   fastest; an interface off the grid's axes staircased and ε averaged over each cell (A. Farjadpour et al., *Opt.
   Lett.* 31, 2972 (2006)); a plane wave injected by the total-field/scattered-field method (Taflove and Hagness, ch. 5),
@@ -251,7 +289,7 @@ half-wave flip: a soap film's top bright, and Newton's centre bright.
 | `indices.py` | `sellmeier`, `cauchy`, the IAPWS and Edlén formulas once sourced | dispersion in the drop and the prism (commit 9) |
 | `assumptions.py` | A11.54 to A11.63 | commit 10 |
 
-**Excluded, though tempting:** dispersive media on the grid (Drude and Lorentz models: a wave packet's colours
+Excluded, though tempting: dispersive media on the grid (Drude and Lorentz models: a wave packet's colours
 separating in glass); nonlinear optics; negative index; anisotropic crystals and birefringence; partial coherence and
 the van Cittert–Zernike theorem; the photon and quantum optics; three-axis grids (a disc's spot is computed by the
 scalar integral, the grid holding a strip); lens design beyond single surfaces and thin lenses traced as surfaces.
@@ -266,14 +304,14 @@ scalar integral, the grid holding a strip); lens design beyond single surfaces a
 
 ## Older models kept as limits
 
-- **Ray optics** is the short-wavelength limit of 11c's waves: each ray's lateral range carries the blur λ L/a, an
+- Ray optics is the short-wavelength limit of 11c's waves: each ray's lateral range carries the blur λ L/a, an
   estimate. SLIT_NARROWED narrows a slit from 100 λ to 3 λ at a fixed distance: the ray model's sharp shadow leaves its
   declared range once the Fresnel number a²/(λ L) falls near 1, and the run shows it failing.
-- **A perfect conductor** is the limit σ → ∞ of a lossy one, the skin depth √(2/(μ₀ σ ω)) bounding the difference.
-- **Fraunhofer's far field** is the limit of Fresnel's integral as the Fresnel number falls to zero.
-- **The paraxial thin lens** is the limit of Snell's law at small angles: sin θ = θ within θ³/6, which bounds the lens's
+- A perfect conductor is the limit σ → ∞ of a lossy one, the skin depth √(2/(μ₀ σ ω)) bounding the difference.
+- Fraunhofer's far field is the limit of Fresnel's integral as the Fresnel number falls to zero.
+- The paraxial thin lens is the limit of Snell's law at small angles: sin θ = θ within θ³/6, which bounds the lens's
   spherical aberration in the ray's range.
-- **Cauchy's formula** is the two-term limit of Sellmeier's far from the absorption lines.
+- Cauchy's formula is the two-term limit of Sellmeier's far from the absorption lines.
 
 ## Assumptions to register
 
@@ -313,18 +351,24 @@ Simulation:
 | `set_index_profile(region, profile)` | Objects panel: a graded region | A11.61 |
 | `set_flip_what_if(on)`, `set_colourless_what_if(on)` | What if group, each flagged | |
 
-**Readings.** `readings.optics(scene)`: each interface's incident, reflected and transmitted fractions from the grid
+### Readings
+
+`readings.optics(scene)`: each interface's incident, reflected and transmitted fractions from the grid
 beside Fresnel's; each ray's path, its optical length and its blur; each screen's intensity and fringe positions;
 the scene's Fresnel number.
 
-**Views.** Materials tinted by ε_r; rays drawn over the waves in one view, the two models seen separately and
+### Views
+
+Materials tinted by ε_r; rays drawn over the waves in one view, the two models seen separately and
 together; the wavelength drawn as a colour; the screen's intensity graph beside the field; the ray's blur as a
-widening band. **Disturbing a field:** launch a pulse at glass and watch it split; paint a block of glass into a
+widening band. Disturbing a field: launch a pulse at glass and watch it split; paint a block of glass into a
 travelling wave; narrow a slit with a drag and watch the shadow's edge spread. Dark text on white.
 
 ## Presets
 
-**The regime of each scene.** The optics presets hold no free charges; their regime is set by the ratio of
+### The regime of each scene
+
+The optics presets hold no free charges; their regime is set by the ratio of
 wavelength to aperture and distance, the Fresnel number a²/(λ L), which each preset states: large where rays are
 meant to hold (RAYS_AGREE_WITH_WAVES, the rainbow, the mirage), near 1 or below where waves are meant to show
 (DOUBLE_SLIT_FRINGES, POISSONS_SPOT, SLIT_NARROWED). The grid's cells a wavelength, at least twenty, are stated beside.
@@ -362,7 +406,9 @@ meant to hold (RAYS_AGREE_WITH_WAVES, the rainbow, the mirage), near 1 or below 
 
 ## The lesson: a chapter of the book
 
-**Chapter: Light in matter, and where rays come from.** Figures from runs into `docs/guide/assets/tier11d/`.
+### Chapter: Light in matter, and where rays come from
+
+Figures from runs into `docs/guide/assets/tier11d/`.
 
 1. *Light meets glass.* The trigger; 4%; the question: why does light slow, bend, and partly come back?
 2. *A table from Alexandria.* Ptolemy's refraction, its arithmetic progression, Snell's sine law, Descartes and Fermat.
@@ -384,13 +430,19 @@ meant to hold (RAYS_AGREE_WITH_WAVES, the rainbow, the mirage), near 1 or below 
 13. *Where the ray model ends.* SLIT_NARROWED; the Fresnel number; what the electromagnetic track leaves open for
     13b (the frame of reference) and beyond (the photon).
 
-**Guide page.** `docs/guide/pages/tier11d_optics.html`, "Where rays come from": stationary phase drawn as Feynman's
+### Guide page
+
+`docs/guide/pages/tier11d_optics.html`, "Where rays come from": stationary phase drawn as Feynman's
 arrows; Fresnel's coefficients against the grid's measurement at five angles; the ray's declared blur against the
 wave's spread; Ptolemy's second differences worked by hand.
 
-**Notes and walkthrough.** `docs/tier_notes/tier11d.md`; `docs/walkthrough/tier11d.md`.
+### Notes and walkthrough
 
-**Literature.** † confirmed while this plan was written.
+`docs/tier_notes/tier11d.md`; `docs/walkthrough/tier11d.md`.
+
+### Literature
+
+† confirmed while this plan was written.
 
 - MIT 8.02 Spring 2002 (W. Lewin): Lecture 28, index of refraction and the Poynting vector †; Lecture 29, Snell's
   law, refraction and total reflection †; Lecture 30, polarizers and Malus's law †; Lecture 31, rainbows †; Lecture 33,
@@ -431,15 +483,15 @@ wave's spread; Ptolemy's second differences worked by hand.
 
 ## Risks
 
-1. **Wavelength against grid.** Twenty cells a wavelength keep the phase speed within 0.31% along an axis at S = 0.5
+1. Wavelength against grid. Twenty cells a wavelength keep the phase speed within 0.31% along an axis at S = 0.5
    (11c's table); a double slit 10 λ from its screen needs about 400 × 200 cells, about 50 ms a step in floats.
-2. **Staircased interfaces.** A curved lens on the grid reflects and scatters at its steps; sub-pixel averaging
+2. Staircased interfaces. A curved lens on the grid reflects and scatters at its steps; sub-pixel averaging
    reduces it, and the gap against Fresnel is measured and declared.
-3. **Colour.** A thin film's colours need runs at several wavelengths combined by a perceptual table in `viz/`, a
+3. Colour. A thin film's colours need runs at several wavelengths combined by a perceptual table in `viz/`, a
    drawing (A11.66).
-4. **Unverified indices.** Water's and air's formulas wait for a reader; the rainbow and the mirage run on labelled
+4. Unverified indices. Water's and air's formulas wait for a reader; the rainbow and the mirage run on labelled
    placeholders until then.
-5. **A strip for a disc.** The two-axis grid cannot hold Arago's disc; the scalar integral does, and the two are
+5. A strip for a disc. The two-axis grid cannot hold Arago's disc; the scalar integral does, and the two are
    labelled.
 
 ## Decisions for the owner

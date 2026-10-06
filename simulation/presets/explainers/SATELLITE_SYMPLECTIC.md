@@ -1,10 +1,16 @@
-**The question.** The satellite of the Verlet preset, stepped every 60 s by symplectic Euler: velocity first, then position. Does it keep its orbit?
+### The question
 
-**The calculator's answer.** The circle is the same: 7136.57 km, 7473.4 m/s, a period of 6000 s and an energy of −27.926 GJ. Symplectic Euler is first order, so its orbit is distorted by an amount in proportion to the step; it is also symplectic, so the distortion does not grow: the energy oscillates within each turn and comes back. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions are the World's estimates, from a run at half the step (A5.6). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
+The satellite of the Verlet preset, stepped every 60 s by symplectic Euler: velocity first, then position. Does it keep its orbit?
 
-**In the scene.** As *A satellite under velocity Verlet*, under *Symplectic Euler*: the **Earth** at the origin, the **Satellite**, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s, stepped every 60 s, stopping at 18 000 s.
+### The calculator's answer
 
-**Look.**
+The circle is the same: 7136.57 km, 7473.4 m/s, a period of 6000 s and an energy of −27.926 GJ. Symplectic Euler is first order, so its orbit is distorted by an amount in proportion to the step; it is also symplectic, so the distortion does not grow: the energy oscillates within each turn and comes back. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions are the World's estimates, from a run at half the step (A5.6). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
+
+### In the scene
+
+As *A satellite under velocity Verlet*, under *Symplectic Euler*: the Earth at the origin, the Satellite, 1000 kg, at (7136.57 km, 0) moving at (0, 7473.4) m/s, stepped every 60 s, stopping at 18 000 s.
+
+### Look
 
 *t = 0 to 6000.* The orbit is an oval, its distance from the Earth swinging between 6926 km and 7375 km, 3% either way. The system's energy rises by up to 0.40% within the turn and comes back.
 
@@ -12,11 +18,15 @@
 
 *t = 18 000.* The system's energy, −27.926 GJ ± 1.6 GJ, agrees with its start.
 
-**What it shows.** The difference between symplectic Euler and forward Euler is the order of two lines of code, and it is the difference between an orbit kept and an orbit lost. Symplectic Euler's energy error is bounded however long it runs; its size is set by the step.
+### What it shows
 
-**Try.** Halve the step to 30 s: the oval's swing halves, to between 7028 km and 7252 km.
+The difference between symplectic Euler and forward Euler is the order of two lines of code, and it is the difference between an orbit kept and an orbit lost. Symplectic Euler's energy error is bounded however long it runs; its size is set by the step.
 
-**Build it yourself.**
+### Try
+
+Halve the step to 30 s: the oval's swing halves, to between 7028 km and 7252 km.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -39,4 +49,6 @@ scene.add_body(
 scene.stop_at_time(decimal("18000", SECOND))
 ```
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 11 (Newton's law of universal gravitation); Hairer, Lubich and Wanner, *Geometric Numerical Integration* (2nd ed., Springer, 2006), §I.1 (the symplectic Euler method and the Störmer–Verlet scheme).
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lecture 11 (Newton's law of universal gravitation); Hairer, Lubich and Wanner, *Geometric Numerical Integration* (2nd ed., Springer, 2006), §I.1 (the symplectic Euler method and the Störmer–Verlet scheme).

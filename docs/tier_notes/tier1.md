@@ -4,15 +4,21 @@ A ship sails at a steady 5 m/s, and a sailor at the top of its mast lets a stone
 
 Tier 0 could not even pose the question. A falling stone on a moving ship has two motions at once, along the deck and down, and a line holds one number. Tier 1 gives each body a position, a velocity and an acceleration that are *vectors*, in a plane of two axes (x along, y up) or a space of three (z across), and asks three questions of them. Why do velocities add? Why do the horizontal and the vertical motions not disturb each other? And what, if anything, can a passenger on the ship learn about its motion? As at Tier 0, every body is a *body without a mass*, its acceleration given; the *calculator* follows each body in closed form, now axis by axis, and every *step* is checked against it on every axis.
 
-**Terms.** The terms of Tier 0 hold unchanged: *the simulation*, *a step* of length *dt*, *the calculator*, *a range* and two ranges that *agree*, *the declared error*, *a watch* and its *event*, noticed at a step, with *its window*, and *validated* when the window holds the calculator's moment. *A vector* is one number per axis, every one of one dimension: a position's are all lengths. A watch in a plane asks about one axis. The *Relative motion* tab of the sandbox reads one body's position and velocity as seen from another.
+## Terms
+
+The terms of Tier 0 hold unchanged: *the simulation*, *a step* of length *dt*, *the calculator*, *a range* and two ranges that *agree*, *the declared error*, *a watch* and its *event*, noticed at a step, with *its window*, and *validated* when the window holds the calculator's moment. *A vector* is one number per axis, every one of one dimension: a position's are all lengths. A watch in a plane asks about one axis. The *Relative motion* tab of the sandbox reads one body's position and velocity as seen from another.
 
 ## 1. Two numbers at once: why a position is a vector
 
 A displacement has a size and a direction, and two displacements combine by placing one after the other, tip to tail: 3 m east and then 4 m north is 5 m to the north-east of the start. Written as components, (3, 0) + (0, 4) = (3, 4) m, and the length is √(3² + 4²) = 5 m. A vector is exactly the object that combines this way: it adds component by component and scales by a number (A1.1). Velocity is the rate of change of the position vector, v = dx/dt, and acceleration the rate of change of velocity, a = dv/dt, each a vector because each is a difference of vectors divided by a time.
 
-**Why it must be so.** Positions must compose the way displacements do, and the order of two displacements must not matter: walking 3 m east and then 4 m north ends where walking 4 m north and then 3 m east does. That is the commutative addition of vectors. The number of axes is a property of the space, and the engine takes it as a choice of each scene, two or three (A1.2): the same vector type serves both.
+### Why it must be so
 
-**Where it holds.** The length of a vector is Pythagoras's, the Euclidean metric of flat space (A1.3, the spec's A3). Tier 5 lets a scene choose another metric and shows what breaks; Tier 13b replaces the metric of space and time by Minkowski's.
+Positions must compose the way displacements do, and the order of two displacements must not matter: walking 3 m east and then 4 m north ends where walking 4 m north and then 3 m east does. That is the commutative addition of vectors. The number of axes is a property of the space, and the engine takes it as a choice of each scene, two or three (A1.2): the same vector type serves both.
+
+### Where it holds
+
+The length of a vector is Pythagoras's, the Euclidean metric of flat space (A1.3, the spec's A3). Tier 5 lets a scene choose another metric and shows what breaks; Tier 13b replaces the metric of space and time by Minkowski's.
 
 ## 2. Why the horizontal and the vertical motions do not disturb each other
 
@@ -22,29 +28,45 @@ x(t) = x₀ + v₀t + ½at²,
 
 a vector equation that holds because it holds on every axis separately (A1.5). With a = (0, −g) and a launch at speed v and angle θ, the time of flight is T = 2v sin θ / g, the range R = v² sin 2θ / g, and eliminating t gives the path y = x tan θ − g x² / (2v² cos²θ), a parabola.
 
-**Why it must be so.** Galileo's argument runs through relativity. Watch the rolled ball from a cart moving along the floor at 3 m/s, its horizontal velocity. In the cart's frame the ball has no horizontal velocity at all: it is a ball let go from rest, and it falls straight down as any dropped ball does. By the principle of relativity of Section 3, the fall seen from the steadily moving cart is the ordinary fall. Seen from the floor, that straight fall is carried along at 3 m/s: the ball drops exactly as far in each moment as the ball let go beside it, while it moves uniformly along. The independence of the axes is relativity applied to a fall.
+### Why it must be so
 
-**The numbers.** [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) lands both balls in one step, their windows holding 0.5 s; the rolled ball over its window lies between 1.4997 and 1.5006 m out. [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) launches two balls up at 14.7 m/s, one at 5 m/s along and one at 25 m/s: their heights are bit for bit equal at every step, and both land at the calculator's 3 s, 15 m and 75 m away. [Ball launched at 45 degrees](preset:LAUNCH_45), the spec's first scenario, tops out at 1.443075 s at (20.408, 10.204) m and lands 40.816 m away at 2.886150 s; a parabola fitted through three points of its run holds every other point to 10⁻⁹ m.
+Galileo's argument runs through relativity. Watch the rolled ball from a cart moving along the floor at 3 m/s, its horizontal velocity. In the cart's frame the ball has no horizontal velocity at all: it is a ball let go from rest, and it falls straight down as any dropped ball does. By the principle of relativity of Section 3, the fall seen from the steadily moving cart is the ordinary fall. Seen from the floor, that straight fall is carried along at 3 m/s: the ball drops exactly as far in each moment as the ball let go beside it, while it moves uniformly along. The independence of the axes is relativity applied to a fall.
 
-**What breaks without it.** Suppose a ball's speed along the ground slowed its fall, as many before Galileo held. Then the faster of the two balls in `SAME_UPWARD_SPEED` would land later, and a gun fired level would keep its bullet in the air longer than a bullet dropped beside it. In the sandbox the axes can be coupled by hand: give the fast ball a vertical acceleration of −8 m/s² in place of −9.8 m/s², and it lands at 3.675 s, after its partner, 91.9 m out. Nothing in nature has been found to do this for falling bodies near the ground, to the precision of every test of the parabola since Galileo's.
+### The numbers
 
-**Where it holds.** The independence is exact for a constant acceleration. It fails where the acceleration depends on the velocity: air drag grows with speed, and couples the axes (a later tier's damping). It also fails over distances comparable with a planet's size, where the pull turns to point at the planet's centre: Tier 5's Newton's cannon, fired fast enough, falls round the Earth.
+[Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) lands both balls in one step, their windows holding 0.5 s; the rolled ball over its window lies between 1.4997 and 1.5006 m out. [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) launches two balls up at 14.7 m/s, one at 5 m/s along and one at 25 m/s: their heights are bit for bit equal at every step, and both land at the calculator's 3 s, 15 m and 75 m away. [Ball launched at 45 degrees](preset:LAUNCH_45), the spec's first scenario, tops out at 1.443075 s at (20.408, 10.204) m and lands 40.816 m away at 2.886150 s; a parabola fitted through three points of its run holds every other point to 10⁻⁹ m.
+
+### What breaks without it
+
+Suppose a ball's speed along the ground slowed its fall, as many before Galileo held. Then the faster of the two balls in `SAME_UPWARD_SPEED` would land later, and a gun fired level would keep its bullet in the air longer than a bullet dropped beside it. In the sandbox the axes can be coupled by hand: give the fast ball a vertical acceleration of −8 m/s² in place of −9.8 m/s², and it lands at 3.675 s, after its partner, 91.9 m out. Nothing in nature has been found to do this for falling bodies near the ground, to the precision of every test of the parabola since Galileo's.
+
+### Where it holds
+
+The independence is exact for a constant acceleration. It fails where the acceleration depends on the velocity: air drag grows with speed, and couples the axes (a later tier's damping). It also fails over distances comparable with a planet's size, where the pull turns to point at the planet's centre: Tier 5's Newton's cannon, fired fast enough, falls round the Earth.
 
 ## 3. Galileo's ship: why no experiment inside it tells that it moves
 
 Galileo's *Dialogue* (1632) shuts the reader below decks in a large ship, with flies, butterflies, a bowl of fish and a bottle dripping into a vessel beneath it. Whether the ship stands still or moves at any steady speed, without rocking, every one of them behaves the same: the fish swim to every side alike, the drops fall into the vessel, and a thing thrown to a friend needs no more force one way than the other. No experiment in the cabin tells that the ship moves. This is the *principle of relativity*.
 
-**Why it must be so: velocities add.** Describe one motion from the ground and from the ship. If the ship moves at the constant vector u, a place x on the ground is x′ = x − u t on board, with one clock for both, t′ = t. Differentiate:
+### Why it must be so: velocities add
+
+Describe one motion from the ground and from the ship. If the ship moves at the constant vector u, a place x on the ground is x′ = x − u t on board, with one clock for both, t′ = t. Differentiate:
 
 v′ = v − u,  a′ = a.
 
 Velocities add as vectors (A1.13): a ball thrown forward at (4, 4.91) m/s on a train doing (30, 0) m/s moves at (34, 4.91) m/s over the ground. Accelerations are the same in both frames, and so is every relative position, x₁ − x₂. Any motion described by its acceleration and the relative places of bodies is therefore described the same way on board and ashore, and the stone let go from the mast, which shares the ship's velocity when released, falls to the foot of the mast.
 
-**The numbers.** [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN) plays one lob on a train at 30 m/s and on the platform. Over the ground the train's ball flies 34 m at 34.35 m/s; the platform's flies 4 m at 6.33 m/s. Seen from its thrower, each is at (2, 1.229955 ± 0.0025) m at 0.5 s and (4, 0.00491 ± 0.0049) m at 1 s, and both catches are validated in one window, 0.999 to 1.001 s, holding 1 s. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) adds a shot of (−25, 9.82) m/s to a train's (25, 0) m/s: for the ground the ball has no horizontal velocity at all and rises and falls on the spot, its x exactly 0 m at every step, while the cannon moves 50 m away. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) is the stone from the mast: thrown straight up at 9.8 m/s from a cart doing 2 m/s, it lands back in the cart at 2 s, 4 m along.
+### The numbers
 
-**What breaks without it.** Suppose a body thrown on the train kept only the velocity of the throw, (4, 4.91) m/s, and lost the train's. Then the stone from the mast would fall behind it by the ship's speed times the fall's time: from a 20 m mast at 5 m/s, 5 × √(2 × 20/9.82) = 10.1 m behind. A sailor could measure the ship's speed with a stone and a tape, and the ship's motion would no longer be relative: there would be one frame, the one whose stones fall at the foot of the mast, singled out from all others.
+[Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN) plays one lob on a train at 30 m/s and on the platform. Over the ground the train's ball flies 34 m at 34.35 m/s; the platform's flies 4 m at 6.33 m/s. Seen from its thrower, each is at (2, 1.229955 ± 0.0025) m at 0.5 s and (4, 0.00491 ± 0.0049) m at 1 s, and both catches are validated in one window, 0.999 to 1.001 s, holding 1 s. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) adds a shot of (−25, 9.82) m/s to a train's (25, 0) m/s: for the ground the ball has no horizontal velocity at all and rises and falls on the spot, its x exactly 0 m at every step, while the cannon moves 50 m away. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) is the stone from the mast: thrown straight up at 9.8 m/s from a cart doing 2 m/s, it lands back in the cart at 2 s, 4 m along.
 
-**Where it holds.** Velocities add without limit only far below the speed of light; Tier 13b replaces u + v by (u + v)/(1 + uv/c²), whose correction for a 4 m/s throw on a train at 30 m/s is uv/c² = 1.3 × 10⁻¹⁵. The one clock shared by every frame is the spec's assumption A4, absolute simultaneity, which Tier 13b relaxes.
+### What breaks without it
+
+Suppose a body thrown on the train kept only the velocity of the throw, (4, 4.91) m/s, and lost the train's. Then the stone from the mast would fall behind it by the ship's speed times the fall's time: from a 20 m mast at 5 m/s, 5 × √(2 × 20/9.82) = 10.1 m behind. A sailor could measure the ship's speed with a stone and a tape, and the ship's motion would no longer be relative: there would be one frame, the one whose stones fall at the foot of the mast, singled out from all others.
+
+### Where it holds
+
+Velocities add without limit only far below the speed of light; Tier 13b replaces u + v by (u + v)/(1 + uv/c²), whose correction for a 4 m/s throw on a train at 30 m/s is uv/c² = 1.3 × 10⁻¹⁵. The one clock shared by every frame is the spec's assumption A4, absolute simultaneity, which Tier 13b relaxes.
 
 ## 4. The edge of relativity: an accelerating train, and a falling monkey
 
@@ -56,11 +78,11 @@ Kinematics cannot say which of these frames is the one in which a body left alon
 
 ## 5. Where the plane ends
 
-- **Given accelerations.** The same push of 200 N speeds a shopping cart fifty times as much as a car, and Tier 1 has no word for a push or for heaviness: the trigger to leave, answered by Tier 2's mass and force.
-- **No products of vectors.** The work a force does is a dot product (Tier 3), a torque a cross product (Tier 6); Tier 1 has neither (A1.6), and no closest approach of two bodies in general, which needs the first.
-- **No turning acceleration.** Uniform circular motion needs an acceleration that turns with the body; a given acceleration, constant through each step, cannot follow it.
-- **Nothing stops a body.** The ground at y = 0 is a level that stops nothing (A0.31): collisions are Tier 4's and Tier 7's.
-- **Flat space, absolute time, velocities without limit:** the edges of Section 1 and Section 3, for Tiers 5 and 13b.
+- Given accelerations. The same push of 200 N speeds a shopping cart fifty times as much as a car, and Tier 1 has no word for a push or for heaviness: the trigger to leave, answered by Tier 2's mass and force.
+- No products of vectors. The work a force does is a dot product (Tier 3), a torque a cross product (Tier 6); Tier 1 has neither (A1.6), and no closest approach of two bodies in general, which needs the first.
+- No turning acceleration. Uniform circular motion needs an acceleration that turns with the body; a given acceleration, constant through each step, cannot follow it.
+- Nothing stops a body. The ground at y = 0 is a level that stops nothing (A0.31): collisions are Tier 4's and Tier 7's.
+- Flat space, absolute time, velocities without limit: the edges of Section 1 and Section 3, for Tiers 5 and 13b.
 
 The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
@@ -68,11 +90,17 @@ The rest of these notes is reference: the scope, the mathematics, the physics wo
 
 ### Scope
 
-**In.** Positions, velocities and accelerations as vectors, in two axes (x along, y up) or three (z across), the number of axes chosen per scene. Projectile motion, and the independence of the horizontal and vertical motions. Relative velocity by subtraction. Launch directions given by angles. Telemetry: every quantity a body reports, from a registry each tier adds to.
+#### In
 
-**Forbidden at this tier** (spec, Tier 1). Force and mass, or anything saying why an acceleration has its value (Tier 2). Dot and cross products (Tiers 3 and 6), normalize, the angle between two vectors. Rotation and orientation (Tier 6).
+Positions, velocities and accelerations as vectors, in two axes (x along, y up) or three (z across), the number of axes chosen per scene. Projectile motion, and the independence of the horizontal and vertical motions. Relative velocity by subtraction. Launch directions given by angles. Telemetry: every quantity a body reports, from a registry each tier adds to.
 
-**Trigger to leave.** The same push speeds a shopping cart fifty times more than a car. Kinematics has no vocabulary for a push or for heaviness (see *The trigger to leave*).
+#### Forbidden at this tier (spec, Tier 1)
+
+Force and mass, or anything saying why an acceleration has its value (Tier 2). Dot and cross products (Tiers 3 and 6), normalize, the angle between two vectors. Rotation and orientation (Tier 6).
+
+#### Trigger to leave
+
+The same push speeds a shopping cart fifty times more than a car. Kinematics has no vocabulary for a push or for heaviness (see *The trigger to leave*).
 
 ### The mathematics
 
@@ -109,7 +137,7 @@ Under a constant vector acceleration, x(t) = x₀ + v₀t + ½at² and v(t) = v�
 From the origin at speed v and angle θ on level ground under g, v₀ = (v cos θ, v sin θ):
 
 - y(t) = v sin θ·t − ½gt², which is zero again at the time of flight T = 2v sin θ / g.
-- The range is R = v cos θ·T = 2v² sin θ cos θ / g = **v² sin 2θ / g**, largest at θ = 45°. Since sin 2θ = sin(180° − 2θ), angles θ and 90° − θ land at one place: Galileo's Fourth Day, Proposition VIII.
+- The range is R = v cos θ·T = 2v² sin θ cos θ / g = v² sin 2θ / g, largest at θ = 45°. Since sin 2θ = sin(180° − 2θ), angles θ and 90° − θ land at one place: Galileo's Fourth Day, Proposition VIII.
 - The top comes at T/2, at height H = v² sin²θ / (2g).
 - Eliminating t = x / (v cos θ) gives the path, y = x tan θ − g x² / (2v² cos²θ): a parabola. Launched level (θ = 0), it is Galileo's semi-parabola, from his Fourth Day, Theorem I, Proposition I.
 
@@ -137,15 +165,19 @@ Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the s
 
 ### The simulation
 
-**Scenes of one, two or three axes** (`simulation/scene.py`). A scene states its number of axes, chosen while it holds no body (A1.14). On a line it is Tier 0's scene unchanged: its values are quantities, its bodies `Particle1D`s, and every Tier 0 test runs against it as before. In two or three axes its values are vectors of exactly that many axes and its bodies Tier 1's `Particle`s; a vector of the wrong number of axes, a quantity where a vector belongs, or a vector of the wrong dimension is refused before anything changes.
+#### Scenes of one, two or three axes (`simulation/scene.py`)
 
-**Watches name an axis** (A1.15). "When does the ball reach y = 0", "when is v_y zero", "when are the dart and the monkey level along x": each asks about one axis, and both the simulation's crossing and the calculator's moments are worked out on that axis, the calculator's by Tier 0's closed form on its components. No new numerical method enters. The event is noticed at a step's end, its window proven by a copy that runs ahead, and its verdict given, all as at Tier 0.
+A scene states its number of axes, chosen while it holds no body (A1.14). On a line it is Tier 0's scene unchanged: its values are quantities, its bodies `Particle1D`s, and every Tier 0 test runs against it as before. In two or three axes its values are vectors of exactly that many axes and its bodies Tier 1's `Particle`s; a vector of the wrong number of axes, a quantity where a vector belongs, or a vector of the wrong dimension is refused before anything changes.
 
-**Every step checks every axis** (A1.16): a body's position and velocity must agree with the calculator's on every axis, or the step raises `ValidationError`. A test that removes Euler's declared error from Tier 1's `Particle.step` is caught on the first step. **An event's window holds every axis** (A1.17). Each axis's state window is the hull of its recorded ranges over the event's time window, the position's widened by that axis's own bulge between boundaries, |aᵢ|·dt²/8.
+#### Watches name an axis (A1.15)
 
-**The readings** (`simulation/readings.py`) give a vector component by component, each with its own range, and its length (A1.18): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes and each body's telemetry, every quantity the tiers so far compute about it (A1.12): position, velocity, acceleration and speed. `relative()` reads one body's motion seen from another. The engine's Galilean subtraction (A1.13) works it out, and the simulation only reads it out (A1.19). A run writes out as CSV with a column per axis: `x_m`, `y_m`, `v_x_m_per_s`, `calculator_y_m`, each beside its radius. Every assumption held is listed with its layer and the tier that first makes it.
+"When does the ball reach y = 0", "when is v_y zero", "when are the dart and the monkey level along x": each asks about one axis, and both the simulation's crossing and the calculator's moments are worked out on that axis, the calculator's by Tier 0's closed form on its components. No new numerical method enters. The event is noticed at a step's end, its window proven by a copy that runs ahead, and its verdict given, all as at Tier 0.
 
-**The presets** (`simulation/presets/tier1.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
+Every step checks every axis (A1.16): a body's position and velocity must agree with the calculator's on every axis, or the step raises `ValidationError`. A test that removes Euler's declared error from Tier 1's `Particle.step` is caught on the first step. An event's window holds every axis (A1.17). Each axis's state window is the hull of its recorded ranges over the event's time window, the position's widened by that axis's own bulge between boundaries, |aᵢ|·dt²/8.
+
+The readings (`simulation/readings.py`) give a vector component by component, each with its own range, and its length (A1.18): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes and each body's telemetry, every quantity the tiers so far compute about it (A1.12): position, velocity, acceleration and speed. `relative()` reads one body's motion seen from another. The engine's Galilean subtraction (A1.13) works it out, and the simulation only reads it out (A1.19). A run writes out as CSV with a column per axis: `x_m`, `y_m`, `v_x_m_per_s`, `calculator_y_m`, each beside its radius. Every assumption held is listed with its layer and the tier that first makes it.
+
+The presets (`simulation/presets/tier1.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
 
 1. [Ball launched at 45 degrees](preset:LAUNCH_45): the spec's first scenario
 2. [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED): the spec's second
@@ -205,15 +237,15 @@ What no preset can show yet, and why, is under *Deliberately left out*.
 
 #### The sandbox and the lessons
 
-**The sandbox** (`python3 -m viz`) draws each scene by the view its axes call for, swapped in whenever a scene is shown. File > New scene starts a line, a plane or a solid scene, and an empty scene can change its number of axes.
+The sandbox (`python3 -m viz`) draws each scene by the view its axes call for, swapped in whenever a scene is shown. File > New scene starts a line, a plane or a solid scene, and an empty scene can change its number of axes.
 
-- **The plane** draws x along and y up at one scale on both, so a circle stays a circle. Each body has its recorded path, its velocity arrow and, zoomed in far enough, a box for its x and y ranges. The calculator's path is dashed and its position a dotted ring. A watch on x is an upright dashed line, a watch on y a level one. The ground, y = 0, is a solid line, and a body falling past it is drawn below it.
-- **The solid view** projects three axes orthographically over a grid on the ground, with each path's shadow and a line dropped from each body to the ground. Dragging turns it. Buttons face the scene from the front, from above or from the side, and three small side views show all three at once.
-- **The panels.** The Inspector types each component on its own, or a velocity as a speed and its direction in degrees: one angle in a plane, an elevation and an azimuth in space, through the engine's `polar` and `spherical` (`simulation.inputs`). Watches ask along an axis. The graphs plot the component chosen. Readings show every vector component by component with its range and its length, and a Relative motion tab shows one body seen from another.
+- The plane draws x along and y up at one scale on both, so a circle stays a circle. Each body has its recorded path, its velocity arrow and, zoomed in far enough, a box for its x and y ranges. The calculator's path is dashed and its position a dotted ring. A watch on x is an upright dashed line, a watch on y a level one. The ground, y = 0, is a solid line, and a body falling past it is drawn below it.
+- The solid view projects three axes orthographically over a grid on the ground, with each path's shadow and a line dropped from each body to the ground. Dragging turns it. Buttons face the scene from the front, from above or from the side, and three small side views show all three at once.
+- The panels. The Inspector types each component on its own, or a velocity as a speed and its direction in degrees: one angle in a plane, an elevation and an azimuth in space, through the engine's `polar` and `spherical` (`simulation.inputs`). Watches ask along an axis. The graphs plot the component chosen. Readings show every vector component by component with its range and its length, and a Relative motion tab shows one body seen from another.
 
 As at Tier 0, the sandbox never imports the engine: every number it draws comes from `simulation.readings`, and every edit is one of the Scene's public calls (`tests/test_architecture.py`, `tests/test_viz_plane.py`).
 
-**The lessons** (`python3 -m viz.lessons --lesson 1`) set these notes beside a live scene, each preset named above a link that loads it in its own view.
+The lessons (`python3 -m viz.lessons --lesson 1`) set these notes beside a live scene, each preset named above a link that loads it in its own view.
 
 ### Assumptions
 
@@ -285,10 +317,10 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 
 ### Departures from the spec
 
-1. **Sines and cosines.** The spec lists only add, subtract, scale and magnitude for Tier 1. A launch given by a speed and an angle needs sin and cos. `math.sin`'s error is not bounded by any standard, so the engine sums the series in Quantity arithmetic, with a proven range (A1.8).
-2. **Tier 1's own `Particle`.** The spec says `Particle` "now holds a Vector position". Tier 0 is closed, so `Particle1D` does not change. Tier 1's `Particle` is a new class whose step is Tier 0's arithmetic on each axis, bit for bit (A1.5).
-3. **Scenes keep their tier's engine.** A line scene still runs on `Particle1D` and quantities, with no vectors of one axis, so every Tier 0 scene and test runs unchanged.
-4. **Presets, readings and the sandbox at Tier 1**, as at Tier 0: by the user's instruction, every scenario the tier covers is simulatable.
+1. Sines and cosines. The spec lists only add, subtract, scale and magnitude for Tier 1. A launch given by a speed and an angle needs sin and cos. `math.sin`'s error is not bounded by any standard, so the engine sums the series in Quantity arithmetic, with a proven range (A1.8).
+2. Tier 1's own `Particle`. The spec says `Particle` "now holds a Vector position". Tier 0 is closed, so `Particle1D` does not change. Tier 1's `Particle` is a new class whose step is Tier 0's arithmetic on each axis, bit for bit (A1.5).
+3. Scenes keep their tier's engine. A line scene still runs on `Particle1D` and quantities, with no vectors of one axis, so every Tier 0 scene and test runs unchanged.
+4. Presets, readings and the sandbox at Tier 1, as at Tier 0: by the user's instruction, every scenario the tier covers is simulatable.
 
 ### The trigger to leave
 
@@ -323,7 +355,7 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 
 Tier 1 is closed. Each change made to it since is logged here, in a commit of its own.
 
-1. **The dot product (2026-10-06, when Tier 3 opened).** Work is a force dotted with a displacement, W = F · d, and Tier 3's scenarios need it. `Vector.dot` sums the products of the components, Σ aᵢbᵢ, with each product's and each sum's rounding counted (A0.8) and the dimensions multiplied: newtons dotted with metres give kg m²/s². A test of three hundred random pairs holds the exact answer in every range. A1.6 now says that two vectors multiply only by the dot product; the cross product, normalize and the angle between two vectors still wait for their tiers. `tests/test_architecture.py` records `dot` as a later tier's name in Tier 1's file (`REOPENED`).
-2. **The cross product of two flat vectors (2026-10-06, when Tier 6 opened).** A torque is a position crossed with a force, τ = r × F, and Tier 6's scenarios turn bodies in a plane. `Vector.cross` gives a_x b_y − a_y b_x: one number, the signed area of the parallelogram the two vectors span, positive when the second lies counterclockwise of the first, with each product's and the difference's rounding counted (A0.8) and the dimensions multiplied: metres crossed with newtons give kg m²/s², a torque. A test of three hundred random pairs holds the exact answer in every range. The cross product of two vectors in space is a vector, and is refused until a tier turns bodies in three axes. A1.6 now names both products; normalize and the angle between two vectors still wait. `tests/test_architecture.py` records `cross` as a later tier's name in Tier 1's file (`REOPENED`).
-3. **The metric of space, chosen (2026-10-06, the user's environment).** Distance is a property of space itself, and the user asked that it be a choice, with everything else the same. `engine/tier1_vectors/metric.py` gives three metrics: Euclidean (Pythagoras, the default), manhattan (the sum of the components' sizes) and chebyshev (the largest), each a length and a distance with every rounding counted, and a direction scaled to length one by its own metric. The dot product stays Euclidean, so a scene with another metric runs physics whose parts no longer fit together; Tier 5's laws flag what breaks. A1.3 (spec A3) now says that lengths are measured by the scene's metric, Euclidean by default.
-4. **The zero vector, and a vector's nominal values, radii and component sizes, each read as a vector (2026-10-06, by the user's rule on vector notation).** The user's rule, 6 October 2026: once vectors are introduced, the code is written in vector notation, a scalar times a vector, wherever it applies. The later tiers built four kinds of vector component by component: the zero vector a sum of forces starts from, `Vector(*(0.0 * NEWTON for _ in range(axes)))`; Euler's truncation, `Vector(*(0.5 * abs(a) * dt * dt for a in self._a))`; the nominal run that Tier 5's and Tier 6's error estimates carry, `Vector(*(part.value * part.dimension for part in vector))`; and the starting ranges those estimates add back. Each is now one method of `Vector`. `Vector.zero(axes, dimension)` is the zero vector. `nominal()` is the vector of the components' nominal values, each without its range, and `radii()` the vector of their radii, as exact quantities. `axis_sizes()` is the vector of the components' sizes, |aᵢ|, each keeping its range: Euler's truncation, ½|aᵢ|dt² on each axis (A1.7), is written `0.5 * a.axis_sizes() * dt * dt`, the same arithmetic in the same order as before, so Tier 1's step is still Tier 0's on each axis, bit for bit (A1.5). `polar` and `spherical` now read as a length times a unit vector, L (cos θ, sin θ); their ranges hold the exact vector as before, and may differ from the old ones in the last bit. None of the four is a product of two vectors, so A1.6 stands.
+1. The dot product (2026-10-06, when Tier 3 opened). Work is a force dotted with a displacement, W = F · d, and Tier 3's scenarios need it. `Vector.dot` sums the products of the components, Σ aᵢbᵢ, with each product's and each sum's rounding counted (A0.8) and the dimensions multiplied: newtons dotted with metres give kg m²/s². A test of three hundred random pairs holds the exact answer in every range. A1.6 now says that two vectors multiply only by the dot product; the cross product, normalize and the angle between two vectors still wait for their tiers. `tests/test_architecture.py` records `dot` as a later tier's name in Tier 1's file (`REOPENED`).
+2. The cross product of two flat vectors (2026-10-06, when Tier 6 opened). A torque is a position crossed with a force, τ = r × F, and Tier 6's scenarios turn bodies in a plane. `Vector.cross` gives a_x b_y − a_y b_x: one number, the signed area of the parallelogram the two vectors span, positive when the second lies counterclockwise of the first, with each product's and the difference's rounding counted (A0.8) and the dimensions multiplied: metres crossed with newtons give kg m²/s², a torque. A test of three hundred random pairs holds the exact answer in every range. The cross product of two vectors in space is a vector, and is refused until a tier turns bodies in three axes. A1.6 now names both products; normalize and the angle between two vectors still wait. `tests/test_architecture.py` records `cross` as a later tier's name in Tier 1's file (`REOPENED`).
+3. The metric of space, chosen (2026-10-06, the user's environment). Distance is a property of space itself, and the user asked that it be a choice, with everything else the same. `engine/tier1_vectors/metric.py` gives three metrics: Euclidean (Pythagoras, the default), manhattan (the sum of the components' sizes) and chebyshev (the largest), each a length and a distance with every rounding counted, and a direction scaled to length one by its own metric. The dot product stays Euclidean, so a scene with another metric runs physics whose parts no longer fit together; Tier 5's laws flag what breaks. A1.3 (spec A3) now says that lengths are measured by the scene's metric, Euclidean by default.
+4. The zero vector, and a vector's nominal values, radii and component sizes, each read as a vector (2026-10-06, by the user's rule on vector notation). The user's rule, 6 October 2026: once vectors are introduced, the code is written in vector notation, a scalar times a vector, wherever it applies. The later tiers built four kinds of vector component by component: the zero vector a sum of forces starts from, `Vector(*(0.0 * NEWTON for _ in range(axes)))`; Euler's truncation, `Vector(*(0.5 * abs(a) * dt * dt for a in self._a))`; the nominal run that Tier 5's and Tier 6's error estimates carry, `Vector(*(part.value * part.dimension for part in vector))`; and the starting ranges those estimates add back. Each is now one method of `Vector`. `Vector.zero(axes, dimension)` is the zero vector. `nominal()` is the vector of the components' nominal values, each without its range, and `radii()` the vector of their radii, as exact quantities. `axis_sizes()` is the vector of the components' sizes, |aᵢ|, each keeping its range: Euler's truncation, ½|aᵢ|dt² on each axis (A1.7), is written `0.5 * a.axis_sizes() * dt * dt`, the same arithmetic in the same order as before, so Tier 1's step is still Tier 0's on each axis, bit for bit (A1.5). `polar` and `spherical` now read as a length times a unit vector, L (cos θ, sin θ); their ranges hold the exact vector as before, and may differ from the old ones in the last bit. None of the four is a product of two vectors, so A1.6 stands.

@@ -8,17 +8,23 @@ The simulation is a scene advanced step by step, a *step* being one advance of t
 
 ## Scope
 
-**In.** Work as force dot displacement, W = F · d. Kinetic energy, ½ m v · v. The potential energy of a uniform field, −m g · (x − x_ref), m g h for a height h above the reference. The work–energy theorem. Conservation of mechanical energy, as a diagnostic computed after a step. Power, F · v. Joules and watts.
+### In
 
-**Forbidden at this tier** (spec, Tier 3). Energy used to solve for a motion (Tier 10). Momentum (Tier 4). Any potential not known in closed form yet: springs (Tier 9), gravitation between bodies (Tier 5).
+Work as force dot displacement, W = F · d. Kinetic energy, ½ m v · v. The potential energy of a uniform field, −m g · (x − x_ref), m g h for a height h above the reference. The work–energy theorem. Conservation of mechanical energy, as a diagnostic computed after a step. Power, F · v. Joules and watts.
 
-**Trigger to leave.** Forward Euler does not keep a falling ball's energy: the spec's own trigger, measured, and recorded as `tests/test_tier3_energy_drift.py` (see *The trigger to leave*).
+### Forbidden at this tier (spec, Tier 3)
+
+Energy used to solve for a motion (Tier 10). Momentum (Tier 4). Any potential not known in closed form yet: springs (Tier 9), gravitation between bodies (Tier 5).
+
+### Trigger to leave
+
+Forward Euler does not keep a falling ball's energy: the spec's own trigger, measured, and recorded as `tests/test_tier3_energy_drift.py` (see *The trigger to leave*).
 
 ## The mathematics
 
 ### The dot product
 
-Work needs a force dotted with a displacement, and Tier 1 closed with no product of two vectors (A1.6). The dot product therefore entered Tier 1's vectors as a logged re-opening (`tier1.md`, *Re-openings*, item 1): `Vector.dot` sums the products of the components, Σ aᵢbᵢ, each product's and each sum's rounding counted (A0.8), and multiplies the dimensions: newtons dotted with metres give kg m²/s² (**A3.1**). A test of three hundred random pairs holds the exact answer, in fractions, in every range.
+Work needs a force dotted with a displacement, and Tier 1 closed with no product of two vectors (A1.6). The dot product therefore entered Tier 1's vectors as a logged re-opening (`tier1.md`, *Re-openings*, item 1): `Vector.dot` sums the products of the components, Σ aᵢbᵢ, each product's and each sum's rounding counted (A0.8), and multiplies the dimensions: newtons dotted with metres give kg m²/s² (A3.1). A test of three hundred random pairs holds the exact answer, in fractions, in every range.
 
 ### Joules and watts
 
@@ -48,19 +54,29 @@ It climbs by ½ m g² t dt, in proportion to the time and to the step, and it on
 
 ## The physics
 
-**The work–energy theorem.** The total work done on a body is the kinetic energy it gains. A force along the motion does positive work; one against it, negative work, taking kinetic energy away: brakes take a car's 200 kJ in 40 m. A force across the motion does work only through the displacement it causes along itself: a 2 N push across a 10 m/s glide does 2 N × 25 m = 50 J. Only the 25 m along the push count; the 55.9 m the body travels in all do not enter.
+### The work–energy theorem
 
-**A uniform field is conservative.** The weight's work depends only on the start and the end: m g h for a fall of h, whether the body falls straight down or is thrown level. So the weight's work can be written as the loss of a potential energy, and where the weight alone acts, kinetic plus potential energy is constant: a ball thrown up turns its 108.045 J of kinetic energy into potential energy at the top and back again; balls thrown from a cliff at one speed in any direction land at one speed. Where potential energy is zero is a choice: two balls falling 20 m above and below the origin have potential energies 392 J apart all the way down, and lose the same 392 J.
+The total work done on a body is the kinetic energy it gains. A force along the motion does positive work; one against it, negative work, taking kinetic energy away: brakes take a car's 200 kJ in 40 m. A force across the motion does work only through the displacement it causes along itself: a 2 N push across a 10 m/s glide does 2 N × 25 m = 50 J. Only the 25 m along the push count; the 55.9 m the body travels in all do not enter.
 
-**Power** is the rate of doing work, F · v. A constant force on a body that speeds up does work ever faster: a car driven by 2000 N reaches 40 kW at 20 m/s. The same 50 J done in 2 s and in 0.5 s is done at a quarter and at four times the power.
+### A uniform field is conservative
 
-**Equal and opposite forces do unequal work.** Skaters pushed apart by one pair of forces have 100 J and 50 J done on them: the lighter one moves farther under the same force.
+The weight's work depends only on the start and the end: m g h for a fall of h, whether the body falls straight down or is thrown level. So the weight's work can be written as the loss of a potential energy, and where the weight alone acts, kinetic plus potential energy is constant: a ball thrown up turns its 108.045 J of kinetic energy into potential energy at the top and back again; balls thrown from a cliff at one speed in any direction land at one speed. Where potential energy is zero is a choice: two balls falling 20 m above and below the origin have potential energies 392 J apart all the way down, and lose the same 392 J.
 
-**Energy and mass.** A 10 kg ball has five times a 2 kg ball's energy and falls at the same speed: energy is proportional to mass, speed is not.
+Power is the rate of doing work, F · v. A constant force on a body that speeds up does work ever faster: a car driven by 2000 N reaches 40 kW at 20 m/s. The same 50 J done in 2 s and in 0.5 s is done at a quarter and at four times the power.
+
+### Equal and opposite forces do unequal work
+
+Skaters pushed apart by one pair of forces have 100 J and 50 J done on them: the lighter one moves farther under the same force.
+
+### Energy and mass
+
+A 10 kg ball has five times a 2 kg ball's energy and falls at the same speed: energy is proportional to mass, speed is not.
 
 ## The simulation
 
-**The readings** (`simulation/readings.py`). Energy is read from the scene after each step, and nothing in a step uses it (A3.9).
+### The readings (`simulation/readings.py`)
+
+Energy is read from the scene after each step, and nothing in a step uses it (A3.9).
 
 - `energy(scene, id)`: a body's kinetic, potential and mechanical energy now, each a figure; potential energy is zero at the scene's origin (A3.8), and there is none without a field; None for a body without a mass.
 - `energy_history(scene, id)`: the same at every recorded step, for a graph.
@@ -70,11 +86,11 @@ It climbs by ½ m g² t dt, in proportion to the time and to the step, and it on
 
 Every calculator stretch keeps the forces in force through it (`Phase.forces`, `Phase.weight`) and what began it (`Phase.cause`), so the work can be counted force by force.
 
-**The sandbox** (`python3 -m viz`) gains, once a body has a mass, an Energy tab in the Readings and an Energy tab in the graphs. The tab in the Readings gives the selected body's energies now, the work account force by force with its verdict, and each force's power, each with its range. The graph plots kinetic, potential and mechanical energy against time, and the mechanical energy also at a scale of its own beside a dashed line at its starting value: forward Euler's drift shows there, the line climbing while its band still reaches the start. Compare, at two step sizes, gives each run's change in mechanical energy: 100 times larger at 0.1 s than at 0.001 s (`tests/test_viz_energy.py`). The sandbox never imports the engine: every number comes from `simulation.readings`.
+The sandbox (`python3 -m viz`) gains, once a body has a mass, an Energy tab in the Readings and an Energy tab in the graphs. The tab in the Readings gives the selected body's energies now, the work account force by force with its verdict, and each force's power, each with its range. The graph plots kinetic, potential and mechanical energy against time, and the mechanical energy also at a scale of its own beside a dashed line at its starting value: forward Euler's drift shows there, the line climbing while its band still reaches the start. Compare, at two step sizes, gives each run's change in mechanical energy: 100 times larger at 0.1 s than at 0.001 s (`tests/test_viz_energy.py`). The sandbox never imports the engine: every number comes from `simulation.readings`.
 
-**The lessons** (`python3 -m viz.lessons --lesson 3`) set these notes beside a live scene, each preset below a link that loads it.
+The lessons (`python3 -m viz.lessons --lesson 3`) set these notes beside a live scene, each preset below a link that loads it.
 
-**The presets** (`simulation/presets/tier3.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene and whose every Try is run by a test:
+The presets (`simulation/presets/tier3.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene and whose every Try is run by a test:
 
 1. [Energy of a dropped ball](preset:DROP_ENERGY): the spec's first scenario
 2. [Euler's energy drift](preset:EULER_ENERGY_DRIFT): the spec's second, and the trigger to leave
@@ -164,9 +180,9 @@ Cost on this machine: reading a body's energy now takes about 68 µs, its work a
 
 ## Departures from the spec
 
-1. **The potential's reference is a point.** The spec names `gravitational_pe(particle, g, reference_height)`. The engine's field is a vector of any direction, so the reference is a position: U = −m g · (x − x_ref). For g pointing down it is m g h, h the height above the reference's.
-2. **Energy in the simulation.** The spec keeps energy to tests and diagnostics. The simulation reads it too, after the steps and at no point inside one (A3.9), so the sandbox can show the drift the spec asks to be measured.
-3. **The dot product as a re-opening of Tier 1.** The spec says `Vector2.dot()` is added here. Tier 1 is closed, so it entered as a logged re-opening, in its own commit, with its failing test in Tier 1's own test file (`tier1.md`, *Re-openings*).
+1. The potential's reference is a point. The spec names `gravitational_pe(particle, g, reference_height)`. The engine's field is a vector of any direction, so the reference is a position: U = −m g · (x − x_ref). For g pointing down it is m g h, h the height above the reference's.
+2. Energy in the simulation. The spec keeps energy to tests and diagnostics. The simulation reads it too, after the steps and at no point inside one (A3.9), so the sandbox can show the drift the spec asks to be measured.
+3. The dot product as a re-opening of Tier 1. The spec says `Vector2.dot()` is added here. Tier 1 is closed, so it entered as a logged re-opening, in its own commit, with its failing test in Tier 1's own test file (`tier1.md`, *Re-openings*).
 
 ## The trigger to leave
 

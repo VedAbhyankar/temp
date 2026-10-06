@@ -1,24 +1,34 @@
-**The question.** A 2 kg drone's rotors push up with 19.6 N, its weight's size in Earth's field. What does it do? At 2 s they push 24.6 N for 2 s, then 19.6 N again. Where is it at 6 s?
+### The question
 
-**The calculator's answer.** Up to 2 s the rotors' 19.6 N and the weight's 2 × 9.8 = 19.6 N cancel: no net force, no acceleration, and the drone stays at **10 m**, at rest. From 2 s the net force is 24.6 − 19.6 = 5 N up, a = 5 / 2 = **2.5 m/s²**: it reaches 2.5 m/s at **t = 3 s**, 11.25 m up, and 5 m/s at 4 s, 15 m up. Then the forces cancel again and, by the first law, it keeps its 5 m/s: **25 m** up at 6 s.
+A 2 kg drone's rotors push up with 19.6 N, its weight's size in Earth's field. What does it do? At 2 s they push 24.6 N for 2 s, then 19.6 N again. Where is it at 6 s?
 
-**In the scene.** A flat scene, stepped every 1 ms, Earth's field (0, −9.8) m/s². The **Drone**, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of (0, 19.6) N, scheduled to become (0, 24.6) N at 2 s and (0, 19.6) N again at 4 s. A watch asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s.
+### The calculator's answer
 
-**Look.**
+Up to 2 s the rotors' 19.6 N and the weight's 2 × 9.8 = 19.6 N cancel: no net force, no acceleration, and the drone stays at 10 m, at rest. From 2 s the net force is 24.6 − 19.6 = 5 N up, a = 5 / 2 = 2.5 m/s²: it reaches 2.5 m/s at t = 3 s, 11.25 m up, and 5 m/s at 4 s, 15 m up. Then the forces cancel again and, by the first law, it keeps its 5 m/s: 25 m up at 6 s.
+
+### In the scene
+
+A flat scene, stepped every 1 ms, Earth's field (0, −9.8) m/s². The Drone, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of (0, 19.6) N, scheduled to become (0, 24.6) N at 2 s and (0, 19.6) N again at 4 s. A watch asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s.
+
+### Look
 
 *t = 1.* The drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N: 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and says so in the log.
 
-*t = 3.001.* The 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.001 s and holds the calculator's 3 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the drone is between 11.2450 and 11.2525 m up, which holds 11.25 m.
+*t = 3.001.* The 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.001 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.2450 and 11.2525 m up, which holds 11.25 m.
 
 *t = 4.* 14.9975 ± 0.0025 m up against the calculator's 15 m, moving at 5 m/s: Euler lags a body that speeds up, by exactly the error it declares. The forces cancel again.
 
 *t = 6.* 24.9975 ± 0.0025 m up against the calculator's 25 m, still at 5 m/s. Balanced forces added no error: with no acceleration Euler is exact. The scene stops.
 
-**What it shows.** Hovering and climbing at a steady speed are the same thing to Newton's first law: no net force, no change of velocity, whatever the velocity is. Only during the 2 s burst, with 5 N to spare, does the velocity change. The calculator's refusal while the drone hovers is the engine declining to guess, which is no failure: it cannot tell a body that never accelerates from one that accelerates by less than its rounding.
+### What it shows
 
-**Try.** Make the burst 14.6 N in place of 24.6 N: the drone sinks at 2.5 m/s² for 2 s, then, the forces balanced again, goes on down at a steady 5 m/s, passing y = 0 at 5 s and 5 m below it at 6 s, with nothing to stop it until Tier 7. Its 2.5 m/s watch is never answered.
+Hovering and climbing at a steady speed are the same thing to Newton's first law: no net force, no change of velocity, whatever the velocity is. Only during the 2 s burst, with 5 N to spare, does the velocity change. The calculator's refusal while the drone hovers is the engine declining to guess, which is no failure: it cannot tell a body that never accelerates from one that accelerates by less than its rounding.
 
-**Build it yourself.**
+### Try
+
+Make the burst 14.6 N in place of 24.6 N: the drone sinks at 2.5 m/s² for 2 s, then, the forces balanced again, goes on down at a steady 5 m/s, passing y = 0 at 5 s and 5 m below it at 6 s, with nothing to stop it until Tier 7. Its 2.5 m/s watch is never answered.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -43,4 +53,6 @@ scene.watch_velocity(drone.id, decimal("2.5", METRE_PER_SECOND), axis=1)
 scene.stop_at_time(decimal("6", SECOND))
 ```
 
-**Sources.** Newton, *Principia* (1687), Law I (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".
+### Sources
+
+Newton, *Principia* (1687), Law I (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".

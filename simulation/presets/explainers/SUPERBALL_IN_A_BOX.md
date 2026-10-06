@@ -1,10 +1,16 @@
-**The question.** A 0.1 kg superball of radius 0.1 m is thrown at (4, 4) m/s inside a closed box on the Earth: a floor, a ceiling 1.2 m above it and two walls 3 m apart, all static. With e = 1 every wall gives back the speed it takes. Does the ball's energy stay where it began, bounce after bounce?
+### The question
 
-**The calculator's answer.** A wall's normal is level, so its impulse reverses v_x and leaves v_y alone; the floor's and the ceiling's normals are upright, so theirs reverse v_y and leave v_x. With e = 1 each contact keeps the speed along its normal, and so the kinetic energy; between contacts the pull keeps kinetic plus potential energy. At the start: ½ × 0.1 × 32 = 1.6 J of kinetic energy, and m g h = 0.1 × 9.82 × 0.5 = 0.491 J of potential energy above the ground, **2.091 J** in all. v_x stays ±4 m/s, so the ball crosses the 2.8 m between the walls, less its diameter, in 0.7 s.
+A 0.1 kg superball of radius 0.1 m is thrown at (4, 4) m/s inside a closed box on the Earth: a floor, a ceiling 1.2 m above it and two walls 3 m apart, all static. With e = 1 every wall gives back the speed it takes. Does the ball's energy stay where it began, bounce after bounce?
 
-**In the scene.** A flat scene on the Earth, stepped every 0.5 ms, e = 1. **Floor**, **Ceiling**, **Left wall** and **Right wall**, static boxes enclosing the region from x = −1.5 to 1.5 m and y = 0 to 1.2 m. The **Superball** starts at (−1, 0.5) m moving at (4, 4) m/s. The scene stops at 2 s.
+### The calculator's answer
 
-**Look.**
+A wall's normal is level, so its impulse reverses v_x and leaves v_y alone; the floor's and the ceiling's normals are upright, so theirs reverse v_y and leave v_x. With e = 1 each contact keeps the speed along its normal, and so the kinetic energy; between contacts the pull keeps kinetic plus potential energy. At the start: ½ × 0.1 × 32 = 1.6 J of kinetic energy, and m g h = 0.1 × 9.82 × 0.5 = 0.491 J of potential energy above the ground, 2.091 J in all. v_x stays ±4 m/s, so the ball crosses the 2.8 m between the walls, less its diameter, in 0.7 s.
+
+### In the scene
+
+A flat scene on the Earth, stepped every 0.5 ms, e = 1. Floor, Ceiling, Left wall and Right wall, static boxes enclosing the region from x = −1.5 to 1.5 m and y = 0 to 1.2 m. The Superball starts at (−1, 0.5) m moving at (4, 4) m/s. The scene stops at 2 s.
+
+### Look
 
 *t = 0.1985.* The ceiling: an impulse of 0.410137 N s downward, and the ball leaves at (4, −2.05069 ± 0.0098) m/s, v_y reversed, v_x untouched.
 
@@ -14,11 +20,15 @@
 
 *t = 2.* Nine contacts so far. The ball is at (1.396, 0.922625) ± 0.092 m, moving at (4, −2.79211) ± 0.069 m/s. The system's mechanical energy reads 2.09583 ± 0.2 J against 2.09101 J at the start: kept within its range. The 4.8 mJ above the start is forward Euler's drift over 2 s of flight (Tier 3).
 
-**What it shows.** A frictionless contact acts along its normal alone: the walls change v_x, the floor and the ceiling v_y. At e = 1 a contact keeps the kinetic energy exactly, so the only drift is the integrator's, and the ranges hold the true energy throughout. The ball's momentum changes at every contact, since the box is static and stands outside the system.
+### What it shows
 
-**Try.** Set e = 0.9 before running: each wall keeps 0.9 of the speed along its normal, so after the two walls by 2 s v_x reads 3.24 m/s, 4 × 0.9², and the mechanical energy 1.38312 ± 0.1 J of the 2.09101 J the ball began with.
+A frictionless contact acts along its normal alone: the walls change v_x, the floor and the ceiling v_y. At e = 1 a contact keeps the kinetic energy exactly, so the only drift is the integrator's, and the ranges hold the true energy throughout. The ball's momentum changes at every contact, since the box is static and stands outside the system.
 
-**Build it yourself.**
+### Try
+
+Set e = 0.9 before running: each wall keeps 0.9 of the speed along its normal, so after the two walls by 2 s v_x reads 3.24 m/s, 4 × 0.9², and the mechanical energy 1.38312 ± 0.1 J of the 2.09101 J the ball began with.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -47,4 +57,6 @@ scene.add_rigid_body(
 scene.stop_at_time(decimal("2", SECOND))
 ```
 
-**Sources.** Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006); MIT 8.01 Fall 1999 (Lewin), Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference".
+### Sources
+
+Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006); MIT 8.01 Fall 1999 (Lewin), Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference".

@@ -2,11 +2,15 @@
 
 Tier 2 ended with two billiard balls that rolled into each other and passed straight through: nothing in the engine knew that two bodies cannot share a place (`tests/test_tier2_billiards.py`). Tier 3 measured the work and the energy of Tier 2's scenes and left contact as it found it; its own limit, forward Euler's drift of energy, is answered at Tier 5. Tier 4 answers Tier 2's limit. It gives a body with a mass a radius, lets the scene collide two bodies that touch while closing, and reads the quantity the collision keeps, momentum. This walkthrough takes the eighteen Tier 4 presets in order, from a head-on collision of equal balls to two balls colliding in mid-air in Earth's field, and ends by building a collision by hand. At each moment that matters it sets the number the sandbox prints beside the number worked from the formula. The physics is argued in `docs/tier_notes/tier4.md`; each preset's explainer gives its own moments in more detail.
 
-**Terms.** These are the walkthroughs' fixed terms, defined in `docs/walkthrough/tier0.md` and used here as there: *the simulation*, *the calculator* (the closed-form answer each body is checked against every step), *a range* (value ± radius), *agrees* (two ranges overlap), *a step* and *dt*, *the declared error*, *a watch*, *an event* and *its window*, *validated*. Tier 4 adds three. *Momentum* is a body's mass times its velocity, p = m v, a vector in kg m/s. *An impulse* is a force times the time it acts, J = F Δt, in N s, which is the same unit. *The system* is every body with a mass in the scene, taken together.
+## Terms
 
-**Reading the numbers.** Text in `code` is copied from the sandbox as it prints it, read from a run of the preset at the moment named; numbers outside code are worked by hand. The Collisions tab gives each velocity to 5 significant digits and each momentum and energy to 7, each with its range.
+These are the walkthroughs' fixed terms, defined in `docs/walkthrough/tier0.md` and used here as there: *the simulation*, *the calculator* (the closed-form answer each body is checked against every step), *a range* (value ± radius), *agrees* (two ranges overlap), *a step* and *dt*, *the declared error*, *a watch*, *an event* and *its window*, *validated*. Tier 4 adds three. *Momentum* is a body's mass times its velocity, p = m v, a vector in kg m/s. *An impulse* is a force times the time it acts, J = F Δt, in N s, which is the same unit. *The system* is every body with a mass in the scene, taken together.
 
-**The path.**
+## Reading the numbers
+
+Text in `code` is copied from the sandbox as it prints it, read from a run of the preset at the moment named; numbers outside code are worked by hand. The Collisions tab gives each velocity to 5 significant digits and each momentum and energy to 7, each with its range.
+
+## The path
 
 1. A collision, and what the sandbox shows of it: [The stop shot](preset:STOP_SHOT)
 2. The same balls with collisions off: [Balls that pass through](preset:PASSING_THROUGH)
@@ -23,17 +27,23 @@ Tier 2 ended with two billiard balls that rolled into each other and passed stra
 
 ## 1. A collision, and what the sandbox shows of it: [The stop shot](preset:STOP_SHOT)
 
-**Load it.** In the Presets panel highlight **Tier 4: The stop shot** and press **Load**, or start the sandbox with `python3 -m viz --preset STOP_SHOT`. The title reads `Physics engine sandbox: Tier 4, momentum and collisions: The stop shot`.
+### Load it
 
-**What is on screen.** The plane, labelled `seen from above, x (m) and y (m): one scale on both axes`: a table seen from above has no ground to fall toward, and the view draws none. The **Cue ball** sits at the origin and the **Object ball** 0.5 m to the right; each is drawn as a faint disc at its true size, radius 0.0285 m, around the small disc that marks its centre. The scene toolbar shows *Collide elastically* and *Forward Euler*: how bodies collide and the integrator are the scene's, chosen before a run. The Readings' clock line ends `explicit euler    elastic collisions`, and beneath it the system's line reads:
+In the Presets panel highlight *Tier 4: The stop shot* and press *Load*, or start the sandbox with `python3 -m viz --preset STOP_SHOT`. The title reads `Physics engine sandbox: Tier 4, momentum and collisions: The stop shot`.
+
+### What is on screen
+
+The plane, labelled `seen from above, x (m) and y (m): one scale on both axes`: a table seen from above has no ground to fall toward, and the view draws none. The *Cue ball* sits at the origin and the *Object ball* 0.5 m to the right; each is drawn as a faint disc at its true size, radius 0.0285 m, around the small disc that marks its centre. The scene toolbar shows *Collide elastically* and *Forward Euler*: how bodies collide and the integrator are the scene's, chosen before a run. The Readings' clock line ends `explicit euler    elastic collisions`, and beneath it the system's line reads:
 
 `The system (2 bodies with a mass): momentum (0.34 ± 2.8e-17, 0) kg m/s, at the start (0.34 ± 2.8e-17, 0) kg m/s: kept. Mechanical energy 0.34 ± 2.8e-17 J, at the start 0.34 ± 2.8e-17 J: kept.`
 
-By hand: the cue ball's momentum is 0.17 kg × 2 m/s = 0.34 kg m/s, and the object ball's is zero; the kinetic energy is ½ × 0.17 × 2² = 0.34 J. The last column of the Readings table, `momentum (p_x, p_y)`, gives each ball's: `(0.34 ± 2.8e-17, 0) kg m/s` and `(0, 0) kg m/s`. Select the cue ball (click it in the view) and the Inspector shows its **Radius**, `0.0285`, and its **Momentum**, `(0.34 ± 2.8e-17, 0) kg m/s  (m v)`.
+By hand: the cue ball's momentum is 0.17 kg × 2 m/s = 0.34 kg m/s, and the object ball's is zero; the kinetic energy is ½ × 0.17 × 2² = 0.34 J. The last column of the Readings table, `momentum (p_x, p_y)`, gives each ball's: `(0.34 ± 2.8e-17, 0) kg m/s` and `(0, 0) kg m/s`. Select the cue ball (click it in the view) and the Inspector shows its *Radius*, `0.0285`, and its *Momentum*, `(0.34 ± 2.8e-17, 0) kg m/s  (m v)`.
 
-**Step to the contact.** The balls touch when their centres are 2 × 0.0285 = 0.057 m apart, after the cue ball has rolled 0.443 m, at 0.443/2 = 0.2215 s. Press **Run to stop**, or step to 0.2216 s.
+### Step to the contact
 
-*t = 0.2216.* The Readings' tab bar now offers **Collisions**, with one row:
+The balls touch when their centres are 2 × 0.0285 = 0.057 m apart, after the cue ball has rolled 0.443 m, at 0.443/2 = 0.2215 s. Press *Run to stop*, or step to 0.2216 s.
+
+*t = 0.2216.* The Readings' tab bar now offers *Collisions*, with one row:
 
 | t | bodies | kind | velocities before | velocities after | momentum kept | kinetic energy kept |
 |---|---|---|---|---|---|---|
@@ -45,11 +55,13 @@ The table also gives the pair's momentum, `(0.34 ± 2.8e-17, 0) kg m/s` before a
 
 *t = 0.5.* The scene stops: `Stopped at t = 0.5 s; the clock reads 0.5 ± 5.8e-17 s.` The cue ball sits at `(0.4432 ± 1.1e-12, 0) m`, where it was struck, and the object ball is at `(1.0568 ± 1.1e-12, 0) m`.
 
-**What it shows.** A collision moves momentum from one body to another and keeps the total; an elastic one keeps the kinetic energy too. For equal masses head on, the only motion that keeps both is the exchange.
+### What it shows
+
+A collision moves momentum from one body to another and keeps the total; an elastic one keeps the kinetic energy too. For equal masses head on, the only motion that keeps both is the exchange.
 
 ## 2. The same balls with collisions off: [Balls that pass through](preset:PASSING_THROUGH)
 
-Load it and run it to its stop. The toolbar reads *Bodies pass through*. The balls overlap in the view at 0.22 s and nothing happens: no Collisions tab appears, and the cue ball runs on. The watch on the centres meeting answers: `Cue ball meets Object ball along x`, noticed at 0.2501 s, its window holding the calculator's 0.25 s. At 0.5 s the cue ball is at 1 m, moving at 2 m/s, and the object ball is still at 0.5 m. A radius only draws a body's size; whether bodies collide is the scene's choice. Choose *Collide elastically* in the toolbar after **Reset** and run again: it is the stop shot.
+Load it and run it to its stop. The toolbar reads *Bodies pass through*. The balls overlap in the view at 0.22 s and nothing happens: no Collisions tab appears, and the cue ball runs on. The watch on the centres meeting answers: `Cue ball meets Object ball along x`, noticed at 0.2501 s, its window holding the calculator's 0.25 s. At 0.5 s the cue ball is at 1 m, moving at 2 m/s, and the object ball is still at 0.5 m. A radius only draws a body's size; whether bodies collide is the scene's choice. Choose *Collide elastically* in the toolbar after *Reset* and run again: it is the stop shot.
 
 ## 3. Equal masses, both moving: [Equal gliders exchange velocities](preset:GLIDERS_EXCHANGE)
 
@@ -65,21 +77,29 @@ At the stop the system's line reads `momentum (2 ± 5.9e-12, 0) kg m/s, at the s
 
 For an elastic collision with the second body at rest, the two velocities after are v₁' = (m₁ − m₂)/(m₁ + m₂) v₁ and v₂' = 2m₁/(m₁ + m₂) v₁.
 
-**The bowling ball.** 6 kg at 5 m/s strikes a 1.5 kg pin at rest: v₁' = 4.5/7.5 × 5 = 3 m/s, v₂' = 12/7.5 × 5 = 8 m/s. The Collisions row at `0.1661 ± 2.2e-17 s` reads `(3 ± 1.7e-12, 0) m/s; (8 ± 7e-12, 0) m/s` after, momentum `(30, 0) kg m/s` before and after, kinetic energy `75 J` before and `75 ± 1.2e-10 J` after. The pin leaves faster than the ball ever went. In the Readings the momentum column shows how the 30 kg m/s is shared: `(18 ± 1e-11, 0) kg m/s` for the ball and `(12 ± 1e-11, 0) kg m/s` for the pin.
+### The bowling ball
 
-**The tennis ball.** 0.06 kg at 10 m/s strikes a 0.54 kg basketball at rest: v₁' = −0.48/0.6 × 10 = −8 m/s, v₂' = 0.12/0.6 × 10 = 2 m/s. The row at `0.0851 ± 1.1e-17 s` reads `(-8 ± 4.5e-13, 0) m/s; (2 ± 5e-14, 0) m/s`. The basketball carries `(1.08 ± 2.7e-14, 0) kg m/s` away, more than the tennis ball brought, 0.6 kg m/s, because the tennis ball's momentum changed sign: it now carries `(-0.48 ± 2.7e-14, 0) kg m/s`. The tennis ball is back at x = 0 at `0.1915 ± 1.9e-17 s`, its window holding the calculator's `0.191475 ± 6e-15 s`.
+6 kg at 5 m/s strikes a 1.5 kg pin at rest: v₁' = 4.5/7.5 × 5 = 3 m/s, v₂' = 12/7.5 × 5 = 8 m/s. The Collisions row at `0.1661 ± 2.2e-17 s` reads `(3 ± 1.7e-12, 0) m/s; (8 ± 7e-12, 0) m/s` after, momentum `(30, 0) kg m/s` before and after, kinetic energy `75 J` before and `75 ± 1.2e-10 J` after. The pin leaves faster than the ball ever went. In the Readings the momentum column shows how the 30 kg m/s is shared: `(18 ± 1e-11, 0) kg m/s` for the ball and `(12 ± 1e-11, 0) kg m/s` for the pin.
 
-A heavy striker goes on and a light one comes back. Change a mass in the Inspector after **Reset** to see the rule turn over at equal masses.
+### The tennis ball
+
+0.06 kg at 10 m/s strikes a 0.54 kg basketball at rest: v₁' = −0.48/0.6 × 10 = −8 m/s, v₂' = 0.12/0.6 × 10 = 2 m/s. The row at `0.0851 ± 1.1e-17 s` reads `(-8 ± 4.5e-13, 0) m/s; (2 ± 5e-14, 0) m/s`. The basketball carries `(1.08 ± 2.7e-14, 0) kg m/s` away, more than the tennis ball brought, 0.6 kg m/s, because the tennis ball's momentum changed sign: it now carries `(-0.48 ± 2.7e-14, 0) kg m/s`. The tennis ball is back at x = 0 at `0.1915 ± 1.9e-17 s`, its window holding the calculator's `0.191475 ± 6e-15 s`.
+
+A heavy striker goes on and a light one comes back. Change a mass in the Inspector after *Reset* to see the rule turn over at equal masses.
 
 ## 5. Bodies that stick: [Gliders that stick](preset:GLIDERS_STICK), [A rear-end collision](preset:REAR_END), [A head-on tackle](preset:TACKLE)
 
 The toolbar reads *Collide and stick* for these three. Stuck bodies share one velocity, which momentum alone fixes: v' = (m₁v₁ + m₂v₂)/(m₁ + m₂). The kinetic energy that disappears is ½ μ (v₁ − v₂)², with μ = m₁m₂/(m₁ + m₂).
 
-**The gliders**, the spec's scenario: 2 kg at 3 m/s and 1 kg at rest. v' = 6/3 = 2 m/s; the energy lost is ½ × ⅔ × 9 = 3 J. The row at `0.2 ± 1.5e-17 s` reads `stick`, `(2 ± 2.8e-16, 0) m/s; (2 ± 2.8e-16, 0) m/s` after, momentum `(6, 0) kg m/s` and `(6 ± 8.3e-16, 0) kg m/s`, kinetic energy `9 J` and `6 ± 1.7e-15 J`, momentum kept `yes`, kinetic energy kept `no`. The system's line agrees: `Mechanical energy 6 ± 1.7e-15 J, at the start 9 J: CHANGED.` A sticking collision must lose energy, and Tier 3's check finds the loss.
+*The gliders*, the spec's scenario: 2 kg at 3 m/s and 1 kg at rest. v' = 6/3 = 2 m/s; the energy lost is ½ × ⅔ × 9 = 3 J. The row at `0.2 ± 1.5e-17 s` reads `stick`, `(2 ± 2.8e-16, 0) m/s; (2 ± 2.8e-16, 0) m/s` after, momentum `(6, 0) kg m/s` and `(6 ± 8.3e-16, 0) kg m/s`, kinetic energy `9 J` and `6 ± 1.7e-15 J`, momentum kept `yes`, kinetic energy kept `no`. The system's line agrees: `Mechanical energy 6 ± 1.7e-15 J, at the start 9 J: CHANGED.` A sticking collision must lose energy, and Tier 3's check finds the loss.
 
-**The rear-end collision.** 1500 kg at 20 m/s runs into 1000 kg at 10 m/s, each car drawn as a disc of radius 2.25 m. The gap of 34.5 m closes at 10 m/s until the centres are 4.5 m apart, at 3 s. v' = 40 000/2500 = 16 m/s. The row at `3 ± 3.9e-16 s` reads `(16 ± 1.9e-15, 0) m/s` for both, kinetic energy `350000 J` before and `320000 ± 7.4e-11 J` after: ½ × 600 × 10² = 30 kJ lost. The car behind passes 76 m at `4 ± 5.2e-16 s`, `validated`: from 60 m at 3 s, at 16 m/s.
+### The rear-end collision
 
-**The tackle.** 100 kg at 3 m/s against 75 kg at −4 m/s: momentum 300 − 300 = 0. The row at `0.3001 ± 3.9e-17 s` reads `(0, 0) m/s; (0, 0) m/s` after and kinetic energy `1050 J` before, `0 J` after. Everything is lost because there is no momentum to keep any motion.
+1500 kg at 20 m/s runs into 1000 kg at 10 m/s, each car drawn as a disc of radius 2.25 m. The gap of 34.5 m closes at 10 m/s until the centres are 4.5 m apart, at 3 s. v' = 40 000/2500 = 16 m/s. The row at `3 ± 3.9e-16 s` reads `(16 ± 1.9e-15, 0) m/s` for both, kinetic energy `350000 J` before and `320000 ± 7.4e-11 J` after: ½ × 600 × 10² = 30 kJ lost. The car behind passes 76 m at `4 ± 5.2e-16 s`, `validated`: from 60 m at 3 s, at 16 m/s.
+
+### The tackle
+
+100 kg at 3 m/s against 75 kg at −4 m/s: momentum 300 − 300 = 0. The row at `0.3001 ± 3.9e-17 s` reads `(0, 0) m/s; (0, 0) m/s` after and kinetic energy `1050 J` before, `0 J` after. Everything is lost because there is no momentum to keep any motion.
 
 ## 6. Momentum as a vector: [A crash at a crossroads](preset:CROSSROADS)
 
@@ -95,25 +115,35 @@ Momentum is kept component by component: the east momentum was all the car's, th
 
 Two points can push on each other only along the line through their centres, so an off-centre collision is a one-dimensional collision along that line, and the velocity across it is untouched.
 
-**The cut shot**, the spec's scenario in a plane, stepped every 10 µs. At contact, at 0.05 s, the line of centres points along (0.8, 0.6). The object ball takes the cue ball's velocity along it, 2 × 0.8 = 1.6 m/s, so (1.28, 0.96) m/s; the cue ball keeps the rest, (0.72, −0.96) m/s. The row reads exactly that: `(0.72 ± 1.3e-12, -0.96 ± 6.6e-13) m/s; (1.28 ± 1.3e-12, 0.96 ± 6.6e-13) m/s`. Their dot product is 0.9216 − 0.9216 = 0: the balls leave at right angles, the classic result for equal masses. At 0.15 s the Readings give speeds `1.2 ± 2.6e-12 m/s` and `1.6 ± 2.8e-12 m/s`.
+*The cut shot*, the spec's scenario in a plane, stepped every 10 µs. At contact, at 0.05 s, the line of centres points along (0.8, 0.6). The object ball takes the cue ball's velocity along it, 2 × 0.8 = 1.6 m/s, so (1.28, 0.96) m/s; the cue ball keeps the rest, (0.72, −0.96) m/s. The row reads exactly that: `(0.72 ± 1.3e-12, -0.96 ± 6.6e-13) m/s; (1.28 ± 1.3e-12, 0.96 ± 6.6e-13) m/s`. Their dot product is 0.9216 − 0.9216 = 0: the balls leave at right angles, the classic result for equal masses. At 0.15 s the Readings give speeds `1.2 ± 2.6e-12 m/s` and `1.6 ± 2.8e-12 m/s`.
 
-**The glancing pucks**, 0.3 kg striking 0.1 kg at 5 m/s. Along the line (0.8, 0.6) the heavy puck brings 4 m/s, and the light one leaves at 2m₁/(m₁ + m₂) × 4 = 6 m/s, (4.8, 3.6) m/s, while the heavy one keeps (3.4, −1.2) m/s. The row reads `(3.4007 ± 1.5e-12, -1.2002 ± 7.6e-13) m/s; (4.7978 ± 4.4e-12, 3.6006 ± 2.3e-12) m/s`: within 0.003 m/s of the first-touch answer, and the gap is the contact lag. The pucks were found touching one step late, 0.05 mm nearer than at first touch, which turned the line of centres by about 0.03°. Tier 4 resolves a collision where the step finds it (A4.9); finding the moment of first touch is Tier 7's. Momentum and energy are kept to their ranges either way.
+*The glancing pucks*, 0.3 kg striking 0.1 kg at 5 m/s. Along the line (0.8, 0.6) the heavy puck brings 4 m/s, and the light one leaves at 2m₁/(m₁ + m₂) × 4 = 6 m/s, (4.8, 3.6) m/s, while the heavy one keeps (3.4, −1.2) m/s. The row reads `(3.4007 ± 1.5e-12, -1.2002 ± 7.6e-13) m/s; (4.7978 ± 4.4e-12, 3.6006 ± 2.3e-12) m/s`: within 0.003 m/s of the first-touch answer, and the gap is the contact lag. The pucks were found touching one step late, 0.05 mm nearer than at first touch, which turned the line of centres by about 0.03°. Tier 4 resolves a collision where the step finds it (A4.9); finding the moment of first touch is Tier 7's. Momentum and energy are kept to their ranges either way.
 
-**The collision in space** is the solid view's: turn it by dragging empty space. At 0.03 s the line of centres is (2/3, 1/3, 2/3); the floating ball leaves along it at 3 m/s, (2, 1, 2) m/s, and the thrown ball keeps (2.5, −1, −2) m/s. The two directions are at right angles in three axes as in two.
+*The collision in space* is the solid view's: turn it by dragging empty space. At 0.03 s the line of centres is (2/3, 1/3, 2/3); the floating ball leaves along it at 3 m/s, (2, 1, 2) m/s, and the thrown ball keeps (2.5, −1, −2) m/s. The two directions are at right angles in three axes as in two.
 
 ## 8. Collisions one after another: [Momentum handed down a row](preset:ROW_OF_BALLS), [Four pucks on an air table](preset:AIR_TABLE)
 
-**The row.** Five 0.1 kg balls, 0.1 m apart, the first moving at 1 m/s. Each gap closes in 0.075 s, so the four collisions come at 0.075, 0.15, 0.225 and 0.3 s. The Collisions tab fills row by row, at `0.075`, `0.1501`, `0.2252` and `0.3003 s`, each handing on `(1, 0) m/s` and `(0.1, 0) kg m/s`; each was found up to a step late, and the delays add. The ranges of the velocities after each collision grow, `± 2.3e-13`, `± 4e-12`, `± 5.3e-11`, `± 7e-10 m/s`: each collision's rounding is counted and carried into the next. Ball 5 reaches 0.5 m at `0.4004 ± 4.2e-17 s`, `validated`.
+### The row
 
-**The air table.** Four pucks of 0.2, 0.1, 0.1 and 0.3 kg collide four times in the first half second, at `0.1765`, `0.3218`, `0.3986` and `0.4846 s`. By hand, the total momentum at the start is 0.2 × (1, 0.5) + 0.1 × (−1, 0.5) + 0.1 × (1, 1) = (0.2, 0.25) kg m/s, and the kinetic energy 0.2875 J. At 2 s the system's line reads `momentum (0.2 ± 1.2e-10, 0.25 ± 1.3e-10) kg m/s, at the start (0.2 ± 2.8e-17, 0.25 ± 5.9e-17) kg m/s: kept. Mechanical energy 0.2875 ± 1.5e-10 J, at the start 0.2875 ± 5.8e-17 J: kept.` Which pucks met, and when, had no simple formula; what they kept does.
+Five 0.1 kg balls, 0.1 m apart, the first moving at 1 m/s. Each gap closes in 0.075 s, so the four collisions come at 0.075, 0.15, 0.225 and 0.3 s. The Collisions tab fills row by row, at `0.075`, `0.1501`, `0.2252` and `0.3003 s`, each handing on `(1, 0) m/s` and `(0.1, 0) kg m/s`; each was found up to a step late, and the delays add. The ranges of the velocities after each collision grow, `± 2.3e-13`, `± 4e-12`, `± 5.3e-11`, `± 7e-10 m/s`: each collision's rounding is counted and carried into the next. Ball 5 reaches 0.5 m at `0.4004 ± 4.2e-17 s`, `validated`.
+
+### The air table
+
+Four pucks of 0.2, 0.1, 0.1 and 0.3 kg collide four times in the first half second, at `0.1765`, `0.3218`, `0.3986` and `0.4846 s`. By hand, the total momentum at the start is 0.2 × (1, 0.5) + 0.1 × (−1, 0.5) + 0.1 × (1, 1) = (0.2, 0.25) kg m/s, and the kinetic energy 0.2875 J. At 2 s the system's line reads `momentum (0.2 ± 1.2e-10, 0.25 ± 1.3e-10) kg m/s, at the start (0.2 ± 2.8e-17, 0.25 ± 5.9e-17) kg m/s: kept. Mechanical energy 0.2875 ± 1.5e-10 J, at the start 0.2875 ± 5.8e-17 J: kept.` Which pucks met, and when, had no simple formula; what they kept does.
 
 ## 9. Impulse: [An impulse moves a sled](preset:SLED_PUSH), [A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS), [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART)
 
-**The sled.** 200 N on 20 kg for 2 s is an impulse of 400 N s. Step through it and read the system's line: at 1 s `momentum (200 ± 3.5e-12, 0) kg m/s, at the start (0, 0) kg m/s: CHANGED`; at 2 s `(400 ± 1.9e-11, 0) kg m/s`. The momentum grows by 200 kg m/s each second, the force, and stops growing when the push ends. The line says *changed*, as it must: the push comes from outside the system. The watch on v_x = 10 m/s answers at `1.001 ± 2e-16 s`, its window `0.999 to 1.001 s` holding the calculator's `1 ± 1.2e-16 s`.
+### The sled
 
-**The puck.** 340 N sideways for 5 ms, from 0.1 s to 0.105 s, on a 0.17 kg puck moving at 10 m/s: 1.7 N s sideways, so 10 m/s sideways. The momentum column goes from `(1.7, 0)` to `(1.7, 1.7)` kg m/s during the strike, and the forward part never changes. Show the force arrows (View > **Force arrows**) and step through 0.1 s: the "stick" arrow stands across the path for fifty steps of 0.1 ms each.
+200 N on 20 kg for 2 s is an impulse of 400 N s. Step through it and read the system's line: at 1 s `momentum (200 ± 3.5e-12, 0) kg m/s, at the start (0, 0) kg m/s: CHANGED`; at 2 s `(400 ± 1.9e-11, 0) kg m/s`. The momentum grows by 200 kg m/s each second, the force, and stops growing when the push ends. The line says *changed*, as it must: the push comes from outside the system. The watch on v_x = 10 m/s answers at `1.001 ± 2e-16 s`, its window `0.999 to 1.001 s` holding the calculator's `1 ± 1.2e-16 s`.
 
-**The gliders pushed apart.** 1 kg and 2 kg at rest, touching, are pushed apart by a pair of 60 N forces for 0.1 s: ±6 N s, so −6 m/s and 3 m/s. They touch but are parting, so the scene does not collide them. Both watches answer at `0.0501 ± 6.6e-18 s`. At the stop: `momentum (0 ± 3e-13, 0) kg m/s, at the start (0, 0) kg m/s: kept. Mechanical energy 27 ± 1.4e-12 J, at the start 0 J: CHANGED.` An internal push keeps the system's momentum and gives it energy: ½ × 1 × 36 + ½ × 2 × 9 = 27 J.
+### The puck
+
+340 N sideways for 5 ms, from 0.1 s to 0.105 s, on a 0.17 kg puck moving at 10 m/s: 1.7 N s sideways, so 10 m/s sideways. The momentum column goes from `(1.7, 0)` to `(1.7, 1.7)` kg m/s during the strike, and the forward part never changes. Show the force arrows (View > *Force arrows*) and step through 0.1 s: the "stick" arrow stands across the path for fifty steps of 0.1 ms each.
+
+### The gliders pushed apart
+
+1 kg and 2 kg at rest, touching, are pushed apart by a pair of 60 N forces for 0.1 s: ±6 N s, so −6 m/s and 3 m/s. They touch but are parting, so the scene does not collide them. Both watches answer at `0.0501 ± 6.6e-18 s`. At the stop: `momentum (0 ± 3e-13, 0) kg m/s, at the start (0, 0) kg m/s: kept. Mechanical energy 27 ± 1.4e-12 J, at the start 0 J: CHANGED.` An internal push keeps the system's momentum and gives it energy: ½ × 1 × 36 + ½ × 2 × 9 = 27 J.
 
 ## 10. A collision in a field: [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)
 
@@ -125,15 +155,15 @@ A 0.6 kg basketball and a 0.2 kg softball, thrown at each other from 10 m apart 
 
 ## 11. A collision built by hand
 
-Start from **File > New scene > A plane, 2 axes** (or the scene toolbar's **New scene** button).
+Start from *File > New scene > A plane, 2 axes* (or the scene toolbar's *New scene* button).
 
 1. Right-click the empty plane near (−1, 0) and choose `Add a body with a mass of 1 kg at (…) m`; right-click near (1, 0) and add a second. The right-click menu types the place to the decimal place one pixel spans.
-2. Select the first body and type a **Radius** of 0.2 in the Inspector; do the same for the second. Both are now drawn at their size. A radius is chosen before a run: mid-run the scene refuses it and says why in the status bar.
-3. Give the first body a velocity: Alt-drag (Option-drag on a Mac) from it toward the second, or drag the ring at the tip of its velocity arrow once it has one, or type 2 into its **Velocity** v_x.
+2. Select the first body and type a *Radius* of 0.2 in the Inspector; do the same for the second. Both are now drawn at their size. A radius is chosen before a run: mid-run the scene refuses it and says why in the status bar.
+3. Give the first body a velocity: Alt-drag (Option-drag on a Mac) from it toward the second, or drag the ring at the tip of its velocity arrow once it has one, or type 2 into its *Velocity* v_x.
 4. In the scene toolbar choose *Collide elastically*.
-5. Press **Play**. The bodies meet; the Collisions tab appears and lists the collision with its verdicts; the system's line stays *kept*.
+5. Press *Play*. The bodies meet; the Collisions tab appears and lists the collision with its verdicts; the system's line stays *kept*.
 
-Press **Reset**, choose *Collide and stick*, and play again: the pair moves on together at half the speed, and the line says the energy *changed*. Drag the second body a little off the line before playing, and the bodies leave at an angle; with equal masses and elastic collisions, at a right angle.
+Press *Reset*, choose *Collide and stick*, and play again: the pair moves on together at half the speed, and the line says the energy *changed*. Drag the second body a little off the line before playing, and the bodies leave at an angle; with equal masses and elastic collisions, at a right angle.
 
 Every one of these steps is a call the code can make directly: `add_body(..., radius=)`, `set_radius`, `set_velocity`, `set_collisions("elastic")`, the same calls the presets' "Build it yourself" sections show.
 
@@ -141,6 +171,10 @@ Every one of these steps is a call the code can make directly: `add_body(..., ra
 
 A billiard ball struck a glancing blow on cloth spins: the grip at the contact turns it, and how fast depends on how its mass is spread about its centre. Tier 4's bodies are points: a radius says only whether two of them touch, a collision acts along the line of centres, and nothing has an orientation, an angular velocity or a moment of inertia. In the sandbox a struck ball slides away without turning, whatever the blow. `tests/test_tier4_spinning_disc.py` records the limit: it asks for the struck ball's angular velocity and fails, as expected.
 
-**Next.** [Tier 5](tier5.md) lets bodies pull one another from a distance, and gives the scene integrators that keep an orbit.
+### Next
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum, conservation of momentum, centre of mass), Lecture 16 (elastic and inelastic collisions) and Lecture 17 (impulse), as archive.org/details/MIT8.01F99 lists them.
+[Tier 5](tier5.md) lets bodies pull one another from a distance, and gives the scene integrators that keep an orbit.
+
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum, conservation of momentum, centre of mass), Lecture 16 (elastic and inelastic collisions) and Lecture 17 (impulse), as archive.org/details/MIT8.01F99 lists them.

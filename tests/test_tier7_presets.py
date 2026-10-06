@@ -45,14 +45,14 @@ ACCEPTANCE = (
     "THREE_BOX_STACK",
 )
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 RADIUS = 0.1  # the ball's, m: its centre is 0.1 m above its lowest point
 

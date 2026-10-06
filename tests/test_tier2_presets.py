@@ -138,14 +138,14 @@ EXPECTED_EVENTS = {
 }
 
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 
 
@@ -715,7 +715,7 @@ def test_tier_2s_explainers_cite_only_the_verified_sources():
         "The spec's",
     )
     for preset in TIER2:
-        sources = preset.explainer.split("**Sources.**", 1)[1]
+        sources = preset.explainer.split("### Sources", 1)[1]
         assert any(name in sources for name in allowed), preset.key
         for lecture in re.findall(r"Lecture (\d+)", sources):
             assert lecture in ("4", "6", "7"), (preset.key, lecture)

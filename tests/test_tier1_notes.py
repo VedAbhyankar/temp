@@ -29,7 +29,7 @@ SECTIONS = (
 )
 
 
-STORY = ("**Why it must be so.**", "**What breaks without it.**", "**Where it holds.**")
+STORY = ("### Why it must be so", "### What breaks without it", "### Where it holds")
 
 
 def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_the_reference():

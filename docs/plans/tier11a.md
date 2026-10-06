@@ -72,7 +72,9 @@ until it is read in the printed source (DATA.md: a number that cannot be traced 
 
 ### What each model predicts beside the data
 
-**Coulomb's three trials.** Two readings of the balance give two predictions. Coulomb read the separation angle as
+#### Coulomb's three trials
+
+Two readings of the balance give two predictions. Coulomb read the separation angle as
 the distance; the geometry of the balance gives the chord between the balls, 2 ℓ sin(θ/2), and a torque arm of
 ℓ cos(θ/2), so the torsion grows as cos(θ/2)/sin²(θ/2) under the inverse square. Trial 1 fixes the scale in both.
 
@@ -94,7 +96,9 @@ law. The estimate is circular by construction (it measures how well three trials
 the law beyond that), and the lesson says so. The preset runs Coulomb's leakage as a "what if": each ball keeping
 93.64% of its charge, √(575.5/656.34), brings trial 3 into line.
 
-**The exponent of the inverse square.** The law 1/r^(2+δ), δ = 0 by Coulomb's law (and by a massless photon); a
+#### The exponent of the inverse square
+
+The law 1/r^(2+δ), δ = 0 by Coulomb's law (and by a massless photon); a
 photon of mass m_γ makes the potential e^(−r/λ)/r, λ = ħ/(m_γ c).
 
 | Experiment | Bound on \|δ\| or the figure | What δ = 1/50 would give inside a charged shell of radius R at R/2 (closed form, below) |
@@ -108,17 +112,23 @@ photon of mass m_γ makes the potential e^(−r/λ)/r, λ = ħ/(m_γ c).
 Coulomb's law predicts δ = 0 exactly and no field inside the shell; the engine shows the field inside at each bound
 (CAVENDISHS_SHELL).
 
-**The charge of the electron.** The SI fixes e = 1.602176634 × 10⁻¹⁹ C exactly since 2019, a definition resting on
+#### The charge of the electron
+
+The SI fixes e = 1.602176634 × 10⁻¹⁹ C exactly since 2019, a definition resting on
 later measurements. Millikan's figure, converted at 1 C = 2 997 924 580 esu, is (1.59243 ± 0.00300) × 10⁻¹⁹ C: 0.61%
 low, 3.24σ from the definition, "in tension" by DATA.md's verdict. The lesson tells why: the oil-drop method rests on
 Stokes's law and the viscosity of air, and the viscosity Millikan used was too low (the later story, the X-ray
 measurements of the 1930s that raised e, is to be traced before the lesson tells it).
 
-**The charge-to-mass ratio.** In Thomson's units (grams and electromagnetic units of charge) the ratio today is
+#### The charge-to-mass ratio
+
+In Thomson's units (grams and electromagnetic units of charge) the ratio today is
 m/e = 5.6856 × 10⁻⁸ g/emu, e/m_e = 1.75882 × 10¹¹ C/kg; Thomson's tabulated figures are to be read (D11a.10) and set
 beside it with the method each came from.
 
-**Alpha particles on gold.** Rutherford's single scattering from a point nucleus (Phil. Mag. 21, 669 (1911)) predicts
+#### Alpha particles on gold
+
+Rutherford's single scattering from a point nucleus (Phil. Mag. 21, 669 (1911)) predicts
 N ∝ 1/sin⁴(φ/2) on a fixed area at a fixed distance: N sin⁴(φ/2) constant. Thomson's atom, its charge spread through
 the atom's volume, deflects an α particle by small amounts many times over, and the counts fall as a Gaussian in φ
 whose width is of the order of a degree for a thin gold foil: beyond 90° essentially none. The measured gold column's
@@ -135,7 +145,9 @@ which the lesson discusses. Question Q4 asks the owner to accept both.
 | 37.5° | 93.671 | 3300 | 35.2 | constant | none |
 | 15° | 3445.2 | (to read) | 38.4 | constant | none |
 
-**Ørsted's needle.** The needle turns until the wire's field and the Earth's horizontal field B_h balance along it:
+#### Ørsted's needle
+
+The needle turns until the wire's field and the Earth's horizontal field B_h balance along it:
 tan δ = B_wire/B_h, with B_wire = μ₀ I/(2π d) for a long wire. Ørsted's 45° at three-quarters of an inch (0.01905 m)
 says B_wire = B_h there. He measured no current (the ampere is 61 years younger), so the preset solves for the current
 that gives 45° with the 1820 field at Copenhagen (D11a.14, once read): with a horizontal field of 1.7 × 10⁻⁵ T,
@@ -167,12 +179,16 @@ set against it (re-opening of Tier 0's data convention, commit 2; question Q5).
 
 ## The physics, and why each law must be so
 
-**Charge.** Rubbed amber and rubbed glass attract each other, and two pieces of either repel: two kinds of charge,
+### Charge
+
+Rubbed amber and rubbed glass attract each other, and two pieces of either repel: two kinds of charge,
 called positive and negative. In every process known, the total is kept: a charge lost here appears there (A11.1).
 Millikan's drops carried whole multiples of one charge; the engine lets a body's charge be any number of coulombs and
 leaves quantization to the presets, where it is measured (MILLIKANS_OIL_DROPS).
 
-**Why the inverse square.** Draw the field of a charge as lines leaving it, their number fixed by the charge. Through
+### Why the inverse square
+
+Draw the field of a charge as lines leaving it, their number fixed by the charge. Through
 a sphere of radius r they spread over 4π r², so their density, the field's strength, falls as 1/r². In symbols the
 flux of E through any closed surface is the charge inside over ε₀ (Gauss's law), and at each place, div E = ρ/ε₀.
 The law's sharpest test is a null one: inside a uniformly charged shell the field is exactly zero when, and only when,
@@ -186,41 +202,55 @@ an outer shell, charged the shell, separated them, and found no charge on the in
 flat, so δ is small (D11a.2 to D11a.5). The engine computes φ(r) in closed form, its field by dual numbers, and shows
 the field inside for any δ (CAVENDISHS_SHELL).
 
-**Gravitation's twin.** k q₁ q₂/r² and G m₁ m₂/r² have one geometry: both are the field of a conserved source spread
+### Gravitation's twin
+
+k q₁ q₂/r² and G m₁ m₂/r² have one geometry: both are the field of a conserved source spread
 over the area of a sphere. They differ in three ways: charge has two signs, so like charges repel; the electric force
 between two protons is 1.2356 × 10³⁶ times their gravitational pull; and a charge in motion also makes a magnetic
 field, where a moving mass's counterpart waits for general relativity. `coulomb_force` is a near-duplicate of
 `gravitational_force`, by the spec's rule against a generic inverse-square abstraction before a third such force
 exists, and its docstring says so.
 
-**Superposition.** The field of two charges is the sum of their fields (A11.4). Maxwell's equations in vacuum are
+### Superposition
+
+The field of two charges is the sum of their fields (A11.4). Maxwell's equations in vacuum are
 linear, so sums of solutions are solutions. The domain ends far beyond any scene the engine holds: quantum
 electrodynamics makes the vacuum itself respond near m_e² c³/(e ħ) = 1.32 × 10¹⁸ V/m.
 
-**The field as a thing, and its potential.** E at a place is the force a small test charge at rest there would feel,
+### The field as a thing, and its potential
+
+E at a place is the force a small test charge at rest there would feel,
 per coulomb. A static E has no curl (its circulation round any loop is the work round the loop, which a static
 charge distribution cannot supply), so it is the negative gradient of a potential, E = −∇φ, φ in volts. Tier 5's
 dual numbers give the gradient exactly within its range, and its curl, computed, agrees with zero (A5.19 carried).
 
-**No stable trap (Earnshaw, 1842).** In empty space φ obeys Laplace's equation, ∇²φ = div(−E) = 0. A function whose
+### No stable trap (Earnshaw, 1842)
+
+In empty space φ obeys Laplace's equation, ∇²φ = div(−E) = 0. A function whose
 Laplacian is zero equals the average of its values on any sphere around a point, so it has no minimum and no maximum
 in empty space: a charge placed among fixed charges sits at a saddle at best. The engine shows it by computing the
 Laplacian at the centre of a square of four like charges, zero within its range, with the potential curving up along
 the sides and down along the diagonals (EARNSHAWS_SADDLE).
 
-**Currents make a magnetic field.** Ørsted's needle turned beside a current, across the wire's line and the line to
+### Currents make a magnetic field
+
+Ørsted's needle turned beside a current, across the wire's line and the line to
 the needle (D11a.7). Biot and Savart found the push on a pole falling as 1/d from a long wire (D11a.8); Ampère found
 currents pushing currents (D11a.9). Their summary is the field of a current element I dl,
 dB = (μ₀/4π) I dl × r̂/r², a field at right angles to the element and to the line to the place, falling as the
 inverse square. Summed along a long wire it gives μ₀ I/(2π d) round the wire: the 1/d of Biot and Savart, from an
 inverse square law through the geometry of the line.
 
-**No magnetic charges.** Every source of B is a current: the field lines of a current element are circles round its
+### No magnetic charges
+
+Every source of B is a current: the field lines of a current element are circles round its
 line, and they close. So the flux of B through any closed surface is zero, div B = 0 (A11.9). Then B is the curl of
 a vector potential, B = curl A, and div B = div curl A = 0 wherever A is twice continuously differentiable: the
 equality of mixed partial derivatives that Tier 5 used for curl grad φ = 0, computed here by nested dual numbers.
 
-**The Lorentz force, and why the magnetic part does no work.** A charge feels F = q(E + v × B) (A11.6). The magnetic
+### The Lorentz force, and why the magnetic part does no work
+
+A charge feels F = q(E + v × B) (A11.6). The magnetic
 part is at right angles to v, so its power, F · v = q (v × B) · v, is zero: a magnetic field turns a charge and keeps
 its speed. Why a force should depend on the velocity at all is relativity's answer: what one observer calls a
 magnetic force another, moving, calls an electric one (13b's MAGNETISM_FROM_A_MOVING_FRAME). Within 11a the answer is
@@ -230,7 +260,7 @@ p = m v + q A, which is the quantity a symmetry keeps: in a uniform B along z wr
 z axis leaves L unchanged, and Noether's theorem keeps the canonical angular momentum m (x v_y − y v_x) + ½ q B r²,
 which the Laws table reads for a charge gyrating off centre.
 
-**Motion in fields: four closed forms, each a why.**
+### Motion in fields: four closed forms, each a why
 
 - *The cyclotron frequency is blind to the speed.* In a uniform B a charge moves on a circle of radius
   r = m v⊥/(|q| B), in a time 2π m/(|q| B): a faster charge runs a larger circle in the same time. That is why
@@ -246,14 +276,18 @@ which the Laws table reads for a charge gyrating off centre.
   tan(φ/2) = k q Q/(m v² b), b the impact parameter. The fraction of a uniform beam deflected beyond φ is the area
   π b(φ)², so the number per unit solid angle at φ goes as 1/sin⁴(φ/2).
 
-**The third law fails between moving charges.** A charge moving at v makes, at slow speeds, the field
+### The third law fails between moving charges
+
+A charge moving at v makes, at slow speeds, the field
 B = (μ₀/4π) q v × r̂/r² at a place r̂ r away. Take two charges with q₂ at the origin moving along y and q₁ at (−d, 0)
 moving along x, toward q₂. q₁'s field at q₂ is zero (v₁ × x̂ = 0), so q₂ feels no magnetic force; q₂'s field at q₁ is
 along z, and q₁ feels a magnetic force k q₁ q₂ β₁ β₂/d² along −y. The magnetic forces are neither equal, nor opposite,
 nor along the line between the charges, and the two charges' momentum changes with no outside force (Feynman,
 *Lectures* Vol. II, ch. 26). 11a states it (A11.13); 11c finds the missing momentum in the field.
 
-**What breaks without each law.** Coulomb's exponent at 2.1: the shell has a field inside, and Cavendish would have
+### What breaks without each law
+
+Coulomb's exponent at 2.1: the shell has a field inside, and Cavendish would have
 found charge on his inner sphere. A magnetic force with a part along v: a charge in a uniform B speeds up for ever,
 energy from nothing, and the Laws table reads energy BROKEN (MAGNETIC_FORCE_DOES_NO_WORK's "what if"). No magnetic
 force: no aurora, no cyclotron, no motor. No conservation of charge: div J would not have to equal −∂ρ/∂t, and 11c's
@@ -261,19 +295,23 @@ displacement current would have nothing to force it.
 
 ## The mathematics
 
-**The ampere.** `Dimension` gains `current` (a re-opening of Tier 0, commit 4). Derived: C = A s; V = kg m² s⁻³ A⁻¹;
+### The ampere
+
+`Dimension` gains `current` (a re-opening of Tier 0, commit 4). Derived: C = A s; V = kg m² s⁻³ A⁻¹;
 T = kg s⁻² A⁻¹; Wb = T m²; H = Wb/A; F = C/V; Ω = V/A. The sandbox prints them by name (P7).
 
-**Constants written once.** e and c are exact (SI 2019). μ₀ is measured (D11a.13) and carries its range. The engine
+### Constants written once
+
+e and c are exact (SI 2019). μ₀ is measured (D11a.13) and carries its range. The engine
 derives ε₀ = 1/(μ₀ c²) and writes Coulomb's constant as k = (μ₀/4π) c², so that ε₀ μ₀ c² = 1 holds exactly within
 the ranges, the care Tier 5 took writing G M once. With CODATA 2018, ε₀ = 8.8541878128 × 10⁻¹² F/m and
 k = 8.9875517923 × 10⁹ N m²/C², each with μ₀'s relative range of 1.5 × 10⁻¹⁰.
 
-**The cross product in space** (re-opening of Tier 1, commit 6): a × b = (a_y b_z − a_z b_y, a_z b_x − a_x b_z,
+The cross product in space (re-opening of Tier 1, commit 6): a × b = (a_y b_z − a_z b_y, a_z b_x − a_x b_z,
 a_x b_y − a_y b_x), each product's rounding counted. In a flat scene a velocity in the plane and B across it give
 v × (B ẑ) = B (v_y, −v_x), so the flat product keeps the scalar B of the spec's two-dimensional scenarios.
 
-**Fields of sources.**
+### Fields of sources
 
 - A point charge: φ = k q/r; E = −∇φ by duals, or the law k q r̂/r² (Tier 5's two formulations).
 - A straight segment from P₁ to P₂ carrying I, at a place a distance ρ from its line: B has size
@@ -294,20 +332,26 @@ v × (B ẑ) = B (v_y, −v_x), so the flat product keeps the scalar B of the sp
   m′, F = ∇(m′ · B) by duals; the torque m′ × B.
 - A moving point charge at slow speed: B = (μ₀/4π) q v × r̂/r² (11c gives the exact field and its bound).
 
-**The pith balls' calculator.** tan θ sin² θ = k q²/(4 L² m g), solved by bisection on [0, π/2) with ranges: the left
+### The pith balls' calculator
+
+tan θ sin² θ = k q²/(4 L² m g), solved by bisection on [0, π/2) with ranges: the left
 side rises strictly, so each halving keeps the root in its bracket, and the bracket is the proven range. The
 small-angle formula d³ = 2 k q² L/(m g) gives 0.131771 m; the exact relation is d³ = (small-angle d)³ cos θ, so the
 small-angle d is long by the fraction cos^(−1/3) θ − 1, which lies between (1 − cos θ)/3 and
 (1 − cos θ)/(3 cos^(4/3) θ) (the function is convex, and its slope is largest at the smallest cos θ): between
 2.890 × 10⁻³ and 2.924 × 10⁻³ here, and it is 2.907 × 10⁻³. A proven bound.
 
-**The Boris step** (J. P. Boris, 1970). With the charge's E and B at x_n and the velocity at half steps:
+### The Boris step (J. P. Boris, 1970)
+
+With the charge's E and B at x_n and the velocity at half steps:
 v⁻ = v_(n−½) + (q E/m)(dt/2); v⁺ = v⁻ rotated about B by the angle θ_B = 2 atan(Ω dt/2), Ω = q|B|/m; then
 v_(n+½) = v⁺ + (q E/m)(dt/2) and x_(n+1) = x_n + v_(n+½) dt. The rotation is computed as
 t = (q B/m)(dt/2), s = 2 t/(1 + t²), v′ = v⁻ + v⁻ × t, v⁺ = v⁻ + v′ × s, which keeps |v⁺| = |v⁻| exactly in exact
 arithmetic: the speed in a pure B changes by rounding alone (A11.12).
 
-**Boris in a uniform B, in closed form.** With E = 0 the velocity turns by θ_B every step at a fixed speed, so the
+### Boris in a uniform B, in closed form
+
+With E = 0 the velocity turns by θ_B every step at a fixed speed, so the
 places are the corners of a regular polygon of side v dt and exterior angle θ_B, on a circle of radius
 R_B = v dt/(2 sin(θ_B/2)) = (v/Ω) √(1 + (Ω dt/2)²). Against the true circle (radius v/Ω, turning Ω dt per step):
 
@@ -322,7 +366,9 @@ the owner's rule that the integrator's error stay below what a preset shows, and
 errors. The Boris map also preserves phase-space volume (H. Qin et al., *Phys. Plasmas* 20, 084503 (2013), to verify),
 which is why its energy error stays bounded over long runs in nonuniform fields.
 
-**The other closed forms.** A helix: a charge with velocity v at α to a uniform B runs a circle of radius
+### The other closed forms
+
+A helix: a charge with velocity v at α to a uniform B runs a circle of radius
 m v sin α/(|q| B) while advancing 2π m v cos α/(|q| B) a turn along B (a proton at 10⁶ m/s, 30°, 1 T: radius
 5.2198 mm, pitch 56.806 mm). Crossed fields from rest: a cycloid of rolling radius m E/(|q| B²), drifting at E/B. The
 mirror's turning point and loss cone. Rutherford's angle and its distance of closest approach,
@@ -363,7 +409,7 @@ test reserves for 11b to 11d (`induct…`, `flux`, `emf`, `lenz`, `retarded`, `y
 | `lagrangian.py` | `charged_lagrangian(mass, charge, potential, vector_potential)`: L(x, v) for Tier 10's Euler–Lagrange machinery | Tier 10's equations give the Lorentz force (commit 15) |
 | `assumptions.py` | A11.1 to A11.14 | commit 16 |
 
-**Excluded, though tempting:** induction and any field changing in time (11b); retardation and radiation (11c);
+Excluded, though tempting: induction and any field changing in time (11b); retardation and radiation (11c);
 conductors and dielectrics as boundary-value problems, magnetic materials, a needle's magnetization by a field (11a's
 magnets are given dipoles); relativistic momentum (13b); magnetic monopoles; the Hall effect and conduction
 electrons; collective plasma effects (Debye screening belongs to Tier 12's gas); a generic inverse-square force class
@@ -386,19 +432,19 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
 
 ## Older models kept as limits
 
-- **The instantaneous field** (A11.8) is the formulation through 11b; its error against the retarded field is
+- The instantaneous field (A11.8) is the formulation through 11b; its error against the retarded field is
   bounded at 11c: for a source in uniform motion the relative error is at most β²/(1 − β²), proven from Heaviside's
   field; for an accelerated source the leading extra term, of relative size a r/c², is estimated (11c's plan).
-- **A uniform magnetic field** stands for a coil's field near its centre. The loop's field by K and E, worked on a
+- A uniform magnetic field stands for a coil's field near its centre. The loop's field by K and E, worked on a
   place whose ranges span the region a charge visits, bounds its variation there, as A5.28 bounds a planet's pull,
   and the cyclotron's calculator is widened by it.
-- **A point dipole** is a loop seen from far away. On the axis B_loop/B_dipole = (1 + a²/z²)^(−3/2), so the dipole is
+- A point dipole is a loop seen from far away. On the axis B_loop/B_dipole = (1 + a²/z²)^(−3/2), so the dipole is
   too strong by at most (3/2)(a/z)² (Bernoulli's inequality): 1.48% at z = 10 a, against the bound 1.5%. Off the axis
   the loop's exact field is computed and the dipole's departure read.
-- **A fixed nucleus** is the limit m/M → 0 of the two-body scattering. For α particles on gold, m_α/M_Au = 0.0203;
+- A fixed nucleus is the limit m/M → 0 of the two-body scattering. For α particles on gold, m_α/M_Au = 0.0203;
   the preset solves the two-body problem in the centre-of-mass frame and shows the fixed-nucleus angle beside it.
-- **The pith balls' small-angle formula**, with its proven bound (above).
-- **Newtonian mechanics for charges**, β → 0, with the bounds of the overview's section 7.1 declared (A11.14); 13b
+- The pith balls' small-angle formula, with its proven bound (above).
+- Newtonian mechanics for charges, β → 0, with the bounds of the overview's section 7.1 declared (A11.14); 13b
   replaces it.
 
 ## Assumptions to register
@@ -443,16 +489,20 @@ Simulation:
 | `set_coulomb_exponent(2 + δ)`, `set_lorentz_what_if("along v", fraction)`, `set_leak(object_id, rate)` | What if group, each flagged | A11.18 |
 | `watch_turning_point(object_id)`, `watch_angle(object_id, angle)` | Watches menu | |
 
-**Readings.** `readings.field_layers(scene, region, cells)`: E, B, φ and A sampled on a grid, with ranges where
+### Readings
+
+`readings.field_layers(scene, region, cells)`: E, B, φ and A sampled on a grid, with ranges where
 coarse. `readings.charges(scene)`: each charge's q, its force split into electric and magnetic parts, the power of
 each (the magnetic part's agreeing with zero), its β and the Newtonian bound. `readings.laws(scene)` gains the
 canonical momentum in a magnetic field and the strong third law's row. `readings.evidence(scene, preset)` sets each
 dataset's figure beside the run's.
 
-**Views.** The layers, each toggled in the View menu: E as arrows coloured by |E| (Tier 5's style); φ as
+### Views
+
+The layers, each toggled in the View menu: E as arrows coloured by |E| (Tier 5's style); φ as
 equipotentials; B in a flat scene as a diverging wash, red out of the page and blue into it (the sense of "out of the
 page" fixed by the scene's axes, A1.10, before any colour is drawn); A as arrows; field lines traced from the samples.
-A split view shows E and B side by side on one clock. **Disturbing a field:** drag a charge, a wire's end or a magnet,
+A split view shows E and B side by side on one clock. Disturbing a field: drag a charge, a wire's end or a magnet,
 and the layers follow at once, labelled "instantaneous (A11.8)": the contrast 11c's views answer. A charge's force
 arrows split into the electric part (blue) and the magnetic part (red), and the magnetic arrow stays at right angles
 to the velocity's arrow. Dark text on white, as every view.
@@ -462,7 +512,9 @@ to the velocity's arrow. Dark text on white, as every view.
 Each preset is built by the Scene's public calls alone; every number is computed from this plan's formulas, in the
 Earth's pull where gravity enters, and each explainer quotes the run's own.
 
-**The regime of each scene.** A scene shows what it claims only in the regime its numbers put it in. Where charges
+### The regime of each scene
+
+A scene shows what it claims only in the regime its numbers put it in. Where charges
 move among one another, the ratio of their Coulomb energy to their kinetic energy decides the regime, and each
 preset states it: LIKE_AND_UNLIKE reads the force at rest, where the ratio is unbounded by design, and then lets
 the two 1 kg bodies part, each reaching 9.48 cm/s as their 8.98755 mJ of Coulomb energy turns kinetic; RUTHERFORD's
@@ -511,7 +563,7 @@ The notes are written as a chapter of a rigorous, illustrated, interactive book 
 scene, earns its law, runs its "what if", works its numbers, and sets them beside the measurement. Every figure is
 drawn by a script from a preset's run into `docs/guide/assets/tier11a/`, and every preset link opens the sandbox.
 
-**Chapter: Charges and the fields they make.**
+### Chapter: Charges and the fields they make
 
 1. *Two pith balls that hang straight down.* The trigger, posed: what pushes the balls apart, and how does the push
    know where the other ball is? Figure: the two runs side by side, Tier 10's and 11a's.
@@ -542,7 +594,7 @@ Reference material closes the chapter: the assumptions table, the measured resul
 verdicts, what was left out, departures from the spec, the triggers to leave, the concept-to-code table, the
 literature.
 
-**Guide pages** (`docs/guide/pages/`):
+### Guide pages (`docs/guide/pages/`)
 
 - `tier11a_fields.html`, "Lines that end and lines that close": div and curl of E and B computed by dual numbers at
   chosen places of the dipole and the wire; B = curl A worked for a segment, every number shown; the shell's
@@ -551,10 +603,14 @@ literature.
   Ω dt = 0.5, its polygon on the circle of radius (v/Ω)√(1 + (Ω dt/2)²), the phase lag accumulating, against the
   true circle; the table of errors at 0.1 and 0.01.
 
-**Notes and walkthrough.** `docs/tier_notes/tier11a.md` as the chapter above, in STYLE.md's structure;
+### Notes and walkthrough
+
+`docs/tier_notes/tier11a.md` as the chapter above, in STYLE.md's structure;
 `docs/walkthrough/tier11a.md`, preset by preset, every number worked by hand beside the sandbox's.
 
-**Literature.** † marks what was confirmed while this plan was written (lecture titles from the course's listing on an
+### Literature
+
+† marks what was confirmed while this plan was written (lecture titles from the course's listing on an
 OpenCourseWare mirror); the rest is confirmed when the notes are written.
 
 - MIT 8.02 Spring 2002 (W. Lewin): Lecture 1, "What holds our world together?" (electric charges, Coulomb's law) †;
@@ -616,22 +672,22 @@ overview: engine (E), simulation (S), sandbox (V), presets (P), notes, walkthrou
 
 ## Risks
 
-1. **Flat scenes.** A11.7 refuses wires across the plane and dipoles in it, whose fields would lift a charge out of
+1. Flat scenes. A11.7 refuses wires across the plane and dipoles in it, whose fields would lift a charge out of
    the plane. Ørsted's needle and the bottle are 3D scenes; the plan asks whether flat scenes may keep a refused
    source as a drawing-only object (question Q2).
-2. **Run time.** A loop's field costs an AGM of five or six steps, some hundred Quantity operations, about 0.1 ms; a
+2. Run time. A loop's field costs an AGM of five or six steps, some hundred Quantity operations, about 0.1 ms; a
    40 × 40 layer of a two-coil bottle, about 0.3 s a frame with ranges. The fine layer is computed in floats and
    labelled nominal (D12).
-3. **Unverified data.** Fetches were blocked and the search budget ran out; D11a.9, D11a.10, D11a.12's full table,
+3. Unverified data. Fetches were blocked and the search budget ran out; D11a.9, D11a.10, D11a.12's full table,
    D11a.13 to D11a.15 wait for a reader with access to the journals' archives.
-4. **Coulomb's geometry.** Two readings of one balance give predictions 1.6% apart at the third trial; the lesson shows
+4. Coulomb's geometry. Two readings of one balance give predictions 1.6% apart at the third trial; the lesson shows
    both, and the balance's dimensions (arm, fibre) are to be read from the memoir before the preset fixes them.
-5. **Millikan's drops** need Tier 9's linear drag and the air's viscosity (D11a.15); without it the preset shows the
+5. Millikan's drops need Tier 9's linear drag and the air's viscosity (D11a.15); without it the preset shows the
    method with a chosen viscosity, labelled.
-6. **The sense of B across the plane.** The engine's flat axes (A1.10) fix whether ẑ points out of the page or into
+6. The sense of B across the plane. The engine's flat axes (A1.10) fix whether ẑ points out of the page or into
    it; the wash's colours and the cross product's sign follow from it, and a test checks the right-hand rule on a
    drawn current loop.
-7. **Relativistic slip in the accelerating cyclotron.** The Newtonian bound grows past the scene's tolerance near
+7. Relativistic slip in the accelerating cyclotron. The Newtonian bound grows past the scene's tolerance near
    the last turns; the preset stops there and says why.
 
 ## Decisions for the owner
@@ -650,7 +706,7 @@ overview: engine (E), simulation (S), sandbox (V), presets (P), notes, walkthrou
 
 ## The triggers to leave
 
-- **To 11b.** `tests/test_tier11a_magnet_into_a_ring.py::test_a_magnet_pushed_into_a_copper_ring_drives_a_current`.
+- To 11b. `tests/test_tier11a_magnet_into_a_ring.py::test_a_magnet_pushed_into_a_copper_ring_drives_a_current`.
   A magnet of moment 1 A m² moves at 1 m/s along the axis of a ring of radius 5 cm bent from copper wire 1 mm in
   radius. At 10 cm the flux through the ring, μ₀ m a²/(2 (a² + z²)^(3/2)) = 1.12397 × 10⁻⁶ Wb, changes at
   26.9753 μV. The wire's resistance, ρ ℓ/(π b²) with the annealed-copper standard's 1/58 Ω mm²/m (D11b.6), is
@@ -658,7 +714,7 @@ overview: engine (E), simulation (S), sandbox (V), presets (P), notes, walkthrou
   current spread uniformly through the wire (the skin depth at the magnet's 10 Hz is 2.1 cm, twenty times the
   wire's radius), giving L/R = 0.15457 ms, short beside the magnet's 0.1 s. In 11a a loop's current is what the user
   sets: it reads 0 A, and the test fails.
-- **To Tier 12.** `tests/test_tier11a_charged_gas_pressure.py::test_a_charged_gas_in_a_box_has_a_temperature_and_a_pressure`
+- To Tier 12. `tests/test_tier11a_charged_gas_pressure.py::test_a_charged_gas_in_a_box_has_a_temperature_and_a_pressure`
   (the spec's own trigger, in 11a's vocabulary): 200 discs of 10⁻²⁶ kg in a box 10 μm square, released at 1 km/s in
   directions drawn from the seed 12, stepped by the World under Coulomb's law between Tier 7's static walls.
   `readings.temperature(scene)` and `readings.pressure(scene, "right wall")` raise `AttributeError`. The charge is the

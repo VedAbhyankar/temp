@@ -1,10 +1,16 @@
-**The question.** A car pulls away from a standstill, gaining 2 m/s of speed every second. How fast is it going after 10 s, and how far has it gone?
+### The question
 
-**The calculator's answer.** With v₀ = 0 and a = 2 m/s², v(t) = at = **20 m/s** at t = 10 s, and x(t) = ½at² = **100 m**. Equivalently, v² = v₀² + 2a(x − x₀) gives 400 = 4 × 100.
+A car pulls away from a standstill, gaining 2 m/s of speed every second. How fast is it going after 10 s, and how far has it gone?
 
-**In the scene.** The **Car** starts at x = 0 m, at rest, with a = 2 m/s², stepped every 1 ms: The scene stops at t = 10 s.
+### The calculator's answer
 
-**Look.**
+With v₀ = 0 and a = 2 m/s², v(t) = at = 20 m/s at t = 10 s, and x(t) = ½at² = 100 m. Equivalently, v² = v₀² + 2a(x − x₀) gives 400 = 4 × 100.
+
+### In the scene
+
+The Car starts at x = 0 m, at rest, with a = 2 m/s², stepped every 1 ms: The scene stops at t = 10 s.
+
+### Look
 
 *t = 0.* x = 0 m, v = 0 m/s, each a range of radius zero.
 
@@ -14,11 +20,15 @@
 
 *t = 10.* The scene stops at x = 99.9900 m ± 0.0100 m and v = 20.000 m/s. The calculator's 100 m lies exactly at the edge of the range, so the two agree. The declared error, what Euler leaves out of a step, is under constant acceleration the true error, ½·a·t·dt = 0.01 m, so the range is as narrow as the truth allows.
 
-**What it shows.** Under constant acceleration the velocity grows in step with time, and Euler gets it exactly at every step; the position grows as the square of time, and Euler gets it slightly short, by an amount proportional to the step. The area under the velocity graph, a triangle ½ × 10 s × 20 m/s, is the 100 m travelled.
+### What it shows
 
-**Try.** Watch the velocity graph: a straight line whose slope is the acceleration. Then set the car's acceleration to 4 m/s² and run: 40 m/s and 200 m at 10 s. Add a position watch at x = 100 m and stop when it fires: the calculator answers √(2 × 100 / 2) = 10 s.
+Under constant acceleration the velocity grows in step with time, and Euler gets it exactly at every step; the position grows as the square of time, and Euler gets it slightly short, by an amount proportional to the step. The area under the velocity graph, a triangle ½ × 10 s × 20 m/s, is the 100 m travelled.
 
-**Build it yourself.**
+### Try
+
+Watch the velocity graph: a straight line whose slope is the acceleration. Then set the car's acceleration to 4 m/s² and run: 40 m/s and 200 m at 10 s. Add a position watch at x = 100 m and stop when it fires: the calculator answers √(2 × 100 / 2) = 10 s.
+
+### Build it yourself
 
 ```python
 scene.set_step_size(decimal("0.001", SECOND))
@@ -31,4 +41,6 @@ scene.add_object(
 scene.stop_at_time(decimal("10", SECOND))
 ```
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lec. 2 (one-dimensional kinematics, motion under constant acceleration); MIT 18.01 Fall 2006 (Jerison), Lec. 1.
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lec. 2 (one-dimensional kinematics, motion under constant acceleration); MIT 18.01 Fall 2006 (Jerison), Lec. 1.

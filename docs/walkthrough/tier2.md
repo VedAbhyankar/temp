@@ -2,11 +2,15 @@
 
 Tier 1 ended with a 20 kg shopping cart and a 1000 kg car pushed by the same 200 N for 2 s. The sandbox ran their motions once it was told the two accelerations, 10 and 0.2 m/s², and had no word for the push that caused them or for the heaviness that made them differ. Tier 2 gives a body a mass and lets named forces act on it: its acceleration is the net force over its mass, a = F/m, read out of its forces. This walkthrough takes the sixteen Tier 2 presets in an order where each builds on the last: one push on two masses, the second law at one mass, forces that add, the first law, the field and the weight it gives, pushes beside the weight, a force for one step, forces that change on schedule, and last the third law's pairs. It then builds a scene by hand and ends with what Tier 2 cannot do. At every moment that matters it sets the number worked by hand beside the number the sandbox prints. The physics is argued in `docs/tier_notes/tier2.md`; each preset's explainer gives its own moments in more detail.
 
-**Terms.** The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there; Tier 1 added *a vector*, *a component* and *relative motion* (`docs/walkthrough/tier1.md`). Tier 2 adds these. *A body with a mass* is moved by forces: its acceleration is the net force over its mass. Tiers 0 and 1's bodies, whose acceleration is given directly, are *bodies without a mass*. *A named force* is a force under a name of its own, push, wind or thrust, a vector of newtons (1 N = 1 kg m/s²). *The net force* is the vector sum of a body's named forces and its weight. *The field* g is the scene's one uniform field: each body with a mass weighs m g in it. *A pair* is a force on one body and its equal and opposite on another, set, scheduled and ended together.
+## Terms
 
-**Reading the numbers.** Text in `code` is copied from the sandbox, exactly as it prints it, read from a run of the preset at the moment named; numbers outside code are worked by hand. The Readings give each component to 9 significant digits and its radius to 2; the Inspector's readout gives 12 digits, and its Forces table gives each force's components to 8 digits beside its length; the Events table gives the moment noticed and the window to 7 digits and the calculator's moment to 9. A force is written in N, a decimal with no exact binary64 value carrying its rounding as its range from the start: a 2 kg body's weight in Earth's field is `(0, -19.6 ± 1.8e-15) N`.
+The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there; Tier 1 added *a vector*, *a component* and *relative motion* (`docs/walkthrough/tier1.md`). Tier 2 adds these. *A body with a mass* is moved by forces: its acceleration is the net force over its mass. Tiers 0 and 1's bodies, whose acceleration is given directly, are *bodies without a mass*. *A named force* is a force under a name of its own, push, wind or thrust, a vector of newtons (1 N = 1 kg m/s²). *The net force* is the vector sum of a body's named forces and its weight. *The field* g is the scene's one uniform field: each body with a mass weighs m g in it. *A pair* is a force on one body and its equal and opposite on another, set, scheduled and ended together.
 
-**The path.**
+## Reading the numbers
+
+Text in `code` is copied from the sandbox, exactly as it prints it, read from a run of the preset at the moment named; numbers outside code are worked by hand. The Readings give each component to 9 significant digits and its radius to 2; the Inspector's readout gives 12 digits, and its Forces table gives each force's components to 8 digits beside its length; the Events table gives the moment noticed and the window to 7 digits and the calculator's moment to 9. A force is written in N, a decimal with no exact binary64 value carrying its rounding as its range from the start: a 2 kg body's weight in Earth's field is `(0, -19.6 ± 1.8e-15) N`.
+
+## The path
 
 1. One push, a cart and a car: [One push, a cart and a car](preset:CART_AND_CAR)
 2. The second law at one mass: [Blocks pushed by 5 N and 10 N](preset:BLOCK_PUSHED)
@@ -22,9 +26,13 @@ Tier 1 ended with a 20 kg shopping cart and a 1000 kg car pushed by the same 200
 
 ## 1. One push, a cart and a car: [One push, a cart and a car](preset:CART_AND_CAR)
 
-**Load it.** Presets > **Tier 2: One push, a cart and a car**, or `python3 -m viz --preset CART_AND_CAR`. The title reads `Physics engine sandbox: Tier 2, Newtonian dynamics: One push, a cart and a car`. This is Tier 1's limit, answered.
+### Load it
 
-**What is on screen.** The plane, titled `seen from above, x (m) and y (m): one scale on both axes`: no field is set, and on level ground the ground holds each weight up, so the view draws no ground line. The Objects panel lists each body with its mass, `Cart · 20 kg` and `Car · 1000 kg`. The scene toolbar, in a plane, holds the field, here `No field g`, beside two choices later tiers use, `Bodies pass through` (Tier 4) and `Forward Euler` (Tier 5). The Readings' clock line ends with them: `t = 0 s    step = 0.0005 ± 5.4e-20 s    stop: at t = 3 s    field g: none    explicit euler    bodies pass through`. The scene is stepped every 0.5 ms: the push lasts 2 s, and Euler's lag at 0.5 s is then a tenth of a percent of the way the cart has come.
+Presets > *Tier 2: One push, a cart and a car*, or `python3 -m viz --preset CART_AND_CAR`. The title reads `Physics engine sandbox: Tier 2, Newtonian dynamics: One push, a cart and a car`. This is Tier 1's limit, answered.
+
+### What is on screen
+
+The plane, titled `seen from above, x (m) and y (m): one scale on both axes`: no field is set, and on level ground the ground holds each weight up, so the view draws no ground line. The Objects panel lists each body with its mass, `Cart · 20 kg` and `Car · 1000 kg`. The scene toolbar, in a plane, holds the field, here `No field g`, beside two choices later tiers use, `Bodies pass through` (Tier 4) and `Forward Euler` (Tier 5). The Readings' clock line ends with them: `t = 0 s    step = 0.0005 ± 5.4e-20 s    stop: at t = 3 s    field g: none    explicit euler    bodies pass through`. The scene is stepped every 0.5 ms: the push lasts 2 s, and Euler's lag at 0.5 s is then a tenth of a percent of the way the cart has come.
 
 The Readings table gains four columns for a body with a mass: `mass`, `net force (F_x, F_y)`, `length |F|` and `momentum (p_x, p_y)`, a quantity Tier 4 names. At t = 0:
 
@@ -35,7 +43,9 @@ The Readings table gains four columns for a body with a mass: `mass`, `net force
 
 By hand, a = F/m: 200/20 = 10 m/s² and 200/1000 = 0.2 m/s². The 1.2 × 10⁻¹⁵ is the rounding of the division (A2.3). No acceleration was typed: it is read from the forces and the mass (A2.8).
 
-**The Inspector of a body with a mass.** Select the cart. In place of acceleration fields the Inspector has a **Mass** field, `20`, chosen before a run, and reads the acceleration out: **Acceleration** `(10 ± 1.2e-15, 0) m/s^2  (F/m)`. The readout below lists `mass m` `20 kg`, `weight m g` `none: no field`, `net force F` `(200, 0) N` and `length |F|` `200 N`. The **Forces** section lists the forces on it now:
+### The Inspector of a body with a mass
+
+Select the cart. In place of acceleration fields the Inspector has a *Mass* field, `20`, chosen before a run, and reads the acceleration out: *Acceleration* `(10 ± 1.2e-15, 0) m/s^2  (F/m)`. The readout below lists `mass m` `20 kg`, `weight m g` `none: no field`, `net force F` `(200, 0) N` and `length |F|` `200 N`. The *Forces* section lists the forces on it now:
 
 | force | components | length |
 |---|---|---|
@@ -43,7 +53,7 @@ By hand, a = F/m: 200/20 = 10 m/s² and 200/1000 = 0.2 m/s². The 1.2 × 10⁻¹
 | `weight m g` | `none (no field)` | `-` |
 | `net force` | `(200, 0) N` | `200 N` |
 
-and its **Scheduled changes of force** read `2 s` `push ends`. With the cart selected the plane's caption adds a line, `mass 20 kg;  net force (200, 0) N, |F| = 200 N;  a = F/m = (10, 0) m/s²`. The view draws each named force as a solid arrow labelled with its name, the weight as a dash-dot arrow and the net force as a wide pale band beneath them, every force on one newton scale (View > **Force arrows**).
+and its *Scheduled changes of force* read `2 s` `push ends`. With the cart selected the plane's caption adds a line, `mass 20 kg;  net force (200, 0) N, |F| = 200 N;  a = F/m = (10, 0) m/s²`. The view draws each named force as a solid arrow labelled with its name, the weight as a dash-dot arrow and the net force as a wide pale band beneath them, every force on one newton scale (View > *Force arrows*).
 
 *t = 0.5.* By hand the cart is at ½ × 10 × 0.25 = 1.25 m, moving at 5 m/s; Euler lags by ½·a·t·dt = ½ × 10 × 0.5 × 0.0005 = 0.00125 m. The sandbox: `(1.24875 ± 0.0013, 0) m` against `(1.25 ± 4.8e-16, 0) m`. The car: `(0.024975 ± 2.5e-5, 4) m` against 0.025 m, at 0.1 m/s.
 
@@ -57,7 +67,9 @@ and its **Scheduled changes of force** read `2 s` `push ends`. With the cart sel
 
 Load it. Two 1 kg blocks, one pushed by `(5, 0) N` and one by `(10, 0) N`, stepped every 1 ms: the spec's first Tier 2 scenario. By hand a = 5 and 10 m/s².
 
-**One step.** Press **Step**. By hand the velocities are a·dt, 0.005 and 0.01 m/s, and Euler moved each block through the step at the velocity it began with, none. The sandbox: `(0 ± 2.5e-6, 0) m` at `(0.005 ± 5.4e-19, 0) m/s`, the calculator `(2.5e-6 ± 6.4e-22, 0) m`; and `(0 ± 5e-6, 2) m` at `(0.01 ± 1.1e-18, 0) m/s`. The declared error, ½·a·dt², is the gap to the calculator.
+### One step
+
+Press *Step*. By hand the velocities are a·dt, 0.005 and 0.01 m/s, and Euler moved each block through the step at the velocity it began with, none. The sandbox: `(0 ± 2.5e-6, 0) m` at `(0.005 ± 5.4e-19, 0) m/s`, the calculator `(2.5e-6 ± 6.4e-22, 0) m`; and `(0 ± 5e-6, 2) m` at `(0.01 ± 1.1e-18, 0) m/s`. The declared error, ½·a·dt², is the gap to the calculator.
 
 *t = 1.* The block is at `(2.4975 ± 0.0025, 0) m`, ½ × 5 × 1 = 2.5 m less Euler's 0.0025 m; the harder-pushed block at `(4.995 ± 0.005, 2) m`, moving at `(10 ± 1.7e-13, 0) m/s`. Its watch answers in the next step: `Block pushed twice as hard reaches v_x = 10 m/s`, `1.001 ± 2e-16 s`, window `0.999 to 1.001 s`, calculator `1 s`, `validated`, x over the window `4.9800137 to 5.0100063 m`.
 
@@ -65,13 +77,17 @@ Load it. Two 1 kg blocks, one pushed by `(5, 0) N` and one by `(10, 0) N`, stepp
 
 ## 3. Forces add as vectors: [Forces add as vectors](preset:FORCES_ADD), [Tug of war on ice](preset:TUG_OF_WAR)
 
-**[Forces add as vectors](preset:FORCES_ADD).** Load it. A 1 kg box pulled by two ropes, and a 1 kg ring pulled by the same two and a third. Select the box: its Forces table lists `east` `(3, 0) N` `3 N`, `north` `(0, 4) N` `4 N` and `net force` `(3, 4) N` `5 N`, and the caption reads `mass 1 kg;  net force (3, 4) N, |F| = 5 N;  a = F/m = (3, 4) m/s²`. By hand (3, 0) + (0, 4) = (3, 4) N, √25 = 5 N, toward 53.13° north of east. Select the ring: `back` `(-3, -4) N` `5 N` closes the triangle, and the `net force` reads `(0, 0) N` `0 N`.
+### [Forces add as vectors](preset:FORCES_ADD)
+
+Load it. A 1 kg box pulled by two ropes, and a 1 kg ring pulled by the same two and a third. Select the box: its Forces table lists `east` `(3, 0) N` `3 N`, `north` `(0, 4) N` `4 N` and `net force` `(3, 4) N` `5 N`, and the caption reads `mass 1 kg;  net force (3, 4) N, |F| = 5 N;  a = F/m = (3, 4) m/s²`. By hand (3, 0) + (0, 4) = (3, 4) N, √25 = 5 N, toward 53.13° north of east. Select the ring: `back` `(-3, -4) N` `5 N` closes the triangle, and the `net force` reads `(0, 0) N` `0 N`.
 
 *t = 1.* The box is at `(1.4985 ± 0.0015, 1.998 ± 0.002) m` against `(1.5, 2) m`: each axis declares its own ½·aᵢ·t·dt, 0.0015 m and 0.002 m. The ring is at `(6, 0) m`, where it began.
 
 *t = 2.001.* `Stopped when Box reaches y = 8 m; the clock reads 2.001 ± 3.7e-16 s.` Both watches answer in that step, `Box reaches x = 6 m` and `Box reaches y = 8 m`, each `2.001 ± 3.7e-16 s`, window `1.999 to 2.002 s`, calculator `2 s`, `validated`; over the window the box is at x `5.9880041 to 6.0120064 m` and y `7.9840055 to 8.0160085 m`. By hand ½ × (3, 4) × 4 = (6, 8) m at 2 s, 8 m due north of the ring.
 
-**[Tug of war on ice](preset:TUG_OF_WAR).** Load it. A 100 kg crate pulled by `east team` `(520, 0) N` and `west team` `(-500, 0) N`; beside it an identical crate pulled by one `rope` of `(20, 0) N`. Both read `net force (F_x, F_y)` `(20, 0) N` and `acceleration (a_x, a_y)` `(0.2 ± 2.4e-17, 0) m/s^2`. By hand 20/100 = 0.2 m/s²: 1 m/s at 5 s, 10 m at 10 s.
+### [Tug of war on ice](preset:TUG_OF_WAR)
+
+Load it. A 100 kg crate pulled by `east team` `(520, 0) N` and `west team` `(-500, 0) N`; beside it an identical crate pulled by one `rope` of `(20, 0) N`. Both read `net force (F_x, F_y)` `(20, 0) N` and `acceleration (a_x, a_y)` `(0.2 ± 2.4e-17, 0) m/s^2`. By hand 20/100 = 0.2 m/s²: 1 m/s at 5 s, 10 m at 10 s.
 
 *t = 5.001.* `Crate pulled both ways reaches v_x = 1 m/s`, window `4.999 to 5.001 s`, calculator `5 ± 1.1e-15 s`, `validated`, x over the window `2.4980003 to 2.5010001 m`.
 
@@ -91,17 +107,25 @@ Load it. A 0.17 kg puck slides at (3, 0) m/s with no force on it. A 20 kg sled m
 
 ## 5. The field, and weight: [Heavy and light fall together](preset:MASSES_FALL_TOGETHER), [Launched masses share one path](preset:MASSES_ON_ONE_PATH), [A crate on the Moon](preset:CRATE_ON_THE_MOON)
 
-**[Heavy and light fall together](preset:MASSES_FALL_TOGETHER).** Load it. The scene toolbar's field reads `Earth: g = 9.8 m/s² down`, and the clock line `field g = (0, -9.8 ± 8.9e-16) m/s^2`. The toolbar offers `No field g`, `Earth: g = 9.8 m/s² down`, `Moon: g = 1.62 m/s² down` and `Custom g...`, which asks for the components; it is chosen before a run. A 10 g marble, a 2 kg ball and a 10 kg ball hang at 20 m. Select the marble: `mass m` `0.01 ± 8.7e-19 kg`, `weight m g` `(0, -0.098 ± 2.3e-17) N`; the 10 kg ball: `weight m g` `(0, -98 ± 1.6e-14) N`. By hand m g = 0.098, 19.6 and 98 N: a thousand times the pull on the heavy ball. Each acceleration is W/m = g.
+### [Heavy and light fall together](preset:MASSES_FALL_TOGETHER)
+
+Load it. The scene toolbar's field reads `Earth: g = 9.8 m/s² down`, and the clock line `field g = (0, -9.8 ± 8.9e-16) m/s^2`. The toolbar offers `No field g`, `Earth: g = 9.8 m/s² down`, `Moon: g = 1.62 m/s² down` and `Custom g...`, which asks for the components; it is chosen before a run. A 10 g marble, a 2 kg ball and a 10 kg ball hang at 20 m. Select the marble: `mass m` `0.01 ± 8.7e-19 kg`, `weight m g` `(0, -0.098 ± 2.3e-17) N`; the 10 kg ball: `weight m g` `(0, -98 ± 1.6e-14) N`. By hand m g = 0.098, 19.6 and 98 N: a thousand times the pull on the heavy ball. Each acceleration is W/m = g.
 
 *t = 1.* All three are at `15.1049 ± 0.0049` m up. Their accelerations read `(0, -9.8 ± 4.2e-15) m/s^2`, `(0, -9.8 ± 8.9e-16) m/s^2` and `(0, -9.8 ± 2.4e-15) m/s^2`: one acceleration, whose ranges differ by the rounding of each m g/m.
 
 *t = 2.021.* `Stopped when 10 kg ball reaches y = 0 m; the clock reads 2.021 ± 3.5e-16 s.` All three landings are noticed in that step, window `2.02 to 2.022 s`, each `validated` against a calculator of `2.02030509 s`. Over the window each is at y `-0.033572825 to 0.025837225 m`, falling at `-19.8156 to -19.796 m/s`. By hand √(2 × 20/9.8) = 2.020305 s at √(2 × 9.8 × 20) = 19.799 m/s.
 
-**Compare.** The field holds `0.01, 0.001`. **Run comparison**: at 10 ms every landing is noticed at `2.03 ± 3.8e-16 s` in `2.02 to 2.04 s`, at 1 ms at `2.021 ± 3.5e-16 s` in `2.02 to 2.022 s`, all `validated`. The error table gives `0.09947 m` (`10.04×`) and `0.0099029 m` (`1×`) for each ball: ½ × 9.8 × 2.03 × 0.01 and ½ × 9.8 × 2.021 × 0.001. A third table, Tier 3's, gives each ball's mechanical energy at the start and end of each run.
+### Compare
 
-**[Launched masses share one path](preset:MASSES_ON_ONE_PATH).** Load it. A 0.1 kg and a 10 kg ball launched together at 20 m/s and 45°. *t = 1:* both read `(14.1421356 ± 3e-13, 9.24703562 ± 0.0049) m`, the numbers Tier 1's launched ball shows at 1 s. *t = 2.888:* both land in one step, window `2.886 to 2.889 s`, calculators `2.88615013 ± 3.1e-15 s` and `2.88615013 ± 2.7e-15 s`, x over the window `40.814203 to 40.85663 m`: Tier 1's 40.816 m, its 9.8 m/s² now caused by a weight.
+The field holds `0.01, 0.001`. *Run comparison*: at 10 ms every landing is noticed at `2.03 ± 3.8e-16 s` in `2.02 to 2.04 s`, at 1 ms at `2.021 ± 3.5e-16 s` in `2.02 to 2.022 s`, all `validated`. The error table gives `0.09947 m` (`10.04×`) and `0.0099029 m` (`1×`) for each ball: ½ × 9.8 × 2.03 × 0.01 and ½ × 9.8 × 2.021 × 0.001. A third table, Tier 3's, gives each ball's mechanical energy at the start and end of each run.
 
-**[A crate on the Moon](preset:CRATE_ON_THE_MOON).** Load it. The field reads `Moon: g = 1.62 m/s² down`. Two 10 kg crates at 5 m; one is pushed level. Select it: `push` `(50, 0) N` `50 N`, `weight m g` `(0, -16.2 ± 2.9e-15) N` `16.2 ± 8.7e-15 N`, `net force` `(50, -16.2 ± 2.9e-15) N` `52.558919 ± 6.8e-15 N`; the caption: `mass 10 kg;  net force (50, -16.2) N, |F| = 52.559 N;  a = F/m = (5, -1.62) m/s²`. By hand the weight is 10 × 1.62 = 16.2 N, a sixth of Earth's 98 N; the push still gives 50/10 = 5 m/s², as on Earth.
+### [Launched masses share one path](preset:MASSES_ON_ONE_PATH)
+
+Load it. A 0.1 kg and a 10 kg ball launched together at 20 m/s and 45°. *t = 1:* both read `(14.1421356 ± 3e-13, 9.24703562 ± 0.0049) m`, the numbers Tier 1's launched ball shows at 1 s. *t = 2.888:* both land in one step, window `2.886 to 2.889 s`, calculators `2.88615013 ± 3.1e-15 s` and `2.88615013 ± 2.7e-15 s`, x over the window `40.814203 to 40.85663 m`: Tier 1's 40.816 m, its 9.8 m/s² now caused by a weight.
+
+### [A crate on the Moon](preset:CRATE_ON_THE_MOON)
+
+Load it. The field reads `Moon: g = 1.62 m/s² down`. Two 10 kg crates at 5 m; one is pushed level. Select it: `push` `(50, 0) N` `50 N`, `weight m g` `(0, -16.2 ± 2.9e-15) N` `16.2 ± 8.7e-15 N`, `net force` `(50, -16.2 ± 2.9e-15) N` `52.558919 ± 6.8e-15 N`; the caption: `mass 10 kg;  net force (50, -16.2) N, |F| = 52.559 N;  a = F/m = (5, -1.62) m/s²`. By hand the weight is 10 × 1.62 = 16.2 N, a sixth of Earth's 98 N; the push still gives 50/10 = 5 m/s², as on Earth.
 
 *t = 1.001.* `Pushed crate reaches v_x = 5 m/s`, window `0.999 to 1.001 s`, calculator `1 ± 1.2e-16 s`, `validated`, over the window x `2.4900069 to 2.5050031 m` and y `4.188379 to 4.1932378 m`: by hand (2.5, 5 − 0.81) = (2.5, 4.19) m.
 
@@ -111,15 +135,21 @@ Load it. A 0.17 kg puck slides at (3, 0) m/s with no force on it. A 20 kg sled m
 
 ## 6. A push beside the weight: [One wind, a light and a heavy ball](preset:WIND_ON_LIGHT_AND_HEAVY), [A kick in a crosswind](preset:CROSSWIND_KICK)
 
-**[One wind, a light and a heavy ball](preset:WIND_ON_LIGHT_AND_HEAVY).** Load it. A 0.5 kg and a 5 kg ball dropped from 20 m, each with a `wind` of `(1, 0) N`. Their accelerations read `(2, -9.8 ± 8.9e-16) m/s^2` and `(0.2 ± 1.4e-17, -9.8 ± 2.4e-15) m/s^2`. *t = 1:* `(0.999 ± 0.001, 15.1049 ± 0.0049) m` and `(0.0999 ± 0.0001, 15.1049 ± 0.0049) m`. *t = 2.021:* both land in one step, window `2.02 to 2.022 s`; the light ball is at x `4.0763597 to 4.0884843 m` and the heavy one at `0.40763597 to 0.40884843 m`. By hand ½ × 2 × 2.0203² = 4.0816 m and a tenth of it. The field pulls in proportion to the mass, so both fall alike; the wind pushes both alike, so the light ball drifts ten times as far.
+### [One wind, a light and a heavy ball](preset:WIND_ON_LIGHT_AND_HEAVY)
 
-**[A kick in a crosswind](preset:CROSSWIND_KICK).** Load it: a solid scene. Two 0.45 kg balls kicked at 20 m/s, 45° up; the second carries a `wind` of `(0, 0, 1) N`. Select it: `weight m g` `(0, -4.41 ± 9.6e-16, 0) N`, `net force` `(0, -4.41 ± 9.6e-16, 1) N` `4.5219575 ± 2.6e-15 N`, and the caption `mass 0.45 kg;  net force (0, -4.41, 1) N, |F| = 4.522 N;  a = F/m = (0, -9.8, 2.2222) m/s²`. *t = 1:* `(14.1421356 ± 3e-13, 9.24703562 ± 0.0049, 1.11 ± 0.0011) m`, moving across at `2.22222222 ± 6e-14` m/s; by hand ½ × 2.2222 × 1 = 1.1111 m. *t = 2.888:* both land, window `2.886 to 2.889 s`; the windblown ball is at z `9.2480264 to 9.2736903 m`, by hand ½ × 2.2222 × 2.886150² = 9.2554 m to the side, and along x at the still-air kick's `40.814203 to 40.85663 m`.
+Load it. A 0.5 kg and a 5 kg ball dropped from 20 m, each with a `wind` of `(1, 0) N`. Their accelerations read `(2, -9.8 ± 8.9e-16) m/s^2` and `(0.2 ± 1.4e-17, -9.8 ± 2.4e-15) m/s^2`. *t = 1:* `(0.999 ± 0.001, 15.1049 ± 0.0049) m` and `(0.0999 ± 0.0001, 15.1049 ± 0.0049) m`. *t = 2.021:* both land in one step, window `2.02 to 2.022 s`; the light ball is at x `4.0763597 to 4.0884843 m` and the heavy one at `0.40763597 to 0.40884843 m`. By hand ½ × 2 × 2.0203² = 4.0816 m and a tenth of it. The field pulls in proportion to the mass, so both fall alike; the wind pushes both alike, so the light ball drifts ten times as far.
+
+### [A kick in a crosswind](preset:CROSSWIND_KICK)
+
+Load it: a solid scene. Two 0.45 kg balls kicked at 20 m/s, 45° up; the second carries a `wind` of `(0, 0, 1) N`. Select it: `weight m g` `(0, -4.41 ± 9.6e-16, 0) N`, `net force` `(0, -4.41 ± 9.6e-16, 1) N` `4.5219575 ± 2.6e-15 N`, and the caption `mass 0.45 kg;  net force (0, -4.41, 1) N, |F| = 4.522 N;  a = F/m = (0, -9.8, 2.2222) m/s²`. *t = 1:* `(14.1421356 ± 3e-13, 9.24703562 ± 0.0049, 1.11 ± 0.0011) m`, moving across at `2.22222222 ± 6e-14` m/s; by hand ½ × 2.2222 × 1 = 1.1111 m. *t = 2.888:* both land, window `2.886 to 2.889 s`; the windblown ball is at z `9.2480264 to 9.2736903 m`, by hand ½ × 2.2222 × 2.886150² = 9.2554 m to the side, and along x at the still-air kick's `40.814203 to 40.85663 m`.
 
 ## 7. A force for one step: [A cannon's push](preset:CANNON_PUSH)
 
-Load it. Tier 1 launched a ball by giving it 20 m/s; a cannon gives it by pushing. The **Launched ball** is a body without a mass, Tier 1's: its row reads `-` under `mass`, `net force` and `momentum`. The 5 kg **Cannonball** has a force `cannon` `(70710.678 ± 2.6e-11, 70710.678 ± 2.8e-11) N` `100000 ± 8.6e-11 N` beside its `weight m g` `(0, -49 ± 8e-15) N`, scheduled `0.001 ± 1.1e-19 s` `cannon ends`; its acceleration reads `(14142.1356 ± 6.6e-12, 14132.3356 ± 7.3e-12) m/s^2`. By hand F = m·Δv/Δt = 5 × 20/0.001 = 100 000 N along the barrel. This is the spec's third Tier 2 scenario, a push over one short step, so the scene is stepped every 1 ms and the push lasts exactly one step.
+Load it. Tier 1 launched a ball by giving it 20 m/s; a cannon gives it by pushing. The *Launched ball* is a body without a mass, Tier 1's: its row reads `-` under `mass`, `net force` and `momentum`. The 5 kg *Cannonball* has a force `cannon` `(70710.678 ± 2.6e-11, 70710.678 ± 2.8e-11) N` `100000 ± 8.6e-11 N` beside its `weight m g` `(0, -49 ± 8e-15) N`, scheduled `0.001 ± 1.1e-19 s` `cannon ends`; its acceleration reads `(14142.1356 ± 6.6e-12, 14132.3356 ± 7.3e-12) m/s^2`. By hand F = m·Δv/Δt = 5 × 20/0.001 = 100 000 N along the barrel. This is the spec's third Tier 2 scenario, a push over one short step, so the scene is stepped every 1 ms and the push lasts exactly one step.
 
-**One step.** The push is over: the Forces table keeps `weight m g` and `net force` `(0, -49 ± 8e-15) N`. The cannonball moves at `(14.1421356 ± 8.7e-15, 14.1323356 ± 9.2e-15) m/s`, the launched ball's `(14.1421356 ± 5.1e-15, 14.1323356 ± 5.6e-15) m/s` to every digit, and its momentum reads `(70.7106781 ± 4.4e-14, 70.6616781 ± 4.9e-14) kg m/s`. Euler moved it through the step at its start velocity, none: it reads `(0 ± 0.0071, 0 ± 0.0071) m`, against the calculator's `(0.00707106781 ± 5.4e-18, 0.00706616781 ± 5.7e-18) m`, 1 cm up the barrel. By hand the ball averaged 10 m/s over the push and went ½ × 20 × 0.001 = 1 cm, while the launched ball went 2 cm. Euler's declared error through the push, ½ × 14142 × 0.001² = 0.0071 m on each axis, is that whole centimetre.
+### One step
+
+The push is over: the Forces table keeps `weight m g` and `net force` `(0, -49 ± 8e-15) N`. The cannonball moves at `(14.1421356 ± 8.7e-15, 14.1323356 ± 9.2e-15) m/s`, the launched ball's `(14.1421356 ± 5.1e-15, 14.1323356 ± 5.6e-15) m/s` to every digit, and its momentum reads `(70.7106781 ± 4.4e-14, 70.6616781 ± 4.9e-14) kg m/s`. Euler moved it through the step at its start velocity, none: it reads `(0 ± 0.0071, 0 ± 0.0071) m`, against the calculator's `(0.00707106781 ± 5.4e-18, 0.00706616781 ± 5.7e-18) m`, 1 cm up the barrel. By hand the ball averaged 10 m/s over the push and went ½ × 20 × 0.001 = 1 cm, while the launched ball went 2 cm. Euler's declared error through the push, ½ × 14142 × 0.001² = 0.0071 m on each axis, is that whole centimetre.
 
 *t = 1.444.* `Cannonball reaches v_y = 0 m/s`, window `1.443 to 1.444 s`, calculator `1.44307506 ± 1.5e-15 s`, `validated`, over the window x `20.385889 to 20.414173 m` and y `10.182873 to 10.211149 m`: the calculator's top, (20.401, 10.197) m, 1 cm back along the launched ball's path.
 
@@ -127,7 +157,9 @@ Load it. Tier 1 launched a ball by giving it 20 m/s; a cannon gives it by pushin
 
 ## 8. Forces that change on schedule: [A model rocket's thrust](preset:MODEL_ROCKET), [A drone hovers, climbs, and climbs on](preset:HOVER), [A spacecraft docks](preset:DOCKING)
 
-**[A model rocket's thrust](preset:MODEL_ROCKET).** Load it. A 2 kg rocket in Earth's field with `thrust` `(0, 50) N`, its `weight m g` `(0, -19.6 ± 1.8e-15) N` and `net force` `(0, 30.4 ± 1.8e-15) N`, scheduled `2 s` `thrust ends`. By hand a = 30.4/2 = 15.2 m/s²: at burnout, 2 s, 30.4 m up at 30.4 m/s.
+### [A model rocket's thrust](preset:MODEL_ROCKET)
+
+Load it. A 2 kg rocket in Earth's field with `thrust` `(0, 50) N`, its `weight m g` `(0, -19.6 ± 1.8e-15) N` and `net force` `(0, 30.4 ± 1.8e-15) N`, scheduled `2 s` `thrust ends`. By hand a = 30.4/2 = 15.2 m/s²: at burnout, 2 s, 30.4 m up at 30.4 m/s.
 
 *t = 1.* `(0, 7.5924 ± 0.0076) m` against 7.6 m.
 
@@ -144,7 +176,9 @@ The rest of the flight is a thrown ball. By hand it coasts up 30.4/9.8 = 3.102 s
 
 all `validated`. Over the top's window the rocket is at y `77.520615 to 77.581427 m`; on the way down past 30.4 m it falls at `-30.4286 to -30.3894 m/s`, as fast as it rose; at the landing at `-39.0134 to -38.9742 m/s`, by hand √(2 × 9.8 × 77.551) = 38.987 m/s.
 
-**[A drone hovers, climbs, and climbs on](preset:HOVER).** Load it. A 2 kg drone at 10 m with `rotors` `(0, 19.6 ± 1.8e-15) N` against its `weight m g` `(0, -19.6 ± 1.8e-15) N`; the `net force` reads `(0, 0 ± 3.6e-15) N` `1.7763568e-15 ± 1.8e-15 N`, zero with a range on both sides of it, since 19.6 typed and 2 × 9.8 worked out each carry their own rounding. Its schedule: `2 s` `rotors = (0, 24.6 ± 1.8e-15) N` and `4 s` `rotors = (0, 19.6 ± 1.8e-15) N`.
+### [A drone hovers, climbs, and climbs on](preset:HOVER)
+
+Load it. A 2 kg drone at 10 m with `rotors` `(0, 19.6 ± 1.8e-15) N` against its `weight m g` `(0, -19.6 ± 1.8e-15) N`; the `net force` reads `(0, 0 ± 3.6e-15) N` `1.7763568e-15 ± 1.8e-15 N`, zero with a range on both sides of it, since 19.6 typed and 2 × 9.8 worked out each carry their own rounding. Its schedule: `2 s` `rotors = (0, 24.6 ± 1.8e-15) N` and `4 s` `rotors = (0, 19.6 ± 1.8e-15) N`.
 
 *t = 1.* `(0, 10 ± 8.9e-16) m` at `(0, 0 ± 1.8e-15) m/s`: hovering. While the acceleration may be zero, the calculator declines to say when the drone reaches 2.5 m/s (A0.11), and logs that it cannot answer.
 
@@ -152,19 +186,25 @@ all `validated`. Over the top's window the rocket is at y `77.520615 to 77.58142
 
 *t = 4.* `(0, 14.9975 ± 0.0025) m` at 5 m/s, and the forces cancel again. *t = 6:* `Stopped at t = 6 s; the clock reads 6 ± 7.8e-16 s.`, the drone at `(0, 24.9975 ± 0.0025) m`, still at 5 m/s: hovering and climbing steadily are one state to the first law.
 
-**[A spacecraft docks](preset:DOCKING).** Load it. A 1000 kg craft with a `thruster` of `(500, 0) N` and three scheduled changes: `10 s` `thruster ends`, `30 s` `thruster = (-500, 0) N`, `40 s` `thruster ends`. Its 40 s run is stepped every 2 ms. By hand a = 0.5 m/s²: 5 m/s and 25 m at 10 s, a 20 s coast to 125 m, and the same 25 m to rest at 150 m.
+### [A spacecraft docks](preset:DOCKING)
+
+Load it. A 1000 kg craft with a `thruster` of `(500, 0) N` and three scheduled changes: `10 s` `thruster ends`, `30 s` `thruster = (-500, 0) N`, `40 s` `thruster ends`. Its 40 s run is stepped every 2 ms. By hand a = 0.5 m/s²: 5 m/s and 25 m at 10 s, a 20 s coast to 125 m, and the same 25 m to rest at 150 m.
 
 *t = 5.002.* `Spacecraft reaches v_x = 2.5 m/s`, `#` `1`, window `4.998 to 5.002 s`, calculator `5 ± 6.5e-16 s`, x over the window `6.2400027 to 6.2550013 m`. *t = 10:* `(24.995 ± 0.005, 0) m` at 5 m/s. *t = 25.002:* `Spacecraft reaches x = 100 m`, window `24.998 to 25.004 s`, calculator `25 ± 7.1e-15 s`. *t = 30:* `(124.995 ± 0.005, 0) m`; the Forces table reads `thruster` `(-500, 0) N` and the acceleration `(-0.5 ± 6.5e-17, 0) m/s^2`. *t = 35:* the 2.5 m/s watch's `#` `2`, `35 ± 4.5e-15 s`, window `34.998 to 35.002 s`, x over the window `143.735 to 143.76 m`. *t = 40:* `Stopped at t = 40 s; the clock reads 40 ± 5.2e-15 s.`, the craft at `(150 ± 0.01, 0) m`, its velocity `(4.51028104e-16 ± 1.3e-12, 0) m/s`: at rest. Euler lagged 0.005 m in the first burn and led by as much in the second; the range keeps both.
 
 ## 9. The third law: [Skaters push apart](preset:SKATERS_PUSH_APART), [Skaters pull on a rope](preset:PULLED_TOGETHER)
 
-**[Skaters push apart](preset:SKATERS_PUSH_APART).** Load it. A 50 kg and a 100 kg skater, together, push apart with 200 N for half a second, stepped every 0.25 ms. Select each: the light skater's Forces read `push` `(-200, 0) N`, the heavy one's `push` `(200, 0) N`, one name for the two ends of one push, each scheduled `0.5 s` `push ends`. By hand −200/50 = −4 m/s² and 200/100 = 2 m/s².
+### [Skaters push apart](preset:SKATERS_PUSH_APART)
+
+Load it. A 50 kg and a 100 kg skater, together, push apart with 200 N for half a second, stepped every 0.25 ms. Select each: the light skater's Forces read `push` `(-200, 0) N`, the heavy one's `push` `(200, 0) N`, one name for the two ends of one push, each scheduled `0.5 s` `push ends`. By hand −200/50 = −4 m/s² and 200/100 = 2 m/s².
 
 *t = 0.25.* Both watches answer: `Light skater reaches v_x = -1 m/s` and `Heavy skater reaches v_x = 0.5 m/s`, each `0.25 ± 3.2e-17 s`, window `0.24975 to 0.25025 s`, calculator `0.25 ± 2.7e-17 s`, `validated`. Over the window the light skater is at x `-0.12525016 to -0.12450034 m`, by hand −½ × 4 × 0.0625 = −0.125 m, and the heavy one at `1.0622502 to 1.0626251 m`, 1 + 0.0625 m. The momentum column reads `(-50 ± 6.6e-14, 0) kg m/s` and `(50 ± 6.6e-14, 0) kg m/s`.
 
 *t = 0.5.* The push ends for both. The light skater reads `(-0.49975 ± 0.00025, 0) m` at `(-2 ± 1.1e-13, 0) m/s`, the heavy one `(1.249875 ± 0.00013, 0) m` at `(1 ± 5.6e-14, 0) m/s`; the momenta `(-100 ± 5.6e-12, 0)` and `(100 ± 5.6e-12, 0) kg m/s`. *t = 2:* `(-3.49975 ± 0.00025, 0) m` and `(2.749875 ± 0.00013, 0) m`, against −3.5 m and 2.75 m. One push, equal and opposite: the lighter body moves off twice as fast (A2.15).
 
-**[Skaters pull on a rope](preset:PULLED_TOGETHER).** Load it. The same skaters, 10 m apart, pull on a rope with 30 N: `rope` `(30, 0) N` on the light one, `(-30, 0) N` on the heavy one. By hand 0.6 and −0.3 m/s²; the gap closes at 0.9 m/s², so ½ × 0.9 × t² = 10 at t = 4.714045 s, ½ × 0.6 × t² = 6.667 m from the light one's start.
+### [Skaters pull on a rope](preset:PULLED_TOGETHER)
+
+Load it. The same skaters, 10 m apart, pull on a rope with 30 N: `rope` `(30, 0) N` on the light one, `(-30, 0) N` on the heavy one. By hand 0.6 and −0.3 m/s²; the gap closes at 0.9 m/s², so ½ × 0.9 × t² = 10 at t = 4.714045 s, ½ × 0.6 × t² = 6.667 m from the light one's start.
 
 *t = 2.* `(1.1994 ± 0.0006, 0) m` at 1.2 m/s and `(9.4003 ± 0.0003, 0) m` at −0.6 m/s: twice the distance for half the mass.
 
@@ -172,21 +212,31 @@ all `validated`. Over the top's window the rocket is at y `77.520615 to 77.58142
 
 ## 10. A scene built by hand, and forces under the pointer
 
-**A body with a mass.** File > **New scene** > **A plane, 2 axes**; type `0.001` as the step. In two or three axes the Objects panel has a box below **Add body**, `A body with a mass, moved by forces`: type the name `Ball`, the mass `2`, the position `0` and `20`, keep the velocity at zero and the shape at a point, and press **Add body with mass**. The list reads `Ball · 2 kg`, the title `Physics engine sandbox: Tier 2, Newtonian dynamics`. A body with a mass on a line is refused: `Adding a body with a mass refused: a body with a mass needs a scene of two or three axes`.
+### A body with a mass
 
-**The field.** In the scene toolbar choose `Earth: g = 9.8 m/s² down`. The clock line ends `field g = (0, -9.8 ± 8.9e-16) m/s^2`, the ball's `weight m g` reads `(0, -19.6 ± 1.8e-15) N`, and the caption `mass 2 kg;  net force (0, -19.6) N, |F| = 19.6 N;  a = F/m = (0, -9.8) m/s²`. Beneath the clock a line reads the bodies with a mass as one system, by quantities Tiers 3 and 4 name.
+File > *New scene* > *A plane, 2 axes*; type `0.001` as the step. In two or three axes the Objects panel has a box below *Add body*, `A body with a mass, moved by forces`: type the name `Ball`, the mass `2`, the position `0` and `20`, keep the velocity at zero and the shape at a point, and press *Add body with mass*. The list reads `Ball · 2 kg`, the title `Physics engine sandbox: Tier 2, Newtonian dynamics`. A body with a mass on a line is refused: `Adding a body with a mass refused: a body with a mass needs a scene of two or three axes`.
 
-**Forces.** In the Inspector's Forces section type the name `wind`, the components `1` and `0`, leave **At t** empty and press **Set force**: `wind` `(1, 0) N` `1 N`, and the caption's net force becomes `(1, -19.6) N`, a = (0.5, −9.8) m/s². Type the name `lift`, then in **Length, direction** a length of `19.6` and a direction of `90` degrees, and press **Set**: `lift` `(8.3590468e-16 ± 6.7e-15, 19.6 ± 1.5e-14) N`, cos 90° computed with a range around zero. The net force is now `(1 ± 6.7e-15, 3.5527137e-15 ± 1.7e-14) N`: the lift holds the ball up. With the name `lift` and `1` in **At t**, press **End force**: the schedule reads `1 s` `lift ends`. A force with no name is refused, `Setting a force refused: a force needs a name: push, wind, thrust...`, and so is the end of one the body lacks, `Ending a force refused: Ball has no force named 'push' to end`.
+### The field
 
-Add the watch `Ball reaches y = 0 m` and stop at it. Step to 1 s: the ball is at `(0.24975 ± 0.00025, 20 ± 5.1e-15) m`, moving at `(0.5 ± 3.4e-15, 1.77635684e-15 ± 8.4e-15) m/s`, blown along and held level. Mid-run the mass and the field are refused: `The mass refused: a mass is chosen before a run and never changes during it (A2.1)` and `The field refused: the field is the scene's, chosen before a run`, the toolbar's field reading `The field is chosen before a run: Reset to change it` as its tooltip. **Run to stop**: `Stopped when Ball reaches y = 0 m; the clock reads 3.021 ± 4.8e-16 s.`, the event in `3.02 to 3.022 s`, calculator `3.02030509 ± 2.6e-15 s`, `validated`, x over the window `2.2785899 to 2.2831211 m`. By hand the lift ends at 1 s, the ball falls 20 m in 2.020305 s, and lands at 3.020305 s, ½ × 0.5 × 3.0203² = 2.2806 m along.
+In the scene toolbar choose `Earth: g = 9.8 m/s² down`. The clock line ends `field g = (0, -9.8 ± 8.9e-16) m/s^2`, the ball's `weight m g` reads `(0, -19.6 ± 1.8e-15) N`, and the caption `mass 2 kg;  net force (0, -19.6) N, |F| = 19.6 N;  a = F/m = (0, -9.8) m/s²`. Beneath the clock a line reads the bodies with a mass as one system, by quantities Tiers 3 and 4 name.
 
-**A pair.** Add a second body with a mass, `Partner`, 4 kg at (3, 20) m. Select the ball: the Forces section's **Acting on** offers `this body alone` and `it and, opposite, Partner`. Choose the second, name the force `rope`, type `6` and `0` and press **Set force**. The ball's table lists `rope` `(6, 0) N`, the partner's `rope` `(-6, 0) N`: one call, two forces (A2.15).
+### Forces
 
-**The pointer.** The selected body carries a ring at the tip of each named force's arrow; drag it and the force follows the pointer, typed to the decimal place one pixel spans, as **Set force** would set it. Drag the wind's ring until it reads 2 N: `wind` `(2, 0) N` `2 N`. A force of a pair is set as the pair. A body with a mass has no acceleration ring: its acceleration is read from its forces. Right-click empty plane: `Add a body at (13.9, 20) m` adds a body without a mass, and `Add a body with a mass of 1 kg at (13.9, 20) m` one with.
+In the Inspector's Forces section type the name `wind`, the components `1` and `0`, leave *At t* empty and press *Set force*: `wind` `(1, 0) N` `1 N`, and the caption's net force becomes `(1, -19.6) N`, a = (0.5, −9.8) m/s². Type the name `lift`, then in *Length, direction* a length of `19.6` and a direction of `90` degrees, and press *Set*: `lift` `(8.3590468e-16 ± 6.7e-15, 19.6 ± 1.5e-14) N`, cos 90° computed with a range around zero. The net force is now `(1 ± 6.7e-15, 3.5527137e-15 ± 1.7e-14) N`: the lift holds the ball up. With the name `lift` and `1` in *At t*, press *End force*: the schedule reads `1 s` `lift ends`. A force with no name is refused, `Setting a force refused: a force needs a name: push, wind, thrust...`, and so is the end of one the body lacks, `Ending a force refused: Ball has no force named 'push' to end`.
+
+Add the watch `Ball reaches y = 0 m` and stop at it. Step to 1 s: the ball is at `(0.24975 ± 0.00025, 20 ± 5.1e-15) m`, moving at `(0.5 ± 3.4e-15, 1.77635684e-15 ± 8.4e-15) m/s`, blown along and held level. Mid-run the mass and the field are refused: `The mass refused: a mass is chosen before a run and never changes during it (A2.1)` and `The field refused: the field is the scene's, chosen before a run`, the toolbar's field reading `The field is chosen before a run: Reset to change it` as its tooltip. *Run to stop*: `Stopped when Ball reaches y = 0 m; the clock reads 3.021 ± 4.8e-16 s.`, the event in `3.02 to 3.022 s`, calculator `3.02030509 ± 2.6e-15 s`, `validated`, x over the window `2.2785899 to 2.2831211 m`. By hand the lift ends at 1 s, the ball falls 20 m in 2.020305 s, and lands at 3.020305 s, ½ × 0.5 × 3.0203² = 2.2806 m along.
+
+### A pair
+
+Add a second body with a mass, `Partner`, 4 kg at (3, 20) m. Select the ball: the Forces section's *Acting on* offers `this body alone` and `it and, opposite, Partner`. Choose the second, name the force `rope`, type `6` and `0` and press *Set force*. The ball's table lists `rope` `(6, 0) N`, the partner's `rope` `(-6, 0) N`: one call, two forces (A2.15).
+
+### The pointer
+
+The selected body carries a ring at the tip of each named force's arrow; drag it and the force follows the pointer, typed to the decimal place one pixel spans, as *Set force* would set it. Drag the wind's ring until it reads 2 N: `wind` `(2, 0) N` `2 N`. A force of a pair is set as the pair. A body with a mass has no acceleration ring: its acceleration is read from its forces. Right-click empty plane: `Add a body at (13.9, 20) m` adds a body without a mass, and `Add a body with a mass of 1 kg at (13.9, 20) m` one with.
 
 ## 11. The limit: two billiard balls
 
-A 0.17 kg ball rolls at 2 m/s across a frictionless table at an identical ball 1 m away. On a real table the first stops dead at the contact and the second leaves at 2 m/s. Build it: **New scene** > **A plane, 2 axes**, step `0.001`; add `Cue ball`, 0.17 kg at (0, 0) moving at (2, 0) m/s, and `Object ball`, 0.17 kg at (1, 0); add the watch **meets** `Object ball` along `x`; set the stop to `1` s and run. The status bar: `Stopped at t = 1 s; the clock reads 1 ± 1.3e-16 s.` The watch answered, `Cue ball meets Object ball along x`, `0.5 ± 6.5e-17 s`, window `0.499 to 0.501 s`, calculator `0.5 s`, `validated`: the centres coincided at 0.5 s. Nothing happened there. At 1 s the cue ball is at `(2 ± 2.4e-15, 0) m`, still moving at `(2, 0) m/s`, and the object ball at `(1, 0) m`, at rest. The balls passed through each other: a particle has no size, every force comes from outside (A2.9), and nothing in Tier 2 says what happens where two bodies touch.
+A 0.17 kg ball rolls at 2 m/s across a frictionless table at an identical ball 1 m away. On a real table the first stops dead at the contact and the second leaves at 2 m/s. Build it: *New scene* > *A plane, 2 axes*, step `0.001`; add `Cue ball`, 0.17 kg at (0, 0) moving at (2, 0) m/s, and `Object ball`, 0.17 kg at (1, 0); add the watch *meets* `Object ball` along `x`; set the stop to `1` s and run. The status bar: `Stopped at t = 1 s; the clock reads 1 ± 1.3e-16 s.` The watch answered, `Cue ball meets Object ball along x`, `0.5 ± 6.5e-17 s`, window `0.499 to 0.501 s`, calculator `0.5 s`, `validated`: the centres coincided at 0.5 s. Nothing happened there. At 1 s the cue ball is at `(2 ± 2.4e-15, 0) m`, still moving at `(2, 0) m/s`, and the object ball at `(1, 0) m`, at rest. The balls passed through each other: a particle has no size, every force comes from outside (A2.9), and nothing in Tier 2 says what happens where two bodies touch.
 
 `tests/test_tier2_billiards.py` asks Tier 2 for the second ball's 2 m/s and fails on that assertion. It is marked as an expected failure, strictly. Run it:
 
@@ -195,6 +245,10 @@ python3 -m pytest tests/test_tier2_billiards.py -rx
 XFAIL tests/test_tier2_billiards.py::test_a_ball_rolling_at_2m_per_s_into_an_identical_ball_at_rest_stops_and_sends_it_off_at_2 - Tier 2 has no contact: the balls pass through each other, and the second never moves
 ```
 
-**Next.** [Tier 3](tier3.md) measures what these forces do: the work each does, the kinetic energy a body carries, the potential energy the field gives it, and the rate of the work, its power. Collisions, and the momentum that the Readings already list, come at [Tier 4](tier4.md).
+### Next
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's three laws), Lecture 7 (weight, and weightlessness in free fall) and Lecture 8 (friction, left to Tier 8 here); Newton, *Principia* (1687), the Laws of Motion and Corollary I; NASA's Moon fact sheet for the Moon's 1.62 m/s²; as cited in `docs/tier_notes/tier2.md`.
+[Tier 3](tier3.md) measures what these forces do: the work each does, the kinetic energy a body carries, the potential energy the field gives it, and the rate of the work, its power. Collisions, and the momentum that the Readings already list, come at [Tier 4](tier4.md).
+
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's three laws), Lecture 7 (weight, and weightlessness in free fall) and Lecture 8 (friction, left to Tier 8 here); Newton, *Principia* (1687), the Laws of Motion and Corollary I; NASA's Moon fact sheet for the Moon's 1.62 m/s²; as cited in `docs/tier_notes/tier2.md`.

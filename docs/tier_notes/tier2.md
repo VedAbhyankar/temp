@@ -6,11 +6,17 @@ The mathematics is the kilogram and the newton in the units algebra, and a = F·
 
 ## Scope
 
-**In.** Newton's three laws. Force as the cause of acceleration, F = ma. Mass as inertia, a scalar resistance to a change of velocity, distinct from weight. Forces as vectors that add. A body under known, external forces: pushes and pulls given by the author, a constant wind, and one uniform field per scene (constant gravity), in which each body weighs m g. Equal and opposite pairs of forces between two bodies, set as pairs.
+### In
 
-**Forbidden at this tier** (spec, Tier 2). Energy, work and momentum as named concepts (Tiers 3 and 4). Two-body interaction, a force depending on another body's position (Tiers 4 and 5). Torque and rotation (Tier 6).
+Newton's three laws. Force as the cause of acceleration, F = ma. Mass as inertia, a scalar resistance to a change of velocity, distinct from weight. Forces as vectors that add. A body under known, external forces: pushes and pulls given by the author, a constant wind, and one uniform field per scene (constant gravity), in which each body weighs m g. Equal and opposite pairs of forces between two bodies, set as pairs.
 
-**Trigger to leave.** Two billiard balls on a collision course. Tier 2 moves each under any force it is given, but says nothing about contact: they pass through each other (see *The trigger to leave*).
+### Forbidden at this tier (spec, Tier 2)
+
+Energy, work and momentum as named concepts (Tiers 3 and 4). Two-body interaction, a force depending on another body's position (Tiers 4 and 5). Torque and rotation (Tier 6).
+
+### Trigger to leave
+
+Two billiard balls on a collision course. Tier 2 moves each under any force it is given, but says nothing about contact: they pass through each other (see *The trigger to leave*).
 
 ## The mathematics
 
@@ -40,9 +46,9 @@ Tier 2's `Particle` is a subclass of Tier 1's. Its step sets the acceleration fr
 
 Newton's *Principia* (1687) states them as axioms; in Motte's translation (1729):
 
-- **Law I.** "Every body perseveres in its state of rest, or of uniform motion in a right line, unless it is compelled to change that state by forces impress'd thereon." With no net force the velocity is unchanged, exactly (A2.6). Two forces that cancel are, to the body, no force.
-- **Law II.** "The alteration of motion is ever proportional to the motive force impress'd; and is made in the direction of the right line in which that force is impress'd." In the form MIT 8.01's Lecture 6 writes it, F = ma, a vector relationship (A2.3). One force on fifty times the mass gives a fiftieth of the acceleration; twice the force on one mass, twice the acceleration. **Corollary I**, the parallelogram of forces, is the vector sum (A2.4).
-- **Law III.** "To every Action there is always opposed an equal Reaction: or the mutual actions of two bodies upon each other are always equal, and directed to contrary parts." Skaters pushing apart feel one push, at two ends.
+- Law I. "Every body perseveres in its state of rest, or of uniform motion in a right line, unless it is compelled to change that state by forces impress'd thereon." With no net force the velocity is unchanged, exactly (A2.6). Two forces that cancel are, to the body, no force.
+- Law II. "The alteration of motion is ever proportional to the motive force impress'd; and is made in the direction of the right line in which that force is impress'd." In the form MIT 8.01's Lecture 6 writes it, F = ma, a vector relationship (A2.3). One force on fifty times the mass gives a fiftieth of the acceleration; twice the force on one mass, twice the acceleration. Corollary I, the parallelogram of forces, is the vector sum (A2.4).
+- Law III. "To every Action there is always opposed an equal Reaction: or the mutual actions of two bodies upon each other are always equal, and directed to contrary parts." Skaters pushing apart feel one push, at two ends.
 
 These laws hold in a frame that is not itself accelerating (Lewin, Lecture 6). The scene's frame is taken to be such a frame; no fictitious force exists in Tier 2.
 
@@ -62,13 +68,19 @@ The engine has no interaction between bodies: every force is given from outside,
 
 ## The simulation
 
-**Bodies with a mass** (`simulation/scene.py`). In a scene of two or three axes, `add_body(name, x, v, mass)` adds a body moved by forces: Tier 2's particle, whose acceleration the forces on it give (A2.11). A mass belongs to scenes of vectors, and Tier 0's line refuses it (A2.17). A mass is chosen before a run: `set_mass` is accepted at the start, and a run in progress refuses it (A2.16, A2.1). `set_gravity(g)` sets the scene's one uniform field, chosen before a run when Tier 2 closed and, since Tier 5 made fields the environment's, set or changed at any moment (A5.15); every body with a mass registered to it weighs m g in it, while a body without a mass, Tier 1's, keeps its given acceleration and is not pulled (A2.14).
+### Bodies with a mass (`simulation/scene.py`)
 
-**Named forces and pairs.** `set_force(id, name, f)` sets a named force that acts from that moment until it is changed or ended (None ends it); set at the start it is part of the start, and Reset brings back the forces each body started with (A2.12). `schedule_force(id, t, name, f)` changes or ends it at the first step boundary whose time reaches t (A0.26), so a force scheduled to end at 2 s acts through the step that ends at 2 s and no further. `set_force_pair` and `schedule_force_pair` act on two bodies at once, equal and opposite (A2.15). Each step the scene applies every body's weight and named forces to its particle, for that step alone. Each change of a force begins a new stretch of the calculator's motion, so every step is checked against a = F/m in closed form (A2.13), as before on every axis. `weight(id)`, `forces(id)` and `net_force(id)` read a body's forces now.
+In a scene of two or three axes, `add_body(name, x, v, mass)` adds a body moved by forces: Tier 2's particle, whose acceleration the forces on it give (A2.11). A mass belongs to scenes of vectors, and Tier 0's line refuses it (A2.17). A mass is chosen before a run: `set_mass` is accepted at the start, and a run in progress refuses it (A2.16, A2.1). `set_gravity(g)` sets the scene's one uniform field, chosen before a run when Tier 2 closed and, since Tier 5 made fields the environment's, set or changed at any moment (A5.15); every body with a mass registered to it weighs m g in it, while a body without a mass, Tier 1's, keeps its given acceleration and is not pulled (A2.14).
 
-**The readings** (`simulation/readings.py`). A snapshot carries each body's mass, named forces, weight and net force, and the scene's field. Each body's telemetry gains its mass and the net force of its last step. Scheduled changes of force are listed by name, with None where a force ends.
+### Named forces and pairs
 
-**The presets** (`simulation/presets/tier2.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene and whose every Try is run by a test:
+`set_force(id, name, f)` sets a named force that acts from that moment until it is changed or ended (None ends it); set at the start it is part of the start, and Reset brings back the forces each body started with (A2.12). `schedule_force(id, t, name, f)` changes or ends it at the first step boundary whose time reaches t (A0.26), so a force scheduled to end at 2 s acts through the step that ends at 2 s and no further. `set_force_pair` and `schedule_force_pair` act on two bodies at once, equal and opposite (A2.15). Each step the scene applies every body's weight and named forces to its particle, for that step alone. Each change of a force begins a new stretch of the calculator's motion, so every step is checked against a = F/m in closed form (A2.13), as before on every axis. `weight(id)`, `forces(id)` and `net_force(id)` read a body's forces now.
+
+### The readings (`simulation/readings.py`)
+
+A snapshot carries each body's mass, named forces, weight and net force, and the scene's field. Each body's telemetry gains its mass and the net force of its last step. Scheduled changes of force are listed by name, with None where a force ends.
+
+The presets (`simulation/presets/tier2.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene and whose every Try is run by a test:
 
 1. [One push, a cart and a car](preset:CART_AND_CAR): Tier 1's trigger, answered
 2. [Blocks pushed by 5 N and 10 N](preset:BLOCK_PUSHED): the spec's first scenario
@@ -116,7 +128,7 @@ Between them they use every kind of watch (a position, a velocity, a meeting), o
 | A force reversed: speeding up, then slowing to rest | Law II; A2.12 | `DOCKING` |
 | A thrust that balances a weight: hovering, and a steady climb | Law I; A2.6 | `HOVER` |
 
-**The sandbox** (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views (`tests/test_viz_sandbox.py`), and builds Tier 2's scenes by hand (`tests/test_viz_dynamics.py`):
+The sandbox (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views (`tests/test_viz_sandbox.py`), and builds Tier 2's scenes by hand (`tests/test_viz_dynamics.py`):
 
 - The Objects panel adds a body with a mass, and lists each body with its mass.
 - For a body with a mass, the Inspector takes its mass, refused once a run has begun. It reads out the acceleration the forces give in place of acceleration fields. Its Forces section lists each named force, the weight and the net force with their ranges, sets or ends a named force (as components, or as a length and angles) on the body alone or as a pair with another, now or scheduled for a moment, and lists the scheduled changes of force.
@@ -126,7 +138,7 @@ Between them they use every kind of watch (a position, a velocity, a meeting), o
 
 As at the earlier tiers, it never imports the engine: every number it draws comes from `simulation.readings`, and every edit is one of the Scene's public calls.
 
-**The lessons** (`python3 -m viz.lessons --lesson 2`) set these notes beside a live scene, each preset named above a link that loads it.
+The lessons (`python3 -m viz.lessons --lesson 2`) set these notes beside a live scene, each preset named above a link that loads it.
 
 ## Assumptions
 
@@ -152,7 +164,7 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | **A2.16** | A mass is chosen before a run | A body's mass may be chosen at the start; during a run it never changes (the spec's A2.1, held by the scene). | `simulation.scene.Scene.set_mass` |
 | **A2.17** | A mass needs vectors | Bodies with a mass, their forces and the field are vectors: they live in scenes of two or three axes; Tier 0's line has none. | `simulation.scene.Scene.add_body`, `simulation.scene.Scene.set_gravity` |
 
-The scene's frame is inertial, as Newton's laws require (**A2.10**). Nothing in Tier 2 could break this, since no frame accelerates and no fictitious force is offered, but the particle's step states it in code all the same.
+The scene's frame is inertial, as Newton's laws require (A2.10). Nothing in Tier 2 could break this, since no frame accelerates and no fictitious force is offered, but the particle's step states it in code all the same.
 
 ## Measured and logged
 
@@ -181,7 +193,9 @@ Euler's declared error is the true error under a constant force, as it was under
 
 Cost on this machine: a step of a two-axis Tier 2 particle under one force about 37 µs, of a three-axis one about 51 µs, against 25 µs for Tier 1's two-axis particle. The heaviest preset, the crosswind kick (2888 steps of two three-axis bodies), runs to its stop in about 0.8 s of CPU.
 
-**A defect, found here and fixed in Tier 0.** A drone hovering, its rotors' thrust balancing its weight, could not be stepped at first. Neither 9.8 nor 19.6 has an exact binary64 value, so a 2 kg body's weight in (0, −9.8) m/s², plus a thrust of (0, 19.6) N, sums to (0, 0) ± 3.6·10⁻¹⁵ N: zero, with a range on both sides of zero. Euler's truncation bound ½·|a|·dt² then had a range reaching below zero, and `Quantity.widened_by` refused it with `ValueError: an error bound cannot be negative`; Tier 0's `Particle1D` failed alike. The fix, a logged re-opening of Tier 0 (`tier0.md`, Re-openings, item 3), lets `widened_by` refuse only a bound surely below zero and widen by the bound's upper end. `HOVER` now hovers at 10 m to within 10⁻¹⁵ m, climbs, and climbs on at 5 m/s, its 2.5 m/s event validated at 3 s. While it hovers the calculator declines to say when that velocity is reached, since the acceleration may be zero within its range (A0.11), and logs that it cannot answer.
+### A defect, found here and fixed in Tier 0
+
+A drone hovering, its rotors' thrust balancing its weight, could not be stepped at first. Neither 9.8 nor 19.6 has an exact binary64 value, so a 2 kg body's weight in (0, −9.8) m/s², plus a thrust of (0, 19.6) N, sums to (0, 0) ± 3.6·10⁻¹⁵ N: zero, with a range on both sides of zero. Euler's truncation bound ½·|a|·dt² then had a range reaching below zero, and `Quantity.widened_by` refused it with `ValueError: an error bound cannot be negative`; Tier 0's `Particle1D` failed alike. The fix, a logged re-opening of Tier 0 (`tier0.md`, Re-openings, item 3), lets `widened_by` refuse only a bound surely below zero and widen by the bound's upper end. `HOVER` now hovers at 10 m to within 10⁻¹⁵ m, climbs, and climbs on at 5 m/s, its 2.5 m/s event validated at 3 s. While it hovers the calculator declines to say when that velocity is reached, since the acceleration may be zero within its range (A0.11), and logs that it cannot answer.
 
 ## Deliberately left out
 
@@ -198,13 +212,13 @@ Cost on this machine: a step of a two-axis Tier 2 particle under one force about
 
 ## Departures from the spec
 
-1. **Mass in Tier 0's `Dimension`.** The spec says no units library before Tier 9; the user's standing rule puts a units algebra in from Tier 0. Tier 1's trigger needs kilograms, so Tier 0's dimension gains a mass exponent, as a logged re-opening (`tier0.md`, *Re-openings*, item 2). The kilogram and the newton are named in Tier 2's package, so Tier 0's code carries only the exponent.
-2. **Tier 2's own `Particle`.** The spec adds `mass` to `Particle`. Tier 1 is closed, so its `Particle` does not change: Tier 2's is a subclass that adds the mass and the force accumulator and reuses Tier 1's step bit for bit.
-3. **Forces in two or three axes.** The spec's `apply_force(f: Vector2)` takes a force of the body's own number of axes, two or three, by Assumption A1.2.
-4. **One field per scene.** The spec's "known, externally-specified force field" is, in the scene, at most one uniform field (A2.14), chosen before a run when Tier 2 closed and changed at any moment since Tier 5 (A5.15). Other constant forces, a wind or a thrust, are named forces on single bodies.
-5. **The third law lives in the scene.** The engine has no interaction (A2.9), so it cannot produce a reaction. The scene encodes the third law as pairs set, scheduled and ended together (A2.15).
-6. **Named forces last.** The engine's forces act for one step (A2.5), as the spec says. The scene's named forces last until changed (A2.12): the scene applies them again every step, A2.5's "applied again each step", done for the author.
-7. **Presets, readings and the sandbox at Tier 2**, as at Tiers 0 and 1: by the user's instruction, every scenario the tier covers is simulatable.
+1. Mass in Tier 0's `Dimension`. The spec says no units library before Tier 9; the user's standing rule puts a units algebra in from Tier 0. Tier 1's trigger needs kilograms, so Tier 0's dimension gains a mass exponent, as a logged re-opening (`tier0.md`, *Re-openings*, item 2). The kilogram and the newton are named in Tier 2's package, so Tier 0's code carries only the exponent.
+2. Tier 2's own `Particle`. The spec adds `mass` to `Particle`. Tier 1 is closed, so its `Particle` does not change: Tier 2's is a subclass that adds the mass and the force accumulator and reuses Tier 1's step bit for bit.
+3. Forces in two or three axes. The spec's `apply_force(f: Vector2)` takes a force of the body's own number of axes, two or three, by Assumption A1.2.
+4. One field per scene. The spec's "known, externally-specified force field" is, in the scene, at most one uniform field (A2.14), chosen before a run when Tier 2 closed and changed at any moment since Tier 5 (A5.15). Other constant forces, a wind or a thrust, are named forces on single bodies.
+5. The third law lives in the scene. The engine has no interaction (A2.9), so it cannot produce a reaction. The scene encodes the third law as pairs set, scheduled and ended together (A2.15).
+6. Named forces last. The engine's forces act for one step (A2.5), as the spec says. The scene's named forces last until changed (A2.12): the scene applies them again every step, A2.5's "applied again each step", done for the author.
+7. Presets, readings and the sandbox at Tier 2, as at Tiers 0 and 1: by the user's instruction, every scenario the tier covers is simulatable.
 
 ## The trigger to leave
 

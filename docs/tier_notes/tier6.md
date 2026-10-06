@@ -6,11 +6,17 @@ The mathematics is the cross product of two flat vectors, entered into Tier 1's 
 
 ## Scope
 
-**In.** Angular position, velocity and acceleration. A shape for a body, and its moment of inertia about its centre: a disc ½ m r², a box m (w² + h²)/12, a thin rod m L²/12, a dumbbell m L²/4; about a parallel axis, I + m d². Torque, τ = r × F. Angular acceleration α = τ / I. Angular momentum I ω, kept with no torque, and about a point the orbital part (x − P) × m v beside it. Rotational kinetic energy ½ I ω². A pull from far away acting on each lump of a body, so that a pull that differs across it turns it.
+### In
 
-**Forbidden at this tier** (spec, Tier 6). Rotation in three axes: a body's orientation is one angle, in a plane. A collision that spins a body: that needs the point where two shapes touch, Tier 7's.
+Angular position, velocity and acceleration. A shape for a body, and its moment of inertia about its centre: a disc ½ m r², a box m (w² + h²)/12, a thin rod m L²/12, a dumbbell m L²/4; about a parallel axis, I + m d². Torque, τ = r × F. Angular acceleration α = τ / I. Angular momentum I ω, kept with no torque, and about a point the orbital part (x − P) × m v beside it. Rotational kinetic energy ½ I ω². A pull from far away acting on each lump of a body, so that a pull that differs across it turns it.
 
-**Trigger to leave.** A spinning box dropped onto a spinning box: where a corner strikes a face decides how the blow turns each, and nothing finds where two shapes touch (`tests/test_tier6_spinning_boxes.py`, see *The trigger to leave*).
+### Forbidden at this tier (spec, Tier 6)
+
+Rotation in three axes: a body's orientation is one angle, in a plane. A collision that spins a body: that needs the point where two shapes touch, Tier 7's.
+
+### Trigger to leave
+
+A spinning box dropped onto a spinning box: where a corner strikes a face decides how the blow turns each, and nothing finds where two shapes touch (`tests/test_tier6_spinning_boxes.py`, see *The trigger to leave*).
 
 ## The mathematics
 
@@ -51,29 +57,47 @@ A pull from far away acts on each lump of a body where the lump is (A6.6). A dis
 
 ## The physics
 
-**Rotation's first law.** A body turning with no torque keeps turning at the same rate, as a body moving with no force keeps moving: its angular momentum I ω is kept ([A wheel keeps its spin](preset:SPINNING_WHEEL)).
+### Rotation's first law
 
-**Torque is the cause of a change of spin.** α = τ / I. A motor's torque spins a wheel up ([A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL)); a brake's slows a flywheel to rest in the time I ω / τ, its angular momentum over the torque ([A braked flywheel](preset:BRAKED_FLYWHEEL)).
+A body turning with no torque keeps turning at the same rate, as a body moving with no force keeps moving: its angular momentum I ω is kept ([A wheel keeps its spin](preset:SPINNING_WHEEL)).
 
-**The moment of inertia is the rotational mass, and depends on the shape.** One torque on three bodies of one mass turns them at three rates, and gives each the same angular momentum ([One torque, three shapes](preset:ONE_TORQUE_THREE_SHAPES)).
+### Torque is the cause of a change of spin
 
-**A rigid body's motion splits in two.** Its centre of mass moves under the net force; it turns about that centre under the net torque about it. A uniform field gives a force at the centre and no torque about it, so a thrown baton spins steadily while its centre runs a parabola ([A spinning baton thrown up](preset:SPINNING_BATON)).
+α = τ / I. A motor's torque spins a wheel up ([A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL)); a brake's slows a flywheel to rest in the time I ω / τ, its angular momentum over the torque ([A braked flywheel](preset:BRAKED_FLYWHEEL)).
 
-**A pull that varies across a body turns it.** Tier 5's asteroid, a dumbbell lying at 45° to the line to a planet, is turned toward that line; a disc of the same mass is not (`tests/test_tier6_rotation.py`). The Moon keeps one face to the Earth by this torque.
+### The moment of inertia is the rotational mass, and depends on the shape
+
+One torque on three bodies of one mass turns them at three rates, and gives each the same angular momentum ([One torque, three shapes](preset:ONE_TORQUE_THREE_SHAPES)).
+
+### A rigid body's motion splits in two
+
+Its centre of mass moves under the net force; it turns about that centre under the net torque about it. A uniform field gives a force at the centre and no torque about it, so a thrown baton spins steadily while its centre runs a parabola ([A spinning baton thrown up](preset:SPINNING_BATON)).
+
+### A pull that varies across a body turns it
+
+Tier 5's asteroid, a dumbbell lying at 45° to the line to a planet, is turned toward that line; a disc of the same mass is not (`tests/test_tier6_rotation.py`). The Moon keeps one face to the Earth by this torque.
 
 ## The simulation
 
-**Rigid bodies.** A scene of two axes may hold rigid bodies (A6.9): `add_rigid_body(name, x, v, mass, shape, orientation=, omega=)`, in the sandbox the Objects panel's **Shape**, a point, a disc, a box, a rod or a dumbbell, with its sizes. A new mass keeps the shape; the moment of inertia follows it. A reset brings back the start angle, spin and torques.
+### Rigid bodies
 
-**Torques by name** (A6.10): `set_torque(id, name, torque)`, in N m, counterclockwise positive, from now until changed; None ends it. In the sandbox, the Inspector's **Turning** section sets or ends a named torque and types the angle and the spin.
+A scene of two axes may hold rigid bodies (A6.9): `add_rigid_body(name, x, v, mass, shape, orientation=, omega=)`, in the sandbox the Objects panel's Shape, a point, a disc, a box, a rod or a dumbbell, with its sizes. A new mass keeps the shape; the moment of inertia follows it. A reset brings back the start angle, spin and torques.
 
-**The turning is checked every step** (A6.11). Each rigid body's angle and spin have a calculator of their own, `Spin`, in closed form under the torques in force, begun again at every change of torque and every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails. Under the World, a rigid body turns by the scene's integrator.
+### Torques by name (A6.10)
 
-**The turning is read** (A6.12): `turning_of(id)` and the snapshot's `turning`, the shape, the angle, the spin, the angular acceleration, the moment of inertia, the torques, the angular momentum and the rotational energy, beside the calculator's angle and spin. The system's kinetic energy counts each rigid body's ½ I ω².
+`set_torque(id, name, torque)`, in N m, counterclockwise positive, from now until changed; None ends it. In the sandbox, the Inspector's Turning section sets or ends a named torque and types the angle and the spin.
 
-**The sandbox** draws each rigid body at its true size, turned to its angle: a disc with a line from its centre along its own x, so its turning shows; a box; a rod; a dumbbell's two lumps and the rod between them. The Inspector reads out the turning, the torques in N m and the spin in rad/s, and the window's title names Tier 6 for a scene with a rigid body.
+### The turning is checked every step (A6.11)
 
-**The presets** (`simulation/presets/tier6.py`):
+Each rigid body's angle and spin have a calculator of their own, `Spin`, in closed form under the torques in force, begun again at every change of torque and every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails. Under the World, a rigid body turns by the scene's integrator.
+
+### The turning is read (A6.12)
+
+`turning_of(id)` and the snapshot's `turning`, the shape, the angle, the spin, the angular acceleration, the moment of inertia, the torques, the angular momentum and the rotational energy, beside the calculator's angle and spin. The system's kinetic energy counts each rigid body's ½ I ω².
+
+The sandbox draws each rigid body at its true size, turned to its angle: a disc with a line from its centre along its own x, so its turning shows; a box; a rod; a dumbbell's two lumps and the rod between them. The Inspector reads out the turning, the torques in N m and the spin in rad/s, and the window's title names Tier 6 for a scene with a rigid body.
+
+### The presets (`simulation/presets/tier6.py`)
 
 1. [A wheel keeps its spin](preset:SPINNING_WHEEL)
 2. [A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL): the spin changed by τ t / I
@@ -134,9 +158,9 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 ## Departures from the spec
 
-1. **A dumbbell besides the circle and the box.** The spec names `Circle(radius)` and `Box(width, height)`. Tier 5's trigger is an asteroid of two lumps, so a dumbbell is the shape that answers it; a circle here is a disc, its mass spread over it.
-2. **The pivoted rod at release only.** The spec's acceptance scenario checks α at release against τ = I α about the rod's end. Tier 6 computes that instant with the parallel-axis theorem; holding the end in place through the swing is a constraint, Tier 8's.
-3. **Shapes replace no placeholder yet.** The spec suggests replacing Tier 4's radius check with shape-aware geometry here, to prepare Tier 7. Contact between shapes is Tier 7's, and nothing in Tier 6 needs it; the radius stays Tier 4's.
+1. A dumbbell besides the circle and the box. The spec names `Circle(radius)` and `Box(width, height)`. Tier 5's trigger is an asteroid of two lumps, so a dumbbell is the shape that answers it; a circle here is a disc, its mass spread over it.
+2. The pivoted rod at release only. The spec's acceptance scenario checks α at release against τ = I α about the rod's end. Tier 6 computes that instant with the parallel-axis theorem; holding the end in place through the swing is a constraint, Tier 8's.
+3. Shapes replace no placeholder yet. The spec suggests replacing Tier 4's radius check with shape-aware geometry here, to prepare Tier 7. Contact between shapes is Tier 7's, and nothing in Tier 6 needs it; the radius stays Tier 4's.
 
 ## The trigger to leave
 
