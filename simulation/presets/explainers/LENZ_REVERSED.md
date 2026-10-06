@@ -38,7 +38,7 @@ scene.add_ring(
     axis=Vector3(zero, zero, decimal("1", METRE)),
 )
 moment = decimal("1", AMPERE_METRE_SQUARED)
-scene.add_magnet("Magnet", Vector3(0.0 * moment, 0.0 * moment, moment), magnet.id)
+scene.carry_magnet("Magnet", Vector3(0.0 * moment, 0.0 * moment, moment), magnet.id)
 scene.set_lenz_sign(-1)
 scene.stop_at_time(decimal("0.002", SECOND))
 ```

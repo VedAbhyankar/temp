@@ -28,7 +28,7 @@ magnet = scene.add_body(
     Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
     decimal("0.006", KILOGRAM),
 )
-scene.add_magnet("Magnet", decimal("0.832", AMPERE_METRE_SQUARED), magnet.id)
+scene.carry_magnet("Magnet", decimal("0.832", AMPERE_METRE_SQUARED), magnet.id)
 scene.add_copper_tube(
     "Pipe",
     "Magnet",

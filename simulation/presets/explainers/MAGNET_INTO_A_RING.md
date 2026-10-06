@@ -25,7 +25,7 @@ magnet = scene.add_object(
     0.0 * METRE_PER_SECOND_SQUARED,
 )
 scene.add_ring("Ring", decimal("0", METRE), decimal("0.05", METRE), decimal("0.001", METRE))
-scene.add_magnet("Magnet", decimal("1", AMPERE_METRE_SQUARED), magnet.id)
+scene.carry_magnet("Magnet", decimal("1", AMPERE_METRE_SQUARED), magnet.id)
 scene.stop_at_time(decimal("0.175", SECOND))
 ```
 

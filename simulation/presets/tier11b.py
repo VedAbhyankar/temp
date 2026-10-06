@@ -31,7 +31,7 @@ def magnet_into_a_ring(scene):
         0.0 * METRE_PER_SECOND_SQUARED,
     )
     scene.add_ring("Ring", decimal("0", METRE), decimal("0.05", METRE), decimal("0.001", METRE))
-    scene.add_magnet("Magnet", decimal("1", AMPERE_METRE_SQUARED), magnet.id)
+    scene.carry_magnet("Magnet", decimal("1", AMPERE_METRE_SQUARED), magnet.id)
     scene.stop_at_time(decimal("0.175", SECOND))
 
 
@@ -53,7 +53,7 @@ def lenz_reversed(scene):
         axis=Vector3(zero, zero, decimal("1", METRE)),
     )
     moment = decimal("1", AMPERE_METRE_SQUARED)
-    scene.add_magnet("Magnet", Vector3(0.0 * moment, 0.0 * moment, moment), magnet.id)
+    scene.carry_magnet("Magnet", Vector3(0.0 * moment, 0.0 * moment, moment), magnet.id)
     scene.set_lenz_sign(-1)
     scene.stop_at_time(decimal("0.002", SECOND))
 
@@ -78,7 +78,7 @@ def magnet_down_a_copper_pipe(scene):
         Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
         decimal("0.006", KILOGRAM),
     )
-    scene.add_magnet("Magnet", decimal("0.832", AMPERE_METRE_SQUARED), magnet.id)
+    scene.carry_magnet("Magnet", decimal("0.832", AMPERE_METRE_SQUARED), magnet.id)
     scene.add_copper_tube(
         "Pipe",
         "Magnet",
