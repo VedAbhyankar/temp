@@ -56,6 +56,7 @@ from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRO
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
 from simulation import data
+from simulation import rigidity as limits
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -1361,4 +1362,33 @@ def evidence(scene, preset):
                 "statistical": True,
             }
         )
+    return rows
+
+
+def rigidity(scene):
+    """A9.20, A9.14: each body with a shape, by id: its material ("rigid by assumption" where
+    it has none), and with a material its bar speed, longest chord, crossing time tau, tau
+    over the step, and the band of its last contact's blow, Delta v tau (None before one)."""
+    last = {}
+    for contact in scene.contacts():
+        last.update(contact.crossings)
+    rows = {}
+    for obj in scene.objects():
+        if obj.shape is None or obj.static:
+            continue
+        material = scene.material(obj.id)
+        if material is None:
+            rows[obj.id] = {"material": None, "flag": limits.RIGID}
+            continue
+        tau = limits.crossing(obj, material)
+        blow = last.get(obj.id)
+        rows[obj.id] = {
+            "material": material,
+            "flag": None,
+            "bar_speed": figure(limits.bar_speed(material)),
+            "length": figure(limits.longest(obj.shape)),
+            "crossing": figure(tau),
+            "per_step": figure(tau / scene.step_size),
+            "band": None if not isinstance(blow, dict) else figure(blow["band"]),
+        }
     return rows
