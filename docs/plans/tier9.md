@@ -610,3 +610,175 @@ The Tier 6 re-opening adds A6.13, "A rigid body passes a push across itself at o
 infinite", enforced where `RigidBody` moves the whole body in a step, relaxed where a scene builds a body as a chain
 (Tier 9), bounded by A9.14.
 
+## The Scene, the sandbox's controls and views
+
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
+so; the rest work at any moment.
+
+| Scene call | Sandbox control | Assumption |
+|---|---|---|
+| `add_spring(name, first_id, second_id=None, stiffness, rest_length=None, anchor_first=None, anchor_second=None, cubic=0, breaking_stretch=None)`; with no second body the spring is tied to a fixed point at `anchor_second` | Spring tool: click a body, then another body or empty space; the anchors where clicked, draggable; stiffness, rest length, cubic term and breaking stretch in the Springs panel | A9.1, A9.17 |
+| `add_dashpot(name, first_id, second_id=None, damping, source=None)`, `set_drag(object_id, damping)`; a damping below zero needs a `source` ("wind", "walkers") | Springs panel, Dashpots group; Inspector, Drag | A9.3 |
+| `set_driving_force(object_id, name, amplitude, angular_frequency, phase=0, direction=None)` | Inspector, Forces: a "Driving" kind beside the constant ones | A9.4 |
+| `set_contact_spring(first_id, second_id, stiffness, law="hooke")`, law "hooke" or "hertz"; `set_contact_model(kind)` for the whole scene, "impulse" (Tier 7's) or "spring" | Environment, Contacts: "Impulse (rigid)" or "Spring", with Hooke's or Hertz's law and a stiffness | A9.12 |
+| `add_chain(name, count, start, end, mass, stiffness, ends, rest_length=None, solid_length=None)` | Objects panel: "Add a chain", with its count, length, masses, stiffness and ends | A9.13, A9.16 |
+| `add_bar(name, length, mass, material, count, start, direction)`: a chain whose continuum speed is the material's bar speed | Objects panel: "Add a bar", with a material menu read from the dataset | A9.20, A9.21 |
+| `add_slinky(name, mass, stiffness, count, top)`: a chain of zero rest length and zero solid length, hung in balance from a spring to `top` | Objects panel: "Add a slinky" | A9.13 |
+| `add_string(name, length, cells, wave_speed, ends, courant=1)`, `pluck(name, at, width, height)`, `set_string_ends(name, left, right)` | Objects panel: "Add a string"; Pluck tool: drag the string into a shape; its ends in its group | A9.8 to A9.11 |
+| `set_material(object_id, material)`, `materials()` | Inspector, Material: "rigid" (the default) or a material from the dataset, its bar speed and source shown | A9.20, A6.13 |
+| `remove_spring(name)`, `springs()`, `spring(name)` | Springs panel: each spring's stretch, force and energy; a remove button (which releases a slinky) | A9.17 |
+| `resonance_curve(object_id, frequencies)` (copies run as `compare_step_sizes` runs them) | Graphs: a Resonance tab | A9.4 |
+| `watch_arrival(object_id, distance)`; `watch_stretch(spring_name, value)` | Watches menu | A9.22 |
+| `modes(chain_name)`: each normal mode's frequency and energy | Mode bars | A9.16 |
+| the integrator (`set_integrator`, Tier 5) with its stable limit shown | Run strip: "largest stable step" beside dt, from ω_max by Gershgorin; a refused dt names A9.7 | A9.7 |
+
+**Readings.** `readings.springs(scene)`: each spring's stretch, force, energy, and whether its parameters are measured
+or chosen (A9.21). `readings.modes(scene, chain)`: each mode's frequency and energy. `readings.strings(scene)`: each
+string's energy and largest slope (A9.11, A9.19). `readings.rigidity(scene)`: each body's material, bar speed, crossing
+time τ, τ/dt, the declared band, and the flag "rigid by assumption" for a body with no material (A9.20).
+`readings.linear_bound(scene)`: the proven global error so far, body by body (A9.6). `readings.energy_ledger(scene)`
+gains spring energy, a dashpot's heat and a drive's work. `readings.symmetries(scene)` gains rows: a drive breaks time
+translation, a spring to a fixed point breaks translation, an anisotropic spring breaks rotation, drag breaks Galilean
+boosts and time reversal.
+
+**Views.**
+
+- Springs drawn as coils whose turns spread with the stretch; a dashpot as a piston; a contact spring as a short coil
+  between touching balls, drawn while compressed.
+- A chain coloured by each mass's displacement; a string as a curve with its nodes.
+- The space-time view: the place along a chain, bar or string against time, the displacement as a diverging wash, with
+  the lines s = s₀ ± v t drawn from a push. The front of a wave runs along them: the sound's cone, which 13b's light
+  cone repeats.
+- Mode bars: the energy in each normal mode.
+- The phase plane, x against v: a harmonic motion an ellipse, a damped one a spiral inward, a self-excited one a spiral
+  outward. Tier 10 builds on it.
+- The resonance curve and the phase lag against Ω.
+- The rigid limit's band: a body with a material is drawn with a faint band of its declared deviation, and its τ is
+  shown beside dt in the Inspector.
+- The energy graph with the springs' energy beside the kinetic, and the dashpots' heat.
+
+Dark text on white, as every view.
+
+## Presets
+
+Each preset is built by the Scene's public calls alone, in the Earth's real pull where gravity matters
+(`set_planet("earth")`, g = 9.82022 m/s² at the ground). Every number below is computed from the formulas in this plan;
+a "plain-float run" is a script written for this plan; each explainer quotes the engine's own run.
+
+### The spec's acceptance scenarios
+
+| Key | Scene | What it shows, with the numbers to check |
+|---|---|---|
+| SPRING_AND_MASS | 1 kg hung from a 100 N/m spring in the Earth's pull, pulled 0.1 m below its rest point (0.0982022 m below the spring's unstretched end) and released | x(t) = −0.1 cos 10t m about the rest point, period 0.62832 s (the pull's gradient lengthens it by 1.5 × 10⁻⁸ of itself, inside the ranges); validated every step against the calculator under symplectic Euler (the spec's) and Verlet, within the proven bound (A9.6) |
+| DAMPED_THREE_WAYS | three copies with b = 4, 20 and 50 kg/s | under-damped (γ = 2 s⁻¹, ω_d = 9.79796 rad/s, Q = 2.5, inside e^(−2t)); critical (the quickest return with no overshoot); over-damped (roots −2.0871 s⁻¹ and −47.913 s⁻¹); the dashpot's heat in the ledger equals the energy lost |
+| RESONANCE | 1 N at Ω = 10 rad/s on the undamped spring, beside Ω = 8 rad/s | the first grows by 0.05 m a second; the second beats within 2F₀/(m\|ω₀² − Ω²\|) = 0.0556 m, its beat period π s |
+| CHAIN_WAVE_SPEED | chains of 10, 25, 50 and 100 masses over 5 m, k a = 25 N and m/a = 1 kg/m, plucked at one end | a pulse's speed, from arrival watches at two masses, approaches 5 m/s as the masses multiply, each within (qa)²/8 of the long-wave speed for the pulse's dominant wavenumber |
+
+### Against the register: the historical scenes
+
+| Key | One line, with its numbers |
+|---|---|
+| GALILEO_AT_EIGHTY_DEGREES | Two 1 m pendulums (Tier 8's revolute joints) released together at 80° and 2°: periods 2.28070 s and 2.00518 s; the wide one is a whole swing behind after 7.28 swings. With drag (chosen) the wide swing shrinks and the lag gathers more slowly, read from runs. The harmonic calculator is flagged outside its domain at 80°; Galileo's claim (D9.2) and Palmieri's replication (D9.4) in the explainer. |
+| HUYGENS_CLOCKS | Two 0.25 m pendulums of 0.1 kg hang from a 1 kg cart free to roll, held to a wall by a 0.5 kg/s dashpot (all chosen); one released at 5°, the other at rest. The symmetric part dies at a rate read from runs, and the opposite step remains; without the dashpot the swing passes back and forth for ever. Huygens's letters (D9.5) and the Georgia Tech replica (D9.6) beside it. |
+| KATERS_PENDULUM | A bar with two knife edges (revolute joints, one used at a time) and a sliding mass (chosen sizes). The user slides the mass until the two periods agree (a watch on their difference); then g = 4π² ℓ/T², ℓ the knife edges' distance, whatever the bar's inertia: the engine's Earth returns 9.82022 m/s² within the run's ranges. Kater's London figure beside it (D9.7): 9.81175 m/s² if his inch is 25.4 mm, and the engine's Earth "disagrees", naming the Earth's turning and its shape. |
+| TACOMA_TWIST | A deck section pinned at its middle (a revolute joint), held by two edge springs set so that its twist is 0.2 Hz (D9.9). Run A: a torque at 1 Hz, the vortices' frequency (D9.12); the twist settles at 1/24 of the torque's static twist. Run B: a wind torque in step with the twist's rate (a dashpot below zero, source "wind", chosen); the twist grows as e^(σt) at 0.2 Hz. Run C: damping added; the twist dies. The measured 0.2 Hz beside each. |
+| MILLENNIUM_BRIDGE_CROWD | A span's sideways mode at 0.77 Hz (the south span, D9.13), its modal mass and damping ratio chosen; N walkers, each a dashpot of −c_w (source "walkers", chosen). Below N_c the sway dies, above it grows; N_c read from the run and from 2ζωM/c_w. A second run adds a dashpot for the dampers fitted in 2001–02, raising N_c. |
+| PENDULUM_WAVE | Berg's design (D9.21): fifteen pendulums of 0.34429 m down to 0.21195 m swinging 51 to 65 times in 60 s: travelling waves, standing patterns, apparent disorder, and at 60 s every bob in a line again. A second run at 15° with the small-angle lengths fails to realign (the longest loses 0.258 s, a fifth of its period, in 60 s); a third with lengths from Tier 8's exact period realigns. |
+| WINE_GLASS_BREAKS | A spring with a breaking stretch of 5 cm, driven at resonance by 1 N: the envelope reaches 5 cm at t = 2 m ω₀ x/F₀ = 1.0 s, and the stretch itself first reaches it at 1.06455 s, where the watch fires and the spring is removed. Lewin's glass (D9.24) in the explainer. |
+
+### A push takes time
+
+| Key | One line, with its numbers |
+|---|---|
+| FALLING_SLINKY | A slinky of 0.25 kg and 1 N/m (chosen) as 40 masses, hung in balance (1.2275 m long), released at its top: the bottom's arrival watch fires at the collapse time (0.2887 s in the continuum, 0.2925 s for 40 masses in a plain-float run), while the centre of mass falls at g throughout. Beside it, Tier 8's chain of rigid links (the second trigger), whose bottom falls at once, 0.409 m by 0.2887 s. Cross and Wheatland's 0.3 s (D9.18) in the explainer. |
+| STEEL_ROD_PUSHED | A 1 m, 1 kg bar of mild steel (5200 m/s, D9.15) as 50 masses, pushed at one end by 1000 N, stepped at c dt/a = 0.2: the space-time view shows the front crossing at 5200 m/s; the far end's arrival watch fires near τ = 192.31 µs; afterwards every mass stays within 24.65 µm of the rigid motion (A9.14), 19.10 µm at most in the plain-float run. |
+| RIGID_LIMIT | The same push on three 1 kg, 1 m bars, of mild steel (5200 m/s), rolled aluminium (5000 m/s) and a soft material (50 m/s, chosen), beside a rigid body: the declared bands are 24.65 µm, 26.67 µm and 0.2667 m; the soft bar is no rigid body. At dt = 1 ms, Tier 7's 0.4 m steel box crosses in 0.077 of a step. |
+| SPRINGY_NEWTONS_CRADLE | Three and five steel balls touching, on contact springs. Hooke's law: three leave at (−0.130, 0.150, 0.980) v₀ and five at (−0.132, −0.075, −0.031, 0.296, 0.942) v₀. Hertz's: (−0.071, 0.076, 0.995) v₀ and (−0.071, −0.030, −0.014, 0.127, 0.989) v₀ (plain-float runs). Two balls exchange exactly under either law. Tier 8's rigid cradle beside it, and Hutzler et al.'s break-up (D9.20). |
+| NEWTONS_SOUND_IN_AIR | A column of air at 0 °C as a chain whose stiffness is the air's bulk modulus, isothermal (p, Newton's) or adiabatic (γ p, Laplace's): pulses cross 100 m in 0.35712 s and 0.30182 s. Wong's 331.29 m/s (D9.16) beside them: Newton's disagrees by 1340 σ, Laplace's agrees at 0.78 σ. γ = 7/5 is given; Tier 12 earns it. |
+| MASSIVE_SPRING | The trigger's block on a spring of 0.1 kg built as a chain of 20 masses: the period read from the run, beside the massless 0.628319 s, Rayleigh's 0.638705 s and the exact 0.638772 s; the measured third (D9.23) once traced. |
+| THE_EXACT_STEP | A chain of 50 masses stepped by Verlet at dt = a/v, beside a string of 50 cells at r = 1, both plucked alike: their nodes agree bit for bit. At dt = 0.9 a/v the chain's pulse sheds a ringing tail; at 1.01 a/v the step is refused (A9.7). |
+
+### Inventive scenes
+
+| Key | One line, with its numbers |
+|---|---|
+| PULSE_REFLECTS | A chain of 100 masses fixed at the left and free at the right: a pulse comes back upright from the free end and inverted from the fixed one, the images of the lesson made visible. |
+| TWO_ROPES | A light chain joined to one four times as heavy (Z₂ = 2Z₁): a third of the pulse comes back inverted, two thirds go on, and 8/9 of the energy passes; reversed, the pulse comes back upright. The algebra 11d reuses for glass. |
+| CHAIN_HIGHEST_NOTE | The first mass of a 50-mass chain driven at 0.9 and at 1.1 times 2√(k/m): below, a wave travels at 0.436 of the long-wave speed (cos(qa/2) with sin(qa/2) = 0.9); above, the motion alternates and dies, each mass moving 0.412 times as far as the one before. A crystal's highest note. |
+| ELASTIC_PENDULUM_SWAP | A 1 kg bob on a spring of 39.2809 N/m and rest length 0.75 m (1.00 m hanging), so the spring's frequency is twice the swing's: it starts bouncing and turns to swinging, then back, energy passing between two motions with no outside help. |
+| COUPLED_PENDULUM_BEATS | Two 1 m pendulums of 1 kg joined by a 0.5 N/m spring: one starts alone; its whole swing has passed to the other at 20.18 s and is back at 40.36 s. |
+| PLUCKED_AT_A_FIFTH | A string plucked at a fifth of its length: the mode bars show the 5th, 10th and 15th harmonics silent, since sin(nπ/5) = 0 for them (Young's rule; his passage in Phil. Trans. 90 (1800) to read). |
+| ANHARMONIC_CLOCK | A "what if": Hooke's law made cubic, F = −c x³. Two clocks wound to 1 cm and 2 cm: the second runs twice as fast. A second run, F = −k x − c x³ (100 N/m, 10⁴ N/m³), shows the harmonic calculator passing at 1 mm and failing at 10 cm. |
+| DISPERSION_RACE | The same sharp pulse on a 20-mass chain stepped finely and on a string at r = 1: on the string it keeps its shape exactly; on the chain it spreads into a ringing tail, the short waves lagging. |
+| ANISOTROPIC_SPRING | A mass on springs of 100 N/m along x and 64 N/m along y draws a Lissajous figure of 5 to 4 that closes every π s; the Laws table shows angular momentum changing, the broken symmetry named. |
+| RIGID_ROD_FROM_A_SPRING | A spring pendulum beside Tier 8's joint pendulum: at 10⁴ N/m they agree within the static stretch, 0.982 mm; at 100 N/m they part. |
+| SOFT_FLOOR | A 1 kg ball on a floor of 1000 N/m stays in contact 0.0993 s, and Tier 7's impulse misses its bounce by that much; at 10⁷ N/m the contact lasts 0.993 ms and the impulse agrees within the run's ranges. |
+
+## The lesson: a chapter of the book
+
+The owner asked for the lessons as a rigorous, richly illustrated, interactive book, from undergraduate to graduate.
+Tier 9's chapter, "Springs, swings and the speed of a push", lives in `docs/tier_notes/tier9.md` (the story and the
+laws, in STYLE.md's shape) and in its guide page (the hardest parts, with figures and applets). Every diagram is drawn
+by the guide's build script from the engine's own numbers (`tools/build_guide.py`); every applet is a local HTML page
+whose physics is the guide's JavaScript port of the engine's, checked against the engine by the port's test, and whose
+numbers are read from runs. Each section below names its question, its diagrams and its applet.
+
+| Section | The question, and why it must be so | Diagrams | Applet |
+|---|---|---|---|
+| 9.1 The bounce a joint cannot give | Tier 8's block hangs still. Where does a bounce come from, and why does every bounce look alike? | the block on a joint and on a spring, the spring's x(t) beside the joint's flat line, from the trigger's run | |
+| 9.2 Every minimum is a parabola | Taylor's theorem with its remainder; Hooke's anagram (D9.22); the planet's pull as a spring | the pendulum's U(θ) with its parabola and the band ½ max\|U‴\| δ² | drag the amplitude; the parabola's error and the calculator's verdict |
+| 9.3 Why the period does not care, and when it does | scaling; Galileo's two claims (D9.1, D9.2) and their failure at 80°; Huygens's cycloid as Tier 10's | T/T₀ against amplitude from the AGM, with 2°, 10°, 30° and 80° marked | two pendulums at amplitudes the reader sets, with a swing counter |
+| 9.4 The phase plane | energy as an ellipse; the action 2πE/ω; why Euler spirals out | the ellipse under each integrator, from runs | drag the starting state, choose the integrator, watch the area |
+| 9.5 Damping in three regimes | the characteristic roots of a quadratic; Q; where linear damping holds | the roots' path as b grows from 0 to 50 kg/s: round the circle \|λ\| = ω₀, meeting on the real axis at b = 20 kg/s; the three x(t) | a slider for b |
+| 9.6 Resonance | energy fed in step with the velocity; the linear growth; beats | amplitude and phase lag against Ω for Q = 2.5, 10 and 50; the growth at resonance; beats at 8 rad/s | a slider for Ω, with the steady response and the power absorbed; Lewin's glass (D9.24) |
+| 9.7 Resonance's counterfeit | a damping below zero; Tacoma (D9.9 to D9.12) and the Millennium Bridge (D9.13, D9.14) | the forced response at 1 Hz (1/24) beside the self-excited growth at 0.2 Hz, the measured 0.2 Hz marked; the threshold N_c | sliders for the wind and the crowd, crossing zero damping |
+| 9.8 Two pendulums and a spring | symmetry picks the modes; beats; Huygens's cart (D9.5, D9.6) | the two mode shapes; the swing passing across; the cart still in the opposite step | a coupling slider with each mode's energy; a cart-damping slider |
+| 9.9 From beads to a string | Newton's second law for a chain; Lagrange's limit (1759); the only speed k a and m/a make | the modes of chains of 3, 10 and 50 beside the string's sine; ω(q) with the continuum's line | a slider for N, with a pulse |
+| 9.10 Ends and junctions | images; impedance; the light reflected by glass as the same algebra | the images at a fixed and a free end; R and T against Z₂/Z₁ | an impedance slider |
+| 9.11 The exact step | d'Alembert's solution on the grid; the dispersion relation; the chain under Verlet as the string; Courant's condition | the stencil and the characteristics through the grid at r = 1; sin(ω dt/2) = r sin(k ds/2) for r = 0.5, 0.9 and 1 | a Courant slider, with a pulse |
+| 9.12 A push takes time | the bar speed; the rigid body as the limit c → ∞, its two bounds proven; the slinky; the springy cradle; Newton's air and Laplace's (D9.15 to D9.20) | the steel bar's space-time diagram, the front at c beside the rigid body's line; the slinky's frames, the bottom still until 0.29 s; the cradle's outgoing velocities under Hooke and Hertz; the rigid band against τ/dt | a bar with a material menu and a length slider, showing τ and the band; the slinky's release |
+| 9.13 What the integrator leaves out, proven | the energy norm; the three per-mode bounds; the step's matrix against the exact flow's | each bound against h with the measured error beneath it, from runs | |
+| 9.14 Reference | the assumptions A9.1 to A9.22 and A6.13; the measured results; what was left out; departures from the spec; the trigger to leave; concept to code; the literature | | |
+
+**Guide page.** `docs/guide/pages/tier9_waves.html`, "From a chain of masses to the wave equation, and a push that
+takes time": the chain's dispersion curve beside the string's; the proof that r = 1 is exact, and the chain under
+Verlet at that step; the images at the two ends and the impedance at a junction; the rigid limit's two proofs for a
+bar and the chain's energy bound, with the plain-float check replaced by the engine's run; the slinky's collapse time;
+the energy-norm argument with the three per-mode bounds and the corrected constant.
+
+**Notes and walkthrough.** `docs/tier_notes/tier9.md` in the structure of STYLE.md (the story, then each law's why,
+what if and numbers, then the reference material); `docs/walkthrough/tier9.md`, preset by preset, every number worked
+by hand beside the sandbox's.
+
+**Literature.** † marks what was checked while this plan was written (lecture titles from the course listings); the
+rest is checked when the notes are written.
+
+- MIT 8.03 Fall 2004 (W. Lewin), full video: Lec. 1 † "Periodic Oscillations, Physical Pendulum" (Kater's pendulum);
+  Lec. 2 † "Beats, Damped Free Oscillations, Quality Q"; Lec. 3 † "Driven Oscillations With Damping, Steady State
+  Solutions, Resonance"; Lec. 4 † "Forced Oscillations, Power at Resonance, Transient Phenomena"; Lec. 5 † "Coupled
+  Oscillators"; Lec. 6 † "Driven Coupled Oscillators, Steady State & Transient Solutions"; Lec. 7 † "Many Coupled
+  Oscillators, Wave Equation, Transverse Traveling Pulses and Waves"; Lec. 8 † "Traveling Waves, Standing Waves,
+  Longitudinal Waves, Energy in Waves"; Lec. 9 † "Sound Cavities, Resonance Frequencies, Musical Instruments";
+  Lec. 10 † "Exam 1 Review, Breaking Wine Glass with Sound"; Lec. 11, Fourier analysis (title to confirm); Lec. 12 †
+  "Dispersion, Phase Velocity, Group Velocity".
+- MIT 8.01 Fall 1999 (W. Lewin): Lec. 10, Hooke's law, springs, pendulums, simple harmonic motion (the overview's †).
+- MIT 18.03 Spring 2010 (A. Mattuck): Lec. 9 † "Solving Second-order Linear ODE's with Constant Coefficients: The
+  Three Cases"; Lec. 10 † "Continuation: Complex Characteristic Roots; Undamped and Damped Oscillations"; Lec. 14 †
+  "Interpretation of the Exceptional Case: Resonance"; Lec. 17 † "Finding Particular Solutions via Fourier Series;
+  Resonant Terms; Hearing Musical Sounds"; the course notes' Appendix B, found in searches on the Tacoma bridge (its
+  content to read).
+- MIT 18.085 Fall 2008 (G. Strang): Lec. 8 † "Springs and Masses"; Lec. 9 † "Oscillation".
+- MIT 18.303 Fall 2006: the lecture notes on the one-dimensional wave equation (lectures 10 to 15) †: its derivation,
+  normal modes and waves on a finite string; the finite-difference material to confirm.
+- D. Shiffman, *The Nature of Code*, ch. 3, "Oscillation" †: angles and angular motion, trigonometry, polar
+  coordinates, amplitude and period, waves, forces at angles (the pendulum), springs.
+- Numerical analysis: R. Courant, K. Friedrichs and H. Lewy, Math. Ann. 100, 32 (1928); E. Hairer, C. Lubich and
+  G. Wanner, *Geometric Numerical Integration*, 2nd ed. (2006), ch. I (the harmonic oscillator under Störmer–Verlet);
+  JCGM 100:2008, §4.3.7.
+- History and data: the register D9.1 to D9.25; J.-L. Lagrange, *Recherches sur la nature et la propagation du son*
+  (1759) †; J. le R. d'Alembert (1747); C. Huygens, *Horologium Oscillatorium* (1673); P.-S. Laplace (1816) on the
+  speed of sound; Lord Rayleigh, *The Theory of Sound* (1877); H. Hertz (1882); E. Sabine (1829) and F. Baily (1832) on
+  Kater's reduction to a vacuum †; D. Song, W. Kim, O.-K. Kwon and H. Choi, "Vertical and torsional vibrations before
+  the collapse of the Tacoma Narrows Bridge in 1940", J. Fluid Mech. (2022) †; B. Eckhardt et al., "Modeling walker
+  synchronization on the Millennium Bridge", Phys. Rev. E (2007) (from a listing; to read).
+
