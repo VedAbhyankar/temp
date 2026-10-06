@@ -106,8 +106,8 @@ asks the owner how to treat them.
 
 ### What each model predicts beside the data
 
-Tier 11a's mechanics predicts trajectories and no reading of them: every row of its column is "no answer". The older
-theories are the caloric theory (heat a conserved fluid) and Newton's isothermal air (Boyle's law as the air's
+Tier 11a's mechanics predicts trajectories and no reading of them, so it has no column: each row is a question it
+cannot answer. The older theories are the caloric theory (heat a conserved fluid) and Newton's isothermal air (Boyle's law as the air's
 spring). Tier 12's column is kinetic theory, computed from the formulas of this plan with the constants of D12.28.
 
 | What is observed | Caloric, or Newton | Tier 12, kinetic theory | Measured | Separation |
@@ -149,9 +149,9 @@ Petit's specific heats are ratios to water's and their atomic weights ratios to 
 K⁻¹ is code with each factor named (water's specific heat, oxygen = 16). Joule's foot-pounds convert at standard
 gravity unless the paper names another; the conversion's gravity is stated beside the result. A figure whose source
 prints no uncertainty enters through `quoted()`, half a unit of its last digit (DATA.md): ±1/32 inch for Boyle's
-columns, ±0.005 for Gay-Lussac's 137.50, ±0.00005 for Dulong and Petit's specific heats. By that rule each of Boyle's
-compressed rows "disagrees" with his own hypothesis at about 18σ, and Gay-Lussac's expansion with the ideal gas at
-1.8 × 10³σ: the rule claims a precision the experiments did not have, and question Q2 asks the owner whether to keep
+columns, ±0.005 for Gay-Lussac's 137.50, ±0.00005 for Dulong and Petit's specific heats. By that rule, carried through D = B + C
+and E = 48 C/A, Boyle's two compressed rows "disagree" with his own hypothesis at 7.4σ and 8.0σ, and Gay-Lussac's
+137.50 with the ideal gas's 136.61 at 178σ: the rule claims a precision the experiments did not have, and question Q2 asks the owner whether to keep
 it. Historical predictions (Newton's 979 ft/s, Einstein's 0.8 μm) enter as `Source`d theoretical figures, set beside
 the data with no σ of their own.
 
@@ -164,7 +164,8 @@ push per unit length of wall is m v_x²/(L_x L_y). Summed over N discs in the ar
 two dimensions P is a force per length (N m⁻¹); in three it is a force per area. The derivation assumes the discs
 take no room and do not meet; collisions between discs exchange momentum along the line of centres and leave the sum
 of m v_x² over a long time unchanged, so it holds for any dilute gas. The wall feels the gas as a stream of impulses,
-893 a nanosecond on one 42.6 nm wall of the 400-disc box below, and the pressure is their mean (PRESSURE_IS_A_HAIL_OF_KICKS).
+893 a nanosecond on one 42.6 nm wall of the 400-disc box below, and the pressure is their mean
+(PRESSURE_IS_A_HAIL_OF_KICKS).
 
 **Temperature is the energy each degree of freedom shares.** Two kinds of disc, masses m₁ and m₂, meet along a
 random line of centres n̂. Tier 4's elastic formula gives v₁′ = v₁ − (2 m₂/(m₁ + m₂)) ((v₁ − v₂)·n̂) n̂. Averaging the
@@ -205,7 +206,7 @@ along each wall, and the walls' term is A (P_x + P_y), the mean of the two pairs
   probability, A12.9), the 2N velocity components lie uniformly on a sphere of radius √(2E/m), and one disc's
   velocity has the density ∝ (1 − m v²/2E)^(N−2), exactly. With E = N k T, (1 − x/N)^(N−2) → e^(−x) as N → ∞,
   x = m v²/2kT: Maxwell–Boltzmann is the large-N limit of a law the engine can test exactly. At N = 400 the two differ
-  by +0.13% at x = 1, −0.25% at x = 4 and −1.8% at x = 6, which a long run resolves (MAXWELL_BOLTZMANN_FROM_ONE_SPEED).
+  by +0.13% at x = 1, −0.25% at x = 4 and −1.8% at x = 6, which a long run resolves (THE_SHELL_BEATS_MAXWELL).
 - *Boltzmann's route*: of all distributions with a given energy, the Maxwellian has the most arrangements; it
   maximizes ln W (Susskind, Lecture 3).
 
@@ -218,8 +219,8 @@ information"). The second law is a statement about the coarse count.
 
 **The second law is counting.** Of all arrangements of 100 discs in a box, a fraction 2⁻¹⁰⁰ = 7.89 × 10⁻³¹ has every
 disc in the left half, and 16⁻¹⁰⁰ = 10^(−120.4) has every disc in one cell of a 4 × 4 grid. Started in one cell,
-ln W = 0; spread evenly it is ln(100!/((6!)¹² (7!)⁴)) = 250.69, against N ln 16 = 277.26 for an infinite number of
-discs. A gas started in a corner spreads because almost every arrangement is spread, and it stays spread because the
+ln W = 0; spread as evenly as whole numbers allow it is ln(100!/((6!)¹² (7!)⁴)) = 250.69, against ln 16¹⁰⁰ =
+277.26 for all the arrangements together. A gas started in a corner spreads because almost every arrangement is spread, and it stays spread because the
 fraction that returns is too small to wait for (POINCARE_RECURRENCE).
 
 **Reversible laws, an irreversible gas (Loschmidt 1876, Boltzmann 1877).** Reverse every velocity, and the laws run
@@ -229,9 +230,10 @@ vanishing fraction of states; the arrow lies in the special starting state. The 
 error δ in a disc's direction becomes λ δ in its place after a free path λ, and a deflection error of about λ δ/(σ/2)
 after the next collision: a factor 2λ/σ per collision, 27.8 at the packing fraction 0.02 (Krylov's estimate, 1944;
 Sinai's proof that hard-disc billiards are chaotic, 1970). Rounding at 10⁻¹⁶ of the box's size reaches a disc's
-diameter after ln(σ/δ₀)/ln(2λ/σ) = 9.6 collisions per disc. Reversed before that, the computed gas comes back to its
-corner, and the engine's ranges prove it; reversed after, it does not, and the ranges say so before the reversal runs
-(GAS_RUN_BACKWARDS). With exact arithmetic the reversal returns whenever it is made (EXACT_REVERSAL).
+diameter after ln(σ/δ₀)/ln(2λ/σ) = 9.6 collisions per disc. The run out and the run back both add rounding, so a
+reversal after n collisions per disc returns while the ranges decide every event of both runs, about 2n below 9.6:
+reversed after 3, the computed gas comes back to its corner, and the engine's ranges prove it; reversed after 30, it
+does not, and the ranges say so before the reversal runs (GAS_RUN_BACKWARDS). With exact arithmetic the reversal returns whenever it is made (EXACT_REVERSAL).
 
 **Heat is energy (Joule).** Stirring water with a paddle driven by a falling weight warms it, by the weight's loss of
 potential energy, at a fixed rate: the caloric theory, in which heat is a conserved fluid, predicts no warming at
@@ -531,7 +533,7 @@ event-driven one, a bound proven and tested at three steps.
 | 11a's charged gas | the World under Coulomb's law | A5.6's estimate, which the chaos factor makes grow by encounters; T and P statistical |
 | Kinetic formulas (λ, ζ, Henderson's and Carnahan and Starling's Z, the horizon) | closed forms | estimates: each formula's own model error, named in the readings as "kinetic theory's estimate" |
 | The planet's pull across a tall box | the pull at the box's floor, uniform | declared: 2h/R relative, 1.26 × 10⁻⁶ over 4 m (A5.28) |
-| The stepped gas against the event-driven one | Tier 7's contacts at e = 1 | proven bound |Δv| dt per collision |
+| The stepped gas against the event-driven one | Tier 7's contacts at e = 1 | proven bound \|Δv\| dt per collision |
 
 **Where the meaning of a run's error changes.** Up to about ten collisions per disc the engine proves where each disc
 is. After that it proves the energy, and with it the hard-disc gas's temperature, and states everything else as a
@@ -546,7 +548,9 @@ in speed; the readings name the mode.
 
 ## Engine additions
 
-`engine/tier12_thermodynamics/`, the `math` module alone, nothing from a later tier. Names avoid the words the
+`engine/tier12_thermodynamics/`, the `math` module alone, nothing from a later tier. Tier 12 adds no force: discs meet
+by Tier 4's collision, walls reflect, a tether is a wall at full length, and 11a's charges keep Coulomb's law; the new
+code reads, counts and orders events, as the spec's "diagnostics over the existing World" asks. Names avoid the words the
 architecture test reserves for Tier 13 (`relativi…`, `minkowski`, `navier`, `stokes`, `fluid`): the drag of a liquid
 on a grain is `drag_coefficient` in code, and Stokes's name appears in the notes alone. The words Tier 12 owns
 (`temperature`, `pressure`, `entropy`, `thermo…`, `ensemble`) enter with this package. The engine draws nothing at
@@ -799,7 +803,7 @@ real gas, and the diameter sets only the collision rate. At η = 0.02 and 273.15
 | PRESSURE_IS_A_HAIL_OF_KICKS | One wall of the 400-disc box as a gauge: 893 kicks a nanosecond, each drawn; the pressure read over 10 ps, 100 ps and 1 ns scatters by 38%, 12% and 3.8% about 8.650 × 10⁻⁴ N m⁻¹, the block averages beside √(4/(π R τ)). |
 | ROD_AGAINST_GAS_COLUMN | A 400 nm rigid rod and a 400 nm gas column pushed at the same instant: the rod's far end moves at once, the gas's far gauge after 1.139 ns. The rigid body as the infinite speed of sound, named in the Laws table. |
 | GAS_SPRINGS_IN_A_CHAIN | Ten pistons of 1000 m_Ar between cells of gas 40 nm by 20 nm (176 discs each): a push runs down the row at 130.5 m s⁻¹, Tier 9's chain with γ P L_y/a for its springs; at 100 m_Ar, 269.3 m s⁻¹; as the pistons vanish, the gas's own 337.2 m s⁻¹. |
-| GAS_RUN_BACKWARDS | ENTROPY_AND_THE_ARROW's gas reversed at 5 and at 30 collisions per disc: at 5 it returns to its cell, proven by its ranges; at 30 it stays spread, as the predictability reading said it would. Loschmidt's objection and Boltzmann's answer side by side. |
+| GAS_RUN_BACKWARDS | ENTROPY_AND_THE_ARROW's gas reversed at 3 and at 30 collisions per disc: at 3 it returns to its cell, proven by its ranges through the run out and the run back; at 30 it stays spread, as the predictability reading said it would. Loschmidt's objection and Boltzmann's answer side by side. |
 | EXACT_REVERSAL | The same 100 discs as soft discs on an integer lattice: 10⁴ steps out, every velocity reversed, 10⁴ back, and every disc in its cell, bit for bit; H and ln W retrace their curves. A6 broken knowingly, flagged. |
 | THE_SHELL_BEATS_MAXWELL | MAXWELL_BOLTZMANN_FROM_ONE_SPEED run long (binary64 past the horizon, Q4): the expected χ² excess against Maxwell–Boltzmann grows as n/N², putting it in tension near 3.5 × 10⁶ sampled speeds and in disagreement near 7.5 × 10⁶, while the shell's verdict stays "agrees". A finite gas has its own law, and Maxwell's is its limit. |
 | MAXWELLS_DEMON_BY_FIAT | Two boxes and a door the demon opens for discs faster than the median going right and slower ones going left: the right heats, the left cools, ln W falls; every reading flags "a rule with no mechanism", the Laws table withdraws the second law, and the explainer prices each bit at k T ln 2 (D12.22). |
@@ -814,3 +818,225 @@ real gas, and the diameter sets only the collision rate. At η = 0.02 and 273.15
 | DENSE_GAS | 400 discs at η = 0.3: Z = 2.064 by Henderson's formula against 1.6 at first order and 1 for the ideal gas; sound at 680.2 m s⁻¹ against 337.2. |
 | KAPPLERS_MIRROR | Stretch: a heavy disc on a Tier 9 spring among argon-like discs holds ⟨½ k_s x²⟩ = ½ k T along each axis, whatever the spring's stiffness (Kappler's mirror, D12.26, unverified). |
 | ATOMS_FALL_BY_THEIR_SPEED | Stretch: MILLER_KUSCH_BEAM's atoms fly 2 m (chosen) in the Earth's pull and fall g L²/(2v²), 0.185 mm at the beam's peak speed: gravity sorts the speeds (Estermann, Simpson and Stern, D12.15). |
+
+## The lesson
+
+Tier 12's notes are a chapter of the book the owner asked for: rigorous, illustrated from runs, with applets where they
+help, undergraduate to graduate, in the structure of STYLE.md (the story, then each law's why, what if and numbers,
+then the reference material). Every figure is drawn from the engine's numbers, and every preset the chapter names is
+linked.
+
+**The story.** Two hundred charged discs, each with a perfect trajectory. What is their temperature, and how hard do
+they push on the walls? Tier 11a can follow them, kick by kick, and cannot answer. Boyle answered for air in 1662 with
+a bent tube and some mercury; the engine's own ranges say that the trajectories it can prove last ten collisions each.
+The chapter earns a new way to read the same motion.
+
+**The sections, each a why, a what if and its numbers.**
+
+1. *Two hundred perfect trajectories.* 11a's gas, Boyle's question, the predictability horizon. Figure: ten windows
+   of 11a's wall impulses, scattered. ([The charged gas](preset:CHARGED_GAS_HAS_A_TEMPERATURE))
+2. *Pressure is momentum delivered.* The derivation, the hail of kicks, a force that arrives with each collision.
+   Applet: the window's length on a slider, the scatter falling as √(4/(π R τ)). (PRESSURE_IS_A_HAIL_OF_KICKS)
+3. *Temperature is shared energy.* Maxwell's collision argument, worked; the kelvin; equipartition. Figure: two
+   species' mean energies meeting. (EQUIPARTITION_HEAVY_AND_LIGHT)
+4. *Maxwell's law, and the finite gas's own.* The symmetry argument; the shell of fixed energy; χ²; Miller and
+   Kusch's beam; Boltzmann's H. Applet: the histogram filling, each reference toggled, the verdicts moving.
+   (MAXWELL_BOLTZMANN_FROM_ONE_SPEED, THE_SHELL_BEATS_MAXWELL, MILLER_KUSCH_BEAM)
+5. *The gas laws as limits.* Boyle, Gay-Lussac, Regnault; the virial theorem; hard discs; the zero of temperature.
+   Figures: P A against N k T at three densities; Boyle's table against his hypothesis and against the engine.
+   (IDEAL_GAS_LAW, BOYLES_J_TUBE, GAY_LUSSACS_FLASK, DENSE_GAS)
+6. *Heat is energy.* Joule's paddle and his null result for free expansion; the caloric theory's prediction beside
+   his; the ledger. (JOULES_PADDLE_WHEEL, JOULES_FREE_EXPANSION)
+7. *Sound, from molecules.* Adiabatic compression from a moving wall; Newton against Laplace, in the engine and in
+   the air of 1708 and 1822; Tier 9's chain with molecules for springs; the rigid body as the infinite speed of sound;
+   γ for one, three and five quadratic terms, and the vibration that takes no share. Applet: the space–time view with
+   Newton's and Laplace's lines. (NEWTON_AGAINST_LAPLACE, MONATOMIC_GAMMA, GAS_SPRINGS_IN_A_CHAIN,
+   ROD_AGAINST_GAS_COLUMN, PISTON_SLOW_AND_SLAMMED)
+8. *The random walk that counted molecules.* Einstein's relation; Perrin's atmosphere and his displacements; the
+   two-dimensional tail. Figures: ⟨Δr²⟩ against t; Perrin's counts against the predicted fall.
+   (EINSTEINS_RELATION, PERRINS_ATMOSPHERE, ATMOSPHERE_IN_A_BOX)
+9. *Entropy is a count.* S = k ln W; the grid; free expansion; mixing and Gibbs's identical gases; Liouville and the
+   fine-grained count. Applet: arrangements of four discs in two cells counted by hand, then 100 in 16.
+   (TWO_GASES_MIXING, RUBBER_BAND_WARMS)
+10. *The arrow of time.* Loschmidt's objection; Boltzmann's answer; the predictability horizon; reversal at 3 and at
+    30 collisions per disc; the exact lattice; recurrence. Applet: the moment of reversal on a slider, the
+    predictability meter beside it. (ENTROPY_AND_THE_ARROW, GAS_RUN_BACKWARDS, EXACT_REVERSAL, POINCARE_RECURRENCE)
+11. *Demons.* Maxwell's by fiat; Smoluchowski's of matter; Szilard's engine; Landauer's price and Bérut's
+    measurement. (MAXWELLS_DEMON_BY_FIAT, SMOLUCHOWSKIS_TRAPDOOR, SZILARD_ENGINE)
+12. *Where equipartition ends.* FPUT's chain; Dulong and Petit against diamond; air's γ and its frozen vibration;
+    electrons faster than light. Each failure is the next tier's reason to exist: 13b, and the quantum line.
+    (FERMI_PASTA_ULAM_TSINGOU, DULONG_AND_PETIT, HOT_ELECTRON_GAS)
+
+**What if.** Discs that pass through each other: no Maxwell. A demon by fiat: the second law falls, flagged. Exact
+arithmetic: the arrow of a reversed run disappears. A rigid rod for a gas: the push arrives at once. A chain that
+does not mix: no equipartition.
+
+**The numbers.** 893 kicks a nanosecond; 337.20 and 351.09 m s⁻¹; 1.139 ns against 1.611; 9.6 collisions; 2⁻¹⁰⁰ =
+7.89 × 10⁻³¹; 250.69; N ln 2 = 277.26; √10 = 3.162; 1.0160 m and 49.11 μm; k T ln 2 = 2.871 × 10⁻²¹ J; 3R = 24.943
+J mol⁻¹ K⁻¹; 5.16%.
+
+**The data.** Boyle's table running 1% above his hypothesis; Gay-Lussac's 137.50 and Regnault's fifty measurements;
+Joule's 890 and 772.692; Derham's 1142 ft s⁻¹ and the Paris cannon's 340.8 m s⁻¹; mercury vapour and argon at 5/3,
+and argon's sound measuring R to 1.7 parts in 10⁶; Miller and Kusch's thallium; Perrin's grains; Dulong and Petit's
+thirteen elements and Weber's diamond; Bérut's bit; Bertozzi's electrons. Each beside the model's prediction, and
+each place the model ends named.
+
+**Guide page.** `docs/guide/pages/tier12_molecules.html`, "How molecules make a pressure, a temperature and an arrow",
+built by `tools/build_guide.py` as a local file: the meeting time of two discs worked by hand with ranges, the
+cancellation of the textbook root and the stable form; a gauge's kicks and their scatter; a sound front from a run,
+with Newton's and Laplace's lines; arrangements counted by hand, four discs in two cells, then 100 in sixteen; an
+error's growth collision by collision from λ/σ = 13.9 to the diameter at 9.6; the χ² tail's closed form at 20 degrees
+of freedom and the two thresholds.
+
+**Notes and walkthrough.** `docs/tier_notes/tier12.md`, the chapter above with its reference material (the
+assumptions table, the measured results, what was left out, the departures from the spec, the triggers to leave, the
+concept-to-code table, the literature); `docs/walkthrough/tier12.md`, preset by preset, every number worked by hand
+beside the sandbox's.
+
+**Literature.** † marks what the overview checked when it was written; the rest is checked when the notes are
+written, and a page or lecture number marked "to verify" is read before it is cited.
+
+- L. Susskind, *Statistical Mechanics: The Theoretical Minimum*, Stanford Continuing Studies (2013), full video:
+  Lecture 1 † (entropy and conservation of information), 2 † (temperature), 3 † (maximizing entropy), 4 † (the
+  Boltzmann distribution), 5 † (the pressure of an ideal gas), 7 † (entropy against reversibility), 8 † (entropy,
+  reversibility and magnetism); Lectures 6, 9 and 10, titles to verify.
+- MIT 8.333, *Statistical Mechanics I: Statistical Mechanics of Particles* (M. Kardar), Fall 2013, video: the
+  lectures on kinetic theory (Liouville's theorem, the BBGKY hierarchy, Boltzmann's equation, the H-theorem) and on
+  classical statistical mechanics (the microcanonical ideal gas, Gibbs's paradox, the canonical ensemble), as the
+  rigorous cross-check; lecture numbers to verify against the course's listing. M. Kardar, *Statistical Physics of
+  Particles* (Cambridge, 2007), the chapters on the kinetic theory of gases and classical statistical mechanics.
+- MIT 8.044, *Statistical Physics I*, lecture notes (notes only, per the spec): probability, the microcanonical
+  ensemble, the ideal gas, the heat capacity of solids; the term's edition chosen when the notes are written.
+- MIT 8.01 Fall 1999 (W. Lewin), Lecture 33 † (kinetic gas theory, the ideal gas law, the isothermal atmosphere).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, ch. 39 to 46 † (the kinetic
+  theory of gases, the principles of statistical mechanics, the Brownian movement, applications of kinetic theory,
+  diffusion, the laws of thermodynamics, illustrations of thermodynamics, ratchet and pawl).
+- The history, the register D12.1 to D12.27, and, from memory and to verify: R. Clausius, *Ann. Phys.* 100, 353 (1857)
+  (the kinetic theory's first speeds) and 1870 (the virial theorem); J. C. Maxwell, *Phil. Mag.* 19, 19 and 20, 21
+  (1860), *Phil. Trans.* 156, 249 (1866) (viscosity) and 157, 49 (1867); L. Boltzmann, *Wiener Berichte* 66, 275
+  (1872) (the H-theorem) and 76, 373 (1877) (the counting); E. Zermelo, *Ann. Phys.* 57, 485 (1896); M. von
+  Smoluchowski, *Phys. Z.* 13, 1069 (1912); L. Szilard, *Z. Phys.* 53, 840 (1929); R. Landauer, *IBM J. Res. Dev.* 5,
+  183 (1961); C. H. Bennett, *Int. J. Theor. Phys.* 21, 905 (1982).
+- Methods: B. J. Alder and T. E. Wainwright, *J. Chem. Phys.* 31, 459 (1959), and *Phys. Rev. A* 1, 18 (1970) (the
+  long-time tails); Ya. G. Sinai, *Russ. Math. Surveys* 25, 137 (1970); N. S. Krylov, *Works on the Foundations of
+  Statistical Physics* (Princeton, 1979); D. Levesque and L. Verlet, *J. Stat. Phys.* 72, 519 (1993) (the reversible
+  lattice gas); D. C. Rapaport, *The Art of Molecular Dynamics Simulation*, 2nd ed. (Cambridge, 2004), the chapter on
+  step potentials and events; H. Flyvbjerg and H. G. Petersen (1989); D. Henderson (1975); N. F. Carnahan and K. E.
+  Starling (1969); H. Robbins (1955); P. S. Epstein (1924).
+- Secondary: S. G. Brush, *The Kind of Motion We Call Heat* (North-Holland, 1976); H. S. Leff and A. F. Rex, *Maxwell's
+  Demon 2* (IOP, 2003); J. L. Lebowitz, "Boltzmann's entropy and time's arrow", *Physics Today* 46(9), 32 (1993);
+  G. Gallavotti (ed.), *The Fermi–Pasta–Ulam Problem: A Status Report* (Springer, 2008).
+
+## Commits, in order
+
+Each commit starts from a failing test, written before the code, and carries CLAUDE.md's message. Roles as in the
+overview: the engine (E), the simulation (S), the sandbox (V), the presets (P), the notes, walkthrough and guide (D),
+and a data role (R). A re-opening of an earlier tier is its own commit, before the commit that needs it.
+
+| # | Role | Commit title | The failing test or the check that opens it |
+|---|---|---|---|
+| 1 | R | `tier12: the thermal dataset, each figure traced to its source` | `simulation/datasets/thermal.py`; a test that every figure has a `Source` with its table or page. Boyle's other rows, Joule's series, Regnault's coefficients, Miller and Kusch's temperatures and points, and Perrin's pages are traced first (question Q13); what cannot be traced stays out and is said in the notes |
+| 2 | E | `tier0: the kelvin, a fifth base dimension` | k times a temperature is an energy; the architecture test's `REOPENED` entry |
+| 3 | E | `tier12: temperature and pressure read from a run` | 11a's trigger passes (its marker removed); the walls' pressure agrees with the virial prediction |
+| 4 | E | `tier12: block averages, standard errors and the verdict at 3σ and 5σ` | a correlated series of known variance gives back its error; the trigger's pressure carries one |
+| 5 | E | `tier12: the earliest meeting of two discs, proven` | head-on discs meet at the calculator's moment; a grazing pair is decided on its ranges; a close pair keeps its digits |
+| 6 | E | `tier12: a heap of events written in the engine` | 10⁴ events pushed in a seeded order come out in time order |
+| 7 | E | `tier12: a gas of hard discs stepped from collision to collision` | two discs in a box: every collision equals Tier 4's `elastic`; the energy proven over 10⁴ events; Tier 7's stepped gas within \|Δv\| dt a collision |
+| 8 | E | `tier12: cells, for a gas of hundreds` | 400 discs give the same events with cells and without |
+| 9 | E | `tier12: walls on paths and free pistons` | a box halved by a piston at 1 m s⁻¹ ends at 546.30 K within its declared error |
+| 10 | E | `tier12: thermal walls drawing from the simulation's stream` | a gas at 200 K between walls at 300 K reaches 300 K; `engine/` imports no `random` |
+| 11 | E | `tier12: the speed distribution, the shell of fixed energy and the χ² test` | MAXWELL_BOLTZMANN_FROM_ONE_SPEED's χ² ≤ 42.08 against the shell |
+| 12 | E | `tier12: equations of state for hard discs and spheres` | the slope 1.0413 at η = 0.02 agrees with Henderson's Z and disagrees with 1 |
+| 13 | E | `tier12: each disc's range through its collisions, and the horizon` | the predictability reaches zero between 7 and 13 collisions per disc at η = 0.02, beside the estimate 9.6 |
+| 14 | E | `tier12: entropy by counting on a coarse grid` | the spec's third scenario: ln W rises and levels; the reversal at 30 collisions per disc does not return |
+| 15 | E | `tier12: the lattice gas, reversible exactly` | 10⁴ steps out and 10⁴ back return every disc, bit for bit |
+| 16 | E | `tier12: earliest roots by interval bisection, for flaps, paddles and springs` | a disc meets a turning flap, and a disc on a spring, at the proven moment |
+| 17 | E | `tier12: kinetic estimates: free path, collision rate, drag and the horizon` | the measured collision rate agrees with ν at η = 0.02 within Henderson's contact factor |
+| 18 | E | `tier12: Einstein's relation, the drag and the diffusion measured apart` | D ζ agrees with k T |
+| 19 | E | `tier12: equipartition counts and the heat capacity of a crystal` | a triangular crystal of 256 atoms holds 2 k per atom |
+| 20 | E | `tier12: ensembles from recorded seeds` | the sound pulse's arrival with its standard error across 20 seeds |
+| 21 | E | `tier12: tethers, for a chain of beads` | a chain's tension at a fixed extension rises in the ratio of the temperatures |
+| 22 | E | `tier9: a spring with a quadratic term, for FPUT's α chain` (question Q8) | FPUT's chain returns to its first mode |
+| 23 | E | `tier8: a path made of stretches, for a piston that moves and stops` (if Tier 8 lacks one) | a piston stops at the end of its stretch |
+| 24 | E | `tier12: the engine's assumptions A12.1 to A12.22` | `tests/test_tier12_assumptions.py`, in the form of `tests/test_tier5_assumptions.py`, finds each enforcer citing its id |
+| 25 | S | `tier3: the energy account books work by moving walls and heat through walls` | the paddle's work equals the gas's gain in the ledger |
+| 26 | S | `tier5: the laws gain the second law, read statistically` | the fiat demon breaks it; the free expansion keeps it |
+| 27 | S | `tier12: gases, walls, gauges, crystals and demons in the Scene` | each call of the Scene table, with A12.23 to A12.30, the readings and the telemetry entries |
+| 28 | S | `tier12: ensembles in the simulation, each seed recorded` | `run_ensemble` reproduces a reading from its seeds |
+| 29 | V | `tier12: the speed histogram, the gauge, the entropy and predictability meters and the space-time view` | `tools/screenshot.py sandbox` on each acceptance preset |
+| 30 | P | `tier12: the spec's presets and the trigger's` | the four, each explainer's numbers read from runs (`tools/run_preset.py`) |
+| 31 | P | `tier12: Boyle, Gay-Lussac and Joule against their own tables` | the explainers' evidence rows |
+| 32 | P | `tier12: sound from molecules: Newton against Laplace, the monatomic γ, the rod and the chain of gas springs` | the arrival at 1.139 ns |
+| 33 | P | `tier12: beams, atmospheres, Einstein's relation and Dulong and Petit` | the explainers' evidence rows |
+| 34 | P | `tier12: …`, two or three inventive presets a commit | each with its explainer |
+| 35 | D | `tier12: the notes`, `tier12: the walkthrough`, `tier12: a guide to how molecules make a pressure and an arrow`, the README's status and the window's title | `tests/test_tier12_notes.py`; `tools/style.py scan` |
+| 36 | E | `tier12: a hot electron gas has electrons faster than light` | Tier 13b's trigger, a strict expected failure |
+| 37 | E | `tier12: diamond holds an eighth of 3R at 222 K` (question Q11) | Tier 14d's trigger, a strict expected failure |
+
+## Risks
+
+1. **Run time.** An event costs some ten to twenty predictions of about twenty Quantity operations each, 0.4 to
+   0.8 ms. MAXWELL_BOLTZMANN_FROM_ONE_SPEED (about 2 × 10⁴ events) runs in some ten seconds; NEWTON_AGAINST_LAPLACE's
+   ensemble (1762 discs, 75 collisions each, 20 seeds, about 2.6 × 10⁶ events) in half an hour with ranges, two
+   minutes in binary64 past the horizon; THE_SHELL_BEATS_MAXWELL needs about 2 × 10⁷ events, some seven minutes in
+   binary64. Mitigation: question Q4; precomputed runs saved with their seeds for the long presets (question Q16).
+2. **The horizon is short.** At η = 0.02 a disc's place is proven for about ten collisions, 0.15 ns. Most of what the
+   sandbox shows is statistical, and the readings must say so plainly.
+3. **Correlated samples.** χ² and the standard errors assume independent draws. Snapshots spaced past the correlation
+   time and block averages handle it; an ensemble across seeds checks it. A test that passes on one seed is run on
+   five, each seed recorded.
+4. **Two dimensions' long tails.** A tracer's diffusion and a gas's heat conduction both carry the 1/t tail in a
+   plane, so D and the conductivity grow slowly with the run and the box (Alder and Wainwright, 1970).
+   EINSTEINS_RELATION and HEAT_FLOWS_DOWNHILL state their windows and box sizes, and the three-dimensional runs are the
+   check.
+5. **Reproducibility across machines.** `math.log` and `math.cos` come from the platform's library and need not round
+   alike everywhere, so a thermal wall's seeded run is reproduced bit for bit on one machine and statistically on
+   another. Bit-for-bit claims (EXACT_REVERSAL, the cells test) avoid those functions.
+6. **Grazing events.** A disc that grazes a turning flap gives a near-double root, where the interval Newton test
+   fails: the bisection narrows to its tolerance and the event is declared undecided (A12.4).
+7. **Unverified data.** Fetches were blocked and the session's search budget ran out while the register was being
+   checked; about half its figures are partly verified. Until they are traced, presets that use them carry "to read".
+8. **Verdicts on historical tables.** With `quoted()` uncertainties, Boyle's and Gay-Lussac's rows "disagree" with
+   laws they confirmed (question Q2).
+9. **The trigger's numbers.** Like charges in 11a's box hold about fifty times their kinetic energy as Coulomb energy
+   at the draft's numbers (question Q6).
+10. **Space views.** The sandbox draws planes; a gas in space is a projection, and its presets live by their readings.
+11. **Slow equilibria.** PERRINS_ATMOSPHERE's grains need about a second of simulated time and some 10⁶ events to
+    settle; ATMOSPHERE_IN_A_BOX likewise.
+
+## Decisions for the owner
+
+| Id | Question | Recommendation |
+|---|---|---|
+| Q1 | The threshold of a statistical verdict: the draft's significance of 0.01, or A0.40's 3σ and 5σ as tail probabilities | A0.40's: agrees at p ≥ 2.70 × 10⁻³, disagrees below 5.73 × 10⁻⁷, so every verdict in the project reads alike |
+| Q2 | A historical table with no printed uncertainty: `quoted()` puts Boyle's compressed rows 7.4σ and 8.0σ from his own hypothesis | keep `quoted()` in the dataset, as DATA.md says; beside it show an uncertainty estimated from the table's own scatter about its author's hypothesis, labelled so; the lesson explains the gap |
+| Q3 | Gases in space (three axes) for the comparisons with real gases: γ = 5/3, the beam, Dulong and Petit in space | yes: the axes are a configuration choice (the spec's A2), and real gases are three-dimensional |
+| Q4 | Past the predictability horizon, continue in binary64 with each collision's rounding bounded for the energy alone | yes, the readings naming the mode |
+| Q5 | The event-driven stepper, a departure from the spec's "diagnostics over the existing World" (overview, D15) | accept, with the equality tests against Tiers 4 and 7 |
+| Q6 | The trigger's charged gas: its box, speeds, charges and seed | ask 11a for a box of 10 μm, 1 km s⁻¹, seed 12 and a charge of 10⁻¹⁹ C, which makes the Coulomb energy about half the kinetic (0.53 at these numbers), so both terms of the virial pressure show |
+| Q7 | Interval bisection for turning flaps, paddles and springs (`roots.py`), or paddles that only translate | bisection: it brings Smoluchowski's flap, Joule's turning paddle and Kappler's spring with one proven method |
+| Q8 | FPUT with a quadratic force (re-opening Tier 9) or with Tier 9's cubic term as it stands | the quadratic, FPUT's first runs, once α = 1/4 is verified in LA-1940 |
+| Q9 | The demon by fiat | keep it, flagged in every reading, beside Smoluchowski's trapdoor and Szilard's engine |
+| Q10 | The lost ranges drawn (faint circles, then dashed at the estimated growth) or hidden | drawn: they show where proof ends |
+| Q11 | Write the quantum line's triggers at Tier 12's close (diamond; the cavity's modes with 11c) | diamond yes, if `docs/plans/beyond_tier_13.md` is adopted; the black body with 11c's agent |
+| Q12 | The argon-like discs' diameter: 0.34 nm chosen, or argon's hard-sphere diameter from its viscosity, once sourced | chosen and labelled for the plane; a sourced diameter for the gases in space |
+| Q13 | Who traces the unverified data | an agent with access to Gallica, archive.org and the publishers, first Boyle's rows, Joule's 1850 series, Miller and Kusch, Perrin's pages and Regnault's coefficients |
+| Q14 | Temperature in kelvins as a fifth base dimension (overview, D14) | accept |
+| Q15 | Real gases' attraction (Regnault's departures, Andrews's critical point, van der Waals) | leave to a later tier opened by that data; Tier 12's lesson names it as the model's edge |
+| Q16 | The run-time budget per preset (the overview's 2 minutes) | keep it; the sound ensemble and THE_SHELL_BEATS_MAXWELL ship as precomputed runs with their seeds |
+
+## The triggers to leave
+
+**The spec's, to Tier 13b.**
+`tests/test_tier12_hot_electron_gas.py::test_no_electron_in_a_hot_gas_moves_faster_than_light`. An electron gas at
+10⁹ K, where k T/(m c²) = 0.1686: by Tier 12's Maxwell–Boltzmann in a plane, a fraction
+e^(−m c²/2kT) = e^(−5.9299 × 10⁹ K/(2 × 10⁹ K)) = 5.16% of the electrons move faster than light, 11.5% in space. The
+test draws 10⁴ electrons from seed 1 and asserts that none moves faster than c; it fails with about 516. Nothing in
+the model knows that c is a limit, and Bertozzi measured that it is (D12.25). Tier 13b's plan opens on this test.
+
+**The quantum line's, if the owner adopts `docs/plans/beyond_tier_13.md`.**
+`tests/test_tier12_diamond_heat_capacity.py::test_diamond_at_222_k_holds_an_eighth_of_three_r`. Tier 12's crystal
+holds 3R = 24.943 J mol⁻¹ K⁻¹ at every temperature; Weber's diamond holds 3.19 J mol⁻¹ K⁻¹ at 222.4 K, 12.8% of it
+(D12.20). The test asks the classical crystal for diamond's heat capacity at 222.4 K and fails: Tier 14d's trigger.
+The second, the cavity whose modes each hold k T so that the energy grows without bound (Rayleigh and Jeans), is
+written with 11c's grid as Tier 14a's second trigger.
