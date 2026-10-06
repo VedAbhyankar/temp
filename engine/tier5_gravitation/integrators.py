@@ -117,9 +117,9 @@ class World:
         """Begin the error estimate again from the bodies as they are now: the
         nominal run and its half-step shadow start together, each body's range
         then carried as its starting range (A5.6)."""
-        self._main = [(_nominal(b.x), _nominal(b.v)) for b in self.bodies]
+        self._main = [(b.x.nominal(), b.v.nominal()) for b in self.bodies]
         self._shadow = list(self._main)
-        self._start_radii = [(_radii(b.x), _radii(b.v)) for b in self.bodies]
+        self._start_radii = [(b.x.radii(), b.v.radii()) for b in self.bodies]
 
     def masses(self):
         return [b.mass for b in self.bodies]
@@ -134,7 +134,7 @@ class World:
         still pulled by a decided amount."""
         if self.law.uniform:
             return self.accelerations()
-        return self.law.accelerations(self.masses(), [_nominal(b.x) for b in self.bodies])
+        return self.law.accelerations(self.masses(), [b.x.nominal() for b in self.bodies])
 
     def mechanical_energy(self):
         """Kinetic plus potential, read after a step, and nothing uses it (A3.5)."""
@@ -147,7 +147,7 @@ class World:
         its drift even where the declared error has grown too wide to decide
         the energy within its range."""
         masses = self.masses()
-        xs, vs = [_nominal(b.x) for b in self.bodies], [_nominal(b.v) for b in self.bodies]
+        xs, vs = [b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies]
         kinetic = _sum(energy.kinetic(m, v) for m, v in zip(masses, vs))
         return kinetic + self.law.potential_energy(masses, xs)
 
@@ -170,23 +170,24 @@ class World:
         """Position-dependent forces: the nominal run takes one step, its shadow
         two half steps; the gap between them, times 2^p / (2^p - 1), is the
         full-step run's estimated global error, added to each body's starting
-        range. An estimate (A5.6)."""
+        range: |x_full - x_halves| 2^p / (2^p - 1) + the start's radii, axis by
+        axis. An estimate (A5.6)."""
         x, v = [state[0] for state in self._main], [state[1] for state in self._main]
         x1, v1 = self._advance(x, v, dt)
         xs, vs = [state[0] for state in self._shadow], [state[1] for state in self._shadow]
         half = dt * 0.5
         xs, vs = self._advance(xs, vs, half)
         xs, vs = self._advance(xs, vs, half)
-        self._main = [(_nominal(a), _nominal(b)) for a, b in zip(x1, v1)]
-        self._shadow = [(_nominal(a), _nominal(b)) for a, b in zip(xs, vs)]
+        self._main = [(p.nominal(), w.nominal()) for p, w in zip(x1, v1)]
+        self._shadow = [(p.nominal(), w.nominal()) for p, w in zip(xs, vs)]
         factor = 2 ** METHODS[self.method] / (2 ** METHODS[self.method] - 1.0)
         x_error = [
-            _gap(full, halves, factor) + start[0]
-            for full, halves, start in zip(x1, xs, self._start_radii)
+            (full - halves).axis_sizes() * factor + start
+            for full, halves, (start, _) in zip(x1, xs, self._start_radii)
         ]
         v_error = [
-            _gap(full, halves, factor) + start[1]
-            for full, halves, start in zip(v1, vs, self._start_radii)
+            (full - halves).axis_sizes() * factor + start
+            for full, halves, (_, start) in zip(v1, vs, self._start_radii)
         ]
         return x1, v1, x_error, v_error
 
@@ -208,28 +209,10 @@ class World:
         what each integrator leaves out is known exactly (A5.6)."""
         a = self.law.accelerations(self.masses(), x)
         if self.method == "velocity verlet":  # exact under a constant acceleration
-            x_error = [_zeros(c.axes, METRE) for c in a]
-        else:  # either Euler misses (or adds) 1/2 a dt^2 on the position
-            x_error = [Vector(*(0.5 * abs(part) * dt * dt for part in c)) for c in a]
-        return x_error, [_zeros(c.axes, METRE_PER_SECOND) for c in a]
-
-
-def _gap(full, halves, factor):
-    return Vector(*(abs(f - h).upper * factor * f.dimension for f, h in zip(full, halves)))
-
-
-def _nominal(vector):
-    """A vector's nominal values, without their ranges."""
-    return Vector(*(part.value * part.dimension for part in vector))
-
-
-def _radii(vector):
-    """A vector's ranges, as a vector of its radii."""
-    return Vector(*(part.radius * part.dimension for part in vector))
-
-
-def _zeros(axes, dimension):
-    return Vector(*(0.0 * dimension for _ in range(axes)))
+            x_error = [Vector.zero(c.axes, METRE) for c in a]
+        else:  # either Euler misses (or adds) 1/2 |a_i| dt^2 on each axis of the position
+            x_error = [0.5 * c.axis_sizes() * dt * dt for c in a]
+        return x_error, [Vector.zero(c.axes, METRE_PER_SECOND) for c in a]
 
 
 def _sum(terms):
