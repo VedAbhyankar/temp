@@ -83,6 +83,7 @@ The engine has no interaction between bodies: every force is given from outside,
 13. [A kick in a crosswind](preset:CROSSWIND_KICK): a solid scene, three axes
 14. [A model rocket's thrust](preset:MODEL_ROCKET)
 15. [A spacecraft docks](preset:DOCKING)
+16. [A drone hovers, climbs, and climbs on](preset:HOVER)
 
 Between them they use every kind of watch (a position, a velocity, a meeting), one body and several, a field and none, two and three axes, a stop at a time and at a watch, forces scheduled to end and to change, pairs of forces, several named forces on one body, and a body without a mass beside one with a mass (`tests/test_tier2_presets.py`).
 
@@ -111,7 +112,7 @@ Between them they use every kind of watch (a position, a velocity, a meeting), o
 | Forces in three axes | A2; T2.3 | `CROSSWIND_KICK` |
 | A thrust against the weight, then free flight | Law II | `MODEL_ROCKET` |
 | A force reversed: speeding up, then slowing to rest | Law II; S2.2 | `DOCKING` |
-| A thrust that balances a weight: hovering | Law I | none: the engine cannot step it yet (see *Measured and logged*) |
+| A thrust that balances a weight: hovering, and a steady climb | Law I; T2.5 | `HOVER` |
 
 **The sandbox** (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views, and lists each scheduled change of a force by name (`tests/test_viz_sandbox.py`). As at the earlier tiers, it never imports the engine: every number it draws comes from `simulation.readings`, and every edit is one of the Scene's public calls.
 
@@ -132,6 +133,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | **T2.6** | Weight is mass times the field | In a uniform field g a body's weight is m g; the mass that feels the field is the mass that resists it, so every body falls at g, whatever its mass: Galileo's result, now derived where Tier 0 built it in (T0.10). | `tier2_dynamics.closed_form.weight` |
 | **T2.7** | Acceleration is caused, never set | A body with a mass has no acceleration of its own to set: its acceleration is what the forces on it give. | `tier2_dynamics.particle.Particle.a` |
 | **T2.8** | Forces come from outside | Every force on a body is given to it: a push, or a uniform field's pull. No force depends on where another body is, so bodies never act on one another (two-body interaction is Tier 4's and Tier 5's). | `tier2_dynamics.particle.Particle.apply_force` |
+| **T2.9** | The frame is inertial | Newton's laws hold in the frame positions are given in, which is itself not accelerating: a body's acceleration is the net force over its mass and nothing more, no fictitious force ever added. | `tier2_dynamics.particle.Particle.step` |
 | **S2.1** | A body with a mass is moved by its forces | A body with a mass is Tier 2's particle: each step every force on it, its weight and its named forces, is applied to it for that step alone, and it is never given an acceleration, by an edit or a schedule. | `simulation.scene.Scene.step`, `simulation.scene.Scene.set_acceleration`, `simulation.scene.Scene.schedule_acceleration` |
 | **S2.2** | A force lasts until it is changed | A body's named force acts from the moment it is set, by hand or by a schedule, until it is changed or ended; set at the start it is part of the start, and Reset brings back the forces the body started with. | `simulation.scene.Scene.set_force`, `simulation.scene.Scene.schedule_force`, `simulation.scene.Scene._apply_due_changes`, `simulation.scene.Scene.reset` |
 | **S2.3** | The calculator follows a = F / m | For a body with a mass, each stretch of the calculator's motion has the acceleration its forces give, F / m, the forces summed from zero in the order the particle adds them, weight first; each change of a force begins a new stretch. | `simulation.scene.Scene._forces_on`, `simulation.scene.Scene._net_force`, `simulation.scene.Scene._acceleration` |
@@ -140,7 +142,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | **S2.6** | A mass is chosen before a run | A body's mass may be chosen at the start; during a run it never changes (the spec's A9, held by the scene). | `simulation.scene.Scene.set_mass` |
 | **S2.7** | A mass needs vectors | Bodies with a mass, their forces and the field are vectors: they live in scenes of two or three axes, never on Tier 0's line. | `simulation.scene.Scene.add_body`, `simulation.scene.Scene.set_gravity` |
 
-One assumption is made without an entry of its own: that the scene's frame is inertial, as Newton's laws require. It is never stated in code, because nothing in Tier 2 could break it: no frame accelerates, and no fictitious force is offered.
+That the scene's frame is inertial, as Newton's laws require, is **T2.9**: nothing in Tier 2 could break it, no frame accelerates and no fictitious force is offered, but it is stated in code all the same, in the particle's step.
 
 ## Measured and logged
 
@@ -169,7 +171,7 @@ Euler's declared error is the true error under a constant force, as it was under
 
 Cost on this machine: a step of a two-axis Tier 2 particle under one force about 37 µs, of a three-axis one about 51 µs, against 25 µs for Tier 1's two-axis particle. The heaviest preset, the crosswind kick (2888 steps of two three-axis bodies), runs to its stop in about 0.8 s of CPU.
 
-**A defect, logged and not fixed here.** A drone hovering, its rotors' thrust balancing its weight, is a Tier 2 scenario the engine cannot step. Neither 9.8 nor 19.6 has an exact binary64 value, so a 2 kg body's weight in (0, −9.8) m/s², plus a thrust of (0, 19.6) N, sums to (0, 0) ± 3.6·10⁻¹⁵ N: zero, with a range on both sides of zero. Two ropes of 0.1 N pulling opposite ways do the same. The acceleration is then 0 with a range, Euler's truncation bound ½·|a|·dt² is a quantity of value 0 whose range reaches below zero, and `Quantity.widened_by` refuses it: `ValueError: an error bound cannot be negative`. Tier 0's `Particle1D` fails alike, given an acceleration whose value is 0 and whose range is not. The fix belongs to Tier 0's arithmetic (an absolute value whose range starts at exactly zero, as the length of a vector already does, or a widening that takes a bound's upper end), so it is a re-opening of Tier 0 and is left for its own commit. Until then no preset hovers, and every Tier 2 preset balances only forces that are exact binary64 numbers.
+**A defect, found here and fixed in Tier 0.** A drone hovering, its rotors' thrust balancing its weight, could not be stepped at first. Neither 9.8 nor 19.6 has an exact binary64 value, so a 2 kg body's weight in (0, −9.8) m/s², plus a thrust of (0, 19.6) N, sums to (0, 0) ± 3.6·10⁻¹⁵ N: zero, with a range on both sides of zero. Euler's truncation bound ½·|a|·dt² then had a range reaching below zero, and `Quantity.widened_by` refused it with `ValueError: an error bound cannot be negative`; Tier 0's `Particle1D` failed alike. The fix, a logged re-opening of Tier 0 (`tier0.md`, Re-openings, item 3), lets `widened_by` refuse only a bound surely below zero and widen by the bound's upper end. `HOVER` now hovers at 10 m to within 10⁻¹⁵ m, climbs, and climbs on at 5 m/s, its 2.5 m/s event validated at 3 s. While it hovers the calculator declines to say when that velocity is reached, since the acceleration may be zero within its range (T0.7), and logs that it cannot answer.
 
 ## Deliberately left out
 
@@ -183,7 +185,6 @@ Cost on this machine: a step of a two-axis Tier 2 particle under one force about
 - Energy, work and momentum as named concepts: Tiers 3 and 4. They appear in these notes only as products a later tier will name.
 - A field that changes mid-run, or more than one field: the field is chosen before a run (S2.4).
 - A mass that changes, such as a rocket burning its fuel: A9, relaxed only at Tier 13b.
-- Hovering, a thrust balancing an inexact weight: not left out by choice. The engine cannot step it (see *Measured and logged*).
 
 ## Departures from the spec
 

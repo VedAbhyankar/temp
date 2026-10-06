@@ -134,6 +134,7 @@ EXPECTED_EVENTS = {
         ("Spacecraft reaches v_x = 2.5 m/s", s("5"), at("6.25", "0")),
         ("Spacecraft reaches v_x = 2.5 m/s", s("35"), at("143.75", "0")),
     ],
+    "HOVER": [("Drone reaches v_y = 2.5 m/s", s("3"), at("0", "11.25"))],
 }
 
 SECTIONS = (
@@ -216,11 +217,16 @@ def test_the_presets_cover_every_kind_of_scene_tier_2_builds():
             kinds.add("a pair of forces")
         if any(len(scene.forces(obj.id)) > 1 for obj in scene.objects() if obj.mass is not None):
             kinds.add("several named forces on one body")
+        for obj in scene.objects():
+            if obj.mass is not None and scene.gravity is not None and scene.forces(obj.id):
+                net = scene.net_force(obj.id)
+                if all(c.lower <= 0.0 <= c.upper for c in net):
+                    kinds.add("forces balancing a weight")
     assert kinds == {
         "position", "velocity", "meeting", "2 axes", "3 axes", "several bodies", "one body",
         "a field", "no field", "a stop at a watch", "a stop at a time",
         "a body without a mass beside bodies with one", "a force ended", "a force changed",
-        "a pair of forces", "several named forces on one body",
+        "a pair of forces", "several named forces on one body", "forces balancing a weight",
     }  # fmt: skip
 
 
@@ -448,6 +454,20 @@ def test_the_spacecraft_fired_forward_coasted_and_fired_back_rests_150m_on_at_40
     assert agrees(reading.v[0], 0.0 * MS) and scene.forces(craft.id) == {}
 
 
+def test_the_drone_hovers_at_10m_exactly_then_climbs_on_at_5m_per_s_its_forces_balanced():
+    scene = loaded("HOVER")
+    [drone] = scene.objects()
+    stepped_to(scene, "1")
+    hovering = scene.reading(drone.id)
+    assert agrees(hovering.x[1], decimal("10", METRE)) and hovering.x[1].radius < 1e-14
+    net = scene.net_force(drone.id)[1]
+    assert net.lower < 0.0 < net.upper  # zero within the rounding of 19.6 N and 2 x 9.8 N
+    scene.run()
+    reading = scene.reading(drone.id)
+    assert agrees(reading.x[1], decimal("25", METRE)) and agrees(reading.v[1], decimal("5", MS))
+    assert agrees(reading.calculator_x[1], decimal("25", METRE))
+
+
 # --- every Try ----------------------------------------------------------------------------
 
 
@@ -606,6 +626,19 @@ def try_docking(scene):
     assert agrees(scene.occurrences()[2].calculator, decimal("55", SECOND))
     assert agrees(scene.reading(craft.id).calculator_x[0], decimal("250", METRE))
     assert agrees(scene.reading(craft.id).v[0], 0.0 * MS)
+
+
+def try_hover(scene):
+    drone = bodies(scene)["Drone"]
+    burst = scene.scheduled_changes(drone.id)[0]
+    scene.unschedule(burst)
+    sink = Vector2(0.0 * NEWTON, decimal("14.6", NEWTON))
+    scene.schedule_force(drone.id, decimal("2", SECOND), "rotors", sink)
+    scene.run()
+    reading = scene.reading(drone.id)
+    assert scene.occurrences() == []  # the 2.5 m/s watch is never answered
+    assert agrees(reading.calculator_x[1], decimal("-5", METRE))
+    assert agrees(reading.x[1], decimal("-5", METRE)) and agrees(reading.v[1], decimal("-5", MS))
 
 
 TRIES = {

@@ -102,4 +102,13 @@ ASSUMPTIONS = (
         [f"{_PARTICLE}.apply_force"],
         [f"{_TESTS}test_a_force_is_a_vector_of_newtons_with_the_bodys_number_of_axes"],
     ),
+    Assumption(
+        "T2.9",
+        "The frame is inertial",
+        "Newton's laws hold in the frame positions are given in, which is itself not "
+        "accelerating: a body's acceleration is the net force over its mass and nothing more, no "
+        "fictitious force ever added.",
+        [f"{_PARTICLE}.step"],
+        [f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly"],
+    ),
 )
