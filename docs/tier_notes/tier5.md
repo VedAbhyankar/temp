@@ -24,6 +24,17 @@ An elongated asteroid tumbling past a planet has its spin changed by the differe
 
 Newton's constant is a measurement. The engine holds CODATA 2018's value, G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻², with three of its standard uncertainties, 3 × 0.00015 × 10⁻¹¹, as its range (A5.2), the project's convention for a measured figure (A0.40). Every gravitational force and energy carries that range, 67 parts per million, beside its rounding. Its dimension is length³ / (mass time²), and the units algebra checks it: G m₁ m₂ / r² comes out in newtons.
 
+### A planet, given by G M
+
+A planet's pull is G M / r², and G and M are each known far less well than their product. The geocentric constant G M of the Earth is measured from satellites' orbits to two parts in a billion: 3.986004418 × 10¹⁴ m³/s², standard uncertainty 8 × 10⁵ (IERS Conventions 2010, table 1.1). G alone is known to 22 parts per million. So a planet a scene stands on is given by its G M and its radius (A5.27), each G M with three standard uncertainties as its range (A5.2):
+
+| Planet | G M (m³/s²) | Standard uncertainty | Mean radius (m) | Sources |
+|---|---|---|---|---|
+| the Earth | 3.986004418 × 10¹⁴ | 8 × 10⁵ | 6 371 008.8 | IERS 2010; Moritz, Geodetic Reference System 1980 |
+| the Moon | 4.9028001 × 10¹² | 1 × 10⁵ | 1 737 400 | GRAIL |
+
+The Earth's radius is its mean radius R₁, the radius of a sphere of the Earth's volume. The real Earth is flattened by 21 km at the poles; the sphere is a model, exact by choice (`units.PLANETS`).
+
 ### The force law
 
 Two bodies at x₁ and x₂ attract each other along the line between them (A5.3):
@@ -92,6 +103,16 @@ For the Earth, M = 5.972 × 10²⁴ kg and R = 6371 km, G M = 3.98589 × 10¹⁴
 For a 1 kg ball 490 m up, Newton's rise in potential energy is m G M h / (R (R + h)) = 4811.4169 ± 0.108 J (`gravity.potential_rise`), and m g h = 4811.7870 ± 0.108 J. They differ by 0.3701 J, and their ranges, each G's 22 parts per million, disagree. The truncation g h² / R = 0.37008 J/kg (`gravity.surface_truncation`), declared in m g h's range, makes them agree. The rise is written with G once for a reason: worked as two potentials, φ(R + 490 m) − φ(R), each carries G's range of its whole size, 1406 J/kg out of 6.26 × 10⁷, and the difference's range, 2800 J, cannot resolve the joule in question. Interval arithmetic treats the two G's as two measurements; written once, G's range is a range of the rise alone.
 
 Over a fall from H the pull runs from G M / (R + H)² at the top to G M / R² at the ground: from 9.818463 to 9.819973 m/s² over 490 m, 154 parts per million. A uniform field built for that stretch, `gravity.surface_field(M, R, H)`, takes g = 9.819218 ± 0.00142 m/s², a range that holds the pull at every height in it. A body whose acceleration stays in [g_low, g_high] all the way falls between the falls at those two accelerations, so the uniform field's closed form, its range from g's, holds the Newtonian motion. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON) drops the two balls side by side: the uniform ball's calculator lands it at 9.99021 ± 0.0029 s, and the ball pulled by an Earth body 6371 km below lands at 9.990465 s, inside.
+
+### The planet's pull
+
+A scene may stand on a planet (A5.27, `fields.PlanetField`). The planet is the scene's background: a fixed sphere of geocentric constant G M and radius R, its centre a depth R straight below the origin. The origin is then on its surface, and y is the height above the ground beneath it. Its potential is Newton's, shifted to be zero at that ground:
+
+φ(x) = G M / R − G M / r = G M (r − R) / (r R),
+
+r the distance from the centre by the scene's metric. G M is written once, so its range carries G M's share of the rise alone, as in `gravity.potential_rise` (A5.21). The field g = −∇φ points to the centre and falls as 1 / r²: G M / R² at the ground, 9.82022 m/s² for the Earth. A body's potential energy is m φ, and the force on it m g.
+
+No pull in nature is uniform. A uniform field is this one's stand-in near the ground (A5.21). A closed form with the field at one place stands in for it over a stretch, its error bounded by how far the field varies over the places the body visits (A5.28). `PlanetField.variation(region, at)` gives that bound: the field worked on a place whose ranges span the region holds the field at every place in it (A0.8), so its difference from the field at `at` bounds the variation, axis by axis. Where the law G M / r² and −∇φ are one field (Euclidean space, or the force formulation), the law is used on the wide place, since it encloses the field far more tightly than dual numbers do.
 
 ### Three integrators
 

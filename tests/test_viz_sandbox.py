@@ -191,6 +191,20 @@ def test_the_explainer_marks_the_paragraph_for_the_moment_on_the_clock(window):
     assert window.explainer.marked_text() == ""
 
 
+def test_a_moment_in_days_or_grouped_digits_is_read_in_seconds(window):
+    from viz.guide_panels import moment_opening
+
+    assert moment_opening("At t = 87.9 days, back at perihelion") == pytest.approx(87.9 * 86400)
+    assert moment_opening("At t = 343 200 s, the probe passes halfway") == 343200
+    assert moment_opening("At t = 6000, 12 000 and 18 000 s, at each full period") == 6000
+    assert moment_opening("From t = 14 to 50 s, the moon does not circle") == 14
+    assert moment_opening("Throughout the run, the energy is kept") is None
+    window.load_preset("MERCURY_ELLIPSE")  # stepped every 2 h: 200 steps are 16.7 days
+    for _ in range(200):
+        window.step_once()
+    assert window.explainer.marked_text() == ""  # before its first moment, 43.9 days
+
+
 def test_strobe_marks_come_from_the_record(window):
     window.load_preset("ODD_NUMBERS")
     window.run_to_stop()

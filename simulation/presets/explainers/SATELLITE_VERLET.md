@@ -4,7 +4,7 @@ A 1000 kg satellite circles the Earth 765 km up. Stepped once a minute by veloci
 
 ### The calculator's answer
 
-A circular orbit of radius r around a mass M has speed v = √(GM/r) and period T = 2π √(r³/GM) (Kepler's third law). With GM = 6.6743 × 10⁻¹¹ × 5.972 × 10²⁴ = 3.986 × 10¹⁴ m³/s² and r = 7136.57 km, v = 7473.4 m/s and T = 6000 s. The mechanical energy, ½ m v² − GMm/r = −½ GMm/r, is −27.926 GJ. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions are the World's estimates, from a run at half the step (A5.6). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
+A circular orbit of radius r around a mass M has speed v = √(GM/r) and period T = 2π √(r³/GM) (Kepler's third law). With GM = 6.6743 × 10⁻¹¹ × 5.972 × 10²⁴ = 3.986 × 10¹⁴ m³/s² and r = 7136.57 km, v = 7473.4 m/s and T = 6000 s. The mechanical energy, ½ m v² − GMm/r = −½ GMm/r, is −27.926 GJ. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions hold two parts: the World's estimate of its truncation, from a run at half the step (A5.6), and its proven bound on how far the run its inputs' true values make, G's range among them, can be from its own (A5.23 to A5.25). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
 
 ### In the scene
 

@@ -4,7 +4,7 @@ The satellite of the Verlet preset, stepped every 60 s by symplectic Euler: velo
 
 ### The calculator's answer
 
-The circle is the same: 7136.57 km, 7473.4 m/s, a period of 6000 s and an energy of −27.926 GJ. Symplectic Euler is first order, so its orbit is distorted by an amount in proportion to the step; it is also symplectic, so the distortion does not grow: the energy oscillates within each turn and comes back. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions are the World's estimates, from a run at half the step (A5.6). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
+The circle is the same: 7136.57 km, 7473.4 m/s, a period of 6000 s and an energy of −27.926 GJ. Symplectic Euler is first order, so its orbit is distorted by an amount in proportion to the step; it is also symplectic, so the distortion does not grow: the energy oscillates within each turn and comes back. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions hold two parts: the World's estimate of its truncation, from a run at half the step (A5.6), and its proven bound on how far the run its inputs' true values make, G's range among them, can be from its own (A5.23 to A5.25). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
 
 ### In the scene
 

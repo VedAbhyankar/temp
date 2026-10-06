@@ -25,7 +25,10 @@ from viz.formatting import figure_text, number, range_text, verdict_text
 from viz.panels import _table, _set_row
 
 _KEY = Qt.ItemDataRole.UserRole
-_MOMENT = re.compile(r"(?:At|From) t = (\d+(?:\.\d+)?)")  # a paragraph opening on a moment: "At t = 2.021 s, ..."
+# A paragraph opening on a moment: "At t = 2.021 s, ...", "At t = 343 200 s, ...", "At t = 87.9 days, ..."
+_MOMENT = re.compile(r"(?:(?:At|From) )?t = (\d{1,3}(?: \d{3})+|\d+)(\.\d+)?(?: (s|min|h|hours?|days?|years?)\b)?")
+_SECONDS_IN = {"s": 1.0, "min": 60.0, "h": 3600.0, "hour": 3600.0, "hours": 3600.0}
+_SECONDS_IN.update({"day": 86400.0, "days": 86400.0, "year": 31557600.0, "years": 31557600.0})
 _NOW_COLOUR = "#fff3b0"
 SPEEDS = (
     ("0.1×", 0.1), ("0.25×", 0.25), ("0.5×", 0.5), ("1×", 1.0), ("2×", 2.0), ("5×", 5.0),
@@ -76,9 +79,15 @@ class PresetsPanel(QWidget):
 
 
 def moment_opening(text):
-    """The moment a paragraph opens on, "At t = 2.021 s, ...", or None."""
+    """The moment in seconds a paragraph opens on, "At t = 2.021 s, ...", or None.
+
+    Digits grouped by spaces are one number (343 200); a unit after it (min, h,
+    days, years, the Julian year of 365.25 days) is turned into seconds."""
     found = _MOMENT.match(text.strip())
-    return float(found.group(1)) if found else None
+    if found is None:
+        return None
+    whole, fraction, unit = found.groups()
+    return float(whole.replace(" ", "") + (fraction or "")) * _SECONDS_IN[unit or "s"]
 
 
 def moment_index(openings, time):

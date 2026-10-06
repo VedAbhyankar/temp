@@ -60,11 +60,11 @@ RUN_IN = re.compile(
 DEFINED_AFTER = re.compile(
     r"(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]*(?:,|\(|:|—|–|;)"
     r"|(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]+(?:is|are|was|were|means|asks|holds|counts|when|if)\b"
-    r"|[ \t]+or[ \t]+\*"
+    r"|[ \t]+or\b"
 )
 DEFINED_BEFORE = re.compile(
     r"(?:\b(?:is|are|called|calls|call|named|termed|labelled|labeled|known as|said to|defines)"
-    r"(?:\s+(?:the|a|an|be|its|it))?|\(|\*[ \t]+or)\s*$"
+    r"(?:\s+of)?(?:\s+(?:the|a|an|be|its|it))?|\(|\[|\*[ \t]+or)\s*$"
 )
 
 # A phrase the rule finds that stays: (the snippet as it stands, folded to one line; why).
@@ -108,8 +108,10 @@ def _files():
 
 
 def _guide_text(name):
-    """A guide page's template, written by hand (the built pages are skipped)."""
-    return name.endswith(".html") and (
+    """A guide page's template or one of the book's applets, written by hand (the built
+    pages are skipped)."""
+    applet = name.startswith("docs/book/applets/") and name.endswith(".js")
+    return applet or name.endswith(".html") and (
         name.startswith("docs/guide/pages/") or name == "docs/guide/index.template.html"
     )
 
