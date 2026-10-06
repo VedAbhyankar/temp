@@ -9,7 +9,9 @@ height; an arrow for its velocity (and, when chosen, a dashed one for its
 acceleration); the calculator's position for it as a dotted ring and its
 path dashed; strobe marks as faint dots. A watched place is a plane, x, y
 or z = c, drawn dashed. Nearer bodies are drawn over farther ones. A triad
-in the corner shows which way the axes point.
+in the corner shows which way the axes point. A body with a mass (Tier 2)
+carries its mass in its label and a dark core, and, with View > Force
+arrows, its forces, foreshortened as the view turns them.
 
 Beside the view, three small fixed views: from above (x and z), from the
 front (x and y) and from the side (z and y). The buttons above them turn
@@ -25,9 +27,9 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
-from viz.formatting import nice_step, number
+from viz.formatting import body_label, nice_step, number
 from viz.projection import SolidProjection, fitted_solid, grid_values, visible_runs
-from viz.space_view import BODY, SpaceView, values_of
+from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 
 MARGIN = 36  # pixels between a fitted view's content and its edges
 TURNED = (30.0, 20.0)  # the view first shown: azimuth and elevation, degrees
@@ -311,7 +313,7 @@ class SolidView(SpaceView):
                 painter.drawEllipse(ring, BODY + 3, BODY + 3)
         self._draw_vectors(painter, projection, body, point, colour)
         self._draw_disc(painter, point, body, ink)
-        self._draw_name(painter, point, body["name"], ink)
+        self._draw_name(painter, point, body_label(body), ink)
 
     def _draw_triad(self, painter, projection):
         """Which way x, y and z point, in the corner, whatever the zoom."""
@@ -343,6 +345,8 @@ class SolidView(SpaceView):
                     ink,
                 )
             )
+            if "mass" in body:
+                lines.append((dynamics_line(body), ink))
         lines += [(f"dashed plane: {watch['label']}", quiet) for watch in self._watches]
         widest = max(painter.fontMetrics().horizontalAdvance(text) for text, _ in lines)
         top = 4.0 if widest + 12 < self.buttons.x() else below + 4.0

@@ -4,7 +4,7 @@ Presentation only: nothing here changes a value, it only writes it down.
 A figure is a quantity's {"value", "radius", "unit"}; a vector's figure is
 {"unit", "axes", "components", "magnitude"}, each component a {"value",
 "radius"} in the one unit. Each is written component by component, every
-component with its own range."""
+component with its own range. A force's unit, kg m/s^2, is written N."""
 
 import math
 
@@ -31,8 +31,18 @@ def _value_text(part, digits):
     return f"{number(part['value'], digits)} ± {number(part['radius'], 2)}"
 
 
+NAMED_UNITS = {"kg m/s^2": "N"}  # the newton, by its name
+
+
+def unit_symbol(unit):
+    """A unit as the sandbox writes it: the simulation's own text, except the
+    newton, which the simulation reads out as what it is, kg m/s^2 (T2.1), and
+    the sandbox writes by its name, N."""
+    return NAMED_UNITS.get(unit, unit)
+
+
 def _unit_text(figure):
-    return "" if figure["unit"] == "1" else f" {figure['unit']}"
+    return "" if figure["unit"] == "1" else f" {unit_symbol(figure['unit'])}"
 
 
 def figure_text(figure, digits=6):
@@ -58,14 +68,14 @@ def range_text(figure, digits=6):
         return "-"
     if is_vector(figure):
         parts = ", ".join(_range_of(part, digits) for part in figure["components"])
-        return f"({parts}) {figure['unit']}"
-    return f"{_range_of(figure, digits)} {figure['unit']}"
+        return f"({parts}) {unit_symbol(figure['unit'])}"
+    return f"{_range_of(figure, digits)} {unit_symbol(figure['unit'])}"
 
 
 def component_names(stem, axes):
     """The names of a quantity's components: on a line the stem itself, x, v
     or a; in two or three axes x, y, z for a position, v_x, v_y, v_z for a
-    velocity and a_x, a_y, a_z for an acceleration."""
+    velocity, a_x, a_y, a_z for an acceleration, F_x, F_y, F_z for a force."""
     if axes == 1:
         return [stem]
     if stem == "x":
@@ -97,6 +107,14 @@ def components_range_text(figure, names, digits=6):
         f"{name} {range_text(component_figure(figure, axis), digits)}"
         for axis, name in enumerate(names)
     )
+
+
+def body_label(body):
+    """A body's name as the sandbox shows it: with its mass, for a body that
+    has one (Tier 2), "Cart · 20 kg"."""
+    if "mass" not in body:
+        return body["name"]
+    return f"{body['name']} · {number(body['mass']['value'], 6)} kg"
 
 
 def verdict_text(validated):

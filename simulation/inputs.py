@@ -2,14 +2,18 @@
 
 A typed number is taken as the decimal it is (decimal(), the engine's T0.6),
 in the SI unit of the role it is typed into: metres for a position, metres per
-second for a velocity, metres per second squared for an acceleration, seconds
-for a time. The same decimal typed twice is one number (T0.17). Text that is
-no decimal number is refused with ValueError before anything changes.
+second for a velocity, metres per second squared for an acceleration (and for
+a field, N/kg), seconds for a time; at Tier 2, kilograms for a mass and
+newtons, kg m/s^2, for a force. The same decimal typed twice is one number
+(T0.17). Text that is no decimal number is refused with ValueError before
+anything changes; a mass that is not surely positive is the scene's to refuse
+(T2.1), as a step size is.
 
-In a scene of two or three axes a position, a velocity or an acceleration is
-a vector. It is typed component by component (entered_vector), one component
-at a time with the others kept exactly as they are (entered_component), or as
-a length and its direction in degrees (entered_by_angles): one angle above the
+In a scene of two or three axes a position, a velocity, an acceleration or a
+force is a vector; a time and a mass never are. It is typed component by
+component (entered_vector), one component at a time with the others kept
+exactly as they are (entered_component), or as a length and its direction in
+degrees (entered_by_angles): one angle above the
 x axis in two axes, an elevation and an azimuth in three, y up (T1.7). Angles
 are converted by the engine's degrees() and turned into a vector by its
 polar() and spherical(), so a vector typed by its angles is the very vector a
@@ -26,15 +30,18 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
 UNITS = {
     "position": METRE,
     "velocity": METRE_PER_SECOND,
     "acceleration": METRE_PER_SECOND_SQUARED,
     "time": SECOND,
+    "mass": KILOGRAM,
+    "force": NEWTON,
 }
 UNIT_SYMBOLS = {role: str(unit) for role, unit in UNITS.items()}
-VECTOR_ROLES = ("position", "velocity", "acceleration")  # a time is never a vector
+VECTOR_ROLES = ("position", "velocity", "acceleration", "force")  # a time or a mass never is
 AXIS_COUNTS = (2, 3)  # a flat scene's vectors, a solid one's
 
 
