@@ -42,8 +42,14 @@ ASSUMPTIONS = (
         "Gravitation is G m1 m2 over r squared",
         "Two bodies attract each other along the line between them with a force of size "
         "G m1 m2 / r^2, equal and opposite: the first force that depends on where another "
-        "body is.",
-        [f"{_GRAVITY}.acceleration", f"{_GRAVITY}.force"],
+        "body is. A scene's universe may bend the power of r to 3 or 4 (A0.41): the pull "
+        "between bodies is then G m1 m2 / r^2 (1 m / r)^(n - 2), Newton's at 1 m.",
+        [
+            f"{_GRAVITY}.acceleration",
+            f"{_GRAVITY}.force",
+            "engine.tier5_gravitation.fields.checked_power",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+        ],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
             "_between"

@@ -12,7 +12,7 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import data
+from simulation import data, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -349,6 +349,8 @@ def view_rows(scene):
             rows.append(heat_engine(scene, system.name))
         elif system.kind == "spin lattice":
             rows.append(dict(spin_lattice(scene, system.name), grid=system.grid()))
+        elif system.kind == "optical table":
+            rows.append(optics_readings.table_row(scene, system.name))
         elif system.kind in COUNTED:
             rows.append(counted(scene, system.name))
     return rows
@@ -499,4 +501,6 @@ REPORTERS = {
     "spin lattice": _spin_lines,
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
+    "optical table": optics_readings.report_lines,
+    "induction": induction.report_lines,
 }
