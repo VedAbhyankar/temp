@@ -41,7 +41,7 @@ The surfaces on which φ is constant, the *equipotentials*, are spheres about a 
 
 ## Slopes without a step: dual numbers {#sec:duals}
 
-A computer that knows φ can compute its slope by a difference quotient, (φ(x + h) − φ(x)) / h. Interlude B shows what that costs: for large h the quotient errs by the curvature of φ over the step, for small h by the rounding of two nearly equal numbers subtracted, and the best step leaves about half the digits of the arithmetic ({{ref:ch:IB}}). The engine computes slopes exactly instead, by *dual numbers*.{{define:dual number}}
+A computer that knows φ can compute its slope by a difference quotient, (φ(x + h) − φ(x)) / h. Interlude B shows what that costs: for large h the quotient errs by the curvature of φ over the step, for small h by the rounding of two nearly equal numbers subtracted, and the best step leaves about half the digits of the arithmetic ({{ref:fig:IB/quotient}}). The engine computes slopes exactly instead, by *dual numbers*.{{define:dual number}}
 
 A dual number is a pair a + b ε, with the rule ε² = 0. Sums and products follow:
 
@@ -95,7 +95,7 @@ and at (6, 8) m from 10¹² kg, d = (−6, −8) m, |d|₁ = 14 m, it is 3 × 66
 >>> print(calculus.curl(lambda x: gravity.acceleration(M, origin, x), here))
 {{/session}}
 
-The taxicab law's curl is clear of zero by four thousand times its radius: proven nonzero, so the law is the gradient of no potential, and an orbit under it gains energy. [Taxicab orbit by force](preset:TAXICAB_ORBIT_BY_FORCE) runs one: a moon started at (6, 8) m with angular momentum 25.83464 kg m²/s keeps exactly that angular momentum at every step, while its energy climbs from −1.430 J to −0.481 J and it spirals out to 74 m. Newton's law, in the second line, has a curl that agrees with zero.
+The taxicab law's curl is clear of zero by two thousand times its radius: proven nonzero, so the law is the gradient of no potential, and an orbit under it gains energy. [Taxicab orbit by force](preset:TAXICAB_ORBIT_BY_FORCE) runs one: a moon started at (6, 8) m with angular momentum 25.83464 kg m²/s keeps exactly that angular momentum at every step, while its energy climbs from −1.430 J to −0.481 J and it spirals out to 74 m. Newton's law, in the second line, has a curl that agrees with zero.
 
 The potential formulation keeps Newton's law as a potential, φ = −G M / |d|₁, and derives the force as −∇φ. Its equipotentials are diamonds, and its force is perpendicular to their sides, along (±1, ±1), off the line to the mass ({{ref:fig:equipotentials}}). Its curl is zero wherever it is defined, so energy is kept; its force is off the line to the mass, so it exerts a torque, and angular momentum is not kept. [Taxicab orbit by potential](preset:TAXICAB_ORBIT_BY_POTENTIAL) measures it: over 73 s the energy holds at −1.430 J within its range, and the angular momentum swings between 21.5 and 35.0 kg m²/s from its start of 25.83. On the axes through the mass, where |d_x| or |d_y| has a corner, the potential has no slope, and the engine refuses the step (A5.17).
 

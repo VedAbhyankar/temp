@@ -189,3 +189,5 @@ Sources the chapters cite whose passage was not read when they were written (`do
 | 8 | Poincaré's prize memoir and its history | H. Poincaré, *Acta Math.* 13 (1890); J. Barrow-Green, *Poincaré and the Three Body Problem* (1997) |
 | 8 | Moore's discovery of the figure eight; the title of his paper | C. Moore, *Phys. Rev. Lett.* 70, 3675 (1993) |
 | 8 | Simó's initial conditions as Chenciner and Montgomery print them | A. Chenciner and R. Montgomery, *Ann. Math.* 152, 881–901 (2000) |
+| 9 | Maskelyne's 11.6″ and his 1′18″ for Newton's mountain, and Hutton's 4500 kg/m³, in the printed papers | N. Maskelyne, *Phil. Trans.* 65, 495–499 and 500–542 (1775); C. Hutton, *Phil. Trans.* 68, 689–788 (1778); read here through Smallwood (2018) |
+| 9 | Siskind and Pearlmutter's example of perturbation confusion | J. M. Siskind and B. A. Pearlmutter, IFL 2005 |
