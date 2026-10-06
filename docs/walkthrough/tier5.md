@@ -116,7 +116,7 @@ The satellite of section 2, with an engine of 23 kN pointing along its velocity 
 4. Give the light body its circular speed, √(GM/r) = √(6.6743 × 10⁻¹¹ × 10¹² / 10) = 2.583 m/s, upward: type 2.583 into v_y, or Alt-drag from the body and watch the speed in the view's title line as you drag.
 5. Set the step to 0.05 s and **Play**. The body circles once every 2π r / v = 24.3 s. The Readings' system line stays *kept*.
 
-**Reset** and try a speed of 3 m/s: an ellipse, its far point beyond 10 m. Try 3.66 m/s, the escape speed √(2GM/r): the body leaves and never returns. Choose *Forward Euler* and run the circle again: it spirals out, and the system line soon says the ranges are too wide to decide the energy.
+**Reset** and try a speed of 3 m/s: an ellipse, its far point beyond 10 m. Try 3.66 m/s, the escape speed √(2GM/r): the body leaves for good. Choose *Forward Euler* and run the circle again: it spirals out, and the system line soon says the ranges are too wide to decide the energy.
 
 Every step has its call in code: `set_gravitation(True)`, `set_integrator("velocity verlet")`, `add_body(...)`, `set_velocity(...)`, as the presets' "Build it yourself" sections show.
 
