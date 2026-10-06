@@ -139,7 +139,7 @@ tier.
 
 ## 8. Open work and known issues
 
-Work stopped on 2026-10-06 when the account's usage limit ended the agents doing it. In order of priority:
+Work stopped on 2026-10-06 when the account's usage limit ended the agents doing it. The last full test run (1129 passed, 7 xfailed) was before the final merges of the guide pages and Tier 7's engine; the tests those touch pass, and a full run (`tools/test.sh`) is the first thing to do. In order of priority:
 
 1. **Finish Tier 7.** The engine is merged (`engine/tier7_collision/`, `tests/test_tier7_contacts.py`, its own
    registry `engine/tier7_collision/assumptions.py`, which `simulation.readings.assumptions_held` does not yet
