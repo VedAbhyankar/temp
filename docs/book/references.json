@@ -1,0 +1,136 @@
+[
+  {
+    "id": "bipm2019si",
+    "type": "book",
+    "author": [{"literal": "Bureau International des Poids et Mesures"}],
+    "title": "The International System of Units (SI)",
+    "edition": "9",
+    "publisher": "BIPM",
+    "publisher-place": "Sèvres",
+    "issued": {"date-parts": [[2019]]},
+    "DOI": "10.59161/AUEZ1291",
+    "URL": "https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf",
+    "note": "Version 4.01, June 2026, read for the definitions of the metre and the 2019 revision."
+  },
+  {
+    "id": "gao1992patriot",
+    "type": "report",
+    "author": [{"literal": "U.S. General Accounting Office"}],
+    "title": "Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia",
+    "number": "GAO/IMTEC-92-26",
+    "publisher": "General Accounting Office",
+    "publisher-place": "Washington, DC",
+    "issued": {"date-parts": [[1992, 2, 4]]},
+    "URL": "https://www-users.cse.umn.edu/~arnold/disasters/GAO-IMTEC-92-96.pdf"
+  },
+  {
+    "id": "higham2002accuracy",
+    "type": "book",
+    "author": [{"family": "Higham", "given": "Nicholas J."}],
+    "title": "Accuracy and Stability of Numerical Algorithms",
+    "edition": "2",
+    "publisher": "Society for Industrial and Applied Mathematics",
+    "publisher-place": "Philadelphia",
+    "issued": {"date-parts": [[2002]]}
+  },
+  {
+    "id": "ieee754-2019",
+    "type": "standard",
+    "author": [{"literal": "IEEE"}],
+    "title": "IEEE Standard for Floating-Point Arithmetic",
+    "number": "IEEE Std 754-2019",
+    "publisher": "Institute of Electrical and Electronics Engineers",
+    "publisher-place": "New York",
+    "issued": {"date-parts": [[2019]]},
+    "note": "Revises IEEE Std 754-1985 and 754-2008."
+  },
+  {
+    "id": "jcgm2008gum",
+    "type": "standard",
+    "author": [{"literal": "Joint Committee for Guides in Metrology"}],
+    "title": "Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement",
+    "number": "JCGM 100:2008",
+    "publisher": "BIPM",
+    "publisher-place": "Sèvres",
+    "issued": {"date-parts": [[2008]]},
+    "URL": "https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"
+  },
+  {
+    "id": "kahan1997status",
+    "type": "manuscript",
+    "author": [{"family": "Kahan", "given": "William"}],
+    "title": "Lecture Notes on the Status of IEEE Standard 754 for Binary Floating-Point Arithmetic",
+    "publisher": "University of California, Berkeley",
+    "issued": {"date-parts": [[1997, 10, 1]]},
+    "URL": "https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF"
+  },
+  {
+    "id": "lewin1999lecture1",
+    "type": "speech",
+    "author": [{"family": "Lewin", "given": "Walter"}],
+    "title": "Lecture 1: Units, Dimensions, and Scaling Arguments",
+    "container-title": "8.01 Physics I: Classical Mechanics, Fall 1999",
+    "publisher": "Massachusetts Institute of Technology",
+    "issued": {"date-parts": [[1999]]},
+    "URL": "https://archive.org/details/MIT8.01F99",
+    "note": "Recording titled \"Powers of Ten - Units - Dimensions - Measurements - Uncertainties - Dimensional Analysis - Scaling Arguments\"."
+  },
+  {
+    "id": "mco1999phase1",
+    "type": "report",
+    "author": [{"literal": "Mars Climate Orbiter Mishap Investigation Board"}],
+    "title": "Phase I Report",
+    "publisher": "National Aeronautics and Space Administration",
+    "publisher-place": "Washington, DC",
+    "issued": {"date-parts": [[1999, 11, 10]]},
+    "URL": "https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf"
+  },
+  {
+    "id": "moore1966interval",
+    "type": "book",
+    "author": [{"family": "Moore", "given": "Ramon E."}],
+    "title": "Interval Analysis",
+    "publisher": "Prentice-Hall",
+    "publisher-place": "Englewood Cliffs, NJ",
+    "issued": {"date-parts": [[1966]]}
+  },
+  {
+    "id": "nist2008sp811",
+    "type": "report",
+    "author": [{"family": "Thompson", "given": "Ambler"}, {"family": "Taylor", "given": "Barry N."}],
+    "title": "Guide for the Use of the International System of Units (SI)",
+    "number": "NIST Special Publication 811, 2008 edition",
+    "publisher": "National Institute of Standards and Technology",
+    "publisher-place": "Gaithersburg, MD",
+    "issued": {"date-parts": [[2008]]},
+    "URL": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+  },
+  {
+    "id": "skeel1992patriot",
+    "type": "article-magazine",
+    "author": [{"family": "Skeel", "given": "Robert"}],
+    "title": "Roundoff Error and the Patriot Missile",
+    "container-title": "SIAM News",
+    "volume": "25",
+    "issue": "4",
+    "page": "11",
+    "issued": {"date-parts": [[1992, 7]]},
+    "URL": "https://www-users.cse.umn.edu/~arnold/disasters/Patriot-dharan-skeel-siam.pdf"
+  },
+  {
+    "id": "tiesinga2021codata",
+    "type": "article-journal",
+    "author": [
+      {"family": "Tiesinga", "given": "Eite"},
+      {"family": "Mohr", "given": "Peter J."},
+      {"family": "Newell", "given": "David B."},
+      {"family": "Taylor", "given": "Barry N."}
+    ],
+    "title": "CODATA Recommended Values of the Fundamental Physical Constants: 2018",
+    "container-title": "Reviews of Modern Physics",
+    "volume": "93",
+    "page": "025010",
+    "issued": {"date-parts": [[2021]]},
+    "DOI": "10.1103/RevModPhys.93.025010"
+  }
+]
