@@ -1745,7 +1745,8 @@ True</span>
  * The engine's arithmetic, ported line for line from Python to JavaScript so the
  * guide's instruments can run it in a browser, where Python cannot load.
  *
- * Sources: engine/tier0_kinematics_scalar/quantity.py (Dimension, Quantity, TwoSum,
+ * Sources: engine/tier0_kinematics_scalar/quantity.py (Dimension, with the mass
+ * exponent Tier 2 added, Quantity, TwoSum,
  * Dekker's TwoProduct, upward-rounded radii, sqrt, agrees, between, decimal,
  * quoted), particle.py (Particle1D.step), closed_form.py (position_at, velocity_at,
  * times_at_position) and, for one body and one position watch, the parts of
@@ -2043,8 +2044,9 @@ True</span>
   }
 
   class Dimension {
-    constructor(length = 0, time = 0) {
-      for (const exponent of [length, time]) {
+    /** length, time and mass: the exponents of m, s and kg (mass joined at Tier 2). */
+    constructor(length = 0, time = 0, mass = 0) {
+      for (const exponent of [length, time, mass]) {
         if (!Number.isInteger(exponent)) {
           throw new PyTypeError(
             `dimension exponents are whole numbers, not ${pyReprAny(exponent)}`,
@@ -2053,12 +2055,15 @@ True</span>
       }
       this.length = length + 0; // never -0
       this.time = time + 0;
+      this.mass = mass + 0;
       Object.freeze(this);
     }
 
     mul(other) {
       if (other instanceof Dimension) {
-        return new Dimension(this.length + other.length, this.time + other.time);
+        return new Dimension(
+          this.length + other.length, this.time + other.time, this.mass + other.mass,
+        );
       }
       if (isNumber(other)) return new Quantity(other, this);
       if (other instanceof Quantity) return other.mul(this); // Quantity.__rmul__
@@ -2067,14 +2072,18 @@ True</span>
 
     div(other) {
       if (other instanceof Dimension) {
-        return new Dimension(this.length - other.length, this.time - other.time);
+        return new Dimension(
+          this.length - other.length, this.time - other.time, this.mass - other.mass,
+        );
       }
       throw new PyTypeError("unsupported operand type(s) for /");
     }
 
     /** number / dimension: Dimension.__rtruediv__ */
     rdiv(other) {
-      if (isNumber(other)) return new Quantity(other, new Dimension(-this.length, -this.time));
+      if (isNumber(other)) {
+        return new Quantity(other, new Dimension(-this.length, -this.time, -this.mass));
+      }
       throw new PyTypeError("unsupported operand type(s) for /");
     }
 
@@ -2084,30 +2093,37 @@ True</span>
           "unsupported operand type(s) for ** or pow(): 'Dimension' and 'float'",
         );
       }
-      return new Dimension(this.length * exponent, this.time * exponent);
+      return new Dimension(this.length * exponent, this.time * exponent, this.mass * exponent);
     }
 
     /** The dimension whose square this is; DimensionError if none is. */
     root() {
-      if (this.length % 2 || this.time % 2) {
+      if (this.length % 2 || this.time % 2 || this.mass % 2) {
         throw new DimensionError(`${this} has no square root among dimensions`);
       }
-      return new Dimension(this.length / 2, this.time / 2);
+      return new Dimension(this.length / 2, this.time / 2, this.mass / 2);
     }
 
     equals(other) {
-      return other instanceof Dimension && this.length === other.length && this.time === other.time;
+      return (
+        other instanceof Dimension &&
+        this.length === other.length &&
+        this.time === other.time &&
+        this.mass === other.mass
+      );
     }
 
     toString() {
-      const above = [power("m", this.length), power("s", this.time)].filter(Boolean);
-      const below = [power("m", -this.length), power("s", -this.time)].filter(Boolean);
+      const units = [["kg", this.mass], ["m", this.length], ["s", this.time]];
+      const above = units.map(([symbol, exponent]) => power(symbol, exponent)).filter(Boolean);
+      const below = units.map(([symbol, exponent]) => power(symbol, -exponent)).filter(Boolean);
       const top = above.join(" ") || "1";
       return below.length ? `${top}/${below.join(" ")}` : top;
     }
 
     repr() {
-      return `Dimension(length=${this.length}, time=${this.time})`;
+      const more = this.mass ? `, mass=${this.mass}` : "";
+      return `Dimension(length=${this.length}, time=${this.time}${more})`;
     }
   }
 
@@ -2116,6 +2132,7 @@ True</span>
   const SECOND = new Dimension(0, 1);
   const METRE_PER_SECOND = METRE.div(SECOND);
   const METRE_PER_SECOND_SQUARED = METRE.div(SECOND.pow(2));
+  const KILOGRAM = new Dimension(0, 0, 1);
 
   // --- exact rounding errors and upward-rounded radii --------------------------------
 
@@ -2951,6 +2968,7 @@ True</span>
     SECOND,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
+    KILOGRAM,
     Quantity,
     require,
     sqrt,

@@ -1,14 +1,13 @@
-"""Bodies whose forces depend on where they all are, stepped together by one of
-three integrators (A5.5, A5.6).
+"""Bodies whose forces depend on where they all are, stepped together (A5.5, A5.6).
 
-A World holds bodies (Tier 2's particles) and a Law that gives every body's
-acceleration from all their places at once: a uniform field, fixed masses, or
-the bodies' own gravitation. It steps them by explicit Euler (the known-bad
-baseline), symplectic Euler or velocity Verlet, and declares each step's error in
-the ranges: the truncation, proven under a uniform field and estimated from a
-run at half the step elsewhere (A5.6); and, where the forces depend on position,
-how far the run of the true inputs can be from the nominal run, proven
-(sensitivity.py, A5.23 to A5.25). Energy is read after the steps; no step uses it.
+A World holds bodies and a Law that gives every acceleration from all their places at
+once. It steps them by explicit Euler, symplectic Euler or velocity Verlet, and declares
+each step's error in the ranges:
+
+- the truncation, proven under a uniform field and estimated from a half-step run elsewhere;
+- how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
+
+Energy is read after the steps, and no step uses it.
 
 Derivation: docs/tier_notes/tier5.md, "Three integrators" and "The World's error,
 derived".
@@ -31,16 +30,14 @@ METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}  # 
 
 
 class Law:
-    """What pulls the bodies: their accelerations from all their positions, the
-    potential energy of those positions, and whether the accelerations depend
-    on the positions at all.
+    """What pulls the bodies: their accelerations and potential energy from their positions.
 
-    accelerations(masses, positions, given=None): `given`, {id(number): stand-in},
-    replaces each of the law's parameters it names, a dual number a World seeds to
-    carry the motion's slope along it (A5.23). parameters(): the measured numbers
-    the accelerations are made of now (G, a planet's G M, a field's g, a named
-    force), each a candidate for a seed; a number left out is carried in each
-    step's interval radius (A5.25)."""
+    uniform: the accelerations do not depend on the positions.
+    accelerations(masses, positions, given): given, {id(number): stand-in}, replaces the
+    parameters it names, such as a dual a World seeds (A5.23).
+    parameters(): the measured numbers the accelerations are made of, each a candidate
+    seed; a number left out is carried in each step's radius (A5.25).
+    """
 
     def __init__(self, accelerations, potential_energy, uniform, parameters=None):
         self.accelerations, self.potential_energy, self.uniform = (
@@ -52,9 +49,10 @@ class Law:
 
 
 def uniform_field(field):
-    """A uniform acceleration field g: every body's acceleration g, wherever it
-    is; its potential energy -m g . x, zero at the origin, which is +m g h at a
-    height h when g points down (A5.21 derives it from Newton's law)."""
+    """A uniform acceleration field: every body's acceleration g, wherever it is (A5.21).
+
+    U = -m g . x,   zero at the origin
+    """
 
     def accelerations(masses, positions, given=None):
         g = stand_in(field, given)
@@ -118,8 +116,10 @@ def mutual_gravitation():
 
 
 def stand_in(value, given):
-    """`value`, a quantity or a vector, with each number `given` names, {id(number):
-    stand-in}, replaced by its stand-in (A5.23); `value` itself where none is named."""
+    """`value`, a quantity or a vector, with each number `given` names replaced (A5.23).
+
+    given: {id(number): stand-in}.
+    """
     if not given:
         return value
     if isinstance(value, Vector):
@@ -139,9 +139,11 @@ class World:
         self.restart()
 
     def restart(self):
-        """Begin the error again from the bodies as they are now (A5.6, A5.23): the
-        nominal run and its half-step shadow start from their middles, and each body's
-        ranges become the start's, carried forward by the sensitivity."""
+        """Begin the error again from the bodies as they are now (A5.6, A5.23).
+
+        The nominal run and its half-step shadow start from the middles, and the ranges
+        become the sensitivity's start.
+        """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
         self._shadow = self._main
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
@@ -154,10 +156,11 @@ class World:
         return self.law.accelerations(self.masses(), [b.x for b in self.bodies])
 
     def applied_accelerations(self):
-        """The accelerations the next step applies. Where they depend on position,
-        the integrator takes them at the bodies' nominal places, the run it makes
-        (A5.6): their ranges are their inputs' alone, and a body near another is
-        still pulled by a decided amount."""
+        """The accelerations the next step applies (A5.6).
+
+        Where they depend on position, they are taken at the nominal places, so their
+        ranges are their inputs' alone.
+        """
         if self.law.uniform:
             return self.accelerations()
         return self.law.accelerations(self.masses(), [b.x.nominal() for b in self.bodies])
@@ -168,18 +171,17 @@ class World:
         return kinetic + self.law.potential_energy(self.masses(), [b.x for b in self.bodies])
 
     def nominal_mechanical_energy(self):
-        """The mechanical energy of the bodies' nominal values, without their ranges:
-        the energy of the run the integrator itself makes, which shows its drift even
-        where the declared error is too wide to decide the energy within its range."""
+        """The mechanical energy of the nominal run, without the ranges.
+
+        It shows the integrator's drift where the declared error is too wide to decide it.
+        """
         masses = self.masses()
         xs, vs = [b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies]
         kinetic = _sum(energy.kinetic(m, v) for m, v in zip(masses, vs))
         return kinetic + self.law.potential_energy(masses, xs)
 
     def step(self, dt):
-        """One step of the integrator, then its declared error in the ranges (A5.6):
-        the truncation, and where the forces depend on position how far the true
-        inputs' run can be (A5.23 to A5.25)."""
+        """Take one step, then widen the ranges by its declared error (A5.6, A5.23 to A5.25)."""
         require(dt, SECOND, "a time step dt")
         if dt.lower <= 0.0:
             raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")
@@ -194,9 +196,11 @@ class World:
             body.v = v.widened_by(ev)
 
     def seeded(self, dt=None):
-        """The inputs this World seeds (A5.23): the law's parameters, the masses and the
-        step dt, each whose range is wide enough (sensitivity.significant), each once.
-        Every other range is carried in each step's rounding (A5.25)."""
+        """The inputs this World seeds, each once (A5.23, A5.25).
+
+        The law's parameters, the masses and dt, where the range is wide enough
+        (sensitivity.significant). Every other range rides in each step's rounding.
+        """
         found = {}
         for number in [*self.law.parameters(), *self.masses(), *([] if dt is None else [dt])]:
             if sensitivity.significant(number):  # A5.23
@@ -204,11 +208,12 @@ class World:
         return list(found.values())
 
     def _estimated_step(self, dt):
-        """Forces that depend on position (A5.6, A5.23 to A5.25): the nominal run takes
-        one step and its shadow two half steps, each from its middles, the seeded
-        inputs at theirs. Returns the new places and velocities, and the error each
-        declares: the shadow's estimate of the truncation, and the sensitivity's
-        proven bound on how far the true inputs' run can be."""
+        """(places, velocities, place errors, velocity errors) after a step whose forces
+        depend on position (A5.6, A5.23 to A5.25).
+
+        The nominal run takes one step and its shadow two half steps, seeded inputs at
+        their middles.
+        """
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
@@ -222,9 +227,11 @@ class World:
         return x1, v1, *self._declared(x1, v1, xs, vs)
 
     def _nominal_step(self, h, dt, middles):
-        """The nominal run's step from its point state, worked in interval arithmetic,
-        each seeded input at its middle: the result's ranges hold the step's rounding
-        and every range too small to seed (A5.25). Its middles are the new state."""
+        """Step the nominal run, in interval arithmetic, and return its sensitivity.Nominal.
+
+        The result's ranges hold the step's rounding and every range too small to seed
+        (A5.25). Its middles are the new state.
+        """
         x, v = self._main
         x1, v1, a = self._advance(x, v, h, middles)
         self._main = ([p.nominal() for p in x1], [w.nominal() for w in v1])
@@ -236,9 +243,12 @@ class World:
         return sensitivity.Nominal(h.value, dt, (x, self._main[0]), a, drift, rounding)
 
     def _declared(self, x1, v1, xs, vs):
-        """Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25):
-        the gap to the shadow, times 2^p / (2^p - 1), the estimated truncation of an
-        integrator of order p; and the sensitivity's bound."""
+        """Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25).
+
+            error = |run - shadow| 2^p / (2^p - 1) + the sensitivity's bound
+
+        p: the integrator's order.
+        """
         factor = 2 ** METHODS[self.method] / (2 ** METHODS[self.method] - 1.0)
         bound = self.sensitivity.declared()
         d, nd = x1[0].axes, len(x1) * x1[0].axes
@@ -253,10 +263,12 @@ class World:
         return x_error, v_error
 
     def _advance(self, x, v, dt, given=None, a=None):
-        """One step of the integrator chosen (A5.5), each number `given` names replaced
-        by its stand-in (A5.23); `a`, the accelerations at x where they are known.
-        Returns the new places, the new velocities, and the accelerations the step
-        found: {0: at x} and, for velocity Verlet, {1: at the new places}."""
+        """(places, velocities, accelerations) after one step of the integrator (A5.5).
+
+        given: stand-ins for numbers (A5.23).
+        a: the accelerations at x, where they are known.
+        accelerations: {0: at x} and, for velocity Verlet, {1: at the new places}.
+        """
         law = self.law
         masses = [stand_in(m, given) for m in self.masses()]
         a = law.accelerations(masses, x, given) if a is None else a
@@ -270,8 +282,7 @@ class World:
         return x1, [w + (c + c1) * (0.5 * dt) for w, c, c1 in zip(v, a, a1)], {0: a, 1: a1}
 
     def _proven_truncation(self, x, dt):
-        """A uniform field: the acceleration is constant through the step, and
-        what each integrator leaves out is known exactly (A5.6)."""
+        """What the step leaves out under a uniform field, known exactly (A5.6)."""
         a = self.law.accelerations(self.masses(), x)
         if self.method == "velocity verlet":  # exact under a constant acceleration
             x_error = [Vector.zero(c.axes, METRE) for c in a]

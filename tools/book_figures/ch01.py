@@ -277,3 +277,73 @@ def mco_periapsis():
         body.append(text(244, frame.y(y) + 4, words, "end", "ink-2", 10))
     body.append(segment(frame.x(80), frame.y(0), frame.x(80), frame.y(5), "refuse", 1, "4 3"))
     return svg(560, 210, "Mars Climate Orbiter: predicted and reconstructed periapsis", "".join(body))
+
+
+# --- Interlude A: the spacing of the binary64 numbers, and three ways to sum ------------------------
+
+
+def ia_spacing():
+    """The spacing of the binary64 numbers, ulp(x), against x from 1/8 to 8 on logarithmic
+    scales: a staircase that doubles at each power of two, under the line 2u|x|."""
+    frame = Frame(76, 26, 420, 220, (0.1, 10.0), (1e-17, 4e-15), xlog=True, ylog=True)
+    xt = [(0.125, "1/8"), (0.5, "1/2"), (1.0, "1"), (2.0, "2"), (8.0, "8")]
+    yt = [(1e-16, "10⁻¹⁶"), (1e-15, "10⁻¹⁵")]
+    body = [frame.axes(xt, yt, "x", "spacing at x")]
+    stairs = []
+    for k in range(-4, 4):
+        low, high = 2.0**k, 2.0 ** (k + 1)
+        stairs += [(max(low, 0.1), math.ulp(low)), (min(high, 10.0), math.ulp(low))]
+    body.append(line(frame, stairs, "range", 2.0))
+    u = 2.0**-53
+    body.append(line(frame, [(0.1, 2 * u * 0.1), (10.0, 2 * u * 10.0)], "truth", 1.4, "5 4"))
+    body.append(line(frame, [(0.1, u * 0.1), (10.0, u * 10.0)], "truth", 1.4, "2 3"))
+    body.append(text(frame.x(1.0) + 6, frame.y(math.ulp(1.0)) - 6, "ulp(1) = 2⁻⁵² = 2.2 × 10⁻¹⁶", "start", "range", 10))
+    body.append(key(90, 46, [("range", "ulp(x), the spacing"), ("truth", "2u|x|", "dash"), ("truth", "u|x|, u = 2⁻⁵³")]))
+    return svg(520, 290, "The spacing of binary64 numbers against their size", "".join(body))
+
+
+_SUM_CHECKS = (10, 30, 100, 300, 1000, 3000, 10**4, 3 * 10**4, 10**5)
+
+
+def ia_summation_rows():
+    """Adding 0.1 n times: (n, the float sum's error, Kahan's compensated sum's error, the
+    engine's radius for decimal("0.1") added n times, whether its range holds n/10)."""
+    rows, total, kahan, carry, engine, at = [], 0.0, 0.0, 0.0, decimal("0.1", DIMENSIONLESS), 0
+    step = engine
+    for n in range(1, _SUM_CHECKS[-1] + 1):
+        total += 0.1
+        y = 0.1 - carry
+        t = kahan + y
+        carry = (t - kahan) - y
+        kahan = t
+        if n > 1:
+            engine = engine + step
+        if n == _SUM_CHECKS[at]:
+            exact = Fraction(n, 10)
+            holds = abs(Fraction(engine.value) - exact) <= Fraction(engine.radius)
+            rows.append((n, abs(float(Fraction(total) - exact)), abs(float(Fraction(kahan) - exact)),
+                         engine.radius, holds))  # fmt: skip
+            at += 1
+    return rows
+
+
+def ia_summation():
+    """The error of three sums of n tenths against n on logarithmic scales: plain binary64,
+    Kahan's compensated sum, and the engine's proven radius."""
+    rows = ia_summation_rows()
+    frame = Frame(76, 26, 420, 230, (5, 2e5), (1e-18, 1e-9), xlog=True, ylog=True)
+    body = [frame.axes(decades(1, 5), decades(-18, -9, 3), "tenths added, n", "error, or radius")]
+    marks = [
+        line(frame, [(r[0], r[3]) for r in rows], "range", 2.0),
+        line(frame, [(r[0], r[1]) for r in rows if r[1] > 0], "truth", 2.0),
+        dots(frame, [(r[0], r[1]) for r in rows if r[1] > 0], "truth", 2.8),
+        dots(frame, [(r[0], max(r[2], 2e-18)) for r in rows], "refuse", 3.0),
+    ]
+    body.append(clipped(frame, "ia-summation", "".join(marks)))
+    last = rows[-1]
+    body.append(text(frame.x(1e5) - 4, frame.y(last[3]) - 8, "± " + number(last[3], 2), "end", "range", 10))
+    body.append(text(frame.x(1e5) - 4, frame.y(last[1]) + 15, number(last[1], 2), "end", "truth", 10))
+    body.append(key(90, 46, [("range", "the engine's radius, a proven bound"),
+                             ("truth", "binary64, 0.1 added n times", "dot"),
+                             ("refuse", "Kahan's compensated sum", "dot")]))  # fmt: skip
+    return svg(520, 300, "Three sums of tenths and their errors", "".join(body))

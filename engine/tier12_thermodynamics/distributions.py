@@ -14,11 +14,13 @@ Derivation: docs/tier_notes/tier12.md, "Why Maxwell and Boltzmann".
 
 import math
 
+from engine.tier12_thermodynamics import statistics
+
 
 def lower_gamma(s, x):
     """The regularized lower incomplete gamma P(s, x) for s a whole or half-whole number.
 
-        P(1, x) = 1 - e^(-x),  P(1/2, x) = erf(√x),  P(s + 1, x) = P(s, x) - x^s e^(-x) / Γ(s + 1)
+    P(1, x) = 1 - e^(-x),  P(1/2, x) = erf(√x),  P(s + 1, x) = P(s, x) - x^s e^(-x) / Γ(s + 1)
     """
     if x <= 0.0:
         return 0.0
@@ -116,3 +118,22 @@ def most_probable_speed(axes, mass, temperature, boltzmann, extra=0):
     """The speed at the density's peak, √((N - 1 + extra) k T / m); extra = 1 for the flux
     through a pinhole and 2 behind a selector."""
     return math.sqrt((axes - 1 + extra) * boltzmann * temperature / mass)
+
+
+def speed_test(speeds, cumulative, bins=21):
+    """Speeds set against a distribution by the chi-squared test (A12.8).
+
+    The bins share the distribution equally, the last one open above, so each expects
+    n / bins. Returns (counts, expected, chi-squared, degrees, tail); bins: an odd count,
+    so that the degrees, bins - 1, are even."""
+    if bins % 2 == 0:  # A12.8: the tail's closed form needs an even number of degrees
+        raise ValueError(f"an odd number of bins, so the degrees are even, not {bins}")
+    top = 1.0
+    while cumulative(top) < 1.0 - 1e-12:
+        top *= 2.0
+    edges = equal_bins(cumulative, bins, top)[:-1] + [math.inf]
+    counts = statistics.histogram(speeds, edges)
+    shares = bin_probabilities(cumulative, edges[:-1] + [top])
+    expected = [len(speeds) * share for share in shares]
+    found = statistics.chi_squared(counts, expected)
+    return counts, expected, found, bins - 1, statistics.chi_squared_tail(found, bins - 1)

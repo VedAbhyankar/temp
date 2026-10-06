@@ -30,8 +30,10 @@ def dofs(bodies, moving):
 
 
 def proven(point, entries, bodies, state, rates, dt):
-    """One fresh point: for each velocity, the width to declare and the size its true
-    change can reach, proven (A7.9, A7.10)."""
+    """(widths, reaches) for one fresh point, proven (A7.9, A7.10).
+
+    For each velocity: the width to declare, and the size its true change can reach.
+    """
     n, rn_a, rn_b, k = geometry(point, bodies, rates, dt)
     c = row(point, entries, n, rn_a, rn_b)
     d = [im * ci / k for ci, (_, _, im, _) in zip(c, entries)]
@@ -63,8 +65,7 @@ def proven(point, entries, bodies, state, rates, dt):
 
 
 def estimated(points, pattern, entries, bodies, state, rates, dt):
-    """Several points, or one the ranges or the step before leave open: the widths and
-    reaches, estimated (A7.9, A7.10).
+    """(widths, reaches), estimated, for several points or one left open (A7.9, A7.10).
 
     The ranges before and the lag go through the solve's derivative along its run. Each
     point adds the spread of its impulse over the geometries the step allows, an
@@ -87,7 +88,20 @@ def estimated(points, pattern, entries, bodies, state, rates, dt):
     ]  # the solve's change over the lag, S - I on the change of state
     w_nominal = _nominal_velocities(bodies, entries)
     changes = _changes(state, bodies, entries)
-    extra = [[] for _ in range(size)]
+    extra = _point_spreads(points, entries, bodies, w_nominal, rates, dt)
+    residual = unfinished(points, entries)
+    widths = [sum_up([carried[i], lagged[i], residual[i]] + extra[i]) for i in range(size)]
+    reach = [sum_up([bound(changes[i]), widths[i]]) for i in range(size)]
+    return widths, reach
+
+
+def _point_spreads(points, entries, bodies, w_nominal, rates, dt):
+    """For each velocity, each point's share of the estimate (A7.9, A7.10).
+
+    - the spread of its impulse over the geometries the step allows;
+    - an uncertain restitution's.
+    """
+    extra = [[] for _ in entries]
     for point in points:
         n, rn_a, rn_b, k = geometry(point, bodies, rates, dt)
         c = row(point, entries, n, rn_a, rn_b)
@@ -97,14 +111,11 @@ def estimated(points, pattern, entries, bodies, state, rates, dt):
         alone_wide = impulse(u_wide, k, point.e)
         alone = impulse(_closing_on(nominal_row, w_nominal), point.k, point.e)
         total_wide = point.impulse + (alone_wide - alone)
-        for i in range(size):
+        for i in range(len(entries)):
             im = entries[i][2]
             extra[i].append(spread(total_wide * im * c[i], point.impulse * im * nominal_row[i]))
             extra[i].append(mul_up(bound(push(u_wide)), bound(d[i]), point.e.radius))
-    residual = unfinished(points, entries)
-    widths = [sum_up([carried[i], lagged[i], residual[i]] + extra[i]) for i in range(size)]
-    reach = [sum_up([bound(changes[i]), widths[i]]) for i in range(size)]
-    return widths, reach
+    return extra
 
 
 def derivative(points, pattern, entries):
@@ -208,20 +219,7 @@ def drift(point, bodies, rates, dt):
         moving.append(body.v.magnitude().upper * step + 0.5 * a.magnitude().upper * step * step)
     offsets = [(contact_point.position - bodies[k].x).magnitude().upper for k in (i, j)]
     turn = _turn(manifold, bodies, i, j, turning, moving, offsets)
-    own = []
-    for side, k in enumerate((i, j)):
-        shape = bodies[k].shape
-        if hasattr(shape, "radius"):  # a disc's surface point turns with the normal
-            own.append(shape.radius.upper * turn)
-        else:  # a corner turns with its body
-            own.append(turning[side] * offsets[side])
-    owner = contact_point.owner
-    if owner is None:  # two discs: each point is its disc's, along the line of centres
-        shifts = own
-    else:
-        shifts = [0.0, 0.0]
-        shifts[owner] = own[owner]
-        shifts[1 - owner] = own[owner] + moving[0] + moving[1]
+    shifts = _shifts(contact_point, [bodies[i], bodies[j]], turn, turning, moving, offsets)
     if contact_point.clipped:  # a clipped point slides along its edge
         slide = moving[0] + moving[1] + turning[0] * offsets[0] + turning[1] * offsets[1]
         shifts = [s + slide for s in shifts]
@@ -229,6 +227,24 @@ def drift(point, bodies, rates, dt):
     return Quantity(up(turn * growth), DIMENSIONLESS), tuple(
         Quantity(up(s * growth), METRE) for s in shifts
     )
+
+
+def _shifts(contact_point, pair, turn, turning, moving, offsets):
+    """How far each body's offset to the point can move in a step, before any slide (A7.10)."""
+    own = []
+    for side, body in enumerate(pair):
+        shape = body.shape
+        if hasattr(shape, "radius"):  # a disc's surface point turns with the normal
+            own.append(shape.radius.upper * turn)
+        else:  # a corner turns with its body
+            own.append(turning[side] * offsets[side])
+    owner = contact_point.owner
+    if owner is None:  # two discs: each point is its disc's, along the line of centres
+        return own
+    shifts = [0.0, 0.0]
+    shifts[owner] = own[owner]
+    shifts[1 - owner] = own[owner] + moving[0] + moving[1]
+    return shifts
 
 
 def _turn(manifold, bodies, i, j, turning, moving, offsets):

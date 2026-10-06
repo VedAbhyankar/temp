@@ -103,6 +103,14 @@ EXPECTED_EVENTS = {
         ("Light skater reaches v_x = -1 m/s", s("0.25"), at("-0.125", "0")),
         ("Heavy skater reaches v_x = 0.5 m/s", s("0.25"), at("1.0625", "0")),
     ],
+    "SKATERS_WITHOUT_THE_THIRD_LAW": [
+        ("Heavy skater reaches v_x = 0.5 m/s", s("0.25"), at("1.0625", "0")),
+    ],
+    "PAIR_PUSHES_ITSELF": [
+        ("Rear cart reaches v_x = 2 m/s", s("1"), at("1", "0")),
+        ("Front cart reaches x = 2 m", s("1"), at("2", "0")),
+    ],
+    "APPLE_IN_A_FALLING_ELEVATOR": [],
     "PULLED_TOGETHER": [
         ("Light skater meets Heavy skater along x", s("~4.714045"), at("~6.6667", "0")),
     ],
@@ -378,6 +386,23 @@ def test_skaters_pushed_apart_feel_one_push_and_move_off_at_minus_2_and_plus_1()
     assert agrees(heavy.calculator_x[0], decimal("2.75", METRE))
 
 
+def test_with_the_third_law_off_a_push_has_one_end_and_the_pair_gains_momentum():
+    scene = ran("SKATERS_WITHOUT_THE_THIRD_LAW")
+    light, heavy = (scene.reading(obj.id) for obj in scene.objects())
+    assert agrees(light.x[0], decimal("0", METRE)) and agrees(light.v[0], decimal("0", MS))
+    assert agrees(heavy.v[0], decimal("1", MS))  # 200 N for 0.5 s on 100 kg
+    assert agrees(heavy.calculator_x[0], decimal("2.75", METRE))
+    momentum = readings.system(scene)["momentum"]["components"][0]["value"]
+    assert momentum == pytest.approx(100.0)  # the push's impulse, 200 N x 0.5 s
+    assert scene.laws()["momentum"][0] is False
+
+    scene = ran("PAIR_PUSHES_ITSELF")
+    for obj in scene.objects():  # each cart 100 N forward on 50 kg, for 2 s
+        assert agrees(scene.reading(obj.id).v[0], decimal("4", MS))
+    momentum = readings.system(scene)["momentum"]["components"][0]["value"]
+    assert momentum == pytest.approx(400.0)  # 200 kg m/s every second, from nothing
+
+
 def test_skaters_pulling_on_a_rope_meet_two_thirds_of_the_way_from_the_light_one():
     scene = ran("PULLED_TOGETHER")
     [meeting] = scene.occurrences()
@@ -554,6 +579,36 @@ def try_skaters_push_apart(scene):
     assert agrees(scene.reading(heavy.id).v[0], decimal("2", MS))
     assert agrees(scene.reading(light.id).calculator_x[0], decimal("-6", METRE))
     assert agrees(scene.reading(heavy.id).calculator_x[0], decimal("4", METRE))
+
+
+def try_skaters_without_the_third_law(scene):
+    scene.set_third_law(True)  # the box ticked again: the light skater is pushed back
+    light, heavy = scene.objects()
+    scene.run()
+    assert agrees(scene.reading(light.id).v[0], decimal("-2", MS))
+    assert agrees(scene.reading(heavy.id).v[0], decimal("1", MS))
+
+
+def try_pair_pushes_itself(scene):
+    scene.set_third_law(True)  # each cart's push and the other's reaction: zero on each
+    scene.run()
+    for obj in scene.objects():
+        assert agrees(scene.reading(obj.id).v[0], decimal("0", MS))
+    assert scene.occurrences() == []
+
+
+def try_apple_in_a_falling_elevator(scene):
+    scene.set_fictitious_forces(False)  # uncounted: the laws fail by the elevator's -A
+    for row in scene.frame_view():
+        assert not row["holds"] and row["unexplained"][1].value == pytest.approx(9.8199, abs=1e-4)
+    scene.set_fictitious_forces(True)
+    elevator, apple = scene.objects()
+    scene.set_force(elevator.id, "cable", Vector(0.0 * NEWTON, decimal("11780", NEWTON)))
+    for _ in range(3):
+        scene.step()
+    lift, fruit = scene.frame_view()
+    assert lift["holds"] and fruit["holds"]
+    assert fruit["a"][1].value == pytest.approx(-11.78, abs=0.01)  # g and the cable's 1.96 m/s^2
 
 
 def try_pulled_together(scene):

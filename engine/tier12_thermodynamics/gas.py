@@ -11,6 +11,8 @@ the cells' margin, it is lost, and runs on in binary64 (A12.4, A12.5, A12.27).
 Derivation: docs/tier_notes/tier12.md, "A gas stepped from collision to collision".
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     IndeterminateError,
@@ -22,7 +24,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier4_momentum import collisions
-from engine.tier12_thermodynamics import walls
+from engine.tier12_thermodynamics import diagnostics, walls
 from engine.tier12_thermodynamics.arithmetic import BINARY64, RANGES, Floats
 from engine.tier12_thermodynamics.cells import CellGrid
 from engine.tier12_thermodynamics.heap import EventHeap
@@ -110,7 +112,9 @@ class HardDiscGas:
         room = 1.0
         for lo, hi in zip(self.low, self.high):
             room *= hi - lo
-        self.cell_width = cell_width or max(2.0 * widest, (room / len(self.discs)) ** (1 / self.axes))
+        self.cell_width = cell_width or max(
+            2.0 * widest, (room / len(self.discs)) ** (1 / self.axes)
+        )
         if self.cell_width < widest:  # A12.14
             raise ValueError("a cell is at least as wide as the widest pair's reach (A12.14)")
         self.grid = CellGrid(self.low, self.high, self.cell_width)
@@ -188,7 +192,17 @@ class HardDiscGas:
 
     def _push(self, value, kind, owner, other, other_count, exact, decided):
         self.seq += 1
-        entry = (value, self.seq, kind, owner.index, other, owner.count, other_count, exact, decided)
+        entry = (
+            value,
+            self.seq,
+            kind,
+            owner.index,
+            other,
+            owner.count,
+            other_count,
+            exact,
+            decided,
+        )
         self.heap.push(entry)
 
     def _predict(self, disc, cells=None):
@@ -490,7 +504,7 @@ class HardDiscGas:
         """The velocity the plane sends the disc away with (A12.17)."""
         if plane.kind == "specular":
             return mirror(disc.v, plane.axis)  # A12.3: exact
-        inward = -side
+        inward = side  # back toward the side the disc came from: -1 below the plane, +1 above
         if self.uniform is None:  # A12.18: draws come from the simulation's stream
             raise ValueError("a thermal wall needs the simulation's stream of uniform numbers")
         if plane.kind == "thermal":
@@ -536,6 +550,43 @@ class HardDiscGas:
         """The mean number of meetings each disc has had."""
         return 2.0 * self.pair_events / len(self.discs)
 
+    def reach(self):
+        """The box the discs' centres reach, (low, high) as lists of metres: every wall moved
+        in by the one radius the gas's discs share (A12.33)."""
+        radii = {d.r for d in self.discs}
+        if len(radii) != 1:  # A12.33: a reach is the box less one radius
+            raise ValueError("a gas's reach is defined for discs of one radius (A12.33)")
+        r = radii.pop()
+        return [lo + r for lo in self.low], [hi - r for hi in self.high]
+
+    def volume(self):
+        """The measure of the centres' box, V = Π (L_k - 2r): an area in a plane, a volume in
+        space (A12.33)."""
+        low, high = self.reach()
+        return math.prod(hi - lo for lo, hi in zip(low, high))
+
+    def wall_size(self, name):
+        """The measure of a wall the discs' centres reach, Π over the other axes of (L_k - 2r):
+        a length in a plane, an area in space (A12.33)."""
+        plane = self.plane(name)
+        low, high = self.reach()
+        return math.prod(h - lo for k, (lo, h) in enumerate(zip(low, high)) if k != plane.axis)
+
+    def plane(self, name):
+        """The wall of this name; KeyError if the gas has none."""
+        for plane in self.planes:
+            if plane.name == name:
+                return plane
+        raise KeyError(f"the gas has no wall named {name!r}")
+
+    def pressure(self, name, start, end, windows=32):
+        """The pressure on a wall from `start` to `end` (seconds): its impulses over the time and
+        over the measure its discs' centres reach, with a block-averaged standard error
+        (A12.2, A12.33)."""
+        times, impulses, _ = self.hits[self.plane(name).name]
+        size = self.wall_size(name)
+        return diagnostics.pressure(times, impulses, start, end, size, self.axes, windows)
+
     def set_arithmetic(self, name):
         """Run on in binary64 from now: every place's proof given up (A12.27)."""
         if name not in ("ranges", "binary64"):  # A12.27
@@ -558,7 +609,7 @@ class HardDiscGas:
 
     def lift(self, name):
         """Take a wall away now: discs fly through where it stood."""
-        plane = next(p for p in self.planes if p.name == name)
+        plane = self.plane(name)
         plane.lifted, plane.lifted_at = True, self.now
         for d in self.discs:
             d.count += 1
@@ -576,6 +627,6 @@ def _bent_outcome(m1, x1, v1, m2, x2, v2, e):
     """
     d = x1 - x2
     along = (v1 - v2).dot(d) / d.dot(d)
-    share = d * along
+    share = along * d
     total = m1 + m2
-    return v1 - share * ((1.0 + e) * m2 / total), v2 + share * ((1.0 + e) * m1 / total)
+    return v1 - ((1.0 + e) * m2 / total) * share, v2 + ((1.0 + e) * m1 / total) * share
