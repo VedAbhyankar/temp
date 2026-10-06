@@ -13,10 +13,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.angles import degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector, Vector2, Vector3
+from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.falling import FALLING
+from simulation.presets.evidence import named, third_law_evidence
 from simulation.presets.preset import Preset
 
 
@@ -423,10 +423,6 @@ TWO = decimal("2", DIMENSIONLESS)
 ROUNDING = 4.5e-16
 
 
-def _named(scene, name):
-    return next(obj for obj in scene.objects() if obj.name == name)
-
-
 def _weight_per_mass(scene, obj):
     """A body's weight over its mass and the pull at its place, |W| / (m |g|): the share of
     its matter gravity acts on (A2.14). Worked from the nominal figures, the measured G M
@@ -444,7 +440,7 @@ def eotvos(first, second):
 def _falling_evidence(scene):
     """Newton's weight in proportion to mass, and Aristotle's speed in proportion to weight,
     beside Newton's pendulums and MICROSCOPE."""
-    marble, ball = _named(scene, "10 g marble"), _named(scene, "10 kg ball")
+    marble, ball = named(scene, "10 g marble"), named(scene, "10 kg ball")
     ratios = [_weight_per_mass(scene, body) for body in (marble, ball)]
     newton = Quantity(2 * abs(ratios[0] - ratios[1]) / (ratios[0] + ratios[1]), DIMENSIONLESS,
                       radius=2 * ROUNDING)  # fmt: skip
@@ -460,35 +456,6 @@ def _falling_evidence(scene):
     ]
 
 
-
-def _change_of_motion(scene, obj):
-    """m (v - v0): the body's change of motion since the start of the run (A2.6)."""
-    trace = scene.trace(obj.id)
-    start = Vector(*(Quantity(trace.column("v", k)[0], METRE_PER_SECOND, trace.radii("v", k)[0])
-                     for k in range(trace.axes)))  # fmt: skip
-    return obj.mass * (scene.reading(obj.id).v - start)
-
-
-def imbalance(scene, first, second):
-    """How unequal two bodies' changes of motion are, |dp1 + dp2| / |dp1|: zero under the
-    third law. Before the run, from the forces on them now, |F1 + F2| / |F1|."""
-    a, b = _named(scene, first), _named(scene, second)
-    if scene.time.value == 0.0:
-        one, other = scene.net_force(a.id), scene.net_force(b.id)
-    else:
-        one, other = _change_of_motion(scene, a), _change_of_motion(scene, b)
-    return (one + other).magnitude() / one.magnitude()
-
-
-def _third_law_evidence(first, second):
-    """The scene's changes of motion, by the laws it is set with, beside Newton's pendulums."""
-
-    def evidence(scene):
-        theory = "Newton's third law" if scene.third_law else "Pushes without the third law"
-        limit = COLLISIONS["Newton's pendulums, the changes of motion unequal by"]
-        return [(theory, imbalance(scene, first, second), limit)]
-
-    return evidence
 
 
 TIER2_PRESETS = [
@@ -581,7 +548,7 @@ TIER2_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=2,
-        evidence=_third_law_evidence("Heavy skater", "Light skater"),
+        evidence=third_law_evidence("Heavy skater", "Light skater"),
     ),
     Preset(
         "SKATERS_WITHOUT_THE_THIRD_LAW",
@@ -593,7 +560,7 @@ TIER2_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=2,
-        evidence=_third_law_evidence("Heavy skater", "Light skater"),
+        evidence=third_law_evidence("Heavy skater", "Light skater"),
     ),
     Preset(
         "PAIR_PUSHES_ITSELF",
@@ -605,7 +572,7 @@ TIER2_PRESETS = [
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=2,
-        evidence=_third_law_evidence("Rear cart", "Front cart"),
+        evidence=third_law_evidence("Rear cart", "Front cart"),
     ),
     Preset(
         "APPLE_IN_A_FALLING_ELEVATOR",

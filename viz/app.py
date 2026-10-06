@@ -466,6 +466,8 @@ class SandboxWindow(
             or scene.planet is not None
             or any(b.mass is not None for b in bodies)
         )
+        if scene.solver == "tier 8":
+            return 8
         if scene.collision_kind == "contact" or any(b.static for b in bodies):
             return 7
         if any(b.shape is not None for b in bodies):

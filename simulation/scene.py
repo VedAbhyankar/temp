@@ -107,6 +107,7 @@ from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.counted import CountedMixin
+from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
@@ -527,6 +528,7 @@ class Scene(
     FluidsMixin,
     OpticsMixin,
     InductionMixin,
+    DemonMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -2115,6 +2117,34 @@ class Scene(
     def chain_modes(self, name):
         """A9.16: [(angular frequency, energy)] of the chain's normal modes now, lowest first."""
         return oscillation.chain_modes(self, name)
+
+    def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
+                   start=None, direction=None, mass_per_length=None):  # fmt: skip
+        """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at
+        `wave_speed`, its `ends` each "fixed" or "free", or both "periodic", stepped at the
+        Courant number `courant` (at most 1). It steps on the scene's clock, so the scene's
+        step must be courant ds / c. Laid from `start` along `direction` (the origin and the
+        x axis if None); `mass_per_length` in kg/m (1 if None) gives its energy."""
+        if start is None:
+            start = Vector.zero(self.axes, METRE)
+        if direction is None:
+            zero = Quantity(0.0, METRE)
+            direction = Vector(Quantity(1.0, METRE), *[zero] * (self.axes - 1))
+        density = Quantity(1.0, KILOGRAM / METRE) if mass_per_length is None else mass_per_length
+        oscillation.add_string(self, name, length, cells, wave_speed, ends, courant, start,
+                               direction, density)  # fmt: skip
+        logger.info("add_string: %s of %d cells, %s, r = %s", name, cells, ends, courant)
+        return name
+
+    def pluck(self, name, at, width, height):
+        """A9.8: draw the string `name` into a triangle of `height` at `at` along it, falling
+        to zero `width` either side, and hold it there at rest from now."""
+        self._oscillation.strings[name]["string"].pluck(at, width, height)
+        logger.info("pluck: %s at %s", name, at)
+
+    def strings(self):
+        """{name: String} of every string (A9.8)."""
+        return {name: held["string"] for name, held in self._oscillation.strings.items()}
 
     def watch_arrival(self, object_id, displacement, axis=None):
         """A9.22: when does a wave arrive at the body? The moment it first passes its place now

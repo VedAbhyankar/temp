@@ -970,6 +970,31 @@ def springs(scene):
     return rows
 
 
+def strings(scene):
+    """A9.8, A9.11: each string now, by name: its steps, Courant number, rounding radius,
+    energy (A9.19), largest slope and whether it lies in the linear domain, the gap from
+    d'Alembert's solution where the step is exact, and its first fifteen sine modes."""
+    rows = []
+    for name, held in scene._oscillation.strings.items():
+        string = held["string"]
+        exact = string.calculator()
+        gap = None if exact is None else max(abs(a - b) for a, b in zip(string.u, exact))
+        rows.append(
+            {
+                "name": name,
+                "steps": string.steps,
+                "courant": string.courant,
+                "radius": string.radius,
+                "energy": string.energy(held["density"]),
+                "largest_slope": string.largest_slope(),
+                "small_slopes": string.small_slopes(),  # A9.11
+                "gap_from_dalembert": gap,
+                "modes": string.modes(15),
+            }
+        )
+    return rows
+
+
 def system_history(scene, nominal=True, most=2000):
     """The system's energies at its recorded steps, for a graph (A5.10): rows of
     {"time", "kinetic", "potential", "mechanical"}, at most `most` of them,
