@@ -69,7 +69,7 @@ class ContactConstraint(Constraint):
         row.u0 = rate(state, row)
         row.persistent = settings.memory and self.began  # A8.6: no impact, no lag
         approaching = row.u0.value < 0.0
-        if row.persistent:  # A8.6: no impact; a gap within the margin is held, not closed
+        if row.persistent:  # A8.6: no impact; a gap within the margin is held as it is
             row.target = 0.0 * row.u0.dimension
         else:  # A7.6: a fresh contact's closing speed turns into -e u
             row.target = -nominal(self.e) * row.u0 if approaching else 0.0 * row.u0.dimension
