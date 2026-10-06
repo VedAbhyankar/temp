@@ -92,6 +92,11 @@ def component_names(stem, axes):
     return [f"{stem}_{name}" for name in AXIS_NAMES[:axes]]
 
 
+def values_of(figure):
+    """A vector figure's component values, as a tuple of numbers."""
+    return tuple(part["value"] for part in figure["components"])
+
+
 def component_figure(figure, axis):
     """One component of a vector's figure as a figure of its own."""
     part = figure["components"][axis]

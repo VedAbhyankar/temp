@@ -105,6 +105,7 @@ class PlaneView(SpaceView):
             self._draw_paths(painter, projection, body)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
+        self._draw_overlays(painter, projection)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
@@ -252,7 +253,7 @@ class PlaneView(SpaceView):
             ink,
         )
         body = self._selected_body()
-        if body is None:
+        if body is None or not self.show_values:
             return
         x, v = values_of(body["x"]), values_of(body["v"])
         self._backed_text(
