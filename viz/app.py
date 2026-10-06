@@ -140,6 +140,7 @@ STEPS_PER_FRAME = (
 RUN_CHUNK = 2000  # Run to stop takes steps in chunks of this, keeping the window responsive
 RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
+RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
 CALCULATOR_SAMPLES = 160
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 SETTERS = {
@@ -1005,14 +1006,18 @@ class SandboxWindow(QMainWindow):
             return False
         self.pause()
         started = readings.figure(self.scene.time)["value"]
+        # give up after RUN_TIME_LIMIT s, or after RUN_STEPS_OF_TIME steps of the scene's own
+        # step where that is longer: an orbit stepped by the hour runs for weeks
+        step = readings.figure(self.scene.step_size)["value"]
+        limit = max(RUN_TIME_LIMIT, RUN_STEPS_OF_TIME * step)
         taken = 0
         while taken < RUN_STEP_LIMIT:
             stopped = self._advance(RUN_CHUNK)
             taken += RUN_CHUNK
             if stopped or self.last_error_at_step:
                 break
-            if readings.figure(self.scene.time)["value"] - started > RUN_TIME_LIMIT:
-                self._fail(f"No stop within {number(RUN_TIME_LIMIT)} s of simulated time.")
+            if readings.figure(self.scene.time)["value"] - started > limit:
+                self._fail(f"No stop within {number(limit)} s of simulated time.")
                 break
             QApplication.processEvents()
         self.refresh()
