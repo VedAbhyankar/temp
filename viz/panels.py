@@ -170,6 +170,18 @@ class ObjectsPanel(QWidget):
             self.sandbox.remove_object(self.sandbox.selected)
 
 
+def _change_text(change):
+    """What a scheduled change sets: an acceleration, or a named force (or its end)."""
+    if change.get("kind") == "force":
+        force = change["force"]
+        return (
+            f"{change['name']} ends"
+            if force is None
+            else f"{change['name']} = {figure_text(force)}"
+        )
+    return figure_text(change["acceleration"])
+
+
 class InspectorPanel(QWidget):
     """The selected body: its name, colour, position, velocity and acceleration,
     each typed directly, and its scheduled changes of acceleration.
@@ -348,11 +360,7 @@ class InspectorPanel(QWidget):
         self._changes = [row["change"] for row in schedule_rows]
         self.schedule.setRowCount(len(schedule_rows))
         for row, change in enumerate(schedule_rows):
-            _set_row(
-                self.schedule,
-                row,
-                [figure_text(change["time"]), figure_text(change["acceleration"])],
-            )
+            _set_row(self.schedule, row, [figure_text(change["time"]), _change_text(change)])
 
     def _show_values(self, body, axes):
         """Every component with its range, each vector's length, the calculator's
