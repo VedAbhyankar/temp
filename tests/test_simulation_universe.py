@@ -1,4 +1,4 @@
-"""A scene's universe: the assumptions it bends, bent where they are enforced (A0.41).
+"""A scene's universe: the assumptions it bends, bent where they are enforced (A0.43).
 
 Each tier registers the assumptions a scene may bend, once each, with our universe's rule,
 the parameter that bends it and its allowed range. A scene bends one by a value within that
@@ -12,7 +12,7 @@ import pytest
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation import shapes
 from simulation import readings, universe
 from simulation.scene import Scene
@@ -50,7 +50,7 @@ def test_a_bend_is_registered_once_and_a_scene_bends_only_what_is_registered():
     scene = Scene(axes=2)
     with pytest.raises(ValueError, match="no assumption a scene may bend") as refusal:
         scene.bend("A0.22", True)
-    assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+    assert readings.assumptions_behind(refusal.value) == ["A0.43"]
 
 
 def test_a_bend_lies_within_its_allowed_range_and_is_chosen_before_a_run():
@@ -58,7 +58,7 @@ def test_a_bend_lies_within_its_allowed_range_and_is_chosen_before_a_run():
     for low, high in (("-2", "2"), ("0.5", "2"), ("0", "0.5"), ("0", "11")):
         with pytest.raises(ValueError, match="A7.6") as refusal:
             scene.bend("A7.6", (plain(low), plain(high)))
-        assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+        assert readings.assumptions_behind(refusal.value) == ["A0.43"]
     assert scene.bends() == {}
     scene.bend("A7.6", (plain("-1"), plain("10")))
     assert list(scene.bends()) == ["A7.6"]
@@ -68,7 +68,7 @@ def test_a_bend_lies_within_its_allowed_range_and_is_chosen_before_a_run():
     scene.step()
     with pytest.raises(ValueError, match="before a run") as refusal:
         scene.unbend("A7.6")
-    assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+    assert readings.assumptions_behind(refusal.value) == ["A0.43"]
     scene.reset()
     with pytest.raises(ValueError, match="outside 0 to 1"):
         scene.unbend("A7.6")  # the scene's e = 1.5 would lie outside ours
@@ -129,3 +129,23 @@ def test_a_metric_other_than_euclids_bends_a1_3_and_set_metric_is_the_same_call(
     assert scene.metric.name == "chebyshev"
     scene.set_metric("euclidean")
     assert scene.bends() == {}
+
+
+def test_the_third_law_is_a_bend_of_a2_19_and_its_scene_call_the_same():
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
+    light = scene.add_body("Light", x=Vector2(0.0 * METRE, 0.0 * METRE), v=still,
+                           mass=decimal("50", KILOGRAM))  # fmt: skip
+    heavy = scene.add_body("Heavy", x=Vector2(decimal("1", METRE), 0.0 * METRE), v=still,
+                           mass=decimal("100", KILOGRAM))  # fmt: skip
+    scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.bend("A2.19", False)  # the same as set_third_law(False)
+    assert scene.third_law is False and scene.bends() == {"A2.19": False}
+    assert "push" not in scene.forces(light.id)
+    [momentum] = [row for row in readings.laws(scene) if row["law"] == "momentum"]
+    assert not momentum["expected"] and momentum["bent"] == ["A2.19"]
+    assert momentum["reason"].startswith("the third law is off")
+    assert "(A2.19 bent)" in momentum["reason"]
+    assert {row["id"]: row for row in readings.universe(scene)}["A2.19"]["value"] == "off"
+    scene.set_third_law(True)  # the thin alias unbends it, and the reaction is made again
+    assert scene.bends() == {} and "push" in scene.forces(light.id)

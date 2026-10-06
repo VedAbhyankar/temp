@@ -304,3 +304,15 @@ def test_a_speed_keeping_wall_keeps_every_speed_and_restitution_above_one_heats_
     bent.restitution = 1.1  # A12.32: each meeting gives energy
     bent.advance_to(100e-12)
     assert bent.energy().value > 1.5 * bent.start_energy.value and bent.pair_events > 50
+
+
+def test_a_disc_through_a_hole_in_the_box_leaves_the_gas_counted_with_its_speed():
+    gas = random_gas(60, side_for(60), 337.198, seed=4, arithmetic="binary64")
+    right = gas.plane("right wall")
+    right.holes = [([0.0], [side_for(60)])]  # the whole right wall open
+    gas.advance_to(400e-12)
+    out = [d for d in gas.discs if d.escaped]
+    assert len(out) == len(right.passes) > 20 and len(gas.inside()) == 60 - len(out)
+    speeds = {d.index: math.sqrt(sum(c * c for c in d.v)) for d in out}
+    assert all(p[3] == speeds[p[1]] for p in right.passes)  # each counted at its own speed
+    assert len(gas.velocities_inside()) == len(gas.inside())
