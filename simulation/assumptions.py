@@ -3,8 +3,9 @@ checked, in the engine's form (engine/tier0_kinematics_scalar/assumptions.py).
 Each enforcing piece of code cites its id; tests/test_simulation_scene.py (for
 Tier 0's, ASSUMPTIONS), tests/test_simulation_plane.py (for Tier 1's,
 TIER1_ASSUMPTIONS) and tests/test_simulation_dynamics.py (for Tier 2's,
-TIER2_ASSUMPTIONS) and tests/test_simulation_energy.py (for Tier 3's,
-TIER3_ASSUMPTIONS) fail the build if any named code or test is missing or the
+TIER2_ASSUMPTIONS), tests/test_simulation_energy.py (for Tier 3's,
+TIER3_ASSUMPTIONS) and tests/test_simulation_collisions.py (for Tier 4's,
+TIER4_ASSUMPTIONS) fail the build if any named code or test is missing or the
 citation is not there.
 """
 
@@ -405,5 +406,63 @@ TIER3_ASSUMPTIONS = (
             f"{_ENERGY}test_a_jump_by_hand_does_no_work_and_a_velocity_set_by_hand_starts_the"
             "_account_over"
         ],
+    ),
+)
+
+_COLLIDE = "tests/test_simulation_collisions.py::"
+
+TIER4_ASSUMPTIONS = (
+    Assumption(
+        "S4.1",
+        "Radii and collisions are chosen before a run",
+        "A body with a mass may have a radius, a length; the scene's bodies pass through each "
+        "other, collide elastically or stick, as chosen; both are chosen before a run.",
+        [f"{_SCENE}.set_collisions", f"{_SCENE}.set_radius", f"{_SCENE}.add_body"],
+        [f"{_COLLIDE}test_collisions_are_chosen_before_a_run_and_a_radius_is_a_length"],
+    ),
+    Assumption(
+        "S4.2",
+        "Contacts are resolved at the end of a step",
+        "After each step every pair of bodies with a radius that touch while closing collides "
+        "there and then, pair after pair, by Tier 4's closed form; the true moment of contact "
+        "lies within that step. The calculator starts a new stretch for each body from its new "
+        "velocity, and every step is still checked against it.",
+        [f"{_SCENE}._collide", f"{_SCENE}._begin_phase"],
+        [
+            f"{_COLLIDE}test_a_billiard_ball_at_2m_per_s_stops_and_the_struck_one_leaves_at_2",
+            f"{_COLLIDE}test_equal_balls_meeting_off_centre_leave_at_right_angles",
+        ],
+    ),
+    Assumption(
+        "S4.3",
+        "Every contact is checked",
+        "Each contact is logged with its bodies' velocities, total momentum and total kinetic "
+        "energy before and after; the momentum must be kept, and the kinetic energy too if the "
+        "collision is elastic, or the step fails.",
+        [f"{_SCENE}._collide", "simulation.scene.Collision", "simulation.readings.collision_rows"],
+        [
+            f"{_COLLIDE}test_2kg_at_3m_per_s_sticking_to_1kg_at_rest_go_on_together_at_2_losing"
+            "_3_of_9_J",
+            f"{_COLLIDE}test_an_isolated_scenes_total_momentum_never_changes",
+        ],
+    ),
+    Assumption(
+        "S4.4",
+        "A collision's velocity is no motion for a watch",
+        "The velocity a collision sets is set in an instant: a watch starts over from it, as "
+        "from an edit by hand, and the work account starts over too.",
+        [f"{_SCENE}._collide", "simulation.readings.work_done"],
+        [
+            f"{_COLLIDE}test_a_collision_starts_the_work_account_over_and_a_snapshot_reads"
+            "_contacts_and_momentum"
+        ],
+    ),
+    Assumption(
+        "S4.5",
+        "A scene that does not collide lets bodies pass",
+        "Unless the scene collides its bodies, they pass through each other as at the tiers "
+        "before, whatever their radii.",
+        [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
+        [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
     ),
 )

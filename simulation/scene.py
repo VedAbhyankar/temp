@@ -36,6 +36,15 @@ as an equal and opposite pair (S2.5), and the scene's one uniform field gives
 each such body its weight, m g (S2.4). The calculator follows a = F / m, the
 forces summed as the particle sums them, a new stretch at each change (S2.3).
 A mass is chosen before a run (S2.6).
+
+A body with a mass may have a radius, and a scene may collide its bodies,
+"elastic" or "stick", both chosen before a run (S4.1). After each step every
+pair touching while closing collides there and then, by Tier 4's closed form,
+and the calculator starts a new stretch for each body from its new velocity
+(S4.2). Every contact is logged and checked: momentum kept, and kinetic energy
+kept if elastic, or the step fails (S4.3). A velocity a collision sets is no
+motion for a watch, and starts the work account over (S4.4); a scene that does
+not collide lets its bodies pass through each other (S4.5).
 """
 
 import bisect
@@ -63,6 +72,9 @@ from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
 from engine.tier2_dynamics import closed_form as dynamics
 from engine.tier2_dynamics.particle import Particle as MassiveParticle
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier3_energy import energy as energies
+from engine.tier4_momentum import collisions as two_bodies
+from engine.tier4_momentum import momentum as momenta
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +93,7 @@ DEFAULT_STEP_SIZE = decimal("0.01", SECOND)
 RUN_STEP_LIMIT = 2_000_000  # run() stops here whatever it waits for (S0.12)
 LOOKAHEAD_STEP_LIMIT = 200_000  # how far a copy may run ahead to close an event's window
 AXES = (1, 2, 3)  # a line, a flat scene, a solid one
+COLLISIONS = (None, "elastic", "stick")  # what touching bodies do (S4.1)
 
 
 class ValidationError(Exception):
@@ -132,12 +145,14 @@ class SceneObject:
 
     __slots__ = (
         "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
+        "radius",
     )  # fmt: skip
 
     def __init__(self, object_id, name, color, particle, start, phases, mass=None):
         self.id, self.name, self.color = object_id, name, color
         self.particle, self.start, self.phases = particle, start, phases
         self.mass, self.forces, self.start_forces = mass, {}, {}
+        self.radius = None  # a length, for collisions (Tier 4), or None: a point
 
     def __repr__(self):
         return f"SceneObject({self.id!r}, {self.name!r})"
@@ -166,6 +181,39 @@ class ScheduledForce:
 
     def __repr__(self):
         return f"ScheduledForce({self.object_id!r}, at {self.time}, {self.name} = {self.force})"
+
+
+class Collision:
+    """Two bodies that collided at the end of a step: when, which, how, and
+    their velocities, total momentum and total kinetic energy before and after,
+    with whether each was kept (S4.3)."""
+
+    __slots__ = (
+        "time", "object_ids", "kind", "velocities_before", "velocities_after",
+        "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
+        "momentum_kept", "energy_kept",
+    )  # fmt: skip
+
+    def __init__(self, time, object_ids, kind, before, after, masses):
+        self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
+        self.velocities_before, self.velocities_after = before, after
+        self.momentum_before = momenta.total_momentum(zip(masses, before))
+        self.momentum_after = momenta.total_momentum(zip(masses, after))
+        self.kinetic_before = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, before))
+        self.kinetic_after = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, after))
+        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
+        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
+
+    def __repr__(self):
+        return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
+
+
+def _sum_of(quantities):
+    """The sum of one or more quantities, in order."""
+    total = None
+    for quantity in quantities:
+        total = quantity if total is None else total + quantity
+    return total
 
 
 class Watch:
@@ -373,6 +421,8 @@ class Scene:
         self._lookahead = False
         self._traces = {}
         self._gravity = None
+        self._collisions = None
+        self._log = []
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -458,10 +508,10 @@ class Scene:
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
 
-    def add_body(self, name, x, v, mass, color=None):
+    def add_body(self, name, x, v, mass, color=None, radius=None):
         """A new body with a mass (Tier 2): at position x, moving at v, moved by
         the forces set on it and by the scene's field. Only in two or three
-        axes (S2.7)."""
+        axes (S2.7). A radius, a length, lets it collide (Tier 4, S4.1)."""
         if self._axes == 1:  # S2.7
             raise ValueError("a body with a mass needs a scene of two or three axes")
         particle = MassiveParticle(x=x, v=v, mass=mass)
@@ -472,6 +522,7 @@ class Scene:
             color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
             self._next_color += 1
         obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
+        obj.radius = None if radius is None else self._checked_radius(radius)
         obj.phases = [self._phase(obj, particle.x, particle.v, "start")]
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
@@ -496,6 +547,91 @@ class Scene:
         self._restart(obj)
         self._refresh_watches(object_id, teleported=False)
         logger.info("set_mass: %s %s", object_id, mass)
+
+    # --- collisions (Tier 4) ---------------------------------------------------------------
+
+    @staticmethod
+    def _checked_radius(radius):
+        require(radius, METRE, "a radius")
+        if radius.lower < 0.0:
+            raise ValueError(f"a radius is not negative, not {radius!r}")
+        return radius
+
+    def set_radius(self, object_id, radius):
+        """S4.1: a body's radius, a length, or None for a point that never
+        collides; chosen before a run."""
+        obj = self._massive(object_id)
+        if not self._at_start():
+            raise ValueError("a radius is chosen before a run")
+        obj.radius = None if radius is None else self._checked_radius(radius)
+        logger.info("set_radius: %s %s", object_id, radius)
+
+    def radius(self, object_id):
+        return self._objects[object_id].radius
+
+    @property
+    def collision_kind(self):
+        """What touching bodies do: None (pass through), "elastic" or "stick" (S4.1)."""
+        return self._collisions
+
+    def set_collisions(self, kind):
+        """S4.1: whether and how the scene's bodies collide, chosen before a run:
+        None, they pass through each other (S4.5); "elastic"; or "stick"."""
+        if kind not in COLLISIONS:
+            raise ValueError(f"bodies collide {COLLISIONS[1:]} or not at all (None), not {kind!r}")
+        if not self._at_start():
+            raise ValueError("how bodies collide is chosen before a run")
+        self._collisions = kind
+        logger.info("set_collisions: %s", kind)
+
+    def collisions(self):
+        """Every collision so far, in order (S4.3)."""
+        return list(self._log)
+
+    def total_momentum(self):
+        """The total momentum of the bodies with a mass now, or None if none has one."""
+        bodies = [(o.mass, o.particle.v) for o in self._objects.values() if o.mass is not None]
+        return momenta.total_momentum(bodies) if bodies else None
+
+    def _collide(self):
+        """S4.2: after a step, every pair of bodies with a radius that touch while
+        closing collides there and then, pair after pair, by Tier 4's closed form;
+        each body's calculator starts a new stretch from its new velocity. S4.3:
+        each contact is logged and checked, momentum kept, and kinetic energy too
+        if elastic, or the step fails. S4.4: the velocity it sets is no motion for
+        a watch. S4.5: a scene that does not collide passes this by."""
+        if self._collisions is None:
+            return
+        bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
+        for i, first in enumerate(bodies):
+            for second in bodies[i + 1 :]:
+                p, q = first.particle, second.particle
+                if not (
+                    two_bodies.touching(p.x, first.radius, q.x, second.radius)
+                    and two_bodies.closing(p.x, p.v, q.x, q.v)
+                ):
+                    continue
+                before = (p.v, q.v)
+                if self._collisions == "elastic":
+                    after = two_bodies.elastic(first.mass, p.x, p.v, second.mass, q.x, q.v)
+                else:
+                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v)
+                    after = (together, together)
+                masses = (first.mass, second.mass)
+                found = Collision(
+                    self._time, (first.id, second.id), self._collisions, before, after, masses
+                )
+                broken = not found.momentum_kept or (
+                    self._collisions == "elastic" and not found.energy_kept
+                )
+                if broken:
+                    raise ValidationError(f"{found} broke a conservation law")
+                self._log.append(found)
+                for obj, velocity in ((first, after[0]), (second, after[1])):
+                    obj.particle.v = velocity
+                    self._begin_phase(obj, edited="collision")
+                    self._refresh_watches(obj.id, teleported=True)
+                logger.info("collision: %s", found)
 
     @property
     def gravity(self):
@@ -637,10 +773,11 @@ class Scene:
 
     def _begin_phase(self, obj, edited=None):
         """S0.11: the calculator starts a new stretch now, from its own state, or
-        from the body's edited position or velocity, with the body's acceleration."""
+        from the body's edited position or velocity, or the velocity a collision
+        set (S4.2), with the body's acceleration."""
         last, particle = obj.phases[-1], obj.particle
         x0 = particle.x if edited == "x" else last.position(self._time)
-        v0 = particle.v if edited == "v" else last.velocity(self._time)
+        v0 = particle.v if edited in ("v", "collision") else last.velocity(self._time)
         obj.phases.append(self._phase(obj, x0, v0, edited))
 
     def _phase(self, obj, x0, v0, cause):
@@ -897,6 +1034,7 @@ class Scene:
         self._epoch, self._steps_in_epoch, self._steps = 0.0 * SECOND, 0, 0
         self._time = 0.0 * SECOND
         self._applied.clear()
+        self._log = []
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -930,6 +1068,7 @@ class Scene:
         self._time = self._epoch + self._steps_in_epoch * self._step_size
         noticed = self._watch_step(before)
         self._validate()
+        self._collide()
         self._apply_due_changes()
         if not self._lookahead:
             for obj in self._objects.values():

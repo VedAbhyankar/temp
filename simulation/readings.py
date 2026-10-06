@@ -33,10 +33,12 @@ from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
 from engine.tier3_energy import energy as energies
 from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
+from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
 from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
+from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -108,6 +110,8 @@ def snapshot(scene):
                 "net_force": figure(scene.net_force(obj.id)),
                 "energy": energy(scene, obj.id),
             }
+            if obj.radius is not None:
+                body["radius"] = figure(obj.radius)
         objects.append(
             body
             | {
@@ -126,6 +130,9 @@ def snapshot(scene):
     return {
         "axes": scene.axes,
         "gravity": None if scene.gravity is None else figure(scene.gravity),
+        "collision_kind": scene.collision_kind,
+        "collisions": collision_rows(scene),
+        "total_momentum": _figure_or_none(scene.total_momentum()),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -290,10 +297,12 @@ def assumptions_held():
             ("engine", 1, TIER1_ENGINE),
             ("engine", 2, TIER2_ENGINE),
             ("engine", 3, TIER3_ENGINE),
+            ("engine", 4, TIER4_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
             ("simulation", 3, TIER3_SIMULATION),
+            ("simulation", 4, TIER4_SIMULATION),
         )
         for assumption in registry
     ]
@@ -476,7 +485,9 @@ def work_done(scene, object_id):
     if obj.mass is None:
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
     trace, phases = scene.trace(object_id), obj.phases
-    first = max((k for k, phase in enumerate(phases) if phase.cause == "v"), default=0)
+    first = max(
+        (k for k, phase in enumerate(phases) if phase.cause in ("v", "collision")), default=0
+    )  # S4.4: a collision's velocity, like one set by hand, starts the account over
     samples = [i for i, k in enumerate(trace.phase) if k >= first]
     by_force, by_weight = {}, None
     start = samples[0]
@@ -512,3 +523,35 @@ def work_done(scene, object_id):
         "kinetic_change": figure(change),
         "agrees": quantities_agree(total, change),
     }
+
+
+# --- momentum and collisions (Tier 4) ---------------------------------------------------
+
+
+def _figure_or_none(value):
+    return None if value is None else figure(value)
+
+
+def collision_rows(scene):
+    """Every collision so far, as plain data (S4.3): when, which bodies, how,
+    their velocities, total momentum and total kinetic energy before and after,
+    and whether momentum, and kinetic energy, were kept."""
+    rows = []
+    for found in scene.collisions():
+        rows.append(
+            {
+                "time": figure(found.time),
+                "ids": list(found.object_ids),
+                "bodies": [scene.get_object(i).name for i in found.object_ids],
+                "kind": found.kind,
+                "velocities_before": [figure(v) for v in found.velocities_before],
+                "velocities_after": [figure(v) for v in found.velocities_after],
+                "momentum_before": figure(found.momentum_before),
+                "momentum_after": figure(found.momentum_after),
+                "kinetic_before": figure(found.kinetic_before),
+                "kinetic_after": figure(found.kinetic_after),
+                "momentum_kept": found.momentum_kept,
+                "energy_kept": found.energy_kept,
+            }
+        )
+    return rows
