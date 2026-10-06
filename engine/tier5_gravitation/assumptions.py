@@ -111,16 +111,24 @@ ASSUMPTIONS = (
         "negative gradient of its potential energy, derived exactly by dual numbers (the potential "
         "formulation). Gravitation's force law points along the line between two bodies, its "
         "length and direction by the metric; its potential is -G m1 m2 / r, r by the metric. In "
-        "Euclidean space the two agree.",
+        "Euclidean space the two agree. A field is read at any place as a test body of one "
+        "kilogram registered to nothing would feel it: its potential phi, in J/kg, a scalar field, "
+        "one number at each place; and its field g, in m/s^2, a vector field, -grad phi in the "
+        "potential formulation, the law in the force formulation. A body's potential energy is "
+        "U = m phi and its force F = m g = -grad U.",
         [
             "engine.tier5_gravitation.fields.Gravitation",
             "engine.tier5_gravitation.fields.Gravitation.pair_force",
             "engine.tier5_gravitation.fields.Field",
+            "engine.tier5_gravitation.fields.Field.potential_at",
+            "engine.tier5_gravitation.fields.Field.field_at",
         ],
         [
             "tests/test_tier5_fields.py::test_in_euclidean_space_the_force_law_and_the_gradient_agree",
             "tests/test_tier5_fields.py::test_in_taxicab_space_the_gradient_leaves_the_line_and_the_"
             "force_law_keeps_it",
+            "tests/test_tier5_fields.py::test_the_potential_is_a_scalar_field_and_the_field_its_"
+            "negative_gradient",
         ],
     ),
     Assumption(

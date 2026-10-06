@@ -57,6 +57,19 @@ class Field:
         """The force this field gives each member, in their order."""
         raise NotImplementedError
 
+    def potential_at(self, at, masses, positions, metric):
+        """The potential at the place `at`, phi, in J/kg: the potential energy per
+        kilogram of a test body there, a body registered to nothing, from the
+        members at `positions` (A5.12). A scalar field: one number at each place."""
+        raise NotImplementedError
+
+    def field_at(self, at, masses, positions, metric):
+        """The field at the place `at`, g, in m/s^2 (N/kg): the force per kilogram on
+        a test body there, in this field's formulation: -grad phi in the potential
+        formulation, the law itself in the force formulation (A5.12). A vector field:
+        a vector at each place."""
+        raise NotImplementedError
+
     def conservative(self, metric):
         """Whether its forces are the gradient of an energy, so that energy is kept (A5.13)."""
         raise NotImplementedError
@@ -95,6 +108,14 @@ class UniformField(Field):
             potential.force_from(lambda at, m=m: energy.potential(m, self.g, at, origin), x)
             for m, x in zip(masses, positions)
         ]
+
+    def potential_at(self, at, masses, positions, metric):
+        return -self.g.dot(at)  # phi = -g . x, zero at the origin
+
+    def field_at(self, at, masses, positions, metric):
+        if self.formulation == "force":
+            return self.g
+        return potential.force_from(lambda place: -self.g.dot(place), at)
 
     def conservative(self, metric):
         return True  # -m g . x is its energy in either formulation, in any metric
@@ -139,6 +160,26 @@ class Gravitation(Field):
                     total = pull if total is None else total + pull
             found.append(total if total is not None else _no_force(x))
         return found
+
+    def potential_at(self, at, masses, positions, metric):
+        total = None
+        for m, x in zip(masses, positions):
+            phi = -(G * m) / metric.distance(at, x, potential.sqrt)
+            total = phi if total is None else total + phi
+        return total
+
+    def field_at(self, at, masses, positions, metric):
+        if self.formulation == "potential":
+            return potential.force_from(
+                lambda place: self.potential_at(place, masses, positions, metric), at
+            )
+        total = None
+        for m, x in zip(masses, positions):
+            d = x - at
+            r = metric.length(d, potential.sqrt)
+            pull = metric.direction(d, potential.sqrt) * (G * m / (r * r))
+            total = pull if total is None else total + pull
+        return total if total is not None else _still(at)
 
     def conservative(self, metric):
         """The gradient of an energy: in the potential formulation by construction,
@@ -239,6 +280,28 @@ class Environment:
             )
 
         return Law(accelerations, potential_energy, uniform=self.uniform())
+
+    def potential_at(self, at, masses, positions):
+        """The potential at the place `at`, J/kg, of every acting field from its members,
+        a test body there registered to none (A5.12); None where no field acts."""
+        total = None
+        for _, field, members in self.acting():
+            chosen = sorted(i for i in members if i < len(positions))
+            phi = field.potential_at(at, [masses[i] for i in chosen],
+                                     [positions[i] for i in chosen], self.metric)  # fmt: skip
+            if phi is not None:
+                total = phi if total is None else total + phi
+        return total
+
+    def field_at(self, at, masses, positions):
+        """The field at the place `at`, m/s^2, of every acting field from its members:
+        the acceleration a test body there would have (A5.12)."""
+        total = _still(at)
+        for _, field, members in self.acting():
+            chosen = sorted(i for i in members if i < len(positions))
+            total = total + field.field_at(at, [masses[i] for i in chosen],
+                                           [positions[i] for i in chosen], self.metric)  # fmt: skip
+        return total
 
     def uniform(self):
         """Whether every acting field is uniform, so that a closed form follows its members."""

@@ -96,6 +96,29 @@ def test_the_laws_an_environment_promises_follow_its_fields_and_metric():
     assert not any(expected for expected, _ in env.laws(outside_forces=True).values())
 
 
+def test_the_potential_is_a_scalar_field_and_the_field_its_negative_gradient():
+    # phi(x) = -G M / r is one number at each place, in J/kg; g = -grad phi is a vector at
+    # each place, in m/s^2: 5 m from 1e12 kg, phi = -13.349 J/kg and |g| = G M / r^2 =
+    # 2.6697 m/s^2 toward the mass, along (-0.6, -0.8) from (3, 4)
+    where, masses, places = at("3", "4"), [BIG], [at("0")]
+    for formulation in fields.FORMULATIONS:
+        field = fields.Gravitation(formulation)
+        phi = field.potential_at(where, masses, places, EUCLIDEAN)
+        g = field.field_at(where, masses, places, EUCLIDEAN)
+        assert abs(phi.value + 13.3486) < 1e-3 and phi.dimension == (
+            METRE * METRE / SECOND / SECOND
+        )
+        assert vectors_agree(g, Vector2(decimal("-1.601832", MS2), decimal("-2.135776", MS2)))
+    # in taxicab space the potential's -grad points along (-1, -1), the law along the line
+    by_gradient = fields.Gravitation("potential").field_at(where, masses, places, MANHATTAN)
+    by_law = fields.Gravitation("force").field_at(where, masses, places, MANHATTAN)
+    assert agrees(by_gradient[0], by_gradient[1]) and agrees(by_law[0] * 4.0, by_law[1] * 3.0)
+    # a uniform field's potential is -g . x, zero at the origin: 3 m up, 29.4 J/kg
+    uniform = fields.UniformField(EARTH)
+    assert agrees(uniform.potential_at(at("0", "3"), [], [], EUCLIDEAN), decimal("29.4", MS * MS))
+    assert vectors_agree(uniform.field_at(at("0", "3"), [], [], EUCLIDEAN), EARTH)
+
+
 def orbit_run(metric, formulation, step="0.05", steps=400):
     """A 1 kg moon set circling a 1e12 kg planet 10 m out, both free, under Verlet."""
     # 10 m out at (6, 8), off the axes, where the taxicab distance has a slope

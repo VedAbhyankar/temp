@@ -1009,16 +1009,39 @@ class Scene:
         places given (A5.15)."""
         return self._potential_energy(self._massive_bodies(), masses, positions)
 
-    def laws(self):
-        """The conservation laws the scene's environment promises, from its fields
-        and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
-        reason)}. Named forces or torques promise nothing."""
+    def _environment(self):
+        """The engine's environment of every field, its members by their place in
+        the list of the bodies with a mass, which it returns beside it."""
         bodies = self._massive_bodies()
         index = {obj.id: i for i, obj in enumerate(bodies)}
         made = environment.Environment(self._metric)
         for name, found in self._fields.items():
             members = {index[i] for i in self._members[name] if i in index}
             made.add(name, found, members, self._on[name])
+        return made, bodies
+
+    def potential_at(self, x):
+        """A5.12: the potential at the place x, in J/kg: the potential energy per
+        kilogram a test body there would have in every acting field, registered to
+        none; None where no field acts. A scalar field over the scene's space."""
+        self._checked(x, METRE, "a place")
+        made, bodies = self._environment()
+        return made.potential_at(x, [o.mass for o in bodies], [o.particle.x for o in bodies])
+
+    def field_at(self, x):
+        """A5.12: the field at the place x, in m/s^2 (N/kg): the acceleration a test
+        body there would have from every acting field, -grad phi in the potential
+        formulation, the law in the force formulation. A vector field over the
+        scene's space."""
+        self._checked(x, METRE, "a place")
+        made, bodies = self._environment()
+        return made.field_at(x, [o.mass for o in bodies], [o.particle.x for o in bodies])
+
+    def laws(self):
+        """The conservation laws the scene's environment promises, from its fields
+        and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
+        reason)}. Named forces or torques promise nothing."""
+        made, bodies = self._environment()
         outside = any(o.forces or o.torques for o in bodies) or any(
             isinstance(c, ScheduledForce) for c in self._schedule
         )
