@@ -163,22 +163,27 @@ re-opening 7: parameters' ranges as sensitivities, rounding and second-order bou
 `tier5_world.html`; the circular orbit enclosed at every step); measured constants at 3σ (re-opening 6); readable
 docstrings for Tiers 0 to 4 and 6; the lessons of Tiers 0 and 1; the plans for Tiers 8 to 13b and beyond.
 
-**In order of priority, each on its branch, pushed after every commit.**
-1. **Earth presets**, `wip/earth-presets-2` (running): every preset near the ground on `set_planet("earth")`, every
-   quoted number regenerated from runs, including the ranges the World's new error model moved.
-2. **The interactive book**, `wip/book` (running): `tools/build_book.py` turns each tier's notes into
-   `docs/book/chapterN.html`; figures in `tools/book_figures/tierN.py`, applets in `docs/book/applets/tierN.js`
-   (`docs/book/README.md`).
-3. **Lessons of Tiers 2 to 6**, `wip/lessons-tiers-0-6` (running): chapters earning each law, real data, the
-   finite-propagation thread, thought-experiment presets.
-4. **The sandbox redesign**, `wip/sandbox-redesign` (running).
-5. **Newton's laws made explicit**: register the third law (a Tier 2 re-opening), cite it where each interaction is
-   made, check every pair each step, a third-law toggle; a check that can fail for the inertial frame (A2.10): an
-   accelerating frame (Tier 2) and a rotating one (Tier 6) where the first law fails until the fictitious forces are
-   counted.
-6. **Readability** of `tools/` (`wip/readability`, a work-in-progress commit), then `scene.py` and `readings.py`
-   split by concern, and Tiers 5 and 7.
-7. **Tier 8**, by its plan (`docs/plans/tier8.md`) once the owner has taken its decisions.
+**The goal now (the owner, 2026-10-06):** every tier through 13b built in code, and the book complete. The
+lessons are per-tier documents (`docs/tier_notes/tierN.md`); the book is a separately authored book
+(`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). Every plan decision is taken (`docs/plans/decisions.md`).
+
+**Integration.** `main` is the branch the owner pulls to try the project. Each agent works on its own `wip/` branch,
+pushes after every commit, and merges each finished step into `main` itself (fetch main, merge, re-run the tests it
+touched, push to main; retry if main moved). `main` must always run. A tier's Scene support lives in its own module,
+held by the Scene as a component (the pattern of `simulation/contacts.py`).
+
+**Workstreams (queued 2026-10-06 19:50 UTC behind the account's spend limit, which resets at 00:00 UTC).**
+- Tier 8 (`wip/tier8`), Tier 9 (`wip/tier9`), Tier 10 (`wip/tier10`), Tier 11a (`wip/tier11a`), Tier 12
+  (`wip/tier12`), each by its plan in `docs/plans/`, engines built in parallel, each trigger written against the
+  previous tier's names.
+- The book: infrastructure (`wip/book`: `tools/build_book.py` builds `docs/book/src/NN-name.md` chapters, figures in
+  `tools/book_figures/chNN.py`, applets in `docs/book/applets/chNN.js`); Part I (`wip/book-part1`) and Part II
+  (`wip/book-part2`).
+- Lessons of Tiers 2-6 (`wip/lessons-tiers-0-6`); Earth presets (`wip/earth-presets-2`); Newton's laws made explicit
+  (`wip/newton-laws`: the third law registered and checked, a toggle, non-inertial frames); the sandbox redesign
+  (`wip/sandbox-redesign`).
+- Next, as prerequisites land on main: Tiers 11b, 11c, 11d after 11a; Tier 13b after 11c and 12; the book's later
+  parts as their tiers land; readability of Tiers 5 and 7, `scene.py` and `readings.py`.
 
 **Decided by the owner (2026-10-06).** Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ
 (A0.40; G and the planets' G M brought to it, Tier 5 re-opening 6). The Tier 11 split (static fields, induction,
