@@ -12,7 +12,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees, polar, spherical
+from engine.tier1_vectors.angles import cos, degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector2, Vector3
 from simulation.presets.preset import Preset
 
@@ -196,6 +196,160 @@ def sideways_burn(scene):
     scene.stop_at_time(decimal("12", SECOND))
 
 
+def galileos_chords(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    g = decimal("9.8", METRE_PER_SECOND_SQUARED)
+    for name, a, end in (
+        (
+            "Down the diameter",
+            Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+            "0",
+        ),
+        (
+            "Chord 30 degrees from the vertical",
+            polar(
+                g * cos(degrees(decimal("30", DIMENSIONLESS))),
+                degrees(decimal("-60", DIMENSIONLESS)),
+            ),
+            "4.9",
+        ),
+        (
+            "Chord 60 degrees from the vertical",
+            polar(
+                g * cos(degrees(decimal("60", DIMENSIONLESS))),
+                degrees(decimal("-30", DIMENSIONLESS)),
+            ),
+            "14.7",
+        ),
+    ):
+        ball = scene.add_object(
+            name,
+            x=Vector2(0.0 * METRE, decimal("19.6", METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            a=a,
+        )
+        end_of_chord = scene.watch_position(ball.id, decimal(end, METRE), axis=1)
+    scene.stop_when(end_of_chord)
+
+
+def slanted_acceleration(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    ball = scene.add_object(
+        "Ball",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(decimal("10", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
+        a=Vector2(
+            decimal("-5", METRE_PER_SECOND_SQUARED), decimal("-9.8", METRE_PER_SECOND_SQUARED)
+        ),
+    )
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=0)
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+
+
+def thrown_at_a_wall(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    ball = scene.add_object(
+        "Ball",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(decimal("5", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+    )
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_when(scene.watch_position(ball.id, decimal("10", METRE), axis=0))
+
+
+def passing_ships(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    ship_a = scene.add_object(
+        "Ship A",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+    )
+    ship_b = scene.add_object(
+        "Ship B",
+        x=Vector2(decimal("120", METRE), decimal("30", METRE)),
+        v=Vector2(decimal("-6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+    )
+    scene.watch_meeting(ship_a.id, ship_b.id, axis=0)
+    scene.stop_at_time(decimal("20", SECOND))
+
+
+def crossing_straight_over(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    current = Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    through_the_water = Vector2(decimal("-3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND))
+    scene.add_object(
+        "Float",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=current,
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+    )
+    boat = scene.add_object(
+        "Boat",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=through_the_water + current,
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+    )
+    scene.stop_when(scene.watch_position(boat.id, decimal("100", METRE), axis=1))
+
+
+def ball_from_a_moving_cart(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    cart_velocity = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
+    scene.add_object(
+        "Cart",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=cart_velocity,
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+    )
+    ball = scene.add_object(
+        "Ball",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=throw + cart_velocity,
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+    )
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+
+
+def climb_in_a_crosswind(scene):
+    scene.set_axes(3)
+    scene.set_step_size(decimal("0.1", SECOND))
+    wind = Vector3(decimal("9", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    through_the_air = Vector3(
+        0.0 * METRE_PER_SECOND, decimal("3", METRE_PER_SECOND), decimal("40", METRE_PER_SECOND)
+    )
+    no_acceleration = Vector3(
+        0.0 * METRE_PER_SECOND_SQUARED,
+        0.0 * METRE_PER_SECOND_SQUARED,
+        0.0 * METRE_PER_SECOND_SQUARED,
+    )
+    scene.add_object(
+        "Balloon",
+        x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
+        v=wind,
+        a=no_acceleration,
+    )
+    plane = scene.add_object(
+        "Plane",
+        x=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
+        v=through_the_air + wind,
+        a=no_acceleration,
+    )
+    scene.watch_position(plane.id, decimal("2000", METRE), axis=2)
+    scene.stop_when(scene.watch_position(plane.id, decimal("300", METRE), axis=1))
+
+
 TIER1_PRESETS = [
     Preset(
         "LAUNCH_45",
@@ -314,6 +468,83 @@ TIER1_PRESETS = [
         focus="Probe",
         view="plane",
         strobe=decimal("1", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "GALILEOS_CHORDS",
+        "Galileo's chords",
+        "From the top of a circle 19.6 m tall, down the diameter and down chords 30 and 60 "
+        "degrees from the vertical: all reach the circle at 2 s.",
+        galileos_chords,
+        focus="Chord 30 degrees from the vertical",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "SLANTED_ACCELERATION",
+        "Acceleration at a slant",
+        "Thrown at (10, 14.7) m/s with a = (-5, -9.8) m/s^2: top at 1.5 s, farthest along, "
+        "10 m, at 2 s, and back down 7.5 m out at 3 s.",
+        slanted_acceleration,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "THROWN_AT_A_WALL",
+        "Thrown at a wall",
+        "Thrown at (5, 14.7) m/s at a wall 10 m away: it reaches the wall at 2 s, 9.8 m up, "
+        "already falling.",
+        thrown_at_a_wall,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "PASSING_SHIPS",
+        "Ships passing",
+        "Two ships at 6 m/s on opposite courses 30 m apart: level along x at 10 s, 60 m out, "
+        "and still 30 m apart.",
+        passing_ships,
+        focus="Ship B",
+        view="plane",
+        strobe=decimal("2", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "CROSSING_STRAIGHT_OVER",
+        "Crossing straight over",
+        "Heading upstream at (-3, 4) m/s through a 3 m/s current: straight across 100 m in "
+        "25 s, at 5 m/s as seen from a float.",
+        crossing_straight_over,
+        focus="Boat",
+        view="plane",
+        strobe=decimal("5", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "BALL_FROM_A_MOVING_CART",
+        "Thrown up from a moving cart",
+        "Thrown straight up at 9.8 m/s from a cart doing 2 m/s: top at 1 s, and back in the "
+        "cart at 2 s, 4 m along.",
+        ball_from_a_moving_cart,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "CLIMB_IN_A_CROSSWIND",
+        "Climbing in a crosswind",
+        "Climbing at (0, 3, 40) m/s through air drifting at 9 m/s across: 41.110 m/s over the "
+        "ground, and 300 m up at 100 s, 900 m downwind.",
+        climb_in_a_crosswind,
+        focus="Plane",
+        view="solid",
+        strobe=decimal("10", SECOND),
         tier=1,
     ),
 ]
