@@ -54,7 +54,7 @@ AXIS_NAMES = ("x", "y", "z")  # along, up, across (T1.7)
 def figure(value):
     """A quantity as plain data, {"value", "radius", "unit"}; a vector as
     {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
-    every component with its own range, never the length alone (S1.5)."""
+    every component with its own range, and the length with its own (S1.5)."""
     if isinstance(value, Vector):
         return {
             "unit": str(value.dimension),
@@ -277,8 +277,8 @@ def history_csv(scene):
 
 def relative(scene, of, seen_from):
     """The motion of body `of` seen from body `seen_from`, now: the engine's
-    Galilean subtraction of their velocities and positions (T1.10), read, not
-    worked out here (S1.6), with the speed and the distance between them, each
+    Galilean subtraction of their velocities and positions (T1.10), read out, and
+    not worked out here (S1.6), with the speed and the distance between them, each
     with its range. Relative motion is Tier 1's: a line scene, Tier 0's, has
     none."""
     if scene.axes == 1:
@@ -389,7 +389,8 @@ def error_history(scene, object_id):
     (one per axis), the simulated value less the calculator's on the phase in
     force then. Its value is the error forward Euler has made so far; its
     radius, the range the step declared for it, plus the calculator's rounding.
-    Read after the steps, never used: the error is shown, not corrected (S0.8)."""
+    Read after the steps and nothing uses it: the error is shown and the position keeps its value (S0.8).
+    """
     trace = scene.trace(object_id)
     rows = []
     if scene.reading(object_id).calculator_x is None:
@@ -429,8 +430,8 @@ def _energies(mass, field, x, v):
 
 
 def energy(scene, object_id):
-    """A body's energies now, worked out from its state after the step, never
-    used by the scene (S3.2): {"kinetic", "potential", "mechanical"} as
+    """A body's energies now, worked out from its state after the step, and
+    nothing in the scene uses it (S3.2): {"kinetic", "potential", "mechanical"} as
     figures, potential None where the scene has no field; None for a body
     without a mass. Potential energy is zero at the scene's origin (S3.1)."""
     obj = scene.get_object(object_id)
@@ -458,7 +459,7 @@ def _recorded(trace, role, dimension, i):
 
 def power(scene, object_id):
     """The rate each force on a body does work now, F . v, by the engine's
-    Tier 3 function, read and never used (S3.2): {name: figure} for each named
+    Tier 3 function, read after a step, and nothing uses it (S3.2): {name: figure} for each named
     force, with "weight" in a field and "net" for their sum; None for a body
     without a mass."""
     obj = scene.get_object(object_id)
@@ -592,7 +593,7 @@ def collision_rows(scene):
 def system_energy(scene, nominal=False):
     """The mechanical energy of every body with a mass together: their kinetic
     energy, their potential energy in the scene's field (zero at the origin),
-    and, under gravitation, every pair's -G m1 m2 / r (S5.4). Read, never used.
+    and, under gravitation, every pair's -G m1 m2 / r (S5.4). Read after a step; nothing uses it.
     With nominal=True, of the nominal values alone: the energy of the run the
     integrator makes, which shows its drift even where the ranges have grown
     too wide to decide the energy."""

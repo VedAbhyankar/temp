@@ -1,4 +1,4 @@
-"""The sandbox at Tier 3: energy and work, read and shown, never used.
+"""The sandbox at Tier 3: energy and work, read and shown; nothing uses them.
 
 Once a scene has a body with a mass, the Readings gain an Energy tab and the
 graphs an Energy tab. For the selected body the panel gives its kinetic,

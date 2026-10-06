@@ -1,5 +1,5 @@
-"""Two point masses colliding, in closed form: the textbook algebra, not a
-numerical method (spec, Tier 4).
+"""Two point masses colliding, in closed form: the textbook algebra, worked in closed form without
+a numerical method (spec, Tier 4).
 
 A body is a point with a mass; for collisions it is given a radius, a
 placeholder for a size, used only to say whether two bodies touch: their

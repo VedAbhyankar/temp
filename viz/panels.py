@@ -8,8 +8,8 @@ On a line every value is one number with its range. In a scene of two or
 three axes a position, a velocity and an acceleration are vectors: each is
 typed and read component by component, every component with its own range,
 beside its length. A body with a mass (Tier 2) is added with its mass; its
-forces are typed as vectors of newtons, and its acceleration is read, never
-typed: the one its forces give."""
+forces are typed as vectors of newtons, and its acceleration is read out: the
+one its forces give."""
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor
@@ -312,7 +312,7 @@ class InspectorPanel(QWidget):
     the calculator.
 
     A body with a mass (Tier 2) has its mass in place of acceleration fields:
-    its acceleration is the one its forces give, read out, never typed
+    its acceleration is the one its forces give, read out, with no field to type it
     (S2.1). Its mass is chosen before a run; typed mid-run, the scene refuses
     it and the status bar says why (S2.6). Its Forces section lists each
     named force on it, its weight m g and the net force, every component with
@@ -350,7 +350,9 @@ class InspectorPanel(QWidget):
         self.momentum = QLabel()
         self.momentum.setToolTip("Its momentum, p = m v (T4.1), read out")
         self.caused = QLabel()
-        self.caused.setToolTip("The acceleration its forces give, F/m: read, never typed (S2.1)")
+        self.caused.setToolTip(
+            "The acceleration its forces give, F/m: read out, with no field to type it (S2.1)"
+        )
         self.fields = {symbol: _field() for symbol, _ in self.ROLES}
         self.components = {}  # (symbol, axis) -> the field for that component
         self._shown = {}  # field -> the text last shown in it

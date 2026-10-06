@@ -25,7 +25,7 @@ ASSUMPTIONS = (
         "T5.1",
         "G is a measured constant",
         "Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range CODATA's "
-        "standard uncertainty: a measurement's range, not a proof's, carried into every "
+        "standard uncertainty: a measurement's range, carried into every "
         "gravitational force and energy.",
         ["engine.tier5_gravitation.units"],
         [
@@ -71,7 +71,7 @@ ASSUMPTIONS = (
         "T5.5",
         "Truncation proven where it can be, estimated where it cannot",
         "Under a uniform field a step's truncation is known exactly and declared in the "
-        "ranges. Under forces that depend on position it is estimated, not proven: a shadow "
+        "ranges. Under forces that depend on position it is estimated from a shadow "
         "run at half the step is carried beside the full-step run, and their gap, times "
         "2^p / (2^p - 1) for an integrator of order p, is declared as the full-step run's "
         "global error. An estimate's range may miss the truth; the closed-form orbit checks "

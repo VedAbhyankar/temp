@@ -5,8 +5,8 @@ F = -grad U. The engine differentiates U forward, in its own interval
 arithmetic: each quantity carries, beside its value, its slope with respect to
 one coordinate (a dual number), and every operation carries the slope by the
 rules of calculus, each rounding counted. So the gradient is the derivative's
-exact value within its range, not a difference quotient with a step to choose
-and an error to guess.
+exact value within its range, with no step to choose
+and no error to guess, as a difference quotient would need.
 """
 
 from engine.tier0_kinematics_scalar import quantity as q

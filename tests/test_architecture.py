@@ -1,5 +1,5 @@
 """The rules that keep the tiers and the layers apart, checked by reading the
-source, never by running it.
+source; no check runs it.
 
 From the spec's Engineering Conventions: a tier's module never imports a module
 from a later tier; engine/ runs on the math module alone; viz/ is a spectator

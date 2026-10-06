@@ -1,6 +1,10 @@
 # Tier 3: work, energy and power
 
-Tier 3 measures what Tier 2's forces do: the work a force does over a displacement, the kinetic energy a body carries, the potential energy a uniform field gives it, and the rate at which a force does work. Its three cornerstones are the mathematics, the physics and the simulation. The mathematics is the dot product, joules and watts, each formula with a proven range (`engine/tier1_vectors/vector.py`'s `dot`, `engine/tier3_energy/units.py`). The physics is the work–energy theorem and the conservation of mechanical energy in a uniform field (`engine/tier3_energy/energy.py`). The simulation reads energy, work and power from a scene's own run, after its steps, and shows them in the sandbox (`simulation/readings.py`, `viz/energy_panel.py`, `viz/energy_view.py`). Energy is a diagnostic throughout: it is never used to move or stop anything.
+Tier 3 measures what Tier 2's forces do: the work a force does over a displacement, the kinetic energy a body carries, the potential energy a uniform field gives it, and the rate at which a force does work. The tier has three cornerstones: the mathematics, the physics and the simulation.
+
+The mathematics is the dot product, joules and watts, each formula with a proven *range*. A range is the interval value ± radius that holds every value a number's inputs allow, rounding included (`engine/tier1_vectors/vector.py`'s `dot`, `engine/tier3_energy/units.py`). The physics is the work–energy theorem and the conservation of mechanical energy in a uniform field (`engine/tier3_energy/energy.py`). It applies to a *body with a mass*, Tier 2's body, whose acceleration is the net force over its mass; a *body without a mass*, whose acceleration is given directly, has no energy.
+
+The simulation is a scene advanced step by step, a *step* being one advance of the clock, of length dt, and each body is checked against the *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin. The simulation reads energy, work and power from the scene's own run, after its steps, and shows them in the sandbox. A *preset* is a ready-made scene, and its *explainer* is the page that explains it (`simulation/readings.py`, `viz/energy_panel.py`, `viz/energy_view.py`). Energy is a diagnostic throughout: nothing uses it to move or stop anything.
 
 ## Scope
 
@@ -40,11 +44,11 @@ Dropped from rest at height h, forward Euler's height after n steps of dt, at t 
 
 E_n = ½ m g² t² + m g (h − ½ g t² + ½ g t dt) = m g h + ½ m g² t dt.
 
-It climbs by ½ m g² t dt: in proportion to the time and to the step, upward, never back. At dt = 0.1 s, a 1 kg ball gains 48.02 J in 10 s; at 0.001 s, 0.4802 J. The position's declared radius is ½ g t dt, so the potential energy's range is m g · ½ g t dt = ½ m g² t dt wide each way: exactly the drift. The energy's range therefore always holds the m g h it started with, and the engine claims nothing it does not know. An integrator that keeps the energy itself would not need that admission; that is Tier 5's.
+It climbs by ½ m g² t dt, in proportion to the time and to the step, and it only rises. At dt = 0.1 s, a 1 kg ball gains 48.02 J in 10 s; at 0.001 s, 0.4802 J. The position's declared radius is ½ g t dt, so the potential energy's range is m g · ½ g t dt = ½ m g² t dt wide each way: exactly the drift. The energy's range therefore always holds the m g h it started with, and the engine claims nothing it does not know. An integrator that keeps the energy itself would not need that admission; Tier 5 brings one.
 
 ## The physics
 
-**The work–energy theorem.** The total work done on a body is the kinetic energy it gains. A force along the motion does positive work; one against it, negative work, taking kinetic energy away: brakes take a car's 200 kJ in 40 m. A force across the motion does work only through the displacement it causes along itself: a 2 N push across a 10 m/s glide does 2 N × 25 m = 50 J, not 2 N over the 55.9 m the body travels.
+**The work–energy theorem.** The total work done on a body is the kinetic energy it gains. A force along the motion does positive work; one against it, negative work, taking kinetic energy away: brakes take a car's 200 kJ in 40 m. A force across the motion does work only through the displacement it causes along itself: a 2 N push across a 10 m/s glide does 2 N × 25 m = 50 J. Only the 25 m along the push count; the 55.9 m the body travels in all do not enter.
 
 **A uniform field is conservative.** The weight's work depends only on the start and the end: m g h for a fall of h, whether the body falls straight down or is thrown level. So the weight's work can be written as the loss of a potential energy, and where the weight alone acts, kinetic plus potential energy is constant: a ball thrown up turns its 108.045 J of kinetic energy into potential energy at the top and back again; balls thrown from a cliff at one speed in any direction land at one speed. Where potential energy is zero is a choice: two balls falling 20 m above and below the origin have potential energies 392 J apart all the way down, and lose the same 392 J.
 
@@ -56,7 +60,7 @@ It climbs by ½ m g² t dt: in proportion to the time and to the step, upward, n
 
 ## The simulation
 
-**The readings** (`simulation/readings.py`). Energy is read from the scene, never used by it (S3.2).
+**The readings** (`simulation/readings.py`). Energy is read from the scene after each step, and nothing in a step uses it (S3.2).
 
 - `energy(scene, id)`: a body's kinetic, potential and mechanical energy now, each a figure; potential energy is zero at the scene's origin (S3.1), and there is none without a field; None for a body without a mass.
 - `energy_history(scene, id)`: the same at every recorded step, for a graph.
@@ -116,7 +120,7 @@ At every stop of every preset the work done on each body agrees with the kinetic
 
 ## Assumptions
 
-Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier3_energy/assumptions.py` and `simulation/assumptions.py` (`TIER3_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0, 1 and 2 all still hold.
+Every assumption is stated in code, beside the code that enforces it and the tests that check it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier3_energy/assumptions.py` and `simulation/assumptions.py` (`TIER3_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0, 1 and 2 all still hold.
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
@@ -124,11 +128,11 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | **T3.2** | Work is force dot displacement | The work a constant force does on a body over a displacement is F . d, in joules: only the part of the force along the motion does work. | `tier3_energy.energy.work` |
 | **T3.3** | Kinetic energy is half m v dot v | A body's kinetic energy is 1/2 m v . v; with the work-energy theorem, the work done on a body is the kinetic energy it gains. | `tier3_energy.energy.kinetic` |
 | **T3.4** | A uniform field's potential energy | In a uniform field g a mass's potential energy is -m g . (x - x_ref), zero at a reference point chosen for it: m |g| h for a height h above the reference. Only a difference of potential energy is physical; the reference is a choice. | `tier3_energy.energy.potential` |
-| **T3.5** | Energy is a diagnostic, never a driver | Energy is worked out from a body's state after a step and never used to move it: the functions read a particle and leave it as it was, and no step calls them. In the exact motion under a uniform field alone the mechanical energy is constant; the simulated energy's range holds that constant, and its nominal value drifts by Euler's error. | `tier3_energy.energy.total_mechanical_energy`, `tier3_energy.energy` |
+| **T3.5** | Energy is a diagnostic of the motion | Energy is worked out from a body's state after a step, and nothing uses it to move the body: the functions read a particle and leave it as it was, and no step calls them. In the exact motion under a uniform field alone the mechanical energy is constant; the simulated energy's range holds that constant, and its nominal value drifts by Euler's error. | `tier3_energy.energy.total_mechanical_energy`, `tier3_energy.energy` |
 | **T3.6** | Power is force dot velocity | The rate a force does work on a body is F . v, in watts. | `tier3_energy.energy.power` |
 | **T3.7** | Joules and watts | A joule is a newton metre, kg m^2/s^2; a watt is a joule per second. Work, energy and power carry these dimensions and add only to their own kind. | `tier3_energy.units` |
 | **S3.1** | Potential energy is zero at the scene's origin | A body's potential energy in the scene's field is measured from the scene's origin, where a ground at y = 0 would be: only its changes are physical, and the origin is the one reference every reading shares. | `simulation.readings._energies`, `simulation.readings.energy` |
-| **S3.2** | Energy is read, never used | The scene never consults an energy: the readings work energies out with Tier 3's functions from the scene's states after its steps, and reading them changes nothing in the run. | `simulation.readings.energy`, `simulation.readings.energy_history`, `simulation.readings.power` |
+| **S3.2** | Energy is read after each step, and nothing in a step uses it | The scene never consults an energy: the readings work energies out with Tier 3's functions from the scene's states after its steps, and reading them changes nothing in the run. | `simulation.readings.energy`, `simulation.readings.energy_history`, `simulation.readings.power` |
 | **S3.3** | Work is counted stretch by stretch | Each named force and the weight do work F . d over every stretch of the calculator's motion in which they are constant, d the body's simulated displacement over the steps that stretch drove; a body moved by hand jumps at one moment, with no displacement and no work. | `simulation.readings.work_done`, `simulation.scene.Scene._phase`, `simulation.scene.Phase` |
 | **S3.4** | A velocity set by hand is no work | Setting a body's velocity by hand changes its kinetic energy with no force: the work-energy account starts over from that moment. | `simulation.readings.work_done` |
 
@@ -154,14 +158,14 @@ Cost on this machine: reading a body's energy now takes about 68 µs, its work a
 - Momentum and collisions: Tier 4. Equal and opposite forces doing unequal work (`PUSH_APART`) is as far as Tier 3 goes with two bodies.
 - The potential energy of a spring, ½ k x²: Tier 9. Gravitational potential energy between bodies, −G M m / r: Tier 5.
 - Friction, drag and the heat they make: Tiers 8, 9 and 12. Every surface here is frictionless.
-- Energy used to find a motion, as a Lagrangian or Hamiltonian method would: Tier 10. Here energy is read after the steps and never steps anything.
-- Any cure for Euler's drift: Tier 5's symplectic integrator. The drift is measured, logged and admitted in the ranges, not corrected.
+- Energy used to find a motion, as a Lagrangian or Hamiltonian method would: Tier 10. Here energy is read after the steps, and no step uses it.
+- Any cure for Euler's drift: Tier 5's symplectic integrator. The drift is measured, logged and admitted in the ranges, and left uncorrected.
 - Work by a force that varies within a stretch: no such force exists yet; every force is constant between changes.
 
 ## Departures from the spec
 
 1. **The potential's reference is a point.** The spec names `gravitational_pe(particle, g, reference_height)`. The engine's field is a vector of any direction, so the reference is a position: U = −m g · (x − x_ref). For g pointing down it is m g h, h the height above the reference's.
-2. **Energy in the simulation.** The spec keeps energy to tests and diagnostics. The simulation reads it too, after the steps, never in them (S3.2), so the sandbox can show the drift the spec asks to be measured.
+2. **Energy in the simulation.** The spec keeps energy to tests and diagnostics. The simulation reads it too, after the steps and at no point inside one (S3.2), so the sandbox can show the drift the spec asks to be measured.
 3. **The dot product as a re-opening of Tier 1.** The spec says `Vector2.dot()` is added here. Tier 1 is closed, so it entered as a logged re-opening, in its own commit, with its failing test in Tier 1's own test file (`tier1.md`, *Re-openings*).
 
 ## The trigger to leave

@@ -1148,8 +1148,8 @@ class SandboxWindow(QMainWindow):
         QMessageBox.about(
             self,
             "Tier 2: Newtonian dynamics",
-            "A body may have a mass, in kilograms: then it is moved by the forces on it, never "
-            "told its acceleration, which is the net force over its mass, a = F/m. A force is a "
+            "A body may have a mass, in kilograms: then it is moved by the forces on it: "
+            "its acceleration is the net force over its mass, a = F/m. A force is a "
             "vector of newtons with a name, acting from when it is set until it is changed or "
             "ends; a push between two bodies is set as a pair, equal and opposite; the scene's "
             "one uniform field g gives each body with a mass its weight, m g, so every body "

@@ -60,7 +60,7 @@ class Particle1D:
         velocity gains a*dt (T0.12). Over a step the acceleration is the one
         held at its start (T0.11), and the exact motion moves the position by
         v*dt + 0.5*a*dt**2: Euler misses the last term, and adds a bound on it,
-        0.5*|a|*dt**2, to the position's range, never correcting it. The
+        0.5*|a|*dt**2, to the position's range and leaves the position uncorrected. The
         velocity's update is the exact motion's own, so it carries rounding
         alone. Over many steps the position's range grows by 0.5*|a|*t*dt, the
         error, proportional to dt, that halving dt halves.

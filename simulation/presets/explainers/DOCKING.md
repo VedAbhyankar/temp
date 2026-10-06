@@ -1,16 +1,16 @@
 **The question.** A 1000 kg spacecraft, at rest far from anything, fires its 500 N thruster for 10 s, coasts for 20 s, then turns the thruster round and fires it for 10 s more. How fast does it go, and where does it come to rest?
 
-**The calculator's answer.** a = 500/1000 = **0.5 m/s²**: after 10 s it moves at **5 m/s**, 25 m on. Coasting with no force, it keeps 5 m/s and passes 100 m at **t = 25 s**, reaching 125 m at 30 s. The reversed thruster gives −0.5 m/s², which takes the 5 m/s away in 10 s, in another 25 m: the craft comes to rest **150 m** on at **t = 40 s**. It moves at 2.5 m/s twice: at **5 s** speeding up and at **35 s** slowing down.
+**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. Here a = 500/1000 = **0.5 m/s²**: after 10 s it moves at **5 m/s**, 25 m on. Coasting with no force, it keeps 5 m/s and passes 100 m at **t = 25 s**, reaching 125 m at 30 s. The reversed thruster gives −0.5 m/s², which takes the 5 m/s away in 10 s, in another 25 m: the craft comes to rest **150 m** on at **t = 40 s**. It moves at 2.5 m/s twice: at **5 s** speeding up and at **35 s** slowing down.
 
-**In the scene.** A flat scene seen from above, stepped every 10 ms, with no field. The **Spacecraft**, 1000 kg, at rest at (0, 0) m, with a force "thruster" of (500, 0) N. Three changes of that one force are scheduled: it ends at 10 s, becomes (−500, 0) N at 30 s, and ends again at 40 s. Watches ask when the craft reaches x = 100 m and v_x = 2.5 m/s. The scene stops at t = 40 s.
+**In the scene.** A flat scene seen from above, stepped every 10 ms (dt = 10 ms, the length of one step, one advance of the clock), with no field. The **Spacecraft**, 1000 kg, a body with a mass (its acceleration is the net force over its mass), starts at rest at (0, 0) m, with a force "thruster" of (500, 0) N. Three changes of that one force are scheduled: it ends at 10 s, becomes (−500, 0) N at 30 s, and ends again at 40 s. Two watches, questions the scene asks as it runs, ask when the craft reaches x = 100 m and v_x = 2.5 m/s. The scene stops at t = 40 s.
 
 **Look.**
 
 *t = 0.* The acceleration reads (0.5, 0) m/s².
 
-*t = 5.01.* The first 2.5 m/s is noticed. The window, 4.99 s to 5.01 s, holds the calculator's 5 s: **validated**. Over it the craft is between 6.2001 and 6.275 m along, which holds 6.25 m.
+*t = 5.01.* The first 2.5 m/s is noticed, an event. Its window, the stretch of time it surely lies in, runs from 4.99 s to 5.01 s and holds the calculator's 5 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the craft is between 6.2001 and 6.275 m along, which holds 6.25 m.
 
-*t = 10.* The thruster stops. The craft is at 24.975 ± 0.025 m against the calculator's 25 m, moving at 5 m/s.
+*t = 10.* The thruster stops. The craft is at 24.975 ± 0.025 m, a range (the interval, value ± radius, that holds every value the number's inputs allow, rounding included), against the calculator's 25 m, moving at 5 m/s.
 
 *t = 25.01.* The 100 m is noticed. The window, 24.99 s to 25.02 s, holds 25 s: **validated**. The craft moves at 5 m/s all through it, with no force on it.
 

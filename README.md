@@ -2,17 +2,19 @@
 
 A physics engine built one tier at a time, each tier opened by a scenario the tier before it could not handle. Each tier has three cornerstones: the mathematics, the physics, and the simulation. The rules are in `CLAUDE.md`; the full specification is the linked spec document, with a copy in this repository's root.
 
-Every number in the engine carries its unit and a proven error range. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
+Every number in the engine carries its unit and a *range*: the interval value ± radius, which holds every value the number's inputs allow, rounding included. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
+
+The *simulation* is a scene stepped forward, step by step, by an integrator. A *preset* is a ready-made scene, and its *explainer* is the page that explains it. *The sandbox* is `python3 -m viz`, and *the lessons window* is `python3 -m viz.lessons`.
 
 ## Status: Tier 3, work, energy and power
 
-**Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Bodies on one straight line, each with a position, a velocity and an acceleration, are moved together on one clock by forward Euler, which declares its own error. Each step is checked against the closed-form calculator, and each event is validated against the window the simulation proves around it. See `docs/tier_notes/tier0.md`.
+**Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. See `docs/tier_notes/tier0.md`.
 
 **Tier 1, vector kinematics**, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. See `docs/tier_notes/tier1.md`.
 
-**Tier 2, Newtonian dynamics**, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it; they add as vectors, act for one step and are cleared, and its acceleration is their sum over its mass, never set. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Sixteen presets show every scenario the tier covers, from the same push on a cart and a car to a drone hovering. See `docs/tier_notes/tier2.md`.
+**Tier 2, Newtonian dynamics**, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it. The forces add as vectors, act for one step and are cleared, and the body's acceleration is their sum over its mass. This is a *body with a mass*; the bodies of Tiers 0 and 1 have none (*bodies without a mass*), and their acceleration is given directly. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Sixteen presets show every scenario the tier covers, from the same push on a cart and a car to a drone hovering. See `docs/tier_notes/tier2.md`.
 
-**Tier 3, work, energy and power**, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps and never drives them: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Seventeen presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
+**Tier 3, work, energy and power**, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps, and no step uses it: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Seventeen presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
 
 Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec.
 
@@ -42,7 +44,7 @@ simulation/       the scene, its readings and its presets; the standard library 
     inputs.py        typed text as quantities
     presets/         fifteen Tier 0, eighteen Tier 1, sixteen Tier 2 and seventeen Tier 3 scenes, each with an explainer
     assumptions.py   the simulation's assumptions
-viz/              the sandbox and the lessons (PySide6); reads the simulation, never the engine
+viz/              the sandbox and the lessons (PySide6); reads the simulation and imports nothing from the engine
 tests/            a module per concern, scenario-named
 docs/tier_notes/  a note per tier
 docs/guide/       the correctness guide, built from template.html by tools/build_guide.py
@@ -91,13 +93,13 @@ Scenes of two and three axes (Tier 1) are drawn by the view their axes call for,
 - **The solid view** draws three axes orthographically over a grid on the ground, with each path's shadow and a line dropped from each body to the ground. Drag to turn it, Shift+drag to pan; its buttons face the scene from the front, from above or from the side, and three small side views show it from all three at once.
 - **The Inspector** types each component of a position, velocity or acceleration on its own (the others stay exactly as they are), or a velocity as a speed and its direction in degrees: one angle in a plane, an elevation and an azimuth in space. Below the fields every component is read out with its range, beside each vector's length, the body's telemetry and its agreement with the calculator. **Watches** asks along an axis: when does the ball reach y = 0? **The graphs** plot the component chosen above them. **Readings** shows each vector component by component with its length, and its Relative motion tab the motion of one body seen from another.
 
-In a plane or in space a body may have a mass (Tier 2), and then forces move it: it is never told its acceleration.
+In a plane or in space a body may have a mass (Tier 2), and then forces move it, and its acceleration is the one they give.
 
 - **Objects** adds a body with a mass from its name, mass (kg), position and velocity, typed below the list; the list gives each such body's mass. A line takes none.
 - **The Inspector** of a body with a mass shows its mass in place of acceleration fields, and the acceleration its forces give, F/m, read only. The mass is chosen before a run: typed mid-run, the scene refuses it and the status bar says why. Its **Forces** section lists each named force, its weight m g and the net force, every component with its range, beside each one's length. Below the list a named force is set by its components (N) or as a length and its angle(s), and ended; on the body alone, or as a pair with another body with a mass, equal and opposite; now, or, with a moment typed in *At t*, scheduled for then. Click a force in the list to edit it. The scheduled changes list shows "push = (200, 0) N" or "push ends".
 - **The scene toolbar** chooses the scene's field g before a run: none, Earth (9.8 m/s² down), Moon (1.62 m/s² down) or custom components. The Readings header shows it.
 - **The plane and the solid view** label a body with a mass with its mass and give its disc a dark core. View > Force arrows draws its forces from it on one newton scale shared by every body, with a legend: each named force solid and named at its tip, its weight dash-dot, the net force a wide pale band beneath them.
-- **Readings** adds each body's mass and the net force on it, with its length. The graphs plot a(t) as before, the net force over the mass; the net force has no graph of its own, since a run records x, v and a per step and not the forces.
+- **Readings** adds each body's mass and the net force on it, with its length. The graphs plot a(t) as before, the net force over the mass; the net force has no graph of its own, since a run records x, v and a at each step and the forces are no part of the record.
 
 Typed values are taken as the exact decimals written, in the SI unit of the field. Text the scene cannot take is refused in the status bar, and nothing changes.
 
@@ -202,7 +204,7 @@ python3 -m pytest tests/test_tier3_energy_drift.py -rx      # the trigger to lea
 
 ## The correctness guide
 
-`docs/guide/correctness.html` is one page on how the engine keeps every number's dimension and proves every error range: the code itself, each derivation, the engine's own results, every assumption, and live instruments that run a port of the arithmetic (`docs/guide/quantity.js`) in the browser. The page is built, never edited by hand: it is made from `docs/guide/template.html`, with code cut from the sources at their line numbers and examples run by the engine as it is built.
+`docs/guide/correctness.html` is one page on how the engine keeps every number's dimension and proves every error range: the code itself, each derivation, the engine's own results, every assumption, and live instruments that run a port of the arithmetic (`docs/guide/quantity.js`) in the browser. The build writes the page, and nobody edits it by hand: it is made from `docs/guide/template.html`, with code cut from the sources at their line numbers and examples run by the engine as it is built.
 
 ```
 python3 tools/build_guide.py           # rebuild the page after a change to the engine, the template or the scripts

@@ -1,18 +1,18 @@
 **The question.** Two balls are kicked at 20 m/s and 45° up, one straight ahead and one turned 30° to the side. Where does each land?
 
-**The calculator's answer.** `spherical(speed, elevation, azimuth)` gives the velocity (v cos e cos φ, v sin e, v cos e sin φ): y up, the azimuth φ turning from x toward z. Straight, φ = 0: (14.1421, 14.1421, 0) m/s. Turned, φ = 30°: (12.2474, 14.1421, 7.0711) m/s. Both have the same upward speed, so both land at **t = 2.886150 s**. The straight kick lands at **(40.816, 0, 0) m**. The turned one lands at (40.816 cos 30°, 0, 40.816 sin 30°) = **(35.348, 0, 20.408) m**, as far from the kicker: turning the kick changes its direction along the ground, not its speed along the ground, √(12.2474² + 7.0711²) = 14.1421 m/s.
+**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. `spherical(speed, elevation, azimuth)` gives the velocity (v cos e cos φ, v sin e, v cos e sin φ): y up, the azimuth φ turning from x toward z. Straight, φ = 0: (14.1421, 14.1421, 0) m/s. Turned, φ = 30°: (12.2474, 14.1421, 7.0711) m/s. Both have the same upward speed, so both land at **t = 2.886150 s**. The straight kick lands at **(40.816, 0, 0) m**. The turned one lands at (40.816 cos 30°, 0, 40.816 sin 30°) = **(35.348, 0, 20.408) m**, as far from the kicker: turning the kick changes its direction along the ground and leaves its speed along the ground at √(12.2474² + 7.0711²) = 14.1421 m/s.
 
-**In the scene.** A solid scene of three axes: x along, y up, z across, the ground the x–z plane. The **Straight kick** and the **Kick turned 30 degrees** at the origin, both with a = (0, −9.8, 0) m/s², stepped every 1 ms. Each has a watch for its landing; the scene stops at the turned kick's.
+**In the scene.** A solid scene of three axes: x along, y up, z across, the ground the x–z plane. The **Straight kick** and the **Kick turned 30 degrees** start at the origin, both with a = (0, −9.8, 0) m/s², and are stepped every 1 ms (dt = 1 ms, the length of one step, one advance of the clock). Each has a watch, a question the scene asks as it runs, for its landing; the scene stops at the turned kick's.
 
 **Look.**
 
-*t = 1.* Both are 9.2470 ± 0.0049 m up. The straight kick is 14.1421 m along and 0 across; the turned one 12.2474 m along and 7.0711 m across.
+*t = 1.* Both are 9.2470 ± 0.0049 m up, a range: the interval, value ± radius, that holds every value the number's inputs allow, rounding included. The straight kick is 14.1421 m along and 0 across; the turned one 12.2474 m along and 7.0711 m across.
 
-*t = 2.888.* Both landings are noticed in the same step. The window, 2.886 s to 2.889 s, holds 2.886150 s for each: **validated**. Over it the turned kick is between 35.3461 and 35.3829 m along and between 20.4071 and 20.4283 m across, which holds (35.348, 20.408) m. The scene stops.
+*t = 2.888.* Both landings are events, noticed in the same step, and the window of each, the stretch of time it surely lies in, runs from 2.886 s to 2.889 s. The window holds 2.886150 s for each, so both events are **validated**: a window holds the calculator's moment for its event. Over it the turned kick is between 35.3461 and 35.3829 m along and between 20.4071 and 20.4283 m across, which holds (35.348, 20.408) m. The scene stops.
 
-**What it shows.** A third axis is one more independent motion. The vertical motion is the same in both kicks, the horizontal motion is turned, and the lengths of the two landing positions agree: |(35.348, 0, 20.408)| = 40.816 m. Whether a scene is flat or solid is the scene's choice of axes (A2), not a different engine.
+**What it shows.** A third axis is one more independent motion. The vertical motion is the same in both kicks, the horizontal motion is turned, and the lengths of the two landing positions agree: |(35.348, 0, 20.408)| = 40.816 m. Whether a scene is flat or solid is the scene's choice of axes (A2); the engine is the same.
 
-**Try.** Turn the kick 90°: it lands at (0, 0, 40.816) m. Along, its window is within 2 × 10⁻¹⁴ m of zero and holds zero: cos 90° is computed with a range around it, never assumed exact.
+**Try.** Turn the kick 90°: it lands at (0, 0, 40.816) m. Along, its window is within 2 × 10⁻¹⁴ m of zero and holds zero: cos 90° is computed with a range around it, and the engine takes that range as it comes.
 
 **Build it yourself.**
 

@@ -644,7 +644,7 @@
     toFloat() {
       if (!this.dimension.equals(DIMENSIONLESS)) {
         throw new DimensionError(
-          `${this} is a quantity of dimension ${this.dimension}, not a plain number`,
+          `${this} is a quantity of dimension ${this.dimension}; a plain number has none`,
         );
       }
       return this.value;

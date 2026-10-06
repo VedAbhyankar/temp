@@ -19,7 +19,7 @@ A scene starts at t = 0 (S0.3). Edits at the start set the start; edits later
 change the motion from that moment, and Reset discards them (S0.4). A
 scheduled change of acceleration takes effect at the first step whose time
 reaches its moment (S0.5). Nothing stops a body at a place or at another body
-(S0.10). run() steps to the scene's stop, and never forever (S0.12).
+(S0.10). run() steps to the scene's stop, a finite one (S0.12).
 
 A scene states its number of axes (S1.1): one, Tier 0's line, whose bodies are
 Particle1Ds and whose values are quantities; or two or three, Tier 1's flat and
@@ -30,7 +30,7 @@ its components (S1.2); every step checks every axis (S1.3), and every window
 holds each axis's range (S1.4).
 
 In two or three axes a body may have a mass (S2.7): Tier 2's particle, moved by
-the forces on it and never told its acceleration (S2.1). Its named forces act
+the forces on it; its acceleration comes from them (S2.1). Its named forces act
 from when they are set until changed (S2.2), a push between two bodies is set
 as an equal and opposite pair (S2.5), and the scene's one uniform field gives
 each such body its weight, m g (S2.4). The calculator follows a = F / m, the

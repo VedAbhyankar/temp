@@ -115,7 +115,9 @@ class LessonsWindow(SandboxWindow):
         self.contents.setHeaderHidden(True)
         self.contents.setIndentation(14)
         self.lesson_text = QTextBrowser()
-        self.lesson_text.setOpenLinks(False)  # a link is followed here, never navigated to
+        self.lesson_text.setOpenLinks(
+            False
+        )  # a link is followed here; the browser navigates nowhere
         self.lesson_text.document().setDocumentMargin(10)
         left, right, bottom = (
             Qt.DockWidgetArea.LeftDockWidgetArea,

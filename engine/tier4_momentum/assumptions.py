@@ -11,8 +11,8 @@ ASSUMPTIONS = (
     Assumption(
         "T4.1",
         "Momentum is mass times velocity",
-        "A body's momentum is m v, a vector in N s = kg m/s; it is read from the body, never "
-        "used to step it.",
+        "A body's momentum is m v, a vector in N s = kg m/s; it is read from the body "
+        "after a step, and nothing in a step uses it.",
         [f"{_MOMENTUM}.of", "engine.tier4_momentum.units"],
         [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
     ),

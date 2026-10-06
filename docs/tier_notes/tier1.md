@@ -1,6 +1,8 @@
 # Tier 1: vector kinematics (2D and 3D)
 
-Tier 1 is motion with direction: bodies in a flat scene of two axes or a solid one of three, each with a position, a velocity and an acceleration that are vectors. Its acceleration is still given, never explained. Its three cornerstones are the mathematics, the physics and the simulation. The mathematics is vectors whose components keep their units and their proven error ranges, and sines and cosines with proven ranges (`engine/tier1_vectors/vector.py`, `angles.py`). The physics is `Particle`, moved axis by axis by forward Euler, with its calculator and its telemetry (`particle.py`, `closed_form.py`, `telemetry.py`). The simulation is scenes of two and three axes, their presets, and the sandbox and lessons drawing them (`simulation/`, `viz/`).
+Tier 1 is motion with direction. Its bodies live in a flat scene of two axes or a solid one of three, and each has a position, a velocity and an acceleration that are vectors. As at Tier 0, the acceleration is given outright: these are *bodies without a mass*, and nothing explains the acceleration. The tier has three cornerstones: the mathematics, the physics and the simulation.
+
+The mathematics is vectors whose components keep their units and their *ranges* (each number is an interval, value ± radius, that holds every value its inputs allow, rounding included), and sines and cosines with proven ranges (`engine/tier1_vectors/vector.py`, `angles.py`). The physics is `Particle`, which forward Euler moves axis by axis, one *step* at a time (a step is one advance of the clock, of length dt). It comes with its *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and with its telemetry (`particle.py`, `closed_form.py`, `telemetry.py`). The simulation is scenes of two and three axes, advanced by that integrator. It has *presets*, which are ready-made scenes, each with an *explainer*, the page that explains it. The sandbox and the lessons draw them (`simulation/`, `viz/`).
 
 ## Scope
 
@@ -14,11 +16,11 @@ Tier 1 is motion with direction: bodies in a flat scene of two axes or a solid o
 
 ### Vectors
 
-A `Vector` is one `Quantity` per axis, every one of one dimension (T1.1): a position's components are all lengths. It states its number of axes, its dimension N, and vectors with different numbers never combine (A2, `AxisCountError`). `Vector2` and `Vector3` are thin constructors over the one dimension-parametric type, so whether a scene is flat or solid is a choice made per scene. It is never a refactor (spec, Assumption A2).
+A `Vector` is one `Quantity` per axis, every one of one dimension (T1.1): a position's components are all lengths. It states its number of axes, its dimension N, and vectors with different numbers never combine (A2, `AxisCountError`). `Vector2` and `Vector3` are thin constructors over the one dimension-parametric type, so whether a scene is flat or solid is a choice made per scene. No later refactor is needed (spec, Assumption A2).
 
 Vectors add and subtract component by component, and scale by a number or a quantity (a velocity times a time is a displacement). Every result is again a vector (A1). Each component's range is the Tier 0 arithmetic's, every rounding counted.
 
-The length of a vector is the Euclidean norm, |v| = √(v₁² + … + v_N²): Pythagoras, flat space (A3). A sum of squares is never negative. But a component whose range straddles zero has a square whose range does too, and the sum's range can then reach below zero. The engine cuts it there: the length's range is [0, U], with U an upper bound on √(the sum's upper end). It is written as midpoint U/2 with radius U/2, so both ends are exact and the lower end is exactly zero.
+The length of a vector is the Euclidean norm, |v| = √(v₁² + … + v_N²): Pythagoras, flat space (A3). A sum of squares is nonnegative. A component whose range straddles zero, however, has a square whose range does too, and the sum's range can then reach below zero. The engine cuts it there: the length's range is [0, U], with U an upper bound on √(the sum's upper end). It is written as midpoint U/2 with radius U/2, so both ends are exact and the lower end is exactly zero.
 
 Nothing more is built (T1.3). There is no dot product (work, at Tier 3) and no cross product (torque, at Tier 6). There is no normalize and no angle between two vectors. A test fails if any of them appears unasked.
 
@@ -55,9 +57,9 @@ Forward Euler's path is exactly a parabola too. With no horizontal acceleration,
 
 ### Accelerations along no axis
 
-From rest under a constant acceleration, x − x₀ = ½at²: one fixed direction times a growing number. The path is a straight line along a, whatever a's direction. Galileo's chords (Two New Sciences, Third Day, Theorem VI, Proposition VI) are the classic case. Down a chord from the top of a vertical circle of diameter D, at θ from the vertical, the acceleration is g cos θ. The chord is D cos θ long, since the angle in a semicircle is right. So D cos θ = ½ g cos θ t², and t = √(2D/g) whatever θ is: 2 s for D = 19.6 m. Here the acceleration along a chord is given. It follows from Galileo's single assumption for inclined planes, that a body reaches the same speed down planes of the same height: the speed gained over a plane of length L and height h is √(2aL) = √(2gh), so a = g·h/L, which is g cos θ for a chord. Why a plane gives it that value, the plane pushing back, is Tier 2's.
+From rest under a constant acceleration, x − x₀ = ½at²: one fixed direction times a growing number. The path is a straight line along a, whatever a's direction. Galileo's chords (Two New Sciences, Third Day, Theorem VI, Proposition VI) are the classic case. Down a chord from the top of a vertical circle of diameter D, at θ from the vertical, the acceleration is g cos θ. The chord is D cos θ long, since the angle in a semicircle is right. So D cos θ = ½ g cos θ t², and t = √(2D/g) whatever θ is: 2 s for D = 19.6 m. Here the acceleration along a chord is given. It follows from Galileo's single assumption for inclined planes, that a body reaches the same speed down planes of the same height: the speed gained over a plane of length L and height h is √(2aL) = √(2gh), so a = g·h/L, which is g cos θ for a chord. Why a plane gives that value (the plane pushes back) is Tier 2's question.
 
-With a velocity not along a, each axis is still Tier 0's motion, and the path is still a parabola, but its axis lies along a. A ball at (10, 14.7) m/s with a = (−5, −9.8) m/s² tops out at 1.5 s, is farthest along, 10 m, at 2 s, and comes back down 7.5 m out at 3 s. The independence of the axes holds along any pair of perpendicular directions. Reading the motion along a and across it, though, takes a projection, a dot product, which is Tier 3's (T1.3).
+With a velocity not along a, each axis is still Tier 0's motion, and the path is still a parabola, but its axis lies along a. A ball at (10, 14.7) m/s with a = (−5, −9.8) m/s² tops out at 1.5 s, is farthest along, 10 m, at 2 s, and comes back down 7.5 m out at 3 s. The independence of the axes holds along any pair of perpendicular directions. Reading the motion along a and across it takes a projection, which is a dot product, and the dot product belongs to Tier 3 (T1.3).
 
 ### Relative motion
 
@@ -69,7 +71,7 @@ The monkey and the hunter (MIT 8.01, Lecture 4, shown in the lecture hall) is re
 
 ### What kinematics leaves unexplained
 
-Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the scene says so; a probe's sideways 2 m/s² is scheduled, not caused. Nothing in a body could make two bodies given one acceleration move differently, and nothing says why a push moves a light thing more than a heavy one: that is the trigger to leave. Nor is there a ground. y = 0 is a level, not a floor: a ball that lands is noticed and goes on falling, since collisions are Tier 7's (S0.10).
+Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the scene says so; a probe's sideways 2 m/s² is scheduled in the scene, and no force causes it. Nothing in a body could make two bodies given one acceleration move differently, and nothing says why a push moves a light thing more than a heavy one: that is the trigger to leave. There is no ground either. y = 0 is a level that stops no body: a ball that lands is noticed and goes on falling, because collisions belong to Tier 7 (S0.10).
 
 ## The simulation
 
@@ -79,7 +81,7 @@ Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the s
 
 **Every step checks every axis** (S1.3): a body's position and velocity must agree with the calculator's on every axis, or the step raises `ValidationError`. A test that removes Euler's declared error from Tier 1's `Particle.step` is caught on the first step. **An event's window holds every axis** (S1.4). Each axis's state window is the hull of its recorded ranges over the event's time window, the position's widened by that axis's own bulge between boundaries, |aᵢ|·dt²/8.
 
-**The readings** (`simulation/readings.py`) give a vector component by component, each with its own range, and its length (S1.5): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes and each body's telemetry, every quantity the tiers so far compute about it (T1.9): position, velocity, acceleration and speed. `relative()` reads one body's motion seen from another: the engine's Galilean subtraction (T1.10), read, never worked out by the simulation (S1.6). A run writes out as CSV with a column per axis: `x_m`, `y_m`, `v_x_m_per_s`, `calculator_y_m`, each beside its radius. Every assumption held is listed with its layer and the tier that first makes it.
+**The readings** (`simulation/readings.py`) give a vector component by component, each with its own range, and its length (S1.5): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes and each body's telemetry, every quantity the tiers so far compute about it (T1.9): position, velocity, acceleration and speed. `relative()` reads one body's motion seen from another. The engine's Galilean subtraction (T1.10) works it out, and the simulation only reads it out (S1.6). A run writes out as CSV with a column per axis: `x_m`, `y_m`, `v_x_m_per_s`, `calculator_y_m`, each beside its radius. Every assumption held is listed with its layer and the tier that first makes it.
 
 **The presets** (`simulation/presets/tier1.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
 
@@ -102,7 +104,7 @@ Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the s
 17. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART)
 18. [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND): a solid scene, three axes
 
-Between them they use every kind of watch: positions on all three axes, velocities on two, and a meeting along an axis. They have several bodies, scheduled changes of a vector acceleration, a stop at a time, step sizes compared, and both two and three axes. Some bodies move with constant velocity in two axes and in three. One starts from rest with an acceleration along no axis; another has an acceleration along no axis, across its velocity. Pairs of bodies have velocities to subtract in two axes and in three. The test computes this coverage from the loaded scenes themselves, not from their names (`tests/test_tier1_presets.py`).
+Between them they use every kind of watch: positions on all three axes, velocities on two, and a meeting along an axis. They have several bodies, scheduled changes of a vector acceleration, a stop at a time, step sizes compared, and both two and three axes. Some bodies move with constant velocity in two axes and in three. One starts from rest with an acceleration along no axis; another has an acceleration along no axis that lies across its velocity. Pairs of bodies have velocities to subtract in two axes and in three. The test computes this coverage from the loaded scenes themselves; their names play no part (`tests/test_tier1_presets.py`).
 
 ### Every scenario, and the preset that shows it
 
@@ -147,13 +149,13 @@ As at Tier 0, the sandbox never imports the engine: every number it draws comes 
 
 ## Assumptions
 
-Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the test that checks it. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier1_vectors/assumptions.py` and `simulation/assumptions.py` (`TIER1_ASSUMPTIONS`) are authoritative. Tier 0's assumptions all still hold (`tier0.md`). A1–A3 are the spec's Foundational Assumptions Registry entries that first hold at Tier 1. A3's dot(v, v) ≥ 0 is stated through the length, since there is no dot product yet (T1.3).
+Every assumption is stated in code, beside the code that enforces it and the test that checks it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier1_vectors/assumptions.py` and `simulation/assumptions.py` (`TIER1_ASSUMPTIONS`) are authoritative. Tier 0's assumptions all still hold (`tier0.md`). A1–A3 are the spec's Foundational Assumptions Registry entries that first hold at Tier 1. A3's dot(v, v) ≥ 0 is stated through the length, since there is no dot product yet (T1.3).
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
 | **A1** | Space is a vector space | Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of a kind. | `tier1_vectors.vector.Vector.__add__`, `tier1_vectors.vector.Vector.__mul__` |
 | **A2** | The number of axes is stated | Every vector states its number of axes, two or three, the choice of the scenario; vectors with different numbers never combine, and a particle's position, velocity and acceleration share one number. | `tier1_vectors.vector.Vector._match`, `tier1_vectors.vector.Vector.axes`, `tier1_vectors.particle.Particle.__init__` |
-| **A3** | Lengths are Euclidean | A vector's length is the square root of the sum of its squared components (Pythagoras): flat space, and never negative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. | `tier1_vectors.vector.Vector.magnitude` |
+| **A3** | Lengths are Euclidean | A vector's length is the square root of the sum of its squared components (Pythagoras): flat space, and nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. | `tier1_vectors.vector.Vector.magnitude` |
 | **T1.1** | One dimension per vector | A vector's components are quantities of one dimension: a position's are all lengths. | `tier1_vectors.vector.Vector.__init__` |
 | **T1.2** | The axes are independent | Each component of a particle's position moves under its own components of velocity and acceleration and nothing else, exactly as a Tier 0 particle on that axis would (Galileo: the horizontal and vertical motions of a projectile do not interfere). | `tier1_vectors.particle.Particle.step`, `tier1_vectors.closed_form` |
 | **T1.3** | No products of vectors yet | A vector has no dot product, no cross product, no normalize and no angle between two vectors, and two vectors cannot be multiplied: each waits for the tier that needs it. | `tier1_vectors.vector.Vector`, `tier1_vectors.vector.Vector.__mul__` |
@@ -169,7 +171,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | **S1.3** | Every step checks every axis | After every step each body's position and velocity agree with the calculator's on every axis, or the step fails: an axis that drifts out of its range is never hidden by the others. | `simulation.scene.Scene._validate` |
 | **S1.4** | An event's window holds every axis | The state window of an event holds each axis of position and velocity over the event's proven time window: each axis's hull of its recorded ranges, the position's widened by that axis's own bulge between boundaries, |a_i|*dt**2/8. | `simulation.scene.Scene._state_windows` |
 | **S1.5** | A vector reads axis by axis | Whatever leaves the simulation gives a vector component by component, each with its own range, and its length besides; a run records and writes out a column per axis. | `simulation.readings.figure`, `simulation.readings.history_csv`, `simulation.scene.Trace` |
-| **S1.6** | Relative motion is read from the engine | One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (T1.10), read by the simulation, never worked out by it; a line scene, Tier 0's, has none. | `simulation.readings.relative` |
+| **S1.6** | Relative motion is read from the engine | One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (T1.10), read by the simulation, and worked out by the engine alone; a line scene, Tier 0's, has none. | `simulation.readings.relative` |
 
 ## Measured and logged
 
@@ -217,7 +219,7 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 
 1. **Sines and cosines.** The spec lists only add, subtract, scale and magnitude for Tier 1. A launch given by a speed and an angle needs sin and cos. `math.sin`'s error is not bounded by any standard, so the engine sums the series in Quantity arithmetic, with a proven range (T1.5).
 2. **Tier 1's own `Particle`.** The spec says `Particle` "now holds a Vector position". Tier 0 is closed, so `Particle1D` does not change. Tier 1's `Particle` is a new class whose step is Tier 0's arithmetic on each axis, bit for bit (T1.2).
-3. **Scenes keep their tier's engine.** A line scene still runs on `Particle1D` and quantities, not on vectors of one axis, so every Tier 0 scene and test runs unchanged.
+3. **Scenes keep their tier's engine.** A line scene still runs on `Particle1D` and quantities, with no vectors of one axis, so every Tier 0 scene and test runs unchanged.
 4. **Presets, readings and the sandbox at Tier 1**, as at Tier 0: by the user's instruction, every scenario the tier covers is simulatable.
 
 ## The trigger to leave

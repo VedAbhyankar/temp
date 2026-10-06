@@ -10,8 +10,8 @@ as 0.30000000000000004. The engine keeps a radius around every result wide
 enough to hold the exact answer, counting every rounding from the very first
 addition, and spreads the error ranges of uncertain inputs through each
 calculation. Exact operations stay exact. A divisor that might be zero, or a
-square root of something that might be negative, is refused rather than
-guessed at.
+square root of something that might be negative, is refused; the engine
+guesses no value for it.
 
 A phenomenon counts as reproduced when its error range overlaps the
 reference's. Two physical quantities are never compared with ==. A figure quoted

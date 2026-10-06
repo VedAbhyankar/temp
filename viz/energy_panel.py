@@ -17,7 +17,7 @@ energy they started with, the run's own nominal energy, and the system's
 momentum; the selected body's kinetic energy and momentum; and the power of
 its named forces.
 
-A body without a mass has no energy: its acceleration is given, not caused.
+A body without a mass has no energy: its acceleration is given.
 Energy is a diagnostic (T3.5, S3.2): the panel only reads it."""
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
@@ -25,7 +25,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from viz.formatting import body_label, figure_text
 from viz.panels import VERDICT_COLOURS, _rows, _set_row, _table
 
-NO_MASS = "has no mass, and so no energy: its acceleration is given, not caused by forces."
+NO_MASS = "has no mass, and so no energy: its acceleration is given, and no force causes it."
 
 
 class EnergyPanel(QWidget):

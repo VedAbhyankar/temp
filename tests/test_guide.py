@@ -1,6 +1,6 @@
 """The guide to dimensions and error ranges, docs/guide/correctness.html.
 
-The guide is built, never written by hand: tools/build_guide.py fills a template
+The guide is built; nobody writes it by hand: tools/build_guide.py fills a template
 with code cut from the engine's own files, an assumptions table read from the
 registries, and example results the engine works out as the page is built. Its
 instruments run in the reader's browser, on a JavaScript port of the engine's

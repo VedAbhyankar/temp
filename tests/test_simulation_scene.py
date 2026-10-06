@@ -18,7 +18,7 @@ A scene starts at t = 0 and Reset returns it there. An edit at the start sets
 the start; an edit later changes the motion from that moment, and Reset
 discards it. A scheduled change of acceleration takes effect at the first step
 whose time reaches its moment. Nothing stops a body at the ground or at another
-body: at Tier 0, x = 0 is a place, not a floor.
+body: at Tier 0, x = 0 is a place that stops no body.
 """
 
 import pytest
@@ -204,7 +204,7 @@ def test_bodies_pass_through_the_ground_and_through_each_other():
     riser = scene.add_object("Riser", x=0.0 * METRE, v=decimal("20", MS), a=G)
     for _ in range(400):
         scene.step()
-    assert scene.reading(ball.id).x < -10.0 * METRE  # x = 0 is a place, not a floor
+    assert scene.reading(ball.id).x < -10.0 * METRE  # x = 0 is a place that stops no body
     # The riser started 20 m below the ball; they met at t = 1 s and passed through each other.
     assert scene.reading(riser.id).x > scene.reading(ball.id).x
 

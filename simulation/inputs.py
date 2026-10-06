@@ -83,7 +83,7 @@ def entered_component(role, vector, axis, text):
     `role`; every other component is kept exactly as it was, range and all."""
     _vector_role(role)
     if not isinstance(vector, Vector):
-        raise TypeError(f"a component is typed into a vector, not into {vector!r}")
+        raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
     if not isinstance(axis, int) or not 0 <= axis < vector.axes:
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
     components = list(vector.components)

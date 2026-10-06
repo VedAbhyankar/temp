@@ -5,7 +5,7 @@ vector: one quantity per axis, every one a length. Vectors add and subtract axis
 by axis, and scale by a number or by a quantity: a velocity times a time is a
 displacement. A position cannot be added to a velocity, and a flat (two-axis)
 vector cannot be added to a solid (three-axis) one: the number of axes is
-stated, never assumed. A vector's length is the square root of the sum of its
+stated, and no default stands in. A vector's length is the square root of the sum of its
 squared components, Pythagoras, and is never negative.
 
 Nothing more is built yet. A Vector has no dot product, no cross product, no

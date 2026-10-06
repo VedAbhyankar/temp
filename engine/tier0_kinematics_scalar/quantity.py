@@ -248,7 +248,8 @@ def _down(positive):
 
 
 def _product_up(first, second):
-    """first * second, both nonnegative, never rounded down to zero."""
+    """first * second, both nonnegative; a product of two nonzero numbers that
+    underflows to zero is lifted to the smallest positive float."""
     p = first * second
     return math.ulp(0.0) if p == 0.0 and first != 0.0 and second != 0.0 else p
 
@@ -452,7 +453,7 @@ class Quantity:
     def __float__(self):
         if self.dimension != DIMENSIONLESS:
             raise DimensionError(
-                f"{self} is a quantity of dimension {self.dimension}, not a plain number"
+                f"{self} is a quantity of dimension {self.dimension}; a plain number has none"
             )
         return self.value
 
