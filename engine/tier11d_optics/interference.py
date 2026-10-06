@@ -198,3 +198,17 @@ def newtons_ring(order, radius_of_curvature, wavelength, bright):
     if m < 0.0:
         raise ValueError("ring orders start at 0 for dark rings, at 1 for bright ones")
     return sqrt(Quantity(m) * require(wavelength, METRE, "a wavelength") * radius_of_curvature)
+
+
+def cherenkov_angle(n, beta):
+    """The half-angle between a charge's path and the cone of light it leaves moving at
+    v = beta c through a medium of index n, faster than light there (A11.69):
+
+        cos(theta) = 1 / (n beta)
+
+    The wavelets from each point of the path add in phase on the cone, Huygens's construction.
+    Refused where n beta <= 1: no cone forms below the medium's speed of light."""
+    ratio = 1.0 / (require(n, DIMENSIONLESS, "n") * require(beta, DIMENSIONLESS, "beta"))
+    if ratio.upper >= 1.0:  # A11.69: below c/n the wavelets never add in phase
+        raise ValueError("the charge moves slower than light in the medium: no cone")
+    return functions.acos(ratio)
