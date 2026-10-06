@@ -151,4 +151,34 @@ ASSUMPTIONS = (
             "_breaks_the_rest",
         ],
     ),
+    Assumption(
+        "A5.18",
+        "Vector calculus by dual numbers",
+        "A scalar field, a function giving one number at each place, has a gradient, the vector "
+        "of its partial derivatives; a vector field has a divergence, the sum of each component's "
+        "partial along its own axis, and a curl, dF_y/dx - dF_x/dy in two axes and a vector in "
+        "three. The engine takes each partial by one dual number seeded along its axis, exact "
+        "within its range, each rounding counted. Each seed has its own tag, a later seed's "
+        "larger; a dual whose parts are duals of an earlier seed carries second derivatives, and "
+        "a later seed takes an earlier one's dual as a constant, so derivatives along different "
+        "seeds never mix.",
+        [
+            "engine.tier5_gravitation.calculus.Dual",
+            "engine.tier5_gravitation.calculus.Dual._meets",
+            "engine.tier5_gravitation.calculus.partial",
+            "engine.tier5_gravitation.calculus.gradient",
+            "engine.tier5_gravitation.calculus.divergence",
+            "engine.tier5_gravitation.calculus.curl",
+            "engine.tier5_gravitation.calculus.sqrt",
+            "engine.tier5_gravitation.potential.force_from",
+        ],
+        [
+            "tests/test_tier5_calculus.py::test_the_gradient_of_the_potential_is_the_field_reversed"
+            "_and_the_force_is_m_times_it",
+            "tests/test_tier5_calculus.py::test_divergence_and_curl_of_a_field_that_spreads_and_one"
+            "_that_turns",
+            "tests/test_tier5_calculus.py::test_second_derivatives_by_nested_duals_agree_in_either"
+            "_order_and_seeds_never_mix",
+        ],
+    ),
 )

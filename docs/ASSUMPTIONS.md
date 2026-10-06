@@ -116,9 +116,17 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.5 | 5 | engine | Three integrators, one of them known bad | T5.4 |
 | A5.6 | 5 | engine | Truncation proven where it can be, estimated where it cannot | T5.5 |
 | A5.7 | 5 | simulation | An integrator is chosen before a run | S5.1 |
-| A5.8 | 5 | simulation | Gravitation between bodies is chosen before a run | S5.2 |
+| A5.8 | 5 | simulation | Gravitation between bodies is a field of the environment | S5.2 |
 | A5.9 | 5 | simulation | Under gravitation there is no calculator | S5.3 |
 | A5.10 | 5 | simulation | The system's momentum and energy are read instead | S5.4 |
+| A5.11 | 5 | engine | Fields are properties of the environment, with members | — |
+| A5.12 | 5 | engine | A field is formulated as a force or as a potential | — |
+| A5.13 | 5 | engine | The laws a field keeps follow from its formulation and the metric | — |
+| A5.14 | 5 | simulation | The metric is the scene's, chosen before a run | — |
+| A5.15 | 5 | simulation | Fields are the environment's, with members, changed at any moment | — |
+| A5.16 | 5 | simulation | The laws are checked, and a broken promise is flagged | — |
+| A5.17 | 5 | simulation | A law undefined at a place is flagged, and the step refused | — |
+| A5.18 | 5 | engine | Vector calculus by dual numbers | — |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
