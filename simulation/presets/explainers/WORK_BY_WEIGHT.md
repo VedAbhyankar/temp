@@ -2,7 +2,7 @@
 
 **The calculator's answer.** No: the weight does the same work on each, the potential energy lost, **392.8077 J**, m g₀ h with the Earth's real pull, 9.82022 m/s² at the ground. The weight is (0, −19.6403) N at the start, so its work over a displacement (Δx, Δy) is 0 × Δx − 19.6403 N × Δy: only the drop counts. Both balls fall 20 m in 2.01823 s, since the axes are independent, so the weight does 392.8077 J on each. The dropped ball lands at 19.8193 m/s, with 392.806 J of kinetic energy by the calculator. The thrown one lands with 100 J + 392.806 J = 492.806 J, at √(10² + 19.8193²) = 22.1992 m/s.
 
-**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **Dropped ball**, 2 kg, starts at (0, 20) m and at rest, and the **Thrown ball**, 2 kg, at (0, 20) m, moving at (10, 0) m/s. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the second.
+**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **Dropped ball**, 2 kg, starts at (0, 20) m and at rest, and the **Thrown ball**, 2 kg, at (0, 20) m, moving at (10, 0) m/s. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the second. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0371 m/s² to a body's acceleration, 0.38% of its pull, at 22.2 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

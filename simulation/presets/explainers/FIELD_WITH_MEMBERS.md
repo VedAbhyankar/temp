@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The ball in the pull falls as Galileo's ball does, at 9.82016 m/s², the Earth's pull 20 m up: after t seconds it is 3t m along and ½ × 9.82016 × t² m lower; at 2 s, **19.6403 m** lower, at (6, 0.3597) m. The calculator keeps the pull where the ball started; the pull's growth on the way down and its lean toward the Earth's centre are carried as a bounded error, 21 µm on the height at 2 s (A5.28). The ball out of the pull has no force on it: it keeps its 3 m/s and its height, and at 2 s it is at **(6, 15) m**. Both are followed by the calculator, which starts a new stretch each time a field changes (A5.15).
 
-**In the scene.** A flat scene, x along and y up, stepped every millisecond, standing on the Earth (`set_planet("earth")`): its real pull, G M / r² toward its centre below the origin, 9.82022 m/s² at the ground. The **Ball in the field** starts at (0, 20) m and the **Ball out of it** at (0, 15) m, each 1 kg moving at (3, 0) m/s. The second is taken out of the planet's set before the run (`unregister("planet", ...)`). The scene stops at 2 s.
+**In the scene.** A flat scene, x along and y up, stepped every millisecond, standing on the Earth (`set_planet("earth")`): its real pull, G M / r² toward its centre below the origin, 9.82022 m/s² at the ground. The **Ball in the field** starts at (0, 20) m and the **Ball out of it** at (0, 15) m, each 1 kg moving at (3, 0) m/s. The second is taken out of the planet's set before the run (`unregister("planet", ...)`). The scene stops at 2 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.37% of its pull, at 19.9 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

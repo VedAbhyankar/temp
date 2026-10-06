@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The lowest corner sits at (−0.1232, −0.1866) m from the centre, 0.3134 m above the floor, which the box falls in 0.2526 s, reaching 2.481 m/s. At the corner the floor pushes up along n = (0, 1). The lever arm of that push is r × n = r_x n_y − r_y n_x = −0.1232 m. The box's moment of inertia is I = m (w² + h²)/12 = 0.0333 kg m², so the push turns the closing speed at the corner by K = 1/m + (r × n)² / I = 0.5 + 0.4554 = 0.9554 per N s, and the impulse that turns the closing speed u into −e u is j = −(1 + e) u / K. It moves the box by j/m upward and turns it by j (r × n)/I: a negative spin, **clockwise**, since the push acts left of the centre.
 
-**In the scene.** A flat scene on the Earth, stepped every 0.2 ms, with e = 0.5. The **Floor**, a static box 4 m wide with its top at y = 0; the **Box**, 2 kg, 0.4 m by 0.2 m, its centre at (0, 0.5) m, tilted 30° counterclockwise, at rest. The scene stops at 0.3 s, before the box's other corner strikes.
+**In the scene.** A flat scene on the Earth, stepped every 0.2 ms, with e = 0.5. The **Floor**, a static box 4 m wide with its top at y = 0; the **Box**, 2 kg, 0.4 m by 0.2 m, its centre at (0, 0.5) m, tilted 30° counterclockwise, at rest. The scene stops at 0.3 s, before the box's other corner strikes. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0342 m/s² to a body's acceleration, 0.35% of its pull, at 2.48 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

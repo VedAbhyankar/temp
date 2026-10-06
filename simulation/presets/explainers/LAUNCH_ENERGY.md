@@ -2,7 +2,7 @@
 
 **The calculator's answer.** No, the kinetic energy is not zero there. The ball starts with ½ × 1 × 20² = **200 J**. Its velocity is (14.1421, 14.1421) m/s. The Earth's pull, 9.82022 m/s² at the ground, changes the vertical part; the horizontal part it changes by parts in a million, as it leans back toward the Earth's centre by x/R of itself. At the top, at t = 14.1421/9.82022 = **1.44010 s**, the ball still moves along at 14.1421 m/s, so its kinetic energy is ½ m v_x² = **100 J**. Its height there, 14.1421²/(2 × 9.82022) = 10.1831 m, gives **100 J** of potential energy: at 45° the energy splits half and half. The weight works on the motion along it: (0, −m g) · (Δx, Δy) = −m g Δy. At the top the weight is square to the velocity, so its power, F · v, is zero. The ball lands at **2.88021 s** at 20 m/s, its 200 J all kinetic again.
 
-**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **Ball** has a mass of 1 kg. It starts at (0, 0) m, launched by `polar(20 m/s, 45°)`. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second.
+**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **Ball** has a mass of 1 kg. It starts at (0, 0) m, launched by `polar(20 m/s, 45°)`. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 20 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

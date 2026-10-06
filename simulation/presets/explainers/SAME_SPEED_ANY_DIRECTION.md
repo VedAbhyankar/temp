@@ -2,7 +2,7 @@
 
 **The calculator's answer.** All three hit it at the same speed. Each starts with ½ × 1 × 15² = 112.5 J of kinetic energy and, 30 m up in the Earth's real pull, m g₀ h R/(R + h) = 9.82022 × 30 × (1 − 4.7 × 10⁻⁶) = 294.605 J of potential energy: 407.105 J. At the ground its potential energy is zero, so its kinetic energy is 407.105 J. Its speed is then √(2 × 407.105) = **28.5343 m/s**, whichever direction it was thrown in. Their times differ. The ball thrown down lands at **1.82338 s**, the level one at **2.47182 s** and the one thrown up at **3.35086 s**, at 23.686 m, 37.077 m and 43.529 m out.
 
-**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). Three balls, **Thrown down**, **Thrown level** and **Thrown up**, each 1 kg at (0, 30) m, thrown by `polar(15 m/s, θ)` for θ = −30°, 0° and 30°. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the last landing.
+**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). Three balls, **Thrown down**, **Thrown level** and **Thrown up**, each 1 kg at (0, 30) m, thrown by `polar(15 m/s, θ)` for θ = −30°, 0° and 30°. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the last landing. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0401 m/s² to a body's acceleration, 0.41% of its pull, at 42.5 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

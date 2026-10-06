@@ -4,7 +4,7 @@
 
 The momentum is kept in the collision. Between collisions the Earth's pull changes it: the weight, 0.8 × 9.82022 = 7.856 N, gives the pair an impulse of −7.856 N s each second, so the total momentum's y component falls from 4 kg m/s to 4 − 7.856 × 1.32559 = −6.414 kg m/s at landing. Its x component stays 2 kg m/s, to a part in a million: the pull leans each ball toward the Earth's centre by x/R of itself, and on unequal masses the two leans leave 10⁻⁶ kg m/s.
 
-**In the scene.** A flat scene, x along and y up, stepped every 0.1 ms, standing on the Earth (`set_planet("earth")`), collisions elastic. The **Basketball**, 0.6 kg, radius 0.12 m, at (−5, 2) m thrown at (5, 5) m/s; the **Softball**, 0.2 kg, radius 0.048 m, at (5, 2) m thrown at (−5, 5) m/s. Watches ask when each reaches y = 0; the basketball's stops the scene.
+**In the scene.** A flat scene, x along and y up, stepped every 0.1 ms, standing on the Earth (`set_planet("earth")`), collisions elastic. The **Basketball**, 0.6 kg, radius 0.12 m, at (−5, 2) m thrown at (5, 5) m/s; the **Softball**, 0.2 kg, radius 0.048 m, at (5, 2) m thrown at (−5, 5) m/s. Watches ask when each reaches y = 0; the basketball's stops the scene. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0358 m/s² to a body's acceleration, 0.36% of its pull, at 12.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

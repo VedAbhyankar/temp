@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The ball meets the floor at u = √(2gh) and leaves at e u. Rising, it turns kinetic energy back into height: ½ (e u)² = g h', so h' = e² u² / 2g = **e² h**. Each bounce is a quarter as high as the one before: **0.25 m, 0.0625 m, 0.015625 m**. The law behind the uniform g is the Earth's 1/r potential, and in it h' = e² h / (1 + (1 − e²) h / R), R = 6371 km: for h = 1 m the factor is 1 − 1.2 × 10⁻⁷, 0.03 µm on the first bounce, far inside the ranges. Each flight up and down takes 2 e times the one before: the tops come at T (1 + e) = **0.6769 s**, then **1.0154 s** and **1.1846 s**, with T = 0.4513 s.
 
-**In the scene.** As in [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 0.5, stopped at 1.2 s, before the bounces shrink below a millimetre.
+**In the scene.** As in [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 0.5, stopped at 1.2 s, before the bounces shrink below a millimetre. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0345 m/s² to a body's acceleration, 0.35% of its pull, at 4.43 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

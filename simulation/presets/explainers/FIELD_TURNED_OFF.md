@@ -2,7 +2,7 @@
 
 **The calculator's answer.** For the first 0.5 s the ball is a projectile in the Earth's pull, 9.82022 m/s² at the ground: at 0.5 s it is at (2.5, 9.8 × 0.5 − ½ × 9.82022 × 0.25) = **(2.5, 3.67247) m**, moving at **(5, 4.88989) m/s**. Then nothing acts on it, and it goes straight on at that velocity: at 2 s, 1.5 s later, it is at (2.5 + 7.5, 3.67247 + 7.33484) = **(10, 11.00731) m**. While the pull is on it pulls from outside, so momentum is not kept; once it is off, nothing acts, and from that moment energy, momentum and angular momentum are all kept. The laws are checked over each stretch in which the environment is the same (A5.16).
 
-**In the scene.** A flat scene, stepped every millisecond, standing on the Earth (`set_planet("earth")`): its real pull, G M / r² toward its centre below the origin. The **Ball**, 1 kg, at the origin moving at (5, 9.8) m/s. The pull is scheduled to turn off at 0.5 s (`schedule_field("planet", ...)`, A5.15). The scene stops at 2 s.
+**In the scene.** A flat scene, stepped every millisecond, standing on the Earth (`set_planet("earth")`): its real pull, G M / r² toward its centre below the origin. The **Ball**, 1 kg, at the origin moving at (5, 9.8) m/s. The pull is scheduled to turn off at 0.5 s (`schedule_field("planet", ...)`, A5.15). The scene stops at 2 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0355 m/s² to a body's acceleration, 0.36% of its pull, at 11 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

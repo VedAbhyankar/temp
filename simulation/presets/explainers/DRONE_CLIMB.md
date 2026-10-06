@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The net force, thrust plus the weight, (0, −9.82022, 0) N in the Earth's real pull at the ground, is (3, 4.97978, 4) N. From rest the drone moves in a straight line along it: at 2 s it is at (6, 9.95955, 8) m, moving at (6, 9.95955, 8) m/s, 14.1137 m/s, with 99.596 J of kinetic energy. The thrust's work is F · d = 3 × 6 + 14.8 × 9.95955 + 4 × 8 = 18 + 147.401 + 32 = **197.401 J**, along all three axes. The weight's is −9.82022 × 9.95955 = **−97.805 J**, along y alone. Then the drone coasts. It tops out at **3.01419 s**, 15.0100 m up, and lands at **4.76261 s**. There the weight's work is back to zero, and the kinetic energy is all the thrust's **197.401 J**: √394.802 = 19.8696 m/s.
 
-**In the scene.** A solid scene of three axes standing on the Earth (`set_planet("earth")`). The **Drone** has a mass of 1 kg. It starts at the origin and at rest, with one named force, thrust = (3, 14.8, 4) N. A scheduled change ends the thrust at 2 s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second.
+**In the scene.** A solid scene of three axes standing on the Earth (`set_planet("earth")`). The **Drone** has a mass of 1 kg. It starts at the origin and at rest, with one named force, thrust = (3, 14.8, 4) N. A scheduled change ends the thrust at 2 s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 19.9 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

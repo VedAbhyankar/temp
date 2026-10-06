@@ -2,7 +2,7 @@
 
 **The calculator's answer.** Each comes down at **20 m/s**. Each starts with ½ × 0.45 × 20² = **90 J**, and returns to the height it left, where the weight's work on it is zero. So each lands with 90 J, at 20 m/s. Kinetic energy is ½ m (v_x² + v_y² + v_z²), so turning to the side changes nothing. In the Earth's real pull, 9.82022 m/s² at the ground, they land at **2.03661 s**, **2.88021 s** and **3.52752 s**, at (35.275, 0, 0) m, (35.275, 0, 20.366) m and (24.943, 0, −24.943) m.
 
-**In the scene.** A solid scene of three axes, x along, y up, z across, standing on the Earth (`set_planet("earth")`): its centre lies straight below the origin, along −y. The **Low kick**, the **Kick turned 30 degrees** and the **High kick turned back 45 degrees**, each 0.45 kg at the origin, kicked by `spherical(20 m/s, elevation, azimuth)`. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the last landing.
+**In the scene.** A solid scene of three axes, x along, y up, z across, standing on the Earth (`set_planet("earth")`): its centre lies straight below the origin, along −y. The **Low kick**, the **Kick turned 30 degrees** and the **High kick turned back 45 degrees**, each 0.45 kg at the origin, kicked by `spherical(20 m/s, elevation, azimuth)`. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the last landing. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0383 m/s² to a body's acceleration, 0.39% of its pull, at 30.1 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

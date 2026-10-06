@@ -2,7 +2,7 @@
 
 **The calculator's answer.** In the Earth's real pull, 9.82022 m/s² at the ground, their weights are (0, −0.982022) N and (0, −98.2022) N; their accelerations are each weight over its mass, (0, −9.82022) m/s², the same. So each flies Tier 1's launch at 45°: y = x − g x²/400, up 10.183 m at 1.44010 s, and down **40.732 m** away at **t = 2.88021 s**. Over the flight the pull weakens with height and, 40 m along, leans back toward the Earth's centre by x/R of itself; the calculator keeps the pull at the launch and carries what that leaves out as a bounded error, 0.09 mm on the landing place and 12 µs on its moment (A5.28).
 
-**In the scene.** A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The **0.1 kg ball** and the **10 kg ball** both start at (0, 0) m with `polar(20 m/s, 45°)`, and no named forces. A watch asks when each reaches y = 0; the scene stops at the 10 kg ball's. They are drawn one over the other the whole way.
+**In the scene.** A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The **0.1 kg ball** and the **10 kg ball** both start at (0, 0) m with `polar(20 m/s, 45°)`, and no named forces. A watch asks when each reaches y = 0; the scene stops at the 10 kg ball's. They are drawn one over the other the whole way. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 20 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

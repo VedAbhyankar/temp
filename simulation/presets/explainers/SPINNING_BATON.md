@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The engine applies the Earth's pull at the centre of mass, so it has no torque about it, and the two motions are separate. (Across the 0.8 m rod the real pull varies by parts in 10⁷, a torque of at most 6 × 10⁻⁸ N m, which the scene leaves out.) The centre runs Tier 1's parabola in the pull at the ground, 9.82022 m/s²: it rises for 9.8/9.82022 = 0.99794 s, to 1.5 + 9.8²/(2 × 9.82022) = 6.3899 m, and comes back to 1.5 m at **t = 1.99588 s**, 3.9918 m along. The baton turns at a steady 12.566 rad/s, two turns a second: by then **25.080 rad**, just short of four turns.
 
-**In the scene.** A flat scene, x along and y up, standing on the Earth (`set_planet("earth")`), stepped every 1 ms under *Velocity Verlet*. The **Baton**, a rod of 0.5 kg and 0.8 m, at (0, 1.5) m, thrown at (2, 9.8) m/s, spinning at 12.566 rad/s. A watch asks when the baton's centre comes back to y = 1.5 m and stops the scene. The strobe marks its place every 0.1 s.
+**In the scene.** A flat scene, x along and y up, standing on the Earth (`set_planet("earth")`), stepped every 1 ms under *Velocity Verlet*. The **Baton**, a rod of 0.5 kg and 0.8 m, at (0, 1.5) m, thrown at (2, 9.8) m/s, spinning at 12.566 rad/s. A watch asks when the baton's centre comes back to y = 1.5 m and stops the scene. The strobe marks its place every 0.1 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0353 m/s² to a body's acceleration, 0.36% of its pull, at 10 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

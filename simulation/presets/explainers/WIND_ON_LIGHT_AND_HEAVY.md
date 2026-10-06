@@ -2,7 +2,7 @@
 
 **The calculator's answer.** Down, each is pulled by its weight, m g, in the Earth's real pull, 9.82016 m/s² 20 m up, and falls at that acceleration: both land at **t = 2.01823 s**, as any dropped ball from 20 m does. Along, the same 1 N gives the light ball 1/0.5 = **2 m/s²** and the heavy one 1/5 = **0.2 m/s²**. In 2.01823 s the light ball drifts ½ × 2 × t² = **4.0733 m** and the heavy one **0.40733 m**: ten times less, for ten times the mass.
 
-**In the scene.** A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The **0.5 kg ball** and the **5 kg ball** both start at rest at (0, 20) m, each with a force "wind" of (1, 0) N that lasts through the whole run. A watch asks when each reaches y = 0; the scene stops at the 5 kg ball's.
+**In the scene.** A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The **0.5 kg ball** and the **5 kg ball** both start at rest at (0, 20) m, each with a force "wind" of (1, 0) N that lasts through the whole run. A watch asks when each reaches y = 0; the scene stops at the 5 kg ball's. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 20.2 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

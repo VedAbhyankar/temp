@@ -2,7 +2,7 @@
 
 **The calculator's answer.** No, though the weight does five times the work on it: in the Earth's real pull, **392.8077 J** on the light ball and **1964.0385 J** on the heavy one. Kinetic energy is ½ m v², so five times the mass takes five times the energy to reach the same speed. For both the speed is 19.8193 m/s, at 2.01823 s. This is Galileo's result, Tier 2's a = F/m, seen through energy.
 
-**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **2 kg ball** starts at (0, 20) m and the **10 kg ball** at (2, 20) m, both at rest. Each has a watch for y = 0, and the scene stops at the second. They are stepped every 1 ms.
+**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **2 kg ball** starts at (0, 20) m and the **10 kg ball** at (2, 20) m, both at rest. Each has a watch for y = 0, and the scene stops at the second. They are stepped every 1 ms. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.37% of its pull, at 19.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

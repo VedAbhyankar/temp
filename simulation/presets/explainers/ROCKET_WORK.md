@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The rocket weighs 2 × 9.82022 = 19.6404 N in the Earth's real pull at the ground. During the burn the net force is 50 − 19.6404 = 30.3596 N up, so a = 15.1798 m/s². At 2 s the rocket is 30.3596 m up, moving at 30.3596 m/s. The thrust has done 50 N × 30.3596 m = **1517.98 J** and the weight −19.6404 N × 30.3596 m = **−596.27 J**. Together that is 921.71 J, the kinetic energy ½ × 2 × 30.3596². Coasting, the weight takes the rest: the rocket stops at 5.09156 s, **77.289 m** up, where its potential energy is **1517.98 J**, all the thrust's work. Falling, the weight gives it all back. The rocket reaches the ground at **9.05904 s** at 38.9612 m/s, with **1517.98 J** of kinetic energy.
 
-**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **Rocket** has a mass of 2 kg. It starts at (0, 0) m and at rest, with one named force, thrust = (0, 50) N. A scheduled change ends the thrust at 2 s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second.
+**In the scene.** A flat scene standing on the Earth (`set_planet("earth")`). The **Rocket** has a mass of 2 kg. It starts at (0, 0) m and at rest, with one named force, thrust = (0, 50) N. A scheduled change ends the thrust at 2 s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0396 m/s² to a body's acceleration, 0.40% of its pull, at 39 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 
