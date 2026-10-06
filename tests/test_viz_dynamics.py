@@ -1,15 +1,16 @@
 """The sandbox at Tier 2: bodies with a mass, moved by forces, built and read.
 
-A body with a mass added in the Objects panel is the very body the scene's
-add_body makes from the same numbers, and a line refuses one. A named force
-set in the Inspector, typed by components or as a length and an angle, is
-the scene's force by that name; ended there, the scene has it no more. A
-force set as a pair through the Inspector acts equal and opposite on the two
-bodies, and its end, scheduled there, ends both. The field chosen in the
-scene toolbar is the scene's field; once a run has begun it is refused, and
-so is a new mass, the scene unchanged and the refusal in the status bar. A
-body with a mass has no acceleration fields: the Inspector reads out the
-acceleration its forces give. The force arrows the views draw are the
+A body with a mass added in the Bodies panel's form is the very body the
+scene's add_body makes from the same numbers, and a line refuses one. A
+named force set in the Inspector's Forces, typed by components or as a
+length and an angle, is the scene's force by that name; ended there, the
+scene has it no more. A force set as a pair through the Inspector acts
+equal and opposite on the two bodies, and its end, scheduled there, ends
+both. The planet and the uniform field chosen in the Environment panel are
+the scene's, each in its own section, and the Scene holds both at once; a
+new mass mid-run is refused, the scene unchanged and the refusal in the
+status bar. A body with a mass has no acceleration fields: the Inspector
+reads out the acceleration its forces give. The force arrows the views draw are the
 snapshot's own forces, weight and net force, on one newton scale. Built
 Tier 2 scenes (two masses falling together under Earth's field, a cart and
 a car pushed by 200 N until 2 s, skaters pushing apart) run to their stops
@@ -39,7 +40,7 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON  # noqa: E402
 from simulation import inputs, readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 from viz.formatting import body_label, figure_text  # noqa: E402
-from viz.panels import ReadingsPanel  # noqa: E402
+from viz.readings_panels import ReadingsPanel  # noqa: E402
 from viz.space_view import OVERSHOOT  # noqa: E402
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
@@ -136,10 +137,13 @@ def skaters():
 # --- adding a body with a mass --------------------------------------------------------------
 
 
-def test_a_body_with_a_mass_added_in_the_objects_panel_is_the_scenes_own_body(window):
+def test_a_body_with_a_mass_added_in_the_bodies_panel_is_the_scenes_own_body(window):
     window.new_scene(2)
-    panel = window.objects_panel
-    assert panel.massive_box.isVisible() and not panel.new_position[2].isVisible()
+    panel = window.bodies_panel
+    assert panel.new_body.isHidden()  # the form is put away until the Add menu asks for it
+    panel.add_typed.trigger()  # Add, a body with a mass typed in full: the form opens
+    assert not panel.new_body.isHidden() and panel.new_body.expanded
+    assert panel.new_position[2].isHidden()
     panel.new_name.setText("Cart")
     panel.new_mass.setText("20")
     texts = ["0", "5", "0", "1.5", "0", "0"]  # x, y, z, v_x, v_y, v_z: z unused in a plane
@@ -155,13 +159,13 @@ def test_a_body_with_a_mass_added_in_the_objects_panel_is_the_scenes_own_body(wi
     assert window.selected == cart["id"] and window.windowTitle().endswith("Newtonian dynamics")
 
     window.new_scene(3)
-    assert panel.new_position[2].isVisible()
+    assert not panel.new_position[2].isHidden()
     panel.add_massive_button.click()
     [body] = readings.snapshot(window.scene)["objects"]
     assert body["x"]["axes"] == 3 and body["mass"]["value"] == 20.0
 
     window.new_scene(1)  # a line takes no body with a mass (A2.17)
-    assert not panel.massive_box.isVisible()
+    assert panel.new_body.isHidden() and not panel.add_massive.isEnabled()
     assert window.add_body("Ball") is False and window.scene.objects() == []
     assert "two or three axes" in window.last_error
 
@@ -183,12 +187,14 @@ def test_a_body_with_a_mass_has_its_mass_in_place_of_acceleration_fields(window)
     inspector = window.inspector
     form = inspector.form
 
-    assert form.isRowVisible(inspector._mass_row) and form.isRowVisible(inspector.caused)
+    assert not inspector.mass_section.isHidden() and form.isRowVisible(inspector.caused)
     assert not form.isRowVisible(inspector._component_rows["a"])
-    assert inspector.forces_box.isVisible() and not inspector._adding.isVisible()
+    assert not inspector.forces_section.isHidden()
+    assert inspector.schedule_editor.adding.isHidden()
     assert inspector.mass.text() == "20"
     body = body_named(window, "Cart")
-    assert inspector.caused.text().startswith(figure_text(body["a"], 6))
+    assert inspector.caused.text().startswith(figure_text(body["a"], 6, ranges=False))
+    assert figure_text(body["a"], 12) in inspector.caused.toolTip()  # its range, on hover
     assert values(body["a"]) == [10.0, 0.0]
     assert window.apply_component(cart, "acceleration", 0, "3") is False
     assert "accelerated by forces" in window.last_error
@@ -200,14 +206,14 @@ def test_a_body_with_a_mass_has_its_mass_in_place_of_acceleration_fields(window)
     kinematic = window.add_object("Ball")  # a body whose acceleration is given: as before
     assert window.selected == kinematic
     assert form.isRowVisible(inspector._component_rows["a"])
-    assert not form.isRowVisible(inspector._mass_row) and not inspector.forces_box.isVisible()
-    assert inspector._adding.isVisible()
+    assert inspector.mass_section.isHidden() and inspector.forces_section.isHidden()
+    assert not inspector.schedule_editor.adding.isHidden()
 
 
 def test_a_named_force_set_and_ended_in_the_inspector_is_the_scenes_force(window):
     window.new_scene(2)
     cart = window.add_body("Cart", "20")
-    inspector = window.inspector
+    inspector = window.inspector.forces_editor
     inspector.force_name.setText("push")
     for field, text in zip(inspector.force_components, ["200", "0"]):
         field.setText(text)
@@ -217,12 +223,13 @@ def test_a_named_force_set_and_ended_in_the_inspector_is_the_scenes_force(window
     assert name == "push"
     assert readings.figure(force) == readings.figure(inputs.entered_vector("force", ["200", "0"]))
     body = body_named(window, "Cart")
-    net = body["net_force"]
-    assert inspector.force_rows() == [
-        ["push", figure_text(body["forces"]["push"], 8), "200 N"],
+    net, magnitude = body["net_force"], body["net_force"]["magnitude"]
+    assert inspector.rows() == [
+        ["push", figure_text(body["forces"]["push"], 8, ranges=False), "200 N"],
         ["weight m g", "none (no field)", "-"],
-        ["net force", figure_text(net, 8), figure_text(net["magnitude"], 8)],
+        ["net force", figure_text(net, 8, ranges=False), figure_text(magnitude, 8, ranges=False)],
     ]
+    assert inspector.forces.item(2, 1).toolTip() == figure_text(net, 8)  # the range, on hover
 
     inspector.force_length.setText("100")  # the same force, edited as a length and an angle
     inspector.force_angles[0].setText("90")
@@ -240,7 +247,7 @@ def test_a_named_force_set_and_ended_in_the_inspector_is_the_scenes_force(window
     inspector.forces.cellClicked.emit(0, 0)  # the table's row gives the force to edit
     assert inspector.force_name.text() == "push"
     inspector.end_force_button.click()
-    assert window.scene.forces(cart) == {} and inspector.force_rows()[0][0] == "weight m g"
+    assert window.scene.forces(cart) == {} and inspector.rows()[0][0] == "weight m g"
 
 
 def test_a_force_pair_set_through_the_inspector_is_equal_and_opposite(window):
@@ -248,7 +255,7 @@ def test_a_force_pair_set_through_the_inspector_is_equal_and_opposite(window):
     window.set_step_size("0.01")
     light = window.add_body("Light skater", "50")
     heavy = window.add_body("Heavy skater", "100", ["1", "0"])
-    inspector = window.inspector
+    inspector = window.inspector.forces_editor
     assert window.selected == heavy
     partner = inspector.force_partner
     assert [partner.itemText(i) for i in range(partner.count())] == [
@@ -270,8 +277,8 @@ def test_a_force_pair_set_through_the_inspector_is_equal_and_opposite(window):
         c["radius"] for c in on_light["components"]
     ]
     assert [row["force"] for row in readings.schedule_rows(window.scene)] == [None, None]
-    assert inspector.schedule.item(0, 1).text() == "push ends"
-    assert inspector.schedule_title.text() == "Scheduled changes of force"
+    assert window.inspector.schedule_editor.schedule.item(0, 1).text() == "push ends"
+    assert window.inspector.schedule_section.header.text() == "Scheduled changes of force"
     window.set_stop_time("2")
     assert window.run_to_stop()
 
@@ -306,28 +313,33 @@ def test_a_mass_typed_mid_run_is_refused_and_the_scene_is_unchanged(window):
 # --- the field ------------------------------------------------------------------------------
 
 
-def test_the_field_chosen_in_the_toolbar_is_the_scenes_field(window):
+def test_the_planet_and_the_uniform_field_are_chosen_in_the_environment_panel(window):
     window.new_scene(2)
-    choice = window.field_choice
-    assert window.field_action.isVisible() and choice.currentData() == "none"
+    env = window.environment_panel
+    choice = env.planet_choice
+    assert env.planet.isEnabled() and choice.currentData() is None
     choice.activated.emit(choice.findData("earth"))  # the Earth's real pull, G M / r^2
     assert window.scene.planet == "earth" and window.scene.gravity is None
-    assert choice.currentData() == "earth"
+    assert choice.currentData() == "earth" and env.planet.summary.text().startswith("the Earth")
 
     window.new_scene(3)
     choice.activated.emit(choice.findData("moon"))
     assert window.scene.planet == "moon"
-
-    assert window.set_gravity(["0", "-3.71", "0"])  # a uniform field, typed by its components
-    assert choice.currentData() == "custom" and window.scene.planet is None
-    assert choice.currentText() == f"g = {figure_text(readings.figure(window.scene.gravity))}"
+    for line, text in zip(env.uniform_components, ["0", "-3.71", "0"]):
+        line.setText(text)
+    env.uniform_button.click()  # a uniform field, typed by its components, beside the Moon
+    assert window.scene.planet == "moon" and window.scene.gravity is not None
+    choice.activated.emit(choice.findData(None))  # the Moon taken away, the uniform field kept
+    assert window.scene.planet is None
+    summary = f"g = {figure_text(readings.figure(window.scene.gravity), 6, ranges=False)}"
+    assert env.uniform.summary.text() == summary
     assert window.add_body("Probe", "3")
     header = window.readings_panel.clock.text()
     assert f"field g = {figure_text(readings.snapshot(window.scene)['gravity'])}" in header
     assert values(body_named(window, "Probe")["weight"]) == pytest.approx([0.0, -11.13, 0.0])
 
     window.step_once()  # a field of the environment changes at any moment (A5.15)
-    assert choice.isEnabled()
+    assert choice.isEnabled()  # set_gravity is code's one choice of pull, the others taken away
     assert window.set_gravity("earth") and window.scene.planet == "earth"
     assert window.scene.gravity is None
     weight = values(body_named(window, "Probe")["weight"])  # m g at its place, 3 kg
@@ -336,8 +348,9 @@ def test_the_field_chosen_in_the_toolbar_is_the_scenes_field(window):
     assert window.scene.planet is None
 
     window.new_scene(1)  # a line has no field
-    assert not window.field_action.isVisible()
+    assert not env.line_note.isHidden() and not env.planet.isEnabled()
     assert window.set_gravity("earth") is False and "two or three axes" in window.last_error
+    assert window.set_planet("earth") is False
 
 
 # --- the views and the readings -------------------------------------------------------------
@@ -393,6 +406,7 @@ def test_the_readings_give_each_bodys_mass_and_net_force(window):
     scene = pushed()
     scene.add_object("Marker", x=at("0", "9"), v=moving(), a=Vector2(0.0 * MS2, 0.0 * MS2))
     window.open_scene(scene)
+    window.readings_panel.set_ranges(True)
     headings = ReadingsPanel.headings(2, masses=True)
     assert headings[-4:-1] == ["mass", "net force (F_x, F_y)", "length |F|"]
     assert headings[-1] == "momentum (p_x, p_y)"  # Tier 4's column, last
@@ -418,6 +432,7 @@ def test_a_built_tier_2_scene_runs_to_its_stop_with_its_events_validated(window,
     window.open_scene(build())
     assert window.scene_view() is window.plane
     assert window.run_to_stop()
+    window.readings_panel.set_ranges(True)
 
     events = readings.event_rows(window.scene)
     rows = window.events_panel.rows()
@@ -438,13 +453,14 @@ def test_the_cart_and_car_pushed_until_2s_reach_20_and_0_4_m_per_s(window):
     assert values(cart["net_force"]) == [0.0, 0.0]  # the push has ended: each coasts
     window.select(id_of(window, "Cart"))
     assert [row["force"] for row in readings.schedule_rows(window.scene, window.selected)] == [None]
-    assert window.inspector.schedule.item(0, 1).text() == "push ends"
+    assert window.inspector.schedule_editor.schedule.item(0, 1).text() == "push ends"
 
 
 def test_the_cart_and_car_built_in_the_sandbox_run_as_the_scene_built_in_code(window):
     window.new_scene(2)
     window.set_step_size("0.01")
-    panel, inspector = window.objects_panel, window.inspector
+    panel, inspector = window.bodies_panel, window.inspector.forces_editor
+    panel.add_typed.trigger()  # the form stays open for the second body
     for name, mass, y in (("Cart", "20", "0"), ("Car", "1000", "5")):
         panel.new_name.setText(name)
         panel.new_mass.setText(mass)
@@ -476,10 +492,13 @@ def test_the_third_law_box_turns_the_reaction_off_before_a_run_and_says_why(wind
     heavy = window.add_body("Heavy skater", "100", ["1", "0"])
     window.scene.set_force_pair(heavy, light, "push", newtons("200", "0"))
     window.refresh()
-    box = window.third_law_box
+    window._raise_panel("Environment")  # the Environment's Third law section holds the box
+    window.environment_panel.third_law.set_expanded(True)
+    box = window.environment_panel.third_law_box
     assert box.isVisible() and box.isChecked() and box.isEnabled()
     box.click()  # off: the push acts on the heavy skater alone (A2.19)
     assert window.scene.third_law is False and not box.isChecked()
+    assert window.environment_panel.third_law.summary.text().startswith("off")  # seen folded
     assert "push" not in window.scene.forces(light)
     assert window.scene.laws()["momentum"][0] is False
     box.click()  # on again: the reaction is made once more (A2.18)

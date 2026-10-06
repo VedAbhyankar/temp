@@ -3,6 +3,7 @@
 Drawing only. Every number is the simulation's, from readings.contact_rows as the
 snapshot carries them, each body's latest contacts (A7.17). A contact's marks fade
 over FADE seconds of the scene's clock, so a bounce stays visible after its step.
+ContactOverlay joins the plane's overlays (viz.space_view), its switch in the Show menu.
 """
 
 import math
@@ -62,11 +63,13 @@ def _arrow(painter, start, unit, length, colour):
 def draw(painter, to_screen, contacts, ink):
     """Each contact's points as dots, its normal as a grey line from body a toward body b,
     and the impulse on each moving body as a red arrow, its length by the impulse's size
-    beside the largest shown. contacts: [(row, age)] as `recent` gives them."""
+    beside the largest shown. Only the largest arrow is labelled, as the arrows' scale; the
+    Contacts page lists every impulse. contacts: [(row, age)] as `recent` gives them."""
     largest = max(
         (point["impulse"]["value"] for row, _ in contacts for point in row["points"]),
         default=0.0,
     )
+    labelled = False
     for row, age in contacts:
         for point in row["points"]:
             at = tuple(c["value"] for c in point["position"]["components"])
@@ -82,11 +85,28 @@ def draw(painter, to_screen, contacts, ink):
                 for push in point["push"]:
                     vector = tuple(c["value"] for c in push["vector"]["components"])
                     toward = _direction(at, to_screen, start, vector)
-                    if toward is not None:
-                        end = _arrow(painter, start, toward, length, _faded(PUSH_COLOUR, age))
+                    if toward is None:
+                        continue
+                    end = _arrow(painter, start, toward, length, _faded(PUSH_COLOUR, age))
+                    if j == largest and not labelled:
+                        labelled = True
                         painter.setPen(_faded(ink, age))
                         painter.drawText(end + QPointF(4.0, -4.0), f"j = {j:.4g} N s")
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QBrush(_faded(POINT_COLOUR, age)))
             painter.drawEllipse(start, 3.5, 3.5)
             painter.setBrush(Qt.BrushStyle.NoBrush)
+
+
+class ContactOverlay:
+    """The recent contacts, kept from each snapshot and drawn over the bodies."""
+
+    def __init__(self):
+        self.contacts = []  # [(row, age)], as `recent` gives them
+
+    def show_state(self, snapshot):
+        self.contacts = recent(snapshot)
+
+    def paint(self, painter, projection, view):
+        ink = view.palette().text().color()
+        draw(painter, lambda values: view._point(projection, values), self.contacts, ink)
