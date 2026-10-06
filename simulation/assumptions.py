@@ -188,15 +188,12 @@ ASSUMPTIONS = (
         "Measured figures keep their uncertainty; comparisons with them are statistical",
         "A measured figure enters with its source and the standard uncertainty sigma its "
         "source states, one standard deviation; a probable error, as older sources give, is "
-        "converted, sigma = PE / 0.6745, and a stated maximum a, sigma = a / sqrt(3). Its range "
-        "spans 3 sigma either side. A theory's prediction, a proven range, agrees with it when "
-        "some value the prediction allows lies within 3 sigma, disagrees when every value lies "
-        "beyond 5 sigma, and is in tension between. Each verdict is statistical: a measurement "
-        "proves no range. A figure printed with no uncertainty has an unknown sigma, and a "
-        "comparison with it alone is undecided.",
+        "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
+        "prediction, a proven range, agrees with it when some value the prediction allows lies "
+        "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
+        "between. Each verdict is statistical: a measurement proves no range.",
         [
             "simulation.data.measured",
-            "simulation.data.printed",
             "simulation.data.compare",
             "simulation.data.Measurement.range",
             "simulation.readings.evidence",
@@ -208,10 +205,6 @@ ASSUMPTIONS = (
             "_beyond_five_and_is_in_tension_between",
             "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
             "_standard_uncertainty",
-            "tests/test_simulation_data.py::test_a_figure_printed_without_an_uncertainty_is"
-            "_compared_as_undecided",
-            "tests/test_simulation_data.py::test_a_stated_maximum_error_becomes_a_standard"
-            "_uncertainty_by_the_rectangle",
         ],
     ),
 )
