@@ -1,14 +1,14 @@
-"""The lessons app: each tier's chapter of the book read beside a live scene.
+"""The lessons app: each tier's lesson read beside a live scene, with the book a click away.
 
 On the left, the contents: every tier's lesson, titled by its notes' first heading, with the
 lesson's sections beneath it, and below them the lesson's presets. In the middle, the lesson:
-the book's chapter, docs/book/chapter<N>.html, built by tools/build_book.py and shown by
-QtWebEngine (viz.book_view); where there is no chapter, or QtWebEngine cannot run, the tier's
-notes, docs/tier_notes/tier<N>.md, rendered at a comfortable width. Open in the browser opens
-the chapter in the system's browser. In either, a link to preset:KEY loads that preset, as
-does a preset's card in the chapter, and the text stays where it is. On the right, the scene,
-shown and driven by the sandbox's own window: the view, the run bar, and a drawer with the
-Guide, the Body, the graphs, the readings, the events, the evidence and Compare.
+the tier's notes, docs/tier_notes/tier<N>.md, rendered at a comfortable width. The bar above
+it links to the book, docs/book/, a book in its own right: where it is built and QtWebEngine
+runs, Book shows it in place of the lesson (viz.book_view), and Open the book in the browser
+opens it there. In either, a link to preset:KEY loads that preset, as does a preset's card in
+the book, and the text stays where it is. On the right, the scene, shown and driven by the
+sandbox's own window: the view, the run bar, and a drawer with the Guide, the Body, the graphs,
+the readings, the events, the evidence and Compare.
 
 A lesson's presets are the only scenes offered here; building a scene by hand stays in the
 sandbox, python3 -m viz, which Open in the sandbox starts on the scene shown.
@@ -67,10 +67,10 @@ class Lesson(NamedTuple):
     path: Path
     presets: list
 
-    @property
-    def chapter(self):
-        """The book's chapter for this tier, whether or not it has been built."""
-        return BOOK / f"chapter{self.tier}.html"
+
+def book_page():
+    """The book's first page, docs/book/index.html, whether or not it has been built."""
+    return BOOK / "index.html"
 
 
 def find_lessons():
@@ -120,8 +120,8 @@ class LessonsWindow(SandboxWindow):
         own."""
         self.lessons = find_lessons()
         self.lesson = None  # the lesson shown
-        self.book = None  # the chapter's view, made when a chapter is first shown
-        self.reads_book = True  # the chapter shown where there is one; else the notes
+        self.book = None  # the book's view, made when the book is first shown
+        self.reads_book = False  # the lesson shown; the book once Book is chosen
         self._build_top_bar()
         sidebar = self._build_sidebar()
         reading = self._build_reading()
@@ -188,14 +188,15 @@ class LessonsWindow(SandboxWindow):
         return sidebar
 
     def _build_reading(self):
-        """The lesson: the bar naming what is read, over the chapter or the notes."""
+        """The lesson: the bar naming what is read and linking to the book, over the lesson
+        or the book."""
         self.lesson_text = Reader()
         self.lesson_text.anchorClicked.connect(self.follow_link)
         self.reading = QStackedWidget()
         self.reading.addWidget(self.lesson_text)
         self.reading_bar = ReadingBar()
         self.reading_bar.switched.connect(self.read_book)
-        self.reading_bar.browser_button.clicked.connect(self.open_chapter_in_browser)
+        self.reading_bar.browser_button.clicked.connect(self.open_book_in_browser)
         page = QWidget()
         column = QVBoxLayout(page)
         column.setContentsMargins(0, 0, 0, 0)
@@ -235,40 +236,40 @@ class LessonsWindow(SandboxWindow):
         shown = f"{self.preset.name} · {tier_title(self.preset.tier)}" if self.preset else ""
         self.top_bar.set_title(lesson, shown)
 
-    # --- the chapter or the notes -----------------------------------------------------
+    # --- the lesson or the book ------------------------------------------------------
 
     def shows_book(self):
-        """Whether the lesson shown is read in the book's chapter."""
+        """Whether the book is shown in place of the lesson."""
         return self.book is not None and self.reading.currentWidget() is self.book
 
     def read_book(self, on):
-        """Read the lesson in the book's chapter (on), where there is one, or in the notes."""
+        """Show the book (on), where it is built and can be shown, or the lesson."""
         self.reads_book = bool(on)
         if self.lesson is not None:
             self._show_reading(self.lesson)
 
     def _show_reading(self, lesson):
-        """The chapter where it exists and can be shown and is asked for; the notes else."""
-        chapter = lesson.chapter.exists()
-        can_show = chapter and book_view.available()
+        """The book when it is asked for, built and can be shown; the lesson else."""
+        built = book_page().exists()
+        can_show = built and book_view.available()
         if can_show and self.reads_book:
             if self.book is None:
                 self.book = book_view.make_view()
                 self.book.preset_asked.connect(self.load_preset)
                 self.reading.addWidget(self.book)
-            self.book.show_chapter(lesson.chapter)
+                self.book.show_page(book_page())
             self.reading.setCurrentWidget(self.book)
         else:
             self.reading.setCurrentWidget(self.lesson_text)
-        self.reading_bar.show_lesson(lesson, chapter, can_show, self.shows_book())
+        self.reading_bar.show_lesson(lesson, built, can_show, self.shows_book())
 
-    def open_chapter_in_browser(self):
-        """Open the lesson's chapter in the system's browser."""
-        if self.lesson is None or not self.lesson.chapter.exists():
-            self._fail("This lesson's chapter is not built yet: python tools/build_book.py.")
+    def open_book_in_browser(self):
+        """Open the book in the system's browser."""
+        if not book_page().exists():
+            self._fail("The book is not built yet: python tools/build_book.py writes docs/book/.")
             return False
-        book_view.open_in_browser(self.lesson.chapter)
-        self._say(f"Opened {self.lesson.chapter.relative_to(ROOT)} in the browser.")
+        book_view.open_in_browser(book_page())
+        self._say(f"Opened {book_page().relative_to(ROOT)} in the browser.")
         return True
 
     # --- lessons and their presets ----------------------------------------------------
@@ -324,12 +325,12 @@ class LessonsWindow(SandboxWindow):
         if item is None:
             return
         entry = item.data(0, _ENTRY)
+        if self.reads_book:  # a lesson or a section picked: the lesson is shown
+            self.reading_bar.switch.set_current(False)
+            self.read_book(False)
         self.open_lesson(entry[1])
         if entry[0] == "section":
-            if self.shows_book():
-                self.book.scroll_to_heading(entry[3])
-            else:
-                self.lesson_text.scrollToAnchor(entry[2])
+            self.lesson_text.scrollToAnchor(entry[2])
 
     def _preset_picked(self, item):
         self.load_preset(item.data(_ENTRY))

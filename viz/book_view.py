@@ -1,12 +1,12 @@
-"""A chapter of the book, docs/book/chapter<N>.html, shown in the lessons window by QtWebEngine.
+"""The book, docs/book/, shown in the lessons window by QtWebEngine in place of the lesson.
 
-The book is built by tools/build_book.py, one interactive page per tier. A link in a chapter to
-preset:KEY loads that preset into the scene beside it; the chapter stays where it is. The book
-names a preset by a link to its card, #preset-KEY, and gives the card the sandbox's command; in
-the window a script run as each chapter loads turns both into ways to load the preset beside
-it. A web address opens in the system's browser. Where QtWebEngine cannot run (it is not
-installed, or the process runs as root without its sandbox switched off, which Chromium
-refuses), `available` says so and the window shows the tier's notes in place of the chapter.
+The book is built by tools/build_book.py, its pages interactive. A link in a page to preset:KEY
+loads that preset into the scene beside it; the page stays where it is. The book names a preset
+by a link to its card, #preset-KEY, and gives the card the sandbox's command; in the window a
+script run as each page loads turns both into ways to load the preset beside it. A web address
+opens in the system's browser. Where QtWebEngine cannot run (it is not installed, or the
+process runs as root without its sandbox switched off, which Chromium refuses), `available`
+says so and the window offers the book in the browser alone.
 """
 
 import os
@@ -34,14 +34,6 @@ _PRESET_SCRIPT = """
   });
 })();
 """ % (CARD_PREFIX, LOAD_TEXT, LOAD_TEXT + " \u25b8")
-_HEADING_SCRIPT = """
-(function (title) {
-  var found = Array.prototype.find.call(document.querySelectorAll("h1, h2, h3, h4"),
-    function (h) { return h.textContent.trim() === title; });
-  if (found) { found.scrollIntoView(); }
-  return Boolean(found);
-})(%s)
-"""
 
 
 def _sandbox_allowed():
@@ -53,7 +45,7 @@ def _sandbox_allowed():
 
 
 def available():
-    """Whether a chapter can be shown in the window: QtWebEngine imports and may run here."""
+    """Whether the book can be shown in the window: QtWebEngine imports and may run here."""
     if not _sandbox_allowed():
         return False
     try:
@@ -75,7 +67,7 @@ def register_scheme():
 
 
 def open_in_browser(path):
-    """Open a chapter in the system's web browser."""
+    """Open a page of the book in the system's web browser."""
     return QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
 
@@ -96,7 +88,7 @@ def make_view():
             job.fail(QWebEngineUrlRequestJob.Error.RequestAborted)
 
     class BookPage(QWebEnginePage):
-        """A chapter's page: a preset: link goes to the window, a web address to the browser."""
+        """A page of the book: a preset: link goes to the window, a web address to the browser."""
 
         preset_asked = Signal(str)
 
@@ -111,7 +103,7 @@ def make_view():
             return super().acceptNavigationRequest(url, kind, main_frame)
 
     class BookView(QWebEngineView):
-        """The chapter shown; `preset_asked(KEY)` when a preset's link is clicked."""
+        """The book shown; `preset_asked(KEY)` when a preset's link or card is clicked."""
 
         preset_asked = Signal(str)
 
@@ -128,25 +120,15 @@ def make_view():
             script.setSourceCode(_PRESET_SCRIPT)
             script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
             script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
-            page.scripts().insert(script)  # each chapter's presets load beside it
+            page.scripts().insert(script)  # each page's presets load beside it
             self.setPage(page)
             self.setZoomFactor(ZOOM)
             self.path = None
 
-        def show_chapter(self, path):
-            """Load the chapter at `path`, unless it is the one shown."""
+        def show_page(self, path):
+            """Load the book's page at `path`, unless it is the one shown."""
             if path != self.path:
                 self.path = path
                 self.load(QUrl.fromLocalFile(str(path)))
 
-        def scroll_to_heading(self, title):
-            """Scroll the chapter to the heading whose text is `title`."""
-            self.page().runJavaScript(_HEADING_SCRIPT % _js_string(title))
-
     return BookView()
-
-
-def _js_string(text):
-    """`text` as a JavaScript string literal."""
-    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
-    return f'"{escaped}"'

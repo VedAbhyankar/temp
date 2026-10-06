@@ -12,12 +12,12 @@ validated and its explainer following the clock, as in the sandbox. Only a
 lesson's presets are offered; building a scene by hand is the sandbox's, which
 the window starts on the scene shown. The command line renders a screenshot.
 
-Where the book's chapter for a tier is built, the lesson is read in it, shown
-by QtWebEngine, and a link in it to preset:KEY, a link to a preset's card or the
-card itself loads that scene; the notes stay one click away, and the chapter
-opens in the system's browser. Where it is not
-built, the notes are read, and the window says so. Every other test reads the
-notes: its window is given an empty book.
+The lesson is the tier's notes; the book is a book of its own, one click away.
+Where it is built, Book shows it in place of the lesson, by QtWebEngine, and a
+link in it to preset:KEY, a link to a preset's card or the card itself loads
+that scene; picking a lesson shows the lesson again, and the book opens in the
+system's browser. Where it is not built, the window says so. Every other test's
+window is given an empty book.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -79,7 +79,7 @@ def app():
 def window(app, tmp_path, monkeypatch):
     import viz.lessons
 
-    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no chapter built: the notes are read
+    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no book built
     lessons = viz.lessons.LessonsWindow()
     lessons.resize(1600, 980)
     lessons.show()
@@ -283,7 +283,7 @@ def test_each_body_of_a_lessons_scene_is_changed_on_its_own_in_the_inspector(win
         assert value == (5.0 if window.scene.axes == 1 else 3.0)
 
 
-CHAPTER = """<!doctype html><html><body>
+BOOK_PAGE = """<!doctype html><html><body>
 <h1>Scalar kinematics</h1>
 <p>A chase: <a id="chase" href="preset:CHASE">Police car and speeder</a>.</p>
 <p>A drop: <a class="preset" id="drop" href="#preset-BALL_DROP">Ball dropped from 20 m</a>.</p>
@@ -295,10 +295,10 @@ CHAPTER = """<!doctype html><html><body>
 
 @pytest.fixture
 def book(tmp_path, monkeypatch):
-    """A book of one chapter, Tier 0's, with a link to a preset."""
+    """A book of one page, its links to presets as a page of the book has them."""
     import viz.lessons
 
-    (tmp_path / "chapter0.html").write_text(CHAPTER, encoding="utf-8")
+    (tmp_path / "index.html").write_text(BOOK_PAGE, encoding="utf-8")
     monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)
     return tmp_path
 
@@ -312,15 +312,16 @@ def wait_for(app, condition, seconds=20.0):
     return condition()
 
 
-def test_a_lesson_without_a_built_chapter_is_read_in_its_notes(window):
-    assert not window.lesson.chapter.exists() and not window.shows_book()
-    assert window.reading.currentWidget() is window.lesson_text
+def test_a_lesson_is_read_in_its_notes_and_a_book_not_built_is_said_so(window):
+    assert not window.shows_book() and window.reading.currentWidget() is window.lesson_text
+    assert window.reading_bar.what.text().startswith("The lesson, tier0.md")
     assert "not built" in window.reading_bar.what.text()
+    assert window.reading_bar.switch.isHidden()  # no book to switch to
     assert not window.reading_bar.browser_button.isEnabled()
-    assert window.open_chapter_in_browser() is False and "build_book" in window.last_error
+    assert window.open_book_in_browser() is False and "build_book" in window.last_error
 
 
-def test_the_books_chapter_is_read_in_the_window_and_its_preset_links_load_the_scene(
+def test_the_book_is_read_beside_the_lesson_and_its_preset_links_load_the_scene(
     app, book, monkeypatch
 ):
     import viz.book_view
@@ -334,28 +335,33 @@ def test_the_books_chapter_is_read_in_the_window_and_its_preset_links_load_the_s
     lessons.resize(1600, 980)
     lessons.show()
     try:
-        assert lessons.lesson.tier == 0 and lessons.shows_book()
-        assert lessons.book.path == book / "chapter0.html"
-        assert lessons.reading_bar.what.text() == "The book, chapter0.html"
+        assert lessons.lesson.tier == 0 and not lessons.shows_book()  # the lesson first
+        assert lessons.reading_bar.what.text() == "The lesson, tier0.md"
+        lessons.reading_bar.switch.buttons[True].click()  # Book
+        assert lessons.shows_book() and lessons.book.path == book / "index.html"
+        assert lessons.reading_bar.what.text().startswith("The book")
         page = lessons.book.page()
         assert wait_for(app, lambda: page.url().isLocalFile() and not page.isLoading())
         before = lessons.scene
         page.runJavaScript('document.getElementById("chase").click()')
         assert wait_for(app, lambda: lessons.preset is presets.find_preset("CHASE"))
-        assert lessons.scene is not before and page.url().fileName() == "chapter0.html"
+        assert lessons.scene is not before and page.url().fileName() == "index.html"
         assert lessons.lesson_presets.currentItem().text() == "Police car and speeder"
         page.runJavaScript('document.getElementById("drop").click()')  # the book's link to a card
         assert wait_for(app, lambda: lessons.preset is presets.find_preset("BALL_DROP"))
         page.runJavaScript('document.getElementById("preset-ROCKET").click()')  # the card itself
         assert wait_for(app, lambda: lessons.preset is presets.find_preset("ROCKET"))
-        assert page.url().fileName() == "chapter0.html"  # the chapter stays where it is
+        assert page.url().fileName() == "index.html"  # the book stays where it is
+        assert lessons.shows_book()
 
-        lessons.reading_bar.switch.buttons[False].click()  # the notes, in place of the book
+        lessons.reading_bar.switch.buttons[False].click()  # the lesson, in place of the book
         assert not lessons.shows_book() and lessons.reading.currentWidget() is lessons.lesson_text
         lessons.reading_bar.switch.buttons[True].click()
         assert lessons.shows_book()
+        lessons.contents.setCurrentItem(lessons.contents.topLevelItem(1))  # a lesson picked
+        assert lessons.lesson.tier == 1 and not lessons.shows_book()
         lessons.reading_bar.browser_button.click()
-        assert opened == [book / "chapter0.html"]
+        assert opened == [book / "index.html"]
     finally:
         lessons.pause()
         lessons.close()
