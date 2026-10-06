@@ -1,12 +1,8 @@
 """The broad phase: which pairs of bodies might touch (A7.2).
 
-Every pair is tried, N (N - 1) / 2 of them: at Tier 7 a scene holds a few
-bodies, and a faster search waits for a scene too slow without it. A pair goes
-on to the narrow phase unless its bounding boxes are surely apart: on some axis
-the top of one box lies surely below the bottom of the other, the one range
-wholly beneath the other. Boxes whose ranges leave it undecided go on, since
-the narrow phase decides whether the shapes touch: passing a pair on costs
-time, and drops no contact. Two static bodies never meet: neither moves.
+Every pair is tried. A pair goes on to the narrow phase unless its bounding boxes are
+surely apart on some axis. Two static bodies are never paired. Derivation:
+docs/tier_notes/tier7.md, "Which pairs to test".
 """
 
 
