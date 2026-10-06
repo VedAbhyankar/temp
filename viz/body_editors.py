@@ -20,9 +20,18 @@ from PySide6.QtWidgets import (
 
 from viz.formatting import figure_text, number
 from viz.icons import dot, dots
-from viz.widgets import components_row, direction_row, field, fit_rows, rows, set_headings, set_row
-from viz.widgets import table
-from viz.widgets import with_unit
+from viz.widgets import (
+    Section,
+    components_row,
+    direction_row,
+    field,
+    fit_rows,
+    rows,
+    set_headings,
+    set_row,
+    table,
+    with_unit,
+)
 
 DIRECTION_HINTS = {
     2: ("at", "", "degrees above the x axis, toward y"),
@@ -47,7 +56,7 @@ class ForcesEditor(QWidget):
         self.forces = table(["force", "components", "length"])
         self.forces.setToolTip(
             "Each named force, its weight m g in the scene's field, and the net force, each "
-            "value's range on hovering it. Click a named force to edit it below."
+            "value's range on hovering it. Click a named force to edit it."
         )
         self.force_name = field("name: push, wind...")
         self.force_partner = QComboBox()
@@ -87,11 +96,13 @@ class ForcesEditor(QWidget):
         buttons.addStretch(1)
         buttons.addWidget(self.end_force_button)
         buttons.addWidget(self.set_force_button)
+        self.editing = Section("Set, end or schedule a force", expanded=False)
+        self.editing.add(form)
+        self.editing.add(buttons)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.forces, 1)
-        layout.addLayout(form)
-        layout.addLayout(buttons)
+        layout.addWidget(self.editing)
         self.forces.cellClicked.connect(self._picked)
         self.set_force_button.clicked.connect(self._set)
         self.set_force_by_angles.clicked.connect(self._set_by_angles)
@@ -181,6 +192,7 @@ class ForcesEditor(QWidget):
         """A named force clicked in the table: its name and components, to edit."""
         if 0 <= row < len(self._rows) and self._rows[row][0] == "force":
             _, name, figure = self._rows[row]
+            self.editing.set_expanded(True)
             self.force_name.setText(name)
             for line, part in zip(self.force_components, figure["components"]):
                 line.setText(number(part["value"], 10))

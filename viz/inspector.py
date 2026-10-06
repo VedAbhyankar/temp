@@ -285,6 +285,8 @@ class InspectorPanel(QWidget):
         if self.massive:
             self._show_mass(body)
             self.forces_editor.refresh(body, bodies)
+            shaped = body.get("turning") is not None  # a rigid body meets by its outline
+            self._mass_form.setRowVisible(self._radius_row, axes > 1 and not shaped)
         if body.get("turning") is not None:
             self.turning_editor.refresh(body["turning"])
         if "static" in body:
