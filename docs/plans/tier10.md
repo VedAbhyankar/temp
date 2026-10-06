@@ -516,7 +516,7 @@ past the horizon the engine's ranges cover the whole motion, and it says so.
 test reserves for later tiers: Tier 11's `charge`, `electr…`, `magnet…`, `lorentz`; Tier 12's `ensemble`, `entropy`,
 `temperature`, `pressure`; Tier 13's `fluid`, `stokes`; and the sub-tier rows the overview proposes for 11b to 11d,
 whose 11b row holds `lenz`. So the Laplace–Runge–Lenz vector is `eccentricity_vector` in code, a cloud of states is a
-`PhaseCloud`, and Liouville's flow is never called a fluid in a name.
+`PhaseCloud`, and the names for Liouville's flow avoid `fluid`.
 
 | Module | Holds | Forced by (the failing test that opens it) |
 |---|---|---|
@@ -584,9 +584,9 @@ domain fails the check in the sandbox.
 - **Tier 8's joint pendulum** beside the Lagrangian pendulum (PENDULUM_LAGRANGE_AND_JOINT). At 5° both give 2.0059769 s.
   At 90° the joint pendulum's period also agrees with the AGM's 2.3666091 s within its declared range (Tier 8's plan,
   PENDULUM_SWINGS_WIDE). The spec's first acceptance scenario says the constraint solver "starts to break down" at large
-  angles; for one link that is not what Tier 8 is planned to show, and the plan says so as rule 8 asks. What differs is
-  the error's form: the joint pendulum carries a violation, measured each step, and an energy moved by each position
-  correction; the Lagrangian pendulum has neither, its accelerations proven and its H in a band that does not grow. For
+  angles; for one link, Tier 8's plan validates the joint pendulum at 90° (PENDULUM_SWINGS_WIDE), and this plan says
+  so as rule 8 asks. What differs is the error's form: the joint pendulum carries a violation, measured each step,
+  and an energy moved by each position correction; the Lagrangian pendulum has neither, its accelerations proven and its H in a band that does not grow. For
   two links (the trigger) the difference is the one the test measures.
 - **The small-angle normal modes** are the linear limit of the full Lagrangian. Their error at amplitude A is of order
   A², measured in each run, and bounded by Lindstedt's correction where the owner chooses it (Q3): −1.04 × 10⁻⁴ of the
@@ -838,52 +838,117 @@ number worked by hand beside the sandbox's.
 - Finite propagation: A. D. Fokker (1929); J. A. Wheeler and R. P. Feynman (1945, 1949†); D. G. Currie, T. F. Jordan
   and E. C. G. Sudarshan (1963)†; C. G. Darwin (1920)†.
 
-<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
-
 ## Commits, in order
 
-1. The trigger exists (Tier 9's last commit).
-2. `tier5: dual numbers carry sines, cosines and exponentials` (re-opening).
-3. `tier10: a system in generalized coordinates, its accelerations from L by nested duals` — the trigger's double
-   pendulum, rebuilt as a Lagrangian system, keeps its energy and its joints (it has none); the slow mode agrees.
-4. `tier10: linear solves with interval pivots`.
-5. `tier10: kinetic energy from an embedding`.
-6. `tier10: Störmer–Verlet, each step proven symplectic`.
-7. `tier10: the implicit midpoint rule, its step proven by the Krawczyk test`.
-8. `tier10: the Hamiltonian, by the Legendre transform`.
-9. `tier10: Noether's ignorable coordinates, found and promised`.
-10. `tier10: separation, the Lyapunov estimate and the horizon`.
-11. `tier10: a cloud of states and its area`.
-12. `tier10: the catalogue of systems`.
-13. `tier10: the engine's assumptions A10.1 to A10.10`.
-14. `tier2: the frame is inertial; rotating coordinates are a choice of coordinates` and `tier5: a "what if"
-    exponent for gravitation` (re-openings).
-15. `tier10: systems, twins and clouds in the Scene`, A10.11 to A10.13.
-16. `tier10: the sandbox's Systems panel, the phase view, the Noether table and the twins' graph`.
-17. `tier10: the spec's presets`; the wacky presets, two or three a commit.
-18. `tier10: the notes`, `tier10: the walkthrough`, `tier10: a guide to least action`.
-19. (decision D16) `tier10: a Lagrangian typed in the sandbox`.
-20. `tier10: two charged pith balls hang straight down` — 11a's trigger, a strict xfail.
+Each commit starts from a failing test, written before the code, and carries CLAUDE.md's message. Roles as in the
+overview: the engine (E), the simulation (S), the sandbox (V), the presets (P), the notes, walkthrough and guide (D),
+and a data role (R). A re-opening of an earlier tier is its own commit, before the commit that needs it.
 
-## Risks, and questions for the owner
+| # | Role | Commit title | The failing test or the check that opens it |
+|---|---|---|---|
+| 1 | P | `tier9: a double pendulum's joints leak` (Tier 9's last commit) | `tests/test_tier9_double_pendulum.py`, a strict expected failure, its docstring logging the drift measured under Tier 8's joints |
+| 2 | R | `tier10: the measured data, each figure traced to its source` | `simulation/datasets/pendulums.py`, `chaos.py`, `apsides.py`, `descents.py`; a test that every figure has a `Source` with its table or page; what cannot be traced stays out, and the notes say so (Q12) |
+| 3 | E | `tier5: dual numbers carry sines, cosines, exponentials and logarithms` | d sin u, d cos u, d exp u, d log u at two levels of nesting, each against its closed form within its range |
+| 4 | E | `tier10: a system in generalized coordinates, its accelerations from L by nested duals` | the trigger passes: the double pendulum as a Lagrangian system with a hand-written T, Cholesky with interval pivots, RK4 at 1 ms for 20 s; the expected-failure marker removed in this commit; run time profiled (Q2) |
+| 5 | E | `tier10: kinetic energy from an embedding` | the double pendulum's T from its two places equals the hand-written T within ranges; the triple pendulum in three lines |
+| 6 | E | `tier10: Newton's equations are Euler–Lagrange in Cartesian coordinates` | two bodies in mutual gravitation: accelerations equal to Tier 5's World's within ranges, every step |
+| 7 | E | `tier10: the Lagrangian pendulum beside Tier 8's joint pendulum` | the spec's first scenario: 2.0059769 s at 5° and 2.3666091 s at 90° within ranges; the rod's tension equal to the joint's force within ranges |
+| 8 | E | `tier10: the Hamiltonian by the Legendre transform, and Störmer–Verlet with each step's Jacobian checked` | the spec's third scenario: the 60° pendulum at 0.05 s for 10⁵ steps keeps H in a band that does not grow; RK4 fails it |
+| 9 | E | `tier10: a proven band for H under Störmer–Verlet in a linear system` | an oscillator's H̃ = p²/(2m) + ½ k (1 − (ω h/2)²) q² kept to rounding; H within (ω h)²/(4 − (ω h)²) of it |
+| 10 | E | `tier10: the implicit midpoint rule, each step proven by the Krawczyk test` | the double pendulum's H kept in a band at 10⁵ steps; Störmer–Verlet refuses it (A10.9); a step whose box fails is halved or refused (Q4) |
+| 11 | E | `tier10: equilibria and normal modes` | the trigger's 2.39845 rad/s and the triple pendulum's 2.02064, 4.74661, 7.85930 rad/s, proven brackets; Lindstedt's correction if the owner chooses it (Q3) |
+| 12 | E | `tier10: Noether's charges, found and promised` | the hoop's Jacobi integral promised and kept while its energy is not; a central force's φ momentum promised; the pumped swing's energy function not promised |
+| 13 | E | `tier10: central forces as r^-n, the eccentricity vector and Poisson brackets` | at n = 2.1 the axis turns 19.474° an orbit nearly circular; the bracket of the eccentricity vector with H agrees with zero at n = 2 and surely differs at 2.1 |
+| 14 | E | `tier10: twins, the Lyapunov estimate and the horizon` | the spec's second scenario: twins 10⁻⁹ rad apart at 120° part, λ positive with its spread; at 10° λ near zero |
+| 15 | E | `tier2: the frame is inertial; turning coordinates are a choice of coordinates` | A2.10's wording; a body at rest in the inertial frame, read in turning coordinates, breaks the first law until the Coriolis and centrifugal terms are counted |
+| 16 | E | `tier10: turning coordinates and a turning planet's ground` | the Panthéon pendulum's plane turns at 11.3251° an hour within its range; a 20 m drop at Paris lands 1.29 mm east |
+| 17 | E | `tier10: Poincaré sections` | a triangle of section points keeps its area after one return, within its estimate |
+| 18 | E | `tier10: a cloud of states and its area` | under Störmer–Verlet the area holds for 1000 steps within its estimate; under forward Euler at ω h = 0.1 it grows by 1.01 a step |
+| 19 | E | `tier10: the action of a path` | S(ε) − S₀ = m π² ε²/(4τ) for the thrown ball; the pendulum's S falls past half a period |
+| 20 | E | `tier10: the catalogue of systems` | each entry builds and steps; the hoop's 4.43175 rad/s, the cycloid's 0.70888 s, Kapitza's 99.31 rad/s from Floquet's multiplier |
+| 21 | E | `tier10: the engine's assumptions A10.1 to A10.16` | `tests/test_tier10_assumptions.py`, in the form of `tests/test_tier5_assumptions.py`, finds each enforcer citing its id |
+| 22 | S | `tier5: a planet may turn` | A5.27 restated, A5.30 registered; `set_planet("earth", turning=True, latitude=…)`; the turning's bounds listed in the Assumptions panel of every ground preset |
+| 23 | S | `tier5: a "what if" exponent for gravitation` | A5.29; the Laws table flags n ≠ 2 |
+| 24 | S | `tier10: systems, twins, clouds and sections in the Scene` | each call of the Scene table, A10.17 to A10.21, the readings |
+| 25 | S | `tier10: the laws a system keeps, from its symmetries` | the Noether table's rows in the laws registry (prerequisite P6); a broken promise flagged; interactions at once listed (A10.15) |
+| 26 | V | `tier10: the Systems panel, the phase and section views, the twins' graph and the Noether table` | `tools/screenshot.py sandbox` on each acceptance preset; a bob dragged to a new start |
+| 27 | P | `tier10: the spec's presets` | the three, each explainer's numbers read from runs (`tools/run_preset.py`) |
+| 28 | P | `tier10: …`, two or three inventive presets a commit, Foucault's first | each with its explainer and, where measured, its evidence rows |
+| 29 | D | `tier10: the notes`, `tier10: the walkthrough`, `tier10: a guide to least action` (and the phase-space page, Q11), the figures' script, the README's status | `tests/test_tier10_notes.py`; `tools/style.py scan` |
+| 30 | V | `tier10: a Lagrangian typed in the sandbox` (decision D16) | a typed L for the spring pendulum gives the catalogue's accelerations within ranges; a parser of arithmetic, sin, cos, sqrt, exp and log over the named coordinates, with no `eval` |
+| 31 | E | `tier10: two charged pith balls hang straight down` | 11a's trigger, a strict expected failure (below) |
 
-- **Duals in place of finite differences** departs from the spec's text (decision D4). Question 1.
-- **The Krawczyk test** may fail at large steps or near singular configurations; the step is then refused, and the
-  scene must say why. Question 2: refuse, or halve the step and declare it?
-- **Jacobi's sn as the pendulum's calculator** (proven θ(t) at any amplitude) costs a module of special functions.
-  Question 3: build it, or validate the large-angle pendulum by its period and energy alone?
-- **Speed.** The double pendulum's step evaluates L with nested duals of two levels on four seeds: a few hundred
-  Quantity operations, about a millisecond. A cloud of 2000 states for 1000 steps takes minutes. Question 4: the
-  cloud's size.
+## Risks
+
+1. **Run time.** A Quantity addition costs 1.13 µs and a multiplication 2.03 µs (overview, P10), and a dual operation
+   several of each. The double pendulum's accelerations take 11 evaluations of L, with T from the embedding three
+   duals deep: some hundreds of Quantity operations each, a few milliseconds an acceleration, RK4's four a step. The
+   trigger's 20 s at 1 ms is 20 000 steps: minutes, near the budget (D18). The implicit midpoint rule adds Newton's
+   iterations and the Krawczyk test on a box. Mitigation: profile at commit 4; let a catalogue entry give M(q) and the
+   other terms in closed form, checked against the duals in a test; replay the Jacobians in plain floats with one bound
+   on their rounding, the pattern of decision D11 (Q2).
+2. **The Krawczyk test on wide boxes.** F′ evaluated on a box overestimates through dependency and through the sines of
+   wide angles; a box too wide fails the test and the step is refused. Mitigation: boxes ten times the last Newton
+   correction; the mean-value form; Tier 9's reduction of angles by whole turns (Q4).
+3. **Large numbers on a turning planet.** The Panthéon's pivot moves at 306 m/s with the Earth's surface while its bob
+   swings at about 1 m/s, so the inertial T has a large constant part. The embedding is written about the pivot in the
+   ground's frame, and the term m (Ω × R_pivot) · ẏ, a total time derivative, is dropped from L: the equations are
+   unchanged and the rounding stays at the swing's scale.
+4. **The trigger's frequency** (Q3): an exact solution misses the linear mode by 1.04 × 10⁻⁴.
+5. **Chaos and ranges.** Past the horizon a chaotic run's declared ranges cover the whole motion, and Richardson's
+   estimate says nothing more. The Laws table marks a run past its horizon, and the explainers say so.
+6. **Unverified data.** Shinbrot's apparatus, Phelps's times, Fulcher and Davis's periods, Kamerlingh Onnes's rates,
+   Salva and Salva's figures, the eastward fall, Bernoulli's modes, Hénon and Heiles's energies: until each is read,
+   its preset runs on chosen figures, labelled, and its evidence rows are empty (Q12).
+7. **Applets that compute.** The guide's applets compute in JavaScript, as the existing pages do; each applet's numbers
+   at its default settings are checked against the engine's in the guide's build test, so a drift between the two is
+   caught.
+8. **Words the architecture test reserves.** The eccentricity vector is named so in code because the proposed 11b row
+   holds `lenz`; a name that trips a later tier's word fails the architecture test when that row is added.
+9. **Scope.** Hyperion and Hénon and Heiles's galaxy reach beyond the spec's mechanics; each enters as a catalogue
+   system of two coordinates or one, with no new engine class.
+
+## Decisions for the owner
+
+| Id | Question | Recommendation |
+|---|---|---|
+| Q1 | Derivatives of L by nested duals where the spec says finite differences (overview, D4) | Duals: exact within ranges, and already in Tier 5; finite differences shown in the guide as a "what if" with their truncation and cancellation |
+| Q2 | The run-time budget per preset (D18) | profile first (commit 4); closed forms for catalogue entries, checked against the duals; the trigger's run under 2 minutes |
+| Q3 | The trigger's frequency check: an exact solution's slow mode at 2° is 2.39820 rad/s, 1.04 × 10⁻⁴ below the linear 2.39845 rad/s | compute Lindstedt's correction by duals four deep, so the linear mode's range carries it and Tier 9's test stays as written; the alternative re-opens Tier 9's test to a tolerance of 2 × 10⁻⁴ |
+| Q4 | A step whose Krawczyk box fails | halve the step up to three times, each halving logged and its error declared; then refuse, naming A10.8 |
+| Q5 | The symplectic check: every step (2n seeds a step) or every Nth | every step for one and two coordinates; every 100th for more, labelled so in the readings |
+| Q6 | The cloud's size (the draft's 2000 states) | an adaptive boundary of 64 to 512 points for the area, and 200 interior points drawn |
+| Q7 | A planet that turns (re-opening Tier 5): do the earlier ground presets widen their ranges by the turning's bounds, or name them? | name them in each ground preset's Assumptions panel with the bound, ranges unchanged: the scene's planet does not turn by choice; widening would change every ground preset's numbers |
+| Q8 | Jacobi's sn as the pendulum's calculator at any amplitude (the draft's question 3) | no: the AGM period (Tier 8) and H's band validate the large-angle pendulum |
+| Q9 | A force with a typed delay as a "what if" | at 11c, beside the retarded field, on 11c's recorded trajectories; Tier 10 shows the chain and the slinky |
+| Q10 | Two corrections to the spec's text, as rule 8 asks: "H = T + U" holds only for coordinates fixed in an inertial frame; and the spec's first scenario says the constraint solver breaks down at large angles, where Tier 8's plan validates its one-link pendulum at 90° | accept both restatements in the notes' departures |
+| Q11 | A second guide page, "Phase space, symplectic steps and the horizon" | yes: the phase-space material is the tier's hardest part after the action |
+| Q12 | The data no search reached: D10.3, D10.5, D10.6, D10.8's apparatus, D10.10, D10.11, D10.14's text, D10.15's lunar test, D10.20's parameters, D10.22's slinkies, D10.23 to D10.26; and no measured double-pendulum mode frequency or Panthéon rate with an uncertainty | an agent with access to publishers and archive scans traces them before commit 2; for the double pendulum's modes, the owner's own measurement (a two-bar pendulum filmed at 240 frames a second, twenty releases, the protocol written as its source) |
+| Q13 | The Lagrangian editor (overview, D16) | the catalogue first; the editor as the tier's last commit before the trigger to leave |
+| Q14 | `eccentricity_vector` in code for the Laplace–Runge–Lenz vector | accept |
+| Q15 | Hyperion and Hénon and Heiles, beyond the spec's mechanics | accept as inventive presets with no new engine class |
 
 ## The trigger to leave
 
-`tests/test_tier10_charged_pith_balls.py`, the spec's trigger, in two tests:
+`tests/test_tier10_charged_pith_balls.py`, the spec's trigger, in two tests written in Tier 10's vocabulary and failing
+there; 11a's register traces the history (Coulomb's torsion balance of 1785, whose readings search summaries give as
+separations of 36°, 18° and 8.5° under torsions of 36°, 144° and 575.5°).
 
-- `test_two_charged_pith_balls_on_threads_hang_apart`: two 1 g balls on 0.5 m threads from one point, each given
-  50 nC. Coulomb's law would push them apart until tan θ = F/(m g): each thread at 7.55° from the vertical, the balls
-  0.1314 m apart, pushed by 1.30 mN. Tier 10 has no charge: `scene.set_charge(ball, …)` raises `AttributeError`.
-- `test_two_particles_leaving_one_place_in_opposite_directions_curve_to_opposite_sides`: in a uniform magnetic field
-  a particle's path curves one way and its reverse the other. Any Lagrangian of Tier 10, L = T − U(q), gives both
-  particles the same force −∇U at the shared place, so both curve to the same side. A force that depends on the
-  velocity and does no work has no U(q): the test fails for every Tier 10 system.
+- `test_two_charged_pith_balls_on_threads_hang_apart`. Two 1 g balls hang on 0.5 m threads from one point in the
+  Earth's pull, each given 50 nC. Coulomb's law would push them apart until tan θ = F/(m g), with F = k q²/(2ℓ sin θ)²
+  and k = 8.9875517923 × 10⁹ N m²/C²: each thread at 7.5499° from the vertical, the balls 0.13139 m apart, pushed by
+  1.3016 mN. Tier 10 has no charge: `scene.set_charge(ball, …)` raises `AttributeError`, and every Tier 10 Lagrangian
+  of the pair, built from the bodies' masses and the planet's pull, hangs them straight down.
+- `test_two_particles_leaving_one_place_curve_to_opposite_sides`. In a uniform magnetic field two particles leaving
+  one place with opposite velocities feel opposite forces, q v × B and −q v × B. In the scene's inertial frame, any
+  Lagrangian of Tier 10, L = T − U(q, t) with T the bodies' kinetic energy, gives both the same force −∇U at the shared
+  place, so both are pushed to the same side. Turning coordinates are the one place a Tier 10 L holds a term linear in
+  the velocity, and there the Coriolis force does push opposite velocities to opposite sides, as a magnetic field would
+  (Larmor's theorem). That term belongs to the coordinates: it vanishes in the inertial frame, and it is the same for
+  every body whatever its charge. So the test is set in the inertial frame, and adds a second pair: two particles with
+  equal velocities and opposite charges, which a magnetic field bends opposite ways and no turning of coordinates bends
+  apart. A force that depends on a body's charge and velocity and does no work has no U(q, t): the test fails for every
+  Tier 10 system.
+
+11a adds charge, Coulomb's law and the Lorentz force, whose velocity-dependent part enters a Lagrangian as q v · A
+(Susskind, Classical Mechanics, Lecture 9): a potential that depends on the velocity, the step past Tier 10's U(q, t).
