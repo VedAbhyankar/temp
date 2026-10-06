@@ -11,6 +11,9 @@ arithmetic: its own error, about 1e-48 of each number, is far below every bound.
 
 import decimal as decimals
 import itertools
+import math
+
+import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -20,6 +23,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import gravity, integrators, sensitivity
@@ -210,3 +214,38 @@ def test_where_the_pull_has_no_slope_in_the_box_the_remainder_is_counted_an_esti
     for _ in range(20):
         world.step(dt)
     assert world.sensitivity.estimated == 0  # the circle's box keeps clear of the mass
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="A5.6: the half-step comparison estimates Verlet's truncation on the circle 4 parts "
+    "in 10^4 short; a proven truncation is the open step",
+)
+def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
+    # G taken as its middle, exact; the speed and the step exact floats. Nothing is
+    # seeded, and the declared range is the truncation's estimate and the rounding. At
+    # 100 steps an orbit the estimate is 0.08253 m on y where the run is 0.08256 m from
+    # the circle; at 200 steps 0.020661 m of 0.020663 m. The circle lies outside.
+    constant = Quantity(G.value, G.dimension)
+
+    def accelerations(masses, positions, given=None):
+        return [gravity.acceleration(CENTRE_MASS, ORIGIN, x, constant) for x in positions]
+
+    law = integrators.Law(accelerations, lambda masses, positions: None, uniform=False)
+    gm = constant.value * CENTRE_MASS.value
+    speed, period = math.sqrt(gm / 10.0), 2.0 * math.pi * math.sqrt(1000.0 / gm)
+    for steps in (100, 200):
+        moon = Particle(
+            x=Vector2(decimal("10", METRE), 0.0 * METRE),
+            v=Vector2(0.0 * MS, Quantity(speed, MS, math.ulp(speed))),
+            mass=decimal("1", KILOGRAM),
+        )
+        world = integrators.World([moon], law, "velocity verlet")
+        h = Quantity(period / steps, SECOND)
+        for _ in range(steps):
+            world.step(h)
+        turned = math.sqrt(gm / 1000.0) * steps * h.value
+        circle = Vector2(Quantity(10.0 * math.cos(turned), METRE, 1e-12),
+                         Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
+        assert world.sensitivity.inputs == []
+        assert vectors_agree(moon.x, circle)
