@@ -156,6 +156,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.10 | 6 | simulation | Torques by name | S6.2 |
 | A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
+| A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
@@ -176,7 +177,18 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.18 | 7 | simulation | The laws contacts keep | - |
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
-| A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A11.19 | 11 | engine | Flux through a ring | - |
+| A11.20 | 11 | engine | Faraday's law | - |
+| A11.21 | 11 | engine | Lenz's law | - |
+| A11.22 | 11 | engine | A ring's resistance and self-inductance | - |
+| A11.23 | 11 | engine | Mutual inductance of coaxial rings | - |
+| A11.24 | 11 | engine | A ring's exact step | - |
+| A11.25 | 11 | engine | The induced electric field | - |
+| A11.26 | 11 | engine | The quasi-static limit | - |
+| A11.27 | 11 | engine | Joule heat is booked | - |
+| A11.28 | 11 | engine | A circuit is a damped oscillator | - |
+| A11.29 | 11 | engine | Eddy currents as rings | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -200,3 +212,22 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
 | A12.34 | 12 | engine | A hole in the box lets a disc out | - |
+| A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
+| A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
+| A12.63 | 12 | engine | The Ising lattice | - |
+| A12.64 | 12 | engine | Sampling at a temperature | - |
+| A12.65 | 12 | engine | The exact results a run is set against | - |
+| A12.66 | 12 | simulation | Statistical systems on the scene's clock | - |
+| A12.67 | 12 | simulation | Every random number from a recorded seed | - |
+| A12.68 | 12 | simulation | A change starts a new stretch | - |
+| A12.69 | 12 | simulation | A sweep stands for a stretch of time | - |
+| A12.70 | 12 | simulation | Readings say proven or statistical | - |
+| A12.71 | 12 | engine | Quasi-static processes of an ideal gas | - |
+| A12.72 | 12 | engine | A cycle and its efficiency | - |
+| A12.73 | 12 | engine | Molecules, a moving piston and a bath | - |
+| A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
+| A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
+| A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |

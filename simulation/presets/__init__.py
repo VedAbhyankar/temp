@@ -18,7 +18,10 @@ from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
+from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
+from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
+from simulation.presets.tier9 import TIER9_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -33,7 +36,10 @@ ALL = (
     + TIER5_SURFACE_PRESETS
     + TIER6_PRESETS
     + TIER7_PRESETS
+    + TIER9_PRESETS
     + TIER12_GAS_PRESETS
+    + TIER12_ENGINE_PRESETS
+    + TIER12_COUNTING_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]

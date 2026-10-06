@@ -101,9 +101,9 @@ The scene stops at the geostationary radius. Below it the fixed 2-minute step is
 
 ## 8. Gravitation beside a field: [Two balls pull as they fall](preset:BALLS_PULL_AS_THEY_FALL)
 
-Two 1000 kg balls 1 m apart fall 20 m in Earth's field, with gravitation between them. Each pulls the other with G m² / d² = 6.6743 × 10⁻⁵ N: the Readings give each net force as `(6.6743e-5 ± 1.5e-9, -9800 ± 1.6e-12) N`, the pull beside the weight.
+Two 1000 kg balls 1 m apart fall 20 m on the Earth, with gravitation between them. Each pulls the other with G m² / d² = 6.6743 × 10⁻⁵ N. Select the left ball: its Forces table gives `pull of Right ball` `(6.6743e-5 ± 4.5e-9, 0) N` beside `weight m g` `(0.00077068885 ± 4.6e-12, -9820.1617 ± 5.9e-5) N`, and the `net force` `(0.00083743185 ± 4.5e-9, -9820.1617 ± 5.9e-5) N`. The weight leans toward the Earth's centre, 0.5 m along: by hand 0.5/6 371 008.8 × 9820.16 N = 7.71 × 10⁻⁴ N, eleven times the pull of the other ball.
 
-*t = 2.03.* The right ball reaches the ground: `Stopped when Right ball reaches y = 0 m; the clock reads 2.03 ± 3.8e-16 s.` Each ball moves sideways at `1.35488315e-7 ± 5.5e-14 m/s` and has moved to `0.499999862 ± 1e-14 m` from the middle: 0.14 µm toward the other, ½ a t² = ½ × 6.674 × 10⁻⁸ × 2.03². The ranges, 10⁻¹⁴ m, resolve the motion a millionfold. Cavendish measured G in 1798 by twisting a fibre with this pull.
+*t = 2.02.* The right ball reaches the ground: `Stopped when Right ball reaches y = 0 m; the clock reads 2.02 ± 2e-16 s.` Each ball moves sideways at `1.69161576e-6 ± 9.1e-12 m/s` and has moved to `0.499998291 ± 9.2e-12 m` from the middle: 1.71 µm toward the other. By hand ½ a t² = ½ × 6.674 × 10⁻⁸ × 2.02² = 0.14 µm of it is the balls' own pull and ½ × 7.71 × 10⁻⁷ × 2.02² = 1.57 µm the Earth's lean. The ranges, 10⁻¹¹ m, resolve both. Cavendish measured G in 1798 by twisting a fibre with the balls' own pull.
 
 ## 9. A force under gravitation: [An orbit-raising burn](preset:ORBIT_RAISING_BURN)
 
@@ -169,15 +169,15 @@ The laws trade places. A potential guarantees energy: the force is a gradient, a
 
 ## 13. A field's members and its switch: [A field acts on its members alone](preset:FIELD_WITH_MEMBERS), [The field turned off mid-flight](preset:FIELD_TURNED_OFF)
 
-**Members.** Two balls thrown level at 3 m/s, one from 20 m and one from 15 m. In the Environment dock the *Uniform field* group's *acts on* row has *Ball in the field* ticked and *Ball out of it* not.
+**Members.** Two balls thrown level at 3 m/s, one from 20 m and one from 15 m, on the Earth. In the Environment dock the *Planet's pull* group's *acts on* row has *Ball in the field* ticked and *Ball out of it* not.
 
-*t = 2.* The ball in the field reads `(6 ± 1.9e-13, 0.4098 ± 0.0098) m`, the calculator's (6, 0.4) inside the range; the ball out of it reads `(6 ± 1.9e-13, 15) m`, level all the way. The Laws table: energy *kept*; momentum and angular momentum `changes, as the environment allows`, from t = 0.001 s, the field pulling from outside. Tick *Ball out of it* mid-run: from that moment it falls too.
+*t = 2.* The ball in the field reads `(5.99999384 ± 1.4e-8, 0.369476634 ± 0.0098) m`, the calculator's (6, 0.3597) m inside the range: by hand 20 − ½ × 9.82016 × 2² = 0.3597 m, with the pull 20 m up. The ball out of it reads `(6 ± 1.9e-13, 15) m`, level all the way. The Laws table: energy *kept*; momentum and angular momentum `changes, as the environment allows`, from t = 0.001 s, the planet's pull pulling from outside. Tick *Ball out of it* mid-run: from that moment it falls too.
 
-**The switch.** A ball thrown at (5, 9.8) m/s; the uniform field's group shows `Scheduled: off at 0.5 s`. Type a moment into *at t =*, choose *turn off* or *turn on*, and press **Schedule** to add another.
+**The switch.** A ball thrown at (5, 9.8) m/s on the Earth; the *Planet's pull* group shows `Scheduled: off at 0.5 s`. Type a moment into *at t =*, choose *turn off* or *turn on*, and press **Schedule** to add another.
 
-*t = 0.5.* The field turns off and the schedule line reads `off at 0.5 s (done)`. The ball is at `(2.5 ± 3.3e-14, 3.67745 ± 0.0025) m` moving at `(5, 4.9 ± 1.3e-13) m/s`, and goes straight on. The line above the Laws table reads `Checked from t = 0.5 ± 6.5e-17 s, when the environment changed`: each law is judged over a stretch in which the environment is the same.
+*t = 0.5.* The pull turns off and the schedule line reads `off at 0.5 s (done)`. The ball is at `(2.49999984 ± 1.4e-9, 3.67492768 ± 0.0025) m` moving at `(4.99999904 ± 3.9e-9, 4.88989146 ± 1.4e-7) m/s`, and goes straight on. By hand 9.8 × 0.5 − ½ × 9.82022 × 0.5² = 3.67247 m, and 9.8 − 9.82022 × 0.5 = 4.88989 m/s. The line above the Laws table reads `Checked from t = 0.5 ± 6.5e-17 s, when the environment changed`: each law is judged over a stretch in which the environment is the same.
 
-*t = 2.* The ball reads `(10 ± 4.6e-13, 11.0274 ± 0.0025) m`, the calculator's (10, 11.025) in range. All three laws *kept* since 0.5 s: energy `24.505 ± 6.3e-13 J`, the kinetic energy at 5 and 4.9 m/s. **Reset** turns the field back on.
+*t = 2.* The ball reads `(9.9999984 ± 7.2e-9, 11.0097649 ± 0.0025) m`, the calculator's (10, 11.0073) m in range. All three laws *kept* since 0.5 s: energy `24.4555145 ± 6.9e-7 J`, the kinetic energy at 5 and 4.88989 m/s. **Reset** turns the pull back on.
 
 In code: `scene.unregister("uniform field", ball.id)`, `scene.schedule_field("uniform field", decimal("0.5", SECOND), False)`, `scene.set_field_on("uniform field", True)`.
 

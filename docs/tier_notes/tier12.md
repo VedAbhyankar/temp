@@ -1,6 +1,6 @@
 # Tier 12: statistical mechanics and thermodynamics
 
-Boyle halved the air in his tube in 1662 and read twice the push. Tier 11a's box of charged discs has trajectories and nothing else: no call says what its temperature is, and no call turns the kicks its walls receive into a pressure. Tier 12 reads the motion of many bodies statistically. Temperature is the mean kinetic energy per quadratic term; pressure is the momentum the walls receive per unit time; entropy is the logarithm of a count of arrangements. This part of the lesson is the core: a gas of hard discs stepped from collision to collision, and the three readings it first gives, temperature, pressure and the spread of speeds.
+Boyle halved the air in his tube in 1662 and read twice the push. Tier 11a's box of charged discs has trajectories and nothing else: no call says what its temperature is, and no call turns the kicks its walls receive into a pressure. Tier 12 reads the motion of many bodies statistically. Temperature is the mean kinetic energy per quadratic term; pressure is the momentum the walls receive per unit time; entropy is the logarithm of a count of arrangements. The core of the tier, the gas of hard discs stepped from collision to collision, is derived in its own sections. This lesson begins where the gas's laws are put to work: in an engine.
 
 ## A gas stepped from collision to collision
 
@@ -46,7 +46,140 @@ in a plane. As N grows this tends to Maxwell and Boltzmann's 1 − e^(−m V²/2
 
 Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). [Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, v³ e^(−m v²/2kT) (χ² = 9.96 at 10 degrees), and disagree with the spread inside (χ² = 52.09). Miller and Kusch's data points are still to be read from the paper, so no comparison with them is drawn here.
 
-## Assumptions
+## Engines
+
+### The question
+
+A steam engine burns coal, and some of the coal's heat leaves as work on a piston. In 1824 Sadi Carnot asked how much. His answer did not mention steam, coal, pistons or any mechanism: an engine between a source at T_h and a sink at T_c turns at most a share 1 − T_c/T_h of the heat it takes in into work. A coal plant whose steam reaches 565 °C and whose cooling water stands at 25 °C can convert at most 64 percent of its heat. West Thurrock, such a plant, converted 36 percent (Curzon and Ahlborn, 1975). Where do the other 28 percent go, and why can no engine pass 64?
+
+### The first law along a leg
+
+A gas of N molecules, each with f quadratic terms in its energy (f = 1 for a molecule moving along one axis, 3 for an atom in space, 5 for a molecule of air), holds U = (f/2) N k T and obeys P V = N k T. Here k = 1.380649 × 10⁻²³ J/K is Boltzmann's constant, exact since 2019, and V is a length, an area or a volume as the gas has 1, 2 or 3 axes. A leg of a cycle is quasi-static when it passes through equilibrium states, so that P and T are defined at every moment. Along such a leg the first law reads
+
+    dU = dQ − P dV,
+
+with dQ the heat taken in and P dV the work the gas does. Four legs follow from it (A12.71):
+
+| Leg | Kept | Work done by the gas | Heat taken in | dS |
+|---|---|---|---|---|
+| isothermal | T | N k T ln(V₂/V₁) | the same | N k ln(V₂/V₁) |
+| adiabatic | T V^(2/f) | (f/2) N k (T₁ − T₂) | 0 | 0 |
+| isochoric | V | 0 | (f/2) N k (T₂ − T₁) | (f/2) N k ln(T₂/T₁) |
+| isobaric | P | N k (T₂ − T₁) | (f/2 + 1) N k (T₂ − T₁) | (f/2 + 1) N k ln(T₂/T₁) |
+
+The adiabat's rule comes from setting dQ = 0: (f/2) N k dT = −(N k T/V) dV, so (f/2) dT/T = −dV/V, and T V^(2/f) is constant. With γ = 1 + 2/f, the ratio of the heat capacities at fixed pressure and fixed volume, P V^γ is constant. A gas in one axis has γ = 3, argon in space 5/3, air 7/5.
+
+The engine's functions `cycles.isothermal`, `adiabatic`, `isochoric` and `isobaric` return each leg's work, heat, dU and dS with proven ranges, and `Cycle` sums them (A12.72). The test `test_the_area_inside_each_cycle_is_its_net_work` integrates P dV around each cycle's path by the trapezoid rule over 16 000 points and finds the net work within a part in a million.
+
+### Why Carnot's bound must be so
+
+Suppose an engine E between the same two baths had an efficiency η_E above a reversible engine R's η_R. Run R backwards as a refrigerator: it takes work W from outside and delivers heat W/η_R to the hot bath. Let E take exactly that heat from the hot bath. E delivers η_E W/η_R > W of work, which pays for R and leaves η_E W/η_R − W over. The hot bath is unchanged; the cold bath has lost that much heat, all of it turned into work. Kelvin's statement of the second law forbids this: no cycle turns heat from one bath wholly into work. So no engine beats a reversible one, every reversible engine between two baths has the same efficiency, and it depends on the two temperatures alone.
+
+The ideal gas finds its value. In Carnot's cycle the gas takes Q_h = N k T_h ln(V₂/V₁) on the hot isotherm and gives out Q_c = N k T_c ln(V₃/V₄) on the cold one. The two adiabats keep T V^(2/f), so V₃/V₂ = V₄/V₁ = (T_h/T_c)^(f/2), hence V₃/V₄ = V₂/V₁, and
+
+    η = 1 − Q_c/Q_h = 1 − T_c/T_h.
+
+The legs' entropy changes, N k ln(V₂/V₁) and −N k ln(V₃/V₄), cancel: Clausius's integral of dQ/T around a reversible cycle is zero. `Cycle.entropy_change()` proves it within its range for every f (the test `test_every_cycle_closes_and_its_efficiency_equals_its_closed_form`).
+
+### An engine made of molecules
+
+A quasi-static cycle is an idealization: its piston moves infinitely slowly. The scene's heat engine is a cylinder of argon atoms with a piston that moves at a finite speed (A12.73, A12.75). The atoms move along the cylinder's axis. At the piston, moving at u, an atom rebounds as from a moving mirror, v' = 2u − v, and does work ½ m (v² − v'²) on it. At the end wall it rebounds, or, if the wall is a bath, leaves with a velocity drawn at the bath's temperature. Each rebound's energy is booked as work or heat, so the first law is kept rebound by rebound: in [An engine made of molecules](preset:CARNOT_ENGINE) dU and Q − W both read 1.116090336 × 10⁻¹⁹ J after four turns and some 10⁶ rebounds, within a rounding bound of 1.1 × 10⁻²⁹ J.
+
+Two equal atoms that meet on a line exchange velocities. The set of velocities after the meeting is the set before it, so a gas of point atoms on a line is the same with collisions and without, labels aside: the ideal gas with f = 1 (A12.74). On a slow stroke each atom keeps v L, an adiabatic invariant of a ball between two walls, so T L² is kept: the adiabat of γ = 3, from the molecules' own motion. The test `test_a_slow_stroke_keeps_t_l_squared_in_one_axis` halves the length at a thousandth of the thermal speed and reads the temperature multiplied by 4.00.
+
+Between 600 K and 300 K, with the piston at 1.75 m/s, 0.7 percent of the atoms' thermal speed √(kT_c/m) = 250 m/s, the four turns average an efficiency of 0.477 ± 0.009, which agrees with Carnot's 0.5 at 2.55 standard errors. The atoms lag the bath: on the hot isotherm each atom loses 2mu v at every rebound from the receding piston, and the gas expands a little below 600 K; on the cold isotherm it is compressed a little above 300 K.
+
+### Slow and fast
+
+The lag grows with the piston's speed. [Slow is efficient, fast is powerful](preset:CARNOT_SLOW_AND_FAST) runs three engines of 400 atoms:
+
+| Piston | Share of √(kT_c/m) | Turns | Efficiency | Power |
+|---|---|---|---|---|
+| 35 m/s | 14 percent | 75 | 0.276 ± 0.012 | 3.3 × 10⁻¹² W |
+| 7 m/s | 2.8 percent | 15 | 0.437 ± 0.011 | 1.6 × 10⁻¹² W |
+| 1.4 m/s | 0.56 percent | 3 | 0.497 ± 0.043 | 4.1 × 10⁻¹³ W |
+
+Carnot's efficiency is reached in the limit of zero power. An engine that is paid for its power runs fast and wastes heat. Curzon and Ahlborn (1975) modelled an engine whose heat crosses finite conductances and found its efficiency at greatest power, 1 − √(T_c/T_h), 0.293 here.
+
+### Engines against measured plants
+
+[Three power stations and Carnot's bound](preset:POWER_STATIONS) sets Curzon and Ahlborn's Table I beside both formulas. The table prints no uncertainties; each efficiency's σ is estimated from the scatter about 1 − √(T_c/T_h), about 10 percent of the value, and labelled so (DATA.md, rule 3).
+
+| Plant | T_c, T_h | Carnot | Observed | Separation from Carnot | Curzon–Ahlborn |
+|---|---|---|---|---|---|
+| West Thurrock, coal | 25 °C, 565 °C | 0.644 | 0.36 ± 0.036 | 7.86 σ, disagrees | 0.404 |
+| CANDU, heavy-water reactor | 25 °C, 300 °C | 0.480 | 0.30 ± 0.030 | 5.97 σ, disagrees | 0.279 |
+| Larderello, geothermal | 80 °C, 250 °C | 0.325 | 0.16 ± 0.016 | 10.26 σ, disagrees | 0.178 |
+
+Carnot's figure is a ceiling: every plant lies below it, as the second law requires, and far below. The efficiency at greatest power describes all three within their scatter, with no parameter fitted; its σ is the scatter about it, so it cannot be tested by this table, and its residuals of −11, +8 and −10 percent show no trend with temperature.
+
+### Stirling's regenerator and Otto's ratio
+
+Carnot's argument says more: an engine reaches 1 − T_c/T_h only if every heat it takes in crosses at T_h and every heat it gives out crosses at T_c. [Stirling's engine without a regenerator](preset:STIRLING_ENGINE) joins its isotherms by heating and cooling at fixed volume. Its heating takes heat from the 600 K bath into gas at 300 K, and
+
+    η = (T_h − T_c) ln r / (T_h ln r + (f/2)(T_h − T_c)) = 0.367
+
+for r = 2 and f = 1. The molecules give 0.3665 ± 0.0049. Stirling's regenerator, a mesh that stores the heat of the cooling and gives it back in the heating, restores Carnot's 0.5: `cycles.stirling(..., regenerator=True)` counts that heat neither in nor out (A12.72).
+
+[Otto's engine and its compression ratio](preset:OTTO_ENGINE) has no isotherm. Both adiabats multiply the temperatures by r^(γ−1), so η = 1 − r^(1−γ), whatever the temperatures. At r = 2 and γ = 3 that is 0.75, and the molecules give 0.74998 ± 0.0001, every turn within 0.0003 of it, although the heat each turn takes in varies by 13 percent: on a slow stroke every atom's energy is multiplied by r² and divided by r² again, whatever energy it carries. With air's γ = 1.4 the same ratio gives 0.24.
+
+### A universe where molecules never meet
+
+Collisions do more than scatter: they share energy among the axes. [A universe where molecules never meet](preset:ENGINE_WITHOUT_COLLISIONS) runs Carnot's cycle cut for argon in space, γ = 5/3, with atoms that pass through one another. The piston changes only the motion along its axis, so the adiabatic expansion by 2.83 cools that motion by a factor 8, to 75 K, and leaves the motion across the axis at 600 K. The baths then meet a gas far from their own temperatures. After its first turn the engine takes in about 8 × 10⁻¹⁸ J of work a turn and warms both baths: it has become a heater. In our universe a gas compressed along one axis shares the energy with the other axes within a few collision times; equipartition, and with it γ = 5/3 for argon and the closing of Carnot's cycle, is the collisions' work.
+
+## Entropy counted
+
+### The question
+
+Carnot's bound rests on the second law, and the second law was first a statement about engines: heat does not flow by itself from cold to hot. Boltzmann read it as a statement about counting. A macrostate, such as "60 of the 100 quanta in the first solid", is made of many microstates, the arrangements that look the same from outside. The entropy is
+
+    S = k ln W,
+
+W the number of microstates. Why a logarithm, and why should W grow?
+
+### Why entropy is a logarithm
+
+Two independent systems with W₁ and W₂ arrangements have W₁ W₂ together. Entropy is meant to add, like energy, for two systems side by side; the logarithm is the function that turns the product into a sum, ln(W₁W₂) = ln W₁ + ln W₂. The factor k turns the count into joules per kelvin.
+
+### Two solids that share their energy
+
+Einstein's solid is N oscillators, each holding a whole number of quanta ε. The q quanta can be shared among them in Ω(N, q) = C(q + N − 1, q) ways (A12.77): the ways to place q dots and N − 1 bars in a row. Two solids of 300 and 200 oscillators sharing 100 quanta have C(599, 100) = 9.26 × 10¹¹⁵ arrangements. Suppose each is equally likely, which a run of random hops ensures: a hop and its reverse are offered with the same chance. Then the share of the time the first solid holds q_A quanta is Ω_A(q_A) Ω_B(100 − q_A) over the total.
+
+[Two solids share their energy](preset:TWO_EINSTEIN_SOLIDS) starts with all 100 quanta in the first solid, ln W = 221.57. By tick 50 the first solid holds 63 and ln W = 264.28, within 0.14 of the peak 264.42 at q_A = 60; over the second half of the run q_A averages 60.96 ± 1.0. The peak has 4 × 10¹⁸ times the arrangements of the start. No rule pushes the quanta toward the second solid. The macrostate wanders, and spends its time where the arrangements are.
+
+Temperature comes from the same count. Two solids exchanging energy settle where W_A W_B is largest, d ln W_A/dU_A = d ln W_B/dU_B; the quantity that becomes equal is 1/kT:
+
+    1/T = dS/dU.
+
+For the Einstein solid one more quantum multiplies Ω by (q + N)/(q + 1), so kT/ε = 1/ln((q + N)/(q + 1)). At the start the full solid reads 0.727 and the empty one 0.189; at the peak both read 0.56 to 0.57. Heat flows from hot to cold because that direction raises W.
+
+[Every arrangement counted](preset:SMALL_SOLIDS_COUNTED) shrinks the solids to three oscillators each and six quanta, 462 arrangements in all, small enough to list. A run of 20 000 ticks gives q_A = 2.987 ± 0.12 against the exact 3, and the start, 28 of the 462 arrangements, recurs one tick in 17. With six quanta the second law is a weak tendency.
+
+### Ehrenfest's urns: the tendency and its spread
+
+[Ehrenfest's urns empty one into the other](preset:EHRENFEST_URNS): 100 numbered balls in urn A, each tick one drawn at random changes urn. The mean count obeys ⟨n(t)⟩ = 50 + 50 (1 − 2/N)^t, since a ball is drawn from the fuller urn more often; the run reads 81 at tick 25 beside the curve's 80.2, and settles about 50 with a spread of 4.60, beside the binomial's √N/2 = 5. Its entropy ln C(100, n) rises from 0 toward 66.78.
+
+[Fluctuations shrink as one over root N](preset:FLUCTUATIONS_SHRINK) sets urns of 10, 100 and 1000 balls side by side. The share in urn A wanders by 1/(2√N): measured 15.6, 4.9 and 1.7 percent, beside 15.8, 5.0 and 1.6. For a mole, 6 × 10⁻¹³: thermodynamics is the limit in which the fluctuations are too small to see.
+
+## The arrow of time
+
+### Zermelo's objection: every state returns
+
+Poincaré proved (1890) that a bounded mechanical system returns arbitrarily close to its start. Zermelo (1896) concluded that entropy must fall again. Kac (1947) found the time for Ehrenfest's urns exactly: a state recurs on average after the inverse of its share of the long run. All N balls in one urn is one placement in 2^N, so it recurs every 2^N ticks. [Every state returns](preset:EHRENFEST_RECURRENCE) runs 10 balls: in 20 000 ticks all ten were back 25 times, beside the 19.5 expected. With 100 balls the wait is 1.27 × 10³⁰ ticks; at a tick a nanosecond, the age of the universe sees a return with a chance of 3 × 10⁻⁴. Both Zermelo and Boltzmann were right: the state returns, and the second law holds for almost all of the time.
+
+### Loschmidt's objection: run it backwards
+
+Loschmidt (1876) pointed out that the laws of motion run backwards: reverse every velocity of a gas that has spread, and it gathers again, its entropy falling. Kac's ring (1956) makes the objection exact. 2000 balls on a ring of 2000 sites, all white; 200 of the edges marked; each tick every ball moves one site, and a ball that crosses a mark changes colour (A12.78). Boltzmann's way of counting takes a ball's chance of crossing a mark as μ = 0.1 whatever its colour, and gives a difference (black − white)/N of −0.8^t, falling to zero for ever.
+
+[Kac's ring: an arrow, and its return](preset:KAC_RING) reads −0.800 at t = 1, as the count gives, −0.550 at t = 3 beside −0.512, and wanders within a few hundredths of zero from t = 20. At t = 2000 every ball has crossed each of the 200 marks once, an even number of changes: every ball is white again. [Kac's ring run backwards](preset:KAC_RING_BACKWARDS) turns every ball round at t = 100, its entropy within 0.2 of its largest value 1382.27; at t = 200 every ball is white, exactly.
+
+The count fails because it forgets. After a few ticks a ball's colour depends on the marks it has crossed, and the marks it will cross next are the same marks the balls ahead of it crossed: colour and mark are correlated. Boltzmann's count throws the correlations away and gives the arrow; the exact motion keeps them and returns. For times short beside the recurrence the two agree, and the arrow is what we see. Its source is the start: all white is one arrangement in 2²⁰⁰⁰.
+
+A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each collision multiplies the uncertainty of a disc's direction by a factor near 28 in the core's dilute gas, so after about ten collisions a disc's place is no longer proven, and a reversal applied then does not return. The arrow of a real gas is the arrow of a special start, guarded by the impossibility of reversing every molecule to every digit.
+
+## Reference
+
+### Assumptions
 
 | Id | Statement |
 |---|---|
@@ -73,7 +206,43 @@ Miller and Kusch measured the speeds of thallium atoms leaving an oven through a
 | A12.32 | Restitution in a gas (a universe bent) |
 | A12.33 | The box the centres reach |
 | A12.34 | A hole in the box lets a disc out |
+| A12.71 | Quasi-static processes of an ideal gas: P V = N k T, U = (f/2) N k T, the first law along each leg |
+| A12.72 | A cycle closes; its efficiency is its net work over the heat taken in; a regenerator's heat is counted neither in nor out |
+| A12.73 | Molecules, a moving piston and a bath: v' = 2u − v at the piston, a velocity drawn at the bath, the books kept rebound by rebound |
+| A12.74 | A gas of one axis is ideal; across the axis, molecules that never meet |
+| A12.75 | A heat engine on the scene's clock: its legs, its baths, its piston's speed |
+| A12.76 | An engine's efficiency is a statistic of its turns |
+| A12.77 | Counted systems visit every arrangement equally often: Einstein's solids and Ehrenfest's urns |
+| A12.78 | Kac's ring is deterministic and reversible, and returns after N or 2N ticks |
+| A12.79 | A counted system on the scene's clock: its ticks, its record, its averages |
 
-## Literature
+### Concept to code
 
-M. Kardar, MIT 8.333, *Statistical Mechanics I*, lectures 7 to 9 (kinetic theory, the Boltzmann equation, the virial expansion); B. J. Alder and T. E. Wainwright, "Studies in molecular dynamics. I. General method", *J. Chem. Phys.* 31, 459 (1959); D. Henderson, *Mol. Phys.* 30, 971 (1975); H. Flyvbjerg and H. G. Petersen, "Error estimates on averages of correlated data", *J. Chem. Phys.* 91, 461 (1989).
+| Concept | Code |
+|---|---|
+| a gas of hard discs or spheres, stepped event by event | `engine/tier12_thermodynamics/gas.py`: `Disc`, `HardDiscGas`; `meeting.py`, `heap.py`, `cells.py`, `walls.py` |
+| temperature and pressure | `engine/tier12_thermodynamics/diagnostics.py`: `temperature`, `pressure`, `virial_pressure`; `HardDiscGas.pressure`, `volume` |
+| the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `speed_test`; `statistics.py` |
+| a gas in the scene, its readings | `simulation/gases.py`: `Scene.add_gas`, `set_gas_hole`; `simulation/gas_readings.py` |
+| Boyle's table | `simulation/datasets/thermal.py`: `THERMAL` |
+| a quasi-static leg | `engine/tier12_thermodynamics/cycles.py`: `isothermal`, `adiabatic`, `isochoric`, `isobaric` |
+| a cycle, its efficiency | `cycles.Cycle`, `carnot`, `otto`, `stirling`, `diesel`, `carnot_efficiency`, `curzon_ahlborn` |
+| molecules and a piston | `engine/tier12_thermodynamics/piston.py`: `PistonGas` |
+| an engine in the scene | `simulation/engines.py`: `Scene.add_heat_engine` |
+| its readings | `simulation/system_readings.py`: `heat_engine`, `velocity_histogram` |
+| the plants | `simulation/datasets/engines.py`: `ENGINES` |
+| Ω(N, q), S = k ln W, 1/T = dS/dU | `engine/tier12_thermodynamics/counting.py`: `einstein_multiplicity`, `pair_table`, `solid_temperature` |
+| hops, urns, a ring | `counting.EinsteinPair`, `Urns`, `KacRing`, `mean_recurrence`, `kac_prediction` |
+| counted systems in the scene | `simulation/counted.py`: `add_einstein_solids`, `add_urns`, `add_kac_ring`, `reverse_ring` |
+
+### Literature
+
+- MIT 8.333 Statistical Mechanics I (Kardar), Lec. 1 to 2: the laws of thermodynamics, Carnot engines, Clausius's theorem.
+- Stanford Statistical Mechanics (Susskind), Lec. 1 (entropy and the conservation of information), Lec. 4 (entropy and the second law), Lec. 7 (entropy against reversibility).
+- MIT 8.333 Statistical Mechanics I (Kardar), Lec. 7 (the H-theorem, Loschmidt's and Zermelo's objections).
+- P. and T. Ehrenfest, *Physikalische Zeitschrift* 8, 311 (1907); M. Kac, *Bulletin of the American Mathematical Society* 53, 1002 (1947), and *Probability and Related Topics in Physical Sciences* (1959), chapter III.
+- D. V. Schroeder, *An Introduction to Thermal Physics* (2000), chapters 2 and 3: the Einstein solid counted.
+- S. Carnot, *Réflexions sur la puissance motrice du feu* (1824); R. Clausius, *Annalen der Physik* 93, 481 (1854).
+- F. L. Curzon and B. Ahlborn, *American Journal of Physics* 43, 22 (1975).
+- B. J. Alder and T. E. Wainwright, *J. Chem. Phys.* 31, 459 (1959); D. Henderson, *Mol. Phys.* 30, 971 (1975); H. Flyvbjerg and H. G. Petersen, *J. Chem. Phys.* 91, 461 (1989).
+- MIT 8.333 Statistical Mechanics I (Kardar), Lec. 7 to 9: kinetic theory, the Boltzmann equation, the virial expansion.

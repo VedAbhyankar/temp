@@ -22,6 +22,7 @@ from engine.tier4_momentum import momentum
 from engine.tier6_rotation.units import RADIAN_PER_SECOND_SQUARED
 from engine.tier7_collision import broad, narrow, outline, solver
 from engine.tier7_collision.impulse import checked_restitution
+from simulation import rigidity
 
 ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)
 LAWS = ("momentum", "angular momentum", "energy")
@@ -57,6 +58,7 @@ class Contact:
     __slots__ = (
         "time", "moving_ids", "static_ids", "pairs", "points", "proven", "reasons",
         "velocities_before", "velocities_after", "before", "after", "expected", "kept",
+        "crossings",
     )  # fmt: skip
 
     def __init__(self, time, moving, static_ids, pairs, points, island, before, after):
@@ -64,6 +66,7 @@ class Contact:
         self.moving_ids = [obj.id for obj in moving]
         self.proven, self.reasons = island["proven"], list(island["reasons"])
         self.velocities_before, self.velocities_after = before, after
+        self.crossings = {}  # A7.21, A9.14: each moving body's rigid limit, set by resolve
         self.before, self.after = _totals(moving, before), _totals(moving, after)
         alone = not static_ids  # A7.17: a static body is outside the system
         elastic = all(e.value == 1.0 and e.radius == 0.0 for _, _, e in pairs)
@@ -148,13 +151,14 @@ def resolve(scene, was):
     rates = [_rates(scene, obj, was) for obj in candidates]
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(candidates) if not o.static}
     resolution = solver.resolve(bodies, touching, scene.step_size, rates, fresh)
-    resolution.apply(bodies)  # A7.21: each impulse moves the whole body at once
+    resolution.apply(bodies)  # A7.21: each impulse moves the whole body at once, the rigid limit
     records = [
         _record(scene, candidates, island, resolution, before, touching)
         for island in resolution.islands
     ]
     for record in records:
         _checked(record)
+        record.crossings = _crossings(scene, record)  # A7.21, A9.14: the limit's declared band
     touched = {candidates[k].id for k in resolution.velocities}
     for k in resolution.velocities:
         _begin_again(scene, candidates[k])
@@ -163,9 +167,10 @@ def resolve(scene, was):
     return records
 
 
-def _pairs(candidates, state):
+def _pairs(candidates, state, margin=0.0, kept=frozenset()):
     """The pairs surely apart, and the touching ones as the solver takes them:
-    (i, j, Manifold, e)."""
+    (i, j, Manifold, e). The pairs in `kept`, keys of pairs in contact the step before, are
+    found touching across a gap of up to `margin` (Tier 8, A8.6)."""
     outlines = [_outline(obj) for obj in candidates]
     fixed = [obj.static for obj in candidates]
     near = set(broad.pairs([outline.bounds(o) for o in outlines], fixed))
@@ -176,7 +181,8 @@ def _pairs(candidates, state):
         key = _key(candidates, i, j)
         manifold = None
         if (i, j) in near:
-            manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j])
+            manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j],
+                                 margin if key in kept else 0.0)  # fmt: skip
         if manifold is None:
             apart.add(key)
         elif manifold.touching:
@@ -200,10 +206,10 @@ def _outline(obj):
         ) from reason
 
 
-def _manifold(first, second, outline_a, outline_b):
+def _manifold(first, second, outline_a, outline_b, margin=0.0):
     """The narrow phase's answer for a pair, refused where the ranges leave no normal (A7.19)."""
     try:
-        return narrow.contact(outline_a, outline_b)
+        return narrow.contact(outline_a, outline_b, margin)
     except IndeterminateError as reason:  # A7.19: no line to push along
         raise ContactError(f"{first.name} and {second.name}: {reason} (A7.19)") from reason
 
@@ -317,4 +323,21 @@ def withheld(scene):
             f"{floor.name} is a static body, outside the system: its pushes act about the "
             "origin and change the system's angular momentum"
         )
+    return found
+
+
+def _crossings(scene, record):
+    """A7.21, A9.14, A9.20: what moving each body as one leaves out. For a body with a
+    material, the blow's record from simulation.rigidity: its crossing time tau, the band
+    Delta v tau within which its points keep to the rigid motion, and whether tau is short
+    beside the step; for one with none, the flag that it is rigid by assumption (A7.21)."""
+    found = {}
+    for object_id in record.moving_ids:
+        material = scene.material(object_id)
+        if material is None:  # A7.21: no speed of sound, so the infinite one is assumed
+            found[object_id] = rigidity.RIGID
+            continue
+        change = record.velocities_after[object_id][0] - record.velocities_before[object_id][0]
+        obj = scene.get_object(object_id)
+        found[object_id] = rigidity.blow(obj, material, change, scene.step_size)
     return found
