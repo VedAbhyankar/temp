@@ -4,7 +4,7 @@ Each tier's module registers the assumptions a scene may bend with register_bend
 engine tier registers its telemetry (A1.12): the assumption's id, our universe's rule, the
 parameter that bends it with its allowed range, and what the bend means. A Scene holds a
 Universe as a component: scene.bend(id, value) chooses a value, and the code that enforces
-the assumption reads the scene's rule on the line of its check (A0.41). The contract, how a
+the assumption reads the scene's rule on the line of its check (A0.43). The contract, how a
 tier registers a bend, how a check reads it and how a preset shows it: docs/UNIVERSES.md.
 """
 
@@ -106,8 +106,8 @@ def register_bend(
     assumption_id, title, *, tier, ours, parameter, kind, ours_value, allowed, meaning, checked,
     rule, when=BEFORE_A_RUN, unit=None, choices=(), withholds=None, admits=None, changed=None,
 ):  # fmt: skip
-    """Register an assumption a scene may bend; one already registered is refused (A0.41)."""
-    if assumption_id in BENDS:  # A0.41: the bends only grow, one per assumption
+    """Register an assumption a scene may bend; one already registered is refused (A0.43)."""
+    if assumption_id in BENDS:  # A0.43: the bends only grow, one per assumption
         raise ValueError(f"{assumption_id} is already bendable: {BENDS[assumption_id]!r}")
     if kind not in KINDS or when not in (BEFORE_A_RUN, AT_ANY_MOMENT):
         raise ValueError(f"a bend's kind is one of {KINDS}, and it is chosen {BEFORE_A_RUN} or "
@@ -125,8 +125,8 @@ def register_bend(
 
 
 def bend_of(assumption_id):
-    """The registered bend of an assumption, or ValueError naming those that bend (A0.41)."""
-    if assumption_id not in BENDS:  # A0.41: only a registered assumption bends
+    """The registered bend of an assumption, or ValueError naming those that bend (A0.43)."""
+    if assumption_id not in BENDS:  # A0.43: only a registered assumption bends
         raise ValueError(
             f"{assumption_id} is no assumption a scene may bend; those that bend are "
             f"{', '.join(BENDS)}"
@@ -149,13 +149,13 @@ class Universe:
         return assumption_id in self.bent
 
     def checked(self, assumption_id, value):
-        """The value as the scene keeps it, refused outside the bend's allowed range (A0.41)."""
+        """The value as the scene keeps it, refused outside the bend's allowed range (A0.43)."""
         found = bend_of(assumption_id)
         try:
             return found.checked(value)
-        except (TypeError, ValueError) as reason:  # A0.41: a bend lies within its allowed range
+        except (TypeError, ValueError) as reason:  # A0.43: a bend lies within its allowed range
             raise ValueError(
-                f"{assumption_id} ({found.title}) bends to {found.allowed}: {reason} (A0.41)"
+                f"{assumption_id} ({found.title}) bends to {found.allowed}: {reason} (A0.43)"
             ) from reason
 
     def choose(self, assumption_id, value):
@@ -179,7 +179,7 @@ class Universe:
         return f" in this universe, which bends {assumption_id}: {self.rule(assumption_id)}"
 
     def withheld(self, scene):
-        """{law: [(assumption id, reason)]}: what each bend withdraws (A0.41)."""
+        """{law: [(assumption id, reason)]}: what each bend withdraws (A0.43)."""
         found = {}
         for assumption_id, value in self.bent.items():
             for law, reason in bend_of(assumption_id).withholds(scene, value).items():

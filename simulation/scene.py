@@ -101,7 +101,7 @@ from engine.tier11a_charge import coulomb, electrostatics, magnetic
 from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
-from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.41)
+from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
@@ -569,7 +569,7 @@ class Scene(
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
-        self._universe = universes.Universe()  # A0.41: the assumptions this scene bends
+        self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
@@ -604,37 +604,37 @@ class Scene(
     def _at_start(self):
         return self._steps == 0
 
-    # --- the universe: assumptions bent (A0.41) -------------------------------------------
+    # --- the universe: assumptions bent (A0.43) -------------------------------------------
 
     @property
     def universe(self):
-        """The scene's universe: the assumptions it bends, and to what (A0.41)."""
+        """The scene's universe: the assumptions it bends, and to what (A0.43)."""
         return self._universe
 
     def bend(self, assumption_id, value):
-        """A0.41: bend an assumption the code registers as bendable to `value`, within its
+        """A0.43: bend an assumption the code registers as bendable to `value`, within its
         allowed range, before a run or at any moment as its bend allows. The code that
         enforces it reads the bent rule from then on; our universe's value unbends it."""
         found = universes.bend_of(assumption_id)
-        if found.when == universes.BEFORE_A_RUN and not self._at_start():  # A0.41
+        if found.when == universes.BEFORE_A_RUN and not self._at_start():  # A0.43
             raise ValueError(f"{assumption_id} ({found.title}) is bent before a run: reset first")
         value = self._universe.checked(assumption_id, value)
-        found.admits(self, value)  # A0.41: nothing the scene holds is left outside the rule
+        found.admits(self, value)  # A0.43: nothing the scene holds is left outside the rule
         self._universe.choose(assumption_id, value)
         found.changed(self)
         self._world = None
         logger.info("bend: %s = %s", assumption_id, found.shown(value))
 
     def unbend(self, assumption_id):
-        """A0.41: give the assumption our universe's rule again."""
+        """A0.43: give the assumption our universe's rule again."""
         self.bend(assumption_id, universes.bend_of(assumption_id).ours_value)
 
     def bends(self):
-        """{assumption id: value} for every assumption this scene bends (A0.41)."""
+        """{assumption id: value} for every assumption this scene bends (A0.43)."""
         return dict(self._universe.bent)
 
     def rule(self, assumption_id):
-        """The assumption's parameter in this scene's universe: its bend, or ours (A0.41)."""
+        """The assumption's parameter in this scene's universe: its bend, or ours (A0.43)."""
         return self._universe.value(assumption_id)
 
     # --- the number of axes -----------------------------------------------------------------
@@ -1356,13 +1356,13 @@ class Scene(
     @property
     def metric(self):
         """The metric of the scene's space (A1.3): Euclidean unless the universe bends it."""
-        return METRICS[self._universe.value("A1.3")]  # A1.3, as the universe has it (A0.41)
+        return METRICS[self._universe.value("A1.3")]  # A1.3, as the universe has it (A0.43)
 
     def set_metric(self, name):
         """A1.3, A5.14: the scene's metric, "euclidean", "manhattan" or "chebyshev",
         chosen before a run: every distance a field or a collision measures is
         measured by it, and everything else stays as it is. A metric other than
-        Euclid's bends A1.3 (A0.41): set_metric(name) is bend("A1.3", name)."""
+        Euclid's bends A1.3 (A0.43): set_metric(name) is bend("A1.3", name)."""
         if name not in METRICS:  # A5.14
             raise ValueError(f"a metric is one of {sorted(METRICS)}, not {name!r}")
         if not self._at_start():  # A5.14
@@ -1743,14 +1743,14 @@ class Scene(
         if found["energy"][0] and self._charges.magnetic:  # A11.17, A5.13: B does no work
             found["energy"] = (True, found["energy"][1] + "; the magnetic force is at right "
                                "angles to each velocity and does no work")  # fmt: skip
-        for law, bent in self._universe.withheld(self).items():  # A0.41: what each bend withdraws
+        for law, bent in self._universe.withheld(self).items():  # A0.43: what each bend withdraws
             if found[law][0]:
                 assumption_id, reason = bent[0]
                 found[law] = (False, f"{reason} ({assumption_id} bent)")
         return found
 
     def law_bends(self):
-        """A0.41: {law: the ids of the bent assumptions that withdraw it}, for each law a bend
+        """A0.43: {law: the ids of the bent assumptions that withdraw it}, for each law a bend
         of this scene's universe no longer promises."""
         return {
             law: [assumption_id for assumption_id, _ in bent]
@@ -2405,7 +2405,7 @@ class Scene(
         if self._collisions in (None, "contact"):
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
-        reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.41)
+        reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.43)
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle

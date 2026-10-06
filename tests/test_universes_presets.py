@@ -69,7 +69,7 @@ def test_a_reaction_outside_0_to_2_is_refused_and_ours_keeps_the_stop_shot():
     scene = presets.load(presets.find_preset("STOP_SHOT"))
     with pytest.raises(ValueError, match="within 0 and 2") as refusal:
         scene.bend("A4.3", decimal("2.5", DIMENSIONLESS))
-    assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+    assert readings.assumptions_behind(refusal.value) == ["A0.43"]
     scene.bend("A4.3", decimal("1", DIMENSIONLESS))
     assert scene.bends() == {}
     assert scene.run()
