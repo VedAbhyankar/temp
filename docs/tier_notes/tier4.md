@@ -340,7 +340,7 @@ The last row's wider ranges come from Euler's declared error on the positions un
 - E. Noether, "Invariante Variationsprobleme", *Nachr. Ges. Wiss. Göttingen, Math.-Phys. Kl.* (1918), 235–257: each symmetry of the laws keeps a quantity, the sameness of space keeping momentum.
 - R. Descartes, *Principia Philosophiae* (1644), Part II, articles 46–52: the seven rules of collision.
 - C. Huygens, *De motu corporum ex percussione* (written 1656, published 1703): the elastic collision from symmetry and the relativity of a moving boat. J. Wallis, C. Wren and C. Huygens, papers on the laws of collision, *Phil. Trans. R. Soc.* 3 (1668), 864–868, and 4 (1669), 925–928.
-- I. Newton, *Philosophiae Naturalis Principia Mathematica* (1687), the Scholium after the Laws of Motion, translated by A. Motte (1729): the pendulum collisions and the restitution of wool and glass (the NEWTON_COLLISIONS dataset).
+- I. Newton, *Philosophiae Naturalis Principia Mathematica* (1687), the Scholium after the Laws of Motion, translated by A. Motte (1729): the pendulum collisions and the restitution of wool and glass (the COLLISIONS dataset).
 - E. F. Nichols and G. F. Hull, "The pressure due to radiation", *Phys. Rev.* 17 (1903), 26–50: light's momentum measured.
 - W. G. Harter, "Velocity amplification in collision experiments involving superballs", *Am. J. Phys.* 39 (1971), 656–663; F. Herrmann and P. Schmälzle, "Simple explanation of a well-known collision experiment", *Am. J. Phys.* 49 (1981), 761–764.
 - R. E. Raspe, *Baron Munchausen's Narrative of his Marvellous Travels and Campaigns in Russia* (1785).

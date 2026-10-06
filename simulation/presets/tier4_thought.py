@@ -225,7 +225,7 @@ def kept_in_newtons_collisions(scene):
 
     Exactly, the third law's two changes cancel; its range is the rounding alone."""
     bodies = scene.objects()
-    measurement = find("NEWTON_COLLISIONS")["momentum imbalance, pendulums"]
+    measurement = find("COLLISIONS")["momentum imbalance, pendulums"]
     rows = []
     for a, b in zip(bodies[0::2], bodies[1::2]):
         case = a.name.rsplit(" ", 1)[-1]

@@ -136,3 +136,24 @@ def test_the_merry_go_round_preset_reads_the_hand_worked_place_and_velocity_at_2
     assert [c.value for c in row["fictitious"]["centrifugal"]] == pytest.approx(
         [-0.416147, -0.909297], abs=1e-6
     )
+
+
+def test_foucaults_plane_turns_at_the_earths_spin_times_sin_latitude_beside_blumenau():
+    import math
+
+    from simulation import presets
+    from simulation.presets.tier6 import plane_turning
+
+    preset = presets.find_preset("FOUCAULT_PENDULUM_AT_BLUMENAU")
+    scene = presets.load(preset)
+    assert scene.run()
+    rate = plane_turning(scene)  # anticlockwise in the south, -Ω sin λ
+    hourly = 180.0 / math.pi * 3600.0
+    assert rate.value * hourly == pytest.approx(6.810, abs=1e-3)
+    assert rate.radius * hourly < 0.1
+    assert [row["verdict"] for row in readings.evidence(scene, preset)] == ["agrees"] * 4
+    _, bob = scene.frame_view()
+    assert bob["holds"] and abs(bob["a"][0].value) > 0.2  # the string's pull counted
+    scene.set_fictitious_forces(False)  # the Coriolis force, across the swing, left out
+    _, bob = scene.frame_view()
+    assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(-1.13318e-5, 1e-5)

@@ -48,4 +48,4 @@ for case, height, before_a, before_b, e in (
 scene.stop_at_time(decimal("0.6", SECOND))
 ```
 
-**Sources.** I. Newton, *Philosophiae Naturalis Principia Mathematica* (1687), the Scholium after the Laws of Motion, translated by A. Motte (1729) (the pendulums, the three cases, the balls of wool, 5 to 9); R. Descartes, *Principia Philosophiae* (1644), Part II, articles 46–52 (the seven rules of collision); J. Wallis, C. Wren and C. Huygens, papers on the laws of motion in collisions, *Phil. Trans. R. Soc.* 3 (1668), 864–868, and 4 (1669), 925–928; NEWTON_COLLISIONS dataset.
+**Sources.** I. Newton, *Philosophiae Naturalis Principia Mathematica* (1687), the Scholium after the Laws of Motion, translated by A. Motte (1729) (the pendulums, the three cases, the balls of wool, 5 to 9); R. Descartes, *Principia Philosophiae* (1644), Part II, articles 46–52 (the seven rules of collision); J. Wallis, C. Wren and C. Huygens, papers on the laws of motion in collisions, *Phil. Trans. R. Soc.* 3 (1668), 864–868, and 4 (1669), 925–928; COLLISIONS dataset.

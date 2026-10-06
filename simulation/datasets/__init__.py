@@ -3,12 +3,15 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
-from simulation.datasets.collisions import NEWTON_COLLISIONS
+from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.friction import FRICTION
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.equivalence import EQUIVALENCE
+from simulation.datasets.falling import FALLING
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.optics import OPTICS
@@ -22,7 +25,8 @@ from simulation.datasets.sound import SOUND
 DATASETS = (
     GRAVITATION,
     EQUIVALENCE,
-    NEWTON_COLLISIONS,
+    FALLING,
+    COLLISIONS,
     PENDULUMS,
     CHAOS,
     DESCENTS,
@@ -32,9 +36,11 @@ DATASETS = (
     OSCILLATORS,
     INDUCTION,
     OPTICS,
+    FRICTION,
     THERMAL,
     ISING,
     ENGINES,
+    CARBON_DIOXIDE,
 )
 
 

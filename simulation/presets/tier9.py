@@ -166,6 +166,64 @@ def steel_rod_pushed(scene):
     scene.stop_at_time(decimal("0.0006", SECOND))
 
 
+def springy_newtons_cradle(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.000005", SECOND))
+    scene.set_integrator("velocity verlet")
+    reach = decimal("0.02", METRE)
+    for row, count, law, height in (
+        ("Pair", 2, "hooke", "0.1"),
+        ("Hooke", 3, "hooke", "0"),
+        ("Hertz", 3, "hertz", "-0.1"),
+    ):
+        ids = []
+        for j in range(count):
+            gap = decimal("-0.0002", METRE) if j == 0 else 0.0 * METRE
+            speed = decimal("1", METRE_PER_SECOND) if j == 0 else 0.0 * METRE_PER_SECOND
+            ball = scene.add_body(
+                f"{row} {j + 1}",
+                x=Vector2(reach * float(j) + gap, decimal(height, METRE)),
+                v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+                mass=decimal("0.1", KILOGRAM),
+            )
+            ids.append(ball.id)
+        for j in range(count - 1):
+            scene.add_contact_spring(
+                f"{row} contact {j + 1}",
+                ids[j],
+                reach,
+                second_id=ids[j + 1],
+                law=law,
+                stiffness=decimal("1000000", STIFFNESS),
+                modulus=decimal("1000000000", NEWTON / (METRE * METRE)),
+                radius=decimal("0.005", METRE),
+            )
+    scene.stop_at_time(decimal("0.003", SECOND))
+
+
+def soft_floor(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    ball = scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, decimal("0.5", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_contact_spring(
+        "Floor",
+        ball.id,
+        decimal("1", METRE),
+        anchor=Vector2(0.0 * METRE, decimal("-1", METRE)),
+        stiffness=decimal("1000", STIFFNESS),
+    )
+    scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_at_time(decimal("0.8", SECOND))
+
+
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -225,6 +283,27 @@ TIER9_PRESETS = [
         steel_rod_pushed,
         focus="Bar 20",
         view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "SPRINGY_NEWTONS_CRADLE",
+        "A Newton's cradle on springs",
+        "Balls that touch pass a push through contact springs: two exchange exactly, but three "
+        "part at (-0.130, 0.150, 0.980) v under Hooke's law and (-0.071, 0.076, 0.995) v under "
+        "Hertz's.",
+        springy_newtons_cradle,
+        focus="Hooke 3",
+        view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "SOFT_FLOOR",
+        "A ball on a soft floor",
+        "A 1 kg ball dropped 0.5 m onto a floor of 1000 N/m stays in contact 0.1056 s, 6.3% "
+        "longer than half a swing on the floor alone; an instant bounce is its limit.",
+        soft_floor,
+        focus="Ball",
+        view="vertical",
         tier=9,
     ),
 ]
