@@ -46,11 +46,15 @@ class ForcesEditor(QWidget):
         self.axes = 2
         self.forces = table(["force", "components", "length"])
         self.forces.setToolTip(
-            "Each named force, its weight m g in the scene's field, and the net force. Click a "
-            "named force to edit it below."
+            "Each named force, its weight m g in the scene's field, and the net force, each "
+            "value's range on hovering it. Click a named force to edit it below."
         )
         self.force_name = field("name: push, wind...")
         self.force_partner = QComboBox()
+        self.force_partner.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.force_partner.setMinimumContentsLength(16)  # a long name gives way to the panel
         self.force_partner.setToolTip(
             "On this body alone, or as a pair (A2.15): the force on this body and, equal and "
             "opposite, on the other"
@@ -120,13 +124,18 @@ class ForcesEditor(QWidget):
         self.forces.setRowCount(len(found))
         quiet = self.palette().placeholderText().color()
         for row, (kind, name, figure) in enumerate(found):
+            ranged = []  # each value with its range, in the cell's tooltip
             if kind == "undefined":
                 texts = [name, f"undefined here: {figure}", "-"]
             elif figure is None:
                 texts = [name, "none (no field)", "-"]
             else:
-                texts = [name, figure_text(figure, 8), figure_text(figure["magnitude"], 8)]
+                parts = (figure, figure["magnitude"])
+                texts = [name] + [figure_text(part, 8, ranges=False) for part in parts]
+                ranged = [name] + [figure_text(part, 8) for part in parts]
             set_row(self.forces, row, texts)
+            for column, text in enumerate(ranged):
+                self.forces.item(row, column).setToolTip(text)
             for column in range(len(texts)):
                 item = self.forces.item(row, column)
                 font = item.font()
@@ -164,7 +173,8 @@ class ForcesEditor(QWidget):
         self._rows = []
 
     def rows(self):
-        """The forces table, as text: [force, components with their ranges, length]."""
+        """The forces table, as text: [force, components, length]; each value's range is in
+        its cell's tooltip."""
         return rows(self.forces)
 
     def _picked(self, row, _column):

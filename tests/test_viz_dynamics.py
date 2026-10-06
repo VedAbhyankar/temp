@@ -140,9 +140,10 @@ def skaters():
 def test_a_body_with_a_mass_added_in_the_bodies_panel_is_the_scenes_own_body(window):
     window.new_scene(2)
     panel = window.bodies_panel
-    assert not panel.new_body.isHidden() and panel.new_position[2].isHidden()
+    assert panel.new_body.isHidden()  # the form is put away until the Add menu asks for it
     panel.add_typed.trigger()  # Add, a body with a mass typed in full: the form opens
-    assert panel.new_body.expanded
+    assert not panel.new_body.isHidden() and panel.new_body.expanded
+    assert panel.new_position[2].isHidden()
     panel.new_name.setText("Cart")
     panel.new_mass.setText("20")
     texts = ["0", "5", "0", "1.5", "0", "0"]  # x, y, z, v_x, v_y, v_z: z unused in a plane
@@ -192,7 +193,8 @@ def test_a_body_with_a_mass_has_its_mass_in_place_of_acceleration_fields(window)
     assert inspector.schedule_editor.adding.isHidden()
     assert inspector.mass.text() == "20"
     body = body_named(window, "Cart")
-    assert inspector.caused.text().startswith(figure_text(body["a"], 6))
+    assert inspector.caused.text().startswith(figure_text(body["a"], 6, ranges=False))
+    assert figure_text(body["a"], 12) in inspector.caused.toolTip()  # its range, on hover
     assert values(body["a"]) == [10.0, 0.0]
     assert window.apply_component(cart, "acceleration", 0, "3") is False
     assert "accelerated by forces" in window.last_error
@@ -221,12 +223,13 @@ def test_a_named_force_set_and_ended_in_the_inspector_is_the_scenes_force(window
     assert name == "push"
     assert readings.figure(force) == readings.figure(inputs.entered_vector("force", ["200", "0"]))
     body = body_named(window, "Cart")
-    net = body["net_force"]
+    net, magnitude = body["net_force"], body["net_force"]["magnitude"]
     assert inspector.rows() == [
-        ["push", figure_text(body["forces"]["push"], 8), "200 N"],
+        ["push", figure_text(body["forces"]["push"], 8, ranges=False), "200 N"],
         ["weight m g", "none (no field)", "-"],
-        ["net force", figure_text(net, 8), figure_text(net["magnitude"], 8)],
+        ["net force", figure_text(net, 8, ranges=False), figure_text(magnitude, 8, ranges=False)],
     ]
+    assert inspector.forces.item(2, 1).toolTip() == figure_text(net, 8)  # the range, on hover
 
     inspector.force_length.setText("100")  # the same force, edited as a length and an angle
     inspector.force_angles[0].setText("90")
@@ -457,6 +460,7 @@ def test_the_cart_and_car_built_in_the_sandbox_run_as_the_scene_built_in_code(wi
     window.new_scene(2)
     window.set_step_size("0.01")
     panel, inspector = window.bodies_panel, window.inspector.forces_editor
+    panel.add_typed.trigger()  # the form stays open for the second body
     for name, mass, y in (("Cart", "20", "0"), ("Car", "1000", "5")):
         panel.new_name.setText(name)
         panel.new_mass.setText(mass)

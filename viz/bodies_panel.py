@@ -4,7 +4,9 @@ Add makes a body whose acceleration is given (Tiers 0 and 1); its menu also make
 mass of 1 kg (Tier 2, two or three axes only, A2.17) and opens the form for one typed in full:
 its name, mass, position, velocity and shape, a point or a rigid body that turns (Tier 6, a
 plane only, A6.9). A second form adds a static body, a floor or a wall that never moves (Tier
-7, a plane only, A7.12). The list gives each body with a mass its mass beside its name.
+7, a plane only, A7.12). A form shows only once its menu item asks for it, and Close puts it
+away, so the panel holds the list and the body selected. The list gives each body with a mass
+its mass beside its name.
 """
 
 from PySide6.QtCore import QSize, Qt
@@ -38,6 +40,15 @@ STATIC_SHAPES = (("box", "a box"), ("disc", "a disc"))  # a static body's shapes
 ROW = 24  # pixels: a row of the list
 
 
+def _buttons(*buttons):
+    """A row of buttons at the right."""
+    row = QHBoxLayout()
+    row.addStretch(1)
+    for button in buttons:
+        row.addWidget(button)
+    return row
+
+
 class BodiesPanel(QWidget):
     """The list of bodies, the Add and Remove buttons, and the form for a body with a mass."""
 
@@ -69,6 +80,7 @@ class BodiesPanel(QWidget):
         top.addStretch(1)
         top.addWidget(self.add_button)
         top.addWidget(self.remove_button)
+        self._asked = {"body": False, "static": False}  # the forms the Add menu has opened
         self._build_form()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 8, 10, 4)
@@ -84,6 +96,8 @@ class BodiesPanel(QWidget):
         self.add_massive_button.clicked.connect(self._add_massive)
         self.add_static.triggered.connect(self._open_static_form)
         self.add_static_button.clicked.connect(self._add_static)
+        self.close_body_button.clicked.connect(lambda: self._close_form("body"))
+        self.close_static_button.clicked.connect(lambda: self._close_form("static"))
         self.remove_button.clicked.connect(self._remove)
         self.list.itemClicked.connect(self._picked)
         self.list.currentItemChanged.connect(lambda item, _: self._picked(item))
@@ -129,8 +143,10 @@ class BodiesPanel(QWidget):
         form.addRow("Position", position_row)
         form.addRow("Velocity", velocity_row)
         form.addRow("Shape", shape_row)
+        self.close_body_button = QPushButton("Close")
+        self.close_body_button.setToolTip("Put the form away")
         self.new_body.add(form)
-        self.new_body.add(self.add_massive_button)
+        self.new_body.add(_buttons(self.close_body_button, self.add_massive_button))
         self._build_static_form()
 
     def _build_static_form(self):
@@ -166,18 +182,19 @@ class BodiesPanel(QWidget):
         form.addRow("Position", position_row)
         form.addRow("Shape", shape_row)
         form.addRow("Angle", with_unit(self.static_angle, "angle"))
+        self.close_static_button = QPushButton("Close")
+        self.close_static_button.setToolTip("Put the form away")
         self.new_static.add(form)
-        self.new_static.add(self.add_static_button)
+        self.new_static.add(_buttons(self.close_static_button, self.add_static_button))
 
     def _show_axes(self, axes):
         """A body with a mass is added only in two or three axes (A2.17)."""
         if axes == self.axes:
             return
         self.axes = axes
-        self.new_body.setVisible(axes > 1 and self.builds)
+        self._show_forms()
         for action in (self.add_massive, self.add_typed):
             action.setEnabled(axes > 1)
-        self.new_static.setVisible(axes == 2 and self.builds)  # a static body lies in a plane
         self.add_static.setEnabled(axes == 2)
         for widget in self._third_axis:
             widget.setVisible(axes == 3)
@@ -185,13 +202,27 @@ class BodiesPanel(QWidget):
         if axes != 2:
             self.new_shape.setCurrentIndex(0)
 
+    def _show_forms(self):
+        """Each form the Add menu opened, where the scene's axes allow its body."""
+        axes = self.axes or 1
+        self.new_body.setVisible(self._asked["body"] and axes > 1 and self.builds)
+        self.new_static.setVisible(self._asked["static"] and axes == 2 and self.builds)
+
     def _open_form(self):
+        self._asked["body"] = True
+        self._show_forms()
         self.new_body.set_expanded(True)
         self.new_name.setFocus()
 
     def _open_static_form(self):
+        self._asked["static"] = True
+        self._show_forms()
         self.new_static.set_expanded(True)
         self.static_name.setFocus()
+
+    def _close_form(self, which):
+        self._asked[which] = False
+        self._show_forms()
 
     def refresh(self, bodies, selected, axes=1):
         self._show_axes(axes)

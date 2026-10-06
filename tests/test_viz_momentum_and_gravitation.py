@@ -79,7 +79,9 @@ def test_the_inspector_types_a_radius_and_reads_out_the_momentum(window):
     window.inspector.radius.editingFinished.emit()
     assert window.scene.radius(cart.id).value == 0.5
     body = readings.snapshot(window.scene)["objects"][0]
-    assert window.inspector.momentum.text().startswith(figure_text(body["momentum"], 6))
+    momentum = window.inspector.momentum
+    assert momentum.text().startswith(figure_text(body["momentum"], 6, ranges=False))
+    assert figure_text(body["momentum"], 12) in momentum.toolTip()  # its range, on hover
     assert body["momentum"]["components"][0]["value"] == 60.0  # 20 kg x 3 m/s
     window.readings_panel.set_ranges(True)
     assert window.readings_panel.rows()[0][-1] == figure_text(body["momentum"], 9)

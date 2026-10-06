@@ -63,11 +63,13 @@ def _arrow(painter, start, unit, length, colour):
 def draw(painter, to_screen, contacts, ink):
     """Each contact's points as dots, its normal as a grey line from body a toward body b,
     and the impulse on each moving body as a red arrow, its length by the impulse's size
-    beside the largest shown. contacts: [(row, age)] as `recent` gives them."""
+    beside the largest shown. Only the largest arrow is labelled, as the arrows' scale; the
+    Contacts page lists every impulse. contacts: [(row, age)] as `recent` gives them."""
     largest = max(
         (point["impulse"]["value"] for row, _ in contacts for point in row["points"]),
         default=0.0,
     )
+    labelled = False
     for row, age in contacts:
         for point in row["points"]:
             at = tuple(c["value"] for c in point["position"]["components"])
@@ -83,8 +85,11 @@ def draw(painter, to_screen, contacts, ink):
                 for push in point["push"]:
                     vector = tuple(c["value"] for c in push["vector"]["components"])
                     toward = _direction(at, to_screen, start, vector)
-                    if toward is not None:
-                        end = _arrow(painter, start, toward, length, _faded(PUSH_COLOUR, age))
+                    if toward is None:
+                        continue
+                    end = _arrow(painter, start, toward, length, _faded(PUSH_COLOUR, age))
+                    if j == largest and not labelled:
+                        labelled = True
                         painter.setPen(_faded(ink, age))
                         painter.drawText(end + QPointF(4.0, -4.0), f"j = {j:.4g} N s")
             painter.setPen(Qt.PenStyle.NoPen)

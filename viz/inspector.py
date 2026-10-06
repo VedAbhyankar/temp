@@ -144,6 +144,8 @@ class InspectorPanel(QWidget):
         )
         self.momentum = QLabel()
         self.momentum.setToolTip("Its momentum, p = m v (A4.1), read out")
+        for label in (self.caused, self.momentum):
+            label.setWordWrap(True)  # a vector with its ranges is long: it wraps in the panel
         self.form = QFormLayout()
         self.form.setContentsMargins(0, 0, 0, 0)
         self.form.setVerticalSpacing(5)
@@ -331,8 +333,13 @@ class InspectorPanel(QWidget):
             "refuses a new mass"
         )
         self.mass_section.set_summary(figure_text(body["mass"], 6))
-        self.caused.setText(f"{figure_text(body['a'], 6)}  (F/m)")
-        self.momentum.setText(f"{figure_text(body['momentum'], 6)}  (m v)")
+        self.caused.setText(f"{figure_text(body['a'], 6, ranges=False)}  (F/m)")
+        self.caused.setToolTip(
+            f"a = {figure_text(body['a'], 12)}: the acceleration its forces give, F/m, read out "
+            "(A2.11)"
+        )
+        self.momentum.setText(f"{figure_text(body['momentum'], 6, ranges=False)}  (m v)")
+        self.momentum.setToolTip(f"p = m v = {figure_text(body['momentum'], 12)} (A4.1)")
         if not self.radius.hasFocus():
             shown = "" if "radius" not in body else number(body["radius"]["value"], 10)
             self._shown[self.radius] = shown

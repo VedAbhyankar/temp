@@ -100,7 +100,9 @@ def test_a_pair_is_given_its_own_restitution_and_takes_the_scenes_again(window):
 def test_the_bodies_panel_adds_a_static_body_and_the_title_names_tier_7(window):
     window.new_scene(2)
     panel = window.bodies_panel
-    assert panel.add_static.isEnabled() and not panel.new_static.isHidden()
+    assert panel.add_static.isEnabled() and panel.new_static.isHidden()
+    panel.add_static.trigger()  # Add, a static body: its form opens
+    assert not panel.new_static.isHidden() and panel.new_static.expanded
     panel.static_name.setText("Floor")
     panel.static_position[0].setText("0")
     panel.static_position[1].setText("-0.5")
