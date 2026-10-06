@@ -133,6 +133,18 @@ def components_range_text(figure, names, digits=6):
     )
 
 
+def turning_text(left_out, whose="this body"):
+    """A5.27's bound in words: what the planet's turning would add to a body's acceleration,
+    which the scene leaves out; "" for a body the planet does not pull."""
+    if left_out is None:
+        return ""
+    bound = figure_text(left_out, 3, ranges=False)
+    return (
+        f"Left out (A5.27): the planet's turning, at most {bound} of centrifugal and Coriolis "
+        f"pull on {whose}, outside every range shown."
+    )
+
+
 def body_label(body):
     """A body's name as the sandbox shows it: with its mass, for a body that
     has one (Tier 2), "Cart · 20 kg"."""

@@ -24,7 +24,13 @@ from PySide6.QtWidgets import (
 )
 
 from viz.body_editors import DIRECTION_HINTS, ForcesEditor, ScheduleEditor, TurningEditor
-from viz.formatting import component_figure, component_names, figure_text, number
+from viz.formatting import (
+    component_figure,
+    component_names,
+    figure_text,
+    number,
+    turning_text,
+)
 from viz.icons import dot
 from viz.widgets import (
     VERDICT_COLOURS,
@@ -66,6 +72,8 @@ class InspectorPanel(QWidget):
         self.forces_editor = ForcesEditor(sandbox)
         self.forces_section = Section("Forces")
         self.forces_section.add(self.forces_editor)
+        self.turning_note = caption()  # A5.27: the planet's turning, left out
+        self.forces_section.add(self.turning_note)
         self.turning_editor = TurningEditor(sandbox)
         self.turning_section = Section("Turning, a rigid body")
         self.turning_section.add(self.turning_editor)
@@ -285,6 +293,9 @@ class InspectorPanel(QWidget):
         if self.massive:
             self._show_mass(body)
             self.forces_editor.refresh(body, bodies)
+            left_out = turning_text(body.get("turning_left_out"), body["name"])
+            self.turning_note.setText(left_out)
+            self.turning_note.setVisible(bool(left_out))
             shaped = body.get("turning") is not None  # a rigid body meets by its outline
             self._mass_form.setRowVisible(self._radius_row, axes > 1 and not shaped)
         if body.get("turning") is not None:

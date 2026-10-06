@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from viz.formatting import figure_text
+from viz.formatting import figure_text, turning_text
 from viz.icons import dot
 from viz.restitution_controls import RestitutionControls
 from viz.widgets import (
@@ -228,6 +228,8 @@ class EnvironmentPanel(QWidget):
         self.planet.add(self.planet_choice)
         self.planet_note = caption(PLANET_NOTES[False])
         self.planet.add(self.planet_note)
+        self.turning_note = caption()  # A5.27: the most the planet's turning would add
+        self.planet.add(self.turning_note)
         self.uniform = Section("Uniform field", expanded=False)
         row, self._third_g, self.uniform_components = components_row("g", "acceleration")
         for line, text in zip(self.uniform_components, ("0", "-9.8", "0")):
@@ -379,6 +381,11 @@ class EnvironmentPanel(QWidget):
         else:
             self.planet.set_summary("none")
         self.planet_note.setText(PLANET_NOTES[bool(planet)])
+        pulled = [b for b in snapshot["objects"] if b.get("turning_left_out") is not None]
+        most = max(pulled, key=lambda b: b["turning_left_out"]["value"], default=None)
+        self.turning_note.setText("" if most is None else turning_text(
+            most["turning_left_out"], most["name"]))  # fmt: skip
+        self.turning_note.setVisible(most is not None)
         uniform = fields.get("uniform field")
         if uniform:
             for line, part in zip(self.uniform_components, uniform["g"]["components"]):

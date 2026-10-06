@@ -524,3 +524,16 @@ def test_the_frame_tab_reads_the_scene_from_a_body_and_counts_its_forces(window)
     assert window.scene.fictitious_forces is False
     assert "fail for Elevator, Apple" in panel.heading.text()
     assert {row[-1] for row in panel.rows()} == {"no"}
+
+
+def test_a_body_on_the_earth_names_the_planets_turning_the_scene_leaves_out(window):
+    """A5.27: the inspector and the Planet section show the bound on what the planet's
+    turning would add, read from the snapshot's turning_left_out."""
+    window.load_preset("MASSES_FALL_TOGETHER")
+    body = next(b for b in readings.snapshot(window.scene)["objects"] if b["id"] == window.selected)
+    assert body["turning_left_out"] is not None
+    for note in (window.inspector.turning_note, window.environment_panel.turning_note):
+        assert not note.isHidden() and "A5.27" in note.text() and "m/s" in note.text()
+    window.new_scene(2)
+    window.refresh()
+    assert window.environment_panel.turning_note.isHidden()
