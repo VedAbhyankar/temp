@@ -18,6 +18,7 @@ from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
+from simulation.presets.tier10 import TIER10_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
@@ -46,6 +47,7 @@ ALL = (
     + TIER11A_PRESETS
     + TIER9_PRESETS
     + TIER11D_PRESETS
+    + TIER10_PRESETS
     + TIER12_ENGINE_PRESETS
     + TIER12_COUNTING_PRESETS
     + TIER12_FLUID_PRESETS

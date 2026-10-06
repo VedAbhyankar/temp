@@ -75,6 +75,45 @@ def report(scene, label):
     for line in system_readings.report_lines(scene):
         print(line)
     frame_report(snapshot["frame"])
+    lagrangian_report(scene)
+
+
+def lagrangian_report(scene):
+    """Each system in generalized coordinates, its twins, clouds and Noether table, as the
+    Systems panel shows them (readings.lagrangian_systems, twins, clouds, symmetries)."""
+    for row in readings.lagrangian_systems(scene):
+        flag = " (what if: L = T + U)" if row["what_if"] else ""
+        print(f"  system {row['name']} ({row['kind']}, {row['method']}){flag}:")
+        for c in row["coordinates"]:
+            print(
+                f"    {c['name']} = {c['q']:.9g} ± {c['q_estimate'] or 0.0:.2g} (Richardson), "
+                f"rate {c['q_dot']:.9g}, p {c['p']:.9g}"
+            )
+        print(
+            f"    H = {row['hamiltonian']:.12g} J, start {row['hamiltonian_start']:.12g} J, "
+            f"drift {row['hamiltonian_drift']:.4g} J; symplectic check {row['symplectic']}"
+        )
+        places = "; ".join("(" + ", ".join(f"{x:.6g}" for x in p) + ")" for p in row["places"])
+        print(f"    places {places} m")
+        if row["eccentricity"]:
+            e = row["eccentricity"]
+            print(f"    eccentricity vector: size {e['size']:.9g}, at {e['angle']:.6f} degrees")
+    for row in readings.twins(scene):
+        print(
+            f"  twin {row['twin']} of {row['of']} ({row['coordinate']} + {row['offset']:g}): "
+            f"separation {row['separation']:.6g}"
+        )
+    for row in readings.clouds(scene):
+        print(
+            f"  cloud {row['cloud']} of {row['of']}: area {row['area']:.9g} ± "
+            f"{row['estimate']:.2g} (start {row['start_area']:.9g} ± {row['start_estimate']:.2g})"
+        )
+    for row in readings.symmetries(scene):
+        print(
+            f"  Noether {row['system']}, {row['symmetry']}: {row['verdict']}; quantity "
+            f"{row['start']:.12g} -> {row['now']:.12g} (Richardson's estimate "
+            f"{row['estimate']:.2g}), kept {row['kept']}"
+        )
 
 
 def frame_report(frame):

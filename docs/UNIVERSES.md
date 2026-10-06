@@ -84,6 +84,7 @@ notes log it in their re-openings.
 | Id | Tier | Parameter | Ours | Allowed | What breaks |
 |---|---|---|---|---|---|
 | A1.3 | 1 | the metric | Euclidean | Euclidean, manhattan or chebyshev | a length depends on its direction; turning a scene changes it, and angular momentum or energy is lost (A5.13) |
+| A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
 | A4.3 | 4 | the reaction λ at a collision | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision, and the energy a collision gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE)) |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |

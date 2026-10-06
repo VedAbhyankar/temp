@@ -46,6 +46,7 @@ from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
 from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
 from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
 from engine.tier11d_optics.assumptions import ASSUMPTIONS as TIER11D_ENGINE
@@ -62,6 +63,7 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
 from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
 from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
     charge_rows,
@@ -410,6 +412,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 10, TIER10_ENGINE),
             ("engine", 11, TIER11A_ENGINE),
             ("engine", 9, TIER9_ENGINE),
             ("engine", 11, TIER11B_ENGINE),
@@ -425,6 +428,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 10, TIER10_SIMULATION),
             ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
             ("simulation", 11, TIER11D_SIMULATION),
@@ -1510,6 +1514,36 @@ def rigidity(scene):
     return rows
 
 
+# --- systems in generalized coordinates (Tier 10) -----------------------------------------
+
+
+def lagrangian_systems(scene):
+    """The Systems panel: each system's coordinates, velocities and momenta with Richardson's
+    estimate (A10.10), H against its start, and the last symplectic check (A10.7)."""
+    return scene.lagrangian_component().rows()
+
+
+def symmetries(scene):
+    """The Noether table: each symmetry of each system's L, promised, evidence or broken
+    (A10.6), its quantity at the start and now, and whether a promise was broken (A10.18)."""
+    return scene.lagrangian_component().symmetries()
+
+
+def twins(scene):
+    """The twins' graph: each twin's separation from its original, now and step by step
+    (A10.20)."""
+    return scene.lagrangian_component().twin_rows()
+
+
+def clouds(scene):
+    """Each phase cloud's area with its estimate, beside its start (A10.19)."""
+    return scene.lagrangian_component().cloud_rows()
+
+
+def phase(scene, name, coordinate=0):
+    """The phase view of one system: its path in (q, p), H on a grid for the contours, and
+    its clouds."""
+    return scene.lagrangian_component().phase(name, coordinate)
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
