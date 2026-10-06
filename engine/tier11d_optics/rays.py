@@ -134,12 +134,26 @@ class Round:
 class Surface:
     """A shape between two media: `front` the index on the side its normal points to, `back`
     on the other; an index is a number, a Quantity, or a function of the vacuum wavelength.
-    kind: "refract" (Snell and Fresnel), "mirror" (all reflected) or "absorb" (the ray ends)."""
+    kind: "refract" (Snell and Fresnel), "mirror" (all reflected) or "absorb" (the ray ends).
+    negative: whether an index below zero is allowed here, the what-if of A11.71."""
 
-    def __init__(self, shape, front=1.0, back=1.0, kind="refract", name=""):
+    def __init__(self, shape, front=1.0, back=1.0, kind="refract", name="", negative=False):
         if kind not in KINDS:  # A11.59
             raise ValueError(f"a surface is one of {KINDS}, not {kind!r}")
         self.shape, self.front, self.back, self.kind, self.name = shape, front, back, kind, name
+        self.negative = negative
+
+
+def checked_index(n, surface):
+    """An index met at a surface: positive, or negative where the surface allows it (A11.71)."""
+    if n.lower <= 0.0 <= n.upper:  # A11.71: an index of zero within its range is undecided
+        raise IndeterminateError(f"the index {n} at {surface.name} may be zero (A11.71)")
+    if n.upper < 0.0 and not surface.negative:  # A11.71: natural matter's index is positive
+        raise ValueError(
+            f"a negative index {n} at {surface.name}: matter's index is positive; a negative "
+            "index (epsilon and mu both negative) is the what-if of A11.71"
+        )
+    return n
 
 
 def index_at(medium, wavelength):
@@ -232,7 +246,8 @@ def _step(path, surfaces, leaving, split, least, waiting):
         facing, n1, n2 = -normal, surface.back, surface.front
     else:  # A11.59: a ray along the surface at the hit
         raise IndeterminateError(f"a ray grazes {surface.name or 'a surface'} (A11.59)")
-    n1, n2 = index_at(n1, path.wavelength), index_at(n2, path.wavelength)
+    n1 = checked_index(index_at(n1, path.wavelength), surface)
+    n2 = checked_index(index_at(n2, path.wavelength), surface)
     if not agrees(n1, path.indices[-1]):  # A11.59: the scene's media must match where rays meet
         raise ValueError(
             f"a ray in a medium of index {path.indices[-1]} meets {surface.name or 'a surface'} "
