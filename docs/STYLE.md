@@ -70,11 +70,24 @@ where a computation has many steps. Units are written with every number.
 
 ## The tier notes (`docs/tier_notes/tierN.md`)
 
-A tier's notes are its lesson. They open with the scene the previous tier could not handle, posed so the reader wants
-the answer; then the necessary background, no more; then the body in numbered sections whose titles say what each
-does (the mathematics, the physics, the simulation); then the tier's limit, the trigger to leave; then a table that
-maps each concept to its formal role and to its code and layer. Every preset the notes discuss is linked
-(`[Name](preset:KEY)`). Sources follow the spec's Literature Map: course, instructor, lecture number.
+A tier's notes are its lesson, and a lesson is a story with a question in it. It opens on the scene the previous
+tier could not handle, posed so the reader wants the answer. Then, for every law the tier adds:
+
+- **Why it must be so.** The thought experiment or the symmetry that forces the law: Galileo's ship for inertia,
+  two equal pucks for the third law, Noether's link between a symmetry and the quantity it keeps. A law is earned
+  before it is used.
+- **What breaks without it.** A "what if" the sandbox can run: switch the law off, or bend it, and watch the
+  world go wrong in a way the reader can see and measure (a pair of bodies that pushes itself along, orbits that
+  never close, a universe where heavy things fall faster).
+- **The numbers.** The law worked on the scene's own numbers, beside what the sandbox prints.
+
+Wacky scenarios are welcome and wanted: they make a law vivid by showing the world without it. Each one is a preset
+with an explainer, and its numbers are read from runs.
+
+The reference material closes the notes, after the story: the assumptions table, the measured results, what was
+left out, departures from the spec, the trigger to leave, the concept-to-code table, and the literature (course,
+instructor, lecture number, per the spec's Literature Map). Every preset the notes discuss is linked
+(`[Name](preset:KEY)`).
 
 ## The walkthroughs (`docs/walkthrough/tierN.md`)
 
@@ -94,6 +107,25 @@ shows at that moment, each one checked by running the preset.
 
 Labels name the thing in the terms above: "Velocity", "Mass", "Add a body with a mass". A status message says what
 happened and, for a refusal, why, in one sentence. A tooltip says what a control does.
+
+## Code
+
+Code is read far more often than it is written, and a docstring is part of the code. The derivation belongs in the
+tier notes and the guide pages; the code says what it does and points there.
+
+- **Names carry the meaning.** `closing_speed`, `effective_mass`. A formula's own symbol (`u`, `K`) is fine inside
+  a short function whose docstring writes the formula out.
+- **A module docstring** is one summary line, then at most a short paragraph on what the module holds and where its
+  derivation is written: `Derivation: docs/tier_notes/tier7.md, "The impulse at a point".`
+- **A function's docstring** is one line saying what it returns or does. Add only what the reader cannot see in
+  the signature: the formula, set on its own indented line; a parameter whose meaning is not obvious, as
+  `name: meaning`; the assumptions it enforces, in parentheses at the end. Eight lines at most.
+- **One idea per sentence.** No chains of clauses joined by colons and semicolons. A list beats a paragraph when
+  there are three or more parts.
+- **A comment says why**, in one line. The assumption id stays on the line of the check that enforces it, so a
+  refusal can name it (A0.39).
+- **Short functions, short modules.** A function that needs a paragraph to explain is split. A module past about
+  600 lines is split by what its parts do.
 
 ## Commit messages
 
