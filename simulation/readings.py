@@ -18,15 +18,25 @@ import csv
 import io
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
-from engine.tier0_kinematics_scalar.quantity import SECOND, require
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    require,
+)
+from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
+from engine.tier3_energy import energy as energies
+from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
+from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -96,6 +106,7 @@ def snapshot(scene):
                 "forces": {name: figure(f) for name, f in scene.forces(obj.id).items()},
                 "weight": None if weight is None else figure(weight),
                 "net_force": figure(scene.net_force(obj.id)),
+                "energy": energy(scene, obj.id),
             }
         objects.append(
             body
@@ -278,9 +289,11 @@ def assumptions_held():
             ("engine", 0, TIER0_ENGINE),
             ("engine", 1, TIER1_ENGINE),
             ("engine", 2, TIER2_ENGINE),
+            ("engine", 3, TIER3_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
+            ("simulation", 3, TIER3_SIMULATION),
         )
         for assumption in registry
     ]
@@ -338,3 +351,116 @@ def calculator_samples(scene, object_id, count=200):
         x, v = scene.calculator_state(object_id, moment)
         samples.append((moment.value, _values(x), _values(v)))
     return samples
+
+
+# --- energy and work (Tier 3) ---------------------------------------------------------
+
+
+def _energies(mass, field, x, v):
+    """Kinetic, potential (None without a field) and mechanical energy, by the
+    engine's Tier 3 functions; potential energy is zero at the origin (S3.1)."""
+    kinetic = energies.kinetic(mass, v)
+    if field is None:
+        return kinetic, None, kinetic
+    origin = Vector(*(0.0 * METRE for _ in range(x.axes)))
+    potential = energies.potential(mass, field, x, origin)
+    return kinetic, potential, kinetic + potential
+
+
+def energy(scene, object_id):
+    """A body's energies now, worked out from its state after the step, never
+    used by the scene (S3.2): {"kinetic", "potential", "mechanical"} as
+    figures, potential None where the scene has no field; None for a body
+    without a mass. Potential energy is zero at the scene's origin (S3.1)."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        return None
+    reading = scene.reading(object_id)
+    kinetic, potential, mechanical = _energies(obj.mass, scene.gravity, reading.x, reading.v)
+    return {
+        "kinetic": figure(kinetic),
+        "potential": None if potential is None else figure(potential),
+        "mechanical": figure(mechanical),
+    }
+
+
+def _recorded(trace, role, dimension, i):
+    return Vector(
+        *(
+            Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
+            for axis in range(trace.axes)
+        )
+    )
+
+
+def energy_history(scene, object_id):
+    """A body's energies at every recorded step, for a graph (S3.2): one row per
+    sample, {"time", "kinetic", "potential", "mechanical"}, read from the
+    scene's own record after the run."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        raise ValueError(f"{obj.name} has no mass, and so no energy")
+    trace = scene.trace(object_id)
+    rows = []
+    for i, time in enumerate(trace.time):
+        x = _recorded(trace, "x", METRE, i)
+        v = _recorded(trace, "v", METRE_PER_SECOND, i)
+        kinetic, potential, mechanical = _energies(obj.mass, scene.gravity, x, v)
+        rows.append(
+            {
+                "time": time,
+                "kinetic": figure(kinetic),
+                "potential": None if potential is None else figure(potential),
+                "mechanical": figure(mechanical),
+            }
+        )
+    return rows
+
+
+def work_done(scene, object_id):
+    """The work each force has done on a body, and its kinetic energy's change,
+    since the start or since its velocity was last set by hand (S3.4): the
+    work-energy theorem, checked. Each named force and the weight do F . d over
+    every stretch in which they are constant, d the body's simulated
+    displacement over the steps that stretch drove; a jump by hand, at one
+    moment, is no displacement (S3.3)."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        raise ValueError(f"{obj.name} has no mass: no force does work on it")
+    trace, phases = scene.trace(object_id), obj.phases
+    first = max((k for k, phase in enumerate(phases) if phase.cause == "v"), default=0)
+    samples = [i for i, k in enumerate(trace.phase) if k >= first]
+    by_force, by_weight = {}, None
+    start = samples[0]
+    while start <= samples[-1]:
+        k, end = trace.phase[start], start
+        while end + 1 <= samples[-1] and trace.phase[end + 1] == k:
+            end += 1
+        # the stretch drove the steps from its first sample to the next stretch's
+        # first, unless that one is a jump by hand at the same moment
+        stop = end + 1 if end + 1 <= samples[-1] and trace.time[end + 1] > trace.time[end] else end
+        displacement = _recorded(trace, "x", METRE, stop) - _recorded(trace, "x", METRE, start)
+        phase = phases[k]
+        for name, force in phase.forces.items():
+            done = energies.work(force, displacement)
+            by_force[name] = done if name not in by_force else by_force[name] + done
+        if phase.weight is not None:
+            done = energies.work(phase.weight, displacement)
+            by_weight = done if by_weight is None else by_weight + done
+        start = end + 1
+    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]))
+    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]))
+    change = after - before
+    total = None
+    for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
+        total = done if total is None else total + done
+    if total is None:
+        total = 0.0 * change.dimension
+    return {
+        "since": figure(Quantity(trace.time[samples[0]], SECOND, trace.time_radius[samples[0]])),
+        "by_force": {name: figure(done) for name, done in by_force.items()},
+        "by_weight": None if by_weight is None else figure(by_weight),
+        "total": figure(total),
+        "kinetic_change": figure(change),
+        "agrees": quantities_agree(total, change),
+    }

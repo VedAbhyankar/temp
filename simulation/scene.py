@@ -92,12 +92,16 @@ class Phase:
     """A stretch of the calculator's motion for one body: from moment t0 it is
     at x0, moving at v0, with constant acceleration a, in closed form: Tier 0's
     calculator on a line, Tier 1's (the same arithmetic, axis by axis) for
-    vectors."""
+    vectors. `cause` says what began it: "start", an edit by hand of "x", "v"
+    or "a", or None for a change of force or a scheduled change. For a body
+    with a mass it keeps the forces in force through it, its named forces and
+    its weight, so the work each does can be counted (S3.3)."""
 
-    __slots__ = ("t0", "x0", "v0", "a")
+    __slots__ = ("t0", "x0", "v0", "a", "cause", "forces", "weight")
 
-    def __init__(self, t0, x0, v0, a):
+    def __init__(self, t0, x0, v0, a, cause="start", forces=None, weight=None):
         self.t0, self.x0, self.v0, self.a = t0, x0, v0, a
+        self.cause, self.forces, self.weight = cause, forces, weight
 
     def _calculator(self):
         return vector_calculator if isinstance(self.x0, Vector) else closed_form
@@ -446,7 +450,7 @@ class Scene:
         if color is None:
             color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
             self._next_color += 1
-        phases = [Phase(self._time, particle.x, particle.v, particle.a)]
+        phases = [Phase(self._time, particle.x, particle.v, particle.a)]  # given, no forces
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
@@ -468,7 +472,7 @@ class Scene:
             color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
             self._next_color += 1
         obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
-        obj.phases = [Phase(self._time, particle.x, particle.v, self._acceleration(obj))]
+        obj.phases = [self._phase(obj, particle.x, particle.v, "start")]
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
         self._record(obj)
@@ -637,12 +641,20 @@ class Scene:
         last, particle = obj.phases[-1], obj.particle
         x0 = particle.x if edited == "x" else last.position(self._time)
         v0 = particle.v if edited == "v" else last.velocity(self._time)
-        obj.phases.append(Phase(self._time, x0, v0, self._acceleration(obj)))
+        obj.phases.append(self._phase(obj, x0, v0, edited))
+
+    def _phase(self, obj, x0, v0, cause):
+        """A new stretch from now, with the acceleration in force and, for a body
+        with a mass, the forces giving it (S3.3)."""
+        if obj.mass is None:
+            return Phase(self._time, x0, v0, obj.particle.a, cause)
+        weight = None if self._gravity is None else dynamics.weight(obj.mass, self._gravity)
+        return Phase(self._time, x0, v0, self._acceleration(obj), cause, dict(obj.forces), weight)
 
     def _restart(self, obj):
         """At the start: the calculator's motion, and the body's one sample,
         begin again from its particle as it now is."""
-        obj.phases = [Phase(self._time, obj.particle.x, obj.particle.v, self._acceleration(obj))]
+        obj.phases = [self._phase(obj, obj.particle.x, obj.particle.v, "start")]
         self._traces[obj.id].drop_last()
         self._record(obj)
 
@@ -892,7 +904,7 @@ class Scene:
             else:  # S2.2: a fresh particle, and the forces it started with
                 obj.particle = MassiveParticle(x=x, v=v, mass=obj.mass)
                 obj.forces = dict(obj.start_forces)
-            obj.phases = [Phase(self._time, x, v, self._acceleration(obj))]
+            obj.phases = [self._phase(obj, x, v, "start")]
             self._traces[obj.id] = Trace(self._axes)
             self._record(obj)
         self._apply_due_changes()
