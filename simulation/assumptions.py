@@ -702,7 +702,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "scene's metric: 9.82022 m/s^2 at the Earth's ground, falling as the body rises and "
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
-        "measured, the Earth's to two parts in a billion (IERS 2010), not as G times M; the "
+        "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
         "sphere is a model, exact by choice.",
         [
             "engine.tier5_gravitation.fields.PlanetField",

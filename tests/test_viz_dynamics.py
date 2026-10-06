@@ -310,7 +310,7 @@ def test_the_field_chosen_in_the_toolbar_is_the_scenes_field(window):
     window.new_scene(2)
     choice = window.field_choice
     assert window.field_action.isVisible() and choice.currentData() == "none"
-    choice.activated.emit(choice.findData("earth"))  # the Earth's real pull, not a uniform g
+    choice.activated.emit(choice.findData("earth"))  # the Earth's real pull, G M / r^2
     assert window.scene.planet == "earth" and window.scene.gravity is None
     assert choice.currentData() == "earth"
 
