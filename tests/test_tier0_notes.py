@@ -50,4 +50,5 @@ def test_the_notes_state_every_assumption_by_its_id():
 
 def test_the_notes_name_every_preset():
     text = NOTES.read_text(encoding="utf-8")
-    assert [preset.name for preset in presets.ALL if preset.name not in text] == []
+    tier0 = [preset for preset in presets.ALL if preset.tier == 0]
+    assert [preset.name for preset in tier0 if preset.name not in text] == []

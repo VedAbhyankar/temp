@@ -151,6 +151,7 @@ def test_the_window_opens_with_a_lesson_for_each_tier_note_its_presets_beneath(w
 @pytest.mark.parametrize("key", LINKED)
 def test_clicking_a_preset_link_loads_that_very_scene_beside_the_lesson(window, key):
     preset = presets.find_preset(key)
+    window.open_lesson(preset.tier)  # the lesson whose notes link it
     lesson = window.lesson_text.toPlainText()
     before = window.scene
 

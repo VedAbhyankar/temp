@@ -14,6 +14,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector2, Vector3
+from simulation.presets.preset import Preset
 
 
 def launch_45(scene):
@@ -193,3 +194,126 @@ def sideways_burn(scene):
     )
     scene.watch_velocity(probe.id, decimal("5", METRE_PER_SECOND), axis=1)
     scene.stop_at_time(decimal("12", SECOND))
+
+
+TIER1_PRESETS = [
+    Preset(
+        "LAUNCH_45",
+        "Ball launched at 45 degrees",
+        "20 m/s at 45 degrees: 10.204 m up at 1.443 s, and down 40.816 m away at 2.886 s.",
+        launch_45,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        compare=(decimal("0.01", SECOND), decimal("0.001", SECOND)),
+        tier=1,
+    ),
+    Preset(
+        "SAME_UPWARD_SPEED",
+        "One upward speed, two speeds along",
+        "Both thrown up at 14.7 m/s, one along at 5 m/s and one at 25 m/s: both land at 3 s, "
+        "15 m and 75 m out.",
+        same_upward_speed,
+        focus="Fast ball",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "COMPLEMENTARY_ANGLES",
+        "Angles that land together",
+        "At 20 m/s, 15 and 75 degrees land 20.408 m out, 30 and 60 degrees 35.348 m, and 45 "
+        "degrees farthest, 40.816 m.",
+        complementary_angles,
+        focus="45 degrees",
+        view="plane",
+        tier=1,
+    ),
+    Preset(
+        "ROLLED_OFF_A_TABLE",
+        "Rolled off a table, and dropped",
+        "From 1.225 m, one ball rolled off at 3 m/s and one let go beside it: both land at "
+        "0.5 s.",
+        rolled_off_a_table,
+        focus="Rolled ball",
+        view="plane",
+        strobe=decimal("0.1", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "SEMI_PARABOLA",
+        "Galileo's semi-parabola",
+        "Level at 10 m/s from 44.1 m: 10, 20, 30 m along as it falls 4.9, 19.6, 44.1 m; down "
+        "at 3 s.",
+        semi_parabola,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "MONKEY_AND_HUNTER",
+        "The monkey and the hunter",
+        "A dart aimed straight at a monkey that lets go at the shot: they meet at 1 s, 5.1 m "
+        "up.",
+        monkey_and_hunter,
+        focus="Dart",
+        view="plane",
+        strobe=decimal("0.1", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "CLIFF_LAUNCH",
+        "Thrown from a cliff",
+        "15 m/s at 30 degrees from 30 m up: 32.870 m high at 0.765 s, down 43.587 m out at "
+        "3.355 s.",
+        cliff_launch,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "KICK_TO_THE_SIDE",
+        "A kick turned to the side",
+        "Two kicks at 20 m/s and 45 degrees up, one turned 30 degrees round: both land "
+        "40.816 m away at 2.886 s.",
+        kick_to_the_side,
+        focus="Kick turned 30 degrees",
+        view="solid",
+        strobe=decimal("0.25", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "RIVER_CROSSING",
+        "Crossing a river",
+        "Across at 4 m/s in a 3 m/s current: 5 m/s over the ground, 100 m across in 25 s, "
+        "75 m downstream.",
+        river_crossing,
+        focus="Boat",
+        view="plane",
+        strobe=decimal("5", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "RAIN_AND_CAR",
+        "Rain seen from a moving car",
+        "Rain falling at 8 m/s comes at 10 m/s, slanting, to a car doing 6 m/s.",
+        rain_and_car,
+        focus="Raindrop",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=1,
+    ),
+    Preset(
+        "SIDEWAYS_BURN",
+        "A sideways burn",
+        "Gliding at 10 m/s, 2 m/s^2 sideways from 2 s to 7 s: 5 m/s sideways at 4.5 s, and "
+        "at (120, 75) m at 12 s.",
+        sideways_burn,
+        focus="Probe",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=1,
+    ),
+]

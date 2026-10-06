@@ -4,9 +4,13 @@ A physics engine built one tier at a time, each tier opened by a scenario the ti
 
 Every number in the engine carries its unit and a proven error range. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
 
-## Status: Tier 0, scalar kinematics (Galilean, 1D)
+## Status: Tier 1, vector kinematics (2D and 3D)
 
-Bodies on one straight line, each with a position, a velocity and an acceleration, moved together on one clock by forward Euler, which declares its own error. Each step is checked against the closed-form calculator, and each event is validated against the window the simulation proves around it. The derivations, the literature, every assumption, the measured figures and every departure from the spec are in `docs/tier_notes/tier0.md`.
+**Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Bodies on one straight line, each with a position, a velocity and an acceleration, are moved together on one clock by forward Euler, which declares its own error. Each step is checked against the closed-form calculator, and each event is validated against the window the simulation proves around it. See `docs/tier_notes/tier0.md`.
+
+**Tier 1, vector kinematics**, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. See `docs/tier_notes/tier1.md`.
+
+Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec.
 
 ## Layout
 
@@ -16,11 +20,18 @@ engine/tier0_kinematics_scalar/   mathematics and physics, the math module alone
     closed_form.py   the calculator: constant-acceleration motion in closed form
     particle.py      Particle1D, stepped by forward Euler, its error declared
     assumptions.py   the engine's assumptions, each with where it is enforced
+engine/tier1_vectors/             vectors, angles, Particle, its calculator, telemetry
+    vector.py        Vector of any number of axes, componentwise ranges, Euclidean length
+    angles.py        pi, degrees, sin and cos with proven ranges, polar and spherical
+    particle.py      Particle: forward Euler axis by axis, its telemetry
+    closed_form.py   the calculator on vectors; relative velocity and position
+    telemetry.py     the registry every tier adds its readings to
+    assumptions.py   A1-A3 and T1.1-T1.10
 simulation/       the scene, its readings and its presets; the standard library and the engine
-    scene.py         bodies on one clock; watches, events, proven windows, validation
-    readings.py      plain-data readings, CSV export, step-size comparison
+    scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
+    readings.py      plain-data readings, relative motion, CSV export, step-size comparison
     inputs.py        typed text as quantities
-    presets/         fourteen Tier 0 scenes, each with an explainer
+    presets/         fourteen Tier 0 scenes and eleven Tier 1 scenes, each with an explainer
     assumptions.py   the simulation's assumptions
 viz/              the sandbox and the lessons (PySide6); reads the simulation, never the engine
 tests/            a module per concern, scenario-named
@@ -44,7 +55,7 @@ python3 -m viz --preset ROCKET             # the sandbox with a preset loaded
 python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (works offscreen)
 ```
 
-The preset keys are BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP.
+The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR and SIDEWAYS_BURN.
 
 ### Lessons
 
@@ -87,6 +98,17 @@ python3 -m pytest tests/test_tier0_thrown_ball.py -rx      # the trigger to leav
 python3 -m pytest tests/test_tier0_ball_drop.py --log-cli-level=INFO   # the logged dt measurements
 ```
 
+## Verify Tier 1
+
+```
+python3 -m pytest tests/test_tier1_vectors.py              # mathematics: vectors, sin and cos with ranges
+python3 -m pytest tests/test_tier1_projectile.py           # physics: Particle, the calculator, the parabola
+python3 -m pytest tests/test_tier1_assumptions.py          # every Tier 1 engine assumption enforced
+python3 -m pytest tests/test_simulation_plane.py tests/test_tier1_presets.py   # scenes of 2 and 3 axes
+python3 -m pytest tests/test_tier1_notes.py                # the notes keep step with the code
+python3 -m pytest tests/test_tier1_pushed_cart.py -rx      # the trigger to leave: an expected failure
+```
+
 In code, the scenes the sandbox builds:
 
 ```python
@@ -100,4 +122,22 @@ ball = scene.add_object("Ball", x=decimal("20", METRE), v=0.0 * METRE_PER_SECOND
 scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 scene.run()
 print(readings.event_rows(scene)[0])   # noticed 2.021 s; window 2.020 to 2.022 s; calculator 2.0203 s; validated
+```
+
+and in two axes, a ball launched at 20 m/s and 45 degrees:
+
+```python
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from engine.tier1_vectors.angles import degrees, polar
+from engine.tier1_vectors.vector import Vector2
+from simulation import readings
+from simulation.scene import Scene
+
+scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+ball = scene.add_object("Ball", x=Vector2(0.0 * METRE, 0.0 * METRE),
+                        v=polar(decimal("20", METRE / SECOND), degrees(decimal("45", DIMENSIONLESS))),
+                        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)))
+scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))   # y = 0, the landing
+scene.run()
+print(readings.event_rows(scene)[0])   # noticed 2.888 s; window 2.886 to 2.889 s; calculator 2.886150 s
 ```

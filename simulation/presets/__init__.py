@@ -8,9 +8,10 @@ an explainer, explainers/<KEY>.md, whose code builds the very same scene.
 
 from simulation.presets.preset import Preset
 from simulation.presets.tier0 import TIER0_PRESETS
+from simulation.presets.tier1 import TIER1_PRESETS
 from simulation.scene import Scene
 
-ALL = list(TIER0_PRESETS)
+ALL = TIER0_PRESETS + TIER1_PRESETS
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]
 
@@ -24,7 +25,8 @@ def find_preset(key):
 
 
 def load(preset):
-    """A fresh scene, built by the preset."""
+    """A fresh scene, built by the preset: of one axis, until the preset sets
+    two or three."""
     scene = Scene()
     preset.build(scene)
     return scene

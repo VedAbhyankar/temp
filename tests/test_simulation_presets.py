@@ -38,6 +38,8 @@ from engine.tier0_kinematics_scalar.quantity import (
 from simulation import presets, readings
 from simulation.scene import Scene
 
+TIER0 = [preset for preset in presets.ALL if preset.tier == 0]
+
 # The calculator's moment for each event, as an exact decimal or a quoted figure.
 EXPECTED_EVENTS = {
     "BALL_DROP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
@@ -99,11 +101,11 @@ def run(preset):
 
 
 def test_the_presets_cover_every_kind_of_question_tier_0_answers():
-    keys = [preset.key for preset in presets.ALL]
+    keys = [preset.key for preset in TIER0]
     assert sorted(keys) == sorted(EXPECTED_EVENTS) and len(keys) == len(set(keys))
-    assert len({preset.name for preset in presets.ALL}) == len(keys)
+    assert len({preset.name for preset in TIER0}) == len(keys)
     kinds = set()
-    for preset in presets.ALL:
+    for preset in TIER0:
         scene = presets.load(preset)
         kinds |= {watch.kind for watch in scene.watches()}
         kinds |= {"scheduled change"} if scene.scheduled_changes() else set()
@@ -118,7 +120,7 @@ def test_the_presets_cover_every_kind_of_question_tier_0_answers():
     }  # fmt: skip
 
 
-@pytest.mark.parametrize("preset", presets.ALL, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", TIER0, ids=lambda preset: preset.key)
 def test_every_preset_runs_to_its_stop_and_every_event_is_validated_where_expected(preset):
     scene = run(preset)
     events = readings.event_rows(scene)
@@ -174,7 +176,7 @@ def test_halving_the_step_moves_the_landing_from_2_10s_to_2_05s():
     assert coarse["events"][0]["validated"] and fine["events"][0]["validated"]
 
 
-@pytest.mark.parametrize("preset", presets.ALL, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", TIER0, ids=lambda preset: preset.key)
 def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
     for node in ast.walk(tree):
@@ -187,7 +189,7 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
         assert not (isinstance(node, ast.Attribute) and node.attr == "particle")
 
 
-@pytest.mark.parametrize("preset", presets.ALL, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", TIER0, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
