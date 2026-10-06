@@ -36,13 +36,23 @@ NAMED_UNITS = {
     "kg m/s^2": "N",  # the newton (Tier 2)
     "kg m^2/s^2": "J",  # the joule, a newton metre (Tier 3)
     "kg m^2/s^3": "W",  # the watt, a joule per second (Tier 3)
+    "s A": "C",  # the coulomb, an ampere second (Tier 11a)
+    "kg m^2/s^3 A": "V",  # the volt, a joule per coulomb
+    "kg m/s^3 A": "V/m",  # the volt per metre, a newton per coulomb: E
+    "kg/s^2 A": "T",  # the tesla, a newton per coulomb per metre per second: B
+    "kg m/s^2 A": "T m",  # the tesla metre: the vector potential A
+    "kg m^2/s^2 A": "Wb",  # the weber, a tesla square metre
+    "kg m^2/s^2 A^2": "H",  # the henry, a weber per ampere
+    "s^4 A^2/kg m^2": "F",  # the farad, a coulomb per volt
+    "kg m^2/s^3 A^2": "Ω",  # the ohm, a volt per ampere
 }  # the units the sandbox writes by their names
 
 
 def unit_symbol(unit):
     """A unit as the sandbox writes it: the simulation's own text, except the
     units the simulation reads out as what they are, kg m/s^2 (A2.2), kg m^2/s^2
-    and kg m^2/s^3 (A3.7), which the sandbox writes by their names: N, J and W."""
+    and kg m^2/s^3 (A3.7), which the sandbox writes by their names: N, J and W; and
+    Tier 11a's electrical units: C, V, V/m, T, T m, Wb, H, F and Ω."""
     return NAMED_UNITS.get(unit, unit)
 
 
