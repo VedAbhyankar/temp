@@ -62,6 +62,9 @@ Each of these takes one law of the tier and shows a world shaped by it; their ex
 - **[A superball in a closed box](preset:SUPERBALL_IN_A_BOX).** Watch the red arrows: on the walls they are level and change v_x alone, on the floor and the ceiling upright and change v_y alone. After nine contacts the mechanical energy reads 2.09583 ± 0.2 J against 2.09101 J at the start.
 - **[Dominoes on ice skate](preset:DOMINOES_ON_ICE).** Each strike's row shows two points on the dominoes' facing sides, one above the centre and one below; their pushes turn nothing, and the struck domino skates off upright at 1 m/s. On a table, friction at the foot would tip it: Tier 8.
 - **[The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON).** The Events panel gives the tops at 1.665, 2.498 and 2.916 s, at the heights the Earth's ball reached at 0.6772, 1.016 and 1.186 s: the times are 2.459 times as long, the heights the same.
+- **[A ball off a wall](preset:BALL_OFF_A_WALL).** At 0.5197 s the Contacts tab shows both balls striking the wall. The elastic ball's velocity turns from (1.73205, 1) to (−1.73205, 1) m/s and the soft ball's to (−0.866025, 1) m/s: each keeps its 1 m/s along the wall, and the soft one leaves at 49.1° from the normal, its energy 0.175 J of 0.4 J.
+- **[A rod struck at its centre and off it](preset:ROD_STRUCK_OFF_CENTRE).** At 0.3001 s the centred puck stops and its rod slides at 1 m/s; the off-centre impulse reads 0.452086 N s, and its rod slides at 0.452086 m/s and turns at −2.43517 rad/s while its puck goes on at 0.547914 m/s. Both rows keep momentum, angular momentum and the 0.5 J of energy.
+- **[A corner sends a ball back](preset:CORNER_SENDS_IT_BACK).** The floor's row at 0.9001 s turns (2, −1) into (2, 1) m/s, the wall's at 0.9501 s turns that into (−2, 1) m/s. At 1.6 s the ball is at (−0.3996 ± 0.0004, 0.7998 ± 0.0002) m, on a path 9 cm beside the one it came in on.
 
 ## 6. A contact scene built by hand
 

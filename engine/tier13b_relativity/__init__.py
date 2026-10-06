@@ -4,6 +4,11 @@
 - spacetime.py: events and 4-vectors, measured by the Minkowski product.
 - lorentz.py: the boost between frames, γ, proper velocities, rapidities, the composition
   of velocities and the Doppler factor.
+- closed_form.py: the exact motion under a constant force, and steady motion.
+- dynamics.py: a body at any speed below c, and a flash of light.
+- collisions.py: sticking, bouncing and emitting with the 4-momentum kept.
+- limits.py: Newton's mechanics as the slow limit, its error in closed form.
+- assumptions.py: A13.1 to A13.18, those the engine enforces.
 
 Derivation: docs/tier_notes/tier13b.md.
 """

@@ -2,9 +2,11 @@
 
     python tools/screenshot.py sandbox KEY [STEPS] [OUT.png]   the window with a preset, after STEPS
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/guide/NAME.html)
+    python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
 
 Qt draws the sandbox offscreen (QT_QPA_PLATFORM=offscreen is set here). Headless Chrome
-draws a guide page in the light theme, 1300 px wide. The picture is cut into pieces
+draws a guide page or a page of the book in the light theme, 1300 px wide; the browser is
+CHROME if set, else Google Chrome's usual place on a Mac. The picture is cut into pieces
 1100 px tall (OUT-0.png, OUT-1.png, ...), small enough to read one by one. Pictures go to
 the folder SCRATCH names, or to /tmp.
 """
@@ -18,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 SCRATCH = Path(os.environ.get("SCRATCH", "/tmp"))
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
 def sandbox(key, steps=0, out=None):
@@ -41,15 +43,16 @@ def sandbox(key, steps=0, out=None):
     window.close()
 
 
-def guide(name, out=None):
-    """Save a picture of the guide page `name`, cut into pieces 1100 px tall."""
+def guide(name, out=None, folder="guide"):
+    """Save a picture of the page `name` in docs/<folder>/, cut into pieces 1100 px tall."""
     from PySide6.QtGui import QImage
 
-    out = Path(out) if out else SCRATCH / f"guide_{name}.png"
-    page = ROOT / "docs" / "guide" / f"{name}.html"
+    out = Path(out) if out else SCRATCH / f"{folder}_{name}.png"
+    page = ROOT / "docs" / folder / f"{name}.html"
     subprocess.run(
-        [CHROME, "--headless=new", "--disable-gpu", "--force-prefers-color-scheme=light",
-         "--window-size=1300,12000", f"--screenshot={out}", page.as_uri()],
+        [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--force-prefers-color-scheme=light",
+         f"--window-size=1300,{24000 if folder == 'book' else 12000}", "--virtual-time-budget=5000",
+         f"--screenshot={out}", page.as_uri()],
         check=True, capture_output=True,
     )  # fmt: skip
     image = QImage(str(out))
@@ -65,5 +68,7 @@ if __name__ == "__main__":
         sandbox(*rest)
     elif kind == "guide":
         guide(*rest)
+    elif kind == "book":
+        guide(*rest[:2], folder="book")
     else:
         print(__doc__)
