@@ -10,8 +10,9 @@ a register of measured data and a section on the solver's order of operations ar
 
 Tier 7 solves each contact afresh every step, with no memory and no friction. Three 1 kg boxes stacked on a floor
 sink 0.506 mm in 0.2 s and tilt, and their ranges grow until the step refuses at 0.232 s. A steel block on a 30°
-steel slope slides away at 4.91 m/s², where the handbook's coefficient of static friction, 0.74, holds it still. Tier 8 names the pattern Tier 7 used, a
-constraint on the bodies' velocities kept by an impulse along the constraint's gradient, and gives it three things:
+steel slope slides away at 4.91 m/s², where the handbook's coefficient of static friction, 0.74, holds it still.
+Tier 8 names the pattern Tier 7 used, a constraint on the bodies' velocities kept by an impulse along the
+constraint's gradient, and gives it three things:
 a memory (warm starting: each contact starts its solve from its impulse of the step before, matched to the same
 contact by the features that made it); friction under Coulomb's law, with a static and a kinetic coefficient; and two
 joints built on the same base, a distance joint and a revolute joint. A position correction moves bodies back onto
@@ -23,9 +24,10 @@ the small-angle formula becomes its limit with a proven error.
 
 ### What Tier 7 does, measured in this engine
 
-**The stack.** `tests/test_tier7_stacking.py::test_three_stacked_boxes_rest_for_a_second_within_a_hundredth_of_a_millimetre`
-exists on `wip/tier7-contacts` as a strict expected failure. Three 1 kg boxes, 0.4 m by 0.2 m, stand at heights
-0.1, 0.3 and 0.5 m on a static floor in the Earth's pull, with e = 0, stepped every 1 ms
+**The stack.** The test
+`tests/test_tier7_stacking.py::test_three_stacked_boxes_rest_for_a_second_within_a_hundredth_of_a_millimetre`
+exists on `wip/tier7-contacts` as a strict expected failure. Three 1 kg boxes, 0.4 m by 0.2 m, stand at heights 0.1,
+0.3 and 0.5 m on a static floor in the Earth's pull, with e = 0, stepped every 1 ms
 ([Three stacked boxes drift](preset:THREE_BOX_STACK)). Tier 7's notes record the run:
 
 | After 200 steps (0.2 s) | Box 1 | Box 2 | Box 3 |
@@ -68,7 +70,7 @@ traced to a source is left out).
 | D8.1 | Friction "about one third" of the load, the same for iron, copper, lead and wood, each greased; independent of the area of contact | G. Amontons, "De la résistance causée dans les machines", read to the Académie Royale des Sciences in December 1699, printed in *Histoire de l'Académie Royale des Sciences, année 1699, avec les Mémoires* (Paris, 1702) | none | the figure, the materials, the springs Amontons loaded and measured with, and the 1702 printing, from I. M. Hutchings, "A note on Guillaume Amontons and the laws of friction", *Proc. IMechE Part J: J. Engineering Tribology* (2021), doi 10.1177/13506501211039385. Hutchings also finds the laws stated six months earlier, in Amontons's paper on a heat engine, from measurements on glass polishing. The memoir's pages are unchecked | AMONTONS_BRICK; the lesson's story |
 | D8.2 | Friction a quarter of the weight | Leonardo da Vinci's notebooks, read by I. M. Hutchings, "Leonardo da Vinci's studies of friction", *Wear* (2016) | none | the paper exists and dates the sketches 1506–08 (Codex Atlanticus); the "quarter" is unverified | the lesson's story, if verified |
 | D8.3 | The angle at which a body on a plane begins to slide gives the ratio of friction to load as its tangent; friction in motion is less than friction at rest; an experiment proposed to measure friction in motion from a body's descent of a slope | L. Euler, "Sur le frottement des corps solides", *Mémoires de l'Académie des Sciences de Berlin* 4 (1748, printed 1750), Eneström E143 | (a theory: no figure) | from the Euler Archive's record and search summaries | EULERS_INCLINE; the lesson |
-| D8.4 | Friction nearly proportional to the load, over woods, iron and copper, dry and with water, olive oil, tallow, axle grease and soot; static friction of wood rising with the time of repose, over periods from half a second to almost four days | C. A. Coulomb, *Théorie des machines simples, en ayant égard au frottement de leurs parties et à la roideur des cordages*, the Académie's double prize of 1781, from experiments at the arsenal of Rochefort; printed in *Mémoires de mathématique et de physique présentés à l'Académie royale des sciences par divers savans* 10 (1785) | to read | the title, the prize, Rochefort, the materials and lubricants, the repose times, from search summaries of Dowson's and Popova and Popov's histories. The brief's title, "Essai sur la théorie des machines simples", matches no printing found: the printed title is the one given here | the lesson; COULOMBS_REPOSE as a "what the model leaves out" |
+| D8.4 | Friction nearly proportional to the load, over woods, iron and copper, dry and with water, olive oil, tallow, axle grease and soot; static friction of wood rising with the time of repose, over periods from half a second to almost four days | C. A. Coulomb, *Théorie des machines simples, en ayant égard au frottement de leurs parties et à la roideur des cordages*, the Académie's double prize of 1781, from experiments at the arsenal of Rochefort; printed in *Mémoires de mathématique et de physique présentés à l'Académie royale des sciences par divers savans* 10 (1785) | to read | the title, the prize, Rochefort, the materials and lubricants, the repose times, from search summaries of Dowson's and Popova and Popov's histories. The brief's title, "Essai sur la théorie des machines simples", matches no printing found: the printed title is the one given here | the lesson, and what the model leaves out |
 | D8.5 | Static coefficients after long repose: pine on pine 0.56, oak on pine 0.66, elm on elm 0.46, oak on oak 0.43 | attributed to Coulomb (1785) by a secondary summary | none seen | **unverified**: not traced to a page of the memoir | none until traced |
 | D8.6 | A body drawn along a plane by a falling weight: the friction of hard bodies in motion is a uniformly retarding force | S. Vince, "On the motion of bodies affected by friction", *Phil. Trans. R. Soc.* 75, 165–189 (1785), read 25 November 1784, doi 10.1098/rstl.1785.0010 | to read | the paper, its date and its question; the conclusion's wording is unverified | the lesson: kinetic friction independent of speed |
 | D8.7 | Oak on oak, dry: fibres parallel μ_s 0.62, μ_k 0.48; fibres crossed μ_s 0.54, μ_k 0.32 | A. Morin, "Nouvelles expériences sur le frottement, faites à Metz en 1831, 1832 et 1833", *Mémoires présentés par divers savants à l'Académie des Sciences* (1833 and 1835) | none seen | Morin's memoirs and their years verified; the four figures appear in engineering tables, their attribution to Morin **unverified** | OAK_ON_OAK, once traced |
@@ -201,10 +203,10 @@ in rock as the logarithm of the time in contact (J. Geophys. Res. 77, 3690 (1972
 
 **The friction cone, and the angle of slip.** In a flat scene the contact forces Coulomb's law allows at rest,
 λ_n n + λ_t t with |λ_t| ≤ μ_s λ_n, fill a wedge of half-angle φ = atan μ_s about the normal. A block on a slope at θ
-feels its weight at an angle θ from the slope's normal. The floor can balance the weight exactly when the weight
-points into the wedge reversed: θ ≤ φ. The angle of slip is the cone's half-angle, Euler's tan α = μ (D8.3). In three
-dimensions the wedge becomes a round cone, which engines approximate by a four-sided pyramid; in a flat scene the
-tangent has one direction and the wedge is exact, two clamps on one number.
+feels its weight at an angle θ from the slope's normal. The floor can hold the block when its push, equal and
+opposite to the weight, lies in the wedge: when θ ≤ φ. The angle of slip is the cone's half-angle, Euler's
+tan α = μ (D8.3). In three dimensions the wedge becomes a round cone, which engines approximate by a four-sided
+pyramid; in a flat scene the tangent has one direction and the wedge is exact, two clamps on one number.
 
 **Why friction opposes the sliding (maximal dissipation).** Of all the forces in the cone at a sliding point, kinetic
 friction is the one whose power is most negative: −μ_k λ_n v_t/|v_t| (J. J. Moreau, "Unilateral contact and dry
@@ -245,7 +247,7 @@ block (M. Paterson and U. Zwick, "Overhang", Amer. Math. Monthly 116, 19 (2009))
 which the ranges leave undecided; at 99% of those offsets four 0.4 m blocks overhang 0.4125 m and stand, the top block
 with 2 mm to spare. No friction is needed: every force in the stack is vertical.
 
-**Warm starting is numerics; persistence is physics's continuity.** A box at rest on a floor needs the same impulse
+**Warm starting is numerics.** A box at rest on a floor needs the same impulse
 every step. Starting each step's solve from the last step's answer is the solver's memory; it changes no law. The
 spec calls warm starting "a numerical-stability concept" and the thing that fixes Tier 7's stacking failure (Tier 8,
 Physics scope), and the lesson keeps that distinction.
@@ -267,7 +269,7 @@ Each update solves Δλ = (target − J w)/K.
 | Contact, friction | the slip along t, t = (n_y, −n_x) as box2d-lite's `Cross(normal, 1.0f)` | (−t, −(r_a × t), t, r_b × t) | the same with t |
 | Distance joint | \|p_b − p_a\| − ℓ | (−u, −(r_a × u), u, r_b × u), u = (1/\|d\|) d, d = p_b − p_a | the same with u |
 | Revolute joint | p_b − p_a, two rows | the 2 × 2 block below | |
-| Rope (decision Q7) | \|p_b − p_a\| − ℓ ≤ 0, or for a string wound on a disc of axle radius r, the free length minus ℓ₀ − r(θ − θ₀) | as the distance joint; wound: (0, −1, −r) for a vertical string | 1/m + r²/I |
+| Rope (question 7) | \|p_b − p_a\| − ℓ ≤ 0; for a string wound on an axle of radius r, the free length less ℓ₀ + r (θ − θ₀) | as the distance joint; wound: (0, −1, −r) for a vertical string | 1/m + r²/I |
 
 Three details the code must honour:
 
@@ -349,7 +351,7 @@ L = 1 m in the Earth's pull at the ground, T₀ = 2π√(L/g) = 2.0050222 s:
 **Why the AGM is forced at Tier 8.** The spec's scenario asks the small-angle period. At 5° the tenth crossing comes at
 10 T = 20.0598 s, and 10 T₀ = 20.0502 s misses it by 9.5 ms, about ten of the watch's 1 ms windows. A calculator holding
 T₀ alone fails the validation; T₀ widened by its proven upper bound holds it. That failing test opens the AGM's
-commit (commit 11), and the AGM is the calculator's mathematics for the pendulum: energy (Tier 3) and an integral.
+commit (commit 15), and the AGM is the calculator's mathematics for the pendulum: energy (Tier 3) and an integral.
 
 **A pendulum from shapes that exist.** A dumbbell (Tier 6) pinned by a revolute joint at one of its lumps is a simple
 pendulum: the pinned lump sits on the axis, the other swings at L, I about the pin is (m/2) L², and the weight's arm
@@ -375,8 +377,8 @@ orders give equal states in a uniform field on the stack and on the revolute pen
 | A body's free motion through a step | unchanged: forward Euler checked against the calculator; the World's integrators under gravitation (A5.6) | as at Tiers 0 to 7 |
 | Bodies held by joints | symplectic Euler with the solve (above) | the calculator's closed form where one exists (the pendulum's period by the AGM, a block on a fixed slope, a rolling disc); the scene's laws otherwise. For a pendulum's small swings symplectic Euler's period is short by 1 − ω/ω_h, ω_h = (2/dt) asin(ω dt/2): 4.09 × 10⁻⁷ of the period at dt = 1 ms, L = 1 m, a proven closed form for the linear motion; for wide swings an estimate from a run at half the step (A5.6) |
 | One fresh contact point, frictionless | Tier 7's proof | proven (A7.9, A7.10) |
-| One fresh contact point with friction | the solve's map is linear on each of three pieces (stick, slide forward, slide back); Tier 7's argument holds on each | proven where the ranges decide the piece; estimated otherwise. The proof is written in the notes before the code (commit 8) |
-| A contact that persists | matched by features to the step before, so it began before the step: no lag to declare. Tier 7 declared every step's contact a fresh impact found a step late (A7.10), and that lag swelled the stack's range to ±9.8 mm | the residual and the ranges carried through the solve's derivative (A8.8); whether the stack's range stays under 0.01 mm for 1000 steps is measured at commit 6 (risk 2) |
+| One fresh contact point with friction | the solve's map is linear on each of three pieces (stick, slide forward, slide back); Tier 7's argument holds on each | proven where the ranges decide the piece; estimated otherwise. The proof is written in the notes before the code (commit 12) |
+| A contact that persists | matched by features to the step before, so it began before the step: no lag to declare. Tier 7 declared every step's contact a fresh impact found a step late (A7.10), and that lag swelled the stack's range to ±9.8 mm | the residual and the ranges carried through the solve's derivative (A8.8); whether the stack's range stays under 0.01 mm for 1000 steps is measured at commit 7 (risk 2) |
 | Several points and joints | projected Gauss–Seidel with warm starting, ten passes or the scene's count | estimated: the solve's derivative replayed along its run, with the residuals added (A7.9 carried, A8.8); proven for a frictionless island by the Mathias–Pang bound, if the owner chooses it (question 5) |
 | Stick or slip | decided on the range of the point's sliding speed at the start of the step | proven where decided; a point the ranges leave open is solved both ways and the wider result declared; the transition step's error proven at most (μ_s − μ_k) P_n (A8.2) |
 | The split of friction between a box's two points | the solver's choice | the sums are fixed by the bodies' momentum; the split is labelled "one solution of many" (A8.12) |
@@ -398,16 +400,16 @@ architecture test reserves for later tiers (Tier 9's `spring`, `oscillat…`, `d
 
 | Module | Holds | Forced by (the failing test that opens it) |
 |---|---|---|
-| `constraint.py` | `Constraint`, the base: `bodies`, `rows`, `prepare(dt)`, `warm_start()`, `solve_velocity()`, `violation()`, `accumulated`, `residual()`, `power()`. `solve(constraints, bodies, dt, iterations, warm_starting, correction)`, returning a `Solution` in the form of Tier 7's `Resolution` (velocities with declared ranges, the widening, the record of each island). `islands(bodies, constraints)`, Tier 7's grouping with joints joining bodies too | the stack with memory off and μ = 0 reproduces Tier 7's impulses (commit 3) |
-| `contact.py` | `ContactConstraint(Constraint)`, built from a Tier 7 `Manifold`, the pair's restitution and its friction; `FeatureKey`; `persist(previous, current)`, carrying each point's accumulated normal and friction impulses to the point with the same features | the stack (commit 5) |
-| `friction.py` | `Friction(static, kinetic)`; `checked_friction` (both surely at least 0, μ_k ≤ μ_s); `sliding_state(speed)`, "sticks", "slides" or "undecided" on the range of a point's sliding speed | the slope (commit 8) |
-| `correction.py` | `project(constraints, passes)`, moving places along M⁻¹ Jᵀ and returning the distance each body moved; `bias(violation, fraction, dt)` for Baumgarte's "what if" | the stack's residual sinking, if warm starting leaves any (commit 6) |
-| `joints.py` | `DistanceJoint(Constraint)`, `RevoluteJoint(Constraint)` with its 2 × 2 block by Cramer's rule with ranges, each with `force()` (its impulse over the step) and `power()`; `RopeJoint(Constraint)`, pulling only, optionally wound on a disc (question 7) | a disc held at 1 m from a pivot (commit 9); the revolute pendulum (commit 10); the yo-yo (commit 13) |
-| `elliptic.py` | `arithmetic_geometric_mean(a, b)`, its proven bracket; `complete_elliptic_k(k)` | the tenth crossing at 5° (commit 11) |
+| `constraint.py` | `Constraint`, the base: `bodies`, `rows`, `prepare(dt)`, `warm_start()`, `solve_velocity()`, `violation()`, `accumulated`, `residual()`, `power()`. `solve(constraints, bodies, dt, iterations, warm_starting, correction)`, returning a `Solution` in the form of Tier 7's `Resolution` (velocities with declared ranges, the widening, the record of each island). `islands(bodies, constraints)`, Tier 7's grouping with joints joining bodies too | the stack with memory off and μ = 0 reproduces Tier 7's impulses (commit 4) |
+| `contact.py` | `ContactConstraint(Constraint)`, built from a Tier 7 `Manifold`, the pair's restitution and its friction; `FeatureKey`; `persist(previous, current)`, carrying each point's accumulated normal and friction impulses to the point with the same features | the stack (commit 7) |
+| `friction.py` | `Friction(static, kinetic)`; `checked_friction` (both surely at least 0, μ_k ≤ μ_s); `sliding_state(speed)`, "sticks", "slides" or "undecided" on the range of a point's sliding speed | the slope (commit 12) |
+| `correction.py` | `project(constraints, passes)`, moving places along M⁻¹ Jᵀ and returning the distance each body moved; `bias(violation, fraction, dt)` for Baumgarte's "what if" | the stack's residual sinking, if warm starting leaves any (commit 9) |
+| `joints.py` | `DistanceJoint(Constraint)`, `RevoluteJoint(Constraint)` with its 2 × 2 block by Cramer's rule with ranges, each with `force()` (its impulse over the step) and `power()`; `RopeJoint(Constraint)`, pulling only, optionally wound on a disc (question 7) | a disc held at 1 m from a pivot (commit 13); the revolute pendulum (commit 14); the yo-yo (commit 17) |
+| `elliptic.py` | `arithmetic_geometric_mean(a, b)`, its proven bracket; `complete_elliptic_k(k)` | the tenth crossing at 5° (commit 15) |
 | `pendulum.py` | `simple_period(length, g, amplitude)`, `physical_period(inertia_about_pin, mass, arm, g, amplitude)`, `small_angle_error(amplitude)` (the bounds k²/4 and k²/(4(1 − k²))) | the same |
-| `driven.py` | `DrivenBody`, a Tier 7 static body that moves on a given path, its inverse mass and inertia zero, its velocity the path's derivative; paths `Steady(velocity)` and `Turning(angular_velocity)` | the tablecloth and the merry-go-round (commit 12) |
-| `bound.py` (question 5) | `complementarity_bound(rows, impulses)`: the Mathias–Pang bound with a proven lower bound on σ_min | a frictionless stack's ranges proven (commit 7, if chosen) |
-| `assumptions.py` | A8.1 to A8.14 | commit 14 |
+| `driven.py` | `DrivenBody`, a class of its own beside Tier 7's static body (A7.8 keeps a static body still): it moves on a given path, its inverse mass and inertia zero, its velocity the path's derivative, which enters each row it touches as a known term of the closing speed; paths `Steady(velocity)` and `Turning(angular_velocity)` | the tablecloth and the merry-go-round (commit 16) |
+| `bound.py` (question 5) | `complementarity_bound(rows, impulses)`: the Mathias–Pang bound with a proven lower bound on σ_min | a frictionless stack's ranges proven (commit 10, if chosen) |
+| `assumptions.py` | A8.1 to A8.14 | commit 18 |
 
 **Excluded, though tempting:**
 
@@ -448,8 +450,8 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
 
 - **Tier 7's contact** is the limit of Tier 8's solver with friction zero, warm starting off, no correction and ten
   passes. A test runs the three-box stack both ways for 200 steps and finds every impulse and every velocity equal,
-  bit for bit, since the operations are the same in the same order. THREE_BOX_STACK keeps Tier 7's solver and its
-  numbers; STACK_WITHOUT_MEMORY runs Tier 8's in that limit.
+  bit for bit: a requirement on the code, which must make the same operations in the same order. THREE_BOX_STACK
+  keeps Tier 7's solver and its numbers; STACK_WITHOUT_MEMORY runs Tier 8's in that limit.
 - **A frictionless surface** is the limit μ → 0. Each point's friction impulse is at most μ_s P_n, so a scene with
   coefficients μ departs from its frictionless twin by at most that per point per step: a proven bound. A speed skate
   on ice (D8.9) on a 30° slope loses 0.0046 × 9.82022 × cos 30° = 0.0391 m/s² of its 4.91011 m/s².
@@ -501,9 +503,9 @@ so; the rest work at any moment.
 |---|---|---|
 | `set_surface(object_id, surface)` | Inspector, Surface: a list of the surfaces in the scene's table | A8.16 |
 | `set_friction(surface_a, surface_b, static, kinetic)`, `friction_of(surface_a, surface_b)`, `friction_table()`; `static` and `kinetic` each a quantity (chosen) or a `Measurement` from `simulation.datasets.friction` (measured, its range ±3σ, A0.40) | Surfaces panel: the pair table, each cell editable, each row marked "measured" with its source on hover, or "chosen"; a "Measured…" menu listing the dataset's pairs | A8.3, A8.16 |
-| `add_distance_joint(name, first_id, second_id=None, anchor_first, anchor_second, length=None)` | Joint tool: click a body, then another body or empty space (a fixed point); the anchors where clicked, draggable | A8.15 |
-| `add_revolute_joint(name, first_id, second_id=None, pivot)` | the same tool with Revolute chosen; no second body pins to the world | A8.15 |
-| `add_rope(name, first_id, second_id=None, anchor_first, anchor_second, length=None, wound_on=None)` (question 7) | the same tool with Rope chosen | A8.13, A8.15 |
+| `add_distance_joint(name, first_id, anchor_first, second_id=None, anchor_second=None, length=None)`; no second body ties the first to a fixed point at `anchor_second` | Joint tool: click a body, then another body or empty space (a fixed point); the anchors where clicked, draggable | A8.15 |
+| `add_revolute_joint(name, first_id, pivot, second_id=None)` | the same tool with Revolute chosen; no second body pins to the world | A8.15 |
+| `add_rope(name, first_id, anchor_first, second_id=None, anchor_second=None, length=None, wound_on=None)` (question 7) | the same tool with Rope chosen | A8.13, A8.15 |
 | `remove_joint(name)`, `joints()`, `joint(name)` | Joints panel: each joint's kind, bodies, length, violation, force, power and its bound; a remove button | A8.5, A8.10 |
 | `set_solver(kind)`, "tier 7" or "tier 8"; `set_warm_starting(on)` (the name Tier 7's test already calls); `set_iterations(count)`; `set_position_correction(kind, fraction=None)`, kinds "none", "projection", "baumgarte" | Solver panel, with the residual per pass of the selected island graphed | A7.7, A8.6, A8.7 |
 | `add_driven_body(name, x, shape, path, orientation=None)`, `set_path(object_id, path)`, paths `Steady(velocity)` and `Turning(angular_velocity)` | Objects panel: "Add a driven body", its path's kind and numbers | A8.9 |
@@ -557,7 +559,7 @@ with g = 9.82022 m/s², and each explainer quotes the run's own.
 | LEANING_TOWER_OF_BLOCKS | Four 0.4 m blocks at 99% of the harmonic offsets ½, ¼, ⅙, ⅛ overhang the table by 0.4125 m, more than a block: the top block lies wholly beyond the edge. Dragged 3 mm farther, past its 2 mm margin, it topples. |
 | NEWTONS_CRADLE | Five balls on ropes, e = 1: with 1 mm gaps, one in, one out; touching, the sequential solver's order decides what comes out, shown side by side with the gapped cradle. |
 | CHAIN_FALLS_FASTER_THAN_G | A chain of 40 links on revolute joints, both ends held at one height, one end let go: the free end accelerates faster than g (D8.14, unverified), a rigid chain keeping its energy. |
-| MERRY_GO_ROUND_PENDULUM | Seen from above, no gravity: a ball on a 0.5 m rope tied to the rim of a driven disc of radius 2 m turning at 1 rad/s swings about the outward line with the period 3.14309 s at 5°, π s in the small-swing limit: gravity made by turning. |
+| MERRY_GO_ROUND_PENDULUM | Seen from above, no gravity: a ball on a 0.5 m distance joint tied to the rim of a driven disc of radius 2 m turning at 1 rad/s swings about the outward line with the period 3.14309 s at 5°, π s in the small-swing limit: gravity made by turning. |
 | PENDULUM_SWINGS_WIDE | The revolute pendulum at 90°: 2.36661 s by the AGM; the small-angle calculator misses by 18% and is flagged outside its domain. |
 | BAUMGARTE_THROWS_A_BOX | A "what if": a 1 kg box pushed 5 cm into a floor by hand. Baumgarte's correction at β = 0.2 throws it up at 10 m/s, 5.09 m high, 50 J from nothing; projection lifts it out at rest and books 0.49101 J of correction in the ledger. |
 | JOINT_THAT_PUMPS_ENERGY | A "what if": Baumgarte's correction at β = 1 on the revolute pendulum; the energy it adds or takes per swing is read from the run, and the Laws table names A8.5. |
@@ -610,8 +612,9 @@ by hand beside the sandbox's.
 
 - MIT 8.01 Fall 1999 (W. Lewin): Lecture 8, "Frictional Forces", recorded 24 September 1999 †; Lecture 10, springs and
   pendulums; Lecture 24, rolling motion; Lecture 25, static equilibrium and stability (the overview's confirmations).
-- E. Catto, "Fast and Simple Physics using Sequential Impulses", GDC 2006 (box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf †):
-  accumulated impulses, warm starting, friction, joints. "Modeling and Solving Constraints", GDC 2009 (title to
+- E. Catto, "Fast and Simple Physics using Sequential Impulses", GDC 2006
+  (box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf †): accumulated impulses, warm starting, friction,
+  joints. "Modeling and Solving Constraints", GDC 2009 (title to
   verify). "Soft Constraints", GDC 2011 †, for Tier 9's contrast. "Understanding Constraints", GDC 2014
   (box2d.org/files/ErinCatto_UnderstandingConstraints_GDC2014.pdf †). "Iterative Dynamics with Temporal Coherence"
   (2005).
@@ -639,47 +642,92 @@ by hand beside the sandbox's.
 
 ## Commits, in order
 
-1. (Tier 7, in P1) the two strict expected failures, their measured numbers in `tier7.md`.
-2. `tier7: contact points carry the features that made them` (re-opening).
-3. `tier8: a constraint with an accumulated impulse, and the contact as one` — `Constraint`, `ContactConstraint`,
-   `solve`; test: with memory off and μ = 0 it gives Tier 7's impulses on the stack.
-4. `tier7: the memoryless contact solver becomes Tier 8's baseline` (re-opening, notes only).
-5. `tier8: warm starting and contact persistence` — the stack's test passes; the xfail marker removed in this commit.
-6. `tier8: split impulses correct drift, the distance declared`.
-7. `tier8: Coulomb friction, sticking decided on ranges` — the incline test passes; the slide's acceleration test.
-8. `tier8: the distance joint`.
-9. `tier8: the revolute joint` — the 2 × 2 block.
-10. `tier8: the pendulum's period by the arithmetic-geometric mean` — the revolute pendulum's test.
-11. `tier8: driven bodies`.
-12. `tier8: the engine's assumptions A8.1 to A8.11`.
-13. `tier0: a calculator's stretch is any closed form` and `tier5: the laws a scene checks become a registry`
-    (re-openings, simulation).
-14. `tier8: surfaces, joints, the solver and driven bodies in the Scene`, with A8.12 to A8.15 and the readings.
-15. `tier8: the sandbox's joint tool, the Surfaces, Joints and Solver panels, and the constraint forces drawn`.
-16. `tier6: a ring, for a race down a ramp` (if D9).
-17. `tier8: the spec's presets` (five, with explainers from runs).
-18. `tier8: …` the wacky presets, two or three a commit, each with its explainer.
-19. `tier8: the notes`, `tier8: the walkthrough`, `tier8: a guide to the impulse that keeps a joint`, README.
-20. `tier8: a joint cannot bounce` — Tier 9's trigger, a strict xfail.
+Each commit starts from a failing test, written before the code, and carries CLAUDE.md's message. Roles as in the
+overview: the engine (E), the simulation (S), the sandbox (V), the presets (P), the notes, walkthrough and guide (D),
+and here a data role (R). A re-opening of an earlier tier is its own commit, before the commit that needs it.
 
-## Risks, and questions for the owner
+| # | Role | Commit title | The failing test or the check that opens it |
+|---|---|---|---|
+| 1 | P1 | `tier7: a block on a frictionless slope, Tier 8's second trigger` | BLOCK_ON_A_FRICTIONLESS_SLOPE measured; `tests/test_tier7_block_on_a_slope.py`, a strict expected failure |
+| 2 | R | `tier8: the friction dataset, each figure traced to its source` | `simulation/datasets/friction.py`; a test that every figure has a `Source` with its table or page. D8.2, D8.5, D8.7, D8.13 and D8.14 are traced first (question 8); what cannot be traced stays out and is said in the notes |
+| 3 | E | `tier7: contact points carry the features that made them` | a resting box's two points carry equal features on consecutive steps |
+| 4 | E | `tier8: a constraint with an accumulated impulse, and the contact as one` | Tier 8's solver with memory off, μ = 0 and no correction gives Tier 7's impulses and velocities, bit for bit, on the stack's first 200 steps |
+| 5 | E | `tier7: the memoryless contact solver becomes Tier 8's baseline` | the notes and A7.7, A7.11's wording |
+| 6 | E | `tier7: a contact that persists declares no lag` | a persistent contact's declared widening holds no lag term |
+| 7 | E | `tier8: warm starting and contact persistence` | `tests/test_tier7_stacking.py` passes; its expected-failure marker is removed in this commit. The range's growth over 1000 steps is measured here (risk 2) |
+| 8 | E | `tier7: a correction may move a body out of another, declared` | A7.11's wording |
+| 9 | E | `tier8: projection corrects drift, the distance and the energy declared` | a box placed 1 mm into a floor is lifted out at rest, the distance read as 1 mm and m g δ booked |
+| 10 | E | `tier8: a proven bound on a frictionless island's solve` (question 5) | the stack's velocities carry a range proven by the Mathias–Pang bound |
+| 11 | E | `tier7: a frictionless contact is the limit μ = 0 of Tier 8's` | A7.5's wording |
+| 12 | E | `tier8: Coulomb friction, sticking decided on ranges` | the slope's trigger passes (marker removed); a 40° slide at 2.02436 m/s². The proof for one fresh point with friction is written in the notes before the code |
+| 13 | E | `tier8: the distance joint` | a disc swung on a 1 m joint to a fixed point keeps its length within the declared violation, its power within \|λ\| \|r\| |
+| 14 | E | `tier8: the revolute joint` | a dumbbell pinned at a lump keeps its pin; the determinant bound A8.14 |
+| 15 | E | `tier8: the pendulum's period by the arithmetic-geometric mean` | the tenth crossing at 5°: T₀ alone misses it by 9.5 ms |
+| 16 | E | `tier8: driven bodies` | a plate on a cloth driven at a steady speed moves ½ μ g τ² while the cloth is under it |
+| 17 | E | `tier8: a rope that pulls and cannot push, wound on an axle` (question 7) | the yo-yo falls at 0.19255 m/s² |
+| 18 | E | `tier8: the engine's assumptions A8.1 to A8.14` | `tests/test_tier8_assumptions.py`, in the form of `tests/test_tier5_assumptions.py`, finds each enforcer citing its id |
+| 19 | S | `tier5: the laws a scene checks become a registry` (P6, if not yet done) | a law added by a later tier appears in the Laws table |
+| 20 | S | `tier3: the energy account books heat and corrections` | the 40° slide's heat, 4.28796 J after 1 m |
+| 21 | S | `tier0: a calculator's stretch is any closed form` | the slope's block validated against one stretch for its whole slide |
+| 22 | S | `tier7: a resting or sliding contact keeps the calculator's stretch` | the same, from the contact's side |
+| 23 | S | `tier7: the laws contacts keep, with friction` | an island with friction keeps momentum; energy withdrawn |
+| 24 | S | `tier7: bodies joined by a joint pass through each other` | two jointed boxes overlapping at their joint make no contact |
+| 25 | S | `tier6: a torque between two bodies, for a brake` | a wheel and a car body braked against each other keep their angular momentum |
+| 26 | S | `tier6: a ring, for a race down a ramp` (D9) | a ring's inertia m r² and a disc's outline |
+| 27 | S | `tier8: surfaces, joints, the solver and driven bodies in the Scene` | each call of the Scene table, with A8.15 to A8.20 and the readings |
+| 28 | V | `tier8: the sandbox's joint tool, the Surfaces, Joints and Solver panels, and the forces drawn` | `tools/screenshot.py sandbox` on each acceptance preset |
+| 29 | P | `tier8: the spec's presets` | the five, each explainer's numbers read from runs (`tools/run_preset.py`) |
+| 30 | P | `tier8: …`, two or three inventive presets a commit | each with its explainer |
+| 31 | D | `tier8: the notes`, `tier8: the walkthrough`, `tier8: a guide to the impulse that keeps a joint`, the README's status and the window's title | `tests/test_tier8_notes.py`; `tools/style.py scan` |
+| 32 | E | `tier8: a joint cannot bounce` | Tier 9's trigger, a strict expected failure |
 
-- **Run time.** Tier 7's estimated ranges replay the solve once per degree of freedom. A ten-box pyramid has 30, and
-  ten passes over about 20 points; at 1.5 μs a Quantity operation, a step may take a fraction of a second, and 10 s at
-  1 ms takes minutes. Mitigation: profile first; declare the estimate every step from a cheaper bound where a proven
-  one is not available. Question 1: the run-time budget (decision D18).
-- **The stack's threshold.** 0.1 mm over 10 s is the plan's proposal for "tight" (the spec gives none). Question 2.
-- **Split impulses or Baumgarte** (decision D6). Question 3.
-- **Painlevé's rod** is hard to reproduce cleanly. Question 4: include it as a stretch.
-- **A proven bound for a stack's solve** (Mathias and Pang's LCP error bound) would replace an estimate by a proof for
-  small islands. Question 5: worth a commit?
-- **The spec's trigger to leave** points at Tier 10 from both Tier 8 and Tier 9. The plan's replacement is decision D3.
+## Risks
+
+1. **Run time.** A Quantity addition costs 1.13 µs and a multiplication 2.03 µs (overview, P10). Tier 7's estimated
+   ranges replay the solve once per velocity of the island. The chain of 40 links has 120 velocities and 80 rows;
+   ten passes replayed 120 times is about 10⁵ row updates a step; at some twenty Quantity operations a row, about
+   3 s a step, near an hour for a simulated second at dt = 1 ms. Mitigation: profile first; replay the derivative in
+   plain floats with one bound on its rounding, as D11 does for 11c's grid; decision D18.
+2. **The stack's range.** Without the lag, the stack's range comes from the residuals and the derivative. Whether it
+   stays under 0.01 mm for 1000 steps is unknown until commit 7 runs it. If it does not, question 2.
+3. **Unverified data.** This environment blocked fetches of the primary sources. Until D8.2, D8.5, D8.7, D8.13 and
+   D8.14 are traced, the presets that would use them run on chosen coefficients, labelled so.
+4. **Friction's convergence.** No proof covers projected Gauss–Seidel with friction. The residual readings show it
+   per pass; a preset whose residual stays large is flagged in the Laws table, and its explainer says so.
+5. **Stick or slip near the edge.** A point at its friction ceiling may be undecided step after step, and solving
+   both ways doubles the island's cost. Measured on the steel slope tilted to 36°, half a degree below its angle of
+   slip.
+6. **Features of discs.** A disc's contact has no corner: its feature is the face or corner of the polygon it meets,
+   or the pair alone for two discs (one point).
+7. **Painlevé's rod** is hard to reproduce cleanly (question 4).
+8. **Newton's cradle** depends on the order of the points: the preset shows that dependence; the explainer must name
+   it as the solver's and leave the physics open.
+
+## Decisions for the owner
+
+| Id | Question | Recommendation |
+|---|---|---|
+| Q1 | The run-time budget per preset (D18) | under 2 minutes by `tools/run_preset.py`, the overview's assumption; the chain shortened to 20 links if needed |
+| Q2 | The stack's threshold: the existing test asks 0.01 mm over 1 s with a range under 0.01 mm | keep it; if the range cannot meet it, keep the nominal 0.01 mm and declare the range's growth, measured |
+| Q3 | Position correction: projection, split impulses or Baumgarte (D6, its wording corrected) | projection; Baumgarte as the "what if" |
+| Q4 | Painlevé's rod | a stretch, after the other presets |
+| Q5 | The Mathias–Pang bound for frictionless islands, replacing an estimate by a proof | yes, one commit (10), for islands of up to twelve rows |
+| Q6 | A pair with no row in the table | frictionless and flagged; box2d-lite's geometric mean available as a labelled convention (FIVE_FRICTIONS uses it) |
+| Q7 | A rope joint, pulling only, optionally wound on an axle | yes: the yo-yo and Newton's cradle need it |
+| Q8 | The data no fetch reached: who traces D8.2, D8.5, D8.7, D8.13, D8.14, and where an angle of slip with its uncertainty comes from | an agent with access to Gallica and archive.org for Coulomb's and Morin's memoirs; for the angle of slip, the owner's own measurement (a steel block on a steel plate tilted slowly, twenty trials, a phone's inclinometer, the protocol written down as its source), or Lewin's on-camera reading |
+| Q9 | A coefficient whose source prints no uncertainty: `quoted()` gives half a unit of its last digit, far below the scatter D8.12 shows | keep `quoted()` for the dataset, and let the lesson say the comparison is optimistic; a sourced scatter replaces it where one exists |
+| Q10 | The triggers call Tier 8's names and fail with `AttributeError`, the pattern Tier 7's stacking test set; CLAUDE.md, rule 4 asks for the current tier's vocabulary | keep the pattern, with each docstring logging the physical failure measured in Tier 7's vocabulary |
+| Q11 | The AGM at Tier 8, as the calculator's mathematics for the pendulum | yes: the tenth crossing at 5° fails without it |
+| Q12 | Two coefficients (Coulomb's) or one (box2d-lite's) | two; one is the case μ_s = μ_k |
+| Q13 | ABS as an ideal constant torque below the sticking limit, or a controller that reads the wheel each step | the ideal torque, labelled; a controller is a later scene's |
+| Q14 | The weld joint the spec names, left out until a scenario needs it | accept, logged as a departure from the spec's scope |
 
 ## The trigger to leave
 
 `tests/test_tier8_hung_from_a_spring.py::test_a_block_pulled_down_and_released_bounces_with_a_period_of_0_628_s`. A
-1 kg block hangs from a ceiling by a distance joint standing where a spring of 100 N/m would hang. Pulled down 5 cm
-and released, a spring would bounce it with the period 2π√(m/k) = 0.62832 s. A joint is rigid, so the test's
-assertion that the block's height changes by more than 4 cm within the first 0.32 s fails; and soft constraints are
-forbidden at Tier 8 (spec). The spec's own Tier 8 trigger, a pendulum whose period the engine can measure but not
-derive from a principle, moves to Tier 10's motivation (decision D3).
+1 kg block hangs from a ceiling by a distance joint standing where a spring of 100 N/m would hang. Pulled down 5 cm and
+released, a spring would bounce it with the period 2π√(m/k) = 0.62832 s. A joint is rigid, so the test's assertion
+that the block's height changes by more than 4 cm within the first 0.32 s fails; and soft constraints are forbidden at
+Tier 8 (spec). The spec's own Tier 8 trigger, a pendulum whose period the engine can measure but cannot derive from a
+principle, moves to Tier 10's motivation (decision D3); the AGM gives the single pendulum's period from energy, and
+the double pendulum stays without a derivation until Tier 10.
