@@ -143,84 +143,374 @@ A figure with no stated uncertainty (Foucault's "about 11.3°") is shown in the 
 beside no prediction in σ. The verdicts of `simulation.data.compare` are statistical (A0.40); the engine's own
 predictions keep their proven or estimated ranges, labelled.
 
-<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
-
 ## The physics, and why each law must be so
 
-**Least action.** Of all the paths from one place at one moment to another place at a later moment, the body takes
-the one whose action S = ∫ L dt is stationary: changing the path by a small δq changes S by nothing at first order.
-Fermat found the same rule for light (the path of least time), and Tier 11d returns to it. Why L = T − U: write
-δS = ∫ (∂L/∂q δq + ∂L/∂q̇ δq̇) dt, integrate the second term by parts, and the path is stationary when
-d/dt(∂L/∂q̇) = ∂L/∂q, the Euler–Lagrange equation. For L = ½ m ẋ² − U(x) it reads m ẍ = −U′(x): Newton's second law
-with F = −∇U. L = T − U is the choice that reproduces Newton. With L = T + U the same equation reads m ẍ = +U′(x), and
-a ball falls up (BALL_FALLS_UP).
+**The action, and the path a body takes.** For a path q(t) between a place at t₀ and a place at t₁, the action is
+S[q] = ∫ L(q, q̇, t) dt from t₀ to t₁. Hamilton's principle: the true path makes S stationary, so that changing the
+path by any small δq(t) that vanishes at both ends changes S by nothing at first order. Write the change,
+δS = ∫ (∂L/∂q δq + ∂L/∂q̇ δq̇) dt; integrate the second term by parts; the boundary term [∂L/∂q̇ δq] vanishes because δq
+does at the ends; and δS = ∫ (∂L/∂q − d/dt ∂L/∂q̇) δq dt. This is zero for every δq only when the bracket is zero at
+every moment: the Euler–Lagrange equation, d/dt(∂L/∂q̇_i) = ∂L/∂q_i, one for each coordinate.
 
-**Why the constraint forces vanish.** In coordinates that obey the constraints (a pendulum's angle θ), every path
-already keeps them, so the constraint forces, at right angles to every allowed motion (d'Alembert, Tier 8), do no
-virtual work, so they drop out of the equations. The rod's tension, which Tier 8 solved for every step, is not in the equations.
+**Stationary, and least only for short paths.** For a body of mass m thrown straight up for τ = 1 s, wiggle its true
+path by ε sin(π t/τ). The term linear in ε integrates to zero, and S(ε) = S₀ + m π² ε²/(4τ): a 1 kg ball wiggled by
+10 cm costs 0.024674 J s, whatever g is. The true path is a minimum. For an oscillator, L = ½ m ẋ² − ½ k x², the same
+wiggle gives S(ε) − S₀ = (m τ ε²/4)(π²/τ² − ω²): positive while τ < π/ω, negative beyond. A path longer than half a
+period is a saddle of the action: for a 1 m pendulum's small swings, ω = 3.13372 rad/s, past 1.00251 s (C. G. Gray and
+E. F. Taylor, "When action is not least", *Am. J. Phys.* 75, 434 (2007), listed among MIT 8.223's resources). The
+lesson says "the principle of stationary action" and shows the saddle (WIGGLED_PATHS).
 
-**Noether's theorem.** If L does not change when a coordinate q_k is shifted (∂L/∂q_k = 0), then the Euler–Lagrange
-equation reads d/dt(∂L/∂q̇_k) = 0: the momentum p_k = ∂L/∂q̇_k is kept. If L does not depend on time, the energy
-function h = Σ q̇_k ∂L/∂q̇_k − L is kept. A symmetry of the laws is a conserved quantity; the engine finds the symmetry
-and promises the quantity.
+**Why L = T − U.** For one body, L = ½ m |ẋ|² − U(x) gives ∂L/∂ẋ = m ẋ and ∂L/∂x = −∇U, and the Euler–Lagrange
+equation reads m ẍ = −∇U: Newton's second law for a force with a potential (Tier 5's F = −∇U). The derivation fixes the
+sign between T and U. With L = T + U the same steps give m ẍ = +∇U, and a ball released at rest rises at g
+(BALL_FALLS_UP). Why the kinetic term is ½ m v² (L. D. Landau and E. M. Lifshitz, *Mechanics*, §§3–4): space is the
+same everywhere and in every direction, so a free body's L depends on v² alone; Galileo's ship (Tier 2) asks that a
+boost by a velocity V change L by a total time derivative, which leaves the equations unchanged, and of all functions
+of v² only a multiple of v² does that. Two Lagrangians that differ by a constant factor or by a total derivative dF/dt
+give the same motion: the freedom Noether's theorem uses below.
 
-**The Hamiltonian and phase space.** With p = ∂L/∂q̇, H(q, p) = p · q̇ − L, and the motion is q̇ = ∂H/∂p,
-ṗ = −∂H/∂q: a flow in the space of (q, p). Its divergence is ∂²H/∂q∂p − ∂²H/∂p∂q = 0 wherever H is twice
-differentiable: the same equality of mixed partials that made a gradient curl-free at Tier 5 (A5.19). A flow with no
-divergence keeps volume: a blob of states keeps its area while it stretches (Liouville). An integrator whose steps are
-themselves Hamiltonian flows of a nearby H keeps the area exactly, and its energy oscillates about the true one and
-does not drift: that is why Tier 5's symplectic Euler and Verlet kept their orbits, and why forward Euler, whose steps
-grow the area by 1 + ω² dt² each, did not.
+**Why the constraint forces drop out.** In coordinates that obey the constraints (a pendulum's angle θ), every varied
+path keeps them. An ideal constraint's force is at right angles to every motion the constraint allows (d'Alembert,
+Tier 8's A8.5), so it does no virtual work, and it is absent from δS. The rod's tension, which Tier 8 solves every step,
+is recovered after the motion when wanted: T = m(ℓ θ̇² + g cos θ) for the pendulum, Lagrange's multiplier, read beside
+Tier 8's joint force (A8.10).
 
-**Chaos is deterministic.** Two double pendulums started 10⁻⁹ rad apart separate as e^(λt). The laws are deterministic
-(A8); the starting state is known to a range; so the future is known for a time of about ln(1/10⁻⁹)/λ = 20.7/λ, the
-prediction horizon. The engine's own ranges show it: the declared range of θ₂ grows until it spans a full turn.
+**Euler–Lagrange in any coordinates.** S is a number attached to a path, whatever coordinates describe it, so the
+Euler–Lagrange equations keep their form under any change q → Q(q, t). The engine lets the user choose coordinates for
+that reason, and turning coordinates bring their own terms with no force typed.
 
-**Bertrand's theorem.** Of all central forces F ∝ −r^(−n), only the inverse square (n = 2) and Hooke's (n = −1) close
-every bound orbit. For a nearly circular orbit the angle from perihelion to aphelion is π/√(3 − n): 180° for n = 2,
-189.74° for n = 2.1 (the orbit's long axis turns by 19.47° each turn), and at n = 3 no circular orbit is stable at all:
-a body spirals in or out (Cotes's spirals). The inverse square has a hidden symmetry: the Runge–Lenz vector, pointing
-at the perihelion, is kept, and it is what keeps the ellipse from turning.
+**Turning coordinates, and Foucault's sine law.** Let x = R(Ω t) y, where x is a place in the scene's inertial frame
+(A2.10) and y the same place in a frame turning at Ω. Then ẋ = R(ẏ + Ω × y) and
+T = ½ m |ẏ|² + m ẏ · (Ω × y) + ½ m |Ω × y|². The Euler–Lagrange equations give
+m ÿ = −∇U − 2 m Ω × ẏ − m Ω × (Ω × y): the Coriolis and centrifugal forces, out of the kinetic energy. The middle term
+of T is linear in the velocity, of the same form as a charge's q ẏ · A in a magnetic field with A = (m/q) Ω × y
+(Larmor's theorem): the Coriolis force turns a path as a magnetic field turns a charge's, and does no work. On the
+ground at latitude φ, the vertical part of the Earth's Ω is Ω sin φ. For a narrow swing in the horizontal plane, with
+z = x + i y, the equation is z̈ + 2 i Ω sin φ ż + ω² z = 0, whose solutions are e^(−i Ω sin φ t) times a swing at
+ω′ = √(ω² + Ω² sin² φ): the plane turns at Ω sin φ, clockwise in the north. Seen from the inertial frame the plane is
+carried round the latitude's circle without twisting and comes back turned by the solid angle the local vertical
+sweeps in a sidereal day, 2π(1 − sin φ); the ground has turned by 2π, so the ground sees the plane turn by 2π sin φ:
+271.06° in Paris, 271.80° in a solar day. The engine's planet does not turn
+(A5.27); Tier 10 makes its turning a choice of the scene (re-opening, below), and the Panthéon's 11.3251° an hour comes
+out of L with no Coriolis force typed (FOUCAULT_PANTHEON).
 
-**What breaks without it.** L = T + U: the world runs uphill. A Lagrangian that depends on time: energy is not kept
-(a swing pumped by a child). An integrator that is not symplectic: phase-space area grows, energy drifts.
+**Airy's oval.** A spherical pendulum whose bob traces a narrow oval of half-axes a and b has apses that advance at
+(3/8) ω a b/L², in the sense the bob goes round, with no Earth turning at all (D10.7). It is the pendulum's form of
+Bertrand's question below: in a potential that is not exactly that of a linear oscillator, an orbit does not close.
+For the Panthéon (ω = 0.382559 rad/s) with a = 3 m, b = 1 mm adds 9.59 × 10⁻⁸ rad/s to the Earth's 5.49057 × 10⁻⁵ rad/s,
+0.17%; b = 1 cm adds 1.7%. Released from rest, a Foucault pendulum starts with b = 0;
+the Earth's turning then opens an oval of b ≈ Ω sin φ a/ω = 0.43 mm on a 3 m swing (AIRYS_OVAL).
+
+**Noether's theorem (1918, D10.18).** If a continuous family of changes q → q + ε δq leaves L unchanged up to a total
+derivative, δL = ε dF/dt, then Q = Σ (∂L/∂q̇_i) δq_i − F is constant along every true path. The proof is three lines:
+dQ/dt = Σ [d/dt(∂L/∂q̇_i) δq_i + ∂L/∂q̇_i δq̇_i] − dF/dt; by the Euler–Lagrange equation the first term is ∂L/∂q_i δq_i;
+so dQ/dt = δL/ε − dF/dt = 0. Each conservation law of the earlier tiers is one symmetry:
+
+| Symmetry of L | The quantity kept | Where the engine first showed it | Broken in a preset by |
+|---|---|---|---|
+| Shift in time (no t in L) | the energy function h = Σ q̇_i ∂L/∂q̇_i − L | Tier 3 | SWING_PUMPED (ℓ depends on t) |
+| Shift of every body along an axis | the momentum along it | Tier 4 | the planet's pull; a pivot (Tier 8) |
+| Turning every place about a point | the angular momentum about it | Tier 5 | taxicab space (Tier 5); a pendulum's pivot off the centre |
+| A boost by V (δL = d/dt(M V · x_cm)) | M x_cm − P t: the centre of mass moves steadily | Tier 2's ship | drag (Tier 9) |
+| A shift along g in a uniform field (δL = M g · a, a total derivative of M g · a t) | P − M g t | Tier 5 (the overview's UNIFORM_FIELD_KEEPS_P_MINUS_MGT) | the planet's pull, which is not uniform |
+| The shift of one coordinate that L does not contain | its momentum p_k | Tier 10: the bead's azimuth, Kepler's φ | a coordinate L contains |
+| A change mixing places and velocities (the Kepler problem's hidden symmetry) | the eccentricity vector, pointing at the perihelion | Tier 10 | any exponent n ≠ 2 (INVERSE_CUBE_UNIVERSE, HALLS_EXPONENT) |
+
+A system with n coordinates and n independent quantities kept, each pair with zero Poisson bracket, moves regularly on
+tori (Liouville and Arnold). The Kepler problem has more than it needs: its orbits close. The double pendulum has one,
+its energy, for two coordinates: nothing forbids chaos, and chaos comes. Noether's second theorem, about symmetries
+that depend on arbitrary functions of time and place, makes charge conservation an identity of Maxwell's equations,
+11c's thread.
+
+**The energy function, and the spec's "H = T + U".** The spec writes "the Hamiltonian H = T + U". Euler's theorem on
+homogeneous functions gives Σ q̇_i ∂T/∂q̇_i = 2T when T is a quadratic form in the q̇, and then h = 2T − (T − U) = T + U.
+That holds when the places do not depend on t through the coordinates. In turning coordinates T = T₂ + T₁ + T₀, its
+parts of degree two, one and zero in the q̇, and h = T₂ − T₀ + U: Jacobi's integral. It is kept because L has no t;
+T + U in the turning frame is not kept. For the bead on a hoop spun at a steady rate, h = ½ m R² θ̇² − ½ m R² Ω² sin² θ −
+m g R cos θ is kept while the bead's energy rises and falls with the motor's work. The plan corrects the term: H is
+the Legendre transform of L, equal to T + U for coordinates fixed in an inertial frame.
+
+**The Hamiltonian and phase space.** With p_i = ∂L/∂q̇_i, define H(q, p, t) = Σ p_i q̇_i − L. Its differential, with
+the Euler–Lagrange equation ṗ_i = ∂L/∂q_i, is dH = Σ (q̇_i dp_i − ṗ_i dq_i) − ∂L/∂t dt, so q̇_i = ∂H/∂p_i and
+ṗ_i = −∂H/∂q_i: a first-order flow in the 2n-dimensional space of states (q, p). Each state has one path through it
+(A0.4, spec A8).
+
+**Liouville: the flow keeps volume.** The flow's divergence is Σ (∂q̇_i/∂q_i + ∂ṗ_i/∂p_i) =
+Σ (∂²H/∂q_i∂p_i − ∂²H/∂p_i∂q_i) = 0 wherever H is twice continuously differentiable: the equality of mixed partials
+that made a gradient curl-free at Tier 5 (A5.19). A flow with no divergence keeps volume: d/dt det Φ = (div) det Φ = 0
+for its Jacobian Φ. More is kept. With Ω = [[0, I], [−I, 0]], the Jacobian obeys Φ̇ = Ω ∇²H Φ, and
+d/dt(Φᵀ Ω Φ) = Φᵀ (∇²H Ωᵀ Ω + Ω Ω ∇²H) Φ = Φᵀ (∇²H − ∇²H) Φ = 0, since Ωᵀ Ω = I and Ω Ω = −I: the flow is symplectic,
+Φᵀ Ω Φ = Ω, which keeps the sum of the areas projected on each (q_i, p_i) plane. The whole reason is that the Hessian
+∇²H is symmetric. In one degree of freedom symplectic means area-keeping; in more it says more than volume. A blob of
+pendulum states shears into a filament and keeps its area (LIOUVILLE_BLOB). Phase-space area has the dimension of
+action, J s.
+
+**Why a symplectic integrator keeps H near its value.** A step that is itself a symplectic map is, by backward error
+analysis, the exact flow over one step of a modified Hamiltonian H̃ = H + h^p H_p + …, an asymptotic series that,
+truncated well, holds for times exponentially long in 1/h (E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical
+Integration*, 2nd ed. (2006), ch. IX). The run keeps H̃ nearly, so H oscillates within O(h^p) of its start and does not
+drift. A method that is not symplectic has no such H̃, and its error in H accumulates in proportion to the time.
+Forward Euler grows the oscillator's phase-space area by exactly 1 + ω² h² each step, and its energy with it. For the
+oscillator the modified energy of Störmer–Verlet is known in closed form, H̃ = p²/(2m) + ½ k (1 − (ω h/2)²) q², kept
+exactly, so H stays within (ω h)²/(4 − (ω h)²) of H̃: a proven bound. A 1 m pendulum released at 60° (H₀ = −4.91011 J
+per kg, the energy zero at the pivot), stepped by each method, as this plan's float runs give:
+
+| Step | Forward Euler | Classical RK4 | Störmer–Verlet |
+|---|---|---|---|
+| 1 ms, 10⁵ steps (100 s) | H up by 110% at 100 s; over the top at 253 s | down by 9.6 × 10⁻¹³ of H₀ | within 2.25 × 10⁻⁶ of H₀, the band not growing |
+| 0.05 s (ω h = 0.157), 10⁵ steps (5000 s) | over the top at 4.6 s (92 steps) | down by 1.43 × 10⁻⁴ at 50 s, 1.44 × 10⁻³ at 500 s, 1.43 × 10⁻² at 5000 s: in proportion to the time | within 5.63 × 10⁻³, the band not growing |
+
+At 1 ms RK4 holds H closer than Verlet for 100 s; Verlet's band stays put while RK4's error grows, and at 0.05 s RK4's
+loss passes Verlet's band after about 2000 s. The lesson states the structural claim exactly: symplectic methods win
+over long times, at any step small enough to be stable.
+
+**Poincaré's section.** A system of two coordinates at a fixed energy moves on a three-dimensional surface in its
+four-dimensional phase space. Recording (θ₂, p₂) each time θ₁ crosses zero upward reduces the motion to a map of a
+plane to itself, which keeps area. Regular motion draws closed curves, the sections of tori that survive a small
+perturbation (the theorem of Kolmogorov, Arnold and Moser); chaotic motion fills a region with scattered points. The
+double pendulum's section is drawn at the energies of releases from 10°, 60°, 90° and 120°, the curves giving way to a
+scattered sea as the energy rises (DOUBLE_PENDULUM_SECTION; Hénon and Heiles's galaxy, D10.26).
+
+**Chaos is deterministic.** The laws give one future for each exact start (spec A8, A0.4). A start known to a range
+δ₀ has a future known to δ₀ e^(λt), λ the largest Lyapunov exponent, until the range spans the whole motion: the
+prediction horizon, ln(Δ/δ₀)/λ, with Δ the size of the motion. Two pendulums 10⁻⁹ rad apart: ln(10⁹) = 20.723, so
+the horizon is 20.723/λ; for Shinbrot's apparatus, λ = 7.5 s⁻¹ (D10.8), 2.76 s. For the planets, λ = 1/(5 million
+years) (D10.21, computed): an error of a few metres today grows to the size of the orbits in a hundred million years.
+The engine's own declared range of θ₂ grows at the same λ and shows the horizon in each run.
+
+**Bertrand's theorem and the eccentricity vector.** In a central field F = −k/rⁿ, a nearly circular orbit of radius
+r₀ oscillates in r at ω_r and turns at ω_φ, with ω_r/ω_φ = √(3 − n) (from the effective potential U + ℓ²/(2 m r²),
+its curvature at r₀). The angle from perihelion to aphelion is π/√(3 − n): 180° for n = 2, 189.737° for n = 2.1, the
+long axis turning 19.474° each orbit. An orbit closes when √(3 − n) is rational; Bertrand proved (D10.16) that every
+bounded orbit closes only for n = 2 and n = −1 (Hooke's force, the ratio 2). The inverse square has a hidden symmetry:
+the vector A = p × L − m k r̂, pointing at the perihelion with size m k e, is kept, and its Poisson bracket with H is
+zero; for n ≠ 2 it turns at the rate the apse turns. Hall's exponent n = 2.00000016 (D10.15) turns Mercury's by
+0.10480″ an orbit, 43.51″ a century, the excess Newcomb found; it would also turn the Moon's perigee by 137.54″ a century
+more, which lunar theory and observation ruled out. Newton (D10.14) read the Moon's 3°3′ a revolution as an exponent
+near 2 + 4/243, and traced it to the Sun's pull, whose first-order effect gave him half. General relativity's answer for
+Mercury is the plan beyond Tier 13.
+
+**The brachistochrone and the tautochrone.** Bernoulli's argument (D10.9): a bead that has fallen y moves at
+v = √(2 g y); light crossing layers whose speed is √(2 g y) takes the quickest path, and Snell's law, sin α/v constant,
+then gives the cycloid. In Tier 10's terms, the time T[y] = ∫ √(1 + y′²)/√(2 g y) dx is an action whose L has no x,
+and the Beltrami identity, L − y′ ∂L/∂y′ constant, integrates to the cycloid x = r(φ − sin φ), y = r(1 − cos φ). On
+the cycloid, the arc length from the bottom s and the height above it obey y = s²/(8r), so U = m g s²/(8r): a linear
+oscillator in s with ω = √(g/(4r)). Every release reaches the bottom in a quarter period, π√(r/g) = 0.70888 s for
+r = 0.5 m: the tautochrone. The circle is not one: a pendulum of the same small-swing period (L = 4r = 2 m) takes
+0.71023 s from 10°, 0.73722 s from 45°, 0.83672 s from 90°. Huygens hung his clocks' pendulums between cycloidal
+cheeks for that reason (D10.12): the evolute of a cycloid is a cycloid.
+
+**The bead on a spinning hoop.** L = ½ m R² (θ̇² + Ω² sin² θ) + m g R cos θ, θ from the bottom. Its effective
+potential, −m g R cos θ − ½ m R² Ω² sin² θ, has its minimum at the bottom while Ω < √(g/R) = 4.43175 rad/s for
+R = 0.5 m; above, the bottom is a maximum and two minima appear at cos θ = g/(R Ω²): 56.937° at 6 rad/s, where the bead
+swings at Ω sin θ = 5.02840 rad/s. The symmetric state is lost although the laws keep their symmetry: a pitchfork
+bifurcation.
+
+**The pendulum that stands on its head (D10.19).** A pivot shaken up and down as a cos Ω t, with Ω far above the
+pendulum's own frequency, adds an averaged potential ¼ m a² Ω² sin² θ (Landau and Lifshitz, *Mechanics*, §30). The top
+becomes a minimum when a² Ω² > 2 g l. For l = 0.2 m, a = 2 cm: Ω > 99.097 rad/s; at 150 rad/s the pendulum swings
+about the top at √(a² Ω²/(2l²) − g/l) = 7.9623 rad/s. The averaging is a limit (a ≪ l, Ω ≫ ω₀): Floquet's multiplier
+over one period of the exact linear equation, computed for this plan, puts the threshold at 99.31 rad/s and the
+frequency at 150 rad/s at 8.0117 rad/s.
+
+**The swing pumped by its rider.** A rider who stands at the bottom of each swing and squats at each end changes the
+length ℓ: L = ½ m (ℓ̇² + ℓ² θ̇²) + m g ℓ cos θ depends on t through ℓ(t), and h is no longer kept. Shortening the
+rope by 5% at the bottom at once keeps the angular momentum about the pivot, m ℓ² θ̇, so the speed rises by 1/0.95,
+and lengthening it at an end, where the bob is at rest, costs nothing: 1 − cos θ grows by (1/0.95)³ = 1.16635 each half
+swing, 10° becoming 10.80°, 11.67°, 12.61°. Landau and Lifshitz, §27, treat the smooth form, parametric resonance.
+
+**What breaks without it.** L = T + U: a released ball rises at g. L with t in it: the energy function is not kept, and
+the swing grows. An integrator that is not symplectic: the blob's area grows by 1.01 each step under forward Euler at
+ω h = 0.1, 20 959 times in 1000 steps, and H with it. An exponent other than 2: the orbit's axis turns, a rosette.
+Turning coordinates without their T₁ term: a Foucault pendulum whose plane stays put on a turning Earth. A force with
+a delay written into L: there is no such L, the next section's subject.
+
+## Finite propagation: what a Lagrangian of particles cannot hold
+
+**Where Tier 10 assumes action at once.** Every Lagrangian of interacting bodies that Tier 10 builds has a potential
+U(x₁(t), …, x_N(t), t): the energy of the interaction at the moment t depends on the bodies' places at that same
+moment. Gravitation between bodies is Tier 5's A5.1 (the spec's A5) in this form; a massless spring between two bodies
+(Tier 9) and a rigid rod (Tier 8's joint, absorbed into the coordinates here) pass a pull from one end to the other at
+once: the rigid rod is a body with an infinite speed of sound. Tier 10 states this as A10.15 and keeps it everywhere
+it builds a Lagrangian of particles.
+
+**Why no Lagrangian of point particles alone can carry a delayed force.**
+
+1. *The state.* The Euler–Lagrange equations of L(q, q̇, t) are second-order equations: the places and velocities at
+   one moment, 2n numbers, fix the whole future. A force on body 2 at t that depends on body 1's place at t − r/c makes
+   the future depend on body 1's path over the whole interval from t − r/c to t: a function, infinitely many numbers.
+   No finite list of coordinates holds it. The numbers that are missing are the coordinates of whatever carries the
+   news: a field's values at each place, or the links of a chain.
+2. *The momentum.* If body 1 pushes body 2 now and body 2's push reaches body 1 later, the bodies' total momentum
+   changes between the two with no outside force: the third law fails in time. Noether's theorem holds for any action
+   unchanged by a shift of every place, so the momentum that is kept must include more than the bodies'. In
+   electromagnetism it is the field's, ε₀ ∫ E × B dV (11c).
+3. *The actions that try.* A. D. Fokker (*Z. Phys.* 58, 386 (1929); one search summary gives the volume as 28, to settle) and J. A. Wheeler and R. P. Feynman (*Rev. Mod.
+   Phys.* 17, 157 (1945), from memory; 21, 425–433 (1949), "Classical electrodynamics in terms of direct interparticle action")
+   wrote an action for charges alone, with interactions half retarded and half advanced. It is a double integral over
+   two whole world lines, of a form that no ∫ L(q(t), q̇(t), t) dt takes; its equations need each body's past and
+   future, and its conserved quantities are integrals over the histories, which are the field's momentum and energy in
+   another form.
+4. *The theorem.* D. G. Currie, T. F. Jordan and E. C. G. Sudarshan, "Relativistic invariance and Hamiltonian theories
+   of interacting particles", *Rev. Mod. Phys.* 35, 350–375 (1963): in a Hamiltonian theory whose canonical coordinates
+   are the particles' places and whose equations hold in every inertial frame, the particles cannot interact.
+
+The four routes say one thing: a delay needs degrees of freedom of its own.
+
+**The mechanical model, in Tier 10's own terms.** Tier 9's chain is N masses joined by springs; its continuum limit,
+the string, has the Lagrangian density ℒ = ½ μ ẏ² − ½ T y′², whose Euler–Lagrange equation is the wave equation at
+√(T/μ). Two masses at the two ends of a chain feel each other's pull after the travel time along it. Written as one
+Lagrangian of all N + 2 coordinates, the system is a Tier 10 system like any other, and Noether's momentum includes the
+chain's. Remove the chain's coordinates by solving for them, and the force between the end masses becomes a force with
+a delay and a memory, which no L of the two end masses' coordinates gives.
+
+A slinky is that chain hung in the Earth's pull (SLINKY_BOTTOM_WAITS). Take an ideal slinky, mass M, stiffness k for
+the whole coil, no length when unloaded, hung at rest and let go. Label its material by the fraction ξ of mass above a
+point. At rest, the tension at ξ carries the mass below, M g (1 − ξ), and the stretch is dx/dξ = (M g/k)(1 − ξ). After
+the release a front runs down; above it the coils have closed and move together, below it nothing has heard and nothing
+moves. The total momentum changes at the rate M g, gravity's pull on the whole (the top is free), so the collapsed part,
+mass M ξ_f, has momentum M g t. It sits at the front, at the resting position of ξ_f, so its speed is
+(M g/k)(1 − ξ_f) dξ_f/dt. Equating, t dt = (M/k) ξ_f (1 − ξ_f) dξ_f, and the front reaches the bottom at
+t_c = √(M/(3k)): 0.2582 s for 0.2 kg at 1 N/m (chosen figures). Until then the bottom does not move, as Cross and
+Wheatland filmed (D10.22, about 0.3 s). The derivation is checked against Calkin's (1993) when that paper is read. A
+massless spring in its place would move the bottom at once: the instantaneous model is the limit M → 0, where the
+travel time √(M/(3k)) goes to zero.
+
+**Where the field takes over.** 11c gives electromagnetism a Lagrangian with the field's values as coordinates:
+L = ∫ [(ε₀/2)(E² − c² B²) − ρ φ + J · A] dV plus each charge's kinetic term, whose Euler–Lagrange equations are
+Maxwell's (L. Susskind, *Special Relativity and Classical Field Theory*, Stanford 2012, Lecture 9). C. G. Darwin's
+Lagrangian, "The dynamical motions of charged particles", *Phil. Mag.* 39, 537–551 (1920), is the instantaneous
+approximation of the retarded interaction to order v²/c²: the older model kept as a limit, with its order of error
+named, and it fails at order v³/c³, where radiation begins. Gravitation keeps A5.1 in this project (the plan beyond
+Tier 13 takes up general relativity). The owner's thread through the tiers: a rigid body's push at once (Tiers 6 to 8)
+gives way to contact forces at the speed of sound (the slinky, here), electromagnetism at the speed of light by
+retarded fields and the grid (11c), and gravitation at the speed of light beyond Tier 13.
+
+**In the engine.** A `LagrangianSystem` takes U as a function of the coordinates and t alone, so a delayed force cannot
+be written into one (A10.15). The Laws table lists, for each system, its instantaneous couplings, and for a chain the
+travel time along it.
 
 ## The mathematics
 
-- **Generalized coordinates of mixed dimension.** A pendulum on a spring has (r, θ), a length and an angle. Tier 1's
-  `Vector` holds one dimension (A1.4), so the coordinates are a `Coordinates` tuple of quantities, each with its own
-  dimension, and a `State(q, q̇)`.
-- **The Euler–Lagrange equations by nested duals.** Seed each q̇_i, read p_i = ∂L/∂q̇_i; seed again inside for the
-  mass matrix M_ij = ∂²L/∂q̇_i∂q̇_j and the mixed C_ij = ∂²L/∂q̇_i∂q_j; seed q_j for ∂L/∂q_j; seed t for ∂²L/∂q̇∂t.
-  Then M q̈ = ∂L/∂q − C q̇ − ∂²L/∂q̇∂t. Each derivative is exact within its range (A5.18); no step size is chosen. The
-  spec asks for finite differences; the plan uses duals (decision D4), and the guide page shows finite differences'
-  error, truncation against cancellation, as a "what if".
-- **Kinetic energy from an embedding.** A system can be given by its masses and their places as functions of q,
-  x_i(q); then ẋ_i = J_i(q) q̇ by duals, and T = ½ Σ m_i |J_i q̇|². The user writes the geometry; the engine writes T.
-- **Linear solves with interval pivots.** M q̈ = rhs by Gaussian elimination in the engine's arithmetic, refusing a
-  pivot whose range holds zero (A0.11): the configuration where the coordinates fail.
-- **The Legendre transform.** p = ∂L/∂q̇ = M q̇ + b for the quadratic T of mechanics; H = ½ (p − b)ᵀ M⁻¹ (p − b) + U.
-- **The step's Jacobian.** One integrator step as a function of (q, p), seeded by duals along each of the 2n
-  coordinates: its 2n × 2n Jacobian J. The step is symplectic when Jᵀ Ω J = Ω, Ω the block matrix [[0, I], [−I, 0]];
-  the engine computes Jᵀ Ω J − Ω with ranges and checks it agrees with zero. For one degree of freedom this is
-  det J = 1.
-- **Linearizing about an equilibrium.** M and the Hessian K of U at the equilibrium, by nested duals; the normal modes
-  from det(K − ω² M) = 0, closed form for two degrees of freedom: the double pendulum's (2 ± √2) g/L.
-- **The tangent map** (for the Lyapunov exponent): the step's Jacobian applied to a separation, renormalized.
-- **The pendulum's exact motion** (optional, question 3): θ(t) = 2 arcsin(k sn(K(k) − ω₀ t, k)), with Jacobi's sn by
-  the descending Landen transformation (Tier 8's AGM) and arcsin with a proven range.
+**Generalized coordinates of mixed dimension.** A spring pendulum has (r, θ), a length and an angle. Tier 1's `Vector`
+holds one dimension (A1.4), so the coordinates are a `Coordinates` record, a name and a dimension for each, and a state
+is `State(q, q̇, t)` in Lagrange's form or `PhaseState(q, p, t)` in Hamilton's, each component a Quantity with its range.
+
+**The Euler–Lagrange equations by nested dual numbers.** Expanding d/dt(∂L/∂q̇_i) gives
+Σ_j M_ij q̈_j = ∂L/∂q_i − Σ_j C_ij q̇_j − ∂²L/∂q̇_i∂t, with M_ij = ∂²L/∂q̇_i∂q̇_j and C_ij = ∂²L/∂q̇_i∂q_j. Each
+derivative is one evaluation of L at a state seeded by Tier 5's duals (A5.18): the q̇_i and q̇_j seeds nested for M,
+the q̇_i and q_j seeds for C, the q_i seed for ∂L/∂q_i, the q̇_i and t seeds for the last term. For n coordinates that is
+n(n + 1)/2 + n² + 2n evaluations, 11 for the double pendulum. Each derivative is exact within its range: there is no
+step to choose and no truncation. The spec asks for finite differences (Tier 10, Math/code introduced, and the
+appendix's growth table): this is a departure from its text, said here as rule 8 asks (decision D4 of the overview).
+Its reason in the engine's terms: a central difference (L(q + h) − L(q − h))/(2h) has a truncation error of order h²
+times L's third derivative, which the engine cannot bound without a third derivative, and a cancellation error of order
+ε |L|/h, which grows as h shrinks; the dual number gives the derivative with its rounding counted, the method Tier 5
+already uses for every gradient, divergence and curl. The guide page shows the difference quotient's error against h,
+the "V" of truncation and cancellation, as a "what if".
+
+**Kinetic energy from an embedding.** A system is given by the places of its masses as functions of the coordinates
+and time, x_k(q, t), and for a body that turns, its orientation α_k(q, t) and moment of inertia I_k. One seed gives
+each velocity exactly as a directional derivative: evaluating x_k at (q + e q̇, t + e) gives ẋ_k as the slope, so
+ẋ_k = Σ_j (∂x_k/∂q_j) q̇_j + ∂x_k/∂t in one pass. Then T = Σ_k [½ m_k (ẋ_k · ẋ_k) + ½ I_k α̇_k²], written in vector
+notation, the dot of Tier 3. The user writes the geometry; the engine writes T. The nesting is three deep for M (the
+embedding's seed inside the two q̇ seeds); the duals' tags keep the levels apart (A5.18).
+
+**Linear solves with interval pivots.** M q̈ = rhs is solved by Cholesky's factorization, M = Gᵀ G, in the engine's
+arithmetic: each pivot is a range, and a pivot whose range reaches zero or below refuses the state (A0.11, A10.3).
+That is where the coordinates fail: a spherical pendulum's azimuth at the pole, a bead's coordinate where the wire's
+slope is infinite. The double pendulum's determinant, m₂ ℓ₁² ℓ₂² (m₁ + m₂ sin²(θ₁ − θ₂)), is never zero.
+
+**The Legendre transform.** For a Lagrangian quadratic in the velocities, L = ½ q̇ᵀ M q̇ + bᵀ q̇ + L₀(q, t), the momenta
+are p = M q̇ + b, the velocities q̇ = M⁻¹(p − b), and H = ½ (p − b)ᵀ M⁻¹ (p − b) − L₀. A Lagrangian built from an
+embedding is quadratic by construction; one typed by hand is checked: its third derivatives in the q̇ agree with zero
+at the state, or it is refused (A10.4).
+
+**Hamilton's equations, Poisson brackets and Noether's charges by duals.** ∂H/∂p and ∂H/∂q by one seed each. The
+Poisson bracket {f, g} = Σ (∂f/∂q_i ∂g/∂p_i − ∂f/∂p_i ∂g/∂q_i), for f and g functions of the state; for a quantity with
+no t, dQ/dt = {Q, H}. For a symmetry given as a family G_ε of changes of the coordinates (a shift of one coordinate, a
+shift of every place along an axis, a turn about a point, a boost), one dual seed in ε gives δq = dG_ε(q)/dε and
+δL = dL(G_ε(q), d/dt G_ε(q), t)/dε at ε = 0, and Noether's charge is Q = p · δq − F. A slope that is exactly zero, its
+value and its radius both zero, means the symmetry holds by the form of L: L never sees ε. A slope that only agrees
+with zero within its range, at the states checked, is evidence at those states, labelled so (A10.6).
+
+**The step's Jacobian.** One step z₀ ↦ z₁ in (q, p), seeded by duals along each of the 2n components of z₀, gives its
+2n × 2n Jacobian Φ. The step is symplectic when Φᵀ Ω Φ = Ω; the engine computes the defect Φᵀ Ω Φ − Ω with ranges and
+checks that every entry's range holds zero (A10.7). For n = 1 this is det Φ = 1. For the implicit midpoint rule the
+Jacobian is the Cayley transform (I − (h/2) Ω ∇²H)⁻¹ (I + (h/2) Ω ∇²H) at the midpoint, symplectic for any symmetric
+∇²H, computed by the engine's linear solve.
+
+**Equilibria and normal modes.** An equilibrium solves ∂U_eff/∂q = 0, found by Newton's method with the duals'
+Jacobian and proven unique in a box by the Krawczyk test (below), or given in closed form (the hoop's cos θ = g/(R Ω²)).
+With K the Hessian of U_eff and M the mass matrix there, the normal modes solve det(K − ω² M) = 0. For two coordinates
+the roots are closed forms, the double pendulum's ω² = (2 ± √2) g/L; for three, the cubic's roots are bracketed by
+bisection on the sign of its range, a proven bracket: the triple pendulum's λ³ − 9λ² + 18λ − 6 = 0 has roots 0.41577,
+2.29428 and 6.28995.
+
+**A mode's amplitude correction** (question Q3). The frequency of a finite swing in one mode differs from the linear one
+by a term in the square of the amplitude, set by the third and fourth derivatives of L at the equilibrium (Lindstedt and
+Poincaré). Nested duals four deep give those derivatives exactly; the correction for the trigger's 2° slow mode is the
+computed −1.04 × 10⁻⁴ of the frequency, to be matched.
+
+**The tangent map and the Lyapunov exponent.** A small separation δz is carried by Φ each step. Benettin's method: step
+two twins, measure their separation every τ, record ln(|δ|/δ₀), and pull the twin back to δ₀ along the same direction;
+λ ≈ (1/(N τ)) Σ ln(|δ_k|/δ₀). Read over successive windows, the spread of the estimates is shown beside it.
+
+**A Poincaré section's points.** The section is a function σ(z), zero on the section (σ = θ₁ for the double pendulum,
+crossed upward). Where σ changes sign within a step, the crossing is found by bisection on the step's cubic Hermite
+interpolant (places and velocities at both ends), its window proven within the interpolant, and the point (θ₂, p₂)
+read there.
+
+**The implicit midpoint rule and the Krawczyk test.** The step z₁ = z₀ + h Ω ∇H((z₀ + z₁)/2) is an equation
+F(z₁) = 0. Newton's method with the duals' Jacobian F′ = I − (h/2) Ω ∇²H solves it to rounding. To prove the solution:
+take a box X = c ± r about the Newton iterate c, with r ten times the last correction plus rounding; let Y be the
+inverse of F′(c) computed in floats; compute K(X) = c − Y F(c) + (I − Y F′(X))(X − c), with F′(X) evaluated on the box
+itself (a Quantity with the box's radius is the box, so the engine's arithmetic gives an enclosure). If K(X) lies inside
+X, F has exactly one zero in X (R. Krawczyk, *Computing* 4, 187 (1969); R. E. Moore, R. B. Kearfott and M. J. Cloud,
+*Introduction to Interval Analysis*, SIAM (2009), ch. 8). The step's range is then K(X).
+
+**Phase-space area of a cloud.** The cloud's boundary is a closed polygon of states, each stepped. Where two neighbours
+separate by more than a set fraction of the cloud's size (measured in the system's own units, a length scale and a
+momentum scale), the point between their starting states is added and stepped from the start, so the polygon follows
+the filament as it folds. The area is the shoelace sum, of dimension J s; its error is estimated by the polygon with
+every second point. For a linear system the area changes by det Φ exactly.
+
+**The action of a path.** S = ∫ L dt by Simpson's rule on a sampled path, its error estimated by halving the
+sampling: for WIGGLED_PATHS and the guide.
+
+**Rigid bodies in a Lagrangian.** A body that turns enters the embedding by its centre and its orientation. Shinbrot's
+physical pendulums (two arms with their own moments of inertia) and Hyperion's spin in its orbit are written so, the
+second in the planar spin-orbit model, θ̈ + (ω₀²/2)(a/r)³ sin 2(θ − f) = 0, where f is the true anomaly of the orbit
+(given in closed form by Kepler's equation, Tier 5's calculator) and ω₀² = 3(B − A)/C.
 
 ## Numerical methods and their declared error
 
-| What | Method | Error declared |
+| What | Method | Error declared, in this engine's terms |
 |---|---|---|
-| Accelerations | nested duals; Gaussian elimination | exact within ranges (A10.2, A10.3) |
-| Separable H, constant M (a central force, the Kepler problem, particles in a potential) | Störmer–Verlet, explicit | each step proven symplectic (its Jacobian); the truncation estimated by the half-step shadow, Richardson (A5.6) |
-| Non-separable H (the double pendulum in its angles, M depending on q) | the implicit midpoint rule, symplectic and symmetric, second order; each step's equations solved by Newton's method with the duals' Jacobian | the step's solution proven to exist and be unique in a box by the Krawczyk test (interval Newton), or the step refused (A10.8); the truncation estimated by Richardson |
-| Baselines | forward Euler; classical RK4 (fourth order; its steps change phase-space area) | as their own truncation estimates; the lesson sets RK4's slow energy drift beside Verlet's bounded oscillation |
-| H over a long run | — | read with its range at every step; its drift under a symplectic method is bounded by backward error analysis (H̃ = H + O(dt²)), whose constants the engine does not compute: an estimate, said so |
-| Chaos | the tangent map | λ estimated; the horizon read where the declared range of an angle spans 2π |
-| A proven enclosure of nonlinear motion | a validated (Taylor-model) integrator | not planned (decision D8) |
+| Accelerations from L | nested duals; Cholesky with interval pivots | proven: exact within the ranges (A10.2, A10.3) |
+| Momenta, H, Poisson brackets, symmetry slopes, normal modes | duals; closed forms; proven brackets | proven |
+| Baseline steps | classical RK4 in generalized coordinates; forward Euler | RK4 estimated by Richardson's rule with p = 4 (A5.6); forward Euler as at Tiers 0 to 5 |
+| Separable H with constant M (central forces, particles in a potential, Hénon and Heiles, a bead on the cycloid in its arc length) | Störmer–Verlet, explicit | each step's symplecticity checked by its Jacobian (A10.7); truncation estimated by Richardson with p = 2; for linear systems proven: Tier 9's energy-norm bound for the state, and H within (ω h)²/(4 − (ω h)²) of the modified H̃; angular momentum under a central force kept exactly, a proven property of the method (a quadratic invariant qᵀ C p), read with its rounding |
+| H not separable (M depending on q: the pendula, the hoop, Foucault's pendulum, the swing) | implicit midpoint rule, Newton with the duals' Jacobian | each step's solution proven to exist and be unique in a box by the Krawczyk test (A10.8); symplecticity checked; truncation estimated by Richardson with p = 2; every quadratic invariant kept exactly (G. J. Cooper, *IMA J. Numer. Anal.* 7, 1 (1987), from memory), so a linear system's H is kept to rounding |
+| H over a long run | read with its range every step | under a symplectic step its oscillation without drift is a theorem (backward error analysis) whose constants the engine does not compute: labelled estimated; proven for linear systems as above |
+| A cloud's area | adaptive boundary polygon | estimated, against the polygon of every second point; det Φ exactly for linear systems |
+| The Lyapunov exponent | twins and the tangent map, Benettin's renormalization | a finite-time estimate, with its spread over windows |
+| The prediction horizon | the moment the declared range of an angle spans 2π | built on the declared range, itself estimated by Richardson: labelled estimated |
+| A Poincaré section's points | bisection on the Hermite interpolant | the crossing's window proven within the interpolant; the interpolant's own error estimated |
+| A mode's frequency at finite amplitude | the linear mode plus Lindstedt's correction (Q3) | the correction exact within its range; the next order estimated |
+| Kapitza's averaged potential | averaging | an estimate of the motion; the exact linear threshold from Floquet's multiplier, the Jacobian of one period's run, its range the integrator's |
+| A system in the planet's real pull | U = −G M m/r in three axes | the planet's pull itself, with no uniform-field model error (A5.27) |
+| A proven enclosure of nonlinear motion | a validated Taylor-model integrator | not planned (overview, decision D8) |
+
+**dt.** Every preset runs at a step where Richardson's estimate of the integrator's error is below the range of the
+quantity it shows (the owner's directive), except the presets whose subject is the integrator itself: HAMILTONIAN_KEPT's
+coarse run at 0.05 s and LIOUVILLE_BLOB's forward Euler at ω h = 0.1, each labelled a "what if".
+
+**Honest limits.** The truncation of a nonlinear step is estimated, as at Tier 5. The bounded oscillation of H under a
+symplectic step is proven for linear systems and estimated for the rest. Chaos itself limits what any range can hold:
+past the horizon the engine's ranges cover the whole motion, and it says so.
+
+<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
 
 ## Engine additions
 
