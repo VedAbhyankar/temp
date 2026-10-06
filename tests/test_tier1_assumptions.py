@@ -23,3 +23,8 @@ def test_the_spec_entries_that_first_hold_at_tier_1_are_here_and_no_id_is_used_t
     assert not {"A5.1", "A2.1"} & set(ids)  # gravitation's (Tier 5) and mass's (Tier 2)
     everything = ids + [assumption.id for assumption in TIER0]
     assert len(everything) == len(set(everything))
+
+
+def test_the_metric_measures_space_within_one_frame_and_spacetimes_interval_is_tier_13bs():
+    [metric] = [assumption for assumption in ASSUMPTIONS if assumption.id == "A1.3"]
+    assert "within one frame" in metric.statement and "Tier 13b" in metric.statement
