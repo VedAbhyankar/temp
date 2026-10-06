@@ -175,3 +175,11 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A11.33 | 11c | engine | Maxwell's equations with the displacement current | - |
+| A11.35 | 11c | engine | E and B on staggered places and times | - |
+| A11.36 | 11c | engine | The Courant condition | - |
+| A11.37 | 11c | engine | A line at S = 1 is exact on its nodes | - |
+| A11.38 | 11c | engine | What the dispersion relation proves | - |
+| A11.39 | 11c | engine | The grid's rounding, bounded through its energy | - |
+| A11.41 | 11c | engine | Boundaries: periodic, conducting or absorbing | - |
+| A11.42 | 11c | engine | A flat grid holds one polarization | - |

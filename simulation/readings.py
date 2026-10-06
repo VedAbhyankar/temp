@@ -45,6 +45,7 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -348,6 +349,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", "11c", TIER11C_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -1286,3 +1288,34 @@ def evidence(scene, preset):
             }
         )
     return rows
+
+
+def moving_fields(scene):
+    """Tier 11c's fields as the sandbox shows them: each grid's reading (its Courant number,
+    step, energy, rounding radius, Gauss residual, the phase error of its source's wave),
+    each probe's latest E and c B with their radius, the driven charges and the what ifs in
+    force (A11.51); None for a scene without grids or driven charges."""
+    space = scene.moving_fields
+    if not space.grids and not space.charges:
+        return None
+    probes = []
+    for probe in space.probes.values():
+        last = probe.E[-1] + probe.cB[-1] if probe.E else (0.0,)
+        probes.append(
+            {
+                "name": probe.name,
+                "grid": probe.grid,
+                "at_m": probe.at,
+                "time_s": probe.times[-1] if probe.times else None,
+                "E_V_per_m": probe.E[-1] if probe.E else None,
+                "cB_V_per_m": probe.cB[-1] if probe.cB else None,
+                "radius_V_per_m": space.grids[probe.grid].radius(max(map(abs, last))),
+            }
+        )
+    return {
+        "formulation": space.formulation,
+        "what_ifs": space.what_ifs(),
+        "grids": [space.grid_reading(name) for name in space.grids],
+        "probes": probes,
+        "charges": sorted(space.charges),
+    }

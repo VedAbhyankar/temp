@@ -52,6 +52,33 @@ def report(scene, label):
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
+    fields = readings.moving_fields(scene)
+    if fields is not None:
+        for flag in fields["what_ifs"]:
+            print(f"  what if: {flag}")
+        for grid in fields["grids"]:
+            print(
+                f"  grid {grid['name']}: {grid['cells']} cells of {grid['cell_m']:g} m, "
+                f"S = {grid['courant']:g}, dt = {grid['dt_s']:.6g} s, t = {grid['time_s']:.6g} s "
+                f"({grid['steps']} steps), energy {grid['energy_J']:.6g} J, rounding "
+                f"{grid['rounding_V_per_m']:.2g} V/m, largest {grid['largest_V_per_m']:.6g} V/m, "
+                f"Gauss residual {grid['gauss_residual_V_per_m']:.2g} V/m"
+            )
+            if "cells_per_wavelength" in grid:
+                error = grid.get("phase_error", (float("nan"), 0.0))
+                print(
+                    f"    {grid['cells_per_wavelength']:.4g} cells a wavelength, phase speed "
+                    f"error {100 * error[0]:.4f}% along an axis (exact)"
+                )
+        for probe in fields["probes"]:
+            if probe["E_V_per_m"] is None:
+                continue
+            E = ", ".join(f"{x:.6g}" for x in probe["E_V_per_m"])
+            cB = ", ".join(f"{x:.6g}" for x in probe["cB_V_per_m"])
+            print(
+                f"  probe {probe['name']} at {probe['at_m']} m, t = {probe['time_s']:.6g} s: "
+                f"E = ({E}) V/m, c B = ({cB}) V/m, each ± {probe['radius_V_per_m']:.2g}"
+            )
     for event in readings.event_rows(scene):
         print(
             f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"

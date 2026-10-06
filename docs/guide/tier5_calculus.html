@@ -454,57 +454,57 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="rules">
   <h2><span class="sec">§3</span>The rules, in code</h2>
   <p>Each operation on a dual applies one rule of calculus to the slope. A sum's slope is the sum of the slopes. A product's is the product rule, (<var>a</var> + <var>a</var>′ε)(<var>b</var> + <var>b</var>′ε) = <var>ab</var> + (<var>a</var>′<var>b</var> + <var>ab</var>′)ε:</p>
-  <figure class="code"><figcaption><span class="code-name">Dual.__mul__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 90–99</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="90" data-last="99"><span class="ln" data-n="90">    <span class="t-k">def</span> <span class="t-f">__mul__</span>(self, other):</span>
-<span class="ln" data-n="91">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="92">            <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
-<span class="ln" data-n="93">        meets = self._meets(other)</span>
-<span class="ln" data-n="94">        <span class="t-k">if</span> meets == <span class="t-s">"later"</span>:</span>
-<span class="ln" data-n="95">            <span class="t-k">return</span> other.__rmul__(self)</span>
-<span class="ln" data-n="96">        <span class="t-k">if</span> meets == <span class="t-s">"same"</span>:  <span class="t-c"># (a + a'e)(b + b'e) = a b + (a' b + a b') e</span></span>
-<span class="ln" data-n="97">            slope = self.slope * other.base + self.base * other.slope</span>
-<span class="ln" data-n="98">            <span class="t-k">return</span> Dual.of(self.base * other.base, slope, self.tag)</span>
-<span class="ln" data-n="99">        <span class="t-k">return</span> Dual.of(self.base * other, self.slope * other, self.tag)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dual.__mul__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 91–100</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="91" data-last="100"><span class="ln" data-n="91">    <span class="t-k">def</span> <span class="t-f">__mul__</span>(self, other):</span>
+<span class="ln" data-n="92">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="93">            <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="94">        meets = self._meets(other)</span>
+<span class="ln" data-n="95">        <span class="t-k">if</span> meets == <span class="t-s">"later"</span>:</span>
+<span class="ln" data-n="96">            <span class="t-k">return</span> other.__rmul__(self)</span>
+<span class="ln" data-n="97">        <span class="t-k">if</span> meets == <span class="t-s">"same"</span>:  <span class="t-c"># (a + a'e)(b + b'e) = a b + (a' b + a b') e</span></span>
+<span class="ln" data-n="98">            slope = self.slope * other.base + self.base * other.slope</span>
+<span class="ln" data-n="99">            <span class="t-k">return</span> Dual.of(self.base * other.base, slope, self.tag)</span>
+<span class="ln" data-n="100">        <span class="t-k">return</span> Dual.of(self.base * other, self.slope * other, self.tag)</span></code></pre></div></figure>
   <p>A quotient's is the quotient rule, (<var>a</var>/<var>b</var>)′ = (<var>a</var>′<var>b</var> − <var>ab</var>′)/<var>b</var>²:</p>
-  <figure class="code"><figcaption><span class="code-name">Dual.__truediv__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 103–111</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="103" data-last="111"><span class="ln" data-n="103">    <span class="t-k">def</span> <span class="t-f">__truediv__</span>(self, other):</span>
-<span class="ln" data-n="104">        meets = self._meets(other)</span>
-<span class="ln" data-n="105">        <span class="t-k">if</span> meets == <span class="t-s">"later"</span>:</span>
-<span class="ln" data-n="106">            <span class="t-k">return</span> other.__rtruediv__(self)</span>
-<span class="ln" data-n="107">        <span class="t-k">if</span> meets == <span class="t-s">"same"</span>:  <span class="t-c"># (a / b)' = (a' b - a b') / b^2</span></span>
-<span class="ln" data-n="108">            below = other.base</span>
-<span class="ln" data-n="109">            slope = (self.slope * below - self.base * other.slope) / (below * below)</span>
-<span class="ln" data-n="110">            <span class="t-k">return</span> Dual.of(self.base / below, slope, self.tag)</span>
-<span class="ln" data-n="111">        <span class="t-k">return</span> Dual.of(self.base / other, self.slope / other, self.tag)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dual.__truediv__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 104–112</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="104" data-last="112"><span class="ln" data-n="104">    <span class="t-k">def</span> <span class="t-f">__truediv__</span>(self, other):</span>
+<span class="ln" data-n="105">        meets = self._meets(other)</span>
+<span class="ln" data-n="106">        <span class="t-k">if</span> meets == <span class="t-s">"later"</span>:</span>
+<span class="ln" data-n="107">            <span class="t-k">return</span> other.__rtruediv__(self)</span>
+<span class="ln" data-n="108">        <span class="t-k">if</span> meets == <span class="t-s">"same"</span>:  <span class="t-c"># (a / b)' = (a' b - a b') / b^2</span></span>
+<span class="ln" data-n="109">            below = other.base</span>
+<span class="ln" data-n="110">            slope = (self.slope * below - self.base * other.slope) / (below * below)</span>
+<span class="ln" data-n="111">            <span class="t-k">return</span> Dual.of(self.base / below, slope, self.tag)</span>
+<span class="ln" data-n="112">        <span class="t-k">return</span> Dual.of(self.base / other, self.slope / other, self.tag)</span></code></pre></div></figure>
   <p>A square root's is the chain rule, d√<var>u</var> = d<var>u</var> / (2√<var>u</var>), which a distance √(<var>d</var>·<var>d</var>) needs:</p>
-  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 129–135</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="129" data-last="135"><span class="ln" data-n="129"><span class="t-k">def</span> <span class="t-f">sqrt</span>(x):</span>
-<span class="ln" data-n="130">    <span class="t-d">"""The square root of a quantity or of a dual number, d sqrt(u) = du / (2 sqrt(u)),</span></span>
-<span class="ln" data-n="131"><span class="t-d">    at every level of a nested dual (A5.18)."""</span></span>
-<span class="ln" data-n="132">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(x, Dual):</span>
-<span class="ln" data-n="133">        root = sqrt(x.base)</span>
-<span class="ln" data-n="134">        <span class="t-k">return</span> Dual.of(root, x.slope / (<span class="t-n">2.0</span> * root), x.tag)</span>
-<span class="ln" data-n="135">    <span class="t-k">return</span> q.sqrt(x)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 130–136</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="130" data-last="136"><span class="ln" data-n="130"><span class="t-k">def</span> <span class="t-f">sqrt</span>(x):</span>
+<span class="ln" data-n="131">    <span class="t-d">"""The square root of a quantity or of a dual number, d sqrt(u) = du / (2 sqrt(u)),</span></span>
+<span class="ln" data-n="132"><span class="t-d">    at every level of a nested dual (A5.18)."""</span></span>
+<span class="ln" data-n="133">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(x, Dual):</span>
+<span class="ln" data-n="134">        root = sqrt(x.base)</span>
+<span class="ln" data-n="135">        <span class="t-k">return</span> Dual.of(root, x.slope / (<span class="t-n">2.0</span> * root), x.tag)</span>
+<span class="ln" data-n="136">    <span class="t-k">return</span> q.sqrt(x)</span></code></pre></div></figure>
   <p>Every product, quotient and root inside these rules is the engine's own interval arithmetic, so the slope's range is proven exactly as the value's is.</p>
 </section>
 
 <section id="partial">
   <h2><span class="sec">§4</span>One axis at a time</h2>
   <p>A field is a function of a place, a vector. To find its slope along one axis, the partial derivative ∂f/∂<var>x</var><sub><var>k</var></sub>, the engine seeds the place along that axis: each component becomes a dual, with slope 1 on axis <var>k</var> and 0 on the others, and the field is worked out once at that seeded place.</p>
-  <figure class="code"><figcaption><span class="code-name">_seeded</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 144–149</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="144" data-last="149"><span class="ln" data-n="144"><span class="t-k">def</span> <span class="t-f">_seeded</span>(x, axis, tag):</span>
-<span class="ln" data-n="145">    <span class="t-d">"""The place x + e u_axis: each component a dual of the seed `tag`, its slope</span></span>
-<span class="ln" data-n="146"><span class="t-d">    one along `axis` and zero along every other (A5.18)."""</span></span>
-<span class="ln" data-n="147">    <span class="t-k">return</span> Vector(</span>
-<span class="ln" data-n="148">        *(Dual.of(c, _ONE <span class="t-k">if</span> k == axis <span class="t-k">else</span> _ZERO, tag) <span class="t-k">for</span> k, c <span class="t-k">in</span> <span class="t-b">enumerate</span>(x.components))</span>
-<span class="ln" data-n="149">    )</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">partial</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 160–170</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="160" data-last="170"><span class="ln" data-n="160"><span class="t-k">def</span> <span class="t-f">partial</span>(f, x, axis):</span>
-<span class="ln" data-n="161">    <span class="t-d">"""df/dx_axis at the place x, exact within its range (A5.18): of a scalar field</span></span>
-<span class="ln" data-n="162"><span class="t-d">    a quantity, of a vector field the vector of its components' partials, each of</span></span>
-<span class="ln" data-n="163"><span class="t-d">    dimension f's over x's. One evaluation of f, at x seeded along the axis."""</span></span>
-<span class="ln" data-n="164">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="165">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a field is differentiated at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="166">    tag = _new_tag()</span>
-<span class="ln" data-n="167">    value = f(_seeded(x, axis, tag))</span>
-<span class="ln" data-n="168">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, Vector):</span>
-<span class="ln" data-n="169">        <span class="t-k">return</span> Vector(*(_slope(c, tag, x) <span class="t-k">for</span> c <span class="t-k">in</span> value.components))</span>
-<span class="ln" data-n="170">    <span class="t-k">return</span> _slope(value, tag, x)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_seeded</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 178–183</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="178" data-last="183"><span class="ln" data-n="178"><span class="t-k">def</span> <span class="t-f">_seeded</span>(x, axis, tag):</span>
+<span class="ln" data-n="179">    <span class="t-d">"""The place x + e u_axis: each component a dual of the seed `tag`, its slope</span></span>
+<span class="ln" data-n="180"><span class="t-d">    one along `axis` and zero along every other (A5.18)."""</span></span>
+<span class="ln" data-n="181">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="182">        *(Dual.of(c, _ONE <span class="t-k">if</span> k == axis <span class="t-k">else</span> _ZERO, tag) <span class="t-k">for</span> k, c <span class="t-k">in</span> <span class="t-b">enumerate</span>(x.components))</span>
+<span class="ln" data-n="183">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">partial</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 194–204</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="194" data-last="204"><span class="ln" data-n="194"><span class="t-k">def</span> <span class="t-f">partial</span>(f, x, axis):</span>
+<span class="ln" data-n="195">    <span class="t-d">"""df/dx_axis at the place x, exact within its range (A5.18): of a scalar field</span></span>
+<span class="ln" data-n="196"><span class="t-d">    a quantity, of a vector field the vector of its components' partials, each of</span></span>
+<span class="ln" data-n="197"><span class="t-d">    dimension f's over x's. One evaluation of f, at x seeded along the axis."""</span></span>
+<span class="ln" data-n="198">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="199">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a field is differentiated at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="200">    tag = _new_tag()</span>
+<span class="ln" data-n="201">    value = f(_seeded(x, axis, tag))</span>
+<span class="ln" data-n="202">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, Vector):</span>
+<span class="ln" data-n="203">        <span class="t-k">return</span> Vector(*(_slope(c, tag, x) <span class="t-k">for</span> c <span class="t-k">in</span> value.components))</span>
+<span class="ln" data-n="204">    <span class="t-k">return</span> _slope(value, tag, x)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.calculus import partial, gradient, divergence, curl</span>
 <span class="in">&gt;&gt;&gt; here = Vector2(decimal("3", METRE), decimal("4", METRE))</span>
@@ -518,13 +518,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="gradient">
   <h2><span class="sec">§5</span>The gradient: potential to field</h2>
   <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, <strong>g = −∇φ</strong>: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
-  <figure class="code"><figcaption><span class="code-name">gradient</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 173–179</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="173" data-last="179"><span class="ln" data-n="173"><span class="t-k">def</span> <span class="t-f">gradient</span>(f, x):</span>
-<span class="ln" data-n="174">    <span class="t-d">"""grad f at the place x, (df/dx_1, ..., df/dx_n), of a scalar field f: a vector</span></span>
-<span class="ln" data-n="175"><span class="t-d">    of dimension f's over x's (A5.18). The field of a potential is -grad phi, and a</span></span>
-<span class="ln" data-n="176"><span class="t-d">    force from a potential energy is -grad U."""</span></span>
-<span class="ln" data-n="177">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="178">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a gradient is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="179">    <span class="t-k">return</span> Vector(*(partial(f, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">gradient</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 207–213</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="207" data-last="213"><span class="ln" data-n="207"><span class="t-k">def</span> <span class="t-f">gradient</span>(f, x):</span>
+<span class="ln" data-n="208">    <span class="t-d">"""grad f at the place x, (df/dx_1, ..., df/dx_n), of a scalar field f: a vector</span></span>
+<span class="ln" data-n="209"><span class="t-d">    of dimension f's over x's (A5.18). The field of a potential is -grad phi, and a</span></span>
+<span class="ln" data-n="210"><span class="t-d">    force from a potential energy is -grad U."""</span></span>
+<span class="ln" data-n="211">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="212">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a gradient is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="213">    <span class="t-k">return</span> Vector(*(partial(f, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)))</span></code></pre></div></figure>
   <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from engine.tier5_gravitation import calculus</span>
@@ -545,33 +545,33 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="divcurl">
   <h2><span class="sec">§6</span>Divergence and curl</h2>
   <p>A vector field has two slopes that mean something on their own. The <strong>divergence</strong>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <strong>curl</strong>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
-  <figure class="code"><figcaption><span class="code-name">divergence</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 182–191</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="182" data-last="191"><span class="ln" data-n="182"><span class="t-k">def</span> <span class="t-f">divergence</span>(F, x):</span>
-<span class="ln" data-n="183">    <span class="t-d">"""div F at the place x, dF_1/dx_1 + ... + dF_n/dx_n, of a vector field F: a</span></span>
-<span class="ln" data-n="184"><span class="t-d">    quantity of dimension F's over x's (A5.18)."""</span></span>
-<span class="ln" data-n="185">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="186">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a divergence is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="187">    total = <span class="t-k">None</span></span>
-<span class="ln" data-n="188">    <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes):</span>
-<span class="ln" data-n="189">        term = partial(F, x, axis)[axis]</span>
-<span class="ln" data-n="190">        total = term <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + term</span>
-<span class="ln" data-n="191">    <span class="t-k">return</span> total</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 194–210</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="194" data-last="210"><span class="ln" data-n="194"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
-<span class="ln" data-n="195">    <span class="t-d">"""curl F at the place x, of a vector field F, of dimension F's over x's (A5.18):</span></span>
-<span class="ln" data-n="196"><span class="t-d">    in two axes the number dF_y/dx - dF_x/dy, in three the vector (dF_z/dy - dF_y/dz,</span></span>
-<span class="ln" data-n="197"><span class="t-d">    dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy). A field that is -grad phi has none where</span></span>
-<span class="ln" data-n="198"><span class="t-d">    phi is twice continuously differentiable (A5.19)."""</span></span>
-<span class="ln" data-n="199">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="200">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="201">    <span class="t-k">if</span> x.axes <span class="t-k">not</span> <span class="t-k">in</span> (<span class="t-n">2</span>, <span class="t-n">3</span>):</span>
-<span class="ln" data-n="202">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or three, not {x.axes}"</span>)</span>
-<span class="ln" data-n="203">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
-<span class="ln" data-n="204">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
-<span class="ln" data-n="205">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
-<span class="ln" data-n="206">    <span class="t-k">return</span> Vector(</span>
-<span class="ln" data-n="207">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
-<span class="ln" data-n="208">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
-<span class="ln" data-n="209">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
-<span class="ln" data-n="210">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">divergence</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 216–225</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="216" data-last="225"><span class="ln" data-n="216"><span class="t-k">def</span> <span class="t-f">divergence</span>(F, x):</span>
+<span class="ln" data-n="217">    <span class="t-d">"""div F at the place x, dF_1/dx_1 + ... + dF_n/dx_n, of a vector field F: a</span></span>
+<span class="ln" data-n="218"><span class="t-d">    quantity of dimension F's over x's (A5.18)."""</span></span>
+<span class="ln" data-n="219">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="220">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a divergence is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="221">    total = <span class="t-k">None</span></span>
+<span class="ln" data-n="222">    <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes):</span>
+<span class="ln" data-n="223">        term = partial(F, x, axis)[axis]</span>
+<span class="ln" data-n="224">        total = term <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + term</span>
+<span class="ln" data-n="225">    <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 228–244</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="228" data-last="244"><span class="ln" data-n="228"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
+<span class="ln" data-n="229">    <span class="t-d">"""curl F at the place x, of a vector field F, of dimension F's over x's (A5.18):</span></span>
+<span class="ln" data-n="230"><span class="t-d">    in two axes the number dF_y/dx - dF_x/dy, in three the vector (dF_z/dy - dF_y/dz,</span></span>
+<span class="ln" data-n="231"><span class="t-d">    dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy). A field that is -grad phi has none where</span></span>
+<span class="ln" data-n="232"><span class="t-d">    phi is twice continuously differentiable (A5.19)."""</span></span>
+<span class="ln" data-n="233">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="234">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="235">    <span class="t-k">if</span> x.axes <span class="t-k">not</span> <span class="t-k">in</span> (<span class="t-n">2</span>, <span class="t-n">3</span>):</span>
+<span class="ln" data-n="236">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or three, not {x.axes}"</span>)</span>
+<span class="ln" data-n="237">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
+<span class="ln" data-n="238">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="239">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
+<span class="ln" data-n="240">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="241">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
+<span class="ln" data-n="242">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
+<span class="ln" data-n="243">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
+<span class="ln" data-n="244">    )</span></code></pre></div></figure>
   <p>Two fields show the difference: one that spreads straight out, F = (<var>x</var>, <var>y</var>), and one that turns, F = (−<var>y</var>, <var>x</var>), each per second squared.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; rate = Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))</span>
 <span class="in">&gt;&gt;&gt; def spreading(place): return place * rate</span>
@@ -586,17 +586,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="nested">
   <h2><span class="sec">§7</span>Slopes of slopes</h2>
   <p>The field g = −∇φ is itself found by differentiating. Its curl needs the slopes of those slopes: second derivatives of φ. The engine nests duals: a dual's value and slope may themselves be duals of an earlier seed. Each seed has a tag, a later seed's larger, and where a dual of one seed meets a dual of another, the later treats the earlier as a constant.</p>
-  <figure class="code"><figcaption><span class="code-name">Dual._meets</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 57–67</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="57" data-last="67"><span class="ln" data-n="57">    <span class="t-k">def</span> <span class="t-f">_meets</span>(self, other):</span>
-<span class="ln" data-n="58">        <span class="t-d">"""How `other` enters an operation with this dual (A5.18): "same", a dual of</span></span>
-<span class="ln" data-n="59"><span class="t-d">        this seed; "later", a dual of a later seed, to which this one is a constant,</span></span>
-<span class="ln" data-n="60"><span class="t-d">        so the later one's operation is used; or "constant", anything else, whose</span></span>
-<span class="ln" data-n="61"><span class="t-d">        slope along this seed is zero."""</span></span>
-<span class="ln" data-n="62">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Dual):</span>
-<span class="ln" data-n="63">            <span class="t-k">if</span> other.tag == self.tag:</span>
-<span class="ln" data-n="64">                <span class="t-k">return</span> <span class="t-s">"same"</span></span>
-<span class="ln" data-n="65">            <span class="t-k">if</span> other.tag &gt; self.tag:</span>
-<span class="ln" data-n="66">                <span class="t-k">return</span> <span class="t-s">"later"</span></span>
-<span class="ln" data-n="67">        <span class="t-k">return</span> <span class="t-s">"constant"</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dual._meets</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 58–68</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="58" data-last="68"><span class="ln" data-n="58">    <span class="t-k">def</span> <span class="t-f">_meets</span>(self, other):</span>
+<span class="ln" data-n="59">        <span class="t-d">"""How `other` enters an operation with this dual (A5.18): "same", a dual of</span></span>
+<span class="ln" data-n="60"><span class="t-d">        this seed; "later", a dual of a later seed, to which this one is a constant,</span></span>
+<span class="ln" data-n="61"><span class="t-d">        so the later one's operation is used; or "constant", anything else, whose</span></span>
+<span class="ln" data-n="62"><span class="t-d">        slope along this seed is zero."""</span></span>
+<span class="ln" data-n="63">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Dual):</span>
+<span class="ln" data-n="64">            <span class="t-k">if</span> other.tag == self.tag:</span>
+<span class="ln" data-n="65">                <span class="t-k">return</span> <span class="t-s">"same"</span></span>
+<span class="ln" data-n="66">            <span class="t-k">if</span> other.tag &gt; self.tag:</span>
+<span class="ln" data-n="67">                <span class="t-k">return</span> <span class="t-s">"later"</span></span>
+<span class="ln" data-n="68">        <span class="t-k">return</span> <span class="t-s">"constant"</span></span></code></pre></div></figure>
   <p>Without the tags, two slopes taken along different axes could be added together by mistake, the error Siskind and Pearlmutter named "perturbation confusion". With them, ∂²φ/∂<var>x</var>∂<var>y</var> comes out the same in either order, as it must for a smooth φ, and the curl of −∇φ is zero within its range:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; print(partial(lambda p: partial(phi, p, 0), here, 1))</span>
 <span class="out">-0.768879 ± 5.2e-05 1/s^2</span>
@@ -625,13 +625,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="corner">
   <h2><span class="sec">§9</span>Where there is no slope</h2>
   <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size: it will not pick a side:</p>
-  <figure class="code"><figcaption><span class="code-name">Dual.__abs__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 117–123</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="117" data-last="123"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">__abs__</span>(self):</span>
-<span class="ln" data-n="118">        <span class="t-k">if</span> self.lower &lt;= <span class="t-n">0.0</span> &lt;= self.upper:</span>
-<span class="ln" data-n="119">            <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="120">                <span class="t-s">f"a size |x| has no slope where x may be zero, and x here is "</span></span>
-<span class="ln" data-n="121">                <span class="t-s">f"{self.value:g} ± {self.radius:.2g} {self.dimension}"</span></span>
-<span class="ln" data-n="122">            )</span>
-<span class="ln" data-n="123">        <span class="t-k">return</span> self <span class="t-k">if</span> self.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> -self</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dual.__abs__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 118–124</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="118" data-last="124"><span class="ln" data-n="118">    <span class="t-k">def</span> <span class="t-f">__abs__</span>(self):</span>
+<span class="ln" data-n="119">        <span class="t-k">if</span> self.lower &lt;= <span class="t-n">0.0</span> &lt;= self.upper:</span>
+<span class="ln" data-n="120">            <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="121">                <span class="t-s">f"a size |x| has no slope where x may be zero, and x here is "</span></span>
+<span class="ln" data-n="122">                <span class="t-s">f"{self.value:g} ± {self.radius:.2g} {self.dimension}"</span></span>
+<span class="ln" data-n="123">            )</span>
+<span class="ln" data-n="124">        <span class="t-k">return</span> self <span class="t-k">if</span> self.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> -self</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; abs(Dual.of(0.0 * METRE, Quantity(1.0, DIMENSIONLESS), 2))</span>
 <span class="out err">IndeterminateError: a size |x| has no slope where x may be zero, and x here is 0 ± 0 m</span></code></pre></div></div>
   <p>The taxicab potential has such corners on the lines through each body parallel to the axes. A step that needs the field there is refused, with this reason, in the sandbox's status bar <a class="aid" href="correctness.html#assumption-A5.17">A5.17</a>. The crosses in the drawing above mark those places.</p>

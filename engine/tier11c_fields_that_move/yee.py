@@ -7,22 +7,29 @@ Courant number S = c dt / ds both updates read
 
     c B  <-  c B - S curl E            E  <-  E + S curl (c B) - (dt / eps0) J
 
-with the curl taken across one cell. The grid knows cells and steps; the simulation gives
-them metres and seconds. Each half-step reports the rounding it may have added to its
-GridRounding (A11.39). Derivation: docs/tier_notes/tier11c.md, "Two curls that make a wave".
+with the curl taken across one cell. Each half-step reports the rounding it may have added
+to its GridRounding (A11.39). One class serves a line, a plane and space: the stencil is the
+same curl on each, and the axes are a choice, as a Vector's are (Rule 8). Derivation:
+docs/tier_notes/tier11c.md, "Two curls that make a wave".
 """
 
 import math
-from fractions import Fraction
-from operator import itemgetter
 
-from engine.tier11c_maxwell.rounding import UNIT_ROUNDOFF as UNIT
-from engine.tier11c_maxwell.rounding import GridRounding
+from engine.tier11c_fields_that_move import units
+from engine.tier11c_fields_that_move.grid_rounding import UNIT_ROUNDOFF as UNIT
+from engine.tier11c_fields_that_move.grid_rounding import (
+    GridRounding,
+    courant_against_limit,
+    gamma,
+)
 
 COMPONENTS = ("Ex", "Ey", "Ez", "Bx", "By", "Bz")
 POLARIZATIONS = ("in plane", "across", "both")  # A11.42: which components a flat grid holds
 BOUNDARIES = ("periodic", "conducting", "absorbing")  # A11.41
 LAWS = ("faraday", "ampere")
+LIGHT = units.C.value  # m/s, exact: the definition of the metre
+MU0 = units.MU0.value  # N/A^2, CODATA 2018's midpoint
+MU0_SHARE = math.nextafter(units.MU0.radius / units.MU0.value * (1.0 + 2.0**-48), math.inf)
 _CYCLIC = ((0, 1, 2), (1, 2, 0), (2, 0, 1))  # (a, b, c): curl_a = d_b F_c - d_c F_b
 _POLARIZED = {  # the axes of E and of B each polarization holds, by the grid's number of axes
     (1, "in plane"): ((0, 1), (2,)),
@@ -50,41 +57,55 @@ class YeeGrid:
     boundary: "periodic", "conducting" or "absorbing", for every axis or one per axis (A11.41)
     layer: the absorbing layer's thickness in cells; loss: its largest damping per half-step
     polarization: "in plane", "across" or "both" on a grid of one or two axes (A11.42)
+    speed: light's speed in m/s, c itself unless a what if slows it (A11.51); with mu0 kept
+    as measured, eps0 = 1 / (mu0 speed^2)
     """
 
     def __init__(self, cells, cell, courant, boundary="periodic", origin=None, layer=12,
-                 loss=0.5, polarization="in plane"):  # fmt: skip
+                 loss=0.5, polarization="in plane", speed=LIGHT):  # fmt: skip
         cells = tuple(int(n) for n in cells)
         if not 1 <= len(cells) <= 3 or min(cells) < 2:
             raise ValueError(f"a grid has one to three axes of at least two cells, not {cells}")
         self.cells, self.axes, self.cell, self.courant = cells, len(cells), float(cell), courant
-        if not courant > 0.0 or Fraction(courant) ** 2 * self.axes > 1:  # A11.36
+        if not courant > 0.0 or courant_against_limit(courant, self.axes) > 0:  # A11.36
             raise CourantError(
                 f"the Courant number S = {courant} on {self.axes} axes must lie in (0, "
                 f"1/sqrt({self.axes})] = (0, {courant_limit(self.axes):.6g}]: past it some "
                 "wave grows without bound (A11.36)"
             )
+        if not speed > 0.0:  # A11.51: a what if may slow light but not stop it
+            raise ValueError(f"light's speed must be positive, not {speed!r} (A11.51)")
         sides = (boundary,) * self.axes if isinstance(boundary, str) else tuple(boundary)
         if len(sides) != self.axes or any(side not in BOUNDARIES for side in sides):
             raise ValueError(f"each axis's boundary is one of {BOUNDARIES}, not {boundary!r}")
-        if "absorbing" in sides and Fraction(courant) ** 2 * self.axes == 1:  # A11.39, A11.41
+        if (
+            "absorbing" in sides and courant_against_limit(courant, self.axes) == 0
+        ):  # A11.39, A11.41
             raise CourantError(
                 "an absorbing layer needs S sqrt(d) below 1: at the limit the discrete energy "
                 "no longer bounds the rounding (A11.39, A11.41)"
             )
+        if "absorbing" in sides and 2 * int(layer) >= min(
+            n for n, side in zip(cells, sides) if side == "absorbing"
+        ):
+            raise ValueError(f"an absorbing layer of {layer} cells leaves no inside (A11.41)")
         self.boundary, self.layer, self.loss = sides, int(layer), float(loss)
         if polarization not in POLARIZATIONS:
             raise ValueError(f"a polarization is one of {POLARIZATIONS}, not {polarization!r}")
         if self.axes == 3:
             polarization = "both"  # A11.42: in space every component is held
         self.polarization = polarization
-        self.origin = tuple(origin) if origin is not None else (0.0,) * self.axes
+        self.origin = tuple(float(x) for x in origin) if origin is not None else (0.0,) * self.axes
+        self.speed = float(speed)
+        self.dt = courant * self.cell / self.speed  # s, a float: the grid's own step
+        self.eps0 = 1.0 / (MU0 * self.speed * self.speed)  # F/m, mu0's midpoint (A11.33)
         self._layout()
         self.E = [[0.0] * (self.size + 1) for _ in range(3)]  # the last entry: always zero
         self.cB = [[0.0] * (self.size + 1) for _ in range(3)]
         self.faradays, self.amperes, self.last = 0, 0, None  # half-steps of each law taken
         self.faraday_on, self.ampere_on = True, True  # A11.51: what ifs switch either off
-        self.rounding = GridRounding(courant, self.axes)
+        self.rounding = GridRounding(courant, self.axes, kick_share=_up(2.0 * MU0_SHARE))
+        self.painted, self.sourced = False, False  # what has set the field: A11.33's share
         self._build_updates()
 
     # --- layout ------------------------------------------------------------------------
@@ -127,7 +148,7 @@ class YeeGrid:
                 if i >= n:
                     return False
             elif field == "E" and (i == 0 or i == n):
-                return False  # A11.41: tangential E is zero on a conducting wall
+                return False  # A11.41: tangential E is zero on a wall, an absorbing layer's too
         return True
 
     def flat(self, index3):
@@ -181,7 +202,7 @@ class YeeGrid:
                         plus.append(pair[0])
                         minus.append(pair[1])
                     terms.append((other, +1.0 if along == b else -1.0, plus, minus,
-                                  itemgetter(*plus), itemgetter(*minus)))  # fmt: skip
+                                  _gather(plus), _gather(minus)))  # fmt: skip
                 if terms:
                     self._updates[law].append((a, terms))
         self._layer = self._absorbing_layer(e_axes)
@@ -191,8 +212,8 @@ class YeeGrid:
 
         The damping alpha = loss (depth / layer)^3 grows from nothing at the layer's inner
         edge, summed over the axes whose layers hold the place; a = (1 - alpha) / (1 + alpha)
-        and b = 1 / (1 + alpha). Electric loss alone keeps the discrete energy from rising
-        (A11.39, A11.41)."""
+        and b = 1 / (1 + alpha). Electric loss alone makes the discrete energy fall by
+        alpha |E^(n+1) + E^n|^2 / 2 a step: it cannot rise (A11.39, A11.41)."""
         found = []
         if "absorbing" not in self.boundary:
             return found
@@ -209,10 +230,19 @@ class YeeGrid:
                     depth = max(self.layer - x, x - (self.cells[axis] - self.layer), 0.0)
                     alpha += self.loss * (depth / self.layer) ** 3
                 if alpha > 0.0:
-                    found.append(
-                        (a, index, (1.0 - alpha) / (1.0 + alpha), 1.0 / (1.0 + alpha))
-                    )
+                    found.append((a, index, (1.0 - alpha) / (1.0 + alpha), 1.0 / (1.0 + alpha)))
         return found
+
+    def inside(self, place):
+        """Whether a place, in metres, lies inside the grid and outside its absorbing layer."""
+        for a in range(self.axes):
+            u = (place[a] - self.origin[a]) / self.cell
+            if self.boundary[a] == "absorbing":
+                if not self.layer <= u <= self.cells[a] - self.layer:
+                    return False
+            elif self.boundary[a] == "conducting" and not 0.0 <= u <= self.cells[a]:
+                return False
+        return True
 
     # --- stepping ----------------------------------------------------------------------
 
@@ -220,7 +250,7 @@ class YeeGrid:
         """One half-step of `law`, "faraday" or "ampere"; the two alternate (A11.35).
 
         kicks: for "ampere", {(axis, flat index): (dt / eps0) J} in V/m, the current's share
-        (A11.33)."""
+        (A11.33), as current_kicks gives them."""
         if law not in LAWS:
             raise ValueError(f"a half-step follows one of {LAWS}, not {law!r}")
         if self.last == law:  # A11.35: E and c B are staggered in time, so the laws alternate
@@ -233,11 +263,8 @@ class YeeGrid:
         sign = -1.0 if law == "faraday" else 1.0
         switched_on = self.faraday_on if law == "faraday" else self.ampere_on  # A11.51
         e_axes, b_axes = self.held()
-        largest = self.rounding.largest(
-            [self.E[a] for a in e_axes], [self.cB[a] for a in b_axes]
-        )
+        largest = self.rounding.largest([self.E[a] for a in e_axes], [self.cB[a] for a in b_axes])
         kicks = kicks or {}
-        biggest_kick = max((abs(v) for v in kicks.values()), default=0.0)
         written, olds = 0, {}
         if switched_on:
             for a, terms in self._updates[law]:
@@ -249,13 +276,14 @@ class YeeGrid:
                     new = [x + (k1 * (a - b) + k2 * (c - d))
                            for x, a, b, c, d in zip(old, p1(g1), m1(g1), p2(g2), m2(g2))]  # fmt: skip
                 else:
-                    (f1, s1, _, _, p1, m1) = terms[0]
+                    f1, s1, _, _, p1, m1 = terms[0]
                     k1, g1 = sign * S * s1, source[f1]
                     new = [x + k1 * (a - b) for x, a, b in zip(old, p1(g1), m1(g1))]
                 new.append(0.0)
                 target[a] = new
                 written += self.size
         if law == "ampere":
+            self.sourced = self.sourced or bool(kicks)
             for (a, index), kick in kicks.items():
                 self.E[a][index] -= kick  # A11.33: the current drains E, (dt / eps0) J
             for a, index, keep, scale in self._layer:  # A11.41: E' = a E_old + b (E_new - E_old)
@@ -264,7 +292,7 @@ class YeeGrid:
             self.amperes += 1
         else:
             self.faradays += 1
-        self.rounding.injected(law, written, largest, biggest_kick, bool(self._layer))
+        self.rounding.injected(written, largest, tuple(kicks.values()), bool(self._layer))
         self.last = law
 
     @property
@@ -272,10 +300,78 @@ class YeeGrid:
         """Full steps taken: pairs of half-steps."""
         return min(self.faradays, self.amperes)
 
+    @property
+    def time(self):
+        """The time of E, in seconds: the Ampere-Maxwell half-steps taken times dt. c B is
+        half a step behind or ahead of it (A11.35)."""
+        return self.amperes * self.dt
+
     def step(self, kicks=None):
         """A full step: Faraday's half-step, then Ampere-Maxwell's with the current (A11.35)."""
         self.half_step("faraday")
         self.half_step("ampere", kicks)
+
+    # --- sources -------------------------------------------------------------------------
+
+    def weights(self, field, component, place):
+        """[(flat index, weight)] spreading a place, in metres, over the component's nearest
+        places by linear weights along each axis; a dead place keeps no weight (A11.40).
+        The weights are worked exactly from the floats given and rounded once each."""
+        found = [((), (1, 1))]  # (index, weight as numerator and denominator)
+        for a in range(3):
+            if a >= self.axes:
+                found = [(index + (0,), w) for index, w in found]
+                continue
+            pn, pd = float(place[a]).as_integer_ratio()
+            on, od = self.origin[a].as_integer_ratio()
+            cn, cd = self.cell.as_integer_ratio()
+            # u = (place - origin) / cell - offset, exactly: num / den
+            num, den = (pn * od - on * pd) * cd, pd * od * cn
+            if self.half_along(field, component, a):
+                num, den = 2 * num - den, 2 * den
+            i0 = num // den
+            rest = num - i0 * den  # f = rest / den, exactly
+            spread = []
+            for index, (wn, wd) in found:
+                for i, part in ((i0, den - rest), (i0 + 1, rest)):
+                    if part == 0:
+                        continue
+                    if self.boundary[a] == "periodic":
+                        i %= self.counts[a]
+                    elif not 0 <= i < self.counts[a]:
+                        continue
+                    spread.append((index + (i,), (wn * part, wd * den)))
+            found = spread
+        return [(self.flat(i3), n / d) for i3, (n, d) in found if self.live(field, component, i3)]
+
+    def current_kicks(self, component, place, strength, kicks=None):
+        """Add to `kicks` the Ampere-Maxwell kicks of a current at `place`, along `component`.
+
+        strength: on a line, a sheet's current per unit width K (A/m); on a plane, a line's
+        current I (A); in space, a current element I l (A m). Spread over the nearest places
+        it is a current density strength / ds^d, and its kick (dt / eps0) J (A11.33)."""
+        kicks = {} if kicks is None else kicks
+        scale = self.dt / self.eps0 / self.cell**self.axes
+        for index, w in self.weights("E", component, place):
+            key = (component, index)
+            kicks[key] = kicks.get(key, 0.0) + w * scale * strength
+        return kicks
+
+    def start_at_rest(self):
+        """Set c B half a step back from the painted E as a field released from rest: c B at
+        -dt/2 is S/2 times the curl of E, so the first Faraday half-step carries it to -S/2
+        times the curl at +dt/2, symmetric about t = 0. Each plane wave of E then reads
+        cos(omega n dt) of its painted value at step n, exactly (A11.38)."""
+        largest = self.largest()
+        for a, terms in self._updates["faraday"]:
+            total = self.cB[a]
+            for f, s, _, _, plus, minus in terms:
+                g, k = self.E[f], 0.5 * self.courant * s
+                total = [t + k * (p - m) for t, p, m in zip(total, plus(g), minus(g))]
+            self.cB[a] = total[: self.size] + [0.0]
+        self.rounding.added(
+            3 * self.size, _up(gamma(6) * _up((1.0 + 2.0 * self.courant) * largest))
+        )
 
     # --- painting and reading -----------------------------------------------------------
 
@@ -284,6 +380,7 @@ class YeeGrid:
 
         Painted floats are the scene's data, taken as exact."""
         array = self.E[axis] if field == "E" else self.cB[axis]
+        self.painted = True
         for index in range(self.size):
             index3 = self.unflat(index)
             if self.live(field, axis, index3):
@@ -303,6 +400,7 @@ class YeeGrid:
             if self.live(other, axis, index3):
                 scratch[index] = float(potential_at(self.place(other, axis, index3)))
         target = self.E if field == "E" else self.cB
+        self.painted = True
         painted = []
         for a, terms in self._updates["ampere" if field == "E" else "faraday"]:
             for f, s, plus, minus, _, _ in terms:
@@ -319,13 +417,30 @@ class YeeGrid:
                 f"({self.polarization}); choose another axis (A11.42, A11.50)"
             )
         largest = max(max(scratch), -min(scratch))
-        self.rounding.added(math.sqrt(self.size * len(painted)) * 2.0 * UNIT * largest)
+        self.rounding.added(self.size * len(painted), _up(2.0 * UNIT * 2.0 * largest))
         return painted
+
+    def radius(self, value=0.0):
+        """The radius, in V/m, of a value read from the grid: its rounding, and eps0's share
+        of the sources (A11.33). A field made by sources alone is proportional to 1 / eps0 =
+        mu0 c^2, so its share is mu0's relative radius times the value; a field also painted
+        carries each kick's share as an error instead (A11.39)."""
+        rounding = self.rounding.radius(shared=self.painted and self.sourced)
+        if self.sourced and not self.painted:
+            share = MU0_SHARE * (abs(value) + rounding)
+            return math.nextafter(rounding + share * (1.0 + 2.0**-50), math.inf)
+        return rounding
 
     def value(self, field, axis, index3):
         """The float held at a component's place (V/m for E and for c B)."""
         array = self.E[axis] if field == "E" else self.cB[axis]
         return array[self.flat(index3)]
+
+    def at(self, field, axis, place):
+        """A component at a place, in V/m, by the same linear weights as a current's (A11.47);
+        its rounding is within the grid's radius, the weights summing to at most 1."""
+        array = self.E[axis] if field == "E" else self.cB[axis]
+        return math.fsum(w * array[index] for index, w in self.weights(field, axis, place))
 
     def nearest(self, field, axis, place):
         """The index (i, j, k) of the component's place nearest `place`, in metres."""
@@ -354,7 +469,8 @@ class YeeGrid:
             total = [0.0] * self.size
             for f, s, _, _, plus, minus in terms:
                 g, k = source[f], sign * S * s
-                total = [t + k * (a - b) for t, a, b in zip(total, plus(g), minus(g))]
+                total = [t + k * (p - m) for t, p, m in zip(total, plus(g)[: self.size],
+                                                            minus(g)[: self.size])]  # fmt: skip
             found[a] = total
         return found
 
@@ -378,19 +494,34 @@ class YeeGrid:
             x * (x + dx) for a in b_axes for x, dx in zip(self.cB[a], coming.get(a, ()))
         )
 
+    def energy(self):
+        """The field's energy, sum of (eps0 / 2)(E^2 + (c B)^2) ds^d over the cells, in joules
+        (per metre across a plane's grid, per square metre across a line's) (A11.44)."""
+        return 0.5 * self.eps0 * self.plain_energy_sum() * self.cell**self.axes
+
     def divergence(self):
         """The discrete divergence of E at each node, in V/m per cell: sum over the axes of
-        E_a(i + 1/2) - E_a(i - 1/2). Times eps0 / ds it is the charge density Gauss asks."""
+        E_a(i + 1/2) - E_a(i - 1/2). Times eps0 / ds it is the charge density Gauss asks.
+        A node on a wall reads zero: there E ends on the charge the wall's surface holds,
+        induced by the field, and Gauss's law is the wall's (A11.41)."""
         found = [0.0] * self.size
-        for a in range(self.axes):
-            values = self.E[a]
-            for index in range(self.size):
-                index3 = self.unflat(index)
+        for index in range(self.size):
+            index3 = self.unflat(index)
+            if any(
+                self.boundary[a] != "periodic" and index3[a] in (0, self.cells[a])
+                for a in range(self.axes)
+            ):
+                continue
+            for a in range(self.axes):
                 back = self._shift(index3, a, -1)
-                behind = values[back] if back is not None else 0.0
-                found[index] += values[index] - behind
+                found[index] += self.E[a][index] - self.E[a][back]
         return found
 
 
-def _other(law):
-    return "ampere" if law == "faraday" else "faraday"
+def _gather(indices):
+    """A function reading the values at `indices` from a list, in their order."""
+    return lambda values: list(map(values.__getitem__, indices))
+
+
+def _up(x):
+    return math.nextafter(x * (1.0 + 2.0**-50), math.inf)

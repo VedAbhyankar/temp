@@ -1,0 +1,273 @@
+"""Tier 11c in a scene: fields that move. Yee grids stepped on the scene's clock, painted
+disturbances, sources, probes, and charges whose fields come from their own past.
+
+The scene's clock is the master: after each of its steps every grid takes as many of its
+own steps as fit, each far shorter than the scene's, so that E and c B are read at the
+scene's time to within one grid step (A11.49). A grid is rebuilt from the calls that made
+it when the scene goes back to its start (A0.24). Every what if (light slowed, Faraday's
+law or the displacement current switched off) is flagged in every reading (A11.51).
+Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
+"""
+
+import math
+
+from engine.tier0_kinematics_scalar.quantity import Quantity
+from engine.tier11c_fields_that_move import dispersion, retarded
+from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
+
+FORMULATIONS = ("grid", "retarded", "instantaneous")
+SOURCE_KINDS = ("oscillating", "pulse", "switched")
+FIELDS = ("E", "B")
+
+
+class Source:
+    """A current on a grid: a sheet on a line, a line across a plane, an element in space.
+
+    kind "oscillating": strength amplitude sin(omega t + phase); "pulse": amplitude
+    e^(-((t - delay)/width)^2); "switched": amplitude from t = 0 on."""
+
+    def __init__(self, name, grid, kind, at, component, amplitude, angular_frequency=0.0,
+                 phase=0.0, width=0.0, delay=0.0):  # fmt: skip
+        if kind not in SOURCE_KINDS:
+            raise ValueError(f"a source is one of {SOURCE_KINDS}, not {kind!r}")
+        self.name, self.grid, self.kind, self.at = name, grid, kind, tuple(at)
+        self.component, self.amplitude = component, float(amplitude)
+        self.omega, self.phase = float(angular_frequency), float(phase)
+        self.width, self.delay = float(width), float(delay)
+
+    def strength(self, t):
+        """The current at time t (s), in A/m, A or A m by the grid's axes."""
+        if self.kind == "oscillating":
+            return self.amplitude * math.sin(self.omega * t + self.phase)
+        if self.kind == "pulse":
+            return self.amplitude * math.exp(-(((t - self.delay) / self.width) ** 2))
+        return self.amplitude if t >= 0.0 else 0.0
+
+
+class Probe:
+    """A place on a grid whose E and c B are recorded after each grid step."""
+
+    def __init__(self, name, grid, at):
+        self.name, self.grid, self.at = name, grid, tuple(at)
+        self.times, self.E, self.cB = [], [], []
+
+
+class FieldSpace:
+    """The scene's moving fields: its grids, sources, probes and driven charges."""
+
+    def __init__(self):
+        self.grids = {}  # name -> YeeGrid
+        self.recipes = {}  # name -> (the grid's arguments, [paint calls]): rebuilt on reset
+        self.sources = []
+        self.probes = {}
+        self.charges = {}  # name -> (charge in C, retarded.Path)
+        self.formulation = "grid"
+        self.speed = LIGHT
+        self.faraday = True
+        self.displacement = True
+
+    # --- what ifs ------------------------------------------------------------------------
+
+    def what_ifs(self):
+        """Each law bent in this scene, in words; empty in our universe (A11.51)."""
+        found = []
+        if self.speed != LIGHT:
+            found.append(f"light slowed to {self.speed:g} m/s (A11.51)")
+        if not self.faraday:
+            found.append("Faraday's law switched off (A11.51)")
+        if not self.displacement:
+            found.append("no displacement current: B fixed by the currents at once (A11.51)")
+        return found
+
+    def set_speed(self, speed):
+        if not speed > 0.0:  # A11.51
+            raise ValueError(f"light's speed must be positive, not {speed!r} (A11.51)")
+        self.speed = float(speed)
+        self.rebuild()
+
+    def set_faraday(self, on):
+        self.faraday = bool(on)  # A11.51
+        for grid in self.grids.values():
+            grid.faraday_on = self.faraday
+
+    def set_displacement(self, on):
+        """Without eps0 dE/dt, Ampere's law fixes B by the currents at each instant: nothing
+        travels, and the fields are the instantaneous formulation's (A11.51)."""
+        self.displacement = bool(on)
+        if not self.displacement:
+            self.formulation = "instantaneous"
+
+    def set_formulation(self, kind):
+        if kind not in FORMULATIONS:
+            raise ValueError(f"a formulation is one of {FORMULATIONS}, not {kind!r}")
+        if kind != "instantaneous" and not self.displacement:  # A11.51
+            raise ValueError(
+                "without the displacement current nothing travels: only the instantaneous "
+                "formulation holds (A11.51)"
+            )
+        self.formulation = kind  # A11.49
+
+    # --- grids ---------------------------------------------------------------------------
+
+    def add_grid(self, name, **arguments):
+        if name in self.grids:
+            raise ValueError(f"a grid named {name!r} exists already")
+        self.recipes[name] = (dict(arguments), [])
+        self.grids[name] = self._built(name)
+        return self.grids[name]
+
+    def _built(self, name):
+        arguments, paints = self.recipes[name]
+        grid = YeeGrid(speed=self.speed, **arguments)
+        grid.faraday_on = self.faraday
+        for paint in paints:
+            _paint(grid, *paint)
+        return grid
+
+    def paint(self, name, field, component, centre, width, amplitude, swirl=False):
+        """Paint a Gaussian bump of a component, or a swirl of E or c B round a bump of the
+        potential along `component` (A11.50)."""
+        if field not in FIELDS:
+            raise ValueError(f"a field is one of {FIELDS}, not {field!r}")
+        grid = self.grids[name]
+        if field == "E" and not swirl and int(component) < grid.axes:  # A11.50
+            raise ValueError(
+                "a bump of E along an axis of the grid has a divergence, a charge nobody "
+                "placed: paint E as a swirl, or across the grid (A11.50)"
+            )
+        call = (field, int(component), tuple(centre), float(width), float(amplitude), swirl)
+        _paint(self.grids[name], *call)
+        self.recipes[name][1].append(call)
+
+    def release(self, name):
+        """Set c B half a step back so that the painted E starts from rest (A11.38)."""
+        self.grids[name].start_at_rest()
+        self.recipes[name][1].append(("rest",))
+
+    def add_source(self, source):
+        if source.grid not in self.grids:
+            raise ValueError(f"no grid named {source.grid!r}")
+        self.sources.append(source)
+
+    def add_probe(self, probe):
+        if probe.grid not in self.grids:
+            raise ValueError(f"no grid named {probe.grid!r}")
+        self.probes[probe.name] = probe
+
+    def add_charge(self, name, charge, path):
+        path.check(self.speed)  # A11.43
+        self.charges[name] = (float(charge), path)
+
+    def rebuild(self):
+        """Every grid made again from its calls, its probes cleared (A0.24)."""
+        for name in self.grids:
+            self.grids[name] = self._built(name)
+        for probe in self.probes.values():
+            probe.times, probe.E, probe.cB = [], [], []
+
+    # --- stepping ------------------------------------------------------------------------
+
+    def _kicks(self, name, grid):
+        kicks = {}
+        t = grid.time + 0.5 * grid.dt  # the current at the half step between two E's
+        for source in self.sources:
+            if source.grid == name:
+                grid.current_kicks(source.component, source.at, source.strength(t), kicks)
+        return kicks
+
+    def step_grid(self, name):
+        grid = self.grids[name]
+        grid.step(self._kicks(name, grid))
+        for probe in self.probes.values():
+            if probe.grid == name:
+                probe.times.append(grid.time)
+                probe.E.append(tuple(grid.at("E", a, probe.at) for a in range(3)))
+                probe.cB.append(tuple(grid.at("B", a, probe.at) for a in range(3)))
+
+    def half_step(self, name, law):
+        """One half-step of one law, the lesson mode's button (A11.35)."""
+        grid = self.grids[name]
+        grid.half_step(law, self._kicks(name, grid) if law == "ampere" else None)
+
+    def advance(self, time):
+        """Step every grid while a whole step of it fits before the scene's `time` (s)."""
+        if self.formulation != "grid" or not self.displacement:
+            return
+        for name, grid in self.grids.items():
+            if grid.last == "faraday":  # a lesson-mode half-step: complete the step first
+                grid.half_step("ampere", self._kicks(name, grid))
+            while grid.time + grid.dt <= time * (1.0 + 1e-12):
+                self.step_grid(name)
+
+    # --- reading -------------------------------------------------------------------------
+
+    def field_at(self, x, t):
+        """(E, B) at x (m) and t (s) from the driven charges, by the formulation chosen:
+        Lienard and Wiechert's field from each charge's past, or Coulomb's from its present
+        place as if its news arrived at once (A11.48). Each a 3-tuple of quantities."""
+        total_E, total_B = _zero3(), _zero3()
+        for charge, path in self.charges.values():
+            if self.formulation == "instantaneous":
+                E = retarded.coulomb_field(charge, path.position(t), x)
+                B = _zero3()
+            else:
+                E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
+            total_E = tuple(a + b for a, b in zip(total_E, E))
+            total_B = tuple(a + b for a, b in zip(total_B, B))
+        return total_E, total_B
+
+    def grid_reading(self, name):
+        """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,
+        rounding radius, Gauss residual and, with an oscillating source, the cells a
+        wavelength and the exact phase error of that wave along an axis (A11.38)."""
+        grid = self.grids[name]
+        row = {
+            "name": name,
+            "axes": grid.axes,
+            "cells": grid.cells,
+            "cell_m": grid.cell,
+            "courant": grid.courant,
+            "dt_s": grid.dt,
+            "time_s": grid.time,
+            "steps": grid.steps,
+            "speed_m_per_s": grid.speed,
+            "energy_J": grid.energy(),
+            "rounding_V_per_m": grid.rounding.radius(),
+            "largest_V_per_m": grid.largest(),
+            "gauss_residual_V_per_m": max(map(abs, grid.divergence())),
+            "boundary": grid.boundary,
+            "polarization": grid.polarization,
+            "what_ifs": self.what_ifs(),
+        }
+        for source in self.sources:
+            if source.grid == name and source.kind == "oscillating" and source.omega > 0.0:
+                wavelength = 2.0 * math.pi * grid.speed / source.omega
+                cells = wavelength / grid.cell
+                row["cells_per_wavelength"] = cells
+                if cells > 2.0:
+                    error = dispersion.phase_error(
+                        cells, grid.courant, (1.0,) + (0.0,) * (grid.axes - 1)
+                    )
+                    row["phase_error"] = (error.value, error.radius)
+                break
+        return row
+
+
+def _zero3():
+    return (Quantity(0.0),) * 3
+
+
+def _paint(grid, *call):
+    if call[0] == "rest":
+        grid.start_at_rest()
+        return
+    field, component, centre, width, amplitude, swirl = call
+
+    def bump(place):
+        r2 = sum((p - c) ** 2 for p, c in zip(place, centre))
+        return amplitude * math.exp(-r2 / (2.0 * width * width))
+
+    if swirl:
+        grid.paint_swirl(field, component, bump)  # A11.50: a swirl keeps Gauss's law
+    else:
+        grid.paint(field, component, bump)

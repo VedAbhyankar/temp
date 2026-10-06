@@ -93,7 +93,9 @@ from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
+from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from simulation import contacts as touching
+from simulation import fields_that_move as moving
 from simulation import interactions
 
 logger = logging.getLogger(__name__)
@@ -116,6 +118,11 @@ AXES = (1, 2, 3)  # a line, a flat scene, a solid one
 COLLISIONS = (None, "elastic", "stick", "contact")  # what touching bodies do (A4.8, A7.13)
 STATIC_COLOR = "#8c8c8c"  # a static body's colour unless chosen: a floor reads as grey
 LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
+
+
+def _metres(x):
+    """A length as a float in metres: a quantity of length, or a float taken as metres."""
+    return require(x, METRE, "a length").value if isinstance(x, Quantity) else float(x)
 
 
 class ValidationError(Exception):
@@ -526,6 +533,7 @@ class Scene:
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
+        self._em = None  # Tier 11c: the moving fields, made by the first call that needs them
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1773,6 +1781,84 @@ class Scene:
             self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
         )
 
+    # --- fields that move (Tier 11c) --------------------------------------------------------
+
+    @property
+    def moving_fields(self):
+        """The scene's grids, sources, probes and driven charges (Tier 11c), made on first use."""
+        if self._em is None:
+            self._em = moving.FieldSpace()
+        return self._em
+
+    def add_field_grid(self, name, cells, cell, courant=0.5, boundary="periodic",
+                       polarization="in plane", origin=None, layer=12):  # fmt: skip
+        """A Yee grid named `name`: `cells` along each axis (one to three), each `cell` metres
+        wide, at Courant number S (A11.35, A11.36), its edges periodic, conducting or
+        absorbing (A11.41), holding one polarization on a line or a plane (A11.42)."""
+        require(cell, METRE, "a grid's cell")
+        corner = None if origin is None else tuple(_metres(x) for x in origin)
+        grid = self.moving_fields.add_grid(
+            name, cells=tuple(cells), cell=cell.value, courant=courant, boundary=boundary,
+            polarization=polarization, origin=corner, layer=layer,
+        )  # fmt: skip
+        logger.info("add_field_grid: %s %s", name, grid.cells)
+        return grid.cells
+
+    def paint_field(self, name, field, component, centre, width, amplitude, swirl=False):
+        """A Gaussian bump of one component on grid `name`, E in V/m or c B in V/m; E along
+        the grid's own axes only as a swirl, so that Gauss's law holds (A11.50)."""
+        self.moving_fields.paint(
+            name, field, component, tuple(_metres(x) for x in centre), _metres(width),
+            require(amplitude, VOLT_PER_METRE, "a field's size").value, swirl,
+        )  # fmt: skip
+        logger.info("paint_field: %s %s%s", name, field, component)
+
+    def release_field(self, name):
+        """Start grid `name`'s painted E from rest (A11.38)."""
+        self.moving_fields.release(name)
+
+    def add_field_source(self, name, grid, kind, at, component, amplitude,
+                         angular_frequency=None, phase=0.0, width=None, delay=None):  # fmt: skip
+        """A current on grid `grid`: kind "oscillating", "pulse" or "switched", along
+        `component`, of `amplitude` (A/m on a line, A on a plane, A m in space)."""
+        source = moving.Source(
+            name, grid, kind, tuple(_metres(x) for x in at), component, amplitude.value,
+            angular_frequency=0.0 if angular_frequency is None else angular_frequency.value,
+            phase=phase, width=0.0 if width is None else width.value,
+            delay=0.0 if delay is None else delay.value,
+        )  # fmt: skip
+        self.moving_fields.add_source(source)
+        logger.info("add_field_source: %s on %s", name, grid)
+
+    def add_probe(self, name, grid, at):
+        """A probe on grid `grid` at `at`, recording E and c B after each grid step."""
+        self.moving_fields.add_probe(moving.Probe(name, grid, tuple(_metres(x) for x in at)))
+
+    def step_half(self, grid, law):
+        """One half-step of Faraday's law or of Ampere-Maxwell's on grid `grid` (A11.35)."""
+        self.moving_fields.half_step(grid, law)
+
+    def add_driven_charge(self, name, charge, path):
+        """A point charge (C) whose motion is given by `path` (A11.53): its driver supplies
+        whatever its field's push would change."""
+        self.moving_fields.add_charge(name, require(charge, COULOMB, "a charge").value, path)
+
+    def set_field_formulation(self, kind):
+        """The electromagnetic field as "grid", "retarded" or "instantaneous" (A11.49)."""
+        self.moving_fields.set_formulation(kind)
+
+    def set_speed_of_light(self, speed):
+        """A what if: light at `speed`, mu0 kept and eps0 = 1 / (mu0 c^2) (A11.51)."""
+        self.moving_fields.set_speed(require(speed, METRE_PER_SECOND, "light's speed").value)
+
+    def set_faraday(self, on):
+        """A what if: Faraday's law switched off, or back on (A11.51)."""
+        self.moving_fields.set_faraday(on)
+
+    def set_displacement_current(self, on):
+        """A what if: Ampere's law without eps0 dE/dt, so nothing travels (A11.51)."""
+        self.moving_fields.set_displacement(on)
+
     # --- scheduled changes ----------------------------------------------------------------
 
     def schedule_acceleration(self, object_id, time, a):
@@ -2089,6 +2175,8 @@ class Scene:
         self._log = []
         self._contacts.reset()
         self._world = None
+        if self._em is not None:  # A0.24: each grid as its calls made it
+            self._em.rebuild()
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -2141,6 +2229,8 @@ class Scene:
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if self._em is not None:  # A11.49: the grids catch up with the scene's clock
+                self._em.advance(self._time.value)
             self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
             self._validate()
