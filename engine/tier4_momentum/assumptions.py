@@ -1,5 +1,7 @@
-"""Every assumption Tier 4's engine adds, stated, with where it is enforced and
-checked, in Tier 0's form. The assumptions of Tiers 0 to 3 still hold."""
+"""Tier 4's engine assumptions, the ones momentum and collisions bring, in Tier 0's form.
+
+The assumptions of Tiers 0 to 3 still hold.
+"""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
 

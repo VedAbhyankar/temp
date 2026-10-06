@@ -1,5 +1,7 @@
-"""Every assumption Tier 6's engine adds, stated, with where it is enforced and
-checked, in Tier 0's form. The assumptions of Tiers 0 to 5 still hold."""
+"""Tier 6's engine assumptions, the ones rotation brings, in Tier 0's registry form.
+
+The assumptions of Tiers 0 to 5 still hold.
+"""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
 

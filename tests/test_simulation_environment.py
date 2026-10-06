@@ -138,7 +138,7 @@ def test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused():
 
 def test_every_environment_assumption_names_code_that_cites_it_and_a_test_that_exists():
     assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == [
-        "A5.14", "A5.15", "A5.16", "A5.17", "A5.22", "A5.27", "A5.28",
+        "A5.14", "A5.15", "A5.16", "A5.17", "A5.22", "A5.26", "A5.27", "A5.28",
     ]  # fmt: skip
     assert uncited_enforcers(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
@@ -241,3 +241,35 @@ def test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it
     assert still_ball.planet is None and still_ball.field_potential(held.id) is None
     with pytest.raises(ValueError):
         Scene(axes=1).set_planet("earth")
+
+
+def test_the_world_takes_the_planets_g_m_and_a_named_force_as_its_inputs():
+    # A5.26: the scene's law names the numbers its accelerations are made of, the
+    # Earth's G M (6 parts in a billion at 3 sigma) and a push measured to 2 %, and
+    # takes the World's stand-in for each: G M doubled doubles the pull. Stepped, the
+    # World seeds both and carries their ranges into the ball's.
+    from engine.tier2_dynamics.units import NEWTON
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier5_gravitation.units import EARTH_GM
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    ball = scene.add_body("Ball", at("0", "20"), Vector2(decimal("3", MS), 0.0 * MS),
+                          decimal("1", KILOGRAM))  # fmt: skip
+    push = Vector2(Quantity(0.5, NEWTON, 0.01), 0.0 * NEWTON)
+    scene.set_force(ball.id, "push", push)
+    world = scene.world()
+    named = [id(number) for number in world.law.parameters()]
+    assert id(EARTH_GM) in named and id(push[0]) in named
+    masses, places = world.masses(), [b.x.nominal() for b in world.bodies]
+    [pull] = world.law.accelerations(masses, places)
+    [doubled] = world.law.accelerations(masses, places, {id(EARTH_GM): EARTH_GM * 2.0})
+    assert abs(doubled[1].value - 2.0 * pull[1].value) < 1e-12 and abs(pull[1].value) > 9.8
+    assert abs(doubled[0].value - pull[0].value) < 1e-12  # the push stays as it is
+    for _ in range(10):
+        scene.step()
+    seeded = {key for key, _ in scene.world().sensitivity.inputs}
+    assert {id(EARTH_GM), id(push[0])} <= seeded
+    # the push's range, 0.01 m/s^2 on 1 kg, for 0.1 s: 0.001 m/s on the velocity across
+    assert scene.reading(ball.id).v[0].radius > 0.00099
