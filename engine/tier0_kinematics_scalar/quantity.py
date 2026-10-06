@@ -315,9 +315,13 @@ class Quantity:
     def widened_by(self, bound):
         """The same nominal value with its radius grown by a nonnegative
         `bound` of the same dimension: how a method declares an error of its
-        own, such as an integrator's truncation."""
+        own, such as an integrator's truncation. The radius grows by the bound's
+        upper end, at or above every value its range allows. A bound worked out
+        from a size, 0.5*|a|*dt**2, is never negative, though its range may
+        reach below zero when |a|'s does (forces that balance within rounding);
+        only a bound surely below zero is refused (T0.12)."""
         _same_dimension(self, bound, "widen")
-        if bound.lower < 0.0:
+        if bound.upper < 0.0:
             raise ValueError(f"an error bound cannot be negative: {bound!r}")
         return _make(self.value, self.dimension, _up(self.radius + bound.upper))
 
