@@ -134,11 +134,13 @@ ASSUMPTIONS = (
     Assumption(
         "A5.13",
         "The laws a field keeps follow from its formulation and the metric",
-        "Energy is kept where every acting field's force is the gradient of its energy; momentum "
-        "where no acting field pulls from outside; angular momentum where every pull is along the "
-        "line between two bodies and nothing pulls from outside. A potential in a non-Euclidean "
-        "metric keeps energy and breaks angular momentum; a force law there keeps angular "
-        "momentum and breaks energy. Named forces besides the fields promise nothing.",
+        "Energy is kept where every acting field's force is the negative gradient of its energy; "
+        "a force law whose curl where one of its members is has a range clear of zero is proven "
+        "to be no such gradient (A5.19). Momentum is kept where no acting field pulls from "
+        "outside; angular momentum where every pull is along the line between two bodies and "
+        "nothing pulls from outside. A potential in a non-Euclidean metric keeps energy and "
+        "breaks angular momentum; a force law there keeps angular momentum and breaks energy. "
+        "Named forces besides the fields promise nothing.",
         [
             "engine.tier5_gravitation.fields.Environment.laws",
             "engine.tier5_gravitation.fields.Gravitation.conservative",
@@ -179,6 +181,49 @@ ASSUMPTIONS = (
             "_that_turns",
             "tests/test_tier5_calculus.py::test_second_derivatives_by_nested_duals_agree_in_either"
             "_order_and_seeds_never_mix",
+        ],
+    ),
+    Assumption(
+        "A5.19",
+        "A force law with a curl has no potential",
+        "A field that is -grad phi has no curl wherever phi is twice continuously "
+        "differentiable, since its second derivatives are symmetric, d2phi/dxdy = d2phi/dydx. So "
+        "a force law whose curl at some place has a range clear of zero is the negative gradient "
+        "of no energy: its work round a small loop there is the curl times the loop's area "
+        "(Stokes), and energy is not kept. On a region in which every loop can shrink to a point "
+        "and the field's curl is zero at every place, the field is -grad of a potential. The taxicab potential fails the "
+        "condition on the lines through each body parallel to the axes, where |dx| or |dy| has a "
+        "kink and no slope (A5.17). The environment computes each force law's curl where its "
+        "members are, and the laws it promises quote a curl that decides them.",
+        [
+            "engine.tier5_gravitation.fields.Field.curl_at",
+            "engine.tier5_gravitation.fields.Environment.curl_found",
+            "engine.tier5_gravitation.fields.Environment.laws",
+            "engine.tier5_gravitation.calculus.curl",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_the_taxicab_force_law_has_a_curl_so_it_is_the_negative"
+            "_gradient_of_no_energy",
+            "tests/test_tier5_fields.py::test_the_euclidean_law_and_every_gradient_have_no_curl_where"
+            "_phi_is_smooth",
+        ],
+    ),
+    Assumption(
+        "A5.20",
+        "A flat scene is a plane through space",
+        "In two axes gravitation keeps the inverse square of three, G M / r^2: the bodies move in "
+        "a plane through space, in the field of space. In three axes the field's divergence is "
+        "zero at every place away from the masses, Gauss's law in empty space, div g = "
+        "-4 pi G rho with rho = 0. In the plane the same inverse square spreads less, and its "
+        "divergence in empty space is G M / r^3, positive; a world of two dimensions, where "
+        "Gauss's law held in the plane, would pull with a force falling as 1 / r.",
+        [
+            "engine.tier5_gravitation.gravity.acceleration",
+            "engine.tier5_gravitation.fields.Gravitation.field_at",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_in_three_axes_the_field_has_no_divergence_in_empty"
+            "_space_and_in_a_plane_it_has",
         ],
     ),
 )

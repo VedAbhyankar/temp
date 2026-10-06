@@ -789,7 +789,7 @@ class Scene:
 
     def set_formulation(self, name, formulation):
         """A5.12, A5.15: a field's formulation, "force" (the force is the cause) or
-        "potential" (the force is the gradient of its energy)."""
+        "potential" (the force is the negative gradient of its energy, -grad U)."""
         if formulation not in environment.FORMULATIONS:
             raise ValueError(f"a formulation is one of {environment.FORMULATIONS}")
         self._fields[name].formulation = formulation
@@ -1040,12 +1040,18 @@ class Scene:
     def laws(self):
         """The conservation laws the scene's environment promises, from its fields
         and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
-        reason)}. Named forces or torques promise nothing."""
+        reason)}. Named forces or torques promise nothing. Each force law's curl is
+        computed where its members are, at their nominal places as the World's next
+        step takes them (A5.19)."""
         made, bodies = self._environment()
         outside = any(o.forces or o.torques for o in bodies) or any(
             isinstance(c, ScheduledForce) for c in self._schedule
         )
-        return made.laws(outside_forces=outside)
+        return made.laws(
+            outside_forces=outside,
+            masses=[o.mass for o in bodies],
+            positions=[o.particle.x.nominal() for o in bodies],
+        )
 
     def world(self):
         """The engine's World stepping the bodies with a mass by the scene's

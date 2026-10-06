@@ -127,6 +127,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.16 | 5 | simulation | The laws are checked, and a broken promise is flagged | — |
 | A5.17 | 5 | simulation | A law undefined at a place is flagged, and the step refused | — |
 | A5.18 | 5 | engine | Vector calculus by dual numbers | — |
+| A5.19 | 5 | engine | A force law with a curl has no potential | — |
+| A5.20 | 5 | engine | A flat scene is a plane through space | — |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |

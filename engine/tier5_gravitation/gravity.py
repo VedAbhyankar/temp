@@ -4,8 +4,10 @@ another body is (A5.3).
 Two bodies attract each other along the line between them, each with a force
 of size G m1 m2 / r^2, equal and opposite. A body's acceleration toward
 another of mass M is -G M d / r^3, d its position less the other's. The
-potential energy of the pair is -G m1 m2 / r, and the force is its negative
-gradient (A5.4). A circular orbit of radius r about a mass M moves at
+potential of a mass M is phi = -G M / r, in J/kg, a scalar field; its field is
+g = -grad phi, G M / r^2 toward the mass; the potential energy of the pair is
+U = m phi = -G m1 m2 / r, and the force is its negative gradient, F = -grad U
+(A5.4). A circular orbit of radius r about a mass M moves at
 sqrt(G M / r), and goes round in Kepler's period, 2 pi sqrt(r^3 / G M).
 """
 
@@ -19,7 +21,8 @@ from engine.tier5_gravitation.units import G
 def acceleration(mass, source, at):
     """The acceleration a body at `at` gets from a mass at `source`:
     -G M (at - source) / |at - source|^3 (A5.3), from where the source is at
-    that same moment, however far (A5.1)."""
+    that same moment, however far (A5.1). The same inverse square in two axes as
+    in three: a flat scene is a plane through space (A5.20)."""
     checked_mass(mass)
     checked_vector(source, METRE, "a source's position")
     d = at - source
