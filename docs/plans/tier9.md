@@ -139,3 +139,348 @@ The rules of DATA.md apply, with three points the owner decides:
 A preset that names a real structure or material takes its figure from a dataset; every other parameter is "chosen"
 and labelled so in the Springs panel and the explainer (A9.20).
 
+## The physics, and why each law must be so
+
+**Why Hooke's law is everywhere.** Any smooth potential U(x) with a minimum at x₀ has U′(x₀) = 0, and Taylor's
+theorem with Lagrange's remainder gives U(x) = U(x₀) + ½ U″(x₀) δ² + (1/6) U‴(ξ) δ³, with δ = x − x₀ and ξ between x₀
+and x. The force is −U′(x) = −U″(x₀) δ − ½ U‴(ξ′) δ²: near its minimum every potential is a parabola, and every force
+is Hooke's, F = −k δ with k = U″(x₀), wrong by at most ½ max|U‴| δ² over the range the body visits. A pendulum
+(U = m g L (1 − cos θ), so k = m g L in newton metres per radian), a molecule's bond, a ruler twanged on a desk and a
+bridge's deck all oscillate for this one reason. Hooke found the law in springs and stated it as "ut tensio sic vis"
+(D9.22); Taylor's series says why it holds for anything near rest, and where it ends.
+
+The planet's pull is itself a spring. Along the vertical, g(r) = G M/r² changes by −2g/R a metre, so a body hung at
+its rest point feels, beside its spring, a stiffness of −2 m g/R. For the trigger's 1 kg block that is
+−3.08 × 10⁻⁶ N/m, a part in 3.2 × 10⁷ of the spring's 100 N/m, and it lengthens the period by 1.5 × 10⁻⁸ of itself.
+The harmonic calculator in the planet's pull uses k − 2 m g/R and declares the pull's further variation over the
+region visited, as A5.28 does for every stretch.
+
+**Why the period does not depend on the amplitude, and when it does.** Under F = −k x, doubling the amplitude doubles
+the force at every point of the path, so the motion through the doubled path is the same motion scaled:
+x(t) = A cos(ωt + φ) with ω = √(k/m) for every A. The scaling holds for the parabola alone. Under F = −c x³ the force
+at twice the distance is eight times larger, and the period halves when the amplitude doubles, T ∝ 1/A
+(ANHARMONIC_CLOCK). A pendulum's potential flattens away from the bottom, U = m g L (θ²/2 − θ⁴/24 + …), so its period
+lengthens with its amplitude: T/T₀ = 1 + θ₀²/16 + 11 θ₀⁴/3072 + …, exactly 2K(sin(θ₀/2))/π by Tier 8's
+arithmetic-geometric mean. The ratio is 1.000076 at 2°, 1.001907 at 10°, 1.017409 at 30° and 1.137493 at 80°.
+
+Galileo wrote in 1602 that pendulums of one length keep equal time whatever their arcs (D9.1), and in 1638 that a
+swing of more than 80° keeps the count of a swing of a few degrees (D9.2). At 80° the claim fails by 13.7% a swing:
+two 1 m pendulums released together at 80° and 2° part by a whole swing after 7.28 swings, if the wide one kept its
+amplitude. Huygens found the curve on which the period does not change at all, the cycloid (*Horologium
+Oscillatorium*, 1673): along it the potential is exactly ½ k s² in the arc length s. A bead held to a curve needs
+generalized coordinates, so the cycloid's clock is a preset for Tier 10's plan (noted under decisions).
+
+**Energy and the phase plane.** For F = −k x the energy E = ½ m v² + ½ k x² is kept, so the state (x, v) runs round an
+ellipse of semi-axes A and ω A. In the plane of x and p = m v the ellipse encloses 2π E/ω, the oscillator's action.
+Forward Euler multiplies that area by 1 + ω² dt² a step (Tier 5's climbing energy). Symplectic Euler and Verlet keep it
+exactly, since each step's matrix has determinant 1 ((1 − h²) + h² for symplectic Euler, (1 − h²/2)² + h²(1 − h²/4) for
+Verlet, h = ω dt), and so they run round a nearby ellipse. The phase plane is where Tier 10's Liouville theorem is
+first seen.
+
+**Damping.** A force against the velocity, −b v, takes energy at the rate b v². The motion m ẍ + b ẋ + k x = 0 has
+solutions e^(λt) with λ² + 2γλ + ω₀² = 0, γ = b/(2m), so λ = −γ ± √(γ² − ω₀²):
+
+- two complex roots when γ < ω₀: the swing decays inside the envelope e^(−γt) at ω_d = √(ω₀² − γ²);
+- one double root when γ = ω₀: x = (A + B t) e^(−γt), the quickest return with no overshoot (critical damping);
+- two real roots when γ > ω₀: a slow creep back, at the smaller rate γ − √(γ² − ω₀²).
+
+The quality factor Q = ω₀/(2γ) is, for light damping, 2π times the energy stored over the energy lost in a cycle.
+Linear damping is itself a model with a domain. A small sphere moving slowly through a liquid feels Stokes's drag,
+6π η r v, linear in v. A pendulum's bob in air moves at a Reynolds number in the thousands and feels a drag near
+½ ρ C A v²; its amplitude falls as A₀/(1 + c A₀ t), first faster than an exponential and later slower. A9.3 names the
+linear model, and each preset's explainer says where it applies.
+
+**Resonance.** A drive F₀ cos Ωt brings the motion to the steady state x = A cos(Ωt − δ) with
+A = (F₀/m)/√((ω₀² − Ω²)² + (2γΩ)²) and tan δ = 2γΩ/(ω₀² − Ω²): in step below ω₀, a quarter cycle behind at ω₀,
+opposite above. At Ω = ω₀ the drive is in step with the velocity, so every push adds energy: the power absorbed,
+averaged over a cycle, peaks at F₀²/(4 m γ) and, for light damping, halves at Ω = ω₀ ± γ. With no damping the growth
+follows from energy alone. Over a cycle of amplitude A the drive does work π F₀ A, so the energy ½ m ω₀² A² grows at
+½ F₀ ω₀ A, and dA/dt = F₀/(2 m ω₀): 0.05 m a second for 1 N on 1 kg at 10 rad/s. Off resonance from rest,
+x = (F₀/(m(ω₀² − Ω²)))(cos Ωt − cos ω₀t), beats whose size is bounded by 2F₀/(m|ω₀² − Ω²|).
+
+**Self-excitation, resonance's counterfeit.** A force in step with the velocity, +c v, is a damping below zero: the
+roots move to the right half of the plane, and the motion grows as e^((c/(2m) − γ)t) at the structure's own frequency,
+from any small start, with no outside rhythm. Resonance needs a drive at the structure's frequency and grows linearly
+with no damping, or levels off with it. Self-excitation needs a steady source that the motion itself gates, and grows
+exponentially until something nonlinear stops it: a bowed violin string, a squealing brake and a flag in the wind are
+of this kind. So was the Tacoma Narrows bridge. Its deck twisted at 0.2 Hz (D9.9), while the vortices the 42 mph wind
+shed came at about 1 Hz (D9.12), and a 1 Hz drive on a 0.2 Hz mode holds the twist at 1/24 of the drive's static
+twist. The wind fed the twist through the twist's own motion (Billah and Scanlan's self-excitation). The textbook story
+of resonance fails on the frequency, and TACOMA_TWIST shows both models beside the measured 0.2 Hz.
+
+**A crowd on a bridge.** A walker pushes the ground sideways once a stride, near 1 Hz, half the pace frequency. Dallard
+et al. found the sideways force related to the deck's own movement (D9.13): to first order each walker adds a damping
+below zero, −c_w, where c_w is the walker's force per unit of deck velocity. N walkers cancel the span's own damping,
+2 ζ ω M for a span of modal mass M and damping ratio ζ, at N_c = 2 ζ ω M/c_w; beyond N_c any sway grows. Strogatz et
+al. modelled each walker as a phase oscillator drawn toward the deck's rhythm, and found the sway and the walkers'
+synchrony arising together at a critical crowd. The linear model is Tier 9's (MILLENNIUM_BRIDGE_CROWD); the phase
+oscillators are a stretch (Q10).
+
+**Normal modes, from symmetry.** Two equal pendulums joined by a spring are unchanged when the two are swapped. Under
+that swap a motion is either symmetric (both swing together, the spring never stretched: ω₁ = √(g/L)) or
+antisymmetric (they swing opposite, and the spring adds 2k/m: ω₂ = √(g/L + 2k/m)). Every small motion is a sum of the
+two. When one pendulum starts alone the sum beats, and the swing passes from one pendulum to the other in
+π/(ω₂ − ω₁). For 1 m pendulums of 1 kg and a 0.5 N/m spring, ω₁ = 3.13372 rad/s and ω₂ = 3.28941 rad/s, and the swing
+has passed across at 20.18 s and is back at 40.36 s (COUPLED_PENDULUM_BEATS).
+
+**Huygens's clocks, by the same symmetry.** Two equal pendulums hang from a cart that rolls on a level track, held to a
+wall by a dashpot. Swapping the pendulums leaves the system as it was, so its motions split again into symmetric and
+antisymmetric ones. In the antisymmetric motion the pendulums' pulls on the cart cancel, the cart stays still, the
+dashpot does nothing, and the mode keeps its energy (less the pendulums' own losses). In the symmetric motion both
+pendulums pull the cart the same way, the cart moves, and the dashpot takes energy every swing. Whatever the start,
+the symmetric part dies first, and what remains is the opposite step Huygens saw (D9.5, D9.6). Real clocks keep
+swinging because their escapements give each pendulum a kick a swing; a model with the kicks needs a nonlinear drive
+(Q3).
+
+**Waves, from Newton's second law.** In a chain of masses m joined by springs k at spacing a, each mass obeys
+m ẍ_j = k(x_(j+1) − 2x_j + x_(j−1)). As a → 0 with k a and m/a held fixed, the right side becomes k a² ∂²x/∂s², and
+the chain obeys the wave equation ∂²x/∂t² = v² ∂²x/∂s² with v = a√(k/m). Why that speed: k a is a force (newtons) and
+m/a a mass per length (kilograms per metre), and the only speed the two make is the root of their ratio. Lagrange took
+this road in 1759: he treated a string as N beads on a massless thread, solved the N equations exactly, and let N grow
+(*Recherches sur la nature et la propagation du son*, *Miscellanea Taurinensia* I). Tier 9 follows him with a chain of
+N masses whose normal modes are exact closed forms, which approach the string's as N grows. D'Alembert had found the
+string's general solution, f(s − vt) + g(s + vt), in 1747.
+
+**Why discreteness slows short waves, and why a crystal has a highest note.** A wave e^(i(qja − ωt)) solves the chain's
+equation when ω = 2√(k/m) sin(qa/2). Long waves (qa ≪ 1) travel at a√(k/m); short ones slower, the group speed being
+a√(k/m) cos(qa/2); and no wave oscillates faster than ω_max = 2√(k/m), where neighbouring masses move in opposite step.
+Driven above ω_max, the chain answers with a motion that alternates in sign from mass to mass and dies away: the
+ratio from one mass to the next is −e^(−κa), with cosh κa = 2(Ω/ω_max)² − 1. At 1.1 ω_max each mass moves 0.412 times
+as far as the one before it (CHAIN_HIGHEST_NOTE). A crystal's atoms make such a chain, and its highest frequency of
+vibration is this one.
+
+**Why a pulse reflects upright from a free end, inverted from a fixed end, and partly from a junction.** At a fixed end
+the displacement is always zero; the solution of the wave equation that keeps it zero is the incoming pulse plus an
+inverted image arriving from beyond the end. At a free end the slope is always zero, and the image is upright. At a
+junction of two chains each carries waves with an impedance, the force a travelling wave exerts per unit of velocity:
+Z = k a/v = √(k m) for a chain, ρ A c for a bar. A pulse arriving from chain 1 is reflected with the amplitude
+R = (Z₁ − Z₂)/(Z₁ + Z₂) and passed on with T = 2Z₁/(Z₁ + Z₂), and the energy is shared as R² + (Z₂/Z₁) T² = 1. From a
+light chain into one four times as heavy (Z₂ = 2Z₁), a third of the pulse comes back inverted and 8/9 of the energy
+goes on (TWO_ROPES). A fixed end is Z₂ → ∞ (R = −1) and a free end Z₂ → 0 (R = +1). The same algebra gives the light
+reflected by glass at normal incidence in 11d, (n₁ − n₂)/(n₁ + n₂).
+
+### A push takes time: the speed of sound and the rigid body
+
+This is the owner's thread, and Tier 9 is where the delay of a mechanical force first becomes simulatable.
+
+**The delay.** A push on one end of a chain reaches mass j after j a/v, and nothing reaches it sooner. A rigid body,
+as Tiers 6 to 8 build it, passes the push to every point within the step: its speed of sound is infinite. Tier 9 can
+simulate both, and so can say how far apart they are.
+
+**The bar speed.** A thin bar of Young's modulus E and density ρ, cut into slices of length a and section A, is a
+chain with k a = E A and m/a = ρ A, so its sound travels at v = √(E/ρ), the bar speed. In a wide solid the sideways
+squeeze is resisted as well, and the bulk speed is higher: 5960 m/s against 5200 m/s for mild steel (D9.15). A chain
+is a thin bar, and the presets take the bar speed.
+
+**The rigid body as a limit, with its error proven.** For a uniform bar of length L and sound speed c, with τ = L/c
+the time sound takes to cross it (derivations under *The mathematics*):
+
+- pushed by a steady force at one end from rest, every point stays within (2/3) a τ² of the rigid body's motion,
+  a = F/M, and its velocity within a τ;
+- struck by a blow that gives it the velocity Δv, every point stays within Δv τ of the rigid body's motion; its
+  velocity does not stay near the rigid one, and for a time τ after the blow a pulse of velocity crosses the bar.
+
+As c → ∞ both bounds vanish: the rigid body is the limit, and the error of the limit is proven for a bar. Set beside
+a step: the rigid body's error under a steady push, (2/3) a τ², is below forward Euler's own truncation, ½ a dt², when
+τ < (√3/2) dt, so a body shorter than 0.87 c dt behaves rigidly within the integrator's error. At dt = 1 ms in mild
+steel, c dt = 5.2 m: Tier 7's 0.4 m box takes τ = 76.9 µs to cross, 0.077 of a step. A 1 m steel bar pushed at
+1000 m/s² (a 1 kg bar pushed with 1000 N) stays within 24.65 µm of the rigid motion, and its far end is still for
+192.31 µs. A slinky is never rigid at any usable step.
+
+**The falling slinky.** A slinky hung from its top stretches under its own weight: at a point with a mass fraction ξ
+of the slinky below it, the tension is M g ξ. Released, the top falls and the turns collapse onto it, but below the
+collapse front the tension is still exactly the weight below, so every turn there is in balance and stays still. The
+bottom hangs motionless while the slinky's centre of mass falls at g, until the front arrives, after
+t_c = √(M/(3k)) for an ideal slinky of mass M and stiffness k (derived below): 0.2887 s for 0.25 kg and 1 N/m, while
+a rigid body's bottom would have fallen 0.409 m. Cross and Wheatland filmed real slinkies and found the bottom still
+for the collapse time, typically about 0.3 s (D9.18). For a spring of zero rest length the transverse and longitudinal
+waves travel at the same speed (a segment of length a carries the tension T = k a, which gives the transverse speed
+√(T a/m) = a√(k/m), the longitudinal one), so a slinky's sideways shake and its release travel together.
+
+**Newton's cradle of springy balls.** Two balls of equal mass exchange their velocities exactly, whatever the law of
+their contact: in one dimension, momentum and kinetic energy kept leave no other answer. Three or more balls in
+contact do not: the push reaches the far ball as a wave whose tail drags the middle balls along, and the line breaks up
+(D9.20). With Hooke's contacts three balls leave at (−0.130, 0.150, 0.980) v₀ (plain-float run). Two elastic spheres
+press on each other with Hertz's law, a force proportional to the compression to the power 3/2 (H. Hertz, J. reine
+angew. Math. 92, 156 (1882); to verify), which makes the pulse compact (V. F. Nesterenko's solitary wave, 1983; to
+verify): with it the three leave at (−0.071, 0.076, 0.995) v₀, nearer the ideal (SPRINGY_NEWTONS_CRADLE).
+
+**Which assumption this re-opens, and how the older model is kept.** No tier registers rigidity. The overview
+(section 5.2) lists "a contact acts at once across a rigid body" (A4.5, A4.9, A7.5 to A7.10) as an implicit assumption
+to be registered at 13b. Tier 9 is where it can first be relaxed by simulation, so Tier 9 registers it, as a
+re-opening of Tier 6 (A6.13, "a rigid body passes a push across itself at once"), and gives it its limit; 13b then
+adds that no sound speed may exceed c. CLAUDE.md, rule 8 asks for such a move to be said with its code-level reason:
+Tier 9's chain is the first class in the engine that can carry a push at a finite speed, so the overview's row moves
+from 13b to Tier 9. The older model is kept whole. Every rigid body stays rigid unless the scene builds it as a chain;
+a body given a material declares its crossing time τ and adds the rigid limit's bound to its ranges (A9.14, A9.20); a
+body with no material is flagged "speed of sound not given: rigid by assumption (A6.13)" in the Assumptions panel.
+
+**Sound in air, and Newton's prediction.** The chain's law v = √(stiffness/inertia) holds in air as in steel. Newton
+took the air's stiffness from Boyle's law, p V constant, so the stiffness is the pressure p, and found 979 ft/s
+(D9.19); at 0 °C and 101.325 kPa the same reasoning gives √(p/ρ) = 280.02 m/s. A squeezed parcel of air warms, which
+stiffens it by γ = c_p/c_v = 7/5 (Laplace, 1816): √(γp/ρ) = 331.32 m/s, against Wong's 331.29 m/s (D9.16). The wave
+law was right; the stiffness was wrong. Why heat stiffens a gas is Tier 12's subject, so NEWTONS_SOUND_IN_AIR takes γ
+as given and names the thread.
+
+**What breaks without it.** A cubic spring: clocks that run fast when wound hard. No damping at resonance: the
+amplitude grows until something breaks (WINE_GLASS_BREAKS). A damping below zero: a bridge that shakes itself apart in
+a steady wind. A spring stiffer along x than along y: its pull no longer points at its anchor, and angular momentum is
+lost (ANISOTROPIC_SPRING, the thread's rotation row). An infinite speed of sound: a slinky whose bottom falls at once,
+and a cradle whose balls never part.
+
+## The mathematics
+
+**exp and log with proven ranges** (`functions.py`). exp by range reduction, x = n ln 2 + r with |r| ≤ ½ ln 2, its
+Taylor series summed until the next term is below 10⁻²⁰, the remainder bounded by the next term over (1 − |r|), and
+ln 2's own range carried n times; log by the series of atanh in (x − 1)/(x + 1). They are needed for e^(−γt), e^(σt)
+and the decay of a wave above a chain's highest frequency.
+
+**Closed forms** (`closed_form.py`), each a calculator for a stretch:
+
+| Motion | Closed form |
+|---|---|
+| harmonic | x = x₀ cos ωt + (v₀/ω) sin ωt |
+| under-damped | x = e^(−γt)(x₀ cos ω_d t + ((v₀ + γ x₀)/ω_d) sin ω_d t) |
+| critical | x = e^(−γt)(x₀ + (v₀ + γ x₀) t) |
+| over-damped | x = (x₀ λ₂ − v₀)/(λ₂ − λ₁) e^(λ₁t) + (v₀ − x₀ λ₁)/(λ₂ − λ₁) e^(λ₂t), λ₁,₂ = −γ ± √(γ² − ω₀²) |
+| driven, steady | A cos(Ωt − δ), A and δ as above, plus the free motion that matches the start |
+| driven at resonance, undamped | (F₀/(2 m ω₀)) t sin ω₀t plus the free motion |
+| two coupled pendulums | the sum of the two modes, ω₁ = √(g/L), ω₂ = √(g/L + 2k/m) |
+| a chain's normal modes | below |
+| the ideal slinky | the bottom still until t_c = √(M/(3k)); the front's mass fraction ξ_f(t) from (1 − ξ_f) ξ_f dξ_f = −(k/M) t dt, below |
+| a spring with mass | ω = β √(k/m_s) with β tan β = m_s/m (bisection with ranges), beside Rayleigh's √(k/(m + m_s/3)) |
+
+The critical case must be computed as its own formula: the over-damped one divides by λ₂ − λ₁, whose range holds zero
+near γ = ω₀. The calculator decides the regime on the range of γ − ω₀, and where that range holds zero it computes
+both neighbouring formulas and declares the wider (A9.15).
+
+**The chain's normal modes.** N masses, springs k, spacing a; the sines and cosines from Tier 1, reduced by whole
+turns:
+
+| Ends | Frequencies | Shapes (mass j = 1 … N) |
+|---|---|---|
+| both fixed | ω_n = 2√(k/m) sin(nπ/(2(N + 1))), n = 1 … N | sin(n j π/(N + 1)) |
+| both free | ω_n = 2√(k/m) sin(nπ/(2N)), n = 0 … N − 1 | cos(n π (j − ½)/N) |
+| fixed, then free | ω_n = 2√(k/m) sin((2n − 1)π/(2(2N + 1))), n = 1 … N | sin((2n − 1) j π/(2N + 1)) |
+
+The shapes are orthogonal (for fixed ends, Σ_j sin(n j π/(N + 1)) sin(n′ j π/(N + 1)) = ½(N + 1) δ_nn′), so any state's
+mode amplitudes are its projections (`chain.mode_amplitudes`), and the chain's calculator is the sum of the modes, each
+a harmonic closed form: exact within its ranges.
+
+**Dispersion and the long-wave limit.** ω = 2√(k/m) sin(qa/2), group speed a√(k/m) cos(qa/2). Since
+1 − cos(qa/2) ≤ (qa)²/8, the group speed's relative error against the continuum's is at most (qa)²/8: proven, and the
+window the chain's calculator gives a pulse's arrival.
+
+**The string on a grid.** D'Alembert's solution f(s − vt) + g(s + vt); the leapfrog scheme
+u_j^(n+1) = 2u_j^n − u_j^(n−1) + r²(u_(j+1)^n − 2u_j^n + u_(j−1)^n), with r = v dt/ds the Courant number. At r = 1 it
+reads u_j^(n+1) + u_j^(n−1) = u_(j+1)^n + u_(j−1)^n. Every sampled solution satisfies it: in units where ds = v dt = 1,
+u_j^n = f(j − n) + g(j + n), and both sides equal f(j − n − 1) + f(j − n + 1) + g(j + n + 1) + g(j + n − 1). The scheme
+is a second-order recurrence, so a start taken from the exact solution gives the exact solution on the nodes for every
+step. For a string plucked from rest the start is exact as well: u_j^1 = ½(u_(j+1)^0 + u_(j−1)^0), since u^(−1) = u^1
+by time symmetry. Below r = 1 each Fourier mode e^(i(ks − ωt)) obeys sin(ω dt/2) = r sin(k ds/2): the scheme's phase
+error, exact, mode by mode. At r = 1 the mode with k ds = π has a double root of its amplification polynomial,
+(z + 1)² = 0, so an error in that mode grows linearly with the number of steps: the string's rounding radius grows by
+at most one rounding a step, declared (A9.9).
+
+**The chain under Verlet is the string.** Verlet's positions obey x^(n+1) − 2x^n + x^(n−1) = (dt²/m) F(x^n). For the
+chain, F_j = k(x_(j+1) − 2x_j + x_(j−1)), so with dt = a/v (a the spacing), dt² k/m = 1 and Verlet's recurrence is leapfrog's at r = 1, bit
+for bit. Verlet's phase error, which runs short waves fast, cancels the chain's dispersion, which runs them slow, at
+this one step: the stepped chain carries the continuum's waves exactly on its masses. The same identity places Verlet's
+stability limit for the chain, ω_max dt < 2 with ω_max = 2v/a, at dt < a/v: Courant, Friedrichs and Lewy's condition
+(Math. Ann. 100, 32 (1928)). A test checks the identity (THE_EXACT_STEP).
+
+**The proven bound for a linear system** (`linear.py`). Write a state as y = (x, v) and its energy norm
+‖y‖_E = √(vᵀ M v + xᵀ K x). For M symmetric positive definite and K symmetric positive semidefinite, the generalized
+eigenvectors split the motion into modes, and in each mode's coordinates (ω_i q_i, q̇_i) the energy norm is Euclidean.
+The exact motion over a step, φ, keeps ‖·‖_E (rotates each mode); the three integrators act mode by mode, since each
+uses M⁻¹K alone. Let Φ be one step. The global error obeys e_(n+1) = φ e_n + (Φ − φ) y_n, with y_n the run's own state,
+so ‖e_(n+1)‖_E ≤ ‖e_n‖_E + ‖Φ − φ‖_E ‖y_n‖_E. Per mode, with h = ω dt ≤ 1, each entry of Φ − φ is an alternating
+series with shrinking terms, bounded by its first, and the spectral norm by √(‖·‖₁ ‖·‖∞):
+
+| Integrator | Φ − φ for one mode | ‖Φ − φ‖ ≤ |
+|---|---|---|
+| velocity Verlet | [[1 − h²/2 − cos h, h − sin h], [sin h − h + h³/4, 1 − h²/2 − cos h]], entries at most h⁴/24, h³/6, h³/12 + h⁵/120, h⁴/24 | (h³/6)(1 + h/4) |
+| symplectic Euler | [[1 − h² − cos h, h − sin h], [sin h − h, 1 − cos h]], entries at most h²/2 + h⁴/24, h³/6, h³/6, h²/2 | (h²/2)(1 + h/3 + h²/12) |
+| forward Euler | [[1 − cos h, h − sin h], [sin h − h, 1 − cos h]], entries at most h²/2, h³/6, h³/6, h²/2 | (h²/2)(1 + h/3) |
+
+Each bound was checked against the exact spectral norm at a thousand values of h in (0, 1]: the largest ratio is
+0.99975 for Verlet, 0.9999999 for symplectic Euler (tight at small h) and 0.99967 for forward Euler.
+
+Each bound grows with h, so the system's bound is the bound at h = ω_max dt, with ω_max² ≤ max_i Σ_j |K_ij|/m_i
+(Gershgorin's theorem on M⁻¹K; 4k/m for a chain, its exact supremum). A free system's zero modes (a free chain's
+translation) are stepped exactly by all three integrators and are carried outside the norm. The draft's constant,
+(ω dt)³/6 for Verlet, drops the h⁴/24 terms on the diagonal and is too small: at h = 0.1 the norm is 1.66791 × 10⁻⁴,
+above h³/6 = 1.66667 × 10⁻⁴ and below (h³/6)(1 + h/4) = 1.70833 × 10⁻⁴.
+
+With damping the modes split only when the damping matrix shares them (proportional damping). In general Φ and the
+exact flow exp(hA) are computed as matrices with ranges, exp by its Taylor series with the remainder bounded by
+‖hA‖^(p+1)/(p + 1)! × 1/(1 − ‖hA‖/(p + 2)), and ‖·‖_E taken through the Cholesky factor of the energy's matrix; the
+exact flow of a damped system shrinks the energy (dE/dt = −vᵀ C v ≤ 0), so ‖exp(hA)‖_E ≤ 1 and the same sum bounds the
+error. For a scene that does not change, both matrices are fixed and are computed once per step size. A drive adds a
+local error of the scheme for a force that depends on time; its bound in terms of the drive's derivatives is derived in
+the notes before the code (commit 11) and estimated by Richardson until then.
+
+**The rigid limit, proven for a uniform bar.** Take a bar of length L, density ρ, section A, sound speed c, mass
+M = ρ A L, free at both ends, at rest at t = 0, and its displacement u(s, t).
+
+- *A steady push F at s = 0.* Write u = ½ a t² + φ(s) + w(s, t) with a = F/M. The quasi-static profile solves
+  φ″ = a/c² with φ′(0) = −a L/c² (the end carries F) and φ′(L) = 0 (the far end is free):
+  φ(s) = a((s − L)²/(2c²) − L²/(6c²)), its mean zero so that ½ a t² is the centre of mass's motion. Then w solves the
+  wave equation with free ends, w(s, 0) = −φ(s) and w_t(s, 0) = 0, and d'Alembert's formula with the even, 2L-periodic
+  extension Φ of −φ gives w = ½(Φ(s − ct) + Φ(s + ct)), so |w| ≤ max|φ| = a L²/(3c²). Hence
+  |u − ½ a t²| ≤ 2a L²/(3c²) = (2/3) a τ², and |u_t − a t| ≤ c max|φ′| = a L/c = a τ.
+- *A blow.* An impulse J at s = 0 gives the bar the velocity Δv = J/M as a whole. Write u = Δv t + w, where w starts
+  at zero with the velocity (J/(ρA)) δ(s) − Δv. With ψ its even, 2L-periodic extension,
+  w = (1/2c) ∫ from s − ct to s + ct of ψ. Over a period the deltas give 2J/(ρA) and the uniform part −2L Δv, which
+  cancel; the running integral of ψ is a sawtooth whose values lie within ±J/(ρA), so |w| ≤ J/(ρAc) = Δv τ.
+- *A chain under a steady push*, the engine's model. In the centre of mass's frame the springs' compressions s obey
+  ½ k|s − δ|² + (internal kinetic energy) = ½ k|δ|², where δ_i = i m a/k, with a = F/M the acceleration, is the
+  quasi-static compression of the spring that carries i masses; so |s| ≤ 2|δ|, each mass's velocity differs from a t by at most √(k|δ|²/m), and each pair of
+  masses' distance changes by at most 2√(N − 1)|δ|, which tends to (2/√3) a τ² as N grows.
+
+A plain-float run of a 1 m mild steel bar as 50 masses (c = 5200 m/s, a = 1000 m/s²) stays within 19.10 µm of the
+rigid motion, inside the bar's 24.65 µm. Its velocity rings up to 0.280 m/s from the rigid one: above the bar's
+a τ = 0.192 m/s, because the chain's short waves ring where the bar's do not, and below the chain's proven 0.789 m/s.
+The far end first moves at 153 µs in that run, earlier than τ = 192.31 µs, by the chain's spreading of the front; the
+watch on the far end reads it from the engine's run.
+
+**The ideal slinky's collapse time.** Calkin's model: a spring of mass M, stiffness k and zero rest length, hung from
+its top. With ξ the fraction of the mass below a point, the tension is M g ξ, the stretch of the slice dξ is
+M g ξ dξ/k, so the height above the bottom is h(ξ) = M g ξ²/(2k), and the slinky is M g/(2k) long. After the release
+the collapsed top is a lump at the front ξ_f, and the turns below the front are still. The only outside force is the
+weight, so the lump's momentum is M g t: M(1 − ξ_f) dh(ξ_f)/dt = −M g t, that is (1 − ξ_f) ξ_f dξ_f = −(k/M) t dt.
+Integrating from ξ_f = 1 at t = 0 to ξ_f = 0, the left side gives −1/6, and t_c² = M/(3k). The centre of mass, at
+M g/(6k) above the bottom, falls by ½ g t_c² = M g/(6k) in the same time: a check. Near the top the front moves at the
+linear wave speed √(k/M) in mass fraction a second; near the bottom it moves faster, since the lump arrives on turns
+barely stretched, and each turn it gathers joins it inelastically. In a chain of N masses the masses that meet stick by
+Tier 4's perfectly inelastic collision (A9.13). Plain-float chains give 0.2440 s for 10 masses, 0.2947 s for 20 and
+0.2925 s for 40, against the continuum's 0.2887 s for M = 0.25 kg and k = 1 N/m.
+
+**A spring with mass.** A spring of mass m_s and stiffness k, fixed at the top, carrying m at the bottom, is a bar with
+c = L √(k/m_s). Its lowest frequency solves β tan β = μ, μ = m_s/m, ω = β √(k/m_s). Expanding β tan β = β² + β⁴/3 +
+2β⁶/15 + … and inverting, β² = μ − μ²/3 + (4/45) μ³ − …, while Rayleigh's third gives β² = μ/(1 + μ/3) = μ − μ²/3 +
+μ³/9 − …: the two differ by μ³/45, so Rayleigh's ω² errs by μ²/45 of itself to leading order. For the trigger's spring
+given 0.1 kg: the exact period 0.638772 s, Rayleigh's 0.638705 s, the massless 0.628319 s; the difference in ω² is
+2.10 × 10⁻⁴, against μ²/45 = 2.22 × 10⁻⁴. The exact root is computed by bisection with ranges, so the calculator needs
+no series.
+
+## Numerical methods and their declared error
+
+| What | Method | Error declared, in this engine's terms |
+|---|---|---|
+| A linear system with no drive: springs, dashpots, chains | velocity Verlet, symplectic Euler or forward Euler (Tier 5's three) | proven: (h³/6)(1 + h/4), (h²/2)(1 + h/3 + h²/12), (h²/2)(1 + h/3) times ‖y_n‖_E a step at h = ω_max dt ≤ 1, summed over the steps against the run's own state; for general damping, the step's matrix against exp(hA), both with ranges (A9.6) |
+| A driven linear system | the same | the autonomous part proven; the drive's part derived in the notes before the code (commit 11), estimated by Richardson until then |
+| Stability | ω_max dt < 2 for Verlet and symplectic Euler; for a chain, c dt < a | refused beyond, the refusal naming A9.7. Forward Euler has no stable step for an undamped oscillator (its eigenvalues have size √(1 + h²)); it runs, with its proven and growing bound |
+| Nonlinear springs (cubic, Hertz's contacts, the elastic pendulum) and the pendulum's sine | velocity Verlet | estimated: the half-step shadow scaled by Richardson's 4/3 (A5.6) |
+| Masses that meet (the slinky's coils) | at the end of a step, a spring shorter than its solid length joins its two masses by Tier 4's perfectly inelastic collision | the overshoot within the step is a lag, declared as Tier 7's is (A7.10): the distance the pair closed past the solid length and the velocity the step gave them meanwhile (A9.13) |
+| The string at r = 1 | leapfrog | exact on the nodes; the rounding radius grows by at most one rounding a step (A9.9) |
+| The string at r < 1 | leapfrog | the dispersion relation's exact phase error for the pulse's dominant wavenumber, and beside it a run at half ds and half dt (an estimate) |
+| The string's small slopes | read each step | the largest \|∂u/∂s\|; above 0.1 the linear wave equation is flagged outside its domain (A9.11) |
+| The rigid limit | the bar's bounds with τ = L/c | proven for a uniform bar under a steady push or a blow; for a body of another shape, the bound with its longest dimension as L, labelled estimated (A9.14) |
+| A chain's normal modes; the slinky's collapse time; a spring with mass | closed forms with Tier 1's sines; bisection for β tan β = μ | proven within their ranges |
+| The harmonic calculator in the planet's pull | stiffness k − 2 m g/R | the pull's further variation over the region visited, as A5.28 |
+| Rayleigh's third | μ²/45 to leading order | the exact root is the calculator; the third is shown beside it as a limit |
+
+Honest limits: nonlinear oscillators carry estimated ranges, as Tier 5's orbits do; the rigid limit's bound is proven
+for a bar alone; a driven system's ranges are estimated until the drive's local bound is derived.
+
