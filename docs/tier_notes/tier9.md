@@ -26,6 +26,8 @@ This lesson is the tier's first: each preset below with the law it shows and the
 
 **Contact by a spring.** Tier 7's impulse acts in no time; a real contact is a stiff spring that pushes for a while. In [A Newton's cradle on springs](preset:SPRINGY_NEWTONS_CRADLE) balls that touch pass a push through contact springs: two balls exchange their velocities exactly, but three part at (−0.130, 0.150, 0.980) v under Hooke's law and (−0.071, 0.076, 0.995) v under Hertz's, where Tier 7's instant impulses send the last ball off at v and leave the others still. In [A ball on a soft floor](preset:SOFT_FLOOR) a 1 kg ball dropped 0.5 m onto a floor of 1000 N/m stays in contact for 0.1056 s, 6.3% longer than half a swing on the floor alone, π √(m/k) = 0.0994 s, its weight holding it down; the instant bounce of Tier 7 is the limit of a floor whose stiffness has no bound.
 
+**A string.** A string under tension is the chain's continuum, a field with a state of its own, stepped on a grid beside the bodies. Plucked at a point and let go, its shape is a sum of harmonics sin(n π x / L), each with the weight sin(n π p / L) / n² for a pluck at p. In [A string plucked at a fifth](preset:PLUCKED_AT_A_FIFTH) a 0.65 m string is plucked at p = L/5: its 5th, 10th and 15th harmonics are silent, since sin(n π / 5) = 0 for them. At a Courant number r = c Δt / Δx of exactly 1 the grid's scheme is exact on its nodes, and every node keeps to d'Alembert's solution, two copies of the pluck travelling apart.
+
 ## Literature
 
 - MIT 8.01 Fall 1999 (W. Lewin), Lecture 10: Hooke's law, springs, pendulums, simple harmonic motion.
