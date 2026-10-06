@@ -1,4 +1,7 @@
-"""Particle: Tier 1's particle given a mass, moved by the forces applied to it."""
+"""Particle: Tier 1's particle given a mass, moved by the forces applied to it.
+
+Derivation: docs/tier_notes/tier2.md, "Accumulate, then integrate".
+"""
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND_SQUARED
 from engine.tier1_vectors.particle import Particle as KinematicParticle
@@ -9,14 +12,12 @@ from engine.tier2_dynamics.units import NEWTON
 
 
 class Particle(KinematicParticle):
-    """A point with a mass, in a space of two or three axes.
+    """A point with a mass, in a space of two or three axes, moved by forces.
 
-    Forces are applied to it, apply_force(f), each a vector of newtons; they
-    add as vectors (A2.4) and act on the next step alone, then are cleared
-    (A2.5). The step is Tier 1's, axis by axis, on the acceleration they give,
-    a = F / m (A2.3); with none, the velocity is unchanged (A2.6). The mass,
-    its inertia, is a surely positive number of kilograms (A2.2) that never
-    changes (A2.1), and the acceleration is never set, only caused (A2.8).
+    apply_force(f) adds a vector of newtons to the forces of the next step (A2.4).
+    They act on that step alone and are then cleared (A2.5). The mass is a surely
+    positive number of kilograms (A2.2) that never changes (A2.1). The acceleration
+    is never set, only caused (A2.8).
     """
 
     __slots__ = ("_mass", "_net_force", "_acting")
@@ -36,8 +37,7 @@ class Particle(KinematicParticle):
 
     @property
     def a(self):
-        """The acceleration of the last step: the net force then over the mass,
-        caused by forces (A2.8)."""
+        """The acceleration of the last step, the net force then over the mass (A2.8)."""
         return self._a
 
     @a.setter
@@ -55,17 +55,21 @@ class Particle(KinematicParticle):
         return self._acting
 
     def apply_force(self, force):
-        """Add a force, a vector of newtons, to those acting on the next step: a
-        force given from outside, with no other body's motion working it out (A2.9)."""
+        """Add a force, a vector of newtons, to those acting on the next step (A2.4).
+
+        The force is given from outside; no other body's motion works it out (A2.9).
+        """
         closed_form.checked_vector(force, NEWTON, "a force")
         if force.axes != self.axes:
             raise AxisCountError(f"this particle has {self.axes} axes, not {force.axes}: {force}")
         self._net_force = self._net_force + force  # A2.4
 
     def step(self, dt):
-        """One step of Tier 1's forward Euler under a = F / m (A2.3), the forces
-        then cleared (A2.5). With none, a is zero and the velocity unchanged (A2.6).
-        The frame is inertial: no fictitious force is ever added (A2.10)."""
+        """One step of Tier 1's forward Euler under a = F / m (A2.3), the forces then cleared (A2.5).
+
+        With no force, a is zero and the velocity unchanged (A2.6). The frame is
+        inertial, so no fictitious force is added (A2.10).
+        """
         self._a = closed_form.acceleration(self._net_force, self._mass)
         super().step(dt)
         self._acting = self._net_force
