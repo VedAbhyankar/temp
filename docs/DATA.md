@@ -21,7 +21,19 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 
   A measurement proves no range, so each verdict is labelled statistical; the engine's own ranges stay proven.
 - **A figure with no uncertainty** is a definition (the speed of light, the standard g) and enters through
-  `decimal()`. A figure whose source states no uncertainty enters through `quoted()`, half a unit of its last digit.
+  `decimal()`.
+- **A measured figure printed without an uncertainty** has an unknown σ. The digits a source prints are no
+  measure of its precision: under `quoted()`, half a unit of the last digit, Boyle's own 1662 table disagrees with
+  Boyle's law at 7 to 8σ (found by the Tier 12 plan). In order of preference, its σ comes from:
+  1. the source's own statement of its precision, elsewhere in the text, or its instrument's resolution, cited;
+  2. the scatter of repeated readings of the same quantity, their standard deviation;
+  3. the scatter of a table's readings about a model, the residuals' standard deviation with n − p degrees of
+     freedom, labelled *estimated from scatter*. A σ found this way cannot test the model it was fitted to, which
+     is circular: such a table is judged by the pattern of its residuals (a trend, against random scatter), and
+     compared only with a different model.
+
+  Without any of these, a comparison with the figure is undecided, and says so. `quoted()` stays for a figure whose
+  source states that its digits are its precision.
 
 ## Provenance: no figure without its source
 
