@@ -1,29 +1,29 @@
 """The narrow phase: whether two outlines touch, and where (A7.3, A7.4).
 
 The separating axis theorem: two convex shapes are apart exactly when some
-line separates them, and for two convex polygons it is enough to try the line
+line separates them, and for two convex polygons it is enough to try the lines
 along each face's normal. Along the normal n of a face of P, through its corner
 v, the corners w of Q lie at signed distances n . (w - v); the least of them is
 how far Q's deepest corner lies beyond the face, the separation along that
 axis. If any face of either polygon gives a separation above zero, that face's
 line separates them. Otherwise they overlap, and the face of least penetration,
 the largest separation, is the reference face: the contact pushes along its
-normal.
+normal (Gregorius, "The Separating Axis Test"; Catto, box2d-lite's Collide).
 
 The points where they touch come from the other polygon's incident face, the one
 whose normal is most nearly opposite the reference normal: its two corners are
 clipped to the strip between the reference face's two side lines, and those that
 lie beneath the reference face are the contact points, at most two, each with
-its depth (Catto, box2d-lite; Gregorius). Each is placed halfway between the two
-surfaces; an impulse along n has the same turning effect wherever along n it is
-applied, r x n being unchanged when r moves along n.
+its depth (Catto, box2d-lite; Sutherland and Hodgman's clipping). Each is placed
+halfway between the two surfaces; an impulse along n has the same turning effect
+wherever along n it is applied, r x n being unchanged when r moves along n.
 
-A disc is the special case of a polygon of infinitely many faces. Two discs
-touch when the distance between their centres is at most the sum of their
-radii, and push along the line of centres. A disc and a polygon: the face whose
-line the disc's centre lies farthest beyond decides, and the disc touches the
-face, along its normal, or the face's nearer corner, along the line from that
-corner to the centre (Catto, Box2D's polygon-and-circle test).
+A disc is the limit of a polygon of infinitely many faces. Two discs touch when
+the distance between their centres is at most the sum of their radii, and push
+along the line of centres. A disc and a polygon: the face whose line the disc's
+centre lies farthest beyond decides, and the disc touches the face, along its
+normal, or the face's nearer corner, along the line from that corner to the
+centre (Catto, Box2D's b2CollidePolygonAndCircle).
 
 Every distance is worked in the engine's arithmetic. Whether two outlines touch
 is decided on the values the step reached, as an event is noticed (A0.27,
@@ -110,7 +110,7 @@ def contact(first, second):
 def _apart(separation, normal_from):
     """None where the outlines are surely apart; a manifold of no points, flagged,
     where they are apart on the values reached and the range leaves it open (A7.3)."""
-    if separation.lower > 0.0:
+    if separation.lower > 0.0:  # A7.3: surely apart
         return None
     return Manifold(None, [], separation, normal_from, touching=False, undecided=[TOUCHING])
 
@@ -127,14 +127,14 @@ def _discs(a, b):
     gap = b.centre - a.centre
     distance = gap.magnitude()
     separation = distance - (a.radius + b.radius)
-    if separation.value > 0.0:
+    if separation.value > 0.0:  # A7.3: apart on the values reached
         return _apart(separation, ("centres",))
     if distance.lower <= 0.0:  # A7.3
         raise IndeterminateError(
             "the two discs' centres may coincide: no line between them to push along (A7.3)"
         )
-    normal = gap * (1.0 / distance)
-    position = (a.centre + normal * a.radius + b.centre - normal * b.radius) * 0.5
+    normal = (1.0 / distance) * gap
+    position = 0.5 * (a.centre + a.radius * normal + b.centre - b.radius * normal)
     point = ContactPoint(position, abs(separation), None)
     return Manifold(normal, [point], separation, ("centres",), True, _undecided_touch(separation))
 
@@ -150,7 +150,7 @@ def _polygon_disc(polygon, disc):
     i = max(range(len(beyond)), key=lambda k: beyond[k].value)
     s = beyond[i]
     v1, v2, n = polygon.face(i)
-    if s.value > r.value:
+    if s.value > r.value:  # A7.3: beyond a face's line by more than the radius
         return _apart(s - r, ("face", 0))
     normal_from = ("face", 0)
     if s.value >= 0.0:  # the centre outside the polygon: the face, or one of its corners
@@ -158,17 +158,17 @@ def _polygon_disc(polygon, disc):
             if (c - corner).dot(other - corner).value <= 0.0:
                 gap = c - corner
                 distance = gap.magnitude()
-                if distance.value > r.value:
+                if distance.value > r.value:  # A7.3: the corner farther than the radius
                     return _apart(distance - r, ("corner", 0))
                 if distance.lower <= 0.0:  # A7.3
                     raise IndeterminateError(
                         "the disc's centre may lie on the polygon's corner: no line from the "
                         "corner to push along (A7.3)"
                     )
-                n, s, normal_from = gap * (1.0 / distance), distance, ("corner", 0)
+                n, s, normal_from = (1.0 / distance) * gap, distance, ("corner", 0)
                 break
     separation = s - r
-    position = c - n * (r + separation * 0.5)
+    position = c - (r + 0.5 * separation) * n
     point = ContactPoint(position, abs(separation), 1)
     return Manifold(n, [point], separation, normal_from, True, _undecided_touch(separation))
 
@@ -194,14 +194,15 @@ def _polygons(a, b):
     faces += [(s, 1, i) for i, s in enumerate(separations(b, a))]
     best = max(faces, key=lambda f: (f[0].value, -f[1]))  # on an exact tie, body 0's face
     separation, owner, i = best
-    if separation.value > 0.0:
+    if separation.value > 0.0:  # A7.3: a face's line separates them
         return _apart(separation, ("face", owner))
     undecided = []
     reference, incident = polygons[owner], polygons[1 - owner]
     n = reference.normals[i]
-    for s, other, k in faces:  # A7.4: a face of the other body tying within the ranges is the
-        if (other, k) != (owner, i) and s.upper >= separation.lower:  # face it touches, facing
-            if other == owner or not _parallel(n, polygons[other].normals[k]):  # this one
+    for s, other, k in faces:  # A7.4: another face tying within the ranges
+        if (other, k) != (owner, i) and s.upper >= separation.lower:
+            # a face of the other body lying flat against this one gives the same contact
+            if other == owner or not _parallel(n, polygons[other].normals[k]):
                 undecided.append(REFERENCE)
                 break
     facing = [n.dot(m) for m in incident.normals]
@@ -215,7 +216,7 @@ def _polygons(a, b):
     if not points:
         return _apart(separation, ("face", owner))
     normal = n if owner == 0 else -n
-    if any(p.depth.lower <= 0.0 for p in points):
+    if any(p.depth.lower <= 0.0 for p in points):  # A7.3: a point that may not touch
         undecided.append(TOUCHING)
     return Manifold(normal, points, separation, ("face", owner), True, undecided)
 
@@ -234,8 +235,8 @@ def _clipped(reference, i, incident, k, incident_owner):
     found = []
     for place, cut in ends:
         s = n.dot(place - v1)
-        if s.value <= 0.0:
-            found.append(ContactPoint(place - n * (s * 0.5), abs(s), incident_owner, cut))
+        if s.value <= 0.0:  # A7.4: beneath the reference face
+            found.append(ContactPoint(place - (0.5 * s) * n, abs(s), incident_owner, cut))
     return found
 
 
@@ -253,7 +254,7 @@ def _clip(points, side, offset):
         if d0.value * d1.value < 0.0:
             gap = d0 - d1
             if gap.lower > 0.0 or gap.upper < 0.0:
-                kept.append((p0 + (p1 - p0) * (d0 / gap), True))
+                kept.append((p0 + (d0 / gap) * (p1 - p0), True))
     return kept
 
 

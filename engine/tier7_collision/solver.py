@@ -36,26 +36,35 @@ of its target after the passes is its residual, measured.
 
 The ranges. The solver works on the bodies' nominal velocities and the
 contact's nominal geometry, every rounding counted, as an integrator's own run
-(A7.9). It then declares what it leaves out:
+(A7.9). It then declares what it leaves out (A7.9, A7.10), in the island's
+velocities w (each moving body's v_x, v_y and omega), whose closing speed at a
+point is u = c . w:
 
-- the ranges the velocities had before the contact. The solve, its geometry and
-  its clamps fixed, maps the velocities before it to those after by a linear map
-  S, so a change d of the velocities before becomes S d after: each velocity
-  after is widened by sum_j |S_ij| r_j, r the radii before. For one point S has
-  a closed form, S = I - (1 + e) d c^T with c the row u = c . w and d =
-  M^-1 c^T / K, and the bound is proven, the clamp's kink included; for several
-  points S is found by replaying the passes on a unit change of each velocity,
-  an estimate (A7.9).
-- the lag. The contact was found at the end of the step and began within it, up
-  to dt earlier; the impulse at any moment of the step must lie in the range
-  declared. So the impulse is worked out again on inputs widened by their change
-  over a step: each velocity by |a| dt, each spin by |alpha| dt, the normal by
-  how far it can turn, each offset by how far the point can move. Each velocity
-  after is widened by the difference this makes; and each place and angle by the
-  change of velocity times the step, |dv| dt and |d omega| dt, the motion the
-  contact's velocity would have made had it come up to a step earlier (A7.10).
-  Proven for one point that is a corner or a disc's surface; for several points
-  each point's impulse is widened as though it were alone, an estimate.
+- the ranges the velocities had before the contact, carried through the solve;
+- the lag: the contact was found at the end of the step, and began on the run
+  up to a step earlier, in a state that differs from the state at the end by the
+  motion of one step: each velocity by |a| dt, each spin by |alpha| dt, the
+  normal by how far it can turn, each offset by how far the point can move;
+- an uncertain e;
+- with several points, each point's residual.
+
+For one point whose pair was surely apart at the end of the step before, whose
+touching, closing and faces the ranges decide, the bound is proven. The solve is
+then the map f(w) = w + (h(u) - u) d, with d = M^-1 c^T / K (so c . d = 1) and
+h(u) = u for a separating point, -e u for an approaching one. h is piecewise
+linear with slopes 1 and -e, so f(w) - f(w0) = delta - lambda (c . delta) d with
+delta = w - w0 and lambda between 0 and 1 + e, and each component is largest at
+an end of that interval: |delta_i|, or |(S delta)_i| with S = I - (1 + e) d c^T.
+The true velocity after differs from the run's by three parts: S (or the
+identity) on the ranges before, worked over every geometry the step allows;
+(1 + e) |d_i| sum_j |c_j| |a_j| dt, the change of the state over the lag; and the
+spread of the impulse's effect over the geometries the step allows. Each place
+and angle is widened by the size of the change of velocity times the step: the
+motion the contact's change would have made, had it come up to a step sooner.
+Otherwise the bound is estimated: S is found by replaying the passes on a unit
+change of each velocity, the derivative of the solve along its own run, each
+point's lag is worked as though it were alone, and each point's residual adds
+the change of velocity it would take to close it.
 
 The penetration is left as it is: the impulses change velocities only (A7.11).
 """
@@ -67,19 +76,21 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     SECOND,
     Quantity,
-    _make,
-    _up,
     require,
 )
 from engine.tier1_vectors.vector import Vector
 from engine.tier3_energy import energy
 from engine.tier4_momentum import momentum
 from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier6_rotation.body import perpendicular
+from engine.tier6_rotation.shapes import Disc
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from engine.tier7_collision.narrow import TOUCHING
 from engine.tier7_collision.static import StaticBody
 
-ITERATIONS = 10  # passes over the points a step, as in box2d-lite (A7.7)
+ITERATIONS = 10  # passes over the points a step, as in box2d-lite's sample (A7.7)
+CLOSING = "whether a point closes"
+SEVERAL = "several points, solved one after another"
+BEGUN_BEFORE = "the pair may have touched at the step before"
 
 
 def inverse_mass(body):
@@ -101,66 +112,102 @@ def checked_restitution(e):
     return e
 
 
+def impulse(closing, k, e):
+    """The impulse at one point, j = (1 + e) max(-u, 0) / K: what turns the closing
+    speed u into -e u, or nothing where the point separates (A7.5, A7.6)."""
+    checked_restitution(e)
+    return (1.0 + e) * _push(closing) / k
+
+
 def _nominal(q):
     return Quantity(q.value, q.dimension)
 
 
-def _radius(q):
-    """A quantity's radius, as an exact quantity of its dimension."""
-    return Quantity(q.radius, q.dimension)
-
-
 def _bound(q):
-    """The size a quantity can reach, |q| at the top of its range, as an exact quantity."""
-    return Quantity(max(abs(q.lower), abs(q.upper)), q.dimension)
+    """The size a quantity can reach, |q| at the top of its range, as a float."""
+    return max(abs(q.lower), abs(q.upper))
 
 
-def _spread(q, centre):
-    """How far a quantity's range reaches from `centre`'s nominal value, as an exact
-    quantity: max(|upper - c|, |c - lower|), rounded up."""
-    c = centre.value
-    return Quantity(_up(max(q.upper - c, c - q.lower, 0.0)), q.dimension)
+def _up(value):
+    """A float at or above the exact value a float result of one rounding stands for."""
+    return math.nextafter(value, math.inf) if value else 0.0
+
+
+def _mul_up(*factors):
+    """The product of nonnegative floats, rounded up at each multiplication."""
+    product = 1.0
+    for factor in factors:
+        product = _up(product * factor)
+    return product
+
+
+def _sum_up(values):
+    """The sum of nonnegative floats, correctly rounded and then raised a step: at or
+    above the exact sum."""
+    return _up(math.fsum(values))
 
 
 def _push(u):
     """max(-u, 0): how fast a point closes, or zero where it separates; for a range
-    straddling zero, a range from zero to its greatest closing speed."""
+    straddling zero, a range from zero to its greatest closing speed (A7.6)."""
     if u.upper <= 0.0:
         return -u
     if u.lower >= 0.0:
         return 0.0 * u.dimension
     top = -u.lower
-    return _make(0.5 * top, u.dimension, _up(0.5 * top))
+    return Quantity(0.5 * top, u.dimension, _up(0.5 * top))
+
+
+def _square(q):
+    """q^2, its range never below zero: from the square of the end nearer zero (zero
+    where the range holds it) to the square of the farther end."""
+    if q.radius == 0.0:
+        return q * q
+    low, high = q.lower, q.upper
+    near = 0.0 if low <= 0.0 <= high else min(abs(low), abs(high))
+    far = max(abs(low), abs(high))
+    middle = 0.5 * near * near + 0.5 * far * far
+    return Quantity(middle, q.dimension * q.dimension, _up(_up(far * far) - middle))
 
 
 class Point:
-    """One contact point as the solver holds it: which bodies (indices a and b),
-    the normal n, the offsets r_a and r_b, r x n for each, K, the restitution e,
-    the closing speed before the solve u0, its target b, and its total impulse P."""
+    """One contact point as the solver holds it: the bodies a and b (indices), the
+    manifold and the point's place in it, the restitution e; on the nominal
+    geometry the normal n, the offsets r_a and r_b, r x n for each and K; the
+    closing speed before the solve u0, its target, the total impulse P, the closing
+    speed after and the residual."""
 
     __slots__ = (
-        "a", "b", "manifold", "index", "normal", "r_a", "r_b", "rn_a", "rn_b", "k", "e", "u0",
-        "target", "impulse", "after", "residual",
+        "a", "b", "manifold", "index", "e", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
+        "u0", "target", "impulse", "after", "residual",
     )  # fmt: skip
+
+    @property
+    def position(self):
+        return self.manifold.points[self.index].position
+
+    @property
+    def depth(self):
+        return self.manifold.points[self.index].depth
 
 
 class Resolution:
     """What a solve did: for each body that took an impulse, its velocity and spin
     after, with the declared ranges, and how far its place and angle are widened;
-    for each point, its impulse, closing speeds and residual; for each island of
-    bodies in contact, whether its ranges are proven or estimated, and what the
-    ranges left undecided; and the momentum, angular momentum and kinetic energy
-    of each island's moving bodies before and after, on the nominal values."""
+    the points, in the order solved; and for each island of bodies in contact,
+    whether its ranges are proven or estimated and why, what the ranges left
+    undecided, and the momentum, angular momentum and kinetic energy of its moving
+    bodies before and after, on the solver's own run."""
 
     def __init__(self):
         self.velocities = {}  # body index -> (v, omega) after, ranges declared
         self.widening = {}  # body index -> (a vector of lengths, an angle)
-        self.changes = {}  # body index -> (dv, d omega), nominal
         self.points = []  # Point, in the order solved
-        self.islands = []  # dicts: bodies, manifolds, proven, undecided, totals before/after
+        self.islands = []  # dicts: bodies, manifolds, proven, reasons, undecided, totals
 
     def apply(self, bodies):
-        """Set each body's velocity and spin, and widen its place and angle (A7.9, A7.10)."""
+        """Set each body's velocity and spin, and widen its place and angle (A7.9, A7.10).
+        Nothing moves a body's place: a penetration is left as it is (A7.11)."""
         for i, (v, omega) in self.velocities.items():
             body = bodies[i]
             body.v, body.omega = v, omega
@@ -169,18 +216,23 @@ class Resolution:
             body.orientation = body.orientation.widened_by(dtheta)
 
 
-def resolve(bodies, manifolds, dt, rates, iterations=ITERATIONS):
+def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS):
     """Solve every contact by sequential impulses (A7.5 to A7.10). `bodies`: the
     rigid and static bodies, by index; `manifolds`: (i, j, Manifold, e) for each
     pair touching, e the pair's restitution; `rates`: for each body, (a, alpha),
     its acceleration and angular acceleration through the step just taken, for the
-    lag; `dt` the step. Returns a Resolution; nothing is changed until it is applied."""
+    lag; `fresh`: for each manifold, whether its pair was surely apart at the end
+    of the step before; `dt` the step. Returns a Resolution; nothing is changed
+    until it is applied."""
     require(dt, SECOND, "a time step dt")
-    if not isinstance(iterations, int) or iterations < 1:  # A7.7
+    if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1:  # A7.7
         raise ValueError("the solver makes a whole number of passes, at least one (A7.7)")
     found = Resolution()
     for island in _islands(bodies, manifolds):
-        _solve_island(found, bodies, [manifolds[k] for k in island], dt, rates, iterations)
+        _solve_island(
+            found, bodies, [manifolds[k] for k in island], [fresh[k] for k in island], dt, rates,
+            iterations,
+        )  # fmt: skip
     return found
 
 
@@ -205,7 +257,7 @@ def _islands(bodies, manifolds):
     return list(groups.values())
 
 
-def _solve_island(found, bodies, manifolds, dt, rates, iterations):
+def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations):
     moving = sorted(
         {k for i, j, _, _ in manifolds for k in (i, j) if not isinstance(bodies[k], StaticBody)}
     )
@@ -215,23 +267,26 @@ def _solve_island(found, bodies, manifolds, dt, rates, iterations):
         for k in moving
     }  # fmt: skip
     points, undecided = [], []
-    for m, (i, j, manifold, e) in enumerate(manifolds):
-        checked_restitution(e)
+    for i, j, manifold, e in manifolds:
+        checked_restitution(e)  # A7.6
         undecided += [reason for reason in manifold.undecided if reason not in undecided]
         n = manifold.normal.nominal()
         for index, contact_point in enumerate(manifold.points):
             point = Point()
-            point.a, point.b, point.manifold, point.index = i, j, manifold, index
+            point.a, point.b, point.manifold, point.index, point.e = i, j, manifold, index, e
             p = contact_point.position.nominal()
-            point.normal, point.e = n, e
+            point.normal = n
             point.r_a, point.r_b = p - bodies[i].x.nominal(), p - bodies[j].x.nominal()
-            point.rn_a, point.rn_b = point.r_a.cross(n), point.r_b.cross(n)
+            point.rn_a = _lever(bodies[i], point.r_a, n)
+            point.rn_b = _lever(bodies[j], point.r_b, n)
             point.k = _effective(bodies, i, j, point.rn_a, point.rn_b)
             point.u0 = _closing(state, point)
             approaching = point.u0.value < 0.0  # A7.6: a separating point gets no impulse
-            point.target = -e * point.u0 if approaching else 0.0 * point.u0.dimension
+            point.target = -_nominal(e) * point.u0 if approaching else 0.0 * point.u0.dimension
             point.impulse = 0.0 * NEWTON_SECOND
             points.append(point)
+            if CLOSING not in undecided and _closing_undecided(bodies, point):  # A7.6
+                undecided.append(CLOSING)
     before = _totals(bodies, moving, state)
     pattern = []  # A7.7: each update's point and whether its total was clamped at zero
     for _ in range(iterations):
@@ -243,40 +298,75 @@ def _solve_island(found, bodies, manifolds, dt, rates, iterations):
                 change, point.impulse = -point.impulse, 0.0 * NEWTON_SECOND
             else:
                 point.impulse = total
-            pattern.append((k, clamped, total))
+            pattern.append((k, clamped))
             _kick(state, point, change)
     for point in points:
         point.after = _closing(state, point)
         gap = point.after - point.target
         point.residual = gap if point.impulse.value > 0.0 else _below(gap)
     after = _totals(bodies, moving, state)
-    single = len(points) == 1
-    proven = single and not points[0].manifold.points[points[0].index].clipped
-    carried, lag = _declared(bodies, moving, state, points, pattern, dt, rates, single, undecided)
+    reasons = []
+    if len(points) > 1:
+        reasons.append(SEVERAL)
+    if not all(fresh):
+        reasons.append(BEGUN_BEFORE)
+    reasons += undecided
+    proven = not reasons
+    dofs = _dofs(bodies, moving)
+    if proven:
+        widths, reach = _proven(points[0], dofs, bodies, state, rates, dt)
+    else:
+        widths, reach = _estimated(points, pattern, dofs, bodies, state, rates, dt)
     for k in moving:
         body = bodies[k]
         v, omega = state[k][0], state[k][1]
-        width_v = Vector(*(carried[k][0][axis] + lag[k][0][axis] for axis in range(v.axes)))
-        width_omega = carried[k][1] + lag[k][1]
-        dv, domega = v - body.v.nominal(), omega - _nominal(body.omega)
-        found.velocities[k] = (v.widened_by(width_v), omega.widened_by(width_omega))
-        found.changes[k] = (dv, domega)
-        reach_v = Vector(*(_bound(c) + lag[k][0][axis] for axis, c in enumerate(dv)))
-        reach_omega = _bound(domega) + lag[k][1]
-        found.widening[k] = (reach_v * dt, reach_omega * dt)  # A7.10: up to a step sooner
+        at = [index for index, d in enumerate(dofs) if d[0] == k]
+        speed = v.dimension
+        found.velocities[k] = (
+            v.widened_by(Vector(*(Quantity(widths[i], speed) for i in at[:2]))),
+            omega.widened_by(Quantity(widths[at[2]], RADIAN_PER_SECOND)),
+        )
+        found.widening[k] = (
+            Vector(*(Quantity(_mul_up(reach[i], dt.upper), METRE) for i in at[:2])),
+            Quantity(_mul_up(reach[at[2]], dt.upper), DIMENSIONLESS),
+        )  # A7.10: the motion the change would have made, had it come up to a step sooner
     found.points += points
     found.islands.append(
         {
             "bodies": moving,
             "manifolds": [(i, j) for i, j, _, _ in manifolds],
             "proven": proven,
+            "reasons": reasons,
             "undecided": undecided,
             "before": before,
             "after": after,
-            "fixed": any(isinstance(bodies[k], StaticBody) for i, j, _, _ in manifolds
-                         for k in (i, j)),
+            "static": any(isinstance(bodies[k], StaticBody) for i, j, _, _ in manifolds
+                          for k in (i, j)),
+            "points": len(points),
         }  # fmt: skip
     )
+
+
+def _closing_undecided(bodies, point):
+    """A7.6: whether the point's closing speed, on the bodies' velocity ranges, may lie
+    on either side of zero."""
+    total = None
+    for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):
+        if isinstance(bodies[k], StaticBody):
+            continue
+        part = sign * (point.normal.dot(bodies[k].v) + rn * bodies[k].omega)
+        total = part if total is None else total + part
+    return total.lower <= 0.0 <= total.upper
+
+
+def _lever(body, offset, normal):
+    """r x n, the lever arm of an impulse along n at the offset r. A disc's offset to a
+    contact point lies along the normal, through its centre, for every geometry two
+    outlines can have (the point is c +- (r + s / 2) n), so its lever arm is exactly zero
+    and a push between two discs passes through both centres (A7.5)."""
+    if isinstance(body.shape, Disc):
+        return 0.0 * METRE
+    return offset.cross(normal)
 
 
 def _below(gap):
@@ -293,35 +383,15 @@ def _effective(bodies, i, j, rn_a, rn_b):
     )  # fmt: skip
 
 
-def _square(q):
-    """q^2, its range never below zero: from the square of the end nearer zero (zero
-    where the range holds it) to the square of the farther end."""
-    if q.radius == 0.0:
-        return q * q
-    low, high = q.lower, q.upper
-    near = 0.0 if low <= 0.0 <= high else min(abs(low), abs(high))
-    far = max(abs(low), abs(high))
-    return _make(
-        0.5 * near * near + 0.5 * far * far, q.dimension * q.dimension,
-        _up(0.5 * far * far - 0.5 * near * near),
-    )  # fmt: skip
-
-
-def _velocity(state, k):
-    if k in state:
-        return state[k][0], state[k][1]
-    return None, None
-
-
 def _closing(state, point):
     """u = n . v_b + (r_b x n) omega_b - n . v_a - (r_a x n) omega_a (A7.5); a static
     body's terms are zero."""
     total = None
     for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):
-        v, omega = _velocity(state, k)
-        if v is None:
+        if k not in state:
             continue
-        part = (point.normal.dot(v) + rn * omega) * sign
+        v, omega = state[k][0], state[k][1]
+        part = sign * (point.normal.dot(v) + rn * omega)
         total = part if total is None else total + part
     return total
 
@@ -332,8 +402,8 @@ def _kick(state, point, change):
     for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):
         if k in state:
             v, omega, im, ii = state[k]
-            state[k][0] = v + point.normal * (change * im * sign)
-            state[k][1] = omega + rn * change * ii * sign
+            state[k][0] = v + (sign * change * im) * point.normal
+            state[k][1] = omega + sign * rn * change * ii
 
 
 def _totals(bodies, moving, state):
@@ -345,7 +415,7 @@ def _totals(bodies, moving, state):
         body, (v, omega, _, _) = bodies[k], state[k]
         pk = momentum.of(body.mass, v)
         lk = body.x.nominal().cross(pk) + body.inertia * omega
-        kk = energy.kinetic(body.mass, v) + body.inertia * omega * omega * 0.5
+        kk = energy.kinetic(body.mass, v) + 0.5 * body.inertia * omega * omega
         p = pk if p is None else p + pk
         l_total = lk if l_total is None else l_total + lk
         k_total = kk if k_total is None else k_total + kk
@@ -357,205 +427,277 @@ def _totals(bodies, moving, state):
 
 def _dofs(bodies, moving):
     """The island's velocities in one list: v_x, v_y, omega for each moving body,
-    each with its inverse mass or inverse moment of inertia."""
+    each with its inverse mass or inverse moment of inertia, its range before the
+    contact, and its rate of change through the step's lag (A7.9)."""
     found = []
     for k in moving:
         im, ii = inverse_mass(bodies[k]), inverse_inertia(bodies[k])
-        found += [(k, 0, im), (k, 1, im), (k, 2, ii)]
+        v, omega = bodies[k].v, bodies[k].omega
+        found += [(k, 0, im, v[0].radius), (k, 1, im, v[1].radius), (k, 2, ii, omega.radius)]
     return found
 
 
-def _row(point, dofs):
+def _rate(rates, k, axis):
+    """|a_axis| or |alpha| for body k at the top of its range: how fast that velocity
+    changes through the step."""
+    a, alpha = rates[k]
+    return _bound(alpha if axis == 2 else a[axis])
+
+
+def _geometry(point, bodies, rates, dt):
+    """The point's normal and offsets over every geometry the step allows (A7.10):
+    the manifold's own, its ranges counted, widened by how far the normal can turn
+    and each offset move in a step; and from them the row c of u = c . w, K, and
+    d = M^-1 c^T / K, as quantities whose ranges hold every such geometry."""
+    turn, (shift_a, shift_b) = _drift(point, bodies, rates, dt)
+    manifold, i, j = point.manifold, point.a, point.b
+    n = manifold.normal.widened_by(Vector(turn, turn))
+    position = point.position
+    r_a = (position - bodies[i].x).widened_by(Vector(shift_a, shift_a))
+    r_b = (position - bodies[j].x).widened_by(Vector(shift_b, shift_b))
+    rn_a, rn_b = _lever(bodies[i], r_a, n), _lever(bodies[j], r_b, n)
+    k = _effective(bodies, i, j, rn_a, rn_b)
+    return n, rn_a, rn_b, k
+
+
+def _row(point, dofs, n, rn_a, rn_b):
     """c: the closing speed u = c . w, one entry per velocity of the island: +-n_x and
     +-n_y for a body's velocity, +-(r x n) for its spin, + for body b and - for a (A7.9)."""
     row = []
-    for k, axis, _ in dofs:
-        entry = None
-        for body, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):
+    for k, axis, _, _ in dofs:
+        entry = 0.0 * (METRE if axis == 2 else DIMENSIONLESS)
+        for body, sign, rn in ((point.b, 1.0, rn_b), (point.a, -1.0, rn_a)):
             if body == k:
-                entry = (rn if axis == 2 else point.normal[axis]) * sign
-        row.append(entry if entry is not None else 0.0 * (METRE if axis == 2 else DIMENSIONLESS))
+                entry = sign * (rn if axis == 2 else n[axis])
+        row.append(entry)
     return row
 
 
-def _declared(bodies, moving, state, points, pattern, dt, rates, single, undecided):
-    """For each moving body, (the radii carried through the solve, the lag), each a
-    pair (a vector of speeds, a spin), as exact quantities (A7.9, A7.10)."""
-    dofs = _dofs(bodies, moving)
-    radii = []
-    for k, axis, _ in dofs:
-        body = bodies[k]
-        radii.append(_radius(body.omega) if axis == 2 else _radius(body.v[axis]))
-    if single:
-        carried_values, lag_values = _one_point(points[0], dofs, radii, bodies, rates, dt, state)
-    else:
-        steps = []  # each velocity's change over a step under the forces and torques in force
-        for k, axis, _ in dofs:
-            a, alpha = rates[k]
-            steps.append((abs(alpha) if axis == 2 else abs(a[axis])).upper * dt.upper)
-        carried_values, lag_values = _several(
-            points, pattern, dofs, [r.value for r in radii], steps, bodies, rates, dt, state
-        )
-    carried, lag = {}, {}
-    for k in moving:
-        for table, values in ((carried, carried_values), (lag, lag_values)):
-            vx, vy, w = (values[index] for index, d in enumerate(dofs) if d[0] == k)
-            speed = bodies[k].v.dimension
-            table[k] = (
-                Vector(Quantity(_up(vx), speed), Quantity(_up(vy), speed)),
-                Quantity(_up(w), RADIAN_PER_SECOND),
-            )
-    return carried, lag
+def _changes(state, bodies, dofs):
+    """The solve's change of each velocity of the island, on its own run."""
+    found = []
+    for k, axis, _, _ in dofs:
+        v, omega = state[k][0], state[k][1]
+        before = _nominal(bodies[k].omega) if axis == 2 else _nominal(bodies[k].v[axis])
+        found.append((omega if axis == 2 else v[axis]) - before)
+    return found
 
 
-def _one_point(point, dofs, radii, bodies, rates, dt, state):
-    """One point, proven (A7.9, A7.10). In the closing speed u = c . w the point's map
-    is f(w) = w + (h(u) - u) d, with d = M^-1 c^T / K (so c . d = 1) and h(u) = u for a
-    separating point, -e u for an approaching one: the solve leaves every velocity
-    but the closing speed as it was, and turns the closing speed u into h(u). h is
-    piecewise linear with slopes 1 and -e, so between any two closing speeds it
-    changes by theta times their difference, theta between -e and 1, and
-    f(w) - f(w0) = delta - lambda (c . delta) d with lambda = 1 - theta between 0 and
-    1 + e, delta = w - w0. Each component is largest at an end of that interval: at
-    lambda = 0, |delta_i|; at lambda = 1 + e, |(S delta)_i| with S = I - (1 + e) d c^T.
-    So each velocity's range after is the larger of its own radius and (|S| r)_i, on
-    either side of the kink, with every entry worked in the engine's arithmetic. An
-    uncertain e moves the nominal impulse by its radius times |u0| |d|. The lag: the
-    point's impulse worked out again on the inputs widened by their change over the
-    step, against its nominal value."""
-    c = _row(point, dofs)
-    d = [ci * im / point.k for ci, (_, _, im) in zip(c, dofs)]
-    stretch = 1.0 + _nominal(point.e)
-    carried = []
+def _point_effect(point, dofs, row, k, w, rates_dt=None):
+    """The velocity change one impulse at the point gives each velocity of the island,
+    (1 + e) max(-u, 0) M^-1 c^T / K, with u = c . w; `rates_dt`, if given, widens each
+    velocity by its change over the lag first. Returns the list of quantities and the
+    impulse's push max(-u, 0)."""
+    u = None
+    for j, (c, value) in enumerate(zip(row, w)):
+        if rates_dt is not None:
+            value = value.widened_by(Quantity(rates_dt[j], value.dimension))
+        term = c * value
+        u = term if u is None else u + term
+    push = _push(u)
+    stretch = 1.0 + point.e
+    return [stretch * push * im * c / k for c, (_, _, im, _) in zip(row, dofs)], push
+
+
+def _nominal_w(bodies, dofs):
+    return [
+        _nominal(bodies[k].omega) if axis == 2 else _nominal(bodies[k].v[axis])
+        for k, axis, _, _ in dofs
+    ]
+
+
+def _proven(point, dofs, bodies, state, rates, dt):
+    """One point, proven (A7.9, A7.10): for each velocity of the island, the width to
+    declare and the size the true change of velocity can reach."""
+    n, rn_a, rn_b, k = _geometry(point, bodies, rates, dt)
+    c = _row(point, dofs, n, rn_a, rn_b)
+    d = [im * ci / k for ci, (_, _, im, _) in zip(c, dofs)]
+    stretch = 1.0 + point.e
+    radii = [r for _, _, _, r in dofs]
+    lag = [_rate(rates, kk, axis) * dt.upper for kk, axis, _, _ in dofs]
+    w_nominal = _nominal_w(bodies, dofs)
+    changes = _changes(state, bodies, dofs)
+    effect_g, push_g = _point_effect(point, dofs, c, k, w_nominal)
+    w_ranged = [w.widened_by(Quantity(r, w.dimension)) for w, r in zip(w_nominal, radii)]
+    effect_b, push_b = _point_effect(point, dofs, c, k, w_ranged, lag)
+    widths, reach = [], []
     for i in range(len(dofs)):
-        through = None
-        for j, rj in enumerate(radii):
-            product = stretch * d[i] * c[j]
-            entry = (abs(1.0 - product) if i == j else abs(product)) * rj
-            through = entry if through is None else through + entry
-        moved = abs(d[i]) * abs(point.u0) * _radius(point.e)  # an uncertain e
-        carried.append(max(radii[i].value, through.upper) + moved.upper)
-    lag = _point_lag(point, dofs, bodies, rates, dt, state, widen_velocities=True)
-    return carried, lag
+        through = _sum_up(
+            _mul_up(_bound(_entry(stretch * d[i] * c[j], i == j)), radii[j])
+            for j in range(len(dofs))
+        )  # S on the ranges before, over every geometry the step allows
+        carried = max(radii[i], through)
+        drift = _mul_up(
+            _bound(stretch),
+            _bound(d[i]),
+            _sum_up(_mul_up(_bound(c[j]), lag[j]) for j in range(len(dofs))),
+        )  # the change of the state over the lag
+        spread = _spread(effect_g[i], changes[i])  # the geometry over the lag
+        uncertain_e = _mul_up(_bound(push_b), _bound(d[i]), point.e.radius)
+        widths.append(_sum_up([carried, drift, spread, uncertain_e]))
+        reach.append(_bound(effect_b[i]))
+    return widths, reach
 
 
-def _several(points, pattern, dofs, radii, steps, bodies, rates, dt, state):
-    """Several points (A7.9, A7.10), estimated: S found column by column, by replaying
-    the passes, each point's clamps as they fell, on a unit change of one velocity:
-    the derivative of the solve along its own run. The radii carried are |S| r; the
-    lag's velocity part is |I - S| times each velocity's change over the step,
-    besides each point's own geometric lag as though it were alone."""
-    rows = [[c.value for c in _row(point, dofs)] for point in points]
-    kicks = [[c * im.value for c, (_, _, im) in zip(row, dofs)] for row in rows]  # M^-1 c^T
+def _entry(product, diagonal):
+    """An entry of S = I - (1 + e) d c^T, from (1 + e) d_i c_j."""
+    return 1.0 - product if diagonal else -product
+
+
+def _spread(q, centre):
+    """How far a quantity's range reaches from `centre`'s nominal value, as a float:
+    max(|upper - c|, |c - lower|), rounded up."""
+    c = centre.value
+    return _up(max(q.upper - c, c - q.lower, 0.0))
+
+
+def _estimated(points, pattern, dofs, bodies, state, rates, dt):
+    """Several points, or one the ranges or the step before leave open (A7.9, A7.10),
+    estimated: the ranges before carried by the solve's derivative along its run; each
+    point's lag as though it were alone, its impulse moved by its change over the
+    geometries the step allows and turned with them, against its own total along its
+    nominal direction; and each point's residual."""
     size = len(dofs)
-    columns = []
+    radii = [r for _, _, _, r in dofs]
+    carried = _replayed(points, pattern, dofs, radii)
+    lag = [_rate(rates, kk, axis) * dt.upper for kk, axis, _, _ in dofs]
+    w_nominal = _nominal_w(bodies, dofs)
+    changes = _changes(state, bodies, dofs)
+    extra = [[] for _ in range(size)]
+    for point in points:
+        n, rn_a, rn_b, k = _geometry(point, bodies, rates, dt)
+        c = _row(point, dofs, n, rn_a, rn_b)
+        d = [im * ci / k for ci, (_, _, im, _) in zip(c, dofs)]
+        stretch = 1.0 + point.e
+        nominal_row = _row(point, dofs, point.normal, point.rn_a, point.rn_b)
+        u_wide = _closing_on(c, w_nominal)
+        alone_wide = impulse(u_wide, k, point.e)
+        alone = impulse(_closing_on(nominal_row, w_nominal), point.k, point.e)
+        total_wide = point.impulse + (alone_wide - alone)
+        drift = _sum_up(_mul_up(_bound(c[j]), lag[j]) for j in range(size))
+        for i in range(size):
+            im = dofs[i][2]
+            wide = total_wide * im * c[i]
+            extra[i].append(_spread(wide, point.impulse * im * nominal_row[i]))
+            extra[i].append(_mul_up(_bound(stretch), _bound(d[i]), drift))
+            extra[i].append(_mul_up(_bound(_push(u_wide)), _bound(d[i]), point.e.radius))
+    residual = _unfinished(points, dofs)
+    widths = [_sum_up([carried[i], residual[i]] + extra[i]) for i in range(size)]
+    reach = [_sum_up([_bound(changes[i]), widths[i]]) for i in range(size)]
+    return widths, reach
+
+
+def _unfinished(points, dofs):
+    """What the passes leave undone, as a change of each velocity: the Newton step to the
+    exact solution of the points that push (and of any left approaching faster than
+    its target), A dz = -r, with A = J M^-1 J^T the points' coupling and r their
+    residuals, applied as M^-1 J^T dz. Exact where those points are the ones that push
+    in the solution; an estimate (A7.7, A7.9). Where A has no inverse, each point's
+    residual is closed as though it were alone."""
+    size = len(dofs)
+    rows = [[c.value for c in _row(p, dofs, p.normal, p.rn_a, p.rn_b)] for p in points]
+    kicks = [[c * im.value for c, (_, _, im, _) in zip(row, dofs)] for row in rows]
+    active = [m for m, p in enumerate(points) if p.impulse.value > 0.0 or p.residual.value < 0.0]
+    residuals = [points[m].after.value - points[m].target.value for m in active]
+    matrix = [[sum(a * b for a, b in zip(rows[p], kicks[q])) for q in active] for p in active]
+    solved = _solve(matrix, [-r for r in residuals])
+    if solved is None:  # each point alone
+        found = [0.0] * size
+        for m, r in zip(active, residuals):
+            for i in range(size):
+                found[i] += abs(kicks[m][i] * r / points[m].k.value)
+    else:
+        found = [abs(sum(kicks[m][i] * dz for m, dz in zip(active, solved))) for i in range(size)]
+    growth = 1.0 + 64.0 * (len(active) + 1) ** 3 * 2.0**-53  # the floats' own rounding
+    return [_up(value * growth) for value in found]
+
+
+def _solve(matrix, right):
+    """x with matrix x = right, by Gaussian elimination with partial pivoting, in floats;
+    None where a pivot falls below 1e-12 of the largest entry: no inverse to speak of."""
+    n = len(right)
+    if n == 0:
+        return []
+    rows = [list(row) + [value] for row, value in zip(matrix, right)]
+    largest = max(abs(a) for row in matrix for a in row) or 1.0
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(rows[r][col]))
+        if abs(rows[pivot][col]) < 1e-12 * largest:
+            return None
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        for r in range(col + 1, n):
+            factor = rows[r][col] / rows[col][col]
+            for c in range(col, n + 1):
+                rows[r][c] -= factor * rows[col][c]
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        x[r] = (rows[r][n] - sum(rows[r][c] * x[c] for c in range(r + 1, n))) / rows[r][r]
+    return x
+
+
+def _closing_on(row, w):
+    """The closing speed c . w of a row c for the velocities w."""
+    u = None
+    for c, value in zip(row, w):
+        term = c * value
+        u = term if u is None else u + term
+    return u
+
+
+def _replayed(points, pattern, dofs, radii):
+    """The ranges before carried through the passes: |S| r, with S found column by
+    column by replaying the passes, each point's clamps as they fell, on a unit change
+    of one velocity: the derivative of the solve along its own run. An estimate (A7.9)."""
+    size = len(dofs)
+    rows = [[c.value for c in _row(p, dofs, p.normal, p.rn_a, p.rn_b)] for p in points]
+    kicks = [[c * im.value for c, (_, _, im, _) in zip(row, dofs)] for row in rows]
+    carried = [0.0] * size
     for j in range(size):
+        if radii[j] == 0.0:
+            continue
         dw = [0.0] * size
         dw[j] = 1.0
         du0 = [rows[p][j] for p in range(len(points))]
         dp = [0.0] * len(points)
-        for p, clamped, _ in pattern:
+        for p, clamped in pattern:
             point = points[p]
             du = sum(c * w for c, w in zip(rows[p], dw))
             dtarget = -point.e.value * du0[p] if point.u0.value < 0.0 else 0.0
-            unclamped = (dtarget - du) / point.k.value
             if clamped:
                 change, dp[p] = -dp[p], 0.0
             else:
-                change = unclamped
-                dp[p] += unclamped
+                change = (dtarget - du) / point.k.value
+                dp[p] += change
             for i in range(size):
                 dw[i] += kicks[p][i] * change
-        columns.append(dw)
-    carried = [sum(abs(columns[j][i]) * radii[j] for j in range(size)) for i in range(size)]
-    lag = [
-        sum(abs((1.0 if i == j else 0.0) - columns[j][i]) * steps[j] for j in range(size))
-        for i in range(size)
-    ]
-    for point in points:
-        own = _point_lag(point, dofs, bodies, rates, dt, state, widen_velocities=False)
-        lag = [a + b for a, b in zip(lag, own)]
-    return _rounded(carried, 8 * len(pattern) * size), _rounded(lag, 8 * len(pattern) * size)
-
-
-def _rounded(values, operations):
-    """Float sums of nonnegative terms, each made larger by the bound on the
-    rounding of `operations` roundings, (1 + 2^-53)^n <= 1 + 2 n 2^-53."""
-    growth = 1.0 + 2.0 * operations * 2.0**-53
-    return [math.nextafter(v * growth, math.inf) if v else 0.0 for v in values]
-
-
-def _point_lag(point, dofs, bodies, rates, dt, state, widen_velocities):
-    """How far the point's impulse could move each velocity of the island over the
-    step (A7.10): the impulse j = (1 + e) max(-u, 0) / K, applied as j M^-1 c^T, worked
-    out on the geometry widened by its turning and the motion of the point, and,
-    for `widen_velocities`, on the velocities widened by |a| dt and |alpha| dt;
-    returned as each velocity's spread about the nominal effect."""
-    i, j = point.a, point.b
-    turn, shift = _drift(point, bodies, rates, dt)
-    manifold = point.manifold
-    n = manifold.normal.widened_by(Vector(*(turn for _ in range(2))))
-    contact_point = manifold.points[point.index].position
-    r_a = (contact_point - bodies[i].x).widened_by(Vector(shift[0], shift[0]))
-    r_b = (contact_point - bodies[j].x).widened_by(Vector(shift[1], shift[1]))
-    rn_a, rn_b = r_a.cross(n), r_b.cross(n)
-    k = _effective(bodies, i, j, rn_a, rn_b)
-    u = None
-    for body, sign, rn in ((j, 1.0, rn_b), (i, -1.0, rn_a)):
-        if isinstance(bodies[body], StaticBody):
-            continue
-        v, omega = bodies[body].v.nominal(), _nominal(bodies[body].omega)
-        if widen_velocities:
-            a, alpha = rates[body]
-            v = v.widened_by(a.axis_sizes() * dt)
-            omega = omega.widened_by(abs(alpha) * dt)
-        part = (n.dot(v) + rn * omega) * sign
-        u = part if u is None else u + part
-    wide = (1.0 + point.e) * _push(u) / k
-    if widen_velocities:  # one point: its nominal impulse is the solve's own
-        nominal_j = point.impulse
-    else:  # several: the point's own impulse, as though alone, on the nominal geometry
-        nominal_j = (1.0 + point.e) * _push(point.u0) / point.k
-        wide = point.impulse + (wide - nominal_j)
-        nominal_j = point.impulse
-    spread = []
-    for k_body, axis, im in dofs:
-        effect_wide = effect_nominal = None
-        for body, sign, rn_w, rn_n in ((j, 1.0, rn_b, point.rn_b), (i, -1.0, rn_a, point.rn_a)):
-            if body != k_body:
-                continue
-            if axis == 2:
-                effect_wide = wide * rn_w * im * sign
-                effect_nominal = nominal_j * rn_n * im * sign
-            else:
-                effect_wide = wide * n[axis] * im * sign
-                effect_nominal = nominal_j * point.normal[axis] * im * sign
-        spread.append(0.0 if effect_wide is None else _spread(effect_wide, effect_nominal).value)
-    return spread
+        for i in range(size):
+            carried[i] += abs(dw[i]) * radii[j]
+    growth = 1.0 + 16.0 * (len(pattern) + 1) * size * 2.0**-53  # the floats' own rounding
+    return [_up(value * growth) for value in carried]
 
 
 def _drift(point, bodies, rates, dt):
     """How far, over one step, the normal can turn and each offset can move across it
-    (A7.10): (turn, (shift_a, shift_b)). Each body's angle changes by at most |omega| dt
-    + 1/2 |alpha| dt^2 and its centre moves by at most |v| dt + 1/2 |a| dt^2. A face's
-    normal turns with its body; the line between two centres, or from a corner to a
-    disc's centre, turns by at most twice the motion of its ends over its length. A
-    point that is a body's own, its corner, moves about that body's centre with the
-    body's turning; a disc's surface point moves with the normal, by the radius times
-    its turning. The other body's offset to the point changes by that and by the
-    motion of both centres. A move along n changes neither r x n nor the closing
-    speed, so the point's sliding along n as the bodies close is left out. A clipped
-    point slides along its edge as the bodies move, by at most their relative motion."""
+    (A7.10): (turn, (shift_a, shift_b)) as exact quantities. Each body's angle changes
+    by at most |omega| dt + 1/2 |alpha| dt^2 and its centre moves by at most |v| dt +
+    1/2 |a| dt^2. A face's normal turns with its body; the line between two centres,
+    or from a corner to a disc's centre, turns by at most twice the motion of its ends
+    over its length. A point that is a body's own, its corner, moves about that body's
+    centre with the body's turning; a disc's surface point moves with the normal, by
+    the radius times its turning. The other body's offset to the point changes by that
+    and by the motion of both centres. A move along n changes neither r x n nor the
+    closing speed, so the point's sliding along n as the bodies close is left out. A
+    clipped point slides along its edge as the bodies move, by at most their relative
+    motion."""
     i, j = point.a, point.b
     manifold, contact_point = point.manifold, point.manifold.points[point.index]
+    step = dt.upper
     turning, moving = [], []
     for k in (i, j):
         body = bodies[k]
         a, alpha = rates[k]
-        omega = _bound(body.omega).value
-        turning.append(omega * dt.upper + 0.5 * abs(alpha).upper * dt.upper**2)
-        speed = body.v.magnitude().upper
-        moving.append(speed * dt.upper + 0.5 * a.magnitude().upper * dt.upper**2)
+        turning.append(_bound(body.omega) * step + 0.5 * _bound(alpha) * step * step)
+        moving.append(body.v.magnitude().upper * step + 0.5 * a.magnitude().upper * step * step)
     offsets = [(contact_point.position - bodies[k].x).magnitude().upper for k in (i, j)]
     kind = manifold.normal_from[0]
     if kind == "face":
@@ -583,7 +725,10 @@ def _drift(point, bodies, rates, dt):
     if contact_point.clipped:
         slide = moving[0] + moving[1] + turning[0] * offsets[0] + turning[1] * offsets[1]
         shifts = [s + slide for s in shifts]
-    return Quantity(_up(turn), DIMENSIONLESS), tuple(Quantity(_up(s), METRE) for s in shifts)
+    growth = 1.0 + 2.0**-48  # the floats' own rounding, a few operations each
+    return Quantity(_up(turn * growth), DIMENSIONLESS), tuple(
+        Quantity(_up(s * growth), METRE) for s in shifts
+    )
 
 
 def _line_length(manifold, bodies, i, j):
@@ -593,6 +738,9 @@ def _line_length(manifold, bodies, i, j):
     radii = [bodies[k].shape.radius.lower if hasattr(bodies[k].shape, "radius") else 0.0
              for k in (i, j)]  # fmt: skip
     length = sum(radii) + manifold.separation.lower
-    if length <= 0.0:
+    if length <= 0.0:  # A7.10
         raise ValueError("the line of the normal has no length to turn about (A7.10)")
     return length
+
+
+__all__ = ["ITERATIONS", "TOUCHING", "Resolution", "resolve", "impulse", "checked_restitution"]

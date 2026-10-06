@@ -5,8 +5,8 @@ bodies, and a faster search waits for a scene too slow without it. A pair goes
 on to the narrow phase unless its bounding boxes are surely apart: on some axis
 the top of one box lies surely below the bottom of the other, the one range
 wholly beneath the other. Boxes whose ranges leave it undecided go on, since
-the narrow phase decides whether the shapes touch, and passing a pair on costs
-time and never a contact. Two static bodies never collide: neither moves.
+the narrow phase decides whether the shapes touch: passing a pair on costs
+time, and drops no contact. Two static bodies never meet: neither moves.
 """
 
 
@@ -27,8 +27,8 @@ def pairs(boxes, fixed):
     found = []
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
-            if fixed[i] and fixed[j]:
+            if fixed[i] and fixed[j]:  # A7.2: neither moves
                 continue
-            if not apart(boxes[i], boxes[j]):
+            if not apart(boxes[i], boxes[j]):  # A7.2
                 found.append((i, j))
     return found

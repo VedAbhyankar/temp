@@ -7,6 +7,7 @@ special cases (narrow.py). Shapes that touch give a contact manifold: a normal,
 a depth and up to two points. A sequential impulse solver (solver.py) applies,
 at each point, the impulse that turns the closing speed into its share of
 restitution, to both the linear and the angular velocity of both bodies, for a
-fixed number of iterations a step. A static body (static.py) never moves: its
-inverse mass and inverse moment of inertia are zero.
+fixed number of passes a step, and declares the ranges the result carries. A
+static body (static.py) never moves: its inverse mass and inverse moment of
+inertia are zero.
 """

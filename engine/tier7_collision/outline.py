@@ -18,7 +18,7 @@ that holds it: a disc's is its centre -+ (r, r); a polygon's runs from its
 corners' least to their greatest coordinate on each axis.
 """
 
-from engine.tier0_kinematics_scalar.quantity import _make, _up
+from engine.tier0_kinematics_scalar.quantity import Quantity, between
 from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier6_rotation.body import perpendicular, reduced
@@ -77,28 +77,31 @@ def outline(shape, x, theta):
     angle = reduced(theta)
     along = Vector2(angles.cos(angle), angles.sin(angle))  # the body's own x, a unit vector
     up = perpendicular(along)  # its own y
-    half_w, half_h = shape.width * 0.5, shape.height * 0.5
-    right, top = along * half_w, up * half_h
+    right, top = shape.width * 0.5 * along, shape.height * 0.5 * up
     corners = [x + right - top, x + right + top, x - right + top, x - right - top]
     return Polygon(x, corners, [along, up, -along, -up])
+
+
+def of(body):
+    """The outline of a rigid or static body where it is now, turned to its angle (A7.1)."""
+    return outline(body.shape, body.x, body.orientation)
 
 
 def least(values):
     """A quantity holding the least of several: from the least of their lower
     ends to the least of their upper ends."""
     values = list(values)
-    return _span(min(v.lower for v in values), min(v.upper for v in values), values[0])
+    dimension = values[0].dimension
+    low, high = min(v.lower for v in values), min(v.upper for v in values)
+    return between(Quantity(low, dimension), Quantity(high, dimension))
 
 
 def greatest(values):
     """A quantity holding the greatest of several."""
     values = list(values)
-    return _span(max(v.lower for v in values), max(v.upper for v in values), values[0])
-
-
-def _span(low, high, like):
-    middle = 0.5 * low + 0.5 * high
-    return _make(middle, like.dimension, _up(max(high - middle, middle - low)))
+    dimension = values[0].dimension
+    low, high = max(v.lower for v in values), max(v.upper for v in values)
+    return between(Quantity(low, dimension), Quantity(high, dimension))
 
 
 def bounds(shape_outline):

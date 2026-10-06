@@ -32,7 +32,7 @@ class StaticBody(Particle):
     __slots__ = ("_shape", "_theta")
 
     def __init__(self, x, shape, orientation=None):
-        if x.axes != 2:  # A7.8, as a rigid body (A6.5)
+        if not isinstance(x, Vector) or x.axes != 2:  # A7.8, as a rigid body (A6.5)
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.8)")
         if not has_outline(shape):  # A7.1
             raise ValueError(
