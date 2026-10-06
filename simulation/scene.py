@@ -1929,14 +1929,18 @@ class Scene:
         """Whether the frame's own forces are counted on every body there (A2.20)."""
         return self._fictitious
 
-    def set_frame(self, rider_id):
+    def set_frame(self, rider_id, turning=False):
         """A2.20: read the scene from a frame riding a body with a mass, its origin at
-        the body's centre, its axes parallel to the scene's; None reads it in the
-        scene's own frame. The scene still steps in its own, inertial frame (A2.10).
-        Chosen at any moment; the first law's verdict there is checked every step."""
+        the body's centre, its axes parallel to the scene's, or turning with a rigid
+        body (A6.13); None reads it in the scene's own frame. The scene still steps in
+        its own, inertial frame (A2.10). Chosen at any moment; the first law's verdict
+        there is checked every step."""
         if rider_id is not None:
-            self._massive(rider_id)  # A2.20: a frame rides a body with a mass
-        self._frame = None if rider_id is None else {"rider": rider_id}
+            rider = self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+            if turning and rider.shape is None:  # A6.13: axes turn with a rigid body
+                raise ValueError(f"{rider.name} has no orientation: a frame turns with a rigid "
+                                 "body (A6.13)")  # fmt: skip
+        self._frame = None if rider_id is None else {"rider": rider_id, "turning": bool(turning)}
         self._check_frame()
         logger.info("set_frame: %s", rider_id)
 

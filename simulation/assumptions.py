@@ -751,6 +751,31 @@ TIER6_ASSUMPTIONS = (
         [f"{_SCENE}.turning_of", "simulation.readings.turning"],
         [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
     ),
+    Assumption(
+        "A6.13",
+        "A frame that turns with a rigid body",
+        "Tier 6 re-opened: a frame riding a rigid body may turn with it, its axes at the body's "
+        "angle θ, turning at ω with α the body's named torques over its moment of inertia. A "
+        "body reads x' = Rᵀ (x - X), and its acceleration there by the product rule. The first "
+        "two laws hold there once four forces are counted: the frame force -m Rᵀ A, the "
+        "centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x'. After every "
+        "step, counted, the two computations must agree within their ranges, or the step "
+        "fails. Only in a plane (A6.5).",
+        [
+            f"{_SCENE}.set_frame",
+            "simulation.frames.observe",
+            "simulation.frames.check",
+            "simulation.frames._spin",
+            "engine.tier6_rotation.frames.seen",
+            "engine.tier6_rotation.frames.motion",
+            "engine.tier6_rotation.frames.forces",
+        ],
+        [
+            f"{_TURN}test_read_from_a_merry_go_round_a_free_ball_curves_until_its_four_forces"
+            "_are_counted",
+            f"{_TURN}test_a_turning_force_left_out_of_the_count_fails_the_step",
+        ],
+    ),
 )
 
 _ENV = "tests/test_simulation_environment.py::"
