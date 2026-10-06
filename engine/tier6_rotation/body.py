@@ -31,6 +31,26 @@ def reduced(angle):
     return angle - angles.PI * (2.0 * turns) if turns else angle
 
 
+def perpendicular(vector):
+    """The flat vector turned a quarter turn counterclockwise, (x, y) -> (-y, x):
+    the direction in which a point at `vector` from a centre moves as the body
+    turns about that centre. Its components are the vector's own, swapped and one
+    negated, so no rounding enters."""
+    if vector.axes != 2:
+        raise ValueError(
+            "a quarter turn is made in a plane, on a vector of two axes; this one has "
+            f"{vector.axes} (A6.5)"
+        )
+    return Vector(-vector[1], vector[0])
+
+
+def turned(local, theta):
+    """R(theta) local: the flat vector `local` turned counterclockwise by the angle
+    theta, local cos theta + perpendicular(local) sin theta."""
+    angle = reduced(theta)
+    return local * angles.cos(angle) + perpendicular(local) * angles.sin(angle)
+
+
 class RigidBody(Particle):
     """A body of a shape, with a mass, an orientation and a spin, in a plane."""
 
@@ -106,9 +126,7 @@ class RigidBody(Particle):
     def point(self, local):
         """Where the point at `local`, a vector in the body's own frame from its
         centre, is in the scene now: x + R(theta) local."""
-        theta = reduced(self._theta)
-        c, s = angles.cos(theta), angles.sin(theta)
-        return self.x + Vector(local[0] * c - local[1] * s, local[0] * s + local[1] * c)
+        return self.x + turned(local, self._theta)
 
     def angular_momentum(self, about=None):
         """L = I omega about its centre of mass; about a point P, also the orbital

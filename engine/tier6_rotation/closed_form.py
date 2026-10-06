@@ -3,11 +3,9 @@ angular acceleration it gives, the parallel-axis theorem, and the motion of a
 body turning under a constant torque, the rotational twin of Tier 0's
 x = x0 + v0 t + 1/2 a t^2."""
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, require
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_mass
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, require
+from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import NEWTON
-from engine.tier0_kinematics_scalar.quantity import METRE
 from engine.tier6_rotation.units import (
     KILOGRAM_METRE_SQUARED,
     NEWTON_METRE,
@@ -19,10 +17,8 @@ from engine.tier6_rotation.units import (
 def torque(offset, force):
     """tau = r x F, in N m: the force's turning effect about the point the offset
     `r` is measured from, positive counterclockwise (A6.3)."""
-    if not (isinstance(offset, Vector) and isinstance(force, Vector)):
-        raise TypeError("a torque is a position vector crossed with a force vector")
-    require(offset[0], METRE, "an offset")
-    require(force[0], NEWTON, "a force")
+    checked_vector(offset, METRE, "an offset")
+    checked_vector(force, NEWTON, "a force")
     return offset.cross(force)
 
 
