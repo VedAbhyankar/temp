@@ -17,6 +17,19 @@ as the straight one. The boat crosses 100 m of river in 25 s, 75 m downstream,
 moving straight across at 4 m/s as seen from a float; rain falling at 8 m/s,
 seen from a car at 6 m/s, comes at 10 m/s. A probe given 2 m/s^2 sideways
 from 2 s to 7 s reaches 5 m/s sideways at 4.5 s and ends at (120, 75) m.
+Balls let go from the top of a circle 19.6 m tall reach it at 2 s down every
+chord, each along a straight line. A ball given (-5, -9.8) m/s^2 tops out at
+1.5 s, is farthest along, 10 m, at 2 s, and comes back down 7.5 m out at 3 s.
+A ball thrown at (5, 14.7) m/s reaches a wall 10 m away at 2 s, 9.8 m up and
+already falling. Two ships on opposite courses are level along x at 10 s and
+still 30 m apart, the closest they come. A boat heading upstream at (-3, 4)
+m/s lands straight across in 25 s. A ball thrown straight up from a cart
+doing 2 m/s lands back in it at 2 s, 4 m along, going straight up and down as
+the cart sees it. A plane climbing at (0, 3, 40) m/s in a 9 m/s crosswind is
+300 m up at 100 s, at (900, 300, 4000) m, moving at (0, 3, 40) m/s as a balloon
+drifting with the wind sees it. The presets between them cover every kind of
+scenario Tier 1 can model, computed from the scenes themselves, and every
+"Try" line of the new explainers is run here too.
 
 Each has an explainer in Tier 0's form, whose code, run, builds the very same
 scene.
@@ -30,21 +43,25 @@ import pytest
 
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
     SECOND,
     agrees,
     decimal,
     quoted,
 )
 from engine.tier1_vectors import angles, vector
-from engine.tier1_vectors.vector import Vector
+from engine.tier1_vectors.angles import cos, degrees, polar
+from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from simulation import presets, readings
 from simulation.scene import Scene
 
 TIER1 = [preset for preset in presets.ALL if preset.tier == 1]
 MS = METRE_PER_SECOND
+MS2 = METRE_PER_SECOND_SQUARED
 
 
 def at(*values):
@@ -88,6 +105,30 @@ EXPECTED_EVENTS = {
     "RIVER_CROSSING": [("Boat reaches y = 100 m", decimal("25", SECOND))],
     "RAIN_AND_CAR": [("Raindrop reaches y = 0 m", decimal("6.25", SECOND))],
     "SIDEWAYS_BURN": [("Probe reaches v_y = 5 m/s", decimal("4.5", SECOND))],
+    "GALILEOS_CHORDS": [
+        ("Down the diameter reaches y = 0 m", decimal("2", SECOND)),
+        ("Chord 30 degrees from the vertical reaches y = 4.9 m", decimal("2", SECOND)),
+        ("Chord 60 degrees from the vertical reaches y = 14.7 m", decimal("2", SECOND)),
+    ],
+    "SLANTED_ACCELERATION": [
+        ("Ball reaches v_y = 0 m/s", decimal("1.5", SECOND)),
+        ("Ball reaches v_x = 0 m/s", decimal("2", SECOND)),
+        ("Ball reaches y = 0 m", decimal("3", SECOND)),
+    ],
+    "THROWN_AT_A_WALL": [
+        ("Ball reaches v_y = 0 m/s", decimal("1.5", SECOND)),
+        ("Ball reaches x = 10 m", decimal("2", SECOND)),
+    ],
+    "PASSING_SHIPS": [("Ship A meets Ship B along x", decimal("10", SECOND))],
+    "CROSSING_STRAIGHT_OVER": [("Boat reaches y = 100 m", decimal("25", SECOND))],
+    "BALL_FROM_A_MOVING_CART": [
+        ("Ball reaches v_y = 0 m/s", decimal("1", SECOND)),
+        ("Ball reaches y = 0 m", decimal("2", SECOND)),
+    ],
+    "CLIMB_IN_A_CROSSWIND": [
+        ("Plane reaches z = 2000 m", decimal("50", SECOND)),
+        ("Plane reaches y = 300 m", decimal("100", SECOND)),
+    ],
 }
 
 # The watched body's position at an event, axis by axis.
@@ -112,6 +153,24 @@ EXPECTED_POSITIONS = {
     ("RIVER_CROSSING", "Boat reaches y = 100 m"): at("75", "100"),
     ("RAIN_AND_CAR", "Raindrop reaches y = 0 m"): at("37.5", "0"),
     ("SIDEWAYS_BURN", "Probe reaches v_y = 5 m/s"): at("45", "6.25"),
+    ("GALILEOS_CHORDS", "Down the diameter reaches y = 0 m"): at("0", "0"),
+    ("GALILEOS_CHORDS", "Chord 30 degrees from the vertical reaches y = 4.9 m"): at(
+        "~8.487", "4.9"
+    ),
+    ("GALILEOS_CHORDS", "Chord 60 degrees from the vertical reaches y = 14.7 m"): at(
+        "~8.487", "14.7"
+    ),
+    ("SLANTED_ACCELERATION", "Ball reaches v_y = 0 m/s"): at("9.375", "11.025"),
+    ("SLANTED_ACCELERATION", "Ball reaches v_x = 0 m/s"): at("10", "9.8"),
+    ("SLANTED_ACCELERATION", "Ball reaches y = 0 m"): at("7.5", "0"),
+    ("THROWN_AT_A_WALL", "Ball reaches v_y = 0 m/s"): at("7.5", "11.025"),
+    ("THROWN_AT_A_WALL", "Ball reaches x = 10 m"): at("10", "9.8"),
+    ("PASSING_SHIPS", "Ship A meets Ship B along x"): at("60", "0"),
+    ("CROSSING_STRAIGHT_OVER", "Boat reaches y = 100 m"): at("0", "100"),
+    ("BALL_FROM_A_MOVING_CART", "Ball reaches v_y = 0 m/s"): at("2", "4.9"),
+    ("BALL_FROM_A_MOVING_CART", "Ball reaches y = 0 m"): at("4", "0"),
+    ("CLIMB_IN_A_CROSSWIND", "Plane reaches z = 2000 m"): at("450", "150", "2000"),
+    ("CLIMB_IN_A_CROSSWIND", "Plane reaches y = 300 m"): at("900", "300", "4000"),
 }
 
 SECTIONS = (
@@ -131,26 +190,58 @@ def run(preset):
     return scene
 
 
-def test_the_presets_cover_every_kind_of_question_tier_1_answers():
+def components(figure):
+    """A vector read from a snapshot, as plain numbers, one per axis."""
+    return [component["value"] for component in figure["components"]]
+
+
+def in_proportion(u, w):
+    """Whether two vectors of plain numbers point along one line (either may be zero)."""
+    return all(u[i] * w[j] == u[j] * w[i] for i in range(len(u)) for j in range(i + 1, len(u)))
+
+
+def scenarios(preset):
+    """The kinds of scenario a preset's scene is, read from the scene as loaded."""
+    scene = presets.load(preset)
+    bodies = readings.snapshot(scene)["objects"]
+    found = {f"{scene.axes} axes"}
+    found |= {f"{watch.kind} watch on axis {watch.axis}" for watch in scene.watches()}
+    found |= {"several bodies"} if len(bodies) > 1 else set()
+    if len({tuple(components(body["v"])) for body in bodies}) > 1:
+        found.add(f"a relative velocity in {scene.axes} axes")
+    found |= {"a scheduled change"} if scene.scheduled_changes() else set()
+    if scene.stop is not None and not hasattr(scene.stop, "kind"):
+        found.add("a stop at a time")
+    found |= {"step sizes compared"} if preset.compare else set()
+    accelerations = [components(body["a"]) for body in bodies]
+    if not scene.scheduled_changes() and not any(any(a) for a in accelerations):
+        found.add(f"constant velocity in {scene.axes} axes")
+    for body, a in zip(bodies, accelerations):
+        v = components(body["v"])
+        if sum(1 for c in a if c != 0.0) >= 2:  # an acceleration along no axis
+            found |= {"from rest, accelerated along a slant"} if not any(v) else set()
+            if not in_proportion(v, a):
+                found.add("an acceleration along no axis, across the velocity")
+    return found
+
+
+def test_the_presets_cover_every_kind_of_scenario_tier_1_can_model():
     keys = [preset.key for preset in TIER1]
     assert sorted(keys) == sorted(EXPECTED_EVENTS) and len(keys) == len(set(keys))
     assert len({preset.name for preset in presets.ALL}) == len(presets.ALL)
-    kinds = set()
+    covered = set()
     for preset in TIER1:
-        scene = presets.load(preset)
-        assert scene.axes == {"plane": 2, "solid": 3}[preset.view], preset.key
-        kinds |= {watch.kind for watch in scene.watches()}
-        kinds |= {"scheduled change"} if scene.scheduled_changes() else set()
-        kinds |= {"several bodies"} if len(scene.objects()) > 1 else set()
-        kinds |= {f"{scene.axes} axes"}
-        kinds |= (
-            {"stop at a time"}
-            if scene.stop is not None and not hasattr(scene.stop, "kind")
-            else set()
-        )
-    assert kinds == {
-        "position", "velocity", "meeting", "scheduled change", "several bodies",
-        "stop at a time", "2 axes", "3 axes",
+        assert presets.load(preset).axes == {"plane": 2, "solid": 3}[preset.view], preset.key
+        covered |= scenarios(preset)
+    assert covered == {
+        "2 axes", "3 axes",
+        "position watch on axis 0", "position watch on axis 1", "position watch on axis 2",
+        "velocity watch on axis 0", "velocity watch on axis 1", "meeting watch on axis 0",
+        "several bodies", "a relative velocity in 2 axes", "a relative velocity in 3 axes",
+        "a scheduled change", "a stop at a time", "step sizes compared",
+        "constant velocity in 2 axes", "constant velocity in 3 axes",
+        "from rest, accelerated along a slant",
+        "an acceleration along no axis, across the velocity",
     }  # fmt: skip
 
 
@@ -235,6 +326,239 @@ def test_the_probe_ends_at_120_75_moving_at_10_10_after_its_sideways_burn():
     assert vectors_agree(reading.x, reading.calculator_x)
 
 
+def run_for(scene, steps):
+    for _ in range(steps):
+        scene.step()
+    return scene
+
+
+def distances(scene, first, second):
+    """The distance between two bodies at every recorded step, as plain numbers."""
+    one, two = scene.trace(first.id), scene.trace(second.id)
+    return [
+        sum((one.column("x", axis)[i] - two.column("x", axis)[i]) ** 2 for axis in (0, 1)) ** 0.5
+        for i in range(len(one.time))
+    ]
+
+
+def test_every_chord_from_the_top_of_the_circle_takes_2s_along_a_straight_line():
+    scene = run(presets.find_preset("GALILEOS_CHORDS"))
+
+    assert len({occurrence.noticed.value for occurrence in scene.occurrences()}) == 1
+    for body in scene.objects():
+        trace = scene.trace(body.id)
+        (x0, y0), (ax, ay) = ((trace.column(r, 0)[0], trace.column(r, 1)[0]) for r in "xa")
+        for x, y in zip(trace.column("x", 0), trace.column("x", 1)):
+            assert abs((x - x0) * ay - (y - y0) * ax) <= 1e-11  # on the line from the top along a
+
+
+def test_the_chords_balls_lie_on_one_circle_through_the_top_half_g_t_squared_across():
+    scene = presets.load(presets.find_preset("GALILEOS_CHORDS"))
+    for moment, radius in (("0.5", "0.6125"), ("1", "2.45"), ("1.5", "5.5125"), ("2", "9.8")):
+        centre = Vector(0.0 * METRE, decimal("19.6", METRE) - decimal(radius, METRE))
+        for body in scene.objects():
+            x, _ = scene.calculator_state(body.id, decimal(moment, SECOND))
+            assert agrees((x - centre).magnitude(), decimal(radius, METRE)), (moment, body.name)
+
+
+def test_the_slanted_acceleration_brings_the_ball_back_to_land_short_of_its_farthest():
+    scene = run(presets.find_preset("SLANTED_ACCELERATION"))
+    [ball] = scene.objects()
+    top, farthest, landing = scene.occurrences()
+    (x_farthest, _), (x_landing, v_landing) = (
+        occurrence.state_windows[ball.id] for occurrence in (farthest, landing)
+    )
+
+    assert top.window.upper <= farthest.window.lower  # it tops out before its farthest along
+    assert x_landing[0].upper < x_farthest[0].lower - 2.4  # and lands surely 2.4 m back
+    assert v_landing[0].upper < 0.0  # moving back
+
+
+def test_the_ball_reaches_the_wall_9_8m_up_already_falling_and_nothing_stops_it_there():
+    scene = run(presets.find_preset("THROWN_AT_A_WALL"))
+    [ball] = scene.objects()
+    top, wall = scene.occurrences()
+    _, v_at_wall = wall.state_windows[ball.id]
+
+    assert top.window.upper <= wall.window.lower and v_at_wall[1].upper < 0.0
+    scene.step()
+    assert scene.reading(ball.id).x[0].lower > 10.0  # on through the wall: no collisions
+
+
+def test_the_ships_are_level_along_x_at_10s_still_30m_apart_the_closest_they_come():
+    scene = run_for(presets.load(presets.find_preset("PASSING_SHIPS")), 1000)
+    ship_a, ship_b = scene.objects()
+    seen = readings.relative(scene, of=ship_b.id, seen_from=ship_a.id)
+
+    assert agrees(scene.time, decimal("10", SECOND))
+    assert abs(seen["distance"]["value"] - 30.0) <= seen["distance"]["radius"]
+    assert [c["value"] for c in seen["velocity"]["components"]] == [-12.0, 0.0]
+    scene.run()
+    gaps = distances(scene, ship_a, ship_b)
+    assert min(gaps) == gaps[1000] == 30.0  # never nearer than when level
+    assert set(scene.trace(ship_a.id).column("x", 1)) == {0.0}
+    assert set(scene.trace(ship_b.id).column("x", 1)) == {30.0}
+    assert vectors_agree(scene.reading(ship_a.id).x, at("120", "0"))
+    assert vectors_agree(scene.reading(ship_b.id).x, at("0", "30"))
+
+
+def test_heading_upstream_the_boat_lands_straight_across_moving_at_5m_per_s_from_the_float():
+    scene = run(presets.find_preset("CROSSING_STRAIGHT_OVER"))
+    float_, boat = scene.objects()
+    seen = readings.relative(scene, of=boat.id, seen_from=float_.id)
+
+    assert [c["value"] for c in seen["velocity"]["components"]] == [-3.0, 4.0]
+    assert seen["speed"]["value"] == 5.0
+    assert set(scene.trace(boat.id).column("x", 0)) == {0.0}  # never carried downstream
+
+
+def test_the_ball_thrown_up_from_the_cart_lands_in_it_going_straight_up_and_down_from_it():
+    scene = presets.load(presets.find_preset("BALL_FROM_A_MOVING_CART"))
+    cart, ball = scene.objects()
+    while not scene.stopped:
+        seen = readings.relative(scene, of=ball.id, seen_from=cart.id)
+        assert seen["velocity"]["components"][0]["value"] == 0.0
+        assert seen["position"]["components"][0]["value"] == 0.0
+        scene.step()
+
+    carts, balls = scene.trace(cart.id), scene.trace(ball.id)
+    assert carts.column("x", 0) == balls.column("x", 0) and carts.radii("x", 0) == balls.radii(
+        "x", 0
+    )
+    _, landing = scene.occurrences()
+    assert vectors_agree(landing.calculator_states[ball.id][0], at("4", "0"))
+    assert agrees(scene.calculator_state(cart.id, landing.calculator)[0][0], decimal("4", METRE))
+
+    level = presets.load(presets.find_preset("BALL_FROM_A_MOVING_CART"))
+    meeting = level.watch_meeting(ball.id, cart.id, axis=0)
+    level.run()
+    assert level.occurrences(meeting) == [] and level.calculator_moments(meeting) == []  # T0.15
+
+
+def test_seen_from_the_balloon_the_plane_climbs_at_0_3_40_with_no_drift():
+    scene = run(presets.find_preset("CLIMB_IN_A_CROSSWIND"))
+    balloon, plane = scene.objects()
+    seen = readings.relative(scene, of=plane.id, seen_from=balloon.id)
+
+    assert [c["value"] for c in seen["velocity"]["components"]] == [0.0, 3.0, 40.0]
+    assert abs(seen["speed"]["value"] - 40.112) < 0.0005
+    assert agrees(scene.reading(plane.id).v.magnitude(), quoted("41.110", MS))
+    across = seen["position"]["components"][0]
+    assert abs(across["value"]) <= across["radius"]  # level with the balloon along x
+    for body in (balloon, plane):
+        assert max(max(scene.trace(body.id).radii("x", axis)) for axis in range(3)) < 5e-11
+
+
+# Each new explainer's Try line, run: the preset, changed by the Scene's own calls.
+
+
+def test_try_a_chord_45_degrees_from_the_vertical_and_a_circle_four_times_as_tall():
+    scene = presets.load(presets.find_preset("GALILEOS_CHORDS"))
+    ball = scene.add_object(
+        "Chord 45 degrees from the vertical",
+        x=at("0", "19.6"),
+        v=Vector2(0.0 * MS, 0.0 * MS),
+        a=polar(
+            decimal("9.8", MS2) * cos(degrees(decimal("45", DIMENSIONLESS))),
+            degrees(decimal("-45", DIMENSIONLESS)),
+        ),
+    )
+    widest = scene.watch_position(ball.id, decimal("9.8", METRE), axis=1)
+    scene.run()
+    [occurrence] = scene.occurrences(widest)
+    assert occurrence.validated and agrees(occurrence.window, decimal("2", SECOND))
+    assert vectors_agree(occurrence.calculator_states[ball.id][0], at("9.8", "9.8"))
+
+    taller = presets.load(presets.find_preset("GALILEOS_CHORDS"))
+    for watch in taller.watches():
+        taller.unwatch(watch)
+    for body, end in zip(taller.objects(), ("0", "19.6", "58.8")):
+        taller.set_position(body.id, at("0", "78.4"))
+        last = taller.watch_position(body.id, decimal(end, METRE), axis=1)
+    taller.stop_when(last)
+    taller.run()
+    assert len(taller.occurrences()) == 3
+    for occurrence in taller.occurrences():
+        assert occurrence.validated and agrees(occurrence.calculator, decimal("4", SECOND))
+
+
+def test_try_the_slanted_ball_given_minus_10_along_lands_15m_behind_its_start():
+    scene = presets.load(presets.find_preset("SLANTED_ACCELERATION"))
+    [ball] = scene.objects()
+    scene.set_acceleration(ball.id, Vector2(decimal("-10", MS2), decimal("-9.8", MS2)))
+    scene.run()
+    expected = (("1.5", at("3.75", "11.025")), ("1", at("5", "9.8")), ("3", at("-15", "0")))
+    for occurrence, (moment, place) in zip(scene.occurrences(), expected, strict=True):
+        assert occurrence.validated and agrees(occurrence.calculator, decimal(moment, SECOND))
+        assert vectors_agree(occurrence.calculator_states[ball.id][0], place)
+
+
+def test_try_thrown_twice_as_fast_along_the_ball_reaches_the_wall_at_1s_still_rising():
+    scene = presets.load(presets.find_preset("THROWN_AT_A_WALL"))
+    [ball] = scene.objects()
+    scene.set_velocity(ball.id, Vector2(decimal("10", MS), decimal("14.7", MS)))
+    scene.run()
+    [wall] = scene.occurrences()  # the top would come after the stop: no answer
+    assert wall.validated and agrees(wall.calculator, decimal("1", SECOND))
+    assert vectors_agree(wall.calculator_states[ball.id][0], at("10", "9.8"))
+    assert wall.state_windows[ball.id][1][1].lower > 0.0  # surely still rising
+
+
+def test_try_ship_b_turned_in_is_level_20m_away_but_closest_at_10_14s_19_931m():
+    scene = presets.load(presets.find_preset("PASSING_SHIPS"))
+    ship_a, ship_b = scene.objects()
+    scene.set_velocity(ship_b.id, Vector2(decimal("-6", MS), decimal("-1", MS)))
+    scene.run()
+    [level] = scene.occurrences()
+    assert level.validated and agrees(level.calculator, decimal("10", SECOND))
+    gaps = distances(scene, ship_a, ship_b)
+    closest = gaps.index(min(gaps))
+    assert abs(gaps[1000] - 20.0) < 1e-9
+    assert scene.trace(ship_a.id).time[closest] == pytest.approx(10.14)
+    assert round(gaps[closest], 3) == 19.931
+
+
+def test_try_heading_upstream_less_the_boat_lands_25m_downstream():
+    scene = presets.load(presets.find_preset("CROSSING_STRAIGHT_OVER"))
+    float_, boat = scene.objects()
+    through_the_water = Vector2(decimal("-2", MS), decimal("4", MS))
+    scene.set_velocity(boat.id, through_the_water + Vector2(decimal("3", MS), 0.0 * MS))
+    scene.run()
+    [bank] = scene.occurrences()
+    assert bank.validated and agrees(bank.calculator, decimal("25", SECOND))
+    assert vectors_agree(bank.calculator_states[boat.id][0], at("25", "100"))
+    seen = readings.relative(scene, of=boat.id, seen_from=float_.id)
+    assert [c["value"] for c in seen["velocity"]["components"]] == [-2.0, 4.0]
+
+
+def test_try_the_braking_cart_stops_at_2m_and_the_ball_lands_2m_ahead_of_it():
+    scene = presets.load(presets.find_preset("BALL_FROM_A_MOVING_CART"))
+    cart, ball = scene.objects()
+    scene.set_acceleration(cart.id, Vector2(decimal("-1", MS2), 0.0 * MS2))
+    scene.run()
+    _, landing = scene.occurrences()
+    assert landing.validated and agrees(landing.calculator, decimal("2", SECOND))
+    ball_x, ball_v = landing.calculator_states[ball.id]
+    cart_x, cart_v = scene.calculator_state(cart.id, landing.calculator)
+    assert vectors_agree(ball_x, at("4", "0")) and vectors_agree(cart_x, at("2", "0"))
+    assert vectors_agree(cart_v, Vector2(0.0 * MS, 0.0 * MS))
+    assert vectors_agree(ball_v - cart_v, Vector2(decimal("2", MS), decimal("-9.8", MS)))
+
+
+def test_try_in_twice_the_wind_the_plane_is_300m_up_at_100s_1800m_downwind():
+    scene = presets.load(presets.find_preset("CLIMB_IN_A_CROSSWIND"))
+    balloon, plane = scene.objects()
+    wind = Vector3(decimal("18", MS), 0.0 * MS, 0.0 * MS)
+    scene.set_velocity(balloon.id, wind)
+    scene.set_velocity(plane.id, Vector3(0.0 * MS, decimal("3", MS), decimal("40", MS)) + wind)
+    scene.run()
+    _, up = scene.occurrences()
+    assert up.validated and agrees(up.calculator, decimal("100", SECOND))
+    assert vectors_agree(up.calculator_states[plane.id][0], at("1800", "300", "4000"))
+    seen = readings.relative(scene, of=plane.id, seen_from=balloon.id)
+    assert [c["value"] for c in seen["velocity"]["components"]] == [0.0, 3.0, 40.0]
+
+
 @pytest.mark.parametrize("preset", TIER1, ids=lambda preset: preset.key)
 def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
@@ -263,7 +587,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         "scene": built_by_hand,
         **{name: getattr(quantity, name) for name in quantity.__all__},
         **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
-        **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical")},
+        **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)
