@@ -44,7 +44,7 @@ two bodies". "Rather than accumulate, it computes" becomes "it computes the plac
 
 ## Terms
 
-One term per concept, used everywhere, defined at its first use in each document. These are fixed:
+One term per concept, used everywhere. Each tier's notes and walkthrough define a term at its first use; the explainers use the terms plainly, with no gloss repeated from one explainer to the next, since each is read beside the sandbox and its walkthrough. These are fixed:
 
 | Term | Meaning |
 |---|---|

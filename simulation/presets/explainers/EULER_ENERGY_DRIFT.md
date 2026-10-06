@@ -1,12 +1,12 @@
 **The question.** A 1 kg ball is let go 490 m up, high enough to fall for 10 s. It is stepped by forward Euler at dt = 0.1 s. Nothing but its weight acts on it, so its mechanical energy ought to stay at the 4802 J it starts with. Does the simulation keep it?
 
-**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. In the exact motion, y = 490 − 4.9t² and v = −9.8t, and ½ m v² + m g y = 4802 J at every moment. The ball reaches y = 0 at exactly 10 s, moving at 98 m/s. Forward Euler moves the position at the velocity each step begins with. Under a constant g its velocity is exact, vₙ = −g tₙ. But its position is yₙ = h − ½ g tₙ(tₙ − dt), which is above the true one by ½ g t dt. So its kinetic energy is exact, and its potential energy is too large by m g × ½ g t dt. Its energy therefore climbs by **½ m g² t dt**: 48.02 J after 10 s at dt = 0.1 s, and 0.4802 J at dt = 0.001 s.
+**The calculator's answer.** In the exact motion, y = 490 − 4.9t² and v = −9.8t, and ½ m v² + m g y = 4802 J at every moment. The ball reaches y = 0 at exactly 10 s, moving at 98 m/s. Forward Euler moves the position at the velocity each step begins with. Under a constant g its velocity is exact, vₙ = −g tₙ. But its position is yₙ = h − ½ g tₙ(tₙ − dt), which is above the true one by ½ g t dt. So its kinetic energy is exact, and its potential energy is too large by m g × ½ g t dt. Its energy therefore climbs by **½ m g² t dt**: 48.02 J after 10 s at dt = 0.1 s, and 0.4802 J at dt = 0.001 s.
 
-**In the scene.** A flat scene with Earth's field. The **Ball**, 1 kg, is a body with a mass, whose acceleration is the net force over its mass. It starts at (0, 490) m and at rest. It is stepped every 0.1 s (dt = 0.1 s, the length of one step, one advance of the clock), and the scene stops at t = 10 s. Its Compare runs it at 0.1 s and at 1 ms.
+**In the scene.** A flat scene with Earth's field. The **Ball** has a mass of 1 kg. It starts at (0, 490) m and at rest. It is stepped every 0.1 s, and the scene stops at t = 10 s. Its Compare runs it at 0.1 s and at 1 ms.
 
 **Look.**
 
-*t = 0.1.* The first step moved the ball at the velocity it began with, which was none. So it is still at y = 490 m, with a range of ±0.049 m (the interval, value ± radius, that holds every value the number's inputs allow, rounding included) that reaches the true 489.951 m. It now falls at 0.98 m/s, so it has 0.4802 J of kinetic energy, while its potential energy is still 4802 ± 0.48 J. The energy's nominal value is already 4802.4802 J.
+*t = 0.1.* The first step moved the ball at the velocity it began with, which was none. So it is still at y = 490 m, with a range of ±0.049 m that reaches the true 489.951 m. It now falls at 0.98 m/s, so it has 0.4802 J of kinetic energy, while its potential energy is still 4802 ± 0.48 J. The energy's nominal value is already 4802.4802 J.
 
 *t = 1.* y = 485.59 ± 0.49 m, against the calculator's 485.1 m; v = 9.8 m/s, exactly. Kinetic 48.02 J, potential 4758.782 ± 4.8 J: 4806.802 ± 4.8 J together. That is 4.802 J above the start, ½ × 1 × 9.8² × 1 × 0.1.
 

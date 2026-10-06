@@ -1,8 +1,8 @@
 **The question.** A ball is let go from rest 20 m above the ground. When does it land, and how fast is it going then?
 
-**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. Take up as +x, the ground as x = 0, and the acceleration as a = −9.8 m/s². The closed form x(t) = x₀ + v₀t + ½at² gives 0 = 20 − 4.9t², so t = √(2h/g) = √(40/9.8) = **2.0203 s**. The equation's other root, −2.0203 s, is when a ball on the same arc, rising, would have passed the ground. The velocity then is v = v₀ + at = **−19.799 m/s**, which is √(2gh), downward.
+**The calculator's answer.** Take up as +x, the ground as x = 0, and the acceleration as a = −9.8 m/s². The closed form x(t) = x₀ + v₀t + ½at² gives 0 = 20 − 4.9t², so t = √(2h/g) = √(40/9.8) = **2.0203 s**. The equation's other root, −2.0203 s, is when a ball on the same arc, rising, would have passed the ground. The velocity then is v = v₀ + at = **−19.799 m/s**, which is √(2gh), downward.
 
-**In the scene.** The **Ball** starts at x = 20 m, at rest, with a = −9.8 m/s², stepped every 1 ms by forward Euler: dt = 1 ms is the length of one step, one advance of the clock. A watch, a question the scene asks as it runs, asks when the ball reaches x = 0 m, and the scene stops there. After every step the scene checks the ball against the calculator.
+**In the scene.** The **Ball** starts at x = 20 m, at rest, with a = −9.8 m/s², stepped every 1 ms by forward Euler: A watch asks when the ball reaches x = 0 m, and the scene stops there. After every step the scene checks the ball against the calculator.
 
 **Look.**
 
@@ -12,7 +12,7 @@
 
 *t = 2.* The ball is at 0.4098 m ± 0.0098 m, against the calculator's 0.4000 m. The lag has doubled with the time, as ½·|a|·t·dt says it must.
 
-*t = 2.021.* The step ending here takes the ball's nominal height below zero, to −0.0039 m, so the scene notices the landing, an event, and stops. The event's window, the stretch of time it surely lies in, runs from 2.020 s to 2.022 s: from the last step at which the whole range of the height was above the ground to the first at which all of it was below, found by running a copy ahead. The calculator's 2.020305 s lies inside, so the landing is **validated**: an event is validated when its window holds the calculator's moment for it. Over the window the velocity lies between −19.8156 and −19.7960 m/s, which holds both the calculator's −19.799 m/s and the spec's −19.8 m/s.
+*t = 2.021.* The step ending here takes the ball's nominal height below zero, to −0.0039 m, so the scene notices the landing, an event, and stops. The event's window runs from 2.020 s to 2.022 s: from the last step at which the whole range of the height was above the ground to the first at which all of it was below, found by running a copy ahead. The calculator's 2.020305 s lies inside, so the landing is **validated**: an event is validated when its window holds the calculator's moment for it. Over the window the velocity lies between −19.8156 and −19.7960 m/s, which holds both the calculator's −19.799 m/s and the spec's −19.8 m/s.
 
 **What it shows.** Galileo's uniformly accelerated motion: the velocity gains 9.8 m/s every second, and the height falls as the square of the time. The landing time grows as √h, so a ball dropped from four times as high takes twice as long. Forward Euler notices the landing late, because it lags behind the falling ball and because it only looks at the end of each step. Its error is declared in the ranges: every reported number carries a range that provably holds the exact motion.
 

@@ -1,14 +1,14 @@
 **The question.** A 2 kg drone's rotors push up with 19.6 N, its weight's size in Earth's field. What does it do? At 2 s they push 24.6 N for 2 s, then 19.6 N again. Where is it at 6 s?
 
-**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. Up to 2 s the rotors' 19.6 N and the weight's 2 × 9.8 = 19.6 N cancel: no net force, no acceleration, and the drone stays at **10 m**, at rest. From 2 s the net force is 24.6 − 19.6 = 5 N up, a = 5 / 2 = **2.5 m/s²**: it reaches 2.5 m/s at **t = 3 s**, 11.25 m up, and 5 m/s at 4 s, 15 m up. Then the forces cancel again and, by the first law, it keeps its 5 m/s: **25 m** up at 6 s.
+**The calculator's answer.** Up to 2 s the rotors' 19.6 N and the weight's 2 × 9.8 = 19.6 N cancel: no net force, no acceleration, and the drone stays at **10 m**, at rest. From 2 s the net force is 24.6 − 19.6 = 5 N up, a = 5 / 2 = **2.5 m/s²**: it reaches 2.5 m/s at **t = 3 s**, 11.25 m up, and 5 m/s at 4 s, 15 m up. Then the forces cancel again and, by the first law, it keeps its 5 m/s: **25 m** up at 6 s.
 
-**In the scene.** A flat scene, stepped every 10 ms (dt = 10 ms, the length of one step, one advance of the clock), Earth's field (0, −9.8) m/s². The **Drone**, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of (0, 19.6) N, scheduled to become (0, 24.6) N at 2 s and (0, 19.6) N again at 4 s. A watch, a question the scene asks as it runs, asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s.
+**In the scene.** A flat scene, stepped every 10 ms, Earth's field (0, −9.8) m/s². The **Drone**, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of (0, 19.6) N, scheduled to become (0, 24.6) N at 2 s and (0, 19.6) N again at 4 s. A watch asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s.
 
 **Look.**
 
-*t = 1.* The drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N, a range (the interval, value ± radius, that holds every value the number's inputs allow, rounding included): 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (T0.7), and says so in the log.
+*t = 1.* The drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N: 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (T0.7), and says so in the log.
 
-*t = 3.01.* The 2.5 m/s is noticed, an event. Its window, the stretch of time it surely lies in, runs from 2.99 s to 3.01 s and holds the calculator's 3 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the drone is between 11.2004 and 11.2752 m up, which holds 11.25 m.
+*t = 3.01.* The 2.5 m/s is noticed, an event. Its window runs from 2.99 s to 3.01 s and holds the calculator's 3 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the drone is between 11.2004 and 11.2752 m up, which holds 11.25 m.
 
 *t = 4.* 14.975 ± 0.025 m up against the calculator's 15 m, moving at 5 m/s: Euler lags a body that speeds up, by exactly the error it declares. The forces cancel again.
 

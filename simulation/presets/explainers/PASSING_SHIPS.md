@@ -1,14 +1,14 @@
 **The question.** Two ships steam at 6 m/s on parallel, opposite courses 30 m apart. Ship A starts from (0, 0) m heading along +x; Ship B starts from (120, 30) m heading along −x. When are they level with each other, and how close do they come?
 
-**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. The ships are level along x when 6t = 120 − 6t: at **t = 10 s**, both at **x = 60 m**. Their y values never change, 0 and 30 m, so being level along x is not meeting: the ships are **30 m apart**. Seen from A, B moves at (−6, 0) − (6, 0) = (−12, 0) m/s, straight along x, and is at (120 − 12t, 30) m. Its along part shrinks to zero at 10 s and then grows again, while its across part stays 30 m. So 10 s is also their closest moment.
+**The calculator's answer.** The ships are level along x when 6t = 120 − 6t: at **t = 10 s**, both at **x = 60 m**. Their y values never change, 0 and 30 m, so being level along x is not meeting: the ships are **30 m apart**. Seen from A, B moves at (−6, 0) − (6, 0) = (−12, 0) m/s, straight along x, and is at (120 − 12t, 30) m. Its along part shrinks to zero at 10 s and then grows again, while its across part stays 30 m. So 10 s is also their closest moment.
 
-**In the scene.** A flat scene. **Ship A** starts at (0, 0) m, moving at (6, 0) m/s, and **Ship B** at (120, 30) m, moving at (−6, 0) m/s; neither accelerates. The scene is stepped every 10 ms (dt = 10 ms, the length of one step, one advance of the clock). A watch, a question the scene asks as it runs, asks when they meet along x. The scene runs on to 20 s, so the reader sees them pass.
+**In the scene.** A flat scene. **Ship A** starts at (0, 0) m, moving at (6, 0) m/s, and **Ship B** at (120, 30) m, moving at (−6, 0) m/s; neither accelerates. The scene is stepped every 10 ms. A watch asks when they meet along x. The scene runs on to 20 s, so the reader sees them pass.
 
 **Look.**
 
 *t = 5.* A is at (30, 0) m and B at (90, 30) m. Seen from A, B is at (60, 30) m, 67.082 m away, moving at (−12, 0) m/s.
 
-*t = 10.* The meeting along x is noticed in the step ending at 10 s, an event. Its window, the stretch of time it surely lies in, runs from 9.99 s to 10.01 s and holds the calculator's 10 s, so the event is **validated**: its window holds the calculator's moment for it. Over it both ships are between 59.94 and 60.06 m along, which holds 60 m. A is at y = 0 and B at y = 30 m, exactly. Seen from A, B is at (0, 30) m, 30 m away: the closest they come.
+*t = 10.* The meeting along x is noticed in the step ending at 10 s, an event. Its window runs from 9.99 s to 10.01 s and holds the calculator's 10 s, so the event is **validated**: its window holds the calculator's moment for it. Over it both ships are between 59.94 and 60.06 m along, which holds 60 m. A is at y = 0 and B at y = 30 m, exactly. Seen from A, B is at (0, 30) m, 30 m away: the closest they come.
 
 *t = 20.* A is at (120, 0) m and B at (0, 30) m. They have changed places and are 123.693 m apart, as at the start. The scene stops.
 

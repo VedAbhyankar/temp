@@ -1,14 +1,14 @@
 **The question.** Three 0.45 kg balls are kicked at 20 m/s from level ground in three directions: 30° up straight ahead, 45° up turned 30° to the side, and 60° up turned 45° the other way. How fast does each come down?
 
-**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. Each comes down at **20 m/s**. Each starts with ½ × 0.45 × 20² = **90 J**, and returns to the height it left, where the weight's work on it is zero. So each lands with 90 J, at 20 m/s. Kinetic energy is ½ m (v_x² + v_y² + v_z²), so turning to the side changes nothing. They land at **2.040816 s**, **2.886150 s** and **3.534798 s**, at (35.348, 0, 0) m, (35.348, 0, 20.408) m and (24.995, 0, −24.995) m.
+**The calculator's answer.** Each comes down at **20 m/s**. Each starts with ½ × 0.45 × 20² = **90 J**, and returns to the height it left, where the weight's work on it is zero. So each lands with 90 J, at 20 m/s. Kinetic energy is ½ m (v_x² + v_y² + v_z²), so turning to the side changes nothing. They land at **2.040816 s**, **2.886150 s** and **3.534798 s**, at (35.348, 0, 0) m, (35.348, 0, 20.408) m and (24.995, 0, −24.995) m.
 
-**In the scene.** A solid scene of three axes, x along, y up, z across, with Earth's field, (0, −9.8, 0) m/s². The **Low kick**, the **Kick turned 30 degrees** and the **High kick turned back 45 degrees**, each 0.45 kg (a body with a mass, whose acceleration is the net force over its mass) at the origin, kicked by `spherical(20 m/s, elevation, azimuth)`. They are stepped every 1 ms (dt = 1 ms, the length of one step, one advance of the clock). Each has a watch, a question the scene asks as it runs, for y = 0, and the scene stops at the last landing.
+**In the scene.** A solid scene of three axes, x along, y up, z across, with Earth's field, (0, −9.8, 0) m/s². The **Low kick**, the **Kick turned 30 degrees** and the **High kick turned back 45 degrees**, each 0.45 kg at the origin, kicked by `spherical(20 m/s, elevation, azimuth)`. They are stepped every 1 ms. Each has a watch for y = 0, and the scene stops at the last landing.
 
 **Look.**
 
-*t = 1.* The three balls are 5.1049, 9.24704 and 12.4254 m up, with kinetic energies of 67.509, 49.242 and 35.226 J. Each has 90.0216 ± 0.0216 J of mechanical energy, the ± being a range (the interval, value ± radius, that holds every value the number's inputs allow, rounding included): the same number, to the last digit printed, whatever its direction.
+*t = 1.* The three balls are 5.1049, 9.24704 and 12.4254 m up, with kinetic energies of 67.509, 49.242 and 35.226 J. Each has 90.0216 ± 0.0216 J of mechanical energy, the ± being a range: the same number, to the last digit printed, whatever its direction.
 
-*t = 2.042.* The low kick lands, an event. Its window, the stretch of time it surely lies in, runs from 2.040 s to 2.043 s and holds 2.040816 s, so the event is **validated**: its window holds the calculator's moment for it. The calculator has it arriving at (17.3205, −10, 0) m/s: 20 m/s.
+*t = 2.042.* The low kick lands, an event. Its window runs from 2.040 s to 2.043 s and holds 2.040816 s, so the event is **validated**: its window holds the calculator's moment for it. The calculator has it arriving at (17.3205, −10, 0) m/s: 20 m/s.
 
 *t = 2.888.* The turned kick lands. The window, 2.886 s to 2.889 s, holds 2.886150 s: **validated**. It arrives at (12.2474, −14.1421, 7.07107) m/s: 20 m/s.
 
