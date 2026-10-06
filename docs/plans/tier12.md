@@ -700,3 +700,117 @@ Simulation:
 | A12.28 | Each reading is labelled "proven" or "statistical", and each statistical reading carries its verdict against its prediction | `readings.thermal` | |
 | A12.29 | The open system's flows (work by walls on paths, heat through thermal walls) are booked; energy is promised for a gas with neither | `Scene.laws`, `readings.energy_ledger` | A3.5, A5.16 |
 | A12.30 | A three-dimensional gas is shown as its projection on a chosen plane; its readings are its own | `viz` gas view | spec A2 (the axes a configuration choice) |
+
+## The Scene, the sandbox's controls and views
+
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
+so; the rest work at any moment, and each change starts a new stretch for the laws (A12.26).
+
+| Scene call | Sandbox control | Assumption |
+|---|---|---|
+| `add_gas(name, count, region, temperature, mass, diameter, seed, start)`, `start` one of "maxwellian", "one speed", "at rest"; `mass` a quantity (chosen) or a species from `simulation.datasets.thermal` (argon, helium, thallium, each "measured" with its source) | Objects panel: "Add a gas": the count, the region dragged on the canvas, temperature, species or mass, diameter, the seed, the start | A12.23 |
+| `add_species(gas, name, count, mass, diameter, colour)` | Gas panel: the species list, each with its colour | A12.23 |
+| `add_disc(gas, name, x, v, mass, diameter)`; any disc may be dragged or edited in the Inspector | click in the gas to add; drag; Inspector: place, velocity, mass, diameter, collisions, "place proven" | A12.26 |
+| `set_axes(2 or 3)` (Tier 1's call) for a gas in space | Gas group: Plane or Space; for Space, the plane of projection | A12.30 |
+| `add_wall(name, start, end)`; `set_wall_temperature(wall, temperature)`; `set_wall_adiabatic(wall)` | Wall tool; Inspector: Thermal, its temperature | A12.17 |
+| `set_wall_path(wall, path)`, Tier 8's paths (and `Stretches`, if re-opened) | Inspector: Path, its kind and numbers | A12.15 |
+| `add_piston(name, wall, mass, field=True)` | Piston tool: a wall made free along its normal | A12.16 |
+| `add_paddle(name, hinge, length, vanes, angular_velocity)` | Paddle tool | A12.13, A12.15 |
+| `add_flap(name, hinge, length, mass, stop)` | Flap tool | A12.13 |
+| `add_partition(name, start, end)`, `lift_partition(name, at=None)` | Partition tool; a Lift button | |
+| `add_gauge(name, wall, start, end)` | Gauge tool: drag along a wall | A12.2 |
+| `add_tether(name, first, second, length)`, `add_bead_chain(name, count, length, bead_mass, anchors)` | Chain tool | A12.22 |
+| `add_crystal(name, lattice, count, spacing, stiffness, temperature, seed)`, `lattice` "triangular" (a plane) or "face-centred cubic" (space), built of Tier 9's springs and stepped by the World | Objects panel: "Add a crystal" | A12.21 |
+| `add_demon(name, door, rule)`, a rule such as "faster than v₀ goes right, slower goes left" | What if group: the demon, flagged red | A12.24 |
+| `reverse_velocities(at=None)` | Run menu: Reverse every velocity, now or at a time | |
+| `set_gas_arithmetic(kind)`: "ranges", "binary64 past the horizon" (question Q4) or "integer lattice" | Gas group: Arithmetic | A12.12, A12.27 |
+| `set_coarse_grid(columns, rows)` | Entropy view: the grid's size | A12.10 |
+| `set_histogram(bins, top_speed, references)`, `references` from "shell" and "maxwell-boltzmann"; `set_snapshot_interval(seconds)` | Histogram view: bins, top speed, the curves shown, the spacing of snapshots | A12.8 |
+| `run_ensemble(build, seeds, readings)` | Run menu: Ensemble…, the seeds listed and editable | A12.25 |
+| `watch_temperature(gas, value)`, `watch_pressure(gauge, value)`, `watch_arrival(gauge, rise)` (the moment an ensemble's mean pressure has risen by `rise`), `watch_return(gas, cell)` (every disc back in a cell) | Watches menu | |
+
+**Readings.** `readings.temperature(scene, gas)`: the value, its range or standard error, and its label, "proven" or
+"statistical". `readings.pressure(scene, gauge)`: the mean, its standard error, the window, the prediction
+(N k T Z(η)/A or the virial) and the verdict; `readings.virial_pressure(scene, gas)`. `readings.speed_histogram(scene,
+gas)`: the counts, the expected counts under each reference, χ², the tail probability and each verdict.
+`readings.entropy(scene, gas)`: ln W with its range, ln W_max, S in J K⁻¹. `readings.h_function(scene, gas)`.
+`readings.predictability(scene, gas)`: the fraction of discs whose place is proven, the collisions per disc, and the
+horizon kinetic theory estimates. `readings.sound(scene, gauge)`: the arrival time with its ensemble's standard error,
+beside the adiabatic and the isothermal predictions. `readings.energy_ledger(scene)` gains "work by walls on paths"
+and "heat through thermal walls". `readings.evidence(scene, preset)`: DATA.md's rows, each with its verdict.
+
+**Views.** Dark text on white, as every view.
+
+- Discs coloured by speed on a sequential scale with its key in m s⁻¹; a heavy or tagged disc outlined.
+- The speed histogram, the shell's curve and Maxwell–Boltzmann's over it, χ² and the two verdicts beside it,
+  filling as snapshots arrive.
+- The pressure gauge: each kick a tick on a time line, its height 2 m v_n; the running mean with its standard-error
+  band, and the prediction's line.
+- The entropy meter: ln W on the coarse grid against time, its most probable value and its equilibrium band; the grid
+  drawn over the box, each cell shaded by its count.
+- The temperature readout, labelled; thermal walls coloured by their temperature.
+- The predictability meter, and each disc's range drawn as a faint circle while it is proven, then dashed, growing at
+  kinetic theory's estimated rate, until it fills the box (question Q10).
+- Boltzmann's H against time.
+- The space–time view for a channel: position along the channel across, time upward, the ensemble's density as shade,
+  the lines x = c t for Laplace's speed and for Newton's.
+- The energy ledger: the gas's energy, the work by walls on paths, the heat through thermal walls.
+- A gas in space: its projection on the chosen plane, depth as shade; the readings are the gas's own.
+
+## Presets
+
+Each preset is built by the Scene's public calls alone; every number below is computed from the formulas in this plan
+with the constants of D12.28, and each explainer quotes the run's own. The argon-like discs of most scenes have the
+mass of argon, 39.948 u (6.6335 × 10⁻²⁶ kg), and a diameter of 0.34 nm, chosen and labelled so: the plane holds no
+real gas, and the diameter sets only the collision rate. At η = 0.02 and 273.15 K their mean free path is 13.9 σ =
+4.72 nm and the mean time between collisions 15.8 ps.
+
+### The spec's acceptance scenarios, and the trigger made to pass
+
+| Key | Scene | What it shows, with the numbers to check |
+|---|---|---|
+| CHARGED_GAS_HAS_A_TEMPERATURE | 11a's trigger scene: 200 discs of 10⁻¹⁸ C and 10⁻²⁶ kg, stepped by the World under Coulomb's law between Tier 7's walls (the box, the speeds and the seed as 11a fixes them, question Q6) | `readings.temperature` gives the time-averaged kinetic temperature with its standard error, labelled statistical, since the Coulomb energy trades with the kinetic; each wall's pressure from Tier 7's impulses; the virial prediction P A = N k T + ½ ⟨U⟩ agrees with the walls' mean, and N k T alone disagrees by the Coulomb term, about fifty times the kinetic energy at the draft's numbers |
+| MAXWELL_BOLTZMANN_FROM_ONE_SPEED | 400 argon-like discs at η = 0.02 in a box 42.6 nm square, every one at 337.198 m s⁻¹ (so that T = 273.15 K exactly), directions from seed 1 | after about five collisions per disc (79 ps) the histogram passes χ² against the shell (χ² ≤ 42.08 at 20 degrees of freedom); H falls to the histogram's noise; the temperature, proven from the energy, stays 273.15 K within the collisions' rounding |
+| IDEAL_GAS_LAW | runs at N = 100, 200 and 400 and T = 150, 273.15 and 450 K, at η = 0.02, and again at 0.005 and 0.001 | P A against N k T lies on a line of slope Z: 1.0413 at η = 0.02, agreeing with Henderson's value and disagreeing with the ideal 1 once the standard error is below 0.8%; 1.0101 at 0.005; 1.0020 at 0.001: the ideal law as the limit; the walls' pressure and the virial pressure agree run by run |
+| ENTROPY_AND_THE_ARROW | 100 argon-like discs started in one cell of a 4 × 4 grid over a box at η = 0.02 | ln W rises from 0 and levels at a mean near 243 (the most probable value 250.69 less half of 16 − 1, the multinomial's fluctuation); every velocity reversed at 30 collisions per disc (474 ps): the gas does not return to its cell, and the predictability reading had reached zero near 9.6 collisions per disc, before the reversal |
+
+### Scenes against the historical data
+
+| Key | Scene | What it shows, with the numbers to check |
+|---|---|---|
+| BOYLES_J_TUBE | 400 argon-like discs at 288.15 K (chosen: Boyle's room was not recorded) in a box whose top is a piston moved in stages to Boyle's spaces, 48 to 12, every wall thermal; η = 0.001 at the start, near air's at one atmosphere | P A constant at each stage within its standard error, the hard discs adding 0.2% at half the area and 0.6% at a quarter (predicted ratios 2.0040 and 4.0241); Boyle's 2.01931 and 4.03648 and his hypothesis's 2 and 4 beside them (D12.1), with the verdict question Q2 decides |
+| GAY_LUSSACS_FLASK | 400 discs at η = 0.001 under a free piston carrying a weight in the Earth's pull; the walls thermal, raised from 273.15 K to 373.15 K | the area grows by 1.36537 (the ideal 1.36610, less 0.05% for the hard discs at this density), measured with its standard error, the piston's own jiggle (½ k T in its one degree of freedom) averaged; Gay-Lussac's 1.3750 and Regnault's 1.3665 beside it (D12.3, D12.4); the zero of temperature extrapolated, −273.15 °C, beside −266.67 °C and −272.85 °C |
+| JOULES_PADDLE_WHEEL | 400 argon-like discs at 273.15 K, adiabatic walls, a four-vaned paddle on Tier 8's `Turning` path for 1 ns, then stopped | the paddle's work Σ J · u equals the gas's gain of energy within the collisions' rounding (proven); the stirred swirl decays into random motion; the temperature rises by W/(N k), 1 K for each 5.52 × 10⁻²¹ J; the caloric theory's "no warming" beside it; the explainer converts Joule's 890 and 772.692 to 4.788 and 4.1573 J g⁻¹ K⁻¹ (D12.5, D12.6) |
+| JOULES_FREE_EXPANSION | 400 discs in the left half of a box behind a partition, the right half empty; the partition lifted at 100 ps | the temperature unchanged, proven (hard discs hold no potential energy); ln W on a 4 × 4 grid rises by 259.76 between the two halves' most probable counts, against N ln 2 = 277.26 for an infinitely fine grid; Joule's null result beside it (D12.8); a real gas cools a little, by its attraction, outside the model |
+| NEWTON_AGAINST_LAPLACE | a channel 400 nm by 20 nm, 1762 argon-like discs at 273.15 K and η = 0.02; the left wall a piston moved in by 0.5 nm at 30 m s⁻¹ (chosen), then stopped; a gauge on the right wall; an ensemble of 20 seeds | the pressure's rise, about 17% (γ u/c) and doubled on reflection, reaches the gauge at 1.139 ns, the hard discs' adiabatic speed of 351.09 m s⁻¹; Newton's isothermal speed would bring it at 1.611 ns, the ideal gas's adiabatic at 1.186 ns; the space–time view shows the front on x = c t; the explainer sets the Paris figure of 1822 (340.8 m s⁻¹ at 15.9 °C) beside Laplace's 340.83 and Newton's 288.05, and Derham's 1142 ft s⁻¹ beside Newton's 979 (D12.9, D12.10) |
+| MONATOMIC_GAMMA | 400 argon spheres in space at 273.16 K, compressed slowly to half the volume behind adiabatic walls; then a sound pulse | T V^(2/3) constant, the temperature rising by 2^(2/3) = 1.5874 (with Carnahan and Starling's correction, computed in the explainer); the pulse at √(5kT/3m) = 307.82 m s⁻¹ in the dilute limit; beside Kundt and Warburg's 1.666, Rayleigh and Ramsay's 1.66 and Moldover's 1.6666683 ± 0.0000028 (D12.11 to D12.13) |
+| MILLER_KUSCH_BEAM | thallium spheres (204.38 u) in space at 870 K (the oven's temperature to verify) with a pinhole narrower than the mean free path; the atoms that leave are counted by speed, and again behind a selector whose window grows as v | inside, the speeds follow Maxwell's v² e^(−mv²/2kT) (mean 300.2 m s⁻¹); through the pinhole, v³ e^(…) (peak 325.9 m s⁻¹); behind the selector, v⁴ e^(…) (peak 376.3 m s⁻¹), each with its χ² verdict; Miller and Kusch's points beside them once read (D12.14) |
+| PERRINS_ATMOSPHERE | 400 discs of Perrin's buoyant mass, 8.258 × 10⁻¹⁸ kg, and radius 0.212 μm in a box 100 μm wide and 400 μm tall in the Earth's pull, thermal walls at 288.15 K | the count per layer falls by e every 49.11 μm, a factor of 0.5429 per 30 μm (statistical verdicts layer by layer); Perrin's counts, 100 : 47 : 22.5 : 12, a scale height of 42.27 μm, beside it (D12.16); the explainer turns the difference into Perrin's N_A = 7.00 × 10²³. The grains fly between thermal walls where Perrin's swam in water: the same equilibrium, reached another way, said in the explainer |
+| ATMOSPHERE_IN_A_BOX | molecules of 250 000 u at 300 K in the Earth's pull, in a box 4 m tall | the density falls by e every 1.0160 m; the pull's variation over the box, 1.26 × 10⁻⁶, declared (A12.20) |
+| EINSTEINS_RELATION | a heavy disc, 50 m_Ar and 1.7 nm in radius, among 1600 argon-like discs at 273.15 K and η = 0.02 (a box 85.2 nm square); per seed, a free run and a run with the heavy disc driven at a steady 5 m s⁻¹ (chosen) | D from ⟨Δr²⟩ = 4 D t over 0.1 to 0.5 ns (6.8 to 15.2 nm), ζ from the mean drag on the driven disc; D ζ agrees with k T = 3.7712 × 10⁻²¹ J; the kinetic estimate ζ = 3.27 × 10⁻¹⁴ kg s⁻¹ (a drag of 1.63 × 10⁻¹³ N at 5 m s⁻¹) beside the measured; the two-dimensional window stated; Einstein's 0.79 μm in 1 s and Perrin's 7.15 × 10²³ in the explainer (D12.17, D12.18) |
+| DULONG_AND_PETIT | a triangular crystal of 256 argon-mass atoms on Tier 9's springs in a plane, and a face-centred cubic crystal of 256 in space, each started from seeded Maxwellian velocities at 100, 200 and 300 K | the heat capacity, from the energy against the time-averaged kinetic temperature, is 2 k per atom in the plane and 3 k in space, 3R = 24.943 J mol⁻¹ K⁻¹ a mole, proven for the harmonic crystal by the virial theorem and measured within its standard error; Dulong and Petit's thirteen elements (23.46 to 25.64) beside it; Weber's diamond, 3.19 J mol⁻¹ K⁻¹ at 222.4 K, where the model fails (D12.19, D12.20) |
+| HOT_ELECTRON_GAS | 10⁴ electrons as a gas in a plane at 10⁹ K, from a seeded Maxwellian start, stepped as hard discs | 5.16% move faster than c, each flagged; in space 11.5%; Bertozzi's electrons beside them, none faster than c at 15 MeV, where ½ m v² would give 7.66 c (D12.25): the trigger to leave, a strict expected failure |
+
+### Inventive scenarios
+
+| Key | One line, with its numbers |
+|---|---|
+| EQUIPARTITION_HEAVY_AND_LIGHT | 200 argon-like discs and 200 ten times heavier start at one speed, the heavy ones holding ten times the energy; the mean kinetic energies meet, and the root-mean-square speeds end √10 = 3.162 apart. |
+| PRESSURE_IS_A_HAIL_OF_KICKS | One wall of the 400-disc box as a gauge: 893 kicks a nanosecond, each drawn; the pressure read over 10 ps, 100 ps and 1 ns scatters by 38%, 12% and 3.8% about 8.650 × 10⁻⁴ N m⁻¹, the block averages beside √(4/(π R τ)). |
+| ROD_AGAINST_GAS_COLUMN | A 400 nm rigid rod and a 400 nm gas column pushed at the same instant: the rod's far end moves at once, the gas's far gauge after 1.139 ns. The rigid body as the infinite speed of sound, named in the Laws table. |
+| GAS_SPRINGS_IN_A_CHAIN | Ten pistons of 1000 m_Ar between cells of gas 40 nm by 20 nm (176 discs each): a push runs down the row at 130.5 m s⁻¹, Tier 9's chain with γ P L_y/a for its springs; at 100 m_Ar, 269.3 m s⁻¹; as the pistons vanish, the gas's own 337.2 m s⁻¹. |
+| GAS_RUN_BACKWARDS | ENTROPY_AND_THE_ARROW's gas reversed at 5 and at 30 collisions per disc: at 5 it returns to its cell, proven by its ranges; at 30 it stays spread, as the predictability reading said it would. Loschmidt's objection and Boltzmann's answer side by side. |
+| EXACT_REVERSAL | The same 100 discs as soft discs on an integer lattice: 10⁴ steps out, every velocity reversed, 10⁴ back, and every disc in its cell, bit for bit; H and ln W retrace their curves. A6 broken knowingly, flagged. |
+| THE_SHELL_BEATS_MAXWELL | MAXWELL_BOLTZMANN_FROM_ONE_SPEED run long (binary64 past the horizon, Q4): the expected χ² excess against Maxwell–Boltzmann grows as n/N², putting it in tension near 3.5 × 10⁶ sampled speeds and in disagreement near 7.5 × 10⁶, while the shell's verdict stays "agrees". A finite gas has its own law, and Maxwell's is its limit. |
+| MAXWELLS_DEMON_BY_FIAT | Two boxes and a door the demon opens for discs faster than the median going right and slower ones going left: the right heats, the left cools, ln W falls; every reading flags "a rule with no mechanism", the Laws table withdraws the second law, and the explainer prices each bit at k T ln 2 (D12.22). |
+| SMOLUCHOWSKIS_TRAPDOOR | The same door as a free flap of 20 m_Ar on a hinge with a stop: it jiggles with ⟨½ I ω²⟩ = ½ k T, lets discs through both ways, and no difference of temperature or pressure grows beyond the statistical verdict. The demon made of matter fails. |
+| SZILARD_ENGINE | One disc in a box with thermal walls at 300 K; a partition dropped, the side read, the partition moved slowly as a piston: the work per cycle averages k T ln 2 = 2.871 × 10⁻²¹ J over 1000 seeded cycles, matched by the heat the walls give; erasing the bit pays it back (Bérut, D12.22). |
+| PISTON_SLOW_AND_SLAMMED | The 400-disc box halved by a piston at 1 m s⁻¹ (21 ns) and at 300 m s⁻¹: slow, T A is constant and the gas ends at 546.30 K; slammed, it ends hotter, the excess read from the run, with ln W's rise as the entropy made. |
+| TWO_GASES_MIXING | 200 red and 200 blue discs in two halves; the partition lifted: the mixing entropy rises by 2 × 200 k ln 2 = 277.26 k; with one colour, nothing changes (Gibbs). |
+| RUBBER_BAND_WARMS | A chain of 20 tethers of 1 nm with beads of 10 m_Ar in a gas at 273.15 K, stretched quickly to 80% of its full length: the gas and chain warm by the work done; at a fixed small extension the stiffness rises from 7.54 × 10⁻⁴ to 1.030 × 10⁻³ N m⁻¹ when the gas is heated to 373.15 K, and under a fixed load the heated chain contracts (Gough and Joule, D12.23, D12.24). |
+| HEAT_FLOWS_DOWNHILL | A channel between a thermal wall at 400 K and one at 200 K: a steady profile, nearly linear (Fourier's law); the heat current read from the ledger, the conductivity beside kinetic theory's estimate; the Laws table names the open system. |
+| POINCARE_RECURRENCE | Three discs in a box five diameters wide come back within 0.1 σ of their start during the run (`watch_return`); the explainer scales the wait to 100 discs, 16¹⁰⁰ times longer for one cell of a 4 × 4 grid. |
+| FERMI_PASTA_ULAM_TSINGOU | 32 masses with fixed ends on Tier 9's springs with a quadratic term (α = 1/4, to verify; question Q8), all the energy in mode 1: it spreads to a few modes and comes back, all but about 3% after 157 periods of mode 1 (10 366 time units with k = m = 1, the period 66.02): no equipartition without mixing (D12.21). |
+| DENSE_GAS | 400 discs at η = 0.3: Z = 2.064 by Henderson's formula against 1.6 at first order and 1 for the ideal gas; sound at 680.2 m s⁻¹ against 337.2. |
+| KAPPLERS_MIRROR | Stretch: a heavy disc on a Tier 9 spring among argon-like discs holds ⟨½ k_s x²⟩ = ½ k T along each axis, whatever the spring's stiffness (Kappler's mirror, D12.26, unverified). |
+| ATOMS_FALL_BY_THEIR_SPEED | Stretch: MILLER_KUSCH_BEAM's atoms fly 2 m (chosen) in the Earth's pull and fall g L²/(2v²), 0.185 mm at the beam's peak speed: gravity sorts the speeds (Estermann, Simpson and Stern, D12.15). |
