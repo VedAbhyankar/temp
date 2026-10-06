@@ -33,6 +33,8 @@ computed where the bodies are (A5.13, A5.19), and the simulation checks the
 laws against the run.
 """
 
+import copy
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     SECOND,
@@ -102,6 +104,24 @@ class Field:
         outside, so that angular momentum is kept (A5.13)."""
         raise NotImplementedError
 
+    def parameters(self):
+        """The measured numbers this field's forces are made of, each one a World may
+        seed to carry the motion's slope along it (A5.23); a field made of none has
+        none."""
+        return []
+
+    def given(self, values):
+        """This field with each of its parameters that `values`, {id(number): stand-in},
+        names replaced by its stand-in, a dual number a World seeds (A5.23): a copy,
+        or the field itself where none is named."""
+        return self
+
+    def _with(self, name, value):
+        """A copy of this field whose attribute `name` is `value`."""
+        twin = copy.copy(self)
+        setattr(twin, name, value)
+        return twin
+
 
 class UniformField(Field):
     """A uniform acceleration field g, the same vector at every place (A5.11): each
@@ -120,6 +140,15 @@ class UniformField(Field):
     def __init__(self, g, formulation="potential"):
         super().__init__(formulation)
         self.g = g
+
+    def parameters(self):
+        """g's components (A5.23)."""
+        return list(self.g.components)
+
+    def given(self, values):
+        if not any(id(c) in values for c in self.g.components):
+            return self
+        return self._with("g", Vector(*(values.get(id(c), c) for c in self.g.components)))
 
     def potential_energy(self, masses, positions, metric):
         origin = Vector.zero(positions[0].axes, METRE)
@@ -187,6 +216,13 @@ class PlanetField(Field):
         )
         self.centre = -depth  # straight below the origin, y down (A1.10)
 
+    def parameters(self):
+        """G M, measured; the radius is the model's, exact by choice (A5.23, A5.27)."""
+        return [self.gm]
+
+    def given(self, values):
+        return self._with("gm", values[id(self.gm)]) if id(self.gm) in values else self
+
     def potential_at(self, at, masses=(), positions=(), metric=EUCLIDEAN):
         """phi = G M (r - R) / (r R), zero at the ground below the origin (A5.27)."""
         r = metric.distance(at, self.centre, potential.sqrt)
@@ -248,8 +284,19 @@ class Gravitation(Field):
 
     kind = "gravitation"
 
+    def __init__(self, formulation="potential"):
+        super().__init__(formulation)
+        self.G = G  # CODATA's, with its range (A5.2); a World may seed it (A5.23)
+
+    def parameters(self):
+        """G (A5.23)."""
+        return [self.G]
+
+    def given(self, values):
+        return self._with("G", values[id(self.G)]) if id(self.G) in values else self
+
     def pair_energy(self, m1, x1, m2, x2, metric):
-        return -(G * m1 * m2) / metric.distance(x1, x2, potential.sqrt)
+        return -(self.G * m1 * m2) / metric.distance(x1, x2, potential.sqrt)
 
     def potential_energy(self, masses, positions, metric):
         total = None
@@ -264,7 +311,7 @@ class Gravitation(Field):
         if self.formulation == "force":
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
-            return metric.direction(d, potential.sqrt) * (G * m1 * m2 / (r * r))
+            return metric.direction(d, potential.sqrt) * (self.G * m1 * m2 / (r * r))
         return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
 
     def forces(self, masses, positions, metric):
@@ -281,7 +328,7 @@ class Gravitation(Field):
     def potential_at(self, at, masses, positions, metric):
         total = None
         for m, x in zip(masses, positions):
-            phi = -(G * m) / metric.distance(at, x, potential.sqrt)
+            phi = -(self.G * m) / metric.distance(at, x, potential.sqrt)
             total = phi if total is None else total + phi
         return total
 
@@ -296,7 +343,7 @@ class Gravitation(Field):
         for m, x in zip(masses, positions):
             d = x - at
             r = metric.length(d, potential.sqrt)
-            pull = metric.direction(d, potential.sqrt) * (G * m / (r * r))
+            pull = metric.direction(d, potential.sqrt) * (self.G * m / (r * r))
             total = pull if total is None else total + pull
         return total if total is not None else _still(at)
 
@@ -353,17 +400,19 @@ class Environment:
         """The fields that are on, with their members: (name, field, members)."""
         return [(n, f, self.members[n]) for n, f in self.fields.items() if self.active[n]]
 
-    def forces(self, masses, positions):
+    def forces(self, masses, positions, given=None):
         """Each body's net force from every field that is on and holds it (A5.11):
-        the sum, over the fields, of each field's force on its members."""
+        the sum, over the fields, of each field's force on its members. `given`,
+        {id(number): stand-in}, replaces the fields' parameters it names (A5.23)."""
         totals = [None] * len(positions)
         for _, field, members in self.acting():
             chosen = sorted(i for i in members if i < len(positions))
             if not chosen:
                 continue
-            given = field.forces([masses[i] for i in chosen], [positions[i] for i in chosen],
-                                 self.metric)  # fmt: skip
-            for i, force in zip(chosen, given):
+            field = field.given(given) if given else field
+            pushes = field.forces([masses[i] for i in chosen], [positions[i] for i in chosen],
+                                  self.metric)  # fmt: skip
+            for i, force in zip(chosen, pushes):
                 totals[i] = force if totals[i] is None else totals[i] + force
         return totals
 
@@ -387,9 +436,9 @@ class Environment:
         fields; uniform when every acting field is."""
         from engine.tier5_gravitation.integrators import Law
 
-        def accelerations(masses, positions):
+        def accelerations(masses, positions, given=None):
             found = []
-            for m, x, force in zip(masses, positions, self.forces(masses, positions)):
+            for m, x, force in zip(masses, positions, self.forces(masses, positions, given)):
                 found.append(_still(x) if force is None else force * (1.0 / m))
             return found
 
@@ -401,7 +450,17 @@ class Environment:
                 else (masses[0] * 0.0) * Quantity(1.0, METRE * METRE / (SECOND * SECOND))
             )
 
-        return Law(accelerations, potential_energy, uniform=self.uniform())
+        return Law(accelerations, potential_energy, uniform=self.uniform(),
+                   parameters=self.parameters)  # fmt: skip
+
+    def parameters(self):
+        """The parameters of every acting field that holds a body, each once (A5.23)."""
+        found = {}
+        for _, field, members in self.acting():
+            if members:
+                for number in field.parameters():
+                    found.setdefault(id(number), number)
+        return list(found.values())
 
     def potential_at(self, at, masses, positions):
         """The potential at the place `at`, J/kg, of every acting field from its members,
