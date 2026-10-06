@@ -32,6 +32,7 @@ treats the earlier as a constant, so derivatives along different seeds never mix
 
 from engine.tier0_kinematics_scalar import quantity as q
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, IndeterminateError, Quantity
+from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector
 
 _LAST_TAG = [0]  # A5.18: the last seed's tag; each new seed's is one more
@@ -133,6 +134,39 @@ def sqrt(x):
         root = sqrt(x.base)
         return Dual.of(root, x.slope / (2.0 * root), x.tag)
     return q.sqrt(x)
+
+
+def sin(x):
+    """The sine of an angle or of a dual number, d sin u = cos u du, at every level of a
+    nested dual (A5.18). An angle is first reduced by whole turns (A1.9)."""
+    if isinstance(x, Dual):
+        return Dual.of(sin(x.base), cos(x.base) * x.slope, x.tag)
+    return _series(x, "sin")
+
+
+def cos(x):
+    """The cosine of an angle or of a dual number, d cos u = -sin u du, at every level of
+    a nested dual (A5.18). An angle is first reduced by whole turns (A1.9)."""
+    if isinstance(x, Dual):
+        return Dual.of(cos(x.base), -(sin(x.base) * x.slope), x.tag)
+    return _series(x, "cos")
+
+
+_SERIES = {}  # (function, value, radius) -> its range: a nested dual asks for each many times
+_TURN = 2.0 * angles.PI
+
+
+def _series(angle, name):
+    """Tier 1's series for sin or cos (A1.8), of the angle less its whole turns: the turns
+    are taken with pi's own range, so the reduced range holds the exact remainder (A1.9)."""
+    key = (name, angle.value, angle.radius)
+    if key not in _SERIES:
+        if len(_SERIES) > 4096:
+            _SERIES.clear()
+        turns = round(angle.value / _TURN.value)
+        reduced = angle - turns * _TURN if turns else angle
+        _SERIES[key] = (angles.sin if name == "sin" else angles.cos)(reduced)
+    return _SERIES[key]
 
 
 def _new_tag():
