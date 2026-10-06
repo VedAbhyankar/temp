@@ -87,10 +87,11 @@ class PlaneView(SpaceView):
 
     def _draw_grid(self, painter, projection, ink):
         """Grid lines a 1-2-5 step apart, the same on both axes, labelled in metres;
-        the ground, y = 0, solid, with a tint below it."""
+        where something falls toward it, the ground, y = 0, solid, with a tint below
+        it; a scene seen from above has its y = 0 axis drawn as the x = 0 one is."""
         (x_low, x_high), (y_low, y_high) = projection.visible()
         ground = projection.to_screen(0.0, 0.0)[1]
-        if ground < self.height():
+        if self.has_ground and ground < self.height():
             top = max(ground, 0.0)
             painter.fillRect(QRectF(0.0, top, self.width(), self.height() - top), GROUND_TINT)
         step = nice_step(max(x_high - x_low, y_high - y_low), 10)
@@ -107,12 +108,12 @@ class PlaneView(SpaceView):
             )
         for y in grid_values(y_low, y_high, step):
             py = projection.to_screen(0.0, y)[1]
-            if y != 0.0:
-                painter.setPen(QPen(faint, 1.0))
+            if y != 0.0 or not self.has_ground:
+                painter.setPen(QPen(axis if y == 0.0 else faint, 1.0))
                 painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
             painter.setPen(axis)
             painter.drawText(QRectF(4, py - 15, 60, 14), Qt.AlignmentFlag.AlignLeft, number(y, 6))
-        if 0.0 <= ground <= self.height():
+        if self.has_ground and 0.0 <= ground <= self.height():
             painter.setPen(QPen(ink, 1.6))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
             painter.drawText(
@@ -208,7 +209,14 @@ class PlaneView(SpaceView):
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
         self._backed_text(
-            painter, QRectF(4, 4, 520, 16), "x (m) along, y (m) up: one scale on both axes", ink
+            painter,
+            QRectF(4, 4, 520, 16),
+            (
+                "x (m) along, y (m) up: one scale on both axes"
+                if self.has_ground
+                else "seen from above, x (m) and y (m): one scale on both axes"
+            ),
+            ink,
         )
         body = self._selected_body()
         if body is None:

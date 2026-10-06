@@ -1,0 +1,422 @@
+"""Tier 5's presets: scenes for every kind of question gravitation between
+bodies and the three integrators answer. A ball falls in Earth's field under
+velocity Verlet and under symplectic Euler, its calculator checking every step.
+Bodies pull one another by Newton's law: a satellite circles the Earth under
+each integrator, Mercury runs its ellipse, probes leave the Earth or fall back,
+two stars circle their centre, the Earth and the Moon drift together, three
+bodies chase one another round a figure eight, a probe falls from the Moon's
+distance, two lead balls pull together as they fall, and a satellite's engine
+raises its orbit. Under gravitation there is no calculator: the readings are
+the system's momentum and energy, and the ranges are the World's estimates.
+Each build function calls the Scene's public methods and nothing else, written
+out in full so its explainer can show the very same code.
+"""
+
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation.presets.preset import Preset
+
+
+def verlet_energy_kept(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.1", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravity(
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    )
+    scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, decimal("490", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("10", SECOND))
+
+
+def symplectic_fall(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.1", SECOND))
+    scene.set_integrator("symplectic euler")
+    scene.set_gravity(
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    )
+    ball = scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, decimal("490", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+    scene.stop_at_time(decimal("10", SECOND))
+
+
+def satellite_verlet(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("60", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("18000", SECOND))
+
+
+def satellite_symplectic(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("60", SECOND))
+    scene.set_integrator("symplectic euler")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("18000", SECOND))
+
+
+def satellite_euler(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("60", SECOND))
+    scene.set_integrator("explicit euler")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("18000", SECOND))
+
+
+def mercury_ellipse(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("7200", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Sun",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1.989e30", KILOGRAM),
+        radius=decimal("695700000", METRE),
+    )
+    mercury = scene.add_body(
+        "Mercury",
+        x=Vector2(decimal("4.6e10", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("58980", METRE_PER_SECOND)),
+        mass=decimal("3.301e23", KILOGRAM),
+    )
+    scene.watch_position(mercury.id, 0.0 * METRE, axis=1)
+    scene.stop_at_time(decimal("7603200", SECOND))
+
+
+def escape_speed(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Fast probe",
+        x=Vector2(0.0 * METRE, decimal("6371000", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("11185.978", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    slow = scene.add_body(
+        "Slow probe",
+        x=Vector2(0.0 * METRE, decimal("-6371000", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("-10000", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_when(scene.watch_velocity(slow.id, 0.0 * METRE_PER_SECOND, axis=1))
+
+
+def binary_stars(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("86400", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    for name, side in (("Star A", "-"), ("Star B", "")):
+        scene.add_body(
+            name,
+            x=Vector2(decimal(side + "7.48e10", METRE), 0.0 * METRE),
+            v=Vector2(0.0 * METRE_PER_SECOND, decimal(side + "21064", METRE_PER_SECOND)),
+            mass=decimal("1.989e30", KILOGRAM),
+        )
+    scene.stop_at_time(decimal("22377600", SECOND))
+
+
+def earth_and_moon(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("3600", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Moon",
+        x=Vector2(decimal("3.844e8", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("1024.53", METRE_PER_SECOND)),
+        mass=decimal("7.342e22", KILOGRAM),
+        radius=decimal("1737400", METRE),
+    )
+    scene.stop_at_time(decimal("2358000", SECOND))
+
+
+def figure_eight(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    for name, x, y, vx, vy in (
+        ("Body A", "0.97000436", "-0.24308753", "0.466203685", "0.43236573"),
+        ("Body B", "-0.97000436", "0.24308753", "0.466203685", "0.43236573"),
+        ("Body C", "0", "0", "-0.93240737", "-0.86473146"),
+    ):
+        scene.add_body(
+            name,
+            x=Vector2(decimal(x, METRE), decimal(y, METRE)),
+            v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
+            mass=decimal("14982844643", KILOGRAM),
+        )
+    scene.stop_at_time(decimal("6.33", SECOND))
+
+
+def fall_from_the_moons_distance(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("120", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    probe = scene.add_body(
+        "Probe",
+        x=Vector2(decimal("3.844e8", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.watch_position(probe.id, decimal("1.922e8", METRE), axis=0)
+    scene.stop_when(scene.watch_position(probe.id, decimal("42164000", METRE), axis=0))
+
+
+def balls_pull_as_they_fall(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.set_gravity(
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    )
+    for name, x in (("Left ball", "-0.5"), ("Right ball", "0.5")):
+        ball = scene.add_body(
+            name,
+            x=Vector2(decimal(x, METRE), decimal("20", METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1000", KILOGRAM),
+        )
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+
+
+def orbit_raising_burn(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    satellite = scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.set_force(satellite.id, "engine", Vector2(0.0 * NEWTON, decimal("23000", NEWTON)))
+    scene.schedule_force(satellite.id, decimal("100", SECOND), "engine", None)
+    scene.stop_when(scene.watch_position(satellite.id, 0.0 * METRE, axis=1))
+
+
+TIER5_PRESETS = [
+    Preset(
+        "VERLET_ENERGY_KEPT",
+        "Verlet keeps the ball's energy",
+        "Tier 3's trigger answered: the 1 kg ball dropped from 490 m at 0.1 s steps keeps its 4802 J to rounding under velocity Verlet, where forward Euler gained 48.02 J.",
+        verlet_energy_kept,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=5,
+    ),
+    Preset(
+        "SYMPLECTIC_FALL",
+        "Symplectic Euler drops a ball",
+        "The same fall under symplectic Euler: it runs ahead of the true ball by 1/2 g t dt, 4.9 m at 10 s, its energy 48.02 J low, inside its declared range.",
+        symplectic_fall,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=5,
+    ),
+    Preset(
+        "SATELLITE_VERLET",
+        "A satellite under velocity Verlet",
+        "A 1000 kg satellite 765 km up circles the Earth every 6000 s; stepped once a minute by velocity Verlet it keeps its circle and its energy for three orbits.",
+        satellite_verlet,
+        focus="Satellite",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "SATELLITE_SYMPLECTIC",
+        "A satellite under symplectic Euler",
+        "The same satellite under symplectic Euler: its orbit wobbles 3% in and out and its energy oscillates within each turn, with no drift from turn to turn.",
+        satellite_symplectic,
+        focus="Satellite",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "SATELLITE_EULER",
+        "A satellite under forward Euler",
+        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km.",
+        satellite_euler,
+        focus="Satellite",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "MERCURY_ELLIPSE",
+        "Mercury's ellipse",
+        "Mercury from perihelion, 46.0 million km at 58.98 km/s, swings out to 69.8 million km at 38.9 km/s and back in 88 days: Kepler's laws from Newton's.",
+        mercury_ellipse,
+        focus="Mercury",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "ESCAPE_SPEED",
+        "Escape speed",
+        "Two probes leave the Earth's surface: one at 11 186 m/s, the escape speed, slows forever without stopping; one at 10 000 m/s rises to 31 720 km from the centre and turns back.",
+        escape_speed,
+        focus="Slow probe",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "BINARY_STARS",
+        "Binary stars",
+        "Two suns 1 AU apart circle their common centre at 21 064 m/s, once every 258 days.",
+        binary_stars,
+        focus="Star A",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "EARTH_AND_MOON",
+        "The Earth and the Moon",
+        "The Moon circles the Earth in 27.28 days while the Earth swings round their common centre, 4670 km from its own, and the pair drifts on at 12.44 m/s.",
+        earth_and_moon,
+        focus="Moon",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "FIGURE_EIGHT",
+        "Three bodies on a figure eight",
+        "Chenciner and Montgomery's three equal bodies chase one another round one figure eight, and are back where they began after 6.33 s.",
+        figure_eight,
+        focus="Body C",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "FALL_FROM_THE_MOONS_DISTANCE",
+        "A fall from the Moon's distance",
+        "A probe at rest 384 400 km out falls straight toward the Earth: halfway in 3.97 days, and at the geostationary radius in 4.78 days, moving at 4.1 km/s.",
+        fall_from_the_moons_distance,
+        focus="Probe",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "BALLS_PULL_AS_THEY_FALL",
+        "Two balls pull as they fall",
+        "Two 1 t balls 1 m apart fall 20 m in Earth's field, and their pull on each other moves each a seventh of a micrometre toward the other.",
+        balls_pull_as_they_fall,
+        focus="Right ball",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+    Preset(
+        "ORBIT_RAISING_BURN",
+        "An orbit-raising burn",
+        "A satellite in a low orbit fires 23 kN forward for 100 s, 2300 m/s more speed, and coasts out to 41 894 km on the far side: the first half of a transfer to geostationary orbit.",
+        orbit_raising_burn,
+        focus="Satellite",
+        view="plane",
+        strobe=None,
+        tier=5,
+    ),
+]

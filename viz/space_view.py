@@ -174,6 +174,7 @@ class SpaceView(QWidget):
         self._view = None  # the projection once a person zooms or pans; None: fitted
         self._drag = None
         self._grab = None  # a body or a ring being dragged
+        self.has_ground = True
         self._rings = []  # the rings drawn in the paint under way
         self._names = []  # where names were drawn in the paint under way
 
@@ -188,6 +189,11 @@ class SpaceView(QWidget):
         extents: {id: [(low, high) per axis]}, where the run previewed to its
         stop goes, so a fitted view shows the whole run from its start."""
         self._bodies = snapshot["objects"]
+        # A ground is drawn where something falls toward it: a field, or a body without a
+        # mass given an upright acceleration. A table or the ice seen from above has none.
+        self.has_ground = snapshot.get("gravity") is not None or any(
+            values_of(body["a"])[1] != 0.0 for body in self._bodies if "mass" not in body
+        )
         self._watches = [w for w in watch_rows if w["kind"] == "position"]
         self._paths, self._calculator_paths = paths or {}, calculator_paths or {}
         self._strobe, self._extents = strobe or {}, extents or {}

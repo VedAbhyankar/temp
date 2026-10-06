@@ -67,7 +67,8 @@ class EnergyPanel(QWidget):
         undecided = "too wide to decide: see the run's own"
         rows = [
             ("kinetic K", figure_text(system["kinetic"], 10) if system["kinetic"] else undecided),
-            ("potential U", "none" if system["potential"] is None
+            ("potential U", undecided if system["mechanical"] is None
+             else "none" if system["potential"] is None
              else figure_text(system["potential"], 10)),
             ("mechanical E = K + U", figure_text(system["mechanical"], 10)
              if system["mechanical"] else undecided),
