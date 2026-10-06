@@ -146,6 +146,22 @@ def evanescent_depth(n1, n2, theta1, wavelength):
     return wavelength / (functions.TWO_PI * sqrt(excess))
 
 
+def frustrated_transmission(n1, n2, theta1, gap, wavelength):
+    """The share of s-light crossing a gap of index n2 and width d between two blocks of
+    index n1, past the critical angle, where no ray crosses (A11.57):
+
+        T = 1 / (1 + ((k1^2 + kappa^2) / (2 k1 kappa))^2 sinh^2(kappa d))
+
+    k1 = (2 pi / lambda) n1 cos(theta1), the normal wavenumber in the block; kappa, the decay
+    constant in the gap, 1 / evanescent_depth. The barrier formula of a particle that tunnels."""
+    require(gap, METRE, "a gap")
+    kappa = 1.0 / evanescent_depth(n1, n2, theta1, wavelength)
+    k1 = functions.TWO_PI / wavelength * _index(n1, "an index n1") * functions.cos(theta1)
+    ratio = (k1 * k1 + kappa * kappa) / (k1 * kappa * 2.0)
+    stretch = functions.sinh(kappa * gap)
+    return 1.0 / (1.0 + ratio * ratio * stretch * stretch)
+
+
 def reflection_phases(n1, n2, theta1):
     """(phase of r_s, phase of r_p) in radians: past the critical angle |r| = 1 and the
     phases differ, the shift Fresnel's rhomb turns into a quarter wave (A11.57)."""

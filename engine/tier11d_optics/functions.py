@@ -46,8 +46,8 @@ def _span(low, high):
 def exp(x):
     """e^x, its range holding e^y for every y the argument allows (A11.67).
 
-        e^x = (e^(x / 2^k))^(2^k), the inner series stopped where its tail is below
-        twice its first term left out, |x / 2^k| <= 1/2.
+    e^x = (e^(x / 2^k))^(2^k), the inner series stopped where its tail is below
+    twice its first term left out, |x / 2^k| <= 1/2.
     """
     _plain(x, "an exponent")
     if abs(x.value) + x.radius > LARGEST_EXPONENT:  # A0.2: beyond binary64's range

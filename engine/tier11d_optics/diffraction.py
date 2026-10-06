@@ -10,7 +10,6 @@ panels, its error estimated from a run with twice the panels.
 Derivation: docs/tier_notes/tier11d.md, "The spot that should not be there".
 """
 
-import cmath
 import math
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -236,11 +235,11 @@ def line_aperture(openings, offset, distance, wavelength):
     k = 2.0 * math.pi / lam
     if k * z < 50.0:  # A11.70: Hankel's far form needs many wavelengths of distance
         raise ValueError(f"the screen is {z / lam:.3g} wavelengths away: kr >> 1 fails")
-    front = math.sqrt(k / (2.0 * math.pi)) * cmath.exp(-0.25j * math.pi)
+    front = math.sqrt(k / (2.0 * math.pi)) * _turn(-0.25 * math.pi)
 
     def wavelet(xp):
         r = math.hypot(x - xp, z)
-        return (z / r) * cmath.exp(1j * k * r) / math.sqrt(r)
+        return (z / r) * _turn(k * r) / math.sqrt(r)
 
     total, error = 0j, 0.0
     for start, end in openings:
@@ -251,7 +250,9 @@ def line_aperture(openings, offset, distance, wavelength):
         total, error = total + value, error + estimate
     total *= front
     error *= abs(front)
-    return Complex(Quantity(total.real, DIMENSIONLESS, error), Quantity(total.imag, DIMENSIONLESS, error))
+    return Complex(
+        Quantity(total.real, DIMENSIONLESS, error), Quantity(total.imag, DIMENSIONLESS, error)
+    )
 
 
 def round_obstacle(radius, offset, distance, wavelength):
@@ -262,7 +263,8 @@ def round_obstacle(radius, offset, distance, wavelength):
                 e^(i k r^2 / 2z) J0(k rho r / z) r dr
 
     the open wave less the light the disc's own area would pass. Returns a Quantity whose
-    range holds the panels' estimated error."""
+    range holds the panels' estimated error and the approximation's bounded gap to the
+    Rayleigh-Sommerfeld integral."""
     a = require(radius, METRE, "a radius").value
     z = require(distance, METRE, "a distance").value
     rho = require(offset, METRE, "an offset").value
@@ -271,12 +273,21 @@ def round_obstacle(radius, offset, distance, wavelength):
         raise ValueError("so far from the axis J0's argument passes 25: the pattern is not summed")
 
     def ring(r):
-        return cmath.exp(1j * k * r * r / (2.0 * z)) * _j0(k * rho * r / z) * r
+        return _turn(k * r * r / (2.0 * z)) * _j0(k * rho * r / z) * r
 
     zone = math.sqrt(z * 2.0 * math.pi / k)  # a Fresnel zone's radius scale
     value, estimate = integrated(ring, 0.0, a, min(zone, a))
-    field = 1.0 - (k / (1j * z)) * cmath.exp(1j * k * rho * rho / (2.0 * z)) * value
-    spread = (k / z) * estimate
+    field = 1.0 - (k / (1j * z)) * _turn(k * rho * rho / (2.0 * z)) * value
+    # Fresnel's approximation against the Rayleigh-Sommerfeld integral, bounded term by term with
+    # s = a + rho, the farthest a wavelet's foot lies from the point's own: the phase k s^4/(8 z^3),
+    # the obliquity and distance (z/R)^2 within s^2/z^2, the 1/(i k R) term (A11.70)
+    s = a + rho
+    paraxial = (
+        k * k * a * a * s**4 / (16.0 * z**4)
+        + k * a * a * s * s / (2.0 * z**3)
+        + a * a / (2.0 * z * z)
+    )
+    spread = (k / z) * estimate + paraxial
     intensity = abs(field) ** 2
     return Quantity(intensity, DIMENSIONLESS, 2.0 * abs(field) * spread + spread * spread)
 
@@ -290,3 +301,8 @@ def _j0(x):
         total += term
         if abs(term) < 1e-17 and k > half:
             return total
+
+
+def _turn(phase):
+    """e^(i phase) as a float complex number, for the panels' integrands."""
+    return complex(math.cos(phase), math.sin(phase))

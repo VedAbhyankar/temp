@@ -12,6 +12,7 @@ Derivation: docs/tier_notes/tier11d.md, "Two slits" and "Newton's rings".
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
+    SECOND,
     IndeterminateError,
     Quantity,
     require,
@@ -129,7 +130,7 @@ def resolving_power(slits, order):
 def fringe_positions(separation, wavelength, distance, count):
     """The bright fringes of two slits on a flat screen `distance` away (A11.69):
 
-        y_m = L tan(asin(m lambda / d)),  m = 0, 1, ..., count - 1"""
+    y_m = L tan(asin(m lambda / d)),  m = 0, 1, ..., count - 1"""
     found = []
     for m, theta in orders(separation, wavelength):
         if 0 <= m < count:
@@ -144,6 +145,22 @@ def michelson(path_difference, wavelength):
         I/I_max = (1 + cos(2 pi delta / lambda)) / 2 = cos^2(pi delta / lambda)"""
     c = functions.cos(phase_of_path(path_difference, wavelength) * 0.5)
     return c * c
+
+
+def ether_fringe_shift(arm, speed, wavelength, light_speed):
+    """The fringe shift an ether wind predicts when Michelson's interferometer turns through a
+    right angle, its arms of length L, the Earth moving at v through a still ether (A11.69):
+
+        delta N = (4 L / lambda) (1 / (1 - beta^2) - 1 / sqrt(1 - beta^2)),  beta = v / c
+
+    The arm along the wind takes 2L/c / (1 - beta^2) there and back, the arm across it
+    2L/c / sqrt(1 - beta^2); turning swaps them. To lowest order delta N = 2 L beta^2 / lambda."""
+    beta = require(speed, METRE / SECOND, "a speed") / require(light_speed, METRE / SECOND, "c")
+    square = beta * beta
+    if square.upper >= 1.0:  # A11.69: the round trip along the wind never ends at v >= c
+        raise ValueError("an ether wind at or past c: the light along the arm never returns")
+    along, across = 1.0 / (1.0 - square), 1.0 / sqrt(1.0 - square)
+    return require(arm, METRE, "an arm") * 4.0 / wavelength * (along - across)
 
 
 def fringes_counted(displacement, wavelength):

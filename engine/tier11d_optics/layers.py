@@ -72,7 +72,10 @@ def stack(incident, layers, substrate, theta, wavelength, polarization="s"):
         s = stack(incident, layers, substrate, theta, wavelength, "s")
         p = stack(incident, layers, substrate, theta, wavelength, "p")
         return Response(
-            s.r, s.t, (s.reflectance + p.reflectance) * 0.5, (s.transmittance + p.transmittance) * 0.5
+            s.r,
+            s.t,
+            (s.reflectance + p.reflectance) * 0.5,
+            (s.transmittance + p.transmittance) * 0.5,
         )
     n0 = incident if isinstance(incident, (Quantity, Complex)) else Quantity(incident)
     y0 = _admittance(n0, Complex(functions.cos(theta)), polarization)
