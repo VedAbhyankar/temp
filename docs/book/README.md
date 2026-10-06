@@ -34,6 +34,8 @@ A document is written in a file of its own in `docs/book/src/`, named by what it
 
 A file the plan does not hold stops the build. A document the plan holds and nobody has written yet is listed in the contents as in preparation, and a reference to it, `{{ref:ch:7}}`, is printed without a link. A document opens with its title, `# Universal gravitation`. Several authors can write at once: each document and its two module files are its own, and the shared files (`book.md`, `tools/book_figures/_draw.py`, `docs/book/applets/kit.js`, `docs/book/book.css`, `tools/build_book.py`) change by addition.
 
+`docs/book/src/appendix-a-the-engines-arithmetic.md` is the sample: it uses every device below.
+
 ## Writing a document
 
 A document is written in Markdown: headings, paragraphs, lists, pipe tables, `**bold**`, `*italic*`, `` `code` ``, links, footnotes (`[^1]` and `[^1]: text`). `tools/book_markdown.py` renders it, standard library only. The book adds the following.

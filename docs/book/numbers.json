@@ -1,1 +1,24 @@
-{}
+{
+ "A": {
+  "eq:product-radius": "A.4",
+  "eq:product-spread": "A.3",
+  "eq:quotient-radius": "A.6",
+  "eq:root-radius": "A.7",
+  "eq:round-up": "A.8",
+  "eq:rounding": "A.1",
+  "eq:sum-radius": "A.5",
+  "eq:two-sum": "A.2",
+  "ex:product": "A.1",
+  "fig:calculator": "A.2",
+  "fig:tenths": "A.1",
+  "prob:clock": "A.4",
+  "prob:equality": "A.1",
+  "prob:quotient-rule": "A.2",
+  "prob:tenths-estimate": "A.3",
+  "sec:binary64": "A.1",
+  "sec:radius-rules": "A.3",
+  "sec:rounding-up": "A.4",
+  "sec:tightness": "A.5",
+  "sec:two-sum": "A.2"
+ }
+}
