@@ -7,7 +7,10 @@ The scan finds:
 - "X, not Y", "not X, but Y", "no X but Y", "rather than" and "instead of";
 - "not just", "not only" and "not merely";
 - a foil, "X, never Y" or "and never";
-- honestly, genuinely, genuine, actually, truly, really, simply and merely.
+- honestly, genuinely, genuine, actually, truly, really, simply and merely;
+- bold in Markdown (**...** or __...__) outside a table row, a heading, a code span and a code
+  block, and <strong> or <b> in a guide page's template;
+- a callout word at the start of a line: "Note:", "Important:", "Key point", "Warning:", "Tip:".
 
 A never that is itself the fact (a rule, a refusal, a conserved quantity) stays, listed in
 ALLOW with its reason, and so does a quotation. Line breaks are folded, so a phrase split
@@ -32,7 +35,15 @@ SKIP = (
     "Physics Engine From Scratch — Tiered Build Specification.md",  # the spec, quoted as written
     "docs/guide/",  # built from the code and the registries, which are scanned at their source
     "tools/style.py",  # the rule itself, which names every phrase it bans
+    "docs/reference/",  # the owner's reference style guides, quoted verbatim from UniverseBuilder
 )
+BOLD = re.compile(r"\*\*(?=\S)(.+?)(?<=\S)\*\*|(?<![\w\\])__(?=\S)(.+?)(?<=\S)__(?!\w)", re.S)
+HTML_BOLD = re.compile(r"<(?:strong|b)>", re.IGNORECASE)
+CALLOUT = re.compile(
+    r"^[\s#>*+-]*(?:\d+[.)]\s*)?(?:Note|Important|Warning|Tip|Caution)\s*:|^[\s#>*+-]*Key points?\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+FENCE = re.compile(r"^\s*(```|~~~)")
 
 # A phrase the rule finds that stays: (the snippet as it stands, folded to one line; why).
 ALLOW = [
@@ -120,7 +131,53 @@ def hits():
                 continue
             context = folded[max(0, start - 50) : end + 30].replace("\n", " ")
             found.append((name, text.count("\n", 0, origin[start]) + 1, match.group(0), context))
+        found += _emphasis(name, text)
     return found
+
+
+def _emphasis(name, text):
+    """Bold outside tables and headings, and callouts, as (file, line, phrase, context)."""
+    found = []
+    if name.endswith(".md"):
+        prose = _prose(text)
+        for match in BOLD.finditer(prose):
+            line = text.count("\n", 0, match.start()) + 1
+            found.append((name, line, "bold", match.group(0)[:80].replace("\n", " ")))
+    elif name.endswith(".html"):
+        for match in HTML_BOLD.finditer(text):
+            found.append((name, text.count("\n", 0, match.start()) + 1, "bold", match.group(0)))
+    checked = _prose(text) if name.endswith(".md") else text
+    for match in CALLOUT.finditer(checked):
+        line = text.count("\n", 0, match.start()) + 1
+        found.append((name, line, "callout", text.splitlines()[line - 1].strip()[:80]))
+    return found
+
+
+def _prose(text):
+    """`text` with its code blocks, code spans, escapes, table rows and headings blanked.
+
+    Each blanked character becomes a space, so a match keeps its place in `text`.
+    """
+    out, fence = [], None
+    for line in text.split("\n"):
+        opened = FENCE.match(line)
+        if fence or opened:
+            if fence and line.strip().startswith(fence):
+                fence = None
+            elif not fence:
+                fence = opened.group(1)
+            out.append(" " * len(line))
+        elif line.lstrip().startswith(("|", "#")):
+            out.append(" " * len(line))
+        else:
+            out.append(line)
+    prose = re.sub(r"(`+).+?\1", _blanked, "\n".join(out), flags=re.S)
+    return re.sub(r"\\[*_]", "  ", prose)
+
+
+def _blanked(match):
+    """A match's text with every character but a line break made a space."""
+    return re.sub(r"[^\n]", " ", match.group(0))
 
 
 def main(argv):

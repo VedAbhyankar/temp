@@ -1,8 +1,9 @@
 """The project's word style, docs/STYLE.md, held by tools/style.py.
 
 The scan reads every tracked text file (code, docstrings, comments, notes, explainers, README) and lists each
-phrase that docs/STYLE.md bans: the negative definitions, the intensifiers and the foil "never". The one test here
-holds the list at empty. A banned phrase, added anywhere, fails the build, unless the ALLOW table in
+phrase that docs/STYLE.md bans: the negative definitions, the intensifiers and the foil "never"; bold in prose,
+the bolded run-in labels among it; and a callout ("Note:", "Important:") opening a line. The one test here holds
+the list at empty. A banned phrase, added anywhere, fails the build, unless the ALLOW table in
 tools/style.py names it with its reason.
 """
 
