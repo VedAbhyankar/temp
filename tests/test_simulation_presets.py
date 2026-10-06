@@ -44,6 +44,7 @@ TIER0 = [preset for preset in presets.ALL if preset.tier == 0]
 EXPECTED_EVENTS = {
     "BALL_DROP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
     "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
+    "EULER_ERROR_GROWS": [("Car reaches x = 25 m", decimal("5", SECOND))],
     "TIMES_SQUARED": [
         ("Ball from 4.9 m reaches x = 0 m", decimal("1", SECOND)),
         ("Ball from 19.6 m reaches x = 0 m", decimal("2", SECOND)),
@@ -74,6 +75,7 @@ EXPECTED_EVENTS = {
 # A body's position at an event, where the scenario states one.
 EXPECTED_POSITIONS = {
     ("THROWN_UP", "Ball reaches v = 0 m/s"): decimal("11.025", METRE),
+    ("EULER_ERROR_GROWS", "Car reaches x = 25 m"): decimal("25", METRE),
     ("LEDGE_THROW", "Ball reaches v = 0 m/s"): decimal("11.025", METRE),
     ("BRAKING_CAR", "Car reaches v = 0 m/s"): decimal("75", METRE),
     ("CHASE", "Police car meets Speeder"): decimal("600", METRE),
@@ -219,3 +221,20 @@ def test_a_preset_is_found_by_its_key():
     assert presets.find_preset("BALL_DROP").name == "Ball dropped from 20 m"
     with pytest.raises(KeyError):
         presets.find_preset("NO_SUCH_PRESET")
+
+
+def test_eulers_error_grows_as_half_a_t_dt_a_hundredth_as_large_at_a_hundredth_of_the_step():
+    preset = presets.find_preset("EULER_ERROR_GROWS")
+    scene = run(preset)
+    [car] = scene.objects()
+    for row in readings.error_history(scene, car.id):
+        [error] = row["x_error"]
+        assert abs(error["value"] + 0.5 * 2.0 * row["time"] * 0.1) < 1e-9  # -1/2 a t dt
+        assert abs(error["value"]) <= error["radius"]  # declared, and so held
+    ends = {}
+    for compared in readings.compare_step_sizes(presets.load(preset), preset.compare):
+        copy = compared["scene"]
+        [error] = readings.error_history(copy, copy.objects()[0].id)[-1]["x_error"]
+        ends[compared["step_size"]["value"]] = error["value"]
+        assert compared["events"][0]["validated"]
+    assert [round(ends[dt], 9) for dt in (0.1, 0.05, 0.01, 0.001)] == [-1.0, -0.5, -0.1, -0.01]

@@ -190,6 +190,13 @@ class ComparePanel(QWidget):
         "calculator",
         "verdict",
     ]
+    ERROR_HEADINGS = [
+        "step",
+        "body",
+        "position error at the end",
+        "declared",
+        "× the smallest step's",
+    ]
     DRIFT_HEADINGS = [
         "step",
         "body",
@@ -208,6 +215,13 @@ class ComparePanel(QWidget):
         self.overlay = QCheckBox("Draw the runs on the position graph")
         self.overlay.setChecked(True)
         self.table = _table(self.HEADINGS)
+        self.error_title = QLabel(
+            "Each body's simulated position less the calculator's at the end of each run, "
+            "on the axis where it is largest, beside the error the steps declared: forward "
+            "Euler's error, in proportion to the step."
+        )
+        self.error_title.setWordWrap(True)
+        self.errors = _table(self.ERROR_HEADINGS)
         self.drift_title = QLabel(
             "Mechanical energy at the end of each run less at its start, nominal: with the "
             "weight the only force on a body, the change is the integrator's drift."
@@ -222,11 +236,44 @@ class ComparePanel(QWidget):
         layout.addLayout(top)
         layout.addWidget(self.overlay)
         layout.addWidget(self.table, 1)
+        layout.addWidget(self.error_title)
+        layout.addWidget(self.errors, 1)
         layout.addWidget(self.drift_title)
         layout.addWidget(self.drift, 1)
         self.run_button.clicked.connect(lambda: self.sandbox.compare(self.sizes.text()))
         self.overlay.toggled.connect(lambda _: self.sandbox.refresh())
         self.show_drifts([])
+        self.show_errors([])
+
+    def show_errors(self, errors):
+        """Each run's position error at its end, for each body: [{"step", "body",
+        "error", "declared"}], step a figure, the others numbers in metres; none
+        hides the table."""
+        self.error_title.setVisible(bool(errors))
+        self.errors.setVisible(bool(errors))
+        smallest = {}
+        for error in errors:
+            known = smallest.get(error["body"])
+            if known is None or error["step"]["value"] < known["step"]["value"]:
+                smallest[error["body"]] = error
+        self.errors.setRowCount(len(errors))
+        for index, error in enumerate(errors):
+            reference = smallest[error["body"]]["error"]
+            ratio = "-" if reference == 0.0 else f"{number(error['error'] / reference, 4)}×"
+            texts = [
+                figure_text(error["step"]),
+                error["body"],
+                f"{number(error['error'], 6)} m",
+                f"± {number(error['declared'], 6)} m",
+                ratio,
+            ]
+            _set_row(self.errors, index, texts)
+
+    def error_rows(self):
+        return [
+            [self.errors.item(r, c).text() for c in range(self.errors.columnCount())]
+            for r in range(self.errors.rowCount())
+        ]
 
     def show_drifts(self, drifts):
         """Each run's mechanical energy at its start and end, for each body with a

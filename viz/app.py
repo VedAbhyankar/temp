@@ -64,6 +64,7 @@ from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
+from viz.error_view import ErrorGraph
 from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
@@ -163,11 +164,14 @@ class SandboxWindow(QMainWindow):
         box.addWidget(self.graph_header)
         box.addWidget(self.graphs, 1)
         self.energy_graph = EnergyGraph()
-        self.graph_tabs = QTabWidget()  # its tabs show once a body has a mass (Tier 3)
+        self.error_graph = ErrorGraph()
+        self.graph_tabs = QTabWidget()  # Energy shows once a body has a mass (Tier 3)
         self.graph_tabs.setDocumentMode(True)
         self.graph_tabs.addTab(graph_box, "Motion: x, v, a")
+        self.graph_tabs.addTab(self.error_graph, "Error: simulated less calculated")
         self.graph_tabs.addTab(self.energy_graph, "Energy")
-        self.graph_tabs.tabBar().hide()
+        self.graph_tabs.setTabVisible(2, False)
+        self._error_due = 0.0  # while playing, the error graph is read again from then
         self._energy_due = 0.0  # while playing, the energy graph is read again from then
         splitter = QSplitter(Qt.Orientation.Vertical)
         splitter.addWidget(self.views)
@@ -412,6 +416,7 @@ class SandboxWindow(QMainWindow):
         self.comparisons = []
         self.compare_panel.table.setRowCount(0)
         self.compare_panel.show_drifts([])
+        self.compare_panel.show_errors([])
         self.preview_extents = {}
         self._component_axes = None
         for view in (self.plane, self.solid):
@@ -839,8 +844,31 @@ class SandboxWindow(QMainWindow):
             self.comparisons = readings.compare_step_sizes(self.scene, sizes)
             self.compare_panel.show_runs(self.comparisons)
             self.compare_panel.show_drifts(self.energy_drifts(self.comparisons))
+            self.compare_panel.show_errors(self.position_errors(self.comparisons))
 
         return self._attempt("Comparing step sizes", run)
+
+    @staticmethod
+    def position_errors(runs):
+        """Each compared run's position error at its end, for each body: its
+        simulated position less the calculator's, as the simulation reads them
+        (readings.error_history), on the axis where it is largest, and the error
+        the steps declared there: [{"step", "body", "error", "declared"}]."""
+        errors = []
+        for run in runs:
+            copy = run["scene"]
+            for body in copy.objects():
+                last = readings.error_history(copy, body.id)[-1]["x_error"]
+                worst = max(last, key=lambda part: abs(part["value"]))
+                errors.append(
+                    {
+                        "step": run["step_size"],
+                        "body": body.name,
+                        "error": worst["value"],
+                        "declared": worst["radius"],
+                    }
+                )
+        return errors
 
     @staticmethod
     def energy_drifts(runs):
@@ -1140,11 +1168,11 @@ class SandboxWindow(QMainWindow):
         Energy is only read here: it moves and stops nothing (S3.2)."""
         masses = any("mass" in each for each in snapshot["objects"])
         self.readings_tabs.setTabVisible(2, masses)
-        self.graph_tabs.tabBar().setVisible(masses)
+        self.graph_tabs.setTabVisible(2, masses)
         if not masses:
             if self.readings_tabs.currentWidget() is self.energy_panel:
                 self.readings_tabs.setCurrentWidget(self.readings_panel)
-            if self.graph_tabs.currentIndex() != 0:
+            if self.graph_tabs.currentWidget() is self.energy_graph:
                 self.graph_tabs.blockSignals(True)
                 self.graph_tabs.setCurrentIndex(0)
                 self.graph_tabs.blockSignals(False)
@@ -1172,6 +1200,29 @@ class SandboxWindow(QMainWindow):
         history = readings.energy_history(self.scene, body["id"])
         self._energy_due = time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started))
         self.energy_graph.show_state(history, body_label(body), now, horizon)
+
+    def _show_error(self, body, now):
+        """The error graph, when its tab is shown: the selected body's simulated
+        position and velocity less the calculator's at every step, on the
+        component the graphs plot, read from its record (while playing, no more
+        often than reading it allows). Only read here: nothing is corrected."""
+        if self.graph_tabs.currentWidget() is not self.error_graph:
+            return
+        horizon = max(self.horizon, now)
+        if body is None:
+            self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
+            return
+        if self.playing and time.monotonic() < self._error_due:
+            return
+        axis = self.graph_axis
+        if self.scene.axes == 1:
+            labels = ("x", "v")
+        else:
+            labels = (AXIS_NAMES[axis], f"v_{AXIS_NAMES[axis]}")
+        started = time.monotonic()
+        history = readings.error_history(self.scene, body["id"])
+        self._error_due = time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started))
+        self.error_graph.show_state(history, body_label(body), axis, labels, now, horizon)
 
     def refresh(self):
         """Read the scene back and redraw everything."""
@@ -1227,6 +1278,7 @@ class SandboxWindow(QMainWindow):
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
         self._show_energy(snapshot, body, now)
+        self._show_error(body, now)
         self.events_panel.refresh(snapshot["events"])
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)

@@ -197,3 +197,25 @@ def test_every_row_of_a_run_with_a_jump_agrees_with_the_calculator_the_jump_on_t
             )
             calculator_radius = row[calculated.replace("_m", "_radius_m", 1)]
             assert gap <= float(radius) + float(calculator_radius)
+
+
+def test_the_error_history_shows_eulers_error_growing_as_half_a_t_dt_inside_its_declared_range():
+    # A car from rest at 2 m/s^2, stepped every 0.1 s: forward Euler's position lags
+    # the exact one by 1/2 a t dt, 0.5 m at 5 s and 1 m at 10 s, growing in proportion
+    # to the time; the range the step declares is that error, so it always holds the
+    # exact position; the velocity is exact, its error rounding alone.
+    scene = Scene(step_size=decimal("0.1", SECOND))
+    car = scene.add_object("Car", x=0.0 * METRE, v=0.0 * MS, a=decimal("2", MS2))
+    for _ in range(100):
+        scene.step()
+    rows = readings.error_history(scene, car.id)
+
+    assert len(rows) == 101 and rows[0]["x_error"][0]["value"] == 0.0
+    for row in rows:
+        [x_error], [v_error] = row["x_error"], row["v_error"]
+        expected = -0.5 * 2.0 * row["time"] * 0.1  # behind the exact motion
+        assert abs(x_error["value"] - expected) < 1e-9
+        assert abs(x_error["value"]) <= x_error["radius"]  # the declared range holds it
+        assert abs(v_error["value"]) < 1e-12
+    assert abs(rows[50]["x_error"][0]["value"] + 0.5) < 1e-9
+    assert abs(rows[100]["x_error"][0]["value"] + 1.0) < 1e-9

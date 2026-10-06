@@ -172,7 +172,7 @@ def test_a_body_without_a_mass_shows_no_energy_and_a_scene_without_one_no_energy
     window.select(marker.id)
     window.refresh()
     assert not window.readings_tabs.isTabVisible(2)
-    assert not window.graph_tabs.tabBar().isVisible()
+    assert not window.graph_tabs.isTabVisible(2)
 
     scene, ball = dropped()
     marker = scene.add_object(
@@ -195,4 +195,4 @@ def test_tier_0_and_tier_1_scenes_show_no_energy(window):
         window.run_to_stop()
         window.refresh()
         assert not window.readings_tabs.isTabVisible(2)
-        assert window.graph_tabs.currentIndex() == 0 and not window.graph_tabs.tabBar().isVisible()
+        assert window.graph_tabs.currentIndex() == 0 and not window.graph_tabs.isTabVisible(2)

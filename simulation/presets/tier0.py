@@ -46,6 +46,18 @@ def halving_the_step(scene):
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 
 
+def euler_error_grows(scene):
+    scene.set_step_size(decimal("0.1", SECOND))
+    car = scene.add_object(
+        "Car",
+        x=0.0 * METRE,
+        v=0.0 * METRE_PER_SECOND,
+        a=decimal("2", METRE_PER_SECOND_SQUARED),
+    )
+    scene.watch_position(car.id, decimal("25", METRE))
+    scene.stop_at_time(decimal("10", SECOND))
+
+
 def times_squared(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     for height in ("4.9", "19.6", "44.1"):
@@ -223,6 +235,21 @@ TIER0_PRESETS = [
         focus="Ball",
         view="vertical",
         compare=(decimal("0.1", SECOND), decimal("0.05", SECOND)),
+    ),
+    Preset(
+        "EULER_ERROR_GROWS",
+        "Euler's error, step by step",
+        "A car from rest at 2 m/s^2, stepped every 0.1 s: its position falls behind by "
+        "1/2 a t dt, 0.5 m at 5 s and 1 m at 10 s, exactly the error each step declares.",
+        euler_error_grows,
+        focus="Car",
+        view="horizontal",
+        compare=(
+            decimal("0.1", SECOND),
+            decimal("0.05", SECOND),
+            decimal("0.01", SECOND),
+            decimal("0.001", SECOND),
+        ),
     ),
     Preset(
         "TIMES_SQUARED",

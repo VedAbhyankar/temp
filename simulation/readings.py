@@ -353,6 +353,35 @@ def calculator_samples(scene, object_id, count=200):
     return samples
 
 
+def error_history(scene, object_id):
+    """How far the simulation is from the calculator at every recorded step,
+    axis by axis: {"time", "x_error", "v_error"}, each error a list of figures
+    (one per axis), the simulated value less the calculator's on the phase in
+    force then. Its value is the error forward Euler has made so far; its
+    radius, the range the step declared for it, plus the calculator's rounding.
+    Read after the steps, never used: the error is shown, not corrected (S0.8)."""
+    trace = scene.trace(object_id)
+    rows = []
+    for i, time in enumerate(trace.time):
+        moment, phase = scene.recorded(object_id, i)
+        x_calc, v_calc = scene.calculator_state(object_id, moment, phase)
+        errors = {}
+        for role, dimension, calculated in (
+            ("x", METRE, x_calc),
+            ("v", METRE_PER_SECOND, v_calc),
+        ):
+            parts = calculated.components if isinstance(calculated, Vector) else (calculated,)
+            errors[f"{role}_error"] = [
+                figure(
+                    Quantity(trace.column(role, axis)[i], dimension, trace.radii(role, axis)[i])
+                    - part
+                )
+                for axis, part in enumerate(parts)
+            ]
+        rows.append({"time": time} | errors)
+    return rows
+
+
 # --- energy and work (Tier 3) ---------------------------------------------------------
 
 

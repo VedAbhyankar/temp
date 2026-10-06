@@ -87,6 +87,7 @@ Three layers run in one direction: `engine/` (mathematics and physics) → `simu
 12. [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
 13. [Rocket: burn, then coast](preset:ROCKET)
 14. [Accelerate, cruise, brake](preset:TRIP)
+15. [Euler's error, step by step](preset:EULER_ERROR_GROWS): forward Euler's error drawn step by step, in the sandbox's Error tab (`readings.error_history`), and compared at four step sizes
 
 Between them they use every kind of watch, several bodies, scheduled changes and a stop at a time (`tests/test_simulation_presets.py`).
 
