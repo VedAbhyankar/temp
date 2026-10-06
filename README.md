@@ -28,6 +28,8 @@ Each tier's notes hold its derivations, its literature, every assumption, the me
 
 **Tier 7, collision detection and impulse-based resolution**, is in progress: its engine (broad phase, the separating axis test, the contact manifold, impulses at contact points) is built and tested; its simulation, presets and notes are next. `HANDOVER.md` lists the open work.
 
+**The book** (`docs/book/index.html`) is the lessons as a book, one chapter per tier, built from each tier's notes by `python tools/build_book.py`: derivations with numbered equations, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. `docs/book/README.md` says how to write a chapter.
+
 **The guides** (`docs/guide/index.html`) walk through each tier's hardest parts, built from the engine itself: dimensions and error ranges, proven sines and the metric, the calculator's check, the energy account, two points colliding, dual numbers and the curl, the Earth's pull, turning in a plane.
 
 ## Layout
@@ -60,6 +62,7 @@ viz/              the sandbox and the lessons (PySide6); reads the simulation an
 tests/            a module per concern, scenario-named
 docs/tier_notes/  a note per tier
 docs/guide/       the correctness guide, built from template.html by tools/build_guide.py
+docs/book/        the book: a chapter per tier's notes, built by tools/build_book.py
 ```
 
 ## Running it
