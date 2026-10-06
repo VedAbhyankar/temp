@@ -136,6 +136,7 @@ EXPECTED_EVENTS = {
     ],
     "HOVER": [("Drone reaches v_y = 2.5 m/s", s("3"), at("0", "11.25"))],
     "THIRD_LAW_SWITCHED_OFF": [],
+    "WEIGHED_WITHOUT_WEIGHT": [],
     "HAMMER_AND_FEATHER": [
         ("Hammer reaches y = 0 m", s("~1.40363"), at("0", "0")),
         ("Feather reaches y = 0 m", s("~1.40363"), at("~0.3", "0")),
@@ -684,6 +685,34 @@ def test_a_one_sided_push_drives_its_pair_while_the_honest_pair_keeps_its_centre
     assert abs(momentum["broken_at"]["value"] - 0.01) < 1e-12
 
 
+def test_the_mass_ratio_is_the_inverse_ratio_of_the_velocities_whatever_the_spring():
+    scene = ran("WEIGHED_WITHOUT_WEIGHT")
+    named = bodies(scene)
+
+    def ratio(first, second):
+        return -scene.reading(named[first].id).v[0] / scene.reading(named[second].id).v[0]
+
+    for spring in ("A", "B"):
+        found = ratio(f"Standard kilogram, spring {spring}", f"Unknown body, spring {spring}")
+        assert agrees(found, decimal("3.7", DIMENSIONLESS)) and found.radius < 1e-13, spring
+    assert agrees(
+        ratio("Unknown body, spring C", "Second unknown, spring C"), decimal("2", DIMENSIONLESS)
+    )
+    assert agrees(
+        ratio("Standard kilogram, spring D", "Second unknown, spring D"),
+        decimal("7.4", DIMENSIONLESS),
+    )
+    for name, speed in (
+        ("Standard kilogram, spring A", "5"),
+        ("Standard kilogram, spring B", "10"),
+    ):
+        assert agrees(scene.reading(named[name].id).v[0], decimal(speed, MS)), name
+    standard = scene.reading(named["Standard kilogram, spring A"].id)
+    assert abs(standard.x[0].value - 9.225) < 1e-9 and abs(standard.x[0].radius - 0.025) < 1e-9
+    assert agrees(standard.calculator_x[0], decimal("9.25", METRE))
+    assert "spring" in force_pairs(loaded("WEIGHED_WITHOUT_WEIGHT"))
+
+
 def test_newtons_eotvos_ratio_for_the_hammer_and_the_feather_agrees_with_microscope():
     preset = presets.find_preset("HAMMER_AND_FEATHER")
     scene = loaded(preset.key)
@@ -732,6 +761,25 @@ def try_third_law_switched_off(scene):
 def scene_energy(scene):
     found = readings.system(scene)["mechanical"]
     return quantity.Quantity(found["value"], NEWTON * METRE, found["radius"])
+
+
+def try_weighed_without_weight(scene):
+    named = bodies(scene)
+    standard, unknown = named["Standard kilogram, spring A"], named["Unknown body, spring A"]
+    scene.set_force_pair(
+        standard.id, unknown.id, "spring", Vector2(decimal("25", NEWTON), 0.0 * NEWTON)
+    )
+    scene.run()
+    assert agrees(scene.reading(standard.id).v[0], decimal("12.5", MS))
+    assert abs(scene.reading(unknown.id).v[0].value + 3.378378378) < 1e-9
+    scene = loaded("WEIGHED_WITHOUT_WEIGHT")
+    named = bodies(scene)
+    standard, unknown = named["Standard kilogram, spring A"], named["Unknown body, spring A"]
+    scene.set_mass(unknown.id, decimal("3.71", KILOGRAM))
+    scene.run()
+    assert abs(scene.reading(unknown.id).v[0].value + 1.347708895) < 1e-9
+    found = -scene.reading(standard.id).v[0] / scene.reading(unknown.id).v[0]
+    assert agrees(found, decimal("3.71", DIMENSIONLESS))
 
 
 def try_hammer_and_feather(scene):

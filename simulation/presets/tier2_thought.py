@@ -1,9 +1,12 @@
-"""Tier 2's thought experiments: Newton's laws switched off, and Einstein's elevator.
+"""Tier 2's thought experiments: Newton's laws switched off, mass by pushing, Einstein's elevator.
 
 Two pairs of pucks are pushed apart, one pair by an honest push, equal and
 opposite, and one by a push on one puck alone: the honest pair's centre of mass
 stays where it was, and the one-sided pair drives itself away, its momentum
-growing with nothing to push against. On the Moon a hammer, a falcon's feather
+growing with nothing to push against. In deep space a standard kilogram and an
+unknown body are pushed apart by springs of different strengths: the inverse
+ratio of their velocities is the same, 3.7, for every spring, Mach's definition
+of mass. On the Moon a hammer, a falcon's feather
 and an elephant are let go together and land together, as David Scott's hammer
 and feather did in 1971. An elevator cab whose cable has snapped falls in the
 Earth's real pull with its passenger and an apple: the apple floats beside the
@@ -59,6 +62,35 @@ def third_law_switched_off(scene):
     scene.set_force(pushed.id, "spring", push)
     scene.schedule_force(pushed.id, decimal("1", SECOND), "spring", None)
     scene.stop_at_time(decimal("3", SECOND))
+
+
+def weighed_without_weight(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    pairs = (
+        ("Standard kilogram, spring A", "1", "Unknown body, spring A", "3.7", "3", "10", "0.5"),
+        ("Standard kilogram, spring B", "1", "Unknown body, spring B", "3.7", "1", "40", "0.25"),
+        ("Unknown body, spring C", "3.7", "Second unknown, spring C", "7.4", "-1", "7.4", "1"),
+        ("Standard kilogram, spring D", "1", "Second unknown, spring D", "7.4", "-3", "7.4", "1"),
+    )
+    for first, first_mass, second, second_mass, height, push, lasting in pairs:
+        right = scene.add_body(
+            first,
+            x=Vector2(decimal("0.5", METRE), decimal(height, METRE)),
+            v=at_rest,
+            mass=decimal(first_mass, KILOGRAM),
+        )
+        left = scene.add_body(
+            second,
+            x=Vector2(decimal("-0.5", METRE), decimal(height, METRE)),
+            v=at_rest,
+            mass=decimal(second_mass, KILOGRAM),
+        )
+        spring = Vector2(decimal(push, NEWTON), 0.0 * NEWTON)
+        scene.set_force_pair(right.id, left.id, "spring", spring)
+        scene.schedule_force_pair(right.id, left.id, decimal(lasting, SECOND), "spring", None)
+    scene.stop_at_time(decimal("2", SECOND))
 
 
 def hammer_and_feather(scene):
@@ -131,6 +163,18 @@ TIER2_THOUGHT_PRESETS = [
         "one puck alone gains 6 kg m/s and drives itself away at 2 m/s.",
         third_law_switched_off,
         focus="Light puck, one-sided pair",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "WEIGHED_WITHOUT_WEIGHT",
+        "Weighing without weight",
+        "In deep space, with nothing to weigh against, a standard kilogram and an unknown "
+        "body pushed apart by a spring move off at 5 and 1.35 m/s, and by a stiffer spring at "
+        "10 and 2.70 m/s: the ratio, 3.7, is the body's mass in kilograms, whatever the spring.",
+        weighed_without_weight,
+        focus="Unknown body, spring A",
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=2,
