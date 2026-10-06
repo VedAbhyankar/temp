@@ -170,3 +170,23 @@ uncertainty.
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
+
+## Tier 11a (`docs/plans/tier11a.md`, the register D11a.1 to D11a.15)
+
+Traced on 2026-10-06 by web search; every fetch of a primary page (Gallica, Wikisource, archive.org) was blocked. "In
+the datasets" marks a figure entered from search summaries, its page to be checked.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Histoire de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577; the page of the trials and the words on the leak | in the datasets (`INVERSE_SQUARE`), as printed and scatter-estimated |
+| D11a.2, D11a.3 | Cavendish's 1/50 and Maxwell and MacAlister's 1/21600 | J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879), the pages | in the datasets, read from Falconer, arXiv:1608.01520 |
+| D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
+| D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
+| D11a.6 | The photon mass below 10⁻¹⁸ eV | D. D. Ryutov, *Plasma Phys. Control. Fusion* 49, B429 (2007); the PDG listing | out: in the lesson as a claim |
+| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | out: in the lesson as a claim |
+| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | out: no figures traced |
+| D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
+| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
+| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
+| D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
+| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
