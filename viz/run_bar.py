@@ -3,6 +3,7 @@ playing speed; the step; and the stop.
 
 Every control's width is set by a count of characters, so the bar keeps its size as the clock
 and the stop's text change, and the window around it never lays itself out again during a run.
+The bar fits a scene column of about 800 pixels: the stop's drop-down takes the room left over.
 """
 
 from PySide6.QtCore import QSize, Qt
@@ -25,6 +26,8 @@ def _button(name, text, tooltip):
     button.setToolTip(tooltip)
     button.setIconSize(QSize(16, 16))
     button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # Space stays the window's Play
+    if not text:
+        button.setObjectName("Icon")  # an icon alone: a narrower button
     return button
 
 
@@ -51,26 +54,27 @@ class RunBar(QFrame):
         self.play_button = _button("play", "Play", "Play or pause (Space)")
         self.play_button.setObjectName("Primary")
         self.play_button.setCheckable(True)
-        self.play_button.setFixedWidth(96)
+        self.play_button.setFixedWidth(88)
         self.step_button = _button("step", "", "Take one step (→)")
         self.run_button = _button("run", "", "Run to the scene's stop (Ctrl+R)")
         self.clock = sized(QLabel("t = 0 s"), points=2, bold=True)
-        self.clock.setFixedWidth(150)
+        self.clock.setFixedWidth(self.clock.fontMetrics().horizontalAdvance("t = 00.000000 s") + 8)
         self.clock.setToolTip("The scene's clock")
         self.speed = QComboBox()
         for text, value in SPEEDS:
             self.speed.addItem(text, value)
         self.speed.setCurrentIndex(NORMAL_SPEED)
-        _by_characters(self.speed, 6)
+        _by_characters(self.speed, 4)
         self.speed.setToolTip("Simulated seconds per second of play ([ slower, ] faster)")
         self.step_size = QLineEdit()
-        self.step_size.setFixedWidth(76)
+        self.step_size.setFixedWidth(64)
         self.step_size.setToolTip("The step dt, in seconds: the clock's advance in one step")
         self.stop = QComboBox()
-        _by_characters(self.stop, 24)
+        _by_characters(self.stop, 12)
+        self.stop.setMaximumWidth(340)
         self.stop.setToolTip("When the scene stops: at a time, or when a watch is answered")
         self.stop_time = QLineEdit()
-        self.stop_time.setFixedWidth(100)
+        self.stop_time.setFixedWidth(64)
         self.stop_time.setPlaceholderText("time")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 5, 10, 5)
@@ -85,9 +89,10 @@ class RunBar(QFrame):
         layout.addWidget(_label("s"))
         layout.addSpacing(8)
         layout.addWidget(_label("stop"))
-        layout.addWidget(self.stop)
+        layout.addWidget(self.stop, 1)
+        self.stop_unit = _label("s")
         layout.addWidget(self.stop_time)
-        layout.addWidget(_label("s"))
+        layout.addWidget(self.stop_unit)
         layout.addStretch(1)
         self.reset_button.clicked.connect(self.sandbox.reset)
         self.step_button.clicked.connect(self.sandbox.step_once)
@@ -138,12 +143,17 @@ class RunBar(QFrame):
             self.stop.setCurrentIndex(2 + stops[0] if stops else 0)
         self.stop.setToolTip(f"The scene stops {stop}" if stop != "none" else "No stop chosen")
         self.stop.blockSignals(False)
-        self.stop_time.setEnabled(self.stop.currentIndex() == 1)
+        at_a_time = self.stop.currentIndex() == 1
+        self.stop_time.setEnabled(at_a_time)
+        self.stop_time.setVisible(at_a_time)
+        self.stop_unit.setVisible(at_a_time)
 
     def _stop_chosen(self, index):
         if index == 0:
             self.sandbox.clear_stop()
         elif index == 1:
+            for widget in (self.stop_time, self.stop_unit):
+                widget.setVisible(True)
             self.stop_time.setEnabled(True)
             self.stop_time.setFocus()
         else:

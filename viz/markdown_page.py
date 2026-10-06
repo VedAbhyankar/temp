@@ -133,8 +133,10 @@ def to_html(markdown):
             headings.append((level, title, anchor))
             out.append(f'<a name="{anchor}"></a><h{level}>{inline(title)}</h{level}>')
             i += 1
-        elif stripped.startswith("|") and i + 1 < len(lines) and set(lines[i + 1].strip()) <= set(
-            "|-: "
+        elif (
+            stripped.startswith("|")
+            and i + 1 < len(lines)
+            and set(lines[i + 1].strip()) <= set("|-: ")
         ):
             j = i
             while j < len(lines) and lines[j].strip().startswith("|"):
@@ -159,8 +161,10 @@ def to_html(markdown):
             out.append(_list(items, ordered))
         else:
             j = i
-            while j < len(lines) and lines[j].strip() and not lines[j].strip().startswith(
-                ("#", "```", "|")
+            while (
+                j < len(lines)
+                and lines[j].strip()
+                and not lines[j].strip().startswith(("#", "```", "|"))
             ):
                 j += 1
             out.append(_paragraph(lines[i:j]))

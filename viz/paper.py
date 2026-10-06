@@ -74,6 +74,7 @@ QPushButton {{ border: 1px solid #cfd4db; border-radius: 6px; padding: 4px 12px;
 QPushButton:hover {{ background: #f3f5f8; }}
 QPushButton:pressed {{ background: #e8ebf0; }}
 QPushButton:disabled {{ color: #9aa0a8; border-color: {LINE}; }}
+QPushButton#Icon {{ padding: 4px 7px; }}
 QPushButton#Primary {{ background: {ACCENT}; border-color: {ACCENT}; color: {PAPER};
     font-weight: 600; }}
 QPushButton#Primary:hover {{ background: #1a5fd0; }}

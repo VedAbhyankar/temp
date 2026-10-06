@@ -6,6 +6,7 @@ the switch between a line, a plane and space, the Show menu of what the views dr
 """
 
 from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -16,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from viz.icons import icon
-from viz.widgets import caption, sized
+from viz.widgets import sized
 
 
 def tool_button(text="", name=None, tooltip="", checkable=False):
@@ -29,7 +30,9 @@ def tool_button(text="", name=None, tooltip="", checkable=False):
         button.setIcon(icon(name))
         button.setIconSize(QSize(16, 16))
         style = Qt.ToolButtonStyle
-        button.setToolButtonStyle(style.ToolButtonTextBesideIcon if text else style.ToolButtonIconOnly)
+        button.setToolButtonStyle(
+            style.ToolButtonTextBesideIcon if text else style.ToolButtonIconOnly
+        )
     return button
 
 
@@ -43,16 +46,37 @@ def menu_button(text, menu, tooltip=""):
     return button
 
 
+class Elided(QLabel):
+    """A line of text that ends in "…" where its room ends; the whole of it in its tooltip."""
+
+    def __init__(self):
+        super().__init__()
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+
+    def setText(self, text):
+        super().setText(text)
+        self.setToolTip(text)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        shown = self.fontMetrics().elidedText(
+            self.text(), Qt.TextElideMode.ElideRight, self.width()
+        )
+        painter.drawText(
+            self.rect(), int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), shown
+        )
+
+
 class TopBar(QFrame):
     """The top bar's widgets; the window gives it the actions and menus they show."""
 
     def __init__(self):
         super().__init__()
         self.setObjectName("Bar")
-        self.title = sized(QLabel(), points=3, bold=True)
-        self.subtitle = caption(wrap=False)
-        for label in (self.title, self.subtitle):  # a long title gives way to the buttons
-            label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.title = sized(Elided(), points=3, bold=True)  # a long title gives way to the buttons
+        self.subtitle = Elided()
+        self.subtitle.setObjectName("Caption")
         self.left = QHBoxLayout()
         self.left.setSpacing(4)
         self.right = QHBoxLayout()

@@ -76,7 +76,9 @@ class LawWarnings:
             if law["verdict"] == "BROKEN":
                 when = figure_text(law["broken_at"]) if law["broken_at"] else ""
                 self.assumptions_panel.flag(
-                    ["A5.16"], when, f"The environment promises {law['law']} kept; the run breaks it"
+                    ["A5.16"],
+                    when,
+                    f"The environment promises {law['law']} kept; the run breaks it",
                 )
         if broken and not self.last_error:
             self._fail(

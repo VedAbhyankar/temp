@@ -139,7 +139,9 @@ class Menus:
         for text, (azimuth, elevation) in SOLID_VIEWS:
             item = solid_menu.addAction(text)
             item.triggered.connect(lambda _=False, e=elevation, z=azimuth: self.solid.turn_to(z, e))
-        self._fill(view_menu, [None, self.drawer_action, self.remove_action, None] + self.tab_actions)
+        self._fill(
+            view_menu, [None, self.drawer_action, self.remove_action, None] + self.tab_actions
+        )
         help_menu = bar.addMenu("Help")
         self._fill(help_menu, [self.help_action])
         help_menu.addAction("The tiers").triggered.connect(self._tiers_dialog)

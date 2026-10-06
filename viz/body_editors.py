@@ -263,7 +263,11 @@ def change_text(change):
     """What a scheduled change sets: an acceleration, or a named force (or its end)."""
     if change.get("kind") == "force":
         force = change["force"]
-        return f"{change['name']} ends" if force is None else f"{change['name']} = {figure_text(force)}"
+        return (
+            f"{change['name']} ends"
+            if force is None
+            else f"{change['name']} = {figure_text(force)}"
+        )
     return figure_text(change["acceleration"])
 
 

@@ -35,7 +35,7 @@ SPACING = 12  # pixels between cards
 
 
 def tier_title(tier):
-    """"Tier 2, Newtonian dynamics"."""
+    """The title of tier `tier`: "Tier 2, Newtonian dynamics"."""
     return f"Tier {tier}, {TIERS.get(tier, 'its scenes')}"
 
 

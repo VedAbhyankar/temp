@@ -112,7 +112,9 @@ class WatchesPanel(QWidget):
         colours = {body["id"]: body["color"] for body in bodies}
         for row in watch_rows:
             text = row["label"] + ("   (the scene stops here)" if row["is_stop"] else "")
-            self.list.addItem(QListWidgetItem(dots(colours.get(i, "#ffffff") for i in row["object_ids"]), text))
+            self.list.addItem(
+                QListWidgetItem(dots(colours.get(i, "#ffffff") for i in row["object_ids"]), text)
+            )
         if 0 <= current < self.list.count():
             self.list.setCurrentRow(current)
         for combo in (self.first, self.second):

@@ -2,7 +2,7 @@
 button that opens the chapter in the system's browser."""
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QToolButton
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QSizePolicy, QToolButton
 
 from viz.widgets import Segmented, caption
 
@@ -18,6 +18,7 @@ class ReadingBar(QFrame):
         super().__init__()
         self.setObjectName("Rail")
         self.what = caption(wrap=False)
+        self.what.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.switch = Segmented()
         self.switch.add(True, "Book", "Read the lesson in the book's chapter")
         self.switch.add(False, "Notes", "Read the lesson in the tier's notes, docs/tier_notes")
