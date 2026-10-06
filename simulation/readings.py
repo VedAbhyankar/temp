@@ -43,6 +43,7 @@ from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
 from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
+from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
@@ -390,6 +391,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 9, TIER9_ENGINE),
             ("engine", 11, TIER11B_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("engine", 12, TIER12_STATISTICAL_ENGINE),
