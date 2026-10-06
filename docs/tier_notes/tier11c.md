@@ -229,6 +229,44 @@ velocities, so the charges' momentum is fixed; the forces' sum flows out of the 
 changes at +(3.6373, 2.5945) mN, and the total is kept. The enclosure of that integral with proven ranges is the
 tier's open work.
 
+## Every force, looked back on
+
+Every interaction before this tier acts at once. Each is the limit of a deeper law whose influence travels, and each
+stays in the engine as that limit, its error set by one ratio: the time a signal takes to cross the scene over the
+time in which the sources change.
+
+**Contact, at the speed of sound.** Tier 7's impulse moves every point of a rigid body at once. A real body carries
+the push as a compression wave, and Tier 9's chain of masses and springs is the engine's model of it: pushed at one
+end with a velocity jump Δv, the far end waits L/c_s for the news, so the two models' places differ by at most
+Δv L/c_s. For Tier 9's chain, 5 m long at c_s = 5 m/s, given 0.1 m/s, that is 0.1 m; for a 25 mm steel ball given
+1 m/s, with c_s about 5900 m/s (D11c.10, unverified in a primary table), it is 4.24 μm. Tier 9's readings already
+give each body with a material its crossing time and this band (A7.21).
+
+**The electromagnetic force, by retarded fields.** For a charge in uniform motion Heaviside's field lies between
+1 − β² and γ times Coulomb's, so Coulomb's field from the present place errs by at most β²/(1 − β²) of itself: a third
+at 0.5 c, a hundredth at 0.1 c (A11.48). With acceleration the error grows past any such bound beyond about λ/2π,
+where radiation rules.
+
+**Gravity, at the speed of light.** Laplace (1805) asked what a pull of finite speed c_g would do to an orbit
+(D11c.8). A pull toward the source's retarded place pulls each star of a binary toward where the other was, a little
+behind it in their turning: the pull gains a part along the motion, and the orbit spreads by about 4π v/c_g of its
+size each turn. Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if
+(`propagation.delayed_binary`, A11.51):
+
+| Pull | Separation after one orbit, from 1 | With half the step |
+|---|---|---|
+| Newton's, toward the present place | 1.000000000000 | 1.000000000000 |
+| toward the retarded place | 1.130198 | 1.130197 |
+| toward the retarded place carried on by the retarded velocity | 1.0000169 | 1.0000168 |
+
+The retarded pull spreads the binary by 13.0% in one orbit, the first order's 12.6% compounding as the orbit
+widens. The pull carried forward by the source's velocity, the analog of Heaviside's field, keeps the orbit circular
+to first order: its drift of 1.7 × 10⁻⁵ is of second order in v/c_g. Nature's orbits are stable over billions of
+years, and the arrival of GW170817's gravitational waves 1.74 ± 0.05 s before its gamma rays, after 1.3 × 10⁸ years
+of travel, puts the speed of gravity within a few parts in 10¹⁵ of c (D11c.9). General relativity, out of the
+engine's scope, carries the cancellation one order further; Tier 5's instantaneous pull is its first approximation,
+its error of relative size (v/c)², 9.87 × 10⁻⁹ for the Earth's orbit, an estimate.
+
 ## What light at 10 m/s would do
 
 ([What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE).) Keep μ₀ as measured and make ε₀ = 1/(μ₀ c²) with
@@ -265,9 +303,9 @@ A11.40, A11.44, A11.45, A11.47, A11.52 and A11.53 (deposition, the field's momen
 - The trigger is posed in this tier's words: Tiers 11a and 11b are not on main, so 11b's ring is not there to switch.
 - The absorbing layer is a graded electric loss; its reflection is measured, and a matched layer with magnetic loss
   is open work.
-- The field momentum's enclosure, the look-back on every earlier force (contact at the speed of sound, which Tier 9's
-  rigidity readings begin; gravity at c; Laplace's delayed pull), Hertz's standing waves, Rømer's Io and Fizeau's
-  wheel as presets, and the sandbox's field layers are the next commits.
+- The field momentum's enclosure, the look-back's presets (Laplace's three binaries, a push down a rod) and its table
+  in the readings, Hertz's standing waves, Rømer's Io and Fizeau's wheel as presets, and the sandbox's field layers
+  are the next commits.
 
 ### The triggers to leave
 
@@ -286,6 +324,8 @@ A11.40, A11.44, A11.45, A11.47, A11.52 and A11.53 (deposition, the field's momen
 | Refinement | `engine/tier11c_fields_that_move/refinement.py` |
 | Retarded time, Liénard–Wiechert, Heaviside | `engine/tier11c_fields_that_move/retarded.py` |
 | Larmor, the dipole, radiation reaction | `engine/tier11c_fields_that_move/radiation.py` |
+| Crossing ratios, the rigid push's bound, Laplace's delayed pull | `engine/tier11c_fields_that_move/propagation.py` |
+| Maxwell under Galileo | `engine/tier11c_fields_that_move/galilean.py` |
 | The scene's grids, sources, probes, what ifs | `simulation/fields_that_move.py` |
 
 ### Literature
