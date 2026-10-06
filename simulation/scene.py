@@ -1094,14 +1094,20 @@ class Scene:
         """What moves the bodies with a mass, for the World (A5.8, A5.15): each
         one's named forces and its weight over its mass, and the force of every
         acting field that holds it. The forces are read as they are when the World
-        asks, so a change of force takes effect for the World as for the calculator."""
+        asks, so a change of force takes effect for the World as for the calculator.
+        Its parameters, for the World to seed, are every acting field's (G, the
+        planet's G M), the uniform field's g and each named force; the World may hand
+        any of them back as a stand-in (A5.26)."""
         bodies = self._massive_bodies()
         pulling = self._pulling_environment(bodies)
 
-        def accelerations(masses, positions):
+        def accelerations(masses, positions, given=None):
             found = []
-            for obj, m, pull in zip(bodies, masses, pulling.forces(masses, positions)):
-                own = self._net_force(obj, planet=False)  # the planet's pull comes with `pull`
+            pulls = pulling.forces(masses, positions, given)
+            for obj, m, pull in zip(bodies, masses, pulls):
+                own = self._net_force(
+                    obj, planet=False, given=given
+                )  # the planet's comes in `pull`
                 force = own if pull is None else own + pull
                 found.append(dynamics.acceleration(force, m))
             return found
@@ -1109,7 +1115,18 @@ class Scene:
         def potential_energy(masses, positions):
             return self._potential_energy(bodies, masses, positions, pulling)
 
-        return stepping.Law(accelerations, potential_energy, uniform=pulling.uniform())
+        def parameters():
+            found = list(pulling.parameters())
+            for obj in bodies:
+                g = self._g_on(obj, planet=False)
+                if g is not None:
+                    found.extend(g.components)
+                for force in obj.forces.values():
+                    found.extend(force.components)
+            return found
+
+        return stepping.Law(accelerations, potential_energy, uniform=pulling.uniform(),
+                            parameters=parameters)  # fmt: skip
 
     def _potential_energy(self, bodies, masses, positions, pulling=None):
         """The potential energy of the bodies with a mass in every acting field,
@@ -1461,20 +1478,21 @@ class Scene:
                     found[other.id] = str(reason)
         return found
 
-    def _forces_on(self, obj, planet=True):
+    def _forces_on(self, obj, planet=True, given=None):
         """A2.13: the forces on a body with a mass, in the one order they are
         added: its weight in the scene's field (A2.14), then its named forces as
-        they were set."""
-        g = self._g_on(obj, planet)
+        they were set. `given` replaces the numbers it names by the World's stand-ins
+        (A5.26)."""
+        g = stepping.stand_in(self._g_on(obj, planet), given)
         found = [] if g is None else [dynamics.weight(obj.mass, g)]
-        return found + list(obj.forces.values())
+        return found + [stepping.stand_in(f, given) for f in obj.forces.values()]
 
-    def _net_force(self, obj, planet=True):
+    def _net_force(self, obj, planet=True, given=None):
         """A2.13: the forces summed from zero in the particle's own order, so the
         calculator's a = F / m is the particle's to the last bit. Without `planet`,
         the planet's pull is left out: the World takes it where it places the body."""
         total = Vector.zero(self._axes, NEWTON)
-        for force in self._forces_on(obj, planet):
+        for force in self._forces_on(obj, planet, given):
             total = total + force
         return total
 
