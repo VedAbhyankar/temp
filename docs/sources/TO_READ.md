@@ -234,3 +234,15 @@ Traced on 2026-10-06 by web search; each source's host was out of reach, so each
 - Rambaux and Williams, *Celest. Mech. Dyn. Astron.* 109, 85–100 (2011): the free libration's period, 1056.13 days, and its uncertainty.
 - Williams et al., *J. Geophys. Res. Planets* 119, 1546 (2014): the Moon's mean moment of inertia, 0.392728 ± 0.000012, and the kind of its ±.
 - NASA's Moon Fact Sheet: the eccentricity, 0.0549.
+
+## The book, Chapter 11 (`docs/book/dossiers/11.md`)
+
+Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's host was out of reach.
+
+- International Tennis Federation, *Rules of Tennis*, Rule 3 and Appendix I: the rebound window, 53 to 58 inches from 100, in the current edition, and the conditions of the test.
+- Bridges, Hatzes and Lin, *Nature* 309, 333–335 (1984): the coefficients of restitution of ice against speed, with their scatter.
+- Johnson, *Contact Mechanics* (1985), §11.1: Hertz's duration of impact, the constant 2.87, as printed.
+- Hertz, *J. reine angew. Math.* 92, 156–171 (1882).
+- Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
+- Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
+- Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.
