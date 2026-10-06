@@ -98,6 +98,9 @@ from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
+from simulation.engines import EnginesMixin
+from simulation.spins import SpinsMixin
+from simulation.systems import SystemsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -491,7 +494,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene:
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -2424,6 +2427,7 @@ class Scene:
         self._contacts.reset()
         self._oscillation.reset()
         self._world = None
+        self._reset_systems()  # A12.67: each statistical system back to its start
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -2485,6 +2489,8 @@ class Scene:
             self._collide()
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
+            if not self._lookahead:
+                self._advance_systems()  # A12.66: each statistical system to the new time
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
