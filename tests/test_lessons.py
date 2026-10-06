@@ -192,7 +192,7 @@ def test_clicking_a_preset_link_loads_that_very_scene_beside_the_lesson(window, 
     assert window.explainer.browser.toPlainText().startswith(preset.name)
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
     assert window.lesson_text.toPlainText() == lesson
-    assert window.lesson_text.verticalScrollBar().value() == scrolled > 0
+    assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
 
 
 def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_following(window):

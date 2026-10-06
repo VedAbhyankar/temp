@@ -23,6 +23,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+from PySide6.QtCore import Qt  # noqa: E402
 
 from engine.tier0_kinematics_scalar import particle as particle_module  # noqa: E402
 from registry_checks import ROOT  # noqa: E402
@@ -82,6 +83,26 @@ def test_a_card_in_the_gallery_loads_its_preset_and_the_search_narrows_the_cards
     gallery.cards["BALL_DROP"].picked.emit("BALL_DROP")
     assert window.preset.key == "BALL_DROP" and window.stage.currentWidget() is window.scene_split
     assert window.top_bar.title.text() == "Ball dropped from 20 m"
+
+
+def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_shown(window):
+    from viz.tiers import TIERS, tier_key
+
+    gallery, rail = window.gallery, window.gallery.rail
+    listed = [rail.item(row).data(Qt.ItemDataRole.UserRole) for row in range(rail.count())]
+    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 13b, in order
+    built = {tier_key(preset.tier) for preset in presets.ALL}
+    for row, tier in enumerate(listed):
+        item = rail.item(row)
+        if tier in built:
+            assert item.flags() & Qt.ItemFlag.ItemIsEnabled and "preset" in item.text()
+        else:  # a tier still being built keeps its place, faded
+            assert not item.flags() & Qt.ItemFlag.ItemIsEnabled and "being built" in item.text()
+    gallery.search.setText("monkey")
+    counts = {rail.item(row).data(Qt.ItemDataRole.UserRole): rail.item(row).text()
+              for row in range(rail.count())}  # fmt: skip
+    assert counts["1"].endswith("1 preset") and counts["0"].endswith("0 presets")
+    gallery.search.clear()
 
 
 @pytest.mark.parametrize("key", [preset.key for preset in presets.ALL])
