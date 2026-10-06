@@ -57,6 +57,7 @@ from viz.refresh import Refresh
 from viz.run_bar import RunBar
 from viz.scene_calls import SceneCalls
 from viz.solid_view import TURNED, SolidView
+from viz.systems_view import SystemsView
 from viz.tiers import tier_title
 from viz.top_bar import TopBar, menu_button
 from viz.track_view import TrackView
@@ -147,6 +148,8 @@ class SandboxWindow(
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
+        self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
+        self.views.addWidget(self.systems_view)
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()

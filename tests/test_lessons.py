@@ -138,7 +138,7 @@ def shows_the_presets_scene(window, preset):
 @pytest.mark.parametrize("key", LINKED)
 def test_every_preset_a_lesson_links_to_exists_and_builds(key):
     scene = presets.load(presets.find_preset(key))
-    assert scene.objects() and scene.stop is not None
+    assert (scene.objects() or scene.systems()) and scene.stop is not None
 
 
 def test_every_preset_is_linked_from_its_own_tiers_lesson():

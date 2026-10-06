@@ -10,7 +10,7 @@ from bisect import bisect_left
 
 from PySide6.QtGui import QIcon
 
-from simulation import readings
+from simulation import readings, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
@@ -87,7 +87,7 @@ class Refresh:
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )
             return
-        self.scene_view().show_state(
+        {2: self.plane, 3: self.solid}[snapshot["axes"]].show_state(
             snapshot,
             watch_rows,
             self._paths(),
@@ -100,6 +100,9 @@ class Refresh:
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
+            view = self.systems_view
+            self.systems_view.show_state(system_readings.view_rows(self.scene))
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)
@@ -167,6 +170,8 @@ class Refresh:
         the plane shows or on the plane the solid view faces; read again when the field or that
         region changes, and while playing no more often than reading it allows."""
         view = self.scene_view()
+        if view is self.systems_view:  # a system's panel has no field to sample
+            return
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:
                 other.show_field_samples(None)

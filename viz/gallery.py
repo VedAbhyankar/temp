@@ -26,7 +26,8 @@ from PySide6.QtWidgets import (
 from viz.tiers import TIERS, ordered, tier_key, tier_title
 from viz.widgets import caption, sized
 
-VIEWS = {"vertical": "a line", "horizontal": "a line", "plane": "a plane", "solid": "space"}
+VIEWS = {"vertical": "a line", "horizontal": "a line", "plane": "a plane", "solid": "space",
+         "systems": "panels of its systems"}  # fmt: skip
 CARD_WIDTH = 252  # pixels
 SPACING = 12  # pixels between cards
 RAIL_WIDTH = 250  # pixels
