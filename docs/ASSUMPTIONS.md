@@ -174,3 +174,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
+| A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
+| A12.63 | 12 | engine | The Ising lattice | - |
+| A12.64 | 12 | engine | Sampling at a temperature | - |
+| A12.65 | 12 | engine | The exact results a run is set against | - |
+| A12.66 | 12 | simulation | Statistical systems on the scene's clock | - |
+| A12.67 | 12 | simulation | Every random number from a recorded seed | - |
+| A12.68 | 12 | simulation | A change starts a new stretch | - |
+| A12.69 | 12 | simulation | A sweep stands for a stretch of time | - |
+| A12.70 | 12 | simulation | Readings say proven or statistical | - |
