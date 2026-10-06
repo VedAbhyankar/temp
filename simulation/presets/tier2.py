@@ -8,7 +8,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
     SECOND,
     decimal,
 )
@@ -66,9 +65,7 @@ def block_pushed(scene):
 def masses_fall_together(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along, mass in (
         ("10 g marble", "0", "0.01"),
         ("2 kg ball", "1", "2"),
@@ -87,14 +84,12 @@ def masses_fall_together(scene):
 def cannon_push(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     launched = scene.add_object(
         "Launched ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=scene.field_at(Vector2(0.0 * METRE, 0.0 * METRE)),
     )
     ball = scene.add_body(
         "Cannonball",
@@ -223,9 +218,7 @@ def pulled_together(scene):
 def crate_on_the_moon(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-1.62", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("moon")
     pushed = scene.add_body(
         "Pushed crate",
         x=Vector2(0.0 * METRE, decimal("5", METRE)),
@@ -247,9 +240,7 @@ def crate_on_the_moon(scene):
 def masses_on_one_path(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, mass in (("0.1 kg ball", "0.1"), ("10 kg ball", "10")):
         ball = scene.add_body(
             name,
@@ -264,9 +255,7 @@ def masses_on_one_path(scene):
 def wind_on_light_and_heavy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, mass in (("0.5 kg ball", "0.5"), ("5 kg ball", "5")):
         ball = scene.add_body(
             name,
@@ -282,13 +271,7 @@ def wind_on_light_and_heavy(scene):
 def crosswind_kick(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            decimal("-9.8", METRE_PER_SECOND_SQUARED),
-            0.0 * METRE_PER_SECOND_SQUARED,
-        )
-    )
+    scene.set_planet("earth")
     for name in ("Kick in still air", "Kick in a crosswind"):
         ball = scene.add_body(
             name,
@@ -308,9 +291,7 @@ def crosswind_kick(scene):
 def model_rocket(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     rocket = scene.add_body(
         "Rocket",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -319,7 +300,7 @@ def model_rocket(scene):
     )
     scene.set_force(rocket.id, "thrust", Vector2(0.0 * NEWTON, decimal("50", NEWTON)))
     scene.schedule_force(rocket.id, decimal("2", SECOND), "thrust", None)
-    scene.watch_position(rocket.id, decimal("30.4", METRE), axis=1)
+    scene.watch_position(rocket.id, decimal("30.36", METRE), axis=1)
     scene.watch_velocity(rocket.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(rocket.id, 0.0 * METRE, axis=1))
 
@@ -347,22 +328,19 @@ def docking(scene):
 def hover(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     drone = scene.add_body(
         "Drone",
         x=Vector2(0.0 * METRE, decimal("10", METRE)),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
         mass=decimal("2", KILOGRAM),
     )
-    scene.set_force(drone.id, "rotors", Vector2(0.0 * NEWTON, decimal("19.6", NEWTON)))
+    hold = -scene.weight(drone.id)
+    scene.set_force(drone.id, "rotors", hold)
     scene.schedule_force(
-        drone.id, decimal("2", SECOND), "rotors", Vector2(0.0 * NEWTON, decimal("24.6", NEWTON))
+        drone.id, decimal("2", SECOND), "rotors", hold + Vector2(0.0 * NEWTON, decimal("5", NEWTON))
     )
-    scene.schedule_force(
-        drone.id, decimal("4", SECOND), "rotors", Vector2(0.0 * NEWTON, decimal("19.6", NEWTON))
-    )
+    scene.schedule_force(drone.id, decimal("4", SECOND), "rotors", hold)
     scene.watch_velocity(drone.id, decimal("2.5", METRE_PER_SECOND), axis=1)
     scene.stop_at_time(decimal("6", SECOND))
 
