@@ -4,11 +4,11 @@
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/guide/NAME.html)
     python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
 
-The sandbox is drawn offscreen by Qt (QT_QPA_PLATFORM=offscreen is set here). A
-guide page or a page of the book is drawn by headless Chrome, light theme, 1300 px
-wide, and cut into pieces of 1100 px (OUT-0.png, OUT-1.png, ...) small enough to
-read one by one; the browser is CHROME if set, else Google Chrome's usual place on
-a Mac. Pictures go to the scratch folder given by SCRATCH, or to /tmp.
+Qt draws the sandbox offscreen (QT_QPA_PLATFORM=offscreen is set here). Headless Chrome
+draws a guide page or a page of the book in the light theme, 1300 px wide; the browser is
+CHROME if set, else Google Chrome's usual place on a Mac. The picture is cut into pieces
+1100 px tall (OUT-0.png, OUT-1.png, ...), small enough to read one by one. Pictures go to
+the folder SCRATCH names, or to /tmp.
 """
 
 import os
@@ -24,6 +24,7 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 
 
 def sandbox(key, steps=0, out=None):
+    """Save a picture of the sandbox with the preset `key` loaded, after `steps` steps."""
     from PySide6 import QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -43,6 +44,7 @@ def sandbox(key, steps=0, out=None):
 
 
 def guide(name, out=None, folder="guide"):
+    """Save a picture of the page `name` in docs/<folder>/, cut into pieces 1100 px tall."""
     from PySide6.QtGui import QImage
 
     out = Path(out) if out else SCRATCH / f"{folder}_{name}.png"
