@@ -310,17 +310,16 @@ def test_the_field_chosen_in_the_toolbar_is_the_scenes_field(window):
     window.new_scene(2)
     choice = window.field_choice
     assert window.field_action.isVisible() and choice.currentData() == "none"
-    choice.activated.emit(choice.findData("earth"))
-    assert readings.figure(window.scene.gravity) == readings.figure(EARTH)
+    choice.activated.emit(choice.findData("earth"))  # the Earth's real pull, not a uniform g
+    assert window.scene.planet == "earth" and window.scene.gravity is None
     assert choice.currentData() == "earth"
 
     window.new_scene(3)
     choice.activated.emit(choice.findData("moon"))
-    moon = Vector3(0.0 * MS2, decimal("-1.62", MS2), 0.0 * MS2)
-    assert readings.figure(window.scene.gravity) == readings.figure(moon)
+    assert window.scene.planet == "moon"
 
-    assert window.set_gravity(["0", "-3.71", "0"])  # Mars, typed by its components
-    assert choice.currentData() == "custom"
+    assert window.set_gravity(["0", "-3.71", "0"])  # a uniform field, typed by its components
+    assert choice.currentData() == "custom" and window.scene.planet is None
     assert choice.currentText() == f"g = {figure_text(readings.figure(window.scene.gravity))}"
     assert window.add_body("Probe", "3")
     header = window.readings_panel.clock.text()
@@ -329,10 +328,12 @@ def test_the_field_chosen_in_the_toolbar_is_the_scenes_field(window):
 
     window.step_once()  # a field of the environment changes at any moment (A5.15)
     assert choice.isEnabled()
-    assert window.set_gravity("earth") and readings.figure(window.scene.gravity) == readings.figure(
-        Vector3(0.0 * MS2, decimal("-9.8", MS2), 0.0 * MS2)
-    )
+    assert window.set_gravity("earth") and window.scene.planet == "earth"
+    assert window.scene.gravity is None
+    weight = values(body_named(window, "Probe")["weight"])  # m g at its place, 3 kg
+    assert weight[1] == pytest.approx(-29.4607, abs=1e-3)
     assert window.set_gravity("none") and window.scene.gravity is None
+    assert window.scene.planet is None
 
     window.new_scene(1)  # a line has no field
     assert not window.field_action.isVisible()

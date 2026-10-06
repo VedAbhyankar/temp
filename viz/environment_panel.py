@@ -72,7 +72,7 @@ class EnvironmentPanel(QWidget):
         self.fields_box = QWidget()
         self.fields_layout = QVBoxLayout(self.fields_box)
         self.fields_layout.setContentsMargins(0, 0, 0, 0)
-        self.add_uniform = QPushButton("Add a uniform field (Earth's g)")
+        self.add_uniform = QPushButton("Stand on the Earth (its real pull)")
         self.add_gravitation = QPushButton("Add gravitation between bodies")
         self.add_uniform.clicked.connect(self.sandbox.add_uniform_field)
         self.add_gravitation.clicked.connect(lambda: self.sandbox.set_gravitation(True))
@@ -142,11 +142,16 @@ class EnvironmentPanel(QWidget):
                 box.blockSignals(True)
                 box.setChecked(object_id in field["member_ids"])
                 box.blockSignals(False)
-            if "g" in field:
-                group["g"].setText(f"g = {figure_text(field['g'])}")
+            if "planet" in field:
+                group["g"].setText(
+                    f"The {field['planet'].capitalize()}, its centre below the origin: "
+                    f"g = {figure_text(field['g'])} at the ground, falling as 1/r²"
+                )
+            elif "g" in field:
+                group["g"].setText(f"g = {figure_text(field['g'])}, the same everywhere")
             group["schedule"].setText(schedule_text(field["schedule"]))
         kinds = {f["kind"] for f in env["fields"]}
-        self.add_uniform.setVisible("uniform field" not in kinds)
+        self.add_uniform.setVisible("planet's pull" not in kinds)
         self.add_gravitation.setVisible("gravitation" not in kinds)
         since = snapshot["system"] and snapshot["system"].get("since")
         reason = snapshot["system"] and snapshot["system"].get("since_reason")
@@ -206,7 +211,7 @@ class EnvironmentPanel(QWidget):
             top.addWidget(remove)
             layout.addLayout(top)
             entry = {"on": on, "formulation": formulation, "members": {}}
-            if field["kind"] == "uniform field":
+            if field["kind"] in ("uniform field", "planet's pull"):
                 entry["g"] = QLabel()
                 layout.addWidget(entry["g"])
             members = QHBoxLayout()

@@ -132,6 +132,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.20 | 5 | engine | A flat scene is a plane through space | — |
 | A5.21 | 5 | engine | A uniform field stands in for a planet's pull near its surface | — |
 | A5.22 | 5 | simulation | A watched law warns at once | - |
+| A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
+| A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |

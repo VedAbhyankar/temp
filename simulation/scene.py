@@ -125,29 +125,47 @@ class Phase:
     vectors. `cause` says what began it: "start", an edit by hand of "x", "v"
     or "a", or None for a change of force or a scheduled change. For a body
     with a mass it keeps the forces in force through it, its named forces and
-    its weight, so the work each does can be counted (A3.10)."""
+    its weight, so the work each does can be counted (A3.10).
 
-    __slots__ = ("t0", "x0", "v0", "a", "cause", "forces", "weight")
+    In a planet's pull the constant acceleration is the pull where the stretch
+    began, `pulled_at`, and the stretch carries `model`: how far the closed form
+    may stand from the motion in the real field, (dx, dv) bounds axis by axis,
+    grown each step by the field's variation over the places the body visits;
+    every position and velocity it gives is widened by them (A5.28)."""
 
-    def __init__(self, t0, x0, v0, a, cause="start", forces=None, weight=None):
+    __slots__ = (
+        "t0", "x0", "v0", "a", "cause", "forces", "weight", "pulled_at", "planet", "model",
+    )  # fmt: skip
+
+    def __init__(
+        self, t0, x0, v0, a, cause="start", forces=None, weight=None, pulled_at=None, planet=None
+    ):
         self.t0, self.x0, self.v0, self.a = t0, x0, v0, a
         self.cause, self.forces, self.weight = cause, forces, weight
+        self.pulled_at, self.planet, self.model = pulled_at, planet, None
 
     def _calculator(self):
         return vector_calculator if isinstance(self.x0, Vector) else closed_form
 
     def position(self, t):
-        return self._calculator().position_at(self.x0, self.v0, self.a, t - self.t0)
+        x = self._calculator().position_at(self.x0, self.v0, self.a, t - self.t0)
+        return x if self.model is None else x.widened_by(self.model[0])
 
     def velocity(self, t):
-        return self._calculator().velocity_at(self.v0, self.a, t - self.t0)
+        v = self._calculator().velocity_at(self.v0, self.a, t - self.t0)
+        return v if self.model is None else v.widened_by(self.model[1])
 
     def state(self, t):
-        """(x, v) at moment t, the time since t0 worked out once."""
+        """(x, v) at moment t, the time since t0 worked out once, each widened by
+        the stretch's model error so far, if it has one (A5.28)."""
         elapsed, calculator = t - self.t0, self._calculator()
+        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)
+        v = calculator.velocity_at(self.v0, self.a, elapsed)
+        if self.model is not None:
+            x, v = x.widened_by(self.model[0]), v.widened_by(self.model[1])
         return (
-            calculator.position_at(self.x0, self.v0, self.a, elapsed),
-            calculator.velocity_at(self.v0, self.a, elapsed),
+            x,
+            v,
         )
 
 
@@ -528,6 +546,14 @@ class Scene:
         if self._objects:
             raise ValueError("a scene with bodies keeps its number of axes: remove them first")
         self._axes = self._checked_axes(axes)
+        if "planet" in self._fields:  # A5.27: the planet's centre below the origin, in the new axes
+            planet = self._fields.pop("planet")
+            if axes == 1:
+                self._members.pop("planet"), self._on.pop("planet")
+            else:
+                self._fields["planet"] = environment.PlanetField(
+                    planet.planet, axes, planet.formulation
+                )
         logger.info("set_axes: %s", axes)
 
     @staticmethod
@@ -773,6 +799,9 @@ class Scene:
         }
         if isinstance(found, environment.UniformField):
             info["g"] = found.g
+        if isinstance(found, environment.PlanetField):  # A5.27: its pull at the ground
+            info["planet"] = found.planet
+            info["g"] = found.field_at(Vector.zero(self._axes, METRE), metric=self._metric)
         return info
 
     def _add_field(self, name, made):
@@ -942,8 +971,9 @@ class Scene:
         if obj.mass is None:
             return True
         return not any(
-            self._acts_on(name, obj) and not made.uniform for name, made in self._fields.items()
-        )
+            self._acts_on(name, obj) and not made.uniform and not getattr(made, "approximable", 0)
+            for name, made in self._fields.items()
+        )  # A5.28: a planet's pull keeps a closed form, its error bounded
 
     def pulled(self, object_id):
         """Whether a field whose force depends on where the bodies are acts on the
@@ -981,7 +1011,8 @@ class Scene:
         def accelerations(masses, positions):
             found = []
             for obj, m, pull in zip(bodies, masses, pulling.forces(masses, positions)):
-                force = self._net_force(obj) if pull is None else self._net_force(obj) + pull
+                own = self._net_force(obj, planet=False)  # the planet's pull comes with `pull`
+                force = own if pull is None else own + pull
                 found.append(dynamics.acceleration(force, m))
             return found
 
@@ -1218,12 +1249,67 @@ class Scene:
         self._fields_changed()
         logger.info("set_gravity: %s", field)
 
+    @property
+    def planet(self):
+        """The planet the scene stands on, "earth" or "moon", while its pull is on;
+        else None (A5.27)."""
+        found = self._fields.get("planet")
+        return found.planet if found is not None and self._on["planet"] else None
+
+    def set_planet(self, planet):
+        """A5.27: the scene stands on a planet, "earth" or "moon", or on none (None):
+        its real pull, G M / r^2 toward its centre, the planet the scene's fixed
+        background, its centre straight below the origin, so that y is the height
+        above its surface. A field of the environment (A5.15), every body with a mass
+        registered to it; set or taken away at any moment. A closed form follows its
+        members, its error bounded by the pull's variation (A5.28)."""
+        if self._axes == 1:  # A2.17
+            raise ValueError("a planet's pull needs a scene of two or three axes")
+        if planet is None:
+            for registry in (self._fields, self._members, self._on):
+                registry.pop("planet", None)
+        elif "planet" in self._fields and self._fields["planet"].planet == planet:
+            self._on["planet"] = True
+        else:
+            formulation = self._fields["planet"].formulation if "planet" in self._fields else None
+            made = environment.PlanetField(planet, self._axes, formulation or "potential")
+            members = self._members.get("planet")
+            self._add_field("planet", made)
+            if members is not None:
+                self._members["planet"] = members
+        self._fields_changed()
+        logger.info("set_planet: %s", planet)
+
+    def field_potential(self, object_id, x=None):
+        """The body's potential energy in the fields that act on it alone, at the
+        place x (its own if None): -m g . x in the uniform field, zero at the origin,
+        and m phi(x) in the planet's pull, zero at the ground below the origin
+        (A3.8, A5.27); None where neither acts on it. Gravitation's pairs belong to
+        the system (A5.10)."""
+        obj = self._massive(object_id)
+        x = obj.particle.x if x is None else x
+        total = None
+        if self._acts_on("uniform field", obj):
+            g = self._fields["uniform field"].g
+            total = energies.potential(obj.mass, g, x, Vector.zero(self._axes, METRE))
+        if self._acts_on("planet", obj):
+            u = self._fields["planet"].potential_at(x, metric=self._metric) * obj.mass
+            total = u if total is None else total + u
+        return total
+
     def gravity_on(self, object_id):
         """The uniform field's g if it acts on this body, else None (A5.15)."""
         return self._g_on(self._objects[object_id])
 
-    def _g_on(self, obj):
-        return self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
+    def _g_on(self, obj, planet=True):
+        """The field's pull per kilogram on the body where it is now: the uniform
+        field's g and, with `planet`, the planet's pull at its place (A5.27); None
+        where neither acts on it."""
+        g = self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
+        if planet and self._acts_on("planet", obj):
+            pull = self._fields["planet"].field_at(obj.particle.x, metric=self._metric)
+            g = pull if g is None else g + pull
+        return g
 
     def weight(self, object_id):
         """The body's weight in the scene's field, m g (A2.14), if the field acts on
@@ -1285,19 +1371,20 @@ class Scene:
                     found[other.id] = str(reason)
         return found
 
-    def _forces_on(self, obj):
+    def _forces_on(self, obj, planet=True):
         """A2.13: the forces on a body with a mass, in the one order they are
         added: its weight in the scene's field (A2.14), then its named forces as
         they were set."""
-        g = self._g_on(obj)
+        g = self._g_on(obj, planet)
         found = [] if g is None else [dynamics.weight(obj.mass, g)]
         return found + list(obj.forces.values())
 
-    def _net_force(self, obj):
+    def _net_force(self, obj, planet=True):
         """A2.13: the forces summed from zero in the particle's own order, so the
-        calculator's a = F / m is the particle's to the last bit."""
+        calculator's a = F / m is the particle's to the last bit. Without `planet`,
+        the planet's pull is left out: the World takes it where it places the body."""
         total = Vector.zero(self._axes, NEWTON)
-        for force in self._forces_on(obj):
+        for force in self._forces_on(obj, planet):
             total = total + force
         return total
 
@@ -1417,7 +1504,9 @@ class Scene:
         g = self._g_on(obj)
         weight = None if g is None else dynamics.weight(obj.mass, g)
         a = dynamics.acceleration(self._net_force(obj), obj.mass)  # A5.9: no pulls in a phase
-        return Phase(self._time, x0, v0, a, cause, dict(obj.forces), weight)
+        planet = self._fields["planet"] if self._acts_on("planet", obj) else None  # A5.28
+        pulled_at = None if planet is None else obj.particle.x
+        return Phase(self._time, x0, v0, a, cause, dict(obj.forces), weight, pulled_at, planet)
 
     def _restart(self, obj):
         """At the start: the calculator's motion, and the body's one sample,
@@ -1652,6 +1741,43 @@ class Scene:
         )  # fmt: skip
         return [common + t for t in found]
 
+    def _root_widened(self, watch, root, states):
+        """A5.28: a calculator's moment for a body whose stretch carries a model
+        error, widened by how long the closed form takes to move by that error on
+        the watched axis. Moving at a speed of at least |v| there, with an
+        acceleration of at most |a|, it covers d in t = 2 d / |v| so long as |a| t
+        stays under |v| / 2; a velocity watch's d in v is covered in 2 d / |a|.
+        Where neither holds, at a turning point, the moment is undetermined."""
+        axis = watch.axis or 0
+        phases = [self._objects[i].phases[-1] for i in watch.object_ids]
+        if all(phase.model is None for phase in phases):
+            return root
+        role = 1 if watch.kind == "velocity" else 0
+        error = None
+        for phase in phases:
+            if phase.model is not None:
+                part = _parts(phase.model[role])[axis]
+                error = part if error is None else error + part
+        (x1, v1) = states[watch.object_ids[0]]
+        a = _parts(phases[0].a)[axis]
+        if watch.kind == "meeting":
+            (x2, v2) = states[watch.object_ids[1]]
+            speed = abs(_parts(v1)[axis] - _parts(v2)[axis])
+            a = a - _parts(phases[1].a)[axis]
+        else:
+            speed = abs(_parts(v1)[axis])
+        size = abs(a)
+        if watch.kind == "velocity":
+            if size.lower <= 0.0:
+                raise IndeterminateError("a velocity watch's moment where nothing accelerates")
+            return root.widened_by(error * 2.0 / size)
+        if speed.lower <= 0.0:
+            raise IndeterminateError("the moment is a turning point: the model error moves it")
+        wait = error * 2.0 / speed
+        if (size * wait).upper >= 0.5 * speed.lower:
+            raise IndeterminateError("the body slows too fast there for the model error's moment")
+        return root.widened_by(wait)
+
     def _calculator_states(self, watch, time):
         return {i: self._objects[i].phases[-1].state(time) for i in watch.object_ids}
 
@@ -1736,6 +1862,8 @@ class Scene:
         before = self._time
         if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
             self._laws_start, self._law_breaks = self._system_totals(), {}
+        planet_bodies = [o for o in self._massive_bodies() if self._acts_on("planet", o)]
+        was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
         try:
             world = self._integrator != "explicit euler" or not all(
                 self._calculated(o) for o in self._massive_bodies()
@@ -1756,6 +1884,7 @@ class Scene:
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
             self._validate()
             self._collide()
@@ -1774,6 +1903,41 @@ class Scene:
                 f"a potential in {self._metric.name} space has no slope where the metric has a "
                 "kink; the step is refused"
             ) from reason
+
+    def _bound_planet_model(self, bodies, was, world):
+        """A5.28: for each body in the planet's pull, the step's places are covered
+        by a region: the span of its places at the step's two ends, ranges and all,
+        widened on each axis by |a_i| dt^2, more than the dt^2 / 8 a path with that
+        acceleration strays from the chord between them. The pull's variation over
+        the region, against the pull where the calculator's stretch began, grows the
+        stretch's model error: dv by the variation times dt, dx by the dv before it
+        times dt and half the variation times dt^2. A body stepped by forward Euler
+        with its weight taken where the step began also has its own ranges widened
+        by the pull's variation within the step, 1/2 dg dt^2 on x and dg dt on v,
+        what a constant force over the step leaves out; the World's estimate covers
+        its own."""
+        planet, dt = self._fields.get("planet"), self._step_size
+        for obj in bodies:
+            x0, v0 = was[obj.id]
+            x1 = obj.particle.x
+            a = self._acceleration(obj)
+            margin = a.axis_sizes() * (dt * dt)
+            span = [between(p, q) for p, q in zip(_parts(x0), _parts(x1))]  # axis by axis (A1.17)
+            region = _whole(span, self._axes).widened_by(margin)
+            if not world:  # the step took the pull at x0: what it left out, on the body's ranges
+                within = planet.variation(region, x0, self._metric)
+                obj.particle.x = x1.widened_by(within * (0.5 * dt * dt))
+                obj.particle.v = obj.particle.v.widened_by(within * dt)
+            if not self._calculated(obj):
+                continue
+            phase = obj.phases[-1]
+            spread = planet.variation(region, phase.pulled_at, self._metric)
+            dx, dv = phase.model or (Vector.zero(self._axes, METRE),
+                                     Vector.zero(self._axes, METRE_PER_SECOND))  # fmt: skip
+            phase.model = (
+                dx + dv * dt + spread * (0.5 * dt * dt),
+                dv + spread * dt,
+            )
 
     def _stop_reached(self, before, noticed):
         if self._stop is None:
@@ -1818,6 +1982,11 @@ class Scene:
             for root in tracker.roots:
                 if before.value < root.value <= self._time.value:
                     states = self._calculator_states(watch, root)
+                    try:
+                        root = self._root_widened(watch, root, states)  # A5.28
+                    except IndeterminateError as reason:  # A0.11: no moment where it cannot tell
+                        logger.warning("the calculator's moment for %s: %s", watch, reason)
+                        continue
                     self._calculator_moments[watch].append((root, states))
             difference = self._difference(watch)
             came_from = _sign(tracker.previous.value)

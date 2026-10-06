@@ -40,11 +40,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
 )
 from engine.tier1_vectors.metric import EUCLIDEAN, Metric
-from engine.tier1_vectors.vector import Vector
+from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy import energy
 from engine.tier5_gravitation import calculus, potential
-from engine.tier5_gravitation.units import G
+from engine.tier5_gravitation.units import G, PLANETS
 
 FORMULATIONS = ("potential", "force")
 
@@ -151,6 +151,93 @@ class UniformField(Field):
 
     def central(self, metric):
         return False  # it pushes every member the same way, from outside
+
+
+class PlanetField(Field):
+    """A planet's pull, the planet itself the scene's background (A5.27): a sphere
+    of geocentric constant G M and radius R, fixed, its centre straight below the
+    origin at depth R, so that the origin is on its surface and y is the height
+    above the ground beneath it. Its potential is Newton's, zero at that ground:
+    phi(x) = G M / R - G M / r = G M (r - R) / (r R), r the distance from the centre
+    by the scene's metric, G M written once so that its range carries G M's share
+    of the rise alone (A5.21). Its field g = -grad phi points to the centre and
+    falls as 1 / r^2: G M / R^2 at the ground, 9.82022 m/s^2 for the Earth. A body's
+    potential energy is m phi and the force on it m g. No pull in nature is uniform;
+    a uniform field is this one's stand-in near the ground (A5.21), and a closed form
+    with the field at one place stands in for it over a stretch, its error bounded
+    by how far the field varies over the places the body visits (A5.28)."""
+
+    kind = "planet's pull"
+    uniform = False
+    external = True
+    approximable = True  # a closed form follows it, its error bounded by variation (A5.28)
+
+    def __init__(self, planet, axes, formulation="potential"):
+        super().__init__(formulation)
+        if planet not in PLANETS:
+            raise ValueError(f"a planet is one of {sorted(PLANETS)}, not {planet!r}")
+        if axes not in (2, 3):
+            raise ValueError("a planet's pull needs a scene of two or three axes")
+        self.planet = planet
+        self.gm, self.radius = PLANETS[planet]
+        depth = (
+            Vector2(0.0 * METRE, self.radius)
+            if axes == 2
+            else Vector3(0.0 * METRE, self.radius, 0.0 * METRE)
+        )
+        self.centre = -depth  # straight below the origin, y down (A1.10)
+
+    def potential_at(self, at, masses=(), positions=(), metric=EUCLIDEAN):
+        """phi = G M (r - R) / (r R), zero at the ground below the origin (A5.27)."""
+        r = metric.distance(at, self.centre, potential.sqrt)
+        return self.gm * (r - self.radius) / (r * self.radius)
+
+    def field_at(self, at, masses=(), positions=(), metric=EUCLIDEAN):
+        """g = -grad phi, or the law G M / r^2 toward the centre (A5.27)."""
+        if self.formulation == "potential":
+            return potential.force_from(lambda place: self.potential_at(place, metric=metric), at)
+        d = self.centre - at
+        r = metric.length(d, potential.sqrt)
+        return metric.direction(d, potential.sqrt) * (self.gm / (r * r))
+
+    def forces(self, masses, positions, metric):
+        return [self.field_at(x, metric=metric) * m for m, x in zip(masses, positions)]
+
+    def potential_energy(self, masses, positions, metric):
+        total = None
+        for m, x in zip(masses, positions):
+            u = self.potential_at(x, metric=metric) * m
+            total = u if total is None else total + u
+        return total
+
+    def variation(self, region, at, metric=EUCLIDEAN):
+        """A5.28: how far the field anywhere in `region` can differ from its value
+        at `at`, axis by axis: a vector of nonnegative bounds in m/s^2. `region` is a
+        place whose ranges span the places to cover; the field worked out on it in
+        the engine's arithmetic holds the field at every one of them (A0.8), so its
+        difference from the field at `at`, at its largest size on each axis, bounds
+        the variation."""
+        spread = self._enclosed(region, metric) - self._enclosed(at, metric)
+        return spread.axis_sizes()
+
+    def _enclosed(self, at, metric):
+        """The field at `at` worked by the law, G M / r^2 toward the centre, where the
+        law and -grad phi are one field (Euclidean space, or the force formulation):
+        on a place whose ranges span a region it encloses the field over the region
+        far more tightly than dual numbers do. Otherwise, field_at."""
+        if metric.name != "euclidean" and self.formulation == "potential":
+            return self.field_at(at, metric=metric)
+        d = self.centre - at
+        r = metric.length(d)
+        return metric.direction(d) * (self.gm / (r * r))
+
+    def conservative(self, metric):
+        """-grad phi in the potential formulation; the force law in Euclidean space
+        alone (A5.13)."""
+        return self.formulation == "potential" or metric.name == "euclidean"
+
+    def central(self, metric):
+        return False  # it pulls toward the planet's centre, from outside the bodies
 
 
 class Gravitation(Field):

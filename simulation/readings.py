@@ -34,6 +34,7 @@ from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
 from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics import closed_form as dynamics
 from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
 from engine.tier3_energy import energy as energies
 from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
@@ -156,6 +157,7 @@ def snapshot(scene):
     return {
         "axes": scene.axes,
         "gravity": None if scene.gravity is None else figure(scene.gravity),
+        "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "collisions": collision_rows(scene),
         "total_momentum": _figure_or_none(scene.total_momentum()),
@@ -500,17 +502,6 @@ def error_history(scene, object_id):
 # --- energy and work (Tier 3) ---------------------------------------------------------
 
 
-def _energies(mass, field, x, v):
-    """Kinetic, potential (None without a field) and mechanical energy, by the
-    engine's Tier 3 functions; potential energy is zero at the origin (A3.8)."""
-    kinetic = energies.kinetic(mass, v)
-    if field is None:
-        return kinetic, None, kinetic
-    origin = Vector.zero(x.axes, METRE)
-    potential = energies.potential(mass, field, x, origin)
-    return kinetic, potential, kinetic + potential
-
-
 def energy(scene, object_id):
     """A body's energies now, worked out from its state after the step, and
     nothing in the scene uses it (A3.9): {"kinetic", "potential", "mechanical"} as
@@ -520,8 +511,9 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    g = scene.gravity_on(object_id)
-    kinetic, potential, mechanical = _energies(obj.mass, g, reading.x, reading.v)
+    kinetic = energies.kinetic(obj.mass, reading.v)
+    potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
+    mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
         potential, mechanical = None, None
     return {
@@ -570,12 +562,13 @@ def energy_history(scene, object_id):
         raise ValueError(f"{obj.name} has no mass, and so no energy")
     if scene.pulled(object_id):
         raise ValueError("under gravitation energy belongs to the system: read system_history")
-    trace, g = scene.trace(object_id), scene.gravity_on(object_id)
-    rows = []
+    trace, rows = scene.trace(object_id), []
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic, potential, mechanical = _energies(obj.mass, g, x, v)
+        kinetic = energies.kinetic(obj.mass, v)
+        potential = scene.field_potential(object_id, x)  # A3.8, A5.27
+        mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
             {
                 "time": time,
@@ -618,7 +611,18 @@ def work_done(scene, object_id):
         for name, force in phase.forces.items():
             done = energies.work(force, displacement)
             by_force[name] = done if name not in by_force else by_force[name] + done
-        if phase.weight is not None:
+        if phase.planet is not None:  # A5.27: a planet's pull does m (phi(start) - phi(end))
+            first, last = (_recorded(trace, "x", METRE, i) for i in (start, stop))
+            metric = scene.metric
+            done = (phase.planet.potential_at(first, metric=metric)
+                    - phase.planet.potential_at(last, metric=metric)) * obj.mass  # fmt: skip
+            pulled = dynamics.weight(
+                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)
+            )
+            rest = phase.weight - pulled  # a uniform field beside it, constant over the stretch
+            done = done + energies.work(rest, displacement)
+            by_weight = done if by_weight is None else by_weight + done
+        elif phase.weight is not None:
             done = energies.work(phase.weight, displacement)
             by_weight = done if by_weight is None else by_weight + done
         start = end + 1
@@ -995,5 +999,7 @@ def environment(scene):
         }
         if "g" in info:
             entry["g"] = figure(info["g"])
+        if "planet" in info:
+            entry["planet"] = info["planet"]
         found.append(entry)
     return {"metric": scene.metric.name, "fields": found}

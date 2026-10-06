@@ -374,7 +374,7 @@ TIER3_ASSUMPTIONS = (
         "A body's potential energy in the scene's field is measured from the scene's origin, "
         "where a ground at y = 0 would be: only its changes are physical, and the origin is the "
         "one reference every reading shares.",
-        [f"{_READ}._energies", f"{_READ}.energy"],
+        [f"{_SCENE}.field_potential", f"{_READ}.energy"],
         [
             f"{_ENERGY}test_a_body_without_a_mass_has_no_energy_and_a_snapshot_reads_each_bodys",
             f"{_ENERGY}test_a_2kg_ball_dropped_from_20m_keeps_392J_in_range_while_its_nominal"
@@ -690,6 +690,60 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         [
             f"{_ENV}test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the"
             "_step_that_breaks_it",
+        ],
+    ),
+    Assumption(
+        "A5.27",
+        "A scene may stand on a planet, its real pull the background",
+        "No pull in nature is uniform. A scene may stand on the Earth or the Moon: a sphere of "
+        "geocentric constant G M and mean radius R, fixed, its centre straight below the origin "
+        "at depth R, so that y is the height above the ground beneath the origin. Its pull on a "
+        "body with a mass registered to it is Newton's, G M / r^2 toward the centre, r by the "
+        "scene's metric: 9.82022 m/s^2 at the Earth's ground, falling as the body rises and "
+        "tilting toward the centre as it moves along. Its potential is zero at that ground, "
+        "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
+        "measured, the Earth's to two parts in a billion (IERS 2010), not as G times M; the "
+        "sphere is a model, exact by choice.",
+        [
+            "engine.tier5_gravitation.fields.PlanetField",
+            "engine.tier5_gravitation.fields.PlanetField.potential_at",
+            "engine.tier5_gravitation.fields.PlanetField.field_at",
+            f"{_SCENE}.set_planet",
+            f"{_SCENE}.field_potential",
+            f"{_SCENE}._g_on",
+        ],
+        [
+            "tests/test_tier5_planet.py::test_the_earths_pull_is_g_m_over_r_squared_toward_its"
+            "_centre_and_falls_with_height",
+            f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
+            "_within_its_bound",
+        ],
+    ),
+    Assumption(
+        "A5.28",
+        "A closed form follows a body in a planet's pull, its error bounded",
+        "A body in a planet's pull keeps its calculator: a closed form whose constant "
+        "acceleration is the pull where the stretch began. What that leaves out is bounded each "
+        "step by the pull's variation over a region holding every place the body can reach in "
+        "the step (the span of its ranges at the step's two ends, widened on each axis by "
+        "|a_i| dt^2), worked in the engine's arithmetic: the stretch's error in velocity grows by "
+        "the variation times dt, in position by that error times dt and half the variation times "
+        "dt^2, and every position, velocity and moment the calculator gives is widened by it. A "
+        "body stepped by forward Euler, its weight taken where the step began, has its own "
+        "ranges widened by the variation within the step. A moment where the error cannot be "
+        "turned into a time, at a turning point, is undetermined.",
+        [
+            "engine.tier5_gravitation.fields.PlanetField.variation",
+            f"{_SCENE}._bound_planet_model",
+            f"{_SCENE}._root_widened",
+            f"{_SCENE}._calculated",
+            "simulation.scene.Phase",
+        ],
+        [
+            "tests/test_tier5_planet.py::test_the_pulls_variation_over_a_region_bounds_how_far_it"
+            "_strays_from_one_place",
+            f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
+            "_within_its_bound",
         ],
     ),
 )

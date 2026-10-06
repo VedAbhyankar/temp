@@ -117,11 +117,11 @@ TIER_TITLES = {
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 FIELDS = (
-    ("none", "No field g"),
-    ("earth", "Earth: g = 9.8 m/s² down"),
-    ("moon", "Moon: g = 1.62 m/s² down"),
-    ("custom", "Custom g..."),
-)  # the scene toolbar's choices of field
+    ("none", "No pull"),
+    ("earth", "The Earth's pull: G M / r², 9.820 m/s² at the ground"),
+    ("moon", "The Moon's pull: G M / r², 1.624 m/s² at the ground"),
+    ("custom", "A uniform field g, an idealisation..."),
+)  # the scene toolbar's choices of field: a planet's real pull, or a uniform field typed
 COLLISION_CHOICES = (
     (None, "Bodies pass through"),
     ("elastic", "Collide elastically"),
@@ -132,7 +132,7 @@ INTEGRATORS = (
     ("symplectic euler", "Symplectic Euler"),
     ("velocity verlet", "Velocity Verlet"),
 )  # the scene toolbar's integrators (Tier 5)
-FIELD_STRENGTHS = {"earth": "9.8", "moon": "1.62"}  # m/s^2, typed as decimals, pointing down -y
+PLANETS = ("earth", "moon")  # the planets a scene may stand on (A5.27)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 FRAME_MS = 16  # the play timer's interval
 STEPS_PER_FRAME = (
@@ -659,18 +659,22 @@ class SandboxWindow(QMainWindow):
         return self._attempt(what, change)
 
     def set_gravity(self, choice):
-        """The scene's uniform field g, chosen before a run (A2.14): "none";
-        "earth" or "moon", 9.8 or 1.62 m/s^2 down (along -y, A1.10); or a text per
-        component, in m/s^2. A line, or a scene already running, refuses it."""
+        """The scene's pull, at any moment (A5.15): "none"; "earth" or "moon", the
+        planet's real pull, G M / r^2 toward its centre below the origin (A5.27); or a
+        uniform field g, an idealisation, typed per component in m/s^2 (A2.14). A
+        line refuses it."""
 
         def put():
             if self.scene.axes == 1 or choice in (None, "none"):
-                field = None
-            elif isinstance(choice, str):
-                field = self._downward(FIELD_STRENGTHS[choice])
+                self.scene.set_gravity(None)
+                self.scene.set_planet(None)
+            elif choice in PLANETS:
+                self.scene.set_gravity(None)
+                self.scene.set_planet(choice)
             else:
                 field = inputs.entered_vector("acceleration", choice)
-            self.scene.set_gravity(field)
+                self.scene.set_planet(None)
+                self.scene.set_gravity(field)
 
         result = self._attempt("The field", put)
         if result and self.preset is None:
@@ -710,18 +714,15 @@ class SandboxWindow(QMainWindow):
         if axes == 1:
             return
         self.field_choice.setToolTip(
-            "The scene's uniform field g: each body with a mass registered to it weighs m g in "
-            "it (A2.14); a field of the environment, changed at any moment (A5.15)"
+            "The scene's pull: a planet's real pull, G M / r^2 toward its centre, the planet "
+            "the scene's background (A5.27); or a uniform field g, an idealisation (A2.14). A "
+            "field of the environment, changed at any moment (A5.15)"
         )
         index = 0
-        if gravity is not None:
-            known = [
-                i
-                for i, (key, _) in enumerate(FIELDS)
-                if key in FIELD_STRENGTHS
-                and readings.figure(self._downward(FIELD_STRENGTHS[key])) == gravity
-            ]
-            index = known[0] if known else len(FIELDS) - 1
+        if snapshot.get("planet") in PLANETS:
+            index = 1 + PLANETS.index(snapshot["planet"])
+        elif gravity is not None:
+            index = len(FIELDS) - 1
         custom = len(FIELDS) - 1
         if index == custom:
             self.field_choice.setItemText(custom, f"g = {figure_text(gravity)}")
@@ -875,7 +876,7 @@ class SandboxWindow(QMainWindow):
         return self._attempt("Removing the field", lambda: self.scene.remove_field(name))
 
     def add_uniform_field(self):
-        """Add Earth's uniform field, 9.8 m/s^2 down (A2.14)."""
+        """Stand the scene on the Earth: its real pull (A5.27)."""
         return self.set_gravity("earth")
 
     def apply_radius(self, object_id, text):

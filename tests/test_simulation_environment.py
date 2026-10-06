@@ -138,7 +138,7 @@ def test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused():
 
 def test_every_environment_assumption_names_code_that_cites_it_and_a_test_that_exists():
     assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == [
-        "A5.14", "A5.15", "A5.16", "A5.17", "A5.22",
+        "A5.14", "A5.15", "A5.16", "A5.17", "A5.22", "A5.27", "A5.28",
     ]  # fmt: skip
     assert uncited_enforcers(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
@@ -210,3 +210,34 @@ def test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the_st
     promised = sticky.laws()
     assert promised["momentum"][0] and not promised["energy"][0]
     assert not promised["angular momentum"][0]
+
+
+def test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it_within_its_bound():
+    # dropped from 20 m, thrown level at 3 m/s, in the Earth's real pull: 9.82022 m/s^2 at the
+    # ground and falling with height; it lands at t = sqrt(2 h / g) = 2.01823 s, not 9.8's 2.0203
+    for method, step in (("explicit euler", "0.001"), ("velocity verlet", "0.01")):
+        scene = Scene(step_size=decimal(step, SECOND), axes=2)
+        scene.set_integrator(method)
+        scene.set_planet("earth")
+        ball = scene.add_body("Ball", at("0", "20"), Vector2(decimal("3", MS), 0.0 * MS),
+                              decimal("1", KILOGRAM))  # fmt: skip
+        assert scene.planet == "earth" and not scene.pulled(ball.id)  # a closed form follows it
+        scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+        assert scene.run()
+        [event] = readings.event_rows(scene)
+        assert event["validated"] is True
+        assert abs(event["calculator"]["value"] - 2.01823) < 1e-5
+        # the closed form's model error, from the pull's variation over 20 m, is micrometres
+        dx, dv = ball.phases[-1].model
+        assert 1e-6 < dx[1].upper < 1e-4 and 1e-6 < dv[1].upper < 1e-3
+        laws = {row["law"]: row["verdict"] for row in readings.laws(scene)}
+        assert laws["energy"] == "kept"
+    # its potential energy is m phi, zero at the ground: 196.40 J at 20 m
+    still_ball = Scene(axes=2)
+    still_ball.set_planet("earth")
+    held = still_ball.add_body("Held", at("0", "20"), still(), decimal("1", KILOGRAM))
+    assert abs(still_ball.field_potential(held.id).value - 196.404) < 1e-3
+    still_ball.set_planet(None)
+    assert still_ball.planet is None and still_ball.field_potential(held.id) is None
+    with pytest.raises(ValueError):
+        Scene(axes=1).set_planet("earth")
