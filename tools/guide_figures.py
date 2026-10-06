@@ -414,3 +414,44 @@ def euler_error_axis():
                        colour="range"))  # fmt: skip
     return _svg(570, 320, "The cart's simulated position less the calculator's, with its range",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 3: work stretch by stretch, and forward Euler's energy drift ---------------------
+
+
+def energy_drift():
+    """The EULER_ENERGY_DRIFT preset, a 1 kg ball dropped from 490 m and stepped every
+    0.1 s for 10 s: its mechanical energy less the 4802 J it started with, at every
+    recorded step (simulation.readings.energy_history), with its range. The nominal value
+    climbs by 1/2 m g^2 t dt, 48.02 J at 10 s; the range is as wide, and its lower edge
+    stays on the energy the ball started with (A3.5)."""
+    from simulation import readings
+    from simulation.presets import find_preset, load
+
+    scene = load(find_preset("EULER_ENERGY_DRIFT"))
+    ball = scene.objects()[0]
+    scene.run()
+    rows = readings.energy_history(scene, ball.id)
+    start = rows[0]["mechanical"]["value"]
+    times = [row["time"] for row in rows]
+    gains = [row["mechanical"]["value"] - start for row in rows]
+    radii = [row["mechanical"]["radius"] for row in rows]
+    frame = _Frame(70, 30, 470, 230, (0, 10), (-10, 100))
+    parts = [frame.axes([(t, f"{t:g} s") for t in range(0, 11, 2)],
+                        [(e, f"{e:g}") for e in range(0, 101, 20)],
+                        "time", "mechanical energy − its start, J")]  # fmt: skip
+    parts.append(frame.band(times, [g - r for g, r in zip(gains, radii)],
+                            [g + r for g, r in zip(gains, radii)]))  # fmt: skip
+    parts.append(frame.line([(0, 0), (10, 0)], "truth", 2.2))
+    parts.append(frame.line(list(zip(times, gains)), "range", 2.0))
+    parts.append(frame.dots([(times[-1], gains[-1])], "range", 3.4))
+    parts.append(_text(frame.x(times[-1]) - 6, frame.y(gains[-1]) - 10,
+                       f"+{gains[-1]:.2f} J ± {radii[-1]:.2f} J", "end", colour="range"))  # fmt: skip
+    parts.append(_legend(frame.x(0.4), frame.y(88), [
+        ("truth", "the exact motion: mechanical energy kept"),
+        ("range", "forward Euler's nominal energy, climbing"),
+    ]))  # fmt: skip
+    parts.append(_text(frame.x(0.45), frame.y(88) + 36, "shaded: its declared range",
+                       colour="range"))  # fmt: skip
+    return _svg(560, 310, "A falling ball's mechanical energy under forward Euler, with its range",
+                "".join(parts))  # fmt: skip
