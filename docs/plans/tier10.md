@@ -510,76 +510,140 @@ coarse run at 0.05 s and LIOUVILLE_BLOB's forward Euler at ω h = 0.1, each labe
 symplectic step is proven for linear systems and estimated for the rest. Chaos itself limits what any range can hold:
 past the horizon the engine's ranges cover the whole motion, and it says so.
 
-<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
-
 ## Engine additions
 
-`engine/tier10_analytical/`:
+`engine/tier10_analytical/`, the `math` module alone, nothing from a later tier. Names avoid the words the architecture
+test reserves for later tiers: Tier 11's `charge`, `electr…`, `magnet…`, `lorentz`; Tier 12's `ensemble`, `entropy`,
+`temperature`, `pressure`; Tier 13's `fluid`, `stokes`; and the sub-tier rows the overview proposes for 11b to 11d,
+whose 11b row holds `lenz`. So the Laplace–Runge–Lenz vector is `eccentricity_vector` in code, a cloud of states is a
+`PhaseCloud`, and Liouville's flow is never called a fluid in a name.
 
-- `coordinates.py`: `Coordinates` (names and dimensions), `State`.
-- `lagrangian.py`: `LagrangianSystem(coordinates, potential, kinetic=None, embedding=None, masses=None,
-  depends_on_time=False)`; `kinetic_from_embedding`; `accelerations(state, t)`; `momenta(state)`;
-  `energy_function(state)`; `places(state)` (the embedding, for drawing).
-- `linear.py`: `solve(matrix, right)`, `determinant(matrix)`, interval pivots.
-- `hamiltonian.py`: `hamiltonian(system, q, p)`, `velocities(system, q, p)`, `hamilton_equations(system)`.
-- `integrators.py`: `stormer_verlet`, `implicit_midpoint` (with `krawczyk(step_equations, box)`), `forward_euler`,
-  `rk4`; `step_jacobian(step, q, p)`; `symplectic_defect(jacobian)`; `area_ratio(jacobian)`.
-- `noether.py`: `ignorable_coordinates(system, region)` (a slope along q_k exactly zero, radius zero, over a box of
-  states); `promised_quantities(system)`.
-- `chaos.py`: `separation_growth(system, state, dt, steps)`, `horizon(range_history)`.
-- `catalog.py`: named systems with their parameters: pendulum, double pendulum, spring pendulum, bead on a spinning
-  hoop, central force with exponent n, bead on a cycloid and on a line, a pendulum with a shaken pivot, a 2D
-  oscillator on a turntable, a pumped swing.
-- `phase_cloud.py`: `PhaseCloud(system, centre, spread, count)`, many states stepped together, its area read by its
-  boundary's polygon. (The word "ensemble" is Tier 12's in the architecture test, so Tier 10 says "cloud".)
-- `assumptions.py`.
+| Module | Holds | Forced by (the failing test that opens it) |
+|---|---|---|
+| `coordinates.py` | `Coordinates(names, dimensions)`; `State(q, q_dot, t)`; `PhaseState(q, p, t)`, each component a Quantity | the trigger, rebuilt as a Lagrangian system (commit 4) |
+| `lagrangian.py` | `LagrangianSystem(coordinates, potential, kinetic=None, embedding=None, masses=None, inertias=None, depends_on_time=False, sign=1)`; `kinetic_energy(state)` (from the embedding by one directional seed); `accelerations(state)`; `momenta(state)`; `energy_function(state)`; `places(state)` for drawing | the same |
+| `linear.py` | `cholesky(matrix)` with interval pivots; `solve(matrix, right)`; `determinant(matrix)` | the same: the double pendulum's 2 × 2 mass matrix |
+| `integrators.py` | `rk4(system, state, dt)` and `forward_euler` as baselines; `stormer_verlet` (separable H, constant M); `implicit_midpoint` (any H); `step_jacobian(step, phase_state)`; `symplectic_defect(jacobian)`; `area_ratio(jacobian)` | RK4 by the trigger (commit 4); Störmer–Verlet by HAMILTONIAN_KEPT's test (commit 8): a 1 m pendulum at 60°, 10⁵ steps of 0.05 s, H in a band that does not grow, which RK4 fails (it loses 1.43%); the implicit midpoint rule by the same test on the double pendulum, whose H Störmer–Verlet refuses (A10.9) |
+| `krawczyk.py` | `krawczyk(equations, jacobian, box)`: the proven box, or none | the implicit step's proof (commit 10) |
+| `hamiltonian.py` | `HamiltonianSystem.from_lagrangian(system)`: `hamiltonian(phase_state)`, `velocities(phase_state)`, `forces(phase_state)` (−∂H/∂q), `is_separable()`, the Legendre transform and its inverse | HAMILTONIAN_KEPT (commit 8) |
+| `noether.py` | `Shift(coordinate)`, `Translation(axis)`, `Turn(about)`, `Boost(axis)`, `TimeShift()`; `symmetry_slope(system, symmetry, state)`; `charge(system, symmetry, state)`; `promised_quantities(system)` | a bead on a turning hoop's Jacobi integral promised and kept while its energy is not; Kepler's φ momentum promised; the pumped swing's energy function not promised (commit 12) |
+| `brackets.py` | `poisson_bracket(f, g, system, phase_state)` | the eccentricity vector's bracket with H agrees with zero at n = 2 and surely differs from zero at n = 2.1 (commit 13) |
+| `central.py` | `CentralPower(strength, exponent)`, U = −k r^(1−n)/(n − 1) for n ≠ 1; `eccentricity_vector(system, phase_state)` | INVERSE_CUBE_UNIVERSE's test: at n = 2.1 the long axis turns 19.474° an orbit, nearly circular (commit 13) |
+| `modes.py` | `equilibrium(system, guess)`, proven by the Krawczyk test or given; `normal_modes(system, equilibrium)` for two and three coordinates; `mode_correction(system, equilibrium, mode, amplitude)` (question Q3) | the trigger's slow mode 2.39845 rad/s, and the triple pendulum's 2.02064, 4.74661, 7.85930 rad/s (commit 11) |
+| `frames.py` | `turning_embedding(embedding, angular_velocity)`: x = R(Ω t) y; `on_turning_planet(embedding, planet_gm, radius, rate, latitude)` | FOUCAULT_PANTHEON's test: the plane turns at 11.3251° an hour within its range (commit 16) |
+| `chaos.py` | `twin_separation(system, state, offset, dt, steps)`; `lyapunov_estimate(...)` by Benettin's renormalization; `horizon(range_history)` | DOUBLE_PENDULUM_TWINS's test, the spec's second scenario (commit 14) |
+| `section.py` | `PoincareSection(function, upward=True)`; `crossings(run)`, each with its window | the section map keeps area: a small triangle of section points, carried round once, keeps its area within its estimate (commit 17) |
+| `cloud.py` | `PhaseCloud(system, centre, spread, count)`, its adaptive boundary; `area()` with its estimate | LIOUVILLE_BLOB's test: under Störmer–Verlet the area holds within its estimate for 1000 steps; under forward Euler at ω h = 0.1 it grows by 1.01 a step (commit 18) |
+| `action.py` | `action(system, path, start, end, samples)` by Simpson's rule, its error estimated | WIGGLED_PATHS's test: S(ε) − S₀ = m π² ε²/(4τ), 0.024674 J s for 1 kg wiggled 10 cm over 1 s (commit 19) |
+| `catalog.py` | named systems, each a function returning a `LagrangianSystem` with its parameters: `pendulum`, `double_pendulum`, `triple_pendulum`, `spring_pendulum`, `spherical_pendulum`, `physical_double_pendulum`, `bead_on_hoop`, `bead_on_cycloid` (in its arc length), `bead_on_line`, `shaken_pivot_pendulum`, `pumped_swing`, `central_power`, `foucault_pendulum`, `oscillator_on_turntable`, `spin_orbit`, `henon_heiles`, `chain` | each entry by its preset's test: commit 20, then the preset commits |
+| `assumptions.py` | A10.1 to A10.16 | commit 21 |
 
-**Excluded:** symbolic differentiation (the spec forbids a computer-algebra system); nonholonomic constraints (a
-rolling coin); rigid bodies in three axes; Hamilton–Jacobi theory; canonical transformations beyond the step's
-Jacobian; field Lagrangians (11c's lesson mentions the Maxwell Lagrangian, with no code); RATTLE in Cartesian
-coordinates (named in the lesson as what Tier 8's joints approximate).
+**Excluded, though tempting:**
+
+- symbolic differentiation (the spec forbids a computer-algebra system), and finite differences for the derivatives of L,
+  which the guide page shows as a "what if";
+- nonholonomic constraints (a coin rolling without slipping): Tier 8's rolling is a contact with friction;
+- dissipation in a Lagrangian (Rayleigh's function): Tier 9's damping stays a force of Tier 9; Tier 10's systems are
+  conservative or driven by a given function of time;
+- velocity-dependent potentials beyond turning coordinates: a charge's q v · A is 11a's, and the trigger to leave;
+- Hamilton–Jacobi theory, action-angle variables and canonical perturbation theory (MIT 8.09, Chapters 4 and 5): no
+  Tier 10 scenario needs them; the lesson names them;
+- canonical transformations beyond the step's Jacobian and the Poisson bracket;
+- field Lagrangians in code (11c builds them), and a force with a typed delay (its "what if" belongs to 11c's lesson,
+  question Q9);
+- RATTLE in Cartesian coordinates, named in the lesson as the method Tier 8's projection approximates;
+- a fourth-order composition of symplectic steps (Yoshida's triple jump), until a test needs one: the trigger passes
+  with the implicit midpoint rule within 5.2 × 10⁻¹² J;
+- rigid bodies turning in three axes (Euler's equations): Hyperion enters in the planar spin-orbit model;
+- relativistic Lagrangians (13b).
 
 ## Re-openings this tier forces
 
-| Earlier tier | What | Why | Commit |
-|---|---|---|---|
-| 5 | `calculus.py`: `sin`, `cos` and `exp` of dual numbers at every level of nesting, d sin u = cos u du, as `calculus.sqrt` does | every Lagrangian with an angle has sines and cosines of the coordinates | `tier5: dual numbers carry sines, cosines and exponentials` |
-| 2 | A2.10's statement: the scene's frame is inertial; rotating coordinates are a Lagrangian's choice, whose Coriolis and centrifugal terms come from L | FOUCAULT_ON_A_TURNTABLE | `tier2: the frame is inertial; rotating coordinates are a choice of coordinates` |
-| 5 (simulation) | `Scene.set_gravitation_exponent(n)` (the thread's INVERSE_CUBE_UNIVERSE), with A5.29: "The gravitation exponent is 2 unless a scene chooses another, which the Laws table flags" | Bertrand's theorem in the sandbox | `tier5: a "what if" exponent for gravitation` |
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+(CLAUDE.md, rule 5).
+
+| Earlier tier | File, class or assumption | Change | Why | Commit title |
+|---|---|---|---|---|
+| 5 | `calculus.py` | `sin`, `cos`, `exp` and `log` of dual numbers at every level of nesting, d sin u = cos u du, d exp u = exp u du, d log u = du/u, as `calculus.sqrt` does; the Quantity versions of `exp` and `log` are Tier 9's (`tier9: exp and log with proven ranges`) | every Lagrangian with an angle; r^(1−n) for n = 2.1 and Hall's 2.00000016 | `tier5: dual numbers carry sines, cosines, exponentials and logarithms` |
+| 2 | A2.10's statement and its check | the scene's frame is inertial; turning coordinates are a choice of coordinates whose Coriolis and centrifugal terms come from L. The check that can fail (HANDOVER, item 4): a body at rest in the inertial frame, read in turning coordinates, breaks the first law until those terms are counted | FOUCAULT_PANTHEON, EASTWARD_FALL, MERRY_GO_ROUND_IN_ITS_OWN_FRAME | `tier2: the frame is inertial; turning coordinates are a choice of coordinates` |
+| 5 (simulation) | `Scene.set_planet`, A5.27; new A5.30 | `set_planet("earth", turning=True, latitude=φ)`: the planet turns at its sidereal rate, 7.292116 × 10⁻⁵ rad/s; A5.27 restated, "the planet does not turn unless the scene says so", with the turning's largest effects named as the limit of every earlier ground preset: the centrifugal pull Ω² R cos φ, at most 0.0339 m/s², and the Coriolis pull 2 Ω \|v\|, at most 1.458 × 10⁻⁴ m/s² for each m/s | the Panthéon; the owner's directive that every idealization be named with its limit | `tier5: a planet may turn` |
+| 5 (simulation) | `Scene.set_gravitation_exponent(n)`; new A5.29, "the gravitation exponent is 2 unless a scene chooses another, which the Laws table flags" | Bertrand's theorem and Hall's exponent in the sandbox | INVERSE_CUBE_UNIVERSE, HALLS_EXPONENT | `tier5: a "what if" exponent for gravitation` |
+| 9 (only if the owner chooses it, question Q3) | `tests/test_tier9_double_pendulum.py` | the frequency assertion compares with the slow mode's frequency at 2°, its amplitude correction included | an exact solution's frequency is 1.04 × 10⁻⁴ below the linear 2.39845 rad/s | `tier9: the double pendulum's frequency carries its amplitude correction` |
+
+No re-opening of Tier 8 or Tier 9's engine: a chain, a spring or a joint pendulum enters Tier 10 as a new Lagrangian
+system, and the old ones stay as they are, set beside it.
 
 ## Older models kept as limits
 
-- **Tier 8's joint pendulum** is set beside the Lagrangian pendulum: the joint's violation, measured each step, bounds
-  how far it strays (PENDULUM_LAGRANGE_AND_JOINT).
-- **The small-angle normal modes** of the double pendulum are the linear limit of the full Lagrangian; their error
-  is bounded as Hooke's law's is (Tier 9): by the cubic terms of the potential over the visited angles.
-- **Tier 5's Kepler closed forms** are the n = 2 case of the central-force system; at n ≠ 2 the Kepler calculator is
-  flagged outside its domain (the Runge–Lenz vector turns).
+Each older model stays, derived from Tier 10's as a limit with its error bounded or estimated, and a preset outside its
+domain fails the check in the sandbox.
+
+- **Newton's equations in Cartesian coordinates.** A system of free bodies whose coordinates are their Cartesian
+  places has M = diag(m), C = 0, and Euler–Lagrange gives m ẍ = −∇U: Tier 5's World's accelerations. A test runs two
+  bodies in mutual gravitation both ways and finds the accelerations agree within their ranges at every step.
+- **Tier 8's joint pendulum** beside the Lagrangian pendulum (PENDULUM_LAGRANGE_AND_JOINT). At 5° both give 2.0059769 s.
+  At 90° the joint pendulum's period also agrees with the AGM's 2.3666091 s within its declared range (Tier 8's plan,
+  PENDULUM_SWINGS_WIDE). The spec's first acceptance scenario says the constraint solver "starts to break down" at large
+  angles; for one link that is not what Tier 8 is planned to show, and the plan says so as rule 8 asks. What differs is
+  the error's form: the joint pendulum carries a violation, measured each step, and an energy moved by each position
+  correction; the Lagrangian pendulum has neither, its accelerations proven and its H in a band that does not grow. For
+  two links (the trigger) the difference is the one the test measures.
+- **The small-angle normal modes** are the linear limit of the full Lagrangian. Their error at amplitude A is of order
+  A², measured in each run, and bounded by Lindstedt's correction where the owner chooses it (Q3): −1.04 × 10⁻⁴ of the
+  slow mode's frequency at 2°.
+- **Galileo's isochronous pendulum** is the k → 0 limit of the AGM period (Tier 8's A8.11); on the cycloid it is exact
+  at every amplitude.
+- **Tier 5's Kepler closed forms** are the n = 2 case of `CentralPower`. At n ≠ 2 the Kepler calculator is flagged
+  outside its domain, and the eccentricity vector's turning is the measure of how far.
+- **A planet that does not turn** is the limit Ω → 0 of the turning planet. Its error is bounded by the centrifugal
+  pull, Ω² R cos φ ≤ 0.0339 m/s², and the Coriolis pull, 2 Ω |v|: a body dropped 20 m at Paris lands 1.29 mm east of
+  the plumb line, and one dropped 158.5 m at Freiberg (50.92° N) 27.6 mm east (EASTWARD_FALL; the measurement D10.24 is
+  untraced).
+- **The uniform field** stays the limit of the planet's pull near the ground, with Tier 5's bound g h²/R (A5.21);
+  Tier 10's systems near the ground use U = −G M m/r.
+- **An instantaneous coupling** is the limit of a chain whose mass goes to zero: the slinky's collapse time √(M/(3k))
+  goes to zero with M, and its bottom then moves at once. For charges, Darwin's Lagrangian is the limit at 11c, to order
+  v²/c².
+- **Kapitza's averaged potential** is the limit a ≪ l, Ω ≫ ω₀ of the exact motion: threshold 99.097 rad/s against
+  Floquet's 99.31 rad/s for l = 0.2 m, a = 2 cm.
+- **A narrow Foucault swing**: the sine law is the limit b → 0 of the oval; Airy's precession (3/8) ω a b/L² is its
+  first correction.
+- **Forward Euler and RK4** stay as baselines, each with its own declared error, in the Systems panel's integrator list.
 
 ## Assumptions to register
 
-Engine:
+Ids continue the registry's pattern: engine and simulation share the tier's numbers (HANDOVER, section 7).
 
-- **A10.1** A system is given by generalized coordinates, each with its dimension, and L = T − U.
-- **A10.2** The Euler–Lagrange equations are derived by nested dual numbers, each derivative exact within its range.
-- **A10.3** The mass matrix must be surely invertible; a pivot whose range holds zero refuses the state.
-- **A10.4** Constraints are holonomic and absorbed in the coordinates, fixed or given functions of time.
-- **A10.5** H = p · q̇ − L; kept when L does not depend on time.
-- **A10.6** A coordinate whose slope in L is exactly zero over the reachable states is ignorable, and its momentum is
-  promised kept (Noether).
-- **A10.7** A symplectic step keeps phase-space area: each step's Jacobian is checked, Jᵀ Ω J agreeing with Ω.
-- **A10.8** An implicit step's solution is proven to exist and be unique in a box by the Krawczyk test, or the step
-  is refused.
-- **A10.9** Truncation is estimated by Richardson's rule (A5.6); the prediction horizon is read where an angle's
-  declared range spans a full turn.
-- **A10.10** Equal starting states give equal runs (A0.4); states 10⁻⁹ rad apart separate as the run measures.
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A10.1 | A system is given by generalized coordinates, each with its dimension, and L = T − U; the "what if" L = T + U is flagged | `lagrangian.LagrangianSystem.__init__` | |
+| A10.2 | The Euler–Lagrange equations are derived by nested dual numbers, each derivative exact within its range | `lagrangian.LagrangianSystem.accelerations` | the spec's finite differences (a departure, D4) |
+| A10.3 | The mass matrix is surely positive definite: a Cholesky pivot whose range reaches zero refuses the state | `linear.cholesky` | |
+| A10.4 | L is quadratic in the velocities (by construction from an embedding; checked for one typed by hand); constraints are holonomic and absorbed in the coordinates, fixed or given functions of time | `lagrangian.LagrangianSystem`, `hamiltonian.HamiltonianSystem.from_lagrangian` | |
+| A10.5 | H is the Legendre transform of L; it equals T + U where the places do not depend on t; it is kept where L has no t (in turning coordinates, Jacobi's integral) | `hamiltonian.HamiltonianSystem.hamiltonian` | the spec's "H = T + U", corrected |
+| A10.6 | A symmetry is promised when the slope of L along it is exactly zero by L's form; a slope that only agrees with zero is evidence at the states checked; the quantity promised is Noether's charge | `noether.promised_quantities`, `noether.symmetry_slope` | |
+| A10.7 | A symplectic step's Jacobian is checked: every entry of Φᵀ Ω Φ − Ω agrees with zero, or the step is flagged | `integrators.symplectic_defect` | |
+| A10.8 | An implicit step's solution is proven to exist and be unique in a box by the Krawczyk test, or the step is refused (or halved, Q4) | `krawczyk.krawczyk`, `integrators.implicit_midpoint` | |
+| A10.9 | Störmer–Verlet is used only where H is separable with a constant mass matrix | `integrators.stormer_verlet` | |
+| A10.10 | Truncation is estimated by Richardson's rule (A5.6), and proven for linear systems | `integrators` with the scene's shadow run | A5.6 carried |
+| A10.11 | Equal starting states give equal runs (A0.4); a twin's separation and the Lyapunov exponent are read from runs; the horizon is read where an angle's declared range spans 2π | `chaos.horizon` | |
+| A10.12 | Turning coordinates are a choice of coordinates: the scene's frame stays inertial, and the turning's terms come from L | `frames.turning_embedding` | A2.10, restated |
+| A10.13 | A Poisson bracket that agrees with zero at the states checked is evidence there, labelled so | `brackets.poisson_bracket` | |
+| A10.14 | A section's crossing lies within the window found on the step's Hermite interpolant | `section.PoincareSection.crossings` | |
+| A10.15 | Interactions in a Lagrangian act at once: U depends on the coordinates at one moment and on t alone; a delay needs a field's coordinates | `lagrangian.LagrangianSystem.__init__` (the potential's signature) | spec A5, A5.1; relaxed for electromagnetism at 11c |
+| A10.16 | A central force r⁻ⁿ with n ≠ 2 is a "what if"; the eccentricity vector is promised only at n = 2 | `central.CentralPower` | A5.29 |
 
 Simulation:
 
-- **A10.11** A system lives in a scene by name, drawn by its embedding, stepped on the scene's clock.
-- **A10.12** A system's laws come from its Lagrangian's symmetries: each ignorable coordinate's momentum, and the
-  energy function where L does not depend on time.
-- **A10.13** A cloud of states in phase space is stepped together and its area read.
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A10.17 | A system lives in a scene by name, drawn by its embedding, stepped on the scene's clock by its own integrator | `Scene.add_system`, `Scene.set_system_integrator` | |
+| A10.18 | A system's laws come from its Lagrangian's symmetries (A10.6): each promised charge is checked every step, and a broken promise is flagged | `Scene.laws`, `readings.symmetries` | A5.16 |
+| A10.19 | A cloud of states is stepped together and its area read with its estimate | `Scene.add_phase_cloud` | |
+| A10.20 | A twin starts a set offset from its system, and their separation is read every step | `Scene.add_twin` | |
+| A10.21 | A system's start is dragged in the view where its catalogue entry inverts its embedding; otherwise it is typed | `Scene.set_system_start` | |
+
+<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
 
 ## The Scene, the sandbox's controls and views
 
