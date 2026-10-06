@@ -78,7 +78,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from simulation import inputs, presets, readings
+from simulation import gas_readings, inputs, presets, readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
@@ -86,6 +86,7 @@ from viz.environment_panel import EnvironmentPanel
 from viz.energy_view import EnergyGraph
 from viz.error_view import ErrorGraph
 from viz.frame_panel import FramePanel
+from viz.gas_panel import GasPanel
 from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
 from viz.paper import use_paper
@@ -134,6 +135,7 @@ TIER_TITLES = {
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
     7: "Tier 7, collision detection and contacts",
+    12: "Tier 12, statistical mechanics and thermodynamics",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 AXES_SWITCH = (
@@ -284,6 +286,8 @@ class SandboxWindow(QMainWindow):
         self.readings_tabs.setTabVisible(4, False)
         self.frame_panel = FramePanel(self)
         self.readings_tabs.addTab(self.frame_panel, "Frame")  # once a body has a mass (A2.20)
+        self.gas_panel = GasPanel(self._set_gas_arithmetic, self._set_gas_walls)
+        self.readings_tabs.addTab(self.gas_panel, "Gas")  # once the scene holds a gas (Tier 12)
         self.readings_tabs.setTabVisible(5, False)
         self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
@@ -552,6 +556,17 @@ class SandboxWindow(QMainWindow):
             return False
         self.refresh()
         return result if result is not None else True
+
+    def _set_gas_arithmetic(self, name, arithmetic):
+        """The Gas panel's Set arithmetic: the gas runs on in this arithmetic (A12.27)."""
+        if name:
+            self._attempt("Set arithmetic", lambda: self.scene.set_gas_arithmetic(name, arithmetic))
+
+    def _set_gas_walls(self, name, kind, kelvin):
+        """The Gas panel's Set walls: every wall of the gas of this kind from now (A12.17)."""
+        if name:
+            temperature = inputs.temperature(repr(kelvin)) if kind == "thermal" else None
+            self._attempt("Set walls", lambda: self.scene.set_gas_walls(name, kind, temperature))
 
     def _say(self, message):
         self.last_message = message
@@ -1931,6 +1946,7 @@ class SandboxWindow(QMainWindow):
     def refresh(self):
         """Read the scene back and redraw everything."""
         snapshot = readings.snapshot(self.scene)
+        snapshot["gases"] = gas_readings.drawing(self.scene)  # Tier 12: drawn on the plane
         watch_rows = readings.watch_rows(self.scene)
         ids = [body["id"] for body in snapshot["objects"]]
         if self.selected not in ids:
@@ -2014,5 +2030,9 @@ class SandboxWindow(QMainWindow):
         self.readings_tabs.setTabVisible(5, massive and snapshot["axes"] > 1)
         if massive:
             self.frame_panel.refresh(snapshot)
+        gas_tab = self.readings_tabs.indexOf(self.gas_panel)
+        self.readings_tabs.setTabVisible(gas_tab, bool(self.scene.gases()))
+        if self.scene.gases():
+            self.gas_panel.refresh(self.scene)
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)

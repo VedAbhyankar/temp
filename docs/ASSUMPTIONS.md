@@ -191,7 +191,11 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.17 | 12 | engine | A thermal wall re-emits at its temperature | - |
 | A12.18 | 12 | engine | The engine draws nothing at random | - |
 | A12.19 | 12 | engine | Equations of state and kinetic formulas are estimates | - |
+| A12.23 | 12 | simulation | A gas starts from its seed | - |
+| A12.26 | 12 | simulation | A gas keeps the scene's clock | - |
 | A12.27 | 12 | engine | Binary64 past the horizon of proof | - |
+| A12.28 | 12 | simulation | Readings say proven or statistical | - |
+| A12.30 | 12 | simulation | A gas fills a plane or space | - |
 | A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |

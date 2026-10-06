@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation import presets, readings  # noqa: E402
+from simulation import gas_readings, presets, readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -52,6 +52,8 @@ def report(scene, label):
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
+    for line in gas_readings.report_lines(scene):
+        print(line)
     for event in readings.event_rows(scene):
         print(
             f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"

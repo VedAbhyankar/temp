@@ -1,0 +1,257 @@
+"""The Scene's gases: Tier 12's hard discs (spheres in space), each stepped from collision to
+collision up to the scene's clock at the end of every step.
+
+A gas is built from its settings and its seed. The seed draws every disc's place, by random
+sequential addition, and its velocity (A12.23); a second stream from the same seed supplies
+the thermal walls' uniform numbers (A12.18). A reset rebuilds the gas from its settings, so a
+run repeats bit for bit. Every snapshot of the speeds the readings use is taken at a fixed
+spacing on the gas's clock, set by the scene (A12.8).
+
+The calls a preset and the sandbox make are the Scene's methods in GasesMixin.
+Derivation: docs/tier_notes/tier12.md, "A gas stepped from collision to collision".
+"""
+
+import math
+import random
+
+from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, require
+from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier12_thermodynamics import walls
+from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+
+STARTS = ("maxwellian", "one speed")
+ARITHMETICS = ("ranges", "binary64")
+PLACING_TRIES = 2000  # random sequential addition: tries for each disc before refusing
+METRE_PER_SECOND = METRE / SECOND
+
+
+class SceneGas:
+    """A gas in the scene: its settings, its seed, the engine's gas built from them, and the
+    snapshots of its velocities taken so far."""
+
+    def __init__(self, name, count, low, size, temperature, mass, diameter, seed, start,
+                 arithmetic, walls_kind, wall_temperature, settle, origin):  # fmt: skip
+        self.name, self.count, self.low, self.size = name, count, low, size
+        self.temperature, self.mass, self.diameter = temperature, mass, diameter
+        self.seed, self.start, self.arithmetic = seed, start, arithmetic
+        self.walls_kind, self.wall_temperature = walls_kind, wall_temperature
+        self.settle, self.origin = settle, origin
+        self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
+        self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
+        self.engine = None
+        self.build()
+
+    @property
+    def axes(self):
+        return len(self.size)
+
+    def build(self):
+        """The engine's gas from the settings and the seed, at the start of its clock (A12.23)."""
+        places = _placed(self.count, self.size, 0.5 * self.diameter.value, self.seed)
+        draws = random.Random(f"{self.seed} velocities")  # A12.23: a stream apart from the places'
+        velocities = [_velocity(self, draws) for _ in places]
+        if self.start == "maxwellian":  # A12.23: the drawn spread scaled to the temperature asked
+            total = math.fsum(sum(c * c for c in v) for v in velocities) * self.mass.value
+            wanted = self.axes * self.count * BOLTZMANN.value * self.temperature.value
+            scale = math.sqrt(wanted / total)
+            velocities = [[scale * c for c in v] for v in velocities]
+        mass, radius = self.mass, Quantity(0.5 * self.diameter.value, METRE)
+        discs = [
+            Disc(mass, radius, _vector(place, METRE), _vector(v, METRE_PER_SECOND))
+            for place, v in zip(places, velocities)
+        ]
+        corner = [Quantity(0.0, METRE)] * self.axes
+        far = [Quantity(s, METRE) for s in self.size]
+        planes = walls.box(corner, far)
+        for plane in planes:
+            plane.kind = self.walls_kind
+            plane.temperature = self.wall_temperature
+        stream = random.Random(f"{self.seed} walls").random  # A12.18: the walls' own numbers
+        self.engine = HardDiscGas(
+            discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
+            uniform=stream,
+        )  # fmt: skip
+        self.snapshots = []
+
+    def advance_to(self, time):
+        """Every event up to the scene's `time` (seconds), and every snapshot due by then."""
+        end = time - self.origin
+        if self.snapshot_spacing is None:
+            self.engine.advance_to(end)
+            return
+        last = self.snapshots[-1][0] - self.origin if self.snapshots else self.settle
+        while last + self.snapshot_spacing <= end:
+            last += self.snapshot_spacing
+            self.engine.advance_to(last)
+            self.snapshots.append((last + self.origin, self.engine.velocities()))
+        self.engine.advance_to(end)
+
+    def place(self, index):
+        """Disc `index`'s nominal place on the scene's axes: the gas's low corner added."""
+        return [
+            lo + x
+            for lo, x in zip(self.low, self.engine.discs[index].nominal_place(self.engine.now))
+        ]
+
+
+def _vector(numbers, dimension):
+    return Vector(*(Quantity(n, dimension) for n in numbers))
+
+
+def _placed(count, size, radius, seed):
+    """`count` centres in the box, each a radius clear of the walls and a diameter clear of
+    every other: random sequential addition from the seed (A12.23)."""
+    draws = random.Random(seed)
+    cell = 2.0 * radius
+    grid = {}
+    places = []
+    for _ in range(count):
+        for _ in range(PLACING_TRIES):
+            x = [radius + draws.random() * (s - 2.0 * radius) for s in size]
+            key = tuple(int(c // cell) for c in x)
+            near = (
+                grid.get(tuple(k + d for k, d in zip(key, offset)), ())
+                for offset in _offsets(len(size))
+            )
+            if all(sum((a - b) ** 2 for a, b in zip(x, p)) >= cell * cell for g in near for p in g):
+                grid.setdefault(key, []).append(x)
+                places.append(x)
+                break
+        else:  # A12.23: a gas too dense for random sequential addition is refused
+            raise ValueError(
+                f"after {PLACING_TRIES} tries the box holds no room for disc {len(places) + 1} "
+                f"of {count}: random sequential addition fails near this density (A12.23)"
+            )
+    return places
+
+
+def _offsets(axes):
+    if axes == 1:
+        return [(d,) for d in (-1, 0, 1)]
+    return [(d,) + rest for d in (-1, 0, 1) for rest in _offsets(axes - 1)]
+
+
+def _velocity(gas, draws):
+    """A disc's starting velocity from the seed (A12.23).
+
+    maxwellian: each part from a Gaussian of spread √(k T / m), the whole gas then scaled so
+    that Σ m v² = d N k T exactly (SceneGas.build); one speed: the speed
+    √(d k T / m), at which ½ m v² = (d/2) k T, in a direction uniform over the circle or
+    sphere."""
+    k_t = BOLTZMANN.value * gas.temperature.value
+    m = gas.mass.value
+    parts = [draws.gauss(0.0, 1.0) for _ in range(gas.axes)]
+    if gas.start == "maxwellian":
+        return [math.sqrt(k_t / m) * p for p in parts]
+    speed = math.sqrt(gas.axes * k_t / m)
+    length = math.sqrt(sum(p * p for p in parts))
+    return [speed * p / length for p in parts]
+
+
+class GasesMixin:
+    """The Scene's calls for its gases."""
+
+    def _gas_table(self):
+        if not hasattr(self, "_gases_held"):
+            self._gases_held = {}
+        return self._gases_held
+
+    def gases(self):
+        """Every gas of the scene, in the order added."""
+        return list(self._gas_table().values())
+
+    def gas(self, name):
+        """The gas of this name; KeyError if there is none."""
+        try:
+            return self._gas_table()[name]
+        except KeyError:
+            raise KeyError(f"the scene holds no gas named {name!r}") from None
+
+    def add_gas(self, name, count, size, temperature, mass, diameter, seed, low=None,
+                start="maxwellian", arithmetic="binary64", walls_kind="specular",
+                wall_temperature=None, settle=None):  # fmt: skip
+        """A gas of `count` discs (spheres in space) in a box of sides `size` (a Vector of
+        lengths, the scene's axes) from corner `low`, drawn from `seed` at `temperature`
+        (A12.23). walls_kind: "specular", "thermal" (at `wall_temperature`) or
+        "speed-keeping"; settle: the time after which readings average (A12.6)."""
+        if name in self._gas_table():  # A12.23: a name names one gas
+            raise ValueError(f"the scene already holds a gas named {name!r}")
+        if self.axes not in (2, 3):  # A12.30: a gas fills a plane or space
+            raise ValueError("a gas needs a plane or space: set the scene's axes to 2 or 3")
+        if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 20_000:
+            raise ValueError(f"a gas holds 1 to 20000 discs, not {count!r} (A12.23)")
+        if start not in STARTS:  # A12.23
+            raise ValueError(f"a gas starts {' or '.join(STARTS)}, not {start!r} (A12.23)")
+        if arithmetic not in ARITHMETICS:  # A12.27
+            raise ValueError(f"a gas runs in {' or '.join(ARITHMETICS)}, not {arithmetic!r}")
+        checked_vector(size, METRE, "a gas's box")
+        if size.axes != self.axes:
+            raise ValueError(f"a box of {size.axes} axes in a scene of {self.axes}")
+        lengths = [c.value for c in size]
+        corner = (
+            [0.0] * self.axes
+            if low is None
+            else [c.value for c in checked_vector(low, METRE, "a corner")]
+        )
+        require(temperature, KELVIN, "a gas's temperature")
+        if temperature.lower <= 0.0:  # A12.1: a temperature is surely above zero kelvin
+            raise ValueError(f"a gas's temperature is surely above zero, not {temperature!r}")
+        checked_mass(mass)
+        require(diameter, METRE, "a disc's diameter")
+        if diameter.lower <= 0.0:  # A12.3: a hard disc takes room
+            raise ValueError(f"a disc's diameter is surely above zero, not {diameter!r}")
+        wall_kelvin = None
+        if wall_temperature is not None:
+            wall_kelvin = require(wall_temperature, KELVIN, "a wall's temperature").value
+        walls.Plane("probe", 0, 0.0, kind=walls_kind, temperature=wall_kelvin)  # A12.17: checked
+        settle_s = 0.0 if settle is None else require(settle, SECOND, "a settling time").value
+        gas = SceneGas(name, count, corner, lengths, temperature, mass, diameter, seed, start,
+                       arithmetic, walls_kind, wall_kelvin, settle_s, self.time.value)  # fmt: skip
+        self._gas_table()[name] = gas
+        return gas
+
+    def set_gas_snapshots(self, name, spacing):
+        """Take a snapshot of the gas's speeds every `spacing` from its settling time on
+        (A12.8): spaced past the collision time, the snapshots count as independent."""
+        require(spacing, SECOND, "a spacing of snapshots")
+        if spacing.lower <= 0.0:  # A12.8
+            raise ValueError(f"snapshots are spaced by a surely positive time, not {spacing!r}")
+        self.gas(name).snapshot_spacing = spacing.value
+
+    def set_gas_arithmetic(self, name, arithmetic):
+        """Run the gas on in binary64 from now, or rebuild it in ranges at a reset (A12.27)."""
+        gas = self.gas(name)
+        if arithmetic not in ARITHMETICS:  # A12.27
+            raise ValueError(f"a gas runs in {' or '.join(ARITHMETICS)}, not {arithmetic!r}")
+        gas.arithmetic = arithmetic
+        if arithmetic == "binary64":
+            gas.engine.set_arithmetic("binary64")
+
+    def set_gas_walls(self, name, kind, temperature=None):
+        """Every wall of the gas made `kind`, a thermal wall at `temperature`, from now on."""
+        gas = self.gas(name)
+        kelvin = (
+            None
+            if temperature is None
+            else require(temperature, KELVIN, "a wall's temperature").value
+        )
+        probe = walls.Plane("probe", 0, 0.0, kind=kind, temperature=kelvin)  # A12.17: checked
+        gas.walls_kind, gas.wall_temperature = probe.kind, kelvin
+        for plane in gas.engine.planes:
+            plane.kind, plane.temperature = probe.kind, kelvin
+
+    def remove_gas(self, name):
+        del self._gas_table()[self.gas(name).name]
+
+    def _advance_gases(self):
+        """A12.26: each gas taken to the scene's new time, every event up to it."""
+        for gas in self._gas_table().values():
+            gas.advance_to(self.time.value)
+
+    def _reset_gases(self):
+        """A12.23: each gas rebuilt from its settings and its seed."""
+        for gas in self._gas_table().values():
+            gas.build()

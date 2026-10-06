@@ -36,7 +36,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 
-from viz import contact_overlay
+from viz import contact_overlay, gas_overlay
 from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
@@ -73,7 +73,23 @@ class PlaneView(SpaceView):
     def show_state(self, snapshot, *args, **kwargs):
         """As the space view's, keeping the contacts to draw (Tier 7)."""
         self._contacts = contact_overlay.recent(snapshot)
+        self._gases = snapshot.get("gases", [])  # Tier 12: each gas's box and discs
         super().show_state(snapshot, *args, **kwargs)
+
+    def world_bounds(self):
+        """As the space view's, widened to hold every gas's box (Tier 12)."""
+        bounds = super().world_bounds()
+        corners = gas_overlay.bounds(getattr(self, "_gases", []))
+        if not corners:
+            return bounds
+        xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+        if not self._bodies:
+            return [(min(xs), max(xs)), (min(ys), max(ys))] + bounds[2:]
+        (x0, x1), (y0, y1) = bounds[0], bounds[1]
+        return [
+            (min(x0, min(xs)), max(x1, max(xs))),
+            (min(y0, min(ys)), max(y1, max(ys))),
+        ] + bounds[2:]
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -119,6 +135,9 @@ class PlaneView(SpaceView):
             self._draw_paths(painter, projection, body)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
+        gases = getattr(self, "_gases", [])
+        if gases:
+            gas_overlay.draw(painter, lambda values: self._point(projection, values), gases, ink)
         if self.show_contacts:
             contact_overlay.draw(
                 painter, lambda values: self._point(projection, values), self._contacts, ink
@@ -128,7 +147,7 @@ class PlaneView(SpaceView):
         self._draw_overlay_legend(painter, ink, scales, self.width())
         self._draw_hint(painter, ink, LABELS + 4)
         self._draw_hovered(painter, ink)
-        if not self._bodies:
+        if not self._bodies and not gases:
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
                 self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
