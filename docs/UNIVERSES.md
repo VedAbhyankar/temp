@@ -14,7 +14,7 @@ scene.set_restitution(decimal("1.5", DIMENSIONLESS))
 
 A bend is a Scene call and a sandbox control. It is shown wherever the rule it bends is shown, and every law it
 withdraws is named. A preset runs each universe, and its explainer says what goes wrong there and why our universe's
-law is the one it is (A0.41).
+law is the one it is (A0.43).
 
 ## The calls
 
@@ -27,7 +27,7 @@ law is the one it is (A0.41).
 | `scene.law_bends()` | `{law: [ids]}`: the bent assumptions that withdraw each conservation law |
 | `readings.universe(scene)` | every bendable assumption as a plain row: our rule, the parameter, its allowed range, its value here, whether it is bent, this universe's rule |
 
-A bend is refused in four cases, each refusal naming A0.41 or the bent assumption:
+A bend is refused in four cases, each refusal naming A0.43 or the bent assumption:
 
 - the assumption is not registered as bendable;
 - the value lies outside the bend's allowed range;
@@ -67,7 +67,7 @@ Five parts, all in one logged re-opening of the tier that owns the assumption.
    that law, its reason ends with "(A7.6 bent)", and the row of `readings.laws` lists the bend under `"bent"`. A law
    the bend leaves kept stays promised and checked: a broken promise is still flagged (A5.16).
 
-4. The registry. The assumption's statement says that a bend may change it and names A0.41. Its code list gains
+4. The registry. The assumption's statement says that a bend may change it and names A0.43. Its code list gains
    the functions that read the bend, and its tests gain one that runs the bent rule. `docs/ASSUMPTIONS.md` is
    rewritten by `tools/assumptions_table.py`.
 

@@ -1,4 +1,4 @@
-"""A scene's universe: the assumptions it bends, bent where they are enforced (A0.41).
+"""A scene's universe: the assumptions it bends, bent where they are enforced (A0.43).
 
 Each tier registers the assumptions a scene may bend, once each, with our universe's rule,
 the parameter that bends it and its allowed range. A scene bends one by a value within that
@@ -50,7 +50,7 @@ def test_a_bend_is_registered_once_and_a_scene_bends_only_what_is_registered():
     scene = Scene(axes=2)
     with pytest.raises(ValueError, match="no assumption a scene may bend") as refusal:
         scene.bend("A0.22", True)
-    assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+    assert readings.assumptions_behind(refusal.value) == ["A0.43"]
 
 
 def test_a_bend_lies_within_its_allowed_range_and_is_chosen_before_a_run():
@@ -58,7 +58,7 @@ def test_a_bend_lies_within_its_allowed_range_and_is_chosen_before_a_run():
     for low, high in (("-2", "2"), ("0.5", "2"), ("0", "0.5"), ("0", "11")):
         with pytest.raises(ValueError, match="A7.6") as refusal:
             scene.bend("A7.6", (plain(low), plain(high)))
-        assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+        assert readings.assumptions_behind(refusal.value) == ["A0.43"]
     assert scene.bends() == {}
     scene.bend("A7.6", (plain("-1"), plain("10")))
     assert list(scene.bends()) == ["A7.6"]
@@ -68,7 +68,7 @@ def test_a_bend_lies_within_its_allowed_range_and_is_chosen_before_a_run():
     scene.step()
     with pytest.raises(ValueError, match="before a run") as refusal:
         scene.unbend("A7.6")
-    assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+    assert readings.assumptions_behind(refusal.value) == ["A0.43"]
     scene.reset()
     with pytest.raises(ValueError, match="outside 0 to 1"):
         scene.unbend("A7.6")  # the scene's e = 1.5 would lie outside ours

@@ -1,7 +1,7 @@
 """The assumptions of Tiers 0 to 6 a scene may bend, each registered with its rule.
 
 A bend names our universe's rule and the parameter that bends it; the check that enforces
-the assumption, in the scene or the engine, reads the scene's rule on its own line (A0.41).
+the assumption, in the scene or the engine, reads the scene's rule on its own line (A0.43).
 Tier 7's bends are registered in simulation/contacts.py, beside the contacts they bend. The
 contract: docs/UNIVERSES.md.
 """

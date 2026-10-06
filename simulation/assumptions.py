@@ -224,7 +224,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A0.41",
+        "A0.43",
         "A scene's universe: an assumption bent is bent where it is enforced",
         "A scene may bend an assumption its tier registers as bendable: our universe's rule, "
         "the parameter that bends it and its allowed range are registered with it. The bend "
@@ -643,7 +643,7 @@ TIER4_ASSUMPTIONS = (
         "energy before and after; the momentum must be kept, and the kinetic energy too if the "
         "collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the "
         "first body's impulse must be minus the reaction times the second's, and an elastic "
-        "collision's closing speed must reverse whole (A0.41).",
+        "collision's closing speed must reverse whole (A0.43).",
         [
             f"{_SCENE}._collide",
             "simulation.scene.Collision",
@@ -832,7 +832,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "A5.14",
         "The metric is the scene's, chosen before a run",
         "A scene chooses the metric of its space before a run: Euclidean, manhattan or "
-        "chebyshev, a metric other than Euclid's a bend of A1.3 (A0.41). Every distance a field "
+        "chebyshev, a metric other than Euclid's a bend of A1.3 (A0.43). Every distance a field "
         "or a collision measures is measured by it; vectors, the dot product, kinetic energy and "
         "work stay as they are.",
         [f"{_SCENE}.set_metric", f"{_SCENE}._touching"],
@@ -1023,7 +1023,7 @@ TIER7_ASSUMPTIONS = (
         "Restitution: the scene's, and a pair's own",
         "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
         "with its own; each is a plain number within 0 and 1, or within the range a bend of A7.6 "
-        "gives (A0.41), checked by the engine (A7.6), and chosen before a run.",
+        "gives (A0.43), checked by the engine (A7.6), and chosen before a run.",
         [
             f"{_SCENE}.set_restitution",
             f"{_SCENE}.set_pair_restitution",
