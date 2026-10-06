@@ -6,7 +6,7 @@ Every number in the engine carries its unit and a *range*: the interval value ±
 
 The *simulation* is a scene stepped forward, step by step, by an integrator. A *preset* is a ready-made scene, and its *explainer* is the page that explains it. *The sandbox* is `python3 -m viz`, and *the lessons window* is `python3 -m viz.lessons`.
 
-## Status: Tier 3, work, energy and power
+## Status: Tier 6, rotation and rigid bodies
 
 **Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. See `docs/tier_notes/tier0.md`.
 
@@ -16,7 +16,13 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 **Tier 3, work, energy and power**, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps, and no step uses it: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Seventeen presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
 
-Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec.
+**Tier 4, momentum, impulse and collisions**, gives a body with a mass a radius and lets a scene collide two bodies that touch while closing: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum alone. Every collision is logged and checked, and the sandbox lists it in the Collisions tab. Eighteen presets, from the stop shot to two balls colliding in mid-air. See `docs/tier_notes/tier4.md` and `docs/walkthrough/tier4.md`.
+
+**Tier 5, gravitation and integrators**, lets every body with a mass pull every other, F = G m₁ m₂ / r², and lets a scene choose its integrator: forward Euler, symplectic Euler or velocity Verlet. Forces come from potentials by exact differentiation with dual numbers. Under gravitation no closed form follows each body, and the system's momentum and energy are checked instead. Thirteen presets, from Tier 3's falling ball kept by Verlet to Mercury's ellipse and three bodies on a figure eight. See `docs/tier_notes/tier5.md` and `docs/walkthrough/tier5.md`.
+
+**Tier 6, rotation and rigid bodies**, gives a body a shape, a moment of inertia, an angle and a spin. Flat vectors gain the cross product (a logged re-opening of Tier 1), a force off the centre gives a torque r × F, and α = τ / I turns the body, checked every step against the turning's own calculator. Tier 5's tumbling asteroid is turned by the difference of a planet's pulls. Five presets. See `docs/tier_notes/tier6.md` and `docs/walkthrough/tier6.md`.
+
+Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec; each walkthrough (`docs/walkthrough/`, Tiers 0, 4, 5 and 6 so far) takes a reader through its presets in the sandbox, with the sandbox's numbers at each moment. The style the project is written in is `docs/STYLE.md`.
 
 ## Layout
 
@@ -200,6 +206,17 @@ python3 -m pytest tests/test_simulation_energy.py tests/test_tier3_presets.py   
 python3 -m pytest tests/test_viz_energy.py                  # the sandbox's energy views, offscreen
 python3 -m pytest tests/test_tier3_notes.py                 # the notes keep step with the code
 python3 -m pytest tests/test_tier3_energy_drift.py -rx      # the trigger to leave: an expected failure
+```
+
+## Verify Tiers 4 to 6
+
+```
+python3 -m pytest tests/test_tier4_momentum.py tests/test_simulation_collisions.py      # momentum, collisions
+python3 -m pytest tests/test_tier5_gravitation.py tests/test_simulation_gravitation.py  # gravitation, integrators
+python3 -m pytest tests/test_tier6_rotation.py tests/test_simulation_rotation.py        # rigid bodies, torque
+python3 -m pytest tests/test_viz_momentum_and_gravitation.py tests/test_viz_handling.py # the sandbox, offscreen
+python3 -m pytest tests/test_tier4_spinning_disc.py tests/test_tier5_tumbling_asteroid.py tests/test_tier6_spinning_boxes.py -rx   # the triggers
+python3 -m viz --preset MERCURY_ELLIPSE    # or STOP_SHOT, SATELLITE_EULER, ONE_TORQUE_THREE_SHAPES
 ```
 
 ## The correctness guide
