@@ -10,6 +10,15 @@ In a scene of two or three axes every value is typed and read component by
 component, the graphs plot the component chosen above them, and the Readings
 dock also shows the motion of one body seen from another.
 
+In a scene of two or three axes a body may have a mass (Tier 2): Objects adds
+one, the Inspector chooses its mass before a run and sets, ends or schedules
+its named forces, alone or as an equal and opposite pair with another body,
+and the scene toolbar chooses the scene's field g before a run. The views
+draw each such body's forces, weight and net force (View > Force arrows), and
+the Readings give its mass and the net force on it. The graphs plot x, v and
+a against time as before: a body's a(t) is its net force over its mass, and
+the net force itself is not recorded per step, so it has no graph of its own.
+
 An edit the scene refuses (text that is no number, a value of the wrong
 dimension, a moment already passed, a calculator that will not guess) changes
 nothing and is reported in the status bar. A step that breaks an error bound
@@ -45,7 +54,7 @@ from PySide6.QtWidgets import (
 from simulation import inputs, presets, readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
-from viz.formatting import figure_text, number
+from viz.formatting import component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
 from viz.panels import (
@@ -70,7 +79,15 @@ TITLES = {
     3: "Physics engine sandbox: Tier 1, vector kinematics",
 }
 TITLE = TITLES[1]
+DYNAMICS_TITLE = "Physics engine sandbox: Tier 2, Newtonian dynamics"
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
+FIELDS = (
+    ("none", "No field g"),
+    ("earth", "Earth: g = 9.8 m/s² down"),
+    ("moon", "Moon: g = 1.62 m/s² down"),
+    ("custom", "Custom g..."),
+)  # the scene toolbar's choices of field
+FIELD_STRENGTHS = {"earth": "9.8", "moon": "1.62"}  # m/s^2, typed as decimals, pointing down -y
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 FRAME_MS = 16  # the play timer's interval
 STEPS_PER_FRAME = (
@@ -245,6 +262,9 @@ class SandboxWindow(QMainWindow):
         action(view_menu, "Error ranges", self._set_ranges, None, True, True)
         action(view_menu, "Velocity arrows", self._set_velocity_arrows, None, True, True)
         action(view_menu, "Acceleration arrows", self._set_acceleration_arrows, None, True, False)
+        self.force_arrows_action = action(
+            view_menu, "Force arrows", self._set_force_arrows, None, True, True
+        )
         action(view_menu, "Slopes on the graphs", self._set_slopes, None, True, True)
         action(view_menu, "Strobe interval...", self._strobe_dialog)
         action(view_menu, "Fit the view", self.fit_view, "F")
@@ -265,10 +285,12 @@ class SandboxWindow(QMainWindow):
         help_menu = bar.addMenu("Help")
         action(help_menu, "About Tier 0", self._about)
         action(help_menu, "About Tier 1", self._about_tier1)
+        action(help_menu, "About Tier 2", self._about_tier2)
 
     def _build_scene_toolbar(self):
-        """New scene, of 1, 2 or 3 axes; and the number of axes of the scene shown,
-        which an empty scene can change."""
+        """New scene, of 1, 2 or 3 axes; the number of axes of the scene shown,
+        which an empty scene can change; and, in two or three axes, the scene's
+        field g, chosen before a run."""
         self.scene_toolbar = QToolBar("Scene")
         self.scene_toolbar.setMovable(False)
         new_button = QToolButton()
@@ -282,8 +304,20 @@ class SandboxWindow(QMainWindow):
         self.axes_choice.activated.connect(
             lambda index: self.set_axes(self.axes_choice.itemData(index))
         )
+        self.field_choice = QComboBox()
+        for key, text in FIELDS:
+            self.field_choice.addItem(text, key)
+        self.field_choice.activated.connect(
+            lambda index: self._field_chosen(self.field_choice.itemData(index))
+        )
+        field = QWidget()
+        row = QHBoxLayout(field)
+        row.setContentsMargins(8, 0, 0, 0)
+        row.addWidget(QLabel("field"))
+        row.addWidget(self.field_choice)
         self.scene_toolbar.addWidget(new_button)
         self.scene_toolbar.addWidget(self.axes_choice)
+        self.field_action = self.scene_toolbar.addWidget(field)
         self.insertToolBar(self.time_toolbar, self.scene_toolbar)
 
     # --- the one place every edit goes through ----------------------------------------
@@ -362,6 +396,10 @@ class SandboxWindow(QMainWindow):
         self.fit_view()
 
     def _title(self):
+        """The window's title: the tier of the scene shown, Tier 2's once a body
+        has a mass or the scene a field."""
+        if self.scene.gravity is not None or any(b.mass is not None for b in self.scene.objects()):
+            return DYNAMICS_TITLE
         return TITLES[self.scene.axes]
 
     def scene_view(self):
@@ -389,6 +427,165 @@ class SandboxWindow(QMainWindow):
             return body.id
 
         return self._attempt("Adding a body", add)
+
+    def add_body(self, name=None, mass="1", x=None, v=None):
+        """Add a body with a mass (Tier 2), moved by forces: `mass` typed in kg,
+        `x` and `v` a text per component (zero where not given). Only in a scene
+        of two or three axes; the scene refuses one on a line (S2.7)."""
+        name = name or f"Body {len(self.scene.objects()) + 1}"
+
+        def add():
+            if self.scene.axes == 1:  # the scene says why it takes none
+                position = inputs.entered("position", "0")
+                velocity = inputs.entered("velocity", "0")
+            else:
+                zero = ["0"] * self.scene.axes
+                position = inputs.entered_vector("position", x or zero)
+                velocity = inputs.entered_vector("velocity", v or zero)
+            body = self.scene.add_body(
+                name, x=position, v=velocity, mass=inputs.entered("mass", mass)
+            )
+            self.selected = body.id
+            return body.id
+
+        result = self._attempt("Adding a body with a mass", add)
+        if result and self.preset is None:
+            self.setWindowTitle(self._title())
+        return result
+
+    def apply_mass(self, object_id, text):
+        """Type a body's mass, in kg: chosen before a run; mid-run the scene
+        refuses it (S2.6) and the status bar says why."""
+        return self._attempt(
+            "The mass", lambda: self.scene.set_mass(object_id, inputs.entered("mass", text))
+        )
+
+    def set_force(self, object_id, name, texts, partner=None, when=""):
+        """Set the body's named force, typed component by component in N: on the
+        body alone, or with `partner` as an equal and opposite pair (S2.5); now,
+        or, with `when` typed, scheduled for that moment (S2.2)."""
+        return self._force_change(
+            "Setting a force",
+            object_id,
+            name,
+            lambda: inputs.entered_vector("force", texts),
+            partner,
+            when,
+        )
+
+    def set_force_by_angles(self, object_id, name, length, angles, partner=None, when=""):
+        """Set the body's named force typed as its length in N and its direction
+        in degrees: one angle in two axes, an elevation and an azimuth in three."""
+        return self._force_change(
+            "Setting a force",
+            object_id,
+            name,
+            lambda: inputs.entered_by_angles("force", length, angles),
+            partner,
+            when,
+        )
+
+    def end_force(self, object_id, name, partner=None, when=""):
+        """End the body's named force (and its pair's, with `partner`): now, or at
+        the moment typed as `when`."""
+        return self._force_change("Ending a force", object_id, name, lambda: None, partner, when)
+
+    def _force_change(self, what, object_id, name, made, partner, when):
+        """One change of a named force, the force `made()` gives, None for its
+        end: the Scene's set_force, set_force_pair, schedule_force or
+        schedule_force_pair, as `partner` and `when` choose."""
+
+        def change():
+            label = name.strip()
+            if not label:
+                raise ValueError("a force needs a name: push, wind, thrust...")
+            force = made()
+            if when.strip():
+                moment = inputs.entered("time", when)
+                if partner is None:
+                    return self.scene.schedule_force(object_id, moment, label, force)
+                return self.scene.schedule_force_pair(object_id, partner, moment, label, force)
+            if force is None and label not in self.scene.forces(object_id):
+                body = self.scene.get_object(object_id).name
+                raise ValueError(f"{body} has no force named {label!r} to end")
+            if partner is None:
+                return self.scene.set_force(object_id, label, force)
+            return self.scene.set_force_pair(object_id, partner, label, force)
+
+        return self._attempt(what, change)
+
+    def set_gravity(self, choice):
+        """The scene's uniform field g, chosen before a run (S2.4): "none";
+        "earth" or "moon", 9.8 or 1.62 m/s^2 down (along -y, T1.7); or a text per
+        component, in m/s^2. A line, or a scene already running, refuses it."""
+
+        def put():
+            if self.scene.axes == 1 or choice in (None, "none"):
+                field = None
+            elif isinstance(choice, str):
+                field = self._downward(FIELD_STRENGTHS[choice])
+            else:
+                field = inputs.entered_vector("acceleration", choice)
+            self.scene.set_gravity(field)
+
+        result = self._attempt("The field", put)
+        if result and self.preset is None:
+            self.setWindowTitle(self._title())
+        return result
+
+    def _downward(self, strength):
+        """A field of `strength`, typed in m/s^2, pointing down: along -y."""
+        texts = ["0"] * self.scene.axes
+        texts[1] = f"-{strength}"
+        return inputs.entered_vector("acceleration", texts)
+
+    def _field_chosen(self, key):
+        if key == "custom":
+            self._custom_field_dialog()
+        else:
+            self.set_gravity(key)
+        self.refresh()
+
+    def _custom_field_dialog(self):
+        names = ", ".join(component_names("g", self.scene.axes))
+        text, ok = QInputDialog.getText(
+            self,
+            "The field g",
+            f"g in m/s², component by component ({names}):",
+            text=", ".join(["0", "-9.8", "0"][: self.scene.axes]),
+        )
+        if ok:
+            self.set_gravity([part for part in re.split(r"[,\s]+", text.strip()) if part])
+
+    def _show_field(self, snapshot, at_start):
+        """The toolbar's field: the scene's, chosen before a run, in two or three axes."""
+        if not self.builds_scenes:
+            return
+        axes, gravity = snapshot["axes"], snapshot["gravity"]
+        self.field_action.setVisible(axes > 1)
+        if axes == 1:
+            return
+        self.field_choice.setEnabled(at_start)
+        self.field_choice.setToolTip(
+            "The scene's uniform field g: each body with a mass weighs m g in it (S2.4)"
+            if at_start
+            else "The field is chosen before a run: Reset to change it"
+        )
+        index = 0
+        if gravity is not None:
+            known = [
+                i
+                for i, (key, _) in enumerate(FIELDS)
+                if key in FIELD_STRENGTHS
+                and readings.figure(self._downward(FIELD_STRENGTHS[key])) == gravity
+            ]
+            index = known[0] if known else len(FIELDS) - 1
+        custom = len(FIELDS) - 1
+        if index == custom:
+            self.field_choice.setItemText(custom, f"g = {figure_text(gravity)}")
+        else:
+            self.field_choice.setItemText(custom, FIELDS[custom][1])
+        self.field_choice.setCurrentIndex(index)
 
     def remove_object(self, object_id):
         def remove():
@@ -700,6 +897,23 @@ class SandboxWindow(QMainWindow):
             "it there until Tier 7.",
         )
 
+    def _about_tier2(self):
+        QMessageBox.about(
+            self,
+            "Tier 2: Newtonian dynamics",
+            "A body may have a mass, in kilograms: then it is moved by the forces on it, never "
+            "told its acceleration, which is the net force over its mass, a = F/m. A force is a "
+            "vector of newtons with a name, acting from when it is set until it is changed or "
+            "ends; a push between two bodies is set as a pair, equal and opposite; the scene's "
+            "one uniform field g gives each body with a mass its weight, m g, so every body "
+            "falls alike whatever its mass. A mass and the field are chosen before a run.\n\n"
+            "Objects adds a body with a mass in a plane or in space; the Inspector chooses its "
+            "mass and sets, ends or schedules its forces; the scene toolbar chooses the field. "
+            "View > Force arrows draws each named force, the weight and the net force. Bodies "
+            "never act on one another by where they are, and nothing happens when they touch: "
+            "that is Tier 4's.",
+        )
+
     def _set_vertical(self, on):
         self.track.set_vertical(on)
 
@@ -721,6 +935,10 @@ class SandboxWindow(QMainWindow):
 
     def _set_acceleration_arrows(self, on):
         self.plane.show_acceleration = self.solid.show_acceleration = on
+        self.refresh()
+
+    def _set_force_arrows(self, on):
+        self.plane.show_forces = self.solid.show_forces = on
         self.refresh()
 
     def _set_slopes(self, on):
@@ -887,7 +1105,7 @@ class SandboxWindow(QMainWindow):
             self.selected,
             overlays,
         )
-        self.objects_panel.refresh(snapshot["objects"], self.selected)
+        self.objects_panel.refresh(snapshot["objects"], self.selected, axes)
         body = next((b for b in snapshot["objects"] if b["id"] == self.selected), None)
         at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
         self.inspector.refresh(
@@ -895,7 +1113,9 @@ class SandboxWindow(QMainWindow):
             at_start,
             readings.schedule_rows(self.scene, self.selected) if body else [],
             axes,
+            snapshot["objects"],
         )
+        self._show_field(snapshot, at_start)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)

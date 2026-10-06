@@ -10,8 +10,17 @@ drawn ARROW pixels long, and the legend says so. It is chosen from the
 fastest speed seen since the scene was shown, so that no arrow is more than
 OVERSHOOT times ARROW long. Acceleration arrows have a scale of their own.
 
-Nothing here is physics: every position, velocity and acceleration drawn is
-one the simulation recorded or read out.
+A body with a mass (Tier 2) is labelled with its mass and marked by a dark
+core in its disc. Its forces are drawn from it, on one newton scale shared by
+every force of every body, chosen as the speeds' is: each named force a solid
+arrow labelled with its name, its weight m g a dash-dot one, and the net
+force a wide pale band beneath them, so a lone push and the net force it
+makes lie one inside the other. The arrows are the simulation's own figures:
+the body's named forces, its weight and its net force as readings.snapshot
+reads them out (force_arrows), never summed or worked out here.
+
+Nothing here is physics: every position, velocity, acceleration and force
+drawn is one the simulation recorded or read out.
 """
 
 import math
@@ -28,11 +37,43 @@ PICK = 14  # how close a click must be to select a body
 ARROW = 64  # pixels: the length of an arrow for the reference speed or acceleration
 OVERSHOOT = 1.25  # the longest arrow, as a multiple of ARROW
 EDGE = 60  # pixels beyond the view's edges within which lines are still drawn
+FORCE_COLOUR = "#9b1d42"  # every force arrow's: apart from the bodies' own colours
+FORCE_STYLES = {  # kind: (pen style, width, alpha, what the legend calls it)
+    "net": (Qt.PenStyle.SolidLine, 7.0, 70, "the net force"),
+    "weight": (Qt.PenStyle.DashDotLine, 1.8, 255, "its weight, m g"),
+    "force": (Qt.PenStyle.SolidLine, 1.8, 255, "a named force"),
+}
+FORCE_ORDER = ("net", "weight", "force")  # drawn in this order: the net force beneath
 
 
 def values_of(figure):
     """A vector figure's component values, as a tuple of numbers."""
     return tuple(part["value"] for part in figure["components"])
+
+
+def force_arrows_of(body):
+    """A body's force arrows as the simulation reads them out: [(kind, name,
+    figure)], each named force ("force"), then its weight ("weight", when the
+    scene has a field), then the net force ("net"); none for a body without
+    a mass."""
+    if "mass" not in body:
+        return []
+    arrows = [("force", name, figure) for name, figure in body["forces"].items()]
+    if body["weight"] is not None:
+        arrows.append(("weight", "weight", body["weight"]))
+    return arrows + [("net", "net force", body["net_force"])]
+
+
+def dynamics_line(body):
+    """A body with a mass in one line of text: its mass, the net force on it and
+    the acceleration that gives it, each as the simulation reads it out."""
+    net, a = body["net_force"], body["a"]
+    return (
+        f"mass {number(body['mass']['value'], 6)} kg;  "
+        f"net force ({', '.join(number(c, 5) for c in values_of(net))}) N, "
+        f"|F| = {number(net['magnitude']['value'], 5)} N;  "
+        f"a = F/m = ({', '.join(number(c, 5) for c in values_of(a))}) m/s²"
+    )
 
 
 class SpaceView(QWidget):
@@ -50,6 +91,9 @@ class SpaceView(QWidget):
         self.show_ranges = True
         self.show_velocity = True
         self.show_acceleration = False
+        self.show_forces = True
+        self.force_arrows = {}  # {id: [(kind, name, figure)]}, as force_arrows_of reads them
+        self._force_reference = 0.0
         self._bodies = []
         self._watches = []
         self._paths = {}
@@ -78,6 +122,7 @@ class SpaceView(QWidget):
         self._paths, self._calculator_paths = paths or {}, calculator_paths or {}
         self._strobe, self._extents = strobe or {}, extents or {}
         self._selected = selected
+        self.force_arrows = {body["id"]: force_arrows_of(body) for body in self._bodies}
         for body in self._bodies:
             self._speed_reference = self._reference(
                 self._speed_reference, body["v"]["magnitude"]["value"]
@@ -85,6 +130,10 @@ class SpaceView(QWidget):
             self._acceleration_reference = self._reference(
                 self._acceleration_reference, body["a"]["magnitude"]["value"]
             )
+            for _, _, figure in self.force_arrows[body["id"]]:
+                self._force_reference = self._reference(
+                    self._force_reference, figure["magnitude"]["value"]
+                )
         self.update()
 
     @staticmethod
@@ -98,7 +147,7 @@ class SpaceView(QWidget):
 
     def reset_scales(self):
         """Forget the arrows' scales: a new scene sets its own."""
-        self._speed_reference = self._acceleration_reference = 0.0
+        self._speed_reference = self._acceleration_reference = self._force_reference = 0.0
 
     def fit(self):
         """Forget any zoom or pan: show everything again."""
@@ -109,6 +158,11 @@ class SpaceView(QWidget):
     def speed_reference(self):
         """The speed an arrow ARROW pixels long stands for, in m/s; 0 before any motion."""
         return self._speed_reference
+
+    @property
+    def force_reference(self):
+        """The force an arrow ARROW pixels long stands for, in N; 0 before any force."""
+        return self._force_reference
 
     # --- the region worth showing ------------------------------------------------------
 
@@ -147,18 +201,28 @@ class SpaceView(QWidget):
         return ARROW / reference if reference > 0.0 else 0.0
 
     @staticmethod
-    def _draw_arrow(painter, start, offset, colour, width=1.8, dashed=False):
-        """An arrow from the pixel `start` along the pixel step `offset`."""
+    def _draw_arrow(painter, start, offset, colour, width=1.8, dashed=False, style=None, head=None):
+        """An arrow from the pixel `start` along the pixel step `offset`: solid,
+        dashed, or in the pen `style` given. With `head`, a wide arrow: its
+        shaft stops where its head, at most `head` pixels long, begins."""
         dx, dy = offset
         length = math.hypot(dx, dy)
         if length < 2.0 or not math.isfinite(length):
             return
         end = QPointF(start.x() + dx, start.y() + dy)
-        style = Qt.PenStyle.DashLine if dashed else Qt.PenStyle.SolidLine
-        painter.setPen(QPen(colour, width, style))
-        painter.drawLine(start, end)
-        head = min(9.0, 0.45 * length)
+        if style is None:
+            style = Qt.PenStyle.DashLine if dashed else Qt.PenStyle.SolidLine
         ux, uy = dx / length, dy / length
+        pen = QPen(colour, width, style)
+        if head is None:
+            painter.setPen(pen)
+            painter.drawLine(start, end)
+            head = min(9.0, 0.45 * length)
+        else:
+            head = min(head, 0.6 * length)
+            pen.setCapStyle(Qt.PenCapStyle.FlatCap)
+            painter.setPen(pen)
+            painter.drawLine(start, QPointF(end.x() - head * ux, end.y() - head * uy))
         left = QPointF(end.x() - head * ux + 0.5 * head * uy, end.y() - head * uy - 0.5 * head * ux)
         right = QPointF(
             end.x() - head * ux - 0.5 * head * uy, end.y() - head * uy + 0.5 * head * ux
@@ -168,10 +232,57 @@ class SpaceView(QWidget):
         painter.drawPolygon(QPolygonF([end, left, right]))
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
+    @staticmethod
+    def _force_pen(kind):
+        """(colour, width, pen style, head) for a force arrow of `kind`."""
+        style, width, alpha, _ = FORCE_STYLES[kind]
+        colour = QColor(FORCE_COLOUR)
+        colour.setAlpha(alpha)
+        return colour, width, style, (16.0 if kind == "net" else None)
+
+    def _draw_forces(self, painter, projection, body, point):
+        """The body's forces from the pixel `point`, each its components on the
+        screen at the one newton scale: the net force a wide pale band beneath,
+        then its weight, dash-dot, then each named force, solid; the weight and
+        each named force labelled at its tip."""
+        per_unit = self._arrow_scale(self._force_reference)
+        arrows = self.force_arrows.get(body["id"], [])
+        if not per_unit or not arrows:
+            return
+        for kind in FORCE_ORDER:
+            colour, width, style, head = self._force_pen(kind)
+            for each, name, figure in arrows:
+                if each != kind:
+                    continue
+                dx, dy = projection.offset(*values_of(figure))
+                offset = (dx * per_unit, dy * per_unit)
+                self._draw_arrow(painter, point, offset, colour, width, style=style, head=head)
+                if kind != "net":
+                    self._draw_tip_label(painter, point, offset, name, colour)
+
+    def _draw_tip_label(self, painter, start, offset, text, colour):
+        """`text` just beyond the tip of the arrow from `start` along `offset`, on
+        a translucent patch of the background."""
+        dx, dy = offset
+        length = math.hypot(dx, dy)
+        if length < 2.0 or not math.isfinite(length):
+            return
+        metrics = painter.fontMetrics()
+        wide, ascent = metrics.horizontalAdvance(text), metrics.ascent()
+        ux, uy = dx / length, dy / length
+        x = start.x() + dx + 5 * ux - wide * (0.5 - 0.5 * max(-1.0, min(1.0, 2.0 * ux)))
+        y = start.y() + dy + 5 * uy + ascent * (0.5 + 0.5 * max(-1.0, min(1.0, 2.0 * uy)))
+        backing = QColor(self.palette().base().color())
+        backing.setAlpha(190)
+        painter.fillRect(QRectF(x - 1, y - ascent, wide + 2, metrics.height()), backing)
+        painter.setPen(colour)
+        painter.drawText(QPointF(x, y), text)
+
     def _draw_vectors(self, painter, projection, body, point, colour):
         """The body's velocity as an arrow from the pixel `point`, and its
-        acceleration as a dashed one when chosen: each the vector's components
-        on the screen, as `projection` turns them, at its arrows' scale."""
+        acceleration as a dashed one when chosen; then, over them, its forces,
+        when shown and it has a mass: each the vector's components on the
+        screen, as `projection` turns them, at its arrows' scale."""
         for shown, key, reference, dashed in (
             (self.show_velocity, "v", self._speed_reference, False),
             (self.show_acceleration, "a", self._acceleration_reference, True),
@@ -181,28 +292,58 @@ class SpaceView(QWidget):
                 dx, dy = projection.offset(*values_of(body[key]))
                 offset = (dx * per_unit, dy * per_unit)
                 self._draw_arrow(painter, point, offset, colour.darker(140), 1.8, dashed)
+        if self.show_forces:
+            self._draw_forces(painter, projection, body, point)
+
+    def _legend_rows(self, ink):
+        """The arrow legend's rows: (colour, width, pen style, head, text), one per
+        kind of arrow drawn, each standing for its scale's reference."""
+        solid, dashed = Qt.PenStyle.SolidLine, Qt.PenStyle.DashLine
+        rows = []  # (colour, width, pen style, head, text)
+        if self.show_velocity and self._speed_reference > 0.0:
+            rows.append((ink, 1.4, solid, None, f"{number(self._speed_reference, 4)} m/s"))
+        if self.show_acceleration and self._acceleration_reference > 0.0:
+            text = f"{number(self._acceleration_reference, 4)} m/s² (acceleration)"
+            rows.append((ink, 1.4, dashed, None, text))
+        if self.show_forces and self._force_reference > 0.0:
+            drawn = {kind for arrows in self.force_arrows.values() for kind, _, _ in arrows}
+            for kind in reversed(FORCE_ORDER):
+                if kind in drawn:
+                    text = f"{number(self._force_reference, 4)} N: {FORCE_STYLES[kind][3]}"
+                    rows.append((*self._force_pen(kind), text))
+        return rows
 
     def _draw_arrow_legend(self, painter, ink, right, top):
         """The arrows' scales, at the top right: what an arrow ARROW long stands
-        for. Returns the pixel row just below the legend."""
-        rows = []
-        if self.show_velocity and self._speed_reference > 0.0:
-            rows.append((False, f"{number(self._speed_reference, 4)} m/s"))
-        if self.show_acceleration and self._acceleration_reference > 0.0:
-            rows.append((True, f"{number(self._acceleration_reference, 4)} m/s² (acceleration)"))
-        for index, (dashed, text) in enumerate(rows):
+        for, and, for forces, each kind's style. Returns the pixel row just
+        below the legend."""
+        rows = self._legend_rows(ink)
+        if self.show_forces and self._force_reference > 0.0:  # over any label beneath it
+            widest = max(painter.fontMetrics().horizontalAdvance(row[-1]) for row in rows)
+            backing = QColor(self.palette().base().color())
+            backing.setAlpha(215)
+            painter.fillRect(
+                QRectF(right - widest - ARROW - 18, top, widest + ARROW + 22, 18 * len(rows) + 4),
+                backing,
+            )
+        for index, (colour, width, style, head, text) in enumerate(rows):
             y = top + 10 + 18 * index
             wide = painter.fontMetrics().horizontalAdvance(text)
             start = QPointF(right - wide - ARROW - 14, y)
-            self._draw_arrow(painter, start, (ARROW, 0.0), ink, 1.4, dashed)
+            self._draw_arrow(painter, start, (ARROW, 0.0), colour, width, style=style, head=head)
             painter.setPen(ink)
             painter.drawText(QPointF(right - wide, y + 4), text)
         return top + 18 * len(rows)
 
     def _draw_disc(self, painter, point, body, ink, radius=BODY):
+        """A body's disc in its colour; a body with a mass has a dark core."""
         painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 0.8))
         painter.setBrush(QBrush(QColor(body["color"])))
         painter.drawEllipse(point, radius, radius)
+        if "mass" in body:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QBrush(self._quiet(ink, 210)))
+            painter.drawEllipse(point, 0.36 * radius, 0.36 * radius)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_name(self, painter, point, text, ink):

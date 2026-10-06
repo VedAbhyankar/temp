@@ -9,7 +9,9 @@ velocity (and, when chosen, a dashed one for its acceleration), and a box
 for its error ranges on x and y once the view is zoomed in far enough for
 the box to show. The calculator's position for it is a dotted ring, and its
 path is dashed. Faint dots are strobe marks; a watched place is a dashed
-line, upright for a watch on x and level for a watch on y.
+line, upright for a watch on x and level for a watch on y. A body with a
+mass (Tier 2) carries its mass in its label and a dark core, and, with View >
+Force arrows, its forces: each named force, its weight and the net force.
 
 Wheel to zoom, drag to pan, double-click to fit, click a body to select it.
 """
@@ -17,9 +19,9 @@ Wheel to zoom, drag to pan, double-click to fit, click a body to select it.
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 
-from viz.formatting import nice_step, number
+from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
-from viz.space_view import BODY, SpaceView, values_of
+from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = 48  # pixels from the left edge at which labels along level lines begin
@@ -119,6 +121,7 @@ class PlaneView(SpaceView):
         """A dashed line at each watched place: upright at x = c, level at y = c.
         Watches on one line share it and stack their labels."""
         pen = QPen(self._quiet(ink, 150), 1.0, Qt.PenStyle.DashLine)
+        first = max(40, 8 + 18 * len(self._legend_rows(ink)))  # labels start below the legend
         stacked = {}
         for watch in self._watches:
             value = watch["target"]["value"]
@@ -131,7 +134,7 @@ class PlaneView(SpaceView):
                 if row == 0:
                     painter.drawLine(QPointF(at, 0.0), QPointF(at, self.height()))
                 painter.drawText(
-                    QRectF(at + 4, 40 + 15 * row, 260, 15),
+                    QRectF(at + 4, first + 15 * row, 260, 15),
                     Qt.AlignmentFlag.AlignLeft,
                     watch["label"],
                 )
@@ -193,10 +196,12 @@ class PlaneView(SpaceView):
                 painter.drawEllipse(ring, BODY + 3, BODY + 3)
         self._draw_vectors(painter, projection, body, point, colour)
         self._draw_disc(painter, point, body, ink)
-        self._draw_name(painter, point, body["name"], ink)
+        self._draw_name(painter, point, body_label(body), ink)
 
     def _draw_titles(self, painter, ink):
-        """The axes' names, and the selected body's position, velocity and speed."""
+        """The axes' names, and the selected body's position, velocity and speed;
+        for a body with a mass, its mass, the net force on it and the
+        acceleration it gives."""
         self._backed_text(
             painter, QRectF(4, 4, 520, 16), "x (m) along, y (m) up: one scale on both axes", ink
         )
@@ -212,6 +217,8 @@ class PlaneView(SpaceView):
             f"speed {number(body['v']['magnitude']['value'], 5)} m/s",
             ink,
         )
+        if "mass" in body:
+            self._backed_text(painter, QRectF(4, 36, 640, 16), dynamics_line(body), ink)
 
     # --- mouse ------------------------------------------------------------------------
 
