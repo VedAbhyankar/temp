@@ -104,6 +104,7 @@ from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.counted import CountedMixin
 from simulation.engines import EnginesMixin
+from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
 from simulation.spins import SpinsMixin
@@ -514,7 +515,15 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin, OpticsMixin, InductionMixin):
+class Scene(
+    SystemsMixin,
+    SpinsMixin,
+    EnginesMixin,
+    CountedMixin,
+    FluidsMixin,
+    OpticsMixin,
+    InductionMixin,
+):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):

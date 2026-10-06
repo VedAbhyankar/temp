@@ -13,6 +13,7 @@ _ENGINES = "simulation.engines"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
 _COUNTED = "simulation.counted"
 _COUNTING_TESTS = "tests/test_tier12_counting.py::"
+_FLUID_TESTS = "tests/test_tier12_fluids.py::"
 
 TIER12_STATISTICAL_ASSUMPTIONS = (
     Assumption(
@@ -114,5 +115,19 @@ TIER12_STATISTICAL_ASSUMPTIONS = (
         [f"{_COUNTED}.CountedMixin.add_einstein_solids", f"{_COUNTED}.CountedMixin.add_urns",
          f"{_COUNTED}.CountedMixin.add_kac_ring", f"{_READ}.counted"],  # fmt: skip
         [f"{_COUNTING_TESTS}test_counted_systems_tick_on_the_clock_and_repeat_from_their_seed"],
+    ),
+    Assumption(
+        "A12.82",
+        "A fluid on the scene's clock",
+        "A fluid moves along straight legs in (t, v), each over a stated time, and is read at "
+        "every step at the state its path reaches then: a quasi-static path of equilibrium "
+        "states, with no time for the fluid to lag. Given its substance's T_c and P_c it is "
+        "read in kelvin and pascal.",
+        [
+            "simulation.fluids.FluidSystem",
+            "simulation.fluids.FluidsMixin.add_van_der_waals",
+            f"{_READ}.fluid",
+        ],
+        [f"{_FLUID_TESTS}test_a_fluid_runs_its_path_and_condenses_where_maxwell_says"],
     ),
 )
