@@ -20,7 +20,6 @@ from engine.tier5_gravitation import calculus
 from engine.tier5_gravitation.calculus import Dual
 
 _FLOAT_TAGS = [0]
-_SCALARS = (float, int)
 
 
 class Jet:
@@ -33,13 +32,15 @@ class Jet:
         self.base, self.slope, self.tag = base, slope, tag
 
     def __add__(self, other):
-        if type(other) is Jet:
-            if other.tag == self.tag:
-                return Jet(self.base + other.base, self.slope + other.slope, self.tag)
-            if other.tag > self.tag:
-                return Jet(self + other.base, other.slope, other.tag)
-        elif not isinstance(other, _SCALARS):
+        kind = type(other)
+        if kind is float or kind is int:
+            return Jet(self.base + other, self.slope, self.tag)
+        if kind is not Jet:
             return NotImplemented
+        if other.tag == self.tag:
+            return Jet(self.base + other.base, self.slope + other.slope, self.tag)
+        if other.tag > self.tag:
+            return Jet(self + other.base, other.slope, other.tag)
         return Jet(self.base + other, self.slope, self.tag)
 
     __radd__ = __add__
@@ -48,37 +49,44 @@ class Jet:
         return Jet(-self.base, -self.slope, self.tag)
 
     def __sub__(self, other):
-        if type(other) is not Jet and not isinstance(other, _SCALARS):
+        kind = type(other)
+        if kind is float or kind is int:
+            return Jet(self.base - other, self.slope, self.tag)
+        if kind is not Jet:
             return NotImplemented
         return self + (-other)
 
     def __rsub__(self, other):
-        return (-self) + other
+        return Jet(other - self.base, -self.slope, self.tag)
 
     def __mul__(self, other):
-        if type(other) is Jet:
-            if other.tag == self.tag:
-                slope = self.slope * other.base + self.base * other.slope
-                return Jet(self.base * other.base, slope, self.tag)
-            if other.tag > self.tag:
-                return Jet(self * other.base, self * other.slope, other.tag)
-        elif not isinstance(other, _SCALARS):
+        kind = type(other)
+        if kind is float or kind is int:
+            return Jet(self.base * other, self.slope * other, self.tag)
+        if kind is not Jet:
             return NotImplemented
+        if other.tag == self.tag:
+            slope = self.slope * other.base + self.base * other.slope
+            return Jet(self.base * other.base, slope, self.tag)
+        if other.tag > self.tag:
+            return Jet(self * other.base, self * other.slope, other.tag)
         return Jet(self.base * other, self.slope * other, self.tag)
 
     __rmul__ = __mul__
 
     def __truediv__(self, other):
-        if type(other) is Jet:
-            if other.tag == self.tag:
-                below = other.base
-                slope = (self.slope * below - self.base * other.slope) / (below * below)
-                return Jet(self.base / below, slope, self.tag)
-            if other.tag > self.tag:
-                below = other.base
-                return Jet(self / below, -(self * other.slope) / (below * below), other.tag)
-        elif not isinstance(other, _SCALARS):
+        kind = type(other)
+        if kind is float or kind is int:
+            return Jet(self.base / other, self.slope / other, self.tag)
+        if kind is not Jet:
             return NotImplemented
+        if other.tag == self.tag:
+            below = other.base
+            slope = (self.slope * below - self.base * other.slope) / (below * below)
+            return Jet(self.base / below, slope, self.tag)
+        if other.tag > self.tag:
+            below = other.base
+            return Jet(self / below, -(self * other.slope) / (below * below), other.tag)
         return Jet(self.base / other, self.slope / other, self.tag)
 
     def __rtruediv__(self, other):
@@ -128,10 +136,10 @@ class Arrow:
         return iter(self.components)
 
     def __add__(self, other):
-        return Arrow(*(a + b for a, b in zip(self.components, other.components)))
+        return Arrow(*[a + b for a, b in zip(self.components, other.components)])
 
     def __sub__(self, other):
-        return Arrow(*(a - b for a, b in zip(self.components, other.components)))
+        return Arrow(*[a - b for a, b in zip(self.components, other.components)])
 
     def __neg__(self):
         return Arrow(*(-a for a in self.components))
@@ -139,7 +147,7 @@ class Arrow:
     def __mul__(self, scale):
         if isinstance(scale, Arrow):
             return NotImplemented
-        return Arrow(*(a * scale for a in self.components))
+        return Arrow(*[a * scale for a in self.components])
 
     __rmul__ = __mul__
 
@@ -170,9 +178,10 @@ class Arrow:
 
 def vector(*components):
     """A vector of these components: Tier 1's Vector for quantities, an Arrow for floats."""
-    if isinstance(components[0], Quantity):
-        return Vector(*components)
-    return Arrow(*components)
+    kind = type(components[0])
+    if kind is float or kind is Jet or not isinstance(components[0], Quantity):
+        return Arrow(*components)
+    return Vector(*components)
 
 
 def length(v):
@@ -185,6 +194,8 @@ def sin(x):
     """sin x, d sin u = cos u du, in either arithmetic (A10.2)."""
     if type(x) is Jet:
         return Jet(sin(x.base), cos(x.base) * x.slope, x.tag)
+    if type(x) is float:
+        return math.sin(x)
     if isinstance(x, Quantity):
         return calculus.sin(x)
     return math.sin(x)
@@ -194,6 +205,8 @@ def cos(x):
     """cos x, d cos u = -sin u du, in either arithmetic (A10.2)."""
     if type(x) is Jet:
         return Jet(cos(x.base), -(sin(x.base) * x.slope), x.tag)
+    if type(x) is float:
+        return math.cos(x)
     if isinstance(x, Quantity):
         return calculus.cos(x)
     return math.cos(x)
@@ -204,6 +217,8 @@ def sqrt(x):
     if type(x) is Jet:
         root = sqrt(x.base)
         return Jet(root, x.slope / (2.0 * root), x.tag)
+    if type(x) is float:
+        return math.sqrt(x)
     if isinstance(x, Quantity):
         return calculus.sqrt(x)
     return math.sqrt(x)
@@ -270,8 +285,13 @@ def seeded(value, slope, tag):
 def slope(value, tag, per=None):
     """The slope of `value` along the seed `tag`: zero where it does not depend on it, of
     the value's dimension over `per`'s (a dimension) in the proven arithmetic."""
-    if type(value) is Jet:
+    kind = type(value)
+    if kind is Jet:
         return value.slope if value.tag == tag else 0.0
+    if kind is float:
+        return 0.0
+    if kind is Arrow:
+        return Arrow(*(slope(c, tag) for c in value.components))
     if isinstance(value, Dual) and value.tag == tag:
         return value.slope
     if isinstance(value, Quantity):
