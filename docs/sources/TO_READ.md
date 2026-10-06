@@ -119,3 +119,9 @@ Works the book cites that have not yet been read at the place cited, with what e
   (Chapter 4, §4.5, uncited).
 - I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
   Chapter 4's further reading.
+- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
+  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
+- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
+  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
+- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
+  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
