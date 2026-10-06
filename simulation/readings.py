@@ -1460,7 +1460,7 @@ def relativity(scene):
     return {
         "relativistic": scene.relativistic,
         "speed_of_light": scene.speed_of_light,
-        "frame": scene.frame(),
+        "frame": scene.inertial_frame(),
         "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
         "system": relativistic.system_row(scene) if scene.relativistic else None,
     }
@@ -1477,7 +1477,7 @@ def spacetime(scene, frame=None):
     return relativistic.world_lines(scene, frame)
 
 
-def frame(scene, beta):
+def moving_frame(scene, beta):
     """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
     text), its γ and its rapidity (A13.21)."""
     return relativistic.frame_reading(scene, beta)

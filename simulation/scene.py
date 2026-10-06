@@ -2061,12 +2061,14 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin):
         kind (A13.22)."""
         return self._relativity.order(first, second)
 
-    def frame(self):
-        """The velocity of the frame the scene is read in, or None for its own (A13.21)."""
+    def inertial_frame(self):
+        """The velocity of the inertial frame the scene's events are read in, or None for its
+        own (A13.21)."""
         return self._relativity.frame
 
-    def set_frame(self, velocity):
-        """Read the scene from a frame moving at `velocity` (None: its own); refused at c."""
+    def set_inertial_frame(self, velocity):
+        """Read the scene's events from an inertial frame moving at `velocity` (None: its
+        own); refused at c (A13.21)."""
         if velocity is not None:
             self._checked(velocity, METRE_PER_SECOND, "a frame's velocity")
             lorentz.Boost(velocity, c=self._relativity.c)  # A13.4: a frame below c

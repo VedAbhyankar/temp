@@ -136,7 +136,7 @@ class SpacetimeView(QWidget):
             self.readout.setText("")
             self.canvas.show_lines({}, beta, NOTE)
             return
-        found = readings.frame(scene, f"{beta:.2f}")
+        found = readings.moving_frame(scene, f"{beta:.2f}")
         self.readout.setText(
             f"β {beta:+.2f}, γ {found['gamma'].value:.4f}, rapidity {found['rapidity'].value:+.4f}"
         )
