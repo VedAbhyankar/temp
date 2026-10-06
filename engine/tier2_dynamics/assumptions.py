@@ -107,7 +107,9 @@ ASSUMPTIONS = (
         "The frame is inertial",
         "Newton's laws hold in the frame positions are given in, which is itself not "
         "accelerating: a body's acceleration is the net force over its mass and nothing more, no "
-        "fictitious force ever added.",
+        "fictitious force ever added. Re-opened in Tier 2: the scene may be read from a frame "
+        "that accelerates, where the frame force -m A is counted (A2.20); it still steps in "
+        "this one.",
         [f"{_PARTICLE}.step"],
         [f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly"],
     ),
