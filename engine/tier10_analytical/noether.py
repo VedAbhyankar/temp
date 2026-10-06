@@ -101,7 +101,7 @@ def variation(system, symmetry, q, t):
     return [slope(x, eps) for x in changed]
 
 
-def charge(system, symmetry, q, q_dot, t):
+def conserved_quantity(system, symmetry, q, q_dot, t):
     """Noether's charge: h for a shift in time; sum p_i dq_i - F for a change of places."""
     if isinstance(symmetry, TimeShift):
         return system.energy_function(q, q_dot, t)

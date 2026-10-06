@@ -98,12 +98,12 @@ STATES = [([0.3], [1.2], 0.0), ([1.1], [-0.4], 0.37), ([2.0], [2.5], 1.9)]
 def test_the_hoops_jacobi_integral_is_kept_while_its_energy_is_not():
     system, dt = bead_on_a_hoop(), 0.001
     state = State([math.radians(30.0)], [0.0], 0.0)
-    h0 = noether.charge(system, noether.TimeShift(), state.q, state.q_dot, 0.0)
+    h0 = noether.conserved_quantity(system, noether.TimeShift(), state.q, state.q_dot, 0.0)
     energy = []
     worst = 0.0
     for _ in range(2000):
         state = integrators.rk4(system, state, dt)
-        h = noether.charge(system, noether.TimeShift(), state.q, state.q_dot, state.t)
+        h = noether.conserved_quantity(system, noether.TimeShift(), state.q, state.q_dot, state.t)
         worst = max(worst, abs(h - h0))
         t_plus_u = system.kinetic_energy(state.q, state.q_dot, state.t) + (
             system.potential_energy(state.q, state.t)
@@ -124,7 +124,7 @@ def test_a_central_forces_angle_momentum_is_promised_and_its_radius_shift_broken
     states = [([1.0, 0.0], [0.1, 1.0], 0.0), ([1.7, 2.0], [-0.3, 0.4], 3.0)]
     found = dict((repr(s), v) for s, v in noether.promised_quantities(system, states))
     assert found == {"TimeShift()": "promised", "Shift(0)": "broken", "Shift(1)": "promised"}
-    momentum = noether.charge(system, noether.Shift(1), [1.7, 2.0], [-0.3, 0.4], 0.0)
+    momentum = noether.conserved_quantity(system, noether.Shift(1), [1.7, 2.0], [-0.3, 0.4], 0.0)
     assert abs(momentum - 1.0 * 1.7**2 * 0.4) < 1e-15  # m r^2 phi_dot
     by_places = central_body(by_places=True)
     assert noether.verdict(by_places, noether.Shift(1), states) == noether.EVIDENCE
@@ -135,7 +135,7 @@ def test_a_turn_given_as_a_family_is_noethers_angular_momentum():
     turn = noether.Family("a turn about the centre", lambda q, t, eps, p: [q[0], q[1] + eps])
     states = [([1.0, 0.5], [0.1, 1.0], 0.0)]
     assert noether.verdict(system, turn, states) == noether.EVIDENCE
-    assert abs(noether.charge(system, turn, [1.0, 0.5], [0.1, 1.0], 0.0) - 1.0) < 1e-15
+    assert abs(noether.conserved_quantity(system, turn, [1.0, 0.5], [0.1, 1.0], 0.0) - 1.0) < 1e-15
 
 
 def test_the_pumped_swings_energy_function_is_not_promised_and_not_kept():
