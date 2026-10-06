@@ -45,6 +45,13 @@ and the calculator starts a new stretch for each body from its new velocity
 kept if elastic, or the step fails (S4.3). A velocity a collision sets is no
 motion for a watch, and starts the work account over (S4.4); a scene that does
 not collide lets its bodies pass through each other (S4.5).
+
+A scene chooses, before a run, the integrator its bodies with a mass are
+stepped by: explicit Euler, Tier 0's and the default, symplectic Euler, or
+velocity Verlet (S5.1); and whether they pull one another by gravitation
+(S5.2). Under gravitation the motion has no closed form: those bodies are not
+checked against a calculator and their events are undetermined (S5.3); the
+whole system's momentum and mechanical energy are read instead (S5.4).
 """
 
 import bisect
@@ -75,6 +82,8 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier3_energy import energy as energies
 from engine.tier4_momentum import collisions as two_bodies
 from engine.tier4_momentum import momentum as momenta
+from engine.tier5_gravitation import gravity
+from engine.tier5_gravitation import integrators as stepping
 
 logger = logging.getLogger(__name__)
 
@@ -423,6 +432,9 @@ class Scene:
         self._gravity = None
         self._collisions = None
         self._log = []
+        self._integrator = "explicit euler"
+        self._gravitation = False
+        self._world = None
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -526,6 +538,7 @@ class Scene:
         obj.phases = [self._phase(obj, particle.x, particle.v, "start")]
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
+        self._world = None
         self._record(obj)
         logger.info("add_body: %s %r x=%s v=%s mass=%s", object_id, name, x, v, mass)
         return obj
@@ -544,9 +557,105 @@ class Scene:
             raise ValueError("a mass is chosen before a run and never changes during it (A9)")
         obj.particle = MassiveParticle(x=obj.particle.x, v=obj.particle.v, mass=mass)
         obj.mass = obj.particle.mass
+        self._world = None
         self._restart(obj)
         self._refresh_watches(object_id, teleported=False)
         logger.info("set_mass: %s %s", object_id, mass)
+
+    # --- integrators and gravitation (Tier 5) ----------------------------------------------
+
+    @property
+    def integrator(self):
+        """The integrator bodies with a mass are stepped by (S5.1)."""
+        return self._integrator
+
+    def set_integrator(self, method):
+        """S5.1: "explicit euler" (Tier 0's, the default), "symplectic euler" or
+        "velocity verlet", for every body with a mass; chosen before a run."""
+        if method not in stepping.METHODS:
+            raise ValueError(f"an integrator is one of {sorted(stepping.METHODS)}, not {method!r}")
+        if not self._at_start():
+            raise ValueError("the integrator is chosen before a run")
+        self._integrator, self._world = method, None
+        logger.info("set_integrator: %s", method)
+
+    @property
+    def gravitation(self):
+        """Whether the bodies with a mass pull one another (S5.2)."""
+        return self._gravitation
+
+    def set_gravitation(self, on):
+        """S5.2: whether the bodies with a mass pull one another by Newton's
+        gravitation, beside the scene's field and their named forces; chosen
+        before a run. Their motion then has no closed form (S5.3)."""
+        if self._axes == 1:
+            raise ValueError("gravitation between bodies needs a scene of two or three axes")
+        if not self._at_start():
+            raise ValueError("gravitation is chosen before a run")
+        self._gravitation, self._world = bool(on), None
+        for obj in self._objects.values():
+            if obj.mass is not None:
+                self._restart(obj)
+        logger.info("set_gravitation: %s", on)
+
+    def _calculated(self, obj):
+        """S5.3: whether a closed-form calculator follows the body: every body but
+        those pulled by gravitation."""
+        return not (self._gravitation and obj.mass is not None)
+
+    def _massive_bodies(self):
+        return [o for o in self._objects.values() if o.mass is not None]
+
+    def _law(self):
+        """What moves the bodies with a mass, for the World: each one's named forces
+        and weight over its mass, and, under gravitation, the others' pulls (S5.2).
+        The forces are read as they are when the World asks, so a change of force
+        takes effect for the World as for the calculator."""
+        bodies = self._massive_bodies()
+
+        def accelerations(masses, positions):
+            found = []
+            for i, (obj, x) in enumerate(zip(bodies, positions)):
+                a = dynamics.acceleration(self._net_force(obj), obj.mass)
+                if self._gravitation:
+                    for j, other in enumerate(bodies):
+                        if j != i:
+                            a = a + gravity.acceleration(other.mass, positions[j], x)
+                found.append(a)
+            return found
+
+        def potential_energy(masses, positions):
+            total = None
+            if self._gravity is not None:
+                origin = Vector(*(0.0 * METRE for _ in range(self._axes)))
+                for m, x in zip(masses, positions):
+                    u = energies.potential(m, self._gravity, x, origin)
+                    total = u if total is None else total + u
+            if self._gravitation:
+                for i in range(len(positions)):
+                    for j in range(i + 1, len(positions)):
+                        u = gravity.potential_energy(
+                            masses[i], positions[i], masses[j], positions[j]
+                        )
+                        total = u if total is None else total + u
+            return total if total is not None else 0.0 * (NEWTON * METRE)
+
+        return stepping.Law(accelerations, potential_energy, uniform=not self._gravitation)
+
+    def world(self):
+        """The engine's World stepping the bodies with a mass by the scene's
+        integrator (S5.1), made afresh whenever the bodies change."""
+        if self._world is None:
+            bodies = self._massive_bodies()
+            self._world = stepping.World(
+                [o.particle for o in bodies], self._law(), self._integrator
+            )
+        return self._world
+
+    def _restart_world(self):
+        """A body moved or its velocity set outside the World: its estimate starts again."""
+        if self._world is not None:
+            self._world.restart()
 
     # --- collisions (Tier 4) ---------------------------------------------------------------
 
@@ -589,7 +698,8 @@ class Scene:
         return list(self._log)
 
     def total_momentum(self):
-        """The total momentum of the bodies with a mass now, or None if none has one."""
+        """The total momentum of the bodies with a mass now, or None if none has one;
+        under gravitation, read in place of each body's check (S5.4)."""
         bodies = [(o.mass, o.particle.v) for o in self._objects.values() if o.mass is not None]
         return momenta.total_momentum(bodies) if bodies else None
 
@@ -631,6 +741,7 @@ class Scene:
                     obj.particle.v = velocity
                     self._begin_phase(obj, edited="collision")
                     self._refresh_watches(obj.id, teleported=True)
+                self._restart_world()
                 logger.info("collision: %s", found)
 
     @property
@@ -685,9 +796,12 @@ class Scene:
 
     def _acceleration(self, obj):
         """The acceleration in force for the step ahead: given, for a body
-        without a mass; F / m for one with (S2.3)."""
+        without a mass; F / m for one with (S2.3), and the others' pulls under
+        gravitation (S5.2)."""
         if obj.mass is None:
             return obj.particle.a
+        if self._gravitation:  # the pull the World's next step applies (S5.3)
+            return self.world().applied_accelerations()[self._massive_bodies().index(obj)]
         return dynamics.acceleration(self._net_force(obj), obj.mass)
 
     def set_force(self, object_id, name, force):
@@ -727,6 +841,7 @@ class Scene:
         depends on it (S0.16)."""
         del self._objects[object_id]
         del self._traces[object_id]
+        self._world = None
         for watch in [w for w in self._watches if object_id in w.object_ids]:
             self.unwatch(watch)
         self._schedule = [c for c in self._schedule if c.object_id != object_id]
@@ -769,6 +884,7 @@ class Scene:
             self._begin_phase(obj, edited=name)
             self._record(obj)
         self._refresh_watches(object_id, teleported=name in ("x", "v"))
+        self._restart_world()
         logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
 
     def _begin_phase(self, obj, edited=None):
@@ -782,11 +898,13 @@ class Scene:
 
     def _phase(self, obj, x0, v0, cause):
         """A new stretch from now, with the acceleration in force and, for a body
-        with a mass, the forces giving it (S3.3)."""
+        with a mass, the forces giving it (S3.3). The pulls of gravitation have no
+        closed form and stay out of it (S5.3)."""
         if obj.mass is None:
             return Phase(self._time, x0, v0, obj.particle.a, cause)
         weight = None if self._gravity is None else dynamics.weight(obj.mass, self._gravity)
-        return Phase(self._time, x0, v0, self._acceleration(obj), cause, dict(obj.forces), weight)
+        a = dynamics.acceleration(self._net_force(obj), obj.mass)  # S5.3: no pulls in a phase
+        return Phase(self._time, x0, v0, a, cause, dict(obj.forces), weight)
 
     def _restart(self, obj):
         """At the start: the calculator's motion, and the body's one sample,
@@ -959,7 +1077,9 @@ class Scene:
 
     def _calculator_roots(self, watch):
         """The calculator's moments for the watch, from the current phases; none
-        when it cannot tell."""
+        when it cannot tell, or when a watched body has no closed form (S5.3)."""
+        if not all(self._calculated(self._objects[i]) for i in watch.object_ids):
+            return []
         try:
             return self._roots_from_phases(watch)
         except IndeterminateError as reason:
@@ -1035,6 +1155,7 @@ class Scene:
         self._time = 0.0 * SECOND
         self._applied.clear()
         self._log = []
+        self._world = None
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -1058,9 +1179,14 @@ class Scene:
         stops a body at a place or at another body (S0.10). Returns the events
         noticed in this step."""
         before = self._time
+        world = self._integrator != "explicit euler" or self._gravitation
+        if world and self._massive_bodies():
+            self.world().step(self._step_size)  # S5.1: the World steps the bodies with a mass
         for obj in self._objects.values():
-            if obj.mass is not None:  # S2.1: its forces, applied for this step alone
-                for force in self._forces_on(obj):
+            if obj.mass is not None:
+                if world:
+                    continue
+                for force in self._forces_on(obj):  # S2.1: applied for this step alone
                     obj.particle.apply_force(force)
             obj.particle.step(self._step_size)
         self._steps += 1
@@ -1089,6 +1215,8 @@ class Scene:
         """S0.8: every body's ranges overlap the calculator's, on every axis (S1.3),
         or the step fails."""
         for obj in self._objects.values():
+            if not self._calculated(obj):  # S5.3: no closed form to check against
+                continue
             particle, (x, v) = obj.particle, obj.phases[-1].state(self._time)
             if not (agrees(particle.x, x) and agrees(particle.v, v)):
                 raise ValidationError(
@@ -1138,6 +1266,9 @@ class Scene:
         if calculator is not None:
             occurrence.calculator, occurrence.calculator_states = calculator
         occurrence.validated, occurrence.reason = self._verdict(occurrence)
+        if not all(self._calculated(self._objects[i]) for i in occurrence.watch.object_ids):
+            occurrence.validated = None  # S5.3
+            occurrence.reason = "no closed form: bodies pulling one another have none"
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
             occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,
@@ -1158,9 +1289,10 @@ class Scene:
         moments = ahead._calculator_moments[twin]
         future = {i: [] for i in watch.object_ids}
         end_time = self._time if _side(self._difference(watch)) == toward else None
+        calculated = all(self._calculated(self._objects[i]) for i in watch.object_ids)
         for _ in range(LOOKAHEAD_STEP_LIMIT):
-            if end_time is not None and len(moments) >= number:
-                break
+            if end_time is not None and (len(moments) >= number or not calculated):
+                break  # S5.3: a body with no closed form gives the calculator no moment
             ahead.step()
             if end_time is None:
                 for i in watch.object_ids:
@@ -1175,7 +1307,7 @@ class Scene:
         """A copy of the scene to run ahead in, without its records or its stop."""
         ahead = copy.deepcopy(self, {id(self._traces): {}})  # the memo maps the records to {}
         ahead._lookahead, ahead._stop = True, None
-        return ahead
+        return self._own_world(ahead)
 
     def _state_windows(self, occurrence, future):
         """Each watched body's (x, v) ranges over the window, axis by axis (S1.4):
@@ -1243,11 +1375,12 @@ class Scene:
         """The body now: the simulation's state and the calculator's."""
         obj = self._objects[object_id]
         particle = obj.particle
+        calculated = obj.phases[-1].state(self._time) if self._calculated(obj) else (None, None)
         return Reading(
             particle.x,
             particle.v,
             self._acceleration(obj),
-            *obj.phases[-1].state(self._time),
+            *calculated,  # S5.3: none under gravitation
             mass=obj.mass,
         )
 
@@ -1261,17 +1394,30 @@ class Scene:
 
     def calculator_state(self, object_id, time, phase=None):
         """The calculator's (x, v) for a body at `time`: on the given phase, or on
-        the last phase begun at or before `time` (S0.11)."""
+        the last phase begun at or before `time` (S0.11). A body pulled by
+        gravitation has none (S5.3)."""
+        if not self._calculated(self._objects[object_id]):
+            raise ValueError("a body pulled by gravitation has no closed-form motion")
         phases = self._objects[object_id].phases
         if phase is None:
             phase = max((i for i, p in enumerate(phases) if p.t0.value <= time.value), default=0)
         return phases[phase].state(time)
 
     def agrees_with_calculator(self, object_id):
-        """Whether the body's ranges overlap the calculator's now (S0.8)."""
+        """Whether the body's ranges overlap the calculator's now (S0.8); None for
+        a body with no closed form (S5.3)."""
         reading = self.reading(object_id)
+        if reading.calculator_x is None:
+            return None
         return agrees(reading.x, reading.calculator_x) and agrees(reading.v, reading.calculator_v)
 
     def copy(self):
         """An independent copy of the scene, records and all."""
-        return copy.deepcopy(self)
+        return self._own_world(copy.deepcopy(self))
+
+    def _own_world(self, twin):
+        """A copy's World reads the copy's forces and bodies: its law is made again
+        from the copy, the World's run and its shadow carried over (S5.1)."""
+        if twin._world is not None:
+            twin._world.law = twin._law()
+        return twin

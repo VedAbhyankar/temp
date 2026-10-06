@@ -127,6 +127,15 @@ class World:
     def accelerations(self):
         return self.law.accelerations(self.masses(), [b.x for b in self.bodies])
 
+    def applied_accelerations(self):
+        """The accelerations the next step applies. Where they depend on position,
+        the integrator takes them at the bodies' nominal places, the run it makes
+        (T5.5): their ranges are rounding alone, and a body near another is
+        still pulled by a decided amount."""
+        if self.law.uniform:
+            return self.accelerations()
+        return self.law.accelerations(self.masses(), [_nominal(b.x) for b in self.bodies])
+
     def mechanical_energy(self):
         """Kinetic plus potential, read after a step, never used (T3.5)."""
         kinetic = _sum(energy.kinetic(b.mass, b.v) for b in self.bodies)

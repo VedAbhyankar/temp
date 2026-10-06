@@ -1,0 +1,165 @@
+"""The simulation at Tier 5: an integrator chosen, and bodies that pull each other.
+
+A scene chooses, before a run, the integrator its bodies with a mass are
+stepped by: explicit Euler, Tier 0's and the default; symplectic Euler; or
+velocity Verlet. Where the forces are the same wherever the bodies are, the
+calculator still follows in closed form and every step is checked: a ball
+falling 100 s under Verlet keeps its energy to a millionth and passes every
+check. A scene may also, before a run, have its bodies with a mass pull one
+another by gravitation. Their motion then has no closed form: they are not
+checked against a calculator, their events are undetermined, and their ranges
+are the World's estimates. The whole system's momentum and mechanical energy,
+kinetic plus the field's and the pairs' potential, are read instead: a moon
+circling a planet keeps both within their ranges.
+"""
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    agrees,
+    decimal,
+)
+from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation import gravity
+from registry_checks import missing_tests, uncited_enforcers
+from simulation import readings
+from simulation.assumptions import TIER5_ASSUMPTIONS
+from simulation.scene import Scene
+
+MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
+EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
+
+
+def at(x, y="0"):
+    return Vector2(decimal(x, METRE), decimal(y, METRE))
+
+
+def test_a_ball_falling_100s_under_verlet_keeps_its_energy_and_passes_every_check():
+    scene = Scene(step_size=decimal("0.1", SECOND), axes=2)
+    scene.set_integrator("velocity verlet")
+    scene.set_gravity(EARTH)
+    ball = scene.add_body(
+        "Ball", x=at("0", "20"), v=Vector2(0.0 * MS, 0.0 * MS), mass=decimal("1", KILOGRAM)
+    )
+    start = readings.system_energy(scene)
+    scene.stop_at_time(decimal("100", SECOND))
+    assert scene.run()  # every step checked against the closed form
+
+    now = readings.system_energy(scene)
+    assert abs(now["value"] - start["value"]) <= 1e-6 * abs(start["value"])
+    reading = scene.reading(ball.id)
+    assert vectors_agree(reading.x, reading.calculator_x)
+    # Verlet is exact under a constant acceleration: its range is the rounding alone, a few
+    # nanometres at 49 km, where explicit Euler declares 1/2 |a| dt^2 a step, 49 m in all
+    assert reading.x[1].radius < 1e-8
+
+
+def test_symplectic_euler_under_a_field_is_checked_step_by_step_its_error_declared():
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_integrator("symplectic euler")
+    scene.set_gravity(EARTH)
+    ball = scene.add_body(
+        "Ball", x=at("0", "20"), v=Vector2(0.0 * MS, 0.0 * MS), mass=decimal("1", KILOGRAM)
+    )
+    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+    scene.stop_when(landing)
+    assert scene.run()
+    [event] = scene.occurrences(landing)
+    assert event.validated is True
+
+
+def orbit(method="velocity verlet"):
+    """A 1 kg moon circling a 1e12 kg planet 10 m away, both free, pulling each other."""
+    scene = Scene(step_size=decimal("0.05", SECOND), axes=2)
+    scene.set_integrator(method)
+    scene.set_gravitation(True)
+    planet_mass, moon_mass = decimal("1e12", KILOGRAM), decimal("1", KILOGRAM)
+    speed = gravity.circular_speed(planet_mass + moon_mass, decimal("10", METRE))
+    planet = scene.add_body(
+        "Planet", x=at("0"), v=Vector2(0.0 * MS, -speed * (moon_mass / planet_mass)),
+        mass=planet_mass,
+    )  # fmt: skip
+    moon = scene.add_body("Moon", x=at("10"), v=Vector2(0.0 * MS, speed), mass=moon_mass)
+    return scene, planet, moon
+
+
+def test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy():
+    scene, planet, moon = orbit()
+    momentum_start, energy_start = scene.total_momentum(), readings.system_energy(scene)
+    for _ in range(500):  # 25 s, about one orbit
+        scene.step()
+
+    assert vectors_agree(scene.total_momentum(), momentum_start)
+    now = readings.system_energy(scene)
+    assert abs(now["value"] - energy_start["value"]) < 1e-3 * abs(energy_start["value"])
+    assert abs(scene.reading(moon.id).x[0].value - 10.0) < 0.5  # round again, near its start
+
+
+def test_under_gravitation_there_is_no_calculator_and_events_are_undetermined():
+    scene, planet, moon = orbit()
+    crossing = scene.watch_position(moon.id, 0.0 * METRE, axis=0)
+    for _ in range(200):  # past a quarter turn
+        scene.step()
+    reading = scene.reading(moon.id)
+    assert reading.calculator_x is None and scene.agrees_with_calculator(moon.id) is None
+    [event] = scene.occurrences(crossing)
+    assert event.validated is None and "closed form" in event.reason
+    with pytest.raises(ValueError):
+        readings.error_history(scene, moon.id)
+    body = readings.snapshot(scene)["objects"][1]
+    assert body["calculator_x"] is None and body["agrees"] is None
+
+
+def test_a_copy_of_a_scene_under_gravitation_steps_on_its_own_forces():
+    scene, planet, moon = orbit()
+    for _ in range(10):
+        scene.step()
+    pushed, plain = scene.copy(), scene.copy()
+    push = Vector2(decimal("1", NEWTON), 0.0 * NEWTON)
+    pushed.set_force(moon.id, "push", push)
+    for twin in (pushed, plain):
+        for _ in range(10):
+            twin.step()
+
+    assert agrees(scene.time, decimal("0.5", SECOND))  # the scene itself has not moved
+    gained = pushed.reading(moon.id).x[0].value - plain.reading(moon.id).x[0].value
+    assert 0.0 < gained < 0.5 * 1.0 * 0.5**2 * 1.01  # at most 1/2 (F/m) t^2: the push, its own
+    assert scene.forces(moon.id) == {}
+
+
+def test_explicit_euler_in_orbit_gains_energy_every_turn():
+    scene, _, _ = orbit("explicit euler")
+    start = readings.system_energy(scene, nominal=True)["value"]
+    for _ in range(500):
+        scene.step()
+    assert readings.system_energy(scene, nominal=True)["value"] > start
+
+
+def test_the_integrator_and_gravitation_are_chosen_before_a_run():
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    with pytest.raises(ValueError):
+        scene.set_integrator("runge kutta 9")
+    scene.add_body("Ball", x=at("0"), v=Vector2(0.0 * MS, 0.0 * MS), mass=decimal("1", KILOGRAM))
+    scene.step()
+    with pytest.raises(ValueError):
+        scene.set_integrator("velocity verlet")
+    with pytest.raises(ValueError):
+        scene.set_gravitation(True)
+    assert scene.integrator == "explicit euler" and scene.gravitation is False
+
+
+def test_every_tier_5_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
+    ids = [assumption.id for assumption in TIER5_ASSUMPTIONS]
+    assert ids == [f"S5.{n}" for n in range(1, len(ids) + 1)]
+    assert uncited_enforcers(TIER5_ASSUMPTIONS) == []
+    assert missing_tests(TIER5_ASSUMPTIONS) == []
+    held = {entry["id"]: entry for entry in readings.assumptions_held()}
+    assert all(held[i]["tier"] == 5 and held[i]["layer"] == "simulation" for i in ids)
+    assert held["A5"]["tier"] == 5
+    assert agrees(decimal("1", SECOND), decimal("1", SECOND))

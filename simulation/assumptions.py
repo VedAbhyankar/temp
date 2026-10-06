@@ -4,8 +4,9 @@ Each enforcing piece of code cites its id; tests/test_simulation_scene.py (for
 Tier 0's, ASSUMPTIONS), tests/test_simulation_plane.py (for Tier 1's,
 TIER1_ASSUMPTIONS) and tests/test_simulation_dynamics.py (for Tier 2's,
 TIER2_ASSUMPTIONS), tests/test_simulation_energy.py (for Tier 3's,
-TIER3_ASSUMPTIONS) and tests/test_simulation_collisions.py (for Tier 4's,
-TIER4_ASSUMPTIONS) fail the build if any named code or test is missing or the
+TIER3_ASSUMPTIONS), tests/test_simulation_collisions.py (for Tier 4's,
+TIER4_ASSUMPTIONS) and tests/test_simulation_gravitation.py (for Tier 5's,
+TIER5_ASSUMPTIONS) fail the build if any named code or test is missing or the
 citation is not there.
 """
 
@@ -464,5 +465,62 @@ TIER4_ASSUMPTIONS = (
         "before, whatever their radii.",
         [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
+    ),
+)
+
+_ORBIT = "tests/test_simulation_gravitation.py::"
+
+TIER5_ASSUMPTIONS = (
+    Assumption(
+        "S5.1",
+        "An integrator is chosen before a run",
+        "Every body with a mass is stepped by the scene's integrator, chosen before a run: "
+        "explicit Euler, Tier 0's and the default, symplectic Euler, or velocity Verlet, the "
+        "engine's World stepping them together.",
+        [f"{_SCENE}.set_integrator", f"{_SCENE}.step", f"{_SCENE}.world", f"{_SCENE}._own_world"],
+        [
+            f"{_ORBIT}test_the_integrator_and_gravitation_are_chosen_before_a_run",
+            f"{_ORBIT}test_a_copy_of_a_scene_under_gravitation_steps_on_its_own_forces",
+            f"{_ORBIT}test_a_ball_falling_100s_under_verlet_keeps_its_energy_and_passes_every"
+            "_check",
+        ],
+    ),
+    Assumption(
+        "S5.2",
+        "Gravitation between bodies is chosen before a run",
+        "The bodies with a mass may pull one another by Newton's gravitation, chosen before a "
+        "run; the scene's field and their named forces act beside it.",
+        [f"{_SCENE}.set_gravitation", f"{_SCENE}._law", f"{_SCENE}._acceleration"],
+        [f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy"],
+    ),
+    Assumption(
+        "S5.3",
+        "Under gravitation there is no calculator",
+        "Bodies pulling one another have no closed-form motion: they are not checked against a "
+        "calculator, their events are undetermined, and their ranges are the World's "
+        "estimates (T5.5). The acceleration read for such a body is the one the World's next "
+        "step applies, taken at the bodies' nominal places.",
+        [
+            f"{_SCENE}._calculated",
+            f"{_SCENE}._validate",
+            f"{_SCENE}._calculator_roots",
+            f"{_SCENE}._run_ahead",
+            f"{_SCENE}._acceleration",
+            f"{_SCENE}.reading",
+            f"{_SCENE}.calculator_state",
+        ],
+        [f"{_ORBIT}test_under_gravitation_there_is_no_calculator_and_events_are_undetermined"],
+    ),
+    Assumption(
+        "S5.4",
+        "The system's momentum and energy are read instead",
+        "Where nothing checks each body, the whole system's total momentum and mechanical "
+        "energy, kinetic plus the field's and every pair's potential, are read after each step: "
+        "diagnostics, never drivers.",
+        ["simulation.readings.system_energy", f"{_SCENE}.total_momentum"],
+        [
+            f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy",
+            f"{_ORBIT}test_explicit_euler_in_orbit_gains_energy_every_turn",
+        ],
     ),
 )

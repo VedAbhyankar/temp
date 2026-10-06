@@ -34,11 +34,13 @@ from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
 from engine.tier3_energy import energy as energies
 from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
 from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
+from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
 from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
 from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
+from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -121,8 +123,8 @@ def snapshot(scene):
                 "x": figure(reading.x),
                 "v": figure(reading.v),
                 "a": figure(reading.a),
-                "calculator_x": figure(reading.calculator_x),
-                "calculator_v": figure(reading.calculator_v),
+                "calculator_x": _figure_or_none(reading.calculator_x),
+                "calculator_v": _figure_or_none(reading.calculator_v),
                 "agrees": scene.agrees_with_calculator(obj.id),
                 "telemetry": {name: figure(value) for name, value in telemetry.items()},
             }
@@ -298,11 +300,13 @@ def assumptions_held():
             ("engine", 2, TIER2_ENGINE),
             ("engine", 3, TIER3_ENGINE),
             ("engine", 4, TIER4_ENGINE),
+            ("engine", 5, TIER5_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
             ("simulation", 3, TIER3_SIMULATION),
             ("simulation", 4, TIER4_SIMULATION),
+            ("simulation", 5, TIER5_SIMULATION),
         )
         for assumption in registry
     ]
@@ -351,7 +355,9 @@ def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
     on the phase in force then. In two or three axes x and v are lists, one
-    number per axis."""
+    number per axis. None for a body with no closed form (S5.3)."""
+    if scene.reading(object_id).calculator_x is None:
+        return []
     first, _ = scene.recorded(object_id, 0)
     span = scene.time - first
     samples = []
@@ -371,6 +377,8 @@ def error_history(scene, object_id):
     Read after the steps, never used: the error is shown, not corrected (S0.8)."""
     trace = scene.trace(object_id)
     rows = []
+    if scene.reading(object_id).calculator_x is None:
+        raise ValueError("a body pulled by gravitation has no closed form to compare with (S5.3)")
     for i, time in enumerate(trace.time):
         moment, phase = scene.recorded(object_id, i)
         x_calc, v_calc = scene.calculator_state(object_id, moment, phase)
@@ -484,6 +492,8 @@ def work_done(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
+    if scene.gravitation:
+        raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
         (k for k, phase in enumerate(phases) if phase.cause in ("v", "collision")), default=0
@@ -555,3 +565,21 @@ def collision_rows(scene):
             }
         )
     return rows
+
+
+# --- the system's energy (Tier 5) -----------------------------------------------------
+
+
+def system_energy(scene, nominal=False):
+    """The mechanical energy of every body with a mass together: their kinetic
+    energy, their potential energy in the scene's field (zero at the origin),
+    and, under gravitation, every pair's -G m1 m2 / r (S5.4). Read, never used.
+    With nominal=True, of the nominal values alone: the energy of the run the
+    integrator makes, which shows its drift even where the ranges have grown
+    too wide to decide the energy."""
+    bodies = [o for o in scene.objects() if o.mass is not None]
+    if not bodies:
+        return None
+    world = scene.world()
+    energy_now = world.nominal_mechanical_energy() if nominal else world.mechanical_energy()
+    return figure(energy_now)

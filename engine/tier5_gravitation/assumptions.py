@@ -76,7 +76,12 @@ ASSUMPTIONS = (
         "2^p / (2^p - 1) for an integrator of order p, is declared as the full-step run's "
         "global error. An estimate's range may miss the truth; the closed-form orbit checks "
         "whether it does.",
-        [f"{_WORLD}._proven_truncation", f"{_WORLD}._estimated_step", f"{_WORLD}.restart"],
+        [
+            f"{_WORLD}._proven_truncation",
+            f"{_WORLD}._estimated_step",
+            f"{_WORLD}.restart",
+            f"{_WORLD}.applied_accelerations",
+        ],
         [
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
