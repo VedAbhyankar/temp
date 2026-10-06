@@ -66,6 +66,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QInputDialog,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMessageBox,
     QSplitter,
@@ -90,6 +91,7 @@ from viz.paper import use_paper
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
 from viz.panels import (
     CollisionsPanel,
+    ContactsPanel,
     AssumptionsPanel,
     EventsPanel,
     InspectorPanel,
@@ -112,6 +114,16 @@ TITLES = {
     3: "Physics engine sandbox: Tier 1, vector kinematics",
 }
 TITLE = TITLES[1]
+
+
+def _number_or_none(text):
+    """The number a field's text reads as, or None: to tell an edit from a field left."""
+    try:
+        return float(text.strip().replace("−", "-"))
+    except ValueError:
+        return None
+
+
 TIER_TITLES = {
     0: "Tier 0, scalar kinematics",
     1: "Tier 1, vector kinematics",
@@ -266,6 +278,9 @@ class SandboxWindow(QMainWindow):
         self.collisions_panel = CollisionsPanel()
         self.readings_tabs.addTab(self.collisions_panel, "Collisions")  # once bodies collide
         self.readings_tabs.setTabVisible(3, False)
+        self.contacts_panel = ContactsPanel()
+        self.readings_tabs.addTab(self.contacts_panel, "Contacts")  # in contact mode (Tier 7)
+        self.readings_tabs.setTabVisible(4, False)
         self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
         self.explainer = ExplainerPanel()
@@ -379,6 +394,13 @@ class SandboxWindow(QMainWindow):
         self.force_arrows_action = action(
             view_menu, "Force arrows", self._set_force_arrows, None, True, True
         )
+        self.contacts_action = action(
+            view_menu, "Contacts: points, normals and pushes", self._set_contacts, None, True, True
+        )
+        self.contacts_action.setToolTip(
+            "Each contact's points, its normal from the first body toward the second, and the "
+            "impulse on each moving body (Tier 7), fading over a quarter of a second"
+        )
         self.equal_arrows_action = action(
             view_menu, "Arrows of one length, size by shade", self.set_equal_arrows, None, True,
             False,
@@ -482,6 +504,17 @@ class SandboxWindow(QMainWindow):
             self.scene_toolbar.addWidget(widget)
             for widget in (self.collisions_choice, self.integrator_choice, self.gravitation_box)
         ]
+        self.restitution_field = QLineEdit()
+        self.restitution_field.setMaximumWidth(60)
+        self.restitution_field.editingFinished.connect(
+            lambda: self.set_restitution(self.restitution_field.text())
+        )
+        restitution = QWidget()
+        row = QHBoxLayout(restitution)
+        row.setContentsMargins(8, 0, 0, 0)
+        row.addWidget(QLabel("restitution e"))
+        row.addWidget(self.restitution_field)
+        self.restitution_action = self.scene_toolbar.addWidget(restitution)
         self.insertToolBar(self.time_toolbar, self.scene_toolbar)
         self.insertToolBarBreak(self.time_toolbar)  # the clock's controls on a row of their own
 
@@ -982,6 +1015,37 @@ class SandboxWindow(QMainWindow):
         before a run (A4.8, A7.13)."""
         return self._attempt("Collisions", lambda: self.scene.set_collisions(kind))
 
+    def set_restitution(self, text):
+        """The scene's coefficient of restitution, typed: within 0 and 1, chosen before a
+        run (A7.14)."""
+        if self.scene.restitution.value == _number_or_none(text):
+            return True
+        return self._attempt(
+            "Restitution", lambda: self.scene.set_restitution(inputs.restitution(text))
+        )
+
+    def add_static_body(self, name, x, kind, size, height=""):
+        """Add a static body (Tier 7), a floor or a wall: a box `size` by `height` or a
+        disc of radius `size`, in metres, at `x`; only in a plane (A7.12)."""
+        name = name or f"Static body {len(self.scene.objects()) + 1}"
+
+        def add():
+            length = inputs.entered("position", size)
+            if kind == "disc":
+                shape = inputs.shape("disc", length)
+            else:
+                shape = inputs.shape("box", length, inputs.entered("position", height))
+            body = self.scene.add_static_body(
+                name, x=inputs.entered_vector("position", x), shape=shape
+            )
+            self.selected = body.id
+            return body.id
+
+        result = self._attempt("Adding a static body", add)
+        if result and self.preset is None:
+            self.setWindowTitle(self._title())
+        return result
+
     def set_integrator(self, method):
         """The integrator the bodies with a mass are stepped by; chosen before a run (A5.7)."""
         return self._attempt("The integrator", lambda: self.scene.set_integrator(method))
@@ -998,6 +1062,7 @@ class SandboxWindow(QMainWindow):
         flat = snapshot["axes"] > 1
         for action in self.dynamics_actions:
             action.setVisible(flat)
+        self.restitution_action.setVisible(flat and snapshot["collision_kind"] == "contact")
         if not flat:
             return
         later = "Chosen before a run: Reset to change it"
@@ -1010,6 +1075,15 @@ class SandboxWindow(QMainWindow):
             widget.setEnabled(at_start)
             widget.setToolTip(tip if at_start else later)
             widget.setCurrentIndex(widget.findData(data))
+        if not self.restitution_field.hasFocus():
+            self.restitution_field.setText(f"{snapshot['restitution']['value']:g}")
+        self.restitution_field.setEnabled(at_start)
+        self.restitution_field.setToolTip(
+            "The coefficient of restitution of every pair without its own, within 0 (the "
+            "points stay together) and 1 (elastic) (A7.14)"
+            if at_start
+            else later
+        )
         self.gravitation_box.setChecked(snapshot["gravitation"])
         self.gravitation_box.setToolTip(
             "Whether the bodies with a mass pull one another, F = G m₁ m₂ / r² (A5.8): a field "
@@ -1524,6 +1598,10 @@ class SandboxWindow(QMainWindow):
         self.plane.show_acceleration = self.solid.show_acceleration = on
         self.refresh()
 
+    def _set_contacts(self, on):
+        self.plane.show_contacts = on
+        self.refresh()
+
     def _set_force_arrows(self, on):
         self.plane.show_forces = self.solid.show_forces = on
         self.refresh()
@@ -1892,9 +1970,13 @@ class SandboxWindow(QMainWindow):
         self._show_energy(snapshot, body, now)
         self._show_error(body, now)
         self.events_panel.refresh(snapshot["events"])
-        collide = snapshot["collision_kind"] is not None or bool(snapshot["collisions"])
+        kind = snapshot["collision_kind"]
+        collide = kind in ("elastic", "stick") or bool(snapshot["collisions"])
         self.readings_tabs.setTabVisible(3, collide)
         if collide:
             self.collisions_panel.refresh(snapshot)
+        self.readings_tabs.setTabVisible(4, kind == "contact")
+        if kind == "contact":
+            self.contacts_panel.refresh(readings.contact_rows(self.scene), snapshot["restitution"])
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)
