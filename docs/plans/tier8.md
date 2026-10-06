@@ -494,76 +494,148 @@ Simulation:
 
 ## The Scene, the sandbox's controls and views
 
-| Scene call | Sandbox control |
-|---|---|
-| `set_surface(object_id, surface)` | Inspector, Surface: a list (ice, steel, rubber, wood, concrete, sandpaper, cloth) |
-| `set_friction(surface_a, surface_b, static, kinetic)` | Surfaces panel: the pair table, each cell editable |
-| `add_distance_joint(name, first_id, second_id, anchor_first, anchor_second, length=None)` | Joint tool: click a body, then another body or empty space (a fixed point); the anchors where clicked, draggable |
-| `add_revolute_joint(name, first_id, second_id, pivot)` | the same tool with Revolute chosen; `second_id=None` pins to the world |
-| `remove_joint(name)`, `joints()`, `joint(name)` | Joints panel: each joint's kind, bodies, length, violation, tension, power; a remove button |
-| `set_warm_starting(on)`, `set_iterations(count)`, `set_position_correction(kind, fraction=None)` with kinds "none", "split", "baumgarte" | Solver panel |
-| `add_driven_body(name, x, shape, path)`, `set_path(object_id, path)` | Objects panel: "Add a driven body", its path's kind and numbers |
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
+so; the rest work at any moment.
 
-Readings: `readings.constraints(scene)` (each joint and contact: forces, violation, residual, stick or slip),
-`readings.energy_ledger(scene)` gains heat and position correction, `readings.symmetries(scene)` rows.
+| Scene call | Sandbox control | Assumption |
+|---|---|---|
+| `set_surface(object_id, surface)` | Inspector, Surface: a list of the surfaces in the scene's table | A8.16 |
+| `set_friction(surface_a, surface_b, static, kinetic)`, `friction_of(surface_a, surface_b)`, `friction_table()`; `static` and `kinetic` each a quantity (chosen) or a `Measurement` from `simulation.datasets.friction` (measured, its range ±3σ, A0.40) | Surfaces panel: the pair table, each cell editable, each row marked "measured" with its source on hover, or "chosen"; a "Measured…" menu listing the dataset's pairs | A8.3, A8.16 |
+| `add_distance_joint(name, first_id, second_id=None, anchor_first, anchor_second, length=None)` | Joint tool: click a body, then another body or empty space (a fixed point); the anchors where clicked, draggable | A8.15 |
+| `add_revolute_joint(name, first_id, second_id=None, pivot)` | the same tool with Revolute chosen; no second body pins to the world | A8.15 |
+| `add_rope(name, first_id, second_id=None, anchor_first, anchor_second, length=None, wound_on=None)` (question 7) | the same tool with Rope chosen | A8.13, A8.15 |
+| `remove_joint(name)`, `joints()`, `joint(name)` | Joints panel: each joint's kind, bodies, length, violation, force, power and its bound; a remove button | A8.5, A8.10 |
+| `set_solver(kind)`, "tier 7" or "tier 8"; `set_warm_starting(on)` (the name Tier 7's test already calls); `set_iterations(count)`; `set_position_correction(kind, fraction=None)`, kinds "none", "projection", "baumgarte" | Solver panel, with the residual per pass of the selected island graphed | A7.7, A8.6, A8.7 |
+| `add_driven_body(name, x, shape, path, orientation=None)`, `set_path(object_id, path)`, paths `Steady(velocity)` and `Turning(angular_velocity)` | Objects panel: "Add a driven body", its path's kind and numbers | A8.9 |
+| `set_torque_pair(first_id, second_id, name, torque)` | Inspector, Torques: "between this body and …" | re-opening of Tier 6's simulation |
+| `watch_slip(first_id, second_id)`: the step where a pair's contact begins to slide; `watch_parting(first_id, second_id)`: the step where a contact's normal force reaches zero and the pair parts | Watches menu | A8.2 |
 
-Views: arrows for the normal force, the friction force and each joint's tension, each toggled (View menu); the
-friction cone at each contact point, a wedge of half-angle atan μ_s about the normal; each contact point coloured by
-its state (sticking green, sliding orange, undecided grey); a joint's violation drawn as a red gap between its
-anchors; a graph of the residual per pass, for the guide.
+**Readings.** `readings.constraints(scene)`: each joint and contact, its force, violation, residual, power and the
+power's bound. `readings.friction(scene)`: each point sticking, sliding or undecided, its normal force, its friction
+force and the ceiling μ_s N, the cone's half-angle, each pair's total and its split marked "one solution of many"
+(A8.12). `readings.solver(scene)`: each island's residual after each pass, with warm starting and without.
+`readings.energy_ledger(scene)` gains "heat" and "position correction". `readings.symmetries(scene)`: time reversal
+broken where friction acts.
+
+**Views.** Arrows for the normal force, the friction force and each joint's force, each toggled (View menu). The
+friction wedge at each contact point, half-angle atan μ_s about the normal. Each contact point coloured by its state:
+sticking green, sliding orange, undecided grey. A joint's violation drawn as a red gap between its anchors. Graphs:
+the residual per pass; the heat against time; the ladder's wall force against time, falling to zero. Dark text on
+white, as every view.
 
 ## Presets
+
+Each preset is built by the Scene's public calls alone; every number below is computed from the formulas in this plan
+with g = 9.82022 m/s², and each explainer quotes the run's own.
 
 ### The spec's acceptance scenarios
 
 | Key | Scene | What it shows, with the numbers to check |
 |---|---|---|
-| STACK_OF_THREE | Tier 7's stack, warm starting and split impulses on | the top box stays within 0.1 mm for 10 s; the Solver panel's residual per contact |
-| STACK_WITHOUT_MEMORY | the same, warm starting off and no correction | Tier 7's failure re-run: the drift Tier 7 logged |
-| BLOCK_HOLDS_ON_AN_INCLINE | 1 kg box on 30° rubber on concrete, μ_s = 0.6, μ_k = 0.4 | stays: tan 30° = 0.57735 < 0.6; static friction reads m g sin θ = 4.91011 N, below μ_s N = 5.10274 N |
-| BLOCK_SLIDES_DOWN_AN_INCLINE | the same at 35° | slides at g(sin 35° − 0.4 cos 35°) = 2.41495 m/s², validated against the calculator's constant acceleration |
-| REVOLUTE_PENDULUM | a 1 m dumbbell pinned at one lump, released at 5° | period 2.00598 s by the AGM, validated; the small-angle 2.00502 s agrees within its declared error |
+| STACK_OF_THREE | Tier 7's stack (three 1 kg boxes 0.4 m by 0.2 m, e = 0, dt = 1 ms), warm starting on, projection on | the top box within 0.01 mm of 0.5 m for 1 s, its range under 0.01 mm (the test's demand); from the second step the corners carry 0.0147303, 0.0098202 and 0.0049101 N s each, read in the Solver panel |
+| STACK_WITHOUT_MEMORY | the same in Tier 8's solver with friction zero, warm starting off and no correction | Tier 7's numbers, bit for bit: 0.506 mm and 1.207 mrad at 0.2 s, the step refused at 0.232 s |
+| BLOCK_HOLDS_ON_A_SLOPE | a 1 kg mild steel block on a mild steel slope at 30° (D8.8) | stays: tan 30° = 0.57735 < 0.74; static friction reads 4.91011 N, 78.0% of its ceiling 6.29338 N; the wedge's half-angle 36.501° holds the weight's direction |
+| BLOCK_SLIDES_DOWN_A_SLOPE | the same at 40° | slides at 2.02436 m/s², validated against the calculator's stretch along the slope; the heat after 1 m is 0.57 × 7.52273 N × 1 m = 4.28796 J |
+| REVOLUTE_PENDULUM | a 1 kg dumbbell 1 m long pinned at one lump, released at 5° | the period 2.0059769 s by the AGM, ten crossings validated; the small-angle 2.0050222 s agrees within its declared error, 0.96 ms a period |
 
-### Wacky scenarios
+### Inventive scenarios
 
-| Key | What it shows, and why it is vivid |
+| Key | One line, with its numbers |
 |---|---|
-| ICE_THEN_SANDPAPER | a box released on a 20° ramp: 2 m of ice (μ_k 0.03) then sandpaper (μ_s 0.9, μ_k 0.7). It reaches 3.51 m/s on the ice in 1.14 s, brakes at 3.10 m/s² on the sandpaper and stops 1.99 m on, and stays: tan 20° = 0.364 < 0.9 |
-| TABLECLOTH_TRICK | a cloth pulled from under a plate in 0.1 s moves the plate by μ_k g t²/2 = 1.5 cm; pulled slowly at 0.2 m/s, the plate sticks to it and leaves the table |
-| LADDER_LEAVES_THE_WALL | a 3 m ladder on a frictionless wall and floor, from 60°: its top leaves the wall when it has fallen to ⅔ of its starting height, 1.732 m; a constraint force that reaches zero and lets go |
-| LEANING_TOWER_OF_BLOCKS | four blocks stacked with offsets ½, ¼, ⅙, ⅛ of a length overhang the table's edge by 25/24 of a block: the top block lies wholly beyond the table; the top block pushed 1 mm farther topples |
-| RACE_DOWN_A_RAMP | a hoop, a disc and a box on ice, 2 m down a 30° ramp: the box arrives at 0.927 s, the disc at 1.105 s, the hoop at 1.276 s; the spin takes its share of the energy |
-| NEWTONS_CRADLE | five balls on distance joints, e = 1: one in, one out with gaps of 1 mm; touching at rest, the sequential solver's order decides what comes out, shown side by side |
-| CHAIN_FALLS_FASTER_THAN_G | a chain of 40 links held at both ends, one end released: the free end accelerates faster than g (Calkin and March, 1989) |
-| MERRY_GO_ROUND_PENDULUM | top-down, no gravity: a ball on a 0.5 m rope tied to the rim of a disc of radius 2 m turning at 1 rad/s swings like a pendulum about the outward line, period 2π√(ℓ/(ω² R)) = 3.1416 s: gravity made by spinning |
-| JOINT_THAT_PUMPS_ENERGY | a "what if": Baumgarte's correction at full strength, β = 1, on a pendulum: the joint does work and the pendulum swings higher every swing; the Laws table flags energy BROKEN and names A8.5 |
-| PYRAMID_OF_TEN | ten boxes in a pyramid: with warm starting it stands; without it collapses in seconds |
-| PAINLEVES_ROD (stretch, decision 4) | a rod sliding on a floor with μ = 1.5 > 4/3 at a steep angle: rigid bodies with Coulomb friction have no consistent answer (Painlevé, 1895); the solver's residual does not shrink and the engine says so |
+| ICE_THEN_SANDPAPER | A steel runner on a 20° ramp, 2 m of ice (D8.9, 0.0046, one coefficient) then sandpaper (0.9 and 0.7, chosen: no source found): 3.64212 m/s at 1.09826 s, then braking at 3.10088 m/s² to rest 2.13892 m on, where it stays, tan 20° = 0.36397 < 0.9. |
+| YO_YO | Maxwell's wheel: a disc of radius 0.05 m on a string wound round its 0.005 m axle falls at g/(1 + R²/(2 r²)) = 0.19255 m/s²; its string carries 98.04% of its weight and its spin takes 50/51 of the energy (question 7). |
+| LADDER_LEAVES_THE_WALL | Two 0.05 m discs on a 3 m distance joint, wall and floor frictionless, released at 60°: the top leaves the wall at 1.73205 m, two thirds of 2.59808 m, the joint at 35.264° to the floor, where the graphed wall force reaches zero (`watch_parting`). |
+| LADDER_STANDS | The same ladder with the floor's μ_s at 0.30 (chosen) stands, needing 0.28868; at 0.25 it slides. |
+| TABLECLOTH_TRICK | A driven cloth pulled at 3 m/s from under a 0.5 kg plate (cloth and table 0.3, chosen) moves the plate 1.473 cm in the 0.1 s the cloth is under it, then 1.473 cm more on the table: 2.946 cm. Pulled at 0.2 m/s, the plate catches up with the cloth in 0.0679 s and rides off the table on it. |
+| LOCKED_WHEELS_AGAINST_ABS | Two cars at 30 m/s with wheels on revolute joints and brakes as torque pairs. Locked, the tyres slide at μ_k; with an ideal ABS (a torque held just below the sticking limit) they roll at μ_s. With 0.7 and 0.9 (chosen: no tyre data traced), 65.46 m against 50.92 m; set beside NHTSA's measured stops (D8.11, to read), and its gravel, where ABS stopped 27.2% longer, which Coulomb's law cannot give. |
+| EGYPTIAN_SLEDGE | A loaded sledge drawn on dry sand and on damp sand with Fall's coefficients (D8.10, to read): the pull halves. The lesson sets it beside the Djehutihotep tomb painting of a colossus on a sledge with water poured before it (date and place to verify). |
+| BRAKING_CAR_STAYS_STOPPED | Tier 0's car, now a sliding box with μ_k = 6/g = 0.61098 (chosen to give Tier 0's 6 m/s²): it stops at 5 s after 75 m, and static friction holds it there, where Tier 0's car reversed. |
+| AMONTONS_BRICK | A 2 kg steel brick (D8.8) pushed by a force raised 0.5 N a second: it starts to slide past 14.534 N on its face and on its edge at the same step; a second brick on top doubles it to 29.068 N. Amontons's two laws, area and load. |
+| EULERS_INCLINE | Euler's experiment (D8.3): a block runs 1 m down the 40° steel slope in 0.99397 s, and μ_k = tan θ − 2s/(g t² cos θ) recovers 0.57 from the run's own time. |
+| FIVE_FRICTIONS | box2d-lite's Demo 3 rebuilt: ramps at 0.25 rad (tan = 0.25534); boxes of 0.75, 0.5, 0.35, 0.1 and 0 against ramps of 0.2 under box2d-lite's geometric mean give 0.38730, 0.31623, 0.26458, 0.14142 and 0: three hold, the third with 3.6% to spare, and two slide. A check of Tier 8 against the reference code. |
+| RACE_DOWN_A_RAMP | A hoop (`Ring`), a disc and a steel runner on ice (D8.9), 2 m down 30°: the runner arrives at 0.90619 s, the disc at 1.10543 s, the hoop at 1.27644 s; the spin takes its share. With the ramp's μ_s below 0.28868 the hoop skids. |
+| LEANING_TOWER_OF_BLOCKS | Four 0.4 m blocks at 99% of the harmonic offsets ½, ¼, ⅙, ⅛ overhang the table by 0.4125 m, more than a block: the top block lies wholly beyond the edge. Dragged 3 mm farther, past its 2 mm margin, it topples. |
+| NEWTONS_CRADLE | Five balls on ropes, e = 1: with 1 mm gaps, one in, one out; touching, the sequential solver's order decides what comes out, shown side by side with the gapped cradle. |
+| CHAIN_FALLS_FASTER_THAN_G | A chain of 40 links on revolute joints, both ends held at one height, one end let go: the free end accelerates faster than g (D8.14, unverified), a rigid chain keeping its energy. |
+| MERRY_GO_ROUND_PENDULUM | Seen from above, no gravity: a ball on a 0.5 m rope tied to the rim of a driven disc of radius 2 m turning at 1 rad/s swings about the outward line with the period 3.14309 s at 5°, π s in the small-swing limit: gravity made by turning. |
+| PENDULUM_SWINGS_WIDE | The revolute pendulum at 90°: 2.36661 s by the AGM; the small-angle calculator misses by 18% and is flagged outside its domain. |
+| BAUMGARTE_THROWS_A_BOX | A "what if": a 1 kg box pushed 5 cm into a floor by hand. Baumgarte's correction at β = 0.2 throws it up at 10 m/s, 5.09 m high, 50 J from nothing; projection lifts it out at rest and books 0.49101 J of correction in the ledger. |
+| JOINT_THAT_PUMPS_ENERGY | A "what if": Baumgarte's correction at β = 1 on the revolute pendulum; the energy it adds or takes per swing is read from the run, and the Laws table names A8.5. |
+| PYRAMID_OF_TEN | Ten boxes in a pyramid of four rows (box2d-lite's Demo 5 in small): with warm starting it stands; without it, its drift is measured. |
+| OAK_ON_OAK | Once D8.5 and D8.7 are traced: the same oak block on a 30° oak slope under Coulomb's coefficient and under Morin's, holding under one and sliding under the other: the sources' disagreement shown. |
+| PAINLEVES_ROD | Stretch (question 4): a rod sliding on a floor with μ = 1.5 > 4/3 at a steep angle: no consistent motion exists, and the solver answers with an impulse where nothing collided. |
 
 ## The lesson
 
-- **The story.** Tier 7's stack sinks by the drift it logged. The question: how does a floor know how hard to push?
-- **Why it must be so.** Constraint forces have no formula; they are whatever keeps a constraint, along its
-  gradient. An ideal constraint does no work (d'Alembert). Nature deviates from free motion as little as the
-  constraints allow (Gauss). Friction's μ N from asperities (Bowden and Tabor). Static friction is a constraint force
-  with a ceiling.
-- **What if.** Friction switched off (the ladder falls, the disc skids down the ramp beside the box); a joint that
-  does work (JOINT_THAT_PUMPS_ENERGY); Painlevé's rod, where the model itself has no answer.
-- **The numbers.** 2.41495 m/s² on the 35° slope; static friction 4.91011 N below its ceiling 5.10274 N on the 30°
-  slope; the pendulum's 2.00598 s and 2.36661 s; the stack's drift with and without memory.
-- **Guide page.** `docs/guide/pages/tier8_constraints.html`, "The impulse that keeps a joint": the Jacobian and the
-  effective mass worked for a revolute joint; the friction cone; a figure of the accumulated impulses of a two-point
-  box converging pass by pass, with and without warm starting; the AGM's two sequences closing on K for θ₀ = 90°.
-- **Literature.** MIT 8.01 Fall 1999 (Lewin), Lecture 8 (friction), Lecture 10 (pendulums, the small-angle
-  approximation), Lecture 24 (rolling motion), Lecture 25 (static equilibrium, stability). Erin Catto, "Fast and
-  Simple Physics using Sequential Impulses" (GDC 2006: accumulated impulses, warm starting), "Understanding
-  Constraints" (GDC 2014); box2d-lite, `Arbiter.cpp` (friction, feature pairs, warm starting) and `Joint.cpp` (the
-  revolute joint). Randy Gaul, ImpulseEngine (friction). F. P. Bowden and D. Tabor, *The Friction and Lubrication of
-  Solids* (1950). J. le R. d'Alembert, *Traité de dynamique* (1743). C. F. Gauss, "Über ein neues allgemeines
-  Grundgesetz der Mechanik", J. reine angew. Math. 4, 232 (1829). P. Painlevé, *Leçons sur le frottement* (1895).
-  J. M. Borwein and P. B. Borwein, *Pi and the AGM* (1987), ch. 1. M. G. Calkin and R. H. March, "The dynamics of a
-  falling chain", Am. J. Phys. 57, 154 (1989). M. Paterson and U. Zwick, "Overhang", Amer. Math. Monthly 116, 19
-  (2009). E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, ch. VII (RATTLE, for contrast).
+**The story.** Three boxes stacked on a floor sink half a millimetre and tilt in a fifth of a second, and the run
+refuses at 0.232 s. A steel block on a 30° steel slope slides away at 4.91 m/s². Tier 0's car, braked to a stop,
+drives backwards. The question: how does a floor know how hard to push, and what holds a block on a slope?
+
+**Why it must be so.**
+
+- The constraint force has no formula: it is whatever keeps the constraint, along its gradient (Lagrange).
+- An ideal constraint does no work: J v = 0, so (J v) λ = 0 (d'Alembert). The exceptions are moving constraints,
+  impacts and friction, each a preset.
+- Nature deviates from free motion as little as the constraints allow (Gauss), and sequential impulses solve that
+  smallest deviation one constraint at a time. Memory makes them converge on a stack, since each step's answer is the
+  last step's.
+- Friction is proportional to the load and blind to the area because the true area of contact is N/p (Bowden and
+  Tabor); static exceeds kinetic because junctions at rest grow (Coulomb's repose).
+- The angle of slip is the friction cone's half-angle (Euler), and kinetic friction is the force in the cone that
+  dissipates most (Moreau).
+
+**What if.** Friction off: the ladder slides, the disc skids beside the box, the car cannot stop. Friction along the
+sliding: refused (A8.3), since the heat would be negative. A correction that becomes velocity: the box thrown 5 m
+(BAUMGARTE_THROWS_A_BOX). Memory off: Tier 7's stack, again. A rod the rigid model cannot move (PAINLEVES_ROD).
+
+**The numbers.** 2.02436 m/s² on the 40° slope; static friction at 78.0% of its ceiling on the 30° slope; 2.0059769 s
+and 2.36661 s for the pendulum; the ladder's 1.73205 m; the race's 0.90619, 1.10543 and 1.27644 s; the stack's drift
+with and without memory.
+
+**The data.** Amontons's third, greased; Coulomb's woods gaining grip over days of rest; Morin's oak and the
+handbook's steel; a skate on ice at 0.0046; wet sand halving a sledge's pull; ABS against locked wheels, shorter on
+asphalt and longer on gravel. Each beside the model's prediction, and each place the model ends named (A8.1's limits).
+
+**Guide page.** `docs/guide/pages/tier8_constraints.html`, "The impulse that keeps a joint, and the friction that
+holds a block": the row and the effective mass worked for the revolute pendulum; the 2 × 2 block and its determinant
+bound; the friction wedge and the angle of slip drawn on the steel slope; the six accumulated impulses of the stack
+converging pass by pass, from zero and from the step before (a figure from runs); the AGM's two sequences closing on
+K at 90°, as a table; projection beside Baumgarte, the thrown box; the ladder's wall force falling to zero.
+
+**Notes and walkthrough.** `docs/tier_notes/tier8.md` in the structure of STYLE.md (the story, then each law's why,
+what if and numbers, then the reference material); `docs/walkthrough/tier8.md`, preset by preset, every number worked
+by hand beside the sandbox's.
+
+**Literature.** † marks what was checked while this plan was written; the rest is checked when the notes are written.
+
+- MIT 8.01 Fall 1999 (W. Lewin): Lecture 8, "Frictional Forces", recorded 24 September 1999 †; Lecture 10, springs and
+  pendulums; Lecture 24, rolling motion; Lecture 25, static equilibrium and stability (the overview's confirmations).
+- E. Catto, "Fast and Simple Physics using Sequential Impulses", GDC 2006 (box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf †):
+  accumulated impulses, warm starting, friction, joints. "Modeling and Solving Constraints", GDC 2009 (title to
+  verify). "Soft Constraints", GDC 2011 †, for Tier 9's contrast. "Understanding Constraints", GDC 2014
+  (box2d.org/files/ErinCatto_UnderstandingConstraints_GDC2014.pdf †). "Iterative Dynamics with Temporal Coherence"
+  (2005).
+- box2d-lite, read whole †: `src/Arbiter.cpp`: `Arbiter::Arbiter` (the geometric mean, line 31), `Arbiter::Update`
+  (features matched and impulses carried, lines 34–80), `Arbiter::PreStep` (effective masses, β = 0.2, slop 0.01 m,
+  the warm start applied, lines 83–123), `Arbiter::ApplyImpulse` (the normal clamp and the friction clamp at μ P_n,
+  lines 125–197); `src/Joint.cpp` (the 2 × 2 block, biasFactor 0.2, softness 0); `src/World.cpp` (`World::Step`'s
+  order); `samples/main.cpp` (ten iterations at 1/60 s; Demos 3, 4, 5 and 9).
+- R. Gaul, ImpulseEngine and its blog series (friction), github.com/RandyGaul/ImpulseEngine.
+- The history: Amontons (1699, printed 1702); L. Euler, E143 (1750) †; C. A. Coulomb (1781, printed 1785) †; S. Vince,
+  Phil. Trans. 75, 165 (1785) †; A. Morin (1833, 1835) †; F. P. Bowden and D. Tabor, *The Friction and Lubrication of
+  Solids* (Oxford, 1950); D. Dowson, *History of Tribology* (Longman, 1979) †; D. Dowson, "Men of Tribology:
+  C. A. Coulomb and A.-J. Morin", J. Lubr. Technol. 100(2), 148 (1978), doi 10.1115/1.3453126 †; E. Popova and V. L.
+  Popov, "The research works of Coulomb and Amontons and generalized laws of friction", Friction 3, 183 (2015), doi
+  10.1007/s40544-015-0074-6 †; I. M. Hutchings, Wear (2016) † and Proc. IMechE Part J (2021) †.
+- Mechanics: J. le R. d'Alembert, *Traité de dynamique* (1743); J.-L. Lagrange, *Mécanique analytique* (1788); C. F.
+  Gauss, "Über ein neues allgemeines Grundgesetz der Mechanik", J. reine angew. Math. 4, 232 (1829); J. J. Moreau
+  (1988); P. Painlevé, *Leçons sur le frottement* (1895); D. E. Stewart, SIAM Review 42, 3 (2000); C. Génot and
+  B. Brogliato (1999); J. Baumgarte (1972); E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*,
+  2nd ed. (2006), ch. VII (SHAKE and RATTLE).
+- Numerical analysis: C. W. Cryer (1971); R. Mathias and J.-S. Pang (1990); J. M. Borwein and P. B. Borwein, *Pi and
+  the AGM* (1987), ch. 1.
+- Scenes: M. Paterson and U. Zwick, "Overhang", Amer. Math. Monthly 116, 19 (2009); M. G. Calkin and R. H. March
+  (1989); J. H. Dieterich (1972); A. Ruina (1983); the register D8.1 to D8.15.
 
 ## Commits, in order
 
