@@ -3,10 +3,10 @@
     python tools/screenshot.py sandbox KEY [STEPS] [OUT.png]   the window with a preset, after STEPS
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/guide/NAME.html)
 
-The sandbox is drawn offscreen by Qt (QT_QPA_PLATFORM=offscreen is set here). A
-guide page is drawn by headless Chrome, light theme, 1300 px wide, and cut into
-pieces of 1100 px (OUT-0.png, OUT-1.png, ...) small enough to read one by one.
-Pictures go to the scratch folder given by SCRATCH, or to /tmp.
+Qt draws the sandbox offscreen (QT_QPA_PLATFORM=offscreen is set here). Headless Chrome
+draws a guide page in the light theme, 1300 px wide. The picture is cut into pieces
+1100 px tall (OUT-0.png, OUT-1.png, ...), small enough to read one by one. Pictures go to
+the folder SCRATCH names, or to /tmp.
 """
 
 import os
@@ -22,6 +22,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
 def sandbox(key, steps=0, out=None):
+    """Save a picture of the sandbox with the preset `key` loaded, after `steps` steps."""
     from PySide6 import QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -41,6 +42,7 @@ def sandbox(key, steps=0, out=None):
 
 
 def guide(name, out=None):
+    """Save a picture of the guide page `name`, cut into pieces 1100 px tall."""
     from PySide6.QtGui import QImage
 
     out = Path(out) if out else SCRATCH / f"guide_{name}.png"
