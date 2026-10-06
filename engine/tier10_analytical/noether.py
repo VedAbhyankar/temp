@@ -31,7 +31,7 @@ PROMISED, EVIDENCE, BROKEN = "promised", "evidence", "broken"
 
 
 class TimeShift:
-    """t -> t + eps: kept where L has no t, its charge the energy function h (A10.5)."""
+    """t -> t + eps: kept where L has no t, its kept quantity the energy function h (A10.5)."""
 
     name = "a shift in time"
 
@@ -40,7 +40,7 @@ class TimeShift:
 
 
 class Shift:
-    """q_i -> q_i + eps: kept where L does not contain q_i, its charge the momentum p_i."""
+    """q_i -> q_i + eps: kept where L does not contain q_i, its kept quantity the momentum p_i."""
 
     def __init__(self, coordinate, name=None):
         self.coordinate = coordinate
@@ -101,8 +101,8 @@ def variation(system, symmetry, q, t):
     return [slope(x, eps) for x in changed]
 
 
-def charge(system, symmetry, q, q_dot, t):
-    """Noether's charge: h for a shift in time; sum p_i dq_i - F for a change of places."""
+def kept_quantity(system, symmetry, q, q_dot, t):
+    """Noether's kept quantity: h for a shift in time; sum p_i dq_i - F for a change of places."""
     if isinstance(symmetry, TimeShift):
         return system.energy_function(q, q_dot, t)
     momenta = system.momenta(q, q_dot, t)
@@ -116,7 +116,7 @@ def charge(system, symmetry, q, q_dot, t):
 
 def verdict(system, symmetry, states):
     """PROMISED, EVIDENCE or BROKEN for a symmetry, from its slope at each (q, q_dot, t),
-    taken in the proven arithmetic so that rounding is a range, not a verdict (A10.6)."""
+    taken in the proven arithmetic, where rounding is a range (A10.6)."""
     found = PROMISED
     for q, q_dot, t in (_proven(system, state) for state in states):
         s = symmetry_slope(system, symmetry, q, q_dot, t)
