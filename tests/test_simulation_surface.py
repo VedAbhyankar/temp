@@ -54,7 +54,7 @@ def test_each_ball_is_in_one_field_and_newtons_ball_lands_inside_the_uniform_bal
     assert scene.members("uniform field") == [uniform.id]
     assert scene.members("gravitation") == [earth.id, newton.id]
     g = scene.field("uniform field")["g"][1]
-    assert abs(g.value + 9.819218) < 1e-6 and abs(g.radius - 0.000976) < 1e-6
+    assert abs(g.value + 9.819218) < 1e-6 and abs(g.radius - 0.001417) < 1e-6  # G's 3 sigma
     pull = scene.net_force(newton.id)[1]  # G M m / (R + 490 m)^2, on 1 kg
     top = gravity.surface_gravity(EARTH_MASS, EARTH_RADIUS + decimal("490", METRE))
     assert abs(pull.value + 9.818463) < 1e-6 and agrees(pull, -(top * decimal("1", KILOGRAM)))
@@ -68,17 +68,17 @@ def test_each_ball_is_in_one_field_and_newtons_ball_lands_inside_the_uniform_bal
     [on_uniform, on_newton] = readings.event_rows(scene)
     assert on_uniform["validated"] is True and on_newton["validated"] is None
     moment = on_uniform["calculator"]
-    assert abs(moment["value"] - 9.99021) < 1e-5 and abs(moment["radius"] - 0.0020) < 1e-4
+    assert abs(moment["value"] - 9.99021) < 1e-5 and abs(moment["radius"] - 0.0029) < 1e-4
     for row in (on_uniform, on_newton):
         window = row["window"]
         assert abs(window["value"] - 9.995) < 1e-9 and abs(window["radius"] - 0.005) < 1e-9
         assert abs(RADIAL_LANDING - window["value"]) < window["radius"]
     assert abs(RADIAL_LANDING - moment["value"]) < moment["radius"]
     end_uniform, end_newton = scene.reading(uniform.id), scene.reading(newton.id)
-    assert abs(end_uniform.calculator_x[1].radius - 0.049) < 0.001
+    assert abs(end_uniform.calculator_x[1].radius - 0.0709) < 0.001  # G's 3 sigma
     assert agrees(end_uniform.calculator_x[1], end_newton.x[1])
     assert abs(end_newton.x[1].value + 0.935763) < 1e-6
-    assert abs(end_uniform.x[1].value + 0.960913) < 1e-6
+    assert abs(end_uniform.x[1].value + 0.960915) < 1e-6
     assert readings.system(scene)["energy_kept"] is True
 
 
@@ -90,7 +90,7 @@ def test_a_field_from_the_pull_at_the_ground_alone_leaves_newtons_ball_above_its
     assert scene.members("uniform field") == [uniform.id]
     assert scene.run()
     calculated, newtons = scene.reading(uniform.id).calculator_x[1], scene.reading(newton.id).x[1]
-    assert abs(calculated.value + 0.998671) < 1e-6 and abs(calculated.radius - 0.011) < 0.001
+    assert abs(calculated.value + 0.998671) < 1e-6 and abs(calculated.radius - 0.033) < 0.001
     assert not agrees(calculated, newtons) and abs(newtons.value - calculated.value - 0.0629) < 1e-3
     on_uniform = readings.event_rows(scene)[0]
     assert on_uniform["validated"] is True and abs(on_uniform["window"]["value"] - 9.985) < 1e-9

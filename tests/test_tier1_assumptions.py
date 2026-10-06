@@ -1,9 +1,8 @@
-"""Tier 1 - every assumption vectors bring is stated, enforced in code, and
-checked: that space is a vector space (A1.1), that its number of axes is stated
-(A1.2), that lengths are Euclidean (A1.3), and Tier 1's own, from the independence
-of the axes to telemetry that only grows. The registry is held to the code by
-the same checks as Tier 0's: each entry names code that cites it back and tests
-that exist. Tier 0's assumptions still hold, and no id is used twice."""
+"""Tier 1: every assumption vectors bring is stated, enforced in code, and checked.
+
+The registry is held to the code by Tier 0's checks: each entry names code that cites
+it back and tests that exist. Tier 0's assumptions still hold, and no id is used twice.
+"""
 
 from registry_checks import missing_tests, uncited_enforcers
 

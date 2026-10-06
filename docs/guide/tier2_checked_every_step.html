@@ -508,16 +508,18 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="70">        <span class="t-b">super</span>().step(dt)</span>
 <span class="ln" data-n="71">        self._acting = self._net_force</span>
 <span class="ln" data-n="72">        self._net_force = Vector.zero(self.axes, NEWTON)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier1_vectors/particle.py · lines 74–83</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/particle.py" data-first="74" data-last="83"><span class="ln" data-n="74">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
-<span class="ln" data-n="75">        <span class="t-d">"""Advance dt by forward Euler, axis by axis: each component moves as</span></span>
-<span class="ln" data-n="76"><span class="t-d">        Tier 0's Particle1D moves, with nothing passing between axes (A1.5), and</span></span>
-<span class="ln" data-n="77"><span class="t-d">        each declares Euler's truncation, 0.5*|a_i|*dt**2, in its own range (A1.7)."""</span></span>
-<span class="ln" data-n="78">        require(dt, SECOND, <span class="t-s">"a time step dt"</span>)</span>
-<span class="ln" data-n="79">        <span class="t-k">if</span> dt.lower &lt;= <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="80">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"time only steps forward: dt must be surely positive, not {dt!r}"</span>)</span>
-<span class="ln" data-n="81">        truncation = <span class="t-n">0.5</span> * self._a.axis_sizes() * dt * dt  <span class="t-c"># 1/2 |a_i| dt^2 on each axis (A1.7)</span></span>
-<span class="ln" data-n="82">        self._x = (self._x + self._v * dt).widened_by(truncation)</span>
-<span class="ln" data-n="83">        self._v = self._v + self._a * dt</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier1_vectors/particle.py · lines 81–92</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/particle.py" data-first="81" data-last="92"><span class="ln" data-n="81">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
+<span class="ln" data-n="82">        <span class="t-d">"""Advance by dt with forward Euler, each axis as Tier 0's Particle1D would (A1.5).</span></span>
+<span class="ln" data-n="83"></span>
+<span class="ln" data-n="84"><span class="t-d">        x += v*dt, each component's range widened by 0.5*|a_i|*dt**2 (A1.7)</span></span>
+<span class="ln" data-n="85"><span class="t-d">        v += a*dt</span></span>
+<span class="ln" data-n="86"><span class="t-d">        """</span></span>
+<span class="ln" data-n="87">        require(dt, SECOND, <span class="t-s">"a time step dt"</span>)</span>
+<span class="ln" data-n="88">        <span class="t-k">if</span> dt.lower &lt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="89">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"time only steps forward: dt must be surely positive, not {dt!r}"</span>)</span>
+<span class="ln" data-n="90">        truncation = <span class="t-n">0.5</span> * self._a.axis_sizes() * dt * dt  <span class="t-c"># 1/2 |a_i| dt^2 on each axis (A1.7)</span></span>
+<span class="ln" data-n="91">        self._x = (self._x + self._v * dt).widened_by(truncation)</span>
+<span class="ln" data-n="92">        self._v = self._v + self._a * dt</span></code></pre></div></figure>
   <p>One step of 10 ms, from rest, under the push:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.particle import Particle</span>
 <span class="in">&gt;&gt;&gt; lone = Particle(Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), decimal("20", KILOGRAM))</span>
