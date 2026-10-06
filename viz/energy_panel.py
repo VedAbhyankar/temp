@@ -7,7 +7,8 @@ there is none without a field). On the right, the work-energy theorem, force
 by force (readings.work_done): the work each named force and the weight have
 done since the account began, at the start or when its velocity was last set
 by hand (S3.4), their total, the change in its kinetic energy, and whether
-the two agree within their ranges.
+the two agree within their ranges; and beneath, the power of each force now,
+F . v (readings.power), the rate it is doing work.
 
 A body without a mass has no energy: its acceleration is given, not caused.
 Energy is a diagnostic (T3.5, S3.2): the panel only reads it."""
@@ -29,10 +30,12 @@ class EnergyPanel(QWidget):
         self.heading.setWordWrap(True)
         self.energies = _table(["energy now", "value ± range"])
         self.work = _table(["work done on it", "value ± range"])
+        self.power = _table(["power now, F · v", "value ± range"])
         self.verdict = QLabel()
         self.verdict.setWordWrap(True)
         left = QVBoxLayout()
         left.addWidget(self.energies, 1)
+        left.addWidget(self.power, 1)
         right = QVBoxLayout()
         right.addWidget(self.work, 1)
         right.addWidget(self.verdict)
@@ -43,14 +46,15 @@ class EnergyPanel(QWidget):
         layout.addWidget(self.heading)
         layout.addLayout(columns, 1)
 
-    def refresh(self, body, account):
+    def refresh(self, body, account, rates=None):
         """body: the selected body's snapshot record, or None; account:
-        readings.work_done for it, None for a body without a mass."""
+        readings.work_done for it, None for a body without a mass; rates:
+        readings.power for it."""
         if body is None or "mass" not in body or account is None:
             self.heading.setText(
                 "No body is selected." if body is None else f"{body['name']} {NO_MASS}"
             )
-            for table in (self.energies, self.work):
+            for table in (self.energies, self.work, self.power):
                 table.setRowCount(0)
             self.verdict.setText("")
             return
@@ -82,6 +86,14 @@ class EnergyPanel(QWidget):
                 ("change in kinetic energy ΔK", figure_text(account["kinetic_change"], 10)),
             ],
         )
+        names = {"weight": "of its weight", "net": "of the net force"}
+        self._fill(
+            self.power,
+            [
+                (names.get(name, f"of {name}"), figure_text(rate, 10))
+                for name, rate in (rates or {}).items()
+            ],
+        )
         agrees = account["agrees"]
         self.verdict.setText(
             f"W = ΔK  ✓ agrees within their ranges, since t = {since}"
@@ -99,6 +111,10 @@ class EnergyPanel(QWidget):
     def energy_rows(self):
         """The energies now, as text: [energy, value ± range]."""
         return _rows(self.energies)
+
+    def power_rows(self):
+        """The power of each force now, as text: [force, value ± range]."""
+        return _rows(self.power)
 
     def work_rows(self):
         """The work account, as text: [work, value ± range]."""

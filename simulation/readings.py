@@ -393,6 +393,25 @@ def _recorded(trace, role, dimension, i):
     )
 
 
+def power(scene, object_id):
+    """The rate each force on a body does work now, F . v, by the engine's
+    Tier 3 function, read and never used (S3.2): {name: figure} for each named
+    force, with "weight" in a field and "net" for their sum; None for a body
+    without a mass."""
+    obj = scene.get_object(object_id)
+    if obj.mass is None:
+        return None
+    v = scene.reading(object_id).v
+    rates = {
+        name: figure(energies.power(force, v)) for name, force in scene.forces(object_id).items()
+    }
+    weight = scene.weight(object_id)
+    if weight is not None:
+        rates["weight"] = figure(energies.power(weight, v))
+    rates["net"] = figure(energies.power(scene.net_force(object_id), v))
+    return rates
+
+
 def energy_history(scene, object_id):
     """A body's energies at every recorded step, for a graph (S3.2): one row per
     sample, {"time", "kinetic", "potential", "mechanical"}, read from the

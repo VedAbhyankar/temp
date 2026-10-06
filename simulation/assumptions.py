@@ -372,8 +372,11 @@ TIER3_ASSUMPTIONS = (
         "The scene never consults an energy: the readings work energies out with Tier 3's "
         "functions from the scene's states after its steps, and reading them changes nothing in "
         "the run.",
-        [f"{_READ}.energy", f"{_READ}.energy_history"],
-        [f"{_ENERGY}test_reading_the_energy_changes_nothing_in_the_run"],
+        [f"{_READ}.energy", f"{_READ}.energy_history", f"{_READ}.power"],
+        [
+            f"{_ENERGY}test_reading_the_energy_changes_nothing_in_the_run",
+            f"{_ENERGY}test_the_power_of_each_force_is_force_dot_velocity_now",
+        ],
     ),
     Assumption(
         "S3.3",

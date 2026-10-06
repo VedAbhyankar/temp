@@ -1151,7 +1151,9 @@ class SandboxWindow(QMainWindow):
             return
         massive = body is not None and "mass" in body
         self.energy_panel.refresh(
-            body, readings.work_done(self.scene, body["id"]) if massive else None
+            body,
+            readings.work_done(self.scene, body["id"]) if massive else None,
+            readings.power(self.scene, body["id"]) if massive else None,
         )
         if self.graph_tabs.currentWidget() is not self.energy_graph:
             return

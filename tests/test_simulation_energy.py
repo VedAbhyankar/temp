@@ -74,7 +74,9 @@ def test_a_2kg_ball_dropped_from_20m_keeps_392J_in_range_while_its_nominal_energ
     assert len(history) == 201 and history[0]["time"] == 0.0
     drift = history[-1]["mechanical"]["value"] - history[0]["mechanical"]["value"]
     assert abs(drift - 0.5 * 2 * 9.8**2 * 2.0 * 0.01) < 1e-9  # 1.9208 J, Euler's
-    assert history[-1]["kinetic"]["value"] > 0.0 and history[-1]["potential"]["unit"] == "kg m^2/s^2"
+    assert (
+        history[-1]["kinetic"]["value"] > 0.0 and history[-1]["potential"]["unit"] == "kg m^2/s^2"
+    )
 
 
 def test_a_1kg_block_pushed_by_5N_for_2s_has_50J_of_work_done_on_it_and_gains_50J():
@@ -130,6 +132,23 @@ def test_a_jump_by_hand_does_no_work_and_a_velocity_set_by_hand_starts_the_accou
     assert account["agrees"] is True
 
 
+def test_the_power_of_each_force_is_force_dot_velocity_now():
+    scene = plane()
+    scene.set_gravity(EARTH)
+    rocket = scene.add_body("Rocket", x=at(), v=still(), mass=decimal("2", KILOGRAM))
+    scene.set_force(rocket.id, "thrust", newtons("0", "50"))
+    for _ in range(100):  # 1 s: 15.2 m/s up
+        scene.step()
+    rates = readings.power(scene, rocket.id)
+    watt = JOULE / SECOND
+
+    assert agrees(quantity(rates["thrust"], watt), decimal("760", watt))  # 50 N x 15.2 m/s
+    assert agrees(quantity(rates["weight"], watt), decimal("-297.92", watt))  # -19.6 N x 15.2
+    assert agrees(quantity(rates["net"], watt), decimal("462.08", watt))
+    marker = scene.add_object("Marker", x=at(), v=still(), a=Vector2(0.0 * MS2, 0.0 * MS2))
+    assert readings.power(scene, marker.id) is None
+
+
 def test_reading_the_energy_changes_nothing_in_the_run():
     def run(read):
         scene = plane()
@@ -140,6 +159,7 @@ def test_reading_the_energy_changes_nothing_in_the_run():
             if read:
                 readings.energy(scene, ball.id)
                 readings.work_done(scene, ball.id)
+                readings.power(scene, ball.id)
         trace = scene.trace(ball.id)
         return list(trace.column("x", 1)), list(trace.radii("x", 1))
 
