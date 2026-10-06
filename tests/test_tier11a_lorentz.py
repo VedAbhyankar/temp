@@ -143,3 +143,15 @@ def test_the_bottle_and_the_nucleus_in_closed_form():
     assert agrees(head_on, Quantity(45.503e-15, METRE, radius=1e-18))
     deflection = closed_form.rutherford_angle(2.0 * E_, gold, ALPHA_MASS, speed, 0.5 * head_on)
     assert agrees(deflection, angles.degrees(Quantity(90.0)))  # b = d0/2 turns it by 90 degrees
+
+
+def test_each_charges_speed_is_read_against_light():
+    world = ChargedWorld(
+        [Charge(P_, E_, _m(0.0, 0.0), _v(1e6, 0.0))],
+        Quantity(1e-11, METRE / METRE_PER_SECOND),
+        magnetic=[magnetic.UniformMagneticField(ONE_TESLA)],
+    )
+    (beta,) = world.betas()
+    assert agrees(beta, Quantity(3.33564e-3, radius=1e-8))
+    slip = 1.0 - sqrt(1.0 - beta * beta)  # 1 - 1/gamma, the period's Newtonian shortfall
+    assert agrees(slip, Quantity(5.5633e-6, radius=1e-9))

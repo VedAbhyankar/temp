@@ -1061,13 +1061,21 @@ TIER7_ASSUMPTIONS = (
     ),
     Assumption(
         "A7.21",
-        "A rigid body moves as one",
+        "A rigid body moves as one, the limit of a finite speed of sound",
         "A contact's impulse changes the whole body's velocity and spin at once, in the step "
         "the contact is found, its far side included: the body is rigid, the limit of a "
-        "material in which sound travels infinitely fast. A real push crosses a body as a "
-        "wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact "
-        "between two steel balls lasts some 0.1 ms; neither is simulated.",
-        [f"{_CONTACT}.resolve"],
-        [f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step"],
+        "material in which sound travels infinitely fast. Re-opened at Tier 9: a body given a "
+        "material (Scene.set_material) has the bar speed c from the dataset, a crossing time "
+        "tau = L / c over its longest chord L, and each contact's record carries tau, tau over "
+        "the step and the band Delta v tau within which a uniform bar's points keep to the "
+        "rigid motion after the blow (A9.14), an estimate for a disc or a box. A body with no "
+        "material is flagged rigid by assumption. A push that crosses at its finite speed is "
+        "simulated by a body built as a chain of masses (Scene.add_chain, Tier 9).",
+        [f"{_CONTACT}.resolve", f"{_CONTACT}._crossings"],
+        [
+            f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
+            "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
+            "_with_no_material_is_flagged",
+        ],
     ),
 )
