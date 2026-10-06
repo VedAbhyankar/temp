@@ -22,7 +22,7 @@ class Particle(KinematicParticle):
     __slots__ = ("_mass", "_net_force", "_acting")
 
     def __init__(self, x, v, mass):
-        if not isinstance(x, Vector):
+        if not isinstance(x, Vector):  # A1.2: a particle's place is a vector
             raise TypeError(f"a position x must be a vector in {METRE}, not {x!r}")
         none = Vector.zero(x.axes, METRE_PER_SECOND_SQUARED)
         super().__init__(x, v, none)

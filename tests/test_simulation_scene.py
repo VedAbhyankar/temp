@@ -340,5 +340,8 @@ def test_a_refusal_names_the_assumption_whose_enforcer_refused_it():
     scene.step()
     with pytest.raises(ValueError) as refused:
         scene.set_metric("manhattan")  # the metric is chosen before a run
-    assert readings.assumptions_behind(refused.value)[:1] == ["A5.14"]
+    assert readings.assumptions_behind(refused.value) == ["A5.14"]
+    with pytest.raises(TypeError) as refused:  # a place in seconds, refused by Tier 2's particle
+        scene.add_body("Clock", decimal("1", SECOND), None, decimal("1", KILOGRAM))
+    assert readings.assumptions_behind(refused.value) == ["A1.2"]
     assert readings.assumptions_behind(ValueError("made by hand")) == []

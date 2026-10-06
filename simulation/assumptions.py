@@ -175,9 +175,11 @@ ASSUMPTIONS = (
         "A0.39",
         "A refusal names the assumptions it enforces",
         "When the scene refuses a call or a step fails its check, the assumptions behind it "
-        "are found from the code the failure passed through: each registered enforcer it "
-        "reached, innermost first. The sandbox names them beside the reason and flags them in "
-        "the Assumptions panel, with the moment.",
+        "are read from the code that raised it, which cites them: the ids on the line nearest "
+        "above the raise, kept to those the registry names that function as enforcing; where "
+        "nothing is cited there, from the failures that caused it, and then from the innermost "
+        "registered enforcer the failure passed through. The sandbox names them beside the "
+        "reason and flags them in the Assumptions panel, with the moment.",
         ["simulation.readings.assumptions_behind"],
         [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
     ),

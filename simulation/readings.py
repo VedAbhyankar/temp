@@ -16,6 +16,8 @@ is one body's motion seen from another.
 
 import csv
 import io
+import linecache
+import re
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
 from engine.tier0_kinematics_scalar.quantity import (
@@ -356,37 +358,58 @@ def _enforcers():
 
 
 def assumptions_behind(failure):
-    """A0.39: the assumptions a refusal or a failed check enforces: the ids of
-    every assumption whose registered enforcer is a function the failure passed
-    through, read from its traceback and from the tracebacks of the failures
-    that caused it, the innermost first. Where no function is registered, the
-    class or the module a frame belongs to is looked for instead. [] when the
-    failure passed through no enforcer."""
-    enforcers, frames, seen = _enforcers(), [], set()
+    """A0.39: the assumptions a refusal or a failed check enforces. The code that
+    raises it cites them: the ids on the line nearest above the raise, within the
+    function that raised it, kept to those the registry names that function as
+    enforcing where it names any. A failure raised where nothing is cited is read
+    through the failures that caused it, and then through its whole traceback,
+    the innermost registered enforcer first. [] when no enforcer is found."""
+    enforcers, seen, chain = _enforcers(), set(), []
     while failure is not None and id(failure) not in seen:
         seen.add(id(failure))
-        tb, chain = failure.__traceback__, []
-        while tb is not None:
-            chain.append(tb.tb_frame)
-            tb = tb.tb_next
-        frames = list(reversed(chain)) + frames  # the cause's frames lie deeper
+        chain.append(failure)
         failure = failure.__cause__ or failure.__context__
-    found = []
-    for exact in (True, False):
-        for frame in frames:
-            module = frame.f_globals.get("__name__", "")
-            parts = frame.f_code.co_qualname.split(".")
-            names = [f"{module}.{'.'.join(parts)}"]
-            if not exact:
-                names = [f"{module}.{'.'.join(parts[:k])}" for k in range(len(parts) - 1, 0, -1)]
-                names.append(module)
-            for name in names:
-                for found_id in enforcers.get(name, ()):
-                    if found_id not in found:
-                        found.append(found_id)
+    for each in chain:  # the raise site of the failure, then of each cause
+        found = _cited_at_raise(each, enforcers)
         if found:
             return found
-    return found
+    for each in chain:  # the innermost registered enforcer the failure passed through
+        frames = []
+        tb = each.__traceback__
+        while tb is not None:
+            frames.append(tb.tb_frame)
+            tb = tb.tb_next
+        for frame in reversed(frames):
+            found = enforcers.get(_dotted(frame), [])
+            if found:
+                return list(found)
+    return []
+
+
+def _dotted(frame):
+    return f"{frame.f_globals.get('__name__', '')}.{frame.f_code.co_qualname}"
+
+
+def _cited_at_raise(failure, enforcers):
+    """The ids cited nearest above the line that raised `failure`, in its function."""
+    tb = failure.__traceback__
+    if tb is None:
+        return []
+    while tb.tb_next is not None:
+        tb = tb.tb_next
+    code, known = tb.tb_frame.f_code, {i for ids in enforcers.values() for i in ids}
+    own = enforcers.get(_dotted(tb.tb_frame), [])
+    for number in range(tb.tb_lineno, code.co_firstlineno - 1, -1):
+        cited = [
+            i for i in _CITED.findall(linecache.getline(code.co_filename, number)) if i in known
+        ]
+        if cited:
+            mine = [i for i in cited if i in own]
+            return list(dict.fromkeys(mine or cited))
+    return []
+
+
+_CITED = re.compile(r"\bA\d+\.\d+\b")
 
 
 def watch_rows(scene):
