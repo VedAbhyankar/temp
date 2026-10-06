@@ -113,7 +113,8 @@ def hammer_and_feather(scene):
 
 
 def equal_falls(scene):
-    """Newton's Eötvös ratio for the hammer and the feather, beside MICROSCOPE's (A0.40).
+    """Newton's Eötvös ratio for the hammer and the feather, beside his pendulums' and
+    MICROSCOPE's (A0.40).
 
     Each falls at its weight over its mass, m g (1/m), in the one field at the hammer's
     place: eta = 2 (a1 - a2) / (a1 + a2), zero within its rounding (A2.7). Exactly, eta is
@@ -124,8 +125,9 @@ def equal_falls(scene):
         dynamics.acceleration(dynamics.weight(b.mass, g), b.mass)[1] for b in (hammer, feather)
     ]
     eta = (falls[0] - falls[1]) / ((falls[0] + falls[1]) * 0.5)
-    measured = find("EQUIVALENCE")["eta(Ti, Pt)"]
-    return [("Newton: the mass that weighs is the mass that resists (A2.7)", eta, measured)]
+    theory = "Newton: the mass that weighs is the mass that resists (A2.7)"
+    tests = find("EQUIVALENCE")
+    return [(theory, eta, tests["eta(gold, wood)"]), (theory, eta, tests["eta(Ti, Pt)"])]
 
 
 def falling_elevator(scene):

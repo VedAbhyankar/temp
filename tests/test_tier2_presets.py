@@ -718,7 +718,9 @@ def test_newtons_eotvos_ratio_for_the_hammer_and_the_feather_agrees_with_microsc
     scene = loaded(preset.key)
     for name, newtons in (("Hammer", "2.14396"), ("Feather", "0.0487265"), ("Elephant", "9745.3")):
         assert agrees(-scene.weight(bodies(scene)[name].id)[1], quoted(newtons, NEWTON)), name
-    [row] = readings.evidence(scene, preset)
+    pendulums, row = readings.evidence(scene, preset)
+    assert pendulums["label"] == "eta(gold, wood)" and pendulums["verdict"] == "agrees"
+    assert pendulums["sigma"]["value"] == 1e-3 and pendulums["separation"] < 1e-12
     assert row["verdict"] == "agrees" and row["statistical"]
     assert abs(row["prediction"]["value"]) <= row["prediction"]["radius"] < 1e-15
     assert abs(row["sigma"]["value"] - 2.7459e-15) < 1e-19 and 0.59 < row["separation"] < 0.6
