@@ -431,16 +431,19 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="mass">
   <h2><span class="sec">§1</span>One over the mass</h2>
   <p>Newton's second law gives a body's acceleration from the net force on it, <var>a</var> = <var>F</var>/<var>m</var> <a class="aid" href="correctness.html#assumption-A2.3">A2.3</a>. The engine writes it as the force, a vector of newtons, times one number, 1/<var>m</var>:</p>
-  <figure class="code"><figcaption><span class="code-name">acceleration</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 14–17</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="14" data-last="17"><span class="ln" data-n="14"><span class="t-k">def</span> <span class="t-f">acceleration</span>(net_force, mass):</span>
-<span class="ln" data-n="15">    <span class="t-d">"""a = F / m: the net force, a vector of newtons, times one over the mass (A2.3)."""</span></span>
-<span class="ln" data-n="16">    checked_vector(net_force, NEWTON, <span class="t-s">"a net force"</span>)</span>
-<span class="ln" data-n="17">    <span class="t-k">return</span> net_force * (<span class="t-n">1</span> / checked_mass(mass))</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">checked_mass</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 28–33</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="28" data-last="33"><span class="ln" data-n="28"><span class="t-k">def</span> <span class="t-f">checked_mass</span>(mass):</span>
-<span class="ln" data-n="29">    <span class="t-d">"""A2.2: a mass is a number of kilograms, surely positive."""</span></span>
-<span class="ln" data-n="30">    require(mass, KILOGRAM, <span class="t-s">"a mass"</span>)</span>
-<span class="ln" data-n="31">    <span class="t-k">if</span> mass.lower &lt;= <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="32">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mass is surely positive, not {mass!r}"</span>)</span>
-<span class="ln" data-n="33">    <span class="t-k">return</span> mass</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">acceleration</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 18–24</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="18" data-last="24"><span class="ln" data-n="18"><span class="t-k">def</span> <span class="t-f">acceleration</span>(net_force, mass):</span>
+<span class="ln" data-n="19">    <span class="t-d">"""The acceleration a net force, a vector of newtons, gives a mass (A2.3).</span></span>
+<span class="ln" data-n="20"></span>
+<span class="ln" data-n="21"><span class="t-d">        a = F * (1/m)</span></span>
+<span class="ln" data-n="22"><span class="t-d">    """</span></span>
+<span class="ln" data-n="23">    checked_vector(net_force, NEWTON, <span class="t-s">"a net force"</span>)</span>
+<span class="ln" data-n="24">    <span class="t-k">return</span> net_force * (<span class="t-n">1</span> / checked_mass(mass))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">checked_mass</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 39–44</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="39" data-last="44"><span class="ln" data-n="39"><span class="t-k">def</span> <span class="t-f">checked_mass</span>(mass):</span>
+<span class="ln" data-n="40">    <span class="t-d">"""`mass`, checked to be a surely positive number of kilograms (A2.2)."""</span></span>
+<span class="ln" data-n="41">    require(mass, KILOGRAM, <span class="t-s">"a mass"</span>)</span>
+<span class="ln" data-n="42">    <span class="t-k">if</span> mass.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A2.2</span></span>
+<span class="ln" data-n="43">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mass is surely positive, not {mass!r}"</span>)</span>
+<span class="ln" data-n="44">    <span class="t-k">return</span> mass</span></code></pre></div></figure>
   <p>A mass must be surely positive, its whole range above zero <a class="aid" href="correctness.html#assumption-A2.2">A2.2</a>, so 1/<var>m</var> never divides by a range that holds zero. A shopping cart of 20 kg and a car of 1000 kg take the same push of 200 N:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
@@ -484,13 +487,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="1478">            total = total + force</span>
 <span class="ln" data-n="1479">        <span class="t-k">return</span> total</span></code></pre></div></figure>
   <p>The scene hands the particle these same forces, in this same order, each step; the particle adds them as they come.</p>
-  <figure class="code"><figcaption><span class="code-name">Particle.apply_force</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 57–63</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="57" data-last="63"><span class="ln" data-n="57">    <span class="t-k">def</span> <span class="t-f">apply_force</span>(self, force):</span>
-<span class="ln" data-n="58">        <span class="t-d">"""Add a force, a vector of newtons, to those acting on the next step: a</span></span>
-<span class="ln" data-n="59"><span class="t-d">        force given from outside, with no other body's motion working it out (A2.9)."""</span></span>
-<span class="ln" data-n="60">        closed_form.checked_vector(force, NEWTON, <span class="t-s">"a force"</span>)</span>
-<span class="ln" data-n="61">        <span class="t-k">if</span> force.axes != self.axes:</span>
-<span class="ln" data-n="62">            <span class="t-k">raise</span> AxisCountError(<span class="t-s">f"this particle has {self.axes} axes, not {force.axes}: {force}"</span>)</span>
-<span class="ln" data-n="63">        self._net_force = self._net_force + force  <span class="t-c"># A2.4</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Particle.apply_force</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 57–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="57" data-last="65"><span class="ln" data-n="57">    <span class="t-k">def</span> <span class="t-f">apply_force</span>(self, force):</span>
+<span class="ln" data-n="58">        <span class="t-d">"""Add a force, a vector of newtons, to those acting on the next step (A2.4).</span></span>
+<span class="ln" data-n="59"></span>
+<span class="ln" data-n="60"><span class="t-d">        The force is given from outside. No other body's place or motion sets it (A2.9).</span></span>
+<span class="ln" data-n="61"><span class="t-d">        """</span></span>
+<span class="ln" data-n="62">        closed_form.checked_vector(force, NEWTON, <span class="t-s">"a force"</span>)</span>
+<span class="ln" data-n="63">        <span class="t-k">if</span> force.axes != self.axes:</span>
+<span class="ln" data-n="64">            <span class="t-k">raise</span> AxisCountError(<span class="t-s">f"this particle has {self.axes} axes, not {force.axes}: {force}"</span>)</span>
+<span class="ln" data-n="65">        self._net_force = self._net_force + force  <span class="t-c"># A2.4</span></span></code></pre></div></figure>
 </section>
 
 <section id="euler">
@@ -500,14 +505,18 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Forward Euler takes the first two terms of each:</p>
   <p class="formula"><var>x</var> ← <var>x</var> + <var>v</var> <var>dt</var>,&emsp;&emsp;<var>v</var> ← <var>v</var> + <var>a</var> <var>dt</var></p>
   <p>It leaves out exactly ½ <var>a</var> <var>dt</var>² from the position, and nothing from the velocity. The engine knows that amount, so it declares it: on each axis <var>i</var> the position's range grows by ½ |<var>a</var><sub><var>i</var></sub>| <var>dt</var>² <a class="aid" href="correctness.html#assumption-A1.7">A1.7</a>. Tier 2's particle sets <var>a</var> from the forces and hands the step to Tier 1's, which does this:</p>
-  <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 65–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="65" data-last="72"><span class="ln" data-n="65">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
-<span class="ln" data-n="66">        <span class="t-d">"""One step of Tier 1's forward Euler under a = F / m (A2.3), the forces</span></span>
-<span class="ln" data-n="67"><span class="t-d">        then cleared (A2.5). With none, a is zero and the velocity unchanged (A2.6).</span></span>
-<span class="ln" data-n="68"><span class="t-d">        The frame is inertial: no fictitious force is ever added (A2.10)."""</span></span>
-<span class="ln" data-n="69">        self._a = closed_form.acceleration(self._net_force, self._mass)</span>
-<span class="ln" data-n="70">        <span class="t-b">super</span>().step(dt)</span>
-<span class="ln" data-n="71">        self._acting = self._net_force</span>
-<span class="ln" data-n="72">        self._net_force = Vector.zero(self.axes, NEWTON)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 67–78</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="67" data-last="78"><span class="ln" data-n="67">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
+<span class="ln" data-n="68">        <span class="t-d">"""Advance by dt with Tier 1's forward Euler, then clear the forces (A2.5).</span></span>
+<span class="ln" data-n="69"></span>
+<span class="ln" data-n="70"><span class="t-d">            a = F * (1/m)  (A2.3)</span></span>
+<span class="ln" data-n="71"></span>
+<span class="ln" data-n="72"><span class="t-d">        With no force, a is zero and the velocity unchanged (A2.6). The frame is</span></span>
+<span class="ln" data-n="73"><span class="t-d">        inertial, so no fictitious force is added (A2.10).</span></span>
+<span class="ln" data-n="74"><span class="t-d">        """</span></span>
+<span class="ln" data-n="75">        self._a = closed_form.acceleration(self._net_force, self._mass)</span>
+<span class="ln" data-n="76">        <span class="t-b">super</span>().step(dt)</span>
+<span class="ln" data-n="77">        self._acting = self._net_force</span>
+<span class="ln" data-n="78">        self._net_force = Vector.zero(self.axes, NEWTON)</span></code></pre></div></figure>
   <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier1_vectors/particle.py · lines 81–92</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/particle.py" data-first="81" data-last="92"><span class="ln" data-n="81">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
 <span class="ln" data-n="82">        <span class="t-d">"""Advance by dt with forward Euler, each axis as Tier 0's Particle1D would (A1.5).</span></span>
 <span class="ln" data-n="83"></span>
