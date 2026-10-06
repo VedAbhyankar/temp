@@ -81,6 +81,12 @@ INTEGRATOR_NOTES = {
     "velocity verlet": "Of second order, exact under a constant acceleration: an orbit's energy "
     "oscillates far less.",
 }
+PLANET_NOTES = {
+    True: "Its real pull, G M / r², toward its centre straight below the origin, so y is the "
+    "height above the ground (A5.27).",
+    False: "No planet: nothing pulls the bodies but what is set below. The Earth or the Moon "
+    "pulls with its real G M / r², toward its centre straight below the origin (A5.27).",
+}
 VERDICT_COLOUR = {"kept": VERDICT_COLOURS[True], "BROKEN": VERDICT_COLOURS[False]}
 BEFORE_A_RUN = "Chosen before a run: Reset to change it"
 
@@ -223,10 +229,7 @@ class EnvironmentPanel(QWidget):
         self.planet = Section("Planet")
         self.planet_choice = _choices(PLANETS, "The planet the scene stands on (A5.27)")
         self.planet.add(self.planet_choice)
-        self.planet_note = caption(
-            "Its real pull, G M / r², toward its centre straight below the origin, so y is the "
-            "height above the ground (A5.27)."
-        )
+        self.planet_note = caption(PLANET_NOTES[False])
         self.planet.add(self.planet_note)
         self.uniform = Section("Uniform field", expanded=False)
         row, self._third_g, self.uniform_components = components_row("g", "acceleration")
@@ -365,11 +368,11 @@ class EnvironmentPanel(QWidget):
         self.planet_choice.setCurrentIndex(self.planet_choice.findData(key))
         if planet:
             state = "" if planet["on"] else ", off"
-            self.planet.set_summary(
-                f"the {key.capitalize()}, {figure_text(planet['g'], 6, ranges=False)} at the ground{state}"
-            )
+            g = figure_text(planet["g"], 6, ranges=False)
+            self.planet.set_summary(f"the {key.capitalize()}, {g} at the ground{state}")
         else:
             self.planet.set_summary("none")
+        self.planet_note.setText(PLANET_NOTES[bool(planet)])
         uniform = fields.get("uniform field")
         if uniform:
             for line, part in zip(self.uniform_components, uniform["g"]["components"]):

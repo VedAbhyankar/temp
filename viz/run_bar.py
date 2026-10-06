@@ -54,11 +54,13 @@ class RunBar(QFrame):
         self.play_button = _button("play", "Play", "Play or pause (Space)")
         self.play_button.setObjectName("Primary")
         self.play_button.setCheckable(True)
-        self.play_button.setFixedWidth(88)
+        self.play_button.setFixedWidth(82)
         self.step_button = _button("step", "", "Take one step (→)")
         self.run_button = _button("run", "", "Run to the scene's stop (Ctrl+R)")
         self.clock = sized(QLabel("t = 0 s"), points=2, bold=True)
-        self.clock.setFixedWidth(self.clock.fontMetrics().horizontalAdvance("t = 00.000000 s") + 8)
+        self.clock.setFixedWidth(
+            self.clock.fontMetrics().horizontalAdvance("t = 0.0000000e+00 s") + 8
+        )
         self.clock.setToolTip("The scene's clock")
         self.speed = QComboBox()
         for text, value in SPEEDS:
@@ -74,7 +76,7 @@ class RunBar(QFrame):
         self.stop.setMaximumWidth(340)
         self.stop.setToolTip("When the scene stops: at a time, or when a watch is answered")
         self.stop_time = QLineEdit()
-        self.stop_time.setFixedWidth(64)
+        self.stop_time.setFixedWidth(84)
         self.stop_time.setPlaceholderText("time")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 5, 10, 5)
@@ -119,6 +121,7 @@ class RunBar(QFrame):
         self.clock.setText(f"t = {number(snapshot['time']['value'], 8)} s")
         if not self.step_size.hasFocus():
             self.step_size.setText(number(snapshot["step_size"]["value"], 10))
+            self.step_size.setCursorPosition(0)
         self.play_button.blockSignals(True)
         self.play_button.setChecked(playing)
         self.play_button.setText("Pause" if playing else "Play")
@@ -138,6 +141,7 @@ class RunBar(QFrame):
             self.stop.setCurrentIndex(1)
             if not self.stop_time.hasFocus():
                 self.stop_time.setText(stop.removeprefix("at t =").split()[0])
+                self.stop_time.setCursorPosition(0)  # a long time shows its start
         else:
             stops = [i for i, row in enumerate(watch_rows) if row["is_stop"]]
             self.stop.setCurrentIndex(2 + stops[0] if stops else 0)

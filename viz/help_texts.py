@@ -60,7 +60,7 @@ turns it. Add one from Body, Add, a body with a mass typed in full, in a plane.
 
 Tier 7, collisions and contacts. Shapes meet at their contact points: Environment, Collisions \
 and contacts, Meet at contact points. A static body is a floor or a wall that stays where it \
-is put: add one from Body, Add. The restitution e of every pair, and of one pair of its own, is chosen there \
-before a run; Readings, Contacts lists each contact and the laws it kept, and Show, Contacts \
-draws its points, normals and pushes.
+is put: add one from Body, Add. The restitution e of every pair, and of one pair of its own, \
+is chosen there before a run; Readings, Contacts lists each contact and the laws it kept, and \
+Show, Contacts draws its points, normals and pushes.
 """
