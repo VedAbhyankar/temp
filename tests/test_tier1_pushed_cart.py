@@ -9,12 +9,14 @@ vocabulary for "push" or "heavier". A push is a force, measured in newtons,
 kg m/s^2, and Tier 1 knows two dimensions only, length and time; there is no
 kilogram to write it in, no mass to divide it by.
 
-This test asks Tier 1 for the push. It fails with Tier 1's vocabulary (a
-dimension with a mass in it cannot be made), and it is marked as an expected
-failure, strictly, for that reason alone: the record of what Tier 1 cannot do.
-Tier 2 answers it in its own vocabulary (F = ma). When the engine's dimensions
-gain a mass, this test fails another way (Tier 1's particle takes no push), and
-the strict mark makes that a failure to look at, the moment Tier 2 opens.
+This test asks Tier 1 for the push. Until Tier 2 opened it failed on its first
+line, since no dimension with a mass in it could be made. Tier 2 gave the units
+algebra its mass (a logged re-opening of Tier 0), as this test said it would,
+so the push and the masses can now be written; it fails one line later, where
+Tier 1's particle is asked to take a push and has no way to: no apply_force,
+no mass to divide by. It is marked as an expected failure, strictly, for that
+reason alone: the lasting record of what Tier 1 cannot do. Tier 2 answers it
+in its own vocabulary, F = ma (tests/test_tier2_dynamics.py).
 """
 
 import pytest
@@ -34,8 +36,8 @@ from engine.tier1_vectors.vector import Vector2
 
 @pytest.mark.xfail(
     strict=True,
-    raises=TypeError,
-    reason="Tier 1 has no mass and no force: a push cannot be written, let alone divided by a mass",
+    raises=AttributeError,
+    reason="Tier 1's particle takes no push: it has no apply_force and no mass to divide by",
 )
 def test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a_1000kg_car_to_0_4():
     newton = Dimension(mass=1, length=1, time=-2)  # kg m/s^2

@@ -36,6 +36,7 @@ import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
+    Dimension,
     METRE,
     SECOND,
     METRE_PER_SECOND,
@@ -363,3 +364,23 @@ def test_malformed_decimal_text_is_refused_even_when_its_number_is_known(text):
         decimal(text, METRE)
     with pytest.raises(ValueError):
         quoted(text, METRE)
+
+
+def test_a_push_of_200_newtons_is_200_kilogram_metres_per_second_squared():
+    # Re-opened at Tier 2: the units algebra gains its third base dimension, mass. A
+    # newton is a kg m/s^2, and a force over a mass is an acceleration.
+    kilogram = Dimension(mass=1)
+    newton = Dimension(mass=1, length=1, time=-2)
+    assert str(kilogram) == "kg" and str(newton) == "kg m/s^2"
+    assert newton == kilogram * METRE_PER_SECOND_SQUARED
+    assert newton / kilogram == METRE_PER_SECOND_SQUARED
+    push, cart = decimal("200", newton), decimal("20", kilogram)
+    assert agrees(push / cart, 10.0 * METRE_PER_SECOND_SQUARED)
+    with pytest.raises(DimensionError):
+        cart + 1.0 * METRE  # a mass and a length cannot be added
+    with pytest.raises(DimensionError):
+        kilogram.root()  # kg has no square root among dimensions
+    assert (kilogram * kilogram).root() == kilogram
+    assert str(newton * METRE) == "kg m^2/s^2" and str(DIMENSIONLESS / kilogram) == "1/kg"
+    assert copy.deepcopy(newton) is newton and pickle.loads(pickle.dumps(newton)) == newton
+    assert Dimension(1, -1) == METRE_PER_SECOND  # length and time stay first, by position

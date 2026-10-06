@@ -74,20 +74,23 @@ ASSUMPTIONS = (
     Assumption(
         "T0.1",
         "Dimensions are checked",
-        "Every physical number carries its dimension, a product of powers of length and time, "
-        "the only base dimensions Tier 0 names; quantities of different dimensions are never "
-        "added, subtracted or compared, and each physical role requires its own dimension.",
+        "Every physical number carries its dimension, a product of powers of the base "
+        "dimensions: length and time, Tier 0's, and mass, added when Tier 2 opened; quantities "
+        "of different dimensions are never added, subtracted or compared, and each physical "
+        "role requires its own dimension.",
         [f"{_QUANTITY}._same_dimension", f"{_QUANTITY}.require"],
         [
             f"{_ARITHMETIC}test_a_length_and_a_time_cannot_be_added",
+            f"{_ARITHMETIC}test_a_push_of_200_newtons_is_200_kilogram_metres_per_second_squared",
             f"{_MOTION}test_a_particle_refuses_a_position_in_seconds_and_a_time_step_in_metres",
         ],
     ),
     Assumption(
         "T0.2",
         "SI units",
-        "Values are held in SI units, metres and seconds: a quantity's unit is the SI unit of "
-        "its dimension, and no other unit exists to hold it in.",
+        "Values are held in SI units, metres, seconds and, from Tier 2, kilograms: a "
+        "quantity's unit is the SI unit of its dimension, and no other unit exists to hold "
+        "it in.",
         [f"{_QUANTITY}.Dimension"],
         [f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s"],
     ),

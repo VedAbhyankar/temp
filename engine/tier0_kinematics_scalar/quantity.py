@@ -85,18 +85,21 @@ class IndeterminateError(ArithmeticError):
 
 
 class Dimension:
-    """A product of powers of length and time, the two base dimensions of
-    Tier 0. Printed as its SI unit: m, s, m/s, m/s^2, 1. A value is always
-    held in the SI unit of its dimension; no other unit exists (T0.2)."""
+    """A product of powers of the base dimensions: length and time, Tier 0's
+    two, and mass, which the units algebra gained when Tier 2 opened (a logged
+    re-opening of Tier 0). Printed as its SI unit: m, s, kg, m/s, m/s^2,
+    kg m/s^2, 1. A value is always held in the SI unit of its dimension; no
+    other unit exists (T0.2)."""
 
-    __slots__ = ("length", "time")
+    __slots__ = ("length", "time", "mass")
 
-    def __init__(self, length=0, time=0):
-        for exponent in (length, time):
+    def __init__(self, length=0, time=0, *, mass=0):
+        for exponent in (length, time, mass):
             if isinstance(exponent, bool) or not isinstance(exponent, int):
                 raise TypeError(f"dimension exponents are whole numbers, not {exponent!r}")
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "time", time)
+        object.__setattr__(self, "mass", mass)
 
     def __setattr__(self, name, value):
         raise AttributeError("a Dimension cannot be changed once made")
@@ -108,11 +111,13 @@ class Dimension:
         return self
 
     def __reduce__(self):
-        return Dimension, (self.length, self.time)
+        return _dimension, (self.length, self.time, self.mass)
 
     def __mul__(self, other):
         if isinstance(other, Dimension):
-            return _dimension(self.length + other.length, self.time + other.time)
+            return _dimension(
+                self.length + other.length, self.time + other.time, self.mass + other.mass
+            )
         return Quantity(other, self) if _is_number(other) else NotImplemented
 
     def __rmul__(self, other):
@@ -120,12 +125,14 @@ class Dimension:
 
     def __truediv__(self, other):
         if isinstance(other, Dimension):
-            return _dimension(self.length - other.length, self.time - other.time)
+            return _dimension(
+                self.length - other.length, self.time - other.time, self.mass - other.mass
+            )
         return NotImplemented
 
     def __rtruediv__(self, other):
         return (
-            Quantity(other, Dimension(-self.length, -self.time))
+            Quantity(other, _dimension(-self.length, -self.time, -self.mass))
             if _is_number(other)
             else NotImplemented
         )
@@ -133,31 +140,33 @@ class Dimension:
     def __pow__(self, exponent):
         if isinstance(exponent, bool) or not isinstance(exponent, int):
             return NotImplemented
-        return Dimension(self.length * exponent, self.time * exponent)
+        return _dimension(self.length * exponent, self.time * exponent, self.mass * exponent)
 
     def root(self):
         """The dimension whose square this is; DimensionError if none is."""
-        if self.length % 2 or self.time % 2:
+        if self.length % 2 or self.time % 2 or self.mass % 2:
             raise DimensionError(f"{self} has no square root among dimensions")
-        return Dimension(self.length // 2, self.time // 2)
+        return _dimension(self.length // 2, self.time // 2, self.mass // 2)
 
     def __eq__(self, other):
         if not isinstance(other, Dimension):
             return False
-        return self.length == other.length and self.time == other.time
+        return self.length == other.length and self.time == other.time and self.mass == other.mass
 
     def __hash__(self):
-        return hash((self.length, self.time))
+        return hash((self.length, self.time, self.mass))
 
     def __str__(self):
-        above = [_power("m", self.length), _power("s", self.time)]
-        below = [_power("m", -self.length), _power("s", -self.time)]
+        units = (("kg", self.mass), ("m", self.length), ("s", self.time))
+        above = [_power(symbol, exponent) for symbol, exponent in units]
+        below = [_power(symbol, -exponent) for symbol, exponent in units]
         top = " ".join(p for p in above if p) or "1"
         bottom = " ".join(p for p in below if p)
         return f"{top}/{bottom}" if bottom else top
 
     def __repr__(self):
-        return f"Dimension(length={self.length}, time={self.time})"
+        more = f", mass={self.mass}" if self.mass else ""
+        return f"Dimension(length={self.length}, time={self.time}{more})"
 
 
 def _power(symbol, exponent):
@@ -166,15 +175,15 @@ def _power(symbol, exponent):
     return symbol if exponent == 1 else f"{symbol}^{exponent}"
 
 
-_DIMENSIONS = {}  # (length, time) -> the one Dimension a product or quotient gives for them
+_DIMENSIONS = {}  # (length, time, mass) -> the one Dimension a product or quotient gives
 
 
-def _dimension(length, time):
+def _dimension(length, time, mass=0):
     """The Dimension with these exponents, made once: every product and quotient
     of quantities asks for one, and a Dimension never changes."""
-    key = (length, time)
+    key = (length, time, mass)
     if key not in _DIMENSIONS:
-        _DIMENSIONS[key] = Dimension(length, time)
+        _DIMENSIONS[key] = Dimension(length, time, mass=mass)
     return _DIMENSIONS[key]
 
 

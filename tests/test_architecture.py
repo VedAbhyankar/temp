@@ -38,6 +38,12 @@ LATER_TIER_WORDS = {
     # named: whichever tier adds one changes this line, visibly, in its own commit.
     99: r"normali[sz]e\w*",
 }
+# The recorded exceptions: a later tier's word in an earlier tier's file, each a logged
+# re-opening of that tier (its notes' "Re-openings"), made when the later tier opened.
+REOPENED = {
+    # The units algebra gained its third base dimension, mass, when Tier 2 opened.
+    ("engine/tier0_kinematics_scalar/quantity.py", "mass"),
+}
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.
 LATER_TIER_NAMES = {1: {"y", "z", "vy", "vz", "ay", "az"}, 99: {"angle_between"}}
@@ -114,7 +120,8 @@ def words_of(name):
 def leaks(path, allowed_up_to):
     """The names in `path` that belong to a tier above `allowed_up_to`."""
     found = set()
-    for name in names_in(path):
+    reopened = {name for file, name in REOPENED if path == ROOT / file}
+    for name in set(names_in(path)) - reopened:
         for tier, pattern in LATER_TIER_WORDS.items():
             if tier > allowed_up_to and any(re.fullmatch(pattern, word) for word in words_of(name)):
                 found.add((tier, name))
