@@ -11,7 +11,6 @@ full so its explainer can show the very same code.
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
     SECOND,
     decimal,
 )
@@ -383,9 +382,7 @@ def gliders_pushed_apart(scene):
 def thrown_at_each_other(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.set_collisions("elastic")
     basketball = scene.add_body(
         "Basketball",
@@ -579,7 +576,7 @@ TIER4_PRESETS = [
     Preset(
         "THROWN_AT_EACH_OTHER",
         "Balls thrown at each other",
-        "A basketball and a softball thrown at each other in Earth's field collide in the air: the basketball drops straight down and the softball flies back at 10 m/s. The collision keeps momentum; the field changes it between collisions.",
+        "A basketball and a softball thrown at each other on the Earth collide in the air: the basketball drops straight down and the softball flies back at 10 m/s. The collision keeps momentum; the Earth's pull changes it between collisions.",
         thrown_at_each_other,
         focus="Softball",
         view="plane",

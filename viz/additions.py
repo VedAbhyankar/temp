@@ -1,0 +1,106 @@
+"""Where a later tier's parts join the sandbox: a page of readings, a section of the
+environment, and an overlay on the view.
+
+A page joins the drawer's Readings with add_readings_page: it is offered while `shown(snapshot)`
+holds, and `read(scene, snapshot, page)` fills it after every call and every frame. A section
+joins the Environment with add_environment_section, before its Laws, shown and read the same
+way: Tier 8's surfaces, joints and solver, Tier 9's springs, Tier 11's charges and fields each
+have one, folded under its title until opened. An overlay joins the views with add_overlay: an
+object with show_state(snapshot) and paint(painter, projection, view) (viz.space_view), drawn
+over the bodies, with its switch in the Show menu.
+
+Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
+contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
+are in the Environment's Contacts section (viz.environment_panel). The Frame page
+(viz.frame_panel, A2.20, A6.13) is offered once a body has a mass in a plane or in space.
+"""
+
+from PySide6.QtGui import QAction
+
+from simulation import readings
+from viz.contact_overlay import ContactOverlay
+from viz.frame_panel import FramePanel
+from viz.readings_panels import ContactsPanel
+
+CONTACTS_TIP = (
+    "Each contact's points, its normal from the first body toward the second, and the impulse "
+    "on each moving body (Tier 7), fading over a quarter of a second"
+)
+
+
+def install(window):
+    """Add the later tiers' pages and overlays to `window`."""
+    window.contacts_panel = window.add_readings_page(
+        "contacts", "Contacts", ContactsPanel(), "Every contact so far, and the laws it kept",
+        shown=lambda snapshot: snapshot["collision_kind"] == "contact",
+        read=lambda scene, snapshot, page: page.refresh(readings.contact_rows(scene), snapshot),
+    )  # fmt: skip
+    window.frame_panel = window.add_readings_page(
+        "frame", "Frame", FramePanel(window), "The scene read from a frame riding one body",
+        shown=lambda snapshot: snapshot["axes"] > 1
+        and any(body.get("mass") is not None for body in snapshot["objects"]),
+        read=lambda scene, snapshot, page: page.refresh(snapshot),
+    )  # fmt: skip
+    window.contact_overlay = ContactOverlay()
+    window.contacts_action = window.add_overlay(
+        window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
+    )
+
+
+class Additions:
+    """The window's pages and overlays added by later tiers."""
+
+    def _init_additions(self):
+        self.added_pages = []  # (key, page, shown, read)
+        self.added_sections = []  # (section, shown, read)
+        self.added_overlays = []  # (overlay, views, action)
+
+    def add_readings_page(self, key, title, page, tooltip, shown, read):
+        """Offer `page` in the drawer's Readings while `shown(snapshot)` holds."""
+        self.readings_page.add(key, title, page, tooltip)
+        self.readings_page.set_shown(key, False)
+        self.added_pages.append((key, page, shown, read))
+        return page
+
+    def add_environment_section(self, section, shown, read):
+        """Show `section` (a viz.widgets.Section) in the Environment while `shown(snapshot)`
+        holds, read by `read(scene, snapshot, section)` after every call and every frame."""
+        self.environment_panel.add_section(section)
+        section.setVisible(False)
+        self.added_sections.append((section, shown, read))
+        return section
+
+    def add_overlay(self, overlay, text, tooltip, views=("plane", "solid"), shown=True):
+        """Draw `overlay` over the bodies in `views`, switched on and off in the Show menu."""
+        action = QAction(text, self)
+        action.setCheckable(True)
+        action.setChecked(shown)
+        action.setToolTip(tooltip)
+        drawn = [getattr(self, name) for name in views]
+        action.toggled.connect(lambda on: self._overlay_switched(overlay, drawn, on))
+        self.show_menu.addAction(action)
+        self.added_overlays.append((overlay, drawn, action))
+        self._overlay_switched(overlay, drawn, shown)
+        return action
+
+    def _overlay_switched(self, overlay, views, on):
+        for view in views:
+            if on and overlay not in view.overlays:
+                view.overlays.append(overlay)
+            elif not on and overlay in view.overlays:
+                view.overlays.remove(overlay)
+            view.update()
+
+    def _show_additions(self, snapshot):
+        """Each added page and section offered while the scene calls for it, and read while
+        offered."""
+        for key, page, shown, read in self.added_pages:
+            offered = bool(shown(snapshot))
+            self.readings_page.set_shown(key, offered)
+            if offered:
+                read(self.scene, snapshot, page)
+        for section, shown, read in self.added_sections:
+            offered = bool(shown(snapshot))
+            section.setVisible(offered)
+            if offered:
+                read(self.scene, snapshot, section)

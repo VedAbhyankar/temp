@@ -27,7 +27,7 @@ arrows' rings and a right click are handled as the space view says: drag a
 body to move it, a ring to set its velocity, acceleration or a named force.
 
 A static body (Tier 7), a floor or a wall, is its shape at its true size, filled
-grey and hatched. With View > Contacts, each contact's points, normals and pushes
+with its colour (a grey unless chosen) and hatched. With Show > Contacts, each contact's points, normals and pushes
 are drawn over the bodies (viz.contact_overlay).
 """
 
@@ -36,7 +36,6 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 
-from viz import contact_overlay
 from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
@@ -44,7 +43,7 @@ from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = 48  # pixels from the left edge at which labels along level lines begin
 GROUND_TINT = QColor(150, 110, 60, 22)
-STATIC_FILL = QColor(140, 140, 140, 90)  # a static body: a floor or a wall (Tier 7)
+STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 
 class PlaneView(SpaceView):
@@ -52,8 +51,6 @@ class PlaneView(SpaceView):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.show_contacts = True
-        self._contacts = []
         self.setToolTip(
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
@@ -69,11 +66,6 @@ class PlaneView(SpaceView):
         each edge."""
         projection = projection or self.projection()
         return self._lattice(projection.visible(), projection.scale, coarse)
-
-    def show_state(self, snapshot, *args, **kwargs):
-        """As the space view's, keeping the contacts to draw (Tier 7)."""
-        self._contacts = contact_overlay.recent(snapshot)
-        super().show_state(snapshot, *args, **kwargs)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -119,10 +111,7 @@ class PlaneView(SpaceView):
             self._draw_paths(painter, projection, body)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
-        if self.show_contacts:
-            contact_overlay.draw(
-                painter, lambda values: self._point(projection, values), self._contacts, ink
-            )
+        self._draw_overlays(painter, projection)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
@@ -161,16 +150,19 @@ class PlaneView(SpaceView):
             if y != 0.0 or not self.has_ground:
                 painter.setPen(QPen(axis if y == 0.0 else faint, 1.0))
                 painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
+            if py - 15 < 22:
+                continue  # its label would sit under the axes' title
             painter.setPen(axis)
             painter.drawText(QRectF(4, py - 15, 60, 14), Qt.AlignmentFlag.AlignLeft, number(y, 6))
         if self.has_ground and 0.0 <= ground <= self.height():
             painter.setPen(QPen(ink, 1.6))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
-            painter.drawText(
-                QRectF(LABELS, ground + 2, self.width() - LABELS - 6, 15),
-                Qt.AlignmentFlag.AlignLeft,
-                "ground, y = 0: nothing stops a body here",
-            )
+            text = "ground, y = 0: nothing stops a body here"
+            if any("static" in body for body in self._bodies):
+                text = "ground, y = 0: only a static body stops a body"
+            place = QRectF(LABELS, ground + 2, painter.fontMetrics().horizontalAdvance(text), 15)
+            painter.drawText(place, Qt.AlignmentFlag.AlignLeft, text)
+            self._names.append(place)  # a name drawn later moves below it
 
     def _draw_watches(self, painter, projection, ink):
         """A dashed line at each watched place: upright at x = c, level at y = c.
@@ -229,7 +221,8 @@ class PlaneView(SpaceView):
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_static(self, painter, projection, body, ink):
-        """A static body at its true size, turned to its angle: grey, hatched, named."""
+        """A static body at its true size, turned to its angle: its colour (a grey unless
+        chosen) faded and hatched, named."""
         measures = body["static"]["measures"]
         angle = body["static"]["orientation"]["value"]
         cx, cy = values_of(body["x"])
@@ -240,9 +233,11 @@ class PlaneView(SpaceView):
                 projection, (cx + along * c - across * s, cy + along * s + across * c)
             )
 
+        fill = QColor(body["color"])
+        fill.setAlpha(STATIC_ALPHA)
         painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 1.2))
         for brush in (
-            QBrush(STATIC_FILL),
+            QBrush(fill),
             QBrush(self._quiet(ink, 60), Qt.BrushStyle.BDiagPattern),
         ):
             painter.setBrush(brush)
@@ -303,7 +298,7 @@ class PlaneView(SpaceView):
             ink,
         )
         body = self._selected_body()
-        if body is None:
+        if body is None or not self.show_values:
             return
         x, v = values_of(body["x"]), values_of(body["v"])
         self._backed_text(

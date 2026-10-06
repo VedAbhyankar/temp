@@ -252,9 +252,7 @@ def balls_pull_as_they_fall(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, x in (("Left ball", "-0.5"), ("Right ball", "0.5")):
         ball = scene.add_body(
             name,
@@ -356,9 +354,7 @@ def euclidean_orbit_by_potential(scene):
 def field_with_members(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball in the field",
         x=Vector2(0.0 * METRE, decimal("20", METRE)),
@@ -371,23 +367,21 @@ def field_with_members(scene):
         v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
         mass=decimal("1", KILOGRAM),
     )
-    scene.unregister("uniform field", floating.id)
+    scene.unregister("planet", floating.id)
     scene.stop_at_time(decimal("2", SECOND))
 
 
 def field_turned_off(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("5", METRE_PER_SECOND), decimal("9.8", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.schedule_field("uniform field", decimal("0.5", SECOND), False)
+    scene.schedule_field("planet", decimal("0.5", SECOND), False)
     scene.stop_at_time(decimal("2", SECOND))
 
 
@@ -505,7 +499,7 @@ TIER5_PRESETS = [
     Preset(
         "BALLS_PULL_AS_THEY_FALL",
         "Two balls pull as they fall",
-        "Two 1 t balls 1 m apart fall 20 m in Earth's field, and their pull on each other moves each a seventh of a micrometre toward the other.",
+        "Two 1 t balls 1 m apart fall 20 m on the Earth: their pull on each other moves each a seventh of a micrometre toward the other, and the Earth's pull, leaning toward its centre, eleven times as far.",
         balls_pull_as_they_fall,
         focus="Right ball",
         view="plane",
@@ -555,7 +549,7 @@ TIER5_PRESETS = [
     Preset(
         "FIELD_WITH_MEMBERS",
         "A field acts on its members alone",
-        "Two balls thrown level at 3 m/s: the one registered to Earth's field falls 19.6 m in 2 s; the one taken out of the field's set flies straight on at its height.",
+        "Two balls thrown level at 3 m/s: the one registered to the Earth's pull falls 19.64 m in 2 s; the one taken out of the pull's set flies straight on at its height.",
         field_with_members,
         focus="Ball in the field",
         view="plane",
@@ -565,7 +559,7 @@ TIER5_PRESETS = [
     Preset(
         "FIELD_TURNED_OFF",
         "The field turned off mid-flight",
-        "A ball thrown at (5, 9.8) m/s in Earth's field, the field turned off at 0.5 s: from (2.5, 3.675) m it goes straight on at (5, 4.9) m/s, and from then on every law is kept.",
+        "A ball thrown at (5, 9.8) m/s on the Earth, its pull turned off at 0.5 s: from (2.5, 3.672) m it goes straight on at (5, 4.890) m/s, and from then on every law is kept.",
         field_turned_off,
         focus="Ball",
         view="plane",
