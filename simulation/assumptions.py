@@ -188,7 +188,9 @@ ASSUMPTIONS = (
         "Measured figures keep their uncertainty; comparisons with them are statistical",
         "A measured figure enters with its source and the standard uncertainty sigma its "
         "source states, one standard deviation; a probable error, as older sources give, is "
-        "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
+        "converted, sigma = PE / 0.6745, and a stated maximum a, the bound a source gives its "
+        "error, is read as a rectangular distribution, sigma = a / sqrt(3) (JCGM 100:2008, "
+        "section 4.3.7). Its range spans 3 sigma either side. A theory's "
         "prediction, a proven range, agrees with it when some value the prediction allows lies "
         "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
         "between. Each verdict is statistical: a measurement proves no range. A figure printed "
@@ -211,6 +213,8 @@ ASSUMPTIONS = (
             "_beyond_five_and_is_in_tension_between",
             "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
             "_standard_uncertainty",
+            "tests/test_simulation_data.py::test_a_stated_maximum_becomes_a_standard_uncertainty"
+            "_by_the_rectangular_rule",
             "tests/test_simulation_data.py::test_a_prediction_beside_an_upper_limit_is_allowed"
             "_or_excluded",
             "tests/test_simulation_data.py::test_a_table_printed_without_uncertainties_takes"
@@ -384,7 +388,8 @@ TIER2_ASSUMPTIONS = (
         "A2.15",
         "A push between two bodies is a pair",
         "A push between two bodies is set, scheduled and ended as a pair: the force on one and "
-        "its opposite on the other, under one name (Newton's third law).",
+        "its opposite on the other, under one name (Newton's third law, A2.18); with the third "
+        "law turned off, the force on the first alone (A2.19).",
         [f"{_SCENE}.set_force_pair", f"{_SCENE}.schedule_force_pair"],
         [f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite"],
     ),
@@ -427,7 +432,6 @@ TIER2_ASSUMPTIONS = (
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.schedule_force_pair",
             f"{_SCENE}.interactions",
-            f"{_SCENE}._check_pairs",
             f"{_SCENE}.laws",
             "simulation.interactions.Pairs.register",
             "simulation.interactions.refuse_one_end",
@@ -451,6 +455,60 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
             "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
             "_zero_within_its_ranges",
+        ],
+    ),
+    Assumption(
+        "A2.19",
+        "The third law may be turned off",
+        "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
+        "a push set as a pair then acts on its first body alone, its reaction never made, a "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "The step's check applies the bent law: a push carries no reaction on its second body, "
+        "or the step fails. The environment no longer promises momentum, energy or angular "
+        "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
+        "changes by the push's impulse.",
+        [
+            f"{_SCENE}.set_third_law",
+            f"{_SCENE}.third_law",
+            f"{_SCENE}.set_force_pair",
+            f"{_SCENE}.laws",
+            f"{_SCENE}._apply_due_changes",
+            "simulation.interactions.reaction_of",
+            "simulation.interactions.check",
+            "simulation.interactions.promises",
+        ],
+        [
+            f"{_DYNAMICS}test_with_the_third_law_off_a_push_acts_on_the_first_alone_and"
+            "_momentum_is_not_promised",
+            f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
+        ],
+    ),
+    Assumption(
+        "A2.20",
+        "A frame that accelerates is read from the scene's own",
+        "The scene steps in its own frame, inertial (A2.10). It may be read from a frame riding "
+        "a body with a mass: its origin at the body's centre X, its axes parallel to the "
+        "scene's. There a body reads x' = x - X, v' = v - V and a' = a - A, and the first two "
+        "laws hold once the frame force -m A is counted on every body. After every step, with "
+        "the frame's forces counted, each body's a' less the forces counted over its mass must "
+        "hold zero within its ranges, or the step fails. Uncounted, the readings show the laws "
+        "failing wherever A is not zero.",
+        [
+            f"{_SCENE}.set_frame",
+            f"{_SCENE}.set_fictitious_forces",
+            f"{_SCENE}.frame_view",
+            f"{_SCENE}.step",
+            "simulation.frames.observe",
+            "simulation.frames.check",
+            "simulation.readings.frame",
+            "engine.tier2_dynamics.frames.seen",
+            "engine.tier2_dynamics.frames.frame_force",
+            "engine.tier2_dynamics.frames.unexplained",
+            "engine.tier2_dynamics.frames.holds",
+        ],
+        [
+            f"{_DYNAMICS}test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted",
+            f"{_DYNAMICS}test_a_frame_force_left_out_of_the_count_fails_the_step",
         ],
     ),
 )
@@ -692,6 +750,31 @@ TIER6_ASSUMPTIONS = (
         "momentum and rotational energy are read beside the calculator's angle and spin.",
         [f"{_SCENE}.turning_of", "simulation.readings.turning"],
         [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
+    ),
+    Assumption(
+        "A6.13",
+        "A frame that turns with a rigid body",
+        "Tier 6 re-opened: a frame riding a rigid body may turn with it, its axes at the body's "
+        "angle θ, turning at ω with α the body's named torques over its moment of inertia. A "
+        "body reads x' = Rᵀ (x - X), and its acceleration there by the product rule. The first "
+        "two laws hold there once four forces are counted: the frame force -m Rᵀ A, the "
+        "centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x'. After every "
+        "step, counted, the two computations must agree within their ranges, or the step "
+        "fails. Only in a plane (A6.5).",
+        [
+            f"{_SCENE}.set_frame",
+            "simulation.frames.observe",
+            "simulation.frames.check",
+            "simulation.frames._spin",
+            "engine.tier6_rotation.frames.seen",
+            "engine.tier6_rotation.frames.motion",
+            "engine.tier6_rotation.frames.forces",
+        ],
+        [
+            f"{_TURN}test_read_from_a_merry_go_round_a_free_ball_curves_until_its_four_forces"
+            "_are_counted",
+            f"{_TURN}test_a_turning_force_left_out_of_the_count_fails_the_step",
+        ],
     ),
 )
 
@@ -978,13 +1061,71 @@ TIER7_ASSUMPTIONS = (
     ),
     Assumption(
         "A7.21",
-        "A rigid body moves as one",
+        "A rigid body moves as one, the limit of a finite speed of sound",
         "A contact's impulse changes the whole body's velocity and spin at once, in the step "
         "the contact is found, its far side included: the body is rigid, the limit of a "
-        "material in which sound travels infinitely fast. A real push crosses a body as a "
-        "wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact "
-        "between two steel balls lasts some 0.1 ms; neither is simulated.",
-        [f"{_CONTACT}.resolve"],
-        [f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step"],
+        "material in which sound travels infinitely fast. Re-opened at Tier 9: a body given a "
+        "material (Scene.set_material) has the bar speed c from the dataset, a crossing time "
+        "tau = L / c over its longest chord L, and each contact's record carries tau, tau over "
+        "the step and the band Delta v tau within which a uniform bar's points keep to the "
+        "rigid motion after the blow (A9.14), an estimate for a disc or a box. A body with no "
+        "material is flagged rigid by assumption. A push that crosses at its finite speed is "
+        "simulated by a body built as a chain of masses (Scene.add_chain, Tier 9).",
+        [f"{_CONTACT}.resolve", f"{_CONTACT}._crossings"],
+        [
+            f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
+            "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
+            "_with_no_material_is_flagged",
+        ],
+    ),
+)
+
+_MOVING = "simulation.fields_that_move"
+_MOVE = "tests/test_simulation_fields_that_move.py::"
+
+TIER11C_ASSUMPTIONS = (
+    Assumption(
+        "A11.49",
+        "The field's formulation, chosen at any moment",
+        "The electromagnetic field is held on Yee grids stepped on the scene's clock, each "
+        "taking every whole step of its own that fits before the scene's time, or computed "
+        "from the driven charges, retarded from their past or instantaneous from their present "
+        "places. A grid is rebuilt from the calls that made it when the scene starts again.",
+        [
+            f"{_MOVING}.FieldSpace.set_formulation",
+            f"{_MOVING}.FieldSpace.advance",
+            f"{_MOVING}.FieldSpace.field_at",
+        ],
+        [
+            f"{_MOVE}test_the_grids_catch_up_with_the_scenes_clock_and_start_again_on_reset",
+            f"{_MOVE}test_a_driven_charges_field_is_retarded_or_instantaneous_by_the_scenes_choice",
+        ],
+    ),
+    Assumption(
+        "A11.50",
+        "A painted disturbance keeps Gauss's law",
+        "Any component of c B may be painted, and E across the grid; E along the grid's own "
+        "axes only as a swirl, the discrete curl of a potential, whose divergence is zero. A "
+        "bump of E along an axis would hold a charge no one placed, and is refused.",
+        [f"{_MOVING}.FieldSpace.paint", "engine.tier11c_fields_that_move.yee.YeeGrid.paint_swirl"],
+        [f"{_MOVE}test_a_bump_of_e_along_the_grids_axes_is_refused_and_a_swirl_is_kept"],
+    ),
+    Assumption(
+        "A11.51",
+        "A what if is flagged in every reading",
+        "Light slowed (mu0 kept as measured, eps0 = 1 / (mu0 c^2)), Faraday's law switched off, "
+        "or the displacement current removed, so that nothing travels and only the "
+        "instantaneous formulation holds: each bends a law of our universe, and every reading "
+        "of the scene's fields names it.",
+        [
+            f"{_MOVING}.FieldSpace.what_ifs",
+            f"{_MOVING}.FieldSpace.set_speed",
+            f"{_MOVING}.FieldSpace.set_formulation",
+            "engine.tier11c_fields_that_move.yee.YeeGrid.__init__",
+        ],
+        [
+            f"{_MOVE}test_each_what_if_is_flagged_in_the_readings",
+            f"{_MOVE}test_slow_light_reaches_five_metres_at_half_a_second",
+        ],
     ),
 )

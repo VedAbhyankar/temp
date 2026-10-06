@@ -263,7 +263,7 @@ def lienard_wiechert(q, path, x, t, c=LIGHT, k=None):
 
 
 def heaviside_field(q, present, velocity, x, c=LIGHT, k=None):
-    """E (V/m) of a charge q in uniform motion, from its present place (A11.43):
+    """E (V/m) of a charge q in uniform motion, from its present place (A11.43, A11.48):
 
         E = k q (1 - beta^2) R_p / (R_p^3 (1 - beta^2 sin^2 psi)^(3/2)),
 

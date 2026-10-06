@@ -93,10 +93,14 @@ from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
-from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
+from engine.tier9_oscillation import driving
+from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
-from simulation import fields_that_move as moving
-from simulation import interactions
+from simulation import frames, interactions, oscillation, rigidity
+from simulation.engines import EnginesMixin
+from simulation.fields_that_move import MovingFieldsMixin
+from simulation.spins import SpinsMixin
+from simulation.systems import SystemsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -118,11 +122,6 @@ AXES = (1, 2, 3)  # a line, a flat scene, a solid one
 COLLISIONS = (None, "elastic", "stick", "contact")  # what touching bodies do (A4.8, A7.13)
 STATIC_COLOR = "#8c8c8c"  # a static body's colour unless chosen: a floor reads as grey
 LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
-
-
-def _metres(x):
-    """A length as a float in metres: a quantity of length, or a float taken as metres."""
-    return require(x, METRE, "a length").value if isinstance(x, Quantity) else float(x)
 
 
 class ValidationError(Exception):
@@ -495,7 +494,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene:
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin, MovingFieldsMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -532,7 +531,12 @@ class Scene:
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
+        self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
+        self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
+        self._third_law = True  # A2.19: whether a push between two bodies acts on both
+        self._frame = None  # A2.20: the frame the scene is read in; None, its own
+        self._fictitious = True  # A2.20: whether the frame's forces are counted there
         self._em = None  # Tier 11c: the moving fields, made by the first call that needs them
 
     # --- the clock -------------------------------------------------------------------------
@@ -936,6 +940,29 @@ class Scene:
             raise ValueError(f"{obj.name} has no mass: its acceleration is given, not caused")
         return obj
 
+    def set_material(self, object_id, material):
+        """A9.20: the body's material, one of materials(), for its bar speed from the dataset
+        and the rigid limit's band in its contacts' records (A9.14); None makes it rigid by
+        assumption again (A7.21). A body with a shape alone has a length to cross."""
+        obj = self._objects[object_id]
+        if material is None:
+            self._materials.pop(object_id, None)
+            return
+        if obj.shape is None:  # A9.20: a point has no length for sound to cross
+            raise ValueError(f"{obj.name} is a point: a material's speed needs a body's length")
+        if material not in rigidity.materials():  # A9.21: a material is a dataset's row
+            raise ValueError(f"no material {material!r}; one of {', '.join(rigidity.materials())}")
+        self._materials[object_id] = material
+        logger.info("set_material: %s %s", object_id, material)
+
+    def material(self, object_id):
+        """The body's material, or None: rigid by assumption (A7.21)."""
+        return self._materials.get(object_id)
+
+    def materials(self):
+        """The materials a body may be given, from the sound dataset (A9.21)."""
+        return rigidity.materials()
+
     def set_mass(self, object_id, mass):
         """A2.16: a body's mass, chosen before a run; during one it never
         changes (the spec's A2.1)."""
@@ -1076,6 +1103,7 @@ class Scene:
         for object_id in list(self._objects):
             self._refresh_watches(object_id, teleported=False)
         self._laws_restart("the environment changed")
+        self._oscillation.forces_changed()  # A9.25: each closed form begins a new stretch
 
     def _laws_restart(self, reason):
         """A5.16: the laws are checked from now: a change of the environment or a
@@ -1112,7 +1140,7 @@ class Scene:
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields():
+            if self.acting_fields() or self._oscillation.springs:
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
@@ -1176,6 +1204,8 @@ class Scene:
         those a field acts on whose force depends on where the bodies are."""
         if obj.mass is None:
             return True
+        if self._oscillation.holds(obj.id):  # A9.17: a held body has no constant acceleration
+            return False
         return not any(
             self._acts_on(name, obj) and not made.uniform and not getattr(made, "approximable", 0)
             for name, made in self._fields.items()
@@ -1192,6 +1222,10 @@ class Scene:
 
     def _massive_bodies(self):
         return [o for o in self._objects.values() if o.mass is not None]
+
+    def _world_bodies(self):
+        """The bodies with a mass Tier 5's World steps: every one no spring holds (A9.17)."""
+        return [o for o in self._massive_bodies() if not self._oscillation.holds(o.id)]
 
     def _pulling_environment(self, bodies):
         """The engine's environment of the fields whose force depends on where the
@@ -1214,7 +1248,7 @@ class Scene:
         Its parameters, for the World to seed, are every acting field's (G, the
         planet's G M), the uniform field's g and each named force; the World may hand
         any of them back as a stand-in (A5.26)."""
-        bodies = self._massive_bodies()
+        bodies = self._world_bodies()
         pulling = self._pulling_environment(bodies)
 
         def accelerations(masses, positions, given=None):
@@ -1262,8 +1296,13 @@ class Scene:
 
     def potential_energy(self, masses, positions):
         """The potential energy of the bodies with a mass, in their order, at the
-        places given (A5.15)."""
-        return self._potential_energy(self._massive_bodies(), masses, positions)
+        places given (A5.15), the springs' stored energy among it (A9.2)."""
+        bodies = self._massive_bodies()
+        total = self._potential_energy(bodies, masses, positions)
+        if self._oscillation.springs:  # A9.18: the springs' energy, beside the fields'
+            places = {o.id: x for o, x in zip(bodies, positions)}
+            total = total + self._oscillation.energy(self, places)
+        return total
 
     def _environment(self):
         """The engine's environment of every field, its members by their place in
@@ -1310,7 +1349,7 @@ class Scene:
             masses=[o.mass for o in bodies],
             positions=[o.particle.x.nominal() for o in bodies],
         )
-        for law, promise in interactions.promises(lone, paired).items():  # A2.18
+        for law, promise in interactions.promises(lone, paired, self._third_law).items():  # A2.19
             if found[law][0]:
                 found[law] = promise
         if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
@@ -1323,6 +1362,9 @@ class Scene:
                     "between them",
                 )
         for law, reason in touching.withheld(self).items():  # A7.18
+            if found[law][0]:
+                found[law] = (False, reason)
+        for law, reason in self._oscillation.withheld(self).items():  # A9.18
             if found[law][0]:
                 found[law] = (False, reason)
         return found
@@ -1345,7 +1387,7 @@ class Scene:
         """The engine's World stepping the bodies with a mass by the scene's
         integrator (A5.7), made afresh whenever the bodies change."""
         if self._world is None:
-            bodies = self._massive_bodies()
+            bodies = self._world_bodies()
             self._world = stepping.World(
                 [o.particle for o in bodies], self._law(), self._integrator
             )
@@ -1355,6 +1397,202 @@ class Scene:
         """A body moved or its velocity set outside the World: its estimate starts again."""
         if self._world is not None:
             self._world.restart()
+
+    # --- springs (Tier 9) ------------------------------------------------------------------
+
+    def _held_body(self, object_id):
+        """A body a spring may act on: one with a mass, a point, free to move (A9.17)."""
+        obj = self._massive(object_id)
+        if obj.shape is not None or obj.static:  # A9.17: a spring joins point bodies' centres
+            raise ValueError(f"{obj.name} has a shape: a spring here joins bodies with a mass "
+                             "and no shape, at their centres (A9.17)")  # fmt: skip
+        return obj
+
+    def _ends(self, first_id, second_id, anchor):
+        """The far end of a spring or a dashpot: a second body, or a fixed point (A9.17)."""
+        self._held_body(first_id)
+        if (second_id is None) == (anchor is None):
+            raise ValueError("a spring or a dashpot joins a body to a second body or to a fixed "
+                             "point, `anchor`")  # fmt: skip
+        if second_id is not None:
+            if second_id == first_id:
+                raise ValueError("a spring joins two bodies, or a body and a fixed point")
+            return self._held_body(second_id).particle.x
+        return self._checked(anchor, METRE, "an anchor")
+
+    def add_spring(self, name, first_id, stiffness, second_id=None, rest_length=None,
+                   anchor=None, cubic=None, meets=False):  # fmt: skip
+        """A9.1, A9.17: a spring named `name` from the body `first_id` to the body `second_id`,
+        or to the fixed point `anchor`: k in N/m, its rest length (the distance between its
+        ends now if None), and a cubic term in N/m^3 (None for none). `meets`: its two bodies
+        meet and stick if they would pass each other (A9.13). Added at any moment."""
+        there = self._ends(first_id, second_id, anchor)
+        here = self._objects[first_id].particle.x
+        rest = (there - here).magnitude() if rest_length is None else rest_length
+        made = elements.Spring(stiffness, rest, cubic)  # A9.1
+        record = oscillation.Record(made, first_id, second_id, anchor, meets)
+        self._oscillation.add(self._oscillation.springs, name, record)
+        self._springs_changed(f"the spring {name} was added")
+        logger.info("add_spring: %s %s-%s k=%s", name, first_id, second_id or anchor, stiffness)
+        return name
+
+    def add_dashpot(self, name, first_id, damping, second_id=None, anchor=None, source=None):
+        """A9.3, A9.17: a dashpot named `name` from the body `first_id` to the body
+        `second_id`, or to the fixed point `anchor`: b in kg/s, surely at least zero unless
+        `source` names what feeds a damping below zero ("wind", "walkers"). Added at any
+        moment."""
+        self._ends(first_id, second_id, anchor)
+        record = oscillation.Record(elements.Dashpot(damping, source), first_id, second_id, anchor)
+        self._oscillation.add(self._oscillation.dashpots, name, record)
+        self._springs_changed(f"the dashpot {name} was added")
+        logger.info("add_dashpot: %s %s-%s b=%s", name, first_id, second_id or anchor, damping)
+        return name
+
+    def remove_spring(self, name):
+        """A9.17: take the spring or the dashpot `name` away, at any moment."""
+        self._oscillation.remove(name)
+        self._springs_changed(f"{name} was taken away")
+        logger.info("remove_spring: %s at t=%s", name, self._time)
+
+    def set_drag(self, object_id, damping):
+        """A9.3: linear drag on the body, -b v with b in kg/s; None takes it away."""
+        self._held_body(object_id)
+        self._oscillation.set_drag(object_id, damping)
+        self._springs_changed("a drag was set")
+        logger.info("set_drag: %s %s", object_id, damping)
+
+    def set_driving_force(self, object_id, name, amplitude, angular_frequency, phase=None):
+        """A9.4: a driving force F_0 cos(Omega t + phi) on the body, `amplitude` a vector of
+        newtons, Omega in rad/s, phi in radians (zero if None), t the scene's clock; an
+        amplitude of None takes it away."""
+        self._held_body(object_id)
+        drive = None
+        if amplitude is not None:
+            self._checked(amplitude, NEWTON, "a drive's amplitude")
+            phase = Quantity(0.0, DIMENSIONLESS) if phase is None else phase
+            drive = driving.DrivingForce(amplitude, angular_frequency, phase)  # A9.4
+        self._oscillation.set_drive(object_id, name, drive)
+        self._springs_changed(f"the drive {name} was set")
+        logger.info("set_driving_force: %s %s %s", object_id, name, amplitude)
+
+    def springs(self):
+        """{name: record} of every spring: its engine element, its ends' ids (second None for
+        a fixed point, `anchor`), whether its ends meet and stick (A9.17)."""
+        return dict(self._oscillation.springs)
+
+    def dashpots(self):
+        """{name: record} of every dashpot, as springs() gives each spring."""
+        return dict(self._oscillation.dashpots)
+
+    def drags(self):
+        return dict(self._oscillation.drags)
+
+    def drives(self):
+        """{(body id, name): DrivingForce} of every drive (A9.4)."""
+        return dict(self._oscillation.drives)
+
+    def held(self, object_id):
+        """Whether a spring, a dashpot, drag or a drive acts on the body (A9.17)."""
+        return self._oscillation.holds(object_id)
+
+    def oscillator_state(self, object_id, time=None):
+        """The oscillator's closed form for a body held alone on one line, (x, v) at `time`
+        (now if None), or None where the body has none (A9.25)."""
+        found = self._oscillation.calculators.get(object_id)
+        return None if found is None else found.state(self._time if time is None else time)
+
+    def spring_meetings(self):
+        """[(time, Meeting)]: the bodies that met and stuck, each with its heat (A9.13)."""
+        return list(self._oscillation.log)
+
+    def spring_heat(self):
+        """The energy the dashpots, drag and meetings have turned to heat so far (A9.18)."""
+        return self._oscillation.heat
+
+    def drive_work(self):
+        """The work the drives have done so far (A9.18)."""
+        return self._oscillation.work
+
+    def add_chain(self, name, count, start, end, mass, stiffness, ends="free", rest_length=None,
+                  meets=False):  # fmt: skip
+        """A9.13, A9.16: a chain named `name` of `count` bodies of `mass` from `start` to `end`,
+        joined by springs of `stiffness`; `ends` "free", "fixed" or "fixed-free" (fixed at
+        `start`); `meets`: neighbours that would pass each other meet and stick. Returns the
+        bodies' ids, from `start`."""
+        ids = oscillation.add_chain(self, name, count, start, end, mass, stiffness, ends,
+                                    rest_length, meets)  # fmt: skip
+        logger.info("add_chain: %s of %d, %s", name, count, ends)
+        return ids
+
+    def add_slinky(self, name, mass, stiffness, count, top):
+        """A9.13: an ideal slinky named `name`, of `mass` and `stiffness` end to end, as `count`
+        bodies hung in balance below the fixed point `top` in the scene's pull; remove the
+        spring "<name> top" to let it go. Returns the bodies' ids, from the top."""
+        ids = oscillation.add_slinky(self, name, mass, stiffness, count, top)
+        logger.info("add_slinky: %s of %d", name, count)
+        return ids
+
+    def chains(self):
+        """{name: {"ids", "mass", "stiffness", "ends", ...}} of every chain and slinky built."""
+        return dict(self._oscillation.chains)
+
+    def chain_modes(self, name):
+        """A9.16: [(angular frequency, energy)] of the chain's normal modes now, lowest first."""
+        return oscillation.chain_modes(self, name)
+
+    def watch_arrival(self, object_id, displacement, axis=None):
+        """A9.22: when does a wave arrive at the body? The moment it first passes its place now
+        moved by `displacement` (a length with its sign, on `axis` in two or three axes)."""
+        along = self._watched_axis(axis)
+        here = self._objects[object_id].particle.x
+        now = here[0 if along is None else along] if isinstance(here, Vector) else here
+        return self.watch_position(object_id, now + displacement, axis)
+
+    def _springs_changed(self, reason):
+        """The springs changed: the bodies they hold or let go begin new stretches from their
+        state now, the World is made afresh, and the laws are checked from here (A9.17)."""
+        self._world = None
+        for obj in self._massive_bodies():
+            if self._at_start():
+                self._restart(obj)
+            else:
+                obj.phases.append(self._phase(obj, obj.particle.x, obj.particle.v, "springs"))
+                self._record(obj)
+        for object_id in list(self._objects):
+            self._refresh_watches(object_id, teleported=False)
+        self._laws_restart(reason)
+
+    def _constant_force(self, obj):
+        """A held body's forces that hold through a step: its weight in the uniform field and
+        its named forces, added (A2.13)."""
+        total = Vector.zero(self._axes, NEWTON)
+        for force in self._forces_on(obj, planet=False):
+            total = total + force
+        return total
+
+    def _planet_pull(self, obj):
+        """The planet's pull on a body as a function of its place, m G M / r^2 toward the
+        centre (A5.27); None where no planet pulls it."""
+        if not self._acts_on("planet", obj):
+            return None
+        planet, metric, mass = self._fields["planet"], self._metric, obj.mass
+        if metric.name != "euclidean":
+            return lambda place: planet.field_at(place, metric=metric) * mass
+        reach = planet.gm * mass
+
+        def pull(place):  # Newton's law, which is -grad phi in Euclidean space (A5.27)
+            toward = planet.centre - place
+            r = toward.magnitude()
+            return toward * (reach / (r * r * r))
+
+        return pull
+
+    def _pulled_by_field(self, obj):
+        """Whether a field whose force depends on where the other bodies are acts on it (A5.9)."""
+        return any(
+            self._acts_on(name, obj) and not made.uniform and not getattr(made, "approximable", 0)
+            for name, made in self._fields.items()
+        )
 
     # --- collisions (Tier 4) ---------------------------------------------------------------
 
@@ -1628,7 +1866,9 @@ class Scene:
             return obj.particle.a
         if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
             try:
-                return self.world().applied_accelerations()[self._massive_bodies().index(obj)]
+                if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
+                    return self._oscillation.acceleration(self, obj)
+                return self.world().applied_accelerations()[self._world_bodies().index(obj)]
             except IndeterminateError:  # A5.17: the pulls the law defines here, alone
                 return dynamics.acceleration(self.net_force(obj.id), obj.mass)
         return dynamics.acceleration(self._net_force(obj), obj.mass)
@@ -1663,11 +1903,28 @@ class Scene:
 
     def set_force_pair(self, first_id, second_id, name, force):
         """A2.15: a push between two bodies, the third law: `force` on the first,
-        its opposite on the second, under one name; None ends both (A2.18)."""
+        its opposite on the second, under one name; None ends both (A2.18). With the
+        third law off, the first alone (A2.19)."""
         self._pairs.register(self._massive(first_id), self._massive(second_id), name)
         self._set_force(first_id, name, force)
-        reaction = None if force is None else pairs.reaction(force)  # A2.18: the other end
-        self._set_force(second_id, name, reaction)
+        self._set_force(second_id, name, interactions.reaction_of(self, force))  # A2.18, A2.19
+
+    @property
+    def third_law(self):
+        """Whether a push between two bodies acts on both, equal and opposite (A2.19)."""
+        return self._third_law
+
+    def set_third_law(self, on):
+        """A2.19: Newton's third law for pushes between two bodies, chosen before a run.
+        Off, each push set as a pair acts on its first body alone; collisions, contacts
+        and gravitation keep their pairs (A2.18)."""
+        if not self._at_start():  # A2.19
+            raise ValueError("the third law is chosen before a run (A2.19)")
+        self._third_law = bool(on)
+        for first, second, name in self.force_pairs():
+            action = self._objects[first].forces.get(name)
+            self._set_force(second, name, interactions.reaction_of(self, action))
+        logger.info("set_third_law: %s", on)
 
     def force_pairs(self):
         """A2.18: every push set as a pair: (first body's id, second body's id, name)."""
@@ -1682,18 +1939,70 @@ class Scene:
         return interactions.interactions(self)
 
     def _check_pairs(self):
-        """A2.18: after every step each interaction's pair sums to zero, or the step fails."""
+        """After every step each interaction is checked (simulation.interactions.check); a
+        failure fails the step, naming the assumption its check enforces."""
         try:
             interactions.check(self)
         except interactions.PairError as reason:
             raise ValidationError(f"at t = {self._time}: {reason}") from reason
 
+    # --- the frame the scene is read in -----------------------------------------------------
+
+    @property
+    def frame(self):
+        """The frame the scene is read in, {"rider": id}; None, the scene's own (A2.20)."""
+        return None if self._frame is None else dict(self._frame)
+
+    @property
+    def fictitious_forces(self):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._fictitious
+
+    def set_frame(self, rider_id, turning=False):
+        """A2.20: read the scene from a frame riding a body with a mass, its origin at
+        the body's centre, its axes parallel to the scene's, or turning with a rigid
+        body (A6.13); None reads it in the scene's own frame. The scene still steps in
+        its own, inertial frame (A2.10). Chosen at any moment; the first law's verdict
+        there is checked every step."""
+        if rider_id is not None:
+            rider = self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+            if turning and rider.shape is None:  # A6.13: axes turn with a rigid body
+                raise ValueError(f"{rider.name} has no orientation: a frame turns with a rigid "
+                                 "body (A6.13)")  # fmt: skip
+        self._frame = None if rider_id is None else {"rider": rider_id, "turning": bool(turning)}
+        self._check_frame()
+        logger.info("set_frame: %s", rider_id)
+
+    def set_fictitious_forces(self, on):
+        """A2.20: whether the frame's own forces, -m A, are counted on every body there.
+        Uncounted, the first two laws fail in a frame that accelerates, and the
+        readings say so; counted, they hold, and every step checks it."""
+        self._fictitious = bool(on)
+        self._check_frame()
+        logger.info("set_fictitious_forces: %s", on)
+
+    def frame_view(self):
+        """A2.20: every body with a mass as the frame reads it (simulation.frames)."""
+        return [] if self._frame is None else frames.observe(self)
+
+    def _check_frame(self):
+        """After every step the first law's verdict in the frame is checked
+        (simulation.frames.check); a failure fails the step, naming its assumption."""
+        try:
+            frames.check(self)
+        except frames.FrameError as reason:
+            raise ValidationError(f"at t = {self._time}: {reason}") from reason
+
     def remove_object(self, object_id):
         """Takes a body out, with every watch, scheduled change and stop that
         depends on it (A0.37)."""
+        if self._frame is not None and self._frame["rider"] == object_id:  # A2.20
+            self._frame = None
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
+        self._materials.pop(object_id, None)
+        self._oscillation.removed(object_id)
         self._pairs.removed(object_id)
         self._world = None
         for watch in [w for w in self._watches if object_id in w.object_ids]:
@@ -1732,6 +2041,7 @@ class Scene:
         obj = self._objects[object_id]
         setattr(obj.particle, name, value)
         self._contacts.forget(object_id)  # A7.16: moved by hand, no longer known apart
+        self._oscillation.restart(self)  # A9.17: the springs' estimate begins again
         if self._at_start():
             obj.start = (obj.particle.x, obj.particle.v, obj.particle.a)
             self._restart(obj)
@@ -1780,84 +2090,6 @@ class Scene:
         self._traces[obj.id].append(
             self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
         )
-
-    # --- fields that move (Tier 11c) --------------------------------------------------------
-
-    @property
-    def moving_fields(self):
-        """The scene's grids, sources, probes and driven charges (Tier 11c), made on first use."""
-        if self._em is None:
-            self._em = moving.FieldSpace()
-        return self._em
-
-    def add_field_grid(self, name, cells, cell, courant=0.5, boundary="periodic",
-                       polarization="in plane", origin=None, layer=12):  # fmt: skip
-        """A Yee grid named `name`: `cells` along each axis (one to three), each `cell` metres
-        wide, at Courant number S (A11.35, A11.36), its edges periodic, conducting or
-        absorbing (A11.41), holding one polarization on a line or a plane (A11.42)."""
-        require(cell, METRE, "a grid's cell")
-        corner = None if origin is None else tuple(_metres(x) for x in origin)
-        grid = self.moving_fields.add_grid(
-            name, cells=tuple(cells), cell=cell.value, courant=courant, boundary=boundary,
-            polarization=polarization, origin=corner, layer=layer,
-        )  # fmt: skip
-        logger.info("add_field_grid: %s %s", name, grid.cells)
-        return grid.cells
-
-    def paint_field(self, name, field, component, centre, width, amplitude, swirl=False):
-        """A Gaussian bump of one component on grid `name`, E in V/m or c B in V/m; E along
-        the grid's own axes only as a swirl, so that Gauss's law holds (A11.50)."""
-        self.moving_fields.paint(
-            name, field, component, tuple(_metres(x) for x in centre), _metres(width),
-            require(amplitude, VOLT_PER_METRE, "a field's size").value, swirl,
-        )  # fmt: skip
-        logger.info("paint_field: %s %s%s", name, field, component)
-
-    def release_field(self, name):
-        """Start grid `name`'s painted E from rest (A11.38)."""
-        self.moving_fields.release(name)
-
-    def add_field_source(self, name, grid, kind, at, component, amplitude,
-                         angular_frequency=None, phase=0.0, width=None, delay=None):  # fmt: skip
-        """A current on grid `grid`: kind "oscillating", "pulse" or "switched", along
-        `component`, of `amplitude` (A/m on a line, A on a plane, A m in space)."""
-        source = moving.Source(
-            name, grid, kind, tuple(_metres(x) for x in at), component, amplitude.value,
-            angular_frequency=0.0 if angular_frequency is None else angular_frequency.value,
-            phase=phase, width=0.0 if width is None else width.value,
-            delay=0.0 if delay is None else delay.value,
-        )  # fmt: skip
-        self.moving_fields.add_source(source)
-        logger.info("add_field_source: %s on %s", name, grid)
-
-    def add_probe(self, name, grid, at):
-        """A probe on grid `grid` at `at`, recording E and c B after each grid step."""
-        self.moving_fields.add_probe(moving.Probe(name, grid, tuple(_metres(x) for x in at)))
-
-    def step_half(self, grid, law):
-        """One half-step of Faraday's law or of Ampere-Maxwell's on grid `grid` (A11.35)."""
-        self.moving_fields.half_step(grid, law)
-
-    def add_driven_charge(self, name, charge, path):
-        """A point charge (C) whose motion is given by `path` (A11.53): its driver supplies
-        whatever its field's push would change."""
-        self.moving_fields.add_charge(name, require(charge, COULOMB, "a charge").value, path)
-
-    def set_field_formulation(self, kind):
-        """The electromagnetic field as "grid", "retarded" or "instantaneous" (A11.49)."""
-        self.moving_fields.set_formulation(kind)
-
-    def set_speed_of_light(self, speed):
-        """A what if: light at `speed`, mu0 kept and eps0 = 1 / (mu0 c^2) (A11.51)."""
-        self.moving_fields.set_speed(require(speed, METRE_PER_SECOND, "light's speed").value)
-
-    def set_faraday(self, on):
-        """A what if: Faraday's law switched off, or back on (A11.51)."""
-        self.moving_fields.set_faraday(on)
-
-    def set_displacement_current(self, on):
-        """A what if: Ampere's law without eps0 dE/dt, so nothing travels (A11.51)."""
-        self.moving_fields.set_displacement(on)
 
     # --- scheduled changes ----------------------------------------------------------------
 
@@ -1957,6 +2189,8 @@ class Scene:
                 self._applied.add(change)
                 obj = self._objects[change.object_id]
                 if isinstance(change, ScheduledForce):  # A2.12
+                    if change.reaction and not self._third_law:  # A2.19: no reaction is made
+                        continue
                     self._put_force(obj, change.name, change.force)
                 else:
                     obj.particle.a = change.acceleration
@@ -2174,7 +2408,9 @@ class Scene:
         self._laws_since, self._laws_start, self._law_breaks = None, None, {}
         self._log = []
         self._contacts.reset()
+        self._oscillation.reset()
         self._world = None
+        self._reset_systems()  # A12.67: each statistical system back to its start
         if self._em is not None:  # A0.24: each grid as its calls made it
             self._em.rebuild()
         for obj in self._objects.values():
@@ -2207,15 +2443,18 @@ class Scene:
         before = self._time
         if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
             self._laws_start, self._law_breaks = self._system_totals(), {}
-        planet_bodies = [o for o in self._massive_bodies() if self._acts_on("planet", o)]
+        planet_bodies = [o for o in self._world_bodies() if self._acts_on("planet", o)]
         was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
         try:
             world = self._integrator != "explicit euler" or not all(
-                self._calculated(o) for o in self._massive_bodies()
+                self._calculated(o) for o in self._world_bodies()
             )
-            if world and self._massive_bodies():
+            if world and self._world_bodies():
                 self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
+            self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
             for obj in self._objects.values():
+                if self._oscillation.holds(obj.id):
+                    continue
                 for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step
                     obj.particle.apply_torque(tau)
                 if obj.mass is not None:
@@ -2238,7 +2477,10 @@ class Scene:
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
             if not self._lookahead:
+                self._advance_systems()  # A12.66: each statistical system to the new time
+            if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
+                self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
                 for obj in self._objects.values():
                     self._record(obj)
@@ -2246,6 +2488,8 @@ class Scene:
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)
             return noticed
+        except oscillation.OscillationError as reason:  # A9.17, A9.25: the springs refuse
+            raise ValidationError(str(reason)) from reason
         except IndeterminateError as reason:  # A5.17: the law is undefined here
             raise ValidationError(
                 f"at t = {self._time} the environment's law is undefined: {reason}. A force from "
@@ -2297,7 +2541,8 @@ class Scene:
 
     def _validate(self):
         """A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),
-        or the step fails."""
+        or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""
+        self._oscillation.check(self)
         for obj in self._objects.values():
             if not self._calculated(obj):  # A5.9: no closed form to check against
                 continue
@@ -2477,6 +2722,8 @@ class Scene:
         obj = self._objects[object_id]
         particle = obj.particle
         calculated = obj.phases[-1].state(self._time) if self._calculated(obj) else (None, None)
+        if self._oscillation.holds(object_id):  # A9.25: a body on springs, the oscillator's
+            calculated = self.oscillator_state(object_id) or (None, None)
         return Reading(
             particle.x,
             particle.v,

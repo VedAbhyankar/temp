@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation import presets, readings  # noqa: E402
+from simulation import presets, readings, system_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -83,6 +83,26 @@ def report(scene, label):
         print(
             f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"
         )
+    for line in system_readings.report_lines(scene):
+        print(line)
+    frame_report(snapshot["frame"])
+
+
+def frame_report(frame):
+    """The frame the scene is read in, as the Frame panel shows it (readings.frame)."""
+    if frame is None:
+        return
+    print(f"  frame riding {frame['rider']}, its forces counted: {frame['counted']}")
+    for body in frame["bodies"]:
+        print(
+            f"    {body['name']}: x' = {figure_text(body['x'])}, v' = {figure_text(body['v'])}, "
+            f"a' = {figure_text(body['a'])}"
+        )
+        forces = ", ".join(f"{k} {figure_text(f)}" for k, f in body["fictitious"].items())
+        print(f"      real {figure_text(body['force'])}; the frame's: {forces}")
+        print(
+            f"      unexplained {figure_text(body['unexplained'])}: the laws hold {body['holds']}"
+        )
 
 
 def contact_report(row):
@@ -136,6 +156,14 @@ def main(argv=None):
         if arguments.every and steps % arguments.every == 0:
             report(scene, f"step {steps}")
     report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
+    for row in readings.evidence(scene, presets.find_preset(arguments.key)):
+        sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
+        apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
+        print(
+            f"  evidence: {row['theory']}: {row['prediction']['value']:.6g} against "
+            f"{row['label']} {row['measured']['value']:.6g} ± {sigma} ({row['basis']}): "
+            f"{apart}{row['verdict']}"
+        )
     return 0
 
 

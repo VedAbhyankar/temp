@@ -1,45 +1,34 @@
-"""The electromagnetic units and constants Tier 11c names, each written once.
+"""The electromagnetic units and constants Tier 11c names: Tier 11a's, each written once there,
+and the few that a moving field adds.
 
 c and e are exact by the SI of 2019. The magnetic constant mu0 is measured (CODATA 2018,
-1.25663706212(19) x 10^-6 N/A^2) and carries three standard uncertainties as its range
-(A5.2's convention, A0.40). eps0 = 1 / (mu0 c^2) and k = (mu0 / 4 pi) c^2 are derived from
-it, so eps0 mu0 c^2 = 1 within the ranges (A11.33).
+1.25663706212(19) x 10^-6 N/A^2) and carries three standard uncertainties as its range;
+eps0 = 1 / (mu0 c^2) and k = (mu0 / 4 pi) c^2 are derived from it (A11.33).
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Dimension,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.angles import PI
-from engine.tier2_dynamics.units import NEWTON
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND  # noqa: F401
 from engine.tier3_energy.units import JOULE, WATT
+from engine.tier11a_charge.units import (  # noqa: F401
+    AMPERE,
+    COULOMB,
+    COULOMB_CONSTANT,
+    COULOMB_METRE,
+    COULOMB_PER_CUBIC_METRE,
+    EPSILON0,
+    FARAD,
+    HENRY,
+    MU0,
+    OHM,
+    TESLA,
+    VOLT,
+    VOLT_PER_METRE,
+)
+from engine.tier11a_charge.units import ELEMENTARY_CHARGE as E_CHARGE  # noqa: F401
+from engine.tier11a_charge.units import SPEED_OF_LIGHT as C
 
-SIGMAS = 3  # a measured constant's range: three standard uncertainties either side (A0.40)
-
-AMPERE = Dimension(current=1)
-COULOMB = AMPERE * SECOND
-VOLT = WATT / AMPERE  # kg m^2/(s^3 A)
-VOLT_PER_METRE = VOLT / METRE  # the unit of E, and of c B
-TESLA = NEWTON / (AMPERE * METRE)  # kg/(s^2 A)
-FARAD = COULOMB / VOLT
-HENRY = VOLT * SECOND / AMPERE
-OHM = VOLT / AMPERE
 JOULE_PER_CUBIC_METRE = JOULE / METRE**3  # an energy density, u
 WATT_PER_SQUARE_METRE = WATT / METRE**2  # an energy flux, the Poynting vector S
 AMPERE_PER_SQUARE_METRE = AMPERE / METRE**2  # a current density, J
-COULOMB_PER_CUBIC_METRE = COULOMB / METRE**3  # a charge density, rho
-
-C = decimal("299792458", METRE_PER_SECOND)  # exact: the definition of the metre
-E_CHARGE = decimal("1.602176634e-19", COULOMB)  # exact: the definition of the ampere
-MU0 = Quantity(
-    1.25663706212e-6, NEWTON / AMPERE**2, radius=SIGMAS * 0.00000000019e-6
-)  # A0.40: CODATA 2018, three standard uncertainties
-EPSILON0 = 1.0 / (MU0 * C * C)  # 8.8541878128e-12 F/m, derived (A11.33)
-COULOMB_CONSTANT = MU0 * C * C / (4.0 * PI)  # 8.9875517923e9 N m^2/C^2, derived
 
 
 def constants(speed=C):

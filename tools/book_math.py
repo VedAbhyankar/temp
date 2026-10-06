@@ -1,0 +1,464 @@
+"""The book's mathematics: an equation written in Unicode, as the tier notes write it,
+laid out as MathML, which browsers render natively.
+
+    x(t) = x₀ + v₀t + ½at²       →  <math display="block">…</math>
+
+What it reads:
+
+- letters are variables, set in italic; sin, cos, lim and the other names in FUNCTIONS
+  are upright; a word of three letters or more, or one of WORDS between spaces, is
+  text ("for", "on");
+- a number followed by a space and a unit (m, s, m/s², kg) sets the unit upright;
+- subscripts and superscripts in Unicode (x₀, t², 2⁻¹⁰²²), or written x_n, x_{n+1},
+  2^−50, 2^{k+1}; a prime, x′ or x', is a superscript;
+- a fraction written tight, dx/dt or (u + v)/(1 + uv/c²), takes the run of symbols
+  touching the stroke on each side; written loose, v² sin 2θ / g, it takes everything
+  back to the last +, − or = and on to the next; parentheses around a whole numerator
+  or denominator are dropped, as a fraction bar shows the grouping;
+- √ takes the symbol or the bracket after it; ½, ⅓, ¼ are small fractions;
+- |x| is a pair of bars; two spaces in a row set two equations apart.
+
+Nothing here computes: the equation is shown as written.
+"""
+
+import html
+import re
+
+FUNCTIONS = {
+    "sin", "cos", "tan", "cot", "sec", "csc", "exp", "ln", "log", "lim", "max", "min",
+    "sgn", "sign", "curl", "div", "grad", "arg", "det", "erf", "arcsin", "arccos",
+    "arctan", "sinh", "cosh", "tanh",
+}  # fmt: skip
+WORDS = {"if", "or", "in", "to", "as", "at", "on", "by", "of", "is", "so", "an", "and"}
+UNITS = re.compile(
+    r"(?:kg|rad|Hz|Pa|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?(?:[ /·](?:kg|rad|m|s|N|J|W)(?:[²³]|⁻¹|⁻²)?)*"
+)
+SUBSCRIPTS = dict(zip("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ", "0123456789+−=()aeoxhklmnpstijruv"))
+SUPERSCRIPTS = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵏᵀᵃᵇᶜᵈᵉᶠᵍʰʲˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ",
+                        "0123456789+−=()nikTabcdefghjlmoprstuvwxyz"))  # fmt: skip
+VULGAR = {"½": ("1", "2"), "⅓": ("1", "3"), "¼": ("1", "4"), "¾": ("3", "4"), "⅔": ("2", "3")}
+RELATIONS = set("=≤≥<>≈≠∝≡→←⇒⇔∈∉⊂≪≫~↦")
+ADDITIVE = set("+−±∓")
+OPEN, CLOSE = "([{⟨", ")]}⟩"
+LARGE = set("ΣΠ∫∮∑∏")
+GREEK = "αβγδεζηθικλμνξοπρστυφχψωϕϑΓΔΘΛΞΠΣΦΨΩ"
+
+
+class Node:
+    """One piece of an equation. kind is "mi", "mn", "mo", "mtext", "space", "row",
+    "group" (a bracket and what it holds), "frac", "sqrt", "sub", "sup", "subsup", "unit",
+    "prime", or
+    "script" (a script not yet set on its base, text "sub" or "sup")."""
+
+    __slots__ = ("kind", "text", "children", "spaced", "upright", "fence")
+
+    def __init__(self, kind, text="", children=None, spaced=False):
+        self.kind, self.text, self.children = kind, text, children or []
+        self.spaced = spaced  # a space stood before it in the source
+        self.upright = False
+        self.fence = None  # a group's brackets, ("(", ")")
+
+    def is_operator(self):
+        return self.kind == "mo" and self.text not in ("!", "…")
+
+    def __repr__(self):
+        return f"Node({self.kind!r}, {self.text!r}, {self.children!r})"
+
+
+# --- reading the text ---------------------------------------------------------------------
+
+
+def _tokens(text):
+    """The equation as a flat list of Nodes, scripts and brackets still loose."""
+    out, i, spaced = [], 0, False
+    while i < len(text):
+        if text[i] == " ":
+            j = i
+            while j < len(text) and text[j] == " ":
+                j += 1
+            if j - i >= 2 and out:
+                out.append(Node("space"))
+                spaced = False
+            else:
+                spaced = True
+            i = j
+            continue
+        unit = _unit_at(text, i, out) if spaced else None
+        if unit:
+            out.append(Node("unit", unit, spaced=True))
+            i, spaced = i + len(unit), False
+            continue
+        made, i = _token_at(text, i)
+        made = made if isinstance(made, list) else [made]
+        made[0].spaced, spaced = spaced, False
+        out.extend(made)
+    return out
+
+
+def _unit_at(text, i, out):
+    """The unit written at text[i], one space after a number ("9.8 m/s²"), or None."""
+    if not out or out[-1].kind != "mn" or text[i - 2 : i - 1] == " ":
+        return None
+    match = UNITS.match(text, i)
+    if not match:
+        return None
+    after = text[match.end() : match.end() + 1]
+    return match.group(0) if after in ("", " ", ",", ".", ";", ":", ")", "]", "×", "·") else None
+
+
+def _run(text, i, alphabet):
+    return re.match(f"[{re.escape(''.join(alphabet))}]+", text[i:]).group(0)
+
+
+def _token_at(text, i):
+    """The Node that starts at text[i], and the index after it."""
+    char = text[i]
+    if char in "0123456789" or (char == "." and text[i + 1 : i + 2] in tuple("0123456789")):
+        number = re.match(r"\d*\.?\d+(?:\.\d+)?", text[i:]).group(0)
+        return Node("mn", number), i + len(number)
+    if char in "_^":
+        return _explicit_script(text, i)
+    if char in SUBSCRIPTS:
+        run = _run(text, i, SUBSCRIPTS)
+        return _script("sub", _script_tokens("".join(SUBSCRIPTS[c] for c in run))), i + len(run)
+    if char in SUPERSCRIPTS:
+        run = _run(text, i, SUPERSCRIPTS)
+        return _script("sup", _script_tokens("".join(SUPERSCRIPTS[c] for c in run))), i + len(run)
+    if char in "′'″":  # a prime follows its symbol at the height its glyph sets
+        return Node("prime", "″" if char == "″" else "′"), i + 1
+    if char.isascii() and char.isalpha():
+        word = re.match(r"[A-Za-z]+", text[i:]).group(0)
+        return _word(word, text, i), i + len(word)
+    if char in VULGAR:
+        top, bottom = VULGAR[char]
+        node = Node("frac", children=[Node("mn", top), Node("mn", bottom)])
+        node.upright = True  # a small fraction, set in text size
+        return node, i + 1
+    if char in "-−":
+        return Node("mo", "−"), i + 1
+    if char == "*":
+        return Node("mo", "·"), i + 1
+    if char in LARGE:
+        return Node("mo", {"Σ": "∑", "Π": "∏"}.get(char, char)), i + 1
+    if char in GREEK or char in "∂∇ℏ∞":
+        return Node("mi", char), i + 1
+    return Node("mo", char), i + 1
+
+
+def _word(word, text, i):
+    """A run of Latin letters: a function's name, a word of text, or one variable per
+    letter, so that a power set after the run sets on its last letter (½at²)."""
+    before = text[i - 1] if i > 0 else " "
+    after = text[i + len(word)] if i + len(word) < len(text) else " "
+    if word in FUNCTIONS:
+        return Node("mi", word)
+    alone = before == " " and after in " ,.;:"
+    if (len(word) >= 3 and word.islower()) or (alone and word in WORDS):
+        return Node("mtext", word)
+    return [Node("mi", letter) for letter in word]
+
+
+def _explicit_script(text, i):
+    """x_n, x_{n+1}, 2^−50, 2^{k+1}: the script after _ or ^, before it is set on its base."""
+    which = "sub" if text[i] == "_" else "sup"
+    j = i + 1
+    if text[j : j + 1] == "{":
+        depth, k = 1, j + 1
+        while k < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[k], 0)
+            k += 1
+        inner, end = text[j + 1 : k - 1], k
+    else:
+        match = re.match(r"[−-]?(?:\d+(?:\.\d+)?|[A-Za-z0-9" + GREEK + r"])", text[j:])
+        inner = match.group(0) if match else ""
+        end = j + len(inner)
+    return _script(which, _parse(inner)), end
+
+
+def _script(which, children):
+    return Node("script", which, children)
+
+
+def _script_tokens(text):
+    """A Unicode script's characters, "2k+1", as Nodes: numbers, letters, signs."""
+    out = []
+    for match in re.finditer(r"\d+|[A-Za-z]|.", text):
+        piece = match.group(0)
+        if piece[0] in "0123456789":
+            out.append(Node("mn", piece))
+        elif piece.isalpha():
+            out.append(Node("mi", piece))
+        else:
+            out.append(Node("mo", piece))
+    return out
+
+
+# --- building the tree -----------------------------------------------------------------------
+
+
+def _parse(text):
+    """The equation as a list of Nodes: brackets grouped, scripts set on their bases,
+    roots and fractions laid out."""
+    return _layout(_group(_tokens(text)))
+
+
+def _group(tokens):
+    """Brackets and bars made into "group" Nodes holding what lies between."""
+    stack, fences = [[]], []
+    for token in tokens:
+        bracket = token.kind == "mo" and token.text
+        if bracket and (
+            bracket in OPEN or (bracket == "|" and not (fences and fences[-1][0] == "|"))
+        ):
+            fences.append((bracket, token.spaced))
+            stack.append([])
+        elif bracket and (bracket in CLOSE or bracket == "|") and fences:
+            opened, spaced = fences.pop()
+            group = Node("group", children=stack.pop(), spaced=spaced)
+            group.fence = (opened, bracket)
+            stack[-1].append(group)
+        else:
+            stack[-1].append(token)
+    while fences:  # an unclosed bracket shows as written
+        opened, spaced = fences.pop()
+        inner = stack.pop()
+        stack[-1].append(Node("mo", opened, spaced=spaced))
+        stack[-1].extend(inner)
+    return stack[0]
+
+
+def _layout(nodes):
+    for node in nodes:
+        if node.kind == "group":
+            node.children = _layout(node.children)
+    nodes = _attach_scripts(nodes)
+    nodes = _roots(nodes)
+    nodes = _tight_fractions(nodes)
+    return _loose_fractions(nodes)
+
+
+def _attach_scripts(nodes):
+    """Each script set on the symbol before it: x₀ a "sub", t² a "sup", v₀² a "subsup"."""
+    out = []
+    for node in nodes:
+        if node.kind != "script" or not out or out[-1].kind == "space":
+            out.append(node)
+            continue
+        base, script = out.pop(), Node("row", children=node.children)
+        if base.kind == "sub" and node.text == "sup":
+            out.append(Node("subsup", children=base.children + [script], spaced=base.spaced))
+        else:
+            out.append(Node(node.text, children=[base, script], spaced=base.spaced))
+    return out
+
+
+def _roots(nodes):
+    out, i = [], 0
+    while i < len(nodes):
+        node = nodes[i]
+        if node.kind == "mo" and node.text == "√" and i + 1 < len(nodes):
+            radicand = nodes[i + 1]
+            inner = _unwrapped([radicand])
+            out.append(Node("sqrt", children=inner, spaced=node.spaced))
+            i += 2
+            continue
+        out.append(node)
+        i += 1
+    return out
+
+
+def _is_atom(node):
+    return node.kind not in ("space", "mtext") and not node.is_operator()
+
+
+def _unwrapped(nodes):
+    """A numerator, denominator or radicand: one pair of parentheses round it is dropped."""
+    if len(nodes) == 1 and nodes[0].kind == "group" and nodes[0].fence == ("(", ")"):
+        return nodes[0].children
+    return nodes
+
+
+def _fraction(top, bottom):
+    spaced = top[0].spaced
+    top[0].spaced = False
+    rows = [Node("row", children=_unwrapped(top)), Node("row", children=_unwrapped(bottom))]
+    return Node("frac", children=rows, spaced=spaced)
+
+
+def _tight_fractions(nodes):
+    """a/b with no space either side: the runs of touching symbols on each side."""
+    out, i = [], 0
+    while i < len(nodes):
+        node = nodes[i]
+        tight = node.kind == "mo" and node.text == "/" and not node.spaced
+        if tight and i + 1 < len(nodes) and not nodes[i + 1].spaced and _is_atom(nodes[i + 1]):
+            top = []
+            while out and _is_atom(out[-1]) and out[-1].kind != "unit":
+                top.insert(0, out.pop())
+                if top[0].spaced:
+                    break
+            j, bottom = i + 2, [nodes[i + 1]]
+            while (
+                j < len(nodes)
+                and not nodes[j].spaced
+                and (_is_atom(nodes[j]) or (nodes[j].kind == "mo" and nodes[j].text == "!"))
+            ):
+                bottom.append(nodes[j])
+                j += 1
+            if top:
+                out.append(_fraction(top, bottom))
+                i = j
+                continue
+        out.append(node)
+        i += 1
+    return out
+
+
+def _breaks(node):
+    """Whether a loose fraction's numerator or denominator stops at this node."""
+    return node.kind in ("space", "mtext") or (
+        node.kind == "mo"
+        and (node.text in RELATIONS or node.text in ADDITIVE or node.text in ",;.")
+    )
+
+
+def _loose_fractions(nodes):
+    """a b / c d with spaces round the stroke: back to the last +, − or = and on to the next."""
+    out, i = [], 0
+    while i < len(nodes):
+        node = nodes[i]
+        if node.kind == "mo" and node.text == "/" and out:
+            top = []
+            while out and not _breaks(out[-1]):
+                top.insert(0, out.pop())
+            j, bottom = i + 1, []
+            while j < len(nodes) and not _breaks(nodes[j]) and nodes[j].text != "/":
+                bottom.append(nodes[j])
+                j += 1
+            if top and bottom:
+                out.append(_fraction(top, bottom))
+                i = j
+                continue
+            out.extend(top)
+        out.append(node)
+        i += 1
+    return out
+
+
+# --- writing MathML ----------------------------------------------------------------------------
+
+
+THIN = '<mspace width="0.17em"></mspace>'
+
+
+def _ml(node, base=False):
+    """The MathML of one Node; base: it carries a script, and takes no space after it."""
+    kind, text = node.kind, html.escape(node.text, quote=False)
+    inner = _join(node.children)
+    if kind == "prime":
+        return f'<mo lspace="0" rspace="0">{text}</mo>'
+    if kind == "mi":
+        return f"<mi>{text}</mi>" + (THIN if node.text in FUNCTIONS and not base else "")
+    if kind == "mn":
+        return f"<mn>{text}</mn>"
+    if kind == "mtext":
+        return f"<mtext> {text} </mtext>"
+    if kind == "space":
+        return '<mspace width="2em"></mspace>'
+    if kind == "mo":
+        if text == "…":
+            return "<mi>…</mi>"
+        if text == "/":
+            return '<mo lspace="0" rspace="0">/</mo>'
+        return f"<mo>{text}</mo>"
+    if kind == "unit":
+        return f'<mspace width="0.2em"></mspace><mrow>{_unit_ml(node.text)}</mrow>'
+    if kind in ("row", "script"):
+        return f"<mrow>{inner}</mrow>"
+    if kind == "group":
+        opened, closer = (html.escape(part, quote=False) for part in node.fence)
+        return f"<mrow><mo>{opened}</mo>{inner}<mo>{closer}</mo></mrow>"
+    if kind == "frac":
+        made = f"<mfrac>{inner}</mfrac>"
+        return f'<mstyle displaystyle="false">{made}</mstyle>' if node.upright else made
+    if kind == "sqrt":
+        return f"<msqrt>{inner}</msqrt>"
+    if kind in ("sub", "sup", "subsup"):
+        tag = {"sub": "msub", "sup": "msup", "subsup": "msubsup"}[kind]
+        first, *scripts = node.children
+        after = THIN if first.text in FUNCTIONS else ""
+        if first.text in ("∑", "∏", "lim", "max", "min"):  # limits set below and above
+            tag = {"msub": "munder", "msup": "mover", "msubsup": "munderover"}[tag]
+        parts = _ml(first, base=True) + "".join(_ml(script) for script in scripts)
+        return f"<{tag}>{parts}</{tag}>{after}"
+    raise ValueError(f"no MathML for {node!r}")
+
+
+def _join(nodes):
+    """The MathML of a run of Nodes. Where the source set a space between two symbols
+    ("a k dt"), a thin space keeps them apart; symbols written together stay together."""
+    out, previous = [], None
+    for node in nodes:
+        apart = previous is not None and node.spaced and _is_atom(previous) and _is_atom(node)
+        if apart and node.kind != "unit" and previous.text not in FUNCTIONS:
+            out.append(THIN)
+        out.append(_ml(node))
+        previous = node
+    return "".join(out)
+
+
+def _unit_ml(unit):
+    """A unit, "kg m/s²", upright: each symbol, its power, the strokes and spaces between."""
+    out = []
+    for match in re.finditer(r"([A-Za-z]+)([²³]|⁻¹|⁻²)?|(/)|( )|(·)", unit):
+        symbol, power, stroke, space, dot = match.groups()
+        if symbol:
+            mi = (
+                f'<mi mathvariant="normal">{symbol}</mi>'
+                if len(symbol) == 1
+                else f"<mi>{symbol}</mi>"
+            )
+            if power:
+                digits = "".join(SUPERSCRIPTS[c] for c in power).replace("−", "&#x2212;")
+                mi = f"<msup>{mi}<mn>{digits}</mn></msup>"
+            out.append(mi)
+        elif stroke:
+            out.append('<mo lspace="0" rspace="0">/</mo>')
+        elif space:
+            out.append('<mspace width="0.17em"></mspace>')
+        else:
+            out.append("<mo>·</mo>")
+    return "".join(out)
+
+
+def mathml(text, display=True):
+    """The equation `text`, written in Unicode, as one <math> element."""
+    body = _join(_parse(text.strip()))
+    mode = ' display="block"' if display else ""
+    label = html.escape(text.strip(), quote=True)
+    return f'<math{mode} aria-label="{label}"><mrow>{body}</mrow></math>'
+
+
+# --- which paragraphs are equations --------------------------------------------------------------
+
+LABEL = re.compile(r"\s*\{#eq:([A-Za-z0-9_-]+)\}\s*$")
+
+
+def display_equation(paragraph):
+    """(the equation, its label or None) if a paragraph of one line is a display
+    equation, set apart from the prose; None if it is prose.
+
+    A paragraph ending in {#eq:NAME} is one. So is a short line holding a relation
+    (=, ≤, ≈, ∝, …) and at most one word of text."""
+    text = paragraph.strip()
+    if "\n" in text:
+        return None
+    labelled = LABEL.search(text)
+    if labelled:
+        return text[: labelled.start()].strip(), labelled.group(1)
+    if len(text) > 140 or text.endswith(":") or text.startswith(("**", "*", "[", "`", "{{")):
+        return None
+    if not re.search(r"[=≤≥≈∝<>]", text) or "`" in text or "](" in text:
+        return None
+    words = [w for w in re.findall(r"\b[a-z]{3,}\b", text) if w not in FUNCTIONS]
+    return None if len(words) > 1 else (text, None)

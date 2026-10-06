@@ -35,10 +35,17 @@ PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
 
 
 def tier_of(note):
-    return int(re.fullmatch(r"tier(\d+)\.md", note.name).group(1))
+    number, letter = re.fullmatch(r"tier(\d+)([a-z]?)\.md", note.name).groups()
+    return f"{number}{letter}" if letter else int(number)
 
 
-NOTES = sorted((ROOT / "docs" / "tier_notes").glob("tier*.md"), key=tier_of)
+def tier_order(note):
+    tier = str(tier_of(note))
+    digits = tier.rstrip("abcdefghijklmnopqrstuvwxyz")
+    return int(digits), tier[len(digits) :]
+
+
+NOTES = sorted((ROOT / "docs" / "tier_notes").glob("tier*.md"), key=tier_order)
 
 
 def links_in(note):
@@ -124,7 +131,7 @@ def shows_the_presets_scene(window, preset):
 @pytest.mark.parametrize("key", LINKED)
 def test_every_preset_a_lesson_links_to_exists_and_builds(key):
     scene = presets.load(presets.find_preset(key))
-    assert scene.objects() and scene.stop is not None
+    assert (scene.objects() or scene.systems()) and scene.stop is not None
 
 
 def test_every_preset_is_linked_from_its_own_tiers_lesson():

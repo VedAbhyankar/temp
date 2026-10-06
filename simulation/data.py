@@ -14,7 +14,10 @@ DISCOVERY = 5  # beyond five, a theory disagrees with a measurement (A0.40)
 # The normal distribution's upper quartile, 0.674489750196081743...: a probable error is this
 # many standard deviations. The radius covers the float's own rounding.
 QUARTILE = Quantity(0.6744897501960817, DIMENSIONLESS, radius=1e-16)
-KINDS = ("standard", "probable")
+KINDS = ("standard", "probable", "maximum")
+# sqrt(3): a stated maximum a, read as a rectangular distribution, has sigma = a / sqrt(3)
+# (JCGM 100:2008, section 4.3.7). The radius covers the float's own rounding.
+ROOT_THREE = Quantity(1.7320508075688772, DIMENSIONLESS, radius=2.3e-16)
 VERDICTS = ("agrees", "in tension", "disagrees", "undecided")
 LIMIT_VERDICTS = ("allowed", "excluded")  # a prediction beside an upper limit (A0.40)
 
@@ -60,14 +63,20 @@ def measured(label, value, uncertainty, dimension, source, kind="standard", note
     """A Measurement from the figures as the source prints them, as decimal texts.
 
     kind: "standard", the uncertainty is one standard deviation;
-          "probable", a probable error, as older sources give: sigma = PE / 0.6745 (A0.40).
+          "probable", a probable error, as older sources give: sigma = PE / 0.6745;
+          "maximum", a bound the error stays within: sigma = a / sqrt(3) (A0.40).
     """
     if kind not in KINDS:  # A0.40
         raise ValueError(f"an uncertainty is one of {KINDS}, not {kind!r} (A0.40)")
     spread = decimal(uncertainty, dimension)
     if spread.lower <= 0.0:  # A0.40: a measurement with no uncertainty is a definition
         raise ValueError(f"a measured figure has an uncertainty above zero, not {uncertainty}")
-    sigma = spread if kind == "standard" else spread / QUARTILE
+    if kind == "standard":
+        sigma = spread
+    elif kind == "probable":
+        sigma = spread / QUARTILE
+    else:  # A0.40: a maximum a, the rectangular distribution's sigma = a / sqrt(3)
+        sigma = spread / ROOT_THREE
     return Measurement(label, decimal(value, dimension), sigma, source, note, kind)
 
 
@@ -116,8 +125,9 @@ class UpperLimit:
 
 
 def upper_limit(label, value, confidence, dimension, source, note=""):
-    """An UpperLimit from the figures as the source prints them, as decimal texts (A0.40)."""
-    bound = decimal(value, dimension)
+    """An UpperLimit from the figures as the source prints them, as decimal texts (A0.40); a
+    bound printed as a fraction, Maxwell's 1/21600, is given as the quantity worked from it."""
+    bound = value if isinstance(value, Quantity) else decimal(value, dimension)
     if bound.lower <= 0.0:  # A0.40: a bound on a size is above zero
         raise ValueError(f"an upper limit on a size is above zero, not {value}")
     return UpperLimit(label, bound, confidence, source, note)

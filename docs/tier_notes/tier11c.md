@@ -1,0 +1,303 @@
+# Tier 11c: fields that move
+
+## When does the far sheet feel it?
+
+A flat sheet of current, 1 A along y for each metre of its width, is switched on at t = 0. A second sheet stands
+1 m away. Every force the engine has computed so far acts at once: Newton's pull from where the Sun is now (A5.1),
+Coulomb's push from where a charge is now. Asked when the far sheet first feels the switch, such an engine answers
+"at the first step". Light needs 1 m / c = 3.33564 ns to cross the metre. This tier makes the engine give light's
+answer.
+
+## A speed from the bench
+
+In 1856 Wilhelm Weber and Rudolf Kohlrausch discharged a Leyden jar through a galvanometer and compared the charge
+measured by its push (the electrostatic unit) with the charge measured by its current's magnetic push (the
+electrodynamic unit). The ratio of the two units is a speed. They found 310 740 km/s (D11b.5, D11c.4). In 1865 James
+Clerk Maxwell set that number beside the speeds of light measured by Fizeau and Foucault and wrote that they agree so
+exactly that light must be an electromagnetic disturbance (D11c.5).
+
+| Measurement | Figure | Uncertainty stated | Maxwell's prediction | Gap |
+|---|---|---|---|---|
+| Rømer, 1676 (D11c.1) | 22 min across the Earth's orbit | none | 2 AU / c = 998.01 s = 16.633 min | +32% |
+| Fizeau, 1849 (D11c.2) | 315 300 km/s in air | none | 299 704.6 km/s in air | +5.2% |
+| Weber and Kohlrausch, 1856 (D11c.4) | 310 740 km/s, a ratio of units | none | 299 792.458 km/s | +3.65% |
+| Foucault, 1862 (D11c.3) | 298 000 ± 500 km/s in air | ± 500 km/s | 299 704.6 km/s | −3.41 σ if the 500 is one standard deviation |
+| Evenson et al., 1972 (D11c.7) | 299 792 456.2 ± 1.1 m/s | ± 1.1 m/s | 299 792 458 m/s | −1.64 σ: agrees |
+
+The rows with no stated uncertainty carry no verdict (`docs/DATA.md`): the sources print none, and their individual
+readings, from which a scatter could be estimated, are still to be read. The prediction in air is c/n with
+n = 1.000293 for yellow light. Since 1983 the metre is defined so that c is exactly 299 792 458 m/s, and Evenson's
+measurement, the last before the definition, is the reason for the number.
+
+## The current that charge conservation demands
+
+Ampère's law, curl B = μ₀ J, cannot be the whole law. The divergence of a curl is zero, so it demands div J = 0
+everywhere and always: charge could never pile up anywhere, and a capacitor could never charge. Charge conservation
+says ∂ρ/∂t + div J = 0, and Gauss's law says ρ = ε₀ div E. Together
+
+    div (J + ε₀ ∂E/∂t) = div J + ∂ρ/∂t = 0,
+
+so J + ε₀ ∂E/∂t is the combination whose divergence is always zero, and
+
+    curl B = μ₀ J + μ₀ ε₀ ∂E/∂t
+
+is the one form of Ampère's law consistent with both (A11.33). Between a capacitor's plates no charge flows, and the
+term ε₀ ∂E/∂t, Maxwell's displacement current, carries the circuit's current across the gap: the loop integral of B
+round the wire gives one answer whichever surface it bounds.
+
+**What breaks without it.** Ampère's law alone fixes B by the currents at each instant: an equation with no time in
+it. A changing E then makes no B, and no wave can form. The scene's `set_displacement_current(False)` makes this
+world: the grids stop, and the only field left is the instantaneous one (A11.51).
+
+## Two curls that make a wave
+
+In empty space Faraday's law reads curl E = −∂B/∂t, and Ampère–Maxwell's reads curl B = μ₀ ε₀ ∂E/∂t. Take the curl of
+the first, use curl curl E = grad div E − ∇²E with div E = 0, and put in the second:
+
+    ∂²E/∂t² = (1 / μ₀ ε₀) ∇²E.
+
+A wave, at the speed 1/√(μ₀ ε₀). With μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² (CODATA 2018) and ε₀ = 1/(μ₀ c²) the speed is
+c exactly, as the SI now defines ε₀ through it; in 1865 both constants were measured on a bench, and their speed came
+out within 4% of light's.
+
+**The Yee grid.** Kane Yee (1966) placed E on the edges of each cell and B on its faces, B half a step apart from E in
+time (A11.35). On a line, E_y sits on the nodes and B_z half-way between them. Each step is two half-steps. With the
+Courant number S = c dt / ds:
+
+    c B  ←  c B − S curl E        (Faraday)
+    E    ←  E + S curl (c B) − (dt / ε₀) J        (Ampère–Maxwell)
+
+the curl taken across one cell. Holding c B in place of B gives both fields the same unit, volts per metre. The grid
+holds a line, a plane or space with the same class: the stencil is the same curl on each, and the number of axes is
+a choice, as a Vector's is. On a plane the grid holds one polarization: E in the plane with B across it, or E across
+it with B in it (A11.42).
+
+In lesson mode one half-step is pressed at a time ([Paint B, watch E](preset:PAINT_B_WATCH_E)). A bump of c B, 1 V/m
+at its centre and 3 cm wide, is painted on a plane of 1 cm cells. Faraday's half-step changes nothing: E is zero, and
+so is its curl. Ampère–Maxwell's half-step makes a ring of E round the bump, E_y = 0.0987749 V/m three cells from the
+centre, where c B falls fastest. The next Faraday half-step lowers c B at the centre from 0.972604 to 0.921465 V/m
+and raises it outside. Run, and the rings spread at c.
+
+**Gauss's law is kept by the grid's geometry.** On the staggered grid each face's c B enters the divergence of E at a
+node twice, with opposite signs, so the discrete divergence of the discrete curl is zero term by term. A field painted
+as a curl, and stepped by curls, keeps div E at zero to rounding: 2.2 × 10⁻¹⁶ V/m inside the plane after 59 steps of
+the lesson's scene. A bump of E along the grid's own axes would hold a divergence, a charge no one placed, and the
+scene refuses to paint one (A11.50).
+
+## The sheet, exactly
+
+For a sheet of surface current K(t) Maxwell's equations give, on either side,
+
+    E_y = −K(t − |x|/c) / (2 ε₀ c),    c B_z = ∓E_y,
+
+the sheet's own current, delayed by the light's travel (Feynman, *Lectures* Vol. II, §18-4). At K = 1 A/m this is
+−μ₀ c K / 2 = −188.365 V/m. On a line at S = 1 the grid's scheme is the discrete d'Alembert solution: every wave moves
+exactly one cell a step, and each node holds the formula's value to rounding (A11.37). The sheet must be shared
+equally by the two nodes beside it; a sheet on a node puts its whole kick into one of the grid's two interleaved
+lattices, and the field alternates node by node about the formula's value.
+
+In the preset ([A sheet's field reaches 1 m away at 3.33564 ns](preset:SHEETS_IN_ONE_DIMENSION)) the line has 1024 cells of 1/128 m, so that 1 m is 128 cells and 128 steps of dt = 26.0597 ps make
+1 m / c exactly. At 3.3 ns, 126 steps, the far sheet reads zero. At 3.4 ns, 130 steps, it reads −188.365 V/m, ± 1.4 ×
+10⁻⁷ V/m: the nearer of its two nodes, 127.5 cells from the sheet, turned on at step 128, at 3.33564 ns. The test
+`test_a_sheet_one_metre_away_feels_nothing_before_light_could_reach_it` checks every node of the line against the
+formula.
+
+## The grid's honest limits
+
+**Stability.** A plane wave e^(i(k·x − ωt)) on the grid obeys
+
+    sin(ω dt / 2) = S σ,    σ² = Σᵢ sin²(kᵢ ds / 2),
+
+the scheme's exact relation, wave by wave (Taflove and Hagness, ch. 4). For every k to give a real ω, S σ must stay
+at most 1, and σ² reaches d on the d-axis grid's shortest diagonal wave: S ≤ 1/√d (A11.36). The scene judges the
+condition on the exact value of the float S, in integers, and refuses a step past it.
+
+**Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
+computes it as a proven range:
+
+| Cells a wavelength | S | Along an axis | Along a diagonal |
+|---|---|---|---|
+| 10 | 0.5 | −1.241% | −0.415% |
+| 20 | 0.5 | −0.309% | −0.103% |
+| 40 | 0.5 | −0.077% | −0.026% |
+| 20 | 1/√2 | −0.207% | exact |
+| any | 1, on a line | exact | |
+
+**What can be proven.** For a Gaussian pulse released from rest on a periodic grid, each of its waves reads
+cos(ω n dt) of its first value at step n, where nature's reads cos(c|k| n dt). The field's error at every node is
+then at most
+
+    Σⱼ cⱼ min(2, n dt (c|kⱼ| − ωⱼ)) + 2 Σ (the waves beyond the grid's band) + (the pulse's images),
+
+with cⱼ the pulse's wave sizes, known in closed form, and c|k| − ω bounded above through asin(x) ≥ x + x³/6
+(`dispersion.pulse_error_bound`). On a line of 200 cells, a pulse 4 cells wide after 150 steps at S = 0.5 has its
+largest error 0.0258 against a proven bound of 0.0587; on a plane of 32 × 32 cells the bound holds the same way
+(A11.38). The pulse must start from rest: the grid's B lives half a step before E, and `start_at_rest` sets it to
+S/2 times the curl of E, so that each wave is symmetric about t = 0.
+
+**What cannot be proven, practically.** A source switched on, a conducting wall, an absorbing layer or matter couple
+the waves at every boundary, and no mode-by-mode bound survives. There the truncation is an estimate by refinement:
+a run at half the cell and half the step at the same S, the gap times 4/3 (Richardson's rule for a second-order
+scheme), and a third run at a quarter to check that the observed order is near 2. A sheet's Gaussian pulse read 0.5 m
+away shows the order 2.24 from runs of 40, 80 and 160 cells a metre (A11.38).
+
+**Rounding.** The grid holds floats. Each half-step's rounding is at most γ₇ (1 + 4S) times the largest value it
+reads, per value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy
+W = ½ (|Eⁿ|² + c Bⁿ⁻½ · c Bⁿ⁺½) is kept exactly in vacuum and between walls, and lies within (1 ∓ S√d) times the
+plain energy, so an error's size grows at most by κ = √((1 + S√d)/(1 − S√d)) over any number of steps, and by
+1 + 2S√d across a lone half-step. On a line at S = 1, where W no longer bounds every wave, the count of the d'Alembert
+solution takes over: a unit error spreads to values no larger than itself, and a value gathers the errors of at most
+2(2m + 3) places after m steps. One radius, summed over every half-step, holds every value (A11.39). μ₀'s three
+standard uncertainties scale every field a source makes; a field made by sources alone carries them as a share of its
+value (A11.33).
+
+## A flash in Flatland
+
+A plane's grid holds fields that are the same all along the third axis. Its flash is a flash along a whole line, and
+the wave equation's answer to it in two dimensions is proportional to H(t − r/c)/√(t² − r²/c²): it switches on when
+the front arrives and fades without ever ending. In three dimensions a flash leaves nothing behind its front:
+Huygens's principle holds in odd numbers of axes ([A flash in Flatland leaves a wake](preset:FLASH_IN_FLATLAND)).
+At 0.2 m from the flash the front passes at 0.667 ns; at 1.18 ns the field reads −0.00574503 V/m, a wake that falls
+slowly.
+
+## The field is the source's past
+
+If the field's news travels at c, the field here and now depends on the source where it was when the news left: at
+the retarded time t_r, the root of
+
+    g(t_r) = c (t − t_r) − |x − r(t_r)| = 0.
+
+For a source slower than light the root is unique: g falls strictly, its slope −c plus at most |v| < c. The engine
+brackets the root by bisection and proves the bracket's two signs with ranges (A11.43). There Liénard (1898) and
+Wiechert (1900) give the field:
+
+    E = k q [ (n − β)(1 − β²)/(κ³ R²) + n × ((n − β) × β̇)/(κ³ R c) ],    B = n × E / c,
+
+with n the unit vector from the retarded place, R the distance, β = v/c, β̇ = a/c and κ = 1 − n·β. The first term
+falls as 1/R², Coulomb's field squashed by the motion. The second falls as 1/R and is proportional to the
+acceleration: radiation.
+
+A charge at rest at the origin that starts moving at t = 0 sets a test charge 1 m away nothing new to feel until
+1 m / c: the test `test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it` finds the field at 1 ns,
+3.3 ns and just before 3.33564 ns equal, within its ranges, to the field of the charge still at rest. Half a
+nanosecond later the kink has arrived. The instantaneous field, Coulomb's from the charge's present place, has moved
+from the first step.
+
+**Where a moving charge's field points.** For a charge in uniform motion the retarded field, written from the
+charge's present place, is Heaviside's (1888):
+
+    E = k q (1 − β²) R_p / (R_p³ (1 − β² sin² ψ)^(3/2)),
+
+R_p from the present place and ψ its angle to the velocity. It points away from where the charge is now, though it
+left the charge earlier: the retardation and the velocity's terms cancel the aberration exactly. At 0.9 c the field
+at the side is γ = 2.294 times Coulomb's, and along the line 1 − β² = 0.19 times it.
+
+## Radiation
+
+The 1/R term carries energy away for good: the flux E²/(μ₀ c) through a sphere of area 4π R² is the same at every R.
+Summed over directions it is Larmor's power (1897), P = q² a²/(6π ε₀ c³). For a dipole p₀ cos ωt,
+
+    ⟨P⟩ = p₀² ω⁴/(12π ε₀ c³),    ⟨S⟩ = μ₀ p₀² ω⁴ sin² θ/(32 π² c R²),
+
+strongest across the dipole and zero along it. A dipole of 1 nC m at 100 MHz radiates 17.329 W; broadside at 10 m its
+flux is 20.685 mW/m². Two driven charges ±0.1 μC swinging ±5 mm at 100 MHz make that dipole, and the Poynting flux of
+their Liénard–Wiechert fields, averaged over 16 moments of a period at 10 m, agrees with 20.685 mW/m² within 2%. The
+ω⁴ is why the sky is blue: air's molecules, driven by sunlight, radiate (700/450)⁴ = 5.855 times more at 450 nm than
+at 700 nm.
+
+On a plane the antenna is a line of current, and its wave falls as 1/√r ([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)).
+For 1 A at 100 MHz the field 2 m away is μ₀ ω I/4 times the Hankel function's size at k r = 4.1917, 76.67 V/m; the
+grid's run reads an amplitude of 73.2 V/m over its last period, 4.5% low, an estimate's gap from a source a cell wide
+and an absorbing edge 1.5 m beyond the probe.
+
+**Radiation reaction is left out, with its size.** An accelerated charge radiates energy its own field should take
+from it. The engine does not take it (A11.46). The share lost per radian of a motion at angular frequency ω is τ₀ ω,
+τ₀ = q²/(6π ε₀ m c³) = 6.2664 × 10⁻²⁴ s for an electron.
+
+## The third law between moving charges
+
+Two charges of 1 μC, driven at 0.5 c at right angles: q₂ at the origin moving along y, q₁ at (−1 m, 0) moving along x,
+toward q₂. Their exact fields give the forces on them:
+
+| | On q₁ | On q₂ |
+|---|---|---|
+| Electric | γ F₀ = 10.3779 mN along −x | (1 − β²) F₀ = 6.7407 mN along +x |
+| Magnetic | β² γ F₀ = 2.5945 mN along −y | none: q₁'s B is zero on its own line of motion |
+
+The sum, (−3.6373, −2.5945) mN, is surely not zero: the third law in its strong form fails. The drivers hold the
+velocities, so the charges' momentum is fixed; the forces' sum flows out of the field, whose momentum ε₀ ∫ E × B dV
+changes at +(3.6373, 2.5945) mN, and the total is kept. The enclosure of that integral with proven ranges is the
+tier's open work.
+
+## What light at 10 m/s would do
+
+([What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE).) Keep μ₀ as measured and make ε₀ = 1/(μ₀ c²) with
+c = 10 m/s. A sheet switched on at t = 0 reaches a charge 5 m away at 0.5 s, and its field there is −μ₀ c K/2 =
+−6.2832 × 10⁻⁶ V/m for 1 A/m: the run reads −6.22774 × 10⁻⁶ V/m at 1 s, settling behind a front smeared by S = 0.5.
+In our universe a metre takes light 3.3 ns, far below any time a hand measures; that is why Coulomb's and Ampère's
+laws passed for instantaneous for a century.
+
+## Reference
+
+### Assumptions
+
+| Id | Statement | Enforced at |
+|---|---|---|
+| A11.33 | Maxwell's equations with the displacement current; a current's kick (dt/ε₀) J, μ₀ measured | `YeeGrid.half_step`, `current_kicks` |
+| A11.35 | E and B on staggered places and times, stepped by alternating half-steps | `YeeGrid.half_step` |
+| A11.36 | The Courant condition S ≤ 1/√d, judged exactly | `YeeGrid.__init__` |
+| A11.37 | A line at S = 1 is exact on its nodes | `GridRounding.radius` |
+| A11.38 | What the dispersion relation proves; refinement elsewhere | `dispersion`, `refinement` |
+| A11.39 | The grid's rounding, bounded through its energy | `GridRounding` |
+| A11.41 | Boundaries: periodic, conducting or absorbing | `YeeGrid.live` |
+| A11.42 | A flat grid holds one polarization | `YeeGrid.__init__` |
+| A11.43 | The retarded time, unique below c, bracketed and proven | `retarded.retarded_time` |
+| A11.46 | No radiation reaction; its share τ₀ ω shown | `radiation.radiation_reaction_fraction` |
+| A11.48 | The instantaneous field as a limit | `retarded.coulomb_field` |
+| A11.49 to A11.51 | The scene's formulation, painting that keeps Gauss's law, the what ifs flagged | `simulation/fields_that_move.py` |
+
+A11.40, A11.44, A11.45, A11.47, A11.52 and A11.53 (deposition, the field's momentum in the laws, charges on the grid, the look-back's table, driven charges' booking) belong to the work still open.
+
+### Left out, and departures from the plan
+
+- One `YeeGrid` class for one, two and three axes, where the plan named `YeeLine` and `YeePlane`: the stencil is the
+  same curl on each, and two classes would repeat it.
+- The trigger is posed in this tier's words: Tiers 11a and 11b are not on main, so 11b's ring is not there to switch.
+- The absorbing layer is a graded electric loss; its reflection is measured, and a matched layer with magnetic loss
+  is open work.
+- The field momentum's enclosure, the look-back on every earlier force (contact at the speed of sound, which Tier 9's
+  rigidity readings begin; gravity at c; Laplace's delayed pull), Hertz's standing waves, Rømer's Io and Fizeau's
+  wheel as presets, and the sandbox's field layers are the next commits.
+
+### The triggers to leave
+
+- **To 11d.** A plane wave at normal incidence on glass of refractive index 1.5 should reflect (n − 1)²/(n + 1)² = 4%
+  of its energy. The grid holds vacuum alone: it has no permittivity to set.
+- **To 13b.** A plane wave E_y = E₀ f(x − ct), carried to a frame moving at v along x by Galileo's rules, satisfies
+  Faraday's law and fails Ampère–Maxwell's by (c² − (c − v)²) ∂B′/∂x′, 0.75 c² ∂B′/∂x′ at v = c/2.
+
+### Concept to code
+
+| Concept | Code |
+|---|---|
+| The Yee grid, its half-steps, sources, walls | `engine/tier11c_fields_that_move/yee.py` |
+| The rounding radius | `engine/tier11c_fields_that_move/grid_rounding.py` |
+| Exact dispersion and the pulse's proven bound | `engine/tier11c_fields_that_move/dispersion.py` |
+| Refinement | `engine/tier11c_fields_that_move/refinement.py` |
+| Retarded time, Liénard–Wiechert, Heaviside | `engine/tier11c_fields_that_move/retarded.py` |
+| Larmor, the dipole, radiation reaction | `engine/tier11c_fields_that_move/radiation.py` |
+| The scene's grids, sources, probes, what ifs | `simulation/fields_that_move.py` |
+
+### Literature
+
+- MIT 8.02 Spring 2002 (W. Lewin): Lecture 18, the displacement current; Lecture 22, Maxwell's equations; Lecture 28,
+  the Poynting vector.
+- MIT 8.03 Fall 2004 (W. Lewin): Lecture 13, electromagnetic waves; Lecture 14, accelerated charges, the Poynting
+  vector, Rayleigh scattering.
+- R. P. Feynman, *The Feynman Lectures on Physics*, Vol. II, ch. 18 (§18-4, a travelling field), 21, 26 and 27.
+- J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (1999), ch. 6, 9 and 14.
+- A. Taflove and S. C. Hagness, *Computational Electrodynamics*, 3rd ed. (2005), ch. 2 to 4 and 7; K. S. Yee, *IEEE
+  Trans. Antennas Propag.* 14, 302 (1966).
+- J. C. Maxwell, *Phil. Trans. R. Soc.* 155, 459 (1865); O. Heaviside, *Phil. Mag.* 27, 324 (1889); J. Larmor, *Phil.
+  Mag.* 44, 503 (1897); A. Liénard (1898); E. Wiechert (1900).
+- The register of data, D11c.1 to D11c.12, with what was verified: `docs/plans/tier11c.md`.

@@ -20,7 +20,7 @@ from engine.tier1_vectors.angles import PI
 from engine.tier11c_fields_that_move import units
 from engine.tier11c_fields_that_move.units import C, EPSILON0, MU0
 
-COULOMB_METRE = units.COULOMB * units.METRE  # a dipole moment
+COULOMB_METRE = units.COULOMB_METRE  # a dipole moment, Tier 11a's
 
 
 def larmor_power(q, a):

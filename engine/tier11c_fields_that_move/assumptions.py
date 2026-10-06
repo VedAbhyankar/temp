@@ -6,6 +6,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier11c_fields_that_move"
 _GRID = "tests/test_tier11c_fields_that_move.py::"
+_RETARDED = "tests/test_tier11c_retarded.py::"
 _DISPERSION = "tests/test_tier11c_dispersion.py::"
 
 ASSUMPTIONS = (
@@ -93,5 +94,40 @@ ASSUMPTIONS = (
         "with B in it; in space every component is held.",
         [f"{_PKG}.yee.YeeGrid.__init__", f"{_PKG}.yee.YeeGrid.paint_swirl"],
         [f"{_GRID}test_a_painted_swirl_keeps_gauss_law_on_a_plane_and_in_space"],
+    ),
+    Assumption(
+        "A11.43",
+        "A retarded field from the charge's own past",
+        "The field of a point charge at x and t is Lienard and Wiechert's, from the charge's "
+        "place, velocity and acceleration at the retarded time t_r, the root of c (t - t_r) = "
+        "|x - r(t_r)|. Below c the root is unique; it is bracketed by bisection and each end's "
+        "sign proven with ranges. A charge whose speed may reach c is refused.",
+        [f"{_PKG}.retarded.retarded_time", f"{_PKG}.retarded.Path.check",
+         f"{_PKG}.retarded.lienard_wiechert"],  # fmt: skip
+        [f"{_RETARDED}test_the_retarded_time_is_proven_and_unique_below_light",
+         f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it"],  # fmt: skip
+    ),
+    Assumption(
+        "A11.46",
+        "No radiation reaction",
+        "A charge's own field does not act on it: the energy it radiates is shown as radiated "
+        "and not taken from its motion. The share it would lose per radian of a motion at "
+        "angular frequency omega is tau0 omega, tau0 = q^2 / (6 pi eps0 m c^3), 6.2664e-24 s "
+        "for an electron.",
+        [
+            f"{_PKG}.radiation.radiation_reaction_fraction",
+            f"{_PKG}.radiation.radiation_reaction_time",
+        ],
+        [f"{_RETARDED}test_an_electrons_radiation_reaction_time_is_six_yoctoseconds"],
+    ),
+    Assumption(
+        "A11.48",
+        "The instantaneous field is a limit",
+        "Coulomb's field from a charge's present place is the retarded field's limit as c grows "
+        "without bound. For a charge in uniform motion it errs by at most beta^2 / (1 - beta^2) "
+        "of the field, Heaviside's field lying between 1 - beta^2 and gamma times Coulomb's; "
+        "with acceleration the error is estimated.",
+        [f"{_PKG}.retarded.coulomb_field", f"{_PKG}.retarded.heaviside_field"],
+        [f"{_RETARDED}test_heavisides_field_points_to_where_the_charge_is_now"],
     ),
 )

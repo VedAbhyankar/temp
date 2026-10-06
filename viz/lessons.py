@@ -19,6 +19,7 @@ renders the window to a PNG file and exits, which works offscreen
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -34,9 +35,10 @@ from viz.app import SandboxWindow
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "tier_notes"
+NUMBERS = ROOT / "docs" / "tier_notes" / "numbers.json"  # the lessons' figure and equation numbers
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = "preset"  # a link [text](preset:KEY) loads the preset KEY
-_NOTE = re.compile(r"tier(\d+)\.md")
+_NOTE = re.compile(r"tier(\d+)([a-z]?)\.md")  # a sub-tier is tier11c.md
 _ENTRY = Qt.ItemDataRole.UserRole  # a contents item's ("lesson", tier) or ("preset", key)
 
 
@@ -58,10 +60,22 @@ def find_lessons():
     for path in NOTES.glob("tier*.md"):
         named = _NOTE.fullmatch(path.name)
         if named is not None:
-            tier = int(named.group(1))
+            tier = tier_of_name(named.group(1), named.group(2))
             offered = [preset for preset in presets.ALL if preset.tier == tier]
             found.append(Lesson(tier, _first_heading(path), path, offered))
-    return sorted(found, key=lambda lesson: lesson.tier)
+    return sorted(found, key=lambda lesson: tier_order(lesson.tier))
+
+
+def tier_of_name(number, letter=""):
+    """A tier as the presets name it: 7 for Tier 7, "11c" for the sub-tier 11c."""
+    return f"{number}{letter}" if letter else int(number)
+
+
+def tier_order(tier):
+    """A tier's place in the order of the lessons: 11c after 11 and before 12."""
+    text = str(tier)
+    digits = text.rstrip("abcdefghijklmnopqrstuvwxyz")
+    return int(digits), text[len(digits) :]
 
 
 def _first_heading(path):
@@ -69,6 +83,53 @@ def _first_heading(path):
         if line.startswith("#"):
             return line.lstrip("#").strip()
     return path.stem
+
+
+_FIGURE = re.compile(r"^:::\s*figure\s+([\w-]+)\s*\n(.*?)^:::\s*$", re.M | re.S)
+_DIRECTIVE_LINE = re.compile(r"^\{\{(?:svg|applet|code):[^{}]*\}\}\s*$\n?", re.M)
+_SESSION = re.compile(r"^\{\{session\}\}\n(.*?)^\{\{/session\}\}\s*$", re.M | re.S)
+_EQUATION_LABEL = re.compile(r"\s*\{#eq:([\w-]+)\}\s*$", re.M)
+_REFERENCE = re.compile(r"\{\{ref:(fig|eq):(?:(\d+)/)?([\w-]+)\}\}")
+_INLINE = re.compile(r"\{\{(?:eval|repr|assumption):([^{}]*)\}\}")
+
+
+def readable(text, tier):
+    """A lesson's notes as Qt's Markdown can show them. A figure keeps its number and
+    caption and names the module that draws it (tools/book_figures/tierN.py), an
+    equation keeps its number, and a reference gives the number it names, from
+    docs/tier_notes/numbers.json, which tools/build_book.py writes."""
+    numbers = {}
+    found = NUMBERS if NUMBERS.exists() else None
+    if found:
+        numbers = json.loads(found.read_text(encoding="utf-8"))
+    own = numbers.get(str(tier), {})
+
+    def figure(match):
+        number = own.get(f"fig:{match.group(1)}", "")
+        caption = " ".join(_DIRECTIVE_LINE.sub("", match.group(2)).split())
+        if "{{applet:" in match.group(2):
+            where = (
+                f"an applet on the port of the engine's arithmetic, docs/book/applets/tier{tier}.js"
+            )
+        else:
+            where = f"drawn from the engine's numbers by tools/book_figures/tier{tier}.py"
+        return f"*Figure {number}* ({where}). {caption}"
+
+    def reference(match):
+        kind, other, label = match.groups()
+        number = numbers.get(other or str(tier), {}).get(f"{kind}:{label}", label)
+        return f"Figure {number}" if kind == "fig" else f"({number})"
+
+    def equation(match):
+        number = own.get(f"eq:{match.group(1)}")
+        return f"    ({number})" if number else ""
+
+    text = _FIGURE.sub(figure, text)
+    text = _SESSION.sub(lambda m: "```\n" + m.group(1) + "```", text)
+    text = _DIRECTIVE_LINE.sub("", text)
+    text = _EQUATION_LABEL.sub(equation, text)
+    text = _REFERENCE.sub(reference, text)
+    return _INLINE.sub(lambda m: f"`{m.group(1)}`", text)
 
 
 class LessonsWindow(SandboxWindow):
@@ -232,7 +293,7 @@ class LessonsWindow(SandboxWindow):
         if lesson is self.lesson:
             return
         self.lesson = lesson
-        self.lesson_text.setMarkdown(lesson.path.read_text(encoding="utf-8"))
+        self.lesson_text.setMarkdown(readable(lesson.path.read_text(encoding="utf-8"), lesson.tier))
         self.lesson_text.verticalScrollBar().setValue(0)
 
     def _mark(self, entry):
@@ -247,11 +308,18 @@ class LessonsWindow(SandboxWindow):
                     return
 
 
+def _tier_argument(text):
+    named = re.fullmatch(r"(\d+)([a-z]?)", text)
+    if named is None:
+        raise argparse.ArgumentTypeError(f"a tier is a number, with a sub-tier's letter: {text!r}")
+    return tier_of_name(named.group(1), named.group(2))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="python3 -m viz.lessons", description="Each tier's notes beside its presets."
     )
-    parser.add_argument("--lesson", type=int, help="open tier N's lesson, e.g. 0")
+    parser.add_argument("--lesson", type=_tier_argument, help="open tier N's lesson, e.g. 0 or 11c")
     parser.add_argument("--preset", help="load a preset by key, e.g. BALL_DROP, in its lesson")
     parser.add_argument("--run", action="store_true", help="run the scene to its stop")
     parser.add_argument("--screenshot", help="render the window to this PNG file and exit")

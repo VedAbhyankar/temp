@@ -9,11 +9,15 @@ law or the displacement current switched off) is flagged in every reading (A11.5
 Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
 """
 
+import logging
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, require
 from engine.tier11c_fields_that_move import dispersion, retarded
+from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
+
+logger = logging.getLogger("simulation.scene")
 
 FORMULATIONS = ("grid", "retarded", "instantaneous")
 SOURCE_KINDS = ("oscillating", "pulse", "switched")
@@ -190,7 +194,8 @@ class FieldSpace:
         grid.half_step(law, self._kicks(name, grid) if law == "ampere" else None)
 
     def advance(self, time):
-        """Step every grid while a whole step of it fits before the scene's `time` (s)."""
+        """Step every grid while a whole step of it fits before the scene's `time` (s): the
+        grid's field is read within one of its steps of the scene's clock (A11.49)."""
         if self.formulation != "grid" or not self.displacement:
             return
         for name, grid in self.grids.items():
@@ -204,7 +209,8 @@ class FieldSpace:
     def field_at(self, x, t):
         """(E, B) at x (m) and t (s) from the driven charges, by the formulation chosen:
         Lienard and Wiechert's field from each charge's past, or Coulomb's from its present
-        place as if its news arrived at once (A11.48). Each a 3-tuple of quantities."""
+        place as if its news arrived at once (A11.48), by the scene's choice (A11.49). Each a
+        3-tuple of quantities."""
         total_E, total_B = _zero3(), _zero3()
         for charge, path in self.charges.values():
             if self.formulation == "instantaneous":
@@ -271,3 +277,89 @@ def _paint(grid, *call):
         grid.paint_swirl(field, component, bump)  # A11.50: a swirl keeps Gauss's law
     else:
         grid.paint(field, component, bump)
+
+
+def _metres(x):
+    """A length as a float in metres: a quantity of length, or a float taken as metres."""
+    return require(x, METRE, "a length").value if isinstance(x, Quantity) else float(x)
+
+
+class MovingFieldsMixin:
+    """The Scene's calls for Tier 11c's fields: grids, paint, sources, probes, driven
+    charges and the what ifs. The Scene keeps the FieldSpace in self._em."""
+
+    @property
+    def moving_fields(self):
+        """The scene's grids, sources, probes and driven charges (Tier 11c), made on first use."""
+        if self._em is None:
+            self._em = FieldSpace()
+        return self._em
+
+    def add_field_grid(self, name, cells, cell, courant=0.5, boundary="periodic",
+                       polarization="in plane", origin=None, layer=12):  # fmt: skip
+        """A Yee grid named `name`: `cells` along each axis (one to three), each `cell` metres
+        wide, at Courant number S (A11.35, A11.36), its edges periodic, conducting or
+        absorbing (A11.41), holding one polarization on a line or a plane (A11.42)."""
+        require(cell, METRE, "a grid's cell")
+        corner = None if origin is None else tuple(_metres(x) for x in origin)
+        grid = self.moving_fields.add_grid(
+            name, cells=tuple(cells), cell=cell.value, courant=courant, boundary=boundary,
+            polarization=polarization, origin=corner, layer=layer,
+        )  # fmt: skip
+        logger.info("add_field_grid: %s %s", name, grid.cells)
+        return grid.cells
+
+    def paint_field(self, name, field, component, centre, width, amplitude, swirl=False):
+        """A Gaussian bump of one component on grid `name`, E in V/m or c B in V/m; E along
+        the grid's own axes only as a swirl, so that Gauss's law holds (A11.50)."""
+        self.moving_fields.paint(
+            name, field, component, tuple(_metres(x) for x in centre), _metres(width),
+            require(amplitude, VOLT_PER_METRE, "a field's size").value, swirl,
+        )  # fmt: skip
+        logger.info("paint_field: %s %s%s", name, field, component)
+
+    def release_field(self, name):
+        """Start grid `name`'s painted E from rest (A11.38)."""
+        self.moving_fields.release(name)
+
+    def add_field_source(self, name, grid, kind, at, component, amplitude,
+                         angular_frequency=None, phase=0.0, width=None, delay=None):  # fmt: skip
+        """A current on grid `grid`: kind "oscillating", "pulse" or "switched", along
+        `component`, of `amplitude` (A/m on a line, A on a plane, A m in space)."""
+        source = Source(
+            name, grid, kind, tuple(_metres(x) for x in at), component, amplitude.value,
+            angular_frequency=0.0 if angular_frequency is None else angular_frequency.value,
+            phase=phase, width=0.0 if width is None else width.value,
+            delay=0.0 if delay is None else delay.value,
+        )  # fmt: skip
+        self.moving_fields.add_source(source)
+        logger.info("add_field_source: %s on %s", name, grid)
+
+    def add_probe(self, name, grid, at):
+        """A probe on grid `grid` at `at`, recording E and c B after each grid step."""
+        self.moving_fields.add_probe(Probe(name, grid, tuple(_metres(x) for x in at)))
+
+    def step_half(self, grid, law):
+        """One half-step of Faraday's law or of Ampere-Maxwell's on grid `grid` (A11.35)."""
+        self.moving_fields.half_step(grid, law)
+
+    def add_driven_charge(self, name, charge, path):
+        """A point charge (C) whose motion is given by `path` (A11.53): its driver supplies
+        whatever its field's push would change."""
+        self.moving_fields.add_charge(name, require(charge, COULOMB, "a charge").value, path)
+
+    def set_field_formulation(self, kind):
+        """The electromagnetic field as "grid", "retarded" or "instantaneous" (A11.49)."""
+        self.moving_fields.set_formulation(kind)
+
+    def set_speed_of_light(self, speed):
+        """A what if: light at `speed`, mu0 kept and eps0 = 1 / (mu0 c^2) (A11.51)."""
+        self.moving_fields.set_speed(require(speed, METRE_PER_SECOND, "light's speed").value)
+
+    def set_faraday(self, on):
+        """A what if: Faraday's law switched off, or back on (A11.51)."""
+        self.moving_fields.set_faraday(on)
+
+    def set_displacement_current(self, on):
+        """A what if: Ampere's law without eps0 dE/dt, so nothing travels (A11.51)."""
+        self.moving_fields.set_displacement(on)
