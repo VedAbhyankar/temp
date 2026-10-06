@@ -980,7 +980,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="assumptions">
   <h2><span class="sec">§12</span>Assumptions</h2>
-  <p>Every assumption is stated in code, with the code that enforces it, which cites it back by its id, and the tests that check it. The table is built from every registry that <code>simulation.readings.assumptions_held()</code> gathers, when the page is built: the engine's for Tiers 0 and 1, in <code>engine/tier0_kinematics_scalar/assumptions.py</code> and <code>engine/tier1_vectors/assumptions.py</code>, and the simulation's for Tiers 0 and 1, in <code>simulation/assumptions.py</code>.</p>
+  <p>Every assumption is stated in code, with the code that enforces it, which cites it back by its id, and the tests that check it. The table is built from every registry that <code>simulation.readings.assumptions_held()</code> gathers, when the page is built: the engine's, one in each tier's package (<code>engine/tier0_kinematics_scalar/assumptions.py</code>, <code>engine/tier1_vectors/assumptions.py</code> and on), and the simulation's for every tier, in <code>simulation/assumptions.py</code>. The table grows as the tiers do.</p>
   <div class="controls"><label class="grow" for="assumption-filter"><span>Filter by id or word</span><input id="assumption-filter" type="text" placeholder="e.g. range, T0.4, Euler" spellcheck="false" autocomplete="off"></label></div>
   <p class="note" id="assumption-count" aria-live="polite"></p>
   <div class="table-scroll">{{assumptions}}</div>

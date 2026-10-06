@@ -23,9 +23,11 @@ from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
-from simulation.scene import Watch
+from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
+from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
 AXIS_NAMES = ("x", "y", "z")  # along, up, across (T1.7)
@@ -79,13 +81,25 @@ def stop_label(scene):
 def snapshot(scene):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
-    it (T1.9): none for a body on a line, which Tier 0 moves."""
+    it (T1.9): none for a body on a line, which Tier 0 moves. A body with a
+    mass also carries its mass, its named forces, its weight in the scene's
+    field and the net force on it now; the scene carries its field."""
     objects = []
     for obj in scene.objects():
         reading = scene.reading(obj.id)
         telemetry = TELEMETRY.read(obj.particle)
+        body = {}
+        if obj.mass is not None:
+            weight = scene.weight(obj.id)
+            body = {
+                "mass": figure(obj.mass),
+                "forces": {name: figure(f) for name, f in scene.forces(obj.id).items()},
+                "weight": None if weight is None else figure(weight),
+                "net_force": figure(scene.net_force(obj.id)),
+            }
         objects.append(
-            {
+            body
+            | {
                 "id": obj.id,
                 "name": obj.name,
                 "color": obj.color,
@@ -100,6 +114,7 @@ def snapshot(scene):
         )
     return {
         "axes": scene.axes,
+        "gravity": None if scene.gravity is None else figure(scene.gravity),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -262,8 +277,10 @@ def assumptions_held():
         for layer, tier, registry in (
             ("engine", 0, TIER0_ENGINE),
             ("engine", 1, TIER1_ENGINE),
+            ("engine", 2, TIER2_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
+            ("simulation", 2, TIER2_SIMULATION),
         )
         for assumption in registry
     ]
@@ -287,18 +304,25 @@ def watch_rows(scene):
 
 
 def schedule_rows(scene, object_id=None):
-    """The scheduled changes of acceleration (all, or one body's), earliest
-    first. "change" is the handle to give back to the scene."""
-    return [
-        {
+    """The scheduled changes (all, or one body's), earliest first: of a given
+    acceleration ("kind" "acceleration"), or of a named force ("kind" "force",
+    "name", and "force" None where it ends). "change" is the handle to give
+    back to the scene."""
+    rows = []
+    for change in scene.scheduled_changes(object_id):
+        row = {
             "object": scene.get_object(change.object_id).name,
             "object_id": change.object_id,
             "time": figure(change.time),
-            "acceleration": figure(change.acceleration),
             "change": change,
         }
-        for change in scene.scheduled_changes(object_id)
-    ]
+        if isinstance(change, ScheduledForce):
+            force = None if change.force is None else figure(change.force)
+            row |= {"kind": "force", "name": change.name, "force": force}
+        else:
+            row |= {"kind": "acceleration", "acceleration": figure(change.acceleration)}
+        rows.append(row)
+    return rows
 
 
 def calculator_samples(scene, object_id, count=200):

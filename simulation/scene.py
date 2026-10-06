@@ -28,6 +28,14 @@ scene of two or three axes a watch names its axis, and every crossing, window
 and calculator's moment is worked out on that axis, by Tier 0's closed form on
 its components (S1.2); every step checks every axis (S1.3), and every window
 holds each axis's range (S1.4).
+
+In two or three axes a body may have a mass (S2.7): Tier 2's particle, moved by
+the forces on it and never told its acceleration (S2.1). Its named forces act
+from when they are set until changed (S2.2), a push between two bodies is set
+as an equal and opposite pair (S2.5), and the scene's one uniform field gives
+each such body its weight, m g (S2.4). The calculator follows a = F / m, the
+forces summed as the particle sums them, a new stretch at each change (S2.3).
+A mass is chosen before a run (S2.6).
 """
 
 import bisect
@@ -52,6 +60,9 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.particle import Particle
 from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
+from engine.tier2_dynamics import closed_form as dynamics
+from engine.tier2_dynamics.particle import Particle as MassiveParticle
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
 logger = logging.getLogger(__name__)
 
@@ -111,13 +122,18 @@ class SceneObject:
     change nothing physical (S0.13); its particle is the engine's, and moves
     it; start holds its position, velocity and acceleration at t = 0; phases
     are the calculator's motion for it, one per stretch of constant
-    acceleration. Change it through the Scene's methods."""
+    acceleration. A body with a mass (Tier 2) has its mass, the forces on it
+    by name, and the forces it starts with; a body without one has mass None.
+    Change it through the Scene's methods."""
 
-    __slots__ = ("id", "name", "color", "particle", "start", "phases")
+    __slots__ = (
+        "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
+    )  # fmt: skip
 
-    def __init__(self, object_id, name, color, particle, start, phases):
+    def __init__(self, object_id, name, color, particle, start, phases, mass=None):
         self.id, self.name, self.color = object_id, name, color
         self.particle, self.start, self.phases = particle, start, phases
+        self.mass, self.forces, self.start_forces = mass, {}, {}
 
     def __repr__(self):
         return f"SceneObject({self.id!r}, {self.name!r})"
@@ -133,6 +149,19 @@ class ScheduledAcceleration:
 
     def __repr__(self):
         return f"ScheduledAcceleration({self.object_id!r}, at {self.time}, a = {self.acceleration})"
+
+
+class ScheduledForce:
+    """At `time`, the body `object_id`'s force `name` becomes `force`, or ends
+    (force None)."""
+
+    __slots__ = ("time", "object_id", "name", "force")
+
+    def __init__(self, time, object_id, name, force):
+        self.time, self.object_id, self.name, self.force = time, object_id, name, force
+
+    def __repr__(self):
+        return f"ScheduledForce({self.object_id!r}, at {self.time}, {self.name} = {self.force})"
 
 
 class Watch:
@@ -196,14 +225,16 @@ class Occurrence:
 
 
 class Reading:
-    """A body at the scene's present moment: the simulation's x, v, a and the
-    calculator's x, v."""
+    """A body at the scene's present moment: the simulation's x, v, a (for a
+    body with a mass, the acceleration its forces give now) and the
+    calculator's x, v; and its mass, or None."""
 
-    __slots__ = ("x", "v", "a", "calculator_x", "calculator_v")
+    __slots__ = ("x", "v", "a", "calculator_x", "calculator_v", "mass")
 
-    def __init__(self, x, v, a, calculator_x, calculator_v):
+    def __init__(self, x, v, a, calculator_x, calculator_v, mass=None):
         self.x, self.v, self.a = x, v, a
         self.calculator_x, self.calculator_v = calculator_x, calculator_v
+        self.mass = mass
 
 
 class Trace:
@@ -228,11 +259,13 @@ class Trace:
             for part in ("value", "radius")
         }
 
-    def append(self, time, particle, phase):
+    def append(self, time, x, v, a, phase):
+        """A sample: the moment, x, v, the acceleration for the step ahead, and
+        the calculator's phase in force."""
         self.phase.append(phase)
         self.time.append(time.value)
         self.time_radius.append(time.radius)
-        for role, whole in (("x", particle.x), ("v", particle.v), ("a", particle.a)):
+        for role, whole in (("x", x), ("v", v), ("a", a)):
             for axis, component in enumerate(_parts(whole)):
                 self._columns[role, axis, "value"].append(component.value)
                 self._columns[role, axis, "radius"].append(component.radius)
@@ -335,6 +368,7 @@ class Scene:
         self._stopped = False
         self._lookahead = False
         self._traces = {}
+        self._gravity = None
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -420,6 +454,134 @@ class Scene:
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
 
+    def add_body(self, name, x, v, mass, color=None):
+        """A new body with a mass (Tier 2): at position x, moving at v, moved by
+        the forces set on it and by the scene's field. Only in two or three
+        axes (S2.7)."""
+        if self._axes == 1:  # S2.7
+            raise ValueError("a body with a mass needs a scene of two or three axes")
+        particle = MassiveParticle(x=x, v=v, mass=mass)
+        self._checked(particle.x, METRE, "a position x")
+        object_id = f"obj{self._next_id}"
+        self._next_id += 1
+        if color is None:
+            color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
+            self._next_color += 1
+        obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
+        obj.phases = [Phase(self._time, particle.x, particle.v, self._acceleration(obj))]
+        self._objects[object_id] = obj
+        self._traces[object_id] = Trace(self._axes)
+        self._record(obj)
+        logger.info("add_body: %s %r x=%s v=%s mass=%s", object_id, name, x, v, mass)
+        return obj
+
+    def _massive(self, object_id):
+        obj = self._objects[object_id]
+        if obj.mass is None:
+            raise ValueError(f"{obj.name} has no mass: its acceleration is given, not caused")
+        return obj
+
+    def set_mass(self, object_id, mass):
+        """S2.6: a body's mass, chosen before a run; during one it never
+        changes (the spec's A9)."""
+        obj = self._massive(object_id)
+        if not self._at_start():
+            raise ValueError("a mass is chosen before a run and never changes during it (A9)")
+        obj.particle = MassiveParticle(x=obj.particle.x, v=obj.particle.v, mass=mass)
+        obj.mass = obj.particle.mass
+        self._restart(obj)
+        self._refresh_watches(object_id, teleported=False)
+        logger.info("set_mass: %s %s", object_id, mass)
+
+    @property
+    def gravity(self):
+        """The scene's uniform field, g in m/s^2, or None (S2.4)."""
+        return self._gravity
+
+    def set_gravity(self, field):
+        """S2.4: the scene's one uniform field, a vector in m/s^2 (N/kg), or None:
+        each body with a mass weighs m g in it. Chosen before a run."""
+        if self._axes == 1:  # S2.7
+            raise ValueError("a field needs a scene of two or three axes")
+        if not self._at_start():
+            raise ValueError("the field is the scene's, chosen before a run")
+        if field is not None:
+            self._checked(field, METRE_PER_SECOND_SQUARED, "a field")
+        self._gravity = field
+        for obj in self._objects.values():
+            if obj.mass is not None:
+                self._restart(obj)
+        for object_id in list(self._objects):
+            self._refresh_watches(object_id, teleported=False)
+        logger.info("set_gravity: %s", field)
+
+    def weight(self, object_id):
+        """The body's weight in the scene's field, m g (S2.4), or None."""
+        obj = self._massive(object_id)
+        return None if self._gravity is None else dynamics.weight(obj.mass, self._gravity)
+
+    def forces(self, object_id):
+        """The body's named forces now, besides its weight."""
+        return dict(self._massive(object_id).forces)
+
+    def net_force(self, object_id):
+        """Every force on the body now, weight first, added as the particle adds them."""
+        return self._net_force(self._massive(object_id))
+
+    def _forces_on(self, obj):
+        """S2.3: the forces on a body with a mass, in the one order they are
+        added: its weight in the scene's field (S2.4), then its named forces as
+        they were set."""
+        found = [] if self._gravity is None else [dynamics.weight(obj.mass, self._gravity)]
+        return found + list(obj.forces.values())
+
+    def _net_force(self, obj):
+        """S2.3: the forces summed from zero in the particle's own order, so the
+        calculator's a = F / m is the particle's to the last bit."""
+        total = Vector(*(0.0 * NEWTON for _ in range(self._axes)))
+        for force in self._forces_on(obj):
+            total = total + force
+        return total
+
+    def _acceleration(self, obj):
+        """The acceleration in force for the step ahead: given, for a body
+        without a mass; F / m for one with (S2.3)."""
+        if obj.mass is None:
+            return obj.particle.a
+        return dynamics.acceleration(self._net_force(obj), obj.mass)
+
+    def set_force(self, object_id, name, force):
+        """S2.2: the body's force `name` is `force`, a vector of newtons, from now
+        until changed; None ends it. At the start it is part of the start."""
+        obj = self._massive(object_id)
+        if force is not None:
+            self._checked(force, NEWTON, "a force")
+        self._put_force(obj, name, force)
+        if self._at_start():
+            obj.start_forces = dict(obj.forces)
+            self._restart(obj)
+        else:
+            self._begin_phase(obj)
+            self._record(obj)
+        self._refresh_watches(object_id, teleported=False)
+        logger.info("set_force: %s %s = %s at t=%s", object_id, name, force, self._time)
+
+    @staticmethod
+    def _put_force(obj, name, force):
+        if force is None:
+            obj.forces.pop(name, None)
+        else:
+            obj.forces[name] = force
+
+    def set_force_pair(self, first_id, second_id, name, force):
+        """S2.5: a push between two bodies, the third law: `force` on the first,
+        its opposite on the second, under one name; None ends both."""
+        if first_id == second_id:
+            raise ValueError("a pair of forces acts between two bodies")
+        self._massive(first_id), self._massive(second_id)
+        self.set_force(first_id, name, force)
+        self.set_force(second_id, name, None if force is None else -force)
+
     def remove_object(self, object_id):
         """Takes a body out, with every watch, scheduled change and stop that
         depends on it (S0.16)."""
@@ -451,6 +613,8 @@ class Scene:
         self._edit(object_id, "v", self._checked(v, METRE_PER_SECOND, "a velocity v"))
 
     def set_acceleration(self, object_id, a):
+        if self._objects[object_id].mass is not None:  # S2.1
+            raise ValueError("a body with a mass is accelerated by forces: set a force instead")
         self._edit(object_id, "a", self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration a"))
 
     def _edit(self, object_id, name, value):
@@ -473,18 +637,21 @@ class Scene:
         last, particle = obj.phases[-1], obj.particle
         x0 = particle.x if edited == "x" else last.position(self._time)
         v0 = particle.v if edited == "v" else last.velocity(self._time)
-        obj.phases.append(Phase(self._time, x0, v0, particle.a))
+        obj.phases.append(Phase(self._time, x0, v0, self._acceleration(obj)))
 
     def _restart(self, obj):
         """At the start: the calculator's motion, and the body's one sample,
         begin again from its particle as it now is."""
-        obj.phases = [Phase(self._time, obj.particle.x, obj.particle.v, obj.particle.a)]
+        obj.phases = [Phase(self._time, obj.particle.x, obj.particle.v, self._acceleration(obj))]
         self._traces[obj.id].drop_last()
         self._record(obj)
 
     def _record(self, obj):
         """The body's sample now, on the calculator's phase in force."""
-        self._traces[obj.id].append(self._time, obj.particle, len(obj.phases) - 1)
+        particle = obj.particle
+        self._traces[obj.id].append(
+            self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
+        )
 
     # --- scheduled changes ----------------------------------------------------------------
 
@@ -493,7 +660,8 @@ class Scene:
         at the first step whose time reaches `time` (S0.5)."""
         require(time, SECOND, "a moment")
         self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
-        self._objects[object_id]  # a body that is there
+        if self._objects[object_id].mass is not None:  # S2.1
+            raise ValueError("a body with a mass is accelerated by forces: schedule a force")
         if time.upper < self._time.lower:
             raise ValueError(f"{time} has passed (t = {self._time}); edit the acceleration instead")
         change = ScheduledAcceleration(time, object_id, a)
@@ -501,6 +669,32 @@ class Scene:
         logger.info("schedule_acceleration: %s", change)
         self._apply_due_changes()
         return change
+
+    def schedule_force(self, object_id, time, name, force):
+        """From `time` on, the body's force `name` is `force` (None ends it): it
+        takes effect at the first step whose time reaches `time` (S0.5, S2.2)."""
+        require(time, SECOND, "a moment")
+        self._massive(object_id)
+        if force is not None:
+            self._checked(force, NEWTON, "a force")
+        if time.upper < self._time.lower:
+            raise ValueError(f"{time} has passed (t = {self._time}); set the force instead")
+        change = ScheduledForce(time, object_id, name, force)
+        self._schedule.append(change)
+        logger.info("schedule_force: %s", change)
+        self._apply_due_changes()
+        return change
+
+    def schedule_force_pair(self, first_id, second_id, time, name, force):
+        """S2.5: a pair scheduled together, equal and opposite, one name."""
+        if first_id == second_id:
+            raise ValueError("a pair of forces acts between two bodies")
+        self._massive(first_id), self._massive(second_id)
+        opposite = None if force is None else -force
+        return (
+            self.schedule_force(first_id, time, name, force),
+            self.schedule_force(second_id, time, name, opposite),
+        )
 
     def unschedule(self, change):
         self._schedule.remove(change)
@@ -518,7 +712,10 @@ class Scene:
             if change not in self._applied and self._time.upper >= change.time.lower:
                 self._applied.add(change)
                 obj = self._objects[change.object_id]
-                obj.particle.a = change.acceleration
+                if isinstance(change, ScheduledForce):  # S2.2
+                    self._put_force(obj, change.name, change.force)
+                else:
+                    obj.particle.a = change.acceleration
                 if self._at_start():
                     self._restart(obj)  # the start's sample shows the acceleration in force
                 else:
@@ -689,8 +886,13 @@ class Scene:
         self._time = 0.0 * SECOND
         self._applied.clear()
         for obj in self._objects.values():
-            obj.particle.x, obj.particle.v, obj.particle.a = obj.start
-            obj.phases = [Phase(self._time, *obj.start)]
+            x, v, a = obj.start
+            if obj.mass is None:
+                obj.particle.x, obj.particle.v, obj.particle.a = x, v, a
+            else:  # S2.2: a fresh particle, and the forces it started with
+                obj.particle = MassiveParticle(x=x, v=v, mass=obj.mass)
+                obj.forces = dict(obj.start_forces)
+            obj.phases = [Phase(self._time, x, v, self._acceleration(obj))]
             self._traces[obj.id] = Trace(self._axes)
             self._record(obj)
         self._apply_due_changes()
@@ -707,6 +909,9 @@ class Scene:
         noticed in this step."""
         before = self._time
         for obj in self._objects.values():
+            if obj.mass is not None:  # S2.1: its forces, applied for this step alone
+                for force in self._forces_on(obj):
+                    obj.particle.apply_force(force)
             obj.particle.step(self._step_size)
         self._steps += 1
         self._steps_in_epoch += 1
@@ -887,7 +1092,13 @@ class Scene:
         """The body now: the simulation's state and the calculator's."""
         obj = self._objects[object_id]
         particle = obj.particle
-        return Reading(particle.x, particle.v, particle.a, *obj.phases[-1].state(self._time))
+        return Reading(
+            particle.x,
+            particle.v,
+            self._acceleration(obj),
+            *obj.phases[-1].state(self._time),
+            mass=obj.mass,
+        )
 
     def trace(self, object_id):
         return self._traces[object_id]

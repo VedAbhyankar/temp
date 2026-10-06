@@ -1,8 +1,9 @@
 """Every assumption the simulation layer makes, with where it is enforced and
 checked, in the engine's form (engine/tier0_kinematics_scalar/assumptions.py).
 Each enforcing piece of code cites its id; tests/test_simulation_scene.py (for
-Tier 0's, ASSUMPTIONS) and tests/test_simulation_plane.py (for Tier 1's,
-TIER1_ASSUMPTIONS) fail the build if any named code or test is missing or the
+Tier 0's, ASSUMPTIONS), tests/test_simulation_plane.py (for Tier 1's,
+TIER1_ASSUMPTIONS) and tests/test_simulation_dynamics.py (for Tier 2's,
+TIER2_ASSUMPTIONS) fail the build if any named code or test is missing or the
 citation is not there.
 """
 
@@ -249,5 +250,100 @@ TIER1_ASSUMPTIONS = (
         "line scene, Tier 0's, has none.",
         [f"{_READINGS}.relative"],
         [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
+    ),
+)
+
+_DYNAMICS = "tests/test_simulation_dynamics.py::"
+
+TIER2_ASSUMPTIONS = (
+    Assumption(
+        "S2.1",
+        "A body with a mass is moved by its forces",
+        "A body with a mass is Tier 2's particle: each step every force on it, its weight and "
+        "its named forces, is applied to it for that step alone, and it is never given an "
+        "acceleration, by an edit or a schedule.",
+        [
+            f"{_SCENE}.step",
+            f"{_SCENE}.set_acceleration",
+            f"{_SCENE}.schedule_acceleration",
+        ],
+        [
+            f"{_DYNAMICS}test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a"
+            "_1000kg_car_to_0_4",
+            f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
+            "_chosen_before_a_run",
+        ],
+    ),
+    Assumption(
+        "S2.2",
+        "A force lasts until it is changed",
+        "A body's named force acts from the moment it is set, by hand or by a schedule, until "
+        "it is changed or ended; set at the start it is part of the start, and Reset brings "
+        "back the forces the body started with.",
+        [
+            f"{_SCENE}.set_force",
+            f"{_SCENE}.schedule_force",
+            f"{_SCENE}._apply_due_changes",
+            f"{_SCENE}.reset",
+        ],
+        [
+            f"{_DYNAMICS}test_reset_brings_back_the_start_forces_and_a_later_force_lasts_until"
+            "_reset",
+            f"{_DYNAMICS}test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a"
+            "_1000kg_car_to_0_4",
+        ],
+    ),
+    Assumption(
+        "S2.3",
+        "The calculator follows a = F / m",
+        "For a body with a mass, each stretch of the calculator's motion has the acceleration "
+        "its forces give, F / m, the forces summed from zero in the order the particle adds "
+        "them, weight first; each change of a force begins a new stretch.",
+        [f"{_SCENE}._forces_on", f"{_SCENE}._net_force", f"{_SCENE}._acceleration"],
+        [
+            f"{_DYNAMICS}test_a_1kg_block_under_5N_reaches_10m_per_s_and_10m_after_2s",
+            f"{_DYNAMICS}test_balanced_forces_leave_a_puck_at_its_velocity_and_forces_add_as"
+            "_vectors",
+        ],
+    ),
+    Assumption(
+        "S2.4",
+        "One uniform field per scene",
+        "A scene has at most one uniform field g, chosen before a run; every body with a mass "
+        "weighs m g in it, and a body without a mass is not pulled: its acceleration is given.",
+        [f"{_SCENE}.set_gravity", f"{_SCENE}._forces_on", f"{_SCENE}.weight"],
+        [
+            f"{_DYNAMICS}test_a_2kg_and_a_10kg_ball_dropped_together_from_20m_land_together_at"
+            "_2_0203s",
+            f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
+            "_chosen_before_a_run",
+        ],
+    ),
+    Assumption(
+        "S2.5",
+        "A push between two bodies is a pair",
+        "A push between two bodies is set, scheduled and ended as a pair: the force on one and "
+        "its opposite on the other, under one name (Newton's third law).",
+        [f"{_SCENE}.set_force_pair", f"{_SCENE}.schedule_force_pair"],
+        [f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite"],
+    ),
+    Assumption(
+        "S2.6",
+        "A mass is chosen before a run",
+        "A body's mass may be chosen at the start; during a run it never changes (the spec's "
+        "A9, held by the scene).",
+        [f"{_SCENE}.set_mass"],
+        [
+            f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
+            "_chosen_before_a_run"
+        ],
+    ),
+    Assumption(
+        "S2.7",
+        "A mass needs vectors",
+        "Bodies with a mass, their forces and the field are vectors: they live in scenes of two "
+        "or three axes, never on Tier 0's line.",
+        [f"{_SCENE}.add_body", f"{_SCENE}.set_gravity"],
+        [f"{_DYNAMICS}test_masses_and_forces_are_refused_where_they_do_not_belong"],
     ),
 )
