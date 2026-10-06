@@ -388,7 +388,8 @@ TIER2_ASSUMPTIONS = (
         "A2.15",
         "A push between two bodies is a pair",
         "A push between two bodies is set, scheduled and ended as a pair: the force on one and "
-        "its opposite on the other, under one name (Newton's third law).",
+        "its opposite on the other, under one name (Newton's third law, A2.18); with the third "
+        "law turned off, the force on the first alone (A2.19).",
         [f"{_SCENE}.set_force_pair", f"{_SCENE}.schedule_force_pair"],
         [f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite"],
     ),
@@ -431,7 +432,6 @@ TIER2_ASSUMPTIONS = (
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.schedule_force_pair",
             f"{_SCENE}.interactions",
-            f"{_SCENE}._check_pairs",
             f"{_SCENE}.laws",
             "simulation.interactions.Pairs.register",
             "simulation.interactions.refuse_one_end",
@@ -455,6 +455,32 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
             "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
             "_zero_within_its_ranges",
+        ],
+    ),
+    Assumption(
+        "A2.19",
+        "The third law may be turned off",
+        "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
+        "a push set as a pair then acts on its first body alone, its reaction never made, a "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "The step's check applies the bent law: a push carries no reaction on its second body, "
+        "or the step fails. The environment no longer promises momentum, energy or angular "
+        "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
+        "changes by the push's impulse.",
+        [
+            f"{_SCENE}.set_third_law",
+            f"{_SCENE}.third_law",
+            f"{_SCENE}.set_force_pair",
+            f"{_SCENE}.laws",
+            f"{_SCENE}._apply_due_changes",
+            "simulation.interactions.reaction_of",
+            "simulation.interactions.check",
+            "simulation.interactions.promises",
+        ],
+        [
+            f"{_DYNAMICS}test_with_the_third_law_off_a_push_acts_on_the_first_alone_and"
+            "_momentum_is_not_promised",
+            f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
         ],
     ),
 )

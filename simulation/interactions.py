@@ -48,6 +48,15 @@ class Pairs:
         self.ends = {k: v for k, v in self.ends.items() if object_id not in (k[0], v)}
 
 
+def reaction_of(scene, action):
+    """The second end of a push set as a pair: its reaction, -action, while the third law
+    holds (A2.18); none while the law is off, the push acting on its first body alone
+    (A2.19)."""
+    if action is None or not scene.third_law:  # A2.19: the bent law makes no reaction
+        return None
+    return pairs.reaction(action)  # A2.18: the other end
+
+
 def refuse_one_end(scene, object_id, name):
     """A2.18: a force that is one end of a pair is never changed alone."""
     partner = scene.pair_partner(object_id, name)
@@ -68,15 +77,23 @@ def named_forces(scene, bodies):
     return any(key not in ends for key in named), any(key in ends for key in named)
 
 
-def promises(lone, paired):
+def promises(lone, paired, third_law=True):
     """What pushes set as pairs promise, where the environment promised it: {law: (expected,
-    reason)} (A2.18).
+    reason)} (A2.18, A2.19).
 
     Their two ends cancel in the total momentum, which they keep. They do work on both
-    bodies, and may point off the line between them.
+    bodies, and may point off the line between them. With the third law off, a push acts
+    on its first body alone, and keeps nothing.
     """
     if not paired or lone:
         return {}
+    if not third_law:  # A2.19: one end alone, a force from outside the pair
+        alone = "the third law is off: a push between two bodies acts on the first alone, so"
+        return {
+            "momentum": (False, f"{alone} the two bodies' total momentum changes by its impulse"),
+            "energy": (False, f"{alone} it does work on that body"),
+            "angular momentum": (False, f"{alone} it can turn the bodies about the origin"),
+        }
     return {
         "momentum": (True, "every push between two bodies is a pair, equal and opposite, and so "
                      "is every pull between two members of a field"),
@@ -156,8 +173,18 @@ def _contacts(scene):
 
 
 def check(scene):
-    """A2.18: each interaction's pair sums to zero within its ranges, or PairError names it."""
+    """A2.18: each interaction's pair sums to zero within its ranges, or PairError names it.
+    With the third law off a push carries no reaction on its second body (A2.19)."""
     for pair in interactions(scene):
+        if pair["kind"] == "push" and not scene.third_law:  # A2.19: the bent law
+            if any(part.value != 0.0 or part.radius != 0.0 for part in pair["on_second"]):
+                first, second = (scene.get_object(i).name for i in pair["ids"])
+                raise PairError(
+                    f"the third law is off, yet the push {pair['name']!r} of {first} acts on "
+                    f"{second} with {pair['on_second']}: a push acts on its first body alone "
+                    "(A2.19)"
+                )
+            continue
         if not pairs.balanced(pair["on_first"], pair["on_second"]):
             first, second = (scene.get_object(i).name for i in pair["ids"])
             left = pairs.imbalance(pair["on_first"], pair["on_second"])
