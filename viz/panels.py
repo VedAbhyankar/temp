@@ -161,6 +161,15 @@ def _rows(table):
     ]
 
 
+SHAPE_CHOICES = (
+    (None, "a point"),
+    ("disc", "a disc"),
+    ("box", "a box"),
+    ("rod", "a rod"),
+    ("dumbbell", "a dumbbell"),
+)  # the shapes a new body with a mass may have (Tier 6)
+
+
 class ObjectsPanel(QWidget):
     """Every body in the scene; Add and Remove. In a scene of two or three axes
     a body with a mass (Tier 2) is added too, from the name, mass, position and
@@ -187,6 +196,20 @@ class ObjectsPanel(QWidget):
         for field in self.new_position + self.new_velocity:
             field.setText("0")
         self._third_axis = third_x + third_v
+        self.new_shape = QComboBox()
+        for kind, text in SHAPE_CHOICES:
+            self.new_shape.addItem(text, kind)
+        self.new_shape.setToolTip(
+            "A point, as at Tiers 2 to 5, or a rigid body that turns (Tier 6, a plane only): "
+            "a disc of a radius, a box of a width and a height, a rod of a length, a dumbbell "
+            "of a length"
+        )
+        self.new_size = _field("radius or width")
+        self.new_height = _field("height")
+        shape_row = QHBoxLayout()
+        shape_row.addWidget(self.new_shape, 2)
+        shape_row.addWidget(_with_unit(self.new_size, "position"), 2)
+        shape_row.addWidget(_with_unit(self.new_height, "position"), 2)
         self.add_massive_button = QPushButton("Add body with mass")
         self.add_massive_button.setToolTip(
             "A body with this mass, at this position, moving at this velocity: its forces "
@@ -203,6 +226,7 @@ class ObjectsPanel(QWidget):
         form.addRow("Name", naming)
         form.addRow("Position", position_row)
         form.addRow("Velocity", velocity_row)
+        form.addRow("Shape", shape_row)
         form.addRow(self.add_massive_button)
         self.list.setMinimumHeight(44)  # in two or three axes the form below takes the room
         layout = QVBoxLayout(self)
@@ -223,6 +247,9 @@ class ObjectsPanel(QWidget):
         self.massive_box.setVisible(axes > 1)
         for widget in self._third_axis:
             widget.setVisible(axes == 3)
+        self.new_shape.setEnabled(axes == 2)  # a rigid body turns in a plane (S6.1)
+        if axes != 2:
+            self.new_shape.setCurrentIndex(0)
 
     def refresh(self, bodies, selected, axes=1):
         self._show_axes(axes)
@@ -248,12 +275,16 @@ class ObjectsPanel(QWidget):
 
     def _add_massive(self):
         axes = self.axes
-        self.sandbox.add_body(
-            self.new_name.text().strip() or None,
-            self.new_mass.text(),
-            [field.text() for field in self.new_position[:axes]],
-            [field.text() for field in self.new_velocity[:axes]],
-        )
+        name = self.new_name.text().strip() or None
+        x = [field.text() for field in self.new_position[:axes]]
+        v = [field.text() for field in self.new_velocity[:axes]]
+        kind = self.new_shape.currentData()
+        if kind is None:
+            self.sandbox.add_body(name, self.new_mass.text(), x, v)
+        else:
+            self.sandbox.add_rigid_body(
+                name, self.new_mass.text(), x, v, kind, self.new_size.text(), self.new_height.text()
+            )
 
 
 class _UpAndDown(QScrollArea):
@@ -390,6 +421,7 @@ class InspectorPanel(QWidget):
         self.form.addRow("Acceleration", self.caused)
         self.form.addRow("Momentum", self.momentum)
         self._build_forces()
+        self._build_turning()
         self.schedule_title = QLabel("Scheduled changes of acceleration")
         self.schedule = _table(["at t", "acceleration becomes"])
         self.when = _field("time")
@@ -410,6 +442,7 @@ class InspectorPanel(QWidget):
         layout.addWidget(self.heading)
         layout.addLayout(self.form)
         layout.addWidget(self.forces_box)  # a body with a mass's: first after its fields
+        layout.addWidget(self.turning_box)  # a rigid body's (Tier 6)
         layout.addWidget(self.values, 1)
         layout.addWidget(self.note)
         layout.addWidget(self.schedule_title)
@@ -446,6 +479,60 @@ class InspectorPanel(QWidget):
         self._force_rows = []
         self._show_axes(1)
         self._show_massive(False)
+
+    def _build_turning(self):
+        """The Turning section of a rigid body (Tier 6): its angle and spin, typed,
+        and the fields that set or end a named torque."""
+        self.turning_box = QGroupBox("Turning (a rigid body)")
+        self.angle = _field("rad")
+        self.angle.setToolTip("Its angle, radians counterclockwise from x: at t = 0 its start")
+        self.spin = _field("rad/s")
+        self.spin.setToolTip("Its angular velocity, rad/s, counterclockwise positive")
+        self.torque_name = _field("name: motor, brake...")
+        self.torque_value = _field("N m")
+        self.torque_value.setToolTip("A torque in newton metres, counterclockwise positive")
+        self.set_torque_button = QPushButton("Set torque")
+        self.end_torque_button = QPushButton("End torque")
+        form = QFormLayout(self.turning_box)
+        form.addRow("Angle θ (rad)", self.angle)
+        form.addRow("Spin ω (rad/s)", self.spin)
+        form.addRow("Torque name", self.torque_name)
+        form.addRow("Torque (N m)", self.torque_value)
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.set_torque_button)
+        buttons.addWidget(self.end_torque_button)
+        form.addRow(buttons)
+        self.angle.editingFinished.connect(
+            lambda: self._turning_edit(self.angle, self.sandbox.apply_orientation)
+        )
+        self.spin.editingFinished.connect(
+            lambda: self._turning_edit(self.spin, self.sandbox.apply_omega)
+        )
+        self.set_torque_button.clicked.connect(
+            lambda: self.sandbox.set_torque(
+                self.sandbox.selected, self.torque_name.text(), self.torque_value.text()
+            )
+        )
+        self.end_torque_button.clicked.connect(
+            lambda: self.sandbox.set_torque(self.sandbox.selected, self.torque_name.text(), None)
+        )
+        self.turning_box.hide()
+
+    def _turning_edit(self, field, apply):
+        if self.sandbox.selected is None or field.text() == self._shown.get(field):
+            return
+        if not apply(self.sandbox.selected, field.text()):
+            field.setText(self._shown.get(field, ""))
+
+    def _show_turning(self, body):
+        turning = body.get("turning") if body is not None else None
+        self.turning_box.setVisible(turning is not None)
+        if turning is None:
+            return
+        for field, key in ((self.angle, "orientation"), (self.spin, "omega")):
+            if not field.hasFocus():
+                self._shown[field] = number(turning[key]["value"], 10)
+                field.setText(self._shown[field])
 
     def _build_forces(self):
         """The Forces section of a body with a mass: its forces now, and the
@@ -612,6 +699,7 @@ class InspectorPanel(QWidget):
         if self.massive:
             self._show_mass(body)
             self._show_forces(body, bodies)
+        self._show_turning(body)
         self.note.setText(
             "At t = 0 an edit sets this body's start."
             if at_start
@@ -705,6 +793,30 @@ class InspectorPanel(QWidget):
             rows.append((f"telemetry: {name}", figure_text(figure, 12)))
         if "momentum" in body:
             rows.append(("momentum p = m v", figure_text(body["momentum"], 12)))
+        turning = body.get("turning")
+        if turning is not None:
+            angle = turning["orientation"]
+            rows += [
+                ("shape", turning["shape"]),
+                (
+                    "angle θ",
+                    f"{figure_text(angle, 10, 'rad')}  "
+                    f"({number(angle['value'] * 57.29577951308232, 6)}°)",
+                ),
+                ("spin ω", figure_text(turning["omega"], 10, "rad/s")),
+                ("angular acceleration α = τ/I", figure_text(turning["alpha"], 10, "rad/s²")),
+                ("moment of inertia I", figure_text(turning["inertia"], 10)),
+            ]
+            rows += [
+                (f"torque {name}", figure_text(tau, 10, "N m"))
+                for name, tau in turning["torques"].items()
+            ]
+            rows += [
+                ("angular momentum I ω", figure_text(turning["angular_momentum"], 10)),
+                ("rotational energy ½ I ω²", figure_text(turning["rotational_energy"], 10)),
+                ("calculator angle", figure_text(turning["calculator_orientation"], 10, "rad")),
+                ("calculator spin", figure_text(turning["calculator_omega"], 10, "rad/s")),
+            ]
         verdict = {True: "yes", False: "NO", None: "-: nothing to agree with"}[body["agrees"]]
         rows.append(("agrees with the calculator", verdict))
         self.values.setRowCount(len(rows))

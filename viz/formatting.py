@@ -50,15 +50,19 @@ def _unit_text(figure):
     return "" if figure["unit"] == "1" else f" {unit_symbol(figure['unit'])}"
 
 
-def figure_text(figure, digits=6):
+def figure_text(figure, digits=6, unit=None):
     """'2.021 ± 0.001 s': a figure's value, its error range, its unit. A
-    vector's: '(40.8 ± 1e-12, 0 ± 3e-13) m', each component with its range."""
+    vector's: '(40.8 ± 1e-12, 0 ± 3e-13) m', each component with its range.
+    `unit` names the unit where its dimension alone would name it wrongly: a
+    torque is kg m^2/s^2 as a joule is, and is written "N m"; an angular
+    velocity, "rad/s"."""
     if figure is None:
         return "-"
+    named = _unit_text(figure) if unit is None else f" {unit}"
     if is_vector(figure):
         parts = ", ".join(_value_text(part, digits) for part in figure["components"])
-        return f"({parts}){_unit_text(figure)}"
-    return f"{_value_text(figure, digits)}{_unit_text(figure)}"
+        return f"({parts}){named}"
+    return f"{_value_text(figure, digits)}{named}"
 
 
 def _range_of(part, digits):

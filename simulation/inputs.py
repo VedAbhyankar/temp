@@ -31,6 +31,8 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier6_rotation import shapes as shape_kinds
+from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
 
 UNITS = {
     "position": METRE,
@@ -39,6 +41,9 @@ UNITS = {
     "time": SECOND,
     "mass": KILOGRAM,
     "force": NEWTON,
+    "angle": RADIAN,
+    "spin": RADIAN_PER_SECOND,
+    "torque": NEWTON_METRE,
 }
 UNIT_SYMBOLS = {role: str(unit) for role, unit in UNITS.items()}
 VECTOR_ROLES = ("position", "velocity", "acceleration", "force")  # a time or a mass never is
@@ -111,3 +116,18 @@ def entered_by_angles(role, length, angles):
         f"a direction is one angle in two axes, or an elevation and an azimuth in three, "
         f"not {len(turns)} angles"
     )
+
+
+def shape(kind, size, height=None):
+    """A rigid body's shape (Tier 6) from its kind and its sizes, lengths already
+    entered: a "disc" of radius `size`, a "box" `size` by `height`, a "rod" (a box
+    of no height) or a "dumbbell" of length `size`."""
+    if kind == "disc":
+        return shape_kinds.Disc(size)
+    if kind == "box":
+        return shape_kinds.Box(size, height)
+    if kind == "rod":
+        return shape_kinds.Box(size, 0.0 * METRE)
+    if kind == "dumbbell":
+        return shape_kinds.Dumbbell(size)
+    raise ValueError(f"a shape is a disc, a box, a rod or a dumbbell, not {kind!r}")

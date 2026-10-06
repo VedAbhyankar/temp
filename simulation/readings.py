@@ -674,9 +674,18 @@ def system(scene):
         "momentum_kept": vectors_agree(momentum_now, momentum_start),
     }
     decided = {}
+    spinning = {"": None, "_start": None}  # S6.4: a rigid body's 1/2 I omega^2 is kinetic too
+    for obj in bodies:
+        if obj.shape is not None:
+            inertia = obj.particle.inertia
+            for when, omega in (("", obj.particle.omega), ("_start", obj.start_spin[1])):
+                k = inertia * omega * omega * 0.5
+                spinning[when] = k if spinning[when] is None else spinning[when] + k
     for when, xs, vs in (("", now_x, now_v), ("_start", start_x, start_v)):
         try:
             kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+            if spinning[when] is not None:
+                kinetic, mechanical = kinetic + spinning[when], mechanical + spinning[when]
             decided[when] = mechanical
             if not when:
                 found["kinetic"], found["mechanical"] = figure(kinetic), figure(mechanical)
@@ -691,6 +700,8 @@ def system(scene):
         _, _, nominal = _system_energies(
             scene, masses, [_nominal(x) for x in xs], [_nominal(v) for v in vs]
         )
+        if spinning[when] is not None:
+            nominal = nominal + Quantity(spinning[when].value, spinning[when].dimension)
         found[f"mechanical_nominal{when}"] = figure(nominal)
     both = "" in decided and "_start" in decided
     found["energy_kept"] = quantities_agree(decided[""], decided["_start"]) if both else None

@@ -435,6 +435,56 @@ class SpaceView(QWidget):
         painter.drawEllipse(point, across, across)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
+    def _draw_shape(self, painter, point, body, scale):
+        """A rigid body (Tier 6): its shape at its true size, turned to its angle,
+        as the simulation reads them out; a disc with a line from its centre to its
+        rim along its own x, so its turning shows; a box, a rod, or a dumbbell's two
+        lumps and the rod between them. A shape smaller than a few pixels is drawn
+        at a few pixels, so its angle can still be seen. Drawing only: the angle is
+        the reading's."""
+        turning = body.get("turning")
+        if turning is None:
+            return
+        measures, angle = turning["measures"], turning["orientation"]["value"]
+        size = max(measures.get(k, 0.0) for k in ("radius", "width", "length"))
+        if not size or not math.isfinite(scale * size):
+            return
+        scale = max(scale, (BODY + 6) / size)
+        c, s = math.cos(angle), math.sin(angle)
+
+        def at(along, across):
+            return QPointF(
+                point.x() + (along * c - across * s) * scale,
+                point.y() - (along * s + across * c) * scale,
+            )
+
+        colour = QColor(body["color"])
+        rim, fill = colour.darker(140), QColor(colour)
+        fill.setAlpha(70)
+        painter.setPen(QPen(rim, 1.6))
+        painter.setBrush(QBrush(fill))
+        kind = measures["kind"]
+        if kind == "disc":
+            r = measures["radius"]
+            painter.drawEllipse(point, r * scale, r * scale)
+            painter.drawLine(point, at(r, 0.0))
+        elif kind == "box" and measures["height"] > 0.0:
+            w, h = 0.5 * measures["width"], 0.5 * measures["height"]
+            painter.drawPolygon(QPolygonF([at(w, h), at(-w, h), at(-w, -h), at(w, -h)]))
+            painter.drawLine(point, at(w, 0.0))
+        elif kind == "box":  # a rod
+            w = 0.5 * measures["width"]
+            painter.setPen(QPen(rim, 4.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(at(-w, 0.0), at(w, 0.0))
+        elif kind == "dumbbell":
+            half = 0.5 * measures["length"]
+            painter.setPen(QPen(rim, 2.0))
+            painter.drawLine(at(-half, 0.0), at(half, 0.0))
+            lump = max(4.0, 0.12 * measures["length"] * scale)
+            for end in (at(half, 0.0), at(-half, 0.0)):
+                painter.drawEllipse(end, lump, lump)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
     def _draw_disc(self, painter, point, body, ink, radius=BODY):
         """A body's disc in its colour; a body with a mass has a dark core."""
         painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 0.8))

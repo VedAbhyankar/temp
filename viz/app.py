@@ -112,6 +112,7 @@ TIER_TITLES = {
     3: "Tier 3, work and energy",
     4: "Tier 4, momentum and collisions",
     5: "Tier 5, gravitation and integrators",
+    6: "Tier 6, rotation and rigid bodies",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 FIELDS = (
@@ -494,7 +495,9 @@ class SandboxWindow(QMainWindow):
         else:
             scene, bodies = self.scene, self.scene.objects()
             massive = scene.gravity is not None or any(b.mass is not None for b in bodies)
-            if scene.gravitation or scene.integrator != "explicit euler":
+            if any(b.shape is not None for b in bodies):
+                tier = 6
+            elif scene.gravitation or scene.integrator != "explicit euler":
                 tier = 5
             elif scene.collision_kind is not None or any(
                 b.mass is not None and scene.radius(b.id) is not None for b in bodies
@@ -696,6 +699,62 @@ class SandboxWindow(QMainWindow):
         else:
             self.field_choice.setItemText(custom, FIELDS[custom][1])
         self.field_choice.setCurrentIndex(index)
+
+    def add_rigid_body(self, name, mass, x, v, kind, size, height=""):
+        """Add a rigid body (Tier 6): a body with a mass and a shape, a disc of
+        radius `size`, a box `size` by `height`, a rod or a dumbbell of length
+        `size`, all typed in metres; only in a plane (S6.1)."""
+        name = name or f"Body {len(self.scene.objects()) + 1}"
+
+        def add():
+            if self.scene.axes != 2:
+                raise ValueError("a rigid body turns in a plane: choose a scene of two axes")
+            length = inputs.entered("position", size)
+            shape = {
+                "disc": lambda: inputs.shape("disc", length),
+                "box": lambda: inputs.shape("box", length, inputs.entered("position", height)),
+                "rod": lambda: inputs.shape("rod", length),
+                "dumbbell": lambda: inputs.shape("dumbbell", length),
+            }[kind]()
+            body = self.scene.add_rigid_body(
+                name,
+                x=inputs.entered_vector("position", x),
+                v=inputs.entered_vector("velocity", v),
+                mass=inputs.entered("mass", mass),
+                shape=shape,
+            )
+            self.selected = body.id
+            return body.id
+
+        result = self._attempt("Adding a rigid body", add)
+        if result and self.preset is None:
+            self.setWindowTitle(self._title())
+        return result
+
+    def apply_orientation(self, object_id, text):
+        """Type a rigid body's angle, in radians (S6.3)."""
+        return self._attempt(
+            "The angle",
+            lambda: self.scene.set_orientation(object_id, inputs.entered("angle", text)),
+        )
+
+    def apply_omega(self, object_id, text):
+        """Type a rigid body's spin, in rad/s (S6.3)."""
+        return self._attempt(
+            "The spin", lambda: self.scene.set_omega(object_id, inputs.entered("spin", text))
+        )
+
+    def set_torque(self, object_id, name, text):
+        """Set a rigid body's named torque, in N m, or end it with text None (S6.2)."""
+
+        def change():
+            label = (name or "").strip()
+            if not label:
+                raise ValueError("a torque needs a name: motor, brake...")
+            torque = None if text is None else inputs.entered("torque", text)
+            return self.scene.set_torque(object_id, label, torque)
+
+        return self._attempt("Setting a torque", change)
 
     def apply_radius(self, object_id, text):
         """Type a body's radius, in m, or clear it for a point: chosen before a run;
