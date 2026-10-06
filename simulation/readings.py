@@ -63,7 +63,7 @@ from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
-from simulation import data
+from simulation import data, gas_readings
 from simulation import rigidity as limits
 from simulation.scene import ScheduledForce, Watch
 
@@ -207,6 +207,7 @@ def snapshot(scene):
         "gravity": None if scene.gravity is None else figure(scene.gravity),
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
+        "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),

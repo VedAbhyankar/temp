@@ -7,6 +7,8 @@ in space is drawn as its projection on the plane of x and y (A12.30).
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPen
 
+from viz.projection import SolidProjection
+
 SLOW = QColor(198, 219, 239)
 FAST = QColor(165, 15, 21)
 KEY_WIDTH, KEY_HEIGHT = 120.0, 10.0  # pixels
@@ -19,6 +21,33 @@ def _shade(share):
         round(SLOW.green() + share * (FAST.green() - SLOW.green())),
         round(SLOW.blue() + share * (FAST.blue() - SLOW.blue())),
     )
+
+
+class GasOverlay:
+    """The gases drawn over the plane, as viz.space_view's overlays are: given each snapshot,
+    painted after the bodies; its corners join the region a fitted view shows."""
+
+    def __init__(self):
+        self.gases = []
+
+    def show_state(self, snapshot):
+        self.gases = snapshot.get("gases", [])
+
+    def points(self):
+        """The corners of every gas's box, for fitting the view."""
+        return bounds(self.gases)
+
+    def paint(self, painter, projection, view):
+        if self.gases:
+            ink = view.palette().text().color()
+            draw(painter, lambda values: _screen(projection, values), self.gases, ink)
+
+
+def _screen(projection, values):
+    """The pixel of a point of the plane z = 0, in the plane view or the solid view."""
+    if isinstance(projection, SolidProjection):
+        return QPointF(*projection.to_screen(values[0], values[1], 0.0)[:2])
+    return QPointF(*projection.to_screen(values[0], values[1]))
 
 
 def bounds(gases):
