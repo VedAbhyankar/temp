@@ -102,6 +102,7 @@ from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
 from simulation.counted import CountedMixin
 from simulation.engines import EnginesMixin
+from simulation.optics import OpticsMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
 from simulation import universe as universes
@@ -510,7 +511,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin):
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin, OpticsMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -1467,7 +1468,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin):
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs:
+            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts:
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
@@ -1627,7 +1628,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin):
         places given (A5.15), the springs' stored energy among it (A9.2)."""
         bodies = self._massive_bodies()
         total = self._potential_energy(bodies, masses, positions)
-        if self._oscillation.springs:  # A9.18: the springs' energy, beside the fields'
+        if self._oscillation.springs or self._oscillation.contacts:  # A9.18: springs' energy
             places = {o.id: x for o, x in zip(bodies, positions)}
             total = total + self._oscillation.energy(self, places)
         return total
@@ -1790,6 +1791,28 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin):
         self._springs_changed(f"the dashpot {name} was added")
         logger.info("add_dashpot: %s %s-%s b=%s", name, first_id, second_id or anchor, damping)
         return name
+
+    def add_contact_spring(self, name, first_id, reach, second_id=None, anchor=None,
+                           law="hooke", stiffness=None, modulus=None, radius=None):  # fmt: skip
+        """A9.12, A9.17: a contact spring named `name` from the body `first_id` to the body
+        `second_id`, or to the fixed point `anchor`. Closer than `reach` it pushes them apart
+        along the line between them, and apart it gives no force. `law` "hooke": k d with
+        `stiffness` in N/m; "hertz": (4/3) E sqrt(R d) d with `modulus` E in Pa and `radius` R
+        in m; d the compression. Added at any moment."""
+        self._ends(first_id, second_id, anchor)
+        if law == "hertz":
+            made = elements.ContactSpring.hertz(modulus, radius, reach)  # A9.12
+        else:
+            made = elements.ContactSpring("hooke" if law is None else law, reach, stiffness)
+        record = oscillation.Record(made, first_id, second_id, anchor)
+        self._oscillation.add(self._oscillation.contacts, name, record)
+        self._springs_changed(f"the contact spring {name} was added")
+        logger.info("add_contact_spring: %s %s-%s %s", name, first_id, second_id or anchor, law)
+        return name
+
+    def contact_springs(self):
+        """{name: record} of every contact spring, as springs() gives each spring (A9.12)."""
+        return dict(self._oscillation.contacts)
 
     def remove_spring(self, name):
         """A9.17: take the spring or the dashpot `name` away, at any moment."""
