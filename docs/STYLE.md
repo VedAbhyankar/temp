@@ -8,7 +8,8 @@ Pinker's *The Sense of Style* (classic style, the curse of knowledge) and Helen 
 
 ## Word style
 
-Followed everywhere, with no exception. State what a thing is. Never define it by what it is not:
+The rule is UniverseBuilder's, the owner's own (`docs/reference/universebuilder_word_style.md`). Followed everywhere,
+with no exception: lessons, the book, README, guides, docs, code comments, docstrings, UI text and commit messages. State what a thing is. Never define it by what it is not:
 
 - no "X, not Y", "not X but Y", "X — not Y", "not because X but because Y";
 - no "rather than" and no "instead of";
