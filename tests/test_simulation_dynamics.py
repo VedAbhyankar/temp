@@ -155,8 +155,8 @@ def test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is_chose
     scene.step()
     with pytest.raises(ValueError):
         scene.set_mass(body.id, kg("5"))  # A2.1: not during a run
-    with pytest.raises(ValueError):
-        scene.set_gravity(EARTH)  # the field is chosen before a run
+    scene.set_gravity(EARTH)  # a field of the environment may be set at any moment (A5.15)
+    assert scene.weight(body.id) is not None
     with pytest.raises(ValueError):
         scene.schedule_acceleration(body.id, decimal("1", SECOND), EARTH)
 

@@ -174,7 +174,7 @@ def test_explicit_euler_in_orbit_gains_energy_every_turn():
     assert readings.system_energy(scene, nominal=True)["value"] > start
 
 
-def test_the_integrator_and_gravitation_are_chosen_before_a_run():
+def test_the_integrator_is_chosen_before_a_run_and_gravitation_at_any_moment():
     scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
     with pytest.raises(ValueError):
         scene.set_integrator("runge kutta 9")
@@ -182,9 +182,9 @@ def test_the_integrator_and_gravitation_are_chosen_before_a_run():
     scene.step()
     with pytest.raises(ValueError):
         scene.set_integrator("velocity verlet")
-    with pytest.raises(ValueError):
-        scene.set_gravitation(True)
-    assert scene.integrator == "explicit euler" and scene.gravitation is False
+    assert scene.integrator == "explicit euler"
+    scene.set_gravitation(True)  # a field of the environment may be turned on at any moment
+    assert scene.gravitation is True and scene.members("gravitation") == [scene.objects()[0].id]
 
 
 def test_every_tier_5_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():

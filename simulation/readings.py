@@ -47,6 +47,7 @@ from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
 from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
 from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
 from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
+from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.scene import ScheduledForce, Watch
 
@@ -155,6 +156,8 @@ def snapshot(scene):
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
         "system": system(scene),
+        "environment": environment(scene),
+        "laws": laws(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -328,6 +331,7 @@ def assumptions_held():
             ("simulation", 3, TIER3_SIMULATION),
             ("simulation", 4, TIER4_SIMULATION),
             ("simulation", 5, TIER5_SIMULATION),
+            ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
         )
         for assumption in registry
@@ -445,8 +449,9 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic, potential, mechanical = _energies(obj.mass, scene.gravity, reading.x, reading.v)
-    if scene.gravitation:  # A5.10: the pairs' energy is the system's, read by system()
+    g = scene.gravity_on(object_id)
+    kinetic, potential, mechanical = _energies(obj.mass, g, reading.x, reading.v)
+    if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
         potential, mechanical = None, None
     return {
         "kinetic": figure(kinetic),
@@ -490,14 +495,14 @@ def energy_history(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         raise ValueError(f"{obj.name} has no mass, and so no energy")
-    if scene.gravitation:
+    if scene.pulled(object_id):
         raise ValueError("under gravitation energy belongs to the system: read system_history")
-    trace = scene.trace(object_id)
+    trace, g = scene.trace(object_id), scene.gravity_on(object_id)
     rows = []
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic, potential, mechanical = _energies(obj.mass, scene.gravity, x, v)
+        kinetic, potential, mechanical = _energies(obj.mass, g, x, v)
         rows.append(
             {
                 "time": time,
@@ -519,7 +524,7 @@ def work_done(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
-    if scene.gravitation:
+    if scene.pulled(object_id):
         raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
@@ -612,32 +617,19 @@ def system_energy(scene, nominal=False):
     return figure(energy_now)
 
 
-def _pair_potential(masses, positions):
-    """Every pair's -G m1 m2 / r, summed (A5.4); None for fewer than two bodies."""
-    total = None
-    for i in range(len(positions)):
-        for j in range(i + 1, len(positions)):
-            u = gravitation.potential_energy(masses[i], positions[i], masses[j], positions[j])
-            total = u if total is None else total + u
-    return total
-
-
 def _system_energies(scene, masses, positions, velocities):
-    """Kinetic, potential (None where nothing gives any) and mechanical energy of
-    the bodies with a mass together: their kinetic energy, their potential in the
-    scene's field (zero at the origin), and under gravitation every pair's."""
-    kinetic, potential = None, None
-    for mass, x, v in zip(masses, positions, velocities):
+    """Kinetic, potential (None where no field acts) and mechanical energy of the
+    bodies with a mass together: their kinetic energy and the potential energy of
+    every acting field of the environment, each counting its members, by the
+    scene's metric (A5.10, A5.15)."""
+    kinetic = None
+    for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-        if scene.gravity is not None:
-            u = energies.potential(mass, scene.gravity, x, Vector(*(0.0 * METRE for _ in x)))
-            potential = u if potential is None else potential + u
-    if scene.gravitation:
-        pairs = _pair_potential(masses, positions)
-        if pairs is not None:
-            potential = pairs if potential is None else potential + pairs
-    return kinetic, potential, kinetic if potential is None else kinetic + potential
+    if not scene.acting_fields():
+        return kinetic, None, kinetic
+    potential = scene.potential_energy(masses, positions)
+    return kinetic, potential, kinetic + potential
 
 
 def _nominal(vector):
@@ -673,6 +665,14 @@ def system(scene):
         "momentum_start": figure(momentum_start),
         "momentum_kept": vectors_agree(momentum_now, momentum_start),
     }
+    if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
+        spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
+        spin_start = _angular_momentum(
+            bodies, start_x, start_v, lambda o: o.start_spin[1] if o.start_spin else None
+        )
+        found["angular_momentum"] = figure(spin_now)
+        found["angular_momentum_start"] = figure(spin_start)
+        found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
     decided = {}
     spinning = {"": None, "_start": None}  # A6.12: a rigid body's 1/2 I omega^2 is kinetic too
     for obj in bodies:
@@ -793,3 +793,75 @@ def turning(scene, object_id):
         "calculator_omega": figure(found["calculator_omega"]),
         "agrees": agree,
     }
+
+
+def _angular_momentum(bodies, positions, velocities, spin_of):
+    """The bodies' angular momentum about the origin in a plane: each one's
+    orbit, x cross m v, and a rigid body's spin, I omega, besides (A6.7)."""
+    total = None
+    for obj, x, v in zip(bodies, positions, velocities):
+        part = x.cross(v * obj.mass)
+        if obj.shape is not None:
+            omega = spin_of(obj)
+            if omega is not None:
+                part = part + obj.particle.inertia * omega
+        total = part if total is None else total + part
+    return total
+
+
+LAW_NAMES = ("energy", "momentum", "angular momentum")
+
+
+def laws(scene):
+    """The conservation laws, promised and observed (A5.13, A5.16): for energy,
+    momentum and angular momentum, whether the scene's environment promises it
+    and why, whether the run has kept it (the system's value now agreeing with
+    its start within their ranges; None where it cannot be decided or read), and
+    the verdict: "kept", "changes, as the environment allows", or, where a
+    promised law is broken, "BROKEN": a flag that the simulation and the
+    environment disagree, the integrator's error or a mistake."""
+    system_now = system(scene)
+    if system_now is None:
+        return []
+    promised = scene.laws()
+    observed = {
+        "energy": system_now["energy_kept"],
+        "momentum": system_now["momentum_kept"],
+        "angular momentum": system_now.get("angular_momentum_kept"),
+    }
+    rows = []
+    for law in LAW_NAMES:
+        expected, reason = promised[law]
+        kept = observed[law]
+        if kept is None:
+            verdict = "undecided"
+        elif kept:
+            verdict = "kept"
+        elif expected:
+            verdict = "BROKEN"
+        else:
+            verdict = "changes, as the environment allows"
+        rows.append(
+            {"law": law, "expected": expected, "reason": reason, "kept": kept, "verdict": verdict}
+        )
+    return rows
+
+
+def environment(scene):
+    """The scene's environment as plain data (A5.15): its metric, and each field
+    with its kind, formulation, whether it is on, and its members by name."""
+    found = []
+    for name in scene.fields():
+        info = scene.field(name)
+        entry = {
+            "name": name,
+            "kind": info["kind"],
+            "formulation": info["formulation"],
+            "on": info["on"],
+            "members": [scene.get_object(i).name for i in info["members"]],
+            "member_ids": list(info["members"]),
+        }
+        if "g" in info:
+            entry["g"] = figure(info["g"])
+        found.append(entry)
+    return {"metric": scene.metric.name, "fields": found}

@@ -312,8 +312,9 @@ TIER2_ASSUMPTIONS = (
     Assumption(
         "A2.14",
         "One uniform field per scene",
-        "A scene has at most one uniform field g, chosen before a run; every body with a mass "
-        "weighs m g in it, and a body without a mass is not pulled: its acceleration is given.",
+        "A scene has at most one uniform field g, a field of its environment, set, changed or "
+        "taken away at any moment; every body with a mass registered to it weighs m g in it, "
+        "and a body without a mass is not pulled: its acceleration is given.",
         [f"{_SCENE}.set_gravity", f"{_SCENE}._forces_on", f"{_SCENE}.weight"],
         [
             f"{_DYNAMICS}test_a_2kg_and_a_10kg_ball_dropped_together_from_20m_land_together_at"
@@ -479,7 +480,7 @@ TIER5_ASSUMPTIONS = (
         "engine's World stepping them together.",
         [f"{_SCENE}.set_integrator", f"{_SCENE}.step", f"{_SCENE}.world", f"{_SCENE}._own_world"],
         [
-            f"{_ORBIT}test_the_integrator_and_gravitation_are_chosen_before_a_run",
+            f"{_ORBIT}test_the_integrator_is_chosen_before_a_run_and_gravitation_at_any_moment",
             f"{_ORBIT}test_a_copy_of_a_scene_under_gravitation_steps_on_its_own_forces",
             f"{_ORBIT}test_a_ball_falling_100s_under_verlet_keeps_its_energy_and_passes_every"
             "_check",
@@ -487,10 +488,10 @@ TIER5_ASSUMPTIONS = (
     ),
     Assumption(
         "A5.8",
-        "Gravitation between bodies is chosen before a run",
-        "The bodies with a mass may pull one another by Newton's gravitation, chosen before a "
-        "run; the scene's field and their named forces act beside it. Each pull is read as a "
-        "force on the body, and the net force on it includes them.",
+        "Gravitation between bodies is a field of the environment",
+        "The bodies with a mass registered to it pull one another by Newton's gravitation, "
+        "turned on or off at any moment; the scene's field and their named forces act beside it. "
+        "Each pull is read as a force on the body, and the net force on it includes them.",
         [
             f"{_SCENE}.set_gravitation",
             f"{_SCENE}._law",
@@ -587,5 +588,55 @@ TIER6_ASSUMPTIONS = (
         "momentum and rotational energy are read beside the calculator's angle and spin.",
         [f"{_SCENE}.turning_of", "simulation.readings.turning"],
         [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
+    ),
+)
+
+_ENV = "tests/test_simulation_environment.py::"
+
+TIER5_ENVIRONMENT_ASSUMPTIONS = (
+    Assumption(
+        "A5.14",
+        "The metric is the scene's, chosen before a run",
+        "A scene chooses the metric of its space before a run: Euclidean, manhattan or "
+        "chebyshev. Every distance a field or a collision measures is measured by it; vectors, "
+        "the dot product, kinetic energy and work stay as they are.",
+        [f"{_SCENE}.set_metric", f"{_SCENE}._touching"],
+        [
+            f"{_ENV}test_the_metric_is_chosen_before_a_run_and_measures_where_bodies_touch",
+        ],
+    ),
+    Assumption(
+        "A5.15",
+        "Fields are the environment's, with members, changed at any moment",
+        "The scene's uniform field and its gravitation are fields of its environment, each with "
+        "the set of bodies registered to it and a formulation; a body with a mass is registered "
+        "to every field when it is made, and may be taken out or put back. A field may be turned "
+        "on or off, re-formulated or changed at any moment: each member's calculator then starts "
+        "a new stretch and the World is made afresh.",
+        [
+            f"{_SCENE}.set_field_on",
+            f"{_SCENE}.set_formulation",
+            f"{_SCENE}.register",
+            f"{_SCENE}.unregister",
+            f"{_SCENE}._fields_changed",
+            f"{_SCENE}._law",
+            f"{_SCENE}._potential_energy",
+            f"{_SCENE}.set_gravity",
+        ],
+        [
+            f"{_ENV}test_a_field_acts_on_its_members_alone_and_turns_on_and_off_mid_run",
+        ],
+    ),
+    Assumption(
+        "A5.16",
+        "The laws are checked, and a broken promise is flagged",
+        "After every step the system's energy, momentum and angular momentum are read beside "
+        "their start, and set against what the environment promises: kept; changing, as the "
+        "environment allows; or BROKEN, where a promised law fails, the flag that the run and "
+        "the environment disagree.",
+        ["simulation.readings.laws", f"{_SCENE}.laws"],
+        [
+            f"{_ENV}test_in_taxicab_space_each_formulation_keeps_what_it_promises_and_the_laws_say_so",
+        ],
     ),
 )

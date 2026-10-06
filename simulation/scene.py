@@ -85,7 +85,9 @@ from engine.tier3_energy import energy as energies
 from engine.tier4_momentum import collisions as two_bodies
 from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
+from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
+from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
@@ -458,11 +460,13 @@ class Scene:
         self._stopped = False
         self._lookahead = False
         self._traces = {}
-        self._gravity = None
         self._collisions = None
         self._log = []
         self._integrator = "explicit euler"
-        self._gravitation = False
+        self._metric = EUCLIDEAN
+        self._fields = {}  # name -> engine field (A5.15)
+        self._members = {}  # name -> set of the ids of the bodies registered to it
+        self._on = {}  # name -> whether the field acts
         self._world = None
 
     # --- the clock -------------------------------------------------------------------------
@@ -564,6 +568,8 @@ class Scene:
             self._next_color += 1
         obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
         obj.radius = None if radius is None else self._checked_radius(radius)
+        for name in self._fields:  # A5.15: a new body is registered to every field
+            self._members[name].add(object_id)
         obj.phases = [self._phase(obj, particle.x, particle.v, "start")]
         self._objects[object_id] = obj
         self._traces[object_id] = Trace(self._axes)
@@ -713,68 +719,204 @@ class Scene:
         self._integrator, self._world = method, None
         logger.info("set_integrator: %s", method)
 
+    # --- the environment: space and its fields (A5.15) ----------------------------------
+
+    @property
+    def metric(self):
+        """The metric of the scene's space (A1.3): Euclidean unless chosen."""
+        return self._metric
+
+    def set_metric(self, name):
+        """A1.3, A5.14: the scene's metric, "euclidean", "manhattan" or "chebyshev",
+        chosen before a run: every distance a field or a collision measures is
+        measured by it, and everything else stays as it is."""
+        if name not in METRICS:
+            raise ValueError(f"a metric is one of {sorted(METRICS)}, not {name!r}")
+        if not self._at_start():
+            raise ValueError("the metric of space is chosen before a run")
+        self._metric, self._world = METRICS[name], None
+        logger.info("set_metric: %s", name)
+
+    def fields(self):
+        """The names of the scene's fields, in the order they were made (A5.15)."""
+        return list(self._fields)
+
+    def field(self, name):
+        """A field as the scene holds it: {"kind", "formulation", "on", "members"
+        (body ids), and its own measures: "g" for a uniform field}."""
+        found = self._fields[name]
+        info = {
+            "kind": found.kind,
+            "formulation": found.formulation,
+            "on": self._on[name],
+            "members": sorted(self._members[name] & set(self._objects)),
+        }
+        if isinstance(found, environment.UniformField):
+            info["g"] = found.g
+        return info
+
+    def _add_field(self, name, made):
+        """A field joins the scene with every body with a mass registered to it."""
+        self._fields[name], self._on[name] = made, True
+        self._members[name] = {o.id for o in self._massive_bodies()}
+
+    def set_field_on(self, name, on):
+        """A5.15: turn a field on or off, at any moment: off, it gives none of its
+        members anything, and each member's calculator starts a new stretch."""
+        if name not in self._fields:
+            raise ValueError(f"the scene has no field {name!r}; its fields are {self.fields()}")
+        self._on[name] = bool(on)
+        self._fields_changed()
+        logger.info("set_field_on: %s %s at t=%s", name, on, self._time)
+
+    def set_formulation(self, name, formulation):
+        """A5.12, A5.15: a field's formulation, "force" (the force is the cause) or
+        "potential" (the force is the gradient of its energy)."""
+        if formulation not in environment.FORMULATIONS:
+            raise ValueError(f"a formulation is one of {environment.FORMULATIONS}")
+        self._fields[name].formulation = formulation
+        self._fields_changed()
+        logger.info("set_formulation: %s %s", name, formulation)
+
+    def register(self, name, object_id):
+        """A5.15: put a body with a mass in a field's set: the field acts on it."""
+        self._massive(object_id)
+        self._members[name].add(object_id)
+        self._fields_changed()
+
+    def unregister(self, name, object_id):
+        """A5.15: take a body out of a field's set: the field gives it nothing."""
+        self._members[name].discard(object_id)
+        self._fields_changed()
+
+    def members(self, name):
+        """The ids of the bodies a field acts on, if it is on."""
+        return sorted(self._members[name] & set(self._objects))
+
+    def _acts_on(self, name, obj):
+        return name in self._fields and self._on[name] and obj.id in self._members[name]
+
+    def _fields_changed(self):
+        """Every body's forces may have changed: at the start each calculator begins
+        again, later each starts a new stretch; the World is made afresh (A5.15)."""
+        self._world = None
+        for obj in self._massive_bodies():
+            if self._at_start():
+                self._restart(obj)
+            else:
+                self._begin_phase(obj)
+                self._record(obj)
+        for object_id in list(self._objects):
+            self._refresh_watches(object_id, teleported=False)
+
     @property
     def gravitation(self):
-        """Whether the bodies with a mass pull one another (A5.8)."""
-        return self._gravitation
+        """Whether the scene has gravitation between bodies, on (A5.8)."""
+        return "gravitation" in self._fields and self._on["gravitation"]
 
     def set_gravitation(self, on):
         """A5.8: whether the bodies with a mass pull one another by Newton's
-        gravitation, beside the scene's field and their named forces; chosen
-        before a run. Their motion then has no closed form (A5.9)."""
+        gravitation, beside the scene's field and their named forces: a field of
+        the environment, every body with a mass registered to it (A5.15). Turned
+        on or off at any moment. Its members' motion has no closed form (A5.9)."""
         if self._axes == 1:
             raise ValueError("gravitation between bodies needs a scene of two or three axes")
-        if not self._at_start():
-            raise ValueError("gravitation is chosen before a run")
-        self._gravitation, self._world = bool(on), None
-        for obj in self._objects.values():
-            if obj.mass is not None:
-                self._restart(obj)
+        if on and "gravitation" not in self._fields:
+            self._add_field("gravitation", environment.Gravitation("force"))
+            self._fields_changed()
+        elif "gravitation" in self._fields:
+            self.set_field_on("gravitation", bool(on))
         logger.info("set_gravitation: %s", on)
 
     def _calculated(self, obj):
         """A5.9: whether a closed-form calculator follows the body: every body but
-        those pulled by gravitation."""
-        return not (self._gravitation and obj.mass is not None)
+        those a field acts on whose force depends on where the bodies are."""
+        if obj.mass is None:
+            return True
+        return not any(
+            self._acts_on(name, obj) and not made.uniform for name, made in self._fields.items()
+        )
+
+    def pulled(self, object_id):
+        """Whether a field whose force depends on where the bodies are acts on the
+        body, so that no closed form follows it (A5.9)."""
+        return not self._calculated(self._objects[object_id])
+
+    def acting_fields(self):
+        """The names of the fields that are on and act on some body (A5.15)."""
+        return [n for n in self._fields if self._on[n] and self.members(n)]
 
     def _massive_bodies(self):
         return [o for o in self._objects.values() if o.mass is not None]
 
+    def _pulling_environment(self, bodies):
+        """The engine's environment of the fields whose force depends on where the
+        bodies are, each with its members as places in `bodies` (A5.15). The
+        uniform field acts through each member's weight, in the calculator and the
+        World alike."""
+        index = {obj.id: i for i, obj in enumerate(bodies)}
+        made = environment.Environment(self._metric)
+        for name, found in self._fields.items():
+            if not found.uniform:
+                members = {index[i] for i in self._members[name] if i in index}
+                made.add(name, found, members, self._on[name])
+        return made
+
     def _law(self):
-        """What moves the bodies with a mass, for the World: each one's named forces
-        and weight over its mass, and, under gravitation, the others' pulls (A5.8).
-        The forces are read as they are when the World asks, so a change of force
-        takes effect for the World as for the calculator."""
+        """What moves the bodies with a mass, for the World (A5.8, A5.15): each
+        one's named forces and its weight over its mass, and the force of every
+        acting field that holds it. The forces are read as they are when the World
+        asks, so a change of force takes effect for the World as for the calculator."""
         bodies = self._massive_bodies()
+        pulling = self._pulling_environment(bodies)
 
         def accelerations(masses, positions):
             found = []
-            for i, (obj, x) in enumerate(zip(bodies, positions)):
-                a = dynamics.acceleration(self._net_force(obj), obj.mass)
-                if self._gravitation:
-                    for j, other in enumerate(bodies):
-                        if j != i:
-                            a = a + gravity.acceleration(other.mass, positions[j], x)
-                found.append(a)
+            for obj, m, pull in zip(bodies, masses, pulling.forces(masses, positions)):
+                force = self._net_force(obj) if pull is None else self._net_force(obj) + pull
+                found.append(dynamics.acceleration(force, m))
             return found
 
         def potential_energy(masses, positions):
-            total = None
-            if self._gravity is not None:
-                origin = Vector(*(0.0 * METRE for _ in range(self._axes)))
-                for m, x in zip(masses, positions):
-                    u = energies.potential(m, self._gravity, x, origin)
-                    total = u if total is None else total + u
-            if self._gravitation:
-                for i in range(len(positions)):
-                    for j in range(i + 1, len(positions)):
-                        u = gravity.potential_energy(
-                            masses[i], positions[i], masses[j], positions[j]
-                        )
-                        total = u if total is None else total + u
-            return total if total is not None else 0.0 * (NEWTON * METRE)
+            return self._potential_energy(bodies, masses, positions, pulling)
 
-        return stepping.Law(accelerations, potential_energy, uniform=not self._gravitation)
+        return stepping.Law(accelerations, potential_energy, uniform=pulling.uniform())
+
+    def _potential_energy(self, bodies, masses, positions, pulling=None):
+        """The potential energy of the bodies with a mass in every acting field,
+        each counting its members: the uniform field's -m g . x, zero at the origin,
+        and every other field's own (A5.15)."""
+        pulling = pulling or self._pulling_environment(bodies)
+        total = pulling.potential_energy(masses, positions)
+        for name, found in self._fields.items():
+            if found.uniform and self._on[name]:
+                chosen = [i for i, obj in enumerate(bodies) if obj.id in self._members[name]]
+                if chosen:
+                    u = found.potential_energy(
+                        [masses[i] for i in chosen], [positions[i] for i in chosen], self._metric
+                    )
+                    total = u if total is None else total + u
+        return total if total is not None else 0.0 * (NEWTON * METRE)
+
+    def potential_energy(self, masses, positions):
+        """The potential energy of the bodies with a mass, in their order, at the
+        places given (A5.15)."""
+        return self._potential_energy(self._massive_bodies(), masses, positions)
+
+    def laws(self):
+        """The conservation laws the scene's environment promises, from its fields
+        and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
+        reason)}. Named forces or torques promise nothing."""
+        bodies = self._massive_bodies()
+        index = {obj.id: i for i, obj in enumerate(bodies)}
+        made = environment.Environment(self._metric)
+        for name, found in self._fields.items():
+            members = {index[i] for i in self._members[name] if i in index}
+            made.add(name, found, members, self._on[name])
+        outside = any(o.forces or o.torques for o in bodies) or any(
+            isinstance(c, ScheduledForce) for c in self._schedule
+        )
+        return made.laws(outside_forces=outside)
 
     def world(self):
         """The engine's World stepping the bodies with a mass by the scene's
@@ -837,6 +979,14 @@ class Scene:
         bodies = [(o.mass, o.particle.v) for o in self._objects.values() if o.mass is not None]
         return momenta.total_momentum(bodies) if bodies else None
 
+    def _touching(self, x1, r1, x2, r2):
+        """A4.4 with the scene's metric (A1.3, A5.14): the centres no farther apart
+        than the radii's sum, the distance measured as the scene's space measures it:
+        in taxicab space two discs touch at the corners of their diamonds."""
+        if self._metric is EUCLIDEAN:
+            return two_bodies.touching(x1, r1, x2, r2)
+        return self._metric.distance(x1, x2).value <= (r1 + r2).value
+
     def _collide(self):
         """A4.9: after a step, every pair of bodies with a radius that touch while
         closing collides there and then, pair after pair, by Tier 4's closed form;
@@ -851,7 +1001,7 @@ class Scene:
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
                 if not (
-                    two_bodies.touching(p.x, first.radius, q.x, second.radius)
+                    self._touching(p.x, first.radius, q.x, second.radius)
                     and two_bodies.closing(p.x, p.v, q.x, q.v)
                 ):
                     continue
@@ -880,30 +1030,43 @@ class Scene:
 
     @property
     def gravity(self):
-        """The scene's uniform field, g in m/s^2, or None (A2.14)."""
-        return self._gravity
+        """The scene's uniform field, g in m/s^2, while it is on; else None (A2.14)."""
+        found = self._fields.get("uniform field")
+        return found.g if found is not None and self._on["uniform field"] else None
 
     def set_gravity(self, field):
         """A2.14: the scene's one uniform field, a vector in m/s^2 (N/kg), or None:
-        each body with a mass weighs m g in it. Chosen before a run."""
+        each body with a mass registered to it weighs m g in it. A field of the
+        environment (A5.15), every body with a mass registered to it when it is made;
+        set, changed or taken away at any moment."""
         if self._axes == 1:  # A2.17
             raise ValueError("a field needs a scene of two or three axes")
-        if not self._at_start():
-            raise ValueError("the field is the scene's, chosen before a run")
-        if field is not None:
+        if field is None:
+            for registry in (self._fields, self._members, self._on):
+                registry.pop("uniform field", None)
+        else:
             self._checked(field, METRE_PER_SECOND_SQUARED, "a field")
-        self._gravity = field
-        for obj in self._objects.values():
-            if obj.mass is not None:
-                self._restart(obj)
-        for object_id in list(self._objects):
-            self._refresh_watches(object_id, teleported=False)
+            if "uniform field" in self._fields:
+                self._fields["uniform field"].g = field
+                self._on["uniform field"] = True
+            else:
+                self._add_field("uniform field", environment.UniformField(field))
+        self._fields_changed()
         logger.info("set_gravity: %s", field)
 
+    def gravity_on(self, object_id):
+        """The uniform field's g if it acts on this body, else None (A5.15)."""
+        return self._g_on(self._objects[object_id])
+
+    def _g_on(self, obj):
+        return self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
+
     def weight(self, object_id):
-        """The body's weight in the scene's field, m g (A2.14), or None."""
+        """The body's weight in the scene's field, m g (A2.14), if the field acts on
+        it; else None."""
         obj = self._massive(object_id)
-        return None if self._gravity is None else dynamics.weight(obj.mass, self._gravity)
+        g = self.gravity_on(object_id)
+        return None if g is None else dynamics.weight(obj.mass, g)
 
     def forces(self, object_id):
         """The body's named forces now, besides its weight."""
@@ -924,20 +1087,23 @@ class Scene:
         bodies' nominal places, as the World's next step takes them (A5.9). None
         is pulled in a scene without gravitation: {}."""
         obj = self._massive(object_id)
-        if not self._gravitation:
+        if not self._acts_on("gravitation", obj):
             return {}
-        here = _nominal(obj.particle.x)
+        field, here = self._fields["gravitation"], _nominal(obj.particle.x)
         return {
-            other.id: gravity.force(obj.mass, here, other.mass, _nominal(other.particle.x))
+            other.id: field.pair_force(
+                obj.mass, here, other.mass, _nominal(other.particle.x), self._metric
+            )
             for other in self._massive_bodies()
-            if other is not obj
+            if other is not obj and self._acts_on("gravitation", other)
         }
 
     def _forces_on(self, obj):
         """A2.13: the forces on a body with a mass, in the one order they are
         added: its weight in the scene's field (A2.14), then its named forces as
         they were set."""
-        found = [] if self._gravity is None else [dynamics.weight(obj.mass, self._gravity)]
+        g = self._g_on(obj)
+        found = [] if g is None else [dynamics.weight(obj.mass, g)]
         return found + list(obj.forces.values())
 
     def _net_force(self, obj):
@@ -954,7 +1120,7 @@ class Scene:
         gravitation (A5.8)."""
         if obj.mass is None:
             return obj.particle.a
-        if self._gravitation:  # the pull the World's next step applies (A5.9)
+        if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
             return self.world().applied_accelerations()[self._massive_bodies().index(obj)]
         return dynamics.acceleration(self._net_force(obj), obj.mass)
 
@@ -1056,7 +1222,8 @@ class Scene:
         closed form and stay out of it (A5.9)."""
         if obj.mass is None:
             return Phase(self._time, x0, v0, obj.particle.a, cause)
-        weight = None if self._gravity is None else dynamics.weight(obj.mass, self._gravity)
+        g = self._g_on(obj)
+        weight = None if g is None else dynamics.weight(obj.mass, g)
         a = dynamics.acceleration(self._net_force(obj), obj.mass)  # A5.9: no pulls in a phase
         return Phase(self._time, x0, v0, a, cause, dict(obj.forces), weight)
 
@@ -1337,7 +1504,9 @@ class Scene:
         stops a body at a place or at another body (A0.31). Returns the events
         noticed in this step."""
         before = self._time
-        world = self._integrator != "explicit euler" or self._gravitation
+        world = self._integrator != "explicit euler" or not all(
+            self._calculated(o) for o in self._massive_bodies()
+        )
         if world and self._massive_bodies():
             self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
         for obj in self._objects.values():
