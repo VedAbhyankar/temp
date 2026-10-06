@@ -1,6 +1,6 @@
 # Tier 7 in the sandbox: shapes that touch
 
-Up to Tier 6 a rigid body had a shape, but nothing found where two shapes touch: a ball fell through the ground, and two boxes passed through each other. Tier 7 finds the point where two shapes touch and pushes them apart there, with an impulse that changes linear and angular velocity together. This walkthrough takes the four acceptance scenarios in order, then builds a contact scene by hand, and ends with what Tier 7 cannot do: a stack that will not rest. At each moment it sets the number the sandbox prints beside the number worked by hand.
+Up to Tier 6 a rigid body had a shape, but nothing found where two shapes touch: a ball fell through the ground, and two boxes passed through each other. Tier 7 finds the point where two shapes touch and pushes them apart there, with an impulse that changes linear and angular velocity together. This walkthrough takes the four acceptance scenarios in order, then four scenes that bend the world, then builds a contact scene by hand, and ends with what Tier 7 cannot do: a stack that will not rest. At each moment it sets the number the sandbox prints beside the number worked by hand.
 
 **Terms.** The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there. Tier 7 adds these. *A static body* is a floor or a wall: a shape with a place and an angle that never moves, and stands outside the system. *Contact mode* is the way shapes meet: at their contact points. *A contact point* is where two outlines touch, with *its normal* n, the unit vector from the first body toward the second along which the push acts, and *its impulse* j, in newton seconds, the push's size. *The coefficient of restitution* e is the ratio of the closing speed after a contact to the one before, u' = −e u. *An island* is a set of bodies touching one another, solved together.
 
@@ -12,8 +12,9 @@ Up to Tier 6 a rigid body had a shape, but nothing found where two shapes touch:
 2. Restitution below 1: [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER)
 3. Where the blow lands: [A box lands on its corner](preset:BOX_LANDS_ON_A_CORNER)
 4. What a contact keeps: [Two discs meet off centre](preset:DISCS_MEET_OFF_CENTRE)
-5. A contact scene built by hand
-6. The limit: [Three stacked boxes drift](preset:THREE_BOX_STACK)
+5. Four scenes that bend the world
+6. A contact scene built by hand
+7. The limit: [Three stacked boxes drift](preset:THREE_BOX_STACK)
 
 ## 1. A bounce that gives back every bit of speed: [A ball bounces back to its height](preset:BALL_BOUNCES_BACK)
 
@@ -53,11 +54,20 @@ Load **Tier 7: Two discs meet off centre**, seen from above with no field. The *
 
 **Try.** Reset and type `0.5` in `restitution e`: momentum and angular momentum stay `kept, as it must`, and the energy falls to 1.50001 ± 0.016 J, by hand 2.0625 − ¾ × 3 / 4 = 1.5 J.
 
-## 5. A contact scene built by hand
+## 5. Four scenes that bend the world
+
+Each of these takes one law of the tier and shows a world shaped by it; their explainers give every number.
+
+- **[A Newton's cradle of discs](preset:NEWTONS_CRADLE).** Five equal discs, the first at 1 m/s. The Contacts tab fills with four rows at 0.1001, 0.1021, 0.1042 and 0.1063 s, each an impulse of `1 kg m/s`, each `kept, as it must` for all three laws; Disc 5 leaves at 1 m/s and the rest stand. Only one disc can carry away both the momentum and the energy.
+- **[A superball in a closed box](preset:SUPERBALL_IN_A_BOX).** Watch the red arrows: on the walls they are level and change v_x alone, on the floor and the ceiling upright and change v_y alone. After nine contacts the mechanical energy reads 2.09583 ± 0.2 J against 2.09101 J at the start.
+- **[Dominoes on ice skate](preset:DOMINOES_ON_ICE).** Each strike's row shows two points on the dominoes' facing sides, one above the centre and one below; their pushes turn nothing, and the struck domino skates off upright at 1 m/s. On a table, friction at the foot would tip it: Tier 8.
+- **[The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON).** The Events panel gives the tops at 1.665, 2.498 and 2.916 s, at the heights the Earth's ball reached at 0.6772, 1.016 and 1.186 s: the times are 2.459 times as long, the heights the same.
+
+## 6. A contact scene built by hand
 
 File > New scene > `A plane, 2 axes`. Type a step of 0.0002 s in the time bar; in the toolbar choose the Earth's pull and `Meet at contact points`, and type `0.7` in `restitution e`. In the Objects panel's form type the name `Floor`, position (0, −0.5), shape `box` with width 4 and height 1, and press **Add static body**: the plane draws it grey and hatched, and the title turns to Tier 7. Then add a body with a mass: name `Ball`, mass 0.5, position (0, 1.1), shape `disc` of radius 0.1, and press **Add body with mass**. Run to 1.2 s: after its first bounce the ball's lowest point rises to 0.4905 m, by hand e² × 1 m = 0.49 m, the extra half millimetre forward Euler's drift, inside the ball's range. At the default step of 0.01 s the same scene runs, and its ranges grow fifty times as wide. A restitution of `1.5` typed in the field is refused, its status message naming A7.6: a coefficient above 1 would make energy at every bounce.
 
-## 6. The limit: [Three stacked boxes drift](preset:THREE_BOX_STACK)
+## 7. The limit: [Three stacked boxes drift](preset:THREE_BOX_STACK)
 
 Load **Tier 7: Three stacked boxes drift**. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another on the floor, with e = 0, stepped every 1 ms. They should rest for good.
 
