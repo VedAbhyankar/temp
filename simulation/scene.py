@@ -97,7 +97,8 @@ from engine.tier7_collision.static import StaticBody
 from simulation import constraints as holding
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
-from engine.tier11a_charge import coulomb, electrostatics, lorentz, magnetic
+from engine.tier11a_charge import coulomb, electrostatics, magnetic
+from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.41)
@@ -1945,7 +1946,7 @@ class Scene(
         v = self._objects[object_id].particle.v
         e, b, _ = self._charges.forces(self, *self._charge_state())[object_id]
         q = self._charges.charges[object_id]
-        return e, q * lorentz.magnetic_part(v, b), lorentz.magnetic_power(q, v, b)
+        return e, q * lorentz_force.magnetic_part(v, b), lorentz_force.magnetic_power(q, v, b)
 
     def betas(self):
         """A11.14: {object id: (speed over c, whether past the Newtonian flag)}."""

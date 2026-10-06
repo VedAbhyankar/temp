@@ -1206,6 +1206,8 @@ TIER11A_ASSUMPTIONS = (
         ],
         [f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged"],
     ),
+)
+
 
 _REL = "simulation.relativity"
 _RSCENE = "tests/test_tier13b_scene.py::"
