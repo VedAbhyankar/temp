@@ -1,0 +1,396 @@
+"""Maxwell's equations on a Yee grid of one, two or three axes, held in floats.
+
+E and c B are kept in volts per metre on staggered places, E on the edges of each cell and
+B on its faces, and stepped by alternating half-steps (A11.35): Faraday's law moves c B by
+the curl of E, Ampere-Maxwell's moves E by the curl of c B less the current. With the
+Courant number S = c dt / ds both updates read
+
+    c B  <-  c B - S curl E            E  <-  E + S curl (c B) - (dt / eps0) J
+
+with the curl taken across one cell. The grid knows cells and steps; the simulation gives
+them metres and seconds. Each half-step reports the rounding it may have added to its
+GridRounding (A11.39). Derivation: docs/tier_notes/tier11c.md, "Two curls that make a wave".
+"""
+
+import math
+from fractions import Fraction
+from operator import itemgetter
+
+from engine.tier11c_maxwell.rounding import UNIT_ROUNDOFF as UNIT
+from engine.tier11c_maxwell.rounding import GridRounding
+
+COMPONENTS = ("Ex", "Ey", "Ez", "Bx", "By", "Bz")
+POLARIZATIONS = ("in plane", "across", "both")  # A11.42: which components a flat grid holds
+BOUNDARIES = ("periodic", "conducting", "absorbing")  # A11.41
+LAWS = ("faraday", "ampere")
+_CYCLIC = ((0, 1, 2), (1, 2, 0), (2, 0, 1))  # (a, b, c): curl_a = d_b F_c - d_c F_b
+_POLARIZED = {  # the axes of E and of B each polarization holds, by the grid's number of axes
+    (1, "in plane"): ((0, 1), (2,)),
+    (1, "across"): ((2,), (1,)),
+    (2, "in plane"): ((0, 1), (2,)),
+    (2, "across"): ((2,), (0, 1)),
+}
+
+
+class CourantError(ValueError):
+    """A step too long for the grid: S sqrt(d) above 1 lets some wave grow (A11.36)."""
+
+
+def courant_limit(axes):
+    """The largest stable Courant number on a grid of `axes` axes, 1 / sqrt(d) (A11.36)."""
+    return 1.0 / math.sqrt(axes)
+
+
+class YeeGrid:
+    """E and c B on a staggered grid, stepped half a step at a time (A11.35).
+
+    cells: the number of cells along each axis, one to three of them
+    cell: the cell's side ds, in metres (a float: the grid holds floats, A11.39)
+    courant: S = c dt / ds, at most 1 / sqrt(d) (A11.36)
+    boundary: "periodic", "conducting" or "absorbing", for every axis or one per axis (A11.41)
+    layer: the absorbing layer's thickness in cells; loss: its largest damping per half-step
+    polarization: "in plane", "across" or "both" on a grid of one or two axes (A11.42)
+    """
+
+    def __init__(self, cells, cell, courant, boundary="periodic", origin=None, layer=12,
+                 loss=0.5, polarization="in plane"):  # fmt: skip
+        cells = tuple(int(n) for n in cells)
+        if not 1 <= len(cells) <= 3 or min(cells) < 2:
+            raise ValueError(f"a grid has one to three axes of at least two cells, not {cells}")
+        self.cells, self.axes, self.cell, self.courant = cells, len(cells), float(cell), courant
+        if not courant > 0.0 or Fraction(courant) ** 2 * self.axes > 1:  # A11.36
+            raise CourantError(
+                f"the Courant number S = {courant} on {self.axes} axes must lie in (0, "
+                f"1/sqrt({self.axes})] = (0, {courant_limit(self.axes):.6g}]: past it some "
+                "wave grows without bound (A11.36)"
+            )
+        sides = (boundary,) * self.axes if isinstance(boundary, str) else tuple(boundary)
+        if len(sides) != self.axes or any(side not in BOUNDARIES for side in sides):
+            raise ValueError(f"each axis's boundary is one of {BOUNDARIES}, not {boundary!r}")
+        if "absorbing" in sides and Fraction(courant) ** 2 * self.axes == 1:  # A11.39, A11.41
+            raise CourantError(
+                "an absorbing layer needs S sqrt(d) below 1: at the limit the discrete energy "
+                "no longer bounds the rounding (A11.39, A11.41)"
+            )
+        self.boundary, self.layer, self.loss = sides, int(layer), float(loss)
+        if polarization not in POLARIZATIONS:
+            raise ValueError(f"a polarization is one of {POLARIZATIONS}, not {polarization!r}")
+        if self.axes == 3:
+            polarization = "both"  # A11.42: in space every component is held
+        self.polarization = polarization
+        self.origin = tuple(origin) if origin is not None else (0.0,) * self.axes
+        self._layout()
+        self.E = [[0.0] * (self.size + 1) for _ in range(3)]  # the last entry: always zero
+        self.cB = [[0.0] * (self.size + 1) for _ in range(3)]
+        self.faradays, self.amperes, self.last = 0, 0, None  # half-steps of each law taken
+        self.faraday_on, self.ampere_on = True, True  # A11.51: what ifs switch either off
+        self.rounding = GridRounding(courant, self.axes)
+        self._build_updates()
+
+    # --- layout ------------------------------------------------------------------------
+
+    def _layout(self):
+        """Index counts per axis (three, the absent ones of size 1) and the flat strides."""
+        counts = []
+        for a in range(3):
+            if a >= self.axes:
+                counts.append(1)
+            elif self.boundary[a] == "periodic":
+                counts.append(self.cells[a])
+            else:
+                counts.append(self.cells[a] + 1)  # a wall's far node is a place of its own
+        self.counts = tuple(counts)
+        self.strides = (counts[1] * counts[2], counts[2], 1)
+        self.size = counts[0] * counts[1] * counts[2]
+        self.sentinel = self.size  # an index whose value is always zero
+
+    def held(self):
+        """(E axes, B axes) the grid steps: by its polarization, or all three in space."""
+        if self.axes == 3 or self.polarization == "both":
+            return (0, 1, 2), (0, 1, 2)
+        return _POLARIZED[(self.axes, self.polarization)]
+
+    def half_along(self, field, component, axis):
+        """Whether the component sits half a cell along `axis`: E_a along a; B_a along the others."""
+        return (axis == component) if field == "E" else (axis != component)
+
+    def live(self, field, component, index3):
+        """Whether the place index3 = (i, j, k) of a component holds a value (A11.41).
+
+        Along a wall's axis a component half a cell along it stops one short of the far
+        wall; E along the wall's surface is zero on it."""
+        for axis in range(self.axes):
+            if self.boundary[axis] == "periodic":
+                continue
+            i, n = index3[axis], self.cells[axis]
+            if self.half_along(field, component, axis):
+                if i >= n:
+                    return False
+            elif field == "E" and (i == 0 or i == n):
+                return False  # A11.41: tangential E is zero on a conducting wall
+        return True
+
+    def flat(self, index3):
+        return sum(i * s for i, s in zip(index3, self.strides))
+
+    def unflat(self, index):
+        i, rest = divmod(index, self.strides[0])
+        j, k = divmod(rest, self.strides[1])
+        return (i, j, k)
+
+    def place(self, field, component, index3):
+        """The place of a component's value, in metres, one coordinate per axis."""
+        return tuple(
+            self.origin[a]
+            + (index3[a] + (0.5 if self.half_along(field, component, a) else 0.0)) * self.cell
+            for a in range(self.axes)
+        )
+
+    def _shift(self, index3, axis, step):
+        """The index one place along `axis`, wrapped on a periodic axis; None off the grid."""
+        moved = list(index3)
+        moved[axis] += step
+        if self.boundary[axis] == "periodic":
+            moved[axis] %= self.counts[axis]
+        elif not 0 <= moved[axis] < self.counts[axis]:
+            return None
+        return self.flat(moved)
+
+    def _build_updates(self):
+        """Each held component's update as lists of flat indices: (target, plus, minus) per
+        difference, a dead place reading the zero entry."""
+        e_axes, b_axes = self.held()
+        self._updates = {"faraday": [], "ampere": []}
+        everything = [self.unflat(index) for index in range(self.size)]
+        for field, axes, law, step in (("B", b_axes, "faraday", 1), ("E", e_axes, "ampere", -1)):
+            for a in axes:
+                _, b, c = _CYCLIC[a]
+                terms = []
+                for along, other in ((b, c), (c, b)):  # d_b F_c, then d_c F_b
+                    if along >= self.axes:
+                        continue
+                    plus, minus = [], []
+                    for index3 in everything:
+                        if not self.live(field, a, index3):
+                            plus.append(self.sentinel)
+                            minus.append(self.sentinel)
+                            continue
+                        here, there = self.flat(index3), self._shift(index3, along, step)
+                        there = self.sentinel if there is None else there
+                        pair = (there, here) if step == 1 else (here, there)
+                        plus.append(pair[0])
+                        minus.append(pair[1])
+                    terms.append((other, +1.0 if along == b else -1.0, plus, minus,
+                                  itemgetter(*plus), itemgetter(*minus)))  # fmt: skip
+                if terms:
+                    self._updates[law].append((a, terms))
+        self._layer = self._absorbing_layer(e_axes)
+
+    def _absorbing_layer(self, e_axes):
+        """(component, index, a, b) for each E place in an absorbing layer: E' = a E + b dE.
+
+        The damping alpha = loss (depth / layer)^3 grows from nothing at the layer's inner
+        edge, summed over the axes whose layers hold the place; a = (1 - alpha) / (1 + alpha)
+        and b = 1 / (1 + alpha). Electric loss alone keeps the discrete energy from rising
+        (A11.39, A11.41)."""
+        found = []
+        if "absorbing" not in self.boundary:
+            return found
+        for a in e_axes:
+            for index in range(self.size):
+                index3 = self.unflat(index)
+                if not self.live("E", a, index3):
+                    continue
+                alpha = 0.0
+                for axis in range(self.axes):
+                    if self.boundary[axis] != "absorbing":
+                        continue
+                    x = index3[axis] + (0.5 if a == axis else 0.0)
+                    depth = max(self.layer - x, x - (self.cells[axis] - self.layer), 0.0)
+                    alpha += self.loss * (depth / self.layer) ** 3
+                if alpha > 0.0:
+                    found.append(
+                        (a, index, (1.0 - alpha) / (1.0 + alpha), 1.0 / (1.0 + alpha))
+                    )
+        return found
+
+    # --- stepping ----------------------------------------------------------------------
+
+    def half_step(self, law, kicks=None):
+        """One half-step of `law`, "faraday" or "ampere"; the two alternate (A11.35).
+
+        kicks: for "ampere", {(axis, flat index): (dt / eps0) J} in V/m, the current's share
+        (A11.33)."""
+        if law not in LAWS:
+            raise ValueError(f"a half-step follows one of {LAWS}, not {law!r}")
+        if self.last == law:  # A11.35: E and c B are staggered in time, so the laws alternate
+            raise ValueError(
+                f"a half-step of {law} follows a half-step of the other law: E and c B are "
+                "staggered by half a step, each moved by the other's curl (A11.35)"
+            )
+        S = self.courant
+        source, target = (self.E, self.cB) if law == "faraday" else (self.cB, self.E)
+        sign = -1.0 if law == "faraday" else 1.0
+        switched_on = self.faraday_on if law == "faraday" else self.ampere_on  # A11.51
+        e_axes, b_axes = self.held()
+        largest = self.rounding.largest(
+            [self.E[a] for a in e_axes], [self.cB[a] for a in b_axes]
+        )
+        kicks = kicks or {}
+        biggest_kick = max((abs(v) for v in kicks.values()), default=0.0)
+        written, olds = 0, {}
+        if switched_on:
+            for a, terms in self._updates[law]:
+                old = olds[a] = target[a]
+                if len(terms) == 2:
+                    (f1, s1, _, _, p1, m1), (f2, s2, _, _, p2, m2) = terms
+                    k1, k2 = sign * S * s1, sign * S * s2
+                    g1, g2 = source[f1], source[f2]
+                    new = [x + (k1 * (a - b) + k2 * (c - d))
+                           for x, a, b, c, d in zip(old, p1(g1), m1(g1), p2(g2), m2(g2))]  # fmt: skip
+                else:
+                    (f1, s1, _, _, p1, m1) = terms[0]
+                    k1, g1 = sign * S * s1, source[f1]
+                    new = [x + k1 * (a - b) for x, a, b in zip(old, p1(g1), m1(g1))]
+                new.append(0.0)
+                target[a] = new
+                written += self.size
+        if law == "ampere":
+            for (a, index), kick in kicks.items():
+                self.E[a][index] -= kick  # A11.33: the current drains E, (dt / eps0) J
+            for a, index, keep, scale in self._layer:  # A11.41: E' = a E_old + b (E_new - E_old)
+                previous = olds[a][index] if a in olds else self.E[a][index]
+                self.E[a][index] = keep * previous + scale * (self.E[a][index] - previous)
+            self.amperes += 1
+        else:
+            self.faradays += 1
+        self.rounding.injected(law, written, largest, biggest_kick, bool(self._layer))
+        self.last = law
+
+    @property
+    def steps(self):
+        """Full steps taken: pairs of half-steps."""
+        return min(self.faradays, self.amperes)
+
+    def step(self, kicks=None):
+        """A full step: Faraday's half-step, then Ampere-Maxwell's with the current (A11.35)."""
+        self.half_step("faraday")
+        self.half_step("ampere", kicks)
+
+    # --- painting and reading -----------------------------------------------------------
+
+    def paint(self, field, axis, value_at):
+        """Set one component everywhere it lives from value_at(place), in V/m (c B for B).
+
+        Painted floats are the scene's data, taken as exact."""
+        array = self.E[axis] if field == "E" else self.cB[axis]
+        for index in range(self.size):
+            index3 = self.unflat(index)
+            if self.live(field, axis, index3):
+                array[index] = float(value_at(self.place(field, axis, index3)))
+
+    def paint_swirl(self, field, axis, potential_at):
+        """Add to E (or c B) the discrete curl of a potential along `axis`: a field whose
+        discrete divergence is zero, so Gauss's law is kept (A11.50).
+
+        potential_at(place): the potential where the other field's `axis` component sits,
+        in V/m times a cell (the field painted is its difference across one cell). The curl
+        is the stencil the half-steps use. Returns the components painted."""
+        other = "B" if field == "E" else "E"
+        scratch = [0.0] * (self.size + 1)
+        for index in range(self.size):
+            index3 = self.unflat(index)
+            if self.live(other, axis, index3):
+                scratch[index] = float(potential_at(self.place(other, axis, index3)))
+        target = self.E if field == "E" else self.cB
+        painted = []
+        for a, terms in self._updates["ampere" if field == "E" else "faraday"]:
+            for f, s, plus, minus, _, _ in terms:
+                if f != axis:
+                    continue
+                values = target[a]
+                for i, (p, m) in enumerate(zip(plus, minus)):
+                    if p != m:
+                        values[i] += s * (scratch[p] - scratch[m])
+                painted.append(a)
+        if not painted:  # A11.50: a potential whose curl the grid does not hold
+            raise ValueError(
+                f"a potential along axis {axis} curls into no component this grid holds "
+                f"({self.polarization}); choose another axis (A11.42, A11.50)"
+            )
+        largest = max(max(scratch), -min(scratch))
+        self.rounding.added(math.sqrt(self.size * len(painted)) * 2.0 * UNIT * largest)
+        return painted
+
+    def value(self, field, axis, index3):
+        """The float held at a component's place (V/m for E and for c B)."""
+        array = self.E[axis] if field == "E" else self.cB[axis]
+        return array[self.flat(index3)]
+
+    def nearest(self, field, axis, place):
+        """The index (i, j, k) of the component's place nearest `place`, in metres."""
+        found = []
+        for a in range(3):
+            if a >= self.axes:
+                found.append(0)
+                continue
+            offset = 0.5 if self.half_along(field, axis, a) else 0.0
+            i = round((place[a] - self.origin[a]) / self.cell - offset)
+            if self.boundary[a] == "periodic":
+                i %= self.counts[a]
+            else:
+                i = min(max(i, 0), self.counts[a] - 1)
+            found.append(i)
+        return tuple(found)
+
+    def pending_curl(self, law):
+        """What the next half-step of `law` would add, component by component: S curl E
+        (with Faraday's minus sign) or S curl c B, the lesson mode's drawing."""
+        S = self.courant
+        source = self.E if law == "faraday" else self.cB
+        sign = -1.0 if law == "faraday" else 1.0
+        found = {}
+        for a, terms in self._updates[law]:
+            total = [0.0] * self.size
+            for f, s, _, _, plus, minus in terms:
+                g, k = source[f], sign * S * s
+                total = [t + k * (a - b) for t, a, b in zip(total, plus(g), minus(g))]
+            found[a] = total
+        return found
+
+    # --- what the field holds -------------------------------------------------------------
+
+    def largest(self):
+        """The largest size of any value held, E or c B, in V/m."""
+        return max(max(map(abs, array)) for array in self.E + self.cB)
+
+    def plain_energy_sum(self):
+        """The sum of every held value squared, E and c B: (2 / eps0) u summed over cells."""
+        return math.fsum(x * x for array in self.E + self.cB for x in array)
+
+    def staggered_energy_sum(self):
+        """The discrete energy's sum after a whole step, E^n squared plus c B at n - 1/2
+        times c B at n + 1/2 (A11.39): kept exactly by the scheme in exact arithmetic."""
+        e_axes, b_axes = self.held()
+        coming = self.pending_curl("faraday")
+        total = math.fsum(x * x for a in e_axes for x in self.E[a])
+        return total + math.fsum(
+            x * (x + dx) for a in b_axes for x, dx in zip(self.cB[a], coming.get(a, ()))
+        )
+
+    def divergence(self):
+        """The discrete divergence of E at each node, in V/m per cell: sum over the axes of
+        E_a(i + 1/2) - E_a(i - 1/2). Times eps0 / ds it is the charge density Gauss asks."""
+        found = [0.0] * self.size
+        for a in range(self.axes):
+            values = self.E[a]
+            for index in range(self.size):
+                index3 = self.unflat(index)
+                back = self._shift(index3, a, -1)
+                behind = values[back] if back is not None else 0.0
+                found[index] += values[index] - behind
+        return found
+
+
+def _other(law):
+    return "ampere" if law == "faraday" else "faraday"
