@@ -189,6 +189,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.27 | 11 | engine | Joule heat is booked | - |
 | A11.28 | 11 | engine | A circuit is a damped oscillator | - |
 | A11.29 | 11 | engine | Eddy currents as rings | - |
+| A11.30 | 11 | simulation | Induction in a scene | - |
+| A11.31 | 11 | simulation | The induction's energy account | - |
+| A11.32 | 11 | simulation | What ifs are flagged | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |

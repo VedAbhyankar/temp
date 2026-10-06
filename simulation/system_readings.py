@@ -12,7 +12,7 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import cycles, ising_exact, montecarlo
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import data
+from simulation import data, induction
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -321,7 +321,11 @@ def _engine_lines(scene, name):
     return lines
 
 
-REPORTERS = {"spin lattice": _spin_lines, "heat engine": _engine_lines}
+REPORTERS = {
+    "spin lattice": _spin_lines,
+    "heat engine": _engine_lines,
+    "induction": induction.report_lines,
+}
 
 
 def velocity_histogram(velocities, mass, temperature, boltzmann, bins=24):
