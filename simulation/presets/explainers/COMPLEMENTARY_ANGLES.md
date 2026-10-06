@@ -10,7 +10,7 @@ A ball launched at angle θ is in the air for T = 2v sin θ / g and lands R = v�
 |---|---|---|
 | 15° | 1.0564 s | 20.408 m |
 | 30° | 2.0408 s | 35.348 m |
-| 45° | 2.8862 s | **40.816 m**, the farthest |
+| 45° | 2.8862 s | 40.816 m, the farthest |
 | 60° | 3.5348 s | 35.348 m |
 | 75° | 3.9426 s | 20.408 m |
 

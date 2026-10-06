@@ -8,8 +8,11 @@ The scan finds:
 - "not just", "not only" and "not merely";
 - a foil, "X, never Y" or "and never";
 - honestly, genuinely, genuine, actually, truly, really, simply and merely;
-- bold in Markdown (**...** or __...__) outside a table row, a heading, a code span and a code
-  block, and <strong> or <b> in a guide page's template;
+- bold in Markdown (**...** or __...__) outside a heading, a code span and a code block, tables
+  included, and <strong> or <b> in a guide page's template;
+- a run-in label: a paragraph or a list item that opens on an italic phrase ending in ".", ":" or "?";
+- italics around lowercase words outside a definition: a phrase in italics that starts lowercase,
+  longer than a symbol, with no definition beside it ("a *range* is", "a *kick*, the", "called *x*");
 - a callout word at the start of a line: "Note:", "Important:", "Key point", "Warning:", "Tip:".
 
 A never that is itself the fact (a rule, a refusal, a conserved quantity) stays, listed in
@@ -44,6 +47,25 @@ CALLOUT = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 FENCE = re.compile(r"^\s*(```|~~~)")
+ITALIC = re.compile(
+    r"(?<![*\w\\])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![*\w])"
+    r"|(?<![\w\\])_(?=[^\s_])([^_\n]+?)(?<=[^\s_])_(?!\w)"
+)
+RUN_IN = re.compile(
+    r"^[ \t]*(?:[-*+][ \t]+|\d+[.)][ \t]+)?(?:\*[^*\n]+?[.?]\*(?=[ \t]+[A-Z\"“(])|\*[^*\n]+?:\*|\*[^*\n]+?\*[.:])"
+    r"(?=[ \t]+\S)",
+    re.M,
+)
+# A definition beside a term in italics: a verb or a gloss after it, a naming word before it.
+DEFINED_AFTER = re.compile(
+    r"(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]*(?:,|\(|:|—|–|;)"
+    r"|(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]+(?:is|are|was|were|means|asks|holds|counts|when|if)\b"
+    r"|[ \t]+or[ \t]+\*"
+)
+DEFINED_BEFORE = re.compile(
+    r"(?:\b(?:is|are|called|calls|call|named|termed|labelled|labeled|known as|said to|defines)"
+    r"(?:\s+(?:the|a|an|be|its|it))?|\(|\*[ \t]+or)\s*$"
+)
 
 # A phrase the rule finds that stays: (the snippet as it stands, folded to one line; why).
 ALLOW = [
@@ -136,13 +158,28 @@ def hits():
 
 
 def _emphasis(name, text):
-    """Bold outside tables and headings, and callouts, as (file, line, phrase, context)."""
+    """Bold, run-in labels, italic emphasis and callouts, as (file, line, phrase, context)."""
     found = []
     if name.endswith(".md"):
         prose = _prose(text)
         for match in BOLD.finditer(prose):
             line = text.count("\n", 0, match.start()) + 1
             found.append((name, line, "bold", match.group(0)[:80].replace("\n", " ")))
+        labels = []
+        for match in RUN_IN.finditer(prose):
+            labels.append(match.span())
+            line = text.count("\n", 0, match.start()) + 1
+            found.append((name, line, "run-in label", match.group(0).strip()[:80]))
+        for match in ITALIC.finditer(prose):
+            inner = match.group(1) or match.group(2)
+            if any(start <= match.start() < end for start, end in labels):
+                continue  # found as a run-in label
+            if not inner[0].islower() or len(inner) <= 3:
+                continue  # a title, a name or a symbol
+            if DEFINED_AFTER.match(prose, match.end()) or DEFINED_BEFORE.search(prose, 0, match.start()):
+                continue  # a term at its definition
+            line = text.count("\n", 0, match.start()) + 1
+            found.append((name, line, "italic emphasis", match.group(0)[:80]))
     elif name.endswith(".html"):
         for match in HTML_BOLD.finditer(text):
             found.append((name, text.count("\n", 0, match.start()) + 1, "bold", match.group(0)))
@@ -154,7 +191,7 @@ def _emphasis(name, text):
 
 
 def _prose(text):
-    """`text` with its code blocks, code spans, escapes, table rows and headings blanked.
+    """`text` with its code blocks, code spans, escapes and headings blanked.
 
     Each blanked character becomes a space, so a match keeps its place in `text`.
     """
@@ -167,7 +204,7 @@ def _prose(text):
             elif not fence:
                 fence = opened.group(1)
             out.append(" " * len(line))
-        elif line.lstrip().startswith(("|", "#")):
+        elif line.lstrip().startswith("#"):
             out.append(" " * len(line))
         else:
             out.append(line)

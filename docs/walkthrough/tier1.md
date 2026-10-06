@@ -4,7 +4,7 @@ Tier 0 ended with a ball thrown at 20 m/s and 45° up from level ground. It land
 
 ## Terms
 
-The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there: the sandbox, a preset and its explainer, the simulation, a step and *dt*, the calculator, a range and agrees, the declared error, a watch, an event and its window, validated. Every Tier 1 body is still a body without a mass: its acceleration is given directly. Tier 1 adds these. *A vector* is one number per axis, each with its own range; each of those numbers is *a component*, written x and y for a position, v_x and v_y for a velocity, a_x and a_y for an acceleration. *A plane* is a scene of two axes and *a solid scene* one of three. *Relative motion* is one body's velocity and position less another's: the first body as the second sees it.
+The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there: the sandbox, a preset and its explainer, the simulation, a step and *dt*, the calculator, a range and agrees, the declared error, a watch, an event and its window, validated. Every Tier 1 body is still a body without a mass: its acceleration is given directly. Tier 1 adds these. *A vector* is one number per axis, each with its own range; each of those numbers is *a component*, written x and y for a position, v_x and v_y for a velocity, a_x and a_y for an acceleration. *A plane* is a scene of two axes and *a solid scene* is one of three. *Relative motion* is one body's velocity and position less another's: the first body as the second sees it.
 
 ## Reading the numbers
 
@@ -244,7 +244,7 @@ Load it. Ship A at (0, 0) m and Ship B at (120, 30) m steam at 6 m/s on opposite
 
 Load it. The scene has three axes, and the solid view replaces the plane: x along, y up, z across, drawn orthographically over a grid on the ground, titled `x (m) along, y (m) up, z (m) across: drawn orthographically`. Each body drops a line to the ground and leaves a shadow of its path. Drag empty space to turn the view; Shift-drag pans; the buttons face it "Front x–y", "Top x–z" or "Side z–y", or back to "Turned", and "Side views" shows three small views at once (View > "Solid view" has the same). With the turned kick selected the caption reads `Kick turned 30 degrees: x = 0 m, y = 0 m, z = 0 m;  speed 20 m/s`.
 
-In three axes the Inspector types a velocity as a speed, an *elevation* above the level and an *azimuth* turned from x toward z, through the engine's `spherical`. The turned kick's readout: `v_x` `12.2474487139 ± 8.6e-15 m/s`, `v_y` `14.1421356237 ± 5.3e-15 m/s`, `v_z` `7.07106781187 ± 5.7e-15 m/s`, `speed |v|` `20 ± 2.7e-14 m/s`. By hand (20 cos 45° cos 30°, 20 sin 45°, 20 cos 45° sin 30°) = (12.2474, 14.1421, 7.0711) m/s.
+In three axes the Inspector types a velocity as a speed, an *elevation*, the angle above the level, and an *azimuth*, the angle turned from x toward z, through the engine's `spherical`. The turned kick's readout: `v_x` `12.2474487139 ± 8.6e-15 m/s`, `v_y` `14.1421356237 ± 5.3e-15 m/s`, `v_z` `7.07106781187 ± 5.7e-15 m/s`, `speed |v|` `20 ± 2.7e-14 m/s`. By hand (20 cos 45° cos 30°, 20 sin 45°, 20 cos 45° sin 30°) = (12.2474, 14.1421, 7.0711) m/s.
 
 At t = 1 s, both kicks are `9.24703562 ± 0.0049` m up; the straight one is at `(14.1421356 ± 3e-13, 9.24703562 ± 0.0049, 0) m` and the turned one at `(12.2474487 ± 2.2e-13, 9.24703562 ± 0.0049, 7.07106781 ± 1.5e-13) m`, both `length |x|` `16.8969721 ± 0.0054 m`.
 

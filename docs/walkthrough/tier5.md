@@ -4,7 +4,7 @@ Tier 3 ended with a ball that gained energy as it fell: stepped every 0.1 s by f
 
 ## Terms
 
-The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there: the simulation, the calculator, a range, agrees, a step and *dt*, the declared error, a watch, an event and its window, validated; Tier 4 added momentum, impulse and the system. Tier 5 adds three. *An integrator* is the rule that steps the bodies forward: *forward Euler* (Tier 0's), *symplectic Euler* or *velocity Verlet*. *A pull* is the gravitational force of one body on another. *Undetermined* is the verdict on an event with no calculator to check it against.
+The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there: the simulation, the calculator, a range, agrees, a step and *dt*, the declared error, a watch, an event and its window, validated; Tier 4 added momentum, impulse and the system. Tier 5 adds three. *An integrator* is the rule that steps the bodies forward: forward Euler (Tier 0's), symplectic Euler or velocity Verlet. *A pull* is the gravitational force of one body on another. *Undetermined* is the verdict on an event with no calculator to check it against.
 
 ## Reading the numbers
 
