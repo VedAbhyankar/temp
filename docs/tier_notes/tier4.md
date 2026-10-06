@@ -56,6 +56,8 @@ Every formula is the engine's arithmetic on quantities with ranges, so every vel
 
 **The centre of mass moves steadily.** The total momentum over the total mass is the velocity of the centre of mass. In an isolated system it never changes: seen from a frame moving with it, two equal gliders approach at ±2 m/s and leave at ∓2 m/s, each bouncing straight back.
 
+**A universe where collisions break momentum.** Momentum is kept because the two pushes of a collision are a pair, equal and opposite. Bend that, and the sum moves: in [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE) the cue ball takes back half the impulse it gives, and the pair gains 0.227 kg m/s at each collision. Its energy gain is no longer one number either: 0.302 J seen from the table and −0.151 J seen riding with the cue ball. In our universe the kinetic energy a collision gains or loses is the same in every frame moving steadily, because momentum is kept; here it differs from frame to frame.
+
 ## The simulation
 
 **Bodies with a radius.** A body with a mass may be given a radius, a length, chosen before a run (A4.8): in code `add_body(..., radius=)` or `set_radius`, in the sandbox the Inspector's **Radius** field, blank for a point. The views draw it at its true size.
