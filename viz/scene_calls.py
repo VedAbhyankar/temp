@@ -400,14 +400,14 @@ class SceneCalls:
 
     def bend(self, assumption_id, text):
         """Bend an assumption to the value typed or chosen as `text`, the Scene's bend:
-        within its allowed range, before a run unless its bend allows any moment (A0.41)."""
+        within its allowed range, before a run unless its bend allows any moment (A0.43)."""
         found = universes.bend_of(assumption_id)
         return self._attempt(
             f"Bending {assumption_id}", lambda: self.scene.bend(assumption_id, found.parse(text))
         )
 
     def unbend(self, assumption_id):
-        """Give an assumption our universe's rule again, the Scene's unbend (A0.41)."""
+        """Give an assumption our universe's rule again, the Scene's unbend (A0.43)."""
         return self._attempt(f"Unbending {assumption_id}", lambda: self.scene.unbend(assumption_id))
 
     def set_metric(self, name):

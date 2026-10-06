@@ -33,7 +33,7 @@ ASSUMPTIONS = (
         "collision, and every pair of equal and opposite forces, only moves momentum between "
         "them. A collision's reaction, the impulse the first body takes as a multiple of the "
         "one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 "
-        "(A0.41), and momentum then changes at each collision.",
+        "(A0.43), and momentum then changes at each collision.",
         [
             f"{_MOMENTUM}.total_momentum",
             f"{_COLLISIONS}.elastic",
