@@ -574,7 +574,6 @@ class Scene(
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
-        self._third_law = True  # A2.19: whether a push between two bodies acts on both
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
         self._fictitious = True  # A2.20: whether the frame's forces are counted there
 
@@ -1717,7 +1716,9 @@ class Scene(
             masses=[o.mass for o in bodies],
             positions=[o.particle.x.nominal() for o in bodies],
         )
-        for law, promise in interactions.promises(lone, paired, self._third_law).items():  # A2.19
+        for law, promise in interactions.promises(
+            lone, paired
+        ).items():  # A2.18; A2.19's bend below
             if found[law][0]:
                 found[law] = promise
         stick = self._collisions == "stick" and not self._relativity.on  # A13.8: heat weighs
@@ -2749,20 +2750,25 @@ class Scene(
 
     @property
     def third_law(self):
-        """Whether a push between two bodies acts on both, equal and opposite (A2.19)."""
-        return self._third_law
+        """Whether a push between two bodies acts on both, equal and opposite: A2.19 as the
+        scene's universe has it (A0.43)."""
+        return self.rule("A2.19")  # A2.19, as the universe has it
 
     def set_third_law(self, on):
         """A2.19: Newton's third law for pushes between two bodies, chosen before a run.
         Off, each push set as a pair acts on its first body alone; collisions, contacts
-        and gravitation keep their pairs (A2.18)."""
+        and gravitation keep their pairs (A2.18). The same call as bend("A2.19", on)."""
         if not self._at_start():  # A2.19
             raise ValueError("the third law is chosen before a run (A2.19)")
-        self._third_law = bool(on)
+        self.bend("A2.19", bool(on))
+        logger.info("set_third_law: %s", on)
+
+    def remake_reactions(self):
+        """A2.19: each push set as a pair given its reaction, or none, as the universe has the
+        third law; the bend of A2.19 calls it."""
         for first, second, name in self.force_pairs():
             action = self._objects[first].forces.get(name)
             self._set_force(second, name, interactions.reaction_of(self, action))
-        logger.info("set_third_law: %s", on)
 
     def force_pairs(self):
         """A2.18: every push set as a pair: (first body's id, second body's id, name)."""
@@ -3036,7 +3042,7 @@ class Scene(
                 self._applied.add(change)
                 obj = self._objects[change.object_id]
                 if isinstance(change, ScheduledForce):  # A2.12
-                    if change.reaction and not self._third_law:  # A2.19: no reaction is made
+                    if change.reaction and not self.third_law:  # A2.19 as bent: no reaction is made
                         continue
                     self._put_force(obj, change.name, change.force)
                 else:

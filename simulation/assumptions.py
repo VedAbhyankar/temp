@@ -501,10 +501,13 @@ TIER2_ASSUMPTIONS = (
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
-        "changes by the push's impulse.",
+        "changes by the push's impulse. The switch is a bend of the scene's universe (A0.43): "
+        'set_third_law(on) is bend("A2.19", on), and the Universe panel shows it.',
         [
             f"{_SCENE}.set_third_law",
             f"{_SCENE}.third_law",
+            f"{_SCENE}.remake_reactions",
+            "simulation.bends._third_law_withholds",
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.laws",
             f"{_SCENE}._apply_due_changes",
@@ -516,6 +519,8 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_with_the_third_law_off_a_push_acts_on_the_first_alone_and"
             "_momentum_is_not_promised",
             f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
+            "tests/test_simulation_universe.py::test_the_third_law_is_a_bend_of_a2_19_and_its"
+            "_scene_call_the_same",
         ],
     ),
     Assumption(

@@ -12,7 +12,7 @@ import pytest
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation import shapes
 from simulation import readings, universe
 from simulation.scene import Scene
@@ -129,3 +129,23 @@ def test_a_metric_other_than_euclids_bends_a1_3_and_set_metric_is_the_same_call(
     assert scene.metric.name == "chebyshev"
     scene.set_metric("euclidean")
     assert scene.bends() == {}
+
+
+def test_the_third_law_is_a_bend_of_a2_19_and_its_scene_call_the_same():
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
+    light = scene.add_body("Light", x=Vector2(0.0 * METRE, 0.0 * METRE), v=still,
+                           mass=decimal("50", KILOGRAM))  # fmt: skip
+    heavy = scene.add_body("Heavy", x=Vector2(decimal("1", METRE), 0.0 * METRE), v=still,
+                           mass=decimal("100", KILOGRAM))  # fmt: skip
+    scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.bend("A2.19", False)  # the same as set_third_law(False)
+    assert scene.third_law is False and scene.bends() == {"A2.19": False}
+    assert "push" not in scene.forces(light.id)
+    [momentum] = [row for row in readings.laws(scene) if row["law"] == "momentum"]
+    assert not momentum["expected"] and momentum["bent"] == ["A2.19"]
+    assert momentum["reason"].startswith("the third law is off")
+    assert "(A2.19 bent)" in momentum["reason"]
+    assert {row["id"]: row for row in readings.universe(scene)}["A2.19"]["value"] == "off"
+    scene.set_third_law(True)  # the thin alias unbends it, and the reaction is made again
+    assert scene.bends() == {} and "push" in scene.forces(light.id)
