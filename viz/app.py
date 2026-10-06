@@ -332,6 +332,11 @@ class SandboxWindow(
         """Bring the side panel's tab `title` to the front."""
         self.side_tabs.setCurrentIndex(self.side_titles.index(title))
 
+    def show_laws(self):
+        """The Environment's Laws, opened: the laws promised, kept or broken (A5.16)."""
+        self._raise_panel("Environment")
+        self.environment_panel.laws_section.set_expanded(True)
+
     def _show_drawer(self, shown):
         self.drawer.set_folded(not shown)
 

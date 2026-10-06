@@ -105,6 +105,7 @@ QToolButton#SectionHeader {{ border: none; padding: 7px 2px 5px 2px; font-weight
 QToolButton#SectionHeader:hover {{ background: transparent; color: {ACCENT}; }}
 QLabel#Caption, QLabel#Unit, QLabel#Summary {{ color: {QUIET}; }}
 QLabel#Heading {{ font-weight: 600; }}
+QToolButton#Flag {{ color: {BAD}; font-weight: 600; }}
 """
 
 

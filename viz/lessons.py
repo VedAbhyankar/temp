@@ -228,6 +228,10 @@ class LessonsWindow(SandboxWindow):
             self.drawer.set_folded(False)
             self.drawer.setCurrentWidget(self.drawer.page(title))
 
+    def show_laws(self):
+        """The laws are read in the sandbox's Environment, which this window leaves out."""
+        self._say("The laws are read in the sandbox's Environment: press Open in the sandbox.")
+
     def show_gallery(self, shown=True):
         """The lessons offer their own presets: no gallery."""
 

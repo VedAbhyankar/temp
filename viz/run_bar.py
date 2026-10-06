@@ -1,5 +1,5 @@
 """The run bar under the view: reset, play or pause, one step, run to the stop; the clock; the
-playing speed; the step; and the stop.
+playing speed; the step; the stop; and, at its end, a flag naming a law the run breaks.
 
 Every control's width is set by a count of characters, so the bar keeps its size as the clock
 and the stop's text change, and the window around it never lays itself out again during a run.
@@ -7,7 +7,15 @@ The bar fits a scene column of about 800 pixels: the stop's drop-down takes the 
 """
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QToolButton,
+)
 
 from viz.formatting import number
 from viz.icons import dots, icon
@@ -41,6 +49,27 @@ def _label(text):
     label = QLabel(text)
     label.setObjectName("Caption")
     return label
+
+
+class Flag(QToolButton):
+    """A few words in red at the end of the bar; it gives up its room before any control."""
+
+    def minimumSizeHint(self):
+        return QSize(0, super().minimumSizeHint().height())
+
+
+def law_flag(laws):
+    """The flag's text and tooltip for the laws as readings.laws reads them; empty when the run
+    keeps every law the environment promises."""
+    broken = [law["law"] for law in laws if law["verdict"] == "BROKEN"]
+    if not broken:
+        return "", ""
+    names = ", ".join(broken)
+    return (
+        f"{names[0].upper()}{names[1:]}: BROKEN",
+        f"The environment promises {names} kept, and the run breaks it (A5.16). Click to see "
+        "the Laws.",
+    )
 
 
 class RunBar(QFrame):
@@ -96,6 +125,11 @@ class RunBar(QFrame):
         layout.addWidget(self.stop_time)
         layout.addWidget(self.stop_unit)
         layout.addStretch(1)
+        self.flag = Flag()
+        self.flag.setObjectName("Flag")
+        self.flag.hide()
+        layout.addWidget(self.flag)
+        self.flag.clicked.connect(self.sandbox.show_laws)
         self.reset_button.clicked.connect(self.sandbox.reset)
         self.step_button.clicked.connect(self.sandbox.step_once)
         self.play_button.toggled.connect(
@@ -119,6 +153,10 @@ class RunBar(QFrame):
 
     def refresh(self, snapshot, watch_rows, playing):
         self.clock.setText(f"t = {number(snapshot['time']['value'], 8)} s")
+        text, tip = law_flag(snapshot["laws"])
+        self.flag.setText(text)
+        self.flag.setToolTip(tip)
+        self.flag.setVisible(bool(text))
         if not self.step_size.hasFocus():
             self.step_size.setText(number(snapshot["step_size"]["value"], 10))
             self.step_size.setCursorPosition(0)

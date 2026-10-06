@@ -8,7 +8,8 @@ give each body's momentum, and the bodies with a mass as one system: total
 momentum and mechanical energy now, beside their start. The Collisions tab lists
 each collision as readings.collision_rows reads it. Under gravitation a body has
 no calculator: its calculator columns read "none", the Error tab says why, the
-Energy tab reads the system, and each pull is drawn as a force.
+Energy tab reads the system, and each pull is drawn as a force. A law the run
+breaks is flagged at the end of the run bar, and a click there opens the Laws.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -152,3 +153,19 @@ def test_a_watched_law_pops_up_a_warning_for_a_setting_and_pauses_the_run_that_b
     window._advance(5)  # the first step turns it: the run stops there and warns
     assert window.scene.time.value == 0.005 and not window.playing
     assert window.law_warnings_shown[-1][0] == "Angular momentum was not kept"
+
+
+def test_a_broken_law_is_flagged_in_the_run_bar_and_a_click_opens_the_laws(window):
+    window.load_preset("FIELD_TURNED_OFF")
+    bar = window.time_bar
+    assert bar.flag.isHidden()  # every law the environment promises is kept
+    snapshot = readings.snapshot(window.scene)
+    laws = [dict(law, verdict="BROKEN") if law["law"] == "energy" else law
+            for law in snapshot["laws"]]  # fmt: skip
+    bar.refresh(dict(snapshot, laws=laws), readings.watch_rows(window.scene), False)
+    assert not bar.flag.isHidden() and bar.flag.text() == "Energy: BROKEN"
+    assert "(A5.16)" in bar.flag.toolTip()
+    window.environment_panel.laws_section.set_expanded(False)
+    bar.flag.click()
+    assert window.side_tabs.currentWidget() is window.environment_panel
+    assert window.environment_panel.laws_section.expanded
