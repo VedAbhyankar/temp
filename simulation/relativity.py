@@ -469,3 +469,17 @@ def start_totals(scene):
     if not momenta:
         return {}
     return {"momentum": _sum(momenta), "energy": _sum(energies)}
+
+
+def frame_reading(scene, beta):
+    """The frame moving along x at `beta`, decimal text such as "0.60": its velocity (None at
+    zero), γ and rapidity, for the frame slider (A13.4, A13.21)."""
+    share = decimal(beta, DIMENSIONLESS)
+    along = share * scene.speed_of_light
+    rest = [0.0 * METRE_PER_SECOND] * (scene.axes - 1)
+    velocity = None if share.value == 0.0 else Vector(along, *rest)
+    return {
+        "velocity": velocity,
+        "gamma": lorentz.gamma_of_speed(abs(along), scene.speed_of_light),  # A13.4
+        "rapidity": functions.atanh(share),
+    }

@@ -1398,3 +1398,9 @@ def spacetime(scene, frame=None):
     """Each world line, light's included, in the chosen frame, for the spacetime diagram;
     nominal values (A13.23)."""
     return relativistic.world_lines(scene, frame)
+
+
+def frame(scene, beta):
+    """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
+    text), its γ and its rapidity (A13.21)."""
+    return relativistic.frame_reading(scene, beta)

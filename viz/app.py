@@ -84,6 +84,7 @@ from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
 from viz.environment_panel import EnvironmentPanel
 from viz.energy_view import EnergyGraph
+from viz.spacetime_view import SpacetimeView
 from viz.error_view import ErrorGraph
 from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
@@ -133,6 +134,7 @@ TIER_TITLES = {
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
     7: "Tier 7, collision detection and contacts",
+    13: "Tier 13b, special relativity",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 AXES_SWITCH = (
@@ -254,6 +256,8 @@ class SandboxWindow(QMainWindow):
         self.graph_tabs.addTab(self.error_graph, "Error: simulated less calculated")
         self.graph_tabs.addTab(self.energy_graph, "Energy")
         self.graph_tabs.setTabVisible(2, False)
+        self.spacetime = SpacetimeView(self)  # Tier 13b: world lines in a chosen frame
+        self.graph_tabs.addTab(self.spacetime, "Spacetime: ct against x")
         self._error_due = 0.0  # while playing, the error graph is read again from then
         self._energy_due = 0.0  # while playing, the energy graph is read again from then
         splitter = QSplitter(Qt.Orientation.Vertical)
@@ -1942,6 +1946,8 @@ class SandboxWindow(QMainWindow):
                 self.preview_extents,
             )
         self._show_overlay()
+        if self.graph_tabs.currentWidget() is self.spacetime:
+            self.spacetime.refresh()
         traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(
             traces,
