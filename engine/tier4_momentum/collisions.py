@@ -78,7 +78,7 @@ def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR):
     share = d * along  # m/s
     weight = _weighed(m2, reaction)
     total = m1 + weight
-    # A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
+    # A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
     return v1 - share * (2.0 * weight / total), v2 + share * (2.0 * m1 / total)
 
 
@@ -90,7 +90,7 @@ def stuck(m1, v1, m2, v2, reaction=PAIR):
     With λ = 1, our universe's reaction, it is the total momentum over the total mass,
     and the momentum is kept (A4.3).
     """
-    # A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction
+    # A2.18, A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction
     m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
     checked_vector(v1, METRE_PER_SECOND, "a velocity")
     checked_vector(v2, METRE_PER_SECOND, "a velocity")

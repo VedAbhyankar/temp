@@ -128,7 +128,7 @@ UNIVERSE_PRESETS = [
         "Inverse-cube gravity: the orbit spirals in",
         "In a universe whose gravitation falls as 1 / r³, a body launched at 99% of the "
         "circular speed 1 m from a 10¹⁰ kg body does not swing out and back: it spirals in, "
-        "down to 0.388 m in 8 s, and would reach the centre at 8.68 s. Every conservation law "
+        "down to 0.723 m in 6 s, and would reach the centre at 8.68 s. Every conservation law "
         "is kept.",
         inverse_cube_spiral,
         focus="Light body",
