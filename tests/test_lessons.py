@@ -41,18 +41,18 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
 from simulation import presets, readings  # noqa: E402
-from viz.tiers import tier_key, tier_order  # noqa: E402
+from viz.tiers import tier_order  # noqa: E402
 
 PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
 
 
 def tier_of(note):
-    """A note's tier as viz.tiers names it: "7", or "11a" for a sub-tier."""
-    return tier_key(re.fullmatch(r"tier(\d+[a-z]?)\.md", note.name).group(1))
+    name = re.fullmatch(r"tier(\d+[a-z]?)\.md", note.name).group(1)
+    return int(name) if name.isdigit() else name  # a sub-tier, 13b, by its name
 
 
 NOTES = sorted(
-    (ROOT / "docs" / "tier_notes").glob("tier*.md"), key=lambda n: tier_order(tier_of(n))
+    (ROOT / "docs" / "tier_notes").glob("tier*.md"), key=lambda note: tier_order(tier_of(note))
 )
 
 
@@ -148,7 +148,7 @@ def test_every_preset_a_lesson_links_to_exists_and_builds(key):
 def test_every_preset_is_linked_from_its_own_tiers_lesson():
     assert NOTES and LINKED
     linked = {tier_of(note): set(links_in(note)) for note in NOTES}
-    assert [p.key for p in presets.ALL if p.key not in linked.get(tier_key(p.tier), set())] == []
+    assert [p.key for p in presets.ALL if p.key not in linked.get(p.tier, set())] == []
 
 
 def listed_presets(window):
@@ -164,13 +164,11 @@ def test_the_window_opens_with_a_lesson_for_each_tier_note_its_sections_beneath(
         beneath = [heading.child(k).text(0) for k in range(heading.childCount())]
         assert beneath == sections(note)
 
-    first = [p for p in presets.ALL if tier_key(p.tier) == tier_of(NOTES[0])][0]
+    first = [p for p in presets.ALL if p.tier == tier_of(NOTES[0])][0]
     assert window.lesson_text.toPlainText().startswith(first_heading(NOTES[0]))
     assert shows_the_presets_scene(window, first)
     assert tree.currentItem().text(0) == first_heading(NOTES[0])
-    assert listed_presets(window) == [
-        p.name for p in presets.ALL if tier_key(p.tier) == tier_of(NOTES[0])
-    ]
+    assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(NOTES[0])]
     assert window.lesson_presets.currentItem().text() == first.name
 
 
@@ -178,12 +176,10 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
     note = NOTES[-1]
     heading = window.contents.topLevelItem(len(NOTES) - 1)
     window.contents.setCurrentItem(heading.child(heading.childCount() - 1))
-    assert tier_key(window.lesson.tier) == tier_of(note)
+    assert window.lesson.tier == tier_of(note)
     assert window.lesson_text.toPlainText().startswith(first_heading(note))
     assert window.lesson_text.verticalScrollBar().value() > 0
-    assert listed_presets(window) == [
-        p.name for p in presets.ALL if tier_key(p.tier) == tier_of(note)
-    ]
+    assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(note)]
 
 
 @pytest.mark.parametrize("key", LINKED)

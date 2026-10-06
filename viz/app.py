@@ -38,6 +38,7 @@ from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
+from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
 from viz.universe_panel import UniversePanel
 from viz.error_view import ErrorGraph
@@ -219,6 +220,8 @@ class SandboxWindow(
         page.add("error", "Error", self.error_graph, "Simulated less calculated, with the range")
         page.add("energy", "Energy", self.energy_graph, "The selected body's energies")
         page.set_shown("energy", False)
+        self.spacetime = SpacetimeView(self)  # Tier 13b: world lines in a chosen frame
+        page.add("spacetime", "Spacetime", self.spacetime, "World lines, ct against x, in a frame")
         page.extras.addWidget(self.graph_header)
         page.tabs.currentChanged.connect(lambda _: self.refresh())
         self.graph_tabs = page.tabs

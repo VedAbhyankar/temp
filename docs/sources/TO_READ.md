@@ -236,3 +236,11 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
 - D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
   coating preset uses the ideal index alone.
 - Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.
+
+## Evidence for Tiers 2 to 7 (`simulation/datasets/falling.py`, `collisions.py` and the others named below)
+
+| Figure | Source to read | State |
+|---|---|---|
+| Eötvös, Pekár and Fekete's limits, about 5 × 10⁻⁹ | *Ann. Phys.* 68, 11 (1922), the tables | out: read only through Will (2014) and Király's slides |
+| Newton's "3 inches": whether the error is in the chords or in the arcs, and of which descent | the Latin of the Scholium, 3rd ed. (1726) | in the datasets as 3 inches in 8 feet, the reading named in the note |
+| Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
