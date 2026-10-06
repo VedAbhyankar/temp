@@ -88,3 +88,25 @@ def test_collisions_keep_momentum_within_newtons_bound_and_his_ratios_decide_not
     for key in ("STOP_SHOT", "GLIDERS_EXCHANGE", "GLIDERS_STICK"):
         for run in (False, True):
             assert [v for _, _, v in _rows(key, run)] == ["allowed", "undecided"], key
+
+
+def test_the_planets_and_cavendish_as_printed():
+    orbits = find("ORBITS")
+    for name, a, t in (("Mercury", "57.909", "87.969"), ("Jupiter", "778.479", "4332.589"),
+                       ("Neptune", "4514.953", "60189.018")):  # fmt: skip
+        axis, period = orbits[f"{name}'s semimajor axis, 10^6 km"], orbits[f"{name}'s sidereal period, days"]
+        assert axis.value.value == float(a) and period.value.value == float(t)
+        assert f"{a} and {t}" in axis.source.where and "Sidereal orbit period" in axis.source.where
+    power = orbits["The planets' periods, the power of the semimajor axis"]
+    assert abs(power.value.value - 1.4990) < 1e-4 and abs(power.sigma.value - 0.0006) < 1e-4
+    density = find("DENSITY")
+    cavendish = density["Cavendish, the Earth's density over water's"]
+    assert "5.48 times greater" in cavendish.source.where and "more than ,38" in cavendish.source.where
+    assert cavendish.value.value == 5.48 and abs(cavendish.sigma.value - 0.38 / math.sqrt(3)) < 1e-12
+    assert "4 1/2 times" in cavendish.source.where
+    assert density["Maskelyne's Schehallien, as Cavendish reports it"].value.value == 4.5
+
+
+def test_the_inverse_square_keeps_keplers_third_law_and_cavendish_agrees_with_todays_g():
+    assert [v for _, _, v in _rows("MERCURY_ELLIPSE")] == ["agrees", "disagrees"]
+    assert [v for _, _, v in _rows("BALLS_PULL_AS_THEY_FALL")] == ["agrees", "undecided"]

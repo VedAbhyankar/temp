@@ -273,3 +273,8 @@ Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's h
 - Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
 - Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
 - Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.
+| Kepler's own periods and mean distances, Harmonices Mundi (1619), Book V, Chapter 3 | the printed table | out: the planets enter from NASA's fact sheets |
+| Newton's Moon test: the Moon's distance in Earth radii, its period, and the fall in a second, Principia Book III, Prop. IV | the 1729 translation, volume 2 (not yet transcribed on Wikisource) | out: no Moon test is set as evidence |
+| Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
+| Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
+| Water's density from 0 °C to 30 °C, to narrow the range 995 to 1001 kg/m³ | IAPWS-95, the table | in the code as a generous range |

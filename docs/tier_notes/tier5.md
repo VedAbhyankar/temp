@@ -312,6 +312,14 @@ Each figure was read from a run of its preset, or from the engine's tests.
 
 A run's cost on this machine: a step of two bodies under gravitation, with its half-step shadow, took about 0.75 ms before the World carried its inputs' ranges; one body's step now takes 3 to 4.5 ms, and three bodies' about 15 ms.
 
+### Measured data
+
+Two presets set Newton's law beside what was measured (`simulation/datasets/planets.py`, `density.py`; A0.40).
+
+Kepler's third law. [Mercury's ellipse](preset:MERCURY_ELLIPSE) sets the power of the semimajor axis a planet's period goes as beside the eight planets. NASA's fact sheets give each planet's semimajor axis and sidereal period (D. R. Williams, NSSDCA, retrieved 2026-10-06), from Mercury's 57.909 × 10⁶ km and 87.969 days to Neptune's 4514.953 × 10⁶ km and 60 189.018 days; the comparison page's "Orbital Period" is the tropical period, measured from equinox to equinox, 0.6 percent short of Neptune's sidereal one, and is not used. The power b of T = c a^b fitted in logarithms is 1.4990 ± 0.0006, its σ from the scatter about a power law with a free power, six degrees of freedom; the scatter holds the planets' own masses, Jupiter's shortening its period by 5 parts in 10⁴, and the sheets' rounding. A pull as 1/rⁿ gives a circular orbit a period as r^((n+1)/2): Newton's inverse square, n = 2, gives 3/2 and agrees at 1.6σ; a pull as the inverse cube gives 2 and disagrees at 835σ.
+
+Cavendish's density of the Earth. [Two balls pull each other as they fall](preset:BALLS_PULL_AS_THEY_FALL) sets the engine's G beside Cavendish's torsion balance. Cavendish found the Earth's mean density "5.48 times greater than that of water", and judged that his extreme results "do not differ from the mean by more than ,38" (Phil. Trans. 88, 1798, pp. 521 to 522): his own statement of his precision, read as a bound, σ = 0.38/√3 = 0.219. Newton's law with CODATA's G, the Earth's measured G M and its mean radius gives 3 G M / (4π G R³) = 5.524 times water's density, water taken between 995 and 1001 kg/m³ because Cavendish gives no temperature: it agrees at 0.20σ. Maskelyne's 4½ from the hill Schehallien, which Cavendish reports in the same pages, has no printed uncertainty and decides nothing. Baily's correction of Cavendish's arithmetic, 5.448, is unread here.
+
 ## Deliberately left out
 
 - A step that adapts to the motion. Every scene keeps one step for its whole run, so a fall that speeds up a hundredfold, as the probe's from the Moon's distance does near the Earth, outruns its step; that preset stops at the geostationary radius.

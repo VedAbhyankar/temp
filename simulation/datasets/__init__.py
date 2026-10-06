@@ -7,6 +7,7 @@ from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
+from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
@@ -19,6 +20,7 @@ from simulation.datasets.ising import ISING
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
+from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
@@ -29,6 +31,8 @@ DATASETS = (
     FALLING,
     COLLISIONS,
     GALILEO,
+    ORBITS,
+    DENSITY,
     PENDULUMS,
     CHAOS,
     DESCENTS,
