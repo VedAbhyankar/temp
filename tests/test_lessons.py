@@ -35,7 +35,7 @@ PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
 
 
 def tier_of(note):
-    return int(re.fullmatch(r"tier(\d+)\.md", note.name).group(1))
+    return int(re.fullmatch(r"tier(\d+)[a-z]?\.md", note.name).group(1))
 
 
 NOTES = sorted((ROOT / "docs" / "tier_notes").glob("tier*.md"), key=tier_of)

@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "tier_notes"
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = "preset"  # a link [text](preset:KEY) loads the preset KEY
-_NOTE = re.compile(r"tier(\d+)\.md")
+_NOTE = re.compile(r"tier(\d+)[a-z]?\.md")  # a sub-tier, 13b, reads as its tier
 _ENTRY = Qt.ItemDataRole.UserRole  # a contents item's ("lesson", tier) or ("preset", key)
 
 

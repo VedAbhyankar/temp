@@ -78,7 +78,8 @@ class Collision:
     before and after, and whether the total 4-momentum was kept within its ranges (A13.9)."""
 
     __slots__ = ("time", "object_ids", "kind", "before", "after", "masses_before",
-                 "masses_after", "momentum_kept", "energy_kept", "impulses")  # fmt: skip
+                 "masses_after", "momentum_kept", "energy_kept", "impulses", "momentum_before",
+                 "momentum_after", "kinetic_before", "kinetic_after")  # fmt: skip
 
     def __init__(self, time, object_ids, kind, before, after, c=C):
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
@@ -89,6 +90,11 @@ class Collision:
             m1 * u1 - m0 * u0 for u0, m0, u1, m1 in zip(before[0], before[1], after[0], after[1])
         )
         self.energy_kept = quantities_agree(totals[0].time_part, totals[1].time_part)
+        self.momentum_before, self.momentum_after = (t.space_part for t in totals)
+        self.kinetic_before, self.kinetic_after = (  # Σ (γ - 1) m c^2: what heat may take
+            _sum(lorentz.gamma_minus_one(u, c) * m * c * c for u, m in zip(us, ms))
+            for us, ms in (before, after)
+        )
 
     @property
     def velocities_before(self):
@@ -444,3 +450,22 @@ def world_lines(scene, frame=None):
         lines[obj.id] = {"name": obj.name, "color": obj.color, "points": points,
                          "clock": list(zip(times, taus)), "flash": obj.id in rel.flashes}  # fmt: skip
     return lines
+
+
+def start_totals(scene):
+    """The system's momentum Σ p and energy Σ E at t = 0, from each body's start (A13.9)."""
+    rel, c = scene._relativity, scene.speed_of_light
+    momenta, energies = [], []
+    for obj in scene.objects():
+        x, v, _ = obj.start
+        if obj.id in rel.flashes:
+            flash = dynamics.Flash(x, *rel.flashes[obj.id], c=c)
+            momenta.append(flash.momentum)
+            energies.append(flash.energy)
+        elif obj.mass is not None:
+            m, u = rel.start_masses.get(obj.id, obj.mass), lorentz.proper_velocity(v, c)
+            momenta.append(m * u)
+            energies.append(lorentz.gamma(u, c) * m * c * c)
+    if not momenta:
+        return {}
+    return {"momentum": _sum(momenta), "energy": _sum(energies)}

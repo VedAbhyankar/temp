@@ -93,6 +93,8 @@ def watch_label(scene, watch):
     if watch.kind == "meeting":
         along = "" if axis is None else f" along {axis}"
         return f"{first} meets {scene.get_object(watch.object_ids[1]).name}{along}"
+    if watch.kind == "proper time":  # A13.20: the body's own clock
+        return f"{first}'s clock reads {watch.target.value:g} {watch.target.dimension}"
     if watch.kind == "position":
         symbol = axis or "x"
     else:
@@ -729,6 +731,41 @@ def _system_energies(scene, masses, positions, velocities):
     return kinetic, potential, kinetic + potential
 
 
+def _relativistic_system(scene):
+    """readings.system for a relativistic scene: the 4-momentum's parts, now and at the start."""
+    now, start = scene._system_totals(), relativistic.start_totals(scene)
+    if not now:
+        return None
+    breaks = scene.law_breaks()
+    kinetic = None
+    for row in relativistic.body_rows(scene):
+        if row.get("kinetic_energy") is not None:
+            k = row["kinetic_energy"]
+            kinetic = k if kinetic is None else kinetic + k
+    found = {
+        "since": figure(0.0 * SECOND),
+        "since_reason": None,
+        "bodies": len([o for o in scene.objects() if o.mass is not None]),
+        "momentum": figure(now["momentum"]),
+        "momentum_start": figure(start["momentum"]),
+        "momentum_kept": vectors_agree(now["momentum"], start["momentum"])
+        and "momentum" not in breaks,
+        "kinetic": None if kinetic is None else figure(kinetic),
+        "potential": None,
+        "mechanical": figure(now["energy"]),
+        "mechanical_start": figure(start["energy"]),
+        "mechanical_nominal": figure(Quantity(now["energy"].value, now["energy"].dimension)),
+        "mechanical_nominal_start": figure(
+            Quantity(start["energy"].value, start["energy"].dimension)
+        ),
+        "energy_kept": quantities_agree(now["energy"], start["energy"]) and "energy" not in breaks,
+        "breaks": {law: figure(moment) for law, moment in breaks.items()},
+    }
+    if "angular momentum" in now:
+        found["angular_momentum"] = figure(now["angular momentum"])
+    return found
+
+
 def system(scene):
     """The bodies with a mass as one system now, beside the system at the start of
     the present stretch (A5.10, A5.16): its first record, or the moment the
@@ -742,7 +779,11 @@ def system(scene):
     the energy of the run the integrator makes, which shows its drift. A "kept"
     is whether the quantity now agrees with its start within their ranges; a
     force, a field or an edit by hand changes either legitimately. None for a
-    scene with no body with a mass. Read, and used by nothing."""
+    scene with no body with a mass. Read, and used by nothing.
+    In a relativistic scene "mechanical" is the total energy Σ γ m c^2, light's and rest
+    energy included, and "kinetic" Σ (γ - 1) m c^2 (A13.9)."""
+    if scene.relativistic:
+        return _relativistic_system(scene)
     bodies = [o for o in scene.objects() if o.mass is not None]
     if not bodies:
         return None

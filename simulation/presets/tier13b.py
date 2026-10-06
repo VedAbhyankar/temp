@@ -1,0 +1,328 @@
+"""Tier 13b's presets: bodies near the speed of light, their clocks, and the measurements.
+
+Bertozzi's electrons, the spec's electron through a megavolt and Newton's beside it, muons
+kept at γ = 29.33 and muons falling from Mount Washington, two balls that stick and weigh
+more, a year at one g, a GPS clock's speed, and Mr Tompkins's town with light at 10 m/s.
+Each build function calls the Scene's public methods and nothing else.
+"""
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+    sqrt,
+)
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation.units import EARTH_GM
+from engine.tier11a_charge.units import ELECTRON_MASS, ELEMENTARY_CHARGE, VOLT, VOLT_PER_METRE
+from engine.tier13b_relativity import dynamics, lorentz
+from engine.tier13b_relativity.spacetime import C
+from simulation.datasets.particles import PARTICLES
+from simulation.datasets.relativity import BERTOZZI_ENERGIES_MEV, RELATIVITY
+from simulation.presets.preset import Preset
+
+ZERO = 0.0 * METRE
+STILL = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+NO_ACCELERATION = Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED)
+EAST = Vector2(decimal("1", DIMENSIONLESS), decimal("0", DIMENSIONLESS))
+MEV = decimal("1e6", VOLT) * ELEMENTARY_CHARGE  # a megaelectronvolt, in joules
+MUON_MASS = decimal("1.883531627e-28", KILOGRAM)  # CODATA 2018
+MUON_LIFE = decimal("2.1969803e-6", SECOND)  # MuLan 2013, at rest
+YEAR = decimal("31557600", SECOND)  # a Julian year, 365.25 days
+DAY = decimal("86400", SECOND)
+
+
+def speed(fraction):
+    """A velocity along x, a fraction of the speed of light."""
+    return Vector2(decimal(fraction, DIMENSIONLESS) * C, 0.0 * METRE_PER_SECOND)
+
+
+def velocity_of_kinetic_energy(energy, mass):
+    """The velocity along x of a body of this rest mass and kinetic energy."""
+    return lorentz.velocity(dynamics.proper_velocity_of_kinetic_energy(energy, mass, EAST))
+
+
+def velocity_of_gamma(gamma):
+    """The velocity along x with Lorentz factor γ: |u| = c √((γ - 1)(γ + 1))."""
+    u = C * sqrt((gamma - 1.0) * (gamma + 1.0))
+    return lorentz.velocity(Vector2(u, 0.0 * METRE_PER_SECOND))
+
+
+# --- Bertozzi's electrons -------------------------------------------------------------------
+
+
+def electrons_at_the_ultimate_speed(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-10", SECOND))
+    scene.set_relativity(True)
+    for lane, energy in enumerate(BERTOZZI_ENERGIES_MEV):
+        electron = scene.add_body(
+            f"{energy} MeV",
+            Vector2(ZERO, decimal(str(lane), METRE) * 0.1),
+            velocity_of_kinetic_energy(decimal(energy, DIMENSIONLESS) * MEV, ELECTRON_MASS),
+            ELECTRON_MASS,
+        )
+        scene.watch_position(electron.id, decimal("8.4", METRE), axis=0)
+    scene.stop_at_time(decimal("33e-9", SECOND))
+
+
+def bertozzi_evidence(scene):
+    rows = []
+    for obj, energy in zip(scene.objects(), BERTOZZI_ENERGIES_MEV):
+        measured = RELATIVITY[f"Bertozzi v^2/c^2 at {energy} MeV"]
+        beta = obj.particle.v.magnitude() / C
+        rows.append(("Einstein: (v/c)^2 = 1 - 1/γ^2", beta * beta, measured))
+        newton = 2.0 * decimal(energy, DIMENSIONLESS) * MEV / (ELECTRON_MASS * C * C)
+        rows.append(("Newton: (v/c)^2 = 2K/(m c^2)", newton, measured))
+    return rows
+
+
+# --- the spec's electron, under Einstein and under Galileo ------------------------------------
+
+FIELD = decimal("1e6", VOLT_PER_METRE)  # 1 MV/m between the plates
+
+
+def electron_through_a_megavolt(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-11", SECOND))
+    scene.set_relativity(True)
+    electron = scene.add_body("Electron", Vector2(ZERO, ZERO), STILL, ELECTRON_MASS)
+    scene.set_force(
+        electron.id, "e E", Vector2(ELEMENTARY_CHARGE * FIELD, 0.0 * (ELEMENTARY_CHARGE * FIELD))
+    )
+    out = scene.watch_position(electron.id, decimal("1", METRE), axis=0)
+    scene.stop_when(out)
+
+
+def galileos_universe(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-11", SECOND))
+    electron = scene.add_body("Electron", Vector2(ZERO, ZERO), STILL, ELECTRON_MASS)
+    scene.set_force(
+        electron.id, "e E", Vector2(ELEMENTARY_CHARGE * FIELD, 0.0 * (ELEMENTARY_CHARGE * FIELD))
+    )
+    scene.watch_velocity(electron.id, C, axis=0)
+    out = scene.watch_position(electron.id, decimal("1", METRE), axis=0)
+    scene.stop_when(out)
+
+
+def michelson_morley_evidence(scene):
+    """Galileo's ether makes the arms' round trips differ by 2 L (γ^2 - γ); turning through a
+    right angle reverses the difference, and the fringes move 4 D (γ^2 - γ) ≈ 2 D β^2. Lorentz's
+    transformation moves them by none (D = 2 × 10^7 wavelengths, β = 10^-4)."""
+    bound = RELATIVITY["fringe shift on turning through a right angle"]
+    wavelengths = decimal("2e7", DIMENSIONLESS)
+    g = lorentz.gamma_of_speed(decimal("1e-4", DIMENSIONLESS) * C)
+    galileo = 4.0 * wavelengths * g * (g - 1.0)
+    return [
+        ("Galileo's ether: 4 D (γ^2 - γ)", galileo, bound),
+        ("Lorentz's transformation: no shift", 0.0 * galileo, bound),
+    ]
+
+
+# --- muons ------------------------------------------------------------------------------------
+
+
+def muons_at_gamma_29(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.5e-6", SECOND))
+    scene.set_relativity(True)
+    gamma = RELATIVITY["Lorentz factor of the stored muons"].value
+    muon = scene.add_body("Muon", Vector2(ZERO, ZERO), velocity_of_gamma(gamma), MUON_MASS)
+    scene.set_lifetime(muon.id, MUON_LIFE)
+    one_life = scene.watch_proper_time(muon.id, MUON_LIFE)
+    scene.stop_when(one_life)
+
+
+def storage_ring_evidence(scene):
+    (watch,) = scene.watches()
+    moment = scene.calculator_moments(watch)[0][0] if scene.calculator_moments(watch) else None
+    if moment is None:
+        gamma = RELATIVITY["Lorentz factor of the stored muons"].value
+        moment = gamma * MUON_LIFE
+    return [
+        ("Einstein: γ τ0", moment, RELATIVITY["positive muon's mean life in the ring"]),
+        ("Einstein: γ τ0", moment, RELATIVITY["negative muon's mean life in the ring"]),
+        ("Newton: one clock, τ0", MUON_LIFE, RELATIVITY["positive muon's mean life in the ring"]),
+    ]
+
+
+def mount_washington_muons(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-8", SECOND))
+    scene.set_relativity(True)
+    height = RELATIVITY["height of the summit station above the sea-level one"].value
+    down = Vector2(0.0 * METRE_PER_SECOND, decimal("-0.9952", DIMENSIONLESS) * C)
+    muon = scene.add_body("Muon", Vector2(ZERO, height), down, MUON_MASS)
+    scene.set_lifetime(muon.id, MUON_LIFE)
+    sea = scene.watch_position(muon.id, 0.0 * METRE, axis=1)
+    scene.stop_when(sea)
+
+
+def mount_washington_evidence(scene):
+    measured = RELATIVITY["time dilation factor of muons from Mount Washington"]
+    gamma = lorentz.gamma_of_speed(decimal("0.9952", DIMENSIONLESS) * C)
+    return [
+        ("Einstein: γ at 0.9952 c", gamma, measured),
+        ("Newton: one clock, a factor of 1", decimal("1", DIMENSIONLESS), measured),
+    ]
+
+
+# --- collisions -------------------------------------------------------------------------------
+
+
+def heavier_when_stuck(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-10", SECOND))
+    scene.set_relativity(True)
+    scene.set_collisions("stick")
+    one, radius = decimal("1", KILOGRAM), decimal("0.1", METRE)
+    scene.add_body("Left", Vector2(decimal("-1", METRE), ZERO), speed("0.6"), one, radius=radius)
+    scene.add_body("Right", Vector2(decimal("1", METRE), ZERO), speed("-0.6"), one, radius=radius)
+    scene.stop_at_time(decimal("10e-9", SECOND))
+
+
+def fast_ball_sticks_to_one_at_rest(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-10", SECOND))
+    scene.set_relativity(True)
+    scene.set_collisions("stick")
+    one, radius = decimal("1", KILOGRAM), decimal("0.1", METRE)
+    scene.add_body("Moving", Vector2(decimal("-1", METRE), ZERO), speed("0.6"), one, radius=radius)
+    scene.add_body("Resting", Vector2(ZERO, ZERO), STILL, one, radius=radius)
+    scene.stop_at_time(decimal("10e-9", SECOND))
+
+
+# --- clocks -----------------------------------------------------------------------------------
+
+
+def one_g_for_a_year(scene):
+    scene.set_axes(2)
+    scene.set_step_size(0.25 * DAY)
+    scene.set_relativity(True)
+    g = Vector2(decimal("9.82022", METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED)
+    ship = scene.add_object("Ship", Vector2(ZERO, ZERO), STILL, g)
+    scene.add_object("Earth", Vector2(ZERO, decimal("1e14", METRE)), STILL, NO_ACCELERATION)
+    scene.watch_proper_time(ship.id, 0.5 * YEAR)
+    scene.stop_at_time(YEAR)
+
+
+def gps_clock(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("60", SECOND))
+    scene.set_relativity(True)
+    orbit = RELATIVITY["GPS orbit's semi-major axis"].value
+    v = Vector2(sqrt(EARTH_GM / orbit), 0.0 * METRE_PER_SECOND)
+    scene.add_object("Satellite clock", Vector2(ZERO, orbit), v, NO_ACCELERATION)
+    scene.add_object("Ground clock", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)
+    scene.stop_at_time(DAY)
+
+
+def mr_tompkins_town(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_relativity(True)
+    scene.set_speed_of_light(decimal("10", METRE_PER_SECOND))
+    cruise = Vector2(decimal("5", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    scene.add_object("Cyclist", Vector2(ZERO, decimal("2", METRE)), cruise, NO_ACCELERATION)
+    scene.add_object("Walker", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)
+    push = Vector2(decimal("1", METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED)
+    scene.add_object("Rider", Vector2(ZERO, decimal("4", METRE)), STILL, push)
+    scene.stop_at_time(decimal("10", SECOND))
+
+
+def _preset(key, name, description, build, focus, evidence=None):
+    return Preset(key, name, description, build, focus=focus, view="plane", tier=13,
+                  evidence=evidence)  # fmt: skip
+
+
+TIER13B_PRESETS = [
+    _preset(
+        "ELECTRONS_AT_THE_ULTIMATE_SPEED",
+        "Bertozzi's electrons never pass c",
+        "Electrons of 0.5 to 15 MeV cross 8.4 m in 32.5 to 28.0 ns: thirty times the energy "
+        "buys a speed 16% higher, levelling at c, as Bertozzi timed them in 1964.",
+        electrons_at_the_ultimate_speed,
+        "15 MeV",
+        bertozzi_evidence,
+    ),
+    _preset(
+        "ELECTRON_THROUGH_A_MEGAVOLT",
+        "An electron through a megavolt stays below c",
+        "The spec's trigger in Einstein's mechanics: 1 MV/m pushes an electron 1 m and it "
+        "leaves at 0.941 c with 1 MeV, its momentum grown by e E t.",
+        electron_through_a_megavolt,
+        "Electron",
+    ),
+    _preset(
+        "GALILEOS_UNIVERSE",
+        "Galileo's universe: an electron passes c",
+        "A what if: Newton's mechanics kept at every speed. The same electron reaches c after "
+        "1.70 ns and leaves the field at 1.98 c; Michelson and Morley's fringes would have moved.",
+        galileos_universe,
+        "Electron",
+        michelson_morley_evidence,
+    ),
+    _preset(
+        "MUONS_AT_GAMMA_29",
+        "Muons at γ = 29.33 live 29 times longer",
+        "A muon's clock reaches its mean life of 2.197 μs when the lab's reads 64.44 μs, as "
+        "the CERN storage ring measured in 1977.",
+        muons_at_gamma_29,
+        "Muon",
+        storage_ring_evidence,
+    ),
+    _preset(
+        "MOUNT_WASHINGTON_MUONS",
+        "Muons from Mount Washington reach the sea",
+        "Muons at 0.9952 c fall 1907 m in 6.39 μs of the ground's time and 0.626 μs of their "
+        "own: three quarters survive, where one clock would leave one in eighteen.",
+        mount_washington_muons,
+        "Muon",
+        mount_washington_evidence,
+    ),
+    _preset(
+        "HEAVIER_WHEN_STUCK",
+        "Two balls that stick weigh 2.5 kg",
+        "Two 1 kg balls meet head-on at 0.6 c and stick: the 4-momentum kept, the pair is at "
+        "rest with a rest mass of 2.5 kg, the kinetic energy become rest energy.",
+        heavier_when_stuck,
+        "Left",
+    ),
+    _preset(
+        "FAST_BALL_STICKS_TO_ONE_AT_REST",
+        "A fast ball sticks to one at rest",
+        "1 kg at 0.6 c sticks to 1 kg at rest: 2.12 kg moving at c/3, the momentum γ m v of "
+        "0.75 kg c kept, where Newton's m v would read 0.6 before and 0.67 after.",
+        fast_ball_sticks_to_one_at_rest,
+        "Moving",
+    ),
+    _preset(
+        "ONE_G_FOR_A_YEAR",
+        "A year at one g",
+        "A ship whose accelerometer reads 9.82 m/s² for a year of the Earth's reaches 0.719 c "
+        "and 0.424 light-years; its crew ages 0.875 years. Newton would give 1.03 c.",
+        one_g_for_a_year,
+        "Ship",
+    ),
+    _preset(
+        "GPS_CLOCK",
+        "A GPS clock loses 7.2 μs a day to its speed",
+        "A clock at a GPS satellite's 3874 m/s falls 7.21 μs a day behind one at rest; the "
+        "satellites' clocks gain 38 μs a day, the rest from gravity, Tier 14's.",
+        gps_clock,
+        "Satellite clock",
+    ),
+    _preset(
+        "MR_TOMPKINS_TOWN",
+        "Mr Tompkins's town: light at 10 m/s",
+        "A what if (Gamow, 1940): c = 10 m/s. A cyclist at 5 m/s is 13.4% shorter and her "
+        "watch loses 1.34 s in 10; a rider pushing at 1 m/s² never reaches 10 m/s.",
+        mr_tompkins_town,
+        "Cyclist",
+    ),
+]
