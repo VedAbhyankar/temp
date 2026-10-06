@@ -10,8 +10,8 @@ and the chapter of the book are added.
 
 ## In one paragraph
 
-Tier 8's joint holds a block rigidly, and Tier 6 to 8's bodies pass a push from one end to the other within the step
-it is applied. A real block bounces on a spring, and a real slinky released from its top keeps its bottom still for
+Tier 8's joint holds a block rigidly, and the bodies of Tiers 6 to 8 pass a push from one end to the other within the
+step it is applied. A real block bounces on a spring, and a real slinky released from its top keeps its bottom still for
 about 0.3 s, until the news of the release arrives (Cross and Wheatland, 2012). Tier 9 adds the spring as a force
 between bodies, Hooke's law earned as the first term of any smooth potential near its minimum; linear damping and a
 driving force; resonance and its counterfeit, self-excitation; coupled oscillators and their normal modes; a chain of
@@ -93,7 +93,7 @@ source is left out).
 | D9.25 | The trigger's state under Tier 8: the joint's violation, and the block's height for 0.32 s | this engine, Tier 8's commit 32 | the run's ranges | logged when Tier 8 runs | the trigger's docstring |
 
 No measurement of a mass on a spring with a stated uncertainty was traced. D9.23's papers hold such data; tracing
-them is part of commit 2 (decision Q15).
+them is part of commit 3 (decision Q15).
 
 ### What each model predicts beside the data
 
@@ -137,7 +137,7 @@ The rules of DATA.md apply, with three points the owner decides:
    predictions, and beside no σ.
 
 A preset that names a real structure or material takes its figure from a dataset; every other parameter is "chosen"
-and labelled so in the Springs panel and the explainer (A9.20).
+and labelled so in the Springs panel and the explainer (A9.21).
 
 ## The physics, and why each law must be so
 
@@ -298,7 +298,7 @@ waves travel at the same speed (a segment of length a carries the tension T = k 
 √(T a/m) = a√(k/m), the longitudinal one), so a slinky's sideways shake and its release travel together.
 
 **Newton's cradle of springy balls.** Two balls of equal mass exchange their velocities exactly, whatever the law of
-their contact: in one dimension, momentum and kinetic energy kept leave no other answer. Three or more balls in
+their elastic contact: in one dimension, momentum and kinetic energy kept leave no other answer. Three or more balls in
 contact do not: the push reaches the far ball as a wave whose tail drags the middle balls along, and the line breaks up
 (D9.20). With Hooke's contacts three balls leave at (−0.130, 0.150, 0.980) v₀ (plain-float run). Two elastic spheres
 press on each other with Hertz's law, a force proportional to the compression to the power 3/2 (H. Hertz, J. reine
@@ -383,9 +383,9 @@ error, exact, mode by mode. At r = 1 the mode with k ds = π has a double root o
 at most one rounding a step, declared (A9.9).
 
 **The chain under Verlet is the string.** Verlet's positions obey x^(n+1) − 2x^n + x^(n−1) = (dt²/m) F(x^n). For the
-chain, F_j = k(x_(j+1) − 2x_j + x_(j−1)), so with dt = a/v (a the spacing), dt² k/m = 1 and Verlet's recurrence is leapfrog's at r = 1, bit
-for bit. Verlet's phase error, which runs short waves fast, cancels the chain's dispersion, which runs them slow, at
-this one step: the stepped chain carries the continuum's waves exactly on its masses. The same identity places Verlet's
+chain, F_j = k(x_(j+1) − 2x_j + x_(j−1)), so with dt = a/v (a the spacing), dt² k/m = 1 and Verlet's recurrence is
+leapfrog's at r = 1, bit for bit. Verlet's phase error, which runs short waves fast, cancels the chain's dispersion,
+which runs them slow, at this one step: the stepped chain carries the continuum's waves exactly on its masses. The same identity places Verlet's
 stability limit for the chain, ω_max dt < 2 with ω_max = 2v/a, at dt < a/v: Courant, Friedrichs and Lewy's condition
 (Math. Ann. 100, 32 (1928)). A test checks the identity (THE_EXACT_STEP).
 
@@ -435,8 +435,9 @@ M = ρ A L, free at both ends, at rest at t = 0, and its displacement u(s, t).
   cancel; the running integral of ψ is a sawtooth whose values lie within ±J/(ρA), so |w| ≤ J/(ρAc) = Δv τ.
 - *A chain under a steady push*, the engine's model. In the centre of mass's frame the springs' compressions s obey
   ½ k|s − δ|² + (internal kinetic energy) = ½ k|δ|², where δ_i = i m a/k, with a = F/M the acceleration, is the
-  quasi-static compression of the spring that carries i masses; so |s| ≤ 2|δ|, each mass's velocity differs from a t by at most √(k|δ|²/m), and each pair of
-  masses' distance changes by at most 2√(N − 1)|δ|, which tends to (2/√3) a τ² as N grows.
+  quasi-static compression of the spring that carries i masses. So |s| ≤ 2|δ|, each mass's velocity differs from a t
+  by at most √(k|δ|²/m), and each pair of masses' distance changes by at most 2√(N − 1)|δ|, which tends to
+  (2/√3) a τ² as N grows.
 
 A plain-float run of a 1 m mild steel bar as 50 masses (c = 5200 m/s, a = 1000 m/s²) stays within 19.10 µm of the
 rigid motion, inside the bar's 24.65 µm. Its velocity rings up to 0.280 m/s from the rigid one: above the bar's
@@ -494,15 +495,15 @@ alone. The spec's `CoupledOscillatorChain` is built from primitives already in h
 
 | Module | Holds | Forced by (the failing test that opens it) |
 |---|---|---|
-| `functions.py` | `exp`, `log`, each with a proven range | the damped calculator's envelope e^(−2t) (commit 7) |
+| `functions.py` | `exp`, `log`, each with a proven range | the damped calculator's envelope e^(−2t) (commit 6) |
 | `spring.py` | `Spring(first, second, stiffness, rest_length, anchors, cubic=0, breaking_stretch=None)`: `force_on(body)`, `energy()`, `stretch()`; `SpringField(Field)`, Tier 5's environment field whose members are pairs, in either formulation (the force by Hooke's law, or −∇ of ½ k (ℓ − ℓ₀)²); `Dashpot(first, second, damping, source=None)`; `drag(body, damping)`; `ContactSpring(first, second, stiffness, law)`, pushing only, by Hooke's law or Hertz's (Q8) | the trigger (commit 5); the dashpots of DAMPED_THREE_WAYS (commit 10); SOFT_FLOOR and the springy cradle (commit 14) |
 | `driving.py` | `DrivingForce(amplitude, angular_frequency, phase, direction)`, a force that depends on time | RESONANCE (commit 10) |
 | `closed_form.py` | `harmonic`, `damped` (its regime decided on ranges, A9.15), `driven_steady`, `resonant_growth`, `beats`, `coupled_pair`, `slinky_collapse_time`, `spring_with_mass` (bisection for β tan β = μ) | each acceptance scenario (commits 5, 7, 10) |
 | `linear.py` | `LinearWorld(World)`, Tier 5's `World` for a linear law with its truncation proven: `step_matrix(method, dt)`, `exact_flow(dt)` (by modes, or exp(hA) by its Taylor series with ranges), `local_bound`, `energy_norm`, `highest_frequency` (Gershgorin); a step with ω_max dt ≥ 2 refused (A9.7) | SPRING_AND_MASS validated within proven ranges (commit 11) |
 | `chain.py` | `chain(count, mass, stiffness, spacing, ends, rest_length=None, solid_length=None)`, Tier 2's particles joined by Springs; `normal_modes(ends)`, `mode_amplitudes(state)`, `chain_state(t)` (the calculator), `dispersion(q)`, `group_speed(q)`, `impedance()`, `meet(pair)` (Tier 4's sticking collision at the solid length) | CHAIN_WAVE_SPEED (commit 12); the slinky (commit 13) |
-| `string.py` | `String(cells, length, speed, ends)`, the first field with a state of its own: displacements on the nodes as floats with one rounding radius (Q2); `step(dt)`, `courant(dt)`, `dispersion(k, dt)`, `pluck(at, width, height)`, `energy()`, `largest_slope()` | the exactness at r = 1 (commit 19) |
+| `string.py` | `String(cells, length, speed, ends)`, the first field with a state of its own: displacements on the nodes as floats with one rounding radius (Q2); `step(dt)`, `courant(dt)`, `dispersion(k, dt)`, `pluck(at, width, height)`, `energy()`, `largest_slope()` | the exactness at r = 1 (commit 20) |
 | `rigid_limit.py` | `crossing_time(length, sound_speed)`, `steady_push_bound(acceleration, crossing)`, `blow_bound(velocity_change, crossing)`, `rigid_within_step(crossing, dt)` | the 1 m steel bar's far end, still for 192 µs, and its bound (commit 16) |
-| `assumptions.py` | A9.1 to A9.16 | commit 20 |
+| `assumptions.py` | A9.1 to A9.16 | commit 21 |
 
 `LinearWorld` subclasses Tier 5's `World` from Tier 9, which the architecture test allows (a later tier imports an
 earlier one), so Tier 5 needs no re-opening for the proven bound. Its velocity-dependent forces do need one (below):
@@ -617,8 +618,8 @@ so; the rest work at any moment.
 
 | Scene call | Sandbox control | Assumption |
 |---|---|---|
-| `add_spring(name, first_id, second_id=None, stiffness, rest_length=None, anchor_first=None, anchor_second=None, cubic=0, breaking_stretch=None)`; with no second body the spring is tied to a fixed point at `anchor_second` | Spring tool: click a body, then another body or empty space; the anchors where clicked, draggable; stiffness, rest length, cubic term and breaking stretch in the Springs panel | A9.1, A9.17 |
-| `add_dashpot(name, first_id, second_id=None, damping, source=None)`, `set_drag(object_id, damping)`; a damping below zero needs a `source` ("wind", "walkers") | Springs panel, Dashpots group; Inspector, Drag | A9.3 |
+| `add_spring(name, first_id, stiffness, second_id=None, rest_length=None, anchor_first=None, anchor_second=None, cubic=0, breaking_stretch=None)`; with no second body the spring is tied to a fixed point at `anchor_second` | Spring tool: click a body, then another body or empty space; the anchors where clicked, draggable; stiffness, rest length, cubic term and breaking stretch in the Springs panel | A9.1, A9.17 |
+| `add_dashpot(name, first_id, damping, second_id=None, source=None)`, `set_drag(object_id, damping)`; a damping below zero needs a `source` ("wind", "walkers") | Springs panel, Dashpots group; Inspector, Drag | A9.3 |
 | `set_driving_force(object_id, name, amplitude, angular_frequency, phase=0, direction=None)` | Inspector, Forces: a "Driving" kind beside the constant ones | A9.4 |
 | `set_contact_spring(first_id, second_id, stiffness, law="hooke")`, law "hooke" or "hertz"; `set_contact_model(kind)` for the whole scene, "impulse" (Tier 7's) or "spring" | Environment, Contacts: "Impulse (rigid)" or "Spring", with Hooke's or Hertz's law and a stiffness | A9.12 |
 | `add_chain(name, count, start, end, mass, stiffness, ends, rest_length=None, solid_length=None)` | Objects panel: "Add a chain", with its count, length, masses, stiffness and ends | A9.13, A9.16 |
@@ -782,3 +783,106 @@ rest is checked when the notes are written.
   the collapse of the Tacoma Narrows Bridge in 1940", J. Fluid Mech. (2022) †; B. Eckhardt et al., "Modeling walker
   synchronization on the Millennium Bridge", Phys. Rev. E (2007) (from a listing; to read).
 
+## Commits, in order
+
+Each commit starts from a failing test, written before the code, and carries CLAUDE.md's message. Roles as in the
+overview: the engine (E), the simulation (S), the sandbox (V), the presets (P), the notes, walkthrough and guide (D),
+and a data role (R). A re-opening of an earlier tier is its own commit, before the commit that needs it.
+
+| # | Role | Commit title | The failing test or the check that opens it |
+|---|---|---|---|
+| 1 | E | `tier8: a joint cannot bounce` (Tier 8's last commit), and, if the owner agrees (Q4), `tier8: a hanging chain falls all at once` | `tests/test_tier8_hung_from_a_spring.py` and `tests/test_tier8_falling_chain.py`, strict expected failures, their docstrings logging Tier 8's measured behaviour |
+| 2 | S | `tier0: a stated maximum uncertainty becomes a standard uncertainty` (Q6) | `measured(..., kind="maximum")` gives σ = a/√3; Wong's 200 ppm becomes 0.0383 m/s |
+| 3 | R | `tier9: the sound and oscillator datasets, each figure traced to its source` | `simulation/datasets/sound.py` and `oscillators.py`; a test that every figure has a `Source` with its table or page. D9.3, D9.8, D9.11, D9.14, D9.18's table, D9.19's measurement, D9.20's velocities, D9.22, D9.23 and the bars' E and ρ are traced first (Q15); what cannot be traced stays out and is said in the notes |
+| 4 | E | `tier1: angles reduced by whole turns before their series` | cos 10t at t = 1 s, an angle of 10 rad, computed with its range; Tier 6's tests unchanged |
+| 5 | E | `tier9: a spring, Hooke's law, as a field of the environment` | the trigger passes with a spring in place of the joint; the block's x(t) against the harmonic closed form, ranges estimated for now |
+| 6 | E | `tier9: exp and log with proven ranges` | e^(−2t) at t = 3 s holds the true value in its range |
+| 7 | E | `tier9: the oscillator's closed forms` | the three regimes decided on ranges; at b = 20 kg/s the critical form, computed directly |
+| 8 | E | `tier5: a law of motion may depend on the bodies' velocities` | a dashpot's force in a `World`; Tier 5's tests unchanged |
+| 9 | S | `tier3: the energy account books springs, dashpots and drives` | the dashpot's heat equals the energy lost in DAMPED_THREE_WAYS |
+| 10 | E | `tier9: damping and driving` | the under-damped envelope e^(−2t); the resonant growth of 0.05 m a second |
+| 11 | E | `tier9: the proven bound for linear systems` | SPRING_AND_MASS's ranges proven, holding the closed form for 10 s under Verlet and symplectic Euler; the bound checked against the exact spectral norm. The drive's local bound is derived in the notes before the code |
+| 12 | E | `tier9: a chain of masses and its normal modes` | the spec's chain scenario; the modes' frequencies for three end conditions against the run's spectrum |
+| 13 | E | `tier9: masses that meet, for a slinky` | the chain's bottom still until the collapse time, within the run's window |
+| 14 | E | `tier9: contact springs, by Hooke's law and Hertz's` (Q8) | two balls exchange exactly; three part as the plain-float runs gave |
+| 15 | E | `tier6: a rigid body passes a push across itself at once, stated` | A6.13 cited on the lines that move a whole body; the assumptions test finds it |
+| 16 | E | `tier9: the rigid body as the limit of an elastic one` | the steel bar's far end still for its crossing time; every mass within (2/3) a τ² of the rigid motion |
+| 17 | E | `tier7: an impulse changes a whole body at once, the rigid limit` | A7.5's wording, citing A6.13 and A9.14 |
+| 18 | E | `tier4: an instant collision is the limit of a contact spring` | A4.5's wording; SOFT_FLOOR's contact time against the impulse's lag |
+| 19 | E | `tier8: a joint is the stiff limit of a spring` | the joint's length range widened by m g/k where a scene names a stiffness |
+| 20 | E | `tier9: the string, a field with a state of its own` | the exactness at r = 1 over 10⁶ steps, the rounding radius within one rounding a step; the chain under Verlet at dt = a/v equal to the string bit for bit |
+| 21 | E | `tier9: the engine's assumptions A9.1 to A9.16` | `tests/test_tier9_assumptions.py`, in the form of `tests/test_tier5_assumptions.py`, finds each enforcer citing its id |
+| 22 | S | `tier9: springs, dashpots, drives, chains, bars, slinkies, strings and materials in the Scene` | each call of the Scene table, with A9.17 to A9.22 and the readings |
+| 23 | S | `tier9: the rigid limit's bound in every body's ranges` | a body with a material carries the band; one with none is flagged |
+| 24 | V | `tier9: the sandbox's spring tool, chains, strings, mode bars, the phase plane and the space-time view` | `tools/screenshot.py sandbox` on each acceptance preset |
+| 25 | P | `tier9: the spec's presets` | the four, each explainer's numbers read from runs (`tools/run_preset.py`) |
+| 26 | P | `tier9: the historical presets, against the register` | GALILEO_AT_EIGHTY_DEGREES, HUYGENS_CLOCKS, KATERS_PENDULUM, TACOMA_TWIST, MILLENNIUM_BRIDGE_CROWD, PENDULUM_WAVE, WINE_GLASS_BREAKS, each with its `evidence` rows |
+| 27 | P | `tier9: a push takes time, in presets` | FALLING_SLINKY, STEEL_ROD_PUSHED, RIGID_LIMIT, SPRINGY_NEWTONS_CRADLE, NEWTONS_SOUND_IN_AIR, MASSIVE_SPRING, THE_EXACT_STEP |
+| 28 | P | `tier9: …`, the inventive scenes, two or three a commit | each with its explainer |
+| 29 | D | `tier9: the notes`, `tier9: the walkthrough`, `tier9: a guide to the chain, the exact step and a push that takes time`, the README's status | `tests/test_tier9_notes.py`; `tools/style.py scan` |
+| 30 | E | `tier9: a double pendulum's joints leak` | Tier 10's trigger, a strict expected failure |
+
+## Risks
+
+1. **Run time.** A Quantity addition costs 1.13 µs and a multiplication 2.03 µs (overview, P10). A spring's force is
+   about a dozen Quantity operations, so a 100-mass chain costs near 3 ms a force evaluation and Verlet takes one a
+   step: CHAIN_WAVE_SPEED's 100 masses over a 1 s crossing at dt = 1 ms is about 3 s; the steel bar's 1 ms of motion
+   at c dt/a = 0.2 is 1300 steps of 50 masses, about 2 s. The general proven route, matrices of 2n × 2n with ranges,
+   costs n³ per product; chains take their modes in closed form, and the matrix route is kept for systems of up to
+   ten bodies (D18).
+2. **The proven bound's size.** The bound grows linearly with the number of steps. For SPRING_AND_MASS at dt = 1 ms
+   (h = 0.01) it reaches 1.7 × 10⁻³ of the state's energy norm after 10 s, 0.17 mm on a 10 cm swing, about four times
+   Verlet's own phase error. At dt = 0.1 ms it is 1.7 µm. The presets keep dt small enough that the bound stays below
+   what each explainer reads (the owner's directive on dt).
+3. **Unverified data.** Every fetch of a primary source was blocked and the search budget ran out. Until D9.3, D9.8,
+   D9.11, D9.14, D9.18's table, D9.19's measurement, D9.20's velocities, D9.22 and D9.23 are traced, the presets that
+   would use them run on chosen parameters, labelled so, and their explainers say what is missing.
+4. **The marginal mode at r = 1.** The alternating mode is a double root of the amplification polynomial, so its errors
+   grow linearly; the string's rounding radius carries that growth. A run of 10⁶ steps measures it (commit 20).
+5. **The slinky's meetings.** Near the bottom the collapse front moves fast in mass, and several pairs may meet in one
+   step; the lag each declares may be large. Measured at commit 13; a finer step near the collapse time if needed.
+6. **Hertz's contacts.** The force grows as the compression to the power 3/2, whose range near zero compression holds
+   zero; the moment of first contact within a step is estimated, as Tier 7's lag is.
+7. **Kater's scale.** The comparison's verdict depends on the inch of Shuckburgh's scale; until it is traced the preset
+   shows the figure and names the conversion as unverified.
+8. **Chosen coefficients for self-excitation.** TACOMA_TWIST's wind and MILLENNIUM_BRIDGE_CROWD's walkers use chosen
+   coefficients; the comparison with the data is about the frequency and the kind of growth, and the explainers say so.
+9. **`LinearWorld` and Tier 5's private methods.** The subclass needs the step's matrix, which Tier 5's `World`
+   computes inside `_advance`. If a public hook is needed, that is a logged Tier 5 re-opening of its own.
+10. **Tier 8 unbuilt.** The pendulum presets (Galileo, Huygens, Kater, Tacoma's pinned deck, the rigid rod) use Tier 8's
+    joints; if Tier 8's calls change when it is built, those presets follow.
+
+## Decisions for the owner
+
+| Id | Question | Recommendation |
+|---|---|---|
+| Q1 | The proven linear bound for which integrators | all three: the derivation covers forward Euler too, whose bound grows with its state |
+| Q2 | The string's displacements held as floats with one rounding radius (as 11c's grid, D11) | accept |
+| Q3 | Huygens's clocks without escapements, the cart's damping choosing the opposite step | accept; an escapement as a stretch |
+| Q4 | A second trigger in Tier 8's vocabulary, the hanging chain whose bottom falls at once | accept: it makes the owner's thread on finite propagation a failing test |
+| Q5 | Materials carry the bar speed alone, from the handbook's thin-rod column, with the bulk column shown beside it | accept |
+| Q6 | A third kind of uncertainty, "maximum", σ = a/√3 (JCGM 100:2008, §4.3.7) | accept, as a Tier 0 re-opening |
+| Q7 | A handbook integer ending in zeros ("5200 m/s"): half a unit of its last nonzero digit | accept, flagged in the source's note |
+| Q8 | Hertz's contact law at Tier 9, beside Hooke's | yes: the springy cradle of steel balls needs it, and it is a spring's law |
+| Q9 | A damping below zero, allowed when the scene names its outside source (wind, walkers) | yes, the Laws table flagging energy as fed from outside |
+| Q10 | The Millennium Bridge's walkers: Dallard's linear negative damping first, Strogatz's phase oscillators a stretch | accept |
+| Q11 | A6.13 registered at Tier 6 and bounded at Tier 9, the overview's row moved from 13b | accept (CLAUDE.md, rule 8: Tier 9's chain is the first class that carries a push at a finite speed) |
+| Q12 | Kater against the engine's Earth, which does not turn: shown as a disagreement naming the Earth's turning and shape, with a turning Earth left for Tier 10's rotating coordinates | accept |
+| Q13 | Newton's and Laplace's air at Tier 9, with γ given and Tier 12 earning it | accept; Tier 12's plan gains the thread |
+| Q14 | A body with no material: rigid by assumption, flagged in the Assumptions panel and carrying no error | accept |
+| Q15 | Who traces the unverified data, and where a measured mass on a spring comes from | an agent with library access for the papers and the handbook; for the spring, the papers of D9.23, or the owner's own measurement (a phone's accelerometer, twenty trials, the protocol written down as its source) |
+| Q16 | The cycloid's clock (Huygens, 1673) as a Tier 10 preset | accept; noted for Tier 10's plan |
+| Q17 | The drive's local error: derived in the notes before commit 11, or estimated by Richardson | derive it first; the estimate stands until then |
+
+## The trigger to leave
+
+`tests/test_tier9_double_pendulum.py::test_a_double_pendulum_built_from_joints_keeps_its_energy_and_its_slow_mode`.
+Two 1 kg disc bobs on distance joints of 1 m (the pivot to the first, the first to the second), in the Earth's pull,
+released in the slow normal mode, θ₁ = 2° and θ₂ = √2 × 2°. The test asserts three things: the energy kept within
+10⁻⁹ of its start over 20 s; each joint's length within 10⁻⁹ m; and the first bob's angular frequency, from its
+crossings, agreeing with √((2 − √2) g/L) = 2.39845 rad/s. The joint solver's residual and its position correction
+exceed the first two by orders of magnitude; the measured numbers are logged in Tier 9's notes. Deriving the double
+pendulum's equations by hand, joint by joint, is the error-prone route the spec names, and a triple pendulum does not
+scale (spec, Tier 9). The measured data for Tier 10's register start from the double pendulum's chaos measured on a
+real one (T. Shinbrot, C. Grebogi, J. Wisdom and J. A. Yorke, "Chaos in a double pendulum", Am. J. Phys. 60, 491
+(1992); cited from memory, to verify).
