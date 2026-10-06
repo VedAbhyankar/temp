@@ -22,6 +22,7 @@ from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
+from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -40,6 +41,7 @@ ALL = (
     + TIER12_ENGINE_PRESETS
     + TIER12_COUNTING_PRESETS
     + TIER12_FLUID_PRESETS
+    + UNIVERSE_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]
