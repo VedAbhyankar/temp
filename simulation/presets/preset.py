@@ -3,7 +3,7 @@
 from pathlib import Path
 
 EXPLAINERS = Path(__file__).resolve().parent / "explainers"
-VIEWS = ("vertical", "horizontal", "plane", "solid")  # a line upright or level; 2 axes; 3
+VIEWS = ("vertical", "horizontal", "plane", "solid", "systems")  # a line; 2 axes; 3; systems
 
 
 class Preset:

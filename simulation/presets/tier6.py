@@ -11,7 +11,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
     SECOND,
     decimal,
 )
@@ -93,9 +92,7 @@ def spinning_baton(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
     scene.set_integrator("velocity verlet")
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     baton = scene.add_rigid_body(
         "Baton",
         x=Vector2(0.0 * METRE, decimal("1.5", METRE)),
@@ -238,8 +235,9 @@ TIER6_PRESETS = [
     Preset(
         "SPINNING_BATON",
         "A spinning baton thrown up",
-        "A baton thrown up at (2, 9.8) m/s spinning twice a second: its centre runs a parabola "
-        "and comes back to its height after 2 s, and it turns steadily through four turns.",
+        "A baton thrown up at (2, 9.8) m/s on the Earth, spinning twice a second: its centre "
+        "runs a parabola back to its height at 1.996 s, and it turns steadily through nearly "
+        "four turns.",
         spinning_baton,
         focus="Baton",
         view="plane",

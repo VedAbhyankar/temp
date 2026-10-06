@@ -156,7 +156,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | Same under velocity Verlet | angle 20 rad, range rounding alone | 20 rad |
 | Flywheel, I 0.9 kg m², 50 rad/s, −9 N m, 4.5 s | spin 5 rad/s; angle 123.773 ± 0.023 rad | 5 rad/s; 123.75 rad |
 | One torque on a disc, a square and a rod, 2 s | spins 2.667, 2, 4 rad/s; each 2 kg m²/s | α = 1.333, 1, 2 rad/s² |
-| Baton under Verlet, 2 s | centre back at (4, 1.5) m; angle 25.132 rad | 25.132 rad |
+| Baton under Verlet on the Earth, to its return to 1.5 m | noticed at 1.996 s, window 1.995 to 1.996 s; centre at (3.9920, 1.4989 ± 1.2e-7) m; angle 25.081736 ± 6.4e-13 rad; energy 34.4805572 J kept | 1.99588 s at 3.99176 m; 12.566 × 1.996 = 25.081736 rad |
 | Asteroid, a 2e9 kg dumbbell 100 m long at 45°, 10 000 km out, 600 s | spin surely below zero; angular momentum about the planet agrees with its start | turned toward the planet's line |
 
 ## Deliberately left out
