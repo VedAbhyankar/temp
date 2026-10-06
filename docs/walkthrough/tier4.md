@@ -18,8 +18,9 @@ Tier 2 ended with two billiard balls that rolled into each other and passed stra
 8. Collisions one after another: [Momentum handed down a row](preset:ROW_OF_BALLS), [Four pucks on an air table](preset:AIR_TABLE)
 9. Impulse: [An impulse moves a sled](preset:SLED_PUSH), [A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS), [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART)
 10. A collision in a field: [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)
-11. A collision built by hand
-12. The limit: a ball that should spin
+11. Thought experiments: the Earth recoils, a flat cradle, stacked balls, an astronaut, the Baron, Newton's pendulums
+12. A collision built by hand
+13. The limit: a ball that should spin
 
 ## 1. A collision, and what the sandbox shows of it: [The stop shot](preset:STOP_SHOT)
 
@@ -123,7 +124,23 @@ A 0.6 kg basketball and a 0.2 kg softball, thrown at each other from 10 m apart 
 
 *t = 1.3279.* Both land together: `Stopped when Basketball reaches y = 0 m; the clock reads 1.3279 ± 1.1e-16 s.` The system's line reads `momentum (2 ± 0.0002, -6.410736 ± 0.035) kg m/s, at the start (2 ± 5.1e-16, 4 ± 5.1e-16) kg m/s: CHANGED. Mechanical energy 35.6851013 ± 0.4 J, at the start 35.68 ± 6.6e-15 J: kept.` By hand, the field's impulse on the pair is 0.8 × 9.8 × 1.3278 = 10.41 N s downward, and 4 − 10.41 = −6.41 kg m/s; the x momentum, 2 kg m/s, is untouched. The collision kept momentum; the field, from outside, changed it. The energy, kinetic plus the field's potential, is kept: an elastic collision in a field.
 
-## 11. A collision built by hand
+## 11. Thought experiments: [The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS), [Two balls in, two balls out](preset:CRADLE_TWO_IN_TWO_OUT), [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP), [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH), [Baron Munchhausen heaves his horse up](preset:MUNCHHAUSEN), [Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS)
+
+These six presets test the law, bend the world around it, and set it against Newton's own measurement. Each explainer gives the full account; here is what to watch for.
+
+**[The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS).** Load it and press **Play**; the run is slow, since the Earth is a body of the scene and every step works its pull on the ball and the ball's on it. The Laws table reads momentum *kept* throughout. At the stop, 1.428 s, select the Ball: its velocity reads −14.0233 ± 0.00095 m/s along y. Select the Earth: 2.3481 × 10⁻²⁴ m/s upward. By hand 5.9722 × 10²⁴ × 2.3481 × 10⁻²⁴ = 14.0233 kg m/s, and the system's momentum, beneath the clock, holds zero. Now press **Reset**, delete the Earth, and in the Environment panel put the scene on the Earth (`set_planet("earth")`). Play again: the ball lands as before, and the Laws table reads momentum *changes, as the environment allows*, "the planet's pull pulls from outside the bodies".
+
+**[Two balls in, two balls out](preset:CRADLE_TWO_IN_TWO_OUT).** Play it and open the Collisions tab. Six collisions in 3 ms, from 0.075 s to 0.0781 s, each an exchange between equal balls, each keeping momentum and kinetic energy. At 0.3 s Balls 4 and 5 move at 1 m/s and Balls 1 to 3 rest. The two watches, Ball 5 then Ball 4 reaching x = 0.2 m, are validated at 0.2251 s and 0.251 s. Reset, set Ball 2's velocity to 0 in the Inspector, and play: one ball comes in and one leaves.
+
+**[A ping-pong ball on a basketball](preset:STACKED_BALL_DROP).** Play it in the plane view. The basketball strikes the floor at 0.452 s at 4.43874 m/s and comes back; a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2269 ± 2.6 m/s. The ping-pong ball climbs to 9.17 ± 3.6 m at 1.8 s, where the scene stops. The wide ranges are the place: the line of centres carries the positions' ranges, Euler's declared error of a few millimetres, into the collision.
+
+**[An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH).** Play it. During the first 0.2 s the pair of forces *throw* acts: the Laws table reads momentum *kept* and energy *changes*, the throw doing 100 J on the wrench and 2 J on the astronaut. From 0.2 s the wrench moves at 10 m/s and the astronaut at −0.2 m/s; she meets the station at 100.12 s, the event's window holding the calculator's 100.1 s.
+
+**[Baron Munchhausen heaves his horse up](preset:MUNCHHAUSEN).** Play it with the strobe on. The heave, 6000 N for 0.2 s, sends the horse up at 0.436 m/s and the Baron down at 16.96 m/s. At 0.6 s read the three heights: horse 2.43411 m, Baron −7.70719 m, stone 1.03531 m. By hand (500 × 2.43411 − 80 × 7.70719)/580 = 1.03531 m: the pair's centre of mass is where the stone is.
+
+**[Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS).** Load it and open the Evidence panel before playing. Six rows: Newton's rule for each of the three cases, its imbalance 0, *agrees* with Newton's measurement, 0 ± 0.018; Descartes's rules, *disagrees* at 83.1σ in case 1 and 55.4σ in case 2, *agrees* in case 3. Play: the pairs meet at 0.2224 s and 0.4446 s and leave with 2 and 7, −2 and 8, 5 and 14 tenths of a metre per second, Newton's parts of motion.
+
+## 12. A collision built by hand
 
 Start from **File > New scene > A plane, 2 axes** (or the scene toolbar's **New scene** button).
 
@@ -137,7 +154,7 @@ Press **Reset**, choose *Collide and stick*, and play again: the pair moves on t
 
 Every one of these steps is a call the code can make directly: `add_body(..., radius=)`, `set_radius`, `set_velocity`, `set_collisions("elastic")`, the same calls the presets' "Build it yourself" sections show.
 
-## 12. The limit: a ball that should spin
+## 13. The limit: a ball that should spin
 
 A billiard ball struck a glancing blow on cloth spins: the grip at the contact turns it, and how fast depends on how its mass is spread about its centre. Tier 4's bodies are points: a radius says only whether two of them touch, a collision acts along the line of centres, and nothing has an orientation, an angular velocity or a moment of inertia. In the sandbox a struck ball slides away without turning, whatever the blow. `tests/test_tier4_spinning_disc.py` records the limit: it asks for the struck ball's angular velocity and fails, as expected.
 
