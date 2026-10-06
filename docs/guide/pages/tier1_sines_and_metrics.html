@@ -69,7 +69,7 @@
 <section id="angle">
   <h2><span class="sec">§4</span>The angle's own range</h2>
   <p>An angle may carry a range, [<var>a</var> − <var>r</var>, <var>a</var> + <var>r</var>]: 30° carries π's. The sine must hold the sine of every angle in it. The mean value theorem gives that bound in one line: for any two angles <var>a</var> and <var>b</var> there is a ξ between them with</p>
-  <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),   so   |sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
+  <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),&emsp;&emsp;so&emsp;&emsp;|sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
   <p>and the same for the cosine. A sine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in the last line of <code>_series</code>, is enough.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> sin(Quantity(0.5, DIMENSIONLESS, 0.01))

@@ -360,3 +360,57 @@ def unit_circles():
     parts.append(_segment(frame.x(0), frame.y(0), frame.x(0.75), frame.y(1), "ink-3", 1, "3 3"))
     return _svg(size + 250, size, "The places one metre from the origin by three metrics",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 2: a = F / m, Euler's declared error, and the calculator's check ----------------
+
+
+def _pushed_cart():
+    """A 20 kg cart pushed by 200 N along x for 2 s, then coasting to 3 s, stepped every
+    10 ms: the scene the Tier 2 guide runs."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND
+    from engine.tier2_dynamics.units import NEWTON
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    cart = scene.add_body("Cart", Vector2(0.0 * METRE, 0.0 * METRE), rest, decimal("20", KILOGRAM))
+    scene.set_force(cart.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.schedule_force(cart.id, decimal("2", SECOND), "push", None)
+    scene.stop_at_time(decimal("3", SECOND))
+    scene.run()
+    return scene, cart
+
+
+def euler_error_axis():
+    """The pushed cart's simulated position less the calculator's, along x, at every
+    recorded step, with the range forward Euler declared for it (simulation.readings.
+    error_history): the band's top edge is the calculator, zero, from the first step to
+    the last. The lag grows as 1/2 a t dt while the push acts, and stays at 0.1 m once it
+    ends (A1.7, A0.29)."""
+    from simulation import readings
+
+    scene, cart = _pushed_cart()
+    rows = readings.error_history(scene, cart.id)
+    times = [row["time"] for row in rows]
+    values = [row["x_error"][0]["value"] for row in rows]
+    radii = [row["x_error"][0]["radius"] for row in rows]
+    frame = _Frame(78, 30, 470, 240, (0, 3), (-0.3, 0.04))
+    ticks = [(v / 100, f"{v / 100:g}") for v in range(-30, 5, 5)]
+    parts = [frame.axes([(t, f"{t:g} s") for t in (0, 0.5, 1, 1.5, 2, 2.5, 3)], ticks,
+                        "time", "simulated x − calculator's x, m")]  # fmt: skip
+    parts.append(frame.band(times, [v - r for v, r in zip(values, radii)],
+                            [v + r for v, r in zip(values, radii)]))  # fmt: skip
+    parts.append(frame.line([(0, 0), (3, 0)], "truth", 2.2))
+    parts.append(frame.line(list(zip(times, values)), "range", 2.0))
+    parts.append(_segment(frame.x(2), frame.top, frame.x(2), frame.top + frame.height, "ink-3",
+                          1, "4 3"))  # fmt: skip
+    parts.append(_text(frame.x(2) + 6, frame.top + 12, "the push ends at 2 s"))
+    parts.append(_legend(frame.x(0.08), frame.y(-0.215), [
+        ("truth", "the calculator: zero by definition"),
+        ("range", "the simulation's nominal x, lagging"),
+    ]))  # fmt: skip
+    parts.append(_text(frame.x(0.11), frame.y(-0.215) + 36, "shaded: the range Euler declared",
+                       colour="range"))  # fmt: skip
+    return _svg(570, 320, "The cart's simulated position less the calculator's, with its range",
+                "".join(parts))  # fmt: skip
