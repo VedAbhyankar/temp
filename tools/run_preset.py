@@ -1,5 +1,4 @@
-"""Run a preset and print what the sandbox would show, at the moments asked for:
-the source of every number an explainer, a note or a walkthrough quotes.
+"""Run a preset and print what the sandbox would show, at the moments asked for.
 
     python tools/run_preset.py KEY                     run to the stop; print the end
     python tools/run_preset.py KEY --at 0.5 1 2        also print at these times (s)
@@ -7,12 +6,18 @@ the source of every number an explainer, a note or a walkthrough quotes.
     python tools/run_preset.py KEY --contacts          also print every contact as it is logged
     python tools/run_preset.py --list                  every preset's key, tier and title
 
-Each report gives the clock, every body's position and velocity with their ranges
-and the calculator's, as viz.formatting.figure_text writes them (the sandbox's own
-text); the system's momentum, energy and angular momentum beside their start; the
-conservation laws and their verdicts; the events with their windows and whether
-each was validated; and the stop message. Nothing here computes physics: it reads
-simulation.readings, as the sandbox does.
+Every number an explainer, a note or a walkthrough quotes is read this way. Each report
+gives:
+
+- the clock;
+- every body's position and velocity, with their ranges and the calculator's, in the
+  sandbox's own text (viz.formatting.figure_text);
+- the system's momentum, energy and angular momentum, beside their start;
+- the conservation laws and their verdicts;
+- the events, their windows and whether each was validated;
+- the stop message.
+
+It reads simulation.readings, as the sandbox does, and computes no physics.
 """
 
 import argparse
@@ -27,6 +32,7 @@ from viz.formatting import figure_text  # noqa: E402
 
 
 def report(scene, label):
+    """Print what the sandbox shows of `scene` now, headed by `label`."""
     snapshot = readings.snapshot(scene)
     print(f"--- {label}: t = {figure_text(snapshot['time'], 8)}")
     for body in snapshot["objects"]:
@@ -77,6 +83,7 @@ def contact_report(row):
 
 
 def main(argv=None):
+    """Run the preset `argv` names, reporting at the moments it asks for; the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("key", nargs="?")
     parser.add_argument("--at", nargs="*", type=float, default=[], help="times to report at, s")

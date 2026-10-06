@@ -88,8 +88,12 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
 - Delegate and parallelise large work to agents in worktrees; granular commits.
 - Real data in every trigger and lesson, historical above all, each figure with its source and uncertainty
   (`docs/DATA.md`); each theory's prediction set beside it in standard uncertainties (3σ agree, 5σ disagree).
-- The lessons are a rigorous, richly illustrated, interactive book (undergraduate to graduate): derivations in
-  full, diagrams drawn from the engine's numbers, applets where they help, as the guide pages are built.
+- The lessons are per-tier documents (`docs/tier_notes/tierN.md`). The book is a book (`docs/book/`): authored in
+  the voice of a veteran professor, in parts whose chapters run into one another along shared arcs, chapters of
+  differing shape, rigorous, richly illustrated and interactive, with history and numerical methods in depth
+  (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`).
+- The goal: every tier through 13b built in code, and the book complete. Substance first: the physics, the
+  simulation, the presets, the lessons and the book are the measure of progress, the test count is no measure.
 - Every idealization is named with its limit: a rigid body moves at once (infinite speed of sound); forces act at a
   distance at once (spec A5). When A5 is relaxed, show its effect on every force so far: contact forces at the
   speed of sound (the falling slinky), gravity at the speed of light, electromagnetism by retarded fields.
