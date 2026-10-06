@@ -7,13 +7,27 @@ named. Derivation: docs/tier_notes/tier7.md, "The separating axis test" and "The
 contact manifold".
 """
 
-from engine.tier0_kinematics_scalar.quantity import IndeterminateError
+import math
+
+from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity
 from engine.tier6_rotation.body import perpendicular
 from engine.tier7_collision.outline import Polygon, Round, least
 
 TOUCHING = "whether the outlines touch"
 REFERENCE = "which face the contact pushes on"
 INCIDENT = "which edge meets the face"
+
+
+def length(gap):
+    """|gap|: its value from the nominal components, its range over every vector the
+    components' ranges allow, near and far ends worked directly (A7.3)."""
+    nominal = gap.nominal().magnitude()
+    near = math.hypot(*(max(0.0, c.lower, -c.upper) for c in gap))
+    far = math.hypot(*(max(abs(c.lower), abs(c.upper)) for c in gap))
+    near = math.nextafter(near, 0.0) * (1.0 - 2.0**-50)  # rounded down past hypot's error
+    far = math.nextafter(far, math.inf) * (1.0 + 2.0**-50)  # rounded up past it
+    radius = max(nominal.upper - near, far - nominal.lower, nominal.radius)
+    return Quantity(nominal.value, nominal.dimension, math.nextafter(radius, math.inf))
 
 
 class ContactPoint:
@@ -104,7 +118,7 @@ def _discs(a, b):
     (A7.3)
     """
     gap = b.centre - a.centre
-    distance = gap.magnitude()
+    distance = length(gap)
     separation = distance - (a.radius + b.radius)
     if separation.value > 0.0:  # A7.3: apart on the values reached
         return _apart(separation, ("centres",))
@@ -139,7 +153,7 @@ def _polygon_disc(polygon, disc):
         for corner, other in ((v1, v2), (v2, v1)):
             if (c - corner).dot(other - corner).value <= 0.0:
                 gap = c - corner
-                distance = gap.magnitude()
+                distance = length(gap)
                 if distance.value > r.value:  # A7.3: the corner farther than the radius
                     return _apart(distance - r, ("corner", 0))
                 if distance.lower <= 0.0:  # A7.3

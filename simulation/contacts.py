@@ -1,0 +1,320 @@
+"""Contacts between shapes in a scene: Tier 7's pipeline, run after each step.
+
+The scene's shaped bodies are tried pair by pair. The touching pairs are solved
+together, island by island, by the engine's sequential impulses; the result is
+applied, each touched body's calculators begin again, and each island is logged with
+its checks. Derivation: docs/tier_notes/tier7.md, "The contact step".
+"""
+
+import itertools
+
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE_PER_SECOND_SQUARED,
+    IndeterminateError,
+    between,
+    decimal,
+)
+from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
+from engine.tier1_vectors.vector import Vector, agrees
+from engine.tier3_energy import energy
+from engine.tier4_momentum import momentum
+from engine.tier6_rotation.units import RADIAN_PER_SECOND_SQUARED
+from engine.tier7_collision import broad, narrow, outline, solver
+from engine.tier7_collision.impulse import checked_restitution
+
+ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)
+LAWS = ("momentum", "angular momentum", "energy")
+
+
+class ContactError(ValueError):
+    """A contact the step cannot resolve; the scene raises it as a ValidationError."""
+
+
+class PointRecord:
+    """One contact point as logged: its place, the unit normal from body a toward body b,
+    its depth, the impulse the solve gave it, and the two bodies' ids."""
+
+    __slots__ = ("position", "normal", "depth", "impulse", "ids")
+
+    def __init__(self, position, normal, depth, impulse, ids):
+        self.position, self.normal, self.depth = position, normal, depth
+        self.impulse, self.ids = impulse, ids
+
+    def __repr__(self):
+        return f"PointRecord({self.ids}, at {self.position}, j = {self.impulse})"
+
+
+class Contact:
+    """One island of bodies in contact, solved at the end of one step (A7.17).
+
+    moving_ids, static_ids: the island's bodies; pairs: (id_a, id_b, e) for each pair
+    velocities_before, velocities_after: id -> (v, omega)
+    before, after: the moving bodies' momentum, angular momentum and kinetic energy
+    expected, kept: law -> whether the contact must keep it, and whether it did
+    """
+
+    __slots__ = (
+        "time", "moving_ids", "static_ids", "pairs", "points", "proven", "reasons",
+        "velocities_before", "velocities_after", "before", "after", "expected", "kept",
+    )  # fmt: skip
+
+    def __init__(self, time, moving, static_ids, pairs, points, island, before, after):
+        self.time, self.static_ids, self.pairs, self.points = time, static_ids, pairs, points
+        self.moving_ids = [obj.id for obj in moving]
+        self.proven, self.reasons = island["proven"], list(island["reasons"])
+        self.velocities_before, self.velocities_after = before, after
+        self.before, self.after = _totals(moving, before), _totals(moving, after)
+        alone = not static_ids  # A7.17: a static body is outside the system
+        elastic = all(e.value == 1.0 and e.radius == 0.0 for _, _, e in pairs)
+        self.expected = {"momentum": alone, "angular momentum": alone, "energy": elastic}
+        self.kept = {
+            "momentum": agrees(self.before["momentum"], self.after["momentum"]),
+            "angular momentum": quantities_agree(
+                self.before["angular momentum"], self.after["angular momentum"]
+            ),
+            "energy": quantities_agree(self.before["energy"], self.after["energy"]),
+        }
+
+    @property
+    def object_ids(self):
+        return tuple(self.moving_ids) + tuple(self.static_ids)
+
+    def __repr__(self):
+        return f"Contact({self.object_ids}, at {self.time})"
+
+
+class Contacts:
+    """What a scene knows of contacts: its restitution, each pair's own, the pairs surely
+    apart at the end of the last step, and the log."""
+
+    def __init__(self):
+        self.restitution = ELASTIC
+        self.pairs = {}  # frozenset of two ids -> e
+        self.apart = set()  # frozensets of two ids, surely apart at the last step's end
+        self.log = []
+
+    def restitution_of(self, first_id, second_id):
+        """The pair's own restitution, or the scene's (A7.14)."""
+        return self.pairs.get(frozenset((first_id, second_id)), self.restitution)  # A7.14
+
+    def set_restitution(self, e):
+        self.restitution = checked_restitution(e)  # A7.14, by the engine's check (A7.6)
+
+    def set_pair(self, first_id, second_id, e):
+        """A pair's own restitution, or None to give it the scene's again (A7.14)."""
+        key = frozenset((first_id, second_id))
+        if e is None:
+            self.pairs.pop(key, None)
+        else:
+            self.pairs[key] = checked_restitution(e)  # A7.14
+
+    def forget(self, object_id):
+        """A body moved by hand: its pairs are no longer known apart (A7.16)."""
+        self.apart = {key for key in self.apart if object_id not in key}  # A7.16
+
+    def removed(self, object_id):
+        self.forget(object_id)
+        self.pairs = {key: e for key, e in self.pairs.items() if object_id not in key}
+
+    def reset(self):
+        self.apart, self.log = set(), []
+
+
+def takes_part(obj):
+    """Whether a body meets others by contact: a static body, or a rigid body whose shape
+    has an outline (A7.13)."""
+    if obj.static:
+        return True
+    return obj.shape is not None and outline.has_outline(obj.shape)  # A7.13
+
+
+def resolve(scene, was):
+    """The contact step after a scene's step: every island solved, applied and logged.
+
+    was: the place each body in a planet's pull had when the step began, for the lag.
+    Returns the step's Contact records (A7.15).
+    """
+    state, candidates = scene.contact_state(), [o for o in scene.objects() if takes_part(o)]
+    if len(candidates) < 2:
+        state.apart = set()
+        return []
+    apart, touching = _pairs(candidates, state)
+    fresh = [_key(candidates, i, j) in state.apart for i, j, _, _ in touching]  # A7.16
+    if not touching:
+        state.apart = apart
+        return []
+    bodies = [obj.particle for obj in candidates]
+    rates = [_rates(scene, obj, was) for obj in candidates]
+    before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(candidates) if not o.static}
+    resolution = solver.resolve(bodies, touching, scene.step_size, rates, fresh)
+    resolution.apply(bodies)
+    records = [
+        _record(scene, candidates, island, resolution, before, touching)
+        for island in resolution.islands
+    ]
+    for record in records:
+        _checked(record)
+    touched = {candidates[k].id for k in resolution.velocities}
+    for k in resolution.velocities:
+        _begin_again(scene, candidates[k])
+    state.apart = {key for key in apart if not key & touched}  # A7.16: touched, so not apart
+    state.log += records
+    return records
+
+
+def _pairs(candidates, state):
+    """The pairs surely apart, and the touching ones as the solver takes them:
+    (i, j, Manifold, e)."""
+    outlines = [_outline(obj) for obj in candidates]
+    fixed = [obj.static for obj in candidates]
+    near = set(broad.pairs([outline.bounds(o) for o in outlines], fixed))
+    apart, touching = set(), []
+    for i, j in itertools.combinations(range(len(candidates)), 2):
+        if fixed[i] and fixed[j]:
+            continue
+        key = _key(candidates, i, j)
+        manifold = None
+        if (i, j) in near:
+            manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j])
+        if manifold is None:
+            apart.add(key)
+        elif manifold.touching:
+            e = state.restitution_of(candidates[i].id, candidates[j].id)
+            touching.append((i, j, manifold, e))
+    return apart, touching
+
+
+def _key(candidates, i, j):
+    return frozenset((candidates[i].id, candidates[j].id))
+
+
+def _outline(obj):
+    """The body's outline where it is now, refused where its ranges cannot place it (A7.19)."""
+    try:
+        return outline.of(obj.particle)
+    except ValueError as reason:  # A7.19: an angle's range wider than the sines can reach
+        raise ContactError(
+            f"{obj.name}'s ranges have grown too wide to place its outline ({reason}): each "
+            "contact solved with no memory of the step before widens them (A7.19)"
+        ) from reason
+
+
+def _manifold(first, second, outline_a, outline_b):
+    """The narrow phase's answer for a pair, refused where the ranges leave no normal (A7.19)."""
+    try:
+        return narrow.contact(outline_a, outline_b)
+    except IndeterminateError as reason:  # A7.19: no line to push along
+        raise ContactError(f"{first.name} and {second.name}: {reason} (A7.19)") from reason
+
+
+def _rates(scene, obj, was):
+    """The body's acceleration and angular acceleration through the step just taken (A7.20).
+
+    Named forces and a uniform field hold through a step. A planet's pull is widened by
+    its variation over every place the step can reach (A5.28).
+    """
+    if obj.static:
+        return Vector.zero(2, METRE_PER_SECOND_SQUARED), 0.0 * RADIAN_PER_SECOND_SQUARED
+    if not scene._calculated(obj):  # A7.19: gravitation's pulls have no bound through the step
+        raise ContactError(
+            f"{obj.name} is pulled by gravitation between bodies, which bounds no acceleration "
+            "through the step: a contact needs a closed form to follow it (A7.19)"
+        )
+    a = scene._acceleration(obj)
+    if obj.id in was:  # A7.20: the planet's pull along the step's path
+        x0, x1, dt = was[obj.id][0], obj.particle.x, scene.step_size
+        span = Vector(*(between(p, q) for p, q in zip(x0, x1))).widened_by(
+            a.axis_sizes() * (dt * dt)
+        )
+        a = a.widened_by(scene.planet_variation(span, x1))  # A7.20
+    return a, obj.spins[-1].alpha
+
+
+def _record(scene, candidates, island, resolution, before, touching):
+    """The log's record of one island (A7.17)."""
+    pairs = set(island["manifolds"])
+    moving = [candidates[k] for k in island["bodies"]]
+    static_ids = sorted(
+        {candidates[k].id for i, j in pairs for k in (i, j) if candidates[k].static}
+    )
+    restitutions = [
+        (candidates[i].id, candidates[j].id, e) for i, j, _, e in touching if (i, j) in pairs
+    ]
+    points = [
+        PointRecord(p.position, p.manifold.normal, p.depth, p.impulse,
+                    (candidates[p.a].id, candidates[p.b].id))
+        for p in resolution.points
+        if (p.a, p.b) in pairs
+    ]  # fmt: skip
+    velocities_before = {candidates[k].id: before[k] for k in island["bodies"]}
+    velocities_after = {candidates[k].id: resolution.velocities[k] for k in island["bodies"]}
+    return Contact(
+        scene.time, moving, static_ids, restitutions, points, island, velocities_before,
+        velocities_after,
+    )  # fmt: skip
+
+
+def _totals(bodies, velocities):
+    """The momentum, the angular momentum about the origin and the kinetic energy of the
+    bodies, on their places as the step reached them and the velocities given."""
+    found = {}
+    for obj in bodies:
+        v, omega = velocities[obj.id]
+        inertia, place = obj.particle.inertia, obj.particle.x.nominal()
+        p = momentum.of(obj.mass, v)
+        spin = place.cross(p) + inertia * omega
+        k = energy.kinetic(obj.mass, v) + inertia * omega * omega * 0.5
+        for law, part in (("momentum", p), ("angular momentum", spin), ("energy", k)):
+            found[law] = part if law not in found else found[law] + part
+    return found
+
+
+def _checked(record):
+    """A7.17: a law the contact must keep, and did not, fails the step."""
+    for law in LAWS:
+        if record.expected[law] and not record.kept[law]:  # A7.17
+            raise ContactError(
+                f"the contact of {', '.join(record.object_ids)} at t = {record.time} did not "
+                f"keep the island's {law}: before {record.before[law]}, after "
+                f"{record.after[law]} (A7.17)"
+            )
+
+
+def _begin_again(scene, obj):
+    """A touched body: its calculator and its turning calculator begin a new stretch from
+    the velocity and spin the contact set; its watches start over (A7.15, A4.11)."""
+    scene.begin_after_contact(obj)  # A7.15
+
+
+def withheld(scene):
+    """The laws contacts can break, each with its reason (A7.18).
+
+    Energy where a pair with e < 1 can meet; momentum and angular momentum where a static
+    body can push.
+    """
+    if scene.collision_kind != "contact":
+        return {}
+    candidates = [o for o in scene.objects() if takes_part(o)]
+    if not any(not o.static for o in candidates):
+        return {}
+    state, found = scene.contact_state(), {}
+    for a, b in itertools.combinations(candidates, 2):
+        e = state.restitution_of(a.id, b.id)
+        if not (a.static and b.static) and e.lower < 1.0:  # A7.18: e < 1 loses kinetic energy
+            found["energy"] = (
+                f"{a.name} and {b.name} meet with e = {e.value:g}, below 1: each contact loses "
+                "kinetic energy"
+            )
+            break
+    floor = next((o for o in candidates if o.static), None)
+    if floor is not None:  # A7.18: a static body is outside the system
+        found["momentum"] = (
+            f"{floor.name} is a static body, outside the system: its pushes change the "
+            "system's momentum"
+        )
+        found["angular momentum"] = (
+            f"{floor.name} is a static body, outside the system: its pushes act about the "
+            "origin and change the system's angular momentum"
+        )
+    return found
