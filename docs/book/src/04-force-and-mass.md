@@ -42,7 +42,7 @@ F = m a,  {#eq:second-law}
 
 where F is the net force on the body, the vector sum of every force acting on it, m its mass, and a its acceleration. The unit of force follows from the equation: one newton gives one kilogram an acceleration of one metre per second per second, 1 N = 1 kg m/s².
 
-Equation {{ref:eq:second-law}} contains two quantities neither of which has yet been defined independently of it, and a student who asks which defines which has found the real difficulty. Newton defined mass in Definition I as the quantity of matter, arising from density and bulk together, which is circular as long as density is itself mass per volume. He added at once how it is known: "by the weight of each body, for it is proportional to the weight, as I have found by experiments on pendulums".[@newton1729, Def. I] That is a measurement, and it measures mass by gravity, which is the question the opening experiment asks and cannot also be the definition.
+The second law, {{ref:eq:second-law}}, contains two quantities neither of which has yet been defined independently of it, and a student who asks which defines which has found the real difficulty. Newton defined mass in Definition I as the quantity of matter, arising from density and bulk together, which is circular as long as density is itself mass per volume. He added at once how it is known: "by the weight of each body, for it is proportional to the weight, as I have found by experiments on pendulums".[@newton1729, Def. I] That is a measurement, and it measures mass by gravity, which is the question the opening experiment asks and cannot also be the definition.
 
 Ernst Mach proposed in the first edition of his *Mechanics*, in 1883, to define mass by the third law instead, through what two bodies do to each other. His reformulation, in the English of 1893, begins with an experimental proposition: "Bodies set opposite each other induce in each other, under certain circumstances to be specified by experimental physics, contrary accelerations in the direction of their line of junction." It follows with a definition: "The mass-ratio of any two bodies is the negative inverse ratio of the mutually induced accelerations of those bodies."[@mach1893, 243] For two bodies 1 and 2 acting only on each other, with accelerations a₁ and a₂ along the line joining them,
 
@@ -51,7 +51,7 @@ m₁/m₂ = −a₂/a₁.  {#eq:mass-ratio}
 No force appears in the definition, and none need be known to apply it. Once a mass ratio can be measured, one body is chosen as the standard and called a kilogram, and every other mass is a ratio to it. Mach's final definition then makes force the derived quantity: "Moving force is the product of the mass-value of a body into the acceleration induced in that body."[@mach1893, 243] The kilogram itself has been defined since 20 May 2019 by fixing the numerical value of the Planck constant, 6.626 070 15 × 10⁻³⁴ J s, and realised by balances that compare a mechanical force with an electrical one.[@bipm2019si, §2.3.1]
 
 ::: example skaters A mass measured without a scale
-Two skaters stand face to face on smooth ice and push each other apart. The push lasts 0.5 s. Afterwards one moves off at 2 m/s to the left and the other at 1 m/s to the right. The ratio of their masses follows from equation {{ref:eq:mass-ratio}} with no knowledge of the push. Over the same half second the first skater's velocity changed by −2 m/s and the second's by +1 m/s, so whatever the push was from instant to instant, the average accelerations stand as −2 : 1, and m₁/m₂ = −(+1)/(−2) = 1/2. If the second skater is known to have a mass of 100 kg, the first has 50 kg. Only now can the push be measured: 50 kg × (2 m/s)/(0.5 s) = 200 N, if it was steady. [Skaters push apart](preset:SKATERS_PUSH_APART) runs exactly this: a pair of forces of 200 N on 50 kg and 100 kg for 0.5 s, and velocities of −2 and +1 m/s, each with a range of about 10⁻¹³ m/s. The momentum of the pair, (−2)(50) + (1)(100) = 0 kg m/s, is the quantity {{ref:ch:6}} shows to be the reason the method works.
+Two skaters stand face to face on smooth ice and push each other apart. The push lasts 0.5 s. Afterwards one moves off at 2 m/s to the left and the other at 1 m/s to the right. The ratio of their masses follows from {{ref:eq:mass-ratio}} with no knowledge of the push. Over the same half second the first skater's velocity changed by −2 m/s and the second's by +1 m/s, so whatever the push was from instant to instant, the average accelerations stand as −2 : 1, and m₁/m₂ = −(+1)/(−2) = 1/2. If the second skater is known to have a mass of 100 kg, the first has 50 kg. Only now can the push be measured: 50 kg × (2 m/s)/(0.5 s) = 200 N, if it was steady. [Skaters push apart](preset:SKATERS_PUSH_APART) runs exactly this: a pair of forces of 200 N on 50 kg and 100 kg for 0.5 s, and velocities of −2 and +1 m/s, each with a range of about 10⁻¹³ m/s. The momentum of the pair, (−2)(50) + (1)(100) = 0 kg m/s, is the quantity {{ref:ch:6}} shows to be the reason the method works.
 :::
 
 Mach's further propositions carry the rest of the content. The mass ratios are "independent of the character of the physical states (of the bodies) that condition the mutual accelerations produced, be those states electrical, magnetic, or what not": a body's mass found from a spring's push is the mass found from a collision or an electric repulsion. And "the accelerations which any number of bodies A, B, C, ... induce in a body K, are independent of each other", from which, Mach notes, the parallelogram of forces follows.[@mach1893, 243] Newton had stated that as his Corollary I. Forces on one body add as vectors:
@@ -60,9 +60,9 @@ F = F₁ + F₂ + … + Fₙ.  {#eq:superposition}
 
 [Forces add as vectors](preset:FORCES_ADD) applies 3 N east and 4 N north to a box of 1 kg. Their sum is 5 N toward the point (3, 4), and the box, starting from rest, reaches (6, 8) m in 2 s, as x = ½(F/m)t² gives on each axis; the engine notices it at 2.001 s, within its 1 ms step. A ring beside it is pulled by the same two forces and a third of 5 N back along the line (−3, −4)/5. The three sum to (0, 0) N with a range of zero, since each is an exact decimal and the components cancel exactly, and the ring does not move at all.
 
-Whether equation {{ref:eq:second-law}} says anything beyond a definition depends on the forces. If force meant only "mass times acceleration", the law would predict nothing. Its content lies in the laws that give forces independently of the motion they cause: the pull of a stretched spring, proportional to its stretch ({{ref:ch:13}}); gravitation, proportional to the two masses and falling as the inverse square of the distance ({{ref:ch:7}}); the push of a surface, whatever keeps two bodies from passing through each other ({{ref:ch:11}}). Given such a law, the second law turns forces into accelerations, the accelerations into a motion, and the motion into a prediction that can fail.
+Whether {{ref:eq:second-law}} says anything beyond a definition depends on the forces. If force meant only "mass times acceleration", the law would predict nothing. Its content lies in the laws that give forces independently of the motion they cause: the pull of a stretched spring, proportional to its stretch ({{ref:ch:13}}); gravitation, proportional to the two masses and falling as the inverse square of the distance ({{ref:ch:7}}); the push of a surface, whatever keeps two bodies from passing through each other ({{ref:ch:11}}). Given such a law, the second law turns forces into accelerations, the accelerations into a motion, and the motion into a prediction that can fail.
 
-The engine computes equation {{ref:eq:second-law}} in the form the specification gives it, the net force times one over the mass, each with its range (A2.3). A mass must be surely positive, its whole range above zero, so that one over it never divides by a range that holds zero (A2.2). One over 20 has no exact binary64 value, so 200 N on 20 kg gives (10, 0) m/s² with a range of 1.2 × 10⁻¹⁵ m/s², and on 1000 kg, (0.2, 0) m/s² with a range of 2.9 × 10⁻¹⁷ m/s². Each step then takes the velocity and position forward by Euler's method of {{ref:ch:2}}, and declares its truncation in the position's range.
+The engine computes {{ref:eq:second-law}} in the form the specification gives it, the net force times one over the mass, each with its range (A2.3). A mass must be surely positive, its whole range above zero, so that one over it never divides by a range that holds zero (A2.2). One over 20 has no exact binary64 value, so 200 N on 20 kg gives (10, 0) m/s² with a range of 1.2 × 10⁻¹⁵ m/s², and on 1000 kg, (0.2, 0) m/s² with a range of 2.9 × 10⁻¹⁷ m/s². Each step then takes the velocity and position forward by Euler's method of {{ref:ch:2}}, and declares its truncation in the position's range.
 
 ::: figure cart-and-car
 {{svg:ch04.cart_and_car}}
@@ -73,7 +73,7 @@ One push of 200 N for 2 s, on a 20 kg cart and on a 1000 kg car: the two speeds 
 
 ## Weight, and the two masses {#sec:two-masses}
 
-A body near the Earth is pulled toward the Earth's centre. That pull is its *weight*, and the book uses the word for the pull and for nothing else.[^weight] To keep the question of the opening open, the body's response to the pull and its resistance to acceleration must be given different names. Let the *gravitational mass* m_g measure how strongly the Earth pulls the body, so that its weight is m_g g, with g the field, a vector of N/kg pointing down; and let the *inertial mass* m_i be the mass of equation {{ref:eq:second-law}}. A body falling under its weight alone then has m_i a = m_g g, so
+A body near the Earth is pulled toward the Earth's centre. That pull is its *weight*, and the book uses the word for the pull and for nothing else.[^weight] To keep the question of the opening open, the body's response to the pull and its resistance to acceleration must be given different names. Let the *gravitational mass* m_g measure how strongly the Earth pulls the body, so that its weight is m_g g, with g the field, a vector of N/kg pointing down; and let the *inertial mass* m_i be the mass of {{ref:eq:second-law}}. A body falling under its weight alone then has m_i a = m_g g, so
 
 a = (m_g/m_i) g.  {#eq:two-masses}
 
@@ -95,7 +95,7 @@ N = 1/η swings.  {#eq:half-swing}
 
 The share η is the quantity every later experiment measures. Clifford Will defines it from the accelerations of two bodies in the same field, as η = 2|a₁ − a₂|/|a₁ + a₂|, and calls it the Eötvös ratio.[@will2014, 7]
 
-Newton's threads were 11 feet, 3.3528 m. Under the Earth's pull at its mean radius, g = G M/R² = 9.820 22 m/s² from the engine's constants, equation {{ref:eq:period}} gives a period of 3.671 s. A difference of a thousandth in the two masses would put the boxes half a swing apart after a thousand swings, an hour and a minute; a careful observer watching through an afternoon would see a quarter of that, and Newton's claim of a thousandth fits the experiment he describes. A difference of a millionth would take forty days to show as plainly, and pendulums swinging freely for forty days are beyond any laboratory: the air, the thread and the observer all fail first.
+Newton's threads were 11 feet, 3.3528 m. Under the Earth's pull at its mean radius, g = G M/R² = 9.820 22 m/s² from the engine's constants, {{ref:eq:period}} gives a period of 3.671 s. A difference of a thousandth in the two masses would put the boxes half a swing apart after a thousand swings, an hour and a minute; a careful observer watching through an afternoon would see a quarter of that, and Newton's claim of a thousandth fits the experiment he describes. A difference of a millionth would take forty days to show as plainly, and pendulums swinging freely for forty days are beyond any laboratory: the air, the thread and the observer all fail first.
 
 ::: figure pendulums
 {{applet:ch04.pendulums}}
@@ -127,14 +127,14 @@ At rest or at steady speed, a = 0 and the scale reads the weight. Speeding up on
 
 ::: figure elevator
 {{svg:ch04.elevator}}
-What a scale reads under a 70 kg passenger through an elevator ride, by equation {{ref:eq:scale}} with g the Earth's pull at its mean radius: 687.4 N at rest and at steady speed, 792.4 N while speeding up at 1.5 m/s², 582.4 N while slowing at 1.5 m/s², and, in the shaded stretch, nothing at all in free fall. Each reading carries its range, 4.1 × 10⁻⁶ N from the uncertainty of the Earth's G M, too small to draw; in free fall the reading is m (g − g), and one number less itself is zero exactly.
+What a scale reads under a 70 kg passenger through an elevator ride, by {{ref:eq:scale}} with g the Earth's pull at its mean radius: 687.4 N at rest and at steady speed, 792.4 N while speeding up at 1.5 m/s², 582.4 N while slowing at 1.5 m/s², and, in the shaded stretch, nothing at all in free fall. Each reading carries its range, 4.1 × 10⁻⁶ N from the uncertainty of the Earth's G M, too small to draw; in free fall the reading is m (g − g), and one number less itself is zero exactly.
 :::
 
 The same ride looks different from inside the elevator. Let X(t) be the position of the elevator's floor in an inertial frame, A = d²X/dt² its acceleration, and x′ = x − X(t) a body's position measured from the floor. Differentiating twice gives a′ = a − A, and multiplying by the body's mass and using the second law in the inertial frame,
 
 m a′ = F − m A.  {#eq:fictitious}
 
-In the elevator's frame the second law holds in its usual form if a force −m A is added to the real forces F. This added force acts on every body in proportion to its mass, it has no source in any other body, and it has no reaction: nothing pushes back on anything with +m A. It is called a *fictitious force*, and it is the price of using a frame that accelerates. The price buys the first law back. The passenger standing still on the floor has a′ = 0, and in the elevator's frame the three forces balance: N − m g − m A = 0, which is equation {{ref:eq:scale}} again.
+In the elevator's frame the second law holds in its usual form if a force −m A is added to the real forces F. This added force acts on every body in proportion to its mass, it has no source in any other body, and it has no reaction: nothing pushes back on anything with +m A. It is called a *fictitious force*, and it is the price of using a frame that accelerates. The price buys the first law back. The passenger standing still on the floor has a′ = 0, and in the elevator's frame the three forces balance: N − m g − m A = 0, which is {{ref:eq:scale}} again.
 
 ::: figure elevator-applet
 {{applet:ch04.elevator}}
@@ -157,13 +157,13 @@ Newton saw that rotation, unlike uniform motion, shows itself. In the Scholium t
 
 The engine refuses two things this chapter has discussed. A mass that is zero, negative, or possibly either is refused (A2.2), and no fictitious force is ever added, since the frame is inertial (A2.10). Both refusals encode laws of our universe, and working out what would happen without them shows what the laws exclude.
 
-Suppose a body could have a negative inertial mass. Let a body of mass +m and a body of mass −m push on each other with a pair of forces, +F on the first and −F on the second, as the third law requires. By equation {{ref:eq:second-law}},
+Suppose a body could have a negative inertial mass. Let a body of mass +m and a body of mass −m push on each other with a pair of forces, +F on the first and −F on the second, as the third law requires. By {{ref:eq:second-law}},
 
 a₁ = F/m,  a₂ = (−F)/(−m) = F/m.  {#eq:negative-mass}
 
 The two accelerate in the same direction, at the same rate, for as long as the push lasts: the negative mass is drawn toward its pusher, which runs away from it, and the pair moves off together with no external cause. No conservation law is broken. Their total momentum, m v₁ + (−m)v₂, stays zero, since the two velocities stay equal; their kinetic energy, ½m v₁² − ½m v₂², stays zero for the same reason. What fails is the expectation that a system left to itself stays where it is. A pair of positive masses can push on each other only in a way that leaves their centre of mass in place, as {{ref:ch:6}} proves; with one mass negative, the centre of mass is no longer between them, and the pair can push itself along without limit. In our universe every inertial mass ever measured is positive, and A2.2 states it.
 
-Suppose instead that the two masses differed, that gravity pulled on something other than inertia. Then equation {{ref:eq:two-masses}} would give different materials different accelerations, Galileo's result would fail, and a freely falling laboratory would carry its own gravity, different for keys of brass and of aluminium. The universe would admit a preferred mixture of materials and no principle of equivalence. MICROSCOPE's measurement, equation {{ref:eq:microscope}}, is the measured distance of our universe from that one.
+Suppose instead that the two masses differed, that gravity pulled on something other than inertia. Then {{ref:eq:two-masses}} would give different materials different accelerations, Galileo's result would fail, and a freely falling laboratory would carry its own gravity, different for keys of brass and of aluminium. The universe would admit a preferred mixture of materials and no principle of equivalence. MICROSCOPE's measurement, {{ref:eq:microscope}}, is the measured distance of our universe from that one.
 
 ## What force and mass establish {#sec:conclusion}
 
@@ -176,7 +176,7 @@ The second law says how a force changes a velocity from instant to instant. It d
 ::: problem carousel conceptual
 A puck slides without friction across a rink while a child on a carousel at the rink's edge watches it. Describe the puck's path as the child sees it, and say why the child cannot use the first law to conclude that a force acts on the puck.
 ::: shows
-A curved path in the carousel's frame; the first law holds only in inertial frames, which the carousel's is not; in the carousel's frame the curvature is accounted for by the centrifugal force of equation {{ref:eq:centrifugal}} and the Coriolis force, fictitious forces with no source and no reaction.
+A curved path in the carousel's frame; the first law holds only in inertial frames, which the carousel's is not; in the carousel's frame the curvature is accounted for by the centrifugal force of {{ref:eq:centrifugal}} and the Coriolis force, fictitious forces with no source and no reaction.
 :::
 
 ::: problem first-from-second conceptual
@@ -188,11 +188,11 @@ The first law defines the inertial frame and the inertial timescale in which the
 ::: problem galilean derivation
 Starting from x′ = x − Vt with V constant, derive v′ and a′, and show that a body obeying F = m a in the first frame obeys F = m a′ in the second. Then repeat with V = V₀ + At and find the extra term.
 ::: shows
-v′ = v − V and a′ = a; with an accelerating frame a′ = a − A, so m a′ = F − m A, equation {{ref:eq:fictitious}}.
+v′ = v − V and a′ = a; with an accelerating frame a′ = a − A, so m a′ = F − m A, {{ref:eq:fictitious}}.
 :::
 
 ::: problem two-mass-pendulum derivation
-From equation {{ref:eq:pendulum}}, derive the period {{ref:eq:period}} for small swings, and show that two pendulums whose ratios m_g/m_i differ by a small share η are half a swing apart after 1/η swings. Find the bound on the error of the small-angle form at an amplitude of 0.1 rad.
+From {{ref:eq:pendulum}}, derive the period, {{ref:eq:period}}, for small swings, and show that two pendulums whose ratios m_g/m_i differ by a small share η are half a swing apart after 1/η swings. Find the bound on the error of the small-angle form at an amplitude of 0.1 rad.
 ::: shows
 T = 2π √(m_i L/(m_g g)); a period shorter by the factor 1/√(1 + η) ≈ 1 − η/2, a gain of ηT/2 per swing, half a period after N = 1/η swings; |sin θ − θ| ≤ θ³/6, a relative error under θ²/6 = 0.17 %.
 :::
@@ -206,7 +206,7 @@ The two components of the effective field, the deviation angle to first order in
 ::: problem station estimate
 Estimate the Earth's pull on a crew member of 70 kg aboard a station 400 km up, as a share of the pull at the ground and in newtons, and explain what a scale bolted to the station's floor reads.
 ::: shows
-(R/(R + h))² = (6371/6771)² = 0.885, about 608 N; the scale reads zero, since station and crew fall freely together and equation {{ref:eq:scale}} gives N = m (g + a) with a = −g at that height.
+(R/(R + h))² = (6371/6771)² = 0.885, about 608 N; the scale reads zero, since station and crew fall freely together and {{ref:eq:scale}} gives N = m (g + a) with a = −g at that height.
 :::
 
 ::: problem eotvos-pendulum estimate

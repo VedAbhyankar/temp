@@ -47,13 +47,13 @@ Nothing in the derivation used a straight path, a constant force or a particular
 
 The theorem can be watched in the engine, and so can the error of the method that steps it. In [Work on a pushed block](preset:BLOCK_WORK) a push of 5 N acts on a block of 1 kg for 2 s from rest, on a frictionless floor. The block reaches 10 m/s, and its kinetic energy is 50 J with a range of 5 × 10⁻¹² J, since Euler's method gives the velocity under a constant force exactly. The work the engine reads from the block's recorded displacement is 49.975 ± 0.025 J. The displacement is short of the exact 10 m by Euler's lag, ½ a t dt = ½ × 5 × 2 × 0.001 = 0.005 m, the truncation it declares; the force times that lag is 0.025 J, exactly the range. The engine's work and its kinetic energy agree, as A3.10 requires, within their ranges.
 
-Two further presets separate the parts of equation {{ref:eq:work}}. In [Work done by a sideways push](preset:SIDEWAYS_WORK) a probe glides at 10 m/s, and a push of 2 N across its path acts for 5 s. The probe travels 55.9 m while the push acts, but moves only 25 m along the push, and the push does 2 N × 25 m = 50 J: the engine reads 49.99 ± 0.01 J against a gain of 50 J in kinetic energy. In [Braking: work taken away](preset:BRAKING_WORK) brakes of 5000 N stop a car of 1000 kg from 20 m/s in 40 m: the work is −200 kJ, the whole of the car's kinetic energy.
+Two further presets separate the parts of {{ref:eq:work}}. In [Work done by a sideways push](preset:SIDEWAYS_WORK) a probe glides at 10 m/s, and a push of 2 N across its path acts for 5 s. The probe travels 55.9 m while the push acts, but moves only 25 m along the push, and the push does 2 N × 25 m = 50 J: the engine reads 49.99 ± 0.01 J against a gain of 50 J in kinetic energy. In [Braking: work taken away](preset:BRAKING_WORK) brakes of 5000 N stop a car of 1000 kg from 20 m/s in 40 m: the work is −200 kJ, the whole of the car's kinetic energy.
 
 The rate at which a force does work is its *power*,
 
 P = dW/dt = F · v,  {#eq:power}
 
-from equation {{ref:eq:work-step}} divided by dt; its unit is the watt, 1 W = 1 J/s. A constant force on a body that speeds up does work ever faster. In [A car's power](preset:CAR_POWER) a drive of 2000 N on a car of 1000 kg delivers 40 kW at 20 m/s and has done 200 kJ of work in 10 s.
+from {{ref:eq:work-step}} divided by dt; its unit is the watt, 1 W = 1 J/s. A constant force on a body that speeds up does work ever faster. In [A car's power](preset:CAR_POWER) a drive of 2000 N on a car of 1000 kg delivers 40 kW at 20 m/s and has done 200 kJ of work in 10 s.
 
 ## Potential energy {#sec:potential}
 
@@ -69,7 +69,7 @@ U(x) = −m g · x + constant,  {#eq:potential}
 
 which for g pointing down is m g h, h the height above whatever level the constant makes zero. Only differences of U appear in any prediction, and the zero is a choice; in [Where potential energy is zero](preset:ZERO_OF_POTENTIAL) two balls falling 20 m above and below the origin have potential energies 392 J apart all the way down and each loses the same 392 J. Equivalently, a force is conservative when its work around every closed path is zero, and then it is minus the gradient of its potential, F = −∇U, an equivalence {{ref:ch:9}} proves.
 
-Wherever the weight alone does work, the work–energy theorem and equation {{ref:eq:weight-work}} combine into a conservation law. The work equals both the gain in K and the loss in U, so the sum
+Wherever the weight alone does work, the work–energy theorem and {{ref:eq:weight-work}} combine into a conservation law. The work equals both the gain in K and the loss in U, so the sum
 
 E = K + U  {#eq:mechanical}
 
@@ -95,7 +95,7 @@ Energy is kept when the laws of force are the same at every moment, and changes 
 
 [^noether]: E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1918), 235–257; listed as unread in `docs/sources/TO_READ.md`.
 
-A uniform field can be switched off and on during a run (A5.15), which makes the law of force depend on time. A ball of 1 kg is thrown straight up at 9.8 m/s in a field of 9.8 m/s². At 0.5 s it is 3.675 m up and rising at 4.9 m/s, with 12.005 J of kinetic energy and 36.04 J of potential energy: 48.02 J in all, what it started with. The field is now switched off. With no force on it the ball climbs at a steady 4.9 m/s, by 2.45 m in the half second until the field is switched on again at 1 s. It then rises another 1.225 m to its top at 7.35 m, and falls. At every moment after 1 s its energy is 72.05 J, more than its start by m g × 2.45 m = 24.01 J: the height it climbed while nothing pulled it back, priced at the field's rate once the field returned ({{ref:fig:switched}}). Equation {{ref:eq:energy-not-kept}} accounts for it: while the field was off the potential was zero, at the switching it changed at a fixed place, and the two switchings, at two different heights, did not cancel.
+A uniform field can be switched off and on during a run (A5.15), which makes the law of force depend on time. A ball of 1 kg is thrown straight up at 9.8 m/s in a field of 9.8 m/s². At 0.5 s it is 3.675 m up and rising at 4.9 m/s, with 12.005 J of kinetic energy and 36.04 J of potential energy: 48.02 J in all, what it started with. The field is now switched off. With no force on it the ball climbs at a steady 4.9 m/s, by 2.45 m in the half second until the field is switched on again at 1 s. It then rises another 1.225 m to its top at 7.35 m, and falls. At every moment after 1 s its energy is 72.05 J, more than its start by m g × 2.45 m = 24.01 J: the height it climbed while nothing pulled it back, priced at the field's rate once the field returned ({{ref:fig:switched}}). The rate of change {{ref:eq:energy-not-kept}} accounts for it: while the field was off the potential was zero, at the switching it changed at a fixed place, and the two switchings, at two different heights, did not cancel.
 
 ::: figure switched
 {{svg:ch05.switched_field}}
@@ -170,19 +170,19 @@ Over a time, equal changes of quantity of motion, 20 kg m/s each, and kinetic en
 :::
 
 ::: problem varying-force derivation
-A force F(x) = −k x acts along a line on a body of mass m. Using equation {{ref:eq:work-energy}}, show that ½ m v² + ½ k x² is constant, and identify the potential energy.
+A force F(x) = −k x acts along a line on a body of mass m. Using {{ref:eq:work-energy}}, show that ½ m v² + ½ k x² is constant, and identify the potential energy.
 ::: shows
 The work from x₀ to x₁ is −½ k (x₁² − x₀²), which equals the change in ½ m v², so ½ m v² + ½ k x² is the same at both ends; U = ½ k x², the spring's potential energy of {{ref:ch:13}}.
 :::
 
 ::: problem euler-drift derivation
-Derive equation {{ref:eq:drift}} from equation {{ref:eq:euler-height}}, and show that symplectic Euler, which updates the velocity first and moves the body at the new velocity, gives E_n = m g h − ½ m g² t dt.
+Derive {{ref:eq:drift}} from {{ref:eq:euler-height}}, and show that symplectic Euler, which updates the velocity first and moves the body at the new velocity, gives E_n = m g h − ½ m g² t dt.
 ::: shows
 The sum Σk from 0 to n − 1 is n(n − 1)/2; the energy m g h + ½ m g² t dt; with the velocity updated first the sum runs from 1 to n, the height is h − ½ g t (t + dt), and the energy falls short by the same amount.
 :::
 
 ::: problem potential-bound derivation
-Derive equation {{ref:eq:potential-limit}} and bound the relative error of m g₀ h for a climb of h. At what height does the uniform field's potential overstate the change by 1 %?
+Derive {{ref:eq:potential-limit}} and bound the relative error of m g₀ h for a climb of h. At what height does the uniform field's potential overstate the change by 1 %?
 ::: shows
 The exact change G M m h/(R(R + h)); the uniform field's m g₀ h larger by the factor 1 + h/R, so the relative error is h/R; 1 % at h = R/100, about 64 km.
 :::
@@ -200,7 +200,7 @@ Mean 774.17, s = 1.50 with four degrees of freedom; the water value 3.5 s below;
 :::
 
 ::: problem switched-field computational
-Build the scene of {{ref:sec:time}} with the Scene's public calls: a 1 kg ball thrown up at 9.8 m/s in a field of 9.8 m/s², the field switched off at 0.5 s and on at 1 s. Read the energy before and after, and then move the switching-off to 1 s and the switching-on to 1.5 s. Predict each gain from equation {{ref:eq:energy-not-kept}} before running.
+Build the scene of {{ref:sec:time}} with the Scene's public calls: a 1 kg ball thrown up at 9.8 m/s in a field of 9.8 m/s², the field switched off at 0.5 s and on at 1 s. Read the energy before and after, and then move the switching-off to 1 s and the switching-on to 1.5 s. Predict each gain from {{ref:eq:energy-not-kept}} before running.
 ::: shows
 A gain of 24.01 J in the first case; in the second the ball is at its top at 1 s, at rest, climbs nothing while the field is off, and gains nothing; the gain is m g times the height climbed while the field was off.
 :::
