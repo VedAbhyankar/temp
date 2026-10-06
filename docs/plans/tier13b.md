@@ -138,6 +138,7 @@ The gas at 10⁹ K, kT/(m c²) = 0.168637:
 | Fraction of electrons above c | 5.156% | 0 | (no gas measured; Cubero and colleagues' simulation settles to Jüttner's distribution, D13.17) |
 | Fraction above 0.9 c | 9.057% | 0.09792% | |
 | Mean kinetic energy | kT | kT (1 + 2θ)/(1 + θ) = 1.14430 kT, θ = kT/(m c²) | |
+| Tier 12's thermometer, ⟨½ m v · v⟩ | kT | 0.75663 kT; ⟨p · v⟩/2 = kT exactly | |
 
 ### How the figures enter
 
@@ -303,7 +304,9 @@ E − m c² → p²/2m. In two dimensions every moment has an elementary closed 
 an energy E₁ is ((E₁ + kT)/(m c² + kT)) e^(−(E₁ − m c²)/kT); the mean kinetic energy is kT (m c² + 2kT)/(m c² + kT);
 and ⟨p · v⟩ = 2kT exactly. Tier 12's thermometer, kT = ⟨½ m v · v⟩ in two dimensions, is the limit of that last law,
 and the relativistic thermometer is kT = ⟨p · v⟩/2 (Cubero and colleagues compare such thermometers, D13.17). At
-10⁹ K: 0.0979% of the electrons above 0.9 c, none above c, a mean kinetic energy of 1.14430 kT.
+10⁹ K: 0.0979% of the electrons above 0.9 c, none above c, a mean kinetic energy of 1.14430 kT, and Tier 12's
+thermometer reads 0.75663 of the temperature (by numerical integration of Jüttner's distribution while this plan was
+written; the notes give the closed form through the exponential integral).
 
 **What breaks without each law.**
 
@@ -659,7 +662,7 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
 | R21 | 10 | `tier10: a kinetic term may be any function of the velocities` (if needed) | the relativistic Lagrangian refused |
 | R22 | 11a | `tier11a: the Boris pusher as the limit of its relativistic form` | CYCLOTRON_FALLS_OUT_OF_STEP |
 | R23 | 11c | `tier11c: charges on the grid move by the relativistic pusher` | a charge on the grid driven past c |
-| R24 | 12 | `tier12: temperature from ⟨p · v⟩, of which ⟨m v · v⟩ is the limit` | the hot gas's thermometers disagree by 14.4% |
+| R24 | 12 | `tier12: temperature from ⟨p · v⟩, of which ⟨m v · v⟩ is the limit` | Tier 12's thermometer, ⟨½ m v · v⟩, reads 0.75663 of the hot gas's temperature |
 | R25 | 12 | `tier12: the gas collides by the 4-momentum in a relativistic scene` | the hot gas keeps Newton's momentum and loses the 4-momentum |
 
 R11's numbers: at Bertozzi's 0.5 MeV Einstein's speed is 0.86286 c, and ½ m v² there is ½ × 0.51099895 MeV × 0.74453 =
@@ -726,3 +729,189 @@ Simulation:
 | A13.25 | A "what if" speed of light, shared with 11c (A11.41), is flagged in every reading | `Scene.set_speed_of_light` | A13.1 |
 | A13.26 | In a relativistic scene a collision with restitution strictly between 0 and 1 is refused until a rule shares its heat between the two rest masses (question Q5) | `Scene.set_restitution` | A7.6, A7.14 |
 | A13.27 | In a relativistic scene a body without a mass reads its given acceleration as its proper acceleration (question Q4) | `Scene.set_acceleration` | A0.15 (a given acceleration, constant through a step) |
+
+## The Scene, the sandbox's controls and views
+
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
+so; the rest work at any moment.
+
+| Scene call | Sandbox control | Assumption |
+|---|---|---|
+| `set_relativity(on)`, before a run | Environment panel, Mechanics: "Newton's" or "Einstein's" | A13.19 |
+| `set_model_tolerance(fraction)` | Assumptions panel, "Newton's domain": the tolerance, and each body's model error against it | A13.13, A13.19 |
+| `set_frame(velocity)`, `frame()` | View menu: "Seen from a frame moving at", a slider in units of c from −0.99 to 0.99 along a chosen direction, its rapidity and γ shown beside it | A13.21, A13.23 |
+| `boost_scene(velocity)`, at the start | Scene menu: "Re-express this scene in a frame moving at …": every starting state transformed, the new frame becoming the lab | A13.4, A0.25 |
+| `set_observer(place)`, `set_view_as_seen(on)` | View menu: "As seen by an observer at", the observer a draggable marker | A13.24 |
+| `proper_time(object_id)`, `watch_proper_time(object_id, tau)` | Inspector, Clock: the body's proper time beside the scene's, and its lag; Watches menu: "When this body's clock reads …" | A13.10, A13.20 |
+| `set_lifetime(object_id, tau)`, `survivors(object_id)` | Inspector, Lifetime: a mean life at rest; a population's survival drawn from the scene's seeded random (A0.4) and set beside e^(−τ/τ₀) | A13.20 |
+| `set_rest_mass(object_id, m)`, before a run | Inspector: "Rest mass" in a relativistic scene; its growth by heat read beside it | A13.8 |
+| `set_acceleration(object_id, a)` in a relativistic scene | Inspector: "Proper acceleration", for a body without a mass | A13.27 |
+| `add_light_clock(name, at, length, velocity)` | Objects panel: "Add a light clock" | A13.1 |
+| `add_flash(name, at, direction, energy)` | Objects panel: "Add a flash of light"; a body's menu: "Emit two flashes" | A13.18 |
+| `add_event(name, t, place)`, `events(frame=None)`, `order(first, second)` | Events panel: each event with its window in the lab and in the chosen frame; each pair's order marked "kept in every frame", "depends on the frame" or "undecided" | A13.21, A13.22 |
+| `set_sound_speed(object_id, speed)` | Inspector, Material: the sound speed a rigid body's declared lag uses | A13.14 |
+| `set_speed_of_light(c)` | What if group, shared with 11c, flagged | A13.25 |
+
+**Readings.**
+
+- `readings.relativity(scene)`: each body's β, γ, rapidity, proper velocity, momentum, energy, kinetic energy, rest mass,
+  proper time and its lag behind the scene's clock; the system's 4-momentum, rest mass and centre of energy.
+- `readings.events(scene, frame)` and `readings.order(scene, first, second)`: events and their windows in any frame;
+  the order of a pair, with its interval's kind.
+- `readings.newtonian_domain(scene)`: each body's accumulated model error, the bound behind it, the tolerance, and the
+  step at which it was flagged "outside the Newtonian domain", naming A13.13.
+- `readings.spacetime(scene, frame)`: each world line as a list of events with proper-time ticks; light cones; the
+  frame's axes and its lines of simultaneity.
+- `readings.fields(scene, frame)`: E, B and the invariants E · B and E² − c² B² in the chosen frame.
+- `readings.laws(scene)` gains the 4-momentum and the boost charge; `readings.energy_ledger(scene)` gains rest energy;
+  `readings.symmetries(scene)` gains the Lorentz boost, checked by transforming forces and fields; the flags for action
+  at a distance, gravitation and rigid bodies' bounds, each naming its assumption.
+
+**Views.**
+
+- *The spacetime diagram*, new (the V role's main work): ct up, x along; in a flat scene the axis along the frame's
+  velocity, the other axis projected, the choice printed on the view. Each body's world line, with proper-time ticks at
+  a chosen interval; flashes as lines at 45°; light cones at selected events; events with their windows as short
+  segments. The lab's axes and the chosen frame's axes (x′ at slope β, ct′ at slope 1/β), calibrated by the invariant
+  hyperbolae −(ct)² + x² = ±(one unit)², and lines of simultaneity of each frame through any selected event. The frame
+  slider tilts the axes live; when the line of simultaneity sweeps past one event of a spacelike pair, the pair's order
+  flips in the Events panel. A world line's start is draggable, editing the body's starting velocity, and refused at a
+  speed reaching c.
+- *The plane view in the chosen frame*: every body at the chosen moment t′, its outline contracted along the motion,
+  with the contraction's range drawn for a rigid body.
+- *The light clock*, animated beside a moving one, each tick counted on both.
+- *As seen*: bodies at their retarded places for the observer (Terrell's rotation).
+- *Graphs*: v²/c² against kinetic energy, with Bertozzi's points and their bars, Newton's line and Einstein's curve; γ
+  against time; each body's proper time against the scene's; the Newtonian model error against time with the tolerance
+  line; a muon population's survival against the lab's time and against its proper time.
+- Dark text on white, as every view.
+
+## Presets
+
+Each preset is built by the Scene's public calls alone. Every number below is computed from this plan's formulas, with
+c exact, the CODATA masses (D13.14) and MuLan's lifetime (D13.9); each explainer quotes its run's own numbers.
+
+### The acceptance scenarios
+
+The spec's Tier 13b asks for time dilation, length contraction and relativistic momentum and energy, "each with its own
+closed-form acceptance scenario against known results (e.g. a fast-moving unstable particle's measured decay time
+matches the time-dilation formula)". The triggers, made to pass, join them.
+
+| Key | Scene | What it shows, with the numbers to check |
+|---|---|---|
+| MUONS_IN_A_STORAGE_RING | muons at γ = 29.33 (D13.8) circling in a uniform B of 1.476 T on a radius of 7 m (chosen: the ring's own radius unverified), each with MuLan's mean life at rest | the spec's scenario: a proper-time watch at τ₀ = 2.1969803 μs fires at the lab moment γ τ₀ = 64.4374 μs; the survivors fall as e^(−t/64.4374 μs). Evidence: 64.419(58) μs (μ⁺) lies 0.32 σ away, 64.368(29) μs (μ⁻) 2.4 σ away: both agree; the verdict waits for γ's stated uncertainty |
+| ELECTRONS_AT_THE_ULTIMATE_SPEED | electrons accelerated from rest to 0.5, 1.0, 1.5, 4.5 and 15 MeV, then timed over 8.4 m (D13.1) | trigger 1 made to pass: flight times 32.473, 29.774, 28.970, 28.166 and 28.035 ns; v²/c² 0.74453 to 0.99891 beside Bertozzi's points; Newton's run, beside it, passes c at 0.255499 MeV |
+| MICHELSON_MORLEY | an interferometer of 11 m arms (2 × 10⁷ wavelengths) moving at 10⁻⁴ c, turned through 90° | trigger 2 made to pass: round trips equal along and across, fringe shift 0, against the limit "under 0.02" (D13.2); the "what if" Galileo moves the fringes 0.40, excluded |
+| MAXWELL_UNDER_LORENTZ | 11c's plane wave boosted to 0.5 c | the Ampère–Maxwell residual agrees with zero; the wave runs at c in the new frame, its amplitude and frequency times the Doppler factor 0.577350 |
+| HOT_ELECTRON_GAS | Tier 12's hard-disc gas of electrons at 10⁹ K, collisions keeping the 4-momentum | Tier 12's trigger made to pass: no electron at c; 0.0979% above 0.9 c against Maxwell–Boltzmann's 9.06%; mean kinetic energy 1.14430 kT; kT from ⟨p · v⟩/2 agreeing with the gas's temperature, where Tier 12's ⟨½ m v · v⟩ reads 0.75663 kT |
+| MOUNT_WASHINGTON_MUONS | Frisch and Smith's muons (D13.6): 563 an hour at the summit, at 0.9952 c, falling 1907 m | length contraction: in the muon's frame the mountain is 186.6 m tall; time dilation in the ground's: 6.3917 μs of flight are 0.62551 μs of the muon's. Predicted at sea level: 423.5 an hour at constant speed, 404.5 at the paper's effective factor 8.8; Newton's 30.7; measured 408 or 412 (to read). The muons' slowing in the air enters as a constant force once the paper's energy loss is read, its closed form the hyperbolic motion of a constant force |
+| HEAVIER_WHEN_STUCK | two 1 kg balls at ±0.6 c meet head-on and stick | E² − (pc)² = (m c²)²: the composite is at rest with M = 2.5 kg; the ledger moves 0.5 c² J = 4.49378 × 10¹⁶ J from kinetic energy to rest energy; Tier 4's sticking collision, beside it, gives 2 kg and loses that energy |
+
+### Inventive scenarios
+
+| Key | One line, with its numbers |
+|---|---|
+| TWIN_PARADOX | A twin flies to a star 4 light-years away at 0.8 c and back: 10 years at home, 6 on board. Each sends a signal a year by their own clock; the traveller's arrive every 3 years on the way out (Doppler factor √(1.8/0.2) = 3) and three to the year on the way back: 6 in all. The home twin's 10 reach the traveller one on the way out and nine on the way back. |
+| LIGHT_CLOCK | Two light clocks of 1 m, one at rest and one at 0.6 c: 6.67128 ns and 8.33910 ns a tick, the light's diagonal drawn. |
+| SIMULTANEITY_ON_A_TRAIN | A flash at the middle of a 300 m train at 0.6 c: both ends lit at 0.500346 μs in the train; on the ground the rear at 0.250173 μs and the front at 1.000692 μs, 0.750519 μs apart. |
+| BARN_AND_POLE | A 20 m pole at 0.866025 c and a 10 m barn: both doors shut on it at once in the barn's frame; in the pole's frame the barn is 5 m long and the far door shuts 57.7750 ns before the near one. With the far door kept shut, the pole's front stops and the crush travels back through it at the speed of sound. |
+| BALL_THROWN_FROM_A_FAST_TRAIN | A ball thrown forward at 0.5 c from a train at 0.5 c moves at 0.8 c; Galileo's 1.0 c beside it, flagged outside its domain. |
+| TEN_HALF_LIGHT_BOOSTS | A rocket boosts by 0.5 c ten times, each from its last frame: rapidities add to 5.49306, its speed is 0.999966 c; Galileo says 5 c. |
+| ELECTRON_THROUGH_A_MEGAVOLT | The same electron in a Newtonian scene and a relativistic one: Newton's leaves the 1 m field at 1.97836 c, Einstein's at 0.941079 c. With a model tolerance of 10⁻³, Newton's is flagged at 0.0447 c, 0.511 mm in, 76.23 ps after the start; it passes c at 0.2555 m. |
+| CATENARY_IN_A_CAPACITOR | An electron enters a 1 MV/m field at 0.9 c across it: its path is a catenary, and its sideways speed falls to 0.5 c by the time it has gained 0.937850 MeV, with no sideways force. |
+| CYCLOTRON_FALLS_OUT_OF_STEP | 11a's cyclotron driven at qB/m: at 20 MeV the proton turns 2.13% slower (γ = 1.021316), falls behind the voltage's phase and stops gaining energy; a frequency that falls with γ keeps it in step (the synchrocyclotron). |
+| MAGNETISM_FROM_A_MOVING_FRAME | Purcell's wire with 10 A, an electron at 10⁶ m/s at 1 cm: 3.2044 × 10⁻¹⁷ N, magnetic in the lab and electric in the electron's frame, the two agreeing after the force's transformation. |
+| HEAVISIDES_SQUASHED_FIELD | The field of a charge passing at 0.9 c, from 11c's retarded field: across its motion 2.29416 times Coulomb's, along it 0.19 times; equal within ranges to the boosted Coulomb field. |
+| MR_TOMPKINS_TOWN | A "what if": c = 10 m/s. A cyclist at 5 m/s is 13.4% shorter, a ball thrown sideways in the Earth's pull falls along a catenary with its sideways speed shrinking, a runner's watch lags (Gamow, 1940). |
+| ONE_G_FOR_A_YEAR | A rocket at 9.82022 m/s² by its own accelerometer for a year: 0.718733 c (Newton: 1.03372 c), 0.423960 light-years, 0.875495 years on board. |
+| BELLS_SPACESHIPS | Two rockets on the same program, a thread between them that breaks at 1% strain (chosen): it breaks at β = 0.140371 after 50.09 days, though their distance in the launch frame never changed. |
+| PUSHED_ROD | A 1 km steel rod as Tier 9's chain of 100 masses, sound speed 5.05 km/s (chosen figures): pushed at one end, its far end moves 0.198 s later; light would take 3.336 μs; Tier 7's rigid rod moves it in the same step, flagged. |
+| EHRENFESTS_DISC | A 0.5 m disc spun up by a steady torque: the rim's contraction 1 − 1/γ grows; the spin is refused at 5.99585 × 10⁸ rad/s, where the rim would reach c. |
+| ACTION_AT_A_DISTANCE_SEEN_FROM_A_TRAIN | Two 1 kg bodies 1 light-second apart get a push pair of 1 N s at one moment of the lab; from a frame at 0.6 c the far push comes 0.75 s first, and for 0.75 s the total momentum is off by 1.25 N s: the Laws table reads BROKEN and names A13.15. |
+| EFFECT_BEFORE_CAUSE | A "what if": a signal at 2 c across 1 light-second; from a frame at 0.8 c it arrives 0.5 s before it is sent. |
+| EINSTEINS_TWO_FLASHES | A 1 kg body emits two flashes of 4.49378 × 10¹⁵ J each (0.1 c² J in all, chosen): it stays at rest and weighs 0.9 kg; from a frame at 0.6 c the flashes carry 1.25 times the energy, and the body's kinetic energy falls by exactly the difference. |
+| MOMENTUM_IN_TWO_FRAMES | 1 kg at 0.6 c hits 1 kg at rest and sticks: a composite of 2.12132 kg at c/3. γ m v reads 0.75 kg c before and after in both frames; m v reads 0.6 kg c before and 0.667 kg c after. |
+| FIZEAUS_MOVING_WATER | Fizeau's tubes (1.487 m, water at 7.059 m/s, 526 nm): composition gives 0.2069 fringe, a fully dragged ether 0.4733; Fizeau saw 0.23 (D13.11). |
+| THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION | Michelson–Morley, Kennedy–Thorndike and Ives–Stilwell run under Galileo's transformation, contraction alone and Lorentz's: only Lorentz's passes all three. |
+| CANAL_RAYS | Ives and Stilwell's H₂⁺ at 20 000 V: the forward and backward Hβ lines shifted ∓2.2441 nm, their centre moved to the red by 0.005180 nm; set beside their measured shifts once read (D13.4). |
+| AROUND_THE_WORLD_CLOCKS | Clocks flown round the equator at 250 m/s ground speed (chosen): the kinematic part −263.1 ns eastward and +151.6 ns westward; beside Hafele and Keating's −184 and +96 ns for their routes, and their observed −59 ± 10 and +273 ± 7 ns with the gravitational part labelled as theirs (D13.7). |
+| GPS_CLOCK | A clock on a GPS orbit (3873.83 m/s, from the unverified 26 561.75 km) loses 7.2131 μs a day to its speed; Ashby's 7 μs (D13.10). |
+| TERRELL_ROTATION | A cube passing at 0.9 c, seen from far away across its path, appears turned by asin 0.9 = 64.158° with its contraction hidden; the frame view, beside it, shows the contracted cube (Terrell, 1959; Penrose, 1959). |
+| RETARDED_NEWTON_ORBIT | A "what if": Newton's pull aimed at the Sun's retarded place. The orbit's angular momentum grows at (v/c) G M m/r, doubling in about c r²/(G M) = 1602 years for the Earth; with a "what if" c the spiral is seen in seconds. Gravity does travel at c (D13.15): general relativity cancels the aberration (D13.16). |
+| MUON_RACE | The classroom version (chosen numbers): a muon made 15 km up at 0.9994 c (γ = 28.8718) takes 50.0647 μs of the ground's time and 1.73403 μs of its own, surviving with probability 45.42%; without dilation it would cover 658.2 m in a mean life and survive with probability 1.27 × 10⁻¹⁰; in its frame the air is 519.5 m thick. |
+| CAUSALITY_KEEPS_ITS_ORDER | Two events joined by a thrown ball and two joined by nothing: the slider reverses the second pair and never the first. |
+| MOMENTUM_OF_BETA_RAYS | Once D13.13 is read: Rogers, McReynolds and Rogers's three β groups, momentum against speed, beside γ m v and m v. |
+
+## The lesson: a chapter of the book
+
+The owner asks for the lesson as a chapter of a rigorous, illustrated, interactive book. `docs/tier_notes/tier13b.md`
+is that chapter, in STYLE.md's structure: the story, then each law's why, what if and numbers, then the reference
+material. Every figure is made from a run by a script in `tools/` and saved in the repo (assets are local files);
+every figure links its preset (`[Name](preset:KEY)`) so the reader opens it in the sandbox and moves the slider; every
+number is read from a run (`tools/run_preset.py`).
+
+| § | Section | Figures (each from a run) | The reader does |
+|---|---|---|---|
+| 1 | The story: electrons that will not pass light, and an ether wind that never blew | Bertozzi's v²/c² against energy with Newton's line; Michelson's interferometer and its expected and observed fringes | opens ELECTRONS_AT_THE_ULTIMATE_SPEED and MICHELSON_MORLEY |
+| 2 | Two principles | Galileo's cabin; Einstein's magnet and coil | runs 11b's magnet and coil |
+| 3 | What three experiments force | the table of three transformations against three experiments | switches the transformation in THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION |
+| 4 | The light clock, and the muons | the diagonal; the CERN ring's survival curve against lab time and proper time | changes the clock's speed; watches a muon's proper time |
+| 5 | Simultaneity | the train in two frames; the Minkowski diagram with its lines of simultaneity | sweeps the frame slider |
+| 6 | The Lorentz transformation and the interval | the invariant hyperbolae; a boost as a hyperbolic rotation | drags an event and reads its interval in two frames |
+| 7 | Causality and the light cone | cones; the reversed spacelike pair | runs EFFECT_BEFORE_CAUSE |
+| 8 | Lengths: the pole in the barn, and what is seen | both frames of the barn; Terrell's turned cube | slides between the frames |
+| 9 | Composition, rapidities and Fizeau's water | ten boosts on the rapidity line; Fizeau's apparatus | adds boosts |
+| 10 | Proper time: the twins, the clocks round the world, GPS | the twins' world lines and their signals | changes the trip's speed |
+| 11 | Momentum and energy | Lewis and Tolman's collision in two frames; the action's p = ∂L/∂v | runs MOMENTUM_IN_TWO_FRAMES |
+| 12 | E = m c² | the two flashes in two frames; the 2.5 kg ball | runs EINSTEINS_TWO_FLASHES, HEAVIER_WHEN_STUCK |
+| 13 | Nothing reaches c | hyperbolic motion and the catenary; one g for a year | changes the force |
+| 14 | No rigid body | the pushed rod's wave; Bell's thread; Ehrenfest's rim | pushes the rod |
+| 15 | The third law, and every force of the engine | the push pair in two frames; the table of forces | runs ACTION_AT_A_DISTANCE_SEEN_FROM_A_TRAIN |
+| 16 | One field: Purcell's wire, Heaviside's disc, the drift's frame | the wire in two frames; the squashed field | changes the charge's speed |
+| 17 | Heat at relativistic speeds | Jüttner's and Maxwell–Boltzmann's tails; two thermometers | heats the gas |
+| 18 | Newton as the limit | each older preset's model error against its tolerance | runs ELECTRON_THROUGH_A_MEGAVOLT both ways |
+| 19 | Reference | the assumptions table; measured results; what was left out; departures from the spec; the trigger to leave; concept to code; literature | |
+
+Each section closes with "Try" exercises whose answers the walkthrough works. **Why it must be so** in each section is
+the thought experiment of this plan's physics section; **what if** is its listed preset; **the numbers** are the run's.
+
+**The walkthrough**, `docs/walkthrough/tier13b.md`: preset by preset, every number worked by hand beside the sandbox's,
+ending on the tier's limit, GPS_CLOCK beside the trigger to leave.
+
+**The guide page**, `docs/guide/pages/tier13b_spacetime.html`, "The interval every frame agrees on", for the hardest
+parts: Robertson's three experiments worked as a table; the boost as a hyperbolic rotation, with a frame slider on the
+diagram; rapidities; the constant force's closed form derived, the catenary drawn; the proper-time enclosure illustrated
+step by step; the Newtonian bounds proven from the series of γ with their remainders, worked at 0.1 c.
+
+**Literature.** † marks what was checked while this plan was written (by search); the rest is checked when the notes
+are written.
+
+- L. Susskind, *Special Relativity and Classical Field Theory* (Stanford Continuing Studies, 2012, full video):
+  Lecture 1, the Lorentz transformation †; 2, adding velocities and proper time †; 3, relativistic laws of motion and
+  E = m c² †; 6, the Lorentz force law †; 8, Maxwell's equations † (the overview's confirmations). The book with
+  A. Friedman (Basic Books, 2017), Lectures 1 to 3 and 6.
+- A. Einstein, "Zur Elektrodynamik bewegter Körper", *Ann. Phys.* 17, 891–921 (1905), §§1 to 4 (simultaneity, the
+  transformation) and §10 (the electron's dynamics); "Ist die Trägheit eines Körpers von seinem Energieinhalt
+  abhängig?", *Ann. Phys.* 18, 639–641 (1905).
+- E. F. Taylor and J. A. Wheeler, *Spacetime Physics*, 2nd ed. (W. H. Freeman, 1992): the interval, the twins, the
+  pole and barn, momenergy, collisions (chapter numbers to confirm).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I ch. 15 to 17; Vol. II ch. 13-6,
+  25 and 26. E. M. Purcell and D. J. Morin, *Electricity and Magnetism*, 3rd ed., ch. 5. D. J. Griffiths, *Introduction
+  to Electrodynamics*, 4th ed., ch. 12. A. P. French, *Special Relativity* (MIT Introductory Physics Series, 1968). MIT
+  8.033 lecture notes (notes only, as the spec records); MIT 8.20, *Introduction to Special Relativity* (IAP 2021), to
+  confirm.
+- The transformation from data: H. P. Robertson, "Postulate versus observation in the special theory of relativity",
+  *Rev. Mod. Phys.* 21, 378 (1949); R. Mansouri and R. U. Sexl, *Gen. Rel. Grav.* 8, 497 (1977) (to verify).
+- Rigidity and finite propagation: M. Born, *Ann. Phys.* 30, 1 (1909); P. Ehrenfest, *Phys. Z.* 10, 918 (1909);
+  G. Herglotz, *Ann. Phys.* 31, 393 (1910); F. Noether, *Ann. Phys.* 31, 919 (1910); E. Dewan and M. Beran, *Am. J.
+  Phys.* 27, 517 (1959); J. S. Bell, "How to teach special relativity", *Prog. Sci. Culture* 1 (1976), reprinted in
+  *Speakable and Unspeakable in Quantum Mechanics* (1987), ch. 9; R. C. Tolman, *The Theory of the Relativity of
+  Motion* (1917) (volumes and pages from memory, to check).
+- Momentum, energy, mass: G. N. Lewis and R. C. Tolman, *Phil. Mag.* 18, 510 (1909); M. von Laue, *Ann. Phys.* 23, 989
+  (1907) (Fizeau's coefficient); P. Langevin, *Scientia* 10, 31 (1911) (the twins); J. Terrell, *Phys. Rev.* 116, 1041
+  (1959); R. Penrose, *Proc. Camb. Phil. Soc.* 55, 137 (1959); G. Gamow, *Mr Tompkins in Wonderland* (1940).
+- Statistical mechanics: F. Jüttner, *Ann. Phys.* 339, 856 (1911); D. Cubero et al. (2007) †.
+- Numerical methods: J. P. Boris (1970); C. K. Birdsall and A. B. Langdon, *Plasma Physics via Computer Simulation*
+  (1991), §15-4; J.-L. Vay (2008).
+- Gravity's speed: S. Carlip (2000) †; B. P. Abbott et al. (2017) †; N. Ashby (2003) †.
+- The data: the register D13.1 to D13.19.
