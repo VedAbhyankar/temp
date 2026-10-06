@@ -27,7 +27,7 @@ from engine.tier1_vectors.angles import PI
 from engine.tier5_gravitation.calculus import Dual, sqrt
 
 _SMALL_M = 0.01  # below it the slopes come from the series
-_TINY = 1e-14  # the AGM stops once c is below this: the next c is below 1e-28
+_TINY = 1e-12  # the AGM stops once c is below this: the next c is below 1e-24 (A11.10)
 
 
 def _check(m):

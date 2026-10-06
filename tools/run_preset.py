@@ -40,6 +40,9 @@ def report(scene, label):
         calc = readings.figure(reading.calculator_x) if reading.calculator_x is not None else None
         print(f"  {body['name']}: x = {figure_text(body['x'])}, v = {figure_text(body['v'])}")
         print(f"    calculator x = {figure_text(calc) if calc else 'none: no closed form'}")
+        if body.get("turning_left_out") is not None:
+            left = figure_text(body["turning_left_out"])
+            print(f"    the planet's turning, left out: at most {left}")
     system = snapshot["system"]
     if system:
         for key in ("momentum", "mechanical", "angular_momentum"):
@@ -49,6 +52,16 @@ def report(scene, label):
                 print(
                     f"  system {key}: {figure_text(system[key])} (start {figure_text(start)}, kept {kept})"
                 )
+        if "heat" in system:  # A9.18: the springs' energy account
+            print(
+                f"  system heat: {figure_text(system['heat'])}, drive work: "
+                f"{figure_text(system['drive_work'])}, ledger kept {system['ledger_kept']}"
+            )
+    for row in readings.springs(scene)[:4]:
+        print(
+            f"  spring {row['name']}: stretch {figure_text(row['stretch'])}, tension "
+            f"{figure_text(row['tension'])}, energy {figure_text(row['energy'])}"
+        )
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
@@ -81,7 +94,9 @@ def report(scene, label):
             )
     for event in readings.event_rows(scene):
         print(
-            f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"
+            f"  event {event['watch']}: window "
+            f"{figure_text(event['window']) if event['window'] else 'open'}, validated "
+            f"{event['validated']} {event.get('reason') or ''}"
         )
     for line in system_readings.report_lines(scene):
         print(line)

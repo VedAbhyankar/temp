@@ -33,22 +33,23 @@ n_d = 1.51680 (D11d.6) gives ((0.51680)/(2.51680))² = 4.2165% at 587.6 nm.
 
 ### What nature does: the register of measured data
 
-"Verified" says what was checked on 2026-10-06 with web search alone; every fetch was blocked, and the search budget
-ran out before the items marked unverified (the index, *The data*).
+"Traced" says where each figure was read on 2026-10-06, the second pass: every row but the last two
+was fetched and read on the source's own page or table (`simulation/datasets/optics.py` holds each
+"where").
 
-| Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
+| Id | Figure, as the source gives it | Source | Uncertainty | Traced | Used by |
 |---|---|---|---|---|---|
-| D11d.1 | Refraction from air into water: angles of incidence 10°, 20°, …, 80° give refraction 8°, 15½°, 22½°, 29°, 35°, 40½°, 45½°, 50° | Ptolemy, *Optics*, Book V (2nd century), in the translation of A. M. Smith, *Ptolemy's Theory of Visual Perception*, *Trans. Am. Phil. Soc.* 86(2) (1996) | none | the eight pairs, from search summaries; the translation's citation from memory | PTOLEMY_AGAINST_SNELL |
-| D11d.2 | With a convex lens on a flat glass, the most luminous parts of the first six rings lie where the air is 1/178 000, 3/178 000, 5/178 000, 7/178 000, 9/178 000 and 11/178 000 of an inch thick | I. Newton, *Opticks* (1704), Book II, Part I | none | the figures, from search summaries of the text; the observation's number to read | NEWTONS_RINGS |
-| D11d.3 | The length of an undulation in air, in parts of an inch: extreme red 0.0000266, red 0.0000256, yellow 0.0000227; the violet entries to read | T. Young, "On the theory of light and colours", the Bakerian Lecture read 12 November 1801, *Phil. Trans. R. Soc.* 92, 12–48 (1802) | none | the three entries and the date, from search summaries; the pages from memory | YOUNGS_DOUBLE_SLIT |
-| D11d.4 | A bright spot at the centre of the shadow of an opaque disc, seen by Arago with a disc 2 mm across fixed to glass with wax; the prediction drawn by Poisson from Fresnel's memoir as an absurdity; the prize to Fresnel (1819) | F. Arago's report on the Académie's prize of 1818; A. Fresnel, "Mémoire sur la diffraction de la lumière" | none (an observation) | the disc, the story and the prize, from search summaries; the report's printing **to read** | POISSONS_SPOT |
-| D11d.5 | The greatest radius of the primary rainbow, 41°47′ | R. Descartes, *Les Météores* (1637), Discourse 8 | none | the figure, from search summaries; the secondary bow's figure and Descartes's index of water **to read** | RAINBOW_FROM_A_DROP |
-| D11d.6 | N-BK7: n_d = 1.51680 at 587.6 nm, ν_d = 64.17; n_e = 1.51872 | SCHOTT, optical glass data sheet N-BK7 | the catalogue's tolerance, to read | the indices and the Abbe number, from a search summary of the data sheet; the Sellmeier coefficients **to read** | GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES |
-| D11d.7 | The refractive index of water against wavelength and temperature | IAPWS, "Release on the refractive index of ordinary water substance as a function of wavelength, temperature and pressure" (1997); A. H. Harvey, J. S. Gallagher and J. M. H. Levelt Sengers, *J. Phys. Chem. Ref. Data* 27, 761 (1998) | the formulation's | **unverified** (from memory); 1.3330 at 589 nm and 20 °C, the value commonly tabulated, used below as a placeholder labelled so | RAINBOW_FROM_A_DROP, PTOLEMY_AGAINST_SNELL |
-| D11d.8 | The index of refraction is the tangent of the angle of polarization; polarizing angles of many substances | D. Brewster, "On the laws which regulate the polarisation of light by reflexion from transparent bodies", *Phil. Trans. R. Soc.* 105, 125 (1815) | to read | the paper and the law's statement, from search summaries; the table of angles **to read** | BREWSTER_TWO_WAYS |
-| D11d.9 | The index of air against wavelength, pressure and temperature | B. Edlén, *Metrologia* 2, 71 (1966) | the formula's | **unverified** (from memory) | MIRAGE_ON_A_HOT_ROAD |
-| D11d.10 | Light travels more slowly in water than in air, by a rotating mirror | L. Foucault, *C. R. Acad. Sci.* 30, 551 (1850); H. Fizeau and L. Breguet (1850) | none | **unverified** (from memory) | LIGHT_SLOWER_IN_WATER |
-| D11d.11 | The index of magnesium fluoride for a quarter-wave coating | a materials table, to source | — | **unsourced** | ANTI_REFLECTION_COATING |
+| D11d.1 | Air into water: 10°, 20°, …, 80° give 8°, 15½°, 22½°, 29°, 35°, 40½°, 45½°, 50°; air into glass: 7°, 13½°, 19½°, 25°, 30°, 34½°, 38½°, 42° | Ptolemy, *Optics*, Book V, tr. A. M. Smith, *Trans. Am. Phil. Soc.* 86(2) (1996) | Smith, n. 9: "to within around half a degree", read as a bound, σ = 0.5°/√3 | p. 233 ¶11 and Table V.1; p. 236 ¶18 and Table V.2, from the scan | PTOLEMY_AGAINST_SNELL |
+| D11d.2 | First dark ring 1/88739 and 1/88850 inch (two object glasses), 1/89000 for perpendicular rays; brightest parts of the first six rings at 1, 3, 5, 7, 9, 11 / 178 000 inch | I. Newton, *Opticks*, 4th ed. (1730), Book II, Part I, Obs. 6, and Part II | none; two readings | the text | NEWTONS_RINGS |
+| D11d.3 | The length of an undulation in air, fifteen entries, extreme red 0.0000266 to extreme violet 0.0000167 inch | T. Young, Bakerian Lecture, *Phil. Trans.* 92, 12–48 (1802), Prop. VIII | none | the table | YOUNGS_DOUBLE_SLIT |
+| D11d.4 | Poisson's theorem verified by Arago on the shadow of a screen 2 mm across, stuck to glass with soft wax | Fresnel, *Mémoire couronné*, Note I §7, *Œuvres* vol. 1 (1866), p. 369; Arago's report, *Ann. chim. phys.* 11, 5 (1819) | none (an observation) | p. 369, from the scan | POISSONS_SPOT |
+| D11d.5 | Water's refraction "as 187 to 250"; the greatest angle 41°30′ and the least 51°54′; with 17′ for the Sun, 41°47′ and 51°37′ | R. Descartes, *Les Météores* (1637), Discourse VIII, Adam and Tannery vol. 6, pp. 337, 340 | none | the text | RAINBOW_FROM_A_DROP |
+| D11d.6 | N-BK7: 20 indices from 312.6 nm to 2325.4 nm, n_d = 1.51680, ν_d = 64.17, B1 to C3 | SCHOTT, Optical Glass Datasheet Collection (2022), N-BK7 | a melt's tolerance unstated | the datasheet | GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES |
+| D11d.7 | Water's index, Eq. (1) with Table 1; 1.33335 at 589.3 nm and 20 °C against vacuum, 1.33299 against air (the tabulated 1.3330) | IAPWS R9-97 (1997); density by IAPWS-95, NIST WebBook | 1.5 × 10⁻⁵, Table 2 | the release | RAINBOW_FROM_A_DROP, PTOLEMY_AGAINST_SNELL |
+| D11d.8 | "The index of refraction is the tangent of the angle of polarisation"; seventeen bodies' calculated and observed angles, water 53°11′ and 52°45′ | D. Brewster, *Phil. Trans.* 105, 125 (1815) | σ from the scatter about his calculated angles, 0.51% (16′ for water) | the transcription of the scan | BREWSTER_TWO_WAYS |
+| D11d.9 | Air's index, the modified Edlén equation (A42)–(A49) | Stone and Zimmerman, NIST; Birch and Downs, *Metrologia* 30, 155 (1993), 31, 315 (1994) | 1.9 × 10⁻⁷: Edlén against Ciddor 1.6 × 10⁻⁷, plus 3 × 10⁻⁸ | the NIST page | MIRAGE_ON_A_HOT_ROAD |
+| D11d.10 | Light slower in water: the deviation after 3 m of water larger than after air, nearly in proportion to the indices; deviations observable to 1/30 | L. Foucault, *C. R.* 30, 551 (6 May 1850) | 1/30 of a deviation | pp. 555–557 | LIGHT_SLOWER_IN_WATER |
+| D11d.11 | The index of magnesium fluoride for a quarter-wave coating | untraced | — | left out | ANTI_REFLECTION_COATING (the ideal index alone) |
 
 ### What each model predicts beside the data
 
@@ -58,7 +59,7 @@ step (the first differences 7½°, 7°, 6½°, …, 4½°), so the table is the 
 reproduces every entry. He measured some angles and filled the rest by a rule, a reading the lesson shows step by
 step.
 
-| Incidence | Ptolemy | Snell, n = 1.3330 (D11d.7, placeholder) | Gap | Snell, n fitted to the table, 1.3116 |
+| Incidence | Ptolemy | Snell, n = 1.3330 (D11d.7, water against air) | Gap | Snell, n fitted to the table, 1.3116 |
 |---|---|---|---|---|
 | 10° | 8° | 7.485° | +0.52° | +0.39° |
 | 20° | 15½° | 14.867° | +0.63° | +0.39° |
@@ -99,7 +100,7 @@ bright too, though not equal to the open wave's: labelled.
 
 **The rainbow.** A ray through a spherical drop with one internal reflection is turned through D(i) = 180° + 2i − 4r,
 least where cos² i = (n² − 1)/3. Many rays bunch at that least deviation: the bow, 180° − D_min from the antisolar
-point. With n = 1.3330 (D11d.7, placeholder) the primary bow lies at 42.08° and the secondary (two reflections) at
+point. With n = 1.3330 (D11d.7, water against air) the primary bow lies at 42.08° and the secondary (two reflections) at
 50.89°. Descartes's 41°47′ is the bow of n = 1.3350 by the same formula: his figure is a computation from his index,
 and the dataset says so once his index is read. The ray model also predicts a sharp outer edge; nature adds faint
 supernumerary bows inside the primary, which waves alone explain (G. B. Airy, 1838, to source).
@@ -342,7 +343,7 @@ meant to hold (RAYS_AGREE_WITH_WAVES, the rainbow, the mirage), near 1 or below 
 
 | Key | One line, with its numbers |
 |---|---|
-| RAINBOW_FROM_A_DROP | Rays through a water drop bunch at the least deviation: the primary bow at 42.08° and the secondary at 50.89° for n = 1.3330 (placeholder until D11d.7 is read), red outside violet in the first and inside in the second, Alexander's dark band between; Descartes's 41°47′ beside it, the bow of n = 1.3350 (D11d.5). With the "colourless" what if, the bow turns white. |
+| RAINBOW_FROM_A_DROP | Rays through a water drop bunch at the least deviation: the primary bow at 42.08° and the secondary at 50.89° for n = 1.3330, water against air (D11d.7), red outside violet in the first and inside in the second, Alexander's dark band between; Descartes's 41°30′ beside it, the bow of his own index 250/187, and his 41°47′ with 17′ added for the Sun (D11d.5). With the "colourless" what if, the bow turns white. |
 | MIRAGE_ON_A_HOT_ROAD | Air over a road at 50 °C below and 30 °C at 0.1 m (a chosen profile; air's index by Edlén's formula once read, D11d.9): the index rises by 1.6 × 10⁻⁵ over the layer, rays curve with a radius of about 6.1 km, and rays grazing below 0.33° turn back within it; for an eye 1.5 m up the sky appears on the road from about 260 m ahead. |
 | PTOLEMY_AGAINST_SNELL | Ptolemy's eight pairs (D11d.1) beside Snell's law: his second differences exactly −½°, his rule r = 0.825 i − 0.0025 i² reproducing every entry, Snell's curve differing by up to 2.37° at 80°. |
 | NEWTONS_RINGS | A convex lens on a flat glass in yellow light: dark at the centre, bright rings where the air is 1, 3, 5, … quarter-wavelengths thick; with λ = 570.8 nm the first sits at 1/178 000 inch, Newton's figure (D11d.2). The no-flip what if makes the centre bright. |
