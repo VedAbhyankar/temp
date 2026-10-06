@@ -362,6 +362,21 @@ def _journal(entry, locus=""):
     return f"{facts}: {where}" if where else facts
 
 
+def _magazine(entry, locus=""):
+    """SIAM News, July 1992, 11: a magazine is cited by its date, not its volume (CMOS 14.181)."""
+    facts = [f"<i>{html.escape(entry['container-title'])}</i>", _full_date(entry.get("issued"))]
+    return _joined(facts + [locus or pages(entry.get("page", ""))], ", ")
+
+
+def _occasion(entry):
+    """Lecture, 8.01 Physics I, Massachusetts Institute of Technology, Cambridge, MA, 1999:
+    a talk by its kind, its occasion, its place and its date (CMOS 14.217)."""
+    parts = [html.escape(entry.get("genre", "Lecture"))]
+    parts += [html.escape(entry.get(field, "")) for field in ("container-title", "publisher",
+              "publisher-place")]  # fmt: skip
+    return _joined(parts + [_full_date(entry.get("issued"))], ", ")
+
+
 def bibliography_entry(entry):
     """The entry as the bibliography gives it (CMOS 14, notes-bibliography style), in HTML."""
     kind = entry["type"]
@@ -370,6 +385,10 @@ def bibliography_entry(entry):
     note = html.escape(entry.get("note", ""))
     if kind == "article-journal":
         return _sentences([lead, title, _journal(entry), _link(entry), note])
+    if kind == "article-magazine":
+        return _sentences([lead, title, _magazine(entry), _link(entry), note])
+    if kind == "speech":
+        return _sentences([lead, title, _occasion(entry), _link(entry), note])
     if kind in ("chapter", "paper-conference"):
         inside = f"In <i>{html.escape(entry['container-title'])}</i>"
         if entry.get("container-author"):
@@ -428,6 +447,10 @@ def full_note(entry, locus=""):
     where = html.escape(locus)
     if kind == "article-journal":
         return _joined([lead, title, _journal(entry, where), _link(entry)], ", ")
+    if kind == "article-magazine":
+        return _joined([lead, title, _magazine(entry, where), _link(entry)], ", ")
+    if kind == "speech":
+        return _joined([_joined([lead, title], ", ") + f" ({_occasion(entry)})", where], ", ")
     if kind in ("chapter", "paper-conference"):
         inside = f"in <i>{html.escape(entry['container-title'])}</i>"
         if entry.get("editor"):
@@ -496,8 +519,7 @@ class References:
     """docs/book/references.json read: the works the book cites, by id."""
 
     def __init__(self, path=None):
-        data = load("references", path)
-        items = data["references"]
+        items = load("references", path)
         in_order(items, "id", "references.json")
         self.entries = {item["id"]: item for item in items}
         shortened = {}
