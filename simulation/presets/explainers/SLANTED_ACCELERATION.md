@@ -12,7 +12,7 @@
 
 *t = 2.* v_x reaches zero in the step ending at 2 s. The window, 1.999 s to 2.001 s, holds 2 s: **validated**. Over it the ball is between 9.999997 and 10.010003 m along and between 9.7951 and 9.8245 m up, which holds (10, 9.8) m. For that instant it moves straight down, at 4.9 m/s.
 
-*t = 2.5.* (9.38125 ± 0.00625, 6.13725 ± 0.01225) m, against the calculator's (9.375, 6.125) m; v = (−2.5, −9.8) m/s. It is coming back.
+*t = 2.5.* (9.38125 ± 0.0063, 6.13725 ± 0.012) m, against the calculator's (9.375, 6.125) m; v = (−2.5, −9.8) m/s. It is coming back.
 
 *t = 3.001.* y = 0 is noticed. The window, 2.999 s to 3.003 s, holds 3 s: **validated**. Over it the ball is between 7.4850 and 7.5200 m along, which holds 7.5 m, and moves between −5.015 and −4.995 m/s along. The scene stops.
 

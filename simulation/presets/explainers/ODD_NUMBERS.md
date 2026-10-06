@@ -10,9 +10,9 @@
 
 *t = 2.* x = 60.4098 m ± 0.0098 m (calculator: 60.4 m): 14.6951 m in the second second, three times the first.
 
-*t = 3.* x = 35.9147 m ± 0.0147 m (calculator: 35.9 m): 24.4951 m in the third, five times.
+*t = 3.* x = 35.9147 m ± 0.015 m (calculator: 35.9 m): 24.4951 m in the third, five times.
 
-*t = 4.* x = 1.6196 m ± 0.0196 m (calculator: 1.6 m): 34.2951 m in the fourth, seven times. The scene stops.
+*t = 4.* x = 1.6196 m ± 0.02 m (calculator: 1.6 m): 34.2951 m in the fourth, seven times. The scene stops.
 
 **What it shows.** Equal times, odd-number distances: the signature of motion whose speed grows uniformly. Each second's distance is its average speed times one second, and the average speeds, 4.9, 14.7, 24.5 and 34.3 m/s, are the speeds at the half seconds. Forward Euler covers each second 0.0049 m short, ½·g·dt × 1 s, the same shortfall every second, so its ratios are 1 : 3.002 : 5.004 : 7.006, the odd numbers to within a tenth of a percent.
 

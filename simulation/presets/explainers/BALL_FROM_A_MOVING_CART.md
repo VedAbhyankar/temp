@@ -8,9 +8,9 @@
 
 *t = 0.5.* The cart is at (1, 0) m, and the ball at (1, 3.676225 ± 0.0012) m, where ± 0.0012 m is its range (the calculator: (1, 3.675) m). Seen from the cart, the ball is at (0, 3.676225) m, moving at (0, 4.9) m/s: straight up.
 
-*t = 1.* The ball is at (2, 4.90245 ± 0.0025) m. It still moves along at 2 m/s, as the cart does, and its v_y is zero to within 5 × 10⁻¹³ m/s: seen from the cart it is at rest for that instant, 4.90245 ± 0.0025 m straight above. Rounding leaves v_y a hair above zero here, 1.4 × 10⁻¹³ m/s, so the top is noticed one step on.
+*t = 1.* The ball is at (2, 4.90245 ± 0.0025) m. It still moves along at 2 m/s, as the cart does, and its v_y is 1.43 × 10⁻¹³ ± 4.6 × 10⁻¹³ m/s, a range that holds zero: seen from the cart it is at rest for that instant, 4.90245 ± 0.0025 m straight above. Rounding leaves v_y's value a hair above zero, so the top is noticed one step on.
 
-*t = 1.0005.* The top is noticed, an event. Its window runs from 0.9995 s to 1.0005 s and holds 1 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the ball is between 1.999 and 2.001 m along and between 4.89999 and 4.90490 m up, which holds (2, 4.9) m.
+*t = 1.0005.* The top is noticed, an event. Its window runs from 0.9995 s to 1.0005 s and holds 1 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the ball is between 1.999 and 2.001 m along and between 4.8999985 and 4.9049015 m up, which holds (2, 4.9) m.
 
 *t = 1.5.* The cart is at (3, 0) m and the ball at (3, 3.678675 ± 0.0037) m, coming down at 4.9 m/s. Seen from the cart it is straight above, falling straight down.
 

@@ -173,7 +173,7 @@ Runs of the presets and their variations (each figure is also checked by a test)
 | Trip, dt = 0.01 s | 35.00 s at x = 550.000 m | 34.99 to 35.01 s (x 549.80 to 550.20 m) | 35 s at 550 m |
 | Cruising at 5 m/s to 100 m, dt = 0.01 s | 20.01 s (rounding alone left x a hair short at 20.00 s) | 19.99 to 20.01 s | 20 s |
 
-Cost on this machine: a particle step about 11 µs, a calculator evaluation about 11.5 µs. The heaviest preset (the rocket, 5533 steps) runs to its stop in about 0.2 s of CPU.
+Cost on this machine: a particle step about 11 µs, a calculator evaluation about 11.5 µs. The heaviest preset (the ledge throw, 20 001 steps of 0.1 ms) runs to its stop in about 0.8 s of CPU; the rocket, 5533 steps of 0.01 s, in about 0.2 s.
 
 ## Deliberately left out
 
