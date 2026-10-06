@@ -12,6 +12,7 @@ from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
+from simulation.datasets.thermal import THERMAL
 from simulation.datasets.sound import SOUND
 
 DATASETS = (
@@ -25,6 +26,7 @@ DATASETS = (
     OSCILLATORS,
     INDUCTION,
     OPTICS,
+    THERMAL,
 )
 
 
