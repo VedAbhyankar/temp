@@ -35,6 +35,7 @@ class Field:
     """
 
     kind = "field"
+    reads = "gravitational"  # what a test body reads of it: its per-kilogram or per-coulomb kin
     uniform = False  # whether the force on a body is the same wherever it is
     external = False  # whether it acts from outside the bodies, so that momentum is not kept
 
@@ -427,13 +428,14 @@ class Environment:
                     found.setdefault(id(number), number)
         return list(found.values())
 
-    def potential_at(self, at, masses, positions):
-        """The potential at the place `at`, in J/kg, of every acting field (A5.12).
+    def potential_at(self, at, masses, positions, reads="gravitational"):
+        """The potential at the place `at` of every acting field of the kind `reads` (A5.12).
 
-        None where no field acts.
+        In J/kg for "gravitational", in volts for "electric". None where no such field acts.
+        Fields of different kinds are summed apart, each in its own unit.
         """
         total = None
-        for _, field, members in self.acting():
+        for _, field, members in self._reading(reads):
             chosen = sorted(i for i in members if i < len(positions))
             phi = field.potential_at(at, [masses[i] for i in chosen],
                                      [positions[i] for i in chosen], self.metric)  # fmt: skip
@@ -441,14 +443,23 @@ class Environment:
                 total = phi if total is None else total + phi
         return total
 
-    def field_at(self, at, masses, positions):
-        """The field at the place `at`, in m/s^2: a test body's acceleration there (A5.12)."""
-        total = _still(at)
-        for _, field, members in self.acting():
+    def field_at(self, at, masses, positions, reads="gravitational"):
+        """The field of the kind `reads` at the place `at` (A5.12).
+
+        "gravitational": in m/s^2, a test body's acceleration, zero where no field acts.
+        "electric": in V/m, the force per coulomb on a test charge; None where none acts.
+        """
+        total = _still(at) if reads == "gravitational" else None
+        for _, field, members in self._reading(reads):
             chosen = sorted(i for i in members if i < len(positions))
-            total = total + field.field_at(at, [masses[i] for i in chosen],
-                                           [positions[i] for i in chosen], self.metric)  # fmt: skip
+            found = field.field_at(at, [masses[i] for i in chosen],
+                                   [positions[i] for i in chosen], self.metric)  # fmt: skip
+            total = found if total is None else total + found
         return total
+
+    def _reading(self, reads):
+        """The acting fields of one kind: a sum never mixes a J/kg with a volt (A5.12)."""
+        return [(n, f, m) for n, f, m in self.acting() if f.reads == reads]
 
     def uniform(self):
         """Whether every acting field is uniform, so that a closed form follows its members."""

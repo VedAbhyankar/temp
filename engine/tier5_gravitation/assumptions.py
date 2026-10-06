@@ -123,16 +123,21 @@ ASSUMPTIONS = (
         "kilogram registered to nothing would feel it: its potential phi, in J/kg, a scalar field, "
         "one number at each place; and its field g, in m/s^2, a vector field, -grad phi in the "
         "potential formulation, the law in the force formulation. A body's potential energy is "
-        "U = m phi and its force F = m g = -grad U.",
+        "U = m phi and its force F = m g = -grad U. Fields of another kind (Tier 11a's electric "
+        "interaction, read per coulomb in volts and V/m) are read and summed apart, each kind in "
+        "its own unit, so a sum never mixes a J/kg with a volt.",
         [
             "engine.tier5_gravitation.fields.Gravitation",
             "engine.tier5_gravitation.fields.Gravitation.pair_force",
             "engine.tier5_gravitation.fields.Field",
             "engine.tier5_gravitation.fields.Field.potential_at",
             "engine.tier5_gravitation.fields.Field.field_at",
+            "engine.tier5_gravitation.fields.Environment._reading",
         ],
         [
             "tests/test_tier5_fields.py::test_in_euclidean_space_the_force_law_and_the_gradient_agree",
+            "tests/test_tier11a_coulomb.py::test_an_environment_reads_gravitation_and_charge_apart_"
+            "each_in_its_own_unit",
             "tests/test_tier5_fields.py::test_in_taxicab_space_the_gradient_leaves_the_line_and_the_"
             "force_law_keeps_it",
             "tests/test_tier5_fields.py::test_the_potential_is_a_scalar_field_and_the_field_its_"
