@@ -6,7 +6,7 @@ Each is one evaluation of the law with a dual number seeded along a direction
 moves when an input moves. Seeded on places that are points, a slope is the
 derivative there, its range only rounding. Seeded on places widened to a box, its
 range holds the slope at every place of the box. Two seeds nested give the second
-derivative along two directions.
+derivative along two directions, and along every pair of coordinates the Hessian.
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
@@ -134,6 +134,24 @@ def slopes(law, masses, places, box, seeds=(), given=None):
 
         parameters.append(_along(at, wide, places, _first(tag)))
     return Slopes(columns, parameters)
+
+
+def hessian(law, masses, places, box):
+    """(H, estimated): H[k][c][r], an upper bound on |d^2 a_r / dx_k dx_c| over `box` and
+    every parameter's range, by two nested seeds along the coordinates k and c (A5.24).
+    One evaluation for each k <= c, since the order of the two derivatives does not
+    matter. `estimated`: the law had no slope somewhere in the box."""
+    n = len(box)
+    units = [[1.0 if i == k else 0.0 for i in range(n)] for k in range(n)]
+    H, guesses = [[None] * n for _ in range(n)], []
+    for k in range(n):
+        for c in range(k, n):
+            middles, radii, guess = curvature(
+                law, masses, places, box, (units[k], None), (units[c], None)
+            )
+            H[k][c] = H[c][k] = [abs(m) + r for m, r in zip(middles, radii)]
+            guesses.append(guess)
+    return H, any(guesses)
 
 
 def curvature(law, masses, places, box, first, second):
