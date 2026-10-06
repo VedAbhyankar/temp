@@ -20,7 +20,7 @@ Derivation: docs/tier_notes/tier10.md, "The simulation".
 import math
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier10_analytical import catalog, chaos, integrators, noether
+from engine.tier10_analytical import catalog, central, chaos, integrators, krawczyk, noether
 from engine.tier10_analytical.cloud import PhaseCloud
 from engine.tier10_analytical.coordinates import PhaseState, State
 from engine.tier10_analytical.lagrangian import LagrangianSystem
@@ -28,7 +28,7 @@ from engine.tier10_analytical.linear import SingularMassError
 
 METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
 SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
-KEPT_SHARE = 1e-6  # a kept quantity's drift, as a share of its scale, that a step may show
+KEPT_SHARE = 1e-9  # a kept quantity's drift from rounding, as a share of its scale (A10.18)
 
 
 class SystemError(ValueError):
@@ -68,9 +68,9 @@ class Record:
     def hamiltonian(self, phase):
         return self.system.hamiltonian(phase.q, phase.p, phase.t)
 
-    def kept_now(self):
-        """Noether's quantity for each symmetry, at the state now, in floats."""
-        state = self.system.to_state(self.phase)
+    def kept_now(self, phase=None):
+        """Noether's quantity for each symmetry, at the state now (or `phase`), in floats."""
+        state = self.system.to_state(phase or self.phase)
         return [
             noether.kept_quantity(self.system, symmetry, state.q, state.q_dot, state.t)
             for symmetry, _ in self.promises
@@ -222,11 +222,12 @@ class Systems:
             n, h = _substeps(span, record.dt)
             try:
                 for _ in range(n):
-                    record.phase = _one(record, record.phase, h)
+                    before = record.phase
+                    record.phase = _one(record, before, h)
                     record.steps += 1
                     if record.steps % SYMPLECTIC_EVERY == 0:
-                        record.symplectic = self._symplectic(record, h)
-                if len(record.system.coordinates) <= 3:  # A10.10: the shadow, at half the substep
+                        record.symplectic = self._symplectic(record, before, h)
+                if record.twin_of is None:  # A10.10: a shadow at half the substep, twins aside
                     for _ in range(2 * n):
                         record.shadow = _one(record, record.shadow, 0.5 * h)
             except (
@@ -242,11 +243,30 @@ class Systems:
             for _ in range(n):
                 cloud.loop = cloud.loop.stepped(lambda phase: _one(record, phase, h))
 
-    def _symplectic(self, record, h):
-        """A10.7: the last step's Jacobian at the state now, and whether it is symplectic."""
+    def _symplectic(self, record, before, h):
+        """A10.7: the last step's Jacobian, worked in the proven arithmetic from the state it
+        started at, and whether every entry of its defect agrees with zero. Verlet's step is
+        seeded by duals; the implicit midpoint rule's is first proven by Krawczyk's test
+        (A10.8), its Jacobian the Cayley transform at the proven midpoint."""
         if record.method in ("rk4", "forward-euler"):
             return False  # A10.7: neither keeps phase-space area; the readings name them so
-        jacobian = integrators.step_jacobian(lambda z: _one(record, z, h), record.phase)
+        system = record.system
+        if record.method == "implicit-midpoint":
+            proven = krawczyk.prove_midpoint_step(system, before, record.phase, h)
+            if proven is None:  # A10.8: the step is not proven, so neither is its Jacobian
+                return False
+            jacobian = krawczyk.midpoint_jacobian(system, before, proven, h)
+        else:
+            c = system.coordinates
+            q = [Quantity(x, d) for x, d in zip(before.q, c.dimensions)]
+            p = [Quantity(x, d) for x, d in zip(before.p, c.momentum_dimensions())]
+            t, dt = Quantity(before.t, SECOND), Quantity(h, SECOND)
+            mass = integrators.separable_mass(system, q, t)  # A10.9
+
+            def step(z):
+                return integrators.stormer_verlet(system, z, dt, mass)
+
+            jacobian = integrators.step_jacobian(step, PhaseState(q, p, t))
         return integrators.is_symplectic(integrators.symplectic_defect(jacobian))
 
     # --- readings ------------------------------------------------------------------------
@@ -261,6 +281,8 @@ class Systems:
         names = system.coordinates.names
         order = integrators.ORDERS[record.method]
         estimate = [abs(a - b) / (2.0**order - 1.0) for a, b in zip(phase.q, record.shadow.q)]
+        if record.twin_of is not None:  # A10.10: a twin carries its original's estimate
+            estimate = [None] * len(phase.q)
         state = system.to_state(phase)
         h_now, h_start = record.history[-1][2], record.history[0][2]
         return {
@@ -279,6 +301,7 @@ class Systems:
             "symplectic": record.symplectic,
             "twin_of": record.twin_of,
             "places": [_flat(x) for x in system.places(list(phase.q), phase.t)],
+            "eccentricity": _eccentricity(record),
         }
 
     def symmetries(self):
@@ -287,15 +310,21 @@ class Systems:
         rows = []
         for record in self.records.values():
             now = record.kept_now()
-            for (symmetry, verdict), start, value in zip(record.promises, record.kept_start, now):
+            order = integrators.ORDERS[record.method]
+            shadow = record.kept_now(record.shadow) if record.twin_of is None else now
+            for (symmetry, verdict), start, value, half in zip(
+                record.promises, record.kept_start, now, shadow
+            ):
                 scale = max(abs(start), abs(value), _energy_scale(record), 1e-300)
-                kept = abs(value - start) <= KEPT_SHARE * scale
+                estimate = abs(value - half) * 2.0**order / (2.0**order - 1.0)  # A10.10
+                kept = abs(value - start) <= 3.0 * estimate + KEPT_SHARE * scale  # A10.18
                 rows.append({
                     "system": record.name,
                     "symmetry": _symmetry_name(record.system, symmetry),
                     "verdict": verdict,
                     "start": start,
                     "now": value,
+                    "estimate": estimate,
                     "kept": kept,
                     "broken_promise": verdict == noether.PROMISED and not kept,
                 })  # fmt: skip
@@ -408,6 +437,16 @@ def _one(record, phase, h):
         return integrators.implicit_midpoint(system, phase, h)
     step = integrators.STEPS[method]
     return system.to_phase(step(system, system.to_state(phase), h))
+
+
+def _eccentricity(record):
+    """For a body about a centre, the eccentricity vector (e_x, e_y), its size and its angle
+    in degrees: fixed at n = 2, turning with the apse elsewhere (A10.16); else None."""
+    if record.kind != "central power":
+        return None
+    e = central.eccentricity_vector(record.system, list(record.phase.q), list(record.phase.p))
+    return {"e": (e[0], e[1]), "size": math.hypot(e[0], e[1]),
+            "angle": math.degrees(math.atan2(e[1], e[0]))}  # fmt: skip
 
 
 def _flat(place):

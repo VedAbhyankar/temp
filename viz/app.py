@@ -134,6 +134,7 @@ TIER_TITLES = {
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
     7: "Tier 7, collision detection and contacts",
+    10: "Tier 10, analytical mechanics",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 AXES_SWITCH = (
