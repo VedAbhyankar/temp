@@ -98,3 +98,47 @@ def test_lagranges_identities_and_the_full_lagrangian_give_one_acceleration():
           - 2.0 * math.sin(d) * (w2 * w2 + w1 * w1 * math.cos(d))) / den  # fmt: skip
     a2 = 2.0 * math.sin(d) * (2.0 * w1 * w1 + 2.0 * g * math.cos(t1) + w2 * w2 * math.cos(d)) / den
     assert abs(by_places[0].value - a1) < 1e-5 and abs(by_places[1].value - a2) < 1e-5
+
+
+def test_the_kinetic_energy_written_from_two_places_is_the_one_written_by_hand():
+    """T = 1/2 (m1 + m2) l^2 w1^2 + 1/2 m2 l^2 w2^2 + m2 l^2 w1 w2 cos(t1 - t2), the
+    textbook's (Shinbrot et al. 1992, Eq. B2), from the places alone by one seed."""
+    system = double_pendulum()
+    rate = DIMENSIONLESS / SECOND
+    q = [Quantity(0.3), Quantity(-0.7)]
+    v = [Quantity(1.1, rate), Quantity(0.4, rate)]
+    t = system.kinetic_energy(q, v, 0.0 * SECOND)
+    by_hand = 1.0 * 1.1**2 + 0.5 * 0.4**2 + 1.1 * 0.4 * math.cos(1.0)
+    assert abs(t.value - by_hand) < 1e-15 and t.radius < 1e-14
+
+
+def triple_pendulum_places(q, t, p):
+    first = p.length * vector(sin(q[0]), -cos(q[0]))
+    second = first + p.length * vector(sin(q[1]), -cos(q[1]))
+    return [first, second, second + p.length * vector(sin(q[2]), -cos(q[2]))]
+
+
+def test_a_triple_pendulum_is_three_lines_of_places():
+    """M at rest = m l^2 [[3, 2, 1], [2, 2, 1], [1, 1, 1]]: each link carries the masses
+    below it."""
+
+    def potential(q, t, p):
+        places = triple_pendulum_places(q, t, p)
+        return sum((planet_pull(p.mass, x, p.gm, p.radius) for x in places[1:]),
+                   planet_pull(p.mass, places[0], p.gm, p.radius))  # fmt: skip
+
+    system = LagrangianSystem(
+        Coordinates(*((f"theta_{k}", DIMENSIONLESS) for k in (1, 2, 3))),
+        {"length": decimal("1", METRE), "mass": decimal("1", KILOGRAM), "gm": EARTH_GM,
+         "radius": EARTH_RADIUS},  # fmt: skip
+        potential,
+        places=triple_pendulum_places,
+        masses=("mass", "mass", "mass"),
+    )
+    mass, offset = system.mass_and_offset([0.0, 0.0, 0.0], 0.0)
+    assert mass == [[3.0, 2.0, 1.0], [2.0, 2.0, 1.0], [1.0, 1.0, 1.0]] and offset == [0.0] * 3
+    state = State([math.radians(90.0), 0.0, 0.0], [0.0, 0.0, 0.0], 0.0)
+    start = system.energy_function(state.q, state.q_dot, 0.0)
+    for _ in range(500):
+        state = integrators.rk4(system, state, 0.001)
+    assert abs(system.energy_function(state.q, state.q_dot, state.t) - start) < 1e-8  # J, of 29
