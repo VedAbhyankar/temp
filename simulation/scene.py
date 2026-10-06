@@ -1483,6 +1483,41 @@ class Scene:
         """The work the drives have done so far (A9.18)."""
         return self._oscillation.work
 
+    def add_chain(self, name, count, start, end, mass, stiffness, ends="free", rest_length=None,
+                  meets=False):  # fmt: skip
+        """A9.13, A9.16: a chain named `name` of `count` bodies of `mass` from `start` to `end`,
+        joined by springs of `stiffness`; `ends` "free", "fixed" or "fixed-free" (fixed at
+        `start`); `meets`: neighbours that would pass each other meet and stick. Returns the
+        bodies' ids, from `start`."""
+        ids = oscillation.add_chain(self, name, count, start, end, mass, stiffness, ends,
+                                    rest_length, meets)  # fmt: skip
+        logger.info("add_chain: %s of %d, %s", name, count, ends)
+        return ids
+
+    def add_slinky(self, name, mass, stiffness, count, top):
+        """A9.13: an ideal slinky named `name`, of `mass` and `stiffness` end to end, as `count`
+        bodies hung in balance below the fixed point `top` in the scene's pull; remove the
+        spring "<name> top" to let it go. Returns the bodies' ids, from the top."""
+        ids = oscillation.add_slinky(self, name, mass, stiffness, count, top)
+        logger.info("add_slinky: %s of %d", name, count)
+        return ids
+
+    def chains(self):
+        """{name: {"ids", "mass", "stiffness", "ends", ...}} of every chain and slinky built."""
+        return dict(self._oscillation.chains)
+
+    def chain_modes(self, name):
+        """A9.16: [(angular frequency, energy)] of the chain's normal modes now, lowest first."""
+        return oscillation.chain_modes(self, name)
+
+    def watch_arrival(self, object_id, displacement, axis=None):
+        """A9.22: when does a wave arrive at the body? The moment it first passes its place now
+        moved by `displacement` (a length with its sign, on `axis` in two or three axes)."""
+        along = self._watched_axis(axis)
+        here = self._objects[object_id].particle.x
+        now = here[0 if along is None else along] if isinstance(here, Vector) else here
+        return self.watch_position(object_id, now + displacement, axis)
+
     def _springs_changed(self, reason):
         """The springs changed: the bodies they hold or let go begin new stretches from their
         state now, the World is made afresh, and the laws are checked from here (A9.17)."""
