@@ -26,8 +26,8 @@ def is_vector(figure):
     return figure is not None and "components" in figure
 
 
-def _value_text(part, digits):
-    if part["radius"] == 0.0:
+def _value_text(part, digits, ranges=True):
+    if part["radius"] == 0.0 or not ranges:
         return number(part["value"], digits)
     return f"{number(part['value'], digits)} ± {number(part['radius'], 2)}"
 
@@ -60,19 +60,19 @@ def _unit_text(figure):
     return "" if figure["unit"] == "1" else f" {unit_symbol(figure['unit'])}"
 
 
-def figure_text(figure, digits=6, unit=None):
+def figure_text(figure, digits=6, unit=None, ranges=True):
     """'2.021 ± 0.001 s': a figure's value, its error range, its unit. A
     vector's: '(40.8 ± 1e-12, 0 ± 3e-13) m', each component with its range.
     `unit` names the unit where its dimension alone would name it wrongly: a
     torque is kg m^2/s^2 as a joule is, and is written "N m"; an angular
-    velocity, "rad/s"."""
+    velocity, "rad/s". With `ranges` False, the values alone: '(40.8, 0) m'."""
     if figure is None:
         return "-"
     named = _unit_text(figure) if unit is None else f" {unit}"
     if is_vector(figure):
-        parts = ", ".join(_value_text(part, digits) for part in figure["components"])
+        parts = ", ".join(_value_text(part, digits, ranges) for part in figure["components"])
         return f"({parts}){named}"
-    return f"{_value_text(figure, digits)}{named}"
+    return f"{_value_text(figure, digits, ranges)}{named}"
 
 
 def _range_of(part, digits):
@@ -100,6 +100,11 @@ def component_names(stem, axes):
     if stem == "x":
         return list(AXIS_NAMES[:axes])
     return [f"{stem}_{name}" for name in AXIS_NAMES[:axes]]
+
+
+def values_of(figure):
+    """A vector figure's component values, as a tuple of numbers."""
+    return tuple(part["value"] for part in figure["components"])
 
 
 def component_figure(figure, axis):

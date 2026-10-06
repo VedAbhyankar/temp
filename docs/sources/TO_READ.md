@@ -122,6 +122,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   on Mathematical Software* 44, no. 1 (2017): the machine-checked proofs (Interlude A).
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
   no. 2 (1997), 5–16 (Interlude A).
+- R. Vergara Caffarelli, "How long is Galileo's punctus" (2005), on vergaracaffarelli.it (blocked by this session's
+  network): the length of the punto, and the reading of folio 107v's margin as a rule of 60 punti (Chapter 2).
+- Stillman Drake, *Galileo at Work* (1978): his estimate of the punto, about 0.94 mm, and where he states it
+  (Chapter 2, margin note of §2.1).
+- M. Segre, "Galileo, Viviani and the Tower of Pisa", *Studies in History and Philosophy of Science* 20 (1989),
+  435–451: the historians' positions on the tower story (Chapter 2, §2.4).
+- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7), in a translation with
+  Bekker pages.
 
 ## Tier 13b, special relativity
 
@@ -190,3 +198,19 @@ the datasets" marks a figure entered from search summaries, its page to be check
 | D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
 | D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
 | D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
+Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
+scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
+(Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
+(SCHOTT's datasheet), D11d.7 (IAPWS R9-97), D11d.8 (Brewster 1815, the transcription of the
+scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). Left:
+
+- D11d.1: Table V.1's entry at 40° is unclear in the scan (28.0 or 29.0); the text reads 29, and the
+  dataset uses the text.
+- D11d.6: SCHOTT's tolerance on a melt's n_d (the "step"); the catalogue's indices stand as nominal
+  statements.
+- D11d.7: water's density at 0 °C and 0.1 MPa, to check `water()` against Table 3's 1.334344.
+- D11d.9: Edlén's 1966 paper itself; the dataset uses Birch and Downs's update as NIST prints it.
+- D11d.10: Fizeau and Breguet (1850), the companion experiment; untraced, and no comparison uses it.
+- D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
+  coating preset uses the ideal index alone.
+- Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.

@@ -1,15 +1,23 @@
-"""The lessons app: each tier's notes read beside a live scene.
+"""The lessons app: each tier's lesson read beside a live scene.
 
 Every preset a lesson links to, written [name](preset:KEY), exists and builds,
 and every preset is linked from its own tier's lesson, so the notes and the
 presets stay one tutorial. The window opens with a lesson for each tier's
-notes, titled by the notes' first heading, with the tier's presets beneath it.
-Clicking a preset's link in the lesson loads that very scene beside it and
-leaves the lesson as it was; picking a preset in the contents loads it too. A
-scene loaded from a lesson runs to its stop with its events validated and its
-explainer following the clock, as in the sandbox. Only a lesson's presets are
-offered; building a scene by hand is the sandbox's, which the window starts on
-the scene shown. The command line renders a screenshot.
+notes, titled by the notes' first heading, with the notes' sections beneath it
+and the tier's presets in a list of their own. Clicking a preset's link in the
+lesson loads that very scene beside it and leaves the lesson as it was; picking
+a preset in the lesson's list loads it too, and picking a section scrolls the
+lesson to it. A scene loaded from a lesson runs to its stop with its events
+validated and its explainer following the clock, as in the sandbox. Only a
+lesson's presets are offered; building a scene by hand is the sandbox's, which
+the window starts on the scene shown. The command line renders a screenshot.
+
+The lesson is the tier's notes; the book is a book of its own, one click away.
+Where it is built, Book shows it in place of the lesson, by QtWebEngine, and a
+link in it to preset:KEY, a link to a preset's card or the card itself loads
+that scene; picking a lesson shows the lesson again, and the book opens in the
+system's browser. Where it is not built, the window says so. Every other test's
+window is given an empty book.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -18,10 +26,13 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if hasattr(os, "geteuid") and os.geteuid() == 0:  # Chromium refuses root with its sandbox on
+    os.environ.setdefault("QTWEBENGINE_DISABLE_SANDBOX", "1")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtCore import Qt, QUrl  # noqa: E402
@@ -53,16 +64,23 @@ def first_heading(note):
     return next(line for line in lines if line.startswith("#")).lstrip("#").strip()
 
 
+def sections(note):
+    """The notes' second-level headings, as written."""
+    lines = note.read_text(encoding="utf-8").splitlines()
+    return [line[3:].strip() for line in lines if line.startswith("## ")]
+
+
 @pytest.fixture(scope="module")
 def app():
     return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
 
 @pytest.fixture
-def window(app):
-    from viz.lessons import LessonsWindow
+def window(app, tmp_path, monkeypatch):
+    import viz.lessons
 
-    lessons = LessonsWindow()
+    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no book built
+    lessons = viz.lessons.LessonsWindow()
     lessons.resize(1600, 980)
     lessons.show()
     app.processEvents()
@@ -94,20 +112,16 @@ def click_link(browser, key):
     raise AssertionError(f"the lesson draws no link to preset:{key}")
 
 
-def contents_item(window, name):
-    tree = window.contents
-    for i in range(tree.topLevelItemCount()):
-        heading = tree.topLevelItem(i)
-        for item in [heading] + [heading.child(k) for k in range(heading.childCount())]:
-            if item.text(0) == name:
-                return item
-    raise AssertionError(f"no {name!r} in the contents")
+def preset_item(window, name):
+    found = window.lesson_presets.findItems(name, Qt.MatchFlag.MatchExactly)
+    assert found, f"no {name!r} among the lesson's presets"
+    return found[0]
 
 
-def click_item(tree, item):
-    tree.scrollToItem(item)
-    place = tree.visualItemRect(item).center()
-    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=place)
+def click_item(view, item):
+    view.scrollToItem(item)
+    place = view.visualItemRect(item).center()
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=place)
 
 
 def shows_the_presets_scene(window, preset):
@@ -124,7 +138,7 @@ def shows_the_presets_scene(window, preset):
 @pytest.mark.parametrize("key", LINKED)
 def test_every_preset_a_lesson_links_to_exists_and_builds(key):
     scene = presets.load(presets.find_preset(key))
-    assert scene.objects() and scene.stop is not None
+    assert (scene.objects() or scene.systems()) and scene.stop is not None
 
 
 def test_every_preset_is_linked_from_its_own_tiers_lesson():
@@ -133,19 +147,35 @@ def test_every_preset_is_linked_from_its_own_tiers_lesson():
     assert [p.key for p in presets.ALL if p.key not in linked.get(p.tier, set())] == []
 
 
-def test_the_window_opens_with_a_lesson_for_each_tier_note_its_presets_beneath(window):
+def listed_presets(window):
+    return [window.lesson_presets.item(r).text() for r in range(window.lesson_presets.count())]
+
+
+def test_the_window_opens_with_a_lesson_for_each_tier_note_its_sections_beneath(window):
     tree = window.contents
     assert tree.topLevelItemCount() == len(NOTES)
     for index, note in enumerate(NOTES):
         heading = tree.topLevelItem(index)
         assert heading.text(0) == first_heading(note)
         beneath = [heading.child(k).text(0) for k in range(heading.childCount())]
-        assert beneath == [p.name for p in presets.ALL if p.tier == tier_of(note)]
+        assert beneath == sections(note)
 
     first = [p for p in presets.ALL if p.tier == tier_of(NOTES[0])][0]
     assert window.lesson_text.toPlainText().startswith(first_heading(NOTES[0]))
     assert shows_the_presets_scene(window, first)
-    assert tree.currentItem().text(0) == first.name
+    assert tree.currentItem().text(0) == first_heading(NOTES[0])
+    assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(NOTES[0])]
+    assert window.lesson_presets.currentItem().text() == first.name
+
+
+def test_picking_a_section_scrolls_the_lesson_to_it(window):
+    note = NOTES[-1]
+    heading = window.contents.topLevelItem(len(NOTES) - 1)
+    window.contents.setCurrentItem(heading.child(heading.childCount() - 1))
+    assert window.lesson.tier == tier_of(note)
+    assert window.lesson_text.toPlainText().startswith(first_heading(note))
+    assert window.lesson_text.verticalScrollBar().value() > 0
+    assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(note)]
 
 
 @pytest.mark.parametrize("key", LINKED)
@@ -158,11 +188,11 @@ def test_clicking_a_preset_link_loads_that_very_scene_beside_the_lesson(window, 
     scrolled = click_link(window.lesson_text, key)
 
     assert window.scene is not before and shows_the_presets_scene(window, preset)
-    assert window.contents.currentItem().text(0) == preset.name
+    assert window.lesson_presets.currentItem().text() == preset.name
     assert window.explainer.browser.toPlainText().startswith(preset.name)
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
     assert window.lesson_text.toPlainText() == lesson
-    assert window.lesson_text.verticalScrollBar().value() == scrolled > 0
+    assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
 
 
 def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_following(window):
@@ -181,9 +211,10 @@ def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_foll
     assert window.explainer.marked_text() == ""
 
 
-def test_picking_a_preset_in_the_contents_loads_it_and_its_lesson_keeps_it(window):
+def test_picking_a_preset_in_the_lessons_list_loads_it_and_its_lesson_keeps_it(window):
     chase = presets.find_preset("CHASE")
-    click_item(window.contents, contents_item(window, chase.name))
+    window.open_lesson(chase.tier)
+    click_item(window.lesson_presets, preset_item(window, chase.name))
     assert shows_the_presets_scene(window, chase)
 
     click_item(window.contents, window.contents.topLevelItem(0))  # the lesson itself
@@ -191,9 +222,12 @@ def test_picking_a_preset_in_the_contents_loads_it_and_its_lesson_keeps_it(windo
 
 
 def test_only_a_lessons_presets_are_offered(window):
-    assert set(window.docks) == {
-        "Contents", "Lesson", "Explainer", "Inspector", "Events", "Compare", "Readings",
-    }  # fmt: skip
+    assert window.drawer.titles() == [
+        "Guide", "Body", "Graphs", "Readings", "Events", "Evidence", "Compare",
+    ]  # fmt: skip
+    bodies = window.bodies_panel  # a body is changed here, and added in the sandbox
+    assert window.new_scene_menu is None and bodies.add_button.isHidden()
+    assert bodies.remove_button.isHidden() and bodies.new_body.isHidden()
     before = window.scene
 
     assert window.load_preset("NO_SUCH_PRESET") is False
@@ -247,3 +281,87 @@ def test_each_body_of_a_lessons_scene_is_changed_on_its_own_in_the_inspector(win
         changed = bodies[0]["a"]
         value = changed["value"] if "value" in changed else changed["components"][0]["value"]
         assert value == (5.0 if window.scene.axes == 1 else 3.0)
+
+
+BOOK_PAGE = """<!doctype html><html><body>
+<h1>Scalar kinematics</h1>
+<p>A chase: <a id="chase" href="preset:CHASE">Police car and speeder</a>.</p>
+<p>A drop: <a class="preset" id="drop" href="#preset-BALL_DROP">Ball dropped from 20 m</a>.</p>
+<aside class="preset-card" id="preset-ROCKET"><p class="preset-name">Rocket</p>
+<p class="preset-run">python -m viz --preset ROCKET</p></aside>
+<h2>The trigger to leave</h2>
+</body></html>"""  # a link to preset:KEY, and the built book's link to a card and the card
+
+
+@pytest.fixture
+def book(tmp_path, monkeypatch):
+    """A book of one page, its links to presets as a page of the book has them."""
+    import viz.lessons
+
+    (tmp_path / "index.html").write_text(BOOK_PAGE, encoding="utf-8")
+    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)
+    return tmp_path
+
+
+def wait_for(app, condition, seconds=20.0):
+    """Process events until `condition()` holds, or `seconds` pass; whether it holds."""
+    end = time.monotonic() + seconds
+    while not condition() and time.monotonic() < end:
+        app.processEvents()
+        QTest.qWait(20)
+    return condition()
+
+
+def test_a_lesson_is_read_in_its_notes_and_a_book_not_built_is_said_so(window):
+    assert not window.shows_book() and window.reading.currentWidget() is window.lesson_text
+    assert window.reading_bar.what.text().startswith("The lesson, tier0.md")
+    assert "not built" in window.reading_bar.what.text()
+    assert window.reading_bar.switch.isHidden()  # no book to switch to
+    assert not window.reading_bar.browser_button.isEnabled()
+    assert window.open_book_in_browser() is False and "build_book" in window.last_error
+
+
+def test_the_book_is_read_beside_the_lesson_and_its_preset_links_load_the_scene(
+    app, book, monkeypatch
+):
+    import viz.book_view
+    from viz.lessons import LessonsWindow
+
+    if not viz.book_view.available():
+        pytest.skip("QtWebEngine cannot run here")
+    opened = []
+    monkeypatch.setattr(viz.book_view, "open_in_browser", opened.append)
+    lessons = LessonsWindow()
+    lessons.resize(1600, 980)
+    lessons.show()
+    try:
+        assert lessons.lesson.tier == 0 and not lessons.shows_book()  # the lesson first
+        assert lessons.reading_bar.what.text() == "The lesson, tier0.md"
+        lessons.reading_bar.switch.buttons[True].click()  # Book
+        assert lessons.shows_book() and lessons.book.path == book / "index.html"
+        assert lessons.reading_bar.what.text().startswith("The book")
+        page = lessons.book.page()
+        assert wait_for(app, lambda: page.url().isLocalFile() and not page.isLoading())
+        before = lessons.scene
+        page.runJavaScript('document.getElementById("chase").click()')
+        assert wait_for(app, lambda: lessons.preset is presets.find_preset("CHASE"))
+        assert lessons.scene is not before and page.url().fileName() == "index.html"
+        assert lessons.lesson_presets.currentItem().text() == "Police car and speeder"
+        page.runJavaScript('document.getElementById("drop").click()')  # the book's link to a card
+        assert wait_for(app, lambda: lessons.preset is presets.find_preset("BALL_DROP"))
+        page.runJavaScript('document.getElementById("preset-ROCKET").click()')  # the card itself
+        assert wait_for(app, lambda: lessons.preset is presets.find_preset("ROCKET"))
+        assert page.url().fileName() == "index.html"  # the book stays where it is
+        assert lessons.shows_book()
+
+        lessons.reading_bar.switch.buttons[False].click()  # the lesson, in place of the book
+        assert not lessons.shows_book() and lessons.reading.currentWidget() is lessons.lesson_text
+        lessons.reading_bar.switch.buttons[True].click()
+        assert lessons.shows_book()
+        lessons.contents.setCurrentItem(lessons.contents.topLevelItem(1))  # a lesson picked
+        assert lessons.lesson.tier == 1 and not lessons.shows_book()
+        lessons.reading_bar.browser_button.click()
+        assert opened == [book / "index.html"]
+    finally:
+        lessons.pause()
+        lessons.close()
