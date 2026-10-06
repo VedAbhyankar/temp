@@ -1401,6 +1401,7 @@ class AssumptionsPanel(QTreeWidget):
         self.setColumnCount(2)
         self.setHeaderLabels(["Assumption", "Statement"])
         self.setWordWrap(True)
+        self._items, self._flags, self._flagged = {}, None, set()
         layers = {}
         for entry in assumptions:
             if entry["layer"] not in layers:
@@ -1414,5 +1415,39 @@ class AssumptionsPanel(QTreeWidget):
                 + "\nChecked by:\n  " + "\n  ".join(entry["checked_by"]),
             )  # fmt: skip
             layers[entry["layer"]].addChild(item)
+            self._items[entry["id"]] = item
         self.expandAll()
         self.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+
+    def flag(self, ids, when, message):
+        """A0.39: a refusal or a failed check, flagged: a row under "Flagged" at the
+        top with the moment, the assumptions and the reason, and each assumption's
+        own row in red. The same flag twice is shown once."""
+        key = (tuple(ids), when, message)
+        if key in self._flagged:
+            return
+        self._flagged.add(key)
+        if self._flags is None:
+            self._flags = QTreeWidgetItem(["Flagged", "refusals and failed checks, newest first"])
+            self.insertTopLevelItem(0, self._flags)
+        row = QTreeWidgetItem(
+            [f"t = {when}  {', '.join(ids)}" if when else ", ".join(ids), message]
+        )
+        row.setToolTip(1, message)
+        row.setForeground(0, QColor(VERDICT_COLOURS[False]))
+        self._flags.insertChild(0, row)
+        self._flags.setExpanded(True)
+        for found in ids:
+            item = self._items.get(found)
+            if item is not None:
+                item.setForeground(0, QColor(VERDICT_COLOURS[False]))
+                item.setToolTip(0, f"Flagged at t = {when}: {message}\n\n" + item.toolTip(0))
+
+    def flags(self):
+        """The flagged rows, newest first, as text: [moment and ids, reason]."""
+        if self._flags is None:
+            return []
+        return [
+            [self._flags.child(i).text(0), self._flags.child(i).text(1)]
+            for i in range(self._flags.childCount())
+        ]

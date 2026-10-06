@@ -34,7 +34,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM
 from registry_checks import missing_tests, numbered, uncited_enforcers
+from simulation import readings
 from simulation.assumptions import ASSUMPTIONS
 from simulation.scene import DEFAULT_COLOR_PALETTE, Scene, ValidationError
 
@@ -323,3 +326,19 @@ def test_moving_a_body_by_hand_across_a_watched_place_is_no_crossing():
     assert scene.run()  # the fall from 5 m is a landing
     [event] = scene.occurrences(landing)
     assert event.validated and event.window.lower > 0.2
+
+
+def test_a_refusal_names_the_assumption_whose_enforcer_refused_it():
+    scene = Scene()
+    with pytest.raises(ValueError) as refused:
+        scene.set_step_size(decimal("-0.1", SECOND))  # a step must be surely positive
+    assert "A0.35" in readings.assumptions_behind(refused.value)
+    scene = Scene(axes=2)
+    scene.add_body("Ball", Vector2(decimal("0", METRE), decimal("0", METRE)),
+                   Vector2(decimal("1", METRE_PER_SECOND), decimal("0", METRE_PER_SECOND)),
+                   decimal("1", KILOGRAM))  # fmt: skip
+    scene.step()
+    with pytest.raises(ValueError) as refused:
+        scene.set_metric("manhattan")  # the metric is chosen before a run
+    assert readings.assumptions_behind(refused.value)[:1] == ["A5.14"]
+    assert readings.assumptions_behind(ValueError("made by hand")) == []

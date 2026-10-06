@@ -342,6 +342,53 @@ def assumptions_held():
     ]
 
 
+_ENFORCERS = None  # dotted name of each enforcer -> the ids of the assumptions it enforces
+
+
+def _enforcers():
+    global _ENFORCERS
+    if _ENFORCERS is None:
+        _ENFORCERS = {}
+        for entry in assumptions_held():
+            for name in entry["enforced_by"]:
+                _ENFORCERS.setdefault(name, []).append(entry["id"])
+    return _ENFORCERS
+
+
+def assumptions_behind(failure):
+    """A0.39: the assumptions a refusal or a failed check enforces: the ids of
+    every assumption whose registered enforcer is a function the failure passed
+    through, read from its traceback and from the tracebacks of the failures
+    that caused it, the innermost first. Where no function is registered, the
+    class or the module a frame belongs to is looked for instead. [] when the
+    failure passed through no enforcer."""
+    enforcers, frames, seen = _enforcers(), [], set()
+    while failure is not None and id(failure) not in seen:
+        seen.add(id(failure))
+        tb, chain = failure.__traceback__, []
+        while tb is not None:
+            chain.append(tb.tb_frame)
+            tb = tb.tb_next
+        frames = list(reversed(chain)) + frames  # the cause's frames lie deeper
+        failure = failure.__cause__ or failure.__context__
+    found = []
+    for exact in (True, False):
+        for frame in frames:
+            module = frame.f_globals.get("__name__", "")
+            parts = frame.f_code.co_qualname.split(".")
+            names = [f"{module}.{'.'.join(parts)}"]
+            if not exact:
+                names = [f"{module}.{'.'.join(parts[:k])}" for k in range(len(parts) - 1, 0, -1)]
+                names.append(module)
+            for name in names:
+                for found_id in enforcers.get(name, ()):
+                    if found_id not in found:
+                        found.append(found_id)
+        if found:
+            return found
+    return found
+
+
 def watch_rows(scene):
     """The scene's watches as plain rows: what each asks, and whether the
     scene stops at it. "watch" is the handle to give back to the scene."""

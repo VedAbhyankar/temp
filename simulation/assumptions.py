@@ -171,6 +171,16 @@ ASSUMPTIONS = (
         [f"{_SCENE}._run_ahead"],
         [f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s"],
     ),
+    Assumption(
+        "A0.39",
+        "A refusal names the assumptions it enforces",
+        "When the scene refuses a call or a step fails its check, the assumptions behind it "
+        "are found from the code the failure passed through: each registered enforcer it "
+        "reached, innermost first. The sandbox names them beside the reason and flags them in "
+        "the Assumptions panel, with the moment.",
+        ["simulation.readings.assumptions_behind"],
+        [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
+    ),
 )
 
 _READINGS = "simulation.readings"

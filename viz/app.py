@@ -422,11 +422,11 @@ class SandboxWindow(QMainWindow):
         try:
             result = call()
         except ValidationError as failure:
-            self._fail(f"Validation failed: {failure}")
+            self._fail(f"Validation failed: {failure}", failure)
             self.pause()
             return False
         except REFUSED as refusal:
-            self._fail(f"{what} refused: {refusal}")
+            self._fail(f"{what} refused: {refusal}", refusal)
             return False
         self.refresh()
         return result if result is not None else True
@@ -437,7 +437,15 @@ class SandboxWindow(QMainWindow):
         self.statusBar().showMessage(message, 8000)
         logger.info(message)
 
-    def _fail(self, message):
+    def _fail(self, message, failure=None):
+        """Say what failed, in red; for a refusal or a failed check, name the
+        assumptions it enforces and flag them in the Assumptions panel (A0.39)."""
+        if failure is not None:
+            ids = readings.assumptions_behind(failure)
+            if ids:
+                message = f"{message} [{', '.join(ids)}]"
+                when = figure_text(readings.figure(self.scene.time)) if self.scene else ""
+                self.assumptions_panel.flag(ids, when, message)
         self.last_error = message
         self.statusBar().setStyleSheet("color: #b3261e;")
         self.statusBar().showMessage(message)
@@ -1067,7 +1075,7 @@ class SandboxWindow(QMainWindow):
             except ValidationError as failure:
                 self.last_error_at_step = True
                 self.pause()
-                self._fail(f"Validation failed: {failure}")
+                self._fail(f"Validation failed: {failure}", failure)
                 return False
             if self.scene.stopped:
                 self.pause()
@@ -1624,6 +1632,14 @@ class SandboxWindow(QMainWindow):
         self._show_dynamics(snapshot, at_start)
         self.environment_panel.refresh(snapshot, at_start)
         broken = [law["law"] for law in snapshot["laws"] if law["verdict"] == "BROKEN"]
+        for law in snapshot["laws"]:  # A5.16: a broken promise is flagged once, with its moment
+            if law["verdict"] == "BROKEN":
+                when = figure_text(law["broken_at"]) if law["broken_at"] else ""
+                self.assumptions_panel.flag(
+                    ["A5.16"],
+                    when,
+                    f"The environment promises {law['law']} kept; the run breaks it",
+                )
         if broken and not self.last_error:
             self._fail(
                 f"The environment promises {', '.join(broken)} kept, and the run breaks it: "
