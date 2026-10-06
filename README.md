@@ -6,7 +6,7 @@ Every number in the engine carries its unit and a *range*: the interval value ±
 
 The *simulation* is a scene stepped forward, step by step, by an integrator. A *preset* is a ready-made scene, and its *explainer* is the page that explains it. *The sandbox* is `python3 -m viz`, and *the lessons window* is `python3 -m viz.lessons`.
 
-## Status: Tier 6, rotation and rigid bodies
+## Status: Tier 6 closed, Tier 7 in progress
 
 **Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. See `docs/tier_notes/tier0.md`.
 
@@ -25,6 +25,10 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 **Tier 6, rotation and rigid bodies**, gives a body a shape, a moment of inertia, an angle and a spin. Flat vectors gain the cross product (a logged re-opening of Tier 1), a force off the centre gives a torque r × F, and α = τ / I turns the body, checked every step against the turning's own calculator. Tier 5's tumbling asteroid is turned by the difference of a planet's pulls. Five presets. See `docs/tier_notes/tier6.md` and `docs/walkthrough/tier6.md`.
 
 Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec; each walkthrough (`docs/walkthrough/`, Tiers 0, 4, 5 and 6 so far) takes a reader through its presets in the sandbox, with the sandbox's numbers at each moment. The style the project is written in is `docs/STYLE.md`.
+
+**Tier 7, collision detection and impulse-based resolution**, is in progress: its engine (broad phase, the separating axis test, the contact manifold, impulses at contact points) is built and tested; its simulation, presets and notes are next. `HANDOVER.md` lists the open work.
+
+**The guides** (`docs/guide/index.html`) walk through each tier's hardest parts, built from the engine itself: dimensions and error ranges, proven sines and the metric, the calculator's check, the energy account, two points colliding, dual numbers and the curl, the Earth's pull, turning in a plane.
 
 ## Layout
 

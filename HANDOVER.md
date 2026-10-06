@@ -71,7 +71,7 @@ sandbox KEY` draws it to a PNG.
 | 4 | Momentum and closed-form collisions | Closed. 18 presets. |
 | 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 19 presets plus `UNIFORM_FIELD_FROM_NEWTON`. |
 | 6 | Rotation and rigid bodies in a plane | Closed. 5 presets. |
-| 7 | Collision detection and impulse-based resolution | See section 8. |
+| 7 | Collision detection and impulse-based resolution | In progress: the engine (`engine/tier7_collision/`: broad phase, the separating axis test, the contact manifold, impulses at contact points, static bodies) is built with 18 tests; the simulation, sandbox, presets and notes are not. See section 8. |
 
 ## 5. Ideas a newcomer must hold
 
@@ -139,18 +139,31 @@ tier.
 
 ## 8. Open work and known issues
 
-The state of the work in flight when this was written, and what comes next:
+Work stopped on 2026-10-06 when the account's usage limit ended the agents doing it. In order of priority:
 
-- **Tier 7** (collision detection, impulses, restitution, a static floor; the three-box stack as Tier 8's trigger).
-- **The World's error model** (A5.6): carry G's, G M's, g's and the masses' ranges through each step as first-order
-  sensitivities by dual numbers, and bound the rounding the nominal run accumulates. Found case: a ball in a uniform
-  field with g typed exactly 9.8 under Verlet failed validation at t = 0.43 s.
-- **The Earth's presets** move from a uniform 9.8 m/s² to `set_planet("earth")`, with every explainer, note and
-  walkthrough number regenerated.
-- **Guide pages** for Tiers 1, 2, 3, 4 and 6.
-- **The sandbox toolbar** still carries the field and gravitation controls beside the Environment panel; the owner
-  wants each environmental property to have its own panel eventually, and the toolbar's to move there.
-- **Tier 8** next: constraints, joints, friction, stacking stability (the spec's Tier 8), opened by Tier 7's stack.
+1. **Finish Tier 7.** The engine is merged (`engine/tier7_collision/`, `tests/test_tier7_contacts.py`, its own
+   registry `engine/tier7_collision/assumptions.py`, which `simulation.readings.assumptions_held` does not yet
+   gather). Still to build: the Scene's contact mode, restitution and static bodies; `Scene.laws` withdrawing energy
+   where contacts with e < 1 can occur; readings of contacts; the sandbox's contact overlay; presets with explainers
+   for the spec's four acceptance scenarios (the bouncing ball at e = 1 and 0.5, the box falling corner first, two
+   circles colliding off centre, the three-box stack measured as Tier 8's trigger, a strict xfail in Tier 8's
+   vocabulary); Tier 6's spinning-boxes trigger made to pass; `docs/tier_notes/tier7.md`, `docs/walkthrough/tier7.md`,
+   a guide page `docs/guide/pages/tier7_contacts.html`, the README's status, the window's title for Tier 7.
+2. **Branch `wip/world-error-model`**: the World (A5.6) carrying G's, G M's, g's and the masses' ranges through each
+   step as first-order sensitivities by dual numbers (`engine/tier5_gravitation/sensitivity.py`). The found case
+   now validates (a ball in a uniform field with g exactly 9.8 under Verlet, which failed at t = 0.43 s), and a
+   planet's pull carries G M's range; but `tests/test_tier5_gravitation.py::test_every_step_encloses_the_true_
+   circular_orbit` fails, and the rounding bound, the second-order bound, the registry (new ids A5.23–A5.26), the
+   notes and the guide page `tier5_world.html` are not done. Rebase it on main, fix, finish.
+3. **Branch `wip/earth-presets`**: the presets of Tiers 2–6 moved from a uniform 9.8 m/s² field to
+   `scene.set_planet("earth")`; Tier 2's explainers and notes partly regenerated, Tiers 3–6's not. Every changed
+   preset's explainer, its tier's Measured table, its walkthrough moments and the preset tests must be regenerated
+   from runs (`tools/run_preset.py`). Do it after item 2, since it moves the quoted ranges of presets stepped by the
+   World.
+4. **A guide page for the World's error estimate** (Tier 5), with item 2.
+5. **The sandbox toolbar** still carries the field and gravitation controls beside the Environment panel; the owner
+   wants each environmental property to have its own panel, and the toolbar's controls to move there.
+6. **Tier 8** next: constraints, joints, friction, stacking stability, opened by Tier 7's three-box stack.
 
 ## 9. Moving to the cloud
 
