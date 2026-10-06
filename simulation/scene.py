@@ -88,6 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
+from engine.tier5_gravitation.units import SIDEREAL_RATES
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -96,7 +97,10 @@ from engine.tier7_collision.static import StaticBody
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
-from simulation import frames, interactions, oscillation
+from simulation import frames, interactions, oscillation, rigidity
+from simulation.engines import EnginesMixin
+from simulation.spins import SpinsMixin
+from simulation.systems import SystemsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -490,7 +494,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene:
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -527,6 +531,7 @@ class Scene:
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
+        self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
@@ -933,6 +938,29 @@ class Scene:
         if obj.mass is None:
             raise ValueError(f"{obj.name} has no mass: its acceleration is given, not caused")
         return obj
+
+    def set_material(self, object_id, material):
+        """A9.20: the body's material, one of materials(), for its bar speed from the dataset
+        and the rigid limit's band in its contacts' records (A9.14); None makes it rigid by
+        assumption again (A7.21). A body with a shape alone has a length to cross."""
+        obj = self._objects[object_id]
+        if material is None:
+            self._materials.pop(object_id, None)
+            return
+        if obj.shape is None:  # A9.20: a point has no length for sound to cross
+            raise ValueError(f"{obj.name} is a point: a material's speed needs a body's length")
+        if material not in rigidity.materials():  # A9.21: a material is a dataset's row
+            raise ValueError(f"no material {material!r}; one of {', '.join(rigidity.materials())}")
+        self._materials[object_id] = material
+        logger.info("set_material: %s %s", object_id, material)
+
+    def material(self, object_id):
+        """The body's material, or None: rigid by assumption (A7.21)."""
+        return self._materials.get(object_id)
+
+    def materials(self):
+        """The materials a body may be given, from the sound dataset (A9.21)."""
+        return rigidity.materials()
 
     def set_mass(self, object_id, mass):
         """A2.16: a body's mass, chosen before a run; during one it never
@@ -1720,6 +1748,24 @@ class Scene:
         self._fields_changed()
         logger.info("set_planet: %s", planet)
 
+    def turning_left_out(self, object_id):
+        """A5.27: the planet does not turn. What its turning would add to the body's
+        acceleration, which the scene leaves out, is at most Omega^2 r, the centrifugal
+        pull at the body's distance r from the planet's centre, plus 2 Omega |v|, the
+        Coriolis pull at its speed, Omega the planet's sidereal rate: the upper end of
+        that sum, in m/s^2, named beside the run and kept out of its ranges, which are
+        the model's (decisions, 9). None for a body the planet's pull does not act on."""
+        obj = self._objects[object_id]
+        if obj.mass is None or not self._acts_on("planet", obj):  # A5.27: off the planet
+            return None
+        planet = self._fields["planet"]
+        rate = SIDEREAL_RATES[planet.planet]
+        r = (obj.particle.x - planet.centre).magnitude()
+        bound = (
+            rate * rate * r + 2.0 * rate * obj.particle.v.magnitude()
+        )  # A5.27: Omega^2 r + 2 Omega |v|
+        return Quantity(bound.upper, bound.dimension)
+
     def field_potential(self, object_id, x=None):
         """The body's potential energy in the fields that act on it alone, at the
         place x (its own if None): -m g . x in the uniform field, zero at the origin,
@@ -1929,14 +1975,18 @@ class Scene:
         """Whether the frame's own forces are counted on every body there (A2.20)."""
         return self._fictitious
 
-    def set_frame(self, rider_id):
+    def set_frame(self, rider_id, turning=False):
         """A2.20: read the scene from a frame riding a body with a mass, its origin at
-        the body's centre, its axes parallel to the scene's; None reads it in the
-        scene's own frame. The scene still steps in its own, inertial frame (A2.10).
-        Chosen at any moment; the first law's verdict there is checked every step."""
+        the body's centre, its axes parallel to the scene's, or turning with a rigid
+        body (A6.13); None reads it in the scene's own frame. The scene still steps in
+        its own, inertial frame (A2.10). Chosen at any moment; the first law's verdict
+        there is checked every step."""
         if rider_id is not None:
-            self._massive(rider_id)  # A2.20: a frame rides a body with a mass
-        self._frame = None if rider_id is None else {"rider": rider_id}
+            rider = self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+            if turning and rider.shape is None:  # A6.13: axes turn with a rigid body
+                raise ValueError(f"{rider.name} has no orientation: a frame turns with a rigid "
+                                 "body (A6.13)")  # fmt: skip
+        self._frame = None if rider_id is None else {"rider": rider_id, "turning": bool(turning)}
         self._check_frame()
         logger.info("set_frame: %s", rider_id)
 
@@ -1968,6 +2018,7 @@ class Scene:
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
+        self._materials.pop(object_id, None)
         self._oscillation.removed(object_id)
         self._pairs.removed(object_id)
         self._world = None
@@ -2376,6 +2427,7 @@ class Scene:
         self._contacts.reset()
         self._oscillation.reset()
         self._world = None
+        self._reset_systems()  # A12.67: each statistical system back to its start
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -2437,6 +2489,8 @@ class Scene:
             self._collide()
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
+            if not self._lookahead:
+                self._advance_systems()  # A12.66: each statistical system to the new time
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
@@ -2573,6 +2627,11 @@ class Scene:
         if not all(self._calculated(self._objects[i]) for i in occurrence.watch.object_ids):
             occurrence.validated = None  # A5.9
             occurrence.reason = "no closed form: bodies pulling one another have none"
+            if any(self._oscillation.holds(i) for i in occurrence.watch.object_ids):  # A9.25
+                occurrence.reason = (
+                    "no closed-form moment for a body on springs; a body alone on its line is "
+                    "held to the oscillator's closed form at every step (A9.25)"
+                )
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
             occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,

@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The true ball falls 490 m in 10 s. Symplectic Euler's ball moves each step at the velocity the step ends with, so it runs ahead of the true one: after n steps it has fallen a dt² (1 + 2 + … + n) = ½ g t (t + dt), **½ g t dt** farther than the truth, the mirror image of forward Euler, which falls short by the same amount. At 10 s that is ½ × 9.8 × 10 × 0.1 = **4.9 m**, and its energy is low by ½ m g² t dt = **48.02 J**. The engine declares ½ |a| dt² per step in the position's range, so the range still holds the truth (A5.6).
 
-**In the scene.** The ball of *Verlet keeps the ball's energy*, dropped from 490 m in Earth's field, stepped every 0.1 s, under *Symplectic Euler*. A watch asks when the ball reaches y = 0. The scene stops at 10 s.
+**In the scene.** The ball of *Verlet keeps the ball's energy*, dropped from 490 m in a uniform field, (0, −9.8) m/s², stepped every 0.1 s, under *Symplectic Euler*. On the Earth's real pull (`set_planet("earth")`) the ball starts with 4811.54 J and ends 48.21 J low, at 4763.33 ± 96 J: the same mirror image of forward Euler. The uniform field is the limit of that pull near the ground: over the 490 m it leaves out at most g h²/R = 0.37 J of the ball's potential energy (A5.21). A watch asks when the ball reaches y = 0. The scene stops at 10 s.
 
 **Look.**
 

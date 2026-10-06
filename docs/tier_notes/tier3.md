@@ -287,7 +287,9 @@ Each figure is also checked by a test (`tests/test_tier3_energy.py`, `tests/test
 | 2 kg falling 10 s, dt = 0.1 s, in the sandbox | 488.04 ± 96 J against 392 J at the start: +96.04 J | ½ m g² t dt = 96.04 J |
 | 2 kg dropped from 20 m, dt = 10 ms | kinetic plus potential holds 392 J at every one of 202 steps | m g h = 392 J |
 | 1 kg pushed by 5 N for 2 s, dt = 10 ms | work 49.75 J nominal, its range holding 50 J; kinetic energy 50 J; power 50 W | W = ΔK = 50 J |
-| 2 kg rocket, 50 N for 2 s then coasting | the thrust's work holds 1520 J, 50 N over the 30.4 m of the burn | 1520 J |
+| 2 kg rocket on the Earth, 50 N for 2 s then coasting (`ROCKET_WORK`) | the thrust's work 1517.22 ± 0.76 J, 50 N over Euler's 30.3444 m of the burn, holding 1517.98 J; potential energy at the top 1517.98 ± 1.2 J; the weight's work over the flight 0.29 ± 3.2 J | 50 N × 30.3596 m = 1517.98 J |
+| 2 kg dropped from 20 m on the Earth, dt = 0.1 ms (`DROP_ENERGY`) | kinetic plus potential holds 392.8077 J at every one of 20 183 steps; +0.0195 J nominal at the landing, its range ± 0.039 J | m G M (1/R − 1/(R + h)) = 392.8077 J; ½ m g² t dt = 0.0195 J |
+| 1 kg dropped from 490 m on the Earth, dt = 0.1 s, 10 s | mechanical energy 48.2035 J above its start, 4811.5394 J, its range ± 97 J | ½ m g² t dt with g = 9.81871 m/s² at 490 m: 48.2036 J |
 | One step of 1 ms from rest, 2 kg | kinetic energy gained = m g × the fall Euler declares | ½ m (g dt)² |
 | The pull switched on at 1 s, 1 kg thrown up at 10 m/s, dt = 1 ms | top at 15.0966 ± 0.005 m, window 2.018 to 2.019 s; landing window 3.771 to 3.774 s; the weight's work 98.33 ± 0.27 J against 98.46 J of kinetic energy gained; mechanical energy 148.202 J from 1 s | top 15.0915 m at 2.018310 s; landing 3.771471 s at 17.2164 m/s; 50 + 98.2021 = 148.202 J |
 | One 100 N push for 0.2 s on 2 kg at rest and at 30 m/s, the second paired with a 40 t train | the hand's work 99.5 ± 0.5 J and 699.5 ± 0.5 J, the train's −599.995 J; kinetic energy gained 100 J, 700 J, −599.995 J | 100 J and 700 J; −599.995 J; the pair 100.005 J |

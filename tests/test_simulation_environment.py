@@ -243,6 +243,28 @@ def test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it
         Scene(axes=1).set_planet("earth")
 
 
+def test_the_planet_does_not_turn_and_what_its_turning_would_add_is_bounded():
+    # the Earth turns at 7.292115e-5 rad/s, and the scene leaves it out: a ball 20 m up moving at
+    # (3, 4) m/s would gain at most Omega^2 (R + 20 m) = 0.0338779 m/s^2 of centrifugal pull and
+    # 2 Omega |v| = 2 x 7.292115e-5 x 5 = 7.29212e-4 m/s^2 of Coriolis pull: 0.0346071 m/s^2
+    scene = Scene(axes=2)
+    scene.set_planet("earth")
+    ball = scene.add_body("Ball", at("0", "20"), Vector2(decimal("3", MS), decimal("4", MS)),
+                          decimal("1", KILOGRAM))  # fmt: skip
+    bound = scene.turning_left_out(ball.id)
+    assert abs(bound.value - 0.0346071) < 1e-6 and bound.radius == 0.0
+    # left out of the model: the pull on the ball is the fixed sphere's alone, straight down
+    assert scene.reading(ball.id).a[0].value == 0.0
+    assert readings.snapshot(scene)["objects"][0]["turning_left_out"]["value"] == bound.value
+    # the Moon turns once a sidereal month: Omega^2 R = 1.23089e-5 m/s^2 at its ground, at rest
+    scene.set_planet("moon")
+    scene.set_velocity(ball.id, still())
+    assert abs(scene.turning_left_out(ball.id).value - 1.23090e-5) < 1e-9
+    # a body the planet's pull does not act on has nothing left out of it
+    scene.unregister("planet", ball.id)
+    assert scene.turning_left_out(ball.id) is None
+
+
 def test_the_world_takes_the_planets_g_m_and_a_named_force_as_its_inputs():
     # A5.26: the scene's law names the numbers its accelerations are made of, the
     # Earth's G M (6 parts in a billion at 3 sigma) and a push measured to 2 %, and

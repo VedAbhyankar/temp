@@ -1,0 +1,142 @@
+"""The view of a scene's statistical systems: one panel for each.
+
+A heat engine shows its P-V diagram, the run's path drawn over the quasi-static cycle, and a
+histogram of its molecules' velocities along the axis beside Maxwell and Boltzmann's curve at
+the gas's temperature. A lattice of spins shows its spins, up dark and down light, and its
+averages. Every number is read from simulation.system_readings; the view computes no physics.
+"""
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QWidget
+
+from viz.formatting import number
+
+MARGIN = 46
+
+
+class SystemsView(QWidget):
+    """Panels side by side, one per system, from the readings' plain rows."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMinimumSize(360, 300)
+        self._rows = []
+
+    def overlay_shown(self):
+        """A system's panel carries no field overlay."""
+        return False
+
+    def show_state(self, rows):
+        """rows: system_readings rows, each a heat engine's or a spin lattice's."""
+        self._rows = list(rows)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        palette = self.palette()
+        painter.fillRect(self.rect(), palette.base())
+        ink = palette.text().color()
+        if not self._rows:
+            painter.setPen(ink)
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "No systems in the scene")
+            painter.end()
+            return
+        width = self.width() / len(self._rows)
+        for k, row in enumerate(self._rows):
+            box = QRectF(k * width, 0, width, self.height())
+            if row["kind"] == "heat engine":
+                self._engine(painter, box, row, ink)
+            elif row["kind"] == "spin lattice":
+                self._lattice(painter, box, row, ink)
+        painter.end()
+
+    # --- a heat engine -------------------------------------------------------------------
+
+    def _engine(self, painter, box, row, ink):
+        painter.setPen(ink)
+        title = QRectF(box.left() + 6, box.top() + 4, box.width() - 12, 34)
+        eta = row["finished"][-1]["efficiency"] if row["finished"] else None
+        mean = "" if row["average"] is None else (
+            f", mean {number(row['average'][0], 4)} ± {number(row['average'][1], 2)}"
+        )  # fmt: skip
+        last = "none yet" if eta is None else number(eta, 4)
+        painter.drawText(title, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
+                         f"{row['name']}: {row['turns']} turns, last efficiency {last}{mean}; "
+                         f"quasi-static {number(row['quasi-static efficiency'][0], 4)}")  # fmt: skip
+        diagram = QRectF(box.left() + MARGIN, box.top() + 44, box.width() - MARGIN - 10,
+                         0.58 * box.height() - 50)  # fmt: skip
+        ideal = [(v * 1e6, p) for v, p in row["ideal path"]]
+        run = [(v * 1e6, p) for v, p in row["path"]]
+        points = ideal + run
+        xs, ys = [x for x, _ in points], [y for _, y in points]
+        frame = (min(xs), max(xs), 0.0, max(ys) * 1.05 or 1.0)
+        self._axes(painter, diagram, frame, ink, "L (µm)", "F on the piston (N)")
+        quiet = QColor(ink)
+        quiet.setAlpha(90)
+        self._line(painter, diagram, frame, ideal, QPen(quiet, 2, Qt.PenStyle.DashLine))
+        self._line(painter, diagram, frame, run[-400:], QPen(QColor(30, 60, 160), 1))
+        hist = QRectF(diagram.left(), diagram.bottom() + 40, diagram.width(),
+                      box.bottom() - diagram.bottom() - 72)  # fmt: skip
+        self._histogram(painter, hist, row["velocities"], ink)
+
+    def _histogram(self, painter, box, histogram, ink):
+        counts, expected, edges = histogram["counts"], histogram["expected"], histogram["edges"]
+        top = max(max(counts), max(expected), 1.0) * 1.1
+        frame = (edges[0], edges[-1], 0.0, top)
+        self._axes(painter, box, frame, ink, "v along the axis (m/s)", "molecules")
+        fill = QColor(30, 60, 160, 90)
+        for k, count in enumerate(counts):
+            a = self._map(box, frame, edges[k], count)
+            b = self._map(box, frame, edges[k + 1], 0.0)
+            painter.fillRect(QRectF(a, b), fill)
+        centres = [0.5 * (edges[k] + edges[k + 1]) for k in range(len(counts))]
+        curve = list(zip(centres, expected))
+        self._line(painter, box, frame, curve, QPen(ink, 1.5))
+
+    # --- a lattice of spins --------------------------------------------------------------
+
+    def _lattice(self, painter, box, row, ink):
+        painter.setPen(ink)
+        text = (f"{row['name']}: t = {number(row['temperature'], 5)}, sweep {row['sweeps']}, "
+                f"m = {number(row['magnetization now'], 4)}")  # fmt: skip
+        painter.drawText(QRectF(box.left() + 6, box.top() + 4, box.width() - 12, 34),
+                         Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, text)  # fmt: skip
+        grid = row.get("grid") or []
+        if not grid:
+            return
+        side = min(box.width() - 12, box.height() - 50) / max(len(grid), len(grid[0]))
+        for r, line in enumerate(grid):
+            for c, spin in enumerate(line):
+                shade = QColor(40, 40, 40) if spin > 0 else QColor(235, 235, 235)
+                painter.fillRect(QRectF(box.left() + 6 + c * side, box.top() + 44 + r * side,
+                                        side, side), shade)  # fmt: skip
+
+    # --- drawing -------------------------------------------------------------------------
+
+    @staticmethod
+    def _map(box, frame, x, y):
+        x0, x1, y0, y1 = frame
+        u = box.left() + (x - x0) / ((x1 - x0) or 1.0) * box.width()
+        v = box.bottom() - (y - y0) / ((y1 - y0) or 1.0) * box.height()
+        return QPointF(u, v)
+
+    def _axes(self, painter, box, frame, ink, x_label, y_label):
+        painter.setPen(QPen(ink, 1))
+        painter.drawRect(box)
+        x0, x1, y0, y1 = frame
+        painter.drawText(QPointF(box.left(), box.bottom() + 14), number(x0, 3))
+        painter.drawText(QPointF(box.right() - 40, box.bottom() + 14), number(x1, 3))
+        painter.drawText(QPointF(box.left() + box.width() / 2 - 40, box.bottom() + 28), x_label)
+        painter.drawText(QPointF(box.left() - MARGIN + 2, box.top() + 10), number(y1, 3))
+        painter.drawText(QPointF(box.left() + 4, box.top() + 14), y_label)
+
+    def _line(self, painter, box, frame, points, pen):
+        if len(points) < 2:
+            return
+        path = QPainterPath(self._map(box, frame, *points[0]))
+        for x, y in points[1:]:
+            path.lineTo(self._map(box, frame, x, y))
+        painter.setPen(pen)
+        painter.drawPath(path)
