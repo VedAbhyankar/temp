@@ -21,6 +21,7 @@ from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
+from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
@@ -46,6 +47,7 @@ ALL = (
     + TIER12_ENGINE_PRESETS
     + TIER12_COUNTING_PRESETS
     + TIER12_FLUID_PRESETS
+    + TIER12_DEMON_PRESETS
     + UNIVERSE_PRESETS
     + TIER13B_PRESETS
 )

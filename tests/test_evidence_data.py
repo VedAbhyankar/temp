@@ -63,3 +63,22 @@ def test_pushes_without_the_third_law_are_excluded_by_newtons_pendulums_run_or_n
         assert _rows("SKATERS_PUSH_APART", run)[0][2] == "allowed"
         assert _rows("SKATERS_WITHOUT_THE_THIRD_LAW", run)[0][2] == "excluded"
         assert _rows("PAIR_PUSHES_ITSELF", run)[0][2] == "excluded"
+
+
+def test_galileos_folios_as_printed_and_their_powers_refitted():
+    galileo = find("GALILEO")
+    for n, d in zip(range(1, 9), ("32", "130", "298", "526", "824", "1192", "1620", "2104")):
+        reading = galileo[f"Folio 107v, distance in time {n}"]
+        assert reading.value.value == float(d) and d in reading.source.where
+    for h, d in (("1000", "1500"), ("828", "1340"), ("800", "1328"), ("600", "1172"), ("300", "800")):
+        reading = galileo[f"Folio 116v, distance from height {h}"]
+        assert reading.value.value == float(d) and reading.sigma is None
+    assert "1500, 1340, 1328, 1172, 800 punti" in reading.source.where
+    squares = galileo["Folio 107v, the power of the time"]
+    assert abs(squares.value.value - 2.0141) < 1e-4 and abs(squares.sigma.value - 0.0036) < 1e-4
+    root = galileo["Folio 116v, the power of the height"]
+    assert abs(root.value.value - 0.5152) < 1e-4 and abs(root.sigma.value - 0.0148) < 1e-4
+
+
+def test_folio_116v_keeps_energy_and_refuses_a_speed_in_proportion_to_height():
+    assert [v for _, _, v in _rows("DROP_ENERGY")] == ["agrees", "disagrees"]
