@@ -53,6 +53,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
+| A0.41 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
@@ -197,6 +198,37 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A10.19 | 10 | simulation | A cloud of states is stepped together and its area read with its estimate | - |
 | A10.20 | 10 | simulation | A twin starts a set offset away, and the pair's separation is read every step | - |
 | A10.21 | 10 | simulation | A system's start is typed or dragged, and the run begins again from it | - |
+| A11.19 | 11 | engine | Flux through a ring | - |
+| A11.20 | 11 | engine | Faraday's law | - |
+| A11.21 | 11 | engine | Lenz's law | - |
+| A11.22 | 11 | engine | A ring's resistance and self-inductance | - |
+| A11.23 | 11 | engine | Mutual inductance of coaxial rings | - |
+| A11.24 | 11 | engine | A ring's exact step | - |
+| A11.25 | 11 | engine | The induced electric field | - |
+| A11.26 | 11 | engine | The quasi-static limit | - |
+| A11.27 | 11 | engine | Joule heat is booked | - |
+| A11.28 | 11 | engine | A circuit is a damped oscillator | - |
+| A11.29 | 11 | engine | Eddy currents as rings | - |
+| A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
+| A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
+| A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |
+| A11.60 | 11 | engine | The ray model holds where the Fresnel number is large | - |
+| A11.61 | 11 | engine | Rays in graded air follow the ray equation | - |
+| A11.62 | 11 | engine | An index follows its material's dispersion formula within its fitted range | - |
+| A11.67 | 11 | engine | Inverse functions are enclosed through the forward ones | - |
+| A11.68 | 11 | engine | A stack of layers is exact for one plane wave | - |
+| A11.69 | 11 | engine | Light that interferes is coherent and monochromatic | - |
+| A11.70 | 11 | engine | Diffraction is computed by the scalar theory | - |
+| A11.71 | 11 | engine | Matter's index is positive; a negative index is a what-if | - |
+| A11.72 | 11 | engine | Lenses and mirrors in the paraxial limit | - |
+| A11.73 | 11 | engine | A drop and a prism turn rays by Snell's law at each face | - |
+| A11.74 | 11 | engine | Air scatters as independent dipoles far smaller than the wavelength | - |
+| A11.75 | 11 | engine | Polarization is Jones's vector | - |
+| A11.76 | 11 | engine | Guides keep light by total reflection or by conducting walls | - |
+| A11.77 | 11 | simulation | Light leaves at time zero; its paths stand and its front moves at c/n | - |
+| A11.78 | 11 | simulation | A medium is a dataset's or a typed index labelled chosen | - |
+| A11.79 | 11 | simulation | Elements on a table do not overlap | - |
+| A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -215,3 +247,92 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
+| A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
+| A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
+| A12.63 | 12 | engine | The Ising lattice | - |
+| A12.64 | 12 | engine | Sampling at a temperature | - |
+| A12.65 | 12 | engine | The exact results a run is set against | - |
+| A12.66 | 12 | simulation | Statistical systems on the scene's clock | - |
+| A12.67 | 12 | simulation | Every random number from a recorded seed | - |
+| A12.68 | 12 | simulation | A change starts a new stretch | - |
+| A12.69 | 12 | simulation | A sweep stands for a stretch of time | - |
+| A12.70 | 12 | simulation | Readings say proven or statistical | - |
+| A12.71 | 12 | engine | Quasi-static processes of an ideal gas | - |
+| A12.72 | 12 | engine | A cycle and its efficiency | - |
+| A12.73 | 12 | engine | Molecules, a moving piston and a bath | - |
+| A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
+| A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
+| A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |
+<<<<<<< HEAD
+| A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
+| A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
+| A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
+| A10.4 | 10 | engine | L is quadratic in the velocities; constraints are holonomic | - |
+| A10.5 | 10 | engine | H is the Legendre transform of L | - |
+| A10.6 | 10 | engine | A symmetry is promised by L's form | - |
+| A10.7 | 10 | engine | A symplectic step is checked | - |
+| A10.8 | 10 | engine | An implicit step is proven by Krawczyk's test | - |
+| A10.9 | 10 | engine | Stormer-Verlet only for a separable H | - |
+| A10.10 | 10 | engine | Truncation is estimated, and proven for a linear system | - |
+| A10.11 | 10 | engine | Twins and the horizon are read from runs | - |
+| A10.13 | 10 | engine | A bracket that holds zero is evidence at the state | - |
+| A10.15 | 10 | engine | Interactions in a Lagrangian act at once | - |
+| A10.16 | 10 | engine | A pull as r^-n with n other than 2 is a what-if | - |
+| A10.17 | 10 | simulation | A system lives in a scene by name, on the scene's clock | - |
+| A10.18 | 10 | simulation | A system's laws come from its Lagrangian's symmetries | - |
+| A10.19 | 10 | simulation | A cloud of states is stepped together and its area read with its estimate | - |
+| A10.20 | 10 | simulation | A twin starts a set offset away, and the pair's separation is read every step | - |
+| A10.21 | 10 | simulation | A system's start is typed or dragged, and the run begins again from it | - |
+=======
+| A11.19 | 11 | engine | Flux through a ring | - |
+| A11.20 | 11 | engine | Faraday's law | - |
+| A11.21 | 11 | engine | Lenz's law | - |
+| A11.22 | 11 | engine | A ring's resistance and self-inductance | - |
+| A11.23 | 11 | engine | Mutual inductance of coaxial rings | - |
+| A11.24 | 11 | engine | A ring's exact step | - |
+| A11.25 | 11 | engine | The induced electric field | - |
+| A11.26 | 11 | engine | The quasi-static limit | - |
+| A11.27 | 11 | engine | Joule heat is booked | - |
+| A11.28 | 11 | engine | A circuit is a damped oscillator | - |
+| A11.29 | 11 | engine | Eddy currents as rings | - |
+>>>>>>> origin/main
+| A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
+| A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
+| A12.3 | 12 | engine | Smooth hard discs and spheres | - |
+| A12.4 | 12 | engine | Events in time order, each decided on its ranges | - |
+| A12.5 | 12 | engine | A place is proven until its first undecided event | - |
+| A12.6 | 12 | engine | An average over a run is a statistic | - |
+| A12.7 | 12 | engine | A statistical verdict at 3 and 5 sigma | - |
+| A12.8 | 12 | engine | The chi-squared test | - |
+| A12.9 | 12 | engine | Equal a-priori probability and molecular chaos | - |
+| A12.11 | 12 | engine | The kelvin and an exact Boltzmann constant | - |
+| A12.14 | 12 | engine | Neighbours by a grid of cells | - |
+| A12.17 | 12 | engine | A thermal wall re-emits at its temperature | - |
+| A12.18 | 12 | engine | The engine draws nothing at random | - |
+| A12.19 | 12 | engine | Equations of state and kinetic formulas are estimates | - |
+| A12.27 | 12 | engine | Binary64 past the horizon of proof | - |
+| A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
+| A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
+| A12.33 | 12 | engine | The box the centres reach | - |
+| A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
+| A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
+| A12.63 | 12 | engine | The Ising lattice | - |
+| A12.64 | 12 | engine | Sampling at a temperature | - |
+| A12.65 | 12 | engine | The exact results a run is set against | - |
+| A12.66 | 12 | simulation | Statistical systems on the scene's clock | - |
+| A12.67 | 12 | simulation | Every random number from a recorded seed | - |
+| A12.68 | 12 | simulation | A change starts a new stretch | - |
+| A12.69 | 12 | simulation | A sweep stands for a stretch of time | - |
+| A12.70 | 12 | simulation | Readings say proven or statistical | - |
+| A12.71 | 12 | engine | Quasi-static processes of an ideal gas | - |
+| A12.72 | 12 | engine | A cycle and its efficiency | - |
+| A12.73 | 12 | engine | Molecules, a moving piston and a bath | - |
+| A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
+| A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
+| A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |

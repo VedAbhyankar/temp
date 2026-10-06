@@ -29,7 +29,7 @@
 ```python
 scene.set_step_size(decimal("0.01", SECOND))
 start = ([Quantity(math.radians(120.0))] * 2, [0.0 * (DIMENSIONLESS / SECOND)] * 2)
-scene.add_system("Pendulum", "double pendulum", start)
+scene.add_lagrangian_system("Pendulum", "double pendulum", start)
 scene.set_system_integrator("Pendulum", "rk4")
 scene.add_twin("Twin", "Pendulum", "theta_1", 1e-9)
 scene.stop_at_time(decimal("18", SECOND))

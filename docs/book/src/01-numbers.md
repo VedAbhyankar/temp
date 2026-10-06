@@ -100,7 +100,7 @@ r_{a÷b} = ρ + (|v_b| r_a + |v_a| r_b)/(|v_b|(|v_b| − r_b)),  r_{√a} = ρ +
 
 where ρ is zero when the result is exact and half an ulp of the result when it is not. The quotient's rule holds only when $|v_b| > r_b$; a divisor whose range reaches zero leaves the quotient unbounded, and the engine refuses it (A0.11).
 
-One detail matters more than it seems. Each radius is itself computed in binary64, and rounding could make it smaller than the exact bound it stands for. The engine therefore multiplies every radius by 1 + 2⁻⁵⁰, adds 2⁻¹⁰⁷² for terms too small for that factor to cover, and moves the result one binary64 step up. {{ref:ch:IA}} proves that this covers every rounding a radius formula can suffer.
+The radius formulas are themselves evaluated in binary64, and rounding could make a computed radius smaller than the exact bound it stands for. The engine therefore multiplies every radius by 1 + 2⁻⁵⁰, adds 2⁻¹⁰⁷² for terms too small for that factor to cover, and moves the result one binary64 step up. {{ref:ch:IA}} proves that this covers every rounding a radius formula can suffer.
 
 ::: figure rectangle
 {{svg:ch01.product_rectangle}}
@@ -136,9 +136,9 @@ Binary64's == and the engine's agreement give different verdicts on the same sum
 
 A number in physics is a number of something. The engine gives every quantity a *dimension*, a product of powers of the base dimensions,
 
-[q] = L^a T^b M^c Θ^d,  {#eq:dimension}
+[q] = L^a T^b M^c I^d Θ^e,  {#eq:dimension}
 
-with whole exponents: length L, time T and mass M for the mechanics of the first parts of the book, and temperature Θ, which the engine added when its many-body tier opened (A0.42). It holds every value in the SI unit of its dimension: metres, seconds, kilograms, kelvins and their products (A0.5, A0.6). Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused with a `DimensionError`, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument, since its series adds powers of the argument, x − x³/3! + …, which would otherwise add a length to a length cubed.
+with whole exponents: length L, time T and mass M for the mechanics of the first parts of the book, electric current I, which the engine added when its tier on fields opened (A0.41), and temperature Θ, added with its tier on many bodies (A0.42). It holds every value in the SI unit of its dimension: metres, seconds, kilograms, amperes, kelvins and their products (A0.5, A0.6). Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused with a `DimensionError`, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument, since its series adds powers of the argument, x − x³/3! + …, which would otherwise add a length to a length cubed.
 
 The rules are a tool in their own right. Suppose that the time t a body takes to fall from rest through a height h depends on h and on the acceleration g of falling bodies, and on nothing else. Then t = C h^α g^β for some dimensionless number C and exponents α and β, and the dimensions of the two sides must match:
 

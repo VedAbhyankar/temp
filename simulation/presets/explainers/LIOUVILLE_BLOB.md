@@ -24,7 +24,7 @@
 scene.set_step_size(decimal("0.0319", SECOND))
 start = ([Quantity(math.radians(60.0))], [0.0 * (DIMENSIONLESS / SECOND)])
 for name, method in (("Verlet", "stormer-verlet"), ("Euler", "forward-euler")):
-    scene.add_system(name, "pendulum", start)
+    scene.add_lagrangian_system(name, "pendulum", start)
     scene.set_system_integrator(name, method)
     scene.add_phase_cloud(f"{name}'s cloud", name, 0.2, 0.6, 64)
 scene.stop_at_time(decimal("3.19", SECOND))

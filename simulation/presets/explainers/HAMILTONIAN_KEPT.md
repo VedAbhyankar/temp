@@ -22,7 +22,7 @@
 scene.set_step_size(decimal("0.05", SECOND))
 start = ([Quantity(math.radians(60.0))], [0.0 * (DIMENSIONLESS / SECOND)])
 for name, method in (("Euler", "forward-euler"), ("RK4", "rk4"), ("Verlet", "stormer-verlet")):
-    scene.add_system(name, "pendulum", start)
+    scene.add_lagrangian_system(name, "pendulum", start)
     scene.set_system_integrator(name, method)
 scene.stop_at_time(decimal("100", SECOND))
 ```

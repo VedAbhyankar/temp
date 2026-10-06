@@ -48,7 +48,7 @@ These laws hold in a frame that is not itself accelerating (Lewin, Lecture 6). T
 
 ### Inertia, mass and weight
 
-Mass is inertia: Newton's *vis insita*, "a power of resisting" (Definition III), how hard a body is to speed up, slow down or turn (A2.2). It never changes (A2.1). Weight is the pull of a field on a mass, m g (A2.7): it changes from world to world while the mass does not. A 10 kg crate weighs 98 N on Earth and 16.2 N on the Moon (whose surface gravity NASA gives as 1.62 m/s²), and the same 50 N push gives it 5 m/s² on both.
+Mass is inertia: Newton's *vis insita*, "a power of resisting" (Definition III), how hard a body is to speed up, slow down or turn (A2.2). It never changes (A2.1). Weight is the pull of a field on a mass, m g (A2.7): it changes from world to world while the mass does not. A 10 kg crate weighs 98.2 N on the Earth and 16.24 N on the Moon (whose surface gravity NASA gives as 1.62 m/s²), and the same 50 N push gives it 5 m/s² on both.
 
 "Weight" has two meanings in the literature. MIT 8.01's Lecture 7 calls weight what a bathroom scale reads, the push of the floor, which is zero in free fall. *The Nature of Code* and this engine call weight the force of gravity on the body, m g. Tier 2 has no floor and no scale (see *Deliberately left out*), so only the second meaning exists here.
 
@@ -171,26 +171,27 @@ Runs of the presets and their variations (each figure is also checked by a test 
 |---|---|---|---|
 | 200 N for 2 s, dt = 10 ms: the car's 0.2 m/s / the cart's 10 m/s | 1.00 s / 1.01 s | 0.99 to 1.01 s / 0.99 to 1.01 s (cart x 4.8014 to 5.1006 m) | 1 s at 0.1 m / 1 s at 5 m; 20 and 0.4 m/s at 3 s, 40 and 0.8 m along |
 | 1 kg under 5 N: 10 m/s | 2.00 s | 1.99 to 2.01 s (x 9.8007 to 10.1003 m) | 2 s at 10 m |
-| 10 g, 2 kg and 10 kg from 20 m, dt = 1 ms | 2.021 s, all three | 2.020 to 2.022 s; heights bit for bit equal at every step | 2.020305 s |
-| The same, dt = 10 ms | 2.03 s, all three | 2.02 to 2.04 s | 2.020305 s |
-| Cannonball pushed for 1 ms: top / landing; the launched ball's landing | 1.444 s / 2.887 s / 2.888 s | 1.443 to 1.444 s (x 20.3859 to 20.4142 m, y 10.1829 to 10.2111 m) / 2.884 to 2.888 s (x 40.7647 to 40.8354 m) / 2.886 to 2.889 s (x 40.8142 to 40.8566 m) | 1.443075 s at (20.401, 10.197) m / 2.885650 s at 40.802 m / 2.886150 s at 40.816 m |
+| 10 g, 2 kg and 10 kg from 20 m on the Earth, dt = 1 ms | 2.019 s, all three | 2.018 to 2.020 s; heights equal to 3·10⁻¹² m at every step | 2.01823 s |
+| The same, dt = 10 ms | 2.03 s, all three | 2.01 to 2.03 s | 2.01823 s |
+| Cannonball pushed for 1 ms: top / landing; the launched ball's landing | 1.441 s / 2.881 s / 2.882 s | 1.440 to 1.441 s (x 20.3435 to 20.3717 m, y 10.1619 to 10.1902 m) / 2.878 to 2.882 s (x 40.6798 to 40.7505 m) / 2.880 to 2.883 s (x 40.7294 to 40.7718 m) | 1.44010 s at (20.359, 10.176) m / 2.87971 s at 40.718 m / 2.88021 s at 40.732 m |
 | Sled, a rope let go at 5 s: 4 m/s | 6.00 s | 5.99 to 6.01 s (x 12.9403 to 13.0401 m) | 6 s at 13 m |
 | Box under 3 N east and 4 N north: x = 6 m, y = 8 m | 2.01 s | 1.99 to 2.02 s (x 5.8804 to 6.1206 m, y 7.8405 to 8.1609 m) | 2 s at (6, 8) m |
 | Tug of war: 1 m/s / 10 m | 5.00 s / 10.01 s | 4.99 to 5.01 s / 9.99 to 10.02 s (x 9.96 to 10.04 m) | 5 s / 10 s; the two crates bit for bit equal |
 | Skaters pushing apart: −1 and 0.5 m/s | 0.25 s | 0.24 to 0.26 s | 0.25 s at −0.125 and 1.0625 m; −2 and +1 m/s after 0.5 s |
 | Skaters on a rope: the meeting | 4.72 s | 4.71 to 4.73 s (x 6.6270 to 6.7119 m and 6.6441 to 6.6865 m) | 4.714045 s at 6.6667 m |
-| Crate on the Moon: 5 m/s / the landings | 1.001 s / 2.486 s | 0.999 to 1.001 s / 2.484 to 2.486 s (x 15.4132 to 15.4505 m) | 1 s / 2.484520 s at 15.432 m |
-| 0.1 kg and 10 kg launched at 20 m/s and 45° | 2.888 s, both | 2.886 to 2.889 s (x 40.8142 to 40.8566 m) | 2.886150 s at 40.816 m |
-| 1 N of wind on 0.5 kg and 5 kg | 2.021 s, both | 2.020 to 2.022 s (x 4.0764 to 4.0885 m and 0.4076 to 0.4088 m) | 2.020305 s at 4.0816 and 0.40816 m |
-| 1 N crosswind on a 0.45 kg kick (three axes) | 2.888 s | 2.886 to 2.889 s (z 9.2480 to 9.2737 m) | 2.886150 s at (40.816, 0, 9.2554) m |
-| Model rocket: 30.4 m up / top / 30.4 m down / landing | 2.01 / 5.11 / 8.21 / 9.09 s | 1.99 to 2.02 / 5.10 to 5.11 (y 77.2466 to 77.8556 m) / 8.19 to 8.23 / 9.07 to 9.10 s | 2 / 5.102041 s at 77.551 m / 8.204082 / 9.080324 s |
+| Crate on the Moon: 5 m/s / the landings | 1.001 s / 2.482 s | 1.000 to 1.001 s / 2.481 to 2.483 s (x 15.3760 to 15.4132 m) | 1 s / 2.48130 s at 15.392 m |
+| 0.1 kg and 10 kg launched at 20 m/s and 45° | 2.882 s, both | 2.880 to 2.883 s (x 40.7293 to 40.7717 m) | 2.88021 s at 40.732 m |
+| 1 N of wind on 0.5 kg and 5 kg | 2.019 s, both | 2.018 to 2.020 s (x 4.0683 to 4.0804 m and 0.40683 to 0.40804 m) | 2.01823 s at 4.0733 and 0.40733 m |
+| 1 N crosswind on a 0.45 kg kick (three axes) | 2.882 s | 2.880 to 2.883 s (z 9.2096 to 9.2352 m) | 2.88021 s at (40.732, 0, 9.2173) m |
+| Model rocket, dt = 10 ms: 30.36 m up / top / 30.36 m down / landing | 2.01 / 5.10 / 8.19 / 9.07 s | 2.00 to 2.02 / 5.09 to 5.10 (y 76.9852 to 77.5936 m) / 8.17 to 8.21 / 9.05 to 9.08 s | 2.00001 / 5.09156 s at 77.289 m / 8.18311 / 9.05904 s |
+| Drone, rotors set to its weight at 10 m: 2.5 m/s | 3.000 s | 2.999 to 3.000 s (y 11.2450 to 11.2500 m) | 3 s at 11.25 m; at 6 s 25 m up at 5.00007 m/s |
 | Docking: 2.5 m/s / 100 m / 2.5 m/s | 5.01 / 25.01 / 35.00 s | 4.99 to 5.01 / 24.99 to 25.02 / 34.99 to 35.01 s | 5 / 25 / 35 s; at rest 150 m on at 40 s |
 
 Euler's declared error is the true error under a constant force, as it was under a constant acceleration: the cart is 1.225 ± 0.025 m along at 0.5 s against the calculator's 1.25 m. Once a force stops, the error stops growing: the cart is 0.1 m behind from 2 s on, its range 0.1 m. A force reversed undoes it: the docking spacecraft lags 0.025 m through its first burn and leads by as much through its second, and comes to rest at 150 ± 0.05 m against the calculator's 150 m. A velocity under no net force carries no error at all: the puck's 3 m/s and the balanced sled's 2 m/s have ranges of exactly zero. A push lasting one step gives its velocity change exactly, but Euler moves the body through that step at the velocity it began with: the cannonball stays at the origin through its push, 1 cm behind the calculator, and declares exactly that 1 cm.
 
-Cost on this machine: a step of a two-axis Tier 2 particle under one force about 37 µs, of a three-axis one about 51 µs, against 25 µs for Tier 1's two-axis particle. The heaviest preset, the crosswind kick (2888 steps of two three-axis bodies), runs to its stop in about 0.8 s of CPU.
+Cost on this machine: a step of a two-axis Tier 2 particle under one force about 37 µs, of a three-axis one about 51 µs, against 25 µs for Tier 1's two-axis particle. In the Earth's real pull a step costs about five times as much: in the cloud container of 2026-10-06, under load, a docking step took 0.21 ms of CPU and a model rocket step 1.0 ms. The heaviest presets are now the model rocket (9060 steps, 9.3 s of CPU there) and the crosswind kick (2882 steps of two three-axis bodies, 8.6 s).
 
-**A defect, found here and fixed in Tier 0.** A drone hovering, its rotors' thrust balancing its weight, could not be stepped at first. Neither 9.8 nor 19.6 has an exact binary64 value, so a 2 kg body's weight in (0, −9.8) m/s², plus a thrust of (0, 19.6) N, sums to (0, 0) ± 3.6·10⁻¹⁵ N: zero, with a range on both sides of zero. Euler's truncation bound ½·|a|·dt² then had a range reaching below zero, and `Quantity.widened_by` refused it with `ValueError: an error bound cannot be negative`; Tier 0's `Particle1D` failed alike. The fix, a logged re-opening of Tier 0 (`tier0.md`, Re-openings, item 3), lets `widened_by` refuse only a bound surely below zero and widen by the bound's upper end. `HOVER` now hovers at 10 m to within 10⁻¹⁵ m, climbs, and climbs on at 5 m/s, its 2.5 m/s event validated at 3 s. While it hovers the calculator declines to say when that velocity is reached, since the acceleration may be zero within its range (A0.11), and logs that it cannot answer.
+**A defect, found here and fixed in Tier 0.** A drone hovering, its rotors' thrust balancing its weight, could not be stepped at first. Neither 9.8 nor 19.6 has an exact binary64 value, so a 2 kg body's weight in (0, −9.8) m/s², plus a thrust of (0, 19.6) N, sums to (0, 0) ± 3.6·10⁻¹⁵ N: zero, with a range on both sides of zero. Euler's truncation bound ½·|a|·dt² then had a range reaching below zero, and `Quantity.widened_by` refused it with `ValueError: an error bound cannot be negative`; Tier 0's `Particle1D` failed alike. The fix, a logged re-opening of Tier 0 (`tier0.md`, Re-openings, item 3), lets `widened_by` refuse only a bound surely below zero and widen by the bound's upper end. `HOVER`, its rotors now set to its weight in the Earth's real pull, hovers at 10 m to within 1.2·10⁻⁷ m, the range of the Earth's G M, climbs, and climbs on at 5 m/s, its 2.5 m/s event validated at 3 s. While it hovers the calculator declines to say when that velocity is reached, since the acceleration may be zero within its range (A0.11), and logs that it cannot answer.
 
 ## Deliberately left out
 

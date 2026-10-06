@@ -33,22 +33,22 @@ def scene_with(step="0.01"):
 
 def test_a_pendulum_keeps_its_energy_in_a_band_and_the_noether_table_says_why():
     scene = scene_with()
-    scene.add_system("Pendulum", "pendulum", angles(60.0))
+    scene.add_lagrangian_system("Pendulum", "pendulum", angles(60.0))
     for _ in range(300):
         scene.step()
-    [row] = readings.systems(scene)
+    [row] = readings.lagrangian_systems(scene)
     assert row["method"] == "stormer-verlet" and abs(row["time"] - 3.0) < 1e-9
     assert abs(row["hamiltonian_start"] + 4.91011) < 1e-4  # -m g l cos 60 degrees, in joules
     assert abs(row["hamiltonian_drift"]) < 1e-3 * 4.91  # Verlet's band at omega h = 0.03
     table = {r["symmetry"]: r for r in readings.symmetries(scene)}
     assert table["a shift in time"]["verdict"] == "promised"
     assert table["a shift of theta"]["verdict"] == "broken"
-    assert all(r["coordinates"][0]["q_estimate"] < 1e-4 for r in readings.systems(scene))
+    assert all(r["coordinates"][0]["q_estimate"] < 1e-4 for r in readings.lagrangian_systems(scene))
 
 
 def test_twin_double_pendulums_start_a_billionth_apart_and_stay_close_for_a_second():
     scene = scene_with("0.005")
-    scene.add_system("A", "double pendulum", angles(120.0, 120.0))
+    scene.add_lagrangian_system("A", "double pendulum", angles(120.0, 120.0))
     scene.set_system_integrator("A", "rk4")
     scene.add_twin("B", "A", "theta_1", 1e-9)
     for _ in range(200):
@@ -60,7 +60,7 @@ def test_twin_double_pendulums_start_a_billionth_apart_and_stay_close_for_a_seco
 
 def test_a_cloud_of_pendulum_states_keeps_its_area_under_verlet():
     scene = scene_with()
-    scene.add_system("Pendulum", "pendulum", angles(30.0))
+    scene.add_lagrangian_system("Pendulum", "pendulum", angles(30.0))
     scene.add_phase_cloud("Disc", "Pendulum", 0.1, 0.1, 64)
     for _ in range(100):
         scene.step()
@@ -75,21 +75,21 @@ def test_a_cloud_of_pendulum_states_keeps_its_area_under_verlet():
 
 def test_verlet_is_refused_the_double_pendulum_and_a_reset_brings_every_system_back():
     scene = scene_with()
-    scene.add_system("A", "double pendulum", angles(30.0, -20.0))
+    scene.add_lagrangian_system("A", "double pendulum", angles(30.0, -20.0))
     with pytest.raises(ValueError, match="A10.9"):
         scene.set_system_integrator("A", "stormer-verlet")
     for _ in range(10):
         scene.step()
     scene.reset()
-    [row] = readings.systems(scene)
+    [row] = readings.lagrangian_systems(scene)
     assert row["time"] == 0.0 and row["coordinates"][0]["q"] == pytest.approx(math.radians(30.0))
 
 
 def test_a_pendulum_whose_l_is_t_plus_u_swings_away_from_the_bottom():
     scene = scene_with()
-    scene.add_system("Upside", "pendulum", angles(5.0))
+    scene.add_lagrangian_system("Upside", "pendulum", angles(5.0))
     scene.set_lagrangian_sign("Upside", -1)
     for _ in range(100):
         scene.step()
-    [row] = readings.systems(scene)
+    [row] = readings.lagrangian_systems(scene)
     assert row["what_if"] and row["coordinates"][0]["q"] > math.radians(30.0)

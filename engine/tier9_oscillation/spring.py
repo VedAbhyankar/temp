@@ -4,12 +4,15 @@ A spring pulls its two ends together along the line between them with Hooke's te
 k (l - l_0), plus c (l - l_0)^3 where it has a cubic term, equal and opposite on its two
 ends (A9.1). It has no mass, and stores 1/2 k (l - l_0)^2 + 1/4 c (l - l_0)^4 (A9.2). A
 dashpot resists the rate at which its two ends part, along the same line; drag resists a
-body's velocity (A9.3).
+body's velocity (A9.3). A contact spring pushes two ends apart while they touch, by Hooke's
+law or Hertz's, and cannot pull (A9.12).
 
-Derivation: docs/tier_notes/tier9.md, "Why Hooke's law is everywhere" and "Damping".
+Derivation: docs/tier_notes/tier9.md, "Why Hooke's law is everywhere", "Damping" and
+"A collision that takes time".
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, require
+from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, between, require, sqrt
+from engine.tier2_dynamics.units import NEWTON
 from engine.tier9_oscillation.units import CUBIC_STIFFNESS, DAMPING, STIFFNESS
 
 
@@ -96,3 +99,83 @@ def checked_damping(damping, source=None):
 def drag(damping, velocity):
     """The linear drag on a body: -b v (A9.3)."""
     return velocity * (-damping)
+
+
+class ContactSpring:
+    """A contact that pushes and cannot pull (A9.12). While its two ends are closer than
+    `reach`, it pushes them apart along the line between them; apart, it gives no force.
+
+        Hooke's law:  F = k d                      U = 1/2 k d^2
+        Hertz's law:  F = (4/3) E sqrt(R d) d      U = (8/15) E sqrt(R d) d^2
+
+    d = reach - l is the compression; E the contact's modulus in Pa (E* of two bodies) and
+    R its radius (R* of two bodies). Make one by ContactSpring.hooke or ContactSpring.hertz."""
+
+    __slots__ = ("law", "reach", "stiffness", "modulus", "radius")
+
+    def __init__(self, law, reach, stiffness=None, modulus=None, radius=None):
+        require(reach, METRE, "a contact's reach")
+        if reach.lower <= 0.0:  # A9.12: two ends touch at a distance surely above zero
+            raise ValueError(f"a contact's reach is surely above zero, not {reach} (A9.12)")
+        if law == "hooke":
+            require(stiffness, STIFFNESS, "a contact's stiffness")
+            if stiffness.lower <= 0.0:  # A9.12: a contact pushes its ends apart
+                raise ValueError(
+                    f"a contact's stiffness is surely positive, not {stiffness} (A9.12)"
+                )
+        elif law == "hertz":
+            require(modulus, NEWTON / (METRE * METRE), "a contact's modulus")
+            require(radius, METRE, "a contact's radius")
+            if modulus.lower <= 0.0 or radius.lower <= 0.0:  # A9.12: Hertz's law pushes
+                raise ValueError("a Hertz contact's modulus and radius are surely positive (A9.12)")
+        else:
+            raise ValueError(f"a contact's law is 'hooke' or 'hertz', not {law!r} (A9.12)")
+        self.law, self.reach = law, reach
+        self.stiffness, self.modulus, self.radius = stiffness, modulus, radius
+
+    @classmethod
+    def hooke(cls, stiffness, reach):
+        return cls("hooke", reach, stiffness=stiffness)
+
+    @classmethod
+    def hertz(cls, modulus, radius, reach):
+        return cls("hertz", reach, modulus=modulus, radius=radius)
+
+    def push(self, length):
+        """The force pushing the two ends apart at a distance l, at least zero (A9.12)."""
+        return self._clamped(length, self._push)
+
+    def pull(self, here, there):
+        """The force on the end at `here` from a contact whose other end is at `there`: the
+        push along the unit vector from there to here, or zero apart (A9.12)."""
+        separation = there - here
+        length = separation.magnitude()
+        return separation * (self.push(length) / length * -1.0)
+
+    def energy(self, length):
+        """The energy stored at a distance l, at least zero (A9.12)."""
+        return self._clamped(length, self._energy)
+
+    def _push(self, compression):
+        if self.law == "hooke":
+            return self.stiffness * compression
+        return self.modulus * sqrt(self.radius * compression) * compression * (4.0 / 3.0)
+
+    def _energy(self, compression):
+        if self.law == "hooke":
+            return self.stiffness * compression * compression * 0.5
+        found = self.modulus * sqrt(self.radius * compression) * compression * compression
+        return found * (8.0 / 15.0)
+
+    def _clamped(self, length, law):
+        """law(d) for d = reach - l where the ends surely touch; zero where they are surely
+        apart; between, the range from zero to law at the largest compression the range
+        allows, since each law grows with d from zero (A9.12)."""
+        compression = self.reach - length
+        if compression.lower >= 0.0:
+            return law(compression)
+        dimension = law(Quantity(0.0, METRE)).dimension
+        if compression.upper <= 0.0:  # A9.12: apart, a contact gives no force
+            return Quantity(0.0, dimension)
+        largest = law(Quantity(compression.upper, METRE)).upper
+        return between(Quantity(0.0, dimension), Quantity(largest, dimension))

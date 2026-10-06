@@ -22,7 +22,7 @@
 scene.set_step_size(decimal("0.01", SECOND))
 start = ([Quantity(math.radians(10.0))], [0.0 * (DIMENSIONLESS / SECOND)])
 for name, spin in (("Slow hoop", "4"), ("Fast hoop", "6")):
-    scene.add_system(name, "bead on a hoop", start, {"spin": decimal(spin, DIMENSIONLESS / SECOND)})
+    scene.add_lagrangian_system(name, "bead on a hoop", start, {"spin": decimal(spin, DIMENSIONLESS / SECOND)})
     scene.set_system_integrator(name, "implicit-midpoint", decimal("0.0025", SECOND))
 scene.stop_at_time(decimal("5", SECOND))
 ```

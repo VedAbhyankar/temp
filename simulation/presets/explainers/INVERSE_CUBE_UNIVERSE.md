@@ -25,10 +25,10 @@ scene.set_step_size(decimal("0.01", SECOND))
 rate = DIMENSIONLESS / SECOND
 start = ([decimal("1", METRE), 0.0 * DIMENSIONLESS], [0.0 * METRE_PER_SECOND, decimal("1.02", rate)])
 for name, exponent in (("Newton's law, n = 2", 2.0), ("n = 2.1", 2.1)):
-    scene.add_system(name, "central power", start, {"exponent": exponent})
+    scene.add_lagrangian_system(name, "central power", start, {"exponent": exponent})
     scene.set_system_integrator(name, "rk4")
 nudged = ([decimal("1", METRE), 0.0 * DIMENSIONLESS], [0.0 * METRE_PER_SECOND, decimal("1.01", rate)])
-scene.add_system("n = 3, nudged 1% fast", "central power", nudged, {"exponent": 3.0})
+scene.add_lagrangian_system("n = 3, nudged 1% fast", "central power", nudged, {"exponent": 3.0})
 scene.set_system_integrator("n = 3, nudged 1% fast", "rk4")
 scene.stop_at_time(decimal("15", SECOND))
 ```

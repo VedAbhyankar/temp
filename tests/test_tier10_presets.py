@@ -38,7 +38,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     exec(code, {"scene": by_hand, "math": math,
                 **{name: getattr(quantity, name) for name in quantity.__all__}})  # fmt: skip
     by_preset = presets.load(preset)
-    for a, b in zip(readings.systems(by_hand), readings.systems(by_preset), strict=True):
+    for a, b in zip(readings.lagrangian_systems(by_hand), readings.lagrangian_systems(by_preset), strict=True):
         assert (a["name"], a["kind"], a["method"]) == (b["name"], b["kind"], b["method"])
         assert a["coordinates"] == b["coordinates"] and a["hamiltonian"] == b["hamiltonian"]
     for a, b in ((by_hand.stop, by_preset.stop), (by_hand.step_size, by_preset.step_size)):
@@ -49,7 +49,7 @@ def test_the_cycloids_beads_pass_the_bottom_together_and_the_wire_lags():
     scene = presets.load(presets.find_preset("BRACHISTOCHRONE_RACE"))
     for _ in range(709):
         scene.step()
-    rows = {row["name"]: row for row in readings.systems(scene)}
+    rows = {row["name"]: row for row in readings.lagrangian_systems(scene)}
     crossings = []
     for name in ("Cycloid", "Low on the cycloid"):
         [c] = rows[name]["coordinates"]

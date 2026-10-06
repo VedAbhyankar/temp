@@ -23,10 +23,10 @@
 ```python
 scene.set_step_size(decimal("0.001", SECOND))
 rest = [0.0 * (DIMENSIONLESS / SECOND)]
-scene.add_system("Cycloid", "bead on a cycloid", ([Quantity(math.radians(-179.0))], rest))
+scene.add_lagrangian_system("Cycloid", "bead on a cycloid", ([Quantity(math.radians(-179.0))], rest))
 scene.set_system_integrator("Cycloid", "rk4")
-scene.add_system("Wire", "bead on a line", ([0.0 * METRE], [0.0 * METRE_PER_SECOND]))
-scene.add_system("Low on the cycloid", "bead on a cycloid", ([Quantity(math.radians(-60.0))], rest))
+scene.add_lagrangian_system("Wire", "bead on a line", ([0.0 * METRE], [0.0 * METRE_PER_SECOND]))
+scene.add_lagrangian_system("Low on the cycloid", "bead on a cycloid", ([Quantity(math.radians(-60.0))], rest))
 scene.set_system_integrator("Low on the cycloid", "rk4")
 scene.stop_at_time(decimal("0.85", SECOND))
 ```

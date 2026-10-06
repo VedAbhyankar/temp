@@ -30,7 +30,7 @@ def _at_rest(*degrees):
 
 def double_pendulum_twins(scene):
     scene.set_step_size(decimal("0.01", SECOND))
-    scene.add_system("Pendulum", "double pendulum", _at_rest(120.0, 120.0))
+    scene.add_lagrangian_system("Pendulum", "double pendulum", _at_rest(120.0, 120.0))
     scene.set_system_integrator("Pendulum", "rk4")
     scene.add_twin("Twin", "Pendulum", "theta_1", 1e-9)
     scene.stop_at_time(decimal("18", SECOND))
@@ -39,17 +39,17 @@ def double_pendulum_twins(scene):
 def hamiltonian_kept(scene):
     scene.set_step_size(decimal("0.05", SECOND))
     for name, method in (("Euler", "forward-euler"), ("RK4", "rk4"), ("Verlet", "stormer-verlet")):
-        scene.add_system(name, "pendulum", _at_rest(60.0))
+        scene.add_lagrangian_system(name, "pendulum", _at_rest(60.0))
         scene.set_system_integrator(name, method)
     scene.stop_at_time(decimal("100", SECOND))
 
 
 def brachistochrone_race(scene):
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.add_system("Cycloid", "bead on a cycloid", _at_rest(-179.0))
+    scene.add_lagrangian_system("Cycloid", "bead on a cycloid", _at_rest(-179.0))
     scene.set_system_integrator("Cycloid", "rk4")
-    scene.add_system("Wire", "bead on a line", ([0.0 * METRE], [0.0 * METRE_PER_SECOND]))
-    scene.add_system("Low on the cycloid", "bead on a cycloid", _at_rest(-60.0))
+    scene.add_lagrangian_system("Wire", "bead on a line", ([0.0 * METRE], [0.0 * METRE_PER_SECOND]))
+    scene.add_lagrangian_system("Low on the cycloid", "bead on a cycloid", _at_rest(-60.0))
     scene.set_system_integrator("Low on the cycloid", "rk4")
     scene.stop_at_time(decimal("0.85", SECOND))
 
@@ -57,7 +57,9 @@ def brachistochrone_race(scene):
 def bead_on_a_spinning_hoop(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     for name, spin in (("Slow hoop", "4"), ("Fast hoop", "6")):
-        scene.add_system(name, "bead on a hoop", _at_rest(10.0), {"spin": decimal(spin, RATE)})
+        scene.add_lagrangian_system(
+            name, "bead on a hoop", _at_rest(10.0), {"spin": decimal(spin, RATE)}
+        )
         scene.set_system_integrator(name, "implicit-midpoint", decimal("0.0025", SECOND))
     scene.stop_at_time(decimal("5", SECOND))
 
@@ -65,7 +67,7 @@ def bead_on_a_spinning_hoop(scene):
 def liouville_blob(scene):
     scene.set_step_size(decimal("0.0319", SECOND))
     for name, method in (("Verlet", "stormer-verlet"), ("Euler", "forward-euler")):
-        scene.add_system(name, "pendulum", _at_rest(60.0))
+        scene.add_lagrangian_system(name, "pendulum", _at_rest(60.0))
         scene.set_system_integrator(name, method)
         scene.add_phase_cloud(f"{name}'s cloud", name, 0.2, 0.6, 64)
     scene.stop_at_time(decimal("3.19", SECOND))
@@ -78,13 +80,13 @@ def inverse_cube_universe(scene):
         [0.0 * METRE_PER_SECOND, decimal("1.02", RATE)],
     )
     for name, exponent in (("Newton's law, n = 2", 2.0), ("n = 2.1", 2.1)):
-        scene.add_system(name, "central power", start, {"exponent": exponent})
+        scene.add_lagrangian_system(name, "central power", start, {"exponent": exponent})
         scene.set_system_integrator(name, "rk4")
     nudged = (
         [decimal("1", METRE), 0.0 * DIMENSIONLESS],
         [0.0 * METRE_PER_SECOND, decimal("1.01", RATE)],
     )
-    scene.add_system("n = 3, nudged 1% fast", "central power", nudged, {"exponent": 3.0})
+    scene.add_lagrangian_system("n = 3, nudged 1% fast", "central power", nudged, {"exponent": 3.0})
     scene.set_system_integrator("n = 3, nudged 1% fast", "rk4")
     scene.stop_at_time(decimal("15", SECOND))
 
