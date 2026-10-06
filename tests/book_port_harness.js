@@ -66,7 +66,7 @@ function run(c) {
         scale: () => arrow(a.mul(typeof c.s === "number" ? c.s : quantity(c.s))),
         rscale: () => arrow(a.rmul(typeof c.s === "number" ? c.s : quantity(c.s))),
         dot: () => figure(a.dot(b)),
-        cross: () => figure(a.cross(b)),
+        cross: () => { const made = a.cross(b); return made instanceof V.Vector ? arrow(made) : figure(made); },
         magnitude: () => figure(a.magnitude()),
         sizes: () => arrow(a.axisSizes()),
         widened: () => arrow(a.widenedBy(b)),

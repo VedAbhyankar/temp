@@ -1,6 +1,8 @@
 """The book's apparatus, read from docs/book/ and checked against its schemas in
 docs/book/schemas/: the works cited (references.json), written out in the forms of The
-Chicago Manual of Style, 17th edition, notes and bibliography.
+Chicago Manual of Style, 17th edition, notes and bibliography; the terms (glossary.json);
+the events and their dates (chronology.json); the experiments and data sets
+(experiments.json).
 
 Each file is checked against its JSON Schema by check(), which reads the part of JSON
 Schema the book's schemas use. A reference is a CSL-JSON item (the form Zotero and Pandoc
@@ -53,7 +55,7 @@ def _named(item, index):
 def check(value, schema, where="", root=None):
     """The ways `value` breaks `schema`, as messages; [] when it keeps it. The schema is
     JSON Schema, of the keywords the book's schemas use: type, enum, const, pattern,
-    minLength, items, minItems, uniqueItems, properties, required,
+    minLength, minimum, maximum, items, minItems, uniqueItems, properties, required,
     additionalProperties, anyOf and $ref to #/$defs/NAME."""
     root = root if root is not None else schema
     where = where or "the file"
@@ -75,6 +77,10 @@ def check(value, schema, where="", root=None):
             problems.append(f"{where}: {value!r} is not of the form {schema['pattern']}")
         if len(value) < schema.get("minLength", 0):
             problems.append(f"{where}: is empty")
+    if _is(value, "number"):
+        low, high = schema.get("minimum", value), schema.get("maximum", value)
+        if not low <= value <= high:
+            problems.append(f"{where}: {value} lies outside {low} to {high}")
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
             problems.append(f"{where}: needs at least {schema['minItems']} item(s)")
@@ -586,3 +592,91 @@ def citations(raw):
             raise ValueError(f"[{raw}] is no citation: write [@key, locus], several joined by ;")
         out.append((found["prefix"].strip(), found["key"], (found["locus"] or "").strip()))
     return out
+
+
+# --- the terms, the events and the experiments --------------------------------------------------
+
+
+def fold(words):
+    """The key a list files words under: accents, case and a leading article set aside."""
+    return folded(re.sub(r"^(?:a|an|the)\s+", "", words, flags=re.I))
+
+
+def date_text(when):
+    """A date as the chronology prints it: 1798; March 21, 1985; c. 1604; 1977–1985;
+    240 BCE."""
+    if "from" in when:
+        return f"{date_text(when['from'])}–{date_text(when['to'])}"
+    year = when["year"]
+    shown = f"{-year + 1} BCE" if year <= 0 else str(year)
+    if "month" in when:
+        day = f" {when['day']}," if "day" in when else ""
+        shown = f"{MONTHS[when['month'] - 1]}{day} {shown}"
+    return f"c. {shown}" if when.get("circa") else shown
+
+
+def date_key(when):
+    """Where a date files in the chronology: by its start, year, month and day."""
+    when = when.get("from", when)
+    return (when["year"], when.get("month", 0), when.get("day", 0))
+
+
+class Glossary:
+    """docs/book/glossary.json read: the book's terms, by term."""
+
+    def __init__(self, path=None):
+        items = load("glossary", path)
+        in_order(items, "term", "glossary.json")
+        self.entries = {item["term"]: item for item in items}
+        self.folded = {fold(term): term for term in self.entries}
+        for item in items:
+            for other in item.get("see", []):
+                if other not in self.entries:
+                    raise ValueError(f"glossary.json: {item['term']} sees {other!r}, no term of it")
+
+    def find(self, words):
+        """The glossary's term for `words`, case and accents aside, or None."""
+        return self.folded.get(fold(words))
+
+
+class Chronology:
+    """docs/book/chronology.json read: the events, by id."""
+
+    def __init__(self, references, path=None):
+        items = load("chronology", path)
+        in_order(items, "id", "chronology.json")
+        self.entries = {item["id"]: item for item in items}
+        for item in items:
+            _sources(item, references, "chronology.json")
+
+    def ordered(self):
+        return sorted(self.entries.values(), key=lambda item: (date_key(item["date"]), item["id"]))
+
+
+class Experiments:
+    """docs/book/experiments.json read: the experiments and data sets, by id."""
+
+    def __init__(self, references, path=None):
+        items = load("experiments", path)
+        in_order(items, "id", "experiments.json")
+        self.entries = {item["id"]: item for item in items}
+        for item in items:
+            _sources(item, references, "experiments.json")
+
+    def ordered(self):
+        return sorted(self.entries.values(), key=lambda item: (fold(item["name"]), item["id"]))
+
+
+CITATION_IN_WORDS = re.compile(r"\[([^\[\]^]*@[^\[\]]*)\]")
+
+
+def _sources(item, references, what):
+    """ValueError unless the entry's source, and the citations in its words, name works of
+    references.json."""
+    cited = [item["source"]]
+    for field in ("event", "measured", "note", "result"):
+        cited += CITATION_IN_WORDS.findall(item.get(field, ""))
+    for raw in cited:
+        for _, key, _ in citations(raw):
+            if key not in references:
+                raise ValueError(f"{what}: {item['id']} cites {key!r}, no work in references.json")
