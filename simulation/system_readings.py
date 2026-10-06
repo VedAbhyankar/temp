@@ -12,7 +12,7 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import data, optics_readings
+from simulation import data, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -502,4 +502,5 @@ REPORTERS = {
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
     "optical table": optics_readings.report_lines,
+    "induction": lambda scene, name: induction.report_lines(scene, name),  # read at the call
 }

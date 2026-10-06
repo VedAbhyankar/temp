@@ -190,6 +190,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.27 | 11 | engine | Joule heat is booked | - |
 | A11.28 | 11 | engine | A circuit is a damped oscillator | - |
 | A11.29 | 11 | engine | Eddy currents as rings | - |
+| A11.30 | 11 | simulation | Induction in a scene | - |
+| A11.31 | 11 | simulation | The induction's energy account | - |
+| A11.32 | 11 | simulation | What ifs are flagged | - |
 | A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
 | A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
 | A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |

@@ -104,6 +104,7 @@ from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.counted import CountedMixin
 from simulation.engines import EnginesMixin
+from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
@@ -513,7 +514,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin, OpticsMixin):
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin, OpticsMixin, InductionMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -2411,6 +2412,11 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin, CountedMixin, OpticsMixin):
         for force in self._forces_on(obj, planet, given):
             total = total + force
         return total
+
+    def acceleration_now(self, object_id):
+        """The body's acceleration in force now, from every force on it, springs and the
+        others' pulls included (A2.13, A9.17)."""
+        return self._acceleration(self._objects[object_id])
 
     def _acceleration(self, obj):
         """The acceleration in force for the step ahead: given, for a body
