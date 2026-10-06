@@ -761,7 +761,7 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not scene.acting_fields() and not scene.springs():  # A9.18: a spring stores energy too
+    if not scene.acting_fields() and not (scene.springs() or scene.contact_springs()):  # A9.18
         return kinetic, None, kinetic
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
