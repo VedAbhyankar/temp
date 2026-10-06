@@ -96,7 +96,7 @@ from engine.tier7_collision.static import StaticBody
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
-from simulation import frames, interactions, oscillation
+from simulation import frames, interactions, oscillation, rigidity
 
 logger = logging.getLogger(__name__)
 
@@ -527,6 +527,7 @@ class Scene:
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
+        self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
@@ -933,6 +934,29 @@ class Scene:
         if obj.mass is None:
             raise ValueError(f"{obj.name} has no mass: its acceleration is given, not caused")
         return obj
+
+    def set_material(self, object_id, material):
+        """A9.20: the body's material, one of materials(), for its bar speed from the dataset
+        and the rigid limit's band in its contacts' records (A9.14); None makes it rigid by
+        assumption again (A7.21). A body with a shape alone has a length to cross."""
+        obj = self._objects[object_id]
+        if material is None:
+            self._materials.pop(object_id, None)
+            return
+        if obj.shape is None:  # A9.20: a point has no length for sound to cross
+            raise ValueError(f"{obj.name} is a point: a material's speed needs a body's length")
+        if material not in rigidity.materials():  # A9.21: a material is a dataset's row
+            raise ValueError(f"no material {material!r}; one of {', '.join(rigidity.materials())}")
+        self._materials[object_id] = material
+        logger.info("set_material: %s %s", object_id, material)
+
+    def material(self, object_id):
+        """The body's material, or None: rigid by assumption (A7.21)."""
+        return self._materials.get(object_id)
+
+    def materials(self):
+        """The materials a body may be given, from the sound dataset (A9.21)."""
+        return rigidity.materials()
 
     def set_mass(self, object_id, mass):
         """A2.16: a body's mass, chosen before a run; during one it never
@@ -1929,14 +1953,18 @@ class Scene:
         """Whether the frame's own forces are counted on every body there (A2.20)."""
         return self._fictitious
 
-    def set_frame(self, rider_id):
+    def set_frame(self, rider_id, turning=False):
         """A2.20: read the scene from a frame riding a body with a mass, its origin at
-        the body's centre, its axes parallel to the scene's; None reads it in the
-        scene's own frame. The scene still steps in its own, inertial frame (A2.10).
-        Chosen at any moment; the first law's verdict there is checked every step."""
+        the body's centre, its axes parallel to the scene's, or turning with a rigid
+        body (A6.13); None reads it in the scene's own frame. The scene still steps in
+        its own, inertial frame (A2.10). Chosen at any moment; the first law's verdict
+        there is checked every step."""
         if rider_id is not None:
-            self._massive(rider_id)  # A2.20: a frame rides a body with a mass
-        self._frame = None if rider_id is None else {"rider": rider_id}
+            rider = self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+            if turning and rider.shape is None:  # A6.13: axes turn with a rigid body
+                raise ValueError(f"{rider.name} has no orientation: a frame turns with a rigid "
+                                 "body (A6.13)")  # fmt: skip
+        self._frame = None if rider_id is None else {"rider": rider_id, "turning": bool(turning)}
         self._check_frame()
         logger.info("set_frame: %s", rider_id)
 
@@ -1968,6 +1996,7 @@ class Scene:
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
+        self._materials.pop(object_id, None)
         self._oscillation.removed(object_id)
         self._pairs.removed(object_id)
         self._world = None

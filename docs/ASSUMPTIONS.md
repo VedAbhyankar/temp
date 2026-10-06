@@ -92,6 +92,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.17 | 2 | simulation | A mass needs vectors | S2.7 |
 | A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
 | A2.19 | 2 | simulation | The third law may be turned off | - |
+| A2.20 | 2 | simulation | A frame that accelerates is read from the scene's own | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
@@ -175,7 +176,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.18 | 7 | simulation | The laws contacts keep | - |
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
-| A7.21 | 7 | simulation | A rigid body moves as one | - |
+| A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
