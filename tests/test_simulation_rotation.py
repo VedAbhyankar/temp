@@ -6,6 +6,8 @@ declared 0.1 rad it may lag by; under velocity Verlet it is exact. Every step is
 checked against the turning's own calculator, and a reset brings back the start.
 """
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
@@ -14,7 +16,7 @@ from engine.tier6_rotation.units import NEWTON_METRE
 from registry_checks import missing_tests, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER6_ASSUMPTIONS
-from simulation.scene import Scene
+from simulation.scene import Scene, ValidationError
 
 
 def wheel_scene(method=None):
@@ -58,6 +60,79 @@ def test_a_snapshot_reads_a_rigid_bodys_turning():
 
 
 def test_every_tier_6_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
-    assert [a.id for a in TIER6_ASSUMPTIONS] == ["A6.9", "A6.10", "A6.11", "A6.12"]
+    assert [a.id for a in TIER6_ASSUMPTIONS] == ["A6.9", "A6.10", "A6.11", "A6.12", "A6.13"]
     assert uncited_enforcers(TIER6_ASSUMPTIONS) == []
     assert missing_tests(TIER6_ASSUMPTIONS) == []
+
+
+def merry_go_round(torque=None):
+    """A 200 kg disc of radius 2 m at 1 rad/s, a 0.5 kg ball sliding across it at 2 m/s."""
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    ride = scene.add_rigid_body(
+        "Merry-go-round",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("200", KILOGRAM),
+        shape=shapes.Disc(decimal("2", METRE)),
+        omega=decimal("1", METRE_PER_SECOND / METRE),
+    )
+    ball = scene.add_body(
+        "Ball",
+        x=Vector2(decimal("-2", METRE), 0.0 * METRE),
+        v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.5", KILOGRAM),
+    )
+    if torque is not None:
+        scene.set_torque(ride.id, "motor", decimal(torque, NEWTON_METRE))
+    return scene, ride, ball
+
+
+def test_read_from_a_merry_go_round_a_free_ball_curves_until_its_four_forces_are_counted():
+    scene, ride, ball = merry_go_round(torque="400")  # 400 N m on 400 kg m^2: 1 rad/s^2
+    scene.set_frame(ride.id, turning=True)
+    scene.stop_at_time(decimal("1", SECOND))
+    assert scene.run()  # the verdict checked every step, the Euler force included
+    _, row = scene.frame_view()
+    assert row["holds"] and set(row["fictitious"]) == {"frame", "centrifugal", "Coriolis", "Euler"}
+    # at 1 s the ball is at the centre, x' = 0: only the Coriolis force, -2 m w k x v'
+    omega = 1.0 + 1.0 * 0.99  # the spin after 99 steps of 1 rad/s^2, w at the step's start
+    speed = (row["v"][0].value ** 2 + row["v"][1].value ** 2) ** 0.5
+    pull = (row["a"][0].value ** 2 + row["a"][1].value ** 2) ** 0.5
+    assert pull == pytest.approx(2.0 * (omega + 0.01) * speed, rel=1e-9)
+    scene.set_fictitious_forces(False)  # uncounted: a body pushed by no force accelerates
+    assert not scene.frame_view()[1]["holds"]
+    with pytest.raises(ValueError, match="A6.13"):
+        scene.set_frame(ball.id, turning=True)
+
+
+def test_a_turning_force_left_out_of_the_count_fails_the_step(monkeypatch):
+    scene, ride, ball = merry_go_round()
+    scene.set_frame(ride.id, turning=True)
+    scene.step()
+    from engine.tier6_rotation import frames as turning_frames
+
+    made = turning_frames.forces
+
+    def without_coriolis(*args):
+        found = made(*args)
+        found["Coriolis"] = 0.0 * found["Coriolis"]
+        return found
+
+    monkeypatch.setattr(turning_frames, "forces", without_coriolis)
+    with pytest.raises(ValidationError, match="turning with it") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A6.13"]
+
+
+def test_the_merry_go_round_preset_reads_the_hand_worked_place_and_velocity_at_2_s():
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("BALL_ACROSS_A_MERRY_GO_ROUND"))
+    assert scene.run()
+    _, row = scene.frame_view()
+    assert row["holds"]
+    assert [c.value for c in row["x"]] == pytest.approx([-0.832294, -1.818595], abs=1e-6)
+    assert [c.value for c in row["v"]] == pytest.approx([-2.650889, -0.986301], abs=1e-6)
+    assert [c.value for c in row["fictitious"]["centrifugal"]] == pytest.approx(
+        [-0.416147, -0.909297], abs=1e-6
+    )

@@ -16,5 +16,12 @@ The core, the gas stepped from collision to collision:
 - entropy.py: entropy by counting arrangements on a coarse grid.
 - kinetic.py: the free path, the collision rate, the drag and the horizon of proof.
 
+Built on the core:
+
+- statistical_assumptions.py: the assumptions of the statistical tier beyond the core's.
+- exponential.py: exp and log with proven ranges.
+- montecarlo.py: Markov chains of states, their correlation times and standard errors.
+- ising.py, ising_exact.py: the Ising model sampled, and its exact results.
+
 Derivation: docs/tier_notes/tier12.md.
 """
