@@ -212,3 +212,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
 | A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
 | A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |

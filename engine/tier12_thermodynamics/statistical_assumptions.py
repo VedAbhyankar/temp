@@ -15,6 +15,8 @@ _TESTS = "tests/test_tier12_ising.py::"
 _CYCLES = f"{_PKG}.cycles"
 _PISTON = f"{_PKG}.piston"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
+_COUNTING = f"{_PKG}.counting"
+_COUNTING_TESTS = "tests/test_tier12_counting.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -174,5 +176,32 @@ ASSUMPTIONS = (
             f"{_CYCLE_TESTS}test_a_slow_stroke_keeps_t_l_squared_in_one_axis",
             f"{_CYCLE_TESTS}test_molecules_that_never_meet_are_heated_along_the_axis_alone",
         ],
+    ),
+    Assumption(
+        "A12.77",
+        "Counted systems visit every arrangement equally often",
+        "Two Einstein solids hold whole quanta, Omega(N, q) = C(q + N - 1, q) ways each. A hop "
+        "takes a quantum from an oscillator chosen at random to another chosen at random; a hop "
+        "and its reverse are offered with the same chance, so in a long run every arrangement "
+        "of the pair is visited equally often, and a macrostate as often as its share of the "
+        "arrangements. Ehrenfest's urns are the same rule for balls: each tick one ball chosen "
+        "at random changes urn. Every count is a whole number held exactly.",
+        [f"{_COUNTING}.einstein_multiplicity", f"{_COUNTING}.pair_table",
+         f"{_COUNTING}.EinsteinPair.__init__", f"{_COUNTING}.Urns.__init__"],  # fmt: skip
+        [
+            f"{_COUNTING_TESTS}test_the_counts_are_exact_and_the_pair_peaks_where_omega_does",
+            f"{_COUNTING_TESTS}test_a_long_run_visits_each_macrostate_as_often_as_its_share",
+        ],
+    ),
+    Assumption(
+        "A12.78",
+        "Kac's ring is deterministic and reversible",
+        "Every ball moves one site a tick, and a ball that crosses a marked edge changes colour. "
+        "Turned round, every ball retraces its ticks, each colour changing back at the same "
+        "edges, so the ring returns to any earlier state exactly. With m marks every ball "
+        "crosses each once in N ticks: the ring returns to its start after N ticks if m is "
+        "even, 2N if odd.",
+        [f"{_COUNTING}.KacRing.__init__", f"{_COUNTING}.KacRing.reverse"],
+        [f"{_COUNTING_TESTS}test_kacs_ring_returns_after_its_period_and_retraces_when_reversed"],
     ),
 )
