@@ -373,3 +373,25 @@ def test_calculator_moments_hold_the_exact_moments_of_a_thousand_motions():
             assert Fraction(v0) ** 2 - 2 * Fraction(a) * (Fraction(x0) - Fraction(x)) < 0
         for moment in moments:
             assert exact_offset(moment.lower) * exact_offset(moment.upper) <= 0
+
+
+def test_a_body_whose_acceleration_may_be_zero_within_its_range_steps_on_and_holds_its_motion():
+    # Re-opened at Tier 2: forces that balance, 19.6 N up against a 2 kg body's weight,
+    # leave an acceleration whose range straddles zero. Euler's error bound, 0.5|a|dt²,
+    # then reaches below zero within rounding, though no error is ever negative; the
+    # step must go on, declaring the bound's upper end, and hold the exact motion for
+    # every acceleration the range allows.
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    a = Quantity(0.0, METRE_PER_SECOND_SQUARED, radius=1e-12)
+    body = Particle1D(x=decimal("5", METRE), v=decimal("0.5", METRE_PER_SECOND), a=a)
+    dt = decimal("0.01", SECOND)
+    for steps in range(1, 101):
+        body.step(dt)
+        t = steps * Fraction(dt.value)
+        for edge in (Fraction(-1e-12), Fraction(0), Fraction(1e-12)):
+            exact_x = Fraction(5) + Fraction(0.5) * t + edge * t * t / 2
+            assert abs(Fraction(body.x.value) - exact_x) <= Fraction(body.x.radius)
+            assert abs(Fraction(body.v.value) - (Fraction(0.5) + edge * t)) <= Fraction(
+                body.v.radius
+            )

@@ -499,7 +499,7 @@
 
     widenedBy(bound) {
       sameDimension(this, bound, "widen");
-      if (bound.lower < 0) {
+      if (bound.upper < 0) { // only a bound surely below zero (T0.12)
         throw new PyValueError(`an error bound cannot be negative: ${bound.repr()}`);
       }
       return make(this.value, this.dimension, up(this.radius + bound.upper));
