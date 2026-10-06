@@ -101,6 +101,7 @@ from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.4
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
 from simulation.counted import CountedMixin
+from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
@@ -521,6 +522,7 @@ class Scene(
     FluidsMixin,
     OpticsMixin,
     InductionMixin,
+    DemonMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
