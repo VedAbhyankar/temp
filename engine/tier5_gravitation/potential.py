@@ -71,7 +71,10 @@ class Dual(Quantity):
 
     def __abs__(self):
         if self.lower <= 0.0 <= self.upper:
-            raise IndeterminateError(f"|{self!r}| has no slope where it may be zero")
+            raise IndeterminateError(
+                f"a size |x| has no slope where x may be zero, and x here is "
+                f"{self.value:g} ± {self.radius:.2g} {self.dimension}"
+            )
         return self if self.value > 0.0 else -self
 
 

@@ -114,7 +114,28 @@ def test_in_taxicab_space_each_formulation_keeps_what_it_promises_and_the_laws_s
     assert not any(row["verdict"] == "BROKEN" for row in laws.values())
 
 
+def test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused():
+    # A moon on the x axis: its separation from the planet has no y component, where the
+    # taxicab distance |dx| + |dy| has a kink and its gradient no value
+    from simulation.scene import ValidationError
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_metric("manhattan")
+    scene.set_gravitation(True)
+    scene.set_formulation("gravitation", "potential")
+    planet = scene.add_body("Planet", at("0"), still(), decimal("1e12", KILOGRAM))
+    moon = scene.add_body("Moon", at("10"), Vector2(0.0 * MS, decimal("2.5", MS)),
+                          decimal("1", KILOGRAM))  # fmt: skip
+    assert scene.pulls(moon.id) == {} and planet.id in scene.undefined_pulls(moon.id)
+    body = readings.snapshot(scene)["objects"][1]
+    assert "slope" in body["undefined_pulls"]["Planet"]
+    with pytest.raises(ValidationError):
+        scene.step()
+    scene.set_formulation("gravitation", "force")  # the force law is defined there
+    scene.step()
+
+
 def test_every_environment_assumption_names_code_that_cites_it_and_a_test_that_exists():
-    assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == ["A5.14", "A5.15", "A5.16"]
+    assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == ["A5.14", "A5.15", "A5.16", "A5.17"]
     assert uncited_enforcers(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ENVIRONMENT_ASSUMPTIONS) == []

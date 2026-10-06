@@ -76,6 +76,7 @@ from simulation import inputs, presets, readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
 from viz.energy_panel import EnergyPanel
+from viz.environment_panel import EnvironmentPanel
 from viz.energy_view import EnergyGraph
 from viz.error_view import ErrorGraph
 from viz.formatting import body_label, component_names, figure_text, number
@@ -242,6 +243,7 @@ class SandboxWindow(QMainWindow):
         self.presets_panel = PresetsPanel(self, presets.ALL)
         self.compare_panel = ComparePanel(self)
         self.assumptions_panel = AssumptionsPanel(readings.assumptions_held())
+        self.environment_panel = EnvironmentPanel(self)
         self.time_bar = TimeBar(self)
         self.time_toolbar = QToolBar("Time")
         self.time_toolbar.setMovable(False)
@@ -271,6 +273,7 @@ class SandboxWindow(QMainWindow):
             ("Objects", self.objects_panel, left),
             ("Inspector", self.inspector, left),
             ("Watches", self.watches_panel, left),
+            ("Environment", self.environment_panel, right),
             ("Explainer", self.explainer, right),
             ("Presets", self.presets_panel, right),
             ("Compare", self.compare_panel, right),
@@ -280,6 +283,7 @@ class SandboxWindow(QMainWindow):
         ):
             self._add_dock(title, widget, area)
         self.tabifyDockWidget(self.docks["Inspector"], self.docks["Watches"])
+        self.tabifyDockWidget(self.docks["Explainer"], self.docks["Environment"])
         for title in ("Presets", "Compare", "Assumptions"):
             self.tabifyDockWidget(self.docks["Explainer"], self.docks[title])
         self.docks["Inspector"].raise_()
@@ -756,6 +760,33 @@ class SandboxWindow(QMainWindow):
             return self.scene.set_torque(object_id, label, torque)
 
         return self._attempt("Setting a torque", change)
+
+    def set_metric(self, name):
+        """The metric of space, chosen before a run (A5.14)."""
+        return self._attempt("The metric", lambda: self.scene.set_metric(name))
+
+    def set_field_on(self, name, on):
+        """Turn a field on or off, at any moment (A5.15)."""
+        return self._attempt("The field", lambda: self.scene.set_field_on(name, on))
+
+    def set_formulation(self, name, formulation):
+        """A field formulated as a force or as a potential (A5.12, A5.15)."""
+        return self._attempt(
+            "The formulation", lambda: self.scene.set_formulation(name, formulation)
+        )
+
+    def set_member(self, name, object_id, member):
+        """Register a body to a field, or take it out (A5.15)."""
+        call = self.scene.register if member else self.scene.unregister
+        return self._attempt("The field's members", lambda: call(name, object_id))
+
+    def remove_field(self, name):
+        """Take a field out of the environment (A5.15)."""
+        return self._attempt("Removing the field", lambda: self.scene.remove_field(name))
+
+    def add_uniform_field(self):
+        """Add Earth's uniform field, 9.8 m/s^2 down (A2.14)."""
+        return self.set_gravity("earth")
 
     def apply_radius(self, object_id, text):
         """Type a body's radius, in m, or clear it for a point: chosen before a run;
@@ -1587,6 +1618,13 @@ class SandboxWindow(QMainWindow):
         )
         self._show_field(snapshot, at_start)
         self._show_dynamics(snapshot, at_start)
+        self.environment_panel.refresh(snapshot, at_start)
+        broken = [law["law"] for law in snapshot["laws"] if law["verdict"] == "BROKEN"]
+        if broken and not self.last_error:
+            self._fail(
+                f"The environment promises {', '.join(broken)} kept, and the run breaks it: "
+                "see Environment > Laws."
+            )
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)

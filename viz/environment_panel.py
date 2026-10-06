@@ -1,0 +1,193 @@
+"""The Environment panel: the scene's space and its fields, each with a panel of
+its own, and the conservation laws set against what the run does (A5.14-A5.16).
+
+**Space** chooses the metric before a run: Euclidean, manhattan or chebyshev,
+every distance a field or a collision measures being measured by it.
+
+**Each field** has a group of its own: on or off, at any moment; its
+formulation, the force given as the cause or derived as the gradient of a
+potential; and the bodies registered to it, a box each, ticked for a member.
+A uniform field also types its g. Fields are added from the buttons below the
+groups and taken away from their own group.
+
+**Laws** gives energy, momentum and angular momentum: whether the environment
+promises each and why, whether the run has kept it, and the verdict. A promised
+law that the run breaks is flagged BROKEN, in red: the simulation and the
+environment disagree.
+
+Every number and verdict is the simulation's (readings.environment and
+readings.laws); the panel computes nothing, and every control is one of the
+Scene's own calls, made through the window.
+"""
+
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
+
+from viz.formatting import figure_text
+from viz.panels import VERDICT_COLOURS, _rows, _set_row, _table
+
+METRIC_CHOICES = (
+    ("euclidean", "Euclidean: the square root of the sum of the squares"),
+    ("manhattan", "Manhattan (taxicab): the sum of the components' sizes"),
+    ("chebyshev", "Chebyshev: the largest component's size"),
+)
+FORMULATION_CHOICES = (
+    ("potential", "a potential: the force is the gradient of its energy"),
+    ("force", "a force: the force is the cause, given as a law"),
+)
+VERDICT_COLOUR = {"kept": VERDICT_COLOURS[True], "BROKEN": VERDICT_COLOURS[False]}
+
+
+class EnvironmentPanel(QWidget):
+    """The scene's space, a group per field, and the laws."""
+
+    def __init__(self, sandbox):
+        super().__init__()
+        self.sandbox = sandbox
+        self.metric = QComboBox()
+        for name, text in METRIC_CHOICES:
+            self.metric.addItem(text, name)
+        self.metric.setToolTip("The metric of space, chosen before a run (A5.14)")
+        self.metric.activated.connect(
+            lambda index: self.sandbox.set_metric(self.metric.itemData(index))
+        )
+        space = QGroupBox("Space")
+        row = QVBoxLayout(space)
+        row.addWidget(QLabel("Distance is measured by"))
+        row.addWidget(self.metric)
+        self.fields_box = QWidget()
+        self.fields_layout = QVBoxLayout(self.fields_box)
+        self.fields_layout.setContentsMargins(0, 0, 0, 0)
+        self.add_uniform = QPushButton("Add a uniform field (Earth's g)")
+        self.add_gravitation = QPushButton("Add gravitation between bodies")
+        self.add_uniform.clicked.connect(self.sandbox.add_uniform_field)
+        self.add_gravitation.clicked.connect(lambda: self.sandbox.set_gravitation(True))
+        adding = QHBoxLayout()
+        adding.addWidget(self.add_uniform)
+        adding.addWidget(self.add_gravitation)
+        self.laws = _table(["law", "promised", "why", "kept", "verdict"])
+        self.laws.setMinimumHeight(120)
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.addWidget(space)
+        layout.addWidget(QLabel("<b>Fields</b>: each acts on the bodies ticked in it"))
+        layout.addWidget(self.fields_box)
+        layout.addLayout(adding)
+        layout.addWidget(
+            QLabel("<b>Laws</b>: what the environment promises, and what the run does")
+        )
+        layout.addWidget(self.laws, 1)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+        self._shown_fields = None
+        self._groups = {}
+
+    def refresh(self, snapshot, at_start):
+        env = snapshot["environment"]
+        flat = snapshot["axes"] > 1
+        self.setEnabled(flat)
+        self.metric.setCurrentIndex(self.metric.findData(env["metric"]))
+        self.metric.setEnabled(at_start)
+        bodies = [(b["id"], b["name"]) for b in snapshot["objects"] if "mass" in b]
+        shape = [(f["name"], f["kind"]) for f in env["fields"]], bodies
+        if shape != self._shown_fields:  # rebuilt only when the fields or the bodies change
+            self._shown_fields = shape
+            self._rebuild(env["fields"], bodies)
+        for field in env["fields"]:
+            group = self._groups.get(field["name"])
+            if group is None:
+                continue
+            group["on"].blockSignals(True)
+            group["on"].setChecked(field["on"])
+            group["on"].blockSignals(False)
+            group["formulation"].setCurrentIndex(
+                group["formulation"].findData(field["formulation"])
+            )
+            for object_id, box in group["members"].items():
+                box.blockSignals(True)
+                box.setChecked(object_id in field["member_ids"])
+                box.blockSignals(False)
+            if "g" in field:
+                group["g"].setText(f"g = {figure_text(field['g'])}")
+        kinds = {f["kind"] for f in env["fields"]}
+        self.add_uniform.setVisible("uniform field" not in kinds)
+        self.add_gravitation.setVisible("gravitation" not in kinds)
+        rows = snapshot["laws"]
+        self.laws.setRowCount(len(rows))
+        for row, law in enumerate(rows):
+            kept = {True: "yes", False: "no", None: "undecided"}[law["kept"]]
+            texts = [
+                law["law"],
+                "yes" if law["expected"] else "no",
+                law["reason"],
+                kept,
+                law["verdict"],
+            ]
+            _set_row(self.laws, row, texts)
+            colour = VERDICT_COLOUR.get(law["verdict"])
+            if colour:
+                self.laws.item(row, 4).setForeground(QColor(colour))
+
+    def _rebuild(self, fields, bodies):
+        while self.fields_layout.count():
+            item = self.fields_layout.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+        self._groups = {}
+        for field in fields:
+            name = field["name"]
+            group = QGroupBox(field["kind"].capitalize())
+            layout = QVBoxLayout(group)
+            on = QCheckBox("on")
+            on.setToolTip("Turn the field on or off, at any moment (A5.15)")
+            on.toggled.connect(lambda checked, n=name: self.sandbox.set_field_on(n, checked))
+            formulation = QComboBox()
+            for key, text in FORMULATION_CHOICES:
+                formulation.addItem(text, key)
+            formulation.activated.connect(
+                lambda index, n=name, box=formulation: self.sandbox.set_formulation(
+                    n, box.itemData(index)
+                )
+            )
+            remove = QPushButton("Remove")
+            remove.clicked.connect(lambda _=False, n=name: self.sandbox.remove_field(n))
+            top = QHBoxLayout()
+            top.addWidget(on)
+            top.addWidget(formulation, 1)
+            top.addWidget(remove)
+            layout.addLayout(top)
+            entry = {"on": on, "formulation": formulation, "members": {}}
+            if field["kind"] == "uniform field":
+                entry["g"] = QLabel()
+                layout.addWidget(entry["g"])
+            members = QHBoxLayout()
+            members.addWidget(QLabel("acts on"))
+            for object_id, label in bodies:
+                box = QCheckBox(label)
+                box.toggled.connect(
+                    lambda checked, n=name, i=object_id: self.sandbox.set_member(n, i, checked)
+                )
+                entry["members"][object_id] = box
+                members.addWidget(box)
+            members.addStretch(1)
+            layout.addLayout(members)
+            self._groups[name] = entry
+            self.fields_layout.addWidget(group)
+
+    def law_rows(self):
+        """The Laws table, as text: [law, promised, why, kept, verdict]."""
+        return _rows(self.laws)

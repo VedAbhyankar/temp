@@ -733,12 +733,18 @@ class InspectorPanel(QWidget):
         bodies with a mass it may be paired with."""
         rows = [("force", name, figure) for name, figure in body["forces"].items()]
         rows += [("pull", f"pull of {name}", f) for name, f in body.get("pulls", {}).items()]
+        rows += [
+            ("undefined", f"pull of {name}", reason)
+            for name, reason in body.get("undefined_pulls", {}).items()
+        ]  # A5.17: the law has no value here
         rows += [("weight", "weight m g", body["weight"]), ("net", "net force", body["net_force"])]
         self._force_rows = rows
         self.forces.setRowCount(len(rows))
         quiet = self.palette().placeholderText().color()
         for row, (kind, name, figure) in enumerate(rows):
-            if figure is None:
+            if kind == "undefined":
+                texts = [name, f"undefined here: {figure}", "-"]
+            elif figure is None:
                 texts = [name, "none (no field)", "-"]
             else:
                 texts = [name, figure_text(figure, 8), figure_text(figure["magnitude"], 8)]

@@ -125,6 +125,10 @@ def snapshot(scene):
                     scene.get_object(other).name: figure(pull)
                     for other, pull in scene.pulls(obj.id).items()
                 },
+                "undefined_pulls": {
+                    scene.get_object(other).name: reason
+                    for other, reason in scene.undefined_pulls(obj.id).items()
+                },
                 "energy": energy(scene, obj.id),
                 "momentum": figure(momenta.of(obj.mass, reading.v)),
             }

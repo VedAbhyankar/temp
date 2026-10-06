@@ -789,6 +789,15 @@ class Scene:
         self._members[name].discard(object_id)
         self._fields_changed()
 
+    def remove_field(self, name):
+        """A5.15: take a field out of the environment, at any moment."""
+        if name not in self._fields:
+            raise ValueError(f"the scene has no field {name!r}")
+        for registry in (self._fields, self._members, self._on):
+            registry.pop(name)
+        self._fields_changed()
+        logger.info("remove_field: %s at t=%s", name, self._time)
+
     def members(self, name):
         """The ids of the bodies a field acts on, if it is on."""
         return sorted(self._members[name] & set(self._objects))
@@ -1090,13 +1099,36 @@ class Scene:
         if not self._acts_on("gravitation", obj):
             return {}
         field, here = self._fields["gravitation"], _nominal(obj.particle.x)
-        return {
-            other.id: field.pair_force(
-                obj.mass, here, other.mass, _nominal(other.particle.x), self._metric
-            )
-            for other in self._massive_bodies()
-            if other is not obj and self._acts_on("gravitation", other)
-        }
+        found = {}
+        for other in self._massive_bodies():
+            if other is not obj and self._acts_on("gravitation", other):
+                try:
+                    found[other.id] = field.pair_force(
+                        obj.mass, here, other.mass, _nominal(other.particle.x), self._metric
+                    )
+                except IndeterminateError:  # A5.17: no force where the law has no slope
+                    continue
+        return found
+
+    def undefined_pulls(self, object_id):
+        """A5.17: the other bodies whose pull on this one the environment's law
+        leaves undefined here, with the reason: a potential's gradient where the
+        metric has a kink, as the taxicab distance has wherever a component of the
+        separation is zero. {other body's id: reason}."""
+        obj = self._massive(object_id)
+        if not self._acts_on("gravitation", obj):
+            return {}
+        field, here = self._fields["gravitation"], _nominal(obj.particle.x)
+        found = {}
+        for other in self._massive_bodies():
+            if other is not obj and self._acts_on("gravitation", other):
+                try:
+                    field.pair_force(
+                        obj.mass, here, other.mass, _nominal(other.particle.x), self._metric
+                    )
+                except IndeterminateError as reason:
+                    found[other.id] = str(reason)
+        return found
 
     def _forces_on(self, obj):
         """A2.13: the forces on a body with a mass, in the one order they are
@@ -1121,7 +1153,10 @@ class Scene:
         if obj.mass is None:
             return obj.particle.a
         if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
-            return self.world().applied_accelerations()[self._massive_bodies().index(obj)]
+            try:
+                return self.world().applied_accelerations()[self._massive_bodies().index(obj)]
+            except IndeterminateError:  # A5.17: the pulls the law defines here, alone
+                return dynamics.acceleration(self.net_force(obj.id), obj.mass)
         return dynamics.acceleration(self._net_force(obj), obj.mass)
 
     def set_force(self, object_id, name, force):
@@ -1502,38 +1537,46 @@ class Scene:
         """Every body takes one step of the same size at once, on the one clock
         (A0.22), each on its own particle, reading no other body (A0.23); nothing
         stops a body at a place or at another body (A0.31). Returns the events
-        noticed in this step."""
+        noticed in this step.
+        A law the environment leaves undefined refuses the step (A5.17)."""
         before = self._time
-        world = self._integrator != "explicit euler" or not all(
-            self._calculated(o) for o in self._massive_bodies()
-        )
-        if world and self._massive_bodies():
-            self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
-        for obj in self._objects.values():
-            for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step
-                obj.particle.apply_torque(tau)
-            if obj.mass is not None:
-                if world:
-                    if obj.shape is not None:  # A6.11: it turns by the scene's integrator
-                        obj.particle.turn(self._step_size, self._integrator)
-                    continue
-                for force in self._forces_on(obj):  # A2.11: applied for this step alone
-                    obj.particle.apply_force(force)
-            obj.particle.step(self._step_size)
-        self._steps += 1
-        self._steps_in_epoch += 1
-        self._time = self._epoch + self._steps_in_epoch * self._step_size
-        noticed = self._watch_step(before)
-        self._validate()
-        self._collide()
-        self._apply_due_changes()
-        if not self._lookahead:
+        try:
+            world = self._integrator != "explicit euler" or not all(
+                self._calculated(o) for o in self._massive_bodies()
+            )
+            if world and self._massive_bodies():
+                self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
             for obj in self._objects.values():
-                self._record(obj)
-            for occurrence in noticed:
-                self._finish(occurrence)
-        self._stopped = self._stop_reached(before, noticed)
-        return noticed
+                for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step
+                    obj.particle.apply_torque(tau)
+                if obj.mass is not None:
+                    if world:
+                        if obj.shape is not None:  # A6.11: it turns by the scene's integrator
+                            obj.particle.turn(self._step_size, self._integrator)
+                        continue
+                    for force in self._forces_on(obj):  # A2.11: applied for this step alone
+                        obj.particle.apply_force(force)
+                obj.particle.step(self._step_size)
+            self._steps += 1
+            self._steps_in_epoch += 1
+            self._time = self._epoch + self._steps_in_epoch * self._step_size
+            noticed = self._watch_step(before)
+            self._validate()
+            self._collide()
+            self._apply_due_changes()
+            if not self._lookahead:
+                for obj in self._objects.values():
+                    self._record(obj)
+                for occurrence in noticed:
+                    self._finish(occurrence)
+            self._stopped = self._stop_reached(before, noticed)
+            return noticed
+        except IndeterminateError as reason:  # A5.17: the law is undefined here
+            raise ValidationError(
+                f"at t = {self._time} the environment's law is undefined: {reason}. A force from "
+                f"a potential in {self._metric.name} space has no slope where the metric has a "
+                "kink; the step is refused"
+            ) from reason
 
     def _stop_reached(self, before, noticed):
         if self._stop is None:

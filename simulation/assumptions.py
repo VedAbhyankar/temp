@@ -615,6 +615,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "a new stretch and the World is made afresh.",
         [
             f"{_SCENE}.set_field_on",
+            f"{_SCENE}.remove_field",
             f"{_SCENE}.set_formulation",
             f"{_SCENE}.register",
             f"{_SCENE}.unregister",
@@ -638,5 +639,15 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         [
             f"{_ENV}test_in_taxicab_space_each_formulation_keeps_what_it_promises_and_the_laws_say_so",
         ],
+    ),
+    Assumption(
+        "A5.17",
+        "A law undefined at a place is flagged, and the step refused",
+        "Where the environment's law has no value, as a potential's gradient has none where the "
+        "metric has a kink (the taxicab distance wherever a component of the separation is zero), "
+        "the pull is read as undefined, with the reason, and a step that needs it is refused "
+        "with that reason, as a step that breaks a range is.",
+        [f"{_SCENE}.undefined_pulls", f"{_SCENE}.pulls", f"{_SCENE}.step"],
+        [f"{_ENV}test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused"],
     ),
 )
