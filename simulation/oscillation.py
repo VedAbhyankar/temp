@@ -43,7 +43,7 @@ class Oscillation:
     drag and meetings have turned to heat and the drives have put in (A9.18)."""
 
     def __init__(self):
-        self.springs, self.dashpots = {}, {}
+        self.springs, self.dashpots, self.contacts = {}, {}, {}
         self.drags, self.drives = {}, {}  # id -> damping; (id, name) -> DrivingForce
         self.chains = {}  # name -> {"ids", "spacing", "mass", "stiffness", "ends", ...}
         self.world, self.order = None, []
@@ -57,7 +57,7 @@ class Oscillation:
 
     def holds(self, object_id):
         """Whether a spring, a dashpot, drag or a drive acts on the body (A9.17)."""
-        links = list(self.springs.values()) + list(self.dashpots.values())
+        links = [*self.springs.values(), *self.dashpots.values(), *self.contacts.values()]
         return (
             any(object_id in (r.first, r.second) for r in links)
             or object_id in self.drags
@@ -91,17 +91,17 @@ class Oscillation:
     # --- building ------------------------------------------------------------------------
 
     def add(self, table, name, record):
-        if name in self.springs or name in self.dashpots:
+        if name in self.springs or name in self.dashpots or name in self.contacts:
             raise ValueError(f"the scene already has a spring or a dashpot named {name!r}")
         table[name] = record
         self.changed()
 
     def remove(self, name):
         """Take a spring or a dashpot away (A9.17)."""
-        if name not in self.springs and name not in self.dashpots:
+        if name not in self.springs and name not in self.dashpots and name not in self.contacts:
             raise KeyError(f"no spring or dashpot named {name!r}")
-        self.springs.pop(name, None)
-        self.dashpots.pop(name, None)
+        for table in (self.springs, self.dashpots, self.contacts):
+            table.pop(name, None)
         self.changed()
 
     def set_drag(self, object_id, damping):
@@ -120,7 +120,7 @@ class Oscillation:
 
     def removed(self, object_id):
         """A body taken out of the scene takes its springs, dashpots, drag and drives along."""
-        for table in (self.springs, self.dashpots):
+        for table in (self.springs, self.dashpots, self.contacts):
             for name in [n for n, r in table.items() if object_id in (r.first, r.second)]:
                 del table[name]
         self.drags.pop(object_id, None)
@@ -152,6 +152,9 @@ class Oscillation:
         for name, r in self.dashpots.items():
             second = None if r.second is None else index[r.second]
             made.add_dashpot(name, r.element, index[r.first], second, r.anchor)
+        for name, r in self.contacts.items():
+            second = None if r.second is None else index[r.second]
+            made.add_contact(name, r.element, index[r.first], second, r.anchor)  # A9.12
         for object_id, damping in self.drags.items():
             made.set_drag(index[object_id], damping)
         for (object_id, name), drive in self.drives.items():
@@ -253,7 +256,7 @@ class Oscillation:
     def energy(self, scene, positions):
         """The springs' stored energy with the held bodies at `positions` ({id: place})."""
         bodies = self.held(scene)
-        if not bodies or not self.springs:
+        if not bodies or not (self.springs or self.contacts):
             return Quantity(0.0, JOULE)
         system = self.stepper(scene).system
         return system.energy([positions.get(o.id, o.particle.x) for o in bodies])
@@ -284,8 +287,8 @@ class Oscillation:
             found["energy"] = "a driving force does work from outside"
         elif any(r.meets for r in self.springs.values()):
             found["energy"] = "masses that meet stick, and their meeting turns energy to heat"
-        anchored = [n for n, r in list(self.springs.items()) + list(self.dashpots.items())
-                    if r.second is None]  # fmt: skip
+        anchored = [n for n, r in [*self.springs.items(), *self.dashpots.items(),
+                                   *self.contacts.items()] if r.second is None]  # fmt: skip
         outside = anchored or [f"drag on {names.get(i, i)}" for i in self.drags]
         outside = outside or [f"the drive {n}" for _, n in self.drives]
         if outside:
