@@ -155,6 +155,12 @@ Each figure is also checked by a test (`tests/test_tier3_energy.py`, `tests/test
 
 Cost on this machine: reading a body's energy now takes about 68 µs, its work account about 0.15 ms, and its energy at each of 1001 recorded steps about 30 ms, which is why the sandbox reads the history at most a few times a second while it plays.
 
+### Measured data
+
+[Energy of a dropped ball](preset:DROP_ENERGY) sets energy kept beside Galileo's folio 116v (`simulation/datasets/galileo.py`; A0.40). On it Galileo let a ball roll down a ramp from five heights, 300 to 1000 punti above a table; a horizontal shelf at the ramp's foot sent it off the table level, and he marked where it landed: 800, 1172, 1328, 1340 and 1500 punti out (Ms. Gal. 72, folio 116v, as Drake read it; Dickey and Arnold, Journal of Statistics Education 3, no. 1, 1995, Table 1b). Each ball falls the same height from the table, so the distance is in proportion to the speed the ball left with. Energy kept, ½ m v² = m g h, gives that speed as h^(1/2); the ball's rolling takes a fixed share of the energy, whatever h, and leaves the power unchanged. A speed in proportion to the height fallen, the rule Galileo first held (Two New Sciences, pp. 167 to 168), gives h^1.
+
+The folio prints no uncertainty. The power b of d = c h^b fitted in logarithms is 0.5152 ± 0.0148, its σ estimated from the scatter about that power law with a free power, three degrees of freedom: a σ that tests any one power. Energy kept agrees at 1.03σ; a speed in proportion to height disagrees at 32.7σ.
+
 ## Deliberately left out
 
 - Momentum and collisions: Tier 4. Equal and opposite forces doing unequal work (`PUSH_APART`) is as far as Tier 3 goes with two bodies.

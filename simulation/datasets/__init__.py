@@ -9,6 +9,7 @@ from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.friction import FRICTION
+from simulation.datasets.galileo import GALILEO
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
 from simulation.datasets.induction import INDUCTION
@@ -25,6 +26,7 @@ DATASETS = (
     GRAVITATION,
     FALLING,
     COLLISIONS,
+    GALILEO,
     PENDULUMS,
     CHAOS,
     DESCENTS,
