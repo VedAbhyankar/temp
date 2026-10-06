@@ -88,6 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
+from engine.tier5_gravitation.units import SIDEREAL_RATES
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -97,6 +98,9 @@ from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
+from simulation.engines import EnginesMixin
+from simulation.spins import SpinsMixin
+from simulation.systems import SystemsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -490,7 +494,7 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene:
+class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -1744,6 +1748,24 @@ class Scene:
         self._fields_changed()
         logger.info("set_planet: %s", planet)
 
+    def turning_left_out(self, object_id):
+        """A5.27: the planet does not turn. What its turning would add to the body's
+        acceleration, which the scene leaves out, is at most Omega^2 r, the centrifugal
+        pull at the body's distance r from the planet's centre, plus 2 Omega |v|, the
+        Coriolis pull at its speed, Omega the planet's sidereal rate: the upper end of
+        that sum, in m/s^2, named beside the run and kept out of its ranges, which are
+        the model's (decisions, 9). None for a body the planet's pull does not act on."""
+        obj = self._objects[object_id]
+        if obj.mass is None or not self._acts_on("planet", obj):  # A5.27: off the planet
+            return None
+        planet = self._fields["planet"]
+        rate = SIDEREAL_RATES[planet.planet]
+        r = (obj.particle.x - planet.centre).magnitude()
+        bound = (
+            rate * rate * r + 2.0 * rate * obj.particle.v.magnitude()
+        )  # A5.27: Omega^2 r + 2 Omega |v|
+        return Quantity(bound.upper, bound.dimension)
+
     def field_potential(self, object_id, x=None):
         """The body's potential energy in the fields that act on it alone, at the
         place x (its own if None): -m g . x in the uniform field, zero at the origin,
@@ -2405,6 +2427,7 @@ class Scene:
         self._contacts.reset()
         self._oscillation.reset()
         self._world = None
+        self._reset_systems()  # A12.67: each statistical system back to its start
         for obj in self._objects.values():
             x, v, a = obj.start
             if obj.mass is None:
@@ -2466,6 +2489,8 @@ class Scene:
             self._collide()
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
+            if not self._lookahead:
+                self._advance_systems()  # A12.66: each statistical system to the new time
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
@@ -2602,6 +2627,11 @@ class Scene:
         if not all(self._calculated(self._objects[i]) for i in occurrence.watch.object_ids):
             occurrence.validated = None  # A5.9
             occurrence.reason = "no closed form: bodies pulling one another have none"
+            if any(self._oscillation.holds(i) for i in occurrence.watch.object_ids):  # A9.25
+                occurrence.reason = (
+                    "no closed-form moment for a body on springs; a body alone on its line is "
+                    "held to the oscillator's closed form at every step (A9.25)"
+                )
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
             occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,
