@@ -49,12 +49,14 @@ ASSUMPTIONS = (
         "Torque turns as force moves",
         "The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; "
         "under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step "
-        "turns the body by forward Euler and declares 1/2 |alpha| dt^2 on its orientation.",
+        "turns the body by forward or symplectic Euler, declaring the 1/2 |alpha| dt^2 each leaves "
+        "out on its orientation, or by velocity Verlet, exact under a constant torque.",
         [
             f"{_PKG}.closed_form.angular_acceleration",
             f"{_PKG}.closed_form.orientation_at",
             f"{_PKG}.closed_form.angular_velocity_at",
             f"{_PKG}.body.RigidBody.step",
+            f"{_PKG}.body.RigidBody.turn",
         ],  # fmt: skip
         [
             f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i",

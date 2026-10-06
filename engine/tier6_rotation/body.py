@@ -123,15 +123,31 @@ class RigidBody(Particle):
         return self._inertia * self._omega * self._omega * 0.5
 
     def step(self, dt):
-        """One step: the centre moves by Tier 2's step; the body turns by forward
-        Euler under alpha = tau / I, declaring 1/2 |alpha| dt^2 on its orientation;
-        the torques are then cleared (T6.4, T6.5)."""
+        """One step: the centre moves by Tier 2's step and the body turns by
+        forward Euler (T6.4, T6.5)."""
+        super().step(dt)
+        self.turn(dt)
+
+    def turn(self, dt, method="explicit euler"):
+        """Turn for one step under alpha = tau / I, the torques then cleared. By
+        forward Euler, theta += omega dt then omega += alpha dt, declaring the
+        1/2 |alpha| dt^2 it leaves out; by symplectic Euler, omega first and theta
+        with the new omega, declaring as much; by velocity Verlet, theta += omega dt
+        + 1/2 alpha dt^2, exact under a torque constant through the step (T6.4)."""
         require(dt, SECOND, "a time step dt")
         self._alpha = closed_form.angular_acceleration(self._torque, self._inertia)
-        super().step(dt)
         truncation = abs(self._alpha) * dt * dt * 0.5
-        self._theta = (self._theta + self._omega * dt).widened_by(truncation)
-        self._omega = self._omega + self._alpha * dt
+        if method == "velocity verlet":
+            self._theta = self._theta + self._omega * dt + self._alpha * dt * dt * 0.5
+            self._omega = self._omega + self._alpha * dt
+        elif method == "symplectic euler":
+            self._omega = self._omega + self._alpha * dt
+            self._theta = (self._theta + self._omega * dt).widened_by(truncation)
+        elif method == "explicit euler":
+            self._theta = (self._theta + self._omega * dt).widened_by(truncation)
+            self._omega = self._omega + self._alpha * dt
+        else:
+            raise ValueError(f"no integrator {method!r}")
         self._torque = 0.0 * NEWTON_METRE
 
 

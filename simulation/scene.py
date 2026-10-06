@@ -62,6 +62,7 @@ from array import array
 
 from engine.tier0_kinematics_scalar import Particle1D, closed_form
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -73,6 +74,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     require,
 )
+from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.particle import Particle
 from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
@@ -84,6 +86,9 @@ from engine.tier4_momentum import collisions as two_bodies
 from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import integrators as stepping
+from engine.tier6_rotation import closed_form as turning
+from engine.tier6_rotation.body import RigidBody
+from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 
 logger = logging.getLogger(__name__)
 
@@ -143,6 +148,28 @@ class Phase:
         )
 
 
+class Spin:
+    """A stretch of the calculator's turning for one rigid body (Tier 6): from
+    moment t0 at angle theta0, turning at omega0, with constant angular
+    acceleration alpha, the torques in force through it kept, and what began it:
+    "start", an edit of "orientation" or "omega", or None for a change of torque
+    (S6.3)."""
+
+    __slots__ = ("t0", "theta0", "omega0", "alpha", "cause", "torques")
+
+    def __init__(self, t0, theta0, omega0, alpha, cause="start", torques=None):
+        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha
+        self.cause, self.torques = cause, torques or {}
+
+    def state(self, t):
+        """(theta, omega) at moment t, in closed form (T6.4)."""
+        elapsed = t - self.t0
+        return (
+            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),
+            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),
+        )
+
+
 class SceneObject:
     """A body in the scene. Its id, name and colour are authoring facts that
     change nothing physical (S0.13); its particle is the engine's, and moves
@@ -154,7 +181,7 @@ class SceneObject:
 
     __slots__ = (
         "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
-        "radius",
+        "radius", "shape", "torques", "start_torques", "spins", "start_spin",
     )  # fmt: skip
 
     def __init__(self, object_id, name, color, particle, start, phases, mass=None):
@@ -162,6 +189,8 @@ class SceneObject:
         self.particle, self.start, self.phases = particle, start, phases
         self.mass, self.forces, self.start_forces = mass, {}, {}
         self.radius = None  # a length, for collisions (Tier 4), or None: a point
+        self.shape = None  # a rigid body's shape (Tier 6), or None: no orientation
+        self.torques, self.start_torques, self.spins, self.start_spin = {}, {}, [], None
 
     def __repr__(self):
         return f"SceneObject({self.id!r}, {self.name!r})"
@@ -543,6 +572,106 @@ class Scene:
         logger.info("add_body: %s %r x=%s v=%s mass=%s", object_id, name, x, v, mass)
         return obj
 
+    # --- rigid bodies (Tier 6) -----------------------------------------------------------
+
+    def add_rigid_body(self, name, x, v, mass, shape, orientation=None, omega=None, color=None):
+        """A new rigid body (Tier 6): a body with a mass and a shape, at x moving at
+        v, facing `orientation` (radians, counterclockwise from x; zero if None) and
+        turning at `omega` (rad/s; zero if None). Only in a plane (S6.1)."""
+        if self._axes != 2:
+            raise ValueError("a rigid body turns in a plane: its scene has two axes (S6.1)")
+        obj = self.add_body(name, x, v, mass, color=color)
+        obj.particle = RigidBody(x, v, mass, shape, orientation, omega)
+        obj.shape = shape
+        obj.start_spin = (obj.particle.orientation, obj.particle.omega)
+        obj.spins = [self._spin(obj, *obj.start_spin, "start")]
+        self._world = None
+        logger.info("add_rigid_body: %s %r shape=%s", obj.id, name, shape)
+        return obj
+
+    def _rigid(self, object_id):
+        obj = self._objects[object_id]
+        if obj.shape is None:
+            raise ValueError(f"{obj.name} is no rigid body: it has no shape to turn")
+        return obj
+
+    def _spin(self, obj, theta0, omega0, cause):
+        """A new stretch of turning from now, under the torques in force (S6.3)."""
+        total = 0.0 * NEWTON_METRE
+        for tau in obj.torques.values():
+            total = total + tau
+        alpha = turning.angular_acceleration(total, obj.particle.inertia)
+        return Spin(self._time, theta0, omega0, alpha, cause, dict(obj.torques))
+
+    def torques(self, object_id):
+        """The rigid body's named torques now (S6.2)."""
+        return dict(self._rigid(object_id).torques)
+
+    def set_torque(self, object_id, name, torque):
+        """S6.2: the rigid body's torque `name`, in N m, counterclockwise positive,
+        from now until changed; None ends it. At the start it is part of the start."""
+        obj = self._rigid(object_id)
+        if torque is not None:
+            require(torque, NEWTON_METRE, "a torque")
+            obj.torques[name] = torque
+        else:
+            obj.torques.pop(name, None)
+        theta, omega = obj.particle.orientation, obj.particle.omega
+        if self._at_start():
+            obj.start_torques = dict(obj.torques)
+            obj.spins = [self._spin(obj, theta, omega, "start")]
+        else:
+            last = obj.spins[-1].state(self._time)
+            obj.spins.append(self._spin(obj, last[0], last[1], None))
+        logger.info("set_torque: %s %s = %s at t=%s", object_id, name, torque, self._time)
+
+    def set_orientation(self, object_id, orientation):
+        """S6.3: the rigid body's angle, in radians, set by hand: at the start its
+        start, later a jump from this moment."""
+        self._set_spin(object_id, orientation, None, "orientation")
+
+    def set_omega(self, object_id, omega):
+        """S6.3: the rigid body's angular velocity, rad/s, set by hand."""
+        self._set_spin(object_id, None, omega, "omega")
+
+    def _set_spin(self, object_id, orientation, omega, cause):
+        """An angle or a spin set by hand: at the start the start, later a new
+        stretch of the turning calculator from this moment (S6.3)."""
+        obj = self._rigid(object_id)
+        body = obj.particle
+        if orientation is not None:
+            require(orientation, DIMENSIONLESS, "an orientation")
+            body.orientation = orientation
+        if omega is not None:
+            require(omega, RADIAN_PER_SECOND, "an angular velocity")
+            body.omega = omega
+        if self._at_start():
+            obj.start_spin = (body.orientation, body.omega)
+            obj.spins = [self._spin(obj, body.orientation, body.omega, "start")]
+        else:
+            obj.spins.append(self._spin(obj, body.orientation, body.omega, cause))
+        logger.info("set_%s: %s at t=%s", cause, object_id, self._time)
+
+    def turning_of(self, object_id):
+        """The rigid body's turning now beside the calculator's: orientation,
+        angular velocity, angular acceleration, moment of inertia, named torques,
+        angular momentum about its centre and rotational kinetic energy (S6.4)."""
+        obj = self._rigid(object_id)
+        body = obj.particle
+        theta, omega = obj.spins[-1].state(self._time)
+        return {
+            "shape": obj.shape,
+            "orientation": body.orientation,
+            "omega": body.omega,
+            "alpha": obj.spins[-1].alpha,
+            "inertia": body.inertia,
+            "torques": dict(obj.torques),
+            "angular_momentum": body.angular_momentum(),
+            "rotational_energy": body.rotational_kinetic_energy(),
+            "calculator_orientation": theta,
+            "calculator_omega": omega,
+        }
+
     def _massive(self, object_id):
         obj = self._objects[object_id]
         if obj.mass is None:
@@ -555,7 +684,12 @@ class Scene:
         obj = self._massive(object_id)
         if not self._at_start():
             raise ValueError("a mass is chosen before a run and never changes during it (A9)")
-        obj.particle = MassiveParticle(x=obj.particle.x, v=obj.particle.v, mass=mass)
+        if obj.shape is None:
+            obj.particle = MassiveParticle(x=obj.particle.x, v=obj.particle.v, mass=mass)
+        else:  # S6.1: a rigid body keeps its shape, angle and spin; its inertia follows the mass
+            old = obj.particle
+            obj.particle = RigidBody(old.x, old.v, mass, obj.shape, old.orientation, old.omega)
+            obj.spins = [self._spin(obj, *obj.start_spin, "start")]
         obj.mass = obj.particle.mass
         self._world = None
         self._restart(obj)
@@ -1180,9 +1314,13 @@ class Scene:
             x, v, a = obj.start
             if obj.mass is None:
                 obj.particle.x, obj.particle.v, obj.particle.a = x, v, a
-            else:  # S2.2: a fresh particle, and the forces it started with
+            elif obj.shape is None:  # S2.2: a fresh particle, and the forces it started with
                 obj.particle = MassiveParticle(x=x, v=v, mass=obj.mass)
                 obj.forces = dict(obj.start_forces)
+            else:  # S6.1: a fresh rigid body at its start angle and spin, its start torques
+                obj.particle = RigidBody(x, v, obj.mass, obj.shape, *obj.start_spin)
+                obj.forces, obj.torques = dict(obj.start_forces), dict(obj.start_torques)
+                obj.spins = [self._spin(obj, *obj.start_spin, "start")]
             obj.phases = [self._phase(obj, x, v, "start")]
             self._traces[obj.id] = Trace(self._axes)
             self._record(obj)
@@ -1203,8 +1341,12 @@ class Scene:
         if world and self._massive_bodies():
             self.world().step(self._step_size)  # S5.1: the World steps the bodies with a mass
         for obj in self._objects.values():
+            for tau in obj.torques.values():  # S6.2: a rigid body's torques, for this step
+                obj.particle.apply_torque(tau)
             if obj.mass is not None:
                 if world:
+                    if obj.shape is not None:  # S6.3: it turns by the scene's integrator
+                        obj.particle.turn(self._step_size, self._integrator)
                     continue
                 for force in self._forces_on(obj):  # S2.1: applied for this step alone
                     obj.particle.apply_force(force)
@@ -1244,6 +1386,17 @@ class Scene:
                     f"simulated x = {particle.x}, v = {particle.v}; "
                     f"calculator x = {x}, v = {v}: the declared error ranges do not overlap"
                 )
+            if obj.shape is not None:  # S6.3: its turning, against the turning calculator
+                theta, omega = obj.spins[-1].state(self._time)
+                if not (
+                    quantities_agree(particle.orientation, theta)
+                    and quantities_agree(particle.omega, omega)
+                ):
+                    raise ValidationError(
+                        f"{obj.name} at t = {self._time}: simulated angle "
+                        f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "
+                        f"{omega}: the declared error ranges do not overlap"
+                    )
 
     def _watch_step(self, before):
         """S0.6: the events crossed in the step just taken, noticed at its end;

@@ -540,3 +540,52 @@ TIER5_ASSUMPTIONS = (
         ],
     ),
 )
+
+_TURN = "tests/test_simulation_rotation.py::"
+
+TIER6_ASSUMPTIONS = (
+    Assumption(
+        "S6.1",
+        "A rigid body is a body with a mass and a shape, in a plane",
+        "A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a "
+        "spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings "
+        "back the start angle, spin and torques.",
+        [f"{_SCENE}.add_rigid_body", f"{_SCENE}.set_mass", f"{_SCENE}.reset"],
+        [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
+    ),
+    Assumption(
+        "S6.2",
+        "Torques by name",
+        "A rigid body's named torques act from when they are set until changed or ended, each "
+        "step, beside its forces; their sum over the moment of inertia turns it.",
+        [f"{_SCENE}.set_torque", f"{_SCENE}.torques", f"{_SCENE}.step"],
+        [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
+    ),
+    Assumption(
+        "S6.3",
+        "The turning is checked every step",
+        "A rigid body's angle and spin have a calculator of their own, in closed form under the "
+        "torques in force, begun again at every change of torque and every edit by hand; after "
+        "every step the simulated angle and spin must agree with it, or the step fails. Under "
+        "the World a rigid body turns by the scene's integrator.",
+        [
+            f"{_SCENE}._spin",
+            f"{_SCENE}._set_spin",
+            f"{_SCENE}._validate",
+            f"{_SCENE}.step",
+            "simulation.scene.Spin",
+        ],  # fmt: skip
+        [
+            f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start",
+            f"{_TURN}test_under_velocity_verlet_the_turning_is_exact_under_a_constant_torque",
+        ],
+    ),
+    Assumption(
+        "S6.4",
+        "The turning is read",
+        "A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular "
+        "momentum and rotational energy are read beside the calculator's angle and spin.",
+        [f"{_SCENE}.turning_of", "simulation.readings.turning"],
+        [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
+    ),
+)

@@ -39,12 +39,15 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
 from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
+from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
+from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
 from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
 from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
 from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
+from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -126,6 +129,8 @@ def snapshot(scene):
             }
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
+            if obj.shape is not None:
+                body["turning"] = turning(scene, obj.id)
         objects.append(
             body
             | {
@@ -316,12 +321,14 @@ def assumptions_held():
             ("engine", 3, TIER3_ENGINE),
             ("engine", 4, TIER4_ENGINE),
             ("engine", 5, TIER5_ENGINE),
+            ("engine", 6, TIER6_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
             ("simulation", 3, TIER3_SIMULATION),
             ("simulation", 4, TIER4_SIMULATION),
             ("simulation", 5, TIER5_SIMULATION),
+            ("simulation", 6, TIER6_SIMULATION),
         )
         for assumption in registry
     ]
@@ -728,3 +735,50 @@ def system_history(scene, nominal=True, most=2000):
             }
         )
     return rows
+
+
+# --- rigid bodies (Tier 6) ----------------------------------------------------------------
+
+
+def shape_text(shape):
+    """A shape in words: "a disc of radius 0.5 m", "a box 3 m by 4 m", "a dumbbell 100 m long"."""
+    if isinstance(shape, Disc):
+        return f"a disc of radius {shape.radius.value:g} m"
+    if isinstance(shape, Box):
+        if shape.height.value == 0.0:
+            return f"a rod {shape.width.value:g} m long"
+        return f"a box {shape.width.value:g} m by {shape.height.value:g} m"
+    if isinstance(shape, Dumbbell):
+        return f"a dumbbell {shape.length.value:g} m long"
+    return repr(shape)
+
+
+def turning(scene, object_id):
+    """A rigid body's turning now as plain data (S6.4): its shape, and as figures
+    its orientation, angular velocity and acceleration, moment of inertia, named
+    torques, angular momentum and rotational energy, beside the calculator's
+    orientation and angular velocity, and whether the two agree; its shape's
+    measures for drawing it."""
+    found = scene.turning_of(object_id)
+    shape = found["shape"]
+    agree = quantities_agree(found["orientation"], found["calculator_orientation"]) and (
+        quantities_agree(found["omega"], found["calculator_omega"])
+    )
+    measures = {"kind": type(shape).__name__.lower()}
+    for name in ("radius", "width", "height", "length"):
+        if hasattr(shape, name):
+            measures[name] = getattr(shape, name).value
+    return {
+        "shape": shape_text(shape),
+        "measures": measures,
+        "orientation": figure(found["orientation"]),
+        "omega": figure(found["omega"]),
+        "alpha": figure(found["alpha"]),
+        "inertia": figure(found["inertia"]),
+        "torques": {name: figure(tau) for name, tau in found["torques"].items()},
+        "angular_momentum": figure(found["angular_momentum"]),
+        "rotational_energy": figure(found["rotational_energy"]),
+        "calculator_orientation": figure(found["calculator_orientation"]),
+        "calculator_omega": figure(found["calculator_omega"]),
+        "agrees": agree,
+    }
