@@ -78,8 +78,17 @@ ASSUMPTIONS = (
         "A pull from far away acts where the mass is",
         "A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's "
         "at its two lumps, so that a pull that differs across it gives a torque.",
-        [f"{_PKG}.shapes.Disc.lumps", f"{_PKG}.shapes.Box.lumps", f"{_PKG}.shapes.Dumbbell.lumps"],
-        [f"{_TESTS}test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis"],
+        [
+            f"{_PKG}.shapes.Disc.lumps",
+            f"{_PKG}.shapes.Box.lumps",
+            f"{_PKG}.shapes.Dumbbell.lumps",
+            f"{_PKG}.turning.pull",
+        ],
+        [
+            f"{_TESTS}test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis",
+            f"{_TESTS}test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular"
+            "_momentum",
+        ],
     ),
     Assumption(
         "T6.7",
@@ -92,5 +101,18 @@ ASSUMPTIONS = (
             f"{_PKG}.body.RigidBody.rotational_kinetic_energy",
         ],  # fmt: skip
         [f"{_TESTS}test_a_spinning_disc_with_no_torque_keeps_its_spin_and_its_angular_momentum"],
+    ),
+    Assumption(
+        "T6.8",
+        "A pulled body turns by Verlet, its error estimated",
+        "A rigid body pulled by fixed masses is stepped by velocity Verlet in its place and its "
+        "angle together; as at Tier 5, the error each step leaves out is estimated from a run at "
+        "half the step and declared in the ranges of the place, the velocity, the angle and the "
+        "spin.",
+        [f"{_PKG}.turning.Tumbling", f"{_PKG}.turning.Tumbling.step"],
+        [
+            f"{_TESTS}test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular"
+            "_momentum"
+        ],
     ),
 )

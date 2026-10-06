@@ -121,3 +121,35 @@ def test_a_rigid_body_turns_only_in_a_plane():
             decimal("1", KILOGRAM),
             shapes.Disc(decimal("1", METRE)),
         )
+
+
+def test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular_momentum():
+    # Tier 5's trigger answered: two 1e9 kg lumps joined 100 m apart, 10 000 km from a planet
+    # on a circular orbit, lying at 45 degrees to the line to the planet and not turning. The
+    # near lump is pulled harder than the far one, and the planet turns the asteroid toward
+    # the line between them; a disc of the same mass, its mass at its centre, is not turned.
+    # The asteroid's spin and orbit about the planet's centre, together, are kept.
+    from engine.tier1_vectors.angles import degrees
+    from engine.tier5_gravitation import gravity
+    from engine.tier6_rotation import turning
+
+    planet, centre = decimal("6e24", KILOGRAM), at()
+    r = decimal("1e7", METRE)
+    speed = gravity.circular_speed(planet, r)
+
+    def tumbler(shape):
+        body = RigidBody(Vector2(r, 0.0 * METRE), Vector2(0.0 * MS, speed),
+                         decimal("2e9", KILOGRAM), shape,
+                         orientation=degrees(decimal("45", DIMENSIONLESS)))  # fmt: skip
+        return body, turning.Tumbling(body, [(planet, centre)])
+
+    asteroid, run = tumbler(shapes.Dumbbell(decimal("100", METRE)))
+    disc, disc_run = tumbler(shapes.Disc(decimal("50", METRE)))
+    start = asteroid.angular_momentum(about=centre)
+    for _ in range(600):
+        run.step(decimal("1", SECOND))
+        disc_run.step(decimal("1", SECOND))
+
+    assert asteroid.omega.upper < 0.0  # surely turned, clockwise, toward the planet's line
+    assert agrees(asteroid.angular_momentum(about=centre), start)
+    assert agrees(disc.omega, 0.0 * RADIAN_PER_SECOND)
