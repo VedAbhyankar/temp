@@ -188,7 +188,9 @@ ASSUMPTIONS = (
         "Measured figures keep their uncertainty; comparisons with them are statistical",
         "A measured figure enters with its source and the standard uncertainty sigma its "
         "source states, one standard deviation; a probable error, as older sources give, is "
-        "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
+        "converted, sigma = PE / 0.6745, and a stated maximum a, the bound a source gives its "
+        "error, is read as a rectangular distribution, sigma = a / sqrt(3) (JCGM 100:2008, "
+        "section 4.3.7). Its range spans 3 sigma either side. A theory's "
         "prediction, a proven range, agrees with it when some value the prediction allows lies "
         "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
         "between. Each verdict is statistical: a measurement proves no range. A figure printed "
@@ -211,6 +213,8 @@ ASSUMPTIONS = (
             "_beyond_five_and_is_in_tension_between",
             "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
             "_standard_uncertainty",
+            "tests/test_simulation_data.py::test_a_stated_maximum_becomes_a_standard_uncertainty"
+            "_by_the_rectangular_rule",
             "tests/test_simulation_data.py::test_a_prediction_beside_an_upper_limit_is_allowed"
             "_or_excluded",
             "tests/test_simulation_data.py::test_a_table_printed_without_uncertainties_takes"
