@@ -228,6 +228,7 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | **A0.38** | Events pair in order | The k-th event the simulation notices for a watch is checked against the k-th moment the calculator reaches for it. | `simulation.scene.Scene._run_ahead` |
 | **A0.39** | A refusal names the assumptions it enforces | When the scene refuses a call or a step fails its check, the assumptions behind it are read from the code that raised it, which cites them: the ids on the line nearest above the raise, kept to those the registry names that function as enforcing; where nothing is cited there, from the failures that caused it, and then from the innermost registered enforcer the failure passed through. The sandbox names them beside the reason and flags them in the Assumptions panel, with the moment. | `simulation.readings.assumptions_behind` |
 | **A0.40** | Measured figures keep their uncertainty; comparisons with them are statistical | A measured figure enters with its source and the standard uncertainty σ its source states; a probable error is converted, σ = PE / 0.6745. Its range spans 3σ either side. A theory's prediction agrees with it when some value the prediction allows lies within 3σ, disagrees when every value lies beyond 5σ, and is in tension between. Each verdict is statistical: a measurement proves no range. | `simulation.data.measured`, `simulation.data.compare`, `simulation.data.Measurement.range`, `simulation.readings.evidence` |
+| **A0.41** | Current is a base dimension, in amperes | Current is a base dimension beside length, time, mass and temperature, held in amperes: a coulomb is an ampere second, a volt a kg m²/(s³ A), a tesla a kg/(s² A), and a charge cannot be added to a time. Added when Tier 11 opened (re-opening 7). | `tier0_kinematics_scalar.quantity.Dimension.__init__` |
 | **A0.42** | Temperature is a base dimension, in kelvins | Temperature is a fifth base dimension beside length, time and mass, held in kelvins: a temperature cannot be added to an energy, and Boltzmann's constant, in joules per kelvin, turns one into the other. Added when Tier 12 opened (re-opening 6). | `tier0_kinematics_scalar.quantity.Dimension.__init__` |
 
 ### Measured and logged
@@ -327,3 +328,10 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
    named in Tier 12's package; Tier 0's code carries the exponent alone. `tests/test_architecture.py` records the
    word in `REOPENED`, and A0.5 and A0.6 now name the kelvin among the base units. Checked by
    `test_a_joule_per_kelvin_times_300_kelvins_is_300_joules`.
+7. **Current, the units algebra's fifth base dimension to arrive (2026-10-06, when Tier 11 opened).** Tier
+   10's trigger gives two pith balls 50 nC each, and Tier 11c's grid holds E in volts per metre and B in teslas; no
+   number could carry a coulomb. `Dimension` gains a `current` exponent beside length, time, mass and temperature: a
+   coulomb is an A s, a volt a kg m²/(s³ A), a tesla a kg/(s² A), and a charge can no more be added to a time than a
+   length can (A0.41). The coulomb, the volt and the tesla are named in Tier 11's packages; Tier 0's code carries the
+   exponent alone. The change follows Tier 11a's commit 9778dba on `wip/tier11a`, merged here with the kelvin that
+   reached `main` first. Checked by `test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere`.
