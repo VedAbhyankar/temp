@@ -38,7 +38,9 @@ from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
+from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
+from viz.universe_panel import UniversePanel
 from viz.error_view import ErrorGraph
 from viz.events_panel import EventsPanel, WatchesPanel, events_page
 from viz.evidence_panel import EvidencePanel
@@ -72,6 +74,7 @@ SIDE_TIPS = {
     "Body": "The bodies, and the one selected: its motion, mass, forces and changes",
     "Environment": "The planet, the fields, space, collisions, the integrator and the laws",
     "Assumptions": "Every assumption held, each refusal and failed check flagged",
+    "Universe": "The assumptions a scene may bend, our rule beside this universe's (A0.41)",
 }
 
 
@@ -81,7 +84,7 @@ class SandboxWindow(
     """The sandbox: one Scene, its views, its panels, and every control."""
 
     builds_scenes = True  # whether the window offers a new, empty scene to build
-    side_titles = ("Guide", "Body", "Environment", "Assumptions")
+    side_titles = ("Guide", "Body", "Environment", "Assumptions", "Universe")
     drawer_titles = ("Graphs", "Readings", "Events", "Evidence", "Compare")
 
     def __init__(self):
@@ -178,6 +181,7 @@ class SandboxWindow(
         self.environment_panel = EnvironmentPanel(self)
         self.explainer = ExplainerPanel()
         self.assumptions_panel = AssumptionsPanel(readings.assumptions_held())
+        self.universe_panel = UniversePanel(self)
         self.watches_panel, self.events_panel = WatchesPanel(self), EventsPanel()
         self.events_page = events_page(self.watches_panel, self.events_panel)
         self.compare_panel = ComparePanel(self)
@@ -216,6 +220,8 @@ class SandboxWindow(
         page.add("error", "Error", self.error_graph, "Simulated less calculated, with the range")
         page.add("energy", "Energy", self.energy_graph, "The selected body's energies")
         page.set_shown("energy", False)
+        self.spacetime = SpacetimeView(self)  # Tier 13b: world lines in a chosen frame
+        page.add("spacetime", "Spacetime", self.spacetime, "World lines, ct against x, in a frame")
         page.extras.addWidget(self.graph_header)
         page.tabs.currentChanged.connect(lambda _: self.refresh())
         self.graph_tabs = page.tabs
@@ -250,7 +256,13 @@ class SandboxWindow(
         self.side_tabs.setDocumentMode(True)
         for title, widget in zip(
             self.side_titles,
-            (self.explainer, self.body_page, self.environment_panel, self.assumptions_panel),
+            (
+                self.explainer,
+                self.body_page,
+                self.environment_panel,
+                self.assumptions_panel,
+                self.universe_panel,
+            ),
         ):
             self.side_tabs.addTab(widget, title)  # fmt: skip
         for index, title in enumerate(self.side_titles):
@@ -454,6 +466,8 @@ class SandboxWindow(
             or scene.planet is not None
             or any(b.mass is not None for b in bodies)
         )
+        if scene.solver == "tier 8":
+            return 8
         if scene.collision_kind == "contact" or any(b.static for b in bodies):
             return 7
         if any(b.shape is not None for b in bodies):

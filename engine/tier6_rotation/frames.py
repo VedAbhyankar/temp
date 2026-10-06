@@ -20,7 +20,7 @@ Derivation: docs/tier_notes/tier6.md, "A frame that turns".
 from engine.tier1_vectors import angles
 from engine.tier2_dynamics import closed_form
 from engine.tier2_dynamics import frames as moving
-from engine.tier6_rotation.body import perpendicular, reduced
+from engine.tier6_rotation.body import perpendicular
 
 
 def seen(vector, theta):
@@ -73,5 +73,5 @@ def forces(mass, place, velocity, origin_acceleration, omega, alpha):
 
 
 def _cos_sin(theta):
-    angle = reduced(theta)
+    angle = angles.reduced(theta)
     return angles.cos(angle), angles.sin(angle)

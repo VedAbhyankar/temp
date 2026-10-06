@@ -177,6 +177,66 @@ The count fails because it forgets. After a few ticks a ball's colour depends on
 
 A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each collision multiplies the uncertainty of a disc's direction by a factor near 28 in the core's dilute gas, so after about ten collisions a disc's place is no longer proven, and a reversal applied then does not return. The arrow of a real gas is the arrow of a special start, guarded by the impossibility of reversing every molecule to every digit.
 
+## Liquid and vapour
+
+### The question
+
+The ideal gas of discs has a pressure at every volume and is one phase at every volume. Water boils, steam condenses, and in 1869 Thomas Andrews found that carbon dioxide above 30.92 °C cannot be liquefied by any pressure. What must a model of molecules hold to boil, and to have a temperature above which it cannot?
+
+### Size and attraction
+
+Van der Waals (1873) gave the molecules two properties. Each has a size, so N of them leave a volume V − N b to move in. Each attracts its neighbours weakly; a molecule about to strike the wall is pulled back by the others, and the pressure falls short of the ideal one by a term proportional to the density of the molecules pulling and of those pulled, a N²/V². Then (P + a N²/V²)(V − N b) = N k T. The attraction is a mean field: each molecule feels the average pull of all the others (A12.80).
+
+The critical point is where an isotherm's slope and curvature vanish together. Solving dP/dV = 0 and d²P/dV² = 0 gives V_c = 3Nb, kT_c = 8a/27b, P_c = a/27b², and in units of these every van der Waals fluid obeys
+
+    p = 8t/(3v − 1) − 3/v².
+
+A single equation for every substance is the law of corresponding states, and every fluid has P_c V_c/(N k T_c) = 3/8.
+
+### Maxwell's equal areas
+
+Below t = 1 the isotherm has a loop. Between the spinodal points, where 4tv³ = (3v − 1)², the slope dp/dv is positive: squeezed, the fluid would push back less, and it is unstable. Maxwell (1875) drew a level line across the loop at the pressure that makes the areas above and below equal. The area is the integral of (p − p_line) dv, the difference in free energy between the two ends; equal areas give liquid and vapour the same free energy, so they coexist (A12.81). `van_der_waals.coexistence` finds the line by bisection on brackets whose ends are shown of opposite signs; at t = 0.9 it gives p = 0.64699835, v_l = 0.6034019 and v_g = 2.3488424, and a numerical integral of the loop between them vanishes to 10⁻⁹.
+
+[A gas condensed on an isotherm](preset:VAN_DER_WAALS_ISOTHERM) compresses the fluid at t = 0.9 from 4 to 0.5 critical volumes. At 2.349 the first droplet forms; the pressure stays at 0.647 while the liquid share grows by the lever rule, (v_g − v)/(v_g − v_l), 0.057 at v = 2.25, 0.558 at 1.375; at 0.603 all is liquid, and the pressure climbs to 2.40 by v = 0.5.
+
+[Andrews's continuity: gas to liquid without boiling](preset:CONTINUITY_OF_STATES) takes a second fluid round the critical point, heating it to 1.1 T_c, compressing it and cooling it again: it arrives at the same liquid state, p = 1.15957, with no boiling on the way. Liquid and vapour are one fluid, divided by a line of transitions that ends at the critical point. [The critical isotherm](preset:CRITICAL_ISOTHERM) passes through that end with a level inflection, p − 1 ≈ −(3/2)(v − 1)³: there the compressibility is infinite.
+
+### Against carbon dioxide
+
+[Carbon dioxide and van der Waals's equation](preset:ANDREWS_CARBON_DIOXIDE) fits a and b to Span and Wagner's T_c = 304.1282 ± 0.015 K and P_c = 7.3773 ± 0.0030 MPa (1996), and predicts the rest.
+
+| Quantity | Van der Waals | Dieterici | Measured | Verdict |
+|---|---|---|---|---|
+| ρ_c | 342.4 kg/m³ | 474.4 kg/m³ | 467.6 ± 0.6 kg/m³ | 208.7 σ and 11.3 σ: both disagree |
+| Z_c = P_c V_c/(R T_c) | 3/8 = 0.375 | 2/e² = 0.2707 | 0.2746 | |
+| vapour pressure at 0 °C | 4.731 MPa | | 3.4851 MPa | undecided: no uncertainty printed |
+| at 10 °C | 5.508 MPa | | 4.5022 MPa | undecided |
+| at 20 °C | 6.358 MPa | | 5.7291 MPa | undecided |
+
+Van der Waals's equation has the right shape and the wrong numbers, and its errors are those of every mean field. Near the critical point the molecules' correlations reach across the fluid; the mean field ignores them, and gives the coexistence curve's exponent β = 1/2 where fluids show about 0.33, as it gives the Ising model β = 1/2 where magnets in a plane show 1/8. Andrews's own 30.92 °C lies 0.06 K below the modern value.
+
+## Maxwell's demon and the price of a bit
+
+### The question
+
+In 1867 Maxwell imagined a being at a door between two boxes of gas who lets only fast molecules pass one way and slow ones the other. One box heats, the other cools, and the demon spends no work. The second law, Maxwell concluded, is a statistical truth about beings who cannot see molecules. Can a demon that can see them beat it?
+
+### Szilard's engine
+
+Szilard (1929) reduced the demon to one molecule and one bit. A molecule at T is in a cylinder of length L; the demon slides a partition into the middle and looks which half the molecule is in. The partition then serves as a piston on the empty side, and the molecule, kept at T by the bath at the end wall, pushes it out to L. For one molecule ⟨P⟩ L = k T, so a slow stroke yields W = k T ln 2, taken as heat from the bath. Turn after turn the engine turns the heat of one bath into work.
+
+[Szilard's engine and the price of a bit](preset:SZILARD_ENGINE) runs it with an argon atom at 300 K, k T ln 2 = 2.871 × 10⁻²¹ J, the partition at 0.5 m/s, each stroke the piston gas's, booked rebound by rebound (A12.73, A12.83). Over 1000 turns the work averages 0.994 ± 0.005 k T ln 2.
+
+### Landauer's cost of forgetting
+
+The demon must record which side it saw before it acts, and its memory is finite; to look again it must reset the record. Landauer (1961) showed that erasing a bit, making a record that could be 0 or 1 into one that is 0, gives at least k T ln 2 of heat to the surroundings. The engine's memory is a second one-molecule cylinder: to erase it, its partition is lifted and the molecule squeezed into the left half against the bath, which costs k T ln 2 on a slow stroke. The scene's erasures average 1.013 ± 0.005 k T ln 2, and the net work of a turn, −0.019 ± 0.007 k T ln 2, agrees with zero. Bennett (1982) completed the argument: measurement can be done without cost, and the price of the demon is the erasure. Bérut and colleagues (2012) measured the heat of erasing one bit in a colloidal bead held in a double-well trap and found it approach k T ln 2 for slow erasures.
+
+### A universe with free memory
+
+[A demon who never forgets](preset:DEMON_WHO_NEVER_FORGETS) skips the erasure. Its 1000 turns draw 0.996 ± 0.005 k T ln 2 each from a single bath: the second law broken, on the books of heat and work. The entropy has not vanished. The bath lost 1000 k ln 2 of entropy, and the memory gained a record with 2¹⁰⁰⁰ possible contents, an entropy of 1000 k ln 2. A universe in which records cost nothing to erase has no second law; ours has one because a finite memory must forget.
+
+[Szilard's engine in a hurry](preset:SZILARD_IN_A_HURRY) moves the partitions at 2.5 and 25 m/s. The work falls to 0.884 and 0.602 k T ln 2 and the erasure rises to 1.026 and 1.335: k T ln 2 is a bound reached slowly, as Carnot's efficiency is.
+
 ## Reference
 
 ### Assumptions
@@ -215,6 +275,11 @@ A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each col
 | A12.77 | Counted systems visit every arrangement equally often: Einstein's solids and Ehrenfest's urns |
 | A12.78 | Kac's ring is deterministic and reversible, and returns after N or 2N ticks |
 | A12.79 | A counted system on the scene's clock: its ticks, its record, its averages |
+| A12.80 | Van der Waals's fluid: a size and a mean-field attraction, v above 1/3 |
+| A12.81 | Maxwell's equal areas, by bisection on proven brackets; the lever rule |
+| A12.82 | A fluid on the scene's clock: a quasi-static path of legs in (t, v) |
+| A12.83 | Szilard's engine and Landauer's erasure, both strokes the piston gas's |
+| A12.84 | A demon on the scene's clock, read turn by turn |
 
 ### Concept to code
 
@@ -234,6 +299,10 @@ A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each col
 | Ω(N, q), S = k ln W, 1/T = dS/dU | `engine/tier12_thermodynamics/counting.py`: `einstein_multiplicity`, `pair_table`, `solid_temperature` |
 | hops, urns, a ring | `counting.EinsteinPair`, `Urns`, `KacRing`, `mean_recurrence`, `kac_prediction` |
 | counted systems in the scene | `simulation/counted.py`: `add_einstein_solids`, `add_urns`, `add_kac_ring`, `reverse_ring` |
+| van der Waals, Maxwell's line | `engine/tier12_thermodynamics/van_der_waals.py`: `pressure`, `spinodal`, `coexistence`, `liquid_share`, `constants` |
+| a fluid in the scene | `simulation/fluids.py`: `add_van_der_waals`; `system_readings.fluid` |
+| carbon dioxide | `simulation/datasets/carbon_dioxide.py`: `CARBON_DIOXIDE` |
+| Szilard's engine, Landauer's erasure | `simulation/demon.py`: `add_szilard_engine`; `system_readings.szilard` |
 
 ### Literature
 
@@ -242,6 +311,9 @@ A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each col
 - MIT 8.333 Statistical Mechanics I (Kardar), Lec. 7 (the H-theorem, Loschmidt's and Zermelo's objections).
 - P. and T. Ehrenfest, *Physikalische Zeitschrift* 8, 311 (1907); M. Kac, *Bulletin of the American Mathematical Society* 53, 1002 (1947), and *Probability and Related Topics in Physical Sciences* (1959), chapter III.
 - D. V. Schroeder, *An Introduction to Thermal Physics* (2000), chapters 2 and 3: the Einstein solid counted.
+- MIT 8.333 Statistical Mechanics I (Kardar), Lec. 4: the van der Waals equation and Maxwell's construction.
+- L. Szilard, *Zeitschrift für Physik* 53, 840 (1929); R. Landauer, *IBM Journal of Research and Development* 5, 183 (1961); C. H. Bennett, *International Journal of Theoretical Physics* 21, 905 (1982); A. Bérut et al., *Nature* 483, 187 (2012).
+- T. Andrews, *Philosophical Transactions of the Royal Society* 159, 575 (1869); J. D. van der Waals, thesis (Leiden, 1873); R. Span and W. Wagner, *Journal of Physical and Chemical Reference Data* 25, 1509 (1996).
 - S. Carnot, *Réflexions sur la puissance motrice du feu* (1824); R. Clausius, *Annalen der Physik* 93, 481 (1854).
 - F. L. Curzon and B. Ahlborn, *American Journal of Physics* 43, 22 (1975).
 - B. J. Alder and T. E. Wainwright, *J. Chem. Phys.* 31, 459 (1959); D. Henderson, *Mol. Phys.* 30, 971 (1975); H. Flyvbjerg and H. G. Petersen, *J. Chem. Phys.* 91, 461 (1989).
