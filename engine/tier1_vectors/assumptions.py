@@ -91,8 +91,9 @@ ASSUMPTIONS = (
         "A vector has no normalize and no angle between two vectors: each waits for the tier "
         "that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose "
         "work needs it, and two flat vectors by the cross product, which entered at Tier 6, "
-        "whose torque needs it (each a logged re-opening of Tier 1). The cross product of two "
-        "vectors in space waits for rotation in three axes.",
+        "whose torque needs it, and two vectors in space by the cross product in space, a "
+        "vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged "
+        "re-opening of Tier 1).",
         [
             f"{_VECTOR}.Vector",
             f"{_VECTOR}.Vector.__mul__",
@@ -103,6 +104,7 @@ ASSUMPTIONS = (
             f"{_MATH}test_a_vector_has_no_normalize_or_angle_yet",
             f"{_MATH}test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis",
             f"{_MATH}test_the_cross_product_of_two_flat_vectors_is_their_signed_area",
+            f"{_MATH}test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both",
         ],
     ),
     Assumption(
@@ -129,10 +131,15 @@ ASSUMPTIONS = (
     Assumption(
         "A1.9",
         "Angles are plain numbers, in radians",
-        "An angle is dimensionless and in radians; degrees convert by pi/180; angles beyond "
-        "8 rad are refused.",
-        [f"{_ANGLES}.degrees", _ANGLES],
-        [f"{_MATH}test_an_angle_must_be_a_plain_number_and_not_too_large"],
+        "An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse "
+        "angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns "
+        "first, 2 pi's range counted once a turn.",
+        [f"{_ANGLES}.degrees", f"{_ANGLES}.reduced", _ANGLES],
+        [
+            f"{_MATH}test_an_angle_must_be_a_plain_number_and_not_too_large",
+            f"{_MATH}test_an_oscillators_phase_of_10_rad_is_reduced_by_whole_turns_and_its"
+            "_cosine_holds_its_exact_value",
+        ],
     ),
     Assumption(
         "A1.10",

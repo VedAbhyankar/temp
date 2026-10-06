@@ -21,7 +21,10 @@ from viz.icons import dot
 from viz.markdown_page import Reader
 from viz.widgets import UpAndDown, caption, rows, set_row, table
 
-_MOMENT = re.compile(r"t = (\d+(?:\.\d+)?)")  # a paragraph opening on a moment: "t = 2.021."
+# A paragraph opening on a moment: "t = 2.021.", "t = 343 200 s.", "t = 87.9 days."
+_MOMENT = re.compile(r"t = (\d{1,3}(?: \d{3})+|\d+)(\.\d+)?(?: (s|min|h|hours?|days?|years?)\b)?")
+_SECONDS_IN = {"s": 1.0, "min": 60.0, "h": 3600.0, "hour": 3600.0, "hours": 3600.0}
+_SECONDS_IN.update({"day": 86400.0, "days": 86400.0, "year": 31557600.0, "years": 31557600.0})
 _NOW_COLOUR = "#fff3b0"
 NO_PRESET = (
     "## The guide\n\nLoad a preset (press P) and its walkthrough appears here: the question it "
@@ -31,9 +34,15 @@ NO_PRESET = (
 
 
 def moment_opening(text):
-    """The moment a paragraph opens on, "t = 2.021. ...", or None."""
+    """The moment in seconds a paragraph opens on, "t = 2.021. ...", or None.
+
+    Digits grouped by spaces are one number (343 200); a unit after it (min, h,
+    days, years, the Julian year of 365.25 days) is turned into seconds."""
     found = _MOMENT.match(text.strip())
-    return float(found.group(1)) if found else None
+    if found is None:
+        return None
+    whole, fraction, unit = found.groups()
+    return float(whole.replace(" ", "") + (fraction or "")) * _SECONDS_IN[unit or "s"]
 
 
 def moment_index(openings, time):

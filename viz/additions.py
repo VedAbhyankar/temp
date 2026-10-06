@@ -11,13 +11,15 @@ over the bodies, with its switch in the Show menu.
 
 Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
 contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
-are in the Environment's Contacts section (viz.environment_panel).
+are in the Environment's Contacts section (viz.environment_panel). The Frame page
+(viz.frame_panel, A2.20, A6.13) is offered once a body has a mass in a plane or in space.
 """
 
 from PySide6.QtGui import QAction
 
 from simulation import readings
 from viz.contact_overlay import ContactOverlay
+from viz.frame_panel import FramePanel
 from viz.readings_panels import ContactsPanel
 
 CONTACTS_TIP = (
@@ -32,6 +34,12 @@ def install(window):
         "contacts", "Contacts", ContactsPanel(), "Every contact so far, and the laws it kept",
         shown=lambda snapshot: snapshot["collision_kind"] == "contact",
         read=lambda scene, snapshot, page: page.refresh(readings.contact_rows(scene), snapshot),
+    )  # fmt: skip
+    window.frame_panel = window.add_readings_page(
+        "frame", "Frame", FramePanel(window), "The scene read from a frame riding one body",
+        shown=lambda snapshot: snapshot["axes"] > 1
+        and any(body.get("mass") is not None for body in snapshot["objects"]),
+        read=lambda scene, snapshot, page: page.refresh(snapshot),
     )  # fmt: skip
     window.contact_overlay = ContactOverlay()
     window.contacts_action = window.add_overlay(

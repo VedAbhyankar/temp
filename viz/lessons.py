@@ -17,6 +17,7 @@ python3 -m viz.lessons [--lesson N] [--preset KEY] [--run] [--screenshot PATH]
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -52,6 +53,7 @@ from viz.widgets import sized
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "tier_notes"
 BOOK = ROOT / "docs" / "book"
+NUMBERS = ROOT / "docs" / "tier_notes" / "numbers.json"  # the lessons' figure and equation numbers
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = book_view.PRESET_SCHEME
 _NOTE = re.compile(r"tier(\d+[a-z]?)\.md")
@@ -92,6 +94,53 @@ def _first_heading(path):
         if line.startswith("#"):
             return line.lstrip("#").strip()
     return path.stem
+
+
+_FIGURE = re.compile(r"^:::\s*figure\s+([\w-]+)\s*\n(.*?)^:::\s*$", re.M | re.S)
+_DIRECTIVE_LINE = re.compile(r"^\{\{(?:svg|applet|code):[^{}]*\}\}\s*$\n?", re.M)
+_SESSION = re.compile(r"^\{\{session\}\}\n(.*?)^\{\{/session\}\}\s*$", re.M | re.S)
+_EQUATION_LABEL = re.compile(r"\s*\{#eq:([\w-]+)\}\s*$", re.M)
+_REFERENCE = re.compile(r"\{\{ref:(fig|eq):(?:(\d+)/)?([\w-]+)\}\}")
+_INLINE = re.compile(r"\{\{(?:eval|repr|assumption):([^{}]*)\}\}")
+
+
+def readable(text, tier):
+    """A lesson's notes as Qt's Markdown can show them. A figure keeps its number and
+    caption and names the module that draws it (tools/book_figures/tierN.py), an
+    equation keeps its number, and a reference gives the number it names, from
+    docs/tier_notes/numbers.json, which tools/build_book.py writes."""
+    numbers = {}
+    found = NUMBERS if NUMBERS.exists() else None
+    if found:
+        numbers = json.loads(found.read_text(encoding="utf-8"))
+    own = numbers.get(str(tier), {})
+
+    def figure(match):
+        number = own.get(f"fig:{match.group(1)}", "")
+        caption = " ".join(_DIRECTIVE_LINE.sub("", match.group(2)).split())
+        if "{{applet:" in match.group(2):
+            where = (
+                f"an applet on the port of the engine's arithmetic, docs/book/applets/tier{tier}.js"
+            )
+        else:
+            where = f"drawn from the engine's numbers by tools/book_figures/tier{tier}.py"
+        return f"*Figure {number}* ({where}). {caption}"
+
+    def reference(match):
+        kind, other, label = match.groups()
+        number = numbers.get(other or str(tier), {}).get(f"{kind}:{label}", label)
+        return f"Figure {number}" if kind == "fig" else f"({number})"
+
+    def equation(match):
+        number = own.get(f"eq:{match.group(1)}")
+        return f"    ({number})" if number else ""
+
+    text = _FIGURE.sub(figure, text)
+    text = _SESSION.sub(lambda m: "```\n" + m.group(1) + "```", text)
+    text = _DIRECTIVE_LINE.sub("", text)
+    text = _EQUATION_LABEL.sub(equation, text)
+    text = _REFERENCE.sub(reference, text)
+    return _INLINE.sub(lambda m: f"`{m.group(1)}`", text)
 
 
 class LessonsWindow(SandboxWindow):
@@ -346,7 +395,9 @@ class LessonsWindow(SandboxWindow):
         if lesson is self.lesson:
             return
         self.lesson = lesson
-        self.lesson_text.show_markdown(lesson.path.read_text(encoding="utf-8"))
+        self.lesson_text.show_markdown(
+            readable(lesson.path.read_text(encoding="utf-8"), lesson.tier)
+        )
         self.lesson_text.verticalScrollBar().setValue(0)
         self._show_reading(lesson)
         self.lesson_presets.clear()

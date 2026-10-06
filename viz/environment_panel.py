@@ -1,15 +1,16 @@
 """The Environment panel: each property of the scene's environment in a section of its own.
 
-The planet the scene stands on (its real pull, A5.27); a uniform field, an idealisation typed
-by hand (A2.14); gravitation between the bodies (A5.8); the metric of space (A5.14); how bodies
-collide (A4.8) or meet at contact points (A7.13), with the restitution of every pair and of one
-pair (A7.14, viz.restitution_controls); the integrator (A5.7); and the laws, promised and
-watched (A5.16, A5.22). Each
-section folds, its summary beside its title. A field's section also holds the field's own
-controls: on or off at any moment, its formulation, the bodies it acts on, and a turn on or off
-scheduled ahead (A5.15). A later tier's section joins before the Laws (add_section, called by
-viz.additions). Every number and verdict is the simulation's (readings.environment and
-readings.laws); every control is one of the Scene's own calls, made through the window.
+Newton's third law for the pushes between two bodies (A2.19); the planet the scene stands
+on (its real pull, A5.27); a uniform field, an idealisation typed by hand (A2.14); gravitation
+between the bodies (A5.8); the metric of space (A5.14); how bodies collide (A4.8) or meet at
+contact points (A7.13), with the restitution of every pair and of one pair (A7.14,
+viz.restitution_controls); the integrator (A5.7); and the laws, promised and watched (A5.16,
+A5.22). Each section folds, its summary beside its title. A field's section also holds the
+field's own controls: on or off at any moment, its formulation, the bodies it acts on, and a
+turn on or off scheduled ahead (A5.15). A later tier's section joins before the Laws
+(add_section, called by viz.additions). Every number and verdict is the simulation's
+(readings.environment and readings.laws); every control is one of the Scene's own calls, made
+through the window.
 """
 
 from PySide6.QtGui import QColor
@@ -207,6 +208,7 @@ class EnvironmentPanel(QWidget):
         self._layout = layout = QVBoxLayout(content)
         layout.setContentsMargins(6, 6, 6, 8)
         layout.setSpacing(2)
+        layout.addWidget(self.third_law)  # pushes between two bodies act on a line too
         layout.addWidget(self.line_note)
         self.sections = [self.planet, self.uniform, self.gravitation, self.space, self.collisions,
                          self.stepping, self.laws_section]  # fmt: skip
@@ -257,7 +259,18 @@ class EnvironmentPanel(QWidget):
         self.gravitation_box.clicked.connect(self.sandbox.set_gravitation)
 
     def _build_choices(self):
-        """Space, collisions and the integrator, each chosen before a run."""
+        """The third law, space, collisions and the integrator, each chosen before a run."""
+        self.third_law = Section("Third law", expanded=False)
+        self.third_law_box = QCheckBox("A push between two bodies acts on both")
+        self.third_law_box.clicked.connect(self.sandbox.set_third_law)
+        self.third_law.add(self.third_law_box)
+        self.third_law.add(
+            caption(
+                "Newton's third law for the pushes set between two bodies (A2.18): equal and "
+                "opposite. Off, each push acts on its first body alone, and the pair's momentum "
+                "changes (A2.19)."
+            )
+        )
         self.space = Section("Metric of space", expanded=False)
         self.metric = _choices(METRIC_CHOICES, "The metric of space, chosen before a run (A5.14)")
         self.space.add(QLabel("Distance is measured by"))
@@ -383,6 +396,16 @@ class EnvironmentPanel(QWidget):
         )
 
     def _show_choices(self, env, snapshot, at_start):
+        self.third_law_box.setChecked(snapshot["third_law"])
+        self.third_law_box.setEnabled(at_start)
+        self.third_law_box.setToolTip(
+            "Equal and opposite pushes between two bodies, chosen before a run (A2.19)"
+            if at_start
+            else BEFORE_A_RUN
+        )
+        self.third_law.set_summary(
+            "kept" if snapshot["third_law"] else "off: each push on its first body alone"
+        )
         for combo, data, section in (
             (self.metric, env["metric"], self.space),
             (self.collisions_choice, snapshot["collision_kind"], self.collisions),

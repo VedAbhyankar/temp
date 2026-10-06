@@ -352,6 +352,23 @@ class SceneCalls:
         self._retitle()
         return result
 
+    def set_third_law(self, on):
+        """Whether a push between two bodies acts on both, equal and opposite; chosen before a
+        run (A2.19)."""
+        return self._attempt("The third law", lambda: self.scene.set_third_law(bool(on)))
+
+    def set_frame(self, rider_id, turning=False):
+        """The frame the scene is read in: riding the body `rider_id`, turning with it if
+        asked; None, the scene's own (A2.20, A6.13)."""
+        chosen = (rider_id, True) if turning else (rider_id,)
+        return self._attempt("The frame", lambda: self.scene.set_frame(*chosen))
+
+    def set_fictitious_forces(self, on):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._attempt(
+            "The frame's forces", lambda: self.scene.set_fictitious_forces(bool(on))
+        )
+
     def set_field_on(self, name, on):
         """Turn a field on or off, at any moment (A5.15)."""
         return self._attempt("The field", lambda: self.scene.set_field_on(name, on))

@@ -149,24 +149,30 @@ def _polygon_disc(polygon, disc):
     if s.value > r.value:  # A7.3: beyond a face's line by more than the radius
         return _apart(s - r, ("face", 0))
     normal_from = ("face", 0)
-    if s.value >= 0.0:  # the centre outside the polygon: the face, or one of its corners
-        for corner, other in ((v1, v2), (v2, v1)):
-            if (c - corner).dot(other - corner).value <= 0.0:
-                gap = c - corner
-                distance = length(gap)
-                if distance.value > r.value:  # A7.3: the corner farther than the radius
-                    return _apart(distance - r, ("corner", 0))
-                if distance.lower <= 0.0:  # A7.3
-                    raise IndeterminateError(
-                        "the disc's centre may lie on the polygon's corner: no line from the "
-                        "corner to push along (A7.3)"
-                    )
-                n, s, normal_from = (1.0 / distance) * gap, distance, ("corner", 0)
-                break
+    corner = _nearer_corner(v1, v2, c) if s.value >= 0.0 else None  # the centre outside
+    if corner is not None:
+        gap = c - corner
+        distance = length(gap)
+        if distance.value > r.value:  # A7.3: the corner farther than the radius
+            return _apart(distance - r, ("corner", 0))
+        if distance.lower <= 0.0:  # A7.3
+            raise IndeterminateError(
+                "the disc's centre may lie on the polygon's corner: no line from the "
+                "corner to push along (A7.3)"
+            )
+        n, s, normal_from = (1.0 / distance) * gap, distance, ("corner", 0)
     separation = s - r
     position = c - (r + 0.5 * separation) * n
     point = ContactPoint(position, abs(separation), 1)
     return Manifold(n, [point], separation, normal_from, True, _undecided_touch(separation))
+
+
+def _nearer_corner(v1, v2, c):
+    """The face's corner the centre c lies beyond, or None where it lies beside the face."""
+    for corner, other in ((v1, v2), (v2, v1)):
+        if (c - corner).dot(other - corner).value <= 0.0:
+            return corner
+    return None
 
 
 def separations(p, q):
@@ -195,15 +201,9 @@ def _polygons(a, b):
     separation, owner, i = best
     if separation.value > 0.0:  # A7.3: a face's line separates them
         return _apart(separation, ("face", owner))
-    undecided = []
     reference, incident = polygons[owner], polygons[1 - owner]
     n = reference.normals[i]
-    for s, other, k in faces:  # A7.4: another face tying within the ranges
-        if (other, k) != (owner, i) and s.upper >= separation.lower:
-            # a face of the other body lying flat against this one gives the same contact
-            if other == owner or not _parallel(n, polygons[other].normals[k]):
-                undecided.append(REFERENCE)
-                break
+    undecided = [REFERENCE] if _reference_tied(faces, best, polygons) else []
     facing = [n.dot(m) for m in incident.normals]
     k = min(range(len(facing)), key=lambda j: facing[j].value)
     points = _clipped(reference, i, incident, k, 1 - owner)
@@ -218,6 +218,20 @@ def _polygons(a, b):
     if any(p.depth.lower <= 0.0 for p in points):  # A7.3: a point that may not touch
         undecided.append(TOUCHING)
     return Manifold(normal, points, separation, ("face", owner), True, undecided)
+
+
+def _reference_tied(faces, best, polygons):
+    """Whether another face ties with the reference face within the ranges (A7.4).
+
+    A face of the other body lying flat against the reference gives the same contact.
+    """
+    separation, owner, i = best
+    n = polygons[owner].normals[i]
+    for s, other, k in faces:  # A7.4: another face tying within the ranges
+        if (other, k) != (owner, i) and s.upper >= separation.lower:
+            if other == owner or not _parallel(n, polygons[other].normals[k]):
+                return True
+    return False
 
 
 def _clipped(reference, i, incident, k, incident_owner):
