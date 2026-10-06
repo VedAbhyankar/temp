@@ -153,3 +153,14 @@ def test_the_notes_say_what_is_left_out_and_which_tier_brings_it():
         "Tiers 3 and 4", "Tier 13b",
     ):  # fmt: skip
         assert item in left_out, item
+
+
+def test_the_reference_derives_in_full_what_the_lesson_quotes():
+    reference = text().split("## Reference", 1)[1]
+    for derivation in (
+        "#### The centre of mass of many bodies", "#### Mass ratios along a chain",
+        "#### A pendulum measures the ratio of the two masses", "#### The tides in a falling cab",
+        "#### Frames that accelerate, and the turning Earth", "ω²R = 0.0339 m/s²",
+        "⅓ ω g t³", "#### The speed of gravity, bounded", "6.5 × 10⁻¹⁶", "3.1 × 10⁻¹⁵",
+    ):  # fmt: skip
+        assert derivation in reference, derivation

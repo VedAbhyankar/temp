@@ -227,6 +227,26 @@ At Tier 0 every falling body was given one acceleration, so no body could fall d
 
 The planet's pull at a place r from its centre is g(r) = −(G M/r²) r̂. Two bodies at heights differing by h along the same radius are pulled by G M/r² and G M/(r + h)², whose difference is 2 G M h/r³ = 2 g h/r to first order in h/r. Two bodies at one height, a distance d apart across the radius, are pulled along two directions that meet at the centre, at an angle d/r, so each pull has a part toward the other of g d/r. With g = 9.8199 m/s² at the cab's start, r = 6 371 108.8 m, h = 1 m and d = 0.8 m, these are 3.083 × 10⁻⁶ and 1.233 × 10⁻⁶ m/s², and over 4 s they move the apple ½ a t² = 24.7 µm up and 9.86 µm inward.
 
+#### Frames that accelerate, and the turning Earth
+
+A frame whose origin sits at X(t) in an inertial frame, its axes kept parallel to the inertial frame's, gives every place as x′ = x − X(t). Differentiating twice gives a′ = a − A, with A = d²X/dt², which is {{ref:eq:accelerating-frame}}. A body with no force on it has a′ = −A, so the frame is inertial when A = 0 and only then. A steady velocity, X = X₀ + u t, gives A = 0: Tier 1's Galilean transformation keeps the first law.
+
+A frame that turns at a steady angular velocity ω about an axis through its origin changes how every vector changes. A vector fixed in the turning frame turns, seen from the inertial frame, at dr/dt = ω × r, so for any vector the rate seen in the inertial frame is the rate seen in the turning frame plus ω × the vector. Applied to the place, v = v′ + ω × r. Applied again to the velocity,
+
+a = a′ + 2 ω × v′ + ω × (ω × r),
+
+so in the turning frame a body's acceleration reads a′ = a − ω × (ω × r) − 2 ω × v′. The second term is the centrifugal acceleration, ω² times the distance from the axis, pointing away from it; the third is the Coriolis acceleration, across the body's velocity in the turning frame.
+
+The Earth turns once a sidereal day, 86 164.1 s, so ω = 2π/86 164.1 s = 7.292 × 10⁻⁵ rad/s. On the equator, R = 6 378 137 m from the axis, the centrifugal acceleration is ω²R = 0.0339 m/s². A ball dropped from rest falls at v′ = g t straight down, and on the equator ω points north, at right angles to that fall, so the Coriolis acceleration has the size 2ω g t and points east. Starting from rest, the eastward velocity after t is ω g t², and the eastward drift
+
+Δx = ⅓ ω g t³.
+
+Dropped from 20 m, the ball falls for t = 2.02 s and drifts ⅓ × 7.292 × 10⁻⁵ s⁻¹ × 9.8 m/s² × (2.02 s)³ = 1.96 × 10⁻³ m east, the 2.0 mm of Section 1. At a latitude λ the drift is ⅓ ω g t³ cos λ.
+
+#### The speed of gravity, bounded
+
+On 17 August 2017 the gravitational waves of the neutron-star merger GW170817 and the gamma rays of GRB 170817A arrived at the Earth 1.74 ± 0.05 s apart (Abbott et al., 2017). Take the distance they crossed as D = 26 Mpc, the least the measured distance allows, so D/c = 8.02 × 10²³ m / 2.998 × 10⁸ m/s = 2.68 × 10¹⁵ s. If the two left together and gravity were the faster, the speeds would differ by Δv/c = Δt/(D/c) = 1.74 s / 2.68 × 10¹⁵ s = 6.5 × 10⁻¹⁶, the +7 × 10⁻¹⁶ of the bound. Allowing the gamma rays to leave up to 10 s after the waves turns the bound round: (10 s − 1.74 s)/2.68 × 10¹⁵ s = 3.1 × 10⁻¹⁵, gravity at most that much slower than light.
+
 #### The third law, as the scene's pairs
 
 The engine has no interaction between bodies: every force is given from outside, and none depends on where another body is (A2.9). So the third law cannot arise in the engine; it is a promise the author makes. The scene keeps it: a push between two bodies is set, scheduled and ended as one pair, the force on one and exactly its negative on the other, under one name (A2.15). Skaters of 50 and 100 kg pushed apart by 200 N for 0.5 s move off at −2 and +1 m/s; pulling on a rope from 10 m apart they meet two thirds of the way from the lighter one. Each product of mass and velocity comes out equal and opposite. Tier 4 names that quantity; Tier 2 does not.
