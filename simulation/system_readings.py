@@ -194,3 +194,36 @@ def spin_history(scene, name, most=2000):
         "sweep": list(range(1, len(record["energy"]) + 1, step)),
         **{key: values[::step] for key, values in record.items()},
     }
+
+
+def report_lines(scene):
+    """Every system of the scene in words: its settings now, each average with its standard
+    error, and each prediction with its verdict; the lines tools/run_preset.py prints."""
+    lines = []
+    for system in scene.systems():
+        reader = REPORTERS.get(system.kind)
+        if reader is not None:
+            lines.extend(reader(scene, system.name))
+    return lines
+
+
+def _spin_lines(scene, name):
+    row = spin_lattice(scene, name)
+    lines = [
+        f"  {name}: {row['side']}^{row['axes']} spins, t = {row['temperature']:g}, "
+        f"h = {row['field']:g}, {row['algorithm']}, seed {row['seed']}, sweep {row['sweeps']}; "
+        f"e = {row['energy now']:.6g}, m = {row['magnetization now']:.6g}; "
+        f"{row['samples']} samples in the stretch"
+    ]
+    for key, (mean, error) in row["averages"].items():
+        lines.append(f"    {key}: {mean:.6g} ± {error:.2g}")
+    for p in row["predictions"]:
+        lines.append(
+            f"    {p['theory']}: {p['label']} {p['prediction']:.7g} ± {p['prediction radius']:.1g}"
+            f" against {p['measured']:.6g} ± {p['error']:.2g}: {p['separation']:.2f} sigma, "
+            f"{p['verdict']}"
+        )
+    return lines
+
+
+REPORTERS = {"spin lattice": _spin_lines}
