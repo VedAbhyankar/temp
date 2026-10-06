@@ -13,6 +13,7 @@ from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
+from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.scene import Scene
 
@@ -23,6 +24,7 @@ ALL = (
     + TIER3_PRESETS
     + TIER4_PRESETS
     + TIER5_PRESETS
+    + TIER5_SURFACE_PRESETS
     + TIER6_PRESETS
 )
 

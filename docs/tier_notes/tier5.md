@@ -74,7 +74,7 @@ For three or more bodies no such formula exists. That fact, the spec notes, is w
 
 **The system is checked instead** (A5.10). `readings.system(scene)` gives the bodies with a mass as one system: their total momentum and their mechanical energy now, each beside its start and whether it is kept within its range, and the run's own nominal energy beside its start, for when the ranges are too wide to decide. `readings.system_history` gives the energies at every recorded step for the Energy graph. In the sandbox the system's line sits beneath the clock in the Readings, and under gravitation the Energy tab reads the system; the Error tab says why it has no error to show.
 
-**The presets** (`simulation/presets/tier5.py`), each built by the Scene's public calls alone, each with an explainer whose numbers were read from a run of it:
+**The presets** (`simulation/presets/tier5.py`, and `simulation/presets/tier5_surface.py` for the fourteenth), each built by the Scene's public calls alone, each with an explainer whose numbers were read from a run of it:
 
 1. [Verlet keeps the ball's energy](preset:VERLET_ENERGY_KEPT): Tier 3's trigger answered
 2. [Symplectic Euler drops a ball](preset:SYMPLECTIC_FALL)
@@ -89,6 +89,7 @@ For three or more bodies no such formula exists. That fact, the spec notes, is w
 11. [A fall from the Moon's distance](preset:FALL_FROM_THE_MOONS_DISTANCE)
 12. [Two balls pull as they fall](preset:BALLS_PULL_AS_THEY_FALL)
 13. [An orbit-raising burn](preset:ORBIT_RAISING_BURN)
+14. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON): the uniform field beside the Newton's law it stands in for
 
 ### Every scenario, and the preset that shows it
 
@@ -107,6 +108,7 @@ For three or more bodies no such formula exists. That fact, the spec notes, is w
 | A radial fall, slow and then fast | degenerate ellipse | `FALL_FROM_THE_MOONS_DISTANCE` |
 | Gravitation between ordinary bodies beside a uniform field | A5.3 with Tier 2's field | `BALLS_PULL_AS_THEY_FALL` |
 | A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
+| The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
 
 ## Assumptions
 
@@ -195,3 +197,5 @@ A run's cost on this machine: a step of two bodies under gravitation, with its h
 3. **The curl decides whether a force law has a potential (2026-10-06, the user's correction).** A5.13's verdict on energy was read from the metric's name. A force field is −∇ of a potential only where its curl is zero, and where its curl is zero on a region in which every loop can shrink to a point, it is: the curl of a gradient is zero wherever φ is twice continuously differentiable, since ∂²φ/∂x∂y = ∂²φ/∂y∂x (A5.19). `Field.curl_at` computes a field's curl at any place by `calculus.curl`, and `Environment.laws`, given the bodies' places, computes each force law's curl where each of its members is. The taxicab force law's curl at (6, 8) m from 10¹² kg is 0.0104243 ± 1.6 × 10⁻⁶ 1/s², its range clear of zero, so the law is proven the negative gradient of no energy, and the energy row of the sandbox's laws quotes the number. The Euclidean law's curl agrees with zero; the potential formulation's, taken by nested duals, agrees with zero in all three metrics, off the lines through each body parallel to the axes, where the taxicab φ has a kink. In three axes div g agrees with zero 13 m from the mass, Gauss's law in empty space; a flat scene keeps the inverse square of space, whose divergence in the plane is G M / r³, 0.066743 1/s² at 10 m (A5.20).
 
 4. **The uniform field, derived from Newton's law (2026-10-06, the user's question).** The user asked how −m g h can be a gravitational field, and to see the uniform field derived from the Earth's mass and radius, or named for what it is. It is a uniform acceleration field: φ = −g · x, zero at the origin, and U = −m g · x. With g = (0, −g) pointing down, U = +m g y, so m g h at a height h above the origin; the minus sign belongs to the vector form, where g points down. Near a planet's surface Newton's potential is a constant plus g h to first order in h / R: φ(R + h) = −G M / (R + h) = −G M / R + g h − g h² / R + …, with g = G M / R², and what g h leaves out is at most g h² / R for 0 ≤ h < R (A5.21). `gravity.surface_gravity`, `surface_field`, `surface_truncation` and `potential_rise` build the field and its bound. For the Earth g = 9.819973 ± 0.00022 m/s². A 1 kg ball 490 m up has m (φ(R + h) − φ(R)) = 4811.4169 ± 0.108 J and m g h = 4811.7870 ± 0.108 J, 0.3701 J apart: their ranges disagree, and with the bound g h² / R = 0.37008 J declared they agree. Built for the heights from 0 to 490 m, g = 9.819218 ± 0.000976 m/s² holds G M / (R + h)² at every one of them.
+
+5. **A preset sets the uniform field beside Newton's law (2026-10-06, the user's question).** [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON), in its own module `simulation/presets/tier5_surface.py`, drops two 1 kg balls side by side from 490 m: one in a uniform field built by `gravity.surface_field` from the Earth's mass and radius, 9.819218 ± 0.000976 m/s², the other pulled by Newton's law from an Earth body of 5.972 × 10²⁴ kg centred 6371 km below the ground. Each ball is registered to one field. The uniform ball's event is validated at the calculator's 9.99021 ± 0.0020 s; Newton's ball, with no calculator, lands at the radial fall's 9.990465 s, in the same window, and at 10 s it is 2.5 cm above the uniform ball, inside the calculator's ± 0.049 m. Under gravitation the World steps every body from its nominal values (A5.6), so its ranges for both balls, 10⁻⁷ m or less, hold its integration error alone; the uniform ball's calculator carries g's range.
