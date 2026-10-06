@@ -4,8 +4,10 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
 from simulation.datasets.constants import GRAVITATION
+from simulation.datasets.particles import PARTICLES
+from simulation.datasets.relativity import RELATIVITY
 
-DATASETS = (GRAVITATION,)
+DATASETS = (GRAVITATION, PARTICLES, RELATIVITY)
 
 
 def find(key):
