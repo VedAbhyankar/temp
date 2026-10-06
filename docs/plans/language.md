@@ -598,7 +598,7 @@ Every default is a stated value with a range and the assumption that licenses it
 | `collisions` | none where no body has a radius or a shape; `contact` where shapes exist at Tier 7 or above | exact | A4.4, A7.1 | as chosen |
 | `restitution` | 1 (`ELASTIC`) | exact | A7.14 | "restitution 1, elastic" |
 | `planet` | none: a program with bodies and no field states its field; a body with `a` given needs none | | A5.27 | "no field; Ball's acceleration is given" |
-| `tier` | the greatest any statement needs | | A0.43 | "tier 5, needed by planet earth" |
+| `tier` | the greatest any statement needs | | A0.44 | "tier 5, needed by planet earth" |
 | `mass` for a body in a field | refused: a body in a field needs a mass; a body with `a` given needs none | | A2.1 | an error |
 | `radius` | none (a point) until a collision statement needs one | | A4.4 | an error where `collisions elastic` finds a body without one |
 | `laws` | the laws the environment promises are checked (the Laws table); none watched | | A5.16 | as the Laws table |

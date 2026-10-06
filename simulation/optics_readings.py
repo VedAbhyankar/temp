@@ -94,7 +94,12 @@ def path_row(table, path, wavelength, elapsed):
         row["travel time"] = (path.optical_length / LIGHT_SPEED).value
         row["front"] = front(path, elapsed)
         row["heading"] = math.atan2(heading[1].value, heading[0].value) * DEGREE
-        if any(e.kind == "lens" for e in table.elements.values()) and table.axes == 2:
+        row["pieces"] = [
+            math.atan2(b[1].value - a[1].value, b[0].value - a[0].value) * DEGREE
+            for a, b in zip(path.points, path.points[1:])
+        ]
+        focusing = any(e.kind == "lens" for e in table.elements.values())
+        if table.axes == 2 and (focusing or "negative index" in table.what_ifs):
             row["axis crossing"] = _crossing(path)
     else:
         row["lowest"] = min(p[1] for p in row["points"])
@@ -132,12 +137,14 @@ def table_row(scene, name):
         index = element.medium.at(SODIUM_D)
         row["elements"].append({
             "name": element.name, "kind": element.kind, "medium": element.medium.name,
+            "centre": [c.value for c in element.centre],
             "provenance": element.medium.provenance, "index": index.value,
             "outline": element.outline, "facts": element_facts(table, element),
         })  # fmt: skip
     for ray_name, traced in paths.items():
         rows = [path_row(table, p, w, elapsed) for w, found in traced for p in found]
-        row["rays"].append({"name": ray_name, "paths": rows})
+        start = table.rays[ray_name]["start"]
+        row["rays"].append({"name": ray_name, "start": [c.value for c in start], "paths": rows})
     if table.road is not None:
         row["road"] = _road(table.road)
     return row
@@ -179,18 +186,33 @@ def report_lines(scene, name):
     for ray in row["rays"]:
         for p in ray["paths"]:
             lines.append(f"    ray {ray['name']}, {p['wavelength'] * 1e9:.1f} nm: "
-                         f"{'; '.join(p['events'])}; power {p['power']:.4g}")  # fmt: skip
+                         f"{'; '.join(_grouped(p['events']))}; power {p['power']:.4g}")  # fmt: skip
             end = ", ".join(f"{c:.6g}" for c in p["points"][-1])
             extra = [f"ends at ({end}) m", f"heading {p['heading']:.4f}°"]
+            if len(p.get("pieces", ())) > 1:
+                extra.append("pieces at " + ", ".join(f"{a:.4f}°" for a in p["pieces"][:6]))
             if "travel time" in p:
                 extra.append(f"optical length {p['optical length']:.7g} m, "
                              f"{p['travel time'] * 1e9:.5g} ns")  # fmt: skip
+            if p.get("front") is not None:
+                extra.append("front at (" + ", ".join(f"{c:.5g}" for c in p["front"]) + ") m")
             if p.get("axis crossing") is not None:
                 extra.append(f"crosses the axis at x = {p['axis crossing']:.6g} m")
             if "lowest" in p:
                 extra.append(f"lowest {p['lowest']:.5g} m")
             lines.append("      " + ", ".join(extra))
     return lines
+
+
+def _grouped(events):
+    """Repeated events in a row as one, with their count: "total reflection at Rod x 7"."""
+    found = []
+    for event in events:
+        if found and found[-1][0] == event:
+            found[-1][1] += 1
+        else:
+            found.append([event, 1])
+    return [e if k == 1 else f"{e} x {k}" for e, k in found]
 
 
 def _fact_text(f):

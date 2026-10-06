@@ -13,3 +13,14 @@ def test_the_assumptions_doc_lists_every_registered_assumption():
     spec.loader.exec_module(tool)
     text = tool.DOC.read_text(encoding="utf-8")
     assert tool.rewritten(text) == text, "run tools/assumptions_table.py"
+
+
+def test_no_two_assumptions_share_an_id():
+    # Two assumptions once shared A0.41 (the ampere and a scene's universe); the later,
+    # the universe, became A0.43. An id names one assumption across every registry.
+    from collections import Counter
+
+    from simulation.readings import assumptions_held
+
+    counts = Counter(entry["id"] for entry in assumptions_held())
+    assert [aid for aid, n in counts.items() if n > 1] == []

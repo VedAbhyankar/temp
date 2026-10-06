@@ -32,7 +32,7 @@ from viz.icons import icon
 from viz.paper import QUIET
 
 VERDICT_COLOURS = {True: "#1b7f3b", False: "#b3261e", None: "#8a6d00"}
-BENT_COLOUR = "#6a3d9a"  # an assumption the scene's universe bends (A0.41)
+BENT_COLOUR = "#6a3d9a"  # an assumption the scene's universe bends (A0.43)
 
 
 def field(placeholder=""):
