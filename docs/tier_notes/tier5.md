@@ -231,7 +231,7 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 | The centre of mass drifting steadily | A4.3 with gravitation | `EARTH_AND_MOON` |
 | Three bodies, no closed form | the spec's third | `FIGURE_EIGHT` |
 | A radial fall, slow and then fast | degenerate ellipse | `FALL_FROM_THE_MOONS_DISTANCE` |
-| Gravitation between ordinary bodies beside a uniform field | A5.3 with Tier 2's field | `BALLS_PULL_AS_THEY_FALL` |
+| Gravitation between ordinary bodies on the Earth's real pull | A5.3 with A5.27 | `BALLS_PULL_AS_THEY_FALL` |
 | A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
 | The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
 

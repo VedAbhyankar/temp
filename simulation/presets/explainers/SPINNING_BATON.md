@@ -8,7 +8,7 @@
 
 *t = 1.* The centre is just past its top, at (2, 6.3899) m, moving at (2, −0.0202) m/s; the baton has turned two full turns and lies as it began.
 
-*t = 1.996.* The centre is back at 1.5 m, at (3.992, 1.4989) m, noticed in the step ending at 1.996 s: its window, 1.995 s to 1.996 s, holds the calculator's 1.99588 s, so the event is **validated**. The angle reads 25.081736 rad against the calculator's 25.081736 rad, 12.566 × 1.996. The spin is constant, so the angle's range is rounding alone, 6 × 10⁻¹³ rad. The centre's range, 1.2 × 10⁻⁷ m on the height, is the World's estimate of Verlet's error: the Earth's pull weakens by 2 parts in a million over the 4.9 m rise, and under a pull that varies Verlet is no longer exact.
+*t = 1.996.* The centre is back at 1.5 m, at (3.992, 1.4989) m, noticed in the step ending at 1.996 s: its window, 1.995 s to 1.996 s, holds the calculator's 1.99588 s, so the event is **validated**. The angle reads 25.081736 rad against the calculator's 25.081736 rad, 12.566 × 1.996. The spin is constant, so the angle's range is rounding alone, 6 × 10⁻¹³ rad. The centre's range, 1.2 × 10⁻⁷ m on the height, is the World's estimate of Verlet's error: the Earth's pull weakens by 1.5 parts in a million over the 4.9 m rise, 2 h/R, and under a pull that varies Verlet is no longer exact.
 
 **What it shows.** A rigid body's motion splits into the motion of its centre of mass, under the net force, and its turning about that centre, under the net torque about it. A pull applied at the centre gives a force and no torque about it: thrown things spin steadily while they fall.
 
