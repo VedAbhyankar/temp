@@ -144,3 +144,19 @@ def test_the_electrical_units_are_printed_by_name():
     from simulation.readings import figure
 
     assert figure_text(figure(decimal("1", TESLA))).endswith(" T")
+
+
+def test_two_moving_charges_feel_magnetic_forces_that_are_no_pair():
+    # Feynman's example: q2 at the origin moving along y, q1 at (-1, 0) m moving along x.
+    scene = Scene(axes=2)
+    scene.set_step_size(decimal("1e-9", SECOND))
+    first = scene.add_body("q1", _m(-1.0, 0.0), _v(1e6, 0.0), decimal("1", KILOGRAM)).id
+    second = scene.add_body("q2", _m(0.0, 0.0), _v(0.0, 1e6), decimal("1", KILOGRAM)).id
+    for k in (first, second):
+        scene.set_charge(k, decimal("1e-6", COULOMB))
+    scene.set_magnetism_between_charges(True)
+    _, on_first, _ = scene.charge_forces(first)
+    _, on_second, _ = scene.charge_forces(second)
+    assert on_second.magnitude().upper == 0.0  # q1's field at q2 is zero: v1 is along the line
+    assert on_first.magnitude().lower > 0.0  # q2's field at q1 pushes it sideways
+    assert not scene.laws()["momentum"][0]  # A11.13, A2.18

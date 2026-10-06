@@ -426,8 +426,11 @@ TIER2_ASSUMPTIONS = (
         "line; a push between two bodies may point anywhere, so it keeps the total momentum "
         "and may turn the pair about the origin. The law holds where action is instantaneous "
         "(the spec's A5): a contact, and Newton's gravitation, which acts at once across any "
-        "distance. Between moving charges the field carries momentum, and the two forces are "
-        "unequal (Tier 11c).",
+        "distance. Between moving charges it fails (Tier 11a, A11.13): a charge moving at v makes "
+        "a magnetic field (mu0 / 4 pi) q v x r / r^3, and the magnetic forces two moving charges "
+        "give each other are unequal and off the line between them. Where a charge moves in "
+        "another's magnetic field the scene withholds momentum and angular momentum (A11.17), "
+        "and the forces are made as no pair; Tier 11c finds the missing momentum in the field.",
         [
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.schedule_force_pair",
@@ -446,6 +449,7 @@ TIER2_ASSUMPTIONS = (
             "engine.tier5_gravitation.fields.Gravitation.pair_force",
             "engine.tier5_gravitation.fields.Gravitation.forces",
             "engine.tier7_collision.solver.apply_impulse",
+            "simulation.charges.Charges.withheld",
         ],
         [
             f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite",
@@ -455,6 +459,8 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
             "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
             "_zero_within_its_ranges",
+            "tests/test_simulation_charges.py::test_two_moving_charges_feel_magnetic_forces_that"
+            "_are_no_pair",
         ],
     ),
     Assumption(

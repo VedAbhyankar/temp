@@ -12,6 +12,7 @@ Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
+    IndeterminateError,
     Quantity,
     require,
 )
@@ -217,8 +218,8 @@ class Charges:
             other = self._other_force(scene, obj, x)
             if self.along:  # A11.18: a magnetic force with a part along v, a "what if"
                 v = velocities[k]
-                size = sqrt(_squared(lorentz.magnetic_part(v, b)))
-                speed = sqrt(v.dot(v))
+                size = speed_of(lorentz.magnetic_part(v, b))
+                speed = speed_of(v)
                 if speed.value > 0.0:
                     other = other + (self.along * q * size / speed) * v
             found[k] = (q * e, b, other)
@@ -351,7 +352,7 @@ class Charges:
         if outside:  # A11.17: a fixed source pushes from outside the bodies
             found["momentum"] = f"the source {outside[0]!r} pushes from outside the bodies"
             found["angular momentum"] = f"the source {outside[0]!r} turns the bodies"
-        elif self.between and len(self.charges) > 1:  # A11.13: no equal and opposite pair
+        elif self.between and len(self.charges) > 1:  # A11.13, A2.18: no equal, opposite pair
             reason = "magnetic forces between moving charges are no equal and opposite pair"
             found["momentum"] = found["angular momentum"] = reason
         return found  # a bent exponent stays central and keeps both (A11.18)
@@ -360,10 +361,18 @@ class Charges:
         """Each held body's speed over c, and whether it is past FAST (A11.14)."""
         found = {}
         for k in self.charges:
-            v = scene.get_object(k).particle.v
-            beta = sqrt(v.dot(v)) / SPEED_OF_LIGHT
+            beta = speed_of(scene.get_object(k).particle.v) / SPEED_OF_LIGHT
             found[k] = (beta, beta.upper > FAST)
         return found
+
+
+def speed_of(v):
+    """|v|, a range from zero where v's range holds rest (at a cycloid's cusp)."""
+    try:
+        return sqrt(v.dot(v))
+    except IndeterminateError:  # v . v may be negative within its range: the size is near 0
+        top = sum(max(abs(c.lower), abs(c.upper)) ** 2 for c in v) ** 0.5
+        return Quantity(0.5 * top, v[0].dimension, 0.5 * top)
 
 
 def _squared(t):

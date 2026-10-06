@@ -13,6 +13,7 @@ from engine.tier1_vectors.vector import Vector
 from engine.tier5_gravitation.calculus import sqrt
 from engine.tier11a_charge import closed_form, lorentz, magnetic
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
+from simulation.charges import speed_of
 
 COARSE = 16  # at most this many cells a side, each sample keeps its range (A11.16)
 UNDEFINED = (IndeterminateError, ZeroDivisionError, ValueError)
@@ -180,7 +181,7 @@ def cyclotron(scene, object_id):
     obj, q = scene.get_object(object_id), scene.charge_of(object_id)
     field = sources[0][1].field
     size = sqrt(field.dot(field)) if isinstance(field, Vector) else abs(field)
-    speed = sqrt(obj.particle.v.dot(obj.particle.v))
+    speed = speed_of(obj.particle.v)
     radius, omega, period = closed_form.cyclotron(q, obj.mass, size, speed)
     omega_dt = omega * scene.step_size
     turns = 2.0 * math.pi / omega_dt.value
