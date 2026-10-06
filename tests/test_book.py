@@ -66,7 +66,9 @@ def plan(build):
 def test_the_book_on_disk_is_what_a_fresh_build_makes(built, build, plan):
     # A change to a chapter, a figure, the renderer or the engine without a rebuild
     # (python tools/build_book.py) fails here.
-    assert len(built) == len(plan.written()) + 4  # the pages, the contents, figures, two numbers
+    assert (
+        len(built) == len(plan.written()) + 5
+    )  # the pages, contents, figures, works cited, numbers
     for path, page in built.items():
         assert path.exists(), f"build the book: {path.name} is missing"
         assert path.read_text(encoding="utf-8") == page, f"rebuild the book: {path.name} is stale"
@@ -202,6 +204,8 @@ class Plain:
             "after": lambda block: "",
             "row_anchor": lambda cells: None,
             "footnote_mark": lambda mark: f"<sup>{mark}</sup>",
+            "notes_at_foot": lambda: True,
+            "citation": lambda raw: f"<cite {raw}>",
             "margin": lambda body: f"<margin>{len(body)}</margin>",
             "example": lambda rest, body: f"<example {rest}>{len(body)}</example>",
             "problem": lambda rest, body, shows: f"<problem {rest}>{len(body)}/{len(shows)}</problem>",
@@ -651,3 +655,46 @@ def test_the_ports_of_later_tiers_give_the_engines_answers_bit_for_bit():
     assert not mismatches, f"{len(mismatches)} of {len(cases)} cases differ:\n{shown}"
     refusals = {result["error"] for result in expected if "error" in result}
     assert {"AxisCountError", "DimensionError", "TypeError", "ValueError"} <= refusals
+
+
+# --- the apparatus: notes and the works cited --------------------------------------------------
+
+
+def test_a_citation_is_a_shortened_note_set_after_its_punctuation():
+    apparatus = load("book_apparatus")
+    works = apparatus.References()
+    knuth = works.entry("knuth1997")
+    assert (
+        apparatus.short_note(knuth, "§4.2.2") == "Knuth, <i>Art of Computer Programming</i>, §4.2.2"
+    )
+    assert apparatus.full_note(knuth, "230").startswith(
+        "Donald E. Knuth, <i>The Art of Computer Programming</i>, vol. 2, "
+        "<i>Seminumerical Algorithms</i>, 3rd ed. (Reading, MA: Addison-Wesley, 1997), 230"
+    )
+    # the period goes inside the closing quotation mark (CMOS 6.9), a link or not
+    dekker = apparatus.short_note(works.entry("dekker1971"))
+    assert apparatus.closed(f"<a>{dekker}</a>").endswith("Technique.”</a>")
+    magazine = apparatus.bibliography_entry(works.entry("skeel1992patriot"))
+    assert "<i>SIAM News</i>, July 1992, 11." in magazine  # by date (CMOS 14.181)
+    talk = apparatus.full_note(works.entry("lewin1999lecture1"))
+    assert "(Lecture, 8.01 Physics I" in talk  # a talk by its occasion (CMOS 14.217)
+    assert apparatus.citations("see @knuth1997, §4.2.2; @dekker1971") == [
+        ("see", "knuth1997", "§4.2.2"),
+        ("", "dekker1971", ""),
+    ]
+    markdown = load("book_markdown")
+    made = markdown.render("Added exactly [@knuth1997, 236], then rounded.\n", Plain())
+    assert made == "<p>Added exactly,<cite @knuth1997, 236> then rounded.</p>"
+
+
+def test_every_work_cited_is_in_the_bibliography_with_the_notes_that_cite_it(built, build):
+    sample = built[build.BOOK / "appendix-a-the-engines-arithmetic.html"]
+    notes = re.search(r'<section class="notes".*?</section>', sample, re.S).group(0)
+    assert "Knuth, <i>Art of Computer Programming</i>, §4.2.2</a>." in notes
+    assert "account (<a" in notes  # a citation inside a written note, in parentheses
+    reading = sample.split('id="further-reading"')[1].split("</ul>")[0]
+    assert "Donald E. Knuth, <i>The Art of Computer Programming</i>, vol. 2" in reading
+    bibliography = built[build.BIBLIOGRAPHY]
+    for key in set(re.findall(r'href="bibliography.html#ref-([\w-]+)"', sample)):
+        entry = re.search(rf'<li class="work" id="ref-{key}">.*?</li>', bibliography, re.S)
+        assert entry and "appendix-a-the-engines-arithmetic.html" in entry.group(0), key

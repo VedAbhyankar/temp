@@ -22,7 +22,7 @@ A paragraph that is one line set apart and holds an equation is a display equati
 (tools/book_math.py's display_equation). Inline: $v_a + r_a$ set as mathematics (a
 backslash before $ for a dollar sign), **bold**, *italic*, `code`, links [text](url),
 note marks [^1] and citations [@key, locus], each set after the punctuation that follows
-it, backslash escapes, and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}},
+it where it makes a note at the foot (the chapter's notes_at_foot()), backslash escapes, and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}},
 {{assumption:…}}.
 
 What a block becomes is the chapter's to say: render() calls the chapter's methods
@@ -221,7 +221,11 @@ def inline(text, chapter):
     text = MATH.sub(lambda m: keep(book_math.mathml(m.group(1), display=False)), text)
     text = INLINE_DIRECTIVE.sub(lambda m: keep(chapter.inline(m.group(1), m.group(2))), text)
     text = ESCAPE.sub(lambda m: keep(html.escape(m.group(1), quote=False)), text)
-    text = NOTE_BEFORE_MARK.sub(lambda m: m.group(3) + m.group(1), text)
+    foot = getattr(chapter, "notes_at_foot", lambda: True)()
+    text = NOTE_BEFORE_MARK.sub(
+        lambda m: m.group(3) + m.group(1) if foot or m.group(1).startswith("[^") else m.group(0),
+        text,
+    )
     text = html.escape(text, quote=False)
     text = LINK.sub(
         lambda m: keep(chapter.link(_emphasis(m.group(1)), html.unescape(m.group(2)))), text

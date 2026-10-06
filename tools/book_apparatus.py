@@ -127,7 +127,9 @@ def in_order(items, field, what):
         raise ValueError(f"{what}: {', '.join(twice)} given twice")
     for before, after in zip(names, names[1:]):
         if before.casefold() > after.casefold():
-            raise ValueError(f"{what}: keep the entries in order of {field}: {after!r} before {before!r}")
+            raise ValueError(
+                f"{what}: keep the entries in order of {field}: {after!r} before {before!r}"
+            )
 
 
 # --- writing Chicago's forms ----------------------------------------------------------------------
@@ -147,6 +149,9 @@ def _then(text, mark):
     quotation mark, and left out after a question or exclamation mark."""
     if not text:
         return text
+    tags = re.search(r"(?:</[a-z]+>)+$", text)
+    if tags and text[: tags.start()].endswith("”"):  # inside the quotation mark, in a link
+        return _then(text[: tags.start()], mark) + tags.group(0)
     if _plain(text).rstrip("”’").endswith(("?", "!")):
         return text
     if text.endswith("”"):
@@ -363,7 +368,7 @@ def _journal(entry, locus=""):
 
 
 def _magazine(entry, locus=""):
-    """SIAM News, July 1992, 11: a magazine is cited by its date, not its volume (CMOS 14.181)."""
+    """SIAM News, July 1992, 11: a magazine is cited by its date, its volume and issue left out (CMOS 14.181)."""
     facts = [f"<i>{html.escape(entry['container-title'])}</i>", _full_date(entry.get("issued"))]
     return _joined(facts + [locus or pages(entry.get("page", ""))], ", ")
 
@@ -459,7 +464,9 @@ def full_note(entry, locus=""):
         made = _published(entry)
         if made:
             inside += f" ({made})"
-        return _joined([lead, title, inside, where or pages(entry.get("page", "")), _link(entry)], ", ")
+        return _joined(
+            [lead, title, inside, where or pages(entry.get("page", "")), _link(entry)], ", "
+        )
     if kind == "thesis":
         facts = ", ".join(
             part

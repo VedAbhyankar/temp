@@ -473,7 +473,8 @@ class Document:
 
     def citation(self, raw):
         """A citation [@key, locus; …]: a note at the foot of the page in the shortened
-        form; set in the line, shortened, inside a note, and in full in Further reading."""
+        form; inside a note, the shortened form in parentheses; in Further reading, the
+        full note in the line."""
         if not self.drawn:
             return ""
         if not self.apparatus:
@@ -490,15 +491,21 @@ class Document:
                 words = f'<a class="cite" href="bibliography.html#ref-{key}">{short}</a>'
             forms.append(f"{html.escape(prefix)} {words}" if prefix else words)
         text = "; ".join(forms)
-        if reading or self.in_note is not None:
+        if not self.notes_at_foot():
             where = self.in_note if self.in_note is not None else None
             self.cited += [(key, where) for _, key, _ in book_apparatus.citations(raw)]
-            return text
+            return text if reading else f"({text})"
         number = self._next_note()
         self.cited += [(key, number) for _, key, _ in book_apparatus.citations(raw)]
         text = book_apparatus.sentence_case(book_apparatus.closed(text))
         self.notes[number] = text
         return self._mark(number, html.escape(plain(text), quote=True))
+
+    def notes_at_foot(self):
+        """Whether a citation here makes a note at the foot of the page: everywhere but
+        in Further reading, where it is the full note in the line, and inside a note, where
+        it is the shortened note in parentheses."""
+        return self.in_note is None and self.section != "Further reading"
 
     def footnote_mark(self, label):
         """A mark [^label] for a note the author writes: numbered in one series with the
@@ -531,8 +538,8 @@ class Document:
         unused = sorted(set(self.written) - set(self.marks))
         if missing or unused:
             raise ValueError(
-                f"{self.key}: notes marked and never written: {missing}; written and never "
-                f"marked: {unused}"
+                f"{self.key}: notes marked with no words: {missing}; notes written with no "
+                f"mark: {unused}"
             )
         for label, number in self.marks.items():
             self.notes[number] = self.written[label]

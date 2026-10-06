@@ -8,7 +8,7 @@ The engine computes in IEEE 754 binary64, the double of every modern processor: 
 
 fl(x) = x (1 + δ),  |δ| ≤ u = 2⁻⁵³.  {#eq:rounding}
 
-The bound u, the unit roundoff, is half the spacing of doubles relative to their size. A common misreading of {{ref:eq:rounding}} is that every result is wrong by about u. It is the most a single rounding can be wrong; many results are exact, and a long computation can be wrong by far more, as each rounding feeds the next.
+The bound u, the unit roundoff, is half the spacing of doubles relative to their size.[^epsilon] A common misreading of {{ref:eq:rounding}} is that every result is wrong by about u. It is the most a single rounding can be wrong; many results are exact, and a long computation can be wrong by far more, as each rounding feeds the next.
 
 The engine begins by admitting the first error. A decimal meant exactly enters through `decimal`, which holds the nearest double with a radius that covers the gap:
 
@@ -23,7 +23,7 @@ The engine begins by admitting the first error. A decimal meant exactly enters t
 The gap is 5.55 × 10⁻¹⁸ s, and the radius, half the spacing of doubles near 0.1, is 6.94 × 10⁻¹⁸ s: the range holds the tenth.
 
 ::: margin
-The exact error of a sum was found by Ole Møller in 1965 and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp.
+The exact error of a sum was found by Ole Møller in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp [@dekker1971].
 :::
 
 ## The rounding error of a sum, exactly {#sec:two-sum}
@@ -32,7 +32,7 @@ Here is the fact that makes the proof possible. When two doubles a and b are add
 
 s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 
-This is Knuth's TwoSum. The engine's version is three lines:
+This is Knuth's TwoSum [@knuth1997, §4.2.2]. The engine's version is three lines:
 
 {{code:quantity:_two_sum}}
 
@@ -59,15 +59,15 @@ r_{√a} = |e| + r_a / √v_a.  {#eq:root-radius}
 The quotient's rule needs $|v_b| > r_b$, and the root's a range above zero. Where a divisor's range holds zero the quotient could be any number at all, and the engine refuses it with an `IndeterminateError`. A refusal is a result: it says the operands do not determine the answer.
 
 ::: example product The radius of a speed gained
-**Strategy.** A body falls from rest at 9.8 m/s² for 2 s. Its speed is the product of the two, and {{ref:eq:product-radius}} gives the product's radius from the operands' radii and the product's own rounding.
+A body falls from rest at 9.8 m/s² for 2 s. Its speed is the product of the two, and {{ref:eq:product-radius}} gives the product's radius from the operands' radii and the product's own rounding.
 
-**Solution.** The decimal 9.8 has no exact double, so it enters with $r_a$ = 8.9 × 10⁻¹⁶ m/s², half the spacing of doubles near 9.8; the 2 s is exact, $r_b = 0$. Doubling a double only moves its exponent, so the product is exact, $e = 0$. Then $r = |v_b| r_a$ = 2 s × 8.9 × 10⁻¹⁶ m/s² = 1.8 × 10⁻¹⁵ m/s, and the engine agrees:
+The decimal 9.8 has no exact double, so it enters with $r_a$ = 8.9 × 10⁻¹⁶ m/s², half the spacing of doubles near 9.8; the 2 s is exact, $r_b = 0$. Doubling a double only moves its exponent, so the product is exact, $e = 0$. Then $r = |v_b| r_a$ = 2 s × 8.9 × 10⁻¹⁶ m/s² = 1.8 × 10⁻¹⁵ m/s, and the engine agrees:
 
 {{session}}
 >>> decimal("9.8", METRE_PER_SECOND_SQUARED) * decimal("2", SECOND)
 {{/session}}
 
-**Significance.** The whole doubt in the answer comes from the decimal 9.8 that went in; the multiplication added none. Had the time been 3 s, the product would have been rounded, and e would have joined the radius.
+The whole doubt in the answer comes from the decimal 9.8 that went in; the multiplication added none. Had the time been 3 s, the product would have been rounded, and e would have joined the radius.
 :::
 
 ## Rounding the radius up {#sec:rounding-up}
@@ -124,9 +124,11 @@ The sum's radius from the session, 2.8 × 10⁻¹² s, about two thousand times 
 
 ## Further reading
 
-- Donald E. Knuth, *The Art of Computer Programming*, Vol. 2, *Seminumerical Algorithms* (3rd ed., 1997), §4.2.2: the exact error of a sum, with its proof.
-- T. J. Dekker, "A floating-point technique for extending the available precision", *Numerische Mathematik* 18 (1971), 224–242: the exact error of a product.
-- Ramon E. Moore, *Interval Analysis* (Prentice-Hall, 1966): arithmetic on ranges, the idea the engine's quantities follow.
-- Nicholas J. Higham, *Accuracy and Stability of Numerical Algorithms* (2nd ed., SIAM, 2002), Chapters 2 and 4: rounding, its model {{ref:eq:rounding}}, and the error of sums.
-- David Goldberg, "What every computer scientist should know about floating-point arithmetic", *ACM Computing Surveys* 23 (1991), 5–48.
+- [@knuth1997, §4.2.2]: the exact error of a sum, with its proof.
+- [@dekker1971]: the exact error of a product.
+- [@moore1966interval]: arithmetic on ranges, the idea the engine's quantities follow.
+- [@higham2002accuracy, chaps. 2 and 4]: rounding, its model {{ref:eq:rounding}}, and the error of sums.
+- [@goldberg1991]: the floating-point number line, drawn for programmers.
 - The engine's own account, with every assumption it makes, is in [Tier 0's notes](../tier_notes/tier0.md); {{ref:ch:1}} and {{ref:ch:IA}} take up these ideas in the course of the book.
+
+[^epsilon]: Some authors call 2⁻⁵² the machine epsilon, the spacing of doubles at 1, and others give that name to 2⁻⁵³; the book's u is the second, the unit roundoff of Higham's account [@higham2002accuracy, §2.1].
