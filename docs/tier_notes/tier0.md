@@ -6,7 +6,7 @@ The mathematics is quantities that carry their units and a *range*, the interval
 
 The physics is `Particle1D`, a *body without a mass*. Forward Euler advances it by *steps*: one step is one advance of the clock, and dt is its length. Euler leaves a small amount out of each step, and the particle declares it, adding it to its ranges so that they still hold the true motion (`particle.py`).
 
-The simulation is a scene of bodies on one clock, advanced by that integrator, step after step. A *watch* is a question the scene asks as it runs: when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, noticed in a step and bracketed by its *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. The scene has fifteen presets, which are ready-made scenes, each with an *explainer*, the page that explains it. A sandbox and the lessons show them (`simulation/`, `viz/`).
+The simulation is a scene of bodies on one clock, advanced by that integrator, step after step. A *watch* is a question the scene asks as it runs: when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, noticed in a step and bracketed by its *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. The scene has eighteen presets, which are ready-made scenes, each with an *explainer*, the page that explains it. A sandbox and the lessons show them (`simulation/`, `viz/`).
 
 Everything below is checked by `pytest`; this file is checked by `tests/test_tier0_notes.py`.
 
@@ -96,6 +96,9 @@ Three layers run in one direction: `engine/` (mathematics and physics) → `simu
 13. [Rocket: burn, then coast](preset:ROCKET)
 14. [Accelerate, cruise, brake](preset:TRIP)
 15. [Euler's error, step by step](preset:EULER_ERROR_GROWS): forward Euler's error drawn step by step, in the sandbox's Error tab (`readings.error_history`), and compared at four step sizes
+16. [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE): Zeno's infinitely many steps, summed to 100/9 s
+17. [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK): the same chase on a moving ship and on the quay
+18. [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS): a shared acceleration drops out of a meeting
 
 Between them they use every kind of watch, several bodies, scheduled changes and a stop at a time (`tests/test_simulation_presets.py`).
 
