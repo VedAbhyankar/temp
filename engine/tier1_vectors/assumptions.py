@@ -18,9 +18,14 @@ ASSUMPTIONS = (
         "A1.1",
         "Space is a vector space (spec A1)",
         "Positions, velocities and accelerations are vectors: two of a kind add, any one "
-        "scales by a number or a quantity, and the result is again a vector of a kind.",
-        [f"{_VECTOR}.Vector.__add__", f"{_VECTOR}.Vector.__mul__"],
-        [f"{_MATH}test_vectors_add_subtract_and_scale_axis_by_axis"],
+        "scales by a number or a quantity, and the result is again a vector of that kind; "
+        "two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, "
+        "never combine.",
+        [f"{_VECTOR}.Vector.__add__", f"{_VECTOR}.Vector.__mul__", f"{_VECTOR}.Vector._match"],
+        [
+            f"{_MATH}test_vectors_add_subtract_and_scale_axis_by_axis",
+            f"{_MATH}test_a_vectors_operations_keep_its_kind_and_two_kinds_never_combine",
+        ],
     ),
     Assumption(
         "A1.2",
@@ -42,13 +47,17 @@ ASSUMPTIONS = (
         "(Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero "
         "its range starts at exactly zero. Distance is a property of space, chosen per scene: "
         "Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); "
-        "the dot product stays Euclidean whatever the metric.",
+        "the dot product stays Euclidean whatever the metric. The metric measures space "
+        "within one frame, at one moment of that frame; the interval between two events, "
+        "which every frame agrees on, is Tier 13b's Minkowski product of 4-vectors (A13.2).",
         [
             f"{_VECTOR}.Vector.magnitude",
             "engine.tier1_vectors.metric.Metric.length",
             "engine.tier1_vectors.metric.largest",
         ],  # fmt: skip
         [
+            "tests/test_tier1_assumptions.py::"
+            "test_the_metric_measures_space_within_one_frame_and_spacetimes_interval_is_tier_13bs",
             f"{_MATH}test_a_walk_3m_east_and_4m_north_ends_5m_away",
             f"{_MATH}test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths",
             f"{_MATH}test_a_length_holds_the_exact_length_of_five_hundred_vectors",
