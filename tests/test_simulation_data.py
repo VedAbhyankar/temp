@@ -17,6 +17,7 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
+    SECOND,
     Dimension,
     Quantity,
     decimal,
@@ -56,6 +57,15 @@ def test_an_older_sources_probable_error_becomes_a_standard_uncertainty():
     assert abs(old.sigma.value - 1.0000151) < 1e-6  # 0.6745 / 0.67449
     with pytest.raises(ValueError, match="standard"):
         data.measured("a figure", "100", "1", METRE, source, kind="guessed")
+
+
+def test_a_stated_maximum_becomes_a_standard_uncertainty_by_the_rectangular_rule():
+    # Wong's dry air at 0 C: 331.29 m/s, its error at most 200 ppm, 0.066258 m/s. Read as a
+    # rectangular distribution of half-width a, sigma = a / sqrt(3) = 0.0382541 m/s.
+    source = data.Source("G. S. K. Wong, J. Acoust. Soc. Am. 79, 1359 (1986)", where="abstract")
+    air = data.measured("c", "331.29", "0.066258", METRE / SECOND, source, kind="maximum")
+    assert abs(air.sigma.value - 0.066258 / math.sqrt(3)) < 1e-15 and air.basis == "maximum"
+    assert air.sigma.lower <= 0.066258 / math.sqrt(3) <= air.sigma.upper
 
 
 def test_every_dataset_names_its_source_and_every_figure_its_uncertainty():

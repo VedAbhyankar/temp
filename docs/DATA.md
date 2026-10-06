@@ -10,7 +10,9 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 - **A measured figure keeps its source and its uncertainty.** `simulation.data.measured(label, value, uncertainty,
   dimension, source)` takes the figures as the source prints them, as decimal text. The uncertainty is a standard
   uncertainty, one standard deviation. A probable error, which nineteenth-century sources give, is converted:
-  σ = PE / 0.6745.
+  σ = PE / 0.6745. A stated maximum, a bound a the source says its error stays within (Wong's 200 ppm on the
+  speed of sound in air), is read as a rectangular distribution: σ = a/√3 (JCGM 100:2008, §4.3.7),
+  `kind="maximum"`.
 - **Its range spans 3σ either side** (`Measurement.range`), for use where a figure enters a scene.
 - **A comparison is statistical.** `simulation.data.compare(theory, prediction, measurement)` sets a theory's
   prediction, a proven range, beside a measurement. It gives the separation in σ at the nominal values, and the
