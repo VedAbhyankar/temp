@@ -1,5 +1,5 @@
 """Tier 2 - every assumption dynamics brings is stated, enforced in code, and
-checked: that mass is conserved (A9), that it is inertia, a surely positive
+checked: that mass is conserved (A2.1), that it is inertia, a surely positive
 number of kilograms, that F = ma, that forces add as vectors and act for one
 step, the first law, that weight is mass times the field, that acceleration is
 caused by the net force, and that every force comes from outside. The registry is
@@ -22,6 +22,8 @@ def test_every_tier_2_assumption_names_code_that_cites_it_and_tests_that_exist()
 
 def test_the_spec_entry_that_first_needs_a_mass_is_here_and_no_id_is_used_twice():
     ids = [assumption.id for assumption in ASSUMPTIONS]
-    assert "A9" in ids and "A5" not in ids  # A5, action at a distance, is gravitation's (Tier 5)
+    assert (
+        "A2.1" in ids and "A5.1" not in ids
+    )  # A5.1, action at a distance, is gravitation's (Tier 5)
     everything = ids + [a.id for a in TIER0] + [a.id for a in TIER1]
     assert len(everything) == len(set(everything))

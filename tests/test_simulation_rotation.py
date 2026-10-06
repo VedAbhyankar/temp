@@ -58,6 +58,6 @@ def test_a_snapshot_reads_a_rigid_bodys_turning():
 
 
 def test_every_tier_6_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
-    assert [a.id for a in TIER6_ASSUMPTIONS] == ["S6.1", "S6.2", "S6.3", "S6.4"]
+    assert [a.id for a in TIER6_ASSUMPTIONS] == ["A6.9", "A6.10", "A6.11", "A6.12"]
     assert uncited_enforcers(TIER6_ASSUMPTIONS) == []
     assert missing_tests(TIER6_ASSUMPTIONS) == []

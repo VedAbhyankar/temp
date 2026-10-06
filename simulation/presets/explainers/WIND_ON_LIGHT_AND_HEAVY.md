@@ -12,7 +12,7 @@
 
 *t = 2.021.* Both landings are events, noticed in the same step. The window of each runs from 2.020 s to 2.022 s and holds the calculator's 2.020305 s, so both events are **validated**. Over it the light ball is between 4.0764 and 4.0885 m along, which holds 4.0816 m, and the heavy one between 0.4076 and 0.4088 m, which holds 0.40816 m. The scene stops.
 
-**What it shows.** Two forces on one body, on two axes, each doing its own work: the wind changes nothing in the fall (T1.2, T2.3). And the difference between a field and a push: the field pulls in proportion to the mass, so every body falls alike, while the wind pushes every body alike, so the light one is blown ten times as far. A real wind's push depends on the body's speed through the air, its shape and its size; here the wind is the spec's constant force, given from outside (T2.8), and drag waits for a later tier.
+**What it shows.** Two forces on one body, on two axes, each doing its own work: the wind changes nothing in the fall (A1.5, A2.4). And the difference between a field and a push: the field pulls in proportion to the mass, so every body falls alike, while the wind pushes every body alike, so the light one is blown ten times as far. A real wind's push depends on the body's speed through the air, its shape and its size; here the wind is the spec's constant force, given from outside (A2.9), and drag waits for a later tier.
 
 **Try.** Blow 10 N on the 5 kg ball instead: ten times the force on ten times the mass, and it drifts 4.0816 m, landing beside the light ball.
 

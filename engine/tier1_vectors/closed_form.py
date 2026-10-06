@@ -2,13 +2,13 @@
 axis, in closed form.
 
 x(t) = x0 + v0*t + 0.5*a*t**2 and v(t) = v0 + a*t hold for vectors because
-they hold for each component separately (T1.2): the same arithmetic as Tier 0's
+they hold for each component separately (A1.5): the same arithmetic as Tier 0's
 calculator, in the same order, so each component is bit for bit what Tier 0
 gives. When a component reaches a value is Tier 0's own question, answered by
 Tier 0's closed form. Like Tier 0's, this calculator never moves anything.
 
 Relative motion is subtraction: the velocity of one body seen from another is
-the difference of their velocities, with no limit on it (T1.10, the Galilean
+the difference of their velocities, with no limit on it (A1.13, the Galilean
 addition of velocities; Tier 13b replaces it).
 """
 
@@ -46,7 +46,7 @@ def times_at(x0, v0, a, axis, value):
 
 
 def relative_velocity(of, seen_from):
-    """The velocity of `of` as seen from a body moving at `seen_from` (T1.10)."""
+    """The velocity of `of` as seen from a body moving at `seen_from` (A1.13)."""
     _vector(of, METRE_PER_SECOND, "a velocity")
     _vector(seen_from, METRE_PER_SECOND, "a velocity")
     return of - seen_from

@@ -432,7 +432,7 @@ def test_the_ball_thrown_up_from_the_cart_lands_in_it_going_straight_up_and_down
     level = presets.load(presets.find_preset("BALL_FROM_A_MOVING_CART"))
     meeting = level.watch_meeting(ball.id, cart.id, axis=0)
     level.run()
-    assert level.occurrences(meeting) == [] and level.calculator_moments(meeting) == []  # T0.15
+    assert level.occurrences(meeting) == [] and level.calculator_moments(meeting) == []  # A0.19
 
 
 def test_seen_from_the_balloon_the_plane_climbs_at_0_3_40_with_no_drift():

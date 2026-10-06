@@ -10,7 +10,7 @@
 
 *t = 2.* The light skater is at 1.194 ± 0.006 m, the calculator's 1.2 m, moving at 1.2 m/s; the heavy one at 9.403 ± 0.003 m, the calculator's 9.4 m, moving at −0.6 m/s. The light one has covered twice the heavy one's distance, as it will all the way.
 
-*t = 4.72.* The meeting is noticed, an event. Its window runs from 4.71 s to 4.73 s and holds the calculator's 4.714045 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the light skater is between 6.6270 and 6.7119 m and the heavy one between 6.6441 and 6.6865 m, and both ranges hold 6.667 m. The light one moves at 2.826 to 2.838 m/s, holding 2.8284 m/s, the heavy one at −1.419 to −1.413 m/s, holding −1.4142 m/s. The scene stops; run on, they would pass through each other, since nothing in Tier 2 makes them touch (S0.10).
+*t = 4.72.* The meeting is noticed, an event. Its window runs from 4.71 s to 4.73 s and holds the calculator's 4.714045 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the light skater is between 6.6270 and 6.7119 m and the heavy one between 6.6441 and 6.6865 m, and both ranges hold 6.667 m. The light one moves at 2.826 to 2.838 m/s, holding 2.8284 m/s, the heavy one at −1.419 to −1.413 m/s, holding −1.4142 m/s. The scene stops; run on, they would pass through each other, since nothing in Tier 2 makes them touch (A0.31).
 
 **What it shows.** The third law with a meeting: the rope's pull is one pair of forces, so the lighter body does twice the moving. The meeting point divides the gap in the inverse ratio of the masses, 50 × 6.667 = 100 × 3.333: the point that does not move while they pull, which Tier 4 names the centre of mass.
 

@@ -1,4 +1,4 @@
-"""The units Tier 6 names (T6.1). An angle is a plain number, in radians, as
+"""The units Tier 6 names (A6.1). An angle is a plain number, in radians, as
 Tier 1's angles are; an angular velocity is radians per second and an angular
 acceleration radians per second squared. A torque is a newton metre, kg m^2/s^2:
 the dimension of a joule, from which the units algebra cannot tell it, though a

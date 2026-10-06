@@ -12,7 +12,7 @@
 
 *t = 0.6.* The pair at 1.4 m and 1.5 m, moving together at 2 m/s.
 
-**What it shows.** Momentum is kept in every collision, elastic or not (T4.3). Kinetic energy is kept only in an elastic one; when bodies stick, as much of it is lost as the momentum allows (T4.7). Tier 3's energy diagnostic finds the loss: the energy now and the energy before do not overlap.
+**What it shows.** Momentum is kept in every collision, elastic or not (A4.3). Kinetic energy is kept only in an elastic one; when bodies stick, as much of it is lost as the momentum allows (A4.7). Tier 3's energy diagnostic finds the loss: the energy now and the energy before do not overlap.
 
 **Try.** Choose *Collide elastically* before running: the heavy glider goes on at 1 m/s, the light one leaves at 4 m/s, and the kinetic energy stays 9 J.
 

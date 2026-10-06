@@ -16,7 +16,7 @@
 
 *t = 12.* (120, 74.95 ± 0.05) m against the calculator's (120, 75) m, still moving at (10, 10) m/s. Euler's 0.05 m was all made during the burn; with no acceleration it adds nothing, and the declared error stays 0.05 m. The scene stops.
 
-**What it shows.** A path of a straight line, a parabola and a straight line, joined without a corner: the velocity changes only while there is an acceleration, and its direction turns from along to 45°. The calculator follows each scheduled change with a new closed-form stretch (S0.11), on every axis.
+**What it shows.** A path of a straight line, a parabola and a straight line, joined without a corner: the velocity changes only while there is an acceleration, and its direction turns from along to 45°. The calculator follows each scheduled change with a new closed-form stretch (A0.32), on every axis.
 
 **Try.** Move the second change to 12 s, so the burn lasts 10 s: the probe ends at (120, 100) m, moving at (10, 20) m/s.
 

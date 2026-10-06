@@ -46,8 +46,8 @@ ALLOW = [
     ('"A force, not a field" becomes', "the style sheet's example of a rewrite"),
     ('"Rather than accumulate, it computes" becomes', "the style sheet's example of a rewrite"),
     ("once made, never changes", "a rule: a quantity and a vector are immutable"),
-    ("and never replaced or removed", "a rule: the telemetry registry only grows (T1.9)"),
-    ("chosen before a run and never changes", "a rule: a mass is fixed during a run (A9)"),
+    ("and never replaced or removed", "a rule: the telemetry registry only grows (A1.12)"),
+    ("chosen before a run and never changes", "a rule: a mass is fixed during a run (A2.1)"),
     ("setRowVisible(row, not vector)", "Python's not"),
     (
         "They are never the subject of a sentence and never stand in for the statement.",

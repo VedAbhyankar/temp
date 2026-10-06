@@ -12,7 +12,7 @@
 
 *t = 10.01.* The 10 m is noticed. The window, 9.99 s to 10.02 s, holds 10 s: **validated**. Over it the crate is between 9.96 and 10.04 m along, moving between 1.998 and 2.004 m/s, which holds 2 m/s. The two crates have been level at every step, bit for bit, each position and each range. The scene stops.
 
-**What it shows.** Only the net force accelerates a body. Two large forces that nearly cancel leave a small one, and the crate cannot tell 520 N against 500 N from 20 N alone. The engine adds the forces first and divides by the mass once (T2.2, T2.3), so the two crates are the same arithmetic to the last bit.
+**What it shows.** Only the net force accelerates a body. Two large forces that nearly cancel leave a small one, and the crate cannot tell 520 N against 500 N from 20 N alone. The engine adds the forces first and divides by the mass once (A2.3, A2.4), so the two crates are the same arithmetic to the last bit.
 
 **Try.** Let both teams pull 1000 N harder, 1520 N against 1500 N: nothing changes, and the crates stay level bit for bit.
 

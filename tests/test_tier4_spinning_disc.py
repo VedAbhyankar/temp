@@ -6,8 +6,8 @@ motion, and the cloth's grip at the contact sets the struck ball spinning.
 How fast it spins is fixed by its size: the angular momentum about the
 contact point is kept, and how much of the blow goes into turning depends on
 how the mass is spread about the centre. Tier 4 has none of it. Its bodies
-are points: a radius only says whether two of them touch (T4.4), a collision
-acts along the line of centres and nothing spins (T4.5), and no body has an
+are points: a radius only says whether two of them touch (A4.4), a collision
+acts along the line of centres and nothing spins (A4.5), and no body has an
 orientation, an angular velocity or a moment of inertia to give a spin to.
 Momentum alone leaves the outcome under-determined once bodies have a size.
 

@@ -16,7 +16,15 @@ from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.scene import Scene
 
-ALL = TIER0_PRESETS + TIER1_PRESETS + TIER2_PRESETS + TIER3_PRESETS + TIER4_PRESETS + TIER5_PRESETS + TIER6_PRESETS
+ALL = (
+    TIER0_PRESETS
+    + TIER1_PRESETS
+    + TIER2_PRESETS
+    + TIER3_PRESETS
+    + TIER4_PRESETS
+    + TIER5_PRESETS
+    + TIER6_PRESETS
+)
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]
 

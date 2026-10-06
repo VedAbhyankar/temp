@@ -41,8 +41,8 @@ NAMED_UNITS = {
 
 def unit_symbol(unit):
     """A unit as the sandbox writes it: the simulation's own text, except the
-    units the simulation reads out as what they are, kg m/s^2 (T2.1), kg m^2/s^2
-    and kg m^2/s^3 (T3.7), which the sandbox writes by their names: N, J and W."""
+    units the simulation reads out as what they are, kg m/s^2 (A2.2), kg m^2/s^2
+    and kg m^2/s^3 (A3.7), which the sandbox writes by their names: N, J and W."""
     return NAMED_UNITS.get(unit, unit)
 
 

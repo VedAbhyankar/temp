@@ -1,6 +1,6 @@
 """Every assumption Tier 1's engine adds, stated, with where it is enforced and
 checked, in Tier 0's form (engine/tier0_kinematics_scalar/assumptions.py). Tier
-0's assumptions still hold; these are the ones vectors bring. A1-A3 are the
+0's assumptions still hold; these are the ones vectors bring. A1.1-A1.3 are the
 spec's Foundational Assumptions Registry; T1.n are Tier 1's own.
 """
 
@@ -15,16 +15,16 @@ _MOTION = "tests/test_tier1_projectile.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "A1",
-        "Space is a vector space",
+        "A1.1",
+        "Space is a vector space (spec A1)",
         "Positions, velocities and accelerations are vectors: two of a kind add, any one "
         "scales by a number or a quantity, and the result is again a vector of a kind.",
         [f"{_VECTOR}.Vector.__add__", f"{_VECTOR}.Vector.__mul__"],
         [f"{_MATH}test_vectors_add_subtract_and_scale_axis_by_axis"],
     ),
     Assumption(
-        "A2",
-        "The number of axes is stated",
+        "A1.2",
+        "The number of axes is stated (spec A2)",
         "Every vector states its number of axes, two or three, the choice of the scenario; "
         "vectors with different numbers never combine, and a particle's position, velocity "
         "and acceleration share one number.",
@@ -36,8 +36,8 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A3",
-        "Lengths are Euclidean",
+        "A1.3",
+        "Lengths are Euclidean (spec A3)",
         "A vector's length is the square root of the sum of its squared components "
         "(Pythagoras): flat space, and nonnegative, so where rounding lets a sum of "
         "squares reach below zero its range starts at exactly zero.",
@@ -50,14 +50,14 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T1.1",
+        "A1.4",
         "One dimension per vector",
         "A vector's components are quantities of one dimension: a position's are all lengths.",
         [f"{_VECTOR}.Vector.__init__"],
         [f"{_MATH}test_a_vector_holds_one_kind_of_quantity"],
     ),
     Assumption(
-        "T1.2",
+        "A1.5",
         "The axes are independent",
         "Each component of a particle's position moves under its own components of velocity "
         "and acceleration and nothing else, exactly as a Tier 0 particle on that axis would "
@@ -70,7 +70,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T1.3",
+        "A1.6",
         "Products of vectors only when needed",
         "A vector has no normalize and no angle between two vectors: each waits for the tier "
         "that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose "
@@ -90,7 +90,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T1.4",
+        "A1.7",
         "Euler's error, axis by axis",
         "Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a "
         "step in that component's range; the velocity's components carry rounding alone.",
@@ -98,7 +98,7 @@ ASSUMPTIONS = (
         [f"{_MOTION}test_every_step_holds_the_exact_motion_on_every_axis"],
     ),
     Assumption(
-        "T1.5",
+        "A1.8",
         "Sines and cosines with proven ranges",
         "sin and cos are summed from their series in Quantity arithmetic; the first term left "
         "out bounds the rest, and an uncertain angle widens the result by its own range. pi "
@@ -111,7 +111,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T1.6",
+        "A1.9",
         "Angles are plain numbers, in radians",
         "An angle is dimensionless and in radians; degrees convert by pi/180; angles beyond "
         "8 rad are refused.",
@@ -119,7 +119,7 @@ ASSUMPTIONS = (
         [f"{_MATH}test_an_angle_must_be_a_plain_number_and_not_too_large"],
     ),
     Assumption(
-        "T1.7",
+        "A1.10",
         "y is up",
         "x runs along the level ground and y up; in three axes z runs across, and an azimuth "
         "turns from x toward z.",
@@ -127,14 +127,14 @@ ASSUMPTIONS = (
         [f"{_MATH}test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis"],
     ),
     Assumption(
-        "T1.8",
+        "A1.11",
         "Vectors never change and are never compared with ==",
         "A vector, once made, never changes; two agree when every axis's ranges overlap.",
         [f"{_VECTOR}.Vector.__setattr__", f"{_VECTOR}.Vector.__eq__", f"{_VECTOR}.agrees"],
         [f"{_MATH}test_vectors_are_never_compared_with_equals_and_never_change"],
     ),
     Assumption(
-        "T1.9",
+        "A1.12",
         "Telemetry only grows",
         "Each quantity a body reports is registered once, by the tier that computes it, and "
         "never replaced or removed; a body reports every quantity registered for its kind.",
@@ -148,7 +148,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T1.10",
+        "A1.13",
         "Velocities add",
         "The velocity of one body seen from another is the difference of their velocities, "
         "with no limit on its size: Galilean relative motion.",

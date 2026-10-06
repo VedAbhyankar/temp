@@ -251,7 +251,7 @@
     return String(value);
   }
 
-  // --- the arithmetic every bound is proven for (T0.3) -------------------------------
+  // --- the arithmetic every bound is proven for (A0.7) -------------------------------
 
   /**
    * 2**k, exactly, by doubling or halving one step at a time: every step is exact for
@@ -433,7 +433,7 @@
   function make(value, dimension, radius) {
     if (!(Number.isFinite(value) && Number.isFinite(radius))) {
       throw new OverflowError(
-        "a result left the range of binary64: space and time hold no infinite values (A6)",
+        "a result left the range of binary64: space and time hold no infinite values (A0.2)",
       );
     }
     const quantity = Object.create(Quantity.prototype);
@@ -475,7 +475,7 @@
       }
       if (!(Number.isFinite(value) && Number.isFinite(radius))) {
         throw new PyValueError(
-          "space and time hold no infinite or undefined values (assumption A6)",
+          "space and time hold no infinite or undefined values (assumption A0.2)",
         );
       }
       if (radius < 0) throw new PyValueError(`a radius cannot be negative: ${pyRepr(radius)}`);
@@ -499,7 +499,7 @@
 
     widenedBy(bound) {
       sameDimension(this, bound, "widen");
-      if (bound.upper < 0) { // only a bound surely below zero (T0.12)
+      if (bound.upper < 0) { // only a bound surely below zero (A0.16)
         throw new PyValueError(`an error bound cannot be negative: ${bound.repr()}`);
       }
       return make(this.value, this.dimension, up(this.radius + bound.upper));
@@ -519,7 +519,7 @@
     }
 
     sub(other) {
-      if (other === this) return make(0.0, this.dimension, 0.0); // T0.17
+      if (other === this) return make(0.0, this.dimension, 0.0); // A0.20
       const that = coerce(other);
       if (that === null) throw unsupported("-", other);
       return this.add(that.neg());
@@ -796,7 +796,7 @@
     return pyFloat(text, significand, place, negative);
   }
 
-  const DECIMALS = new Map(); // one quantity per decimal and dimension (T0.17)
+  const DECIMALS = new Map(); // one quantity per decimal and dimension (A0.20)
 
   function decimal(text, dimension) {
     let [significand, place, negative] = parseDecimal(text);
@@ -905,7 +905,7 @@
 
   function realRoots(p, q, r) {
     if (exactlyZero(p)) {
-      if (exactlyZero(q)) return []; // T0.15
+      if (exactlyZero(q)) return []; // A0.19
       if (q.lower <= 0 && 0 <= q.upper) {
         throw new IndeterminateError(`the velocity ${q.repr()} may be zero within its error range`);
       }

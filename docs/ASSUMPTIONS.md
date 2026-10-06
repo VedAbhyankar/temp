@@ -1,0 +1,133 @@
+# Assumptions
+
+Every assumption the engine and the simulation make is written down in a registry, with the code that enforces it and the tests that check it. The registries are `engine/tierN_*/assumptions.py` and `simulation/assumptions.py`; `readings.assumptions_held()` lists them all, and the sandbox's Assumptions panel shows them.
+
+## How an assumption is named
+
+Each assumption is **A&lt;tier&gt;.&lt;n&gt;**: *A* for assumption, the tier that first makes it, and its number within that tier. A tier's assumptions are numbered in one sequence, the engine's first and then the simulation's, so A2.12 is the twelfth assumption Tier 2 makes, a simulation one. Where the spec's Foundational Assumptions Registry names an assumption (A1 to A9), its title says so: A0.1, *One clock for everything (spec A4)*.
+
+Code cites an assumption by its id where it enforces it, as a whole word: `# A1.2`, `(A0.12)`. The registry checks fail the build if an entry names code that does not cite it, or a test that does not exist. The ids before 2026-10-06 were A1–A9, T&lt;tier&gt;.&lt;n&gt; for the engine and S&lt;tier&gt;.&lt;n&gt; for the simulation; the last column gives each one's former id, for reading older commits.
+
+## Every assumption
+
+| Id | Tier | Layer | Title | Former id |
+|---|---|---|---|---|
+| A0.1 | 0 | engine | One clock for everything (spec A4) | A4 |
+| A0.2 | 0 | engine | Space and time are continuous (spec A6) | A6 |
+| A0.3 | 0 | engine | The system is closed (spec A7) | A7 |
+| A0.4 | 0 | engine | Motion is deterministic (spec A8) | A8 |
+| A0.5 | 0 | engine | Dimensions are checked | T0.1 |
+| A0.6 | 0 | engine | SI units | T0.2 |
+| A0.7 | 0 | engine | Binary64 arithmetic | T0.3 |
+| A0.8 | 0 | engine | Every range holds the truth | T0.4 |
+| A0.9 | 0 | engine | Validated by overlapping ranges | T0.5 |
+| A0.10 | 0 | engine | Inputs mean what they say | T0.6 |
+| A0.11 | 0 | engine | No guessing | T0.7 |
+| A0.12 | 0 | engine | Quantities do not change | T0.8 |
+| A0.13 | 0 | engine | A point on a line | T0.9 |
+| A0.14 | 0 | engine | Falling does not depend on the body | T0.10 |
+| A0.15 | 0 | engine | Acceleration is constant through a step | T0.11 |
+| A0.16 | 0 | engine | Forward Euler, its error declared | T0.12 |
+| A0.17 | 0 | engine | Time steps forward | T0.13 |
+| A0.18 | 0 | engine | The calculator is a reference | T0.14 |
+| A0.19 | 0 | engine | Resting is not arriving | T0.15 |
+| A0.20 | 0 | engine | One number is one number | T0.17 |
+| A0.21 | 0 | engine | Continuity brackets every event | T0.16 |
+| A0.22 | 0 | simulation | One clock per scene | S0.1 |
+| A0.23 | 0 | simulation | Bodies never act on one another | S0.2 |
+| A0.24 | 0 | simulation | Every run starts at t = 0 | S0.3 |
+| A0.25 | 0 | simulation | Edits at the start set the start | S0.4 |
+| A0.26 | 0 | simulation | Scheduled changes land on a step | S0.5 |
+| A0.27 | 0 | simulation | Events are noticed at a step's end | S0.6 |
+| A0.28 | 0 | simulation | Every event has a proven window | S0.7 |
+| A0.29 | 0 | simulation | Every step is checked | S0.8 |
+| A0.30 | 0 | simulation | An event is validated by its window | S0.9 |
+| A0.31 | 0 | simulation | Nothing stops a body | S0.10 |
+| A0.32 | 0 | simulation | The calculator follows the same history | S0.11 |
+| A0.33 | 0 | simulation | A run has a limit | S0.12 |
+| A0.34 | 0 | simulation | Names and colours are not physics | S0.13 |
+| A0.35 | 0 | simulation | A step size is a surely positive time | S0.14 |
+| A0.36 | 0 | simulation | A jump is no motion | S0.15 |
+| A0.37 | 0 | simulation | What depends on a body leaves with it | S0.16 |
+| A0.38 | 0 | simulation | Events pair in order | S0.17 |
+| A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
+| A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
+| A1.3 | 1 | engine | Lengths are Euclidean (spec A3) | A3 |
+| A1.4 | 1 | engine | One dimension per vector | T1.1 |
+| A1.5 | 1 | engine | The axes are independent | T1.2 |
+| A1.6 | 1 | engine | Products of vectors only when needed | T1.3 |
+| A1.7 | 1 | engine | Euler's error, axis by axis | T1.4 |
+| A1.8 | 1 | engine | Sines and cosines with proven ranges | T1.5 |
+| A1.9 | 1 | engine | Angles are plain numbers, in radians | T1.6 |
+| A1.10 | 1 | engine | y is up | T1.7 |
+| A1.11 | 1 | engine | Vectors never change and are never compared with == | T1.8 |
+| A1.12 | 1 | engine | Telemetry only grows | T1.9 |
+| A1.13 | 1 | engine | Velocities add | T1.10 |
+| A1.14 | 1 | simulation | A scene states its number of axes | S1.1 |
+| A1.15 | 1 | simulation | A watch names its axis | S1.2 |
+| A1.16 | 1 | simulation | Every step checks every axis | S1.3 |
+| A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
+| A1.18 | 1 | simulation | A vector reads axis by axis | S1.5 |
+| A1.19 | 1 | simulation | Relative motion is read from the engine | S1.6 |
+| A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
+| A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
+| A2.3 | 2 | engine | The second law, F = ma | T2.2 |
+| A2.4 | 2 | engine | Forces add as vectors | T2.3 |
+| A2.5 | 2 | engine | A force acts for one step | T2.4 |
+| A2.6 | 2 | engine | The first law | T2.5 |
+| A2.7 | 2 | engine | Weight is mass times the field | T2.6 |
+| A2.8 | 2 | engine | Acceleration comes from the net force | T2.7 |
+| A2.9 | 2 | engine | Forces come from outside | T2.8 |
+| A2.10 | 2 | engine | The frame is inertial | T2.9 |
+| A2.11 | 2 | simulation | A body with a mass is moved by its forces | S2.1 |
+| A2.12 | 2 | simulation | A force lasts until it is changed | S2.2 |
+| A2.13 | 2 | simulation | The calculator follows a = F / m | S2.3 |
+| A2.14 | 2 | simulation | One uniform field per scene | S2.4 |
+| A2.15 | 2 | simulation | A push between two bodies is a pair | S2.5 |
+| A2.16 | 2 | simulation | A mass is chosen before a run | S2.6 |
+| A2.17 | 2 | simulation | A mass needs vectors | S2.7 |
+| A3.1 | 3 | engine | The dot product | T3.1 |
+| A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
+| A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
+| A3.4 | 3 | engine | A uniform field's potential energy | T3.4 |
+| A3.5 | 3 | engine | Energy is a diagnostic of the motion | T3.5 |
+| A3.6 | 3 | engine | Power is force dot velocity | T3.6 |
+| A3.7 | 3 | engine | Joules and watts | T3.7 |
+| A3.8 | 3 | simulation | Potential energy is zero at the scene's origin | S3.1 |
+| A3.9 | 3 | simulation | Energy is read after each step, and nothing in a step uses it | S3.2 |
+| A3.10 | 3 | simulation | Work is counted stretch by stretch | S3.3 |
+| A3.11 | 3 | simulation | A velocity set by hand is no work | S3.4 |
+| A4.1 | 4 | engine | Momentum is mass times velocity | T4.1 |
+| A4.2 | 4 | engine | An impulse is the change of momentum | T4.2 |
+| A4.3 | 4 | engine | An isolated system keeps its momentum | T4.3 |
+| A4.4 | 4 | engine | A radius says only whether two bodies touch | T4.4 |
+| A4.5 | 4 | engine | A collision is instant, along the line of centres | T4.5 |
+| A4.6 | 4 | engine | An elastic collision keeps kinetic energy | T4.6 |
+| A4.7 | 4 | engine | Bodies that stick lose kinetic energy | T4.7 |
+| A4.8 | 4 | simulation | Radii and collisions are chosen before a run | S4.1 |
+| A4.9 | 4 | simulation | Contacts are resolved at the end of a step | S4.2 |
+| A4.10 | 4 | simulation | Every contact is checked | S4.3 |
+| A4.11 | 4 | simulation | A collision's velocity is no motion for a watch | S4.4 |
+| A4.12 | 4 | simulation | A scene that does not collide lets bodies pass | S4.5 |
+| A5.1 | 5 | engine | Forces act instantly at a distance (spec A5) | A5 |
+| A5.2 | 5 | engine | G is a measured constant | T5.1 |
+| A5.3 | 5 | engine | Gravitation is G m1 m2 over r squared | T5.2 |
+| A5.4 | 5 | engine | A force is the negative gradient of its potential | T5.3 |
+| A5.5 | 5 | engine | Three integrators, one of them known bad | T5.4 |
+| A5.6 | 5 | engine | Truncation proven where it can be, estimated where it cannot | T5.5 |
+| A5.7 | 5 | simulation | An integrator is chosen before a run | S5.1 |
+| A5.8 | 5 | simulation | Gravitation between bodies is chosen before a run | S5.2 |
+| A5.9 | 5 | simulation | Under gravitation there is no calculator | S5.3 |
+| A5.10 | 5 | simulation | The system's momentum and energy are read instead | S5.4 |
+| A6.1 | 6 | engine | The units of turning | T6.1 |
+| A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
+| A6.3 | 6 | engine | A torque is r cross F | T6.3 |
+| A6.4 | 6 | engine | Torque turns as force moves | T6.4 |
+| A6.5 | 6 | engine | A rigid body turns in a plane | T6.5 |
+| A6.6 | 6 | engine | A pull from far away acts where the mass is | T6.6 |
+| A6.7 | 6 | engine | Angular momentum and rotational energy | T6.7 |
+| A6.8 | 6 | engine | A pulled body turns by Verlet, its error estimated | T6.8 |
+| A6.9 | 6 | simulation | A rigid body is a body with a mass and a shape, in a plane | S6.1 |
+| A6.10 | 6 | simulation | Torques by name | S6.2 |
+| A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
+| A6.12 | 6 | simulation | The turning is read | S6.4 |

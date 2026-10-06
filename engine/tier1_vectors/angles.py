@@ -1,18 +1,18 @@
 """Angles, and the directions they give vectors.
 
 A launch is given as a speed and an angle. Angles are plain numbers, in
-radians; degrees() converts by π/180 (T1.6). π itself is held as math.pi, the
+radians; degrees() converts by π/180 (A1.9). π itself is held as math.pi, the
 binary64 number nearest it, with half an ulp of range, which holds π.
 
 Sine and cosine are summed from their series in Quantity arithmetic, every
 rounding counted, until the next term is below 1e-20; the next term bounds the
 rest (Lagrange's remainder, since every derivative of sin and cos is at most 1
 in size), and an uncertain angle widens the result by its own range, since sin
-and cos change no faster than their argument (T1.5). Angles beyond ±8 rad are
+and cos change no faster than their argument (A1.8). Angles beyond ±8 rad are
 refused: reduce them first.
 
 polar() and spherical() build velocity vectors from a speed and its angles,
-with y up (T1.7).
+with y up (A1.10).
 """
 
 import math
@@ -26,18 +26,18 @@ NEGLIGIBLE_TERM = 1e-20
 
 
 def degrees(angle):
-    """An angle given in degrees, as radians (T1.6)."""
+    """An angle given in degrees, as radians (A1.9)."""
     require(angle, DIMENSIONLESS, "an angle in degrees")
     return angle * PI / 180.0
 
 
 def sin(angle):
-    """The sine of an angle in radians, its range holding the exact value (T1.5)."""
+    """The sine of an angle in radians, its range holding the exact value (A1.8)."""
     return _series(angle, first_power=1)
 
 
 def cos(angle):
-    """The cosine of an angle in radians, its range holding the exact value (T1.5)."""
+    """The cosine of an angle in radians, its range holding the exact value (A1.8)."""
     return _series(angle, first_power=0)
 
 
@@ -68,6 +68,6 @@ def polar(length, angle):
 
 def spherical(length, elevation, azimuth):
     """A three-axis vector of `length`, `elevation` above the level (y up), and
-    `azimuth` turned from the x axis toward the z axis (T1.7)."""
+    `azimuth` turned from the x axis toward the z axis (A1.10)."""
     level = length * cos(elevation)
     return Vector3(level * cos(azimuth), length * sin(elevation), level * sin(azimuth))

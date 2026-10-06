@@ -1,6 +1,6 @@
 **The question.** Two 2 kg balls each fall 20 m: one from 20 m above the scene's origin down to the origin, the other from the origin to 20 m below it. Their potential energies are different numbers. Does it matter?
 
-**The calculator's answer.** No: only differences of potential energy are physical. Measured from the origin, the upper ball starts with m g y = **392 J** and ends with 0. The lower one starts with 0 and ends with **−392 J**. Each loses 392 J, the weight's work on it, and each arrives 2.020305 s later at 19.799 m/s with 392 J of kinetic energy. Where potential energy is zero is a choice, made once for the whole scene: here, the origin (S3.1).
+**The calculator's answer.** No: only differences of potential energy are physical. Measured from the origin, the upper ball starts with m g y = **392 J** and ends with 0. The lower one starts with 0 and ends with **−392 J**. Each loses 392 J, the weight's work on it, and each arrives 2.020305 s later at 19.799 m/s with 392 J of kinetic energy. Where potential energy is zero is a choice, made once for the whole scene: here, the origin (A3.8).
 
 **In the scene.** A flat scene with Earth's field. The **Ball above the origin**, 2 kg, starts at (0, 20) m, and the **Ball below the origin**, 2 kg, at (5, 0) m, both at rest. Two watches ask when the first reaches y = 0 and when the second reaches y = −20 m, and the scene stops at the second. It is stepped every 1 ms.
 

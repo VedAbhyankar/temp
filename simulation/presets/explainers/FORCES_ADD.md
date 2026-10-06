@@ -12,7 +12,7 @@
 
 *t = 2.01.* Both of the box's watches answer in the step ending at 2.01 s, two events: Euler lags, so the box reaches 6 m and 8 m a step late. The window of each runs from 1.99 s to 2.02 s and holds the calculator's 2 s, so both events are **validated**. Over it the box is between 5.8804 and 6.1206 m east and between 7.8405 and 8.1609 m north, which holds (6, 8) m. It passes 8 m due north of the ring, which is at (6, 0) m, where it was at every step, exactly. The scene stops.
 
-**What it shows.** Forces are vectors and add as vectors (T2.3): two pulls at right angles act as one pull along the diagonal, Newton's parallelogram of forces. The box moves along that diagonal, each axis taking its own share of the force. Forces that close a triangle when laid head to tail sum to zero, and a body under them is in equilibrium: the first law again.
+**What it shows.** Forces are vectors and add as vectors (A2.4): two pulls at right angles act as one pull along the diagonal, Newton's parallelogram of forces. The box moves along that diagonal, each axis taking its own share of the force. Forces that close a triangle when laid head to tail sum to zero, and a body under them is in equilibrium: the first law again.
 
 **Try.** Take the ring's back rope away: the ring then moves exactly as the box does, and at 2 s it is 6 m east and 8 m north of where it started, at (12, 8) m.
 

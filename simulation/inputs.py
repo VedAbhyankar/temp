@@ -1,20 +1,20 @@
 """What a person types, as the quantities and vectors a scene takes.
 
-A typed number is taken as the decimal it is (decimal(), the engine's T0.6),
+A typed number is taken as the decimal it is (decimal(), the engine's A0.10),
 in the SI unit of the role it is typed into: metres for a position, metres per
 second for a velocity, metres per second squared for an acceleration (and for
 a field, N/kg), seconds for a time; at Tier 2, kilograms for a mass and
 newtons, kg m/s^2, for a force. The same decimal typed twice is one number
-(T0.17). Text that is no decimal number is refused with ValueError before
+(A0.20). Text that is no decimal number is refused with ValueError before
 anything changes; a mass that is not surely positive is the scene's to refuse
-(T2.1), as a step size is.
+(A2.2), as a step size is.
 
 In a scene of two or three axes a position, a velocity, an acceleration or a
 force is a vector; a time and a mass never are. It is typed component by
 component (entered_vector), one component at a time with the others kept
 exactly as they are (entered_component), or as a length and its direction in
 degrees (entered_by_angles): one angle above the
-x axis in two axes, an elevation and an azimuth in three, y up (T1.7). Angles
+x axis in two axes, an elevation and an azimuth in three, y up (A1.10). Angles
 are converted by the engine's degrees() and turned into a vector by its
 polar() and spherical(), so a vector typed by its angles is the very vector a
 preset builds from the same numbers.
@@ -93,7 +93,7 @@ def entered_component(role, vector, axis, text):
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
     components = list(vector.components)
     components[axis] = entered(role, text)
-    return Vector(*components)  # a component of another unit is refused here (T1.1)
+    return Vector(*components)  # a component of another unit is refused here (A1.4)
 
 
 def entered_by_angles(role, length, angles):
@@ -101,7 +101,7 @@ def entered_by_angles(role, length, angles):
     direction, in degrees: one angle, above the x axis toward y, gives a
     vector of two axes (polar); two angles, the elevation above the level and
     the azimuth turned from the x axis toward the z axis, give a vector of
-    three (spherical), y up (T1.7). A length surely below zero is refused: a
+    three (spherical), y up (A1.10). A length surely below zero is refused: a
     direction is turned by its angles."""
     _vector_role(role)
     size = entered(role, length)

@@ -21,6 +21,6 @@ def test_every_tier_5_assumption_names_code_that_cites_it_and_tests_that_exist()
 
 def test_the_spec_entry_that_first_holds_here_is_here_and_no_id_is_used_twice():
     ids = [a.id for a in ASSUMPTIONS]
-    assert "A5" in ids
+    assert "A5.1" in ids
     everything = ids + [a.id for registry in (TIER0, TIER1, TIER2, TIER3, TIER4) for a in registry]
     assert len(everything) == len(set(everything))

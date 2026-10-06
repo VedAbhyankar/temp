@@ -160,7 +160,7 @@ def test_a_body_with_a_mass_added_in_the_objects_panel_is_the_scenes_own_body(wi
     [body] = readings.snapshot(window.scene)["objects"]
     assert body["x"]["axes"] == 3 and body["mass"]["value"] == 20.0
 
-    window.new_scene(1)  # a line takes no body with a mass (S2.7)
+    window.new_scene(1)  # a line takes no body with a mass (A2.17)
     assert not panel.massive_box.isVisible()
     assert window.add_body("Ball") is False and window.scene.objects() == []
     assert "two or three axes" in window.last_error

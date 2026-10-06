@@ -3,7 +3,7 @@ about a body, registered once by the tier that computes it, and read out
 together by the body's telemetry() (spec: Simulation & Telemetry Layer).
 
 It opens at Tier 1, with position, velocity, acceleration and speed. A later
-tier adds its own entries; none is ever replaced or removed (T1.9), so a
+tier adds its own entries; none is ever replaced or removed (A1.12), so a
 quantity appears in a body's telemetry exactly when some tier has the code
 that computes it.
 """
@@ -28,7 +28,7 @@ class TelemetryRegistry:
 
     def register(self, name, tier, kind, meaning, read):
         """Add a quantity; one already registered for that kind of body is
-        refused, and the first entry stays (T1.9)."""
+        refused, and the first entry stays (A1.12)."""
         if any(e.name == name and issubclass(kind, e.kind) for e in self._entries):
             raise ValueError(
                 f"{name!r} is already registered for {kind.__name__}: entries only grow"

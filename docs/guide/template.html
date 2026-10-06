@@ -421,8 +421,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
     <p class="note">The hardware's sum is 0.30000000000000004. The engine keeps that number and adds a radius. The exact sum of the two binary numbers it was given (pink) lies inside the range (blue), drawn here to scale in units of the radius.</p>
   </div>
   <div class="promises">
-    <div class="promise"><h2>Every number carries its dimension</h2><p><a class="aid" href="#assumption-T0.1">T0.1</a>{{assumption:T0.1}}</p></div>
-    <div class="promise"><h2>Every range holds the exact value</h2><p><a class="aid" href="#assumption-T0.4">T0.4</a>{{assumption:T0.4}}</p></div>
+    <div class="promise"><h2>Every number carries its dimension</h2><p><a class="aid" href="#assumption-A0.5">A0.5</a>{{assumption:A0.5}}</p></div>
+    <div class="promise"><h2>Every range holds the exact value</h2><p><a class="aid" href="#assumption-A0.8">A0.8</a>{{assumption:A0.8}}</p></div>
   </div>
 </header>
 
@@ -454,12 +454,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Making a quantity checks what could make the claim meaningless: the value and the radius are finite real numbers, the radius is not negative, and the dimension is a <code>Dimension</code>. A quantity made by arithmetic skips the checks it cannot fail and keeps the one it can: a result that overflows is refused.</p>
   {{code:quantity:Quantity.__init__}}
   {{code:quantity:_make}}
-  <p>The two promises above are assumptions <a class="aid" href="#assumption-T0.1">T0.1</a> and <a class="aid" href="#assumption-T0.4">T0.4</a>, stated in code, enforced where the registry says, and checked by the tests it names. All of them are in <a href="#assumptions">§12</a>.</p>
+  <p>The two promises above are assumptions <a class="aid" href="#assumption-A0.5">A0.5</a> and <a class="aid" href="#assumption-A0.8">A0.8</a>, stated in code, enforced where the registry says, and checked by the tests it names. All of them are in <a href="#assumptions">§12</a>.</p>
 </section>
 
 <section id="dimensions">
   <h2><span class="sec">§2</span>Dimensions</h2>
-  <p>Tier 0 knows two base dimensions, length and time; when Tier 2 opened, the algebra gained a third, mass, as a logged re-opening of Tier 0 (a newton is a kg m/s², printed <code>kg m/s^2</code>). A <code>Dimension</code> is a set of whole-number exponents, length and time first: (1, 0) is a length, (0, 1) a time, (1, −1) a velocity, (1, −2) an acceleration and (0, 0) a plain number. The instruments below work in length and time, Tier 0's two. Each dimension has one unit, its SI unit, so a dimension and its unit are the same object: <code>METRE</code> is both the dimension of length and the unit a length is held in <a class="aid" href="#assumption-T0.2">T0.2</a>.</p>
+  <p>Tier 0 knows two base dimensions, length and time; when Tier 2 opened, the algebra gained a third, mass, as a logged re-opening of Tier 0 (a newton is a kg m/s², printed <code>kg m/s^2</code>). A <code>Dimension</code> is a set of whole-number exponents, length and time first: (1, 0) is a length, (0, 1) a time, (1, −1) a velocity, (1, −2) an acceleration and (0, 0) a plain number. The instruments below work in length and time, Tier 0's two. Each dimension has one unit, its SI unit, so a dimension and its unit are the same object: <code>METRE</code> is both the dimension of length and the unit a length is held in <a class="aid" href="#assumption-A0.6">A0.6</a>.</p>
   {{code:quantity:Dimension.__init__}}
 
   <h3>The algebra</h3>
@@ -546,7 +546,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="binary64">
   <h2><span class="sec">§3</span>binary64 and the ulp</h2>
-  <p>Every bound in the engine is proven for one arithmetic: IEEE 754 binary64, rounding to nearest, ties to even <a class="aid" href="#assumption-T0.3">T0.3</a>. A binary64 number is a sign, an 11-bit exponent and a 53-bit significand, 52 bits stored and one implied: ±<var>m</var> × 2<sup><var>e</var></sup> with 2<sup>52</sup> ≤ <var>m</var> &lt; 2<sup>53</sup> for normal numbers. Python's float is binary64, but the rounding is a property of the hardware and its settings, so the engine checks it when it loads and refuses to load without it.</p>
+  <p>Every bound in the engine is proven for one arithmetic: IEEE 754 binary64, rounding to nearest, ties to even <a class="aid" href="#assumption-A0.7">A0.7</a>. A binary64 number is a sign, an 11-bit exponent and a 53-bit significand, 52 bits stored and one implied: ±<var>m</var> × 2<sup><var>e</var></sup> with 2<sup>52</sup> ≤ <var>m</var> &lt; 2<sup>53</sup> for normal numbers. Python's float is binary64, but the rounding is a property of the hardware and its settings, so the engine checks it when it loads and refuses to load without it.</p>
   {{code:quantity:UNIT_ROUNDOFF+1}}
   <p>The four conditions pin the arithmetic down.</p>
   <ul>
@@ -616,7 +616,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 >>> p, e
 >>> Fraction(p) + Fraction(e) == Fraction(0.1) ** 2
 {{/session}}</code></pre></div></div>
-  <p>The split needs room. (2<sup>27</sup> + 1)<var>a</var> must not overflow, and the smallest partial product, about 2<sup>−106</sup> of <var>ab</var>, must stay in the normal range, where rounding is relative and the proof holds. The engine keeps both operands between 2<sup>−450</sup> and 2<sup>450</sup>, so every product lies between 2<sup>−900</sup> and 2<sup>900</sup>, far from both ends. Outside that range it does not claim exactness: <var>e</var> is <code>None</code>, and the product's rounding is bounded by <code>_half_ulp</code> instead. That bound is half an ulp of the product, except where the product is subnormal or has underflowed to zero: there half an ulp would itself round to zero, and the bound is 2<sup>−1074</sup>, the smallest positive number, which is at least the rounding error of any result that small <a class="aid" href="#assumption-T0.4">T0.4</a>.</p>
+  <p>The split needs room. (2<sup>27</sup> + 1)<var>a</var> must not overflow, and the smallest partial product, about 2<sup>−106</sup> of <var>ab</var>, must stay in the normal range, where rounding is relative and the proof holds. The engine keeps both operands between 2<sup>−450</sup> and 2<sup>450</sup>, so every product lies between 2<sup>−900</sup> and 2<sup>900</sup>, far from both ends. Outside that range it does not claim exactness: <var>e</var> is <code>None</code>, and the product's rounding is bounded by <code>_half_ulp</code> instead. That bound is half an ulp of the product, except where the product is subnormal or has underflowed to zero: there half an ulp would itself round to zero, and the bound is 2<sup>−1074</sup>, the smallest positive number, which is at least the rounding error of any result that small <a class="aid" href="#assumption-A0.8">A0.8</a>.</p>
   {{code:quantity:_rounding_of_product}}
   {{code:quantity:_half_ulp}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -652,7 +652,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h3>Division</h3>
   <p class="formula">(<var>a</var> + <var>δ</var><sub>a</sub>) / (<var>b</var> + <var>δ</var><sub>b</sub>) − <var>a</var>/<var>b</var> = (<var>b</var><var>δ</var><sub>a</sub> − <var>a</var><var>δ</var><sub>b</sub>) / (<var>b</var>(<var>b</var> + <var>δ</var><sub>b</sub>))</p>
   <p class="formula"><var>r</var> = (0 if exact, else <code>_half_ulp</code>(<var>q</var>)) + (|<var>b</var>|<var>r</var><sub>a</sub> + |<var>a</var>|<var>r</var><sub>b</sub>) / (|<var>b</var>|(|<var>b</var>| − <var>r</var><sub>b</sub>))</p>
-  <p>The numerator is at most |<var>b</var>|<var>r</var><sub>a</sub> + |<var>a</var>|<var>r</var><sub>b</sub>. The denominator is at least |<var>b</var>|(|<var>b</var>| − <var>r</var><sub>b</sub>), but only when |<var>b</var>| &gt; <var>r</var><sub>b</sub>. A divisor whose range reaches zero has no bound at all, and the engine refuses it with <code>IndeterminateError</code> rather than guess <a class="aid" href="#assumption-T0.7">T0.7</a>. To keep the fraction an upper bound, the code rounds its denominator down, twice, with <code>_down</code>.</p>
+  <p>The numerator is at most |<var>b</var>|<var>r</var><sub>a</sub> + |<var>a</var>|<var>r</var><sub>b</sub>. The denominator is at least |<var>b</var>|(|<var>b</var>| − <var>r</var><sub>b</sub>), but only when |<var>b</var>| &gt; <var>r</var><sub>b</sub>. A divisor whose range reaches zero has no bound at all, and the engine refuses it with <code>IndeterminateError</code> rather than guess <a class="aid" href="#assumption-A0.11">A0.11</a>. To keep the fraction an upper bound, the code rounds its denominator down, twice, with <code>_down</code>.</p>
   {{code:quantity:Quantity.__truediv__}}
 
   <h3>Square root</h3>
@@ -733,13 +733,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="agreement">
   <h2><span class="sec">§6</span>Agreement</h2>
-  <p>Two quantities agree when their ranges overlap, which is when the range of their difference holds zero. The difference's range holds every exact difference, so two quantities whose exact values are equal always agree. Agreement can be wrong in one direction only: it may find two ranges overlapping where a finer computation would separate them. A phenomenon is validated when its range agrees with the reference's <a class="aid" href="#assumption-T0.5">T0.5</a>.</p>
+  <p>Two quantities agree when their ranges overlap, which is when the range of their difference holds zero. The difference's range holds every exact difference, so two quantities whose exact values are equal always agree. Agreement can be wrong in one direction only: it may find two ranges overlapping where a finer computation would separate them. A phenomenon is validated when its range agrees with the reference's <a class="aid" href="#assumption-A0.9">A0.9</a>.</p>
   {{code:quantity:agrees}}
   <p><code>between(a, b)</code> is a quantity known only to lie somewhere from <var>a</var> to <var>b</var>, their own ranges included: the hull of two ranges, centred, its radius rounded up. A moment bracketed by two steps becomes a quantity this way (§10).</p>
   {{code:quantity:between}}
 
   <h3>No ==, no truth value, no change</h3>
-  <p><code>==</code> on two quantities raises: equality of floats is the wrong question for numbers with ranges. A quantity has no truth value, so <code>if speed:</code> cannot quietly mean "if the nominal value is not zero". And a quantity never changes once made <a class="aid" href="#assumption-T0.8">T0.8</a>: motion gives a particle new quantities, so a range proven once stays proven, and a copy of a quantity is the quantity itself.</p>
+  <p><code>==</code> on two quantities raises: equality of floats is the wrong question for numbers with ranges. A quantity has no truth value, so <code>if speed:</code> cannot quietly mean "if the nominal value is not zero". And a quantity never changes once made <a class="aid" href="#assumption-A0.12">A0.12</a>: motion gives a particle new quantities, so a range proven once stays proven, and a copy of a quantity is the quantity itself.</p>
   {{code:quantity:Quantity.__eq__..Quantity.__bool__}}
   {{code:quantity:Quantity.__setattr__..Quantity.__deepcopy__}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -757,7 +757,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="inputs">
   <h2><span class="sec">§7</span>Inputs</h2>
-  <p>A number entering the engine must say what it stands for <a class="aid" href="#assumption-T0.6">T0.6</a>. There are three ways in.</p>
+  <p>A number entering the engine must say what it stands for <a class="aid" href="#assumption-A0.10">A0.10</a>. There are three ways in.</p>
 
   <h3>Plain numbers are exact</h3>
   <p>A float is the binary64 number it is, exactly, with radius 0. <code>0.1 * SECOND</code> is the binary number nearest a tenth, taken as exact: a little more than 0.1 s.</p>
@@ -768,7 +768,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>decimal(): the decimal as written</h3>
   <p><code>decimal("14.7", unit)</code> stands for 14.7 exactly. The engine parses the text into a whole-number significand and a power of ten, reads the nearest binary64 number, and compares the two exactly as fractions. The gap is zero when binary64 holds the decimal: when the decimal, in lowest terms, has a power of two for its denominator and fits in 53 bits, as 20, 0.5 and −225 do. Otherwise Python's <code>float()</code>, which rounds correctly, is within half an ulp of it, and the radius is <code>_half_ulp</code> of the value: half an ulp, or 2<sup>−1074</sup> for a decimal that binary64 holds only as a subnormal number.</p>
-  <p>Before any of that, the parser checks the whole figure: one optional sign, ASCII digits with at most one point, and an optional exponent with a sign and digits of its own. Text that is no decimal figure, such as <code>"1e"</code> or <code>"+-1"</code>, is refused, whatever was written before it <a class="aid" href="#assumption-T0.6">T0.6</a>. §13 shows why that sentence ends as it does.</p>
+  <p>Before any of that, the parser checks the whole figure: one optional sign, ASCII digits with at most one point, and an optional exponent with a sign and digits of its own. Text that is no decimal figure, such as <code>"1e"</code> or <code>"+-1"</code>, is refused, whatever was written before it <a class="aid" href="#assumption-A0.10">A0.10</a>. §13 shows why that sentence ends as it does.</p>
   {{code:quantity:decimal}}
   {{code:quantity:_parse_decimal}}
   {{code:quantity:_representation_gap}}
@@ -788,7 +788,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 {{/session}}</code></pre></div></div>
 
   <h3>One number is one number</h3>
-  <p><a class="aid" href="#assumption-T0.17">T0.17</a> {{assumption:T0.17}}</p>
+  <p><a class="aid" href="#assumption-A0.20">A0.20</a> {{assumption:A0.20}}</p>
   <p>Interval arithmetic has a known weakness, the dependency problem: it treats every appearance of a number as independent of the others. <var>x</var> − <var>x</var>, for <var>x</var> anywhere in 1 ± 0.1, comes out anywhere in 0 ± 0.2, because as far as the arithmetic knows the two <var>x</var>s could be different numbers in the range. The engine fixes the case that matters most. A quantity less itself is exactly zero (the first lines of <code>__sub__</code>, in §5), and <code>decimal()</code> keeps one quantity per decimal, so two bodies given −9.8 m/s² hold the same object.</p>
   {{code:quantity:_DECIMALS}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -835,9 +835,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   {{code:closed_form:_real_roots}}
   <p>Each branch is a decision the ranges either make or refuse.</p>
   <dl class="terms">
-    <dt><var>p</var> and <var>q</var> exactly zero</dt><dd>a body resting where it is asked to arrive: no moment is the moment of arrival, and none is given <a class="aid" href="#assumption-T0.15">T0.15</a>.</dd>
+    <dt><var>p</var> and <var>q</var> exactly zero</dt><dd>a body resting where it is asked to arrive: no moment is the moment of arrival, and none is given <a class="aid" href="#assumption-A0.19">A0.19</a>.</dd>
     <dt><var>p</var> exactly zero</dt><dd>a line: one root, −<var>r</var>/<var>q</var>, unless <var>q</var>'s range holds zero.</dd>
-    <dt><var>p</var>'s range holds zero</dt><dd>line or parabola, the calculator cannot tell: refused <a class="aid" href="#assumption-T0.7">T0.7</a>.</dd>
+    <dt><var>p</var>'s range holds zero</dt><dd>line or parabola, the calculator cannot tell: refused <a class="aid" href="#assumption-A0.11">A0.11</a>.</dd>
     <dt><var>D</var> surely negative</dt><dd>the body never gets there: no root.</dd>
     <dt><var>D</var>'s range holds zero</dt><dd>a tangency: one root, the vertex widened by √<var>D</var><sub>max</sub> / 2|<var>p</var>|<sub>min</sub>, covering both roots it might be.</dd>
     <dt>otherwise</dt><dd>two roots, earliest first, negative ones included.</dd>
@@ -855,9 +855,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="euler">
   <h2><span class="sec">§9</span>Euler's declared error</h2>
-  <p><code>Particle1D.step(dt)</code> is forward Euler: the position moves at the velocity the step began with, then the velocity gains <var>a</var>·<var>dt</var> <a class="aid" href="#assumption-T0.12">T0.12</a>.</p>
+  <p><code>Particle1D.step(dt)</code> is forward Euler: the position moves at the velocity the step began with, then the velocity gains <var>a</var>·<var>dt</var> <a class="aid" href="#assumption-A0.16">A0.16</a>.</p>
   {{code:particle:Particle1D.step}}
-  <p>With <var>a</var> constant through the step <a class="aid" href="#assumption-T0.11">T0.11</a>, the exact motion is</p>
+  <p>With <var>a</var> constant through the step <a class="aid" href="#assumption-A0.15">A0.15</a>, the exact motion is</p>
   <p class="formula"><var>x</var>(<var>t</var> + <var>dt</var>) = <var>x</var> + <var>v</var>·<var>dt</var> + ½<var>a</var>·<var>dt</var>²,   <var>v</var>(<var>t</var> + <var>dt</var>) = <var>v</var> + <var>a</var>·<var>dt</var></p>
   <p>Euler's position leaves out ½<var>a</var>·<var>dt</var>², exactly, and its velocity is exact. So the particle adds ½|<var>a</var>|·<var>dt</var>² to the position's range each step, with <code>widened_by</code>, and nothing to the velocity's. After <var>n</var> steps, at <var>t</var> = <var>n</var>·<var>dt</var>, the missed terms add up to</p>
   <p class="formula"><var>x</var><sub><var>n</var></sub> = <var>x</var><sub>0</sub> + <var>v</var><sub>0</sub><var>t</var> + ½<var>a</var><var>t</var>² − ½<var>a</var>·<var>t</var>·<var>dt</var></p>
@@ -906,10 +906,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="events">
   <h2><span class="sec">§10</span>Event windows</h2>
-  <p>Noticing is not proving. The scene notices an event at the end of the step whose nominal values cross it <a class="aid" href="#assumption-S0.6">S0.6</a>. Then it proves a window that must hold the true event, using nothing but what the ranges guarantee.</p>
+  <p>Noticing is not proving. The scene notices an event at the end of the step whose nominal values cross it <a class="aid" href="#assumption-A0.27">A0.27</a>. Then it proves a window that must hold the true event, using nothing but what the ranges guarantee.</p>
   {{code:scene:_side}}
   {{code:scene:Scene._watch_step}}
-  <p>The argument is continuity <a class="aid" href="#assumption-T0.16">T0.16</a>. If the watched difference is surely above zero at one boundary, its whole range above, and surely below zero at a later one, the exact motion crossed zero in between. So the window starts at the last boundary where the difference was surely on the side it came from, and ends at the first where it is surely on the other side. That second boundary may lie ahead; a copy of the scene runs on to find it, and the scene itself does not move <a class="aid" href="#assumption-S0.7">S0.7</a>.</p>
+  <p>The argument is continuity <a class="aid" href="#assumption-A0.21">A0.21</a>. If the watched difference is surely above zero at one boundary, its whole range above, and surely below zero at a later one, the exact motion crossed zero in between. So the window starts at the last boundary where the difference was surely on the side it came from, and ends at the first where it is surely on the other side. That second boundary may lie ahead; a copy of the scene runs on to find it, and the scene itself does not move <a class="aid" href="#assumption-A0.28">A0.28</a>.</p>
   {{code:scene:Scene._finish}}
   {{code:scene:Scene._run_ahead}}
 
@@ -918,7 +918,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula">½<var>a</var>(<var>t</var> − <var>t</var><sub>0</sub>)(<var>t</var> − <var>t</var><sub>1</sub>),   largest at the midpoint:  ½|<var>a</var>|(<var>dt</var>/2)² = |<var>a</var>|<var>dt</var>²/8</p>
   <p>So the position's hull is widened by |<var>a</var>|<var>dt</var>²/8, using the largest |<var>a</var>| over the window.</p>
   {{code:scene:Scene._state_windows}}
-  <p>The verdict needs both: the window holds the calculator's moment, and each body's ranges hold the calculator's state <a class="aid" href="#assumption-S0.9">S0.9</a>. Separately, every step of every run is checked against the calculator, and a break raises <code>ValidationError</code> <a class="aid" href="#assumption-S0.8">S0.8</a>.</p>
+  <p>The verdict needs both: the window holds the calculator's moment, and each body's ranges hold the calculator's state <a class="aid" href="#assumption-A0.30">A0.30</a>. Separately, every step of every run is checked against the calculator, and a break raises <code>ValidationError</code> <a class="aid" href="#assumption-A0.29">A0.29</a>.</p>
   {{code:scene:Scene._verdict}}
   {{code:scene:Scene._validate}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -940,12 +940,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§11</span>Vectors and angles</h2>
   <p>Tier 1 builds vectors from quantities, and every rule above carries over, axis by axis.</p>
   <h3>One dimension per vector, a stated number of axes</h3>
-  <p>A vector's components share one dimension <a class="aid" href="#assumption-T1.1">T1.1</a>, and its number of axes is stated, never assumed <a class="aid" href="#assumption-A2">A2</a>. A flat vector does not combine with a solid one, and a position does not add to a velocity.</p>
+  <p>A vector's components share one dimension <a class="aid" href="#assumption-A1.4">A1.4</a>, and its number of axes is stated, never assumed <a class="aid" href="#assumption-A1.2">A1.2</a>. A flat vector does not combine with a solid one, and a position does not add to a velocity.</p>
   {{code:vector:Vector.__init__}}
   {{code:vector:Vector._match}}
 
   <h3>Length, and its range cut at zero</h3>
-  <p>The length is √(Σ <var>c</var><sub><var>i</var></sub>²), Pythagoras <a class="aid" href="#assumption-A3">A3</a>. A sum of squares is never negative, but its range can reach below zero when the components' ranges hold zero, and <code>sqrt</code> would refuse it. <code>magnitude()</code> then takes the upper end <var>U</var> of the root of the sum's upper end, and returns <var>U</var>/2 ± <var>U</var>/2, the range [0, <var>U</var>]. Halving is exact in binary64, so the lower end is exactly zero and the upper exactly <var>U</var>.</p>
+  <p>The length is √(Σ <var>c</var><sub><var>i</var></sub>²), Pythagoras <a class="aid" href="#assumption-A1.3">A1.3</a>. A sum of squares is never negative, but its range can reach below zero when the components' ranges hold zero, and <code>sqrt</code> would refuse it. <code>magnitude()</code> then takes the upper end <var>U</var> of the root of the sum's upper end, and returns <var>U</var>/2 ± <var>U</var>/2, the range [0, <var>U</var>]. Halving is exact in binary64, so the lower end is exactly zero and the upper exactly <var>U</var>.</p>
   {{code:vector:Vector.magnitude}}
   {{code:vector:agrees}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -962,10 +962,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 {{/session}}</code></pre></div></div>
 
   <h3>Sines and cosines with proven ranges</h3>
-  <p>π is <code>math.pi</code>, the binary64 number nearest it, with half an ulp of range, which holds π. Angles are plain numbers in radians, and <code>degrees()</code> converts by π/180 <a class="aid" href="#assumption-T1.6">T1.6</a>.</p>
+  <p>π is <code>math.pi</code>, the binary64 number nearest it, with half an ulp of range, which holds π. Angles are plain numbers in radians, and <code>degrees()</code> converts by π/180 <a class="aid" href="#assumption-A1.9">A1.9</a>.</p>
   {{code:angles:PI..NEGLIGIBLE_TERM}}
   {{code:angles:degrees}}
-  <p>Sine and cosine are summed from their Taylor series in quantity arithmetic, every rounding counted <a class="aid" href="#assumption-T1.5">T1.5</a>. Every derivative of sin and cos is at most 1 in size, so by Taylor's theorem with Lagrange's form of the remainder, what is left after the terms up to <var>x</var><sup><var>n</var></sup> is at most |<var>x</var>|<sup><var>n</var>+1</sup>/(<var>n</var> + 1)!, the size of the first term left out. The loop stops when that term is below 10<sup>−20</sup> and adds its size to the radius. An uncertain angle adds its own radius too: the derivatives are at most 1, so sin and cos change no faster than their argument. Beyond ±8 rad the series' largest term, about e<sup>|<var>x</var>|</sup>, makes the rounding too large, and the angle is refused.</p>
+  <p>Sine and cosine are summed from their Taylor series in quantity arithmetic, every rounding counted <a class="aid" href="#assumption-A1.8">A1.8</a>. Every derivative of sin and cos is at most 1 in size, so by Taylor's theorem with Lagrange's form of the remainder, what is left after the terms up to <var>x</var><sup><var>n</var></sup> is at most |<var>x</var>|<sup><var>n</var>+1</sup>/(<var>n</var> + 1)!, the size of the first term left out. The loop stops when that term is below 10<sup>−20</sup> and adds its size to the radius. An uncertain angle adds its own radius too: the derivatives are at most 1, so sin and cos change no faster than their argument. Beyond ±8 rad the series' largest term, about e<sup>|<var>x</var>|</sup>, makes the rounding too large, and the angle is refused.</p>
   {{code:angles:_series}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from engine.tier1_vectors.angles import PI, sin, cos, degrees, polar
@@ -982,7 +982,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="assumptions">
   <h2><span class="sec">§12</span>Assumptions</h2>
   <p>Every assumption is stated in code, with the code that enforces it, which cites it back by its id, and the tests that check it. The table is built from every registry that <code>simulation.readings.assumptions_held()</code> gathers, when the page is built: the engine's, one in each tier's package (<code>engine/tier0_kinematics_scalar/assumptions.py</code>, <code>engine/tier1_vectors/assumptions.py</code> and on), and the simulation's for every tier, in <code>simulation/assumptions.py</code>. The table grows as the tiers do.</p>
-  <div class="controls"><label class="grow" for="assumption-filter"><span>Filter by id or word</span><input id="assumption-filter" type="text" placeholder="e.g. range, T0.4, Euler" spellcheck="false" autocomplete="off"></label></div>
+  <div class="controls"><label class="grow" for="assumption-filter"><span>Filter by id or word</span><input id="assumption-filter" type="text" placeholder="e.g. range, A0.8, Euler" spellcheck="false" autocomplete="off"></label></div>
   <p class="note" id="assumption-count" aria-live="polite"></p>
   <div class="table-scroll">{{assumptions}}</div>
 </section>
@@ -992,7 +992,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The differential test that holds this guide's port to the engine (§14) runs thousands of cases through both. Two of the things it turned up were defects in the engine, and both are fixed, in a logged re-opening of the closed Tier 0: <code>docs/tier_notes/tier0.md</code>, "Re-openings", item 1. The probes below run as the page is built, and each prints whether the range holds the exact answer.</p>
 
   <h3>Results below the normal range</h3>
-  <p>Half an ulp of a subnormal result is 2<sup>−1075</sup>, which lies exactly halfway between 0 and 2<sup>−1074</sup>. Ties go to even, so <code>0.5 * math.ulp(x)</code> rounded to zero, and a quotient, a product outside Dekker's range, or a decimal that binary64 holds only as a subnormal number could end with radius 0 although it had been rounded; <code>_up</code> then kept zero at zero, and the range missed the exact value. Every half-ulp bound now goes through <code>_half_ulp</code> (§4), never less than 2<sup>−1074</sup>, and <a class="aid" href="#assumption-T0.4">T0.4</a> says so. Sums needed no change: a sum or a difference that lands below 2<sup>−1022</sup> is exact.</p>
+  <p>Half an ulp of a subnormal result is 2<sup>−1075</sup>, which lies exactly halfway between 0 and 2<sup>−1074</sup>. Ties go to even, so <code>0.5 * math.ulp(x)</code> rounded to zero, and a quotient, a product outside Dekker's range, or a decimal that binary64 holds only as a subnormal number could end with radius 0 although it had been rounded; <code>_up</code> then kept zero at zero, and the range missed the exact value. Every half-ulp bound now goes through <code>_half_ulp</code> (§4), never less than 2<sup>−1074</sup>, and <a class="aid" href="#assumption-A0.8">A0.8</a> says so. Sums needed no change: a sum or a difference that lands below 2<sup>−1022</sup> is exact.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from engine.tier0_kinematics_scalar.quantity import _half_ulp
 >>> def holds(q, exact): return abs(Fraction(q.value) - exact) <= Fraction(q.radius)
@@ -1010,7 +1010,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 {{/session}}</code></pre></div></div>
 
   <h3>Malformed decimals</h3>
-  <p><code>decimal()</code> keeps one quantity per decimal (§7), and it read its text with <code>float()</code> only for a number it had not seen before; its own parser let an empty exponent through. So after <code>decimal("1", METRE)</code>, the text <code>"1e"</code> was taken as 1, and <code>"+-1"</code> likewise: whether a typo was refused depended on what had been typed earlier. <code>_parse_decimal</code> now checks the whole figure before the table is consulted (§7), and <a class="aid" href="#assumption-T0.6">T0.6</a> says that text that is no decimal figure is refused, whatever was written before it.</p>
+  <p><code>decimal()</code> keeps one quantity per decimal (§7), and it read its text with <code>float()</code> only for a number it had not seen before; its own parser let an empty exponent through. So after <code>decimal("1", METRE)</code>, the text <code>"1e"</code> was taken as 1, and <code>"+-1"</code> likewise: whether a typo was refused depended on what had been typed earlier. <code>_parse_decimal</code> now checks the whole figure before the table is consulted (§7), and <a class="aid" href="#assumption-A0.10">A0.10</a> says that text that is no decimal figure is refused, whatever was written before it.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> decimal("1", METRE)
 >>> decimal("1e", METRE)

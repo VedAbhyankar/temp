@@ -42,7 +42,7 @@ from engine.tier1_vectors import particle as particle_module
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS
@@ -301,10 +301,10 @@ def test_relative_motion_is_tier_1s_and_a_line_scene_has_none():
 
 def test_every_tier_1_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
     ids = [assumption.id for assumption in TIER1_ASSUMPTIONS]
-    assert ids == [f"S1.{n}" for n in range(1, len(ids) + 1)]
+    assert numbered(ids, 1)
     assert not set(ids) & {assumption.id for assumption in TIER0_SIMULATION}
     assert uncited_enforcers(TIER1_ASSUMPTIONS) == []
     assert missing_tests(TIER1_ASSUMPTIONS) == []
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 1 and held[i]["layer"] == "simulation" for i in ids)
-    assert held["A2"]["tier"] == 1 and held["S0.1"]["tier"] == 0 and held["A4"]["tier"] == 0
+    assert held["A1.2"]["tier"] == 1 and held["A0.22"]["tier"] == 0 and held["A0.1"]["tier"] == 0

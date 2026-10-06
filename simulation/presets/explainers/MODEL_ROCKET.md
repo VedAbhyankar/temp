@@ -20,7 +20,7 @@
 
 *t = 9.09.* The landing is noticed. The window, 9.07 s to 9.10 s, holds 9.080324 s: **validated**. Over it it falls at 38.886 to 39.18 m/s, which holds 38.987 m/s. The scene stops.
 
-**What it shows.** Two forces, one of them switched off. While the motor burns, the rocket's acceleration is the net of thrust and weight over its mass; after burnout it is a thrown ball, Tier 0's rocket now with a cause. A real rocket gets lighter as it burns its fuel; here its mass never changes (A9), so the burn is the simplest one there is. The thrust itself is the third law: the motor pushes the exhaust down and the exhaust pushes the rocket up.
+**What it shows.** Two forces, one of them switched off. While the motor burns, the rocket's acceleration is the net of thrust and weight over its mass; after burnout it is a thrown ball, Tier 0's rocket now with a cause. A real rocket gets lighter as it burns its fuel; here its mass never changes (A2.1), so the burn is the simplest one there is. The thrust itself is the third law: the motor pushes the exhaust down and the exhaust pushes the rocket up.
 
 **Try.** Make the rocket 4 kg: the same motor now gives only 50/4 − 9.8 = 2.7 m/s², and the rocket tops out at 6.888 m at 2.551020 s and is down again at 3.736628 s, and so stays below 30.4 m.
 

@@ -2,7 +2,7 @@
 
 **The calculator's answer.** Nothing pushes either ball, so each keeps its velocity. The cue ball's centre reaches the object ball's, 0.5 m away at 2 m/s, at **t = 0.25 s**, and goes on to x = 1 m at 0.5 s. The object ball stays at 0.5 m.
 
-**In the scene.** The stop shot's table, balls, step (0.1 ms) and watches, with *Bodies pass through* chosen in the toolbar (`set_collisions(None)`). The radii are still there, drawn as each ball's true size, and they say only whether two balls touch; a scene that does not collide never asks (S4.5).
+**In the scene.** The stop shot's table, balls, step (0.1 ms) and watches, with *Bodies pass through* chosen in the toolbar (`set_collisions(None)`). The radii are still there, drawn as each ball's true size, and they say only whether two balls touch; a scene that does not collide never asks (A4.12).
 
 **Look.**
 

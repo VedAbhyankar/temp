@@ -173,7 +173,7 @@ SHAPE_CHOICES = (
 class ObjectsPanel(QWidget):
     """Every body in the scene; Add and Remove. In a scene of two or three axes
     a body with a mass (Tier 2) is added too, from the name, mass, position and
-    velocity typed below the list (S2.7); the list gives each such body's mass
+    velocity typed below the list (A2.17); the list gives each such body's mass
     beside its name."""
 
     def __init__(self, sandbox):
@@ -240,14 +240,14 @@ class ObjectsPanel(QWidget):
         self._show_axes(1)
 
     def _show_axes(self, axes):
-        """A body with a mass is added only in two or three axes (S2.7)."""
+        """A body with a mass is added only in two or three axes (A2.17)."""
         if axes == self.axes:
             return
         self.axes = axes
         self.massive_box.setVisible(axes > 1)
         for widget in self._third_axis:
             widget.setVisible(axes == 3)
-        self.new_shape.setEnabled(axes == 2)  # a rigid body turns in a plane (S6.1)
+        self.new_shape.setEnabled(axes == 2)  # a rigid body turns in a plane (A6.9)
         if axes != 2:
             self.new_shape.setCurrentIndex(0)
 
@@ -344,13 +344,13 @@ class InspectorPanel(QWidget):
 
     A body with a mass (Tier 2) has its mass in place of acceleration fields:
     its acceleration is the one its forces give, read out, with no field to type it
-    (S2.1). Its mass is chosen before a run; typed mid-run, the scene refuses
-    it and the status bar says why (S2.6). Its Forces section lists each
+    (A2.11). Its mass is chosen before a run; typed mid-run, the scene refuses
+    it and the status bar says why (A2.16). Its Forces section lists each
     named force on it, its weight m g and the net force, every component with
     its range, beside each one's length. Below the list a named force is set,
     ended or scheduled: typed by its components or as a length and its
     angles; on the body alone, or as a pair, on it and, equal and opposite,
-    on another body with a mass (S2.5); now, or at a moment to come (S2.2).
+    on another body with a mass (A2.15); now, or at a moment to come (A2.12).
     Its scheduled changes are changes of force. The Inspector scrolls when
     the dock is too short for it.
 
@@ -370,19 +370,19 @@ class InspectorPanel(QWidget):
         self.name = _field()
         self.colour = QPushButton("Colour...")
         self.mass = _field("mass")
-        self.mass.setToolTip("Chosen before a run (A9): mid-run the scene refuses a new mass")
+        self.mass.setToolTip("Chosen before a run (A2.1): mid-run the scene refuses a new mass")
         self._mass_row = _with_unit(self.mass, "mass")
         self.radius = _field("blank: a point")
         self.radius.setToolTip(
-            "Its radius, chosen before a run (S4.1): with one it collides when the scene's "
+            "Its radius, chosen before a run (A4.8): with one it collides when the scene's "
             "bodies collide; blank, it is a point and passes through every body"
         )
         self._radius_row = _with_unit(self.radius, "position")
         self.momentum = QLabel()
-        self.momentum.setToolTip("Its momentum, p = m v (T4.1), read out")
+        self.momentum.setToolTip("Its momentum, p = m v (A4.1), read out")
         self.caused = QLabel()
         self.caused.setToolTip(
-            "The acceleration its forces give, F/m: read out, with no field to type it (S2.1)"
+            "The acceleration its forces give, F/m: read out, with no field to type it (A2.11)"
         )
         self.fields = {symbol: _field() for symbol, _ in self.ROLES}
         self.components = {}  # (symbol, axis) -> the field for that component
@@ -544,7 +544,7 @@ class InspectorPanel(QWidget):
         self.force_name = _field("name: push, wind...")
         self.force_partner = QComboBox()
         self.force_partner.setToolTip(
-            "On this body alone, or as a pair (S2.5): the force on this body and, equal and "
+            "On this body alone, or as a pair (A2.15): the force on this body and, equal and "
             "opposite, on the other"
         )
         self._force_components_row, third, self.force_components = _components_row("F", "force")
@@ -564,7 +564,7 @@ class InspectorPanel(QWidget):
         self._second_angle += second
         self.force_when = _field("now")
         self.force_when.setToolTip(
-            "Empty: the change is made now. A moment to come: it is scheduled for then (S2.2)"
+            "Empty: the change is made now. A moment to come: it is scheduled for then (A2.12)"
         )
         self.set_force_button = QPushButton("Set force")
         self.set_force_button.setToolTip("Set the force as these components")
@@ -717,7 +717,7 @@ class InspectorPanel(QWidget):
             self._shown[self.mass] = number(body["mass"]["value"], 10)
             self.mass.setText(self._shown[self.mass])
         self.mass.setToolTip(
-            f"m = {figure_text(body['mass'], 12)}: chosen before a run (A9); mid-run the scene "
+            f"m = {figure_text(body['mass'], 12)}: chosen before a run (A2.1); mid-run the scene "
             "refuses a new mass"
         )
         self.caused.setText(f"{figure_text(body['a'], 6)}  (F/m)")

@@ -1,6 +1,6 @@
 **The question.** A 20 kg sled at rest is pushed with 200 N for 2 s and then let go on frictionless ice. How fast does it go on?
 
-**The calculator's answer.** A force acting for a time gives an impulse, J = F Δt = 200 × 2 = **400 N s**, and the impulse is the change of momentum (T4.2): the sled gains 400 kg m/s, so it moves at 400/20 = **20 m/s**. On the way, a = 10 m/s², so it reaches 10 m/s at **t = 1 s** and 20 m at 2 s; coasting, it covers 20 m more by 3 s, **40 m** in all.
+**The calculator's answer.** A force acting for a time gives an impulse, J = F Δt = 200 × 2 = **400 N s**, and the impulse is the change of momentum (A4.2): the sled gains 400 kg m/s, so it moves at 400/20 = **20 m/s**. On the way, a = 10 m/s², so it reaches 10 m/s at **t = 1 s** and 20 m at 2 s; coasting, it covers 20 m more by 3 s, **40 m** in all.
 
 **In the scene.** Ice seen from above, stepped every 1 ms, no field. The **Sled**, 20 kg, at rest at (0, 0) m, with a force "push" of (200, 0) N, scheduled to end at 2 s. A watch asks when v_x reaches 10 m/s. The scene stops at 3 s.
 

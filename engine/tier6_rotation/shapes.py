@@ -1,4 +1,4 @@
-"""Shapes, for the first time a property of a body (T6.2): each gives the moment
+"""Shapes, for the first time a property of a body (A6.2): each gives the moment
 of inertia of a body of that shape about its centre of mass, the mass spread
 evenly over it.
 
@@ -7,7 +7,7 @@ evenly over it.
   is a box of no height: m L^2 / 12.
 - A Dumbbell of length L: two equal lumps at the ends of a rod with no mass of
   its own, I = m L^2 / 4. It is the one shape whose mass sits at two points, and
-  a pull from far away acts on each lump (T6.6).
+  a pull from far away acts on each lump (A6.6).
 
 A shape here gives only the inertia, and the lumps of a dumbbell; where two
 shapes touch is Tier 7's.
@@ -35,11 +35,11 @@ class Disc:
         self.radius = _length(radius, "a disc's radius")
 
     def inertia(self, mass):
-        """About its centre: 1/2 m r^2 (T6.2)."""
+        """About its centre: 1/2 m r^2 (A6.2)."""
         return checked_mass(mass) * self.radius * self.radius * 0.5
 
     def lumps(self, mass):
-        """Where its mass sits for a pull from far away: all at the centre (T6.6)."""
+        """Where its mass sits for a pull from far away: all at the centre (A6.6)."""
         return [(checked_mass(mass), None)]
 
     def __repr__(self):
@@ -56,12 +56,12 @@ class Box:
         self.height = _length(height, "a box's height", zero_allowed=True)
 
     def inertia(self, mass):
-        """About its centre: m (w^2 + h^2) / 12 (T6.2)."""
+        """About its centre: m (w^2 + h^2) / 12 (A6.2)."""
         w, h = self.width, self.height
         return checked_mass(mass) * (w * w + h * h) / 12.0
 
     def lumps(self, mass):
-        """Where its mass sits for a pull from far away: all at the centre (T6.6)."""
+        """Where its mass sits for a pull from far away: all at the centre (A6.6)."""
         return [(checked_mass(mass), None)]
 
     def __repr__(self):
@@ -78,12 +78,12 @@ class Dumbbell:
         self.length = _length(length, "a dumbbell's length")
 
     def inertia(self, mass):
-        """About its centre: two lumps of m/2 at L/2, so m L^2 / 4 (T6.2)."""
+        """About its centre: two lumps of m/2 at L/2, so m L^2 / 4 (A6.2)."""
         return checked_mass(mass) * self.length * self.length * 0.25
 
     def lumps(self, mass):
         """Half the mass at each end, (+L/2, 0) and (-L/2, 0) in the body's own
-        frame (T6.6)."""
+        frame (A6.6)."""
         half = checked_mass(mass) * 0.5
         return [(half, self.length * 0.5), (half, -(self.length * 0.5))]
 

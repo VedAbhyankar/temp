@@ -307,7 +307,7 @@ def test_a_quantity_is_required_to_have_the_dimension_its_role_needs():
 
 
 def test_a_quantity_copies_as_itself_and_survives_pickling():
-    # T0.8: a quantity never changes, so a copy of one is the same quantity.
+    # A0.12: a quantity never changes, so a copy of one is the same quantity.
     speed = decimal("14.7", METRE_PER_SECOND)
     assert copy.copy(speed) is speed and copy.deepcopy(speed) is speed
     assert copy.deepcopy(METRE_PER_SECOND) is METRE_PER_SECOND
@@ -317,7 +317,7 @@ def test_a_quantity_copies_as_itself_and_survives_pickling():
 
 
 def test_a_quantity_less_itself_is_exactly_zero():
-    # T0.17: whatever its range, a quantity is one number, and less itself it is zero.
+    # A0.20: whatever its range, a quantity is one number, and less itself it is zero.
     fall = decimal("-9.8", METRE_PER_SECOND_SQUARED)
     difference = fall - fall
     assert difference.value == 0.0 and difference.radius == 0.0
@@ -328,7 +328,7 @@ def test_a_quantity_less_itself_is_exactly_zero():
 
 
 def test_the_same_decimal_written_twice_is_one_number():
-    # T0.17: decimal("-9.8") stands for exactly -9.8 each time it is written, so
+    # A0.20: decimal("-9.8") stands for exactly -9.8 each time it is written, so
     # it is the same quantity, and two bodies falling at it fall at one rate.
     assert decimal("-9.8", METRE_PER_SECOND_SQUARED) is decimal("-9.80", METRE_PER_SECOND_SQUARED)
     first, second = decimal("-9.8", METRE_PER_SECOND_SQUARED), decimal(

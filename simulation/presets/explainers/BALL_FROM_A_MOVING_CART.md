@@ -14,7 +14,7 @@
 
 *t = 2.001.* The landing is noticed. The window, 1.999 s to 2.003 s, holds 2 s: **validated**. Over it the ball is between 3.998 and 4.006 m along, which holds 4 m. The cart is at 4.002 m, and so is the ball: seen from the cart, its position along is 0. The scene stops.
 
-**What it shows.** Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola 4 m long; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (T0.15).
+**What it shows.** Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola 4 m long; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
 
 **Try.** Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 4 m, 2 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (2, −9.8) m/s.
 

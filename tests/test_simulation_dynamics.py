@@ -31,7 +31,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER2_ASSUMPTIONS
 from simulation.scene import Scene
@@ -154,7 +154,7 @@ def test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is_chose
     assert agrees(scene.reading(body.id).mass, kg("4"))
     scene.step()
     with pytest.raises(ValueError):
-        scene.set_mass(body.id, kg("5"))  # A9: not during a run
+        scene.set_mass(body.id, kg("5"))  # A2.1: not during a run
     with pytest.raises(ValueError):
         scene.set_gravity(EARTH)  # the field is chosen before a run
     with pytest.raises(ValueError):
@@ -219,9 +219,9 @@ def test_a_snapshot_reads_each_bodys_mass_forces_weight_and_net_force_before_any
 
 def test_every_tier_2_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
     ids = [assumption.id for assumption in TIER2_ASSUMPTIONS]
-    assert ids == [f"S2.{n}" for n in range(1, len(ids) + 1)]
+    assert numbered(ids, 2)
     assert uncited_enforcers(TIER2_ASSUMPTIONS) == []
     assert missing_tests(TIER2_ASSUMPTIONS) == []
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 2 and held[i]["layer"] == "simulation" for i in ids)
-    assert held["A9"]["tier"] == 2 and held["T2.2"]["layer"] == "engine"
+    assert held["A2.1"]["tier"] == 2 and held["A2.3"]["layer"] == "engine"

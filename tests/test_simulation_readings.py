@@ -165,7 +165,7 @@ def test_the_assumptions_held_are_the_engines_and_the_simulations():
     entries = readings.assumptions_held()
     ids = [entry["id"] for entry in entries]
 
-    assert {"A4", "A6", "A7", "A8", "T0.1", "T0.16", "S0.1", "S0.17"} <= set(ids)
+    assert {"A0.1", "A0.2", "A0.3", "A0.4", "A0.5", "A0.21", "A0.22", "A0.38"} <= set(ids)
     assert len(ids) == len(set(ids))
     for entry in entries:
         assert entry["layer"] in ("engine", "simulation")

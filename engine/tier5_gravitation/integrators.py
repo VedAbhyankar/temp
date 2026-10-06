@@ -1,5 +1,5 @@
 """Bodies whose forces depend on where they all are, stepped by a real
-integrator (T5.4, T5.5).
+integrator (A5.5, A5.6).
 
 A World holds bodies (Tier 2's particles, for their position, velocity and
 mass) and a law that gives every body's acceleration from all their positions
@@ -15,7 +15,7 @@ gravitation. It steps them all together by one of three integrators:
 
 Each step is worked out in the engine's interval arithmetic, so every range
 holds every value its inputs allow, rounding counted. The truncation, what the
-integrator leaves out of the true motion, is then added to the ranges (T5.5):
+integrator leaves out of the true motion, is then added to the ranges (A5.6):
 proven where the acceleration is constant through the step (a uniform field:
 1/2 |a| dt^2 on the position for either Euler, nothing for Verlet); estimated
 from a shadow run where it depends on position. There the World carries a shadow of
@@ -80,8 +80,8 @@ def fixed_masses(sources):
 
 
 def mutual_gravitation():
-    """The bodies pull one another, each pair equal and opposite (T5.2), each from
-    where the others are at that moment (A5)."""
+    """The bodies pull one another, each pair equal and opposite (A5.3), each from
+    where the others are at that moment (A5.1)."""
 
     def accelerations(masses, positions):
         return [
@@ -105,7 +105,7 @@ def mutual_gravitation():
 
 
 class World:
-    """Bodies stepped together under one law by one integrator (T5.4)."""
+    """Bodies stepped together under one law by one integrator (A5.5)."""
 
     def __init__(self, bodies, law, method):
         if method not in METHODS:
@@ -116,7 +116,7 @@ class World:
     def restart(self):
         """Begin the error estimate again from the bodies as they are now: the
         nominal run and its half-step shadow start together, each body's range
-        then carried as its starting range (T5.5)."""
+        then carried as its starting range (A5.6)."""
         self._main = [(_nominal(b.x), _nominal(b.v)) for b in self.bodies]
         self._shadow = list(self._main)
         self._start_radii = [(_radii(b.x), _radii(b.v)) for b in self.bodies]
@@ -130,14 +130,14 @@ class World:
     def applied_accelerations(self):
         """The accelerations the next step applies. Where they depend on position,
         the integrator takes them at the bodies' nominal places, the run it makes
-        (T5.5): their ranges are rounding alone, and a body near another is
+        (A5.6): their ranges are rounding alone, and a body near another is
         still pulled by a decided amount."""
         if self.law.uniform:
             return self.accelerations()
         return self.law.accelerations(self.masses(), [_nominal(b.x) for b in self.bodies])
 
     def mechanical_energy(self):
-        """Kinetic plus potential, read after a step, and nothing uses it (T3.5)."""
+        """Kinetic plus potential, read after a step, and nothing uses it (A3.5)."""
         kinetic = _sum(energy.kinetic(b.mass, b.v) for b in self.bodies)
         return kinetic + self.law.potential_energy(self.masses(), [b.x for b in self.bodies])
 
@@ -152,7 +152,7 @@ class World:
         return kinetic + self.law.potential_energy(masses, xs)
 
     def step(self, dt):
-        """One step of the integrator, then its truncation in the ranges (T5.5)."""
+        """One step of the integrator, then its truncation in the ranges (A5.6)."""
         require(dt, SECOND, "a time step dt")
         if dt.lower <= 0.0:
             raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")
@@ -170,7 +170,7 @@ class World:
         """Position-dependent forces: the nominal run takes one step, its shadow
         two half steps; the gap between them, times 2^p / (2^p - 1), is the
         full-step run's estimated global error, added to each body's starting
-        range. An estimate (T5.5)."""
+        range. An estimate (A5.6)."""
         x, v = [state[0] for state in self._main], [state[1] for state in self._main]
         x1, v1 = self._advance(x, v, dt)
         xs, vs = [state[0] for state in self._shadow], [state[1] for state in self._shadow]
@@ -191,7 +191,7 @@ class World:
         return x1, v1, x_error, v_error
 
     def _advance(self, x, v, dt):
-        """One step of the integrator chosen (T5.4)."""
+        """One step of the integrator chosen (A5.5)."""
         masses, law = self.masses(), self.law
         a = law.accelerations(masses, x)
         if self.method == "explicit euler":
@@ -205,7 +205,7 @@ class World:
 
     def _proven_truncation(self, x, dt):
         """A uniform field: the acceleration is constant through the step, and
-        what each integrator leaves out is known exactly (T5.5)."""
+        what each integrator leaves out is known exactly (A5.6)."""
         a = self.law.accelerations(self.masses(), x)
         if self.method == "velocity verlet":  # exact under a constant acceleration
             x_error = [_zeros(c.axes, METRE) for c in a]

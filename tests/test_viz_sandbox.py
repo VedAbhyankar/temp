@@ -71,7 +71,7 @@ def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(wind
     rows = window.events_panel.rows()
     assert len(rows) == len(readings.event_rows(window.scene))
     # Under gravitation no closed form follows a body: its events are undetermined and its
-    # agreement reads "-" (S5.3); every other event is validated and every body agrees.
+    # agreement reads "-" (A5.9); every other event is validated and every body agrees.
     pulled = window.scene.gravitation
     assert all(row[5].startswith("undetermined" if pulled else "validated") for row in rows)
     snapshot = readings.snapshot(window.scene)

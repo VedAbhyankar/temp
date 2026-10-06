@@ -9,7 +9,7 @@ These are exact. Evaluated in Quantity arithmetic, each answer's range holds
 the exact value for the inputs given, every rounding counted. They are the
 reference a stepped simulation is checked against; they never move anything
 themselves, and Tier 0 steps every particle by forward Euler alone
-(particle.py) (T0.14).
+(particle.py) (A0.18).
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -58,7 +58,7 @@ def time_at_velocity(v0, a, v):
     require(v, METRE_PER_SECOND, "a velocity v")
     if _exactly_zero(a):
         return None
-    if a.lower <= 0.0 <= a.upper:  # T0.7
+    if a.lower <= 0.0 <= a.upper:  # A0.11
         raise IndeterminateError(f"the acceleration {a!r} may be zero within its error range")
     return (v - v0) / a
 
@@ -85,15 +85,15 @@ def _real_roots(p, q, r):
     """The real t with p*t**2 + q*t + r = 0 (p in m/s^2, q in m/s, r in m),
     ascending; a tangency within the error ranges as one root whose range
     covers both roots it might be. An equation that holds at every t, a body
-    resting where it is asked to arrive, has no root (T0.15); one whose
-    leading coefficients may be zero is refused (T0.7)."""
+    resting where it is asked to arrive, has no root (A0.19); one whose
+    leading coefficients may be zero is refused (A0.11)."""
     if _exactly_zero(p):
         if _exactly_zero(q):
-            return []  # T0.15
-        if q.lower <= 0.0 <= q.upper:  # T0.7
+            return []  # A0.19
+        if q.lower <= 0.0 <= q.upper:  # A0.11
             raise IndeterminateError(f"the velocity {q!r} may be zero within its error range")
         return [-r / q]
-    if p.lower <= 0.0 <= p.upper:  # T0.7
+    if p.lower <= 0.0 <= p.upper:  # A0.11
         raise IndeterminateError(
             f"the acceleration {2.0 * p!r} may be zero: "
             "line or parabola, the calculator cannot tell"

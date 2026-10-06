@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 0.05001.* The collision, one step after the first touch: (3.4007, −1.2002) and (4.7978, 3.6006) m/s after. Momentum (1.5, 0) kg m/s and kinetic energy 3.75 J are **kept** exactly, within ranges of 10⁻¹¹. The velocities differ from the first-touch answer, (3.4, −1.2) and (4.8, 3.6) m/s, by about 0.002 m/s: in the 10 µs step the pucks closed by 0.05 mm, which turned the line of centres by about 0.03°. Tier 4 resolves a contact where the step finds it (S4.2); finding the moment of first touch is Tier 7's.
+*t = 0.05001.* The collision, one step after the first touch: (3.4007, −1.2002) and (4.7978, 3.6006) m/s after. Momentum (1.5, 0) kg m/s and kinetic energy 3.75 J are **kept** exactly, within ranges of 10⁻¹¹. The velocities differ from the first-touch answer, (3.4, −1.2) and (4.8, 3.6) m/s, by about 0.002 m/s: in the 10 µs step the pucks closed by 0.05 mm, which turned the line of centres by about 0.03°. Tier 4 resolves a contact where the step finds it (A4.9); finding the moment of first touch is Tier 7's.
 
 *t = 0.15.* The heavy puck at (0.590, −0.120) m, the light one at (0.810, 0.420) m.
 

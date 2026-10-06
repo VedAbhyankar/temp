@@ -14,7 +14,7 @@
 
 *t = 9.09.* The landing is noticed. The window, 9.07 s to 9.10 s, holds 9.080324 s: **validated**. The calculator has the rocket arriving at 38.987 m/s, ½ × 2 × 38.987² = **1520 J**. The weight's work over the whole flight, from the ground back to the ground, reads 3.57 ± 15.7 J: zero. The scene stops.
 
-**What it shows.** The work–energy theorem with two forces. Each named force and the weight do their own work, F · d over the stretches in which they act (S3.3), and together they make the kinetic energy's change. Mechanical energy is not kept while the thrust works: it grows by exactly the thrust's work. Then, with the weight acting alone, it is kept.
+**What it shows.** The work–energy theorem with two forces. Each named force and the weight do their own work, F · d over the stretches in which they act (A3.10), and together they make the kinetic energy's change. Mechanical energy is not kept while the thrust works: it grows by exactly the thrust's work. Then, with the weight acting alone, it is kept.
 
 **Try.** Let the motor burn for 3 s. The thrust does 50 N × 68.4 m = 3420 J; it reads 3408.6 ± 11.4 J. The rocket tops out 174.490 m up at 7.653061 s, and lands at 13.620486 s at 58.481 m/s, with 3420 J.
 

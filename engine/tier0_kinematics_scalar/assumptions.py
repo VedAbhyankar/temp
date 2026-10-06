@@ -3,7 +3,7 @@
 Each entry names the code that enforces it (dotted names; that code cites the
 entry's id back) and the test that checks it. tests/test_tier0_assumptions.py
 fails the build if any named code or test is missing, or the code does not cite
-the id. The ids A4-A8 are the spec's Foundational Assumptions Registry; T0.n are
+the id. The ids A0.1-A0.4 are the spec's Foundational Assumptions Registry; T0.n are
 Tier 0's own. The simulation layer adds the assumptions it enforces itself.
 """
 
@@ -36,8 +36,8 @@ _LAYERS = "tests/test_architecture.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "A4",
-        "One clock for everything",
+        "A0.1",
+        "One clock for everything (spec A4)",
         "Time is a single universal scalar t, identical for every object: a particle keeps no "
         "clock of its own, and whoever steps it supplies the time step, so one clock can drive "
         "every particle at once.",
@@ -45,23 +45,23 @@ ASSUMPTIONS = (
         [f"{_REGISTRY}test_a_particle_keeps_no_clock_of_its_own"],
     ),
     Assumption(
-        "A6",
-        "Space and time are continuous",
+        "A0.2",
+        "Space and time are continuous (spec A6)",
         "Positions, velocities, accelerations and times are finite real numbers; the one discreteness is the time step chosen to compute with.",
         [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make"],
         [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values"],
     ),
     Assumption(
-        "A7",
-        "The system is closed",
+        "A0.3",
+        "The system is closed (spec A7)",
         "A particle's next state is computed from its own position, velocity and acceleration "
         "and the time step, and from nothing else.",
         [f"{_PARTICLE}.step"],
         [f"{_REGISTRY}test_a_particles_motion_depends_on_its_own_state_alone"],
     ),
     Assumption(
-        "A8",
-        "Motion is deterministic",
+        "A0.4",
+        "Motion is deterministic (spec A8)",
         "The same start and the same steps give the same numbers, bit for bit: the engine "
         "runs on arithmetic alone, with nothing random and no hidden state.",
         [f"{_PARTICLE}.step"],
@@ -71,7 +71,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.1",
+        "A0.5",
         "Dimensions are checked",
         "Every physical number carries its dimension, a product of powers of the base "
         "dimensions: length and time, Tier 0's, and mass, added when Tier 2 opened; quantities "
@@ -85,7 +85,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.2",
+        "A0.6",
         "SI units",
         "Values are held in SI units, metres, seconds and, from Tier 2, kilograms: a "
         "quantity's unit is the SI unit of its dimension, and no other unit exists to hold "
@@ -94,7 +94,7 @@ ASSUMPTIONS = (
         [f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s"],
     ),
     Assumption(
-        "T0.3",
+        "A0.7",
         "Binary64 arithmetic",
         "Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even; every error bound "
         "is proven for that arithmetic, which is checked when the engine loads.",
@@ -102,7 +102,7 @@ ASSUMPTIONS = (
         [f"{_ARITHMETIC}test_the_engine_runs_on_binary64_rounding_to_nearest"],
     ),
     Assumption(
-        "T0.4",
+        "A0.8",
         "Every range holds the truth",
         "Every result's range holds the exact value of what it stands for: each operation's "
         "rounding error is counted exactly where an error-free transformation applies and "
@@ -124,7 +124,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.5",
+        "A0.9",
         "Validated by overlapping ranges",
         "Physical quantities are never compared with ==; two agree when their error ranges "
         "overlap, and a phenomenon is validated only when its range overlaps the reference's.",
@@ -136,7 +136,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.6",
+        "A0.10",
         "Inputs mean what they say",
         "A plain number is the binary64 value it is, exactly. A decimal meant exactly enters "
         "through decimal(), with the gap to its binary value as its range; a measured figure "
@@ -157,7 +157,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.7",
+        "A0.11",
         "No guessing",
         "Where an error range is too wide to decide what an operation needs, a divisor that may "
         "be zero, a square root of what may be negative, an acceleration that may be zero, the "
@@ -175,7 +175,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.8",
+        "A0.12",
         "Quantities do not change",
         "A quantity, once made, never changes; motion changes a particle by giving it new "
         "quantities.",
@@ -183,7 +183,7 @@ ASSUMPTIONS = (
         [f"{_ARITHMETIC}test_a_quantity_cannot_be_changed_once_made"],
     ),
     Assumption(
-        "T0.9",
+        "A0.13",
         "A point on a line",
         "A particle is a point on one straight line: a position, a velocity and an acceleration "
         "along it, whose signs give direction along the line, and nothing else: no size, no "
@@ -195,7 +195,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.10",
+        "A0.14",
         "Falling does not depend on the body",
         "How a particle accelerates is given outright, and nothing about what it is derives it: a particle carries "
         "no mass or any property that could make two bodies dropped together fall apart "
@@ -204,7 +204,7 @@ ASSUMPTIONS = (
         [f"{_REGISTRY}test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone"],
     ),
     Assumption(
-        "T0.11",
+        "A0.15",
         "Acceleration is constant through a step",
         "A particle's acceleration holds from the start of a step to its end; it changes only "
         "between steps, and Euler's error bound is proven for exactly that.",
@@ -215,7 +215,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.12",
+        "A0.16",
         "Forward Euler, its error declared",
         "Forward Euler is Tier 0's one integrator: the position moves at the velocity the step "
         "began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 "
@@ -230,14 +230,14 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.13",
+        "A0.17",
         "Time steps forward",
         "A time step must be surely positive: zero, negative, or possibly either, is refused.",
         [f"{_PARTICLE}.step"],
         [f"{_MOTION}test_time_only_steps_forward"],
     ),
     Assumption(
-        "T0.14",
+        "A0.18",
         "The calculator is a reference",
         "The closed forms never move a particle; they are the exact reference the stepped "
         "motion is validated against.",
@@ -245,7 +245,7 @@ ASSUMPTIONS = (
         [f"{_REGISTRY}test_the_calculator_never_moves_a_particle"],
     ),
     Assumption(
-        "T0.15",
+        "A0.19",
         "Resting is not arriving",
         "A body at rest at a place for all time has no moment of arriving there, and two bodies "
         "moving as one have no moment of meeting: the calculator gives none.",
@@ -253,7 +253,7 @@ ASSUMPTIONS = (
         [f"{_MOTION}test_calculator_gives_a_cart_at_rest_no_moment_of_reaching_anywhere"],
     ),
     Assumption(
-        "T0.17",
+        "A0.20",
         "One number is one number",
         "A quantity less itself is exactly zero, however wide its range; and a decimal is "
         "the same number each time it is written, so decimal() returns one quantity for it. "
@@ -266,7 +266,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T0.16",
+        "A0.21",
         "Continuity brackets every event",
         "Motion is continuous, so a body surely on one side of a place at one moment and surely "
         "on the other at a later one passed it in between: that bracket is the window an event "

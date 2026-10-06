@@ -10,7 +10,7 @@
 
 *t = 2.888.* Both landings are events, noticed in the same step, and the window of each runs from 2.886 s to 2.889 s. The window holds 2.886150 s for each, so both events are **validated**. Over it the turned kick is between 35.3461 and 35.3829 m along and between 20.4071 and 20.4283 m across, which holds (35.348, 20.408) m. The scene stops.
 
-**What it shows.** A third axis is one more independent motion. The vertical motion is the same in both kicks, the horizontal motion is turned, and the lengths of the two landing positions agree: |(35.348, 0, 20.408)| = 40.816 m. Whether a scene is flat or solid is the scene's choice of axes (A2); the engine is the same.
+**What it shows.** A third axis is one more independent motion. The vertical motion is the same in both kicks, the horizontal motion is turned, and the lengths of the two landing positions agree: |(35.348, 0, 20.408)| = 40.816 m. Whether a scene is flat or solid is the scene's choice of axes (A1.2); the engine is the same.
 
 **Try.** Turn the kick 90°: it lands at (0, 0, 40.816) m. Along, its window is within 2 × 10⁻¹⁴ m of zero and holds zero: cos 90° is computed with a range around it, and the engine takes that range as it comes.
 

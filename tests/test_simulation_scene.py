@@ -34,7 +34,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation.assumptions import ASSUMPTIONS
 from simulation.scene import DEFAULT_COLOR_PALETTE, Scene, ValidationError
 
@@ -288,7 +288,7 @@ def test_names_and_colours_change_nothing_physical():
 
 def test_every_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
     ids = [assumption.id for assumption in ASSUMPTIONS]
-    assert len(ids) == len(set(ids)) and all(i.startswith("S0.") for i in ids)
+    assert len(ids) == len(set(ids)) and numbered(ids, 0)
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []
 

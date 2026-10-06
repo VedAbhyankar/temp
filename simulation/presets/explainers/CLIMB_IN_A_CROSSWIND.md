@@ -10,7 +10,7 @@
 
 *t = 100.* y = 300 m is noticed in the step ending at 100 s. The window, 99.9 s to 100.1 s, holds 100 s: **validated**. The plane is at (900, 300, 4000) m, moving at 41.110 m/s. Seen from the balloon, still level with it along x, the plane is at (0, 300, 4000) m, 4011.234 m away, moving at (0, 3, 40) m/s, 40.112 m/s. The scene stops.
 
-**What it shows.** Relative velocity in three axes is subtraction component by component, as in two (T1.10). The wind carries the balloon and the plane alike, so from the balloon the drift vanishes. With no acceleration, forward Euler makes no error, and every range here is rounding alone, at most a few times 10⁻¹¹ m.
+**What it shows.** Relative velocity in three axes is subtraction component by component, as in two (A1.13). The wind carries the balloon and the plane alike, so from the balloon the drift vanishes. With no acceleration, forward Euler makes no error, and every range here is rounding alone, at most a few times 10⁻¹¹ m.
 
 **Try.** Double the wind to 18 m/s, for the balloon and the plane both. The plane is still 300 m up at 100 s, now at (1800, 300, 4000) m, and from the balloon it still moves at (0, 3, 40) m/s.
 

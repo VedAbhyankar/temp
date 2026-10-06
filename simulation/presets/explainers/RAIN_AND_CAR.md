@@ -12,7 +12,7 @@
 
 *t = 6.26.* The drop's landing is noticed, an event. Its window runs from 6.24 s to 6.26 s and holds 6.25 s, so the event is **validated**: its window holds the calculator's moment for it. The drop came down at exactly 37.5 m along, where the car was at 6.25 s. The scene stops with the car 0.06 m past it.
 
-**What it shows.** The slant of rain on a side window is the car's own velocity, subtracted (T1.10). Nothing about the rain changes; only the body it is seen from does.
+**What it shows.** The slant of rain on a side window is the car's own velocity, subtracted (A1.13). Nothing about the rain changes; only the body it is seen from does.
 
 **Try.** Drive at 8 m/s: the rain comes at (−8, −8) m/s, 11.314 m/s, at 45°. Stop the car: it falls straight down at 8 m/s.
 

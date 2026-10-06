@@ -1,5 +1,5 @@
 """Newton's second law in closed form, the calculator's: the acceleration a
-net force gives a mass (T2.2), and the weight a uniform field gives it (T2.6).
+net force gives a mass (A2.3), and the weight a uniform field gives it (A2.7).
 The motion that follows is Tier 1's calculator's, on that acceleration."""
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -12,7 +12,7 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
 
 def acceleration(net_force, mass):
-    """a = F / m: the net force, a vector of newtons, times one over the mass (T2.2)."""
+    """a = F / m: the net force, a vector of newtons, times one over the mass (A2.3)."""
     checked_vector(net_force, NEWTON, "a net force")
     return net_force * (1 / checked_mass(mass))
 
@@ -20,13 +20,13 @@ def acceleration(net_force, mass):
 def weight(mass, field):
     """The force a uniform field of strength g, in m/s^2 (N/kg), gives a mass:
     m g. One mass both feels the field and resists it, so its weight over its
-    mass is g again, whatever the mass (T2.6)."""
+    mass is g again, whatever the mass (A2.7)."""
     checked_vector(field, METRE_PER_SECOND_SQUARED, "a field")
     return field * checked_mass(mass)
 
 
 def checked_mass(mass):
-    """T2.1: a mass is a number of kilograms, surely positive."""
+    """A2.2: a mass is a number of kilograms, surely positive."""
     require(mass, KILOGRAM, "a mass")
     if mass.lower <= 0.0:
         raise ValueError(f"a mass is surely positive, not {mass!r}")

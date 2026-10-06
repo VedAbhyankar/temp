@@ -20,11 +20,11 @@ A torque is a position crossed with a force. In a plane the cross product of a =
 
 ### Units
 
-An angle is a plain number, in radians, as Tier 1's angles are; an angular velocity is rad/s and an angular acceleration rad/s² (T6.1). A torque is a newton metre, kg m²/s²: the dimension of a joule. The units algebra cannot tell the two apart, though a torque is a force crossed with a lever arm and a work a force dotted with a displacement; the sandbox writes a torque as N m. A moment of inertia is kg m², and an angular momentum kg m²/s.
+An angle is a plain number, in radians, as Tier 1's angles are; an angular velocity is rad/s and an angular acceleration rad/s² (A6.1). A torque is a newton metre, kg m²/s²: the dimension of a joule. The units algebra cannot tell the two apart, though a torque is a force crossed with a lever arm and a work a force dotted with a displacement; the sandbox writes a torque as N m. A moment of inertia is kg m², and an angular momentum kg m²/s.
 
 ### The moment of inertia
 
-A body resists a change of spin as it resists a change of velocity, and the measure of the resistance is its moment of inertia, I = Σ m r², the mass weighted by the square of its distance from the axis (T6.2). For mass spread evenly over a shape:
+A body resists a change of spin as it resists a change of velocity, and the measure of the resistance is its moment of inertia, I = Σ m r², the mass weighted by the square of its distance from the axis (A6.2). For mass spread evenly over a shape:
 
 - a disc of radius r: I = ½ m r². A 4 kg wheel of radius 0.5 m: 0.5 kg m².
 - a box of width w and height h: I = m (w² + h²)/12. A 6 kg square 1 m on a side: 1 kg m².
@@ -35,7 +35,7 @@ About an axis parallel to one through the centre of mass, at distance d from it,
 
 ### Torque and angular acceleration
 
-A force F applied at the point r from the centre of mass turns the body with the torque τ = r × F, and moves its centre as any force does (T6.3). The net torque over the moment of inertia is the angular acceleration, α = τ / I, the rotational twin of a = F / m (T6.4). Under a constant torque the turning has a closed form:
+A force F applied at the point r from the centre of mass turns the body with the torque τ = r × F, and moves its centre as any force does (A6.3). The net torque over the moment of inertia is the angular acceleration, α = τ / I, the rotational twin of a = F / m (A6.4). Under a constant torque the turning has a closed form:
 
 θ(t) = θ₀ + ω₀ t + ½ α t²,  ω(t) = ω₀ + α t.
 
@@ -43,11 +43,11 @@ A torque acting for a time changes the angular momentum by τ t, the rotational 
 
 ### Stepping a turn
 
-Each step turns the body as Tier 0 moved it (T6.4). Forward Euler turns it at the spin the step began with, θ ← θ + ω dt, then ω ← ω + α dt, and leaves out ½ α dt², which it declares in the angle's range; symplectic Euler updates ω first and declares as much; velocity Verlet turns it by ω dt + ½ α dt², exact under a torque constant through the step. A wheel driven by 5 N m for 2 s lags the true 20 rad by Euler's ½ α t dt = 0.01 rad, declared.
+Each step turns the body as Tier 0 moved it (A6.4). Forward Euler turns it at the spin the step began with, θ ← θ + ω dt, then ω ← ω + α dt, and leaves out ½ α dt², which it declares in the angle's range; symplectic Euler updates ω first and declares as much; velocity Verlet turns it by ω dt + ½ α dt², exact under a torque constant through the step. A wheel driven by 5 N m for 2 s lags the true 20 rad by Euler's ½ α t dt = 0.01 rad, declared.
 
 ### A pull that turns
 
-A pull from far away acts on each lump of a body where the lump is (T6.6). A disc's or a box's mass is taken at its centre, so a distant mass pulls it with no torque. A dumbbell's two lumps are pulled with different forces when one is nearer the planet, and the difference turns it: the torque is Σ rᵢ × Fᵢ, the sum over the lumps of each one's offset from the centre crossed with its pull. With the planet fixed, every pull points at the planet's centre, so the dumbbell's angular momentum about that centre, I ω plus (x − X) × m v, is kept (T6.7): the spin the planet gives it comes out of its orbit. The engine steps such a body by velocity Verlet in its place and its angle together, and declares an estimate of its error from a run at half the step, as Tier 5 does (T6.8).
+A pull from far away acts on each lump of a body where the lump is (A6.6). A disc's or a box's mass is taken at its centre, so a distant mass pulls it with no torque. A dumbbell's two lumps are pulled with different forces when one is nearer the planet, and the difference turns it: the torque is Σ rᵢ × Fᵢ, the sum over the lumps of each one's offset from the centre crossed with its pull. With the planet fixed, every pull points at the planet's centre, so the dumbbell's angular momentum about that centre, I ω plus (x − X) × m v, is kept (A6.7): the spin the planet gives it comes out of its orbit. The engine steps such a body by velocity Verlet in its place and its angle together, and declares an estimate of its error from a run at half the step, as Tier 5 does (A6.8).
 
 ## The physics
 
@@ -63,13 +63,13 @@ A pull from far away acts on each lump of a body where the lump is (T6.6). A dis
 
 ## The simulation
 
-**Rigid bodies.** A scene of two axes may hold rigid bodies (S6.1): `add_rigid_body(name, x, v, mass, shape, orientation=, omega=)`, in the sandbox the Objects panel's **Shape**, a point, a disc, a box, a rod or a dumbbell, with its sizes. A new mass keeps the shape; the moment of inertia follows it. A reset brings back the start angle, spin and torques.
+**Rigid bodies.** A scene of two axes may hold rigid bodies (A6.9): `add_rigid_body(name, x, v, mass, shape, orientation=, omega=)`, in the sandbox the Objects panel's **Shape**, a point, a disc, a box, a rod or a dumbbell, with its sizes. A new mass keeps the shape; the moment of inertia follows it. A reset brings back the start angle, spin and torques.
 
-**Torques by name** (S6.2): `set_torque(id, name, torque)`, in N m, counterclockwise positive, from now until changed; None ends it. In the sandbox, the Inspector's **Turning** section sets or ends a named torque and types the angle and the spin.
+**Torques by name** (A6.10): `set_torque(id, name, torque)`, in N m, counterclockwise positive, from now until changed; None ends it. In the sandbox, the Inspector's **Turning** section sets or ends a named torque and types the angle and the spin.
 
-**The turning is checked every step** (S6.3). Each rigid body's angle and spin have a calculator of their own, `Spin`, in closed form under the torques in force, begun again at every change of torque and every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails. Under the World, a rigid body turns by the scene's integrator.
+**The turning is checked every step** (A6.11). Each rigid body's angle and spin have a calculator of their own, `Spin`, in closed form under the torques in force, begun again at every change of torque and every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails. Under the World, a rigid body turns by the scene's integrator.
 
-**The turning is read** (S6.4): `turning_of(id)` and the snapshot's `turning`, the shape, the angle, the spin, the angular acceleration, the moment of inertia, the torques, the angular momentum and the rotational energy, beside the calculator's angle and spin. The system's kinetic energy counts each rigid body's ½ I ω².
+**The turning is read** (A6.12): `turning_of(id)` and the snapshot's `turning`, the shape, the angle, the spin, the angular acceleration, the moment of inertia, the torques, the angular momentum and the rotational energy, beside the calculator's angle and spin. The system's kinetic energy counts each rigid body's ½ I ω².
 
 **The sandbox** draws each rigid body at its true size, turned to its angle: a disc with a line from its centre along its own x, so its turning shows; a box; a rod; a dumbbell's two lumps and the rod between them. The Inspector reads out the turning, the torques in N m and the spin in rad/s, and the window's title names Tier 6 for a scene with a rigid body.
 
@@ -87,8 +87,8 @@ A pull from far away acts on each lump of a body where the lump is (T6.6). A dis
 |---|---|---|
 | A spinning disc with no torque keeps its spin and angular momentum | the spec's scenario | `SPINNING_WHEEL` |
 | A torque for a time changes the spin by τ t / I | the spec's scenario | `MOTOR_SPINS_A_WHEEL` |
-| A torque against the spin stops a body in I ω / τ | T6.4 | `BRAKED_FLYWHEEL` |
-| The moment of inertia depends on the shape | T6.2 | `ONE_TORQUE_THREE_SHAPES` |
+| A torque against the spin stops a body in I ω / τ | A6.4 | `BRAKED_FLYWHEEL` |
+| The moment of inertia depends on the shape | A6.2 | `ONE_TORQUE_THREE_SHAPES` |
 | A body falling with no torque does not turn; the centre and the turning separate | the spec's scenario | `SPINNING_BATON` |
 | A rod held at one end turns at first with 3g / 2L | the spec's scenario | `tests/test_tier6_rotation.py` |
 | A pull that varies across a body turns it, its angular momentum about the planet kept | Tier 5's trigger | `tests/test_tier6_rotation.py` |
@@ -99,18 +99,18 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **T6.1** | The units of turning | An angle is a plain number in radians; an angular velocity is radians per second; a torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram square metre; an angular momentum a kilogram square metre per second. | `tier6_rotation.units` |
-| **T6.2** | A shape gives a moment of inertia | A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2. | `tier6_rotation.shapes.Disc.inertia`, `tier6_rotation.shapes.Box.inertia`, `tier6_rotation.shapes.Dumbbell.inertia`, `tier6_rotation.closed_form.parallel_axis`, `tier6_rotation.body.RigidBody.inertia` |
-| **T6.3** | A torque is r cross F | A force applied at a point turns a body about its centre of mass with the torque r x F, r the point's offset from the centre: in a plane one number, positive counterclockwise. The same force also moves the centre as any force does. | `tier6_rotation.closed_form.torque`, `tier6_rotation.body.RigidBody.apply_torque`, `tier6_rotation.body.RigidBody.apply_force_at` |
-| **T6.4** | Torque turns as force moves | The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step turns the body by forward or symplectic Euler, declaring the 1/2 ∣alpha∣ dt^2 each leaves out on its orientation, or by velocity Verlet, exact under a constant torque. | `tier6_rotation.closed_form.angular_acceleration`, `tier6_rotation.closed_form.orientation_at`, `tier6_rotation.closed_form.angular_velocity_at`, `tier6_rotation.body.RigidBody.step`, `tier6_rotation.body.RigidBody.turn` |
-| **T6.5** | A rigid body turns in a plane | A rigid body is Tier 2's particle with a shape, an orientation and a spin; its orientation is a single angle, so it lives in a scene of two axes. Turning in three axes waits for a scene that needs it. | `tier6_rotation.body.RigidBody`, `tier6_rotation.body.RigidBody.step` |
-| **T6.6** | A pull from far away acts where the mass is | A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's at its two lumps, so that a pull that differs across it gives a torque. | `tier6_rotation.shapes.Disc.lumps`, `tier6_rotation.shapes.Box.lumps`, `tier6_rotation.shapes.Dumbbell.lumps`, `tier6_rotation.turning.pull` |
-| **T6.7** | Angular momentum and rotational energy | A body's angular momentum about its centre is I omega, and about a point P adds the orbital part (x - P) x m v; with no torque it is kept. Its rotational kinetic energy is 1/2 I omega^2. | `tier6_rotation.body.RigidBody.angular_momentum`, `tier6_rotation.body.RigidBody.rotational_kinetic_energy` |
-| **T6.8** | A pulled body turns by Verlet, its error estimated | A rigid body pulled by fixed masses is stepped by velocity Verlet in its place and its angle together; as at Tier 5, the error each step leaves out is estimated from a run at half the step and declared in the ranges of the place, the velocity, the angle and the spin. | `tier6_rotation.turning.Tumbling`, `tier6_rotation.turning.Tumbling.step` |
-| **S6.1** | A rigid body is a body with a mass and a shape, in a plane | A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings back the start angle, spin and torques. | `simulation.scene.Scene.add_rigid_body`, `simulation.scene.Scene.set_mass`, `simulation.scene.Scene.reset` |
-| **S6.2** | Torques by name | A rigid body's named torques act from when they are set until changed or ended, each step, beside its forces; their sum over the moment of inertia turns it. | `simulation.scene.Scene.set_torque`, `simulation.scene.Scene.torques`, `simulation.scene.Scene.step` |
-| **S6.3** | The turning is checked every step | A rigid body's angle and spin have a calculator of their own, in closed form under the torques in force, begun again at every change of torque and every edit by hand; after every step the simulated angle and spin must agree with it, or the step fails. Under the World a rigid body turns by the scene's integrator. | `simulation.scene.Scene._spin`, `simulation.scene.Scene._set_spin`, `simulation.scene.Scene._validate`, `simulation.scene.Scene.step`, `simulation.scene.Spin` |
-| **S6.4** | The turning is read | A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular momentum and rotational energy are read beside the calculator's angle and spin. | `simulation.scene.Scene.turning_of`, `simulation.readings.turning` |
+| **A6.1** | The units of turning | An angle is a plain number in radians; an angular velocity is radians per second; a torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram square metre; an angular momentum a kilogram square metre per second. | `tier6_rotation.units` |
+| **A6.2** | A shape gives a moment of inertia | A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2. | `tier6_rotation.shapes.Disc.inertia`, `tier6_rotation.shapes.Box.inertia`, `tier6_rotation.shapes.Dumbbell.inertia`, `tier6_rotation.closed_form.parallel_axis`, `tier6_rotation.body.RigidBody.inertia` |
+| **A6.3** | A torque is r cross F | A force applied at a point turns a body about its centre of mass with the torque r x F, r the point's offset from the centre: in a plane one number, positive counterclockwise. The same force also moves the centre as any force does. | `tier6_rotation.closed_form.torque`, `tier6_rotation.body.RigidBody.apply_torque`, `tier6_rotation.body.RigidBody.apply_force_at` |
+| **A6.4** | Torque turns as force moves | The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step turns the body by forward or symplectic Euler, declaring the 1/2 ∣alpha∣ dt^2 each leaves out on its orientation, or by velocity Verlet, exact under a constant torque. | `tier6_rotation.closed_form.angular_acceleration`, `tier6_rotation.closed_form.orientation_at`, `tier6_rotation.closed_form.angular_velocity_at`, `tier6_rotation.body.RigidBody.step`, `tier6_rotation.body.RigidBody.turn` |
+| **A6.5** | A rigid body turns in a plane | A rigid body is Tier 2's particle with a shape, an orientation and a spin; its orientation is a single angle, so it lives in a scene of two axes. Turning in three axes waits for a scene that needs it. | `tier6_rotation.body.RigidBody`, `tier6_rotation.body.RigidBody.step` |
+| **A6.6** | A pull from far away acts where the mass is | A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's at its two lumps, so that a pull that differs across it gives a torque. | `tier6_rotation.shapes.Disc.lumps`, `tier6_rotation.shapes.Box.lumps`, `tier6_rotation.shapes.Dumbbell.lumps`, `tier6_rotation.turning.pull` |
+| **A6.7** | Angular momentum and rotational energy | A body's angular momentum about its centre is I omega, and about a point P adds the orbital part (x - P) x m v; with no torque it is kept. Its rotational kinetic energy is 1/2 I omega^2. | `tier6_rotation.body.RigidBody.angular_momentum`, `tier6_rotation.body.RigidBody.rotational_kinetic_energy` |
+| **A6.8** | A pulled body turns by Verlet, its error estimated | A rigid body pulled by fixed masses is stepped by velocity Verlet in its place and its angle together; as at Tier 5, the error each step leaves out is estimated from a run at half the step and declared in the ranges of the place, the velocity, the angle and the spin. | `tier6_rotation.turning.Tumbling`, `tier6_rotation.turning.Tumbling.step` |
+| **A6.9** | A rigid body is a body with a mass and a shape, in a plane | A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings back the start angle, spin and torques. | `simulation.scene.Scene.add_rigid_body`, `simulation.scene.Scene.set_mass`, `simulation.scene.Scene.reset` |
+| **A6.10** | Torques by name | A rigid body's named torques act from when they are set until changed or ended, each step, beside its forces; their sum over the moment of inertia turns it. | `simulation.scene.Scene.set_torque`, `simulation.scene.Scene.torques`, `simulation.scene.Scene.step` |
+| **A6.11** | The turning is checked every step | A rigid body's angle and spin have a calculator of their own, in closed form under the torques in force, begun again at every change of torque and every edit by hand; after every step the simulated angle and spin must agree with it, or the step fails. Under the World a rigid body turns by the scene's integrator. | `simulation.scene.Scene._spin`, `simulation.scene.Scene._set_spin`, `simulation.scene.Scene._validate`, `simulation.scene.Scene.step`, `simulation.scene.Spin` |
+| **A6.12** | The turning is read | A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular momentum and rotational energy are read beside the calculator's angle and spin. | `simulation.scene.Scene.turning_of`, `simulation.readings.turning` |
 
 ## Measured and logged
 

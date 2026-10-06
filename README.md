@@ -38,12 +38,12 @@ engine/tier1_vectors/             vectors, angles, Particle, its calculator, tel
     particle.py      Particle: forward Euler axis by axis, its telemetry
     closed_form.py   the calculator on vectors; relative velocity and position
     telemetry.py     the registry every tier adds its readings to
-    assumptions.py   A1-A3 and T1.1-T1.10
+    assumptions.py   A1.1-A1.3 and A1.4-A1.13
 engine/tier2_dynamics/            mass, force, F = ma
     units.py         the kilogram and the newton
     closed_form.py   a = F (1/m) and the weight m g, with ranges
     particle.py      Particle: Tier 1's, given a mass, a force accumulator and a = F/m
-    assumptions.py   A9 and T2.1-T2.8
+    assumptions.py   A2.1 and A2.2-A2.9
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     readings.py      plain-data readings, relative motion, CSV export, step-size comparison

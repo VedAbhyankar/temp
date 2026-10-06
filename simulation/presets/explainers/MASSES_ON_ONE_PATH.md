@@ -12,7 +12,7 @@
 
 *t = 2.888.* Both landings are events, noticed in the same step. The window of each runs from 2.886 s to 2.889 s and holds the calculator's 2.886150 s, so both events are **validated**. Over it each ball is between 40.8142 and 40.8566 m along, which holds 40.816 m. The scene stops.
 
-**What it shows.** Galileo's result in two axes: the path of a thrown body does not depend on its mass, because the field's pull grows with the mass exactly as the resistance to it does (T2.6). This is Tier 1's launched ball, its 9.8 m/s² now caused by a weight in place of being given.
+**What it shows.** Galileo's result in two axes: the path of a thrown body does not depend on its mass, because the field's pull grows with the mass exactly as the resistance to it does (A2.7). This is Tier 1's launched ball, its 9.8 m/s² now caused by a weight in place of being given.
 
 **Try.** Launch both at 60°: they land together, 35.348 m away, at 3.534798 s.
 

@@ -252,7 +252,7 @@ class SpaceView(QWidget):
         points = []
         for body in self._bodies:
             points.append(values_of(body["x"]))
-            if body["calculator_x"] is not None:  # none under gravitation (S5.3)
+            if body["calculator_x"] is not None:  # none under gravitation (A5.9)
                 points.append(values_of(body["calculator_x"]))
         for collection in (self._paths, self._calculator_paths, self._strobe):
             for found in collection.values():

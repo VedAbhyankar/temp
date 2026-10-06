@@ -39,7 +39,7 @@ two bodies". "Rather than accumulate, it computes" becomes "it computes the plac
   now add the two steps") is the only "we".
 - **No padding.** No restatement for its own sake, no summary of what was just read, no announcement of what a section
   will do in place of doing it. A paragraph has one job and ends when it is done.
-- **Assumption ids** (S0.8, T5.3) go in parentheses after the statement they support, as references. They are never
+- **Assumption ids** (A0.29, A5.4) go in parentheses after the statement they support, as references. They are never
   the subject of a sentence and never stand in for the statement.
 
 ## Terms

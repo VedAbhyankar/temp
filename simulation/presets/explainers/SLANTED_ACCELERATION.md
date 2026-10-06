@@ -18,7 +18,7 @@
 
 **What it shows.** Here the acceleration is not along an axis, and the velocity is not along the acceleration. Each axis still moves on its own, and the path is still a parabola, but its axis lies along a, tilted back from the upright. So the top (v_y = 0) and the farthest point along (v_x = 0) come at different moments, and the ball lands nearer than its farthest point.
 
-The independence of the axes is not special to x and y: it holds along any two perpendicular directions. Taken along a and across it, this is a launch like the 45° one: steady across, and Tier 0's thrown ball along a. But reading the motion in those tilted axes takes a projection, the dot product, which is Tier 3's (T1.3). The scene reads it in x and y, where both axes accelerate.
+The independence of the axes is not special to x and y: it holds along any two perpendicular directions. Taken along a and across it, this is a launch like the 45° one: steady across, and Tier 0's thrown ball along a. But reading the motion in those tilted axes takes a projection, the dot product, which is Tier 3's (A1.6). The scene reads it in x and y, where both axes accelerate.
 
 **Try.** Give it a = (−10, −9.8) m/s². The top still comes at 1.5 s, since nothing up has changed, now at (3.75, 11.025) m. It stops moving forward at 1 s, 5 m along. It is back at y = 0 at 3 s, at x = −15 m: behind where it started.
 

@@ -16,21 +16,21 @@ The mathematics is Newton's constant with its measured range, the force law and 
 
 ### G, measured
 
-Newton's constant is a measurement. The engine holds CODATA 2018's value, G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻², with its standard uncertainty, 0.00015 × 10⁻¹¹, as its range (T5.1). Every gravitational force and energy carries that range, 22 parts per million, beside its rounding. Its dimension is length³ / (mass time²), and the units algebra checks it: G m₁ m₂ / r² comes out in newtons.
+Newton's constant is a measurement. The engine holds CODATA 2018's value, G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻², with its standard uncertainty, 0.00015 × 10⁻¹¹, as its range (A5.2). Every gravitational force and energy carries that range, 22 parts per million, beside its rounding. Its dimension is length³ / (mass time²), and the units algebra checks it: G m₁ m₂ / r² comes out in newtons.
 
 ### The force and its potential
 
-Two bodies at x₁ and x₂ attract each other along the line between them (T5.2):
+Two bodies at x₁ and x₂ attract each other along the line between them (A5.3):
 
 F on 1 = −G m₁ m₂ (x₁ − x₂) / |x₁ − x₂|³,  F on 2 = −F on 1.
 
 Its size is G m₁ m₂ / r². The Earth pulls the Moon with 1.9805 × 10²⁰ N, and a 1 t ball pulls another 1 m away with 6.674 × 10⁻⁵ N. The acceleration a body is given does not depend on its own mass: G m₂ / r² toward the other, 9.82 m/s² at the Earth's surface.
 
-The force comes from a potential energy, U = −G m₁ m₂ / r, zero at infinite separation and negative everywhere else. A force that comes from a potential is its negative gradient, F = −∇U (T5.3). The engine derives it exactly. A **dual number** a + bε, with ε² = 0, carries a value and its derivative together: (a + bε)(c + dε) = ac + (ad + bc)ε, and every function applied to it applies the chain rule on the way. Evaluating U at x + ε e for each axis e gives U and ∂U/∂x along e in one pass, in the engine's interval arithmetic, with no difference quotient and no step to choose (`potential.Dual`, `potential.force_from`). The force so derived agrees with the force law within ranges, and the uniform field's potential, −m g · x, gives back the weight m g.
+The force comes from a potential energy, U = −G m₁ m₂ / r, zero at infinite separation and negative everywhere else. A force that comes from a potential is its negative gradient, F = −∇U (A5.4). The engine derives it exactly. A **dual number** a + bε, with ε² = 0, carries a value and its derivative together: (a + bε)(c + dε) = ac + (ad + bc)ε, and every function applied to it applies the chain rule on the way. Evaluating U at x + ε e for each axis e gives U and ∂U/∂x along e in one pass, in the engine's interval arithmetic, with no difference quotient and no step to choose (`potential.Dual`, `potential.force_from`). The force so derived agrees with the force law within ranges, and the uniform field's potential, −m g · x, gives back the weight m g.
 
 ### Three integrators
 
-Each steps every body together, from all their positions at once (T5.4). With a(x) the accelerations the positions give:
+Each steps every body together, from all their positions at once (A5.5). With a(x) the accelerations the positions give:
 
 - **Forward Euler**, Tier 0's: x ← x + v dt, then v ← v + a(x) dt. Kept as the known-bad baseline.
 - **Symplectic Euler**: v ← v + a(x) dt, then x ← x + v dt, with the new velocity. The same two lines in the other order.
@@ -40,9 +40,9 @@ Under a constant acceleration Verlet's two lines are the exact motion. Forward E
 
 ### What each step leaves out
 
-Where the acceleration is the same everywhere, a uniform field, the truncation is known exactly: ½ |a| dt² on the position for either Euler, nothing for Verlet. It is declared in the ranges, as at Tier 0 (T5.5).
+Where the acceleration is the same everywhere, a uniform field, the truncation is known exactly: ½ |a| dt² on the position for either Euler, nothing for Verlet. It is declared in the ranges, as at Tier 0 (A5.6).
 
-Where the acceleration depends on position, no simple bound holds the truth through an orbit: a box of possible positions carried through the forces grows by a factor of about e^(2π) a turn. The engine estimates the error instead. It carries a shadow of the bodies, stepped from the same start at half the step, and after each step declares the gap between the full-step run and the shadow, times 2ᵖ/(2ᵖ − 1) for an integrator of order p, as the full-step run's global error (Richardson's estimate). The estimate compounds through the forces as the error does. It is an estimate: where a closed form exists, as for a body circling a fixed mass, the engine's tests check that the declared range holds the true circle (`tests/test_tier5_gravitation.py`). Forward Euler's estimate grows with its spiral until the ranges cannot say where the body is, and then the engine refuses to state the energy (T0.7).
+Where the acceleration depends on position, no simple bound holds the truth through an orbit: a box of possible positions carried through the forces grows by a factor of about e^(2π) a turn. The engine estimates the error instead. It carries a shadow of the bodies, stepped from the same start at half the step, and after each step declares the gap between the full-step run and the shadow, times 2ᵖ/(2ᵖ − 1) for an integrator of order p, as the full-step run's global error (Richardson's estimate). The estimate compounds through the forces as the error does. It is an estimate: where a closed form exists, as for a body circling a fixed mass, the engine's tests check that the declared range holds the true circle (`tests/test_tier5_gravitation.py`). Forward Euler's estimate grows with its spiral until the ranges cannot say where the body is, and then the engine refuses to state the energy (A0.11).
 
 ### Kepler's laws, from Newton's
 
@@ -66,13 +66,13 @@ For three or more bodies no such formula exists. That fact, the spec notes, is w
 
 ## The simulation
 
-**The integrator** is the scene's choice before a run (S5.1): `set_integrator("explicit euler")`, the default, `"symplectic euler"` or `"velocity verlet"`; in the sandbox, the scene toolbar's *Forward Euler*, *Symplectic Euler* or *Velocity Verlet*. Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and named forces alone, the calculator still follows each body in closed form, and every step is checked as before: a ball falling 100 s under Verlet passes every check.
+**The integrator** is the scene's choice before a run (A5.7): `set_integrator("explicit euler")`, the default, `"symplectic euler"` or `"velocity verlet"`; in the sandbox, the scene toolbar's *Forward Euler*, *Symplectic Euler* or *Velocity Verlet*. Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and named forces alone, the calculator still follows each body in closed form, and every step is checked as before: a ball falling 100 s under Verlet passes every check.
 
-**Gravitation between bodies** is the scene's choice before a run too (S5.2): `set_gravitation(True)`, or the toolbar's *gravitation between bodies*. Every body with a mass then pulls every other, beside the scene's field and its named forces. Each pull is a force on the body (`Scene.pulls`), drawn dashed in the views and listed in the Inspector, and the net force includes them.
+**Gravitation between bodies** is the scene's choice before a run too (A5.8): `set_gravitation(True)`, or the toolbar's *gravitation between bodies*. Every body with a mass then pulls every other, beside the scene's field and its named forces. Each pull is a force on the body (`Scene.pulls`), drawn dashed in the views and listed in the Inspector, and the net force includes them.
 
-**No calculator under gravitation** (S5.3). Bodies pulling one another have no closed-form motion the scene can follow, so they are not checked against a calculator: their calculator columns read "none", their events are undetermined, and their ranges are the World's estimates. The acceleration read for such a body is the one the World's next step applies, from the bodies' nominal places. A copy of the scene, made to run ahead and close an event's window, carries its own World.
+**No calculator under gravitation** (A5.9). Bodies pulling one another have no closed-form motion the scene can follow, so they are not checked against a calculator: their calculator columns read "none", their events are undetermined, and their ranges are the World's estimates. The acceleration read for such a body is the one the World's next step applies, from the bodies' nominal places. A copy of the scene, made to run ahead and close an event's window, carries its own World.
 
-**The system is checked instead** (S5.4). `readings.system(scene)` gives the bodies with a mass as one system: their total momentum and their mechanical energy now, each beside its start and whether it is kept within its range, and the run's own nominal energy beside its start, for when the ranges are too wide to decide. `readings.system_history` gives the energies at every recorded step for the Energy graph. In the sandbox the system's line sits beneath the clock in the Readings, and under gravitation the Energy tab reads the system; the Error tab says why it has no error to show.
+**The system is checked instead** (A5.10). `readings.system(scene)` gives the bodies with a mass as one system: their total momentum and their mechanical energy now, each beside its start and whether it is kept within its range, and the run's own nominal energy beside its start, for when the ranges are too wide to decide. `readings.system_history` gives the energies at every recorded step for the Energy graph. In the sandbox the system's line sits beneath the clock in the Readings, and under gravitation the Energy tab reads the system; the Error tab says why it has no error to show.
 
 **The presets** (`simulation/presets/tier5.py`), each built by the Scene's public calls alone, each with an explainer whose numbers were read from a run of it:
 
@@ -94,36 +94,36 @@ For three or more bodies no such formula exists. That fact, the spec notes, is w
 
 | Scenario | Where it comes from | Preset |
 |---|---|---|
-| A long fall's energy kept by an integrator exact under a constant force | Tier 3's trigger; T5.4 | `VERLET_ENERGY_KEPT` |
-| Symplectic Euler's error under a constant force, declared | T5.4, T5.5 | `SYMPLECTIC_FALL` |
+| A long fall's energy kept by an integrator exact under a constant force | Tier 3's trigger; A5.5 | `VERLET_ENERGY_KEPT` |
+| Symplectic Euler's error under a constant force, declared | A5.5, A5.6 | `SYMPLECTIC_FALL` |
 | A circular orbit kept for several turns | the spec's first Tier 5 scenario | `SATELLITE_VERLET` |
 | Energy oscillating without drift | the spec's second | `SATELLITE_SYMPLECTIC` |
 | Forward Euler spiralling outward, energy gained every turn | the spec's second | `SATELLITE_EULER` |
 | An ellipse: Kepler's first, second and third laws | two-body closed form | `MERCURY_ELLIPSE` |
 | Escape, and a bound climb that turns back | energy | `ESCAPE_SPEED` |
 | Two comparable masses circling their centre | two-body problem | `BINARY_STARS`, `EARTH_AND_MOON` |
-| The centre of mass drifting steadily | T4.3 with gravitation | `EARTH_AND_MOON` |
+| The centre of mass drifting steadily | A4.3 with gravitation | `EARTH_AND_MOON` |
 | Three bodies, no closed form | the spec's third | `FIGURE_EIGHT` |
 | A radial fall, slow and then fast | degenerate ellipse | `FALL_FROM_THE_MOONS_DISTANCE` |
-| Gravitation between ordinary bodies beside a uniform field | T5.2 with Tier 2's field | `BALLS_PULL_AS_THEY_FALL` |
-| A named force under gravitation: thrust changes an orbit | Tier 2's forces with T5.2 | `ORBIT_RAISING_BURN` |
+| Gravitation between ordinary bodies beside a uniform field | A5.3 with Tier 2's field | `BALLS_PULL_AS_THEY_FALL` |
+| A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
 
 ## Assumptions
 
-Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. The registries in `engine/tier5_gravitation/assumptions.py` and `simulation/assumptions.py` (`TIER5_ASSUMPTIONS`) are authoritative. A5 is the spec's Foundational Assumptions Registry entry that first holds here. The assumptions of Tiers 0 to 4 all still hold.
+Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. The registries in `engine/tier5_gravitation/assumptions.py` and `simulation/assumptions.py` (`TIER5_ASSUMPTIONS`) are authoritative. A5.1 is the spec's Foundational Assumptions Registry entry that first holds here. The assumptions of Tiers 0 to 4 all still hold.
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **A5** | Forces act instantly at a distance | A body's gravitational pull on another depends on where the other is at the same moment, however far apart they are: the force has no speed and no delay. | `tier5_gravitation.gravity.acceleration`, `tier5_gravitation.integrators.mutual_gravitation` |
-| **T5.1** | G is a measured constant | Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range CODATA's standard uncertainty: a measurement's range, carried into every gravitational force and energy. | `tier5_gravitation.units` |
-| **T5.2** | Gravitation is G m1 m2 over r squared | Two bodies attract each other along the line between them with a force of size G m1 m2 / r^2, equal and opposite: the first force that depends on where another body is. | `tier5_gravitation.gravity.acceleration`, `tier5_gravitation.gravity.force` |
-| **T5.3** | A force is the negative gradient of its potential | A force that comes from a potential energy U is -grad U; the engine derives it exactly, by differentiating U forward in its own interval arithmetic, with no difference quotient and no step to choose. | `tier5_gravitation.potential.force_from`, `tier5_gravitation.gravity.potential_energy` |
-| **T5.4** | Three integrators, one of them known bad | A World steps its bodies together by explicit Euler, Tier 0's, kept as the known-bad baseline; by symplectic Euler, whose energy in an orbit oscillates without drifting; or by velocity Verlet, second order and exact under a constant acceleration. | `tier5_gravitation.integrators.World`, `tier5_gravitation.integrators.World._advance` |
-| **T5.5** | Truncation proven where it can be, estimated where it cannot | Under a uniform field a step's truncation is known exactly and declared in the ranges. Under forces that depend on position it is estimated: a shadow run at half the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) for an integrator of order p, is declared as the full-step run's global error. An estimate's range may miss the truth; the closed-form orbit checks whether it does. | `tier5_gravitation.integrators.World._proven_truncation`, `tier5_gravitation.integrators.World._estimated_step`, `tier5_gravitation.integrators.World.restart`, `tier5_gravitation.integrators.World.applied_accelerations` |
-| **S5.1** | An integrator is chosen before a run | Every body with a mass is stepped by the scene's integrator, chosen before a run: explicit Euler, Tier 0's and the default, symplectic Euler, or velocity Verlet, the engine's World stepping them together. | `simulation.scene.Scene.set_integrator`, `simulation.scene.Scene.step`, `simulation.scene.Scene.world`, `simulation.scene.Scene._own_world` |
-| **S5.2** | Gravitation between bodies is chosen before a run | The bodies with a mass may pull one another by Newton's gravitation, chosen before a run; the scene's field and their named forces act beside it. Each pull is read as a force on the body, and the net force on it includes them. | `simulation.scene.Scene.set_gravitation`, `simulation.scene.Scene._law`, `simulation.scene.Scene._acceleration`, `simulation.scene.Scene.pulls`, `simulation.scene.Scene.net_force` |
-| **S5.3** | Under gravitation there is no calculator | Bodies pulling one another have no closed-form motion: they are not checked against a calculator, their events are undetermined, and their ranges are the World's estimates (T5.5). The acceleration read for such a body is the one the World's next step applies, taken at the bodies' nominal places. | `simulation.scene.Scene._calculated`, `simulation.scene.Scene._validate`, `simulation.scene.Scene._calculator_roots`, `simulation.scene.Scene._run_ahead`, `simulation.scene.Scene._acceleration`, `simulation.scene.Scene.reading`, `simulation.scene.Scene.calculator_state` |
-| **S5.4** | The system's momentum and energy are read instead | Where nothing checks each body, the whole system's total momentum and mechanical energy, kinetic plus the field's and every pair's potential, are read after each step: diagnostics, and no step uses them. | `simulation.readings.system_energy`, `simulation.readings.system`, `simulation.readings.system_history`, `simulation.scene.Scene.total_momentum` |
+| **A5.1** | Forces act instantly at a distance | A body's gravitational pull on another depends on where the other is at the same moment, however far apart they are: the force has no speed and no delay. | `tier5_gravitation.gravity.acceleration`, `tier5_gravitation.integrators.mutual_gravitation` |
+| **A5.2** | G is a measured constant | Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range CODATA's standard uncertainty: a measurement's range, carried into every gravitational force and energy. | `tier5_gravitation.units` |
+| **A5.3** | Gravitation is G m1 m2 over r squared | Two bodies attract each other along the line between them with a force of size G m1 m2 / r^2, equal and opposite: the first force that depends on where another body is. | `tier5_gravitation.gravity.acceleration`, `tier5_gravitation.gravity.force` |
+| **A5.4** | A force is the negative gradient of its potential | A force that comes from a potential energy U is -grad U; the engine derives it exactly, by differentiating U forward in its own interval arithmetic, with no difference quotient and no step to choose. | `tier5_gravitation.potential.force_from`, `tier5_gravitation.gravity.potential_energy` |
+| **A5.5** | Three integrators, one of them known bad | A World steps its bodies together by explicit Euler, Tier 0's, kept as the known-bad baseline; by symplectic Euler, whose energy in an orbit oscillates without drifting; or by velocity Verlet, second order and exact under a constant acceleration. | `tier5_gravitation.integrators.World`, `tier5_gravitation.integrators.World._advance` |
+| **A5.6** | Truncation proven where it can be, estimated where it cannot | Under a uniform field a step's truncation is known exactly and declared in the ranges. Under forces that depend on position it is estimated: a shadow run at half the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) for an integrator of order p, is declared as the full-step run's global error. An estimate's range may miss the truth; the closed-form orbit checks whether it does. | `tier5_gravitation.integrators.World._proven_truncation`, `tier5_gravitation.integrators.World._estimated_step`, `tier5_gravitation.integrators.World.restart`, `tier5_gravitation.integrators.World.applied_accelerations` |
+| **A5.7** | An integrator is chosen before a run | Every body with a mass is stepped by the scene's integrator, chosen before a run: explicit Euler, Tier 0's and the default, symplectic Euler, or velocity Verlet, the engine's World stepping them together. | `simulation.scene.Scene.set_integrator`, `simulation.scene.Scene.step`, `simulation.scene.Scene.world`, `simulation.scene.Scene._own_world` |
+| **A5.8** | Gravitation between bodies is chosen before a run | The bodies with a mass may pull one another by Newton's gravitation, chosen before a run; the scene's field and their named forces act beside it. Each pull is read as a force on the body, and the net force on it includes them. | `simulation.scene.Scene.set_gravitation`, `simulation.scene.Scene._law`, `simulation.scene.Scene._acceleration`, `simulation.scene.Scene.pulls`, `simulation.scene.Scene.net_force` |
+| **A5.9** | Under gravitation there is no calculator | Bodies pulling one another have no closed-form motion: they are not checked against a calculator, their events are undetermined, and their ranges are the World's estimates (A5.6). The acceleration read for such a body is the one the World's next step applies, taken at the bodies' nominal places. | `simulation.scene.Scene._calculated`, `simulation.scene.Scene._validate`, `simulation.scene.Scene._calculator_roots`, `simulation.scene.Scene._run_ahead`, `simulation.scene.Scene._acceleration`, `simulation.scene.Scene.reading`, `simulation.scene.Scene.calculator_state` |
+| **A5.10** | The system's momentum and energy are read instead | Where nothing checks each body, the whole system's total momentum and mechanical energy, kinetic plus the field's and every pair's potential, are read after each step: diagnostics, and no step uses them. | `simulation.readings.system_energy`, `simulation.readings.system`, `simulation.readings.system_history`, `simulation.scene.Scene.total_momentum` |
 
 ## Measured and logged
 
@@ -149,14 +149,14 @@ A run's cost on this machine: a step of two bodies under gravitation, with its h
 - A step that adapts to the motion. Every scene keeps one step for its whole run, so a fall that speeds up a hundredfold, as the probe's from the Moon's distance does near the Earth, outruns its step; that preset stops at the geostationary radius.
 - RK4, which the spec allows for checking two-body orbits. Velocity Verlet with the closed forms of Kepler's laws does that check here, and keeps energy, which RK4 does not.
 - Orientation, spin and torque: Tier 6.
-- The speed of gravity: forces act instantly at any distance (A5). A finite speed would need a tier beyond the spec's thirteen.
+- The speed of gravity: forces act instantly at any distance (A5.1). A finite speed would need a tier beyond the spec's thirteen.
 - Tides, oblate planets and the precession of Mercury's perihelion: each needs a body with a shape, or general relativity (Tier 13).
 
 ## Departures from the spec
 
 1. **Gravitation as a scene's choice, beside Tier 4's collisions.** The spec says two gravitating bodies that overlap expose Tier 4's collision code as deliberately not carried forward. Here a scene chooses both independently: under gravitation bodies pass through one another unless the scene also collides them. No preset collides gravitating bodies.
-2. **Estimated truncation under gravitation.** Earlier tiers prove every range. Under position-dependent forces Tier 5 declares an estimate of the error, said so in T5.5, and checks it against the closed-form circle in its tests.
-3. **A uniform field still has its calculator.** The spec's World steps every body; here a scene keeps checking each body against its closed form whenever one exists, under any integrator, and drops the check only under gravitation (S5.3).
+2. **Estimated truncation under gravitation.** Earlier tiers prove every range. Under position-dependent forces Tier 5 declares an estimate of the error, said so in A5.6, and checks it against the closed-form circle in its tests.
+3. **A uniform field still has its calculator.** The spec's World steps every body; here a scene keeps checking each body against its closed form whenever one exists, under any integrator, and drops the check only under gravitation (A5.9).
 4. **No RK4.** See *Deliberately left out*.
 
 ## The trigger to leave

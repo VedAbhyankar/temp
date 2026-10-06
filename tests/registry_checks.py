@@ -4,6 +4,7 @@ and cites the entry's id, and tests that exist."""
 import ast
 import importlib
 import inspect
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,8 +31,23 @@ def uncited_enforcers(registry):
         (assumption.id, dotted)
         for assumption in registry
         for dotted in assumption.enforced_by
-        if assumption.id not in inspect.getsource(resolve(dotted))
+        if not cites(inspect.getsource(resolve(dotted)), assumption.id)
     ]
+
+
+def cites(source, assumption_id):
+    """Whether `source` names the id as a whole: A0.1 is no citation of A0.12."""
+    return re.search(rf"(?<![\w.]){re.escape(assumption_id)}(?![\d])", source) is not None
+
+
+def numbered(ids, tier):
+    """Whether `ids` are A<tier>.<k>, k counting up by one: a tier's assumptions are
+    numbered in one sequence, the engine's first and then the simulation's."""
+    found = [re.fullmatch(rf"A{tier}\.(\d+)", i) for i in ids]
+    if not ids or not all(found):
+        return False
+    numbers = [int(m.group(1)) for m in found]
+    return numbers == list(range(numbers[0], numbers[0] + len(numbers)))
 
 
 def missing_tests(registry):

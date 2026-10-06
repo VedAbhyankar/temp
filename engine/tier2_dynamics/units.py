@@ -1,5 +1,5 @@
 """The units Tier 2 names: the kilogram, the SI unit of mass, and the newton,
-the force that gives one kilogram one metre per second squared (T2.1)."""
+the force that gives one kilogram one metre per second squared (A2.2)."""
 
 from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED, Dimension
 

@@ -12,7 +12,7 @@
 
 *t = 20.* A is at (120, 0) m and B at (0, 30) m. They have changed places and are 123.693 m apart, as at the start. The scene stops.
 
-**What it shows.** A watch along an axis asks about one component. "Ship A meets Ship B along x" means that their x coordinates are equal, which says nothing about their y coordinates, and these two are never in one place. Their relative velocity lies along x, so the moment they are level along x is also their closest. In general it is not. The closest approach comes when the relative velocity is square to the line between them, and saying "square to" takes a dot product, which is Tier 3's (T1.3). Tier 1 can read the distance between two bodies at any moment, in the Relative motion readings, but no watch asks when it is least.
+**What it shows.** A watch along an axis asks about one component. "Ship A meets Ship B along x" means that their x coordinates are equal, which says nothing about their y coordinates, and these two are never in one place. Their relative velocity lies along x, so the moment they are level along x is also their closest. In general it is not. The closest approach comes when the relative velocity is square to the line between them, and saying "square to" takes a dot product, which is Tier 3's (A1.6). Tier 1 can read the distance between two bodies at any moment, in the Relative motion readings, but no watch asks when it is least.
 
 **Try.** Turn Ship B in toward A's course, at (−6, −1) m/s. They are still level along x at 10 s, now 20 m apart, but that is not their closest moment. Step on to 10.14 s: they are 19.931 m apart, closer than when level, and closer than at any other step. Finding that moment without stepping needs the dot product.
 

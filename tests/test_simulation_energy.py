@@ -28,7 +28,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier3_energy.units import JOULE
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER3_ASSUMPTIONS
 from simulation.scene import Scene
@@ -185,9 +185,9 @@ def test_a_body_without_a_mass_has_no_energy_and_a_snapshot_reads_each_bodys():
 
 def test_every_tier_3_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
     ids = [assumption.id for assumption in TIER3_ASSUMPTIONS]
-    assert ids == [f"S3.{n}" for n in range(1, len(ids) + 1)]
+    assert numbered(ids, 3)
     assert uncited_enforcers(TIER3_ASSUMPTIONS) == []
     assert missing_tests(TIER3_ASSUMPTIONS) == []
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 3 and held[i]["layer"] == "simulation" for i in ids)
-    assert held["T3.2"]["tier"] == 3 and held["T3.2"]["layer"] == "engine"
+    assert held["A3.2"]["tier"] == 3 and held["A3.2"]["layer"] == "engine"

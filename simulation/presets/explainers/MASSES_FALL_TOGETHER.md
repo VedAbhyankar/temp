@@ -12,7 +12,7 @@
 
 *t = 2.021.* All three landings are events, noticed in the same step. The window of each runs from 2.020 s to 2.022 s and holds the calculator's 2.020305 s, so all three events are **validated**. Over it each body is between −0.0336 and 0.0258 m up, falling between 19.7960 and 19.8156 m/s, which holds 19.799 m/s. The scene stops.
 
-**What it shows.** Galileo's result, derived. At Tier 0 every falling body was given the same 9.8 m/s², so they could not fall differently (T0.10). Here each is pulled by its own weight and resists by its own mass, and the two are one mass (T2.6): the field pulls ten times harder on ten times the mass, which is ten times harder to speed up. Nothing else in Tier 2 behaves this way: a push or a wind is no larger on a heavier body (see the wind on a light and a heavy ball).
+**What it shows.** Galileo's result, derived. At Tier 0 every falling body was given the same 9.8 m/s², so they could not fall differently (A0.14). Here each is pulled by its own weight and resists by its own mass, and the two are one mass (A2.7): the field pulls ten times harder on ten times the mass, which is ten times harder to speed up. Nothing else in Tier 2 behaves this way: a push or a wind is no larger on a heavier body (see the wind on a light and a heavy ball).
 
 **Try.** Compare at 10 ms (the Compare panel): all three landings are noticed at 2.03 s, their windows widen to 2.02 s to 2.04 s, and every one still holds 2.020305 s. Give the 10 kg ball 1000 kg instead: it still lands in the same step, at 2.021 s.
 

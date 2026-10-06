@@ -17,24 +17,24 @@ _TESTS = "tests/test_simulation_scene.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "S0.1",
+        "A0.22",
         "One clock per scene",
         "A scene has one clock; each step advances it once and moves every body by the same "
         "time step at once, so every reading in the scene is taken at the same moment (the "
-        "spec's A4, held by the scene).",
+        "spec's A0.1, held by the scene).",
         [f"{_SCENE}.step", f"{_SCENE}.time"],
         [f"{_TESTS}test_two_bodies_in_one_scene_share_one_clock"],
     ),
     Assumption(
-        "S0.2",
+        "A0.23",
         "Bodies never act on one another",
         "Each body steps on its own particle and no body's step reads another body: a body "
-        "moves the same alone or in company (the spec's A7, held by the scene).",
+        "moves the same alone or in company (the spec's A0.3, held by the scene).",
         [f"{_SCENE}.step"],
         [f"{_TESTS}test_a_body_moves_the_same_alone_or_in_company"],
     ),
     Assumption(
-        "S0.3",
+        "A0.24",
         "Every run starts at t = 0",
         "A scene starts at t = 0, and Reset returns it there, every body at its start, every "
         "record cleared.",
@@ -42,7 +42,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_reset_returns_the_scene_to_its_start"],
     ),
     Assumption(
-        "S0.4",
+        "A0.25",
         "Edits at the start set the start",
         "An edit of a body's position, velocity or acceleration at the start sets its start; "
         "an edit later changes its motion from that moment on, and Reset discards it.",
@@ -50,10 +50,10 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_an_edit_at_the_start_sets_the_start_and_a_later_edit_lasts_until_reset"],
     ),
     Assumption(
-        "S0.5",
+        "A0.26",
         "Scheduled changes land on a step",
         "A scheduled change of acceleration takes effect at the first step boundary whose "
-        "time range reaches its moment, since acceleration holds through each step (T0.11); "
+        "time range reaches its moment, since acceleration holds through each step (A0.15); "
         "a moment already passed cannot be scheduled.",
         [f"{_SCENE}.schedule_acceleration", f"{_SCENE}._apply_due_changes"],
         [
@@ -63,7 +63,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S0.6",
+        "A0.27",
         "Events are noticed at a step's end",
         "The simulation notices an event at the end of the step whose nominal values cross it; "
         "starting exactly at the watched value is no event.",
@@ -74,7 +74,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S0.7",
+        "A0.28",
         "Every event has a proven window",
         "An event lies after the last boundary at which the watched difference was surely on "
         "the side it came from and before the first at which it was surely on the other; a "
@@ -86,7 +86,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S0.8",
+        "A0.29",
         "Every step is checked",
         "After every step every body's simulated ranges must overlap the calculator's; if they "
         "do not, an error bound was broken, and the step raises ValidationError.",
@@ -94,7 +94,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_every_step_checks_every_body_against_the_calculator"],
     ),
     Assumption(
-        "S0.9",
+        "A0.30",
         "An event is validated by its window",
         "An event is validated when its window holds the calculator's moment and every "
         "watched body's ranges over the window hold the calculator's states; it is refuted "
@@ -106,7 +106,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S0.10",
+        "A0.31",
         "Nothing stops a body",
         "At Tier 0 bodies pass through every place and through one another: the ground at "
         "x = 0 is a place that stops no body, and two bodies may be at one place at once.",
@@ -114,7 +114,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_bodies_pass_through_the_ground_and_through_each_other"],
     ),
     Assumption(
-        "S0.11",
+        "A0.32",
         "The calculator follows the same history",
         "The calculator's motion for a body starts from the body's start and takes every edit "
         "and every change of acceleration at the moment the simulation does, in closed form.",
@@ -126,7 +126,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S0.12",
+        "A0.33",
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
         "RUN_STEP_LIMIT steps, it stops and says the stop was not reached.",
@@ -134,21 +134,21 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so"],
     ),
     Assumption(
-        "S0.13",
+        "A0.34",
         "Names and colours are not physics",
         "A body's id, name and colour are authoring facts: they change nothing in its motion.",
         ["simulation.scene.SceneObject", f"{_SCENE}.set_name", f"{_SCENE}.set_color"],
         [f"{_TESTS}test_names_and_colours_change_nothing_physical"],
     ),
     Assumption(
-        "S0.14",
+        "A0.35",
         "A step size is a surely positive time",
-        "The scene's step size is a time and surely positive, as every time step is (T0.13).",
+        "The scene's step size is a time and surely positive, as every time step is (A0.17).",
         [f"{_SCENE}._checked_step_size"],
         [f"{_TESTS}test_the_scene_refuses_wrong_dimensions_and_a_step_that_is_not_forward"],
     ),
     Assumption(
-        "S0.15",
+        "A0.36",
         "A jump is no motion",
         "Moving a body by hand, an edit of its position or velocity mid-run, is no motion: its "
         "watches start over from that moment, so the jump crosses nothing and no window "
@@ -157,14 +157,14 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_moving_a_body_by_hand_across_a_watched_place_is_no_crossing"],
     ),
     Assumption(
-        "S0.16",
+        "A0.37",
         "What depends on a body leaves with it",
         "Removing a body removes every watch, scheduled change and stop that depends on it.",
         [f"{_SCENE}.remove_object"],
         [f"{_TESTS}test_removing_a_body_removes_what_depends_on_it"],
     ),
     Assumption(
-        "S0.17",
+        "A0.38",
         "Events pair in order",
         "The k-th event the simulation notices for a watch is checked against the k-th moment "
         "the calculator reaches for it.",
@@ -178,7 +178,7 @@ _PLANE = "tests/test_simulation_plane.py::"
 
 TIER1_ASSUMPTIONS = (
     Assumption(
-        "S1.1",
+        "A1.14",
         "A scene states its number of axes",
         "A scene has one axis, two or three, chosen while it holds no body. On a line its "
         "values are quantities and its bodies Tier 0's Particle1D; in two or three axes its "
@@ -195,7 +195,7 @@ TIER1_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S1.2",
+        "A1.15",
         "A watch names its axis",
         "In two or three axes a watch asks about one named axis: when a component of position "
         "or velocity reaches a value, or when two bodies line up along it. The simulation's "
@@ -209,7 +209,7 @@ TIER1_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S1.3",
+        "A1.16",
         "Every step checks every axis",
         "After every step each body's position and velocity agree with the calculator's on "
         "every axis, or the step fails: an axis that drifts out of its range is never hidden "
@@ -222,7 +222,7 @@ TIER1_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S1.4",
+        "A1.17",
         "An event's window holds every axis",
         "The state window of an event holds each axis of position and velocity over the "
         "event's proven time window: each axis's hull of its recorded ranges, the position's "
@@ -234,7 +234,7 @@ TIER1_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S1.5",
+        "A1.18",
         "A vector reads axis by axis",
         "Whatever leaves the simulation gives a vector component by component, each with its "
         "own range, and its length besides; a run records and writes out a column per axis.",
@@ -246,10 +246,10 @@ TIER1_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S1.6",
+        "A1.19",
         "Relative motion is read from the engine",
         "One body's motion seen from another is the engine's Galilean subtraction of their "
-        "velocities and positions (T1.10), read by the simulation, and worked out by the engine alone; a "
+        "velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a "
         "line scene, Tier 0's, has none.",
         [f"{_READINGS}.relative"],
         [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
@@ -260,7 +260,7 @@ _DYNAMICS = "tests/test_simulation_dynamics.py::"
 
 TIER2_ASSUMPTIONS = (
     Assumption(
-        "S2.1",
+        "A2.11",
         "A body with a mass is moved by its forces",
         "A body with a mass is Tier 2's particle: each step every force on it, its weight and "
         "its named forces, is applied to it for that step alone, and it is never given an "
@@ -278,7 +278,7 @@ TIER2_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S2.2",
+        "A2.12",
         "A force lasts until it is changed",
         "A body's named force acts from the moment it is set, by hand or by a schedule, until "
         "it is changed or ended; set at the start it is part of the start, and Reset brings "
@@ -297,7 +297,7 @@ TIER2_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S2.3",
+        "A2.13",
         "The calculator follows a = F / m",
         "For a body with a mass, each stretch of the calculator's motion has the acceleration "
         "its forces give, F / m, the forces summed from zero in the order the particle adds "
@@ -310,7 +310,7 @@ TIER2_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S2.4",
+        "A2.14",
         "One uniform field per scene",
         "A scene has at most one uniform field g, chosen before a run; every body with a mass "
         "weighs m g in it, and a body without a mass is not pulled: its acceleration is given.",
@@ -323,7 +323,7 @@ TIER2_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S2.5",
+        "A2.15",
         "A push between two bodies is a pair",
         "A push between two bodies is set, scheduled and ended as a pair: the force on one and "
         "its opposite on the other, under one name (Newton's third law).",
@@ -331,10 +331,10 @@ TIER2_ASSUMPTIONS = (
         [f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite"],
     ),
     Assumption(
-        "S2.6",
+        "A2.16",
         "A mass is chosen before a run",
         "A body's mass may be chosen at the start; during a run it never changes (the spec's "
-        "A9, held by the scene).",
+        "A2.1, held by the scene).",
         [f"{_SCENE}.set_mass"],
         [
             f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
@@ -342,7 +342,7 @@ TIER2_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S2.7",
+        "A2.17",
         "A mass needs vectors",
         "Bodies with a mass, their forces and the field are vectors: they live in scenes of two "
         "or three axes; Tier 0's line has none.",
@@ -356,7 +356,7 @@ _ENERGY = "tests/test_simulation_energy.py::"
 
 TIER3_ASSUMPTIONS = (
     Assumption(
-        "S3.1",
+        "A3.8",
         "Potential energy is zero at the scene's origin",
         "A body's potential energy in the scene's field is measured from the scene's origin, "
         "where a ground at y = 0 would be: only its changes are physical, and the origin is the "
@@ -369,7 +369,7 @@ TIER3_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S3.2",
+        "A3.9",
         "Energy is read after each step, and nothing in a step uses it",
         "The scene never consults an energy: the readings work energies out with Tier 3's "
         "functions from the scene's states after its steps, and reading them changes nothing in "
@@ -381,7 +381,7 @@ TIER3_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S3.3",
+        "A3.10",
         "Work is counted stretch by stretch",
         "Each named force and the weight do work F . d over every stretch of the calculator's "
         "motion in which they are constant, d the body's simulated displacement over the steps "
@@ -398,7 +398,7 @@ TIER3_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S3.4",
+        "A3.11",
         "A velocity set by hand is no work",
         "Setting a body's velocity by hand changes its kinetic energy with no force: the "
         "work-energy account starts over from that moment.",
@@ -414,7 +414,7 @@ _COLLIDE = "tests/test_simulation_collisions.py::"
 
 TIER4_ASSUMPTIONS = (
     Assumption(
-        "S4.1",
+        "A4.8",
         "Radii and collisions are chosen before a run",
         "A body with a mass may have a radius, a length; the scene's bodies pass through each "
         "other, collide elastically or stick, as chosen; both are chosen before a run.",
@@ -422,7 +422,7 @@ TIER4_ASSUMPTIONS = (
         [f"{_COLLIDE}test_collisions_are_chosen_before_a_run_and_a_radius_is_a_length"],
     ),
     Assumption(
-        "S4.2",
+        "A4.9",
         "Contacts are resolved at the end of a step",
         "After each step every pair of bodies with a radius that touch while closing collides "
         "there and then, pair after pair, by Tier 4's closed form; the true moment of contact "
@@ -435,7 +435,7 @@ TIER4_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S4.3",
+        "A4.10",
         "Every contact is checked",
         "Each contact is logged with its bodies' velocities, total momentum and total kinetic "
         "energy before and after; the momentum must be kept, and the kinetic energy too if the "
@@ -448,7 +448,7 @@ TIER4_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S4.4",
+        "A4.11",
         "A collision's velocity is no motion for a watch",
         "The velocity a collision sets is set in an instant: a watch starts over from it, as "
         "from an edit by hand, and the work account starts over too.",
@@ -459,7 +459,7 @@ TIER4_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S4.5",
+        "A4.12",
         "A scene that does not collide lets bodies pass",
         "Unless the scene collides its bodies, they pass through each other as at the tiers "
         "before, whatever their radii.",
@@ -472,7 +472,7 @@ _ORBIT = "tests/test_simulation_gravitation.py::"
 
 TIER5_ASSUMPTIONS = (
     Assumption(
-        "S5.1",
+        "A5.7",
         "An integrator is chosen before a run",
         "Every body with a mass is stepped by the scene's integrator, chosen before a run: "
         "explicit Euler, Tier 0's and the default, symplectic Euler, or velocity Verlet, the "
@@ -486,7 +486,7 @@ TIER5_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S5.2",
+        "A5.8",
         "Gravitation between bodies is chosen before a run",
         "The bodies with a mass may pull one another by Newton's gravitation, chosen before a "
         "run; the scene's field and their named forces act beside it. Each pull is read as a "
@@ -504,11 +504,11 @@ TIER5_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S5.3",
+        "A5.9",
         "Under gravitation there is no calculator",
         "Bodies pulling one another have no closed-form motion: they are not checked against a "
         "calculator, their events are undetermined, and their ranges are the World's "
-        "estimates (T5.5). The acceleration read for such a body is the one the World's next "
+        "estimates (A5.6). The acceleration read for such a body is the one the World's next "
         "step applies, taken at the bodies' nominal places.",
         [
             f"{_SCENE}._calculated",
@@ -522,7 +522,7 @@ TIER5_ASSUMPTIONS = (
         [f"{_ORBIT}test_under_gravitation_there_is_no_calculator_and_events_are_undetermined"],
     ),
     Assumption(
-        "S5.4",
+        "A5.10",
         "The system's momentum and energy are read instead",
         "Where nothing checks each body, the whole system's total momentum and mechanical "
         "energy, kinetic plus the field's and every pair's potential, are read after each step: "
@@ -545,7 +545,7 @@ _TURN = "tests/test_simulation_rotation.py::"
 
 TIER6_ASSUMPTIONS = (
     Assumption(
-        "S6.1",
+        "A6.9",
         "A rigid body is a body with a mass and a shape, in a plane",
         "A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a "
         "spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings "
@@ -554,7 +554,7 @@ TIER6_ASSUMPTIONS = (
         [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
     ),
     Assumption(
-        "S6.2",
+        "A6.10",
         "Torques by name",
         "A rigid body's named torques act from when they are set until changed or ended, each "
         "step, beside its forces; their sum over the moment of inertia turns it.",
@@ -562,7 +562,7 @@ TIER6_ASSUMPTIONS = (
         [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
     ),
     Assumption(
-        "S6.3",
+        "A6.11",
         "The turning is checked every step",
         "A rigid body's angle and spin have a calculator of their own, in closed form under the "
         "torques in force, begun again at every change of torque and every edit by hand; after "
@@ -581,7 +581,7 @@ TIER6_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "S6.4",
+        "A6.12",
         "The turning is read",
         "A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular "
         "momentum and rotational energy are read beside the calculator's angle and spin.",

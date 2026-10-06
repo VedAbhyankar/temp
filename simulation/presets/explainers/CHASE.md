@@ -10,7 +10,7 @@
 
 *t = 20.01.* The police car's nominal position passes the speeder's at the step ending here. The event's window runs from 19.99 s to 20.03 s. It holds the calculator's 20 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the police car's position lies between 598.80 m and 601.80 m, and holds 600 m; its velocity, 59.97 to 60.09 m/s, holds 60 m/s.
 
-**What it shows.** Two bodies run on one clock, so every reading is taken at one shared moment (the spec's A4). A meeting is a moment at which two positions are equal, a root of x₁(t) − x₂(t) = 0. The gap is widest when the two velocities are equal, at 10 s, the moment its derivative is zero.
+**What it shows.** Two bodies run on one clock, so every reading is taken at one shared moment (the spec's A0.1). A meeting is a moment at which two positions are equal, a root of x₁(t) − x₂(t) = 0. The gap is widest when the two velocities are equal, at 10 s, the moment its derivative is zero.
 
 **Try.** Give the speeder a 100 m head start (x = 100 m): the police car catches up at 22.91 s, 787.3 m on, the positive root of 1.5t² = 100 + 30t. Make the police car accelerate at 1.5 m/s²: it takes twice as long, 40 s, and twice as far, 1200 m.
 

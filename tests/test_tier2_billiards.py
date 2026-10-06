@@ -5,7 +5,7 @@ identical ball 1 m away, at rest. On a real table the first stops dead at the
 contact and the second leaves at 2 m/s. Tier 2 can move each ball under any
 force it is given, but nothing in it says what happens where they touch: a
 particle has no size, so they never touch; no force arises between them,
-since every force comes from outside (T2.8); and there is no momentum to
+since every force comes from outside (A2.9); and there is no momentum to
 share and no impulse to share it with. The first ball passes straight through
 the second and rolls on at 2 m/s, and the second never moves.
 

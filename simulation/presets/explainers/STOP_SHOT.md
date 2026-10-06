@@ -16,7 +16,7 @@ The momentum, m v = 0.17 × 2 = **0.34 kg m/s**, and the kinetic energy, ½ m v�
 
 *t = 0.5.* The scene stops. The system's momentum reads 0.34 kg m/s, as at the start: **kept**.
 
-**What it shows.** Momentum is mass times velocity, and a collision only moves it between bodies (T4.3). In an elastic collision the kinetic energy is kept too (T4.6), and for equal masses head on the only answer that keeps both is the exchange: the striker stops dead. A billiard player's stop shot is this collision with the cue ball sliding, before it starts to roll; rolling needs rotation, Tier 6's.
+**What it shows.** Momentum is mass times velocity, and a collision only moves it between bodies (A4.3). In an elastic collision the kinetic energy is kept too (A4.6), and for equal masses head on the only answer that keeps both is the exchange: the striker stops dead. A billiard player's stop shot is this collision with the cue ball sliding, before it starts to roll; rolling needs rotation, Tier 6's.
 
 **Try.** Choose *Bodies pass through* in the toolbar before running, or load *Balls that pass through*: the watch on the meeting answers at 0.25 s and the cue ball runs on.
 

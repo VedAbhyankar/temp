@@ -1,4 +1,4 @@
-"""Forces from potentials, derived exactly (T5.3).
+"""Forces from potentials, derived exactly (A5.4).
 
 A force that comes from a potential energy U(x) is its negative gradient,
 F = -grad U. The engine differentiates U forward, in its own interval
@@ -85,7 +85,7 @@ def sqrt(x):
 
 def force_from(potential_energy, position):
     """F = -grad U at `position`: U, a function of a position vector, is
-    differentiated along each axis in turn, exactly, by dual numbers (T5.3)."""
+    differentiated along each axis in turn, exactly, by dual numbers (A5.4)."""
     components = []
     for axis in range(position.axes):
         seeded = Vector(

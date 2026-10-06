@@ -1,11 +1,11 @@
 """Newton's law of universal gravitation: the first force that depends on where
-another body is (T5.2).
+another body is (A5.3).
 
 Two bodies attract each other along the line between them, each with a force
 of size G m1 m2 / r^2, equal and opposite. A body's acceleration toward
 another of mass M is -G M d / r^3, d its position less the other's. The
 potential energy of the pair is -G m1 m2 / r, and the force is its negative
-gradient (T5.3). A circular orbit of radius r about a mass M moves at
+gradient (A5.4). A circular orbit of radius r about a mass M moves at
 sqrt(G M / r), and goes round in Kepler's period, 2 pi sqrt(r^3 / G M).
 """
 
@@ -18,8 +18,8 @@ from engine.tier5_gravitation.units import G
 
 def acceleration(mass, source, at):
     """The acceleration a body at `at` gets from a mass at `source`:
-    -G M (at - source) / |at - source|^3 (T5.2), from where the source is at
-    that same moment, however far (A5)."""
+    -G M (at - source) / |at - source|^3 (A5.3), from where the source is at
+    that same moment, however far (A5.1)."""
     checked_mass(mass)
     checked_vector(source, METRE, "a source's position")
     d = at - source
@@ -29,13 +29,13 @@ def acceleration(mass, source, at):
 
 
 def force(m1, x1, m2, x2):
-    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (T5.2)."""
+    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (A5.3)."""
     return acceleration(m2, x2, x1) * checked_mass(m1)
 
 
 def potential_energy(m1, x1, m2, x2):
     """The pair's potential energy, -G m1 m2 / r, zero when they are infinitely
-    far apart (T5.3)."""
+    far apart (A5.4)."""
     d = x1 - x2
     return -(G * checked_mass(m1) * checked_mass(m2)) / potential.sqrt(d.dot(d))
 

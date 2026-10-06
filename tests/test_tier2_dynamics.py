@@ -222,7 +222,7 @@ def test_a_body_reports_its_mass_and_the_net_force_on_it_besides_tier_1s_reading
     body.step(DT)
     readings = body.telemetry()
 
-    # Tier 1's readings, then Tier 2's; later tiers add theirs after (T1.9)
+    # Tier 1's readings, then Tier 2's; later tiers add theirs after (A1.12)
     assert list(readings)[:6] == [
         "position",
         "velocity",

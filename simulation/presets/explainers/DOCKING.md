@@ -20,7 +20,7 @@
 
 *t = 40.* The thruster stops. The craft is at rest, 150 ± 0.05 m on against the calculator's 150 m. Euler lagged 0.025 m behind during the first burn and ran 0.025 m ahead during the second, and the two cancel; the declared range keeps both, 0.05 m. The scene stops.
 
-**What it shows.** A force that changes: one named force set, ended, set the other way and ended again, each change a scheduled change (S2.2) and each a new stretch for the calculator (S2.3). Speeding up and slowing down are the same law with the force reversed, and in between, with no force, the craft coasts at constant velocity: the first law, far from any field. To stop, a body needs a force as much as to start.
+**What it shows.** A force that changes: one named force set, ended, set the other way and ended again, each change a scheduled change (A2.12) and each a new stretch for the calculator (A2.13). Speeding up and slowing down are the same law with the force reversed, and in between, with no force, the craft coasts at constant velocity: the first law, far from any field. To stop, a body needs a force as much as to start.
 
 **Try.** Coast twice as long: schedule the reversed burn from 50 s to 60 s and stop the scene at 60 s. The craft comes to rest 250 m on at 60 s, passing 2.5 m/s the second time at 55 s.
 

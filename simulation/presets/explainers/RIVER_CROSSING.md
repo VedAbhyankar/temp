@@ -10,7 +10,7 @@
 
 *t = 25.* The far bank is noticed, an event, in the step ending at 25 s. Its window runs from 24.99 s to 25.01 s and holds the calculator's 25 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the boat is between 74.97 and 75.03 m downstream. Seen from the float it moves at (0, 4) m/s and is (0, 100) m away. The scene stops.
 
-**What it shows.** Relative velocity is subtraction (T1.10): what the float sees is the boat's velocity minus its own, the Galilean rule. With no acceleration, forward Euler makes no error, and every range here is rounding alone, about 10⁻¹² m.
+**What it shows.** Relative velocity is subtraction (A1.13): what the float sees is the boat's velocity minus its own, the Galilean rule. With no acceleration, forward Euler makes no error, and every range here is rounding alone, about 10⁻¹² m.
 
 **Try.** Double the current to 6 m/s, for the float and the boat both: the crossing still takes 25 s and lands 150 m downstream, and from the float the boat still moves straight across at 4 m/s.
 

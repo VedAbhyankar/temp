@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 1.* The drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N: 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (T0.7), and says so in the log.
+*t = 1.* The drone is at (0, 10) m, within 10⁻¹⁵ m, at rest. Its net force reads (0, 0) ± 3.6 × 10⁻¹⁵ N: 19.6 N written as a decimal and 2 × 9.8 N worked out are equal as numbers but each carries its own rounding, so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and says so in the log.
 
 *t = 3.01.* The 2.5 m/s is noticed, an event. Its window runs from 2.99 s to 3.01 s and holds the calculator's 3 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the drone is between 11.2004 and 11.2752 m up, which holds 11.25 m.
 

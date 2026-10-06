@@ -10,7 +10,7 @@
 
 *t = 1.* Both reach 15.1049 m at the step ending at 1.000 s. The calculator says 15.1 m. Both balls run high by the same Euler lag, so the gap between them is exact, and the meeting is noticed at 1.000 s itself. The meeting is an event, and its window runs from 0.999 s to 1.001 s. The window holds 1 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the dropped ball's velocity lies between −9.8098 and −9.7902 m/s, and the thrown ball's between 10.1902 and 10.2098 m/s.
 
-**What it shows.** A shared acceleration cancels from the difference between two motions: relative to each other, freely falling bodies move uniformly. The calculator must know that both balls are given the same −9.8, and it does: one number less itself is exactly zero (T0.17). Were the two accelerations equal only within rounding, the calculator could not say whether the gap moves along a line or a parabola, and it would refuse to guess.
+**What it shows.** A shared acceleration cancels from the difference between two motions: relative to each other, freely falling bodies move uniformly. The calculator must know that both balls are given the same −9.8, and it does: one number less itself is exactly zero (A0.20). Were the two accelerations equal only within rounding, the calculator could not say whether the gap moves along a line or a parabola, and it would refuse to guess.
 
 **Try.** Throw the second ball at 10 m/s instead: they meet at t = 2 s, by which time the dropped ball is 19.6 m down, at 0.4 m. Throw it at 5 m/s: they would meet at t = 4 s, 58.4 m below the ground, so the dropped ball has passed x = 0 by then. Tier 0's ground stops nothing.
 

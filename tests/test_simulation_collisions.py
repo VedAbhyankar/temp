@@ -30,7 +30,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier4_momentum.units import NEWTON_SECOND
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER4_ASSUMPTIONS
 from simulation.scene import Scene
@@ -160,9 +160,9 @@ def test_a_collision_starts_the_work_account_over_and_a_snapshot_reads_contacts_
 
 def test_every_tier_4_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
     ids = [assumption.id for assumption in TIER4_ASSUMPTIONS]
-    assert ids == [f"S4.{n}" for n in range(1, len(ids) + 1)]
+    assert numbered(ids, 4)
     assert uncited_enforcers(TIER4_ASSUMPTIONS) == []
     assert missing_tests(TIER4_ASSUMPTIONS) == []
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 4 and held[i]["layer"] == "simulation" for i in ids)
-    assert held["T4.1"]["tier"] == 4
+    assert held["A4.1"]["tier"] == 4

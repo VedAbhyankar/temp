@@ -545,7 +545,7 @@ class SandboxWindow(QMainWindow):
     def add_body(self, name=None, mass="1", x=None, v=None):
         """Add a body with a mass (Tier 2), moved by forces: `mass` typed in kg,
         `x` and `v` a text per component (zero where not given). Only in a scene
-        of two or three axes; the scene refuses one on a line (S2.7)."""
+        of two or three axes; the scene refuses one on a line (A2.17)."""
         name = name or f"Body {len(self.scene.objects()) + 1}"
 
         def add():
@@ -569,15 +569,15 @@ class SandboxWindow(QMainWindow):
 
     def apply_mass(self, object_id, text):
         """Type a body's mass, in kg: chosen before a run; mid-run the scene
-        refuses it (S2.6) and the status bar says why."""
+        refuses it (A2.16) and the status bar says why."""
         return self._attempt(
             "The mass", lambda: self.scene.set_mass(object_id, inputs.entered("mass", text))
         )
 
     def set_force(self, object_id, name, texts, partner=None, when=""):
         """Set the body's named force, typed component by component in N: on the
-        body alone, or with `partner` as an equal and opposite pair (S2.5); now,
-        or, with `when` typed, scheduled for that moment (S2.2)."""
+        body alone, or with `partner` as an equal and opposite pair (A2.15); now,
+        or, with `when` typed, scheduled for that moment (A2.12)."""
         return self._force_change(
             "Setting a force",
             object_id,
@@ -629,8 +629,8 @@ class SandboxWindow(QMainWindow):
         return self._attempt(what, change)
 
     def set_gravity(self, choice):
-        """The scene's uniform field g, chosen before a run (S2.4): "none";
-        "earth" or "moon", 9.8 or 1.62 m/s^2 down (along -y, T1.7); or a text per
+        """The scene's uniform field g, chosen before a run (A2.14): "none";
+        "earth" or "moon", 9.8 or 1.62 m/s^2 down (along -y, A1.10); or a text per
         component, in m/s^2. A line, or a scene already running, refuses it."""
 
         def put():
@@ -681,7 +681,7 @@ class SandboxWindow(QMainWindow):
             return
         self.field_choice.setEnabled(at_start)
         self.field_choice.setToolTip(
-            "The scene's uniform field g: each body with a mass weighs m g in it (S2.4)"
+            "The scene's uniform field g: each body with a mass weighs m g in it (A2.14)"
             if at_start
             else "The field is chosen before a run: Reset to change it"
         )
@@ -704,7 +704,7 @@ class SandboxWindow(QMainWindow):
     def add_rigid_body(self, name, mass, x, v, kind, size, height=""):
         """Add a rigid body (Tier 6): a body with a mass and a shape, a disc of
         radius `size`, a box `size` by `height`, a rod or a dumbbell of length
-        `size`, all typed in metres; only in a plane (S6.1)."""
+        `size`, all typed in metres; only in a plane (A6.9)."""
         name = name or f"Body {len(self.scene.objects()) + 1}"
 
         def add():
@@ -733,20 +733,20 @@ class SandboxWindow(QMainWindow):
         return result
 
     def apply_orientation(self, object_id, text):
-        """Type a rigid body's angle, in radians (S6.3)."""
+        """Type a rigid body's angle, in radians (A6.11)."""
         return self._attempt(
             "The angle",
             lambda: self.scene.set_orientation(object_id, inputs.entered("angle", text)),
         )
 
     def apply_omega(self, object_id, text):
-        """Type a rigid body's spin, in rad/s (S6.3)."""
+        """Type a rigid body's spin, in rad/s (A6.11)."""
         return self._attempt(
             "The spin", lambda: self.scene.set_omega(object_id, inputs.entered("spin", text))
         )
 
     def set_torque(self, object_id, name, text):
-        """Set a rigid body's named torque, in N m, or end it with text None (S6.2)."""
+        """Set a rigid body's named torque, in N m, or end it with text None (A6.10)."""
 
         def change():
             label = (name or "").strip()
@@ -759,7 +759,7 @@ class SandboxWindow(QMainWindow):
 
     def apply_radius(self, object_id, text):
         """Type a body's radius, in m, or clear it for a point: chosen before a run;
-        mid-run the scene refuses it (S4.1)."""
+        mid-run the scene refuses it (A4.8)."""
         radius = None if not text.strip() else text
         return self._attempt(
             "The radius",
@@ -770,15 +770,15 @@ class SandboxWindow(QMainWindow):
 
     def set_collisions(self, kind):
         """How the scene's bodies collide: None, "elastic" or "stick"; chosen before
-        a run (S4.1)."""
+        a run (A4.8)."""
         return self._attempt("Collisions", lambda: self.scene.set_collisions(kind))
 
     def set_integrator(self, method):
-        """The integrator the bodies with a mass are stepped by; chosen before a run (S5.1)."""
+        """The integrator the bodies with a mass are stepped by; chosen before a run (A5.7)."""
         return self._attempt("The integrator", lambda: self.scene.set_integrator(method))
 
     def set_gravitation(self, on):
-        """Whether the bodies with a mass pull one another; chosen before a run (S5.2)."""
+        """Whether the bodies with a mass pull one another; chosen before a run (A5.8)."""
         return self._attempt("Gravitation", lambda: self.scene.set_gravitation(bool(on)))
 
     def _show_dynamics(self, snapshot, at_start):
@@ -794,9 +794,9 @@ class SandboxWindow(QMainWindow):
         later = "Chosen before a run: Reset to change it"
         for widget, data, tip in (
             (self.collisions_choice, snapshot["collision_kind"],
-             "How bodies with a radius collide (S4.1)"),
+             "How bodies with a radius collide (A4.8)"),
             (self.integrator_choice, snapshot["integrator"],
-             "The integrator the bodies with a mass are stepped by (S5.1)"),
+             "The integrator the bodies with a mass are stepped by (A5.7)"),
         ):  # fmt: skip
             widget.setEnabled(at_start)
             widget.setToolTip(tip if at_start else later)
@@ -804,7 +804,7 @@ class SandboxWindow(QMainWindow):
         self.gravitation_box.setEnabled(at_start)
         self.gravitation_box.setChecked(snapshot["gravitation"])
         self.gravitation_box.setToolTip(
-            "Whether the bodies with a mass pull one another, F = G m₁ m₂ / r² (S5.2)"
+            "Whether the bodies with a mass pull one another, F = G m₁ m₂ / r² (A5.8)"
             if at_start
             else later
         )
@@ -831,7 +831,7 @@ class SandboxWindow(QMainWindow):
         body's position, velocity, acceleration or named force, every other
         component kept exactly; the Scene's own set_position, set_velocity,
         set_acceleration or set_force, as the Inspector makes them. A force one
-        of an equal and opposite pair is set as the pair (S2.5)."""
+        of an equal and opposite pair is set as the pair (A2.15)."""
         if self.scene.axes == 1:
             return self.apply_field(object_id, role, changes[0])
 
@@ -1447,7 +1447,7 @@ class SandboxWindow(QMainWindow):
         tab, the selected body's energies now and the work done on it; in the
         graphs' Energy tab, its energies against time, read from its record when
         that tab is shown (while playing, no more often than reading it allows).
-        Energy is only read here: it moves and stops nothing (S3.2)."""
+        Energy is only read here: it moves and stops nothing (A3.9)."""
         masses = any("mass" in each for each in snapshot["objects"])
         self.readings_tabs.setTabVisible(2, masses)
         self.graph_tabs.setTabVisible(2, masses)
@@ -1516,7 +1516,7 @@ class SandboxWindow(QMainWindow):
         if body is None:
             self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
             return
-        if body["calculator_x"] is None:  # S5.3
+        if body["calculator_x"] is None:  # A5.9
             note = (
                 f"{body['name']} is pulled by the others' gravitation, and has no closed-form "
                 "motion to measure an error from. The Readings give the system's momentum and "

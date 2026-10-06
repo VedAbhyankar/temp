@@ -185,7 +185,7 @@ def test_joules_from_a_potential_are_joules():
 def test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the_body_is():
     # Three orbits of explicit Euler: its estimated error grows with the spiral, until
     # the distance to the centre may be zero within its range, and the engine refuses
-    # to give an energy it cannot decide (T0.7). Verlet's stays a few millimetres.
+    # to give an energy it cannot decide (A0.11). Verlet's stays a few millimetres.
     from engine.tier0_kinematics_scalar.quantity import IndeterminateError
 
     moon, _, _, _, world = circle("explicit euler")

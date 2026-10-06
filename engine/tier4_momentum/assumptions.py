@@ -9,7 +9,7 @@ _TESTS = "tests/test_tier4_momentum.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "T4.1",
+        "A4.1",
         "Momentum is mass times velocity",
         "A body's momentum is m v, a vector in N s = kg m/s; it is read from the body "
         "after a step, and nothing in a step uses it.",
@@ -17,7 +17,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
     ),
     Assumption(
-        "T4.2",
+        "A4.2",
         "An impulse is the change of momentum",
         "A constant force acting for a time gives an impulse F dt, and that is the momentum it "
         "adds to the body.",
@@ -25,7 +25,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
     ),
     Assumption(
-        "T4.3",
+        "A4.3",
         "An isolated system keeps its momentum",
         "With no force from outside, the total momentum of the bodies never changes: a "
         "collision, and every pair of equal and opposite forces, only moves momentum between "
@@ -39,7 +39,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T4.4",
+        "A4.4",
         "A radius says only whether two bodies touch",
         "A body is still a point; its radius is a placeholder for a size, used only to say that "
         "two bodies touch when their centres are no farther apart than the sum of their radii, "
@@ -51,7 +51,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T4.5",
+        "A4.5",
         "A collision is instant, along the line of centres",
         "Two bodies that touch while closing collide in an instant, the velocities changing "
         "along the line through their centres, the only direction two points have; touching "
@@ -64,7 +64,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T4.6",
+        "A4.6",
         "An elastic collision keeps kinetic energy",
         "In an elastic collision both the momentum and the kinetic energy of the two bodies are "
         "kept: equal masses meeting head on exchange velocities, and meeting off centre leave "
@@ -77,7 +77,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T4.7",
+        "A4.7",
         "Bodies that stick lose kinetic energy",
         "Bodies that stick together share one velocity, the total momentum over the total mass; "
         "momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows.",

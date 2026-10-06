@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 0.* Before any step the readings show each body's net force, (200, 0) N, and the acceleration it gives: (10, 0) m/s² for the cart, (0.2, 0) m/s² for the car. Neither acceleration was typed in: it is read from the forces and the mass, and it cannot be set (T2.7).
+*t = 0.* Before any step the readings show each body's net force, (200, 0) N, and the acceleration it gives: (10, 0) m/s² for the cart, (0.2, 0) m/s² for the car. Neither acceleration was typed in: it is read from the forces and the mass, and it cannot be set (A2.8).
 
 *t = 0.5.* The cart is at 1.225 ± 0.025 m (the ± 0.025 m is its range), the calculator's 1.25 m, moving at 5 m/s; the car is at 0.0245 ± 0.0005 m, the calculator's 0.025 m, moving at 0.1 m/s. Euler lags behind by ½·a·t·dt, 0.025 m for the cart, exactly the error it declares.
 

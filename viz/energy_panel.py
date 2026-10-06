@@ -2,11 +2,11 @@
 on it, as the simulation reads them out, each with its error range.
 
 On the left, its kinetic, potential and mechanical energy now
-(readings.energy; potential energy is zero at the scene's origin, S3.1, and
+(readings.energy; potential energy is zero at the scene's origin, A3.8, and
 there is none without a field). On the right, the work-energy theorem, force
 by force (readings.work_done): the work each named force and the weight have
 done since the account began, at the start or when its velocity was last set
-by hand (S3.4), their total, the change in its kinetic energy, and whether
+by hand (A3.11), their total, the change in its kinetic energy, and whether
 the two agree within their ranges; and beneath, the power of each force now,
 F . v (readings.power), the rate it is doing work.
 
@@ -18,7 +18,7 @@ momentum; the selected body's kinetic energy and momentum; and the power of
 its named forces.
 
 A body without a mass has no energy: its acceleration is given.
-Energy is a diagnostic (T3.5, S3.2): the panel only reads it."""
+Energy is a diagnostic (A3.5, A3.9): the panel only reads it."""
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 

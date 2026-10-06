@@ -27,7 +27,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation import gravity
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER5_ASSUMPTIONS
 from simulation.scene import Scene
@@ -189,10 +189,10 @@ def test_the_integrator_and_gravitation_are_chosen_before_a_run():
 
 def test_every_tier_5_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
     ids = [assumption.id for assumption in TIER5_ASSUMPTIONS]
-    assert ids == [f"S5.{n}" for n in range(1, len(ids) + 1)]
+    assert numbered(ids, 5)
     assert uncited_enforcers(TIER5_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ASSUMPTIONS) == []
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 5 and held[i]["layer"] == "simulation" for i in ids)
-    assert held["A5"]["tier"] == 5
+    assert held["A5.1"]["tier"] == 5
     assert agrees(decimal("1", SECOND), decimal("1", SECOND))

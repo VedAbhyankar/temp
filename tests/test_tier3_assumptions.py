@@ -4,7 +4,7 @@ a uniform field's potential energy, energy as a diagnostic of the motion,
 power, and the joule and the watt. The registry is held to the code by the same
 checks as the tiers before it, and no id is used twice."""
 
-from registry_checks import missing_tests, uncited_enforcers
+from registry_checks import missing_tests, numbered, uncited_enforcers
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1
@@ -22,4 +22,4 @@ def test_every_tier_3_assumption_names_code_that_cites_it_and_tests_that_exist()
 def test_no_id_is_used_twice_across_the_tiers():
     ids = [a.id for registry in (TIER0, TIER1, TIER2, ASSUMPTIONS) for a in registry]
     assert len(ids) == len(set(ids))
-    assert [a.id for a in ASSUMPTIONS] == [f"T3.{n}" for n in range(1, len(ASSUMPTIONS) + 1)]
+    assert numbered([a.id for a in ASSUMPTIONS], 3)

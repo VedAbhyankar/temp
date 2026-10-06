@@ -10,7 +10,7 @@
 
 *t = 25.* The far bank is noticed in the step ending at 25 s, an event. Its window runs from 24.99 s to 25.01 s and holds 25 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the boat is between 99.96 and 100.04 m across, and at x = 0 exactly, as it was all the way over. Seen from the float it is at (−75, 100) m, 125 m away, still moving at (−3, 4) m/s. The scene stops.
 
-**What it shows.** Velocities add (T1.10): the boat over the ground moves at its velocity through the water plus the water's. Compare *Crossing a river*, where the boat heads straight across at 4 m/s through the water and lands 75 m downstream. Both crossings take 25 s, because only the part across, 4 m/s in both, carries the boat over. Heading upstream spends the boat's extra speed on cancelling the current.
+**What it shows.** Velocities add (A1.13): the boat over the ground moves at its velocity through the water plus the water's. Compare *Crossing a river*, where the boat heads straight across at 4 m/s through the water and lands 75 m downstream. Both crossings take 25 s, because only the part across, 4 m/s in both, carries the boat over. Heading upstream spends the boat's extra speed on cancelling the current.
 
 **Try.** Head upstream less, at (−2, 4) m/s through the water. Over the ground it moves at (1, 4) m/s: the crossing still takes 25 s, and it lands at (25, 100) m, 25 m downstream. The float sees (−2, 4) m/s.
 

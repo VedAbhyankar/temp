@@ -47,7 +47,7 @@ __all__ = [
     "sqrt",
 ]
 
-# --- the arithmetic every bound below is proven for (T0.3) -------------------
+# --- the arithmetic every bound below is proven for (A0.7) -------------------
 
 UNIT_ROUNDOFF = 2.0**-53  # half the gap between 1.0 and the next binary64 number
 
@@ -89,7 +89,7 @@ class Dimension:
     two, and mass, which the units algebra gained when Tier 2 opened (a logged
     re-opening of Tier 0). Printed as its SI unit: m, s, kg, m/s, m/s^2,
     kg m/s^2, 1. A value is always held in the SI unit of its dimension; no
-    other unit exists (T0.2)."""
+    other unit exists (A0.6)."""
 
     __slots__ = ("length", "time", "mass")
 
@@ -228,14 +228,14 @@ def _rounding_of_product(p, e):
 def _half_ulp(x):
     """A bound on the rounding error of a result x rounded to nearest: half an
     ulp of x, or, where x is subnormal or zero and half an ulp would itself
-    round to zero, the smallest positive number, 2**-1074 (T0.4)."""
+    round to zero, the smallest positive number, 2**-1074 (A0.8)."""
     return max(0.5 * math.ulp(x), _SMALLEST)
 
 
 def _up(radius):
     """An upper bound on a nonnegative radius formula's exact value, given its
     rounded-to-nearest result; zero stays zero, since zero is only reached when
-    every term was exactly zero. No range is ever narrower than the truth (T0.4)."""
+    every term was exactly zero. No range is ever narrower than the truth (A0.8)."""
     if radius == 0.0:
         return 0.0
     return math.nextafter(radius * _GROWTH + _TINY, math.inf)
@@ -282,16 +282,18 @@ class Quantity:
         if not isinstance(dimension, Dimension):
             raise TypeError(f"a quantity's dimension is a Dimension, not {dimension!r}")
         if not (math.isfinite(value) and math.isfinite(radius)):
-            raise ValueError("space and time hold no infinite or undefined values (assumption A6)")
+            raise ValueError(
+                "space and time hold no infinite or undefined values (assumption A0.2)"
+            )
         if radius < 0.0:
             raise ValueError(f"a radius cannot be negative: {radius!r}")
         _set(self, float(value), dimension, float(radius))
 
     def __setattr__(self, name, value):
-        raise AttributeError("a Quantity cannot be changed once made")  # T0.8
+        raise AttributeError("a Quantity cannot be changed once made")  # A0.12
 
     def __copy__(self):
-        return self  # it never changes, so a copy is itself (T0.8)
+        return self  # it never changes, so a copy is itself (A0.12)
 
     def __deepcopy__(self, memo):
         return self
@@ -320,7 +322,7 @@ class Quantity:
         upper end, at or above every value its range allows. A bound worked out
         from a size, 0.5*|a|*dt**2, is never negative, though its range may
         reach below zero when |a|'s does (forces that balance within rounding);
-        only a bound surely below zero is refused (T0.12)."""
+        only a bound surely below zero is refused (A0.16)."""
         _same_dimension(self, bound, "widen")
         if bound.upper < 0.0:
             raise ValueError(f"an error bound cannot be negative: {bound!r}")
@@ -334,13 +336,13 @@ class Quantity:
             return NotImplemented
         _same_dimension(self, other, "add")
         s, e = _two_sum(self.value, other.value)
-        # T0.4: the exact rounding error of the sum, plus both ranges.
+        # A0.8: the exact rounding error of the sum, plus both ranges.
         return _make(s, self.dimension, _up(abs(e) + self.radius + other.radius))
 
     __radd__ = __add__
 
     def __sub__(self, other):
-        if other is self:  # T0.17: one number, less itself, is exactly zero
+        if other is self:  # A0.20: one number, less itself, is exactly zero
             return _make(0.0, self.dimension, 0.0)
         other = _coerce(other)
         if other is None:
@@ -367,7 +369,7 @@ class Quantity:
             return NotImplemented
         a, b = self.value, other.value
         p, e = _two_product(a, b)
-        # T0.4: the product's rounding error, plus |(a + da)(b + db) - ab| at its widest.
+        # A0.8: the product's rounding error, plus |(a + da)(b + db) - ab| at its widest.
         radius = (
             _rounding_of_product(p, e)
             + _product_up(abs(a), other.radius)
@@ -387,9 +389,9 @@ class Quantity:
         a, b = self.value, other.value
         if b == 0.0 and other.radius == 0.0:
             raise ZeroDivisionError(f"{self} divided by exactly zero")
-        if abs(b) <= other.radius:  # T0.7
+        if abs(b) <= other.radius:  # A0.11
             raise IndeterminateError(f"the divisor {other!r} may be zero within its error range")
-        q = a / b  # T0.4: exact when q * b gives a back exactly, else within half an ulp
+        q = a / b  # A0.8: exact when q * b gives a back exactly, else within half an ulp
         p, e = _two_product(q, b)
         exact = e is not None and p == a and e == 0.0
         radius = 0.0 if exact else _half_ulp(q)
@@ -438,7 +440,7 @@ class Quantity:
         _same_dimension(self, other, verb)
         return (self.value > other.value) - (self.value < other.value)
 
-    def __eq__(self, other):  # T0.5
+    def __eq__(self, other):  # A0.9
         raise TypeError(
             "physical quantities are never compared with ==: "
             "use agrees(), which counts their error ranges"
@@ -481,7 +483,7 @@ def _make(value, dimension, radius):
     """A result of arithmetic: checked for overflow, otherwise trusted."""
     if not (math.isfinite(value) and math.isfinite(radius)):
         raise OverflowError(
-            "a result left the range of binary64: space and time hold no infinite values (A6)"
+            "a result left the range of binary64: space and time hold no infinite values (A0.2)"
         )
     quantity = object.__new__(Quantity)
     _set(quantity, value, dimension, radius)
@@ -489,7 +491,7 @@ def _make(value, dimension, radius):
 
 
 def _coerce(other):
-    """A plain number joins the arithmetic as itself, exact and dimensionless (T0.6)."""
+    """A plain number joins the arithmetic as itself, exact and dimensionless (A0.10)."""
     if isinstance(other, Quantity):
         return other
     if _is_number(other):
@@ -498,14 +500,14 @@ def _coerce(other):
 
 
 def _same_dimension(a, b, verb):
-    """Only quantities of one dimension add, subtract or compare (T0.1)."""
+    """Only quantities of one dimension add, subtract or compare (A0.5)."""
     if a.dimension != b.dimension:
         raise DimensionError(f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}")
 
 
 def require(quantity, dimension, role):
     """`quantity`, once it is checked to be a Quantity of `dimension`: the gate
-    every value passes on its way into a physical role ("a position x") (T0.1)."""
+    every value passes on its way into a physical role ("a position x") (A0.5)."""
     if not isinstance(quantity, Quantity):
         raise TypeError(f"{role} must be a quantity in {dimension}, not {quantity!r}")
     if quantity.dimension != dimension:
@@ -518,8 +520,8 @@ def require(quantity, dimension, role):
 
 def sqrt(quantity):
     """The square root, of dimension quantity.dimension.root(): its range holds
-    the exact root of every value the argument's range allows (T0.4), and an
-    argument that may be negative is refused (T0.7)."""
+    the exact root of every value the argument's range allows (A0.8), and an
+    argument that may be negative is refused (A0.11)."""
     dimension = quantity.dimension.root()
     if quantity.upper < 0.0:
         raise ValueError(f"{quantity!r} has no real square root")
@@ -537,7 +539,7 @@ def sqrt(quantity):
 
 def agrees(a, b):
     """Whether the error ranges of a and b overlap: the test a reproduced
-    phenomenon passes, and the only way quantities are found equal (T0.5)."""
+    phenomenon passes, and the only way quantities are found equal (A0.9)."""
     _same_dimension(a, b, "compare")
     difference = a - b
     return difference.lower <= 0.0 <= difference.upper
@@ -546,7 +548,7 @@ def agrees(a, b):
 def between(a, b):
     """A quantity known only to lie somewhere from a to b, either way round,
     their own ranges included: a moment bracketed by two steps. Continuity puts
-    an event between a moment surely before it and one surely after (T0.16)."""
+    an event between a moment surely before it and one surely after (A0.21)."""
     _same_dimension(a, b, "span")
     low, high = min(a.lower, b.lower), max(a.upper, b.upper)
     middle = 0.5 * low + 0.5 * high
@@ -559,11 +561,11 @@ _DECIMALS = {}  # (significand, place, dimension) -> the one quantity for that d
 def decimal(text, dimension):
     """The decimal number as written, "14.7", taken as exact: the binary64
     value nearest it, with a radius covering the gap between the two. The gap
-    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5 (T0.6).
+    is zero when binary64 holds the decimal exactly, as it holds 20 or 0.5 (A0.10).
 
     The same decimal is the same number however often it is written, "-9.8"
     or "-9.80": it returns one quantity for it, so that two bodies given it
-    fall at one rate, their difference exactly zero (T0.17)."""
+    fall at one rate, their difference exactly zero (A0.20)."""
     significand, place = _parse_decimal(text)
     while significand and significand % 10 == 0:
         significand, place = significand // 10, place + 1
@@ -576,7 +578,7 @@ def decimal(text, dimension):
 
 def quoted(text, dimension):
     """A figure as written, "2.02", standing for every value within half a unit
-    of its last digit (2.015 to 2.025), in units of `dimension` (T0.6)."""
+    of its last digit (2.015 to 2.025), in units of `dimension` (A0.10)."""
     significand, place = _parse_decimal(text)
     value = float(text)
     half_unit = math.nextafter(0.5 * 10.0**place, math.inf)
@@ -596,7 +598,7 @@ def _is_digits(text, empty_allowed=False):
 def _parse_decimal(text):
     """'-2.25e2' -> (-225, 0): an integer significand and the power of ten of
     its last digit. Text that is no decimal figure, "1e", "+-1", is refused,
-    whether or not its number has been seen before (T0.6)."""
+    whether or not its number has been seen before (A0.10)."""
     mantissa, marker, exponent = text.strip().lower().partition("e")
     sign = -1 if mantissa[:1] == "-" else 1
     if mantissa[:1] in ("+", "-"):

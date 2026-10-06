@@ -1,13 +1,13 @@
 """RigidBody: Tier 2's particle given a shape, an orientation and a spin, turned
-by the torques on it (T6.5).
+by the torques on it (A6.5).
 
 Its centre of mass moves as Tier 2's particle does, by the net force over its
 mass. It also turns: its orientation, an angle in radians, counterclockwise from
 the scene's x axis, and its angular velocity, in radians per second, move by
 forward Euler under the net torque over its moment of inertia, alpha = tau / I,
 and the turning declares Euler's error as the moving does: 1/2 |alpha| dt^2 on
-the orientation (T6.4). A torque is applied directly, or comes from a force
-applied at a point off the centre, r x F (T6.3). Only in a plane: a body turning
+the orientation (A6.4). A torque is applied directly, or comes from a force
+applied at a point off the centre, r x F (A6.3). Only in a plane: a body turning
 in three axes needs an orientation that is no single angle, which waits for a
 scene that needs it.
 """
@@ -40,7 +40,7 @@ class RigidBody(Particle):
         if not isinstance(shape, SHAPES):
             raise TypeError(f"a rigid body has a shape, one of {[s.__name__ for s in SHAPES]}")
         if x.axes != 2:
-            raise ValueError("a rigid body turns in a plane: its scene has two axes (T6.5)")
+            raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.5)")
         super().__init__(x, v, mass)
         self._shape = shape
         self._inertia = closed_form.checked_inertia(shape.inertia(self.mass))
@@ -57,7 +57,7 @@ class RigidBody(Particle):
 
     @property
     def inertia(self):
-        """Its moment of inertia about its centre of mass, from its shape (T6.2)."""
+        """Its moment of inertia about its centre of mass, from its shape (A6.2)."""
         return self._inertia
 
     @property
@@ -92,14 +92,14 @@ class RigidBody(Particle):
 
     def apply_torque(self, tau):
         """Add a torque, in N m, counterclockwise positive, to those acting on the
-        next step (T6.3)."""
+        next step (A6.3)."""
         require(tau, NEWTON_METRE, "a torque")
         self._torque = self._torque + tau
 
     def apply_force_at(self, offset, force):
         """A force applied at the point `offset` from the centre of mass, in the
         scene's directions: it moves the centre as any force does, and turns the
-        body with r x F (T6.3)."""
+        body with r x F (A6.3)."""
         self.apply_force(force)
         self.apply_torque(closed_form.torque(offset, force))
 
@@ -112,19 +112,19 @@ class RigidBody(Particle):
 
     def angular_momentum(self, about=None):
         """L = I omega about its centre of mass; about a point P, also the orbital
-        part (x - P) x m v (T6.7)."""
+        part (x - P) x m v (A6.7)."""
         spin = self._inertia * self._omega
         if about is None:
             return spin
         return spin + (self.x - about).cross(self.v * self.mass)
 
     def rotational_kinetic_energy(self):
-        """1/2 I omega^2 (T6.7)."""
+        """1/2 I omega^2 (A6.7)."""
         return self._inertia * self._omega * self._omega * 0.5
 
     def step(self, dt):
         """One step: the centre moves by Tier 2's step and the body turns by
-        forward Euler (T6.4, T6.5)."""
+        forward Euler (A6.4, A6.5)."""
         super().step(dt)
         self.turn(dt)
 
@@ -133,7 +133,7 @@ class RigidBody(Particle):
         forward Euler, theta += omega dt then omega += alpha dt, declaring the
         1/2 |alpha| dt^2 it leaves out; by symplectic Euler, omega first and theta
         with the new omega, declaring as much; by velocity Verlet, theta += omega dt
-        + 1/2 alpha dt^2, exact under a torque constant through the step (T6.4)."""
+        + 1/2 alpha dt^2, exact under a torque constant through the step (A6.4)."""
         require(dt, SECOND, "a time step dt")
         self._alpha = closed_form.angular_acceleration(self._torque, self._inertia)
         truncation = abs(self._alpha) * dt * dt * 0.5

@@ -11,7 +11,7 @@ the line climbs away from the start while its band, the error the engine
 declares, still holds the starting value. The change since the start written
 there is the difference of two values the simulation read out, nominal.
 
-Energy is a diagnostic (T3.5, S3.2): this view reads it after the steps and
+Energy is a diagnostic (A3.5, A3.9): this view reads it after the steps and
 nothing here moves or stops anything. The time axis follows the motion graphs'.
 """
 

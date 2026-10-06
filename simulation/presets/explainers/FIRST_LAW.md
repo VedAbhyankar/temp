@@ -16,7 +16,7 @@
 
 *t = 8.* The puck is at 24 m, still at exactly 3 m/s; the sled at 24.97 ± 0.03 m against the calculator's 25 m, moving at 8 m/s. The scene stops.
 
-**What it shows.** Newton's first law: with no net force a body keeps its velocity, whether it is at rest or moving (T2.5). The puck with no force and the sled with two equal and opposite forces move alike, because only the sum of the forces acts. Mass plays no part while the sum is zero: the light puck and the heavy sled keep their velocities equally well. The law holds in a frame that is not itself accelerating, as this scene's is.
+**What it shows.** Newton's first law: with no net force a body keeps its velocity, whether it is at rest or moving (A2.6). The puck with no force and the sled with two equal and opposite forces move alike, because only the sum of the forces acts. Mass plays no part while the sum is zero: the light puck and the heavy sled keep their velocities equally well. The law holds in a frame that is not itself accelerating, as this scene's is.
 
 **Try.** Schedule the rope ahead to end at 5 s too: the sled coasts on at 2 m/s, 16 m along at 8 s, and its 4 m/s watch is never answered.
 

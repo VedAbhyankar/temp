@@ -8,7 +8,7 @@ _TESTS = "tests/test_tier6_rotation.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "T6.1",
+        "A6.1",
         "The units of turning",
         "An angle is a plain number in radians; an angular velocity is radians per second; a "
         "torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram "
@@ -17,7 +17,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i"],
     ),
     Assumption(
-        "T6.2",
+        "A6.2",
         "A shape gives a moment of inertia",
         "A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is "
         "1/2 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. "
@@ -32,7 +32,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis"],
     ),
     Assumption(
-        "T6.3",
+        "A6.3",
         "A torque is r cross F",
         "A force applied at a point turns a body about its centre of mass with the torque r x F, "
         "r the point's offset from the centre: in a plane one number, positive counterclockwise. "
@@ -45,7 +45,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i"],
     ),
     Assumption(
-        "T6.4",
+        "A6.4",
         "Torque turns as force moves",
         "The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; "
         "under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step "
@@ -64,7 +64,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T6.5",
+        "A6.5",
         "A rigid body turns in a plane",
         "A rigid body is Tier 2's particle with a shape, an orientation and a spin; its "
         "orientation is a single angle, so it lives in a scene of two axes. Turning in three "
@@ -76,7 +76,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T6.6",
+        "A6.6",
         "A pull from far away acts where the mass is",
         "A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's "
         "at its two lumps, so that a pull that differs across it gives a torque.",
@@ -93,7 +93,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T6.7",
+        "A6.7",
         "Angular momentum and rotational energy",
         "A body's angular momentum about its centre is I omega, and about a point P adds the "
         "orbital part (x - P) x m v; with no torque it is kept. Its rotational kinetic energy "
@@ -105,7 +105,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_a_spinning_disc_with_no_torque_keeps_its_spin_and_its_angular_momentum"],
     ),
     Assumption(
-        "T6.8",
+        "A6.8",
         "A pulled body turns by Verlet, its error estimated",
         "A rigid body pulled by fixed masses is stepped by velocity Verlet in its place and its "
         "angle together; as at Tier 5, the error each step leaves out is estimated from a run at "

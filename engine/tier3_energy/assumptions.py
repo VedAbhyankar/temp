@@ -10,7 +10,7 @@ _TESTS = "tests/test_tier3_energy.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "T3.1",
+        "A3.1",
         "The dot product",
         "Two vectors of one number of axes multiply by the dot product, the sum of their "
         "components' products, its dimension the product of theirs, every rounding counted; it "
@@ -22,7 +22,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T3.2",
+        "A3.2",
         "Work is force dot displacement",
         "The work a constant force does on a body over a displacement is F . d, in joules: only "
         "the part of the force along the motion does work.",
@@ -33,7 +33,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T3.3",
+        "A3.3",
         "Kinetic energy is half m v dot v",
         "A body's kinetic energy is 1/2 m v . v; with the work-energy theorem, the work done on "
         "a body is the kinetic energy it gains.",
@@ -46,7 +46,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T3.4",
+        "A3.4",
         "A uniform field's potential energy",
         "In a uniform field g a mass's potential energy is -m g . (x - x_ref), zero at a "
         "reference point chosen for it: m |g| h for a height h above the reference. Only a "
@@ -58,7 +58,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T3.5",
+        "A3.5",
         "Energy is a diagnostic of the motion",
         "Energy is worked out from a body's state after a step, and nothing uses it to move the body: the "
         "functions read a particle and leave it as it was, and no step calls them. In the exact "
@@ -73,7 +73,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T3.6",
+        "A3.6",
         "Power is force dot velocity",
         "The rate a force does work on a body is F . v, in watts.",
         [f"{_ENERGY}.power"],
@@ -83,7 +83,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T3.7",
+        "A3.7",
         "Joules and watts",
         "A joule is a newton metre, kg m^2/s^2; a watt is a joule per second. Work, energy and "
         "power carry these dimensions and add only to their own kind.",

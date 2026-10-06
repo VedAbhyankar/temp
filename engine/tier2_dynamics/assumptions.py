@@ -1,6 +1,6 @@
 """Every assumption Tier 2's engine adds, stated, with where it is enforced and
 checked, in Tier 0's form (engine/tier0_kinematics_scalar/assumptions.py).
-Tier 0's and Tier 1's assumptions still hold. A9 is the spec's Foundational
+Tier 0's and Tier 1's assumptions still hold. A2.1 is the spec's Foundational
 Assumptions Registry entry that first needs a mass; T2.n are Tier 2's own.
 """
 
@@ -12,15 +12,15 @@ _TESTS = "tests/test_tier2_dynamics.py::"
 
 ASSUMPTIONS = (
     Assumption(
-        "A9",
-        "Mass is conserved",
+        "A2.1",
+        "Mass is conserved (spec A9)",
         "A body's mass never changes: no energy given to it or taken from it, and nothing "
         "else, alters it.",
         [f"{_PARTICLE}.mass"],
         [f"{_TESTS}test_a_mass_never_changes_and_an_acceleration_is_never_set"],
     ),
     Assumption(
-        "T2.1",
+        "A2.2",
         "Mass is inertia, a surely positive number of kilograms",
         "A body's mass is a scalar in kilograms, the SI unit Tier 2 names with the newton, "
         "kg m/s^2; it is surely positive, zero, negative or possibly either is refused, and it "
@@ -33,7 +33,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T2.2",
+        "A2.3",
         "The second law, F = ma",
         "A body's acceleration in a step is the net force on it then times one over its mass, "
         "and the step is Tier 1's forward Euler on that acceleration, axis by axis.",
@@ -46,7 +46,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T2.3",
+        "A2.4",
         "Forces add as vectors",
         "The net force on a body is the vector sum of every force applied to it for a step; a "
         "force is a vector of newtons with the body's number of axes, and has no class of its "
@@ -58,15 +58,15 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T2.4",
+        "A2.5",
         "A force acts for one step",
         "Forces are gathered for the next step, act through it, constant as acceleration is "
-        "(T0.11), and are then cleared: what should go on acting is applied again each step.",
+        "(A0.15), and are then cleared: what should go on acting is applied again each step.",
         [f"{_PARTICLE}.step"],
         [f"{_TESTS}test_a_force_acts_for_one_step_and_is_then_cleared"],
     ),
     Assumption(
-        "T2.5",
+        "A2.6",
         "The first law",
         "With no net force a body's velocity is unchanged, exactly: balanced forces sum to "
         "zero, and zero acceleration changes nothing.",
@@ -74,11 +74,11 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly"],
     ),
     Assumption(
-        "T2.6",
+        "A2.7",
         "Weight is mass times the field",
         "In a uniform field g a body's weight is m g; the mass that feels the field is the mass "
         "that resists it, so every body falls at g, whatever its mass: Galileo's result, now "
-        "derived where Tier 0 built it in (T0.10).",
+        "derived where Tier 0 built it in (A0.14).",
         [f"{_CALCULATOR}.weight"],
         [
             f"{_TESTS}test_a_2kg_and_a_10kg_ball_dropped_from_20m_land_together_their_weights"
@@ -86,7 +86,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "T2.7",
+        "A2.8",
         "Acceleration comes from the net force",
         "A body with a mass has no acceleration of its own to set: its acceleration is what "
         "the forces on it give.",
@@ -94,7 +94,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_a_mass_never_changes_and_an_acceleration_is_never_set"],
     ),
     Assumption(
-        "T2.8",
+        "A2.9",
         "Forces come from outside",
         "Every force on a body is given to it: a push, or a uniform field's pull. No force "
         "depends on where another body is, so bodies never act on one another (two-body "
@@ -103,7 +103,7 @@ ASSUMPTIONS = (
         [f"{_TESTS}test_a_force_is_a_vector_of_newtons_with_the_bodys_number_of_axes"],
     ),
     Assumption(
-        "T2.9",
+        "A2.10",
         "The frame is inertial",
         "Newton's laws hold in the frame positions are given in, which is itself not "
         "accelerating: a body's acceleration is the net force over its mass and nothing more, no "
