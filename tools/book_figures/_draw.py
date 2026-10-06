@@ -156,3 +156,13 @@ def clipped(frame, name, body):
 def superscript(k):
     """An integer as superscript digits: -3 as ⁻³."""
     return str(k).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+
+
+def number(value, digits=4):
+    """A number for a label, to `digits` significant figures, with a true minus sign and
+    a power of ten written out: −0.01, 1.3 × 10⁻¹⁴."""
+    shown = nice(value, digits)
+    if "e" in shown:
+        mantissa, power = shown.split("e")
+        shown = f"{mantissa} × 10{superscript(int(power))}"
+    return shown.replace("-", "−")

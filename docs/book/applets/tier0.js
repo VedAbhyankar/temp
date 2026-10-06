@@ -99,7 +99,7 @@
         ["Euler's place at 10 s", kit.range(run.x)],
         ["the calculator's", kit.range(run.calculator)],
         ["error", `${kit.short(run.error.value, 5)} m; the steps declared ± ${kit.short(run.x.radius, 4)} m`],
-        ["error ÷ dt", `${kit.short(run.error.value / run.dt.value, 6)} m/s at this dt, as ½ a t = 10 m/s says at every dt`],
+        ["error ÷ dt", `${kit.short(run.error.value / run.dt.value, 6)} m/s at this dt; −½ a t = −10 m/s at every dt`],
         [
           "every step",
           kit.verdict(
@@ -141,7 +141,7 @@
       strip,
       plot,
       kit.legend([["range", "cat, from rest at 1 m/s² on the deck"], ["truth", "mouse, 2 m/s on the deck"],
-        ["ink", "the other frame's places"]]),
+        ["faint", "the other frame's fixed places"]]),
       out,
     );
     const one = Q.decimal("1", METRE_PER_SECOND_SQUARED);
@@ -197,17 +197,19 @@
     const drawStrip = (t, u, mouseV, at, seen, deck) => {
       strip.replaceChildren();
       const width = Math.max(strip.clientWidth || 520, 260);
-      const height = 74;
+      const height = 84;
       const svgRoot = kit.svg("svg", { viewBox: `0 0 ${width} ${height}`, width, height, style: "overflow:hidden" });
       const deckAt = at(u, ZERO_A, t).value; // the mast, the deck's origin, on the quay
       const centre = deck ? 0 : deckAt;
       const sx = (x) => width / 2 + (x - centre - 6) * (width / 60);
       for (let mark = Math.floor((centre - 40) / 5) * 5; mark <= centre + 40; mark += 5) {
         const x = sx(deck ? mark - deckAt : mark);
-        svgRoot.append(kit.svg("line", { class: "axis", x1: x, x2: x, y1: 62, y2: mark % 10 ? 66 : 70 }));
-        if (mark % 10 === 0) svgRoot.append(kit.svg("text", { x, y: 58, "text-anchor": "middle" }, `${mark}`));
+        svgRoot.append(kit.svg("line", { class: "axis", x1: x, x2: x, y1: 58, y2: mark % 10 ? 62 : 66 }));
+        if (mark % 10 === 0) {
+          svgRoot.append(kit.svg("text", { x, y: 80, "text-anchor": "middle" }, `${mark}`.replace("-", "−")));
+        }
       }
-      svgRoot.append(kit.svg("line", { class: "axis", x1: 0, x2: width, y1: 62, y2: 62 }));
+      svgRoot.append(kit.svg("line", { class: "axis", x1: 0, x2: width, y1: 58, y2: 58 }));
       const left = sx(deck ? -4 : deckAt - 4);
       const right = sx(deck ? 30 : deckAt + 30);
       svgRoot.append(kit.svg("rect", {

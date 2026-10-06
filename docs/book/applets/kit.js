@@ -24,7 +24,16 @@
 
   // --- writing numbers --------------------------------------------------------------------
 
-  const short = (x, digits = 4) => Q.pyFormatG(x, digits);
+  const SUPERSCRIPT = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  const power = (k) => `10${String(k).split("").map((c) => SUPERSCRIPT[c]).join("")}`;
+
+  /** A number to `digits` figures as a book prints it: −0.01, 2.5 × 10⁻¹⁴. */
+  function short(x, digits = 4) {
+    const written = Q.pyFormatG(x, digits);
+    const [mantissa, exponent] = written.split("e");
+    const shown = exponent === undefined ? mantissa : `${mantissa} × ${power(Number(exponent))}`;
+    return shown.replace(/-/g, "−");
+  }
   const unitOf = (q) => (q.dimension.equals(Q.DIMENSIONLESS) ? "" : ` ${q.dimension}`);
 
   /** "99.99 ± 0.01 m": a quantity's value and radius, to `digits` figures. */
@@ -170,11 +179,9 @@
 
   function tickLabel(t, step) {
     const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
-    return t.toFixed(Math.min(decimals + 1, 8)).replace(/\.?0+$/, "") || "0";
+    const shown = t.toFixed(Math.min(decimals + 1, 8));
+    return (shown.includes(".") ? shown.replace(/\.?0+$/, "") : shown).replace("-", "−") || "0";
   }
-
-  const SUPERSCRIPT = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
-  const power = (k) => `10${String(k).split("").map((c) => SUPERSCRIPT[c]).join("")}`;
 
   /**
    * A chart in `container`: an SVG as wide as the container, axes with ticks, and

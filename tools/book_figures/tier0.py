@@ -26,6 +26,7 @@ from book_figures._draw import (
     legend,
     line,
     nice,
+    number,
     polygon,
     segment,
     shade,
@@ -186,7 +187,9 @@ def odd_numbers():
                            ink="range"))  # fmt: skip
     worst = max(gap.radius for gap in each)
     parts.append(
-        label(right.x(0.55), right.y(80) + 22, f"each to ± {worst:.1e} m", size=10, ink="range")
+        label(
+            right.x(0.55), right.y(80) + 22, f"each to ± {number(worst, 2)} m", size=10, ink="range"
+        )
     )
     return svg(720, 320, "Galileo's odd numbers: the area under v = g t, second by second",
                "".join(parts))  # fmt: skip
@@ -224,8 +227,9 @@ def ball_drop_euler():
              line(whole, curve, "truth", 2.0),
              dots(whole, list(zip(times, places)), "range", 2.2)]  # fmt: skip
     parts.append(clipped(whole, "drop-whole", "".join(marks)))
-    parts.append(legend(whole.x(0.08), whole.y(6.5), [("truth", "the calculator"),
-                                                     ("range", "Euler every 0.1 s, its range")]))  # fmt: skip
+    parts.append(legend(whole.x(0.08), whole.y(7.5), [("truth", "the calculator"),
+                                                     ("range", "Euler, every 0.1 s"),
+                                                     ("#8fb0e3", "its declared range")]))  # fmt: skip
 
     zoom = Frame(420, 24, 260, 250, (1.75, 2.25), (-3.5, 6.5))
     parts.append(zoom.axes(ticks(1.8, 2.2, 0.1, " s", 1), ticks(-3, 6, 1), "time", "height, m"))
@@ -301,12 +305,15 @@ def euler_first_order():
         marks.append(dots(frame, [(dt, abs(error.value))], "range", 3.0))
     parts.append("".join(marks))
     for dt, error, _ in (rows[0], rows[3], rows[-1]):
-        parts.append(label(frame.x(dt) - 10, frame.y(abs(error.value)) - 8,
-                           f"dt = {dt:g} s: {nice(error.value, 4)} m", "end", ink="range", size=10))  # fmt: skip
+        inside = "end" if dt > 0.01 else "start"
+        shift, lift = (-10, -8) if inside == "end" else (10, 16)
+        parts.append(label(frame.x(dt) + shift, frame.y(abs(error.value)) + lift,
+                           f"dt = {dt:g} s: {number(error.value)} m", inside, ink="range",
+                           size=10))  # fmt: skip
     parts.append(
         label(
-            frame.x(0.006),
-            frame.y(0.012),
+            frame.x(0.03),
+            frame.y(0.014),
             "½ a t dt = (10 m/s) × dt",
             ink="truth",
             size=12,
@@ -445,7 +452,7 @@ def three_worlds():
     height, speed = decimal("20", METRE), decimal("20", METRE_PER_SECOND)
     times = [decimal(f"{k / 50:.2f}", SECOND) for k in range(0, 81)]
     seconds = [t.value for t in times]
-    left = Frame(56, 24, 270, 250, (0, 1.6), (-12, 32))
+    left = Frame(56, 24, 270, 250, (0, 1.6), (-16, 32))
     parts = [left.axes(ticks(0, 1.6, 0.4, " s", 1), ticks(-10, 30, 10), "time", "height, m")]
     right = Frame(420, 24, 270, 250, (0, 1.6), (-12, 32))
     parts.append(
@@ -461,8 +468,9 @@ def three_worlds():
         (meeting,) = closed_form.meeting_times(height, ZERO_V, g, ZERO_X, speed, g)
         where = closed_form.position_at(height, ZERO_V, g, meeting)
         notes.append(dots(left, [(meeting.value, where.value)], ink, 3.8))
-        notes.append(label(left.x(meeting.value) - 8, left.y(where.value) + (-8 if index == 1 else 14),
-                           f"{world}: {nice(where.value, 4)} m", "end", ink=ink, size=10))  # fmt: skip
+        notes.append(label(left.x(0.04), left.y(-3.5) + 13 * index,
+                           f"{world}: met at {nice(meeting.value, 4)} s, {nice(where.value, 4)} m up",
+                           ink=ink, size=10))  # fmt: skip
         gap = [d - t for d, t in zip(dropped, thrown)]
         gaps.append(line(right, list(zip(seconds, [x.value for x in gap])), ink, 6.0 - 2.0 * index))
         key.append((ink, f"{world}, {pull} m/s²"))
