@@ -7,12 +7,15 @@ from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.friction import FRICTION
+from simulation.datasets.engines import ENGINES
 from simulation.datasets.induction import INDUCTION
+from simulation.datasets.ising import ISING
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
+from simulation.datasets.thermal import THERMAL
 from simulation.datasets.sound import SOUND
 
 DATASETS = (
@@ -27,6 +30,9 @@ DATASETS = (
     INDUCTION,
     OPTICS,
     FRICTION,
+    THERMAL,
+    ISING,
+    ENGINES,
 )
 
 

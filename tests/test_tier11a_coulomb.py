@@ -120,3 +120,13 @@ def test_in_a_universe_where_like_charges_attract_the_pith_balls_hang_together()
         closed_form.pith_ball_angle(
             MICRO, Quantity(0.5, METRE), Quantity(1e-3, KILOGRAM), g, attract
         )
+
+
+def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
+    from engine.tier1_vectors.angles import PI
+    from engine.tier11a_charge.units import EPSILON0, MU0, SPEED_OF_LIGHT
+
+    assert agrees(EPSILON0 * MU0 * SPEED_OF_LIGHT * SPEED_OF_LIGHT, Quantity(1.0))
+    assert agrees(COULOMB_CONSTANT * 4.0 * PI * EPSILON0, Quantity(1.0))
+    assert agrees(EPSILON0, Quantity(8.8541878128e-12, EPSILON0.dimension, radius=1e-21))
+    assert agrees(COULOMB_CONSTANT, Quantity(8.9875517923e9, COULOMB_CONSTANT.dimension, radius=1))

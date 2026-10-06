@@ -46,6 +46,9 @@ from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
+from engine.tier12_thermodynamics.statistical_assumptions import (
+    ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
+)
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -55,7 +58,11 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.statistical_assumptions import (
+    TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
+)
 from simulation import data
+from simulation import rigidity as limits
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -382,6 +389,7 @@ def assumptions_held():
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
             ("engine", 12, TIER12_ENGINE),
+            ("engine", 12, TIER12_STATISTICAL_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -391,6 +399,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
         )
         for assumption in registry
     ]
@@ -855,6 +864,9 @@ def _ledger(scene, since, decided):
     with that heat added and that work taken away, agrees with the energy at the start."""
     heat, work = scene.spring_heat(), scene.drive_work()
     found = {"heat": figure(heat), "drive_work": figure(work), "ledger_kept": None}
+    pushed = any(scene.forces(o.id) for o in scene.objects() if scene.held(o.id))
+    if pushed:  # A9.18: a named force's work stands outside the springs' account
+        return found
     if since is None and "" in decided and "_start" in decided:  # A9.18: one stretch, one sum
         found["ledger_kept"] = quantities_agree(decided[""] + heat - work, decided["_start"])
     return found
@@ -1361,4 +1373,33 @@ def evidence(scene, preset):
                 "statistical": True,
             }
         )
+    return rows
+
+
+def rigidity(scene):
+    """A9.20, A9.14: each body with a shape, by id: its material ("rigid by assumption" where
+    it has none), and with a material its bar speed, longest chord, crossing time tau, tau
+    over the step, and the band of its last contact's blow, Delta v tau (None before one)."""
+    last = {}
+    for contact in scene.contacts():
+        last.update(contact.crossings)
+    rows = {}
+    for obj in scene.objects():
+        if obj.shape is None or obj.static:
+            continue
+        material = scene.material(obj.id)
+        if material is None:
+            rows[obj.id] = {"material": None, "flag": limits.RIGID}
+            continue
+        tau = limits.crossing(obj, material)
+        blow = last.get(obj.id)
+        rows[obj.id] = {
+            "material": material,
+            "flag": None,
+            "bar_speed": figure(limits.bar_speed(material)),
+            "length": figure(limits.longest(obj.shape)),
+            "crossing": figure(tau),
+            "per_step": figure(tau / scene.step_size),
+            "band": None if not isinstance(blow, dict) else figure(blow["band"]),
+        }
     return rows
