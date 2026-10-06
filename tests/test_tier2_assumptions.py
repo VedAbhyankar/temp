@@ -2,7 +2,7 @@
 checked: that mass is conserved (A9), that it is inertia, a surely positive
 number of kilograms, that F = ma, that forces add as vectors and act for one
 step, the first law, that weight is mass times the field, that acceleration is
-caused and never set, and that every force comes from outside. The registry is
+caused by the net force, and that every force comes from outside. The registry is
 held to the code by the same checks as Tier 0's and Tier 1's, and no id is
 used twice."""
 

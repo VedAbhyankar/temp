@@ -1,6 +1,6 @@
 **The question.** Five balls leave the ground together at 20 m/s, at 15°, 30°, 45°, 60° and 75°. Where does each land, and when?
 
-**The calculator's answer.** A ball launched at angle θ is in the air for T = 2v sin θ / g and lands R = v² sin 2θ / g away. Since sin 2θ = sin(180° − 2θ), the angles θ and 90° − θ land at one place:
+**The calculator's answer.** The calculator is the closed-form answer the scene works out beside the simulation, from the formulas. A ball launched at angle θ is in the air for T = 2v sin θ / g and lands R = v² sin 2θ / g away. Since sin 2θ = sin(180° − 2θ), the angles θ and 90° − θ land at one place:
 
 | angle | in the air | lands at |
 |---|---|---|
@@ -10,13 +10,13 @@
 | 60° | 3.5348 s | 35.348 m |
 | 75° | 3.9426 s | 20.408 m |
 
-**In the scene.** A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `polar(20 m/s, θ)`, all with a = (0, −9.8) m/s², stepped every 1 ms. Each has a watch for its landing; the scene stops at the last, the 75° ball's.
+**In the scene.** A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `polar(20 m/s, θ)`, all with a = (0, −9.8) m/s², and are stepped every 1 ms (dt = 1 ms, the length of one step, one advance of the clock). Each has a watch, a question the scene asks as it runs, for its landing; the scene stops at the last, the 75° ball's.
 
 **Look.**
 
-*t = 1.* The 15° ball is nearly down, 0.2813 ± 0.0049 m up (the calculator: 0.2764 m) and 19.3185 m along; the 75° ball is 14.4234 m up but only 5.1764 m along.
+*t = 1.* The 15° ball is nearly down, 0.2813 ± 0.0049 m up, a range: the interval, value ± radius, that holds every value the number's inputs allow, rounding included (the calculator: 0.2764 m), and 19.3185 m along; the 75° ball is 14.4234 m up but only 5.1764 m along.
 
-*t = 1.058.* The 15° ball lands. The window, 1.056 s to 1.059 s, holds 1.056404 s: **validated**. Over it the ball is between 20.4004 and 20.4583 m along, which holds 20.408 m.
+*t = 1.058.* The 15° ball lands. The landing is an event, and its window, the stretch of time it surely lies in, runs from 1.056 s to 1.059 s. It holds 1.056404 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the ball is between 20.4004 and 20.4583 m along, which holds 20.408 m.
 
 *t = 2.042, 2.888, 3.536.* The 30°, 45° and 60° balls land, each window holding the calculator's moment: **validated**. The 30° ball is between 35.3338 and 35.3858 m along, the 60° ball between 35.34 and 35.37 m: one place, 1.494 s apart. The 45° ball, between 40.8142 and 40.8566 m, is the farthest.
 

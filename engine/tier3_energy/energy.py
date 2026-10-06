@@ -1,5 +1,5 @@
 """Work, energy and power, worked out from a body's state: diagnostics that read
-a particle after a step and never move it (T3.5). Nothing here is called by a
+a particle after a step and leave it as it was (T3.5). Nothing here is called by a
 step; energy checks the motion, it does not drive it.
 
 The free functions the spec names take a particle: kinetic_energy,

@@ -1,6 +1,6 @@
 """Momentum and impulse, worked out from a body's state: p = m v, and the
 impulse a force gives over a time, J = F dt, which is the momentum it adds
-(T4.1, T4.2). Like Tier 3's energy, momentum is read, never used to step."""
+(T4.1, T4.2). Like Tier 3's energy, momentum is read after a step, and nothing in a step uses it."""
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,

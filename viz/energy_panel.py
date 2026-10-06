@@ -10,7 +10,7 @@ by hand (S3.4), their total, the change in its kinetic energy, and whether
 the two agree within their ranges; and beneath, the power of each force now,
 F . v (readings.power), the rate it is doing work.
 
-A body without a mass has no energy: its acceleration is given, not caused.
+A body without a mass has no energy: its acceleration is given.
 Energy is a diagnostic (T3.5, S3.2): the panel only reads it."""
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from viz.formatting import body_label, figure_text
 from viz.panels import VERDICT_COLOURS, _rows, _set_row, _table
 
-NO_MASS = "has no mass, and so no energy: its acceleration is given, not caused by forces."
+NO_MASS = "has no mass, and so no energy: its acceleration is given, and no force causes it."
 
 
 class EnergyPanel(QWidget):

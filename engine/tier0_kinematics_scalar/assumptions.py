@@ -47,8 +47,7 @@ ASSUMPTIONS = (
     Assumption(
         "A6",
         "Space and time are continuous",
-        "Positions, velocities, accelerations and times are real numbers, never infinite or "
-        "undefined; the one discreteness is the time step chosen to compute with.",
+        "Positions, velocities, accelerations and times are finite real numbers; the one discreteness is the time step chosen to compute with.",
         [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make"],
         [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values"],
     ),
@@ -198,7 +197,7 @@ ASSUMPTIONS = (
     Assumption(
         "T0.10",
         "Falling does not depend on the body",
-        "How a particle accelerates is given, never derived from what it is: a particle carries "
+        "How a particle accelerates is given outright, and nothing about what it is derives it: a particle carries "
         "no mass or any property that could make two bodies dropped together fall apart "
         "(Galileo's result, built in).",
         [_PARTICLE],
@@ -220,7 +219,7 @@ ASSUMPTIONS = (
         "Forward Euler, its error declared",
         "Forward Euler is Tier 0's one integrator: the position moves at the velocity the step "
         "began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 "
-        "a step, is added to the position's range and never corrected.",
+        "a step, is added to the position's range, and the position itself receives no correction.",
         [f"{_PARTICLE}.step", f"{_QUANTITY}.Quantity.widened_by"],
         [
             f"{_MOTION}test_car_accelerating_from_rest_at_2m_per_s2_for_10s_reaches_20m_per_s"
@@ -259,7 +258,7 @@ ASSUMPTIONS = (
         "A quantity less itself is exactly zero, however wide its range; and a decimal is "
         "the same number each time it is written, so decimal() returns one quantity for it. "
         "Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference "
-        "exactly zero, not merely within rounding of it.",
+        "exactly zero, a range of radius zero.",
         [f"{_QUANTITY}.Quantity.__sub__", f"{_QUANTITY}.decimal"],
         [
             f"{_ARITHMETIC}test_a_quantity_less_itself_is_exactly_zero",

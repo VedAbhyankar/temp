@@ -87,7 +87,7 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "T2.7",
-        "Acceleration is caused, never set",
+        "Acceleration comes from the net force",
         "A body with a mass has no acceleration of its own to set: its acceleration is what "
         "the forces on it give.",
         [f"{_PARTICLE}.a"],

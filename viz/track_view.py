@@ -1,6 +1,6 @@
 """The track: the one straight line Tier 0's bodies move along, drawn upright
 or across. Each body has its own lane beside the line so bodies at one place
-stay visible; the lanes are drawing only, never a second axis. A body is drawn
+stay visible; the lanes are drawing only and carry no second axis. A body is drawn
 at its simulated position, with a bar for its error range, and a hollow ring
 at the calculator's position; dashed lines mark watched places; strobe marks
 show where each body was at equal intervals of time. Wheel to zoom, drag the

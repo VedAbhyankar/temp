@@ -109,7 +109,7 @@ ASSUMPTIONS = (
         "S0.10",
         "Nothing stops a body",
         "At Tier 0 bodies pass through every place and through one another: the ground at "
-        "x = 0 is a place, not a floor, and two bodies may be at one place at once.",
+        "x = 0 is a place that stops no body, and two bodies may be at one place at once.",
         [f"{_SCENE}.step"],
         [f"{_TESTS}test_bodies_pass_through_the_ground_and_through_each_other"],
     ),
@@ -128,7 +128,7 @@ ASSUMPTIONS = (
     Assumption(
         "S0.12",
         "A run has a limit",
-        "run() steps to the scene's stop and never forever: at its time limit, or after "
+        "run() steps to the scene's stop, a finite one: at its time limit, or after "
         "RUN_STEP_LIMIT steps, it stops and says the stop was not reached.",
         [f"{_SCENE}.run"],
         [f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so"],
@@ -249,7 +249,7 @@ TIER1_ASSUMPTIONS = (
         "S1.6",
         "Relative motion is read from the engine",
         "One body's motion seen from another is the engine's Galilean subtraction of their "
-        "velocities and positions (T1.10), read by the simulation, never worked out by it; a "
+        "velocities and positions (T1.10), read by the simulation, and worked out by the engine alone; a "
         "line scene, Tier 0's, has none.",
         [f"{_READINGS}.relative"],
         [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
@@ -345,7 +345,7 @@ TIER2_ASSUMPTIONS = (
         "S2.7",
         "A mass needs vectors",
         "Bodies with a mass, their forces and the field are vectors: they live in scenes of two "
-        "or three axes, never on Tier 0's line.",
+        "or three axes; Tier 0's line has none.",
         [f"{_SCENE}.add_body", f"{_SCENE}.set_gravity"],
         [f"{_DYNAMICS}test_masses_and_forces_are_refused_where_they_do_not_belong"],
     ),
@@ -370,7 +370,7 @@ TIER3_ASSUMPTIONS = (
     ),
     Assumption(
         "S3.2",
-        "Energy is read, never used",
+        "Energy is read after each step, and nothing in a step uses it",
         "The scene never consults an energy: the readings work energies out with Tier 3's "
         "functions from the scene's states after its steps, and reading them changes nothing in "
         "the run.",
@@ -516,7 +516,7 @@ TIER5_ASSUMPTIONS = (
         "The system's momentum and energy are read instead",
         "Where nothing checks each body, the whole system's total momentum and mechanical "
         "energy, kinetic plus the field's and every pair's potential, are read after each step: "
-        "diagnostics, never drivers.",
+        "diagnostics, and no step uses them.",
         ["simulation.readings.system_energy", f"{_SCENE}.total_momentum"],
         [
             f"{_ORBIT}test_a_moon_circling_a_planet_keeps_the_systems_momentum_and_energy",

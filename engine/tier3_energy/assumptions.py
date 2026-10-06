@@ -59,8 +59,8 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "T3.5",
-        "Energy is a diagnostic, never a driver",
-        "Energy is worked out from a body's state after a step and never used to move it: the "
+        "Energy is a diagnostic of the motion",
+        "Energy is worked out from a body's state after a step, and nothing uses it to move the body: the "
         "functions read a particle and leave it as it was, and no step calls them. In the exact "
         "motion under a uniform field alone the mechanical energy is constant; the simulated "
         "energy's range holds that constant, and its nominal value drifts by Euler's error.",

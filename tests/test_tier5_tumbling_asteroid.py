@@ -7,7 +7,7 @@ from the difference of the pulls. Tier 5 can pull bodies on one another and
 step them by real integrators, but its bodies are points: none has an
 orientation, a spin, or a moment of inertia, so a tumbling body cannot be
 written, let alone its spin changed by a torque. Gravitation and the N-body
-solver know where a body is, never which way it faces.
+solver know where a body is, and nothing of which way it faces.
 
 This test asks Tier 5 for the asteroid's spin. It fails with Tier 5's
 vocabulary, a body having no angular velocity to read, and is marked as an

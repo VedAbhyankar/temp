@@ -1,6 +1,6 @@
 """Tier 3's presets: scenes for every kind of question work, energy and power
-answer about the motions Tier 2 makes. Energy is read from each run, never
-used to make it: every scene here is Tier 2's, bodies with masses moved by
+answer about the motions Tier 2 makes. Energy is read from each run, and
+nothing in a run uses it: every scene here is Tier 2's, bodies with masses moved by
 named forces and the scene's field, and the readings work out its energies
 and the work each force did afterwards. Each build function calls the Scene's
 public methods and nothing else, written out in full so its explainer can show

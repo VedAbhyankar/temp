@@ -17,7 +17,7 @@ arrow labelled with its name, its weight m g a dash-dot one, and the net
 force a wide pale band beneath them, so a lone push and the net force it
 makes lie one inside the other. The arrows are the simulation's own figures:
 the body's named forces, its weight and its net force as readings.snapshot
-reads them out (force_arrows), never summed or worked out here.
+reads them out (force_arrows); nothing is summed or worked out here.
 
 A body is handled by the pointer. Pressing on it selects it, and dragging it
 moves it within the plane of the screen. The selected body carries a ring at

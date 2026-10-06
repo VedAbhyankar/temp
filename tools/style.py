@@ -26,11 +26,15 @@ SKIP = (
     "CLAUDE.md",  # the user's own instructions
     "Physics Engine From Scratch — Tiered Build Specification.md",  # the spec, quoted as written
     "docs/guide/",  # built from the code and the registries, which are scanned at their source
+    "tools/style.py",  # the rule itself, which names every phrase it bans
 )
 
 # A phrase the rule finds that stays: (the snippet as it stands, folded to one line; why).
 ALLOW = [
-    ('no "X, not Y", "not X but Y", "X — not Y", "not because X but because Y"', "the rule naming what it bans"),
+    (
+        'no "X, not Y", "not X but Y", "X — not Y", "not because X but because Y"',
+        "the rule naming what it bans",
+    ),
     ('no "rather than" and no "instead of"', "the rule naming what it bans"),
     ('no "not just", "not only", "not merely"', "the rule naming what it bans"),
     (
@@ -41,15 +45,14 @@ ALLOW = [
     ('"Estimated, not proven" becomes', "the style sheet's example of a rewrite"),
     ('"A force, not a field" becomes', "the style sheet's example of a rewrite"),
     ('"Rather than accumulate, it computes" becomes', "the style sheet's example of a rewrite"),
+    ("once made, never changes", "a rule: a quantity and a vector are immutable"),
+    ("and never replaced or removed", "a rule: the telemetry registry only grows (T1.9)"),
+    ("chosen before a run and never changes", "a rule: a mass is fixed during a run (A9)"),
+    ("setRowVisible(row, not vector)", "Python's not"),
     (
-        'No "X, not Y", "not X, but Y", "no X but Y", "rather than", "instead of", "not just / only / merely", no foil '
-        '"X, never Y" or "and never", and none of honestly / genuinely / genuine / actually / truly / really / simply / '
-        "merely.",
-        "this file's own statement of the rule",
+        "They are never the subject of a sentence and never stand in for the statement.",
+        "the style sheet's own rule",
     ),
-    (r'r"\b(honestly|genuinely|genuine|actually|truly|really|simply|merely)\b"', "the rule itself"),
-    (r'r"|, not [a-z]+[ ,.;:)]|\bnot [a-z]+, but\b|\brather than\b|\binstead of\b"', "the rule itself"),
-    (r'r"|\bnot (?:just|only|merely)\b|\bno [a-z]+ but\b|(?:,|;|—| -) never\b|\band never\b",', "the rule itself"),
 ]
 
 

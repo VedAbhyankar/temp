@@ -8,7 +8,7 @@ frictionless floor: the work done, force dot displacement, is the 50 J of
 kinetic energy it gains, and the power at the end, force dot velocity, is 50 W.
 Under forward Euler the energy's nominal value drifts upward, by exactly
 1/2 m g^2 t dt for a fall: 100 times more at dt = 0.1 s than at dt = 0.001 s,
-the integrator's doing, not the physics', while its declared range always holds
+the integrator's doing, while its declared range always holds
 the energy the ball started with.
 
 Energy is never used to move anything: the functions read a particle and leave
@@ -77,7 +77,7 @@ def test_after_one_small_step_the_kinetic_energy_gained_is_m_g_times_the_height_
     dt = decimal("0.001", SECOND)
     fall(ball, dt, 1)
     fallen = top[1] - ball.x[1]  # Euler moved it at the velocity it began with: none,
-    # and declares the ½ g dt² it truly fell in the range
+    # and declares the ½ g dt² it fell in the range
     gained = energy.kinetic_energy(ball)
     assert agrees(gained, ball.mass * decimal("9.8", MS2) * fallen)
     exact = Fraction(1, 2) * 2 * (Fraction("9.8") * Fraction(dt.value)) ** 2

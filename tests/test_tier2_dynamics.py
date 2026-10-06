@@ -4,10 +4,10 @@ The same 200 N push for 2 s speeds a 20 kg shopping cart to 20 m/s and a
 1000 kg car to 0.4 m/s: Tier 1's trigger, now said in Tier 2's words. A body
 has a mass, its inertia, in kilograms; forces in newtons, kg m/s^2, are applied
 to it, add as vectors, act for one step, and are cleared; its acceleration is
-their sum over its mass, never set. The spec's scenarios: a 1 kg block under
+their sum over its mass, which sets it. The spec's scenarios: a 1 kg block under
 5 N for 2 s reaches 10 m/s; a 2 kg and a 10 kg ball dropped together land
 together, now because their weights, m g, divided by their masses, leave the
-same g, not because Tier 0 gave no body a way to differ; and a cannonball
+same g, where Tier 0 gave no body a way to differ; and a cannonball
 launched by a push lasting one step flies as Tier 1's launched ball does.
 
 With no net force a body keeps its velocity exactly (the first law). Each step

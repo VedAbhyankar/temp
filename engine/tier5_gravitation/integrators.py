@@ -17,14 +17,14 @@ Each step is worked out in the engine's interval arithmetic, so every range
 holds every value its inputs allow, rounding counted. The truncation, what the
 integrator leaves out of the true motion, is then added to the ranges (T5.5):
 proven where the acceleration is constant through the step (a uniform field:
-1/2 |a| dt^2 on the position for either Euler, nothing for Verlet); estimated,
-not proven, where it depends on position. There the World carries a shadow of
+1/2 |a| dt^2 on the position for either Euler, nothing for Verlet); estimated
+from a shadow run where it depends on position. There the World carries a shadow of
 the same bodies, stepped from the same start at half the step, and declares
 the gap between the two runs, scaled by Richardson's 2^p / (2^p - 1) for an
 integrator of order p: the global error of the full-step run, its compounding
 through the forces included. A proven bound would need boxes carried through
 the forces, and a box around an orbit grows by e^(2 pi) a turn. Energy is read
-after the steps and never drives them.
+after the steps, and no step uses it.
 """
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, require
@@ -64,7 +64,7 @@ def uniform_field(field):
 
 
 def fixed_masses(sources):
-    """Masses that pull and never move: [(mass, position)]."""
+    """Masses that pull and stay fixed: [(mass, position)]."""
 
     def accelerations(masses, positions):
         return [_sum(gravity.acceleration(m, at, x) for m, at in sources) for x in positions]
@@ -137,7 +137,7 @@ class World:
         return self.law.accelerations(self.masses(), [_nominal(b.x) for b in self.bodies])
 
     def mechanical_energy(self):
-        """Kinetic plus potential, read after a step, never used (T3.5)."""
+        """Kinetic plus potential, read after a step, and nothing uses it (T3.5)."""
         kinetic = _sum(energy.kinetic(b.mass, b.v) for b in self.bodies)
         return kinetic + self.law.potential_energy(self.masses(), [b.x for b in self.bodies])
 
@@ -170,7 +170,7 @@ class World:
         """Position-dependent forces: the nominal run takes one step, its shadow
         two half steps; the gap between them, times 2^p / (2^p - 1), is the
         full-step run's estimated global error, added to each body's starting
-        range. An estimate, not a bound (T5.5)."""
+        range. An estimate (T5.5)."""
         x, v = [state[0] for state in self._main], [state[1] for state in self._main]
         x1, v1 = self._advance(x, v, dt)
         xs, vs = [state[0] for state in self._shadow], [state[1] for state in self._shadow]

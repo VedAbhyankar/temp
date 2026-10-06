@@ -37,7 +37,7 @@ class Particle(KinematicParticle):
     @property
     def a(self):
         """The acceleration of the last step: the net force then over the mass,
-        caused, never set (T2.7)."""
+        caused by forces (T2.7)."""
         return self._a
 
     @a.setter
@@ -56,7 +56,7 @@ class Particle(KinematicParticle):
 
     def apply_force(self, force):
         """Add a force, a vector of newtons, to those acting on the next step: a
-        force given from outside, never worked out from another body (T2.8)."""
+        force given from outside, with no other body's motion working it out (T2.8)."""
         closed_form.checked_vector(force, NEWTON, "a force")
         if force.axes != self.axes:
             raise AxisCountError(f"this particle has {self.axes} axes, not {force.axes}: {force}")

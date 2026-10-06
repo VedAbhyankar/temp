@@ -1,6 +1,8 @@
 # Tier 2: Newtonian dynamics (F = ma)
 
-Tier 2 gives motion a cause. A body now has a mass, and forces, vectors of newtons, are applied to it; its acceleration is their sum over its mass, never set. Its three cornerstones are the mathematics, the physics and the simulation. The mathematics is the kilogram and the newton in the units algebra, and a = F·(1/m) with proven ranges (`engine/tier2_dynamics/units.py`, `closed_form.py`). The physics is Tier 2's `Particle`, Tier 1's particle given a mass, which gathers forces, steps, and clears them (`particle.py`). The simulation is bodies with a mass in scenes of two and three axes, their named forces, pairs and uniform field, and the presets that show every scenario the tier covers (`simulation/`).
+Tier 2 gives motion a cause. A body now has a mass, and forces, vectors of newtons, are applied to it. The body's acceleration is the sum of those forces over its mass. This is a *body with a mass*; the bodies of Tiers 0 and 1 are *bodies without a mass*, whose acceleration is given directly. The tier has three cornerstones: the mathematics, the physics and the simulation.
+
+The mathematics is the kilogram and the newton in the units algebra, and a = F·(1/m) with *ranges*, the intervals value ± radius that hold every value a number's inputs allow, rounding included (`engine/tier2_dynamics/units.py`, `closed_form.py`). The physics is Tier 2's `Particle`, which is Tier 1's particle given a mass. It gathers forces, takes a *step* (one advance of the clock, of length dt) and clears the forces (`particle.py`). The simulation advances bodies with a mass, in scenes of two and three axes, by that integrator. Each body is checked every step against the *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin. The scene has named forces, pairs of forces and a uniform field, and its *presets* (ready-made scenes, each with an *explainer*, the page that explains it) show every scenario the tier covers (`simulation/`).
 
 ## Scope
 
@@ -56,11 +58,11 @@ At Tier 0 every falling body was given one acceleration, so no body could fall d
 
 ### The third law, as the scene's pairs
 
-The engine has no interaction between bodies: every force is given from outside, and none depends on where another body is (T2.8). So the third law cannot arise in the engine; it is a promise the author makes. The scene keeps it: a push between two bodies is set, scheduled and ended as one pair, the force on one and exactly its negative on the other, under one name (S2.5). Skaters of 50 and 100 kg pushed apart by 200 N for 0.5 s move off at −2 and +1 m/s; pulling on a rope from 10 m apart they meet two thirds of the way from the lighter one. Each product of mass and velocity comes out equal and opposite, a quantity Tier 4 names; Tier 2 does not.
+The engine has no interaction between bodies: every force is given from outside, and none depends on where another body is (T2.8). So the third law cannot arise in the engine; it is a promise the author makes. The scene keeps it: a push between two bodies is set, scheduled and ended as one pair, the force on one and exactly its negative on the other, under one name (S2.5). Skaters of 50 and 100 kg pushed apart by 200 N for 0.5 s move off at −2 and +1 m/s; pulling on a rope from 10 m apart they meet two thirds of the way from the lighter one. Each product of mass and velocity comes out equal and opposite. Tier 4 names that quantity; Tier 2 does not.
 
 ## The simulation
 
-**Bodies with a mass** (`simulation/scene.py`). In a scene of two or three axes, `add_body(name, x, v, mass)` adds a body moved by forces: Tier 2's particle, never told its acceleration (S2.1). A mass is a vector-scene thing, refused on Tier 0's line (S2.7), and is chosen before a run: `set_mass` at the start, never during one (S2.6, A9). `set_gravity(g)` sets the scene's one uniform field, also chosen before a run; every body with a mass weighs m g in it, while a body without a mass, Tier 1's, keeps its given acceleration and is not pulled (S2.4).
+**Bodies with a mass** (`simulation/scene.py`). In a scene of two or three axes, `add_body(name, x, v, mass)` adds a body moved by forces: Tier 2's particle, whose acceleration the forces on it give (S2.1). A mass belongs to scenes of vectors, and Tier 0's line refuses it (S2.7). A mass is chosen before a run: `set_mass` is accepted at the start, and a run in progress refuses it (S2.6, A9). `set_gravity(g)` sets the scene's one uniform field, also chosen before a run; every body with a mass weighs m g in it, while a body without a mass, Tier 1's, keeps its given acceleration and is not pulled (S2.4).
 
 **Named forces and pairs.** `set_force(id, name, f)` sets a named force that acts from that moment until it is changed or ended (None ends it); set at the start it is part of the start, and Reset brings back the forces each body started with (S2.2). `schedule_force(id, t, name, f)` changes or ends it at the first step boundary whose time reaches t (S0.5), so a force scheduled to end at 2 s acts through the step that ends at 2 s and no further. `set_force_pair` and `schedule_force_pair` act on two bodies at once, equal and opposite (S2.5). Each step the scene applies every body's weight and named forces to its particle, for that step alone. Each change of a force begins a new stretch of the calculator's motion, so every step is checked against a = F/m in closed form (S2.3), as before on every axis. `weight(id)`, `forces(id)` and `net_force(id)` read a body's forces now.
 
@@ -128,7 +130,7 @@ As at the earlier tiers, it never imports the engine: every number it draws come
 
 ## Assumptions
 
-Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the test that checks it. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier2_dynamics/assumptions.py` and `simulation/assumptions.py` (`TIER2_ASSUMPTIONS`) are authoritative. Tier 0's and Tier 1's assumptions all still hold (`tier0.md`, `tier1.md`). A9 is the spec's Foundational Assumptions Registry entry that first needs a mass.
+Every assumption is stated in code, beside the code that enforces it and the test that checks it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier2_dynamics/assumptions.py` and `simulation/assumptions.py` (`TIER2_ASSUMPTIONS`) are authoritative. Tier 0's and Tier 1's assumptions all still hold (`tier0.md`, `tier1.md`). A9 is the spec's Foundational Assumptions Registry entry that first needs a mass.
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
@@ -139,7 +141,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | **T2.4** | A force acts for one step | Forces are gathered for the next step, act through it, constant as acceleration is (T0.11), and are then cleared: what should go on acting is applied again each step. | `tier2_dynamics.particle.Particle.step` |
 | **T2.5** | The first law | With no net force a body's velocity is unchanged, exactly: balanced forces sum to zero, and zero acceleration changes nothing. | `tier2_dynamics.particle.Particle.step` |
 | **T2.6** | Weight is mass times the field | In a uniform field g a body's weight is m g; the mass that feels the field is the mass that resists it, so every body falls at g, whatever its mass: Galileo's result, now derived where Tier 0 built it in (T0.10). | `tier2_dynamics.closed_form.weight` |
-| **T2.7** | Acceleration is caused, never set | A body with a mass has no acceleration of its own to set: its acceleration is what the forces on it give. | `tier2_dynamics.particle.Particle.a` |
+| **T2.7** | Acceleration comes from the net force | A body with a mass has no acceleration of its own to set: its acceleration is what the forces on it give. | `tier2_dynamics.particle.Particle.a` |
 | **T2.8** | Forces come from outside | Every force on a body is given to it: a push, or a uniform field's pull. No force depends on where another body is, so bodies never act on one another (two-body interaction is Tier 4's and Tier 5's). | `tier2_dynamics.particle.Particle.apply_force` |
 | **T2.9** | The frame is inertial | Newton's laws hold in the frame positions are given in, which is itself not accelerating: a body's acceleration is the net force over its mass and nothing more, no fictitious force ever added. | `tier2_dynamics.particle.Particle.step` |
 | **S2.1** | A body with a mass is moved by its forces | A body with a mass is Tier 2's particle: each step every force on it, its weight and its named forces, is applied to it for that step alone, and it is never given an acceleration, by an edit or a schedule. | `simulation.scene.Scene.step`, `simulation.scene.Scene.set_acceleration`, `simulation.scene.Scene.schedule_acceleration` |
@@ -148,9 +150,9 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | **S2.4** | One uniform field per scene | A scene has at most one uniform field g, chosen before a run; every body with a mass weighs m g in it, and a body without a mass is not pulled: its acceleration is given. | `simulation.scene.Scene.set_gravity`, `simulation.scene.Scene._forces_on`, `simulation.scene.Scene.weight` |
 | **S2.5** | A push between two bodies is a pair | A push between two bodies is set, scheduled and ended as a pair: the force on one and its opposite on the other, under one name (Newton's third law). | `simulation.scene.Scene.set_force_pair`, `simulation.scene.Scene.schedule_force_pair` |
 | **S2.6** | A mass is chosen before a run | A body's mass may be chosen at the start; during a run it never changes (the spec's A9, held by the scene). | `simulation.scene.Scene.set_mass` |
-| **S2.7** | A mass needs vectors | Bodies with a mass, their forces and the field are vectors: they live in scenes of two or three axes, never on Tier 0's line. | `simulation.scene.Scene.add_body`, `simulation.scene.Scene.set_gravity` |
+| **S2.7** | A mass needs vectors | Bodies with a mass, their forces and the field are vectors: they live in scenes of two or three axes; Tier 0's line has none. | `simulation.scene.Scene.add_body`, `simulation.scene.Scene.set_gravity` |
 
-That the scene's frame is inertial, as Newton's laws require, is **T2.9**: nothing in Tier 2 could break it, no frame accelerates and no fictitious force is offered, but it is stated in code all the same, in the particle's step.
+The scene's frame is inertial, as Newton's laws require (**T2.9**). Nothing in Tier 2 could break this, since no frame accelerates and no fictitious force is offered, but the particle's step states it in code all the same.
 
 ## Measured and logged
 
@@ -183,8 +185,8 @@ Cost on this machine: a step of a two-axis Tier 2 particle under one force about
 
 ## Deliberately left out
 
-- The normal force, a floor, and anything resting on anything: contact is Tiers 7 and 8. A body in a field always falls; y = 0 is a level, not a floor (S0.10). So there is no scale reading, no apparent weight in an elevator (MIT 8.01, Lecture 7), and no pushing a crate along the ground: on the Moon the pushed crate falls as it goes.
-- Inclines, friction and tension (MIT 8.01, Lectures 7 and 8): Tier 8 (constraints, joints, friction; its scenario is a block on an inclined plane). A rope here is a given force, not a tension worked out from a constraint.
+- The normal force, a floor, and anything resting on anything: contact is Tiers 7 and 8. A body in a field always falls; y = 0 is a level that stops no body (S0.10). So there is no scale reading, no apparent weight in an elevator (MIT 8.01, Lecture 7), and no pushing a crate along the ground: on the Moon the pushed crate falls as it goes.
+- Inclines, friction and tension (MIT 8.01, Lectures 7 and 8): Tier 8 (constraints, joints, friction; its scenario is a block on an inclined plane). A rope here is a given force; no constraint works out a tension.
 - Drag, a force that depends on the body's speed through the air: no tier of the spec names it; Tier 9 brings damping, a velocity-dependent force in its oscillators. A "wind" here is the spec's constant force.
 - Contact and collisions: Tiers 4 and 7. The billiard balls of the trigger pass through each other.
 - Gravitation between bodies, F = G m₁m₂/r²: Tier 5. A body's weight here comes from a uniform field the scene is given (T2.8).

@@ -39,7 +39,7 @@ ASSUMPTIONS = (
         "A3",
         "Lengths are Euclidean",
         "A vector's length is the square root of the sum of its squared components "
-        "(Pythagoras): flat space, and never negative, so where rounding lets a sum of "
+        "(Pythagoras): flat space, and nonnegative, so where rounding lets a sum of "
         "squares reach below zero its range starts at exactly zero.",
         [f"{_VECTOR}.Vector.magnitude"],
         [
