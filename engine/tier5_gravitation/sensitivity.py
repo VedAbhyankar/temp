@@ -1,471 +1,419 @@
-"""How far a World's run can stray from the run its inputs' true values would
-make, carried step by step (A5.23, A5.24, A5.25).
+"""How far a World's run can be from the run its true inputs make (A5.23, A5.24,
+A5.25).
 
-Under forces that depend on position a World makes one run, the nominal run,
-from the middle of every range: the bodies' starting places and velocities, G,
-each mass, each field's parameters. Call its state after k steps z~_k, the m
-numbers (x~, v~) of n bodies in d axes, m = 2 n d. The inputs' true values lie
-somewhere in their ranges, and the same integrator stepping from them in exact
-arithmetic makes another run, z*_k. Their difference d_k = z*_k - z~_k is what
-the World adds to its ranges beside the truncation (A5.6). Step by step,
+A World makes one run, the nominal run, from the middle of every range. The true
+inputs (the start's places and velocities, the step, G, each mass, each field's
+parameters) lie somewhere in their ranges, and the same integrator stepping from
+them in exact arithmetic makes another run. Write each seeded input as its middle
+plus e_i times its radius, |e_i| <= 1. The distance between the two runs is then
+bounded step by step, in four parts:
 
-    d_{k+1} = J_k d_k + B_k dp + q_k + e_k,
+- the first order (A5.23): a column u_i for each input, the run's change for e_i = 1;
+- the second order (A5.24): a column w_ij for each pair, from the curvature of the
+  pull along the two inputs' directions, by nested dual numbers;
+- the remainder (A5.24): third order, bounded by the curvature's spread over every
+  place the true run can be in;
+- the rounding (A5.25): the nominal step's and this arithmetic's, carried with the
+  remainder in a box that turns with the motion (enclosure.py).
 
-J_k the step's Jacobian, d z_{k+1} / d z_k, built from the slopes A = d a / d x
-of the accelerations; B_k = d z_{k+1} / d p, dp the parameters' deviation; q_k
-what the linear terms leave out; e_k the rounding of the nominal step.
-
-First order (A5.23). The sensitivities S_k = d z_k / d z_0 and P_k = d z_k / d p
-follow the linear terms: S_{k+1} = J_k S_k, P_{k+1} = J_k P_k + B_k, from S_0 = I
-and P_0 = 0, the variational equation of the integrator's own map (Hairer,
-Norsett and Wanner, I.14). The slopes are dual numbers (A5.18; Griewank and
-Walther, ch. 3), one seed for each coordinate and each parameter whose range is
-wide enough to seed. The linear part of d_k is S_k d_0 + P_k dp, of size at most
-
-    F_k = |S_k| r_0 + |P_k| r_p,
-
-r_0 the start's radii and r_p the parameters'.
-
-Second order (A5.24). The slopes are taken over a box: every place each body's
-true run can be in, x~ widened by a bound on |d_x|. By the mean value theorem,
-a(x~ + d_x; p) - a(x~; p~) is the slopes averaged along the segment, applied to
-the deviation, and an average lies in the slopes' range over the box. Each dual
-slope's range holds its value at every place of the box and every value of the
-parameters (A0.8), so it is A +- dA, B +- dB, and the remainder is at most
-dA |d_x| + dB r_p on each acceleration: the slope's change over the box times
-the box's size, of the order of radius^2.
-
-Rounding, and what is too small to seed (A5.25). The nominal step is worked in
-interval arithmetic from the point state; its result's radius rho_k holds the
-step's rounding and the effect of every range left unseeded, a decimal's gap. q_k
-and rho_k, with the rounding of the sensitivity's own arithmetic, phi_k, enter
-as fresh deviations at each step. Their sum is carried forward by the same
-sensitivity, pulled back to the start through its inverse T = S^-1:
-
-    eta_N = sum_k S_N T_{k+1} (q_k + e_k),  |eta_N| <= |S_N| W_N,
-    W_N = sum_k |T_{k+1}| Q_k,  Q_k >= |q_k| + rho_k + phi_k,
-
-a bound that grows with the sensitivity itself. Carried by |J_k| alone it would
-grow by e^(2 pi) a turn of an orbit, as a box does; the World takes the smaller
-of the two bounds, both sound.
-
-Each integrator is a sequence of shears: a kick v += c h a(x), a drift
-x += c h v. Velocity Verlet is kick 1/2, drift 1, kick 1/2; symplectic Euler is
-kick 1, drift 1. Each shear's inverse is the same shear backward, so T follows S
-exactly. Forward Euler kicks with the place the step began at; its inverse
-needs (I - h^2 A)^-1.
+Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
+import math
 import operator
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    UNIT_ROUNDOFF,
-    IndeterminateError,
-    Quantity,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation import calculus
-from engine.tier5_gravitation.calculus import Dual
+from engine.tier0_kinematics_scalar.quantity import Quantity
+from engine.tier5_gravitation.enclosure import UP, Enclosure, gamma, scales_for, sizes
+from engine.tier5_gravitation.slopes import curvature, slopes
 
-SEED_SHARE = 2.0**-40  # A5.23: a range wider than this share of its value is seeded
-SUM_MARGIN = 1.0 + 2.0**-30  # A5.23: the rounding of the final sums over m terms
-PULLBACK_MARGIN = 1.0 + 2.0**-20  # A5.25: T is S's inverse to 2^-24, checked
-PULLBACK_CHECK = 2.0**-24  # A5.25: how far S T may stray from I before T is dropped
-CHECK_EVERY = 16  # steps between checks of S T against I
-_ONE, _ZERO = Quantity(1.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS)
-_mul = operator.mul
+SEED_SHARE = 2.0**-40  # A5.23: a range wider than this share of its size is seeded
+END_BOX = 2.0  # the end's slopes hold over twice its box, so that the next step may reuse them
+
+# Each integrator as shears: ("kick", c, where) is v += c h a(x), x the places at the
+# step's start (0) or as they are now (1); ("drift", c) is x += c h v.
+PROGRAMS = {
+    "explicit euler": (("drift", 1.0), ("kick", 1.0, 0)),
+    "symplectic euler": (("kick", 1.0, 0), ("drift", 1.0)),
+    "velocity verlet": (("kick", 0.5, 0), ("drift", 1.0), ("kick", 0.5, 1)),
+}
 
 
 def significant(number):
-    """Whether a number's range is wide enough to seed: wider than 2^-40 of its size,
-    a measurement's range (G's is 2.2e-5 of it, the Earth's G M's 2e-9), or any range
-    of a number that is zero. A decimal's gap is at most 2^-53 of it; such a range
-    goes into each step's interval radius, which the World carries forward (A5.23,
-    A5.25)."""
+    """Whether a number's range is wide enough to seed (A5.23): wider than 2^-40 of its
+    size, as a measurement's is (G's is 2.2e-5 of it, the Earth's G M's 2e-9), or any
+    range of a number that is zero. A decimal's gap, at most 2^-53 of it, is carried
+    in each step's rounding (A5.25)."""
     return number.radius > 0.0 and number.radius > SEED_SHARE * abs(number.value)
 
 
-class Slopes:
-    """The accelerations' slopes at a place, over a box (A5.23, A5.24): rows of A,
-    A[r][c] = d a_r / d x_c, and dA, how far each can differ anywhere in the box
-    and the parameters' ranges; for each seeded parameter s, B[s][r] = d a_r / d p_s
-    and dB[s][r]. All in SI units, as plain floats. `unbounded`: the law had no
-    slope somewhere in the box, and dA was estimated (A5.24)."""
-
-    __slots__ = ("A", "dA", "absA", "B", "dB", "unbounded")
-
-    def __init__(self, A, dA, B, dB, unbounded):
-        self.A, self.dA, self.B, self.dB, self.unbounded = A, dA, B, dB, unbounded
-        self.absA = [[abs(a) for a in row] for row in A]
-
-
-def _parts(value, tag):
-    """A component's slope along the seed `tag`: (its value, its radius)."""
-    if isinstance(value, Dual) and value.tag == tag:
-        return value.slope.value, value.slope.radius
-    return 0.0, 0.0
-
-
-def _boxed(positions, box):
-    """Each body's place widened to the box: component k of body i by box[i d + k]."""
-    d = positions[0].axes
-    return [
-        Vector(*(Quantity(c.value, c.dimension, box[i * d + k]) for k, c in enumerate(x)))
-        for i, x in enumerate(positions)
-    ]
-
-
-def slopes(law, masses, positions, box, seeded):
-    """The slopes of every body's acceleration at the nominal places `positions`,
-    over the box of places `box` (one radius per coordinate) and every parameter's
-    range (A5.23, A5.24): one dual seed for each coordinate, and one for each
-    number in `seeded`, the law's parameters and masses wide enough to seed. A
-    seed whose evaluation over the box is undefined (a place in the box where the
-    law has no slope, A5.17, or a range that reaches another body) is taken at the
-    nominal places alone, its spread estimated as the slope's own size, and the
-    result marked unbounded (A5.24)."""
-    n, d = len(positions), positions[0].axes
-    nd = n * d
-    A = [[0.0] * nd for _ in range(nd)]
-    dA = [[0.0] * nd for _ in range(nd)]
-    boxed = _boxed(positions, box)
-    unbounded = False
-
-    def seeded_at(places, i, k, tag):
-        moved = list(places)
-        moved[i] = Vector(
-            *(Dual.of(c, _ONE, tag) if j == k else c for j, c in enumerate(places[i]))
-        )
-        return moved
-
-    for i in range(n):
-        for k in range(d):
-            column, tag = i * d + k, calculus._new_tag()
-            estimated = False
-            try:
-                found = law.accelerations(masses, seeded_at(boxed, i, k, tag))
-            except (IndeterminateError, ZeroDivisionError):  # A5.24: no slope over the box
-                found = law.accelerations(masses, seeded_at(positions, i, k, tag))
-                estimated = unbounded = True
-            for r, a in enumerate(found):
-                for l in range(d):
-                    value, radius = _parts(a[l], tag)
-                    A[r * d + l][column] = value
-                    dA[r * d + l][column] = abs(value) + radius if estimated else radius
-    B, dB = [], []
-    for number in seeded:
-        tag = calculus._new_tag()
-        dual = Dual.of(number, _ONE, tag)
-        stand_in = {id(number): dual}
-        weights = [dual if m is number else m for m in masses]
-        estimated = False
-        try:
-            found = law.accelerations(weights, boxed, stand_in)
-        except (IndeterminateError, ZeroDivisionError):  # A5.24
-            found = law.accelerations(weights, positions, stand_in)
-            estimated = unbounded = True
-        b, db = [0.0] * nd, [0.0] * nd
-        for r, a in enumerate(found):
-            for l in range(d):
-                value, radius = _parts(a[l], tag)
-                b[r * d + l] = value
-                db[r * d + l] = abs(value) + radius if estimated else radius
-        B.append(b)
-        dB.append(db)
-    return Slopes(A, dA, B, dB, unbounded)
+def _dot(a, b):
+    return sum(map(operator.mul, a, b))
 
 
 def _mv(matrix, vector):
-    """matrix @ vector, rows of floats."""
-    return [sum(map(_mul, row, vector)) for row in matrix]
+    return [_dot(row, vector) for row in matrix]
 
 
-def _inverse(matrix):
-    """The inverse of a small square matrix of floats by Gauss-Jordan elimination with
-    partial pivoting; None where a pivot vanishes."""
-    size = len(matrix)
-    work = [
-        list(row) + [1.0 if i == j else 0.0 for j in range(size)] for i, row in enumerate(matrix)
-    ]
-    for col in range(size):
-        pivot = max(range(col, size), key=lambda r: abs(work[r][col]))
-        if work[pivot][col] == 0.0:
-            return None
-        work[col], work[pivot] = work[pivot], work[col]
-        top = work[col]
-        scale = 1.0 / top[col]
-        top[:] = [t * scale for t in top]
-        for r in range(size):
-            if r != col and work[r][col] != 0.0:
-                f = work[r][col]
-                work[r] = [a - f * b for a, b in zip(work[r], top)]
-    return [row[size:] for row in work]
+def _add(*vectors):
+    return [sum(parts) for parts in zip(*vectors)]
+
+
+def _flat(vectors):
+    """(values, radii) of the components of a list of vectors, in order."""
+    parts = [c for vector in vectors for c in vector]
+    return [c.value for c in parts], [c.radius for c in parts]
+
+
+def _weight(i, j):
+    """A pair's share of Q = 1/2 sum_ij w_ij e_i e_j, each pair stored once (i <= j)."""
+    return 0.5 if i == j else 1.0
+
+
+class Input:
+    """A seeded input: the number, and what it is to the step: "start" (one of the m
+    numbers of the start), "parameter" (the law's, or a mass) or "step" (dt)."""
+
+    __slots__ = ("number", "kind", "radius")
+
+    def __init__(self, number, kind):
+        self.number, self.kind, self.radius = number, kind, number.radius
+
+
+class Nominal:
+    """What the World's nominal step did, as the sensitivity needs it: the step `h`
+    (float) and `dt`, the quantity it came from; the places at the step's start and
+    end, `places`; the accelerations there, `accelerations`, {0: ..., 1: ...}, each a
+    list of vectors whose range holds the exact one; the velocity the drift used,
+    `drift`, likewise; and `rounding`, each of the m numbers' radius after the step."""
+
+    __slots__ = ("h", "dt", "places", "accelerations", "drift", "rounding")
+
+    def __init__(self, h, dt, places, accelerations, drift, rounding):
+        self.h, self.dt, self.places = h, dt, places
+        self.accelerations, self.drift, self.rounding = accelerations, drift, rounding
 
 
 class Sensitivity:
-    """The first-order sensitivity of a World's run to its start and its seeded
-    parameters, the inverse that pulls fresh deviations back to the start, and
-    the bound on everything the first order leaves out (A5.23, A5.24, A5.25).
+    """How far a World's run can be from the run of its true inputs (A5.23 to A5.25).
+    The state is the World's m numbers: places, axis by axis and body by body, then
+    velocities. Each column holds the run's change, in SI units, for one input at the
+    edge of its range."""
 
-    The state is the World's m numbers: each body's place, axis by axis, body by
-    body, then each body's velocity in the same order. `radii` are the start's."""
-
-    def __init__(self, radii):
-        m = len(radii)
+    def __init__(self, starts):
+        """`starts`: the start's m numbers. Each one wide enough to seed is an input;
+        the others' ranges begin the enclosure (A5.23, A5.25)."""
+        m = len(starts)
         self.m, self.nd = m, m // 2
-        self.radii = list(radii)
-        self.S = [[1.0 if i == j else 0.0 for i in range(m)] for j in range(m)]  # columns
-        self.T = [[1.0 if i == j else 0.0 for j in range(m)] for i in range(m)]  # rows
-        self.P = {}  # id(parameter) -> [the parameter, its column]
-        self.W = [0.0] * m  # A5.25: fresh deviations pulled back to the start
-        self.E = [0.0] * m  # A5.25: bound on everything beside the first order
-        self.box = None  # the box the cached slopes were taken over
-        self.steps = 0
-        self.unbounded = 0  # steps whose slopes had no range somewhere in the box (A5.24)
-        self.gamma = (2 * self.nd + 8) * UNIT_ROUNDOFF * 1.001  # A5.25: a column's rounding
+        self.inputs, self.first, self.second = [], {}, {}
+        for i, number in enumerate(starts):
+            if significant(number):  # A5.23
+                self._open(("start", i), Input(number, "start"))
+                self.first[("start", i)][i] = number.radius
+        self.rest = Enclosure([0.0 if significant(n) else n.radius for n in starts])
+        self.estimated = 0  # steps whose remainder was estimated (A5.24)
+        self.kept = None  # the last end's slopes and curvatures, for the next start
 
-    # --- the first order --------------------------------------------------------------
+    def _open(self, key, made):
+        """A new input with columns of zeros: its first order and its pair with each."""
+        self.inputs.append((key, made))
+        self.first[key] = [0.0] * self.m
+        for other, _ in self.inputs:
+            self.second[(other, key)] = [0.0] * self.m
 
     def first_order(self):
-        """F = |S| r_0 + |P| r_p, the linear part's bound on each of the m numbers (A5.23)."""
-        F = [0.0] * self.m
-        for column, radius in zip(self.S, self.radii):
-            if radius:
-                F = [f + abs(c) * radius for f, c in zip(F, column)]
-        for number, column in self.P.values():
-            F = [f + abs(c) * number.radius for f, c in zip(F, column)]
-        return F
+        """F = sum_i |u_i|: the first order's reach on each of the m numbers (A5.23)."""
+        return sizes(list(self.first.values()), [1.0] * len(self.first)) or [0.0] * self.m
 
-    def place_box(self):
-        """A bound on each place's deviation now, first order and the rest (A5.24)."""
-        F = self.first_order()
-        return [f * SUM_MARGIN + e for f, e in zip(F[: self.nd], self.E[: self.nd])]
+    def second_order(self):
+        """sum_(i <= j) |w_ij| times the pair's share: the second order's reach (A5.24)."""
+        order = {key: n for n, (key, _) in enumerate(self.inputs)}
+        weights = [_weight(order[i], order[j]) for i, j in self.second]
+        return sizes(list(self.second.values()), weights) or [0.0] * self.m
 
     def declared(self):
-        """What the World adds to each of the m numbers beside the truncation:
-        the first order and the bound on the rest, each with its margin."""
-        return [(f + e) * SUM_MARGIN for f, e in zip(self.first_order(), self.E)]
+        """F + Q + |C| w: how far the true inputs' run can be from the nominal run, on
+        each of the m numbers (A5.23 to A5.25)."""
+        parts = zip(self.first_order(), self.second_order(), self.rest.hull())
+        return [(f + q + r) * UP for f, q, r in parts]
 
-    def _columns(self, seeded):
-        """The parameter columns, a new one for each newly seeded parameter, each
-        with its slope's index among `seeded` (None where it is no longer seeded)."""
-        index = {id(number): s for s, number in enumerate(seeded)}
+    def step(self, method, law, masses, nominal, seeded):
+        """Carry the bound through one step of `method` (A5.23 to A5.25). `seeded`: the
+        inputs seeded this step, each significant: the law's parameters, the masses and
+        the step itself; `nominal`: what the nominal step did."""
+        known = {key for key, _ in self.inputs}
         for number in seeded:
-            self.P.setdefault(id(number), [number, [0.0] * self.m])
-        return [(column, index.get(key)) for key, (_, column) in self.P.items()]
-
-    def _spread(self, slopes, seeded):
-        """sum_s dB_s r_s and sum_s |B_s| r_s: the parameters' share of the remainder
-        and of the step's size."""
-        nd = self.nd
-        spread, size = [0.0] * nd, [0.0] * nd
-        for number, b, db in zip(seeded, slopes.B, slopes.dB):
-            r = number.radius
-            spread = [s + x * r for s, x in zip(spread, db)]
-            size = [s + abs(x) * r for s, x in zip(size, b)]
-        return spread, size
-
-    # --- the shears ---------------------------------------------------------------------
-
-    def _kick(self, ch, slopes, columns):
-        """v += c h a(x), linearized, on every column (A5.23)."""
-        nd = self.nd
-        cA = [[ch * a for a in row] for row in slopes.A]
-        for u in self.S:
-            ux = u[:nd]
-            u[nd:] = [w + sum(map(_mul, row, ux)) for w, row in zip(u[nd:], cA)]
-        for u, s in columns:
-            ux = u[:nd]
-            push = slopes.B[s] if s is not None else None
-            if push is None:
-                u[nd:] = [w + sum(map(_mul, row, ux)) for w, row in zip(u[nd:], cA)]
+            if id(number) not in known:
+                self._open(id(number), Input(number, "step" if number is nominal.dt else
+                                             "parameter"))  # fmt: skip
+        stepping = _Step(self, law, masses, nominal)
+        for operation in PROGRAMS[method]:
+            if operation[0] == "kick":
+                stepping.kick(*operation[1:])
             else:
-                u[nd:] = [
-                    w + sum(map(_mul, row, ux)) + ch * b for w, row, b in zip(u[nd:], cA, push)
-                ]
+                stepping.drift(operation[1])
+        stepping.finish()
 
-    def _drift(self, ch, columns):
-        """x += c h v on every column (A5.23)."""
-        nd = self.nd
-        for u in self.S + [u for u, _ in columns]:
-            u[:nd] = [x + ch * w for x, w in zip(u[:nd], u[nd:])]
 
-    def _unkick(self, ch, slopes):
-        """T <- T K^-1, K^-1 the kick backward: T_x -= c h T_v A (A5.25)."""
-        if self.T is None:
-            return
-        nd = self.nd
-        cAT = [[ch * a for a in col] for col in zip(*slopes.A)]  # columns of c h A
-        for t in self.T:
-            tv = t[nd:]
-            t[:nd] = [x - sum(map(_mul, col, tv)) for x, col in zip(t[:nd], cAT)]
+class _Step:
+    """One step's working state (A5.23 to A5.25): the columns as the shears move them,
+    the enclosure's image, the remainder q gathered so far, and the sizes s of which
+    the arithmetic's rounding is a share. Each column is a list of m floats."""
 
-    def _undrift(self, ch):
-        """T <- T D^-1, D^-1 the drift backward: T_v -= c h T_x (A5.25)."""
-        if self.T is None:
-            return
-        nd = self.nd
-        for t in self.T:
-            t[nd:] = [w - ch * x for w, x in zip(t[nd:], t[:nd])]
+    def __init__(self, carried, law, masses, nominal):
+        nd = carried.nd
+        self.carried, self.law, self.masses, self.nominal = carried, law, masses, nominal
+        self.inputs = [made for _, made in carried.inputs]
+        self.index = {key: n for n, (key, _) in enumerate(carried.inputs)}
+        self.first = [list(carried.first[key]) for key, _ in carried.inputs]
+        self.pairs = [(self.index[i], self.index[j]) for i, j in carried.second]
+        self.second = [list(column) for column in carried.second.values()]
+        self.image = [list(column) for column in carried.rest.carried()]
+        self.image_widths = carried.rest.widths + [1.0] * len(carried.rest.frozen)
+        start = carried.declared()
+        self.size = list(start)  # s (A5.25)
+        self.q = [0.0] * carried.m  # the remainder (A5.24)
+        self.start = self._places() + [start[:nd], [0.0] * nd]
+        reach = (carried.first_order(), carried.second_order(), carried.rest.hull())
+        self.start_reach = tuple(part[:nd] for part in reach)
+        self.gamma = 3.01 * gamma(nd + 4)  # A5.25: three shears, each a sum of nd + 4 terms
+        self.parameters = [made.number for made in self.inputs if made.kind == "parameter"]
+        self.middles = {id(p): Quantity(p.value, p.dimension) for p in self.parameters}
+        self.step_input = next((made for made in self.inputs if made.kind == "step"), None)
+        self.r_h = nominal.dt.radius  # the step's range, seeded or not (A5.24)
+        self.axes = nominal.places[0][0].axes
 
-    def _abs_kick(self, vector, ch, slopes, extra=None):
-        """|K| vector: the bound a kick carries a bound to, |c h A| on the places
-        added to the velocities, and c h `extra` beside it."""
-        nd = self.nd
-        pushed = _mv(slopes.absA, vector[:nd])
-        if extra is None:
-            v = [w + abs(ch) * p for w, p in zip(vector[nd:], pushed)]
+    def _places(self):
+        """The place parts of every column: first order, second order, image."""
+        nd = self.carried.nd
+        return [[u[:nd] for u in group] for group in (self.first, self.second, self.image)]
+
+    def _reach(self):
+        """(F, Q, R): the reach of the first order, the second order and the rest at
+        this point of the step, R holding the remainder so far and the rounding."""
+        weights = [_weight(i, j) for i, j in self.pairs]
+        m = self.carried.m
+        first = sizes(self.first, [1.0] * len(self.first)) or [0.0] * m
+        second = sizes(self.second, weights) or [0.0] * m
+        hull = sizes(self.image, self.image_widths)
+        rest = [(r + q + self.gamma * s) * UP for r, q, s in zip(hull, self.q, self.size)]
+        return first, second, rest
+
+    # --- the pull's derivatives at a kick --------------------------------------------------
+
+    def _pull(self, where, directions, box):
+        """The pull's derivatives at the kick's places (A5.23, A5.24), the last end's
+        where they hold here: the same law, places and inputs, and a box inside theirs."""
+        places = self.nominal.places[where]
+        key = (self.law, _flat(places)[0], [k for k, _ in self.carried.inputs])
+        kept = self.carried.kept
+        if kept is not None and kept[0][0] is key[0] and kept[0][1:] == key[1:]:
+            if all(b <= k for b, k in zip(box, kept[1])):
+                return kept[2]
+        wide = [END_BOX * b for b in box] if where == 1 else box
+        found = _Pull(self, places, directions, wide)
+        self.carried.estimated += found.estimated  # A5.24: counted as an estimate
+        if where == 1:
+            self.carried.kept = (key, wide, found)
+        return found
+
+    # --- the shears --------------------------------------------------------------------
+
+    def kick(self, c, where):
+        """v += c h a(x), x the places at the step's start (0) or as they are now (1)
+        (A5.23 to A5.25): every column moved by c h A and its push, the sizes and the
+        remainder carried by |c h A|, and the kick's own remainder added."""
+        nd, ch = self.carried.nd, c * self.nominal.h
+        if where == 0:
+            xs, (F, Q, R) = self.start, self.start_reach
         else:
-            v = [w + abs(ch) * (p + e) for w, p, e in zip(vector[nd:], pushed, extra)]
-        return vector[:nd] + v
-
-    def _abs_drift(self, vector, ch):
-        nd = self.nd
-        return [x + abs(ch) * w for x, w in zip(vector[:nd], vector[nd:])] + vector[nd:]
-
-    def _accumulate(self, Q, wrapped):
-        """A5.25: the step's fresh deviations Q, pulled back to the start through T and
-        carried forward by S; E the smaller of that and the one-step bound `wrapped`."""
-        self.steps += 1
-        if self.T is not None and self.steps % CHECK_EVERY == 0 and not self._inverse_holds():
-            self.T = None  # A5.25: T has strayed from S's inverse; the one-step bound alone
-        if self.T is None:
-            self.E = wrapped
-            return
-        self.W = [w + sum(abs(t) * q for t, q in zip(row, Q)) for w, row in zip(self.W, self.T)]
-        pulled = [sum(abs(s) * w for s, w in zip(row, self.W)) for row in zip(*self.S)]
-        self.E = [min(p * PULLBACK_MARGIN, b) for p, b in zip(pulled, wrapped)]
-
-    def _inverse_holds(self):
-        """Whether S T is I within 2^-24 (A5.25), in the infinity norm of the state
-        with each velocity measured by the distance it covers in one step, h v, so
-        that every entry is a plain number."""
-        m, nd = self.m, self.nd
-        product = [[0.0] * m for _ in range(m)]
-        for column, row in zip(self.S, self.T):  # S T = sum_k (column k of S)(row k of T)
-            for i, s in enumerate(column):
-                if s:
-                    target = product[i]
-                    product[i] = [p + s * t for p, t in zip(target, row)]
-        h = self.h or 1.0
-        worst = 0.0
-        for i in range(m):
-            total = 0.0
-            for j in range(m):
-                gap = product[i][j] - (1.0 if i == j else 0.0)
-                if i < nd <= j:
-                    gap /= h  # a place per velocity, in steps
-                elif j < nd <= i:
-                    gap *= h
-                total += abs(gap)
-            worst = max(worst, total)
-        return worst <= PULLBACK_CHECK
-
-    # --- one step of each integrator ------------------------------------------------------
-
-    h = None
-
-    def verlet(self, h, start, end, rho, seeded):
-        """Velocity Verlet, kick 1/2, drift 1, kick 1/2 (A5.23 to A5.25). `start`: the
-        slopes at the step's start, over self.box; `end(box)`: the slopes at its end
-        over `box`; `rho`: the nominal step's radii (A5.25); `seeded`: the parameters
-        seeded, in the order of the slopes' B."""
-        self.h = h
-        nd, c = self.nd, 0.5 * h
-        columns = self._columns(seeded)
-        spread0, size0 = self._spread(start, seeded)
-        F0 = self.first_order()
-        # the bound on the rest and the float bound, carried through kick 1 and the drift
-        E1 = self._abs_drift(self._abs_kick(self.E, c, start), h)
-        G1 = self._abs_drift(self._abs_kick(F0, c, start, size0), h)
-        self._kick(c, start, columns)
-        self._drift(h, columns)
-        r1 = [c * (s + t) for s, t in zip(_mv(start.dA, self.box), spread0)]  # A5.24
-        q_x = [h * r for r in r1]
-        F1 = self.first_order()
-        box = [
-            f * SUM_MARGIN + e + q + rx + self.gamma * g
-            for f, e, q, rx, g in zip(F1[:nd], E1[:nd], q_x, rho[:nd], G1[:nd])
+            xs = self._places() + [self.size[:nd], self.q[:nd]]
+            F, Q, R = (part[:nd] for part in self._reach())
+            R = [(r + e) * UP for r, e in zip(R, self.nominal.rounding[:nd])]
+        box = [(f + q + r) * UP for f, q, r in zip(F, Q, R)]
+        pull = self._pull(where, xs[0], box)
+        a, a_radius = _flat(self.nominal.accelerations[where])
+        hA = [[ch * x for x in row] for row in pull.A]
+        pushes = self._kick_pushes(pull, c, ch, a)
+        for group, places, moved in zip((self.first, self.second, self.image), xs, pushes):
+            for u, x, push in zip(group, places, moved):
+                u[nd:] = [w + _dot(row, x) + p for w, row, p in zip(u[nd:], hA, push)]
+        QR = [(q + r) * UP for q, r in zip(Q, R)]
+        new = self._kick_remainder(pull, F, QR, c, ch, a_radius)
+        sized = self._pushed_size(pull, c, ch, a, xs[0])
+        moved = _mv(pull.absA, xs[3])
+        self.size[nd:] = [
+            (s + abs(ch) * x + p) * UP for s, x, p in zip(self.size[nd:], moved, sized)
         ]
-        finish = end(box)
-        spread1, size1 = self._spread(finish, seeded)
-        self._kick(c, finish, columns)
-        q_v = [
-            r + c * (p + s + t)
-            for r, p, s, t in zip(r1, _mv(finish.absA, q_x), _mv(finish.dA, box), spread1)
-        ]
-        E2 = self._abs_kick(E1, c, finish)
-        G2 = self._abs_kick(G1, c, finish, size1)
-        Q = [q + r + self.gamma * g for q, r, g in zip(q_x + q_v, rho, G2)]
-        self._unkick(c, start)
-        self._undrift(h)
-        self._unkick(c, finish)
-        self._accumulate(Q, [e + q for e, q in zip(E2, Q)])
-        self.box = box
-        self.unbounded += start.unbounded or finish.unbounded
-        return finish
+        moved = _mv(pull.absA, xs[4])
+        self.q[nd:] = [(q + abs(ch) * x + n) * UP for q, x, n in zip(self.q[nd:], moved, new)]
 
-    def symplectic(self, h, start, rho, seeded):
-        """Symplectic Euler, kick 1, drift 1, its slopes `start` taken over self.box at
-        the step's start (A5.23 to A5.25)."""
-        self.h = h
-        columns = self._columns(seeded)
-        spread, size = self._spread(start, seeded)
-        F0 = self.first_order()
-        E1 = self._abs_drift(self._abs_kick(self.E, h, start), h)
-        G1 = self._abs_drift(self._abs_kick(F0, h, start, size), h)
-        self._kick(h, start, columns)
-        self._drift(h, columns)
-        r1 = [h * (s + t) for s, t in zip(_mv(start.dA, self.box), spread)]  # A5.24
-        q = [h * r for r in r1] + r1
-        Q = [a + r + self.gamma * g for a, r, g in zip(q, rho, G1)]
-        self._unkick(h, start)
-        self._undrift(h)
-        self._accumulate(Q, [e + a for e, a in zip(E1, Q)])
-        self.unbounded += start.unbounded
-
-    def euler(self, h, start, rho, seeded):
-        """Forward Euler: x += h v and v += h a(x), both from the step's start, its
-        slopes `start` over self.box (A5.23 to A5.25). Its Jacobian [[I, h I], [h A, I]]
-        is the drift after [[I - h^2 A, 0], [h A, I]], whose inverse needs
-        (I - h^2 A)^-1; where that has no inverse, T is dropped (A5.25)."""
-        self.h = h
-        nd = self.nd
-        columns = self._columns(seeded)
-        spread, size = self._spread(start, seeded)
-        F0 = self.first_order()
-        hA = [[h * a for a in row] for row in start.A]
-        for u in self.S + [u for u, _ in columns]:
-            ux = u[:nd]
-            u[:nd] = [x + h * w for x, w in zip(ux, u[nd:])]
-            u[nd:] = [w + sum(map(_mul, row, ux)) for w, row in zip(u[nd:], hA)]
-        for u, s in columns:
-            if s is not None:
-                u[nd:] = [w + h * b for w, b in zip(u[nd:], start.B[s])]
-
-        def carried(vector, extra=None):
-            pushed = _mv(start.absA, vector[:nd])
-            if extra is not None:
-                pushed = [p + e for p, e in zip(pushed, extra)]
-            places = [x + h * w for x, w in zip(vector[:nd], vector[nd:])]
-            return places + [w + h * p for w, p in zip(vector[nd:], pushed)]
-
-        E1, G1 = carried(self.E), carried(F0, size)
-        q = [0.0] * nd + [h * (s + t) for s, t in zip(_mv(start.dA, self.box), spread)]
-        Q = [a + r + self.gamma * g for a, r, g in zip(q, rho, G1)]
-        if self.T is not None:
-            shrink = _inverse([[(1.0 if i == j else 0.0) - h * a for j, a in enumerate(row)]
-                               for i, row in enumerate(hA)])  # fmt: skip
-            if shrink is None:
-                self.T = None
+    def _kick_pushes(self, pull, c, ch, a):
+        """What a kick adds to each column besides c h A x (A5.23, A5.24): to the first
+        order, c h B r for a parameter and c a r_h for the step; to a pair, c h times
+        its curvature, and c r_h Da for a pair with the step; nothing to the image."""
+        nd, zero = self.carried.nd, [0.0] * self.carried.nd
+        first = []
+        for n, made in enumerate(self.inputs):
+            if made.kind == "parameter":
+                first.append([ch * b * made.radius for b in pull.B[n]])
+            elif made.kind == "step":
+                first.append([c * x * made.radius for x in a])
             else:
-                hAT = [list(col) for col in zip(*hA)]
-                shrinkT = [list(col) for col in zip(*shrink)]
-                for t in self.T:
-                    tv = t[nd:]
-                    y = [x - sum(map(_mul, col, tv)) for x, col in zip(t[:nd], hAT)]
-                    t[:nd] = [sum(map(_mul, col, y)) for col in shrinkT]
-                self._undrift(h)
-        self._accumulate(Q, [e + a for e, a in zip(E1, Q)])
-        self.unbounded += start.unbounded
+                first.append(zero)
+        second = []
+        for (i, j), k in zip(self.pairs, pull.curved):
+            push = [ch * x for x in k[0]]
+            for one, other in ((i, j), (j, i)):
+                if self.inputs[one].kind == "step":
+                    push = [p + c * self.r_h * d for p, d in zip(push, pull.Da[other])]
+            second.append(push)
+        return first, second, [zero] * len(self.image)
+
+    def _kick_remainder(self, pull, F, QR, c, ch, a_radius):
+        """What the kick's columns leave out, on each velocity (A5.24):
+            |c h| (E + X + P) + |c| r_h (|A| QR + Qa + E + X + P + the step's own)
+        E: the curvatures' spread; X: the slopes' spread over the box times QR, the
+        second order and the rest; P: the point slopes' rounding times F; Qa: the
+        curvatures' size. The step's own: a's range where it is seeded, else sum |Da|."""
+        weights = [_weight(i, j) for i, j in self.pairs]
+        E = _add([0.0] * len(F), *([w * r for r in k[1]] for w, k in zip(weights, pull.curved)))
+        X = _mv(pull.spread, QR)
+        P = _add(_mv(pull.dA, F), *([b * made.radius for b in db]
+                                    for made, db in zip(self.inputs, pull.dB)))  # fmt: skip
+        base = _add(E, X, P)
+        new = [abs(ch) * x for x in base]
+        if self.r_h:
+            Qa = _add(
+                [0.0] * len(F), *([w * abs(r) for r in k[0]] for w, k in zip(weights, pull.curved))
+            )
+            own = (
+                a_radius
+                if self.step_input
+                else _add([0.0] * len(F), *([abs(d) for d in Da] for Da in pull.Da))
+            )
+            whole = _add(_mv(pull.absA, QR), Qa, base, own)
+            new = [n + abs(c) * self.r_h * w for n, w in zip(new, whole)]
+        return new
+
+    def _pushed_size(self, pull, c, ch, a, directions):
+        """The sizes the kick's pushes add, of which their rounding is a share (A5.25)."""
+        nd, weights = self.carried.nd, [_weight(i, j) for i, j in self.pairs]
+        total = [0.0] * nd
+        for made, b in zip(self.inputs, pull.B):
+            if made.kind == "parameter":
+                total = [t + abs(ch * x) * made.radius for t, x in zip(total, b)]
+        for w, k in zip(weights, pull.curved):
+            total = [t + abs(ch) * w * abs(x) for t, x in zip(total, k[0])]
+        if self.step_input is not None:
+            total = [t + abs(c * x) * self.r_h for t, x in zip(total, a)]
+            for made, u, b in zip(self.inputs, directions, pull.B):
+                size = _mv(pull.absA, [abs(y) for y in u])
+                total = [t + abs(c) * self.r_h * (s + abs(x) * made.radius)
+                         for t, s, x in zip(total, size, b)]  # fmt: skip
+        return total
+
+    def drift(self, c):
+        """x += c h v (A5.23 to A5.25): exact on every column. The step's range leaves out
+        c r_h |dv|; where the step is seeded its column gains c v r_h and each pair with
+        it c r_h u_v, and the rest of |dv| joins the remainder."""
+        nd, ch, r_h = self.carried.nd, c * self.nominal.h, self.r_h
+        F, Q, R = self._reach()
+        v, v_radius = _flat(self.nominal.drift)
+        new = [0.0] * nd
+        if r_h:
+            own = v_radius if self.step_input else F[nd:]
+            new = [abs(c) * r_h * (q + r + o) for q, r, o in zip(Q[nd:], R[nd:], own)]
+        speeds = [u[nd:] for u in self.first]
+        for u, made in zip(self.first, self.inputs):
+            push = [c * x * r_h for x in v] if made.kind == "step" else [0.0] * nd
+            u[:nd] = [x + ch * w + p for x, w, p in zip(u[:nd], u[nd:], push)]
+        for (i, j), u in zip(self.pairs, self.second):
+            push = [0.0] * nd
+            for one, other in ((i, j), (j, i)):
+                if self.inputs[one].kind == "step":
+                    push = [p + c * r_h * w for p, w in zip(push, speeds[other])]
+            u[:nd] = [x + ch * w + p for x, w, p in zip(u[:nd], u[nd:], push)]
+        for u in self.image:
+            u[:nd] = [x + ch * w for x, w in zip(u[:nd], u[nd:])]
+        sized = [0.0] * nd
+        if self.step_input is not None:
+            sized = [abs(c) * r_h * (abs(x) + f) for x, f in zip(v, F[nd:])]
+        self.size[:nd] = [
+            (x + abs(ch) * w + p) * UP for x, w, p in zip(self.size[:nd], self.size[nd:], sized)
+        ]
+        self.q[:nd] = [(x + abs(ch) * w + n) * UP for x, w, n in zip(self.q[:nd], self.q[nd:], new)]
+
+    def finish(self):
+        """Hand the columns back, and advance the enclosure by the image and the fresh
+        deviations: the remainder, the nominal step's rounding, and the arithmetic's
+        own, gamma s (A5.24, A5.25)."""
+        carried = self.carried
+        for (key, _), column in zip(carried.inputs, self.first):
+            carried.first[key] = column
+        for key, column in zip(list(carried.second), self.second):
+            carried.second[key] = column
+        fresh = [
+            (q + r + self.gamma * s) * UP
+            for q, r, s in zip(self.q, self.nominal.rounding, self.size)
+        ]
+        first, second, rest = self._reach()
+        reach = [f + q + r + e for f, q, r, e in zip(first, second, rest, self.nominal.rounding)]
+        carried.rest.advance(self.image, fresh, scales_for(_by_body(reach, self.axes)))
+
+
+class _Pull:
+    """The pull's derivatives at a kick's places (A5.23, A5.24). A, dA: its slopes at
+    the nominal places, the parameters at their middles, the radii only rounding; B,
+    dB: each input's parameter slope (zeros for an input that is no parameter);
+    spread: how far a slope anywhere in the box can be from A; curved: for each
+    pair, its curvature (middles, radii) over the box; Da: each input's first-order
+    change of the pull."""
+
+    def __init__(self, stepping, places, directions, box):
+        law, masses, nd = stepping.law, stepping.masses, stepping.carried.nd
+        point = slopes(law, masses, places, [0.0] * nd, stepping.parameters, stepping.middles)
+        wide = slopes(law, masses, places, box)
+        self.A, self.dA, self.absA = point.A, point.dA, point.absA
+        self.spread = [
+            [abs(w - a) + r + d for w, a, r, d in zip(*rows)]
+            for rows in zip(wide.A, point.A, wide.dA, point.dA)
+        ]
+        found = iter(zip(point.B, point.dB))
+        made = [next(found) if i.kind == "parameter" else ([0.0] * nd,) * 2
+                for i in stepping.inputs]  # fmt: skip
+        self.B, self.dB = [b for b, _ in made], [db for _, db in made]
+        self.Da = [_add(_mv(self.A, u), [x * i.radius for x in b])
+                   for u, i, b in zip(directions, stepping.inputs, self.B)]  # fmt: skip
+        guesses = [point.estimated, wide.estimated]
+        self.curved = []
+        for i, j in stepping.pairs:
+            first, second = _direction(stepping.inputs[i], directions[i]), _direction(
+                stepping.inputs[j], directions[j]
+            )
+            if first is None or second is None:
+                self.curved.append(([0.0] * nd, [0.0] * nd))
+                continue
+            middles, radii, guess = curvature(law, masses, places, box, first, second)
+            self.curved.append((middles, radii))
+            guesses.append(guess)
+        self.estimated = any(guesses)
+
+
+def _by_body(reach, axes):
+    """Each number's reach replaced by the largest of its body's places, or of its
+    body's velocities: one weight for each, so that a turn in a body's plane stays a
+    turn in the enclosure's basis."""
+    grouped = []
+    for start in range(0, len(reach), axes):
+        group = reach[start : start + axes]
+        grouped += [max(group)] * len(group)
+    return grouped
+
+
+def _direction(made, shift):
+    """An input's direction for a curvature: (how far it moves each place, the
+    parameter it moves by its radius), or None where it moves neither."""
+    parameter = made.number if made.kind == "parameter" else None
+    if parameter is None and not any(shift):
+        return None
+    return shift, parameter
