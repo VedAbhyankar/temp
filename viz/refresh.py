@@ -1,0 +1,340 @@
+"""The scene read back after every call and every frame, and shown in every view and panel.
+
+Everything shown comes from simulation.readings: the snapshot, the watches, the schedule, the
+calculator's samples, the energy and error histories, the field's samples. The graphs and the
+field are read again while playing no more often than reading them allows.
+"""
+
+import time
+from bisect import bisect_left
+
+from PySide6.QtGui import QIcon
+
+from simulation import readings, system_readings
+from simulation.readings import AXIS_NAMES
+from simulation.scene import ValidationError
+from viz.formatting import body_label, figure_text
+from viz.graph_view import thinned
+from viz.icons import dot
+
+REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
+FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
+CALCULATOR_SAMPLES = 160
+
+
+class Refresh:
+    """The window's reading of the scene, and the drawing of it everywhere."""
+
+    def refresh(self):
+        """Read the scene back and redraw everything."""
+        snapshot = readings.snapshot(self.scene)
+        watch_rows = readings.watch_rows(self.scene)
+        ids = [body["id"] for body in snapshot["objects"]]
+        if self.selected not in ids:
+            self.selected = ids[0] if ids else None
+        now, axes = snapshot["time"]["value"], snapshot["axes"]
+        self._show_views(axes)
+        samples = self._calculator_samples()
+        self._show_scene_view(snapshot, watch_rows, samples)
+        self._show_overlay()
+        if self.graph_tabs.currentWidget() is self.spacetime:  # Tier 13b's world lines
+            self.spacetime.refresh()
+        traces, calculator, overlays = self._graph_data(samples)
+        self.graphs.show_state(traces, calculator, snapshot["events"], now,
+                               max(self.horizon, now), self.selected, overlays)  # fmt: skip
+        self.bodies_panel.refresh(snapshot["objects"], self.selected, axes)
+        body = next((b for b in snapshot["objects"] if b["id"] == self.selected), None)
+        self._mark_body_tab(body)
+        at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
+        schedule = readings.schedule_rows(self.scene, self.selected) if body else []
+        self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
+        self.environment_panel.refresh(snapshot, at_start)
+        self._warn_laws(snapshot)
+        self._flag_broken_laws(snapshot)
+        self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
+        self.readings_panel.refresh(snapshot)
+        self._show_relative(snapshot)
+        self._show_energy(snapshot, body, now)
+        self._show_error(body, now)
+        colours = {body["id"]: body["color"] for body in snapshot["objects"]}
+        self.events_panel.refresh(snapshot["events"], colours)
+        collide = snapshot["collision_kind"] in ("elastic", "stick") or bool(snapshot["collisions"])
+        self.readings_page.set_shown("collisions", collide)
+        if collide:
+            self.collisions_panel.refresh(snapshot)
+        self._show_additions(snapshot)
+        self._show_evidence()
+        self.time_bar.refresh(snapshot, watch_rows, self.playing)
+        self.explainer.set_time(now, self.preset)
+
+    def _mark_body_tab(self, body):
+        """The Body tab carries the selected body's colour, wherever the tab is."""
+        shown = None if body is None else body["color"]
+        if shown == getattr(self, "_body_tab_colour", False):
+            return
+        self._body_tab_colour = shown
+        for tabs in (getattr(self, "side_tabs", None), self.drawer):
+            index = -1 if tabs is None else tabs.indexOf(self.body_page)
+            if index >= 0:
+                tabs.setTabIcon(index, QIcon() if shown is None else dot(shown))
+
+    def _show_scene_view(self, snapshot, watch_rows, samples):
+        """The track, the plane or the solid view, given the scene as read now."""
+        if snapshot["axes"] == 1:
+            extents = {}
+            for body in self.scene.objects():
+                xs = self.scene.trace(body.id).x
+                extents[body.id] = (min(xs), max(xs))
+            self.track.show_state(
+                snapshot, watch_rows, self._strobe_marks(), self.selected, extents
+            )
+            return
+        {2: self.plane, 3: self.solid}[snapshot["axes"]].show_state(
+            snapshot,
+            watch_rows,
+            self._paths(),
+            {object_id: [x for _, x, _ in found] for object_id, found in samples.items()},
+            self._strobe_marks(),
+            self.selected,
+            self.preview_extents,
+        )
+
+    def _show_views(self, axes):
+        """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
+        view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
+            view = self.systems_view
+            self.systems_view.show_state(system_readings.view_rows(self.scene))
+        if self.views.currentWidget() is not view:
+            self.views.setCurrentWidget(view)
+        self.vertical_action.setEnabled(axes == 1)
+        if self._component_axes != axes:
+            self._component_axes = axes
+            self.graph_component.blockSignals(True)
+            self.graph_component.clear()
+            if axes > 1:
+                for axis, name in enumerate(AXIS_NAMES[:axes]):
+                    self.graph_component.addItem(name, axis)
+                self.graph_component.setCurrentIndex(FIRST_COMPONENT)
+            self.graph_component.blockSignals(False)
+            self.graph_header.setVisible(axes > 1)
+        self.readings_page.set_shown("relative", axes > 1)  # a line has no relative motion
+        self.graphs.set_component(None if axes == 1 else AXIS_NAMES[self.graph_axis])
+        if self.builds_scenes:  # the switch shows the scene's axes, whatever was pressed
+            self.axes_actions[axes].setChecked(True)
+
+    # --- what the views draw ----------------------------------------------------------
+
+    def _positions(self, trace):
+        """A trace's recorded positions: one column on a line, one per axis otherwise."""
+        return [trace.column("x", axis) for axis in range(self.scene.axes)]
+
+    def _strobe_marks(self):
+        if not self.strobe:
+            return {}
+        marks = {}
+        step = readings.figure(self.scene.step_size)["value"]
+        line = self.scene.axes == 1
+        for body in self.scene.objects():
+            trace = self.scene.trace(body.id)
+            columns = self._positions(trace)
+            found, k = [], 0
+            while trace.time and k * self.strobe <= trace.time[-1] + 1e-9 and len(found) < 2000:
+                i = bisect_left(trace.time, k * self.strobe - 1e-9)
+                if i < len(trace.time) and abs(trace.time[i] - k * self.strobe) <= step / 2:
+                    found.append(columns[0][i] if line else tuple(c[i] for c in columns))
+                k += 1
+            marks[body.id] = found
+        return marks
+
+    def _paths(self):
+        """Each body's recorded positions, (x, y[, z]), thinned for drawing."""
+        paths = {}
+        for body in self.scene.objects():
+            trace = self.scene.trace(body.id)
+            columns = self._positions(trace)
+            paths[body.id] = [tuple(c[i] for c in columns) for i in thinned(len(trace.time))]
+        return paths
+
+    def _calculator_samples(self):
+        """The calculator's (t, x, v) for each body, when its curves are shown."""
+        if not self.graphs.show_calculator:
+            return {}
+        return {
+            body.id: readings.calculator_samples(self.scene, body.id, CALCULATOR_SAMPLES)
+            for body in self.scene.objects()
+        }
+
+    # --- the environment's potential and field (A5.12) --------------------------------
+
+    def _show_overlay(self):
+        """The potential and the field sampled for the view drawing the scene, over the region
+        the plane shows or on the plane the solid view faces; read again when the field or that
+        region changes, and while playing no more often than reading it allows."""
+        view = self.scene_view()
+        if view is self.systems_view:  # a system's panel has no field to sample
+            return
+        for other in (self.plane, self.solid):
+            if other is not view and other.field_samples is not None:
+                other.show_field_samples(None)
+        if view is self.track or not view.overlay_shown():
+            if view is not self.track and view.field_samples is not None:
+                view.show_field_samples(None)
+            self._field_key = None
+            return
+        moving = self.playing or view.dragging()
+        request = view.field_request(coarse=moving)
+        key = readings.field_key(self.scene)
+        if key == self._field_key and view.field_covers(request):
+            return
+        if moving and time.monotonic() < self._field_due:
+            return
+        started = time.monotonic()
+        samples = readings.field_samples(
+            self.scene, request["bounds"], request["count"], across=request["across"],
+            potential=view.show_potential, field=view.show_field, plane=request["plane"],
+        )  # fmt: skip
+        self._field_due = time.monotonic() + max(0.2, 3.0 * (time.monotonic() - started))
+        self._field_key = key
+        view.show_field_samples(samples, request)
+
+    def _region_changed(self):
+        """A view zoomed, panned, turned or resized: its samples are read again once the
+        pointer rests, so a drag across the view is not held up by them."""
+        if self.scene_view() is not self.track and self.scene_view().overlay_shown():
+            self._region_timer.start()
+
+    # --- the graphs -------------------------------------------------------------------
+
+    @property
+    def graph_axis(self):
+        """The axis whose component the graphs plot: 0 on a line."""
+        if self.scene.axes == 1 or self.graph_component.currentData() is None:
+            return 0
+        return self.graph_component.currentData()
+
+    def _graph_data(self, samples):
+        axis, line = self.graph_axis, self.scene.axes == 1
+        traces, calculator = {}, {}
+        for body in self.scene.objects():
+            trace = self.scene.trace(body.id)
+            traces[body.id] = {
+                "name": body.name, "color": body.color, "time": trace.time,
+                "x": trace.column("x", axis), "x_radius": trace.radii("x", axis),
+                "v": trace.column("v", axis), "v_radius": trace.radii("v", axis),
+                "a": trace.column("a", axis),
+            }  # fmt: skip
+            if body.id in samples:
+                calculator[body.id] = (
+                    samples[body.id]
+                    if line
+                    else [(t, x[axis], v[axis]) for t, x, v in samples[body.id]]
+                )
+        overlays = []
+        if self.compare_panel.overlay.isChecked():
+            for run in self.comparisons:
+                copy = run["scene"]
+                curves = {
+                    b.id: (copy.trace(b.id).time, copy.trace(b.id).column("x", axis))
+                    for b in copy.objects()
+                }
+                overlays.append(
+                    {"label": f"dt = {figure_text(run['step_size'])}", "curves": curves}
+                )
+        return traces, calculator, overlays
+
+    def _show_relative(self, snapshot):
+        """The motion of the body chosen seen from the other, read by the simulation."""
+        self.relative_panel.set_bodies(snapshot["objects"], self.selected)
+        of, seen_from = self.relative_panel.pair()
+        seen = None
+        if snapshot["axes"] > 1 and None not in (of, seen_from) and of != seen_from:
+            seen = readings.relative(self.scene, of=of, seen_from=seen_from)
+        self.relative_panel.show_motion(seen, snapshot["axes"])
+
+    def _due(self, attribute):
+        """Whether a graph read while playing may be read again now."""
+        return not self.playing or time.monotonic() >= getattr(self, attribute)
+
+    def _read(self, attribute, read):
+        """`read()`, timed: the graph is read again no sooner than four times as long later."""
+        started = time.monotonic()
+        found = read()
+        setattr(self, attribute, time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started)))
+        return found
+
+    def _show_energy(self, snapshot, body, now):
+        """Tier 3's energy, shown once a body has a mass: the selected body's energies now and
+        the work done on it, and its energies against time when the Energy graph is shown.
+        Energy is only read here: it moves and stops nothing (A3.9)."""
+        masses = any("mass" in each for each in snapshot["objects"])
+        self.readings_page.set_shown("energy", masses)
+        self.graphs_page.set_shown("energy", masses)
+        if not masses:
+            return
+        massive = body is not None and "mass" in body
+        rates = readings.power(self.scene, body["id"]) if massive else None
+        if snapshot["gravitation"]:  # Tier 5: energy is the system's
+            self.energy_panel.show_system(snapshot["system"], body, rates)
+            if self.graph_tabs.currentWidget() is self.energy_graph and self._due("_energy_due"):
+                history = self._read("_energy_due", lambda: readings.system_history(self.scene))
+                bodies = len([b for b in self.scene.objects() if b.mass is not None])
+                name = f"the system of {bodies} bodies"
+                self.energy_graph.show_state(history, name, now, max(self.horizon, now))
+            return
+        account = readings.work_done(self.scene, body["id"]) if massive else None
+        self.energy_panel.refresh(body, account, rates)
+        if self.graph_tabs.currentWidget() is not self.energy_graph:
+            return
+        horizon = max(self.horizon, now)
+        if not massive:
+            note = (
+                "Select a body with a mass: its energy is drawn here."
+                if body is None
+                else f"{body['name']} has no mass, and so no energy: select one that has."
+            )
+            self.energy_graph.show_state([], "", now, horizon, note)
+        elif self._due("_energy_due"):
+            history = self._read(
+                "_energy_due", lambda: readings.energy_history(self.scene, body["id"])
+            )
+            self.energy_graph.show_state(history, body_label(body), now, horizon)
+
+    def _show_evidence(self):
+        """The preset's measurements beside its theories (A0.40), read while their page is
+        open, and while playing no more often than reading them allows."""
+        if self.drawer.is_folded or self.drawer.currentWidget() is not self.evidence_panel:
+            return
+        if not self._due("_evidence_due"):
+            return
+        try:
+            found = self._read("_evidence_due", lambda: readings.evidence(self.scene, self.preset))
+        except (ValidationError, *REFUSED) as reason:
+            self.evidence_panel.refresh([], f"The evidence could not be read: {reason}.")
+            return
+        self.evidence_panel.refresh(found)
+
+    def _show_error(self, body, now):
+        """The error graph, when shown: the selected body's simulated position and velocity
+        less the calculator's at every step, on the component the graphs plot. Only read
+        here: nothing is corrected."""
+        if self.graph_tabs.currentWidget() is not self.error_graph:
+            return
+        horizon = max(self.horizon, now)
+        if body is None:
+            self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
+            return
+        if body["calculator_x"] is None:  # A5.9
+            note = (
+                f"{body['name']} is pulled by the others' gravitation, and has no closed-form "
+                "motion to measure an error from. The Readings give the system's momentum and "
+                "energy, which are what is checked."
+            )
+            self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
+            return
+        if not self._due("_error_due"):
+            return
+        axis = self.graph_axis
+        labels = ("x", "v") if self.scene.axes == 1 else (AXIS_NAMES[axis], f"v_{AXIS_NAMES[axis]}")
+        history = self._read("_error_due", lambda: readings.error_history(self.scene, body["id"]))
+        self.error_graph.show_state(history, body_label(body), axis, labels, now, horizon)

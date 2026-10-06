@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation import presets, readings  # noqa: E402
+from simulation import presets, readings, system_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -40,6 +40,9 @@ def report(scene, label):
         calc = readings.figure(reading.calculator_x) if reading.calculator_x is not None else None
         print(f"  {body['name']}: x = {figure_text(body['x'])}, v = {figure_text(body['v'])}")
         print(f"    calculator x = {figure_text(calc) if calc else 'none: no closed form'}")
+        if body.get("turning_left_out") is not None:
+            left = figure_text(body["turning_left_out"])
+            print(f"    the planet's turning, left out: at most {left}")
     system = snapshot["system"]
     if system:
         for key in ("momentum", "mechanical", "angular_momentum"):
@@ -49,13 +52,45 @@ def report(scene, label):
                 print(
                     f"  system {key}: {figure_text(system[key])} (start {figure_text(start)}, kept {kept})"
                 )
+        if "heat" in system:  # A9.18: the springs' energy account
+            print(
+                f"  system heat: {figure_text(system['heat'])}, drive work: "
+                f"{figure_text(system['drive_work'])}, ledger kept {system['ledger_kept']}"
+            )
+    for row in readings.springs(scene)[:4]:
+        print(
+            f"  spring {row['name']}: stretch {figure_text(row['stretch'])}, tension "
+            f"{figure_text(row['tension'])}, energy {figure_text(row['energy'])}"
+        )
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
     relativity_report(scene)
     for event in readings.event_rows(scene):
         print(
-            f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"
+            f"  event {event['watch']}: window "
+            f"{figure_text(event['window']) if event['window'] else 'open'}, validated "
+            f"{event['validated']} {event.get('reason') or ''}"
+        )
+    for line in system_readings.report_lines(scene):
+        print(line)
+    frame_report(snapshot["frame"])
+
+
+def frame_report(frame):
+    """The frame the scene is read in, as the Frame panel shows it (readings.frame)."""
+    if frame is None:
+        return
+    print(f"  frame riding {frame['rider']}, its forces counted: {frame['counted']}")
+    for body in frame["bodies"]:
+        print(
+            f"    {body['name']}: x' = {figure_text(body['x'])}, v' = {figure_text(body['v'])}, "
+            f"a' = {figure_text(body['a'])}"
+        )
+        forces = ", ".join(f"{k} {figure_text(f)}" for k, f in body["fictitious"].items())
+        print(f"      real {figure_text(body['force'])}; the frame's: {forces}")
+        print(
+            f"      unexplained {figure_text(body['unexplained'])}: the laws hold {body['holds']}"
         )
 
 
@@ -87,15 +122,6 @@ def relativity_report(scene):
                 f", v = {figure_text(readings.figure(u))}; model error now "
                 f"{figure_text(readings.figure(row['error']))} (A13.13)"
             )
-
-
-def evidence_report(scene, preset):
-    """Each theory's prediction beside the measurement, as the Evidence panel shows it."""
-    for row in readings.evidence(scene, preset):
-        print(
-            f"  evidence: {row['theory']}: {figure_text(row['prediction'])} beside "
-            f"{row['label']} {figure_text(row['measured'])} -> {row['verdict']}"
-        )
 
 
 def contact_report(row):
@@ -150,7 +176,14 @@ def main(argv=None):
         if arguments.every and steps % arguments.every == 0:
             report(scene, f"step {steps}")
     report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
-    evidence_report(scene, preset)
+    for row in readings.evidence(scene, presets.find_preset(arguments.key)):
+        sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
+        apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
+        print(
+            f"  evidence: {row['theory']}: {row['prediction']['value']:.6g} against "
+            f"{row['label']} {row['measured']['value']:.6g} ± {sigma} ({row['basis']}): "
+            f"{apart}{row['verdict']}"
+        )
     return 0
 
 

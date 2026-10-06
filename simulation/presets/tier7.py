@@ -224,6 +224,112 @@ def dominoes_on_ice(scene):
     scene.stop_at_time(decimal("0.4", SECOND))
 
 
+def block_on_a_frictionless_slope(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
+    across = Vector2(-angles.sin(tilt), angles.cos(tilt))  # the slope's outward normal
+    scene.add_static_body(
+        "Slope",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+        orientation=tilt,
+    )
+    scene.add_rigid_body(
+        "Block",
+        x=decimal("0.55", METRE) * across,
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Box(decimal("0.2", METRE), decimal("0.1", METRE)),
+        orientation=tilt,
+    )
+    scene.stop_at_time(decimal("0.2", SECOND))
+
+
+def ball_off_a_wall(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("1", DIMENSIONLESS))
+    wall = scene.add_static_body(
+        "Wall",
+        x=Vector2(decimal("1.25", METRE), 0.0 * METRE),
+        shape=shapes.Box(decimal("0.5", METRE), decimal("4", METRE)),
+    )
+    scene.add_rigid_body(
+        "Elastic ball",
+        x=Vector2(0.0 * METRE, decimal("0.6", METRE)),
+        v=angles.polar(
+            decimal("2", METRE_PER_SECOND), angles.degrees(decimal("30", DIMENSIONLESS))
+        ),
+        mass=decimal("0.2", KILOGRAM),
+        shape=shapes.Disc(decimal("0.1", METRE)),
+    )
+    soft = scene.add_rigid_body(
+        "Soft ball",
+        x=Vector2(0.0 * METRE, decimal("-0.6", METRE)),
+        v=angles.polar(
+            decimal("2", METRE_PER_SECOND), angles.degrees(decimal("30", DIMENSIONLESS))
+        ),
+        mass=decimal("0.2", KILOGRAM),
+        shape=shapes.Disc(decimal("0.1", METRE)),
+    )
+    scene.set_pair_restitution(soft.id, wall.id, decimal("0.5", DIMENSIONLESS))
+    scene.stop_at_time(decimal("1", SECOND))
+
+
+def rod_struck_off_centre(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("1", DIMENSIONLESS))
+    for name, y in (("Rod struck at its centre", "1"), ("Rod struck off centre", "-1")):
+        scene.add_rigid_body(
+            name,
+            x=Vector2(0.0 * METRE, decimal(y, METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Box(decimal("0.05", METRE), decimal("1", METRE)),
+        )
+    for name, y in (("Puck at the centre", "1"), ("Puck off centre", "-0.55")):
+        scene.add_rigid_body(
+            name,
+            x=Vector2(decimal("-0.375", METRE), decimal(y, METRE)),
+            v=Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.05", METRE)),
+        )
+    scene.stop_at_time(decimal("1", SECOND))
+
+
+def corner_sends_it_back(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("1", DIMENSIONLESS))
+    scene.add_static_body(
+        "Bottom wall",
+        x=Vector2(decimal("-0.5", METRE), decimal("-0.25", METRE)),
+        shape=shapes.Box(decimal("3.5", METRE), decimal("0.5", METRE)),
+    )
+    scene.add_static_body(
+        "Right wall",
+        x=Vector2(decimal("1.25", METRE), decimal("0.75", METRE)),
+        shape=shapes.Box(decimal("0.5", METRE), decimal("2.5", METRE)),
+    )
+    scene.add_rigid_body(
+        "Ball",
+        x=Vector2(decimal("-1", METRE), decimal("1", METRE)),
+        v=Vector2(decimal("2", METRE_PER_SECOND), decimal("-1", METRE_PER_SECOND)),
+        mass=decimal("0.2", KILOGRAM),
+        shape=shapes.Disc(decimal("0.1", METRE)),
+    )
+    scene.stop_at_time(decimal("1.6", SECOND))
+
+
 TIER7_PRESETS = [
     Preset(
         "BALL_BOUNCES_BACK",
@@ -315,6 +421,49 @@ TIER7_PRESETS = [
         "The ball of the bounce at e = 0.5, dropped from 1 m on the Moon: the same heights, "
         "and every flight 2.46 times as long as on the Earth.",
         ball_bounces_on_the_moon,
+        focus="Ball",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "BLOCK_ON_A_FRICTIONLESS_SLOPE",
+        "A block slides off a frictionless slope",
+        "A 1 kg block set at rest on a slope tilted 30° slides away at g sin 30° = 4.91 m/s²: "
+        "a contact that only pushes along its normal cannot hold it. Tier 8's second trigger.",
+        block_on_a_frictionless_slope,
+        focus="Block",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "BALL_OFF_A_WALL",
+        "A ball off a wall",
+        "Two 0.2 kg balls meet a wall at 2 m/s, 30° from its normal: the one with e = 1 "
+        "leaves at 30°, the one with e = 0.5 at 49.1°, its speed across the wall halved and "
+        "its speed along the wall kept.",
+        ball_off_a_wall,
+        focus="Soft ball",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "ROD_STRUCK_OFF_CENTRE",
+        "A rod struck at its centre and off it",
+        "Two 1 kg pucks at 1 m/s strike two 1 kg rods 1 m long: at the centre the puck stops "
+        "and the rod slides at 1 m/s; 0.45 m off centre the rod slides at 0.452 m/s and turns "
+        "at 2.44 rad/s, and the puck goes on at 0.548 m/s.",
+        rod_struck_off_centre,
+        focus="Rod struck off centre",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "CORNER_SENDS_IT_BACK",
+        "A corner sends a ball back",
+        "A ball at (2, −1) m/s strikes the two walls of a right-angled corner and leaves at "
+        "(−2, 1) m/s, 9 cm beside its own path: each wall reverses one component of the "
+        "velocity.",
+        corner_sends_it_back,
         focus="Ball",
         view="plane",
         tier=7,

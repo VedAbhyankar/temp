@@ -483,6 +483,34 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
         ],
     ),
+    Assumption(
+        "A2.20",
+        "A frame that accelerates is read from the scene's own",
+        "The scene steps in its own frame, inertial (A2.10). It may be read from a frame riding "
+        "a body with a mass: its origin at the body's centre X, its axes parallel to the "
+        "scene's. There a body reads x' = x - X, v' = v - V and a' = a - A, and the first two "
+        "laws hold once the frame force -m A is counted on every body. After every step, with "
+        "the frame's forces counted, each body's a' less the forces counted over its mass must "
+        "hold zero within its ranges, or the step fails. Uncounted, the readings show the laws "
+        "failing wherever A is not zero.",
+        [
+            f"{_SCENE}.set_frame",
+            f"{_SCENE}.set_fictitious_forces",
+            f"{_SCENE}.frame_view",
+            f"{_SCENE}.step",
+            "simulation.frames.observe",
+            "simulation.frames.check",
+            "simulation.readings.frame",
+            "engine.tier2_dynamics.frames.seen",
+            "engine.tier2_dynamics.frames.frame_force",
+            "engine.tier2_dynamics.frames.unexplained",
+            "engine.tier2_dynamics.frames.holds",
+        ],
+        [
+            f"{_DYNAMICS}test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted",
+            f"{_DYNAMICS}test_a_frame_force_left_out_of_the_count_fails_the_step",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"
@@ -723,6 +751,31 @@ TIER6_ASSUMPTIONS = (
         [f"{_SCENE}.turning_of", "simulation.readings.turning"],
         [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
     ),
+    Assumption(
+        "A6.13",
+        "A frame that turns with a rigid body",
+        "Tier 6 re-opened: a frame riding a rigid body may turn with it, its axes at the body's "
+        "angle θ, turning at ω with α the body's named torques over its moment of inertia. A "
+        "body reads x' = Rᵀ (x - X), and its acceleration there by the product rule. The first "
+        "two laws hold there once four forces are counted: the frame force -m Rᵀ A, the "
+        "centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x'. After every "
+        "step, counted, the two computations must agree within their ranges, or the step "
+        "fails. Only in a plane (A6.5).",
+        [
+            f"{_SCENE}.set_frame",
+            "simulation.frames.observe",
+            "simulation.frames.check",
+            "simulation.frames._spin",
+            "engine.tier6_rotation.frames.seen",
+            "engine.tier6_rotation.frames.motion",
+            "engine.tier6_rotation.frames.forces",
+        ],
+        [
+            f"{_TURN}test_read_from_a_merry_go_round_a_free_ball_curves_until_its_four_forces"
+            "_are_counted",
+            f"{_TURN}test_a_turning_force_left_out_of_the_count_fails_the_step",
+        ],
+    ),
 )
 
 _ENV = "tests/test_simulation_environment.py::"
@@ -837,7 +890,12 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice.",
+        "sphere is a model, exact by choice. The planet does not turn. Its turning, at its "
+        "sidereal rate Omega, 7.292115e-5 rad/s for the Earth (IERS 2010) and 2.6617e-6 rad/s "
+        "for the Moon, would add to a body's acceleration at most Omega^2 r, the centrifugal "
+        "pull at its distance r from the centre, 0.0339 m/s^2 at the Earth's ground, and "
+        "2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s of its speed. That bound is "
+        "named beside every run on a planet and kept out of the ranges, which are the model's.",
         [
             "engine.tier5_gravitation.fields.PlanetField",
             "engine.tier5_gravitation.fields.PlanetField.potential_at",
@@ -845,12 +903,14 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             f"{_SCENE}.set_planet",
             f"{_SCENE}.field_potential",
             f"{_SCENE}._g_on",
+            f"{_SCENE}.turning_left_out",
         ],
         [
             "tests/test_tier5_planet.py::test_the_earths_pull_is_g_m_over_r_squared_toward_its"
             "_centre_and_falls_with_height",
             f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
             "_within_its_bound",
+            f"{_ENV}test_the_planet_does_not_turn_and_what_its_turning_would_add_is_bounded",
         ],
     ),
     Assumption(
@@ -1008,14 +1068,22 @@ TIER7_ASSUMPTIONS = (
     ),
     Assumption(
         "A7.21",
-        "A rigid body moves as one",
+        "A rigid body moves as one, the limit of a finite speed of sound",
         "A contact's impulse changes the whole body's velocity and spin at once, in the step "
         "the contact is found, its far side included: the body is rigid, the limit of a "
-        "material in which sound travels infinitely fast. A real push crosses a body as a "
-        "wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact "
-        "between two steel balls lasts some 0.1 ms; neither is simulated.",
-        [f"{_CONTACT}.resolve"],
-        [f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step"],
+        "material in which sound travels infinitely fast. Re-opened at Tier 9: a body given a "
+        "material (Scene.set_material) has the bar speed c from the dataset, a crossing time "
+        "tau = L / c over its longest chord L, and each contact's record carries tau, tau over "
+        "the step and the band Delta v tau within which a uniform bar's points keep to the "
+        "rigid motion after the blow (A9.14), an estimate for a disc or a box. A body with no "
+        "material is flagged rigid by assumption. A push that crosses at its finite speed is "
+        "simulated by a body built as a chain of masses (Scene.add_chain, Tier 9).",
+        [f"{_CONTACT}.resolve", f"{_CONTACT}._crossings"],
+        [
+            f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
+            "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
+            "_with_no_material_is_flagged",
+        ],
     ),
 )
 

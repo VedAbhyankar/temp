@@ -2,7 +2,7 @@
 
 **The calculator's answer.** A wall's normal is level, so its impulse reverses v_x and leaves v_y alone; the floor's and the ceiling's normals are upright, so theirs reverse v_y and leave v_x. With e = 1 each contact keeps the speed along its normal, and so the kinetic energy; between contacts the pull keeps kinetic plus potential energy. At the start: ½ × 0.1 × 32 = 1.6 J of kinetic energy, and m g h = 0.1 × 9.82 × 0.5 = 0.491 J of potential energy above the ground, **2.091 J** in all. v_x stays ±4 m/s, so the ball crosses the 2.8 m between the walls, less its diameter, in 0.7 s.
 
-**In the scene.** A flat scene on the Earth, stepped every 0.5 ms, e = 1. **Floor**, **Ceiling**, **Left wall** and **Right wall**, static boxes enclosing the region from x = −1.5 to 1.5 m and y = 0 to 1.2 m. The **Superball** starts at (−1, 0.5) m moving at (4, 4) m/s. The scene stops at 2 s.
+**In the scene.** A flat scene on the Earth, stepped every 0.5 ms, e = 1. **Floor**, **Ceiling**, **Left wall** and **Right wall**, static boxes enclosing the region from x = −1.5 to 1.5 m and y = 0 to 1.2 m. The **Superball** starts at (−1, 0.5) m moving at (4, 4) m/s. The scene stops at 2 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0348 m/s² to a body's acceleration, 0.36% of its pull, at 6.32 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 

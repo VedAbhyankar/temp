@@ -122,6 +122,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   on Mathematical Software* 44, no. 1 (2017): the machine-checked proofs (Interlude A).
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
   no. 2 (1997), 5–16 (Interlude A).
+- R. Vergara Caffarelli, "How long is Galileo's punctus" (2005), on vergaracaffarelli.it (blocked by this session's
+  network): the length of the punto, and the reading of folio 107v's margin as a rule of 60 punti (Chapter 2).
+- Stillman Drake, *Galileo at Work* (1978): his estimate of the punto, about 0.94 mm, and where he states it
+  (Chapter 2, margin note of §2.1).
+- M. Segre, "Galileo, Viviani and the Tower of Pisa", *Studies in History and Philosophy of Science* 20 (1989),
+  435–451: the historians' positions on the tower story (Chapter 2, §2.4).
+- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7), in a translation with
+  Bekker pages.
 
 ## Tier 13b, special relativity
 
@@ -135,3 +143,65 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 | Rogers, McReynolds and Rogers's three β groups | *Phys. Rev.* 57, 379 (1940) | the figures |
 | Cockcroft and Walton's 17 MeV; Rainville and colleagues' 4 × 10⁻⁷ | *Proc. R. Soc. A* 137, 229 (1932); *Nature* 438, 1096 (2005) | the figures |
 | The kind of Michelson and Morley's 1886 "possible error" of ± .02 | *Am. J. Sci.* 31, 377 (1886) | whether it is a probable error, a maximum or another |
+
+## The book, Part II (Chapters 4 to 6)
+
+Works the book cites that have not yet been read at the place cited, with what each is cited for.
+
+- IERS Conventions (2010), IERS Technical Note No. 36, Table 1.1: the Earth's mean angular velocity, 7.292 115 × 10⁻⁵
+  rad/s (Chapter 4, §4.1).
+- R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
+  *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
+  §4.3).
+- A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
+  Radioaktivität und Elektronik* 4 (1907), 411–462, §17: the principle of equivalence (Chapter 4, §4.4).
+- H. Bondi, "Negative Mass in General Relativity", *Reviews of Modern Physics* 29 (1957), 423–428: the runaway pair
+  (Chapter 4, §4.5, uncited).
+- I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
+  Chapter 4's further reading.
+- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
+  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
+- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
+  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
+- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
+  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+
+## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
+
+Traced on 2026-10-06 by web search; every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`:
+D11b.1 (Faraday's First Series, its DOI 10.1098/rstl.1832.0006 and the ring's six inches), D11b.5 (Weber and
+Kohlrausch's ratio as Maxwell quoted it), D11b.9 (Kerst's 2.3 MeV), and D11b.10, added: Levin, da Silveira and
+Rizzato, *Am. J. Phys.* 74, 815 (2006), a copper pipe 1.7 m long, 7.85 mm in radius, its wall 1.9 mm, and the times
+of passage of one, two and three 6 g neodymium magnets, 22.9 s, 26.7 s and 23.7 s, each printed with no
+uncertainty.
+
+| Id | What is missing | Why it is unread | Where it is needed |
+|---|---|---|---|
+| D11b.1 | Faraday's paragraphs 27 to 30 as printed: the iron's thickness, the coils' wire lengths, the battery, the galvanometer's swing | Project Gutenberg's eBook 14986 holds the text; the site is blocked here | FARADAYS_RING's explainer |
+| D11b.2 | Faraday's disc: the paragraph of the First Series where a revolving copper plate gives a steady current | the same | FARADAY_DISC |
+| D11b.3 | Lenz, *Ann. Phys. Chem.* 31, 483 (1834): the rule's wording | untraced | the lesson; LENZ_REVERSED |
+| D11b.4 | Henry, *Am. J. Sci.* 22, 403 (1832): the spark at the break | untraced | the lesson |
+| D11b.5 | Kohlrausch and Weber (1857): their individual determinations, to estimate an uncertainty from their scatter | untraced | TWO_BENCH_CONSTANTS_MAKE_A_SPEED |
+| D11b.6 | The IACS, US Bureau of Standards Circular 31 (1913): 1/58 Ω mm²/m at 20 °C, used as a definition | untraced | every copper ring |
+| D11b.7 | MacLatchy, Backman and Bogan, *Am. J. Phys.* 61, 1096 (1993): the terminal speeds against the wall's thickness | publisher; found by search with no figure | MAGNET_THROUGH_A_COPPER_TUBE |
+| D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
+| D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
+
+## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
+
+Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
+scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
+(Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
+(SCHOTT's datasheet), D11d.7 (IAPWS R9-97), D11d.8 (Brewster 1815, the transcription of the
+scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). Left:
+
+- D11d.1: Table V.1's entry at 40° is unclear in the scan (28.0 or 29.0); the text reads 29, and the
+  dataset uses the text.
+- D11d.6: SCHOTT's tolerance on a melt's n_d (the "step"); the catalogue's indices stand as nominal
+  statements.
+- D11d.7: water's density at 0 °C and 0.1 MPa, to check `water()` against Table 3's 1.334344.
+- D11d.9: Edlén's 1966 paper itself; the dataset uses Birch and Downs's update as NIST prints it.
+- D11d.10: Fizeau and Breguet (1850), the companion experiment; untraced, and no comparison uses it.
+- D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
+  coating preset uses the ideal index alone.
+- Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.

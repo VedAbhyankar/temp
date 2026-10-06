@@ -236,7 +236,7 @@ def mr_tompkins_town(scene):
 
 
 def _preset(key, name, description, build, focus, evidence=None):
-    return Preset(key, name, description, build, focus=focus, view="plane", tier=13,
+    return Preset(key, name, description, build, focus=focus, view="plane", tier="13b",
                   evidence=evidence)  # fmt: skip
 
 

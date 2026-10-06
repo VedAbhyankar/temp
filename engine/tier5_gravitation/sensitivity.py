@@ -1,12 +1,12 @@
 """How far a World's run can be from the run its true inputs make (A5.23 to A5.25).
 
 Each seeded input is its middle plus e_i times its radius, |e_i| <= 1. The distance
-from the nominal run to the true inputs' run, stepped in exact arithmetic, is held
-in four parts: the first order, a column u_i for each input (A5.23); the second
-order, a column w_ij for each pair, by nested dual numbers (A5.24); the third-order
-remainder, bounded over every place the true run can be in (A5.24); and the
-rounding, carried with the remainder in a box that turns with the motion
-(enclosure.py, A5.25).
+from the nominal run to the true inputs' run is held in four parts:
+
+- the first order, a column u_i for each input (A5.23);
+- the second order, a column w_ij for each pair, by nested dual numbers (A5.24);
+- the third-order remainder, bounded over every place the true run can be in (A5.24);
+- the rounding, carried with the remainder in a box that turns with the motion (A5.25).
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
@@ -28,10 +28,10 @@ PROGRAMS = {
 
 
 def significant(number):
-    """Whether a number's range is wide enough to seed (A5.23): wider than 2^-40 of its
-    size, as a measurement's is (G's is 2.2e-5 of it, the Earth's G M's 2e-9), or any
-    range of a number that is zero. A decimal's gap, at most 2^-53 of it, is carried
-    in each step's rounding (A5.25)."""
+    """Whether a number's range is wide enough to seed: wider than 2^-40 of its size (A5.23).
+
+    A measurement's is (G's is 2.2e-5 of it). A decimal's gap rides in the rounding (A5.25).
+    """
     return number.radius > 0.0 and number.radius > SEED_SHARE * abs(number.value)
 
 
@@ -59,8 +59,11 @@ def _weight(i, j):
 
 
 class Input:
-    """A seeded input: the number, and what it is to the step: "start" (one of the m
-    numbers of the start), "parameter" (the law's, or a mass) or "step" (dt)."""
+    """A seeded input: the number, and its kind.
+
+    kind: "start" (one of the start's m numbers), "parameter" (the law's, or a mass) or
+    "step" (dt).
+    """
 
     __slots__ = ("number", "kind", "radius")
 
@@ -69,11 +72,14 @@ class Input:
 
 
 class Nominal:
-    """What the World's nominal step did, as the sensitivity needs it: the step `h`
-    (float) and `dt`, the quantity it came from; the places at the step's start and
-    end, `places`; the accelerations there, `accelerations`, {0: ..., 1: ...}, each a
-    list of vectors whose range holds the exact one; the velocity the drift used,
-    `drift`, likewise; and `rounding`, each of the m numbers' radius after the step."""
+    """What the World's nominal step did, as the sensitivity needs it.
+
+    h, dt: the step as a float, and the quantity it came from.
+    places: the places at the step's start and end.
+    accelerations: {0: at the start, 1: at the end}, each range holding the exact one.
+    drift: the velocity the drift used.
+    rounding: each of the m numbers' radius after the step.
+    """
 
     __slots__ = ("h", "dt", "places", "accelerations", "drift", "rounding")
 
@@ -84,13 +90,14 @@ class Nominal:
 
 class Sensitivity:
     """How far a World's run can be from the run of its true inputs (A5.23 to A5.25).
+
     The state is the World's m numbers: places, axis by axis and body by body, then
-    velocities. Each column holds the run's change, in SI units, for one input at the
-    edge of its range."""
+    velocities. A column is the run's change, in SI units, for an input at its range's edge.
+    """
 
     def __init__(self, starts):
-        """`starts`: the start's m numbers. Each one wide enough to seed is an input;
-        the others' ranges begin the enclosure (A5.23, A5.25)."""
+        """starts: the start's m numbers; each wide enough is seeded, the rest begin the
+        enclosure (A5.23, A5.25)."""
         m = len(starts)
         self.m, self.nd = m, m // 2
         self.inputs, self.first, self.second = [], {}, {}
@@ -120,15 +127,19 @@ class Sensitivity:
         return sizes(list(self.second.values()), weights) or [0.0] * self.m
 
     def declared(self):
-        """F + Q + |C| w: how far the true inputs' run can be from the nominal run, on
-        each of the m numbers (A5.23 to A5.25)."""
+        """How far the true inputs' run can be from the nominal run, on each number.
+
+        F + Q + |C| w   (A5.23 to A5.25)
+        """
         parts = zip(self.first_order(), self.second_order(), self.rest.hull())
         return [(f + q + r) * UP for f, q, r in parts]
 
     def step(self, method, law, masses, nominal, seeded):
-        """Carry the bound through one step of `method` (A5.23 to A5.25). `seeded`: the
-        inputs seeded this step, each significant: the law's parameters, the masses and
-        the step itself; `nominal`: what the nominal step did."""
+        """Carry the bound through one step of `method` (A5.23 to A5.25).
+
+        seeded: the inputs seeded this step: the law's parameters, the masses and dt.
+        nominal: what the nominal step did, a Nominal.
+        """
         known = {key for key, _ in self.inputs}
         for number in seeded:
             if id(number) not in known:
@@ -144,9 +155,11 @@ class Sensitivity:
 
 
 class _Step:
-    """One step's working state (A5.23 to A5.25): the columns as the shears move them,
-    the enclosure's image, the remainder q gathered so far, and the sizes s of which
-    the arithmetic's rounding is a share. Each column is a list of m floats."""
+    """One step's working state, each column a list of m floats (A5.23 to A5.25).
+
+    It holds the columns as the shears move them, the enclosure's image, the remainder q
+    so far, and the sizes s of which the arithmetic's rounding is a share.
+    """
 
     def __init__(self, carried, law, masses, nominal):
         nd = carried.nd
@@ -178,8 +191,7 @@ class _Step:
         return [[u[:nd] for u in group] for group in (self.first, self.second, self.image)]
 
     def _reach(self):
-        """(F, Q, R): the reach of the first order, the second order and the rest at
-        this point of the step, R holding the remainder so far and the rounding."""
+        """(F, Q, R): the reach of the first order, the second order and the rest, now."""
         weights = [_weight(i, j) for i, j in self.pairs]
         m = self.carried.m
         first = sizes(self.first, [1.0] * len(self.first)) or [0.0] * m
@@ -191,9 +203,10 @@ class _Step:
     # --- the pull's derivatives at a kick --------------------------------------------------
 
     def _pull(self, where, directions, box, rho):
-        """The pull's derivatives at the kick's places (A5.23, A5.24), the last end's
-        where they hold here: the same law, places and inputs, and a box inside theirs.
-        rho: how far the exact nominal places can be from the stored ones."""
+        """The _Pull at the kick's places, the last step's end reused where it holds (A5.24).
+
+        rho: how far the exact nominal places can be from the stored ones.
+        """
         places = self.nominal.places[where]
         key = (self.law, _flat(places)[0], [k for k, _ in self.carried.inputs],
                [id(p) for p in (*self.law.parameters(), *self.masses)])  # fmt: skip
@@ -210,9 +223,10 @@ class _Step:
     # --- the shears --------------------------------------------------------------------
 
     def kick(self, c, where):
-        """v += c h a(x), x the places at the step's start (0) or as they are now (1)
-        (A5.23 to A5.25): every column moved by c h A and its push, the sizes and the
-        remainder carried by |c h A|, and the kick's own remainder added."""
+        """The shear v += c h a(x), on every column, size and remainder (A5.23 to A5.25).
+
+        where: x the places at the step's start (0) or as they are now (1).
+        """
         nd, ch = self.carried.nd, c * self.nominal.h
         if where == 0:  # the stored places at the step's start are the nominal run's own
             xs, (F, Q, R) = self.start, self.start_reach
@@ -234,6 +248,11 @@ class _Step:
         QR = [(q + r) * UP for q, r in zip(Q, R)]
         new = self._kick_remainder(pull, F, QR, c, ch, a_radius, reach)
         sized = self._pushed_size(pull, c, ch, a, xs[0])
+        self._carry_velocities(pull, ch, xs, sized, new)
+
+    def _carry_velocities(self, pull, ch, xs, sized, new):
+        """The velocities' sizes and remainder after a kick, carried by |c h A| (A5.25)."""
+        nd = self.carried.nd
         moved = _mv(pull.absA, xs[3])
         self.size[nd:] = [
             (s + abs(ch) * x + p) * UP for s, x, p in zip(self.size[nd:], moved, sized)
@@ -242,9 +261,12 @@ class _Step:
         self.q[nd:] = [(q + abs(ch) * x + n) * UP for q, x, n in zip(self.q[nd:], moved, new)]
 
     def _kick_pushes(self, pull, c, ch, a):
-        """What a kick adds to each column besides c h A x (A5.23, A5.24): to the first
-        order, c h B r for a parameter and c a r_h for the step; to a pair, c h times
-        its curvature, and c r_h Da for a pair with the step; nothing to the image."""
+        """(first, second, image): a kick's push on each column besides c h A x (A5.23, A5.24).
+
+        - a parameter's first order: c h B r; the step's: c a r_h;
+        - a pair: c h times its curvature, and c r_h Da for a pair with the step;
+        - the image: nothing.
+        """
         nd, zero = self.carried.nd, [0.0] * self.carried.nd
         first = []
         for n, made in enumerate(self.inputs):
@@ -264,12 +286,14 @@ class _Step:
         return first, second, [zero] * len(self.image)
 
     def _kick_remainder(self, pull, F, QR, c, ch, a_radius, reach):
-        """What the kick's columns leave out, on each velocity (A5.24):
-            |c h| (E + X + P) + |c| r_h (|A| QR + Qa + E + X + P + the step's own)
-        E: the curvatures' spread over the box; X: the slopes' spread over `reach`, how
-        far the true places can be, times QR, the second order and the rest; P: the
-        point slopes' range times F; Qa: the curvatures' size. The step's own: a's
-        range where it is seeded, else sum |Da|."""
+        """What the kick's columns leave out, on each velocity (A5.24).
+
+            |c h| (E + X + P) + |c| r_h (|A| QR + Qa + E + X + P + own)
+
+        E, Qa: the curvatures' spread over the box, and their size.
+        X: the slopes' spread over `reach` times QR. P: the point slopes' range times F.
+        own: a's range where the step is seeded, else sum |Da|.
+        """
         weights = [_weight(i, j) for i, j in self.pairs]
         E = _add([0.0] * len(F), *([w * r for r in k[1]] for w, k in zip(weights, pull.curved)))
         P = _add(_mv(pull.dA, F), *([b * made.radius for b in db]
@@ -311,9 +335,11 @@ class _Step:
         return total
 
     def drift(self, c):
-        """x += c h v (A5.23 to A5.25): exact on every column. The step's range leaves out
-        c r_h |dv|; where the step is seeded its column gains c v r_h and each pair with
-        it c r_h u_v, and the rest of |dv| joins the remainder."""
+        """The shear x += c h v, exact on every column (A5.23 to A5.25).
+
+        A seeded step's column gains c v r_h, each pair with it c r_h u_v, and the rest of
+        c r_h |dv| joins the remainder.
+        """
         nd, ch, r_h = self.carried.nd, c * self.nominal.h, self.r_h
         F, Q, R = self._reach()
         v, v_radius = _flat(self.nominal.drift)
@@ -342,9 +368,10 @@ class _Step:
         self.q[:nd] = [(x + abs(ch) * w + n) * UP for x, w, n in zip(self.q[:nd], self.q[nd:], new)]
 
     def finish(self):
-        """Hand the columns back, and advance the enclosure by the image and the fresh
-        deviations: the remainder, the nominal step's rounding, and the arithmetic's
-        own, gamma s (A5.24, A5.25)."""
+        """Hand the columns back, and advance the enclosure (A5.24, A5.25).
+
+        The fresh deviations: the remainder, the nominal step's rounding, and gamma s.
+        """
         carried = self.carried
         carried.estimated += any(pull.estimated for pull in self.used)  # A5.24: an estimate
         for (key, _), column in zip(carried.inputs, self.first):
@@ -361,12 +388,14 @@ class _Step:
 
 
 class _Pull:
-    """The pull's derivatives at a kick's places (A5.23, A5.24). A, dA: its slopes over
-    the places' rounding rho, the parameters at their middles, so that A +- dA holds the
-    slopes at the exact nominal places; B, dB: each input's parameter slope (zeros for
-    an input that is no parameter); loose: how far a slope anywhere in the box, every
-    parameter in its range, can be from A; curved: for each pair, its curvature
-    (middles, radii) over the box; Da: each input's first-order change of the pull."""
+    """The pull's derivatives at a kick's places (A5.23, A5.24).
+
+    A, dA: the slopes at the exact nominal places, within dA.
+    B, dB: each input's parameter slope, zeros for an input that is no parameter.
+    loose: how far a slope anywhere in the box can be from A.
+    curved: each pair's curvature (middles, radii) over the box.
+    Da: each input's first-order change of the pull.
+    """
 
     def __init__(self, stepping, places, directions, box, rho):
         law, masses, nd = stepping.law, stepping.masses, stepping.carried.nd
@@ -400,12 +429,12 @@ class _Pull:
         self.estimated = any(guesses)
 
     def spread(self, reach, tight=False):
-        """How far the slopes can be from A, entry by entry, at every place within
-        `reach` of the exact nominal places, axis by axis, and every parameter in its
-        range (A5.24). Loose: the slopes worked over the whole box. Tight: by the mean
-        value theorem, with H the Hessian's size over the box and `offset` how far the
-        slopes at the exact nominal places, every parameter in its range, can be from A,
-            |A(xi) - A|[r][c] <= sum_k H[k][c][r] reach_k + offset[r][c]"""
+        """How far the slopes can be from A within `reach` of the nominal places (A5.24).
+
+        Loose: the slopes worked over the whole box. Tight: by the mean value theorem,
+
+            |A(xi) - A|[r][c] <= sum_k H[k][c][r] reach_k + offset[r][c]
+        """
         if not tight:
             return self.loose
         H, offset = self._tight()
@@ -430,9 +459,10 @@ class _Pull:
 
 
 def _by_body(reach, axes):
-    """Each number's reach replaced by the largest of its body's places, or of its
-    body's velocities: one weight for each, so that a turn in a body's plane stays a
-    turn in the enclosure's basis."""
+    """Each number's reach replaced by the largest of its body's places, or velocities.
+
+    One weight per body keeps a turn in a body's plane a turn in the enclosure's basis.
+    """
     grouped = []
     for start in range(0, len(reach), axes):
         group = reach[start : start + axes]
@@ -441,8 +471,7 @@ def _by_body(reach, axes):
 
 
 def _direction(made, shift):
-    """An input's direction for a curvature: (how far it moves each place, the
-    parameter it moves by its radius), or None where it moves neither."""
+    """(shift, parameter): an input's direction for a curvature, or None where it moves neither."""
     parameter = made.number if made.kind == "parameter" else None
     if parameter is None and not any(shift):
         return None
