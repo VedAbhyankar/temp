@@ -112,7 +112,7 @@ class Chapter:
 
     def __init__(self, tier, path, rows):
         self.tier, self.path, self.rows = tier, path, rows
-        self.session = build_guide.Session()
+        self.python = build_guide.Session()  # one namespace for the chapter's sessions
         self.title = f"Tier {tier}"
         self.labels = {}  # "fig:spacetime" -> "0.1"
         self.counts = {"fig": 0, "eq": 0}
@@ -224,7 +224,7 @@ class Chapter:
 
     def session(self, text):
         return (
-            '<div class="session"><pre><code>' f"{self.session.transcript(text)}</code></pre></div>"
+            '<div class="session"><pre><code>' f"{self.python.transcript(text)}</code></pre></div>"
         )
 
     def footnote(self, mark, words):
@@ -262,7 +262,7 @@ class Chapter:
 
     def inline(self, kind, arg):
         if kind in ("eval", "repr"):
-            return self.session.text(arg, kind)
+            return self.python.text(arg, kind)
         if kind == "assumption":
             return build_guide.assumption_statement(arg)
         return f"\x01ref:{arg}\x01"  # resolved when every chapter is numbered

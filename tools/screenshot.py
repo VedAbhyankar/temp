@@ -49,7 +49,8 @@ def guide(name, out=None, folder="guide"):
     page = ROOT / "docs" / folder / f"{name}.html"
     subprocess.run(
         [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--force-prefers-color-scheme=light",
-         "--window-size=1300,12000", "--virtual-time-budget=5000", f"--screenshot={out}", page.as_uri()],
+         f"--window-size=1300,{24000 if folder == 'book' else 12000}", "--virtual-time-budget=5000",
+         f"--screenshot={out}", page.as_uri()],
         check=True, capture_output=True,
     )  # fmt: skip
     image = QImage(str(out))

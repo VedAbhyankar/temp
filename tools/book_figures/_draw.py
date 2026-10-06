@@ -26,10 +26,11 @@ def colour(name):
 
 
 def svg(width, height, label, body):
-    """One drawing, scaled to the width it is given."""
+    """One drawing, scaled to the column, at most 1.2 times its own width."""
     return (
         f'<svg class="guide-figure book-figure" viewBox="0 0 {width} {height}" role="img" '
-        f'aria-label="{html.escape(label)}" style="font-family:var(--font-mono)">{body}</svg>'
+        f'aria-label="{html.escape(label)}" style="font-family:var(--font-mono);'
+        f'max-width:{round(width * 1.2)}px">{body}</svg>'
     )
 
 
