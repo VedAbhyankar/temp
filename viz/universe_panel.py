@@ -33,7 +33,7 @@ class UniversePanel(QWidget):
         self.box = QWidget()
         self.layout_ = QVBoxLayout(self.box)
         intro = QLabel(
-            "<b>Alternate universes.</b> Bend an assumption, and the code that enforces it "
+            "Alternate universes. Bend an assumption, and the code that enforces it "
             "applies the bent rule; the Laws table says which law the bend gives up."
         )
         intro.setWordWrap(True)
@@ -65,9 +65,7 @@ class UniversePanel(QWidget):
             )
         else:
             control = QLineEdit()
-            control.editingFinished.connect(
-                lambda i=row["id"], c=control: self._typed(i, c.text())
-            )
+            control.editingFinished.connect(lambda i=row["id"], c=control: self._typed(i, c.text()))
         control.setToolTip(f"{row['parameter'].capitalize()}: {row['allowed']}; chosen "
                            f"{row['when']}")  # fmt: skip
         line.addWidget(control, 1)

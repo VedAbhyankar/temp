@@ -95,8 +95,8 @@ from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.41)
 from simulation import contacts as touching
-from simulation import universe as universes
 from simulation import interactions
+from simulation import universe as universes
 
 logger = logging.getLogger(__name__)
 

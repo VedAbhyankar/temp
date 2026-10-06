@@ -1,0 +1,87 @@
+# Alternate universes
+
+Every rule the engine keeps is an assumption in the registry (`simulation/assumptions.py`, the engine's
+`engine/tierN_*/assumptions.py`), and every assumption is enforced on the line of a check that cites its id. An
+alternate universe changes one such rule. The scene bends the assumption to a value, and the check that enforced
+our universe's rule applies the bent one. A ball over a floor shows it. In our universe a coefficient of restitution
+of 1.5 is refused (A7.6). In a universe that bends A7.6 to the range -1 to 2 the same check takes it, and the ball
+leaves the floor at 1.5 times the speed it struck at.
+
+```python
+scene.bend("A7.6", (decimal("-1", DIMENSIONLESS), decimal("2", DIMENSIONLESS)))
+scene.set_restitution(decimal("1.5", DIMENSIONLESS))
+```
+
+A bend is a Scene call and a sandbox control. It is shown wherever the rule it bends is shown, and every law it
+withdraws is named. A preset runs each universe, and its explainer says what goes wrong there and why our universe's
+law is the one it is (A0.41).
+
+## The calls
+
+| Call | What it does |
+|---|---|
+| `scene.bend(id, value)` | bends the assumption to `value`, within its allowed range, before a run unless its bend allows any moment |
+| `scene.unbend(id)` | gives the assumption our universe's rule again; bending to our value does the same |
+| `scene.rule(id)` | the parameter's value in the scene's universe: its bend, or ours |
+| `scene.bends()` | `{id: value}` for every assumption the scene bends |
+| `scene.law_bends()` | `{law: [ids]}`: the bent assumptions that withdraw each conservation law |
+| `readings.universe(scene)` | every bendable assumption as a plain row: our rule, the parameter, its allowed range, its value here, whether it is bent, this universe's rule |
+
+A bend is refused in four cases, each refusal naming A0.41 or the bent assumption:
+
+- the assumption is not registered as bendable;
+- the value lies outside the bend's allowed range;
+- the run has begun and the bend is chosen before a run;
+- the scene already holds something the bent rule would refuse (a restitution of 1.5, when A7.6 goes back to 0 to 1).
+
+## How a tier makes an assumption bendable
+
+Five parts, all in one logged re-opening of the tier that owns the assumption.
+
+1. The registration. The module that enforces the assumption registers its bend with
+   `simulation.universe.register_bend`, once. Tiers 0 to 6 register theirs in `simulation/bends.py`; Tier 7 and later
+   register beside the code they bend (`simulation/contacts.py` for A7.6). A later tier's module never registers a
+   bend of an earlier tier's assumption without re-opening that tier.
+
+   | Field | What it holds |
+   |---|---|
+   | `assumption_id`, `title`, `tier` | the assumption's id, a short title, the tier that owns it |
+   | `ours`, `ours_value` | our universe's rule in words, and the parameter's value in our universe |
+   | `parameter`, `kind`, `unit`, `choices` | what is bent, and its kind: `number`, `range` (lowest, highest), `choice`, `switch` (True is ours) or `per axis` |
+   | `allowed` | the allowed range in words; `checked(value)` enforces it and returns the value as the scene keeps it |
+   | `meaning` | what the bend does to the world, in two or three sentences |
+   | `rule(value)` | this universe's rule in words, for the panel and for refusals |
+   | `when` | `before a run` (the default) or `at any moment` |
+   | `withholds(scene, value)` | `{law: reason}` for each conservation law the bend withdraws in this scene |
+   | `admits(scene, value)` | raises where the scene holds what the bent rule would refuse |
+   | `changed(scene)` | what the scene redoes once the bend changes |
+
+2. The check. The line that enforced our universe's rule reads the scene's rule, `scene.rule(id)`, and applies it.
+   The assumption's id stays on that line, so that a refusal still names it (A0.39). The words a refusal adds,
+   `scene.universe.named(id)`, say which universe refused and by what rule. Engine code takes the parameter as an
+   argument whose default is our universe's value (`impulse.OURS`); the engine imports nothing from `simulation`. Nothing else
+   in the code may still enforce the old rule: every check of the assumption reads the bend, or the bend is refused
+   where one does not.
+
+3. The laws. A bend that breaks a conservation law says so in `withholds`. `Scene.laws()` then no longer promises
+   that law, its reason ends with "(A7.6 bent)", and the row of `readings.laws` lists the bend under `"bent"`. A law
+   the bend leaves kept stays promised and checked: a broken promise is still flagged (A5.16).
+
+4. The registry. The assumption's statement says that a bend may change it and names A0.41. Its code list gains
+   the functions that read the bend, and its tests gain one that runs the bent rule. `docs/ASSUMPTIONS.md` is
+   rewritten by `tools/assumptions_table.py`.
+
+5. The sandbox and the presets. The Universe panel lists every registered bend with a control of its kind, from
+   `readings.universe`; the Assumptions panel colours a bent assumption purple and leads its tooltip with this
+   universe's rule; the Laws table colours a withdrawn law the same purple. A preset builds each universe with
+   `scene.bend`, and its explainer reads every number from `tools/run_preset.py`.
+
+The re-opening's commit is `tier<N>: <assumption> bendable`, in the format of `CLAUDE.md` rule 6, and the tier's
+notes log it in their re-openings.
+
+## The bends registered
+
+| Id | Tier | Parameter | Ours | Allowed | What breaks |
+|---|---|---|---|---|---|
+| A1.3 | 1 | the metric | Euclidean | Euclidean, manhattan or chebyshev | a length depends on its direction; turning a scene changes it, and angular momentum or energy is lost (A5.13) |
+| A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it |
