@@ -18,9 +18,14 @@ ASSUMPTIONS = (
         "A1.1",
         "Space is a vector space (spec A1)",
         "Positions, velocities and accelerations are vectors: two of a kind add, any one "
-        "scales by a number or a quantity, and the result is again a vector of a kind.",
-        [f"{_VECTOR}.Vector.__add__", f"{_VECTOR}.Vector.__mul__"],
-        [f"{_MATH}test_vectors_add_subtract_and_scale_axis_by_axis"],
+        "scales by a number or a quantity, and the result is again a vector of that kind; "
+        "two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, "
+        "never combine.",
+        [f"{_VECTOR}.Vector.__add__", f"{_VECTOR}.Vector.__mul__", f"{_VECTOR}.Vector._match"],
+        [
+            f"{_MATH}test_vectors_add_subtract_and_scale_axis_by_axis",
+            f"{_MATH}test_a_vectors_operations_keep_its_kind_and_two_kinds_never_combine",
+        ],
     ),
     Assumption(
         "A1.2",

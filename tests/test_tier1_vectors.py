@@ -80,6 +80,25 @@ def test_a_flat_vector_and_a_solid_one_cannot_be_combined():
         agrees(m(1, 2), m(1, 2, 0))
 
 
+class Arrow(Vector):
+    """A kind of vector of its own, as Tier 13b's spacetime vector is."""
+
+    __slots__ = ()
+
+
+def test_a_vectors_operations_keep_its_kind_and_two_kinds_never_combine():
+    a = Arrow(1.0 * METRE, 2.0 * METRE)
+    b = Arrow(0.5 * METRE, -1.0 * METRE)
+    made = [a + b, a - b, -a, 2.0 * a, a * 2.0, a.widened_by(b.axis_sizes()), a.nominal(), a.radii()]
+    made.append(a.axis_sizes())
+    assert all(type(vector) is Arrow for vector in made)
+    assert type(copy.deepcopy(a)) is Arrow and repr(a).startswith("Arrow(")
+    with pytest.raises(TypeError, match="kind"):
+        a + m(1, 2)  # A1.1: a sum of two kinds of vector is no vector of either
+    with pytest.raises(TypeError, match="kind"):
+        m(1, 2) - a
+
+
 @pytest.mark.parametrize("name", ["normalize", "angle_between"])
 def test_a_vector_has_no_normalize_or_angle_yet(name):
     # Each enters with the tier whose scenario needs it, as the dot product did at Tier 3
