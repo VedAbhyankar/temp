@@ -8,6 +8,8 @@ from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.electron import ELECTRON
+from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
@@ -32,6 +34,8 @@ DATASETS = (
     RELATIVITY,
     SOUND,
     OSCILLATORS,
+    INVERSE_SQUARE,
+    ELECTRON,
     INDUCTION,
     OPTICS,
     FRICTION,
