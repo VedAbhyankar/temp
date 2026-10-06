@@ -118,93 +118,277 @@ prediction in σ. A preset that names a real material uses a measured figure; an
 
 ## The physics, and why each law must be so
 
-**The constraint force: the force with no formula.** Gravity has a law, G m₁ m₂/r²; the floor's push has none. It is
+**The constraint force: the force with no formula.** Gravity has a law, G M m/r²; the floor's push has none. It is
 whatever it takes to keep the box out of the floor: zero for a box in the air, m g for a box at rest, 3 m g under a
-stack of three. A constraint force is defined by what it prevents. The mathematics that says so is Lagrange's: a
-constraint C(x) = 0 is kept by a force along its gradient, F_c = λ ∇C, with λ (the multiplier) whatever keeps C at 0.
+stack of three. A constraint force is defined by what it prevents. Lagrange's mathematics says how: a constraint
+C(x) = 0 on the bodies' places is kept by a force along its gradient, F = ∇C λ, with the multiplier λ whatever keeps
+C at zero. In the engine the gradient is the row J of C's partial derivatives, and λ is an impulse over the step.
 
-**Why an ideal constraint does no work (d'Alembert's principle).** A frictionless hinge or a rigid rod cannot store
-energy, since it has no spring, and cannot dissipate it, since nothing in it slides. The force it exerts must
-therefore be at right angles to every motion the constraint allows, so that its power, F_c · v, is zero. The
-pendulum's rod pulls along the rod while the bob moves across it. The sandbox reads the power of every joint: zero
-within its range (JOINT_THAT_PUMPS_ENERGY shows a joint that breaks this, and the energy it creates).
+**Why an ideal constraint does no work.** A constraint that holds for all time, C(x) = 0, has a rate Ċ = J v = 0
+along every motion it allows. Its force is Jᵀ λ, so its power is vᵀ Jᵀ λ = (J v) λ = 0. A rigid rod and a
+frictionless hinge cannot store energy (no spring) or spend it (nothing slides), and this is the same fact in
+symbols: d'Alembert's principle, that constraint forces do no work in any motion the constraints allow. The
+exceptions are where the derivation's premise fails, and each is a preset:
 
-**Why the solver is an optimizer (Gauss's principle of least constraint, 1829).** Of all accelerations the
-constraints allow, nature picks the one closest to the free motion, measured by Σ m |a − F/m|². The sequential
-impulse solver is an iterative way to find that closest motion: each pass projects the velocities onto one
-constraint, then the next.
+- a constraint that moves with time, C(x, t) = 0 (a pivot on a turning disc, a tablecloth pulled), has
+  J v = −∂C/∂t, and its force does work −λ ∂C/∂t (MERRY_GO_ROUND_PENDULUM, TABLECLOTH_TRICK);
+- a contact at the moment of impact has J v jumping from −u to e u: its work is the impact's loss, Tier 7's;
+- friction at a sliding point pushes along the tangent while the point slides along it: power −μ_k λ_n |v_t|,
+  always below zero, which is heat.
 
-**Friction (Amontons 1699, Coulomb 1785).** A block slides when pushed with a force above μ_s N, and then is resisted
-by μ_k N, whatever the area of its face. Why proportional to the load and independent of the area: two surfaces touch
-at the tips of their roughness, the asperities, whose total true area grows with the load until the pressure on each
-reaches the softer metal's yield pressure p: A_true = N/p. The force to shear them is the shear strength s times
-A_true, so F = (s/p) N = μ N (Bowden and Tabor, 1950). A brick on its face or on its edge needs the same push. Static
-friction exceeds kinetic because the junctions, given time, weld a little. Static friction is a constraint force
-too, an inequality one: whatever it takes to stop the sliding, up to μ_s N, and no more.
+In the engine, after the solve each constraint's power is λ (J v) = λ r, its impulse times its residual r. So the
+work a joint does in a step is bounded by |λ| |r|, read in the Joints panel, and it agrees with zero within that
+bound. JOINT_THAT_PUMPS_ENERGY and BAUMGARTE_THROWS_A_BOX show what a correction that breaks the premise does.
 
-**Why the block's acceleration down a slope is g(sin θ − μ_k cos θ).** Along the slope the pull is m g sin θ; across
-it, the floor's push balances m g cos θ, so N = m g cos θ and the friction is μ_k m g cos θ. Below tan θ = μ_s
-static friction can hold the block, at any θ below that angle.
+**Why the solver is an optimizer (Gauss's principle of least constraint, 1829).** Of all the velocities the
+constraints allow, nature picks the one nearest the free velocity v* in the measure of kinetic energy:
+minimize ½ (v − v*)ᵀ M (v − v*) subject to J v = 0 for joints and J_n v ≥ 0 for contacts. Its conditions of
+optimality are M (v − v*) = Jᵀ λ with λ ≥ 0 at each contact and λ (J_n v) = 0: a contact pushes only while it closes,
+and every impulse lies along a gradient. These are the impulses Tier 7 computes. Written in λ alone, the problem
+minimizes ½ λᵀ A λ + λᵀ b with A = J M⁻¹ Jᵀ and b = J v*, subject to λ ≥ 0 at contacts: a convex quadratic program,
+whose conditions are a linear complementarity problem. Sequential impulses minimize it one coordinate at a time,
+exactly in that coordinate, then clip: projected Gauss–Seidel.
 
-**Warm starting is numerics, and persistence is physics's continuity.** A box at rest on a floor needs the same
-impulse every step. Starting each step's solve from the last step's answer is the solver's memory; it changes no law.
+**Why warm starting converges, and why it is needed.** Each update of projected Gauss–Seidel lowers the quadratic's
+value. Where the rows of J are independent, A is positive definite, the minimum is unique, and the iterates reach it
+from any start, the error shrinking each pass by at least a factor ρ < 1 that A fixes (C. W. Cryer, SIAM J. Control
+9, 385 (1971), for the bound-constrained case; to verify). Ten passes multiply the starting error by ρ¹⁰. Started from
+zero, the error is the whole answer: the weight over the step. Started from the last step's impulses, the error is
+the change of the answer since the last step: zero for a stack at rest. A tall stack has ρ near 1, since each pass
+carries the weight down by one box, and Tier 7's first step leaves 17% of the floor's share undone (0.02448 N s of
+0.02946 N s). Warm starting spreads the passes over steps: after n steps at rest the stack's solve has had 10 n passes
+on one problem (Catto's "temporal coherence"). The law is unchanged; the solver's starting guess improves.
+
+Friction breaks the argument: the friction row's bound μ λ_n moves as λ_n changes, and the problem is no longer a
+quadratic program. Convergence with friction is measured (the residual per pass, in the Solver panel), and the
+plan claims no proof of it.
+
+**Friction is an empirical law.** Leonardo sketched blocks dragged on their face and their edge (D8.2). Amontons
+stated in 1699 that friction is proportional to the load and independent of the area, about one third of the load
+for every greased material he tried (D8.1). Euler gave the angle of slip its tangent and separated friction at rest
+from friction in motion (D8.3). Coulomb tested woods and metals, dry and lubricated, under loads, at speeds and after
+rests of half a second to four days, at the arsenal of Rochefort (D8.4). Vince timed bodies drawn across a plane and
+found the friction of hard bodies in motion a uniformly retarding force (D8.6). Morin's tables at Metz (D8.7) fed a
+century of engineers' handbooks (D8.8). Coulomb's law, as engines use it, is their summary:
+
+- at rest, the friction force is whatever keeps the surfaces from sliding, up to μ_s N, and no more;
+- sliding, it is μ_k N, against the sliding, whatever the speed and the area.
+
+**Why proportional to the load and independent of the area (Bowden and Tabor, 1950).** Two surfaces touch at the
+tips of their roughness, the asperities. Each tip flattens until the pressure on it falls to the softer material's
+yield pressure p, so the true area of contact is A_true = N/p, set by the load and blind to the apparent area. To
+slide, the junctions must be sheared, at the softer material's shear strength s: F = s A_true = (s/p) N = μ N. A brick
+on its face or on its edge needs the same push (AMONTONS_BRICK). Static friction exceeds kinetic because junctions at
+rest creep and grow: Coulomb's wood gained static friction over days (D8.4), and J. H. Dieterich measured the growth
+in rock as the logarithm of the time in contact (J. Geophys. Res. 77, 3690 (1972)).
+
+**What the law leaves out.** A8.1 is a model with a domain, and the lesson names its edges:
+
+1. μ belongs to a pair of surfaces in a condition: greased, dry, wet, hot. D8.1, D8.5 and D8.7 disagree by a factor
+   of two for wood.
+2. Static friction grows with the time at rest (D8.4); kinetic friction varies with speed (Stribeck's curve in
+   lubricated contacts; A. Ruina's rate-and-state laws, J. Geophys. Res. 88, 10359 (1983)).
+3. Elastomers break Amontons's area law: a tyre's grip depends on its area, its speed and its temperature.
+4. Soft ground is ploughed: a sledge on dry sand pushes a heap ahead of it, and wet sand halves the pull (D8.10).
+5. Repeated measurements on one pair scatter, and the scatter belongs to the interface (D8.12): a coefficient
+   carries a standard uncertainty like any measured figure.
+6. A rigid box on two points in a flat scene with friction is statically indeterminate: equilibrium fixes the sum of
+   the two friction forces and leaves their split open. The engine's split is one solution of many (A8.12).
+7. Rigid bodies with Coulomb friction can have no consistent motion at all: a rod sliding on a floor with μ above
+   4/3 at a steep angle (P. Painlevé, *Leçons sur le frottement*, 1895; D. E. Stewart, SIAM Review 42, 3 (2000)). A
+   solver on velocities answers with an impulse where no collision occurred, the rod's end stopping dead
+   (C. Génot and B. Brogliato, Eur. J. Mech. A/Solids 18, 653 (1999); to verify) (PAINLEVES_ROD).
+
+**The friction cone, and the angle of slip.** In a flat scene the contact forces Coulomb's law allows at rest,
+λ_n n + λ_t t with |λ_t| ≤ μ_s λ_n, fill a wedge of half-angle φ = atan μ_s about the normal. A block on a slope at θ
+feels its weight at an angle θ from the slope's normal. The floor can balance the weight exactly when the weight
+points into the wedge reversed: θ ≤ φ. The angle of slip is the cone's half-angle, Euler's tan α = μ (D8.3). In three
+dimensions the wedge becomes a round cone, which engines approximate by a four-sided pyramid; in a flat scene the
+tangent has one direction and the wedge is exact, two clamps on one number.
+
+**Why friction opposes the sliding (maximal dissipation).** Of all the forces in the cone at a sliding point, kinetic
+friction is the one whose power is most negative: −μ_k λ_n v_t/|v_t| (J. J. Moreau, "Unilateral contact and dry
+friction in finite freedom dynamics", in *Nonsmooth Mechanics and Applications*, CISM Courses 302, Springer (1988)).
+Friction that pushed along the sliding would do positive work: a block on a level floor would speed itself up, energy
+from nothing. The engine refuses a negative coefficient (A8.3), and the energy ledger's heat line is never below zero.
+
+**The block on a slope.** Across the slope the floor's push balances the weight's part m g cos θ, so N = m g cos θ;
+along it the weight pulls m g sin θ. Sliding, the block accelerates at g(sin θ − μ_k cos θ). At rest, static friction
+supplies m g sin θ, which the floor can give while m g sin θ ≤ μ_s m g cos θ, that is tan θ ≤ μ_s. In the planet's
+pull the direction of g turns by x/R radians over a run x along the ground, 1.6 × 10⁻⁷ rad a metre, declared as at
+A5.28.
 
 **Rolling.** A disc rolling without slipping touches the ramp at a point at rest, so static friction does no work,
-and the disc's energy goes into its spin as well as its motion: a = g sin θ/(1 + I/(m r²)). A hoop (I = m r²) rolls
-at ½ g sin θ, a disc (I = ½ m r²) at ⅔ g sin θ, a box on ice slides at g(sin θ − μ_k cos θ).
+and the energy goes into the spin as well as the motion: a = g sin θ/(1 + k), k = I/(m r²). The friction it takes
+is m g sin θ k/(1 + k), so rolling needs μ_s ≥ tan θ k/(1 + k): 0.19245 for a disc (k = ½) and 0.28868 for a hoop
+(k = 1) on 30°. Below that the wheel skids.
 
-**What breaks without it.** Friction off: no car can start, no person can walk, the ladder slides (LADDER_LEAVES_THE_WALL
-with a frictionless floor). Friction that pushed along the sliding: the energy ledger's heat would be negative, a
-machine that runs on nothing; the engine refuses a negative coefficient (A8.3). A joint that did work: a pendulum
-that swings higher every swing (JOINT_THAT_PUMPS_ENERGY).
+**The ladder.** Two discs joined by a distance joint of length ℓ, one against a frictionless wall, one on a
+frictionless floor, form a ladder whose centre moves on a circle of radius ℓ/2 about the corner. With φ the joint's
+angle from the vertical, energy gives (ℓ/2)² (1 + 4k) φ̇² = g ℓ (cos φ₀ − cos φ), k = I/(m ℓ²), so φ̇² is a constant
+times cos φ₀ − cos φ whatever the mass distribution. The wall pushes while the centre's horizontal speed,
+(ℓ/2) cos φ φ̇, grows; it stops pushing where cos² φ (cos φ₀ − cos φ) is greatest, at cos φ = ⅔ cos φ₀. The top
+leaves the wall at two thirds of its starting height, for a ladder of any build. From 60° above the floor with
+ℓ = 3 m: 2.59808 m to 1.73205 m. With friction on the floor and none on the wall, it stands while μ_s ≥ 1/(2 tan θ),
+0.28868 at 60°.
+
+**A pendulum on a merry-go-round.** A ball on a rope of length ℓ tied to the rim of a disc of radius R turning at ω,
+with no gravity. In the disc's turning frame the ball feels ω² times its distance from the axis, outward; the torque
+of that pull about the rim point, at an angle α from the outward line, is −m ω² ℓ R sin α, so ℓ α̈ = −ω² R sin α
+exactly. The ball swings as a pendulum in a field of strength ω² R, and the Coriolis force, at right angles to its
+motion, lies along the rope and is taken by the tension. Period 4√(ℓ/(ω² R)) K(sin(α₀/2)): π s for small swings at
+ℓ = 0.5 m, R = 2 m, ω = 1 rad/s, and 3.14309 s at α₀ = 5°.
+
+**Stacking stability.** A stack stands when each sub-stack's centre of mass lies over the block beneath. The harmonic
+stack sets each one exactly at the edge: offsets ½, ¼, ⅙, ⅛ of a block's length overhang the table by 25/24 of a
+block (M. Paterson and U. Zwick, "Overhang", Amer. Math. Monthly 116, 19 (2009)). Every level balances on its edge,
+which the ranges leave undecided; at 99% of those offsets four 0.4 m blocks overhang 0.4125 m and stand, the top block
+with 2 mm to spare. No friction is needed: every force in the stack is vertical.
+
+**Warm starting is numerics; persistence is physics's continuity.** A box at rest on a floor needs the same impulse
+every step. Starting each step's solve from the last step's answer is the solver's memory; it changes no law. The
+spec calls warm starting "a numerical-stability concept" and the thing that fixes Tier 7's stacking failure (Tier 8,
+Physics scope), and the lesson keeps that distinction.
+
+**What breaks without it.** Friction off: no car can start, no person can walk, the ladder slides, the disc skids down
+the ramp beside the box. Friction along the sliding: a machine that runs on nothing (refused, A8.3). A joint that does
+work: a pendulum that swings higher each swing. Memory off: Tier 7's stack, sinking.
 
 ## The mathematics
 
-**A constraint's Jacobian.** A constraint is C(x, θ) = 0 on the bodies' places and angles. Its rate is Ċ = J w,
-where w = (v_a, ω_a, v_b, ω_b) is the bodies' velocities and J the row of C's partial derivatives. An impulse λ along
-Jᵀ changes w by M⁻¹ Jᵀ λ, M the bodies' masses and moments of inertia, and Ċ by K λ, with the effective mass
-K = J M⁻¹ Jᵀ. Tier 7's K, 1/m_a + 1/m_b + (r_a × n)²/I_a + (r_b × n)²/I_b, is the contact's case. Each constraint
-solves λ = −(J w + b)/K, b a target (a restitution, a correction).
+**A constraint's row and its effective mass.** An island's velocities are one list w, each moving body's v_x, v_y
+and ω, as Tier 7's `declared.dofs` orders them. A constraint C has the rate Ċ = J w. An impulse λ along Jᵀ changes w
+by M⁻¹ Jᵀ λ, M holding the masses and moments of inertia, and Ċ by K λ, K = J M⁻¹ Jᵀ, the inverse effective mass.
+Each update solves Δλ = (target − J w)/K.
 
-- **A distance joint** keeps |p_b − p_a| = ℓ for anchor points p_a and p_b: J's direction is the unit vector between
-  the anchors, one row.
-- **A revolute joint** keeps p_a = p_b: two rows, a 2 × 2 block K solved by Cramer's rule with interval arithmetic,
-  which refuses a determinant whose range holds zero (A0.11).
-- **A contact with friction**: a normal row (Tier 7's) and a tangent row t = (−n_y, n_x), the tangent impulse clamped
-  to [−μ λ_n, μ λ_n], λ_n the point's accumulated normal impulse.
+| Constraint | C | Row J, for bodies a and b with offsets r_a, r_b from their centres | K |
+|---|---|---|---|
+| Contact, normal | the separation along n | (−n, −(r_a × n), n, r_b × n) | 1/m_a + 1/m_b + (r_a × n)²/I_a + (r_b × n)²/I_b (Tier 7's) |
+| Contact, friction | the slip along t, t = (n_y, −n_x) as box2d-lite's `Cross(normal, 1.0f)` | (−t, −(r_a × t), t, r_b × t) | the same with t |
+| Distance joint | \|p_b − p_a\| − ℓ | (−u, −(r_a × u), u, r_b × u), u = (1/\|d\|) d, d = p_b − p_a | the same with u |
+| Revolute joint | p_b − p_a, two rows | the 2 × 2 block below | |
+| Rope (decision Q7) | \|p_b − p_a\| − ℓ ≤ 0, or for a string wound on a disc of axle radius r, the free length minus ℓ₀ − r(θ − θ₀) | as the distance joint; wound: (0, −1, −r) for a vertical string | 1/m + r²/I |
 
-**Accumulated impulses, clamped** (Catto, GDC 2006): each constraint holds its total impulse P over the step; each
-pass computes a change dλ, clamps the total (P ← max(P + dλ, 0) for a contact's normal; P_t ← clamp(P_t + dλ_t,
-±μ P_n) for friction) and applies only the change of P.
+Three details the code must honour:
 
-**The exact pendulum period.** The energy equation, θ̇² = (2g/L)(cos θ − cos θ₀), gives
-T = 4√(L/g) K(k), k = sin(θ₀/2), with K(k) = ∫₀^(π/2) dφ/√(1 − k² sin² φ), the complete elliptic integral of the
-first kind. Gauss showed K(k) = π/(2 M(1, √(1 − k²))), M the arithmetic-geometric mean: a₀ = 1, b₀ = √(1 − k²),
-a_(n+1) = (a_n + b_n)/2, b_(n+1) = √(a_n b_n). Every b_n ≤ M ≤ a_n, and the gap squares each step, so after five steps
-it is below rounding: a range proven by the bracket itself. Expanding K, T/T₀ = Σ_n c_n² k^(2n), c_n = binom(2n, n)/4ⁿ,
-so k²/4 ≤ T/T₀ − 1 ≤ k²/(4(1 − k²)): the small-angle formula's error, proven. For L = 1 m in the Earth's pull at the
-ground, g = 9.82022 m/s²: T₀ = 2.00502 s; at 5° T = 2.00598 s (T/T₀ = 1.000476); at 90° T = 2.36661 s
-(1.180341); at 170° T = 4.89098 s.
+- Tier 7's `impulse.lever_arm` returns exactly zero for a disc, since the normal passes through its centre (A7.5). The
+  friction row's arm is r × t, ± the disc's radius: Tier 8 computes it in its own module, and friction at a disc's
+  rim turns the disc.
+- u is (1/|d|) d, as Tier 7's discs compute their normal. The vector operation `normalize` stays held back by the
+  architecture test (its row 99) until a tier names it. A joint whose anchors may coincide, |d|'s range holding zero,
+  has no direction and is refused (A0.11).
+- The revolute block, from box2d-lite's `Joint::PreStep`:
+  K = (1/m_a + 1/m_b) 𝟙 + (1/I_a) [r_ay², −r_ax r_ay; −r_ax r_ay, r_ax²] + (1/I_b) [same with r_b]. Each added term is
+  positive semidefinite, so every eigenvalue of K is at least 1/m_a + 1/m_b and det K ≥ (1/m_a + 1/m_b)² > 0 when a
+  body moves: Cramer's rule with ranges never meets a determinant whose range holds zero, and the bound is a test.
 
-**A pendulum from existing shapes.** A dumbbell (Tier 6) pinned at one of its lumps is a simple pendulum: the pinned
-lump sits on the axis, the other swings at L, I about the pin is (m/2) L² and the torque arm of the weight is L/2, so
-T₀ = 2π√((m/2) L²/(m g L/2)) = 2π√(L/g). A disc on a distance joint to its centre is a simple pendulum too: the joint
-pulls through the centre, and the disc keeps its spin.
+**Accumulated impulses and their clamps** (Catto 2006; box2d-lite `Arbiter::ApplyImpulse`, lines 139–186). Each row
+keeps its total impulse P over the step. A pass computes Δλ, clamps the total, and applies only the change of P:
+
+- normal: P_n ← max(P_n + Δλ_n, 0);
+- friction at a point decided sticking: P_t ← clamp(P_t + Δλ_t, −μ_s P_n, μ_s P_n);
+- friction at a point decided sliding: P_t ← clamp(P_t + Δλ_t, −μ_k P_n, μ_k P_n), which saturates against the
+  sliding, unless friction stops the point within the step, where the point sticks for the rest of it;
+- a rope: P ≥ 0 on the pulling side; a joint: no clamp.
+
+box2d-lite uses one μ, the geometric mean √(μ_a μ_b) of the two bodies' (`Arbiter::Arbiter`, line 31). Tier 8 keeps
+Coulomb's two and takes them from a table of pairs (A8.16).
+
+**The stick-slip step.** A point sticking at the start of a step whose friction saturates at μ_s P_n breaks loose
+within the step. From the moment it slides, its friction should be μ_k P_n; the solve gave μ_s P_n for the whole step.
+The impulse's error is at most (μ_s − μ_k) P_n, and each velocity's error at most that times the entry of M⁻¹ Jᵀ for
+it: a proven bound, declared in the velocities of the transition step (A8.2).
+
+**A proven bound for a frictionless island (decision Q5).** For a linear complementarity problem with a P-matrix A
+(a positive definite A is one), R. Mathias and J.-S. Pang bound the distance to the solution by the computed residual:
+‖λ − λ*‖∞ ≤ (1 + ‖A‖∞)/c(A) · ‖min(λ, A λ + b)‖∞, with c(A) = min over ‖x‖∞ = 1 of max_i x_i (A x)_i (Linear
+Algebra Appl. 132, 123 (1990); to verify). For a symmetric positive definite A with n rows, max_i x_i (A x)_i ≥
+xᵀ A x/n ≥ σ_min ‖x‖₂²/n ≥ σ_min/n at ‖x‖∞ = 1, so c(A) ≥ σ_min/n, and σ_min has a proven lower bound from a Cholesky
+factorization carried out with ranges or from Gershgorin's discs. The velocities' error is then M⁻¹ Jᵀ (λ − λ*): a
+proven range for a frictionless stack's solve, replacing Tier 7's estimate. With friction the problem has no such
+matrix, and the estimate stays.
+
+**Position correction, three ways, named exactly.**
+
+1. *Projection* (nonlinear Gauss–Seidel on places: box2d v2's position solver; SHAKE in molecular dynamics; RATTLE's
+   first half, Hairer, Lubich and Wanner, *Geometric Numerical Integration*, ch. VII). After the velocities are
+   solved and the places stepped, each constraint still violated by C moves the bodies along M⁻¹ Jᵀ: Δλ = −C/K,
+   x ← x + M⁻¹ Jᵀ Δλ, for a few passes. Velocities are untouched.
+2. *Split impulses* (Catto's pseudo-velocities, used in Bullet). A second solve on separate velocities with the target
+   −β C/dt; the result moves the places and is then discarded. Velocities are untouched.
+3. *Baumgarte's stabilization* (J. Baumgarte, Comput. Methods Appl. Mech. Eng. 1, 1 (1972)). The target −β C/dt is
+   added to the main solve, so the correction becomes velocity, and kinetic energy, that stays. box2d-lite uses
+   β = 0.2 with a slop of 0.01 m (`Arbiter::PreStep`, lines 85–109; `Joint::Set`, biasFactor 0.2). A box pressed
+   5 cm into a floor at dt = 1 ms gets 0.2 × 0.05/0.001 = 10 m/s and flies 5.09 m high: 50 J from nothing
+   (BAUMGARTE_THROWS_A_BOX).
+
+The draft called method 1 "split impulses"; that name belongs to method 2. The overview's decision D6 should read
+"projection, split impulses or Baumgarte". The plan recommends projection (question 3): it moves each body by an
+amount read directly, keeps velocities, and is the method of RATTLE, whose analysis the guide can cite. Every method
+moves bodies by no law of motion, which Tier 7 refused (A7.11): Tier 8 relaxes A7.11 for scenes that choose a
+correction, declares the distance moved, and books the potential energy it changes in the ledger: a box lifted δ out
+of a floor in the Earth's pull gains m g δ.
+
+**The exact pendulum period.** The energy equation, θ̇² = (2g/L)(cos θ − cos θ₀), gives T = 4√(L/g) K(k),
+k = sin(θ₀/2), with K(k) = ∫₀^(π/2) dφ/√(1 − k² sin² φ), the complete elliptic integral of the first kind. Gauss showed
+K(k) = π/(2 M(1, √(1 − k²))), M the arithmetic-geometric mean: a₀ = 1, b₀ = √(1 − k²), a_(n+1) = (a_n + b_n)/2,
+b_(n+1) = √(a_n b_n). Every b_n ≤ M ≤ a_n, and a_(n+1) − b_(n+1) = (√a_n − √b_n)²/2 ≤ (a_n − b_n)²/(8 b_n): the gap
+squares each step, and five steps bring it below rounding for k ≤ sin 85°. Computed with ranges, [b_n.lower,
+a_n.upper] holds M: a range proven by the bracket itself. Expanding K, T/T₀ = Σ c_n² k^(2n) with c_n = binom(2n, n)/4ⁿ;
+c_1² = ¼ and every c_n² ≤ ¼, so k²/4 ≤ T/T₀ − 1 ≤ k²/(4(1 − k²)): the small-angle formula's error, proven. For
+L = 1 m in the Earth's pull at the ground, T₀ = 2π√(L/g) = 2.0050222 s:
+
+| Amplitude θ₀ | T | T/T₀ − 1 | lower bound k²/4 | upper bound k²/(4(1 − k²)) |
+|---|---|---|---|---|
+| 5° | 2.0059769 s | 4.7617 × 10⁻⁴ | 4.7566 × 10⁻⁴ | 4.7657 × 10⁻⁴ |
+| 10° | 2.0088462 s | 1.9072 × 10⁻³ | 1.8990 × 10⁻³ | 1.9136 × 10⁻³ |
+| 30° | 2.0399272 s | 1.7409 × 10⁻² | 1.6747 × 10⁻² | 1.7949 × 10⁻² |
+| 90° | 2.3666091 s | 0.18034 | 0.125 | 0.25 |
+| 170° | 4.8909764 s | 1.4394 | 0.2481 | 32.66 |
+
+**Why the AGM is forced at Tier 8.** The spec's scenario asks the small-angle period. At 5° the tenth crossing comes at
+10 T = 20.0598 s, and 10 T₀ = 20.0502 s misses it by 9.5 ms, about ten of the watch's 1 ms windows. A calculator holding
+T₀ alone fails the validation; T₀ widened by its proven upper bound holds it. That failing test opens the AGM's
+commit (commit 11), and the AGM is the calculator's mathematics for the pendulum: energy (Tier 3) and an integral.
+
+**A pendulum from shapes that exist.** A dumbbell (Tier 6) pinned by a revolute joint at one of its lumps is a simple
+pendulum: the pinned lump sits on the axis, the other swings at L, I about the pin is (m/2) L², and the weight's arm
+is L/2, so T₀ = 2π√((m/2) L²/(m g L/2)) = 2π√(L/g). A disc on a distance joint to its centre is a simple pendulum
+too: the joint pulls through the centre, and the disc keeps its spin.
+
+## The solver's order within a step
+
+Tier 7 steps every body (forward Euler, x ← x + v dt, v ← v + a dt), checks the step against the calculator, finds the
+contacts at the new places and solves the velocities there (A7.15). box2d-lite's `World::Step` integrates the forces
+(v ← v + a dt), solves at the old places, then moves (x ← x + v dt). Write X_n for Tier 7's places after step n + 1
+and S(X, v) for the solve. Tier 7 gives V_(n+1) = S(X_n, V_n + a(X_(n−1)) dt), X_(n+1) = X_n + V_(n+1) dt; box2d-lite
+gives V_(n+1) = S(X_n, V_n + a(X_n) dt), X_(n+1) = X_n + V_(n+1) dt. They are one algorithm, symplectic Euler with the
+solve, except that Tier 7 takes the acceleration one place earlier. In a uniform field they are identical; in the
+planet's pull they differ by the pull's variation over a step, which A5.28 already bounds. The plan keeps Tier 7's
+order (no re-opening of A7.15's order), adds the position correction after the solve, and a test proves the two
+orders give equal states in a uniform field on the stack and on the revolute pendulum.
 
 ## Numerical methods and their declared error
 
-| What | Method | Error declared |
+| What | Method | Error declared, in this engine's terms |
 |---|---|---|
-| Velocities under forces | symplectic Euler, as box2d: v += a dt, solve the constraints, x += v dt | the integrator's truncation as at Tier 5: ½ ‖a‖ dt² declared, or a half-step shadow where no contact begins or ends in the step |
-| One fresh contact, one point | Tier 7's proof carries over | proven (A7.9, A7.10) |
-| Several points, joints | sequential impulses with warm starting, ten passes (box2d-lite) or the scene's count | estimated: each constraint's residual after the passes, the change of velocity it would take to close it, declared in the velocities (A7.9 carried). The residual shrinks with warm starting, and the readings show it per constraint |
-| Stick or slip | decided on ranges: a point sticks when its sliding speed's range holds zero, slides when the range excludes it | proven where decided; flagged "undecided" otherwise, and the solver tries both clamps, declaring the wider result |
-| Drift | split impulses: after the velocity solve, each constraint's violation C is corrected by moving positions along M⁻¹ Jᵀ, without changing velocities | the distance moved, read each step and summed, and the violation left, measured with its range. Both are readings with proven ranges; neither is physics, and the Laws table says so |
+| A body's free motion through a step | unchanged: forward Euler checked against the calculator; the World's integrators under gravitation (A5.6) | as at Tiers 0 to 7 |
+| Bodies held by joints | symplectic Euler with the solve (above) | the calculator's closed form where one exists (the pendulum's period by the AGM, a block on a fixed slope, a rolling disc); the scene's laws otherwise. For a pendulum's small swings symplectic Euler's period is short by 1 − ω/ω_h, ω_h = (2/dt) asin(ω dt/2): 4.09 × 10⁻⁷ of the period at dt = 1 ms, L = 1 m, a proven closed form for the linear motion; for wide swings an estimate from a run at half the step (A5.6) |
+| One fresh contact point, frictionless | Tier 7's proof | proven (A7.9, A7.10) |
+| One fresh contact point with friction | the solve's map is linear on each of three pieces (stick, slide forward, slide back); Tier 7's argument holds on each | proven where the ranges decide the piece; estimated otherwise. The proof is written in the notes before the code (commit 8) |
+| A contact that persists | matched by features to the step before, so it began before the step: no lag to declare. Tier 7 declared every step's contact a fresh impact found a step late (A7.10), and that lag swelled the stack's range to ±9.8 mm | the residual and the ranges carried through the solve's derivative (A8.8); whether the stack's range stays under 0.01 mm for 1000 steps is measured at commit 6 (risk 2) |
+| Several points and joints | projected Gauss–Seidel with warm starting, ten passes or the scene's count | estimated: the solve's derivative replayed along its run, with the residuals added (A7.9 carried, A8.8); proven for a frictionless island by the Mathias–Pang bound, if the owner chooses it (question 5) |
+| Stick or slip | decided on the range of the point's sliding speed at the start of the step | proven where decided; a point the ranges leave open is solved both ways and the wider result declared; the transition step's error proven at most (μ_s − μ_k) P_n (A8.2) |
+| The split of friction between a box's two points | the solver's choice | the sums are fixed by the bodies' momentum; the split is labelled "one solution of many" (A8.12) |
+| Position correction | projection, after the solve | the distance each body moved and the potential energy it changed, read with their ranges every step and summed in the ledger; the violation left after the passes, measured with its range |
+| A joint's work | λ (J v) after the solve | bounded by \|λ\| \|r\| a step, read, agreeing with zero within it (A8.5) |
 | The pendulum's period | the AGM | proven by the bracket |
-| A proven bound on a stack's solve | the error bound for a linear complementarity problem with a P-matrix (Mathias and Pang) | not planned; an option for the owner (question 5) |
+| The small-angle period | T₀ widened by T₀ k²/(4(1 − k²)) | proven |
+| The pull's variation over a swing | the pull at the pivot | the period's relative range widened by half the pull's relative variation over the swing, 1.6 × 10⁻⁷ a metre of height (A5.28) |
 
-Honest limits: a stack's velocities after the solve are estimates, as Tier 7's are. A joint's violation is measured
-exactly at each step, but the motion it would have had without violation is the estimate.
+Honest limits: a stack's velocities after the solve carry estimated ranges, as Tier 7's do, unless the Mathias–Pang
+bound is computed; with friction they stay estimated. A joint's violation is measured exactly each step; the motion it
+would have had without the violation is the estimate.
 
 ## Engine additions
 
