@@ -1,8 +1,8 @@
 # Work and energy
 
-In 1686 Gottfried Wilhelm Leibniz posed a problem to the followers of Descartes that they could not answer on their own terms. Lifting a body of one pound to a height of four feet, he supposed, takes as much force as lifting a body of four pounds to a height of one foot, and a body falling from a height acquires a force that would carry it back to the same height. The two bodies, falling from their two heights, must then arrive with equal force. Descartes had measured force by the quantity of motion, the product of a body's mass and its speed. But Galileo had shown that a body falling four feet acquires only twice the speed of one falling one foot, so the quantity of motion of the light body at the bottom is 1 × 2 = 2, and that of the heavy one 4 × 1 = 4. "Hence the quantity of the motion of the body A at the point D is half the quantity of motion of the body B at the point F, yet their forces are equal, and there is therefore a great difference between the quantity of motion and the force."[@leibniz1686, §17]
+In 1686 Gottfried Wilhelm Leibniz posed a problem to the followers of Descartes that they could not answer on their own terms. Lifting a body of one pound to a height of four feet, he supposed, takes as much force as lifting a body of four pounds to a height of one foot, and a body falling from a height acquires a force that would carry it back to the same height. The two bodies, falling from their two heights, must then arrive with equal force. Descartes had measured force by the quantity of motion, the product of a body's mass and its speed. But Galileo had shown that a body falling four feet acquires only twice the speed of one falling one foot, so the quantity of motion of the light body at the bottom is 1 × 2 = 2, and that of the heavy one 4 × 1 = 4. "Hence the quantity of the motion of the body A at the point D is half the quantity of motion of the body B at the point F, yet their forces are equal, and there is therefore a great difference between the quantity of motion and the force."{{chronology:leibniz1686-force}}[@leibniz1686, §17]
 
-Both bodies can do the same thing: raise a pound four feet, or four pounds one foot. Yet they carry different quantities of motion. Something other than the quantity of motion measures what a moving body can accomplish, and it is the subject of this chapter. The quantity is *energy*, and the chapter derives it from Newton's second law, shows that it is kept whenever the laws of force do not change with time, breaks it by changing a law in the middle of a run, and measures how far the engine's own integrator fails to keep it. It closes on the experiments by which James Joule showed that the energy a motion loses to friction is not lost but turned to heat, at a fixed rate of exchange.
+Both bodies can do the same thing: raise a pound four feet, or four pounds one foot. Yet they carry different quantities of motion. Something other than the quantity of motion measures what a moving body can accomplish, and it is the subject of this chapter. The quantity is {{define:energy}}, and the chapter derives it from Newton's second law, shows that it is kept whenever the laws of force do not change with time, breaks it by changing a law in the middle of a run, and measures how far the engine's own integrator fails to keep it. It closes on the experiments by which James Joule showed that the energy a motion loses to friction is not lost but turned to heat, at a fixed rate of exchange.
 
 The chapter follows the logic of the derivation, and the history at its two ends: the dispute that the derivation settles, and the measurement that carried the idea past mechanics.
 
@@ -15,21 +15,21 @@ Leibniz's argument is short enough to check on numbers. Let body A be one pound,
 Leibniz's two bodies, worked in the engine's arithmetic: one pound fallen four feet (A) and four pounds fallen one foot (B), in the Earth's pull at its mean radius. Their quantities of motion, m v, stand as 1 : 2 (left); their kinetic energies, ½ m v², are both 5.431 J (right), equal to the last digit. The ranges, from the uncertainty of the Earth's G M, are parts in 10⁸, too small to see.
 :::
 
-The product m v² had appeared in print before Leibniz's paper, in a context that makes its importance plain. Christiaan Huygens's rules for the collision of hard bodies, published by the Royal Society in 1669, include a sixth: "the sum of the products made by the mass of each hard body multiplied into the square of its speed is the same before and after their meeting".[@huygens1669, 928] His fifth said that the quantity of motion of the two bodies can be increased or diminished by their meeting, but that the same quantity always remains toward the same side, the quantity of contrary motion being subtracted. Huygens therefore had both measures, each kept in its own sense: the quantity of motion with its direction counted, and the sum of the m v² for hard bodies. Descartes's error, in this light, was to count the quantity of motion without its direction.
+The product m v² had appeared in print before Leibniz's paper, in a context that makes its importance plain. Christiaan Huygens's rules for the collision of hard bodies, published by the Royal Society in 1669, include a sixth: "the sum of the products made by the mass of each hard body multiplied into the square of its speed is the same before and after their meeting"{{chronology:huygens1669-rules}}.[@huygens1669, 928] His fifth said that the quantity of motion of the two bodies can be increased or diminished by their meeting, but that the same quantity always remains toward the same side, the quantity of contrary motion being subtracted. Huygens therefore had both measures, each kept in its own sense: the quantity of motion with its direction counted, and the sum of the m v² for hard bodies. Descartes's error, in this light, was to count the quantity of motion without its direction.
 
-Leibniz called m v² the *vis viva*, the living force, and the dispute between his followers and the Cartesians over which measure was the true force ran for half a century. The resolution is a pair of identities that follow from the second law, and they make the dispute one about words. A force acting for a time changes the quantity of motion; a force acting through a distance changes the vis viva. Neither is the force. {{ref:ch:6}} takes up the first identity; this chapter derives the second.[^dalembert]
+Leibniz called m v² the {{define:vis viva}}, the living force, and the dispute between his followers and the Cartesians over which measure was the true force ran for half a century. The resolution is a pair of identities that follow from the second law, and they make the dispute one about words. A force acting for a time changes the quantity of motion; a force acting through a distance changes the vis viva. Neither is the force. {{ref:ch:6}} takes up the first identity; this chapter derives the second.[^dalembert]
 
 [^dalembert]: The resolution is usually credited to Jean le Rond d'Alembert, in the preface to his *Traité de dynamique* (1743). The preface is listed as unread in `docs/sources/TO_READ.md`, with a historian's account of the controversy.
 
 ## Work, and the work–energy theorem {#sec:work-energy}
 
-A constant force F acts on a body while the body moves through a displacement d. The *work* the force does is
+A constant force F acts on a body while the body moves through a displacement d. The {{define:work}} the force does is
 
 W = F · d,  {#eq:work}
 
-the dot product of the two vectors: the length of the force times the length of the displacement times the cosine of the angle between them, or, component by component, F_x d_x + F_y d_y + F_z d_z. Only the part of the force along the displacement does work. A force along the motion does positive work, a force against it negative work, and a force across it none. Work is a scalar, and its unit is the newton metre, the *joule*: 1 J = 1 N m = 1 kg m²/s².
+the dot product of the two vectors: the length of the force times the length of the displacement times the cosine of the angle between them, or, component by component, F_x d_x + F_y d_y + F_z d_z. Only the part of the force along the displacement does work. A force along the motion does positive work, a force against it negative work, and a force across it none. Work is a scalar, and its unit is the newton metre, the {{define:joule}}: 1 J = 1 N m = 1 kg m²/s².
 
-The *kinetic energy* of a body of mass m moving at velocity v is
+The {{define:kinetic energy}} of a body of mass m moving at velocity v is
 
 K = ½ m v · v,  {#eq:kinetic}
 
@@ -49,7 +49,7 @@ The theorem can be watched in the engine, and so can the error of the method tha
 
 Two further presets separate the parts of {{ref:eq:work}}. In [Work done by a sideways push](preset:SIDEWAYS_WORK) a probe glides at 10 m/s, and a push of 2 N across its path acts for 5 s. The probe travels 55.9 m while the push acts, but moves only 25 m along the push, and the push does 2 N × 25 m = 50 J: the engine reads 49.99 ± 0.01 J against a gain of 50 J in kinetic energy. In [Braking: work taken away](preset:BRAKING_WORK) brakes of 5000 N stop a car of 1000 kg from 20 m/s in 40 m: the work is −200 kJ, the whole of the car's kinetic energy.
 
-The rate at which a force does work is its *power*,
+The rate at which a force does work is its {{define:power}},
 
 P = dW/dt = F · v,  {#eq:power}
 
@@ -63,7 +63,7 @@ W = ∫ m g · dx = m g · (x_b − x_a),  {#eq:weight-work}
 
 because a constant vector can be taken out of the integral, and the integral of dx along any path is the displacement. If g points down with magnitude g and the body descends a height h, the work is m g h, whether it falls straight, slides down a curve or is thrown level and lands. [The weight's work, by two paths](preset:WORK_BY_WEIGHT) drops one 2 kg ball and throws another level at 10 m/s, both from 20 m; the weight does 392 J on each, m g h with g = 9.8 m/s².
 
-A force whose work depends only on the ends of the path is called *conservative*, and for such a force a function of place can be defined, the *potential energy* U, whose loss is the work: W = U(x_a) − U(x_b). For the uniform field
+A force whose work depends only on the ends of the path is called {{define:conservative force|conservative}}, and for such a force a function of place can be defined, the {{define:potential energy}} U, whose loss is the work: W = U(x_a) − U(x_b). For the uniform field
 
 U(x) = −m g · x + constant,  {#eq:potential}
 
@@ -73,7 +73,7 @@ Wherever the weight alone does work, the work–energy theorem and {{ref:eq:weig
 
 E = K + U  {#eq:mechanical}
 
-is the same at the start and the end of every stretch: the *mechanical energy* is kept. In [Energy of a ball thrown up](preset:THROWN_UP_ENERGY) a 1 kg ball leaves the ground at 14.7 m/s with 108.045 J of kinetic energy, all of it potential energy 11.025 m up at 1.5 s, and all kinetic again at 3 s.
+is the same at the start and the end of every stretch: the {{define:mechanical energy}} is kept. In [Energy of a ball thrown up](preset:THROWN_UP_ENERGY) a 1 kg ball leaves the ground at 14.7 m/s with 108.045 J of kinetic energy, all of it potential energy 11.025 m up at 1.5 s, and all kinetic again at 3 s.
 
 The uniform field is a limit, and so is its potential. The Earth's pull on a body of mass m at distance r from its centre has the potential energy U(r) = −G M m/r, as {{ref:ch:7}} derives. Raising the body from the surface, r = R, to a height h changes it by
 
@@ -130,7 +130,7 @@ A drift of this kind is harmless over ten seconds at a millisecond step, and fat
 
 ## Where mechanical energy goes {#sec:joule}
 
-Real motions lose mechanical energy. A sliding block stops, a pendulum dies down, two lumps of clay meet and stick. The mechanical energy is not kept in these cases, and the question is whether it is destroyed or turned into something else. James Prescott Joule answered it with a series of experiments in the 1840s, of which the paper he sent to the Royal Society in 1849 gives the most careful.
+Real motions lose mechanical energy. A sliding block stops, a pendulum dies down, two lumps of clay meet and stick. The mechanical energy is not kept in these cases, and the question is whether it is destroyed or turned into something else. James Prescott Joule answered it with a series of experiments in the 1840s, of which the paper he sent to the Royal Society in 1849 gives the most careful{{experiment:joule1849-paddle}}{{chronology:joule1849-equivalent}}.
 
 Joule's apparatus turned a falling weight into the stirring of water. Two leaden weights, of about 29 pounds or about 10 pounds each, hung from strings wound on wooden rollers, and as they descended, slowly, at 2.42 inches per second, they turned a brass paddle-wheel with eight sets of arms revolving between fixed vanes in a copper vessel of water. The weights fell about 63 inches to the floor, were wound up again, and fell again, twenty times in each experiment.[@joule1850, 64–66] The vanes kept the water from turning with the paddles, so the work done by the falling weights went into churning the water, and the water warmed. Joule measured the fall, subtracted the energy the weights still had on reaching the floor and the work lost to the friction of the pulleys, and measured the rise in temperature, which in the experiments on water averaged 0.563 °F for 6067 foot-pounds of work; a trial of the same length with the weights at rest gave the heat the vessel exchanged with the room, which he corrected for.[@joule1850, 69–70] He repeated the experiment with mercury in place of water, and with two cast-iron rings rubbed against each other under mercury. His Table IX gives five values, each reduced to what it would have been in a vacuum, of the work in foot-pounds that raises the temperature of a pound of water by one degree Fahrenheit ({{ref:fig:joule}}).[@joule1850, 82]
 
@@ -138,7 +138,7 @@ He chose the value from water, 772.692, "the most correct, both on account of th
 
 > 1st. That the quantity of heat produced by the friction of bodies, whether solid or liquid, is always proportional to the quantity of force expended. And, 2nd. That the quantity of heat capable of increasing the temperature of a pound of water (weighed in vacuo, and taken at between 55° and 60°) by 1° Fahr., requires for its evolution the expenditure of a mechanical force represented by the fall of 772 lbs. through the space of one foot.[@joule1850, 82]
 
-Joule's "force" is the work of {{ref:sec:work-energy}}. His result, in the language of this chapter, is that mechanical energy lost to friction reappears as heat in a fixed ratio, the *mechanical equivalent of heat*.
+Joule's "force" is the work of {{ref:sec:work-energy}}. His result, in the language of this chapter, is that mechanical energy lost to friction reappears as heat in a fixed ratio, the {{define:mechanical equivalent of heat}}.
 
 ::: figure joule
 {{svg:ch05.joule}}
