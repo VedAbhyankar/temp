@@ -1,0 +1,197 @@
+"""Tier 12: a gas of hard discs stepped from collision to collision at the exact moments.
+
+Two argon-like discs 0.34 nm across, 10 nm apart, closing head on at 300 m/s each, meet
+when their gap of 10 - 0.34 = 9.66 nm has closed at 600 m/s: at 16.1 ps, the moment the
+calculator gives, inside the range the gas proves. Every meeting is Tier 4's elastic
+collision, keeping momentum and energy within its ranges. A gas run in binary64 keeps its
+energy to its rounding over ten thousand events. The cells that find neighbours change no
+event: 100 discs run with cells and in one big cell reach the same state, bit for bit. A
+gas between thermal walls at 300 K, started at 200 K, warms to 300 K. And the proof ends:
+in a gas of 100 discs at a packing fraction of 0.02, every disc's place is lost within ten
+collisions per disc, as each undecided meeting and each lost partner takes a disc's proof.
+"""
+
+import math
+import random
+
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    agrees,
+    decimal,
+)
+from engine.tier1_vectors.vector import Vector
+from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier3_energy import energy
+from engine.tier4_momentum import collisions, momentum
+from engine.tier12_thermodynamics import diagnostics, statistics, walls
+from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+
+ARGON = decimal("6.6335e-26", KILOGRAM)
+RADIUS = decimal("0.17e-9", METRE)
+
+
+def vector(*values, unit=METRE):
+    return Vector(*(decimal(v, unit) if isinstance(v, str) else Quantity(v, unit) for v in values))
+
+
+def box(side):
+    return vector(0.0, 0.0), vector(side, side)
+
+
+def random_gas(count, side, speed, seed, arithmetic, temperature_walls=None, cell_width=None):
+    """`count` discs placed at random without overlap, each at `speed` in a random direction."""
+    rng = random.Random(seed)
+    places, discs = [], []
+    r = RADIUS.value
+    while len(discs) < count:
+        x = [rng.uniform(r, side - r) for _ in range(2)]
+        if all((x[0] - p[0]) ** 2 + (x[1] - p[1]) ** 2 >= (2 * r) ** 2 for p in places):
+            places.append(x)
+            angle = rng.uniform(0.0, 2.0 * math.pi)
+            v = vector(speed * math.cos(angle), speed * math.sin(angle), unit=METRE_PER_SECOND)
+            discs.append(Disc(ARGON, RADIUS, vector(*x), v))
+    low, high = box(side)
+    planes = None
+    if temperature_walls is not None:
+        planes = walls.box(list(low), list(high))
+        for plane in planes:
+            plane.kind, plane.temperature = "thermal", temperature_walls
+    return HardDiscGas(discs, low, high, arithmetic=arithmetic, planes=planes,
+                       uniform=random.Random(seed + 1).random, cell_width=cell_width)  # fmt: skip
+
+
+def side_for(count, eta=0.02):
+    return math.sqrt(count * math.pi * RADIUS.value**2 / eta)
+
+
+def test_two_discs_head_on_meet_at_the_calculators_moment_within_the_proven_range():
+    left = Disc(ARGON, RADIUS, vector("10e-9", "20e-9"), vector("300", "0", unit=METRE_PER_SECOND))
+    right = Disc(ARGON, RADIUS, vector("20e-9", "20e-9"), vector("-300", "0", unit=METRE_PER_SECOND))
+    gas = HardDiscGas([left, right], *box(40e-9))
+    met = []
+    gas.recorder = lambda kind, record: met.append(record) if kind == "meeting" else None
+    gas.advance_to(20e-12)
+    [(_, _, moment, before, after)] = met
+    calculator = (decimal("10e-9", METRE) - 2 * RADIUS) / decimal("600", METRE_PER_SECOND)
+    assert abs(moment - 16.1e-12) < 1e-15 and agrees(left.t, calculator)
+    assert left.proven and right.proven
+    assert vectors_agree(after[0], vector("-300", "0", unit=METRE_PER_SECOND))
+    assert vectors_agree(after[1], vector("300", "0", unit=METRE_PER_SECOND))
+
+
+def test_every_meeting_is_tier_4s_elastic_collision_keeping_momentum_and_energy():
+    gas = random_gas(30, side_for(30), 337.198, seed=3, arithmetic="ranges")
+    checked = []
+
+    def check(kind, record):
+        if kind != "meeting":
+            return
+        a, b, _, before, after = record
+        da, db = gas.discs[a], gas.discs[b]
+        if not (da.proven and db.proven):
+            return
+        same = collisions.elastic(da.mass, da.x, before[0], db.mass, db.x, before[1])
+        assert vectors_agree(same[0], after[0]) and vectors_agree(same[1], after[1])
+        p0 = momentum.of(da.mass, before[0]) + momentum.of(db.mass, before[1])
+        p1 = momentum.of(da.mass, after[0]) + momentum.of(db.mass, after[1])
+        e0 = energy.kinetic(da.mass, before[0]) + energy.kinetic(db.mass, before[1])
+        e1 = energy.kinetic(da.mass, after[0]) + energy.kinetic(db.mass, after[1])
+        assert vectors_agree(p0, p1) and agrees(e0, e1)
+        checked.append(record)
+
+    gas.recorder = check
+    gas.advance_to(40e-12)
+    assert len(checked) >= 20
+
+
+def test_a_gas_in_binary64_keeps_its_energy_to_its_rounding_over_ten_thousand_events():
+    gas = random_gas(60, side_for(60), 337.198, seed=5, arithmetic="binary64")
+    while gas.events < 10_000:
+        gas.step_event()
+    start, now = gas.start_energy.value, gas.energy().value
+    assert abs(now - start) / start < 1e-12  # each event rounds at about 1e-16
+
+
+def test_the_cells_change_no_event_bit_for_bit():
+    side = side_for(100)
+    with_cells = random_gas(100, side, 337.198, seed=7, arithmetic="binary64")
+    one_cell = random_gas(100, side, 337.198, seed=7, arithmetic="binary64", cell_width=side)
+    assert one_cell.grid.counts == [1, 1] and with_cells.grid.counts[0] > 3
+    with_cells.advance_to(60e-12)
+    one_cell.advance_to(60e-12)
+    assert with_cells.pair_events == one_cell.pair_events > 100
+    assert with_cells.places() == one_cell.places()
+
+
+def test_a_gas_between_thermal_walls_at_300_k_started_at_200_k_warms_to_300_k():
+    speed = math.sqrt(2 * 1.380649e-23 * 200.0 / ARGON.value)  # every disc at k T = ½ m v²
+    gas = random_gas(60, side_for(60), speed, seed=11, arithmetic="binary64",
+                     temperature_walls=300.0)  # fmt: skip
+    start = diagnostics.temperature_of_energy(gas.start_energy, 60, 2)
+    assert abs(start.value - 200.0) < 1e-9
+    gas.advance_to(400e-12)
+    samples, masses = [], [d.m for d in gas.discs]
+    t = 400e-12
+    for _ in range(64):
+        t += 20e-12
+        gas.advance_to(t)
+        samples.append(gas.velocities())
+    found = diagnostics.mean_temperature(samples, 2, masses)
+    assert abs(found.value - 300.0) < 4 * found.error + 1.0, found
+    assert gas.heat > 0.0  # the walls gave the gas its warmth
+
+
+def test_the_proof_of_every_place_ends_within_ten_collisions_per_disc():
+    gas = random_gas(100, side_for(100), 337.198, seed=1, arithmetic="ranges")
+    reached = []
+    t = 0.0
+    while gas.proven_fraction() > 0.0:
+        t += 10e-12
+        gas.advance_to(t)
+        reached.append((gas.collisions_per_disc(), gas.proven_fraction()))
+    half = next(c for c, share in reached if share <= 0.5)
+    assert 1.0 < half < 5.0 and reached[-1][0] < 10.0
+    assert gas.lost["an undecided meeting"] > 10 and gas.lost["a lost partner"] > 10
+
+
+def test_the_statistics_read_a_correlated_series_and_a_chi_squared_tail():
+    rng = random.Random(2)
+    series, x = [], 0.0
+    for _ in range(4096):  # each value half the last plus noise: errors correlated
+        x = 0.5 * x + rng.gauss(0.0, 1.0)
+        series.append(x)
+    centre, error, levels = statistics.block_average(series)
+    naive = levels[0][1]
+    # The variance of the mean of this series is (1 + 0.5)/(1 - 0.5) = 3 times the naive one.
+    assert 1.4 < error / naive < 2.0 and abs(centre) < 4 * error
+    assert abs(statistics.chi_squared_tail(20.0, 2) - math.exp(-10.0)) < 1e-15
+    assert abs(statistics.critical_value(20, statistics.AGREES) - 42.08) < 0.01
+    assert abs(statistics.critical_value(20, statistics.DISAGREES) - 66.93) < 0.01
+    assert statistics.verdict(0.01) == "agrees" and statistics.verdict(1e-5) == "in tension"
+    assert statistics.verdict(1e-7) == "disagrees"
+
+
+def test_a_moment_two_discs_meet_is_found_without_cancelling_digits():
+    # Two discs a hair's breadth from touching: the textbook root subtracts two numbers
+    # alike to 15 digits; the stable one keeps the moment's digits.
+    from engine.tier12_thermodynamics.arithmetic import RANGES
+    from engine.tier12_thermodynamics.meeting import MEETS, MISSES, UNDECIDED, discs_meet
+
+    sigma = decimal("0.34e-9", METRE)
+    gap = vector("0.3400000000001e-9", "0")
+    closing = vector("-300", "0", unit=METRE_PER_SECOND)
+    outcome, dt = discs_meet(gap, closing, sigma, RANGES)
+    assert outcome == MEETS and agrees(dt, decimal("1e-22", METRE) / decimal("300", METRE_PER_SECOND))
+    b, speed2 = gap.dot(closing), closing.dot(closing)
+    d = b * b - speed2 * (gap.dot(gap) - sigma * sigma)
+    textbook = (-b - RANGES.sqrt(d)) / speed2
+    assert dt.radius < 1e-3 * dt.value and textbook.radius > 100 * dt.radius
+    parting = vector("300", "0", unit=METRE_PER_SECOND)
+    assert discs_meet(gap, parting, sigma, RANGES) == (MISSES, None)
+    blurred = Vector(Quantity(0.34e-9, METRE, 1e-12), Quantity(0.0, METRE))
+    assert discs_meet(blurred, closing, sigma, RANGES)[0] == UNDECIDED
+    assert SECOND
