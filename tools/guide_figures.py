@@ -872,3 +872,230 @@ def corner_impulse():
                        colour="refuse", strong=True))  # fmt: skip
     return _svg(560, 300, "The push at a box's corner and its lever arm about the centre",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 5, re-opened: the World's error -------------------------------------------------
+
+
+def _circling(steps_per_orbit, exact_inputs=False):
+    """tests/test_tier5_gravitation.py's circle: 1 kg round 1e12 kg at 10 m, stepped by
+    velocity Verlet at T / steps_per_orbit. With exact_inputs, G is its middle taken as
+    exact and the speed and the step 2.5 m/s and 0.125 s, so that nothing is seeded.
+    Returns the World, the body, the step, and (G M, v0, h), each a float with its
+    radius, for a 50-digit run to start from."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity
+    from engine.tier2_dynamics.particle import Particle
+    from engine.tier5_gravitation import gravity, integrators
+    from engine.tier5_gravitation.units import G
+
+    mass, origin = decimal("1e12", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
+    if exact_inputs:
+        constant = Quantity(G.value, G.dimension)
+
+        def accelerations(masses, positions, given=None):
+            return [gravity.acceleration(mass, origin, x, constant) for x in positions]
+
+        law = integrators.Law(accelerations, lambda masses, positions: None, uniform=False)
+        speed, dt = decimal("2.5", METRE_PER_SECOND), decimal("0.125", SECOND)
+    else:
+        law = integrators.fixed_masses([(mass, origin)])
+        speed = gravity.circular_speed(mass, decimal("10", METRE))
+        dt = gravity.period(mass, decimal("10", METRE)) * (1.0 / steps_per_orbit)
+        constant = G
+    moon = Particle(x=Vector2(decimal("10", METRE), 0.0 * METRE),
+                    v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], law, "velocity verlet")
+    inputs = ((constant.value * mass.value, constant.radius * mass.value),
+              (speed.value, speed.radius), (dt.value, dt.radius))  # fmt: skip
+    return world, moon, dt, inputs
+
+
+def _verlet_in_decimals(gm, v0, h, steps):
+    """Velocity Verlet round a mass at the origin from (10, 0) m at (0, v0), worked in
+    50-digit decimals, which stand in for exact arithmetic: (x, y, vx, vy) after each
+    step. gm, v0, h: decimal.Decimal."""
+    import decimal as decimals
+
+    with decimals.localcontext(decimals.Context(prec=50)):
+
+        def pull(p):
+            r2 = p[0] * p[0] + p[1] * p[1]
+            scale = -gm / (r2 * r2.sqrt())
+            return [scale * p[0], scale * p[1]]
+
+        x, v = [decimals.Decimal(10), decimals.Decimal(0)], [decimals.Decimal(0), v0]
+        found, a = [], pull(x)
+        for _ in range(steps):
+            x = [p + w * h + c * (h * h / 2) for p, w, c in zip(x, v, a)]
+            a1 = pull(x)
+            v = [w + (c + c1) * (h / 2) for w, c, c1 in zip(v, a, a1)]
+            a = a1
+            found.append(x + v)
+        return found
+
+
+def _nominal(world):
+    """The World's nominal run, its places then its velocities, as floats."""
+    xs, vs = world._main
+    return [c.value for x in xs for c in x] + [c.value for v in vs for c in v]
+
+
+def world_wrapping():
+    """The wrapping effect, worked by the engine's Enclosure (A5.25). A square of
+    deviations turns by 2 pi / 16 each step. Boxed square to the axes after every step,
+    its half-width grows by cos t + sin t a step; carried as a parallelepiped whose
+    columns turn with it, it stays the turned square."""
+    from engine.tier5_gravitation.enclosure import Enclosure
+
+    turn = 2.0 * math.pi / 16
+    c, s = math.cos(turn), math.sin(turn)
+    turned = Enclosure([1.0, 1.0])
+    boxes = [1.0]
+    for _ in range(4):
+        image = [[c * col[0] - s * col[1], s * col[0] + c * col[1]] for col in turned.carried()]
+        turned.advance(image, [0.0, 0.0], [1.0, 1.0])
+        boxes.append(boxes[-1] * (c + s))
+    size, cx, cy = 26.0, 190.0, 160.0
+    parts = []
+    for k, half in enumerate(boxes):
+        w = half * size
+        parts.append(
+            f'<rect x="{cx - w:.1f}" y="{cy - w:.1f}" width="{2 * w:.1f}" height="{2 * w:.1f}" '
+            f'style="fill:none;stroke:var(--range);stroke-width:{1.0 + 0.3 * k:.1f};'
+            f'stroke-opacity:{0.35 + 0.15 * k:.2f}"/>'
+        )
+    columns, widths = turned.columns, turned.widths
+    corners = []
+    for su, sv in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        px = su * widths[0] * columns[0][0] + sv * widths[1] * columns[1][0]
+        py = su * widths[0] * columns[0][1] + sv * widths[1] * columns[1][1]
+        corners.append(f"{cx + px * size:.1f},{cy - py * size:.1f}")
+    parts.append(
+        f'<polygon points="{" ".join(corners)}" style="fill:none;stroke:var(--truth);'
+        f'stroke-width:2.4"/>'
+    )
+    parts.append(_text(cx, 300, "four steps of a turn in sixteen", "middle"))
+    one_turn = (c + s) ** 16
+    fine = (math.cos(2 * math.pi / 1000) + math.sin(2 * math.pi / 1000)) ** 1000
+    parts.append(_legend(370, 60, [
+        ("range", "boxed square to the axes each step"),
+        ("truth", "the parallelepiped, turned with it"),
+    ]))  # fmt: skip
+    parts.append(_text(370, 118, f"box half-width after 4 steps: {boxes[-1]:.3f}"))
+    parts.append(_text(370, 136, f"parallelepiped widths: {widths[0]:.6f}, {widths[1]:.6f}"))
+    parts.append(_text(370, 166, f"one turn in 16 steps, boxed: × {one_turn:.1f}"))
+    parts.append(_text(370, 184, f"one turn in 1000 steps, boxed: × {fine:.0f}"))
+    parts.append(_text(370, 202, f"e^(2π) = {math.exp(2 * math.pi):.0f}"))
+    return _svg(700, 320, "A turning square of deviations, boxed each step and carried turned",
+                "".join(parts))  # fmt: skip
+
+
+def world_corners():
+    """The circle's run from each of the eight corners of G's, the speed's and the step's
+    ranges, worked in 50 digits, less the nominal run, across the track (y), over one
+    orbit of 200 steps; shaded, the declared first order, second order and rest, F + Q + R
+    (A5.23 to A5.25). The farthest corner rides the shaded edge."""
+    import decimal as decimals
+    import itertools
+
+    world, _, dt, ((gm, r_gm), (v0, r_v), (h, r_h)) = _circling(200)
+    runs = []
+    for sg, sv, sh in itertools.product((-1, 1), repeat=3):
+        runs.append(_verlet_in_decimals(
+            decimals.Decimal(gm) + sg * decimals.Decimal(r_gm),
+            decimals.Decimal(v0) + sv * decimals.Decimal(r_v),
+            decimals.Decimal(h) + sh * decimals.Decimal(r_h), 200))  # fmt: skip
+    steps, bounds, gaps = [0], [0.0], [[0.0] for _ in runs]
+    for k in range(200):
+        world.step(dt)
+        made = _nominal(world)
+        steps.append(k + 1)
+        bounds.append(world.sensitivity.declared()[1] * 100)
+        for run, gap in zip(runs, gaps):
+            gap.append(float(run[k][1] - decimals.Decimal(made[1])) * 100)
+    frame = _Frame(70, 26, 470, 230, (0, 200), (-3, 3))
+    parts = [frame.axes([(n, f"{n}") for n in range(0, 201, 50)],
+                        [(v, f"{v:g}") for v in (-3, -2, -1, 0, 1, 2, 3)],
+                        "steps of one orbit", "corner run − nominal run, on y, cm")]  # fmt: skip
+    parts.append(frame.band(steps, [-b for b in bounds], bounds))
+    for gap in gaps:
+        parts.append(frame.line(list(zip(steps, gap)), "truth", 1.2))
+    parts.append(_text(frame.x(196), frame.y(bounds[-1]) - 8,
+                       f"declared ± {bounds[-1]:.3f} cm", "end", colour="range"))  # fmt: skip
+    farthest = max(abs(gap[-1]) for gap in gaps)
+    parts.append(_text(frame.x(196), frame.y(-bounds[-1]) + 18,
+                       f"farthest corner {farthest:.3f} cm", "end", colour="truth"))  # fmt: skip
+    return _svg(560, 300, "Eight corner runs and the declared range across the track",
+                "".join(parts))  # fmt: skip
+
+
+def world_rest_growth():
+    """Three orbits of the circle at 200 steps each: the first order F, the second order
+    Q and the rest R, the larger of x and y, after every step (A5.23 to A5.25); R twice,
+    with the slopes' spread taken over the whole box (the method before the Hessian) and
+    as the World takes it now, by the Hessian where the spread leads (A5.24)."""
+    from engine.tier5_gravitation import sensitivity
+
+    def run(loose):
+        original = sensitivity._Pull.spread
+        if loose:  # every kick takes the spread over the whole box
+            sensitivity._Pull.spread = lambda pull, reach, tight=False: pull.loose
+        try:
+            world, _, dt, _ = _circling(200)
+            rows = []
+            for _ in range(600):
+                world.step(dt)
+                carried = world.sensitivity
+                rows.append((max(carried.first_order()[:2]), max(carried.second_order()[:2]),
+                             max(carried.rest.hull()[:2])))  # fmt: skip
+            return rows
+        finally:
+            sensitivity._Pull.spread = original
+
+    now, before = run(False), run(True)
+    steps = list(range(1, 601))
+    frame = _Frame(78, 26, 450, 250, (0, 600), (1e-12, 1e2), ylog=True)
+    parts = [frame.axes([(n, f"{n}") for n in range(0, 601, 200)], _powers_of_ten(-12, 2, 2),
+                        "steps, 200 an orbit", "metres, the larger of x and y")]  # fmt: skip
+    parts.append(frame.line([(n, row[0]) for n, row in zip(steps, now)], "ink-2", 1.6))
+    parts.append(frame.line([(n, row[1]) for n, row in zip(steps, now)], "ink-3", 1.6, "4 3"))
+    parts.append(frame.line([(n, max(row[2], 1e-12)) for n, row in zip(steps, before)],
+                            "refuse", 2.0))  # fmt: skip
+    parts.append(frame.line([(n, max(row[2], 1e-12)) for n, row in zip(steps, now)], "range", 2.2))
+    parts.append(_legend(frame.x(14), frame.y(3e1), [
+        ("ink-2", f"first order F: {now[-1][0]:.3g} m"),
+        ("ink-3", f"second order Q: {now[-1][1]:.2g} m"),
+        ("refuse", f"rest R, spread over the box: {before[-1][2]:.3g} m"),
+        ("range", f"rest R, spread by the Hessian: {now[-1][2]:.2g} m"),
+    ], 17))  # fmt: skip
+    return _svg(560, 330, "The first order, the second and the rest over three orbits",
+                "".join(parts))  # fmt: skip
+
+
+def world_rounding():
+    """The circle with every input exact (G its middle, 2.5 m/s, 0.125 s): the nominal
+    run less the 50-digit run, the largest of its four numbers, after every step, and
+    the rest the World declares, its rounding alone (A5.25)."""
+    import decimal as decimals
+
+    world, _, dt, ((gm, _), (v0, _), (h, _)) = _circling(0, exact_inputs=True)
+    truth = _verlet_in_decimals(decimals.Decimal(gm), decimals.Decimal(v0),
+                                decimals.Decimal(h), 200)  # fmt: skip
+    steps, errors, bounds = [], [], []
+    for k, state in enumerate(truth):
+        world.step(dt)
+        made = _nominal(world)
+        steps.append(k + 1)
+        errors.append(max(float(abs(decimals.Decimal(m) - t)) for m, t in zip(made, state)))
+        bounds.append(max(world.sensitivity.declared()))
+    frame = _Frame(78, 26, 450, 230, (0, 200), (1e-17, 1e-11), ylog=True)
+    parts = [frame.axes([(n, f"{n}") for n in range(0, 201, 50)], _powers_of_ten(-17, -11),
+                        "steps, 0.125 s each", "metres or m/s, the largest of four")]  # fmt: skip
+    parts.append(frame.line(list(zip(steps, bounds)), "range", 2.2))
+    parts.append(frame.line([(n, max(e, 1e-17)) for n, e in zip(steps, errors)], "truth", 1.4))
+    parts.append(_legend(frame.x(8), frame.y(3e-12), [
+        ("range", f"the declared rest: {bounds[-1]:.2g} after 200 steps"),
+        ("truth", f"the rounding, against 50 digits: {errors[-1]:.2g}"),
+    ]))  # fmt: skip
+    return _svg(560, 300, "The rounding of the nominal run and the rest that holds it",
+                "".join(parts))  # fmt: skip
