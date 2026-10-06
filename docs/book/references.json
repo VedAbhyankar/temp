@@ -34,6 +34,58 @@
     "note": "Version 4.01, June 2026, read for the definitions of the metre and the 2019 revision."
   },
   {
+    "id": "boldo2017robustness",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Boldo",
+        "given": "Sylvie"
+      },
+      {
+        "family": "Graillat",
+        "given": "Stef"
+      },
+      {
+        "family": "Muller",
+        "given": "Jean-Michel"
+      }
+    ],
+    "title": "On the Robustness of the 2Sum and Fast2Sum Algorithms",
+    "container-title": "ACM Transactions on Mathematical Software",
+    "volume": "44",
+    "issue": "1",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    }
+  },
+  {
+    "id": "dekker1971floating",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Dekker",
+        "given": "T. J."
+      }
+    ],
+    "title": "A Floating-Point Technique for Extending the Available Precision",
+    "container-title": "Numerische Mathematik",
+    "volume": "18",
+    "issue": "3",
+    "page": "224-242",
+    "issued": {
+      "date-parts": [
+        [
+          1971
+        ]
+      ]
+    },
+    "DOI": "10.1007/BF01397083"
+  },
+  {
     "id": "dickey1995galileo",
     "type": "article-journal",
     "author": [
@@ -217,6 +269,31 @@
     "URL": "https://www-users.cse.umn.edu/~arnold/disasters/GAO-IMTEC-92-96.pdf"
   },
   {
+    "id": "goldberg1991floating",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Goldberg",
+        "given": "David"
+      }
+    ],
+    "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+    "container-title": "ACM Computing Surveys",
+    "volume": "23",
+    "issue": "1",
+    "page": "5-48",
+    "issued": {
+      "date-parts": [
+        [
+          1991
+        ]
+      ]
+    },
+    "DOI": "10.1145/103162.103163",
+    "URL": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+    "note": "Read in the edited reprint in Sun's Numerical Computation Guide; cited by theorem."
+  },
+  {
     "id": "higham2002accuracy",
     "type": "book",
     "author": [
@@ -301,6 +378,28 @@
     "URL": "https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"
   },
   {
+    "id": "kahan1965remarks",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kahan",
+        "given": "W."
+      }
+    ],
+    "title": "Further Remarks on Reducing Truncation Errors",
+    "container-title": "Communications of the ACM",
+    "volume": "8",
+    "issue": "1",
+    "page": "40",
+    "issued": {
+      "date-parts": [
+        [
+          1965
+        ]
+      ]
+    }
+  },
+  {
     "id": "kahan1997status",
     "type": "manuscript",
     "author": [
@@ -321,6 +420,27 @@
       ]
     },
     "URL": "https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF"
+  },
+  {
+    "id": "knuth1997seminumerical",
+    "type": "book",
+    "author": [
+      {
+        "family": "Knuth",
+        "given": "Donald E."
+      }
+    ],
+    "title": "The Art of Computer Programming, vol. 2, Seminumerical Algorithms",
+    "edition": "3",
+    "publisher": "Addison-Wesley",
+    "publisher-place": "Reading, MA",
+    "issued": {
+      "date-parts": [
+        [
+          1997
+        ]
+      ]
+    }
   },
   {
     "id": "krause1986taxicab",
@@ -394,6 +514,27 @@
     "URL": "https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf"
   },
   {
+    "id": "moller1965quasi",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Møller",
+        "given": "Ole"
+      }
+    ],
+    "title": "Quasi Double-Precision in Floating Point Addition",
+    "container-title": "BIT",
+    "volume": "5",
+    "page": "37-50",
+    "issued": {
+      "date-parts": [
+        [
+          1965
+        ]
+      ]
+    }
+  },
+  {
     "id": "moore1966interval",
     "type": "book",
     "author": [
@@ -459,6 +600,49 @@
       ]
     },
     "URL": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+  },
+  {
+    "id": "rojas1997zuse",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Rojas",
+        "given": "Raúl"
+      }
+    ],
+    "title": "Konrad Zuse's Legacy: The Architecture of the Z1 and Z3",
+    "container-title": "IEEE Annals of the History of Computing",
+    "volume": "19",
+    "issue": "2",
+    "page": "5-16",
+    "issued": {
+      "date-parts": [
+        [
+          1997
+        ]
+      ]
+    }
+  },
+  {
+    "id": "rump1999fast",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Rump",
+        "given": "Siegfried M."
+      }
+    ],
+    "title": "Fast and Parallel Interval Arithmetic",
+    "container-title": "BIT",
+    "volume": "39",
+    "page": "534-554",
+    "issued": {
+      "date-parts": [
+        [
+          1999
+        ]
+      ]
+    }
   },
   {
     "id": "segre1989viviani",
@@ -529,6 +713,26 @@
     "URL": "https://www-users.cse.umn.edu/~arnold/disasters/Patriot-dharan-skeel-siam.pdf"
   },
   {
+    "id": "sterbenz1974floating",
+    "type": "book",
+    "author": [
+      {
+        "family": "Sterbenz",
+        "given": "Pat H."
+      }
+    ],
+    "title": "Floating-Point Computation",
+    "publisher": "Prentice-Hall",
+    "publisher-place": "Englewood Cliffs, NJ",
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    }
+  },
+  {
     "id": "stevin1586beghinselen",
     "type": "book",
     "author": [
@@ -543,6 +747,27 @@
       "date-parts": [
         [
           1586
+        ]
+      ]
+    }
+  },
+  {
+    "id": "sunaga1958theory",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Sunaga",
+        "given": "Teruo"
+      }
+    ],
+    "title": "Theory of an Interval Algebra and Its Application to Numerical Analysis",
+    "container-title": "RAAG Memoirs",
+    "volume": "2",
+    "page": "29-46",
+    "issued": {
+      "date-parts": [
+        [
+          1958
         ]
       ]
     }
