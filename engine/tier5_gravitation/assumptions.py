@@ -179,6 +179,8 @@ ASSUMPTIONS = (
             "engine.tier5_gravitation.calculus.divergence",
             "engine.tier5_gravitation.calculus.curl",
             "engine.tier5_gravitation.calculus.sqrt",
+            "engine.tier5_gravitation.calculus.sin",
+            "engine.tier5_gravitation.calculus.cos",
             "engine.tier5_gravitation.potential.force_from",
         ],
         [
