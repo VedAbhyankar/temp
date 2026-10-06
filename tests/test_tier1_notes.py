@@ -1,9 +1,10 @@
-"""Tier 1's notes, docs/tier_notes/tier1.md, in Tier 0's form: the derivations
-behind the tier, its literature by course, instructor and lecture, every
-assumption it makes by id, every preset by name and in the table of every
-scenario the tier can model, what it deliberately leaves out, where it departs
-from the spec and why, and the trigger to leave. An assumption or preset added
-without its place in the notes fails the build."""
+"""Tier 1's notes, docs/tier_notes/tier1.md, in Tier 0's form: a lesson, each
+law with why it must be so, what breaks without it and where it holds, then the
+reference: the derivations behind the tier, its literature by course,
+instructor and lecture, every assumption it makes by id, every preset by name
+and in the table of every scenario the tier can model, what it deliberately
+leaves out, where it departs from the spec and why, and the trigger to leave.
+An assumption or preset added without its place in the notes fails the build."""
 
 import re
 
@@ -12,17 +13,29 @@ from simulation import presets, readings
 
 NOTES = ROOT / "docs" / "tier_notes" / "tier1.md"
 SECTIONS = (
-    "## Scope",
-    "## The mathematics",
-    "## The physics",
-    "## The simulation",
-    "## Assumptions",
-    "## Measured and logged",
-    "## Deliberately left out",
-    "## Departures from the spec",
-    "## The trigger to leave",
-    "## Literature",
+    "## 1. ",
+    "## Reference",
+    "### Scope",
+    "### The mathematics",
+    "### The physics",
+    "### The simulation",
+    "### Assumptions",
+    "### Measured and logged",
+    "### Deliberately left out",
+    "### Departures from the spec",
+    "### The trigger to leave",
+    "### Concepts and code",
+    "### Literature",
 )
+
+
+STORY = ("**Why it must be so.**", "**What breaks without it.**", "**Where it holds.**")
+
+
+def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_the_reference():
+    text = NOTES.read_text(encoding="utf-8")
+    lesson = text.split("## Reference", 1)[0]
+    assert all(part in lesson for part in STORY)
 
 
 def test_the_notes_have_their_sections_in_order():

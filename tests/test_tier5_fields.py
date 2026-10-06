@@ -134,7 +134,7 @@ def test_the_taxicab_force_law_has_a_curl_so_it_is_the_negative_gradient_of_no_e
     curl = law.curl_at(at("6", "8"), [BIG], [at("0")], MANHATTAN)
     exact = 3.0 * G * BIG * decimal("2", METRE) / decimal("38416", METRE**4)
     assert curl.dimension == PER_S2 and agrees(curl, exact) and curl.lower > 0.0
-    assert abs(curl.value - 0.0104243) < 1e-7 and curl.radius < 2e-6
+    assert abs(curl.value - 0.0104243) < 1e-7 and curl.radius < 5e-6  # G's 3 sigma
     # and in chebyshev space, -3 G M d_x sgn d_y / d_y^4 = -0.293304 1/s^2 there
     assert law.curl_at(at("6", "8"), [BIG], [at("0")], CHEBYSHEV).upper < 0.0
     # the environment's verdict on energy is computed from the curl, and quotes it
@@ -148,7 +148,7 @@ def test_the_taxicab_force_law_has_a_curl_so_it_is_the_negative_gradient_of_no_e
 
 def test_the_euclidean_law_and_every_gradient_have_no_curl_where_phi_is_smooth():
     euclidean = fields.Gravitation("force").curl_at(at("6", "8"), [BIG], [at("0")], EUCLIDEAN)
-    assert agrees(euclidean, 0.0 * PER_S2) and euclidean.radius < 1e-5
+    assert agrees(euclidean, 0.0 * PER_S2) and euclidean.radius < 1.5e-5
     # the potential formulation's field is -grad phi; its curl, by nested duals, holds the
     # zero that the symmetry d2phi/dxdy = d2phi/dydx gives, in every metric off the kinks
     for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV):

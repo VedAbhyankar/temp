@@ -21,7 +21,8 @@ Tier 0 adds the first thing the engine can do: move bodies along one straight li
 11. Meetings: [Police car and speeder](preset:CHASE), [Two trains closing head-on](preset:HEAD_ON), [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
 12. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET), [Accelerate, cruise, brake](preset:TRIP)
 13. A scene built by hand, edits mid-run, and the run written out
-14. The limit: a thrown ball
+14. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
+15. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -252,7 +253,33 @@ Text the scene cannot take is refused, and nothing changes: `twenty` typed as th
 
 **The assumptions.** The Assumptions panel (tabbed with the Explainer) lists every assumption the engine and the simulation hold, under **Engine** and **Simulation**: `A0.16  Forward Euler, its error declared`, `A0.29  Every step is checked`, and the rest, each with its statement, and a tooltip naming the code that enforces it and the tests that check it. Help > **About Tier 0** gives the tier in one paragraph. The View menu's **Calculator ring and curves** and **Error ranges** hide or show the calculator's ring and dashed curves and the range bars and bands, and the Panels menu shows or hides each panel.
 
-## 14. The limit: a thrown ball
+## 14. Thought experiments on a line: three presets
+
+Three scenes put the tier's ideas to work on old puzzles. Each is a preset with its own explainer, and each is run here moment by moment.
+
+**[Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE).** Load it (`--preset ACHILLES_AND_THE_TORTOISE`). Achilles at `0 m` moving at `10 m/s`, the tortoise at `100 m` moving at `1 m/s`, stepped every millisecond. The Watches panel lists four of Zeno's places, `Achilles reaches x = 100 m`, `110 m`, `111 m` and `111.1 m`, and `Achilles meets Tortoise   (the scene stops here)`.
+
+*t = 10.* By hand, Achilles reaches the tortoise's start at 100/10 = 10 s; the tortoise has crawled 10 m on. The Events row: noticed `10 ± 1.3e-15 s`, window `9.999 to 10.001 s`, calculator `10 s`, `validated`. The Readings: Achilles `100 ± 2.8e-11 m`, the tortoise `110 ± 4.8e-11 m`.
+
+*t = 11, 11.1, 11.11.* Each of the next three events is noticed a tenth as long after the last: `11 ± 1.4e-15 s`, `11.1 ± 1.8e-15 s`, `11.11 ± 2e-15 s`, each in a window 2 ms wide around it, each `validated`. At 11.11 s the tortoise reads `111.11 ± 5.3e-11 m`, one centimetre ahead.
+
+*t = 11.112.* By hand, 10 + 1 + 0.1 + … = 10/(1 − 1/10) = 100/9 = 11.1111 s, at 1000/9 = 111.111 m. The meeting: noticed `11.112 ± 1.3e-15 s`, window `11.111 to 11.112 s`, calculator `11.1111 ± 8.9e-16 s`, `validated`, Achilles over the window within `111.115 ± 0.005 m`. Zeno's sum of infinitely many steps has a value, and the clock reaches it in 11 112 steps of 1 ms. Every range here is rounding alone, about 10⁻¹¹ m: with no acceleration, Euler's step is the exact motion.
+
+**[A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK).** Load it (`--preset CHASE_ON_A_MOVING_DECK`). Five bodies on one line, stepped every 0.01 s: the `Mast` moving at `5 m/s`; on deck a cat at `5 m/s` with `1 m/s^2` and a mouse at `7 m/s`; on the quay a cat at rest with `1 m/s^2` and a mouse at `2 m/s`. Two meeting watches; the scene stops at 5 s.
+
+*t = 2.* The Readings: the mast `10 ± 5.2e-14 m`; the deck cat `11.99 ± 0.01 m` and the deck mouse `14 ± 4.8e-14 m`; the quay cat `1.99 ± 0.01 m` and the quay mouse `4 ± 4.2e-15 m`. Take the mast's 10 m from the deck's numbers: 1.99 m and 4 m, the quay's numbers exactly. The ± 0.01 m is Euler's lag, ½ × 1 × 2 × 0.01 m, the same on both cats.
+
+*t = 4.01.* By hand, ½t² = 2t on the quay and 5t + ½t² = 7t on the deck: both at 4 s, at 8 m and at 28 m. The Events rows: `Cat on deck meets Mouse on deck`, noticed `4.02 ± 7.3e-16 s`, window `3.99 to 4.03 s`, calculator `4 s`, `validated`, the cat over the window within `28.0703 ± 0.2 m`; `Cat on the quay meets Mouse on the quay`, noticed `4.01 ± 6.4e-16 s`, the same window and calculator, `validated`, the cat within `8.0203 ± 0.1 m`. Euler's nominal gap is exactly zero at 4.01 s in both chases, and rounding put the deck's on the other side; the windows agree.
+
+*t = 5.* The deck cat `37.475 ± 0.025 m`, its mouse `35 m`, the mast `25 m`; the quay cat `12.475 ± 0.025 m`, its mouse `10 m`. The chase on the deck is the chase on the quay, carried along at 5 m/s.
+
+**[One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS).** Load it (`--preset ONE_MEETING_ON_THREE_WORLDS`). Six bodies, upright: on each of the Earth, the Moon and Jupiter a ball dropped from `20 m` and one thrown up from `0 m` at `20 m/s`, given `-9.82`, `-1.62` and `-24.79 m/s^2`. Three meeting watches; the scene stops at 1.2 s.
+
+*t = 0.5.* The Readings: on the Earth `18.775 ± 0.0025 m` and `8.77495 ± 0.0025 m`; on the Moon `19.7979 ± 0.00041 m` and `9.79791 ± 0.00041 m`; on Jupiter `16.9074 ± 0.0062 m` and `6.90745 ± 0.0062 m`. Each pair is 10 m apart: the gap is 20 − 20t on every world.
+
+*t = 1.* All three meetings, noticed at `1 s` (the Moon's and Jupiter's) and `1.001 s` (the Earth's), each window holding the calculator's `1 s`, each `validated`. The meeting places over the windows: `15.0949 ± 0.015 m`, `19.1908 ± 0.0024 m` and `7.61732 ± 0.062 m`; by hand 20 − ½g: 15.09, 19.19 and 7.605 m. A shared acceleration drops out of every relative motion.
+
+## 15. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 

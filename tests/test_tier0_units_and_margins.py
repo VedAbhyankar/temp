@@ -1,29 +1,11 @@
-"""Tier 0 - the arithmetic every number in the engine goes through.
+"""Tier 0: the arithmetic every number in the engine goes through.
 
-A length and a time cannot be added: 20 m + 2 s is refused, as a careful student
-refuses it on paper. A distance over a time is a speed: 100 m in 10 s is 10 m/s.
-A speed gained over a time is an acceleration. The square root of an area is a
-length, and a length has no square root at all.
-
-Every number also carries an error range. A computer rounds: 0.1 + 0.2 comes out
-as 0.30000000000000004. The engine keeps a radius around every result wide
-enough to hold the exact answer, counting every rounding from the very first
-addition, and spreads the error ranges of uncertain inputs through each
-calculation. Exact operations stay exact. A divisor that might be zero, or a
-square root of something that might be negative, is refused; the engine
-guesses no value for it.
-
-A phenomenon counts as reproduced when its error range overlaps the
-reference's. Two physical quantities are never compared with ==. A figure quoted
-to three significant digits, like the spec's "2.02 s", stands for everything
-from 2.015 s to 2.025 s. A decimal written as an exact value, like 14.7 m/s,
-cannot always be held exactly in binary; it enters with a range covering the
-gap, which is zero when the binary value is the decimal itself. A moment known
-only to lie between two others is a quantity too.
-
-These tests check each error range against exact rational arithmetic
-(fractions.Fraction), which only the tests use; the engine itself runs on
-floats and the math module.
+A length and a time cannot be added: 20 m + 2 s is refused. 100 m in 10 s is a speed of
+10 m/s, and the square root of an area is a length. A computer rounds, and 0.1 + 0.2 comes
+out as 0.30000000000000004, so every result carries a radius wide enough to hold the exact
+answer. A divisor that may be zero is refused. A phenomenon is reproduced when its range
+overlaps the reference's, and a figure quoted as "2.02 s" stands for 2.015 s to 2.025 s.
+Each range is checked against exact rationals (fractions.Fraction), which only tests use.
 """
 
 import copy
@@ -245,10 +227,9 @@ def test_the_engine_runs_on_binary64_rounding_to_nearest():
 
 
 def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ulps_extra():
-    # Values across sixty orders of magnitude, half of them uncertain. For each
-    # operation, every exact combination of the operands' range ends must lie in
-    # the result's range, and the radius may exceed the exact spread by no more
-    # than two units in the last place.
+    # Values across sixty orders of magnitude, half of them uncertain. Every exact
+    # combination of the operands' range ends lies in the result's range, and the
+    # radius exceeds the exact spread by two units in the last place at most.
     rng = random.Random(20261005)
 
     def draw():
