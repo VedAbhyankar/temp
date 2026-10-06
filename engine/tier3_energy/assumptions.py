@@ -1,5 +1,5 @@
-"""Every assumption Tier 3's engine adds, stated, with where it is enforced and
-checked, in Tier 0's form (engine/tier0_kinematics_scalar/assumptions.py).
+"""Tier 3's engine assumptions, the ones work and energy bring, in Tier 0's registry form.
+
 Tier 0's, Tier 1's and Tier 2's assumptions still hold.
 """
 
@@ -60,10 +60,11 @@ ASSUMPTIONS = (
     Assumption(
         "A3.5",
         "Energy is a diagnostic of the motion",
-        "Energy is worked out from a body's state after a step, and nothing uses it to move the body: the "
-        "functions read a particle and leave it as it was, and no step calls them. In the exact "
-        "motion under a uniform field alone the mechanical energy is constant; the simulated "
-        "energy's range holds that constant, and its nominal value drifts by Euler's error.",
+        "Energy is worked out from a body's state after a step, and nothing uses it to move the "
+        "body: the functions read a particle and leave it as it was, and no step calls them. In "
+        "the exact motion under a uniform field alone the mechanical energy is constant; the "
+        "simulated energy's range holds that constant, and its nominal value drifts by Euler's "
+        "error.",
         [f"{_ENERGY}.total_mechanical_energy", _ENERGY],
         [
             f"{_TESTS}test_energy_is_a_diagnostic_it_reads_a_particle_and_never_moves_it",
