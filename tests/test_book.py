@@ -10,9 +10,14 @@ rendered as the README says, and the lessons window shows each figure's number.
 
 import importlib.util
 import json
+import math
+import random
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -235,3 +240,332 @@ def test_the_lessons_window_shows_each_figure_with_its_number(built, build):
     for label, number in numbers["0"].items():
         if label.startswith("fig:"):
             assert f"*Figure {number}* (drawn in the book, docs/book/chapter0.html)" in shown
+
+
+# --- the ports of later tiers' arithmetic, bit for bit ------------------------------------------
+
+HARNESS = ROOT / "tests" / "book_port_harness.js"
+DENO = shutil.which("deno") or next(
+    (path for path in ("/opt/homebrew/bin/deno", "/usr/local/bin/deno") if Path(path).exists()),
+    None,
+)
+UNITS = [(1, 0, 0), (1, -1, 0), (1, -2, 0), (0, 0, 0), (1, -1, 1), (1, -2, 1)]
+
+
+def spec(value, dimension=(1, 0, 0), radius=0.0):
+    return {"v": value, "r": radius, "d": list(dimension)}
+
+
+def drawn(rng, dimension, size=50.0, ranged=0.4):
+    value = rng.uniform(-size, size)
+    radius = abs(value) * 10.0 ** rng.uniform(-16, -3) if rng.random() < ranged else 0.0
+    return spec(value, dimension, radius)
+
+
+def arrow_spec(rng, axes, dimension, size=50.0):
+    return [drawn(rng, dimension, size) for _ in range(axes)]
+
+
+def vector_cases(rng):
+    cases = []
+    ops = ("add", "sub", "neg", "scale", "rscale", "dot", "magnitude", "sizes", "widened",
+           "agrees", "text")  # fmt: skip
+    for _ in range(300):
+        axes, unit = rng.choice([2, 3]), rng.choice(UNITS)
+        a, b = arrow_spec(rng, axes, unit), arrow_spec(rng, axes, unit)
+        op = rng.choice(ops)
+        case = {"kind": "vector", "op": op, "a": a, "b": b}
+        if op in ("scale", "rscale"):
+            case["s"] = rng.uniform(-3, 3) if rng.random() < 0.5 else drawn(rng, (0, 1, 0), 5)
+        if op == "widened":
+            case["b"] = [spec(abs(c["v"]) * 1e-3, unit) for c in b]
+        if op == "agrees" and rng.random() < 0.5:
+            case["b"] = [dict(c, r=c["r"] + 1e-9) for c in a]
+        if op == "magnitude" and rng.random() < 0.3:
+            case["a"] = [spec(0.0, unit, 1e-6) for _ in range(axes)]  # a range across zero
+        cases.append(case)
+    for _ in range(80):
+        a, b = arrow_spec(rng, 2, rng.choice(UNITS)), arrow_spec(rng, 2, rng.choice(UNITS))
+        cases.append({"kind": "vector", "op": "cross", "a": a, "b": b})
+    two, three = arrow_spec(rng, 2, (1, 0, 0)), arrow_spec(rng, 3, (1, 0, 0))
+    seconds = arrow_spec(rng, 2, (0, 1, 0))
+    cases += [
+        {"kind": "vector", "op": "add", "a": two, "b": three},  # AxisCountError (A1.2)
+        {"kind": "vector", "op": "add", "a": two, "b": seconds},  # DimensionError (A1.4)
+        {"kind": "vector", "op": "times_vector", "a": two, "b": two},  # TypeError (A1.6)
+        {"kind": "vector", "op": "cross", "a": three, "b": three},  # ValueError
+        {"kind": "vector", "op": "dot", "a": two, "b": three},
+    ]
+    return cases
+
+
+def motion_cases(rng):
+    cases = []
+    for _ in range(40):
+        axes = rng.choice([2, 3])
+        start = {
+            "x0": arrow_spec(rng, axes, (1, 0, 0)),
+            "v0": arrow_spec(rng, axes, (1, -1, 0), 30),
+            "a": arrow_spec(rng, axes, (1, -2, 0), 10),
+        }
+        dt = spec(rng.choice([0.1, 0.01, 0.001, 0.05]), (0, 1, 0))
+        cases.append({"kind": "steps", **start, "dt": dt, "n": rng.randint(1, 200)})
+        t = drawn(rng, (0, 1, 0), 10)
+        t["v"] = abs(t["v"])
+        axis, value = rng.randrange(axes), drawn(rng, (1, 0, 0))
+        cases.append({"kind": "calculator", **start, "t": t, "axis": axis, "value": value})
+    refused = {"x0": arrow_spec(rng, 2, (1, 0, 0)), "v0": arrow_spec(rng, 2, (1, -1, 0)),
+               "a": arrow_spec(rng, 2, (1, -2, 0))}  # fmt: skip
+    cases.append({"kind": "steps", **refused, "dt": spec(-0.1, (0, 1, 0)), "n": 1})
+    return cases
+
+
+def angle_cases(rng):
+    cases = [{"kind": "angle", "a": drawn(rng, (0, 0, 0), 7.5)} for _ in range(120)]
+    cases.append({"kind": "angle", "a": spec(8.5, (0, 0, 0))})  # beyond 8 rad (A1.9)
+    for _ in range(40):
+        cases.append({"kind": "degrees", "a": drawn(rng, (0, 0, 0), 360)})
+        speed = drawn(rng, (1, -1, 0), 40)
+        cases.append({"kind": "polar", "l": speed, "a": drawn(rng, (0, 0, 0), 3)})
+        cases.append({"kind": "spherical", "l": speed, "e": drawn(rng, (0, 0, 0), 1.5),
+                      "az": drawn(rng, (0, 0, 0), 3)})  # fmt: skip
+        cases.append({"kind": "turned", "r": arrow_spec(rng, 2, (1, 0, 0), 1),
+                      "a": drawn(rng, (0, 0, 0), 20)})  # fmt: skip
+    return cases
+
+
+def moving_body(rng):
+    return {"m": spec(rng.uniform(0.2, 5), (0, 0, 1)), "i": spec(rng.uniform(0.01, 0.5), (2, 0, 1))}
+
+
+def contact_cases(rng):
+    cases = []
+    for _ in range(40):
+        width, height = spec(rng.uniform(0.05, 1.0)), spec(rng.uniform(0.05, 1.0))
+        mass = spec(rng.uniform(0.1, 10), (0, 0, 1))
+        cases.append({"kind": "inertia", "w": width, "h": height, "m": mass})
+        q = drawn(rng, (1, 0, 0), 2)
+        if rng.random() < 0.3:
+            q["r"] = abs(q["v"]) * 2  # a range across zero
+        cases.append({"kind": "square", "a": q})
+        u = drawn(rng, (1, -1, 0), 5)
+        if rng.random() < 0.2:
+            u["r"] = abs(u["v"]) * 2
+        cases.append({"kind": "push", "a": u})
+        e = spec(rng.choice([0.0, 0.5, 1.0, rng.random()]), (0, 0, 0))
+        cases.append({"kind": "impulse", "u": u, "k": spec(rng.uniform(0.1, 5), (0, 0, -1)), "e": e})
+    cases.append({"kind": "impulse", "u": spec(-2.0, (1, -1, 0)), "k": spec(1.0, (0, 0, -1)),
+                  "e": spec(1.2, (0, 0, 0))})  # e above 1 (A7.6)  # fmt: skip
+    for _ in range(60):
+        theta = rng.uniform(-3, 3)
+        static = rng.random() < 0.5
+        case = {
+            "kind": "contact", "e": spec(rng.choice([0.0, 0.5, 1.0]), (0, 0, 0)),
+            "n": [spec(math.cos(theta), (0, 0, 0)), spec(math.sin(theta), (0, 0, 0))],
+            "a": None if static else moving_body(rng), "b": moving_body(rng),
+            "disc": rng.random() < 0.2,
+            "ra": arrow_spec(rng, 2, (1, 0, 0), 0.3), "rb": arrow_spec(rng, 2, (1, 0, 0), 0.3),
+            "vb": arrow_spec(rng, 2, (1, -1, 0), 3), "wb": drawn(rng, (0, -1, 0), 10),
+        }  # fmt: skip
+        if not static:
+            case["va"], case["wa"] = arrow_spec(rng, 2, (1, -1, 0), 3), drawn(rng, (0, -1, 0), 10)
+        cases.append(case)
+    return cases
+
+
+def book_port_cases():
+    rng = random.Random(20261006)
+    return vector_cases(rng) + motion_cases(rng) + angle_cases(rng) + contact_cases(rng)
+
+
+def port_quantity(s):
+    from engine.tier0_kinematics_scalar.quantity import Dimension, Quantity
+
+    length, time, mass = s["d"]
+    return Quantity(s["v"], Dimension(length, time, mass=mass), s["r"])
+
+
+def port_vector(specs):
+    from engine.tier1_vectors.vector import Vector
+
+    return Vector(*(port_quantity(s) for s in specs))
+
+
+def port_figure(q):
+    return [q.value.hex(), q.radius.hex(), str(q.dimension)]
+
+
+def port_arrow(v):
+    return [port_figure(c) for c in v]
+
+
+def engine_vector_answer(case):
+    from engine.tier1_vectors.vector import agrees
+
+    a = port_vector(case["a"])
+    b = port_vector(case["b"]) if case.get("b") else None
+    scale = case.get("s")
+    scale = port_quantity(scale) if isinstance(scale, dict) else scale
+    answers = {
+        "add": lambda: port_arrow(a + b),
+        "sub": lambda: port_arrow(a - b),
+        "neg": lambda: port_arrow(-a),
+        "scale": lambda: port_arrow(a * scale),
+        "rscale": lambda: port_arrow(scale * a),
+        "dot": lambda: port_figure(a.dot(b)),
+        "cross": lambda: port_figure(a.cross(b)),
+        "magnitude": lambda: port_figure(a.magnitude()),
+        "sizes": lambda: port_arrow(a.axis_sizes()),
+        "widened": lambda: port_arrow(a.widened_by(b)),
+        "agrees": lambda: agrees(a, b),
+        "text": lambda: [str(a), repr(a)],
+        "times_vector": lambda: port_arrow(a * b),
+    }
+    return answers[case["op"]]()
+
+
+def engine_motion_answer(case):
+    from engine.tier1_vectors import closed_form
+    from engine.tier1_vectors.particle import Particle
+
+    x0, v0, a = port_vector(case["x0"]), port_vector(case["v0"]), port_vector(case["a"])
+    if case["kind"] == "steps":
+        p = Particle(x0, v0, a)
+        dt = port_quantity(case["dt"])
+        for _ in range(case["n"]):
+            p.step(dt)
+        return [port_arrow(p.x), port_arrow(p.v)]
+    t = port_quantity(case["t"])
+    found = closed_form.times_at(x0, v0, a, case["axis"], port_quantity(case["value"]))
+    later = closed_form.velocity_at(v0, a, t)
+    return {
+        "x": port_arrow(closed_form.position_at(x0, v0, a, t)),
+        "v": port_arrow(later),
+        "times": [port_figure(q) for q in found],
+        "relative": port_arrow(closed_form.relative_velocity(v0, later)),
+    }
+
+
+def engine_angle_answer(case):
+    from engine.tier1_vectors import angles
+    from engine.tier6_rotation import body as rigid
+
+    q = {name: port_quantity(case[name]) for name in ("a", "l", "e", "az") if name in case}
+    if case["kind"] == "angle":
+        return {"sin": port_figure(angles.sin(q["a"])), "cos": port_figure(angles.cos(q["a"]))}
+    if case["kind"] == "degrees":
+        return port_figure(angles.degrees(q["a"]))
+    if case["kind"] == "polar":
+        return port_arrow(angles.polar(q["l"], q["a"]))
+    if case["kind"] == "spherical":
+        return port_arrow(angles.spherical(q["l"], q["e"], q["az"]))
+    return port_arrow(rigid.turned(port_vector(case["r"]), q["a"]))
+
+
+def engine_contact_answer(case):
+    from engine.tier1_vectors.vector import Vector
+    from engine.tier3_energy import energy
+    from engine.tier6_rotation import shapes
+    from engine.tier7_collision import impulse, solver
+    from engine.tier7_collision.static import StaticBody
+
+    def made(s, shape):
+        return SimpleNamespace(
+            mass=port_quantity(s["m"]), inertia=port_quantity(s["i"]), shape=shape
+        )
+
+    box = shapes.Box(port_quantity(spec(0.4)), port_quantity(spec(0.2)))
+    disc = shapes.Disc(port_quantity(spec(0.1)))
+    b = made(case["b"], disc if case["disc"] else box)
+    if case["a"] is None:
+        floor = shapes.Box(port_quantity(spec(4.0)), port_quantity(spec(1.0)))
+        a = StaticBody(Vector(port_quantity(spec(0.0)), port_quantity(spec(-0.5))), floor)
+    else:
+        a = made(case["a"], box)
+    normal = port_vector(case["n"])
+    rn_a = port_vector(case["ra"]).cross(normal)
+    rn_b = impulse.lever_arm(b, port_vector(case["rb"]), normal)
+    point = SimpleNamespace(a="a", b="b", normal=normal, rn_a=rn_a, rn_b=rn_b)
+    k = impulse.inverse_effective_mass(a, b, rn_a, rn_b)
+    state = {"b": [port_vector(case["vb"]), port_quantity(case["wb"]), impulse.inverse_mass(b),
+                   impulse.inverse_inertia(b)]}  # fmt: skip
+    if case["a"] is not None:
+        state["a"] = [port_vector(case["va"]), port_quantity(case["wa"]), impulse.inverse_mass(a),
+                      impulse.inverse_inertia(a)]  # fmt: skip
+    before = solver.closing_speed(state, point)
+    j = impulse.impulse(before, k, port_quantity(case["e"]))
+    solver.apply_impulse(state, point, j)
+    out = {
+        "k": port_figure(k),
+        "rn": [port_figure(rn_a), port_figure(rn_b)],
+        "before": port_figure(before),
+        "j": port_figure(j),
+        "after": port_figure(solver.closing_speed(state, point)),
+        "vb": port_arrow(state["b"][0]),
+        "wb": port_figure(state["b"][1]),
+    }
+    if "a" in state:
+        out["va"], out["wa"] = port_arrow(state["a"][0]), port_figure(state["a"][1])
+    out["kinetic"] = port_figure(energy.kinetic(b.mass, state["b"][0]))
+    return out
+
+
+def engine_port_answer(case):
+    from engine.tier6_rotation import shapes
+    from engine.tier7_collision import impulse
+
+    kind = case["kind"]
+    if kind == "vector":
+        return engine_vector_answer(case)
+    if kind in ("steps", "calculator"):
+        return engine_motion_answer(case)
+    if kind in ("angle", "degrees", "polar", "spherical", "turned"):
+        return engine_angle_answer(case)
+    if kind == "inertia":
+        box = shapes.Box(port_quantity(case["w"]), port_quantity(case["h"]))
+        return port_figure(box.inertia(port_quantity(case["m"])))
+    if kind == "square":
+        return port_figure(impulse.square(port_quantity(case["a"])))
+    if kind == "push":
+        return port_figure(impulse.push(port_quantity(case["a"])))
+    if kind == "impulse":
+        u, k, e = (port_quantity(case[name]) for name in ("u", "k", "e"))
+        return port_figure(impulse.impulse(u, k, e))
+    if kind == "contact":
+        return engine_contact_answer(case)
+    raise ValueError(kind)
+
+
+def engine_port_result(case):
+    try:
+        return {"ok": engine_port_answer(case)}
+    except (TypeError, ValueError, ArithmeticError) as error:
+        return {"error": type(error).__name__, "message": str(error)}
+
+
+@pytest.mark.skipif(DENO is None, reason="Deno runs the book's JavaScript; it is not installed")
+def test_the_ports_of_later_tiers_give_the_engines_answers_bit_for_bit():
+    # Tier 1's vectors, steps, calculator and sines, and Tier 7's impulse at a point, as
+    # the applets run them in the browser (docs/book/port/), against the engine's own.
+    cases = book_port_cases()
+    expected = [engine_port_result(case) for case in cases]
+    run = subprocess.run(
+        [DENO, "run", "--no-lock", "--quiet", str(HARNESS)],
+        input=json.dumps(cases),
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+        cwd=ROOT,
+    )
+    assert run.returncode == 0, run.stderr
+    actual = json.loads(run.stdout)
+    assert len(actual) == len(cases) > 900
+    mismatches = [(c, w, g) for c, w, g in zip(cases, expected, actual) if w != g]
+    shown = "\n\n".join(
+        f"{json.dumps(c)[:300]}\n  engine: {json.dumps(w)[:400]}\n  port:   {json.dumps(g)[:400]}"
+        for c, w, g in mismatches[:6]
+    )
+    assert not mismatches, f"{len(mismatches)} of {len(cases)} cases differ:\n{shown}"
+    refusals = {result["error"] for result in expected if "error" in result}
+    assert {"AxisCountError", "DimensionError", "TypeError", "ValueError"} <= refusals
