@@ -68,6 +68,11 @@ def entered(role, text):
     return decimal(_cleaned(text), UNITS[role])
 
 
+def restitution(text):
+    """A coefficient of restitution typed as `text`: a plain number (A7.14)."""
+    return decimal(_cleaned(text), DIMENSIONLESS)
+
+
 def _vector_role(role):
     if role not in VECTOR_ROLES:
         raise KeyError(f"no vector field for {role!r}; the roles are {list(VECTOR_ROLES)}")

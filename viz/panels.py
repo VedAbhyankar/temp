@@ -227,7 +227,16 @@ class ObjectsPanel(QWidget):
         form.addRow("Position", position_row)
         form.addRow("Velocity", velocity_row)
         form.addRow("Shape", shape_row)
-        form.addRow(self.add_massive_button)
+        self.add_static_button = QPushButton("Add static body")
+        self.add_static_button.setToolTip(
+            "A floor or a wall that never moves (Tier 7, a plane only): a box of this width "
+            "and height, or a disc of this radius, at this position, with this name; the mass "
+            "and the velocity are not used, and the scene's bodies meet it in contact mode"
+        )
+        adding = QHBoxLayout()
+        adding.addWidget(self.add_massive_button)
+        adding.addWidget(self.add_static_button)
+        form.addRow(adding)
         self.list.setMinimumHeight(44)  # in two or three axes the form below takes the room
         layout = QVBoxLayout(self)
         layout.addWidget(self.list, 1)
@@ -235,6 +244,7 @@ class ObjectsPanel(QWidget):
         layout.addWidget(self.massive_box)
         self.add_button.clicked.connect(lambda: self.sandbox.add_object())
         self.add_massive_button.clicked.connect(self._add_massive)
+        self.add_static_button.clicked.connect(self._add_static)
         self.remove_button.clicked.connect(self._remove)
         self.list.currentItemChanged.connect(self._picked)
         self._show_axes(1)
@@ -248,6 +258,7 @@ class ObjectsPanel(QWidget):
         for widget in self._third_axis:
             widget.setVisible(axes == 3)
         self.new_shape.setEnabled(axes == 2)  # a rigid body turns in a plane (A6.9)
+        self.add_static_button.setEnabled(axes == 2)  # a static body lies in a plane (A7.12)
         if axes != 2:
             self.new_shape.setCurrentIndex(0)
 
@@ -285,6 +296,12 @@ class ObjectsPanel(QWidget):
             self.sandbox.add_rigid_body(
                 name, self.new_mass.text(), x, v, kind, self.new_size.text(), self.new_height.text()
             )
+
+    def _add_static(self):
+        x = [field.text() for field in self.new_position[: self.axes]]
+        kind = "disc" if self.new_shape.currentData() == "disc" else "box"
+        name = self.new_name.text().strip() or None
+        self.sandbox.add_static_body(name, x, kind, self.new_size.text(), self.new_height.text())
 
 
 class _UpAndDown(QScrollArea):
@@ -1114,7 +1131,8 @@ class ReadingsPanel(QWidget):
         how = ""
         if axes > 1 and masses:
             collide = {None: "bodies pass through", "elastic": "elastic collisions",
-                       "stick": "colliding bodies stick"}[snapshot["collision_kind"]]  # fmt: skip
+                       "stick": "colliding bodies stick",
+                       "contact": "shapes meet at contact points"}[snapshot["collision_kind"]]  # fmt: skip
             pulls = "    gravitation between bodies" if snapshot["gravitation"] else ""
             how = f"    {snapshot['integrator']}    {collide}{pulls}"
         self.clock.setText(
@@ -1204,7 +1222,9 @@ class CollisionsPanel(QWidget):
                "elastic": "Bodies with a radius collide elastically: momentum and kinetic "
                           "energy are both kept.",
                "stick": "Bodies with a radius stick when they collide: momentum is kept, and "
-                        "kinetic energy is lost."}[kind]  # fmt: skip
+                        "kinetic energy is lost.",
+               "contact": "Shapes meet at contact points (Tier 7): the Contacts panel lists "
+                          "each contact."}[kind]  # fmt: skip
         self.heading.setText(f"{how} {len(rows)} collision{'s' if len(rows) != 1 else ''} so far.")
         self.table.setRowCount(len(rows))
         for row, found in enumerate(rows):
@@ -1224,6 +1244,62 @@ class CollisionsPanel(QWidget):
                     figure_text(found["kinetic_after"], 7),
                     yes[found["momentum_kept"]],
                     yes[found["energy_kept"]],
+                ],
+            )
+
+    def rows(self):
+        return _rows(self.table)
+
+
+class ContactsPanel(QWidget):
+    """Every contact so far (Tier 7), island by island, as readings.contact_rows reads
+    them: when, which bodies, each point's place, normal and impulse, whether the
+    contact's ranges are proven, and each law it had to keep and kept (A7.17)."""
+
+    HEADINGS = [
+        "t", "bodies", "points", "normals", "impulses", "proven", "momentum",
+        "angular momentum", "kinetic energy",
+    ]  # fmt: skip
+
+    def __init__(self):
+        super().__init__()
+        self.heading = QLabel()
+        self.heading.setWordWrap(True)
+        self.table = _table(self.HEADINGS)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.heading)
+        layout.addWidget(self.table, 1)
+
+    @staticmethod
+    def _law(row, law):
+        before, after = row["before"][law], row["after"][law]
+        verdict = "kept" if row["kept"][law] else "changed"
+        must = ", as it must" if row["expected"][law] else ""
+        return f"{figure_text(before, 6)} to {figure_text(after, 6)}: {verdict}{must}"
+
+    def refresh(self, rows, restitution):
+        self.heading.setText(
+            f"Shapes meet at contact points with e = {figure_text(restitution, 4)} unless a pair "
+            f"has its own. {len(rows)} contact{'s' if len(rows) != 1 else ''} so far; each is "
+            "solved after its step and checked against the laws it must keep."
+        )
+        self.table.setRowCount(len(rows))
+        for row, found in enumerate(rows):
+            points = found["points"]
+            proven = "proven" if found["proven"] else "estimated: " + "; ".join(found["reasons"])
+            _set_row(
+                self.table,
+                row,
+                [
+                    figure_text(found["time"], 7),
+                    " and ".join(found["bodies"]),
+                    "; ".join(figure_text(point["position"], 5) for point in points),
+                    "; ".join(figure_text(point["normal"], 4) for point in points),
+                    "; ".join(figure_text(point["impulse"], 6) for point in points),
+                    proven,
+                    self._law(found, "momentum"),
+                    self._law(found, "angular momentum"),
+                    self._law(found, "energy"),
                 ],
             )
 

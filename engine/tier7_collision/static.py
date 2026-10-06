@@ -1,12 +1,8 @@
 """A static body: a floor or a wall, which nothing moves (A7.8).
 
-The acceptance scenarios drop bodies on a floor, and a floor that a falling box
-pushed down would be one more body to follow. A static body is the limit of a
-body of infinite mass and infinite moment of inertia: its inverse mass 1/m and
-its inverse moment of inertia 1/I are zero, so every impulse leaves its velocity
-and its spin at zero. It is Tier 1's body without a mass, at rest: its velocity
-and acceleration are zero and stay zero, and its step leaves it where it is. It
-has a shape with an outline, a place and an angle, and nothing else.
+The limit of a body of infinite mass and moment of inertia: 1/m = 1/I = 0, so no impulse
+moves it. Its velocity and acceleration are zero for good. Derivation:
+docs/tier_notes/tier7.md, "A body that never moves".
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
