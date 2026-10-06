@@ -392,83 +392,105 @@ would have had without the violation is the estimate.
 
 ## Engine additions
 
-`engine/tier8_constraints/`:
+`engine/tier8_constraints/`, the `math` module alone, nothing from a later tier. Names avoid the words the
+architecture test reserves for later tiers (Tier 9's `spring`, `oscillat…`, `damp…`, `wave`; Tier 10's `lagrang…`,
+`hamilton…`): the multiplier is called `impulse` in code.
 
-- `constraint.py`: `Constraint` (the base: `bodies`, `prepare(dt)`, `warm_start()`, `solve_velocity()`,
-  `solve_position()`, `violation()`, `accumulated`), `solve(constraints, dt, iterations, warm_start, correction)`,
-  `Island` (Tier 7's union by moving bodies), `Residual`.
-- `contact.py`: `ContactConstraint(Constraint)` built from a Tier 7 `Manifold` and the pair's friction;
-  `FeatureKey` (the reference face and the incident corner); `persist(previous, current)` carrying each point's
-  accumulated normal and tangent impulses to the matching point.
-- `friction.py`: `Friction(static, kinetic)`, `checked_friction` (μ_k ≤ μ_s, both surely ≥ 0), `pair_friction(a, b,
-  table)`, `sticks(sliding_speed)` deciding on ranges.
-- `joints.py`: `DistanceJoint(Constraint)`, `RevoluteJoint(Constraint)`, each with `tension()` (its impulse over the
-  step) and `power()`.
-- `driven.py`: `DrivenBody`, a static body whose place and angle follow a given path: `Still`, `Steady(velocity)`,
-  `Circle(centre, radius, angular_velocity)`, `Shake(axis, amplitude, angular_frequency)`. Its inverse mass and
-  inertia are zero; its velocity is the path's derivative. (Named with "shake" and "angular frequency": "oscillat" is
-  Tier 9's word in the architecture test.)
-- `pendulum.py`: `arithmetic_geometric_mean(a, b)` with its proven bracket, `complete_elliptic_k(k)`,
-  `simple_period(length, g, amplitude)`, `physical_period(inertia_about_pin, mass, arm, g, amplitude)`,
-  `small_angle_error(amplitude)` (the bounds k²/4 and k²/(4(1 − k²))).
-- `assumptions.py`.
+| Module | Holds | Forced by (the failing test that opens it) |
+|---|---|---|
+| `constraint.py` | `Constraint`, the base: `bodies`, `rows`, `prepare(dt)`, `warm_start()`, `solve_velocity()`, `violation()`, `accumulated`, `residual()`, `power()`. `solve(constraints, bodies, dt, iterations, warm_starting, correction)`, returning a `Solution` in the form of Tier 7's `Resolution` (velocities with declared ranges, the widening, the record of each island). `islands(bodies, constraints)`, Tier 7's grouping with joints joining bodies too | the stack with memory off and μ = 0 reproduces Tier 7's impulses (commit 3) |
+| `contact.py` | `ContactConstraint(Constraint)`, built from a Tier 7 `Manifold`, the pair's restitution and its friction; `FeatureKey`; `persist(previous, current)`, carrying each point's accumulated normal and friction impulses to the point with the same features | the stack (commit 5) |
+| `friction.py` | `Friction(static, kinetic)`; `checked_friction` (both surely at least 0, μ_k ≤ μ_s); `sliding_state(speed)`, "sticks", "slides" or "undecided" on the range of a point's sliding speed | the slope (commit 8) |
+| `correction.py` | `project(constraints, passes)`, moving places along M⁻¹ Jᵀ and returning the distance each body moved; `bias(violation, fraction, dt)` for Baumgarte's "what if" | the stack's residual sinking, if warm starting leaves any (commit 6) |
+| `joints.py` | `DistanceJoint(Constraint)`, `RevoluteJoint(Constraint)` with its 2 × 2 block by Cramer's rule with ranges, each with `force()` (its impulse over the step) and `power()`; `RopeJoint(Constraint)`, pulling only, optionally wound on a disc (question 7) | a disc held at 1 m from a pivot (commit 9); the revolute pendulum (commit 10); the yo-yo (commit 13) |
+| `elliptic.py` | `arithmetic_geometric_mean(a, b)`, its proven bracket; `complete_elliptic_k(k)` | the tenth crossing at 5° (commit 11) |
+| `pendulum.py` | `simple_period(length, g, amplitude)`, `physical_period(inertia_about_pin, mass, arm, g, amplitude)`, `small_angle_error(amplitude)` (the bounds k²/4 and k²/(4(1 − k²))) | the same |
+| `driven.py` | `DrivenBody`, a Tier 7 static body that moves on a given path, its inverse mass and inertia zero, its velocity the path's derivative; paths `Steady(velocity)` and `Turning(angular_velocity)` | the tablecloth and the merry-go-round (commit 12) |
+| `bound.py` (question 5) | `complementarity_bound(rows, impulses)`: the Mathias–Pang bound with a proven lower bound on σ_min | a frictionless stack's ranges proven (commit 7, if chosen) |
+| `assumptions.py` | A8.1 to A8.14 | commit 14 |
 
-**Excluded, though tempting:** soft constraints with stiffness and damping (Tier 9's springs); joint motors and
-angle limits; a weld joint (the spec lists it in the physics scope and no Tier 8 scenario needs it); 3D joints; a
-direct LCP solver (Lemke); rolling resistance and anisotropic friction; continuous collision detection.
+**Excluded, though tempting:**
+
+- soft constraints, joints with stiffness and damping, Box2D v3's soft step, box2d-lite's `softness` (forbidden by the
+  spec: Tier 9's springs);
+- a weld joint: the spec's physics scope names "a fixed/weld joint", and no Tier 8 scenario needs one. Leaving it out
+  is a departure from the spec's scope, said here as rule 8 asks; it waits for a scenario (a car's locked wheel is
+  modelled by the brake's torque, below);
+- joint motors and angle limits; 3D joints (forbidden);
+- a direct solver for the complementarity problem (Lemke's method);
+- static friction that grows with the time at rest (Coulomb's repose, Dieterich), kinetic friction that varies with
+  speed (Stribeck, rate and state), tyre models (Pacejka), rolling resistance, anisotropic friction;
+- paths the presets do not use (`Shake`, `Circle`, `Still` of the draft): each waits for its scene;
+- continuous collision detection.
 
 ## Re-openings this tier forces
 
-| Earlier tier | What | Why | Commit |
-|---|---|---|---|
-| 7 | `narrow.ContactPoint` gains `feature`, the pair of the reference face and the incident corner (box2d-lite's `FeaturePair`) | warm starting matches a point to the same point a step later | `tier7: contact points carry the features that made them` |
-| 7 | `solver.resolve` stays as the memoryless baseline (A7.7, A7.11 hold for scenes that choose it); a test proves Tier 8's solver with warm starting off and no friction gives the same impulses on the three-box stack | the spec says the contact is refactored onto the new base; keeping the old one keeps Tier 7's presets and their numbers | `tier7: the memoryless contact solver becomes Tier 8's baseline` |
-| 5 (simulation) | `LAWS` and `Scene.laws` become a registry each tier extends; A5.16 reworded | heat (friction), a pivot from outside (momentum) and position correction are new rows | `tier5: the laws a scene checks become a registry` |
-| 0 (simulation) | `Phase` and `Spin` become two kinds of a calculator stretch, any closed form with `state(t)` | the incline's block and the pendulum need closed forms of other kinds | `tier0: a calculator's stretch is any closed form` |
-| 6 | `shapes.Ring`, I = m r², an outline of a disc | the race down a ramp needs a hoop (decision D9) | `tier6: a ring, for a race down a ramp` |
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+(CLAUDE.md, rule 5).
+
+| Earlier tier | File, class or assumption | Change | Why | Commit title |
+|---|---|---|---|---|
+| 7 | `narrow.ContactPoint`, `narrow._clipped` | each point carries `feature`: the reference body, its reference face's index, the incident edge's index and which end the clip kept (box2d-lite's `FeaturePair` holds four edge indices, `inEdge1`, `outEdge1`, `inEdge2`, `outEdge2`) | persistence matches a point to the same point a step later | `tier7: contact points carry the features that made them` |
+| 7 | `solver.resolve`; A7.7, A7.11 | stays as the memoryless baseline, chosen by `scene.set_solver("tier 7")`; A7.7 and A7.11 hold for scenes that choose it | the spec refactors the contact onto the new base; keeping the old one keeps Tier 7's presets and their numbers | `tier7: the memoryless contact solver becomes Tier 8's baseline` |
+| 7 | A7.5's statement | "a push along the normal" holds where the pair's coefficients are zero; with friction the impulse has a part along the tangent | friction | `tier7: a frictionless contact is the limit μ = 0 of Tier 8's` |
+| 7 | A7.10, A7.16 | a contact matched by its features to the step before began before the step and declares no lag | the lag inflated the stack's range to ±9.8 mm | `tier7: a contact that persists declares no lag` |
+| 7 | A7.11 | relaxed where a scene chooses a position correction: the body moves by no law of motion, the distance and the energy declared | the stack, the joints' drift | `tier7: a correction may move a body out of another, declared` |
+| 7 (simulation) | A7.15, `Scene.begin_after_contact` | a body in a persistent contact, or on a joint, whose closed form the scene knows (a block sliding down or resting on a fixed slope, a disc rolling) keeps one calculator stretch across steps, the contact's forces in its acceleration | the slope and the race; a new stretch every step validates nothing | `tier7: a resting or sliding contact keeps the calculator's stretch` |
+| 7 (simulation) | A7.17, A7.18, `contacts.withheld` | an island with friction keeps momentum and angular momentum among moving bodies; energy is withdrawn where friction can act | friction | `tier7: the laws contacts keep, with friction` |
+| 7 (simulation) | `contacts.takes_part` | two bodies joined by a joint do not meet at contacts (box2d's `collideConnected` false) | the chain's links overlap at their joints; the ladder's discs | `tier7: bodies joined by a joint pass through each other` |
+| 5 (simulation) | `LAWS`, `Scene.laws`, `readings.laws`; A5.16 | the laws checked become a registry each tier adds to (prerequisite P6) | heat, a pivot pushing from outside, the correction's energy | `tier5: the laws a scene checks become a registry` |
+| 3 | A3.5, the energy account | the ledger gains "heat" (friction's work) and "position correction" | friction and projection | `tier3: the energy account books heat and corrections` |
+| 0 (simulation) | `Phase`, `Spin`; A0.32 | a calculator's stretch becomes any closed form with `state(t)`; constant acceleration and constant torque are two kinds | the slope's block, the rolling disc, the pendulum's crossings | `tier0: a calculator's stretch is any closed form` |
+| 6 | `shapes.Ring` | I = m r², with the outline of a disc | a hoop for the race (decision D9) | `tier6: a ring, for a race down a ramp` |
+| 6 (simulation) | `Scene.set_torque_pair(first_id, second_id, name, torque)` | a torque on one body and its opposite on another | a brake between a wheel and its car | `tier6: a torque between two bodies, for a brake` |
 
 ## Older models kept as limits
 
+- **Tier 7's contact** is the limit of Tier 8's solver with friction zero, warm starting off, no correction and ten
+  passes. A test runs the three-box stack both ways for 200 steps and finds every impulse and every velocity equal,
+  bit for bit, since the operations are the same in the same order. THREE_BOX_STACK keeps Tier 7's solver and its
+  numbers; STACK_WITHOUT_MEMORY runs Tier 8's in that limit.
+- **A frictionless surface** is the limit μ → 0. Each point's friction impulse is at most μ_s P_n, so a scene with
+  coefficients μ departs from its frictionless twin by at most that per point per step: a proven bound. A speed skate
+  on ice (D8.9) on a 30° slope loses 0.0046 × 9.82022 × cos 30° = 0.0391 m/s² of its 4.91011 m/s².
+- **One coefficient** (box2d-lite's, Amontons's) is the case μ_s = μ_k.
 - **The small-angle pendulum.** T₀ = 2π√(L/g) is the k → 0 limit of 4√(L/g) K(k), with k²/4 ≤ T/T₀ − 1 ≤
-  k²/(4(1 − k²)). A watch on the pendulum's crossings validated against T₀ widens T₀'s range by the upper bound; at
-  5° the widening is 4.8 × 10⁻⁴ T₀, inside a run's range at dt = 1 ms. PENDULUM_SWINGS_WIDE at 90° shows the
-  small-angle event window and the AGM's side by side: the small-angle one fails by 18%, flagged "outside its
-  domain".
-- **Tier 7's memoryless contact** is the limit of Tier 8's solver with warm starting off and μ = 0: equal, proven by
-  a test.
+  k²/(4(1 − k²)). The small-angle calculator's period is widened by the upper bound; at 5° the widening is 4.77 × 10⁻⁴
+  T₀, 0.96 ms a period. PENDULUM_SWINGS_WIDE at 90° shows the small-angle window and the AGM's side by side: the
+  small-angle period misses the run's 2.36661 s by 18%, and the Laws table flags it "outside its domain" (A8.11).
 - **The rigid joint** is itself the stiff limit of Tier 9's spring; that limit is declared at Tier 9.
 
 ## Assumptions to register
 
-Engine:
+Ids continue Tier 7's registry pattern: engine and simulation share the tier's numbers (HANDOVER, section 7).
 
-- **A8.1** Coulomb friction: a sliding contact's friction is μ_k times its normal force, against the sliding; a
-  sticking contact's is at most μ_s times it.
-- **A8.2** A contact sticks while its sliding speed's range holds zero and slides when the range excludes it; a case
-  the ranges leave open is flagged and solved both ways, the wider result declared.
-- **A8.3** Friction coefficients are plain numbers, surely nonnegative, with μ_k ≤ μ_s.
-- **A8.4** A constraint C = 0 is enforced on velocities: J w = target after the solve, by an impulse along Jᵀ.
-- **A8.5** An ideal joint does no work: its impulse lies along Jᵀ, at right angles to every motion it allows; its
-  power is read and agrees with zero.
-- **A8.6** Warm starting: a contact or joint that persists starts each step's solve from its last accumulated
-  impulse; contacts persist when their features match.
-- **A8.7** Drift is corrected by moving positions along M⁻¹ Jᵀ without changing velocities; the distance moved each
-  step is declared and read.
-- **A8.8** A solve's residual is declared in the velocities it leaves (A7.9 carried to joints and friction).
-- **A8.9** A driven body follows its given path; no impulse changes it.
-- **A8.10** A constraint's force is its impulse over the step: the normal force, the friction force, the tension.
-- **A8.11** A pendulum's period is 4√(L/g) K(sin(θ₀/2)), K by the arithmetic-geometric mean, its range proven by
-  the bracketing means.
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A8.1 | A sliding point's friction is μ_k times its normal force, against the sliding; a sticking point's is at most μ_s times it; in a flat scene the cone is a wedge, clamped exactly | `contact.ContactConstraint.solve_velocity` | A7.5 (frictionless push) becomes its limit μ = 0 |
+| A8.2 | A point sticks while its sliding speed's range holds zero, slides when the range excludes it; a point the ranges leave open is solved both ways and the wider result declared; the transition step's error, at most (μ_s − μ_k) P_n, is declared | `friction.sliding_state`, `contact.ContactConstraint.prepare` | |
+| A8.3 | Friction coefficients are plain numbers, surely at least zero, with μ_k ≤ μ_s | `friction.checked_friction` | |
+| A8.4 | A constraint is kept on velocities: after the solve J v equals its target, to the residual measured, by an impulse along Jᵀ | `constraint.solve` | |
+| A8.5 | A fixed, ideal joint does no work: its impulse lies along Jᵀ; its power, λ times its residual, is read and agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power`, `joints.RevoluteJoint.power` | |
+| A8.6 | A constraint that persists starts each step's solve from its last accumulated impulse; contacts persist when their features match | `contact.persist`, `constraint.Constraint.warm_start` | A7.7 (no memory) for scenes with warm starting |
+| A8.7 | A position correction moves places along M⁻¹ Jᵀ and leaves velocities alone (projection), or adds −β C/dt to the target (Baumgarte, a "what if"); the distance moved and the energy changed are declared | `correction.project`, `correction.bias` | A7.11 for scenes with a correction |
+| A8.8 | A solve's residual per constraint is measured and declared in the velocities (A7.9 carried); a persistent contact declares no lag | `constraint.solve`, `contact.ContactConstraint` | A7.10, A7.16 for persistent contacts |
+| A8.9 | A driven body follows its path; no impulse changes it; it acts from outside the system | `driven.DrivenBody` | spec A7 (closed system), flagged in the Laws table |
+| A8.10 | A constraint's force is its accumulated impulse over the step: the normal force, the friction force, the tension | `constraint.Constraint.force` | |
+| A8.11 | A pendulum's period is 4√(L/g) K(sin(θ₀/2)), K by the arithmetic-geometric mean, its range proven by the bracket; the small-angle period is its limit within k²/4 to k²/(4(1 − k²)) | `elliptic.arithmetic_geometric_mean`, `pendulum.small_angle_error` | |
+| A8.12 | Where the rigid model leaves contact forces open (two points of one box), the solver's split is one solution of many; only the sums are reported as determined | `contact.ContactConstraint`, `readings.friction` | |
+| A8.13 | A rope pulls and cannot push; a wound rope's free length changes by the axle's radius times its turning (question 7) | `joints.RopeJoint` | |
+| A8.14 | The revolute block's determinant is at least (1/m_a + 1/m_b)², so its inverse always exists for a moving pair | `joints.RevoluteJoint.prepare` | |
 
 Simulation:
 
-- **A8.12** Joints are named, added and removed at any moment; a removal starts a new stretch for the laws.
-- **A8.13** Each body has a surface, and each pair of surfaces a static and a kinetic coefficient, from the scene's
-  table or, where the table has no row, the geometric mean of the two surfaces' own.
-- **A8.14** Friction's work is heat: the energy ledger gains a "heat" line, and energy is not promised where
-  friction can act.
-- **A8.15** A fixed pivot or a driven body acts from outside: momentum is not promised, energy is promised where
-  every joint is ideal and no body is driven.
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A8.15 | Joints are named, added and removed at any moment; each change starts a new stretch for the laws | `Scene.add_distance_joint`, `Scene.add_revolute_joint`, `Scene.add_rope`, `Scene.remove_joint` | A5.16 |
+| A8.16 | Each body has a surface; each pair of surfaces has a static and a kinetic coefficient from the scene's table, each "measured" (a dataset's figure, with its source and σ) or "chosen"; a pair with no row is frictionless and flagged (question 6) | `Scene.set_surface`, `Scene.set_friction`, `simulation.surfaces.Surfaces.pair` | |
+| A8.17 | Friction's work is heat: the ledger books it, and energy is withdrawn where friction can act | `simulation.contacts.withheld`, `readings.energy_ledger` | A3.5, A7.18 |
+| A8.18 | A fixed pivot, a static body or a driven body pushes from outside: momentum is withdrawn; energy is promised where every joint is fixed and ideal, no friction acts, no body is driven and no correction moves a body | `Scene.laws` | A7.18 |
+| A8.19 | A body in a persistent contact or on a joint keeps its calculator's stretch where the scene knows its closed form | `Scene.begin_after_contact`, `simulation.stretches` | A7.15 |
+| A8.20 | The constraints are solved after each step at the new places, Tier 7's order, which equals box2d's order in a uniform field | `simulation.contacts.resolve` | |
 
 ## The Scene, the sandbox's controls and views
 
