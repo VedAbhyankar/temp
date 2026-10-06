@@ -1,231 +1,216 @@
 # Plan: Tier 11, electromagnetism in four sub-tiers, and optics
 
-Part of `docs/plans/tiers_8_to_13.md`, whose section 4 is the proposed amendment to the spec that this file builds
-out. Packages `engine/tier11a_charge/`, `engine/tier11b_induction/`, `engine/tier11c_fields_that_move/`,
-`engine/tier11d_optics/`.
+Part of `docs/plans/tiers_8_to_13.md`, whose section 4 is the amendment to the spec that this plan builds out. Written
+on 2026-10-06 from the draft of the same day, in the form and to the depth of the finished Tier 8 plan
+(`docs/plans/tier8.md` on `wip/plan-tier8`). This file is the index: it records the owner's decisions, the text of
+the spec to change, what the four sub-tiers share, and the order in which they are built. Each sub-tier has a plan of
+its own.
+
+| File | Sub-tier | Package | Opened by (in the sub-tier before's vocabulary) | Leaves by |
+|---|---|---|---|---|
+| `docs/plans/tier11a.md` | 11a: charge, static fields and the Lorentz force | `engine/tier11a_charge/` | Tier 10's two charged pith balls hang straight down | a magnet pushed into a copper ring drives no current; a charged gas has no temperature (Tier 12) |
+| `docs/plans/tier11b.md` | 11b: induction, in the quasi-static limit | `engine/tier11b_induction/` | the magnet and the ring | a charge 1 m from a ring feels the ring's current switched on at once |
+| `docs/plans/tier11c.md` | 11c: fields that move, and the end of instantaneous action | `engine/tier11c_fields_that_move/` | the charge that answers too soon | a plane wave meets glass the grid cannot hold; Maxwell's equations fail under Galileo's change of frame (13b) |
+| `docs/plans/tier11d.md` | 11d: optics, the field in matter | `engine/tier11d_optics/` | the glass slab | 11d closes the electromagnetic track; its open question is 13b's |
+
+## The owner's decisions, recorded
+
+- **The split is accepted** (the overview's decision D1): Tier 11 is four sub-tiers, each forced by a failing test
+  written in the vocabulary of the sub-tier before it, each a package of its own, ordered by the architecture test
+  as (11, "a") < (11, "b") < (11, "c") < (11, "d") < (12, "") < (13, "b") (decision D10).
+- **The relaxation of the spec's A5 for electromagnetism is accepted**: forces act at once at a distance through
+  11b, and from 11c the electromagnetic field travels at c, held either as the retarded field of each point charge or
+  as a state of its own on a Yee grid. Gravitation keeps A5.1; 11c's plan looks back over every force the engine has
+  and keeps each instantaneous model as a limit with a bounded error (`tier11c.md`, *Finite propagation, for every
+  force so far*).
+- **Real data, historical above all**, each theory's prediction beside it, each figure with its exact source, verified
+  where the environment allowed and marked where it did not (below, *The data*).
+- **Finite propagation for every force so far** is the owner's emphasis, and 11c carries it.
+- **The fields as layers** the user toggles, separately and together, built on Tier 5's environment of fields, and the
+  user disturbing one field to watch the other respond (below, *Fields seen and disturbed*).
+
+## The spec text to change
+
+The spec is a living document (its Operating Instructions, item 7). With the owner's approval these are the changes,
+each quoted as the new text.
+
+1. **Foundational Assumptions Registry, row A5.** "First holds at": *Tier 5 (gravity), Tier 11a (Coulomb and
+   Biot–Savart)*. "Relaxed at": *Tier 11c, for electromagnetism: Maxwell's equations stepped on a Yee grid, and the
+   retarded (Liénard–Wiechert) fields of point charges; the instantaneous fields of 11a and 11b stay as limits with a
+   declared bound. Gravitation keeps A5: general relativity is out of scope; Newton's instantaneous pull stays, its
+   error estimated at the post-Newtonian order and the speed of gravity bounded by observation (GW170817).*
+2. **Tier 11's section** becomes four sections, Tier 11a to 11d, each in the spec's form:
+   - *Tier 11a — Charge, static fields and the Lorentz force.* Physics scope: charge; Coulomb's law (the parallel with
+     gravitation called out in the code); E and φ; B from currents and magnets by Biot–Savart and as curl A; the
+     Lorentz force. Math/code introduced: the ampere; the cross product in space; complete elliptic integrals by the
+     AGM; the Boris step. Forbidden: fields that change in time; retardation; relativistic electrodynamics. Trigger to
+     leave: a magnet pushed into a copper ring drives no current; and a charged gas has no temperature (to Tier 12).
+     Acceptance: the spec's three scenarios of Tier 11 (like and unlike charges, cyclotron motion at r = m v/(q B),
+     the dipole's field lines), and the pith balls.
+   - *Tier 11b — Induction, in the quasi-static limit.* Flux; Faraday's law; Lenz's law as energy conservation; rings
+     with resistance and inductance; the induced E, a field with a curl; the quasi-static limit with its ratio read.
+     Forbidden: the displacement current; retardation; radiation. Trigger to leave: a charge 1 m from a ring feels
+     the ring's current switched on within the first nanosecond.
+   - *Tier 11c — Fields that move.* The displacement current, forced by charge conservation; Maxwell's equations on
+     a Yee grid; the retarded fields of point charges; energy and momentum in the field; the end of instantaneous
+     action for electromagnetism. Forbidden: matter on the grid; radiation reaction; three-axis grids beyond tests.
+     Triggers to leave: a plane wave meets a slab of glass the grid cannot hold; Maxwell's equations, carried to a
+     moving frame by Galileo's rules, fail.
+   - *Tier 11d — Optics.* Permittivity and conductivity per cell; reflection, refraction, interference,
+     diffraction, thin films against Fresnel and against measurement; ray optics as the short-wavelength limit.
+     Forbidden: dispersive and nonlinear media on the grid; quantum optics.
+3. **Tier 11's "Explicitly forbidden"**: *Maxwell's equations as a grid PDE before 11c, where causality forces them;
+   relativistic electrodynamics (Tier 13b).* The old text, "no curl/div PDE solver", is withdrawn.
+4. **Tier 11's "Math/code introduced"**: *`charge` held by the environment's electromagnetic field for each member*,
+   in place of a `charge` attribute on Tier 2's `Particle` and Tier 6's `RigidBody`, if the owner accepts `tier11a.md`,
+   question Q1.
+5. **Tier 13b's trigger** gains a second: *or Maxwell's equations, carried to a frame moving at 0.5 c by Galileo's
+   rules, fail Ampère–Maxwell's law by a residual of 0.75 c² ∂B′/∂x′ (11c's second trigger).*
+6. **The Appendix's growth table**: row 11 becomes four rows (11a `charge`, Coulomb, Biot–Savart, the Lorentz force,
+   Boris, the ampere, the cross product in space; 11b flux, rings, the induced E; 11c the Yee grid, retarded fields,
+   field energy and momentum; 11d materials, Fresnel, rays), each with what it forbids.
+7. **The Literature Map** gains the rows of the overview's section 13 and of each sub-tier's literature: MIT 8.02
+   Spring 2002 (Lewin) by lecture; MIT 8.03 Fall 2004 (Lewin); Feynman, *Lectures*, Vol. I ch. 26 to 34 and Vol. II;
+   Purcell and Morin; Griffiths; Jackson; Taflove and Hagness; Susskind's *Special Relativity and Classical Field
+   Theory*.
+
+## What the four sub-tiers share
 
 **Assumption ids.** `tools/assumptions_table.py` reads an id as `A<int>.<int>`, so the four sub-tiers share one
 sequence, A11.1 onward, in the order the assumptions are made; each registry lives in its sub-tier's package, and the
-table's tier column names the sub-tier. The proposed ranges: 11a A11.1–A11.14, 11b A11.15–A11.24, 11c A11.25–A11.41,
-11d A11.42–A11.52.
+table's tier column names the sub-tier.
 
-**Constants.** Since the SI of 2019, e = 1.602176634 × 10⁻¹⁹ C and c = 299 792 458 m/s are exact. μ₀ is measured:
-CODATA 2018 gives 1.25663706212(19) × 10⁻⁶ N/A². The engine holds μ₀ with that range and derives ε₀ = 1/(μ₀ c²) =
-8.8541878128 × 10⁻¹² F/m from it, written once, so that ε₀ μ₀ c² = 1 holds exactly within the ranges (the same care
-Tier 5 took writing G M once). Coulomb's constant k = 1/(4π ε₀) = 8.9875517923 × 10⁹ N m²/C² carries μ₀'s range.
+| Sub-tier | Engine | Simulation |
+|---|---|---|
+| 11a | A11.1 to A11.14 | A11.15 to A11.18 |
+| 11b | A11.19 to A11.29 | A11.30 to A11.32 |
+| 11c | A11.33 to A11.48 | A11.49 to A11.53 |
+| 11d | A11.54 to A11.63 | A11.64 to A11.66 |
+
+**Data ids.** Each sub-tier's register numbers its figures D11a.n, D11b.n, D11c.n, D11d.n. A figure used in two
+sub-tiers keeps the id of the first.
+
+**Constants.** e = 1.602176634 × 10⁻¹⁹ C and c = 299 792 458 m/s are exact (SI 2019). μ₀ is measured; CODATA 2018
+gives 1.25663706212(19) × 10⁻⁶ N A⁻² (from memory: `simulation/datasets/codata.py` is checked against NIST's table
+when written). The engine holds μ₀ with that range, derives ε₀ = 1/(μ₀ c²) and writes Coulomb's constant as
+k = (μ₀/4π) c², once, so that ε₀ μ₀ c² = 1 holds exactly within the ranges.
+
+**The electromagnetic field in Tier 5's environment.** Tier 5's `Environment` holds fields by name, each with its
+members, each written in the "force" or the "potential" formulation, read at any place by `field_at`, `potential_at`
+and `curl_at` (`engine/tier5_gravitation/fields.py`), and differentiated exactly by dual numbers (`calculus.py`).
+Tier 11 keeps that idiom and grows it in four steps:
+
+| Sub-tier | What the environment gains | Formulations |
+|---|---|---|
+| 11a | `ElectricInteraction` (Coulomb among charged members, gravitation's twin); uniform E and B; sources with no members of their own (wires, loops, magnets, shells); the members' velocities and charges handed to each field (a re-opening of Tier 5) | "force" or "potential", as Tier 5's; the field of the sources' present places |
+| 11b | sources that change in time; rings whose current is a state; the induced field −∂A/∂t, the first field of the environment with a curl and no source | "instantaneous" (quasi-static), its ratio read |
+| 11c | one electromagnetic field with three formulations, the user's choice at any moment; the grid, a state stepped on the scene's clock (P8); the retarded formulation, recording each charge's trajectory | "instantaneous", "retarded", "grid" |
+| 11d | materials painted into the grid; rays traced through regions | "grid", with matter; rays beside it |
+
+**Time steps.** The owner's rule, dt small enough that the integrator's error does not affect what a preset shows,
+sets each sub-tier's default: Ω dt = 0.01 for a charge in a magnetic field (11a), a ring's exact exponential step
+(11b), a Courant number of 0.5 on a two-axis grid with at least twenty cells a wavelength (11c, 11d), and exactly 1
+on a one-axis grid, where the scheme is exact.
+
+## Fields seen and disturbed
+
+The layers are readings of the scene, sampled by the engine with ranges on a coarse grid and in plain floats on a
+fine one, labelled so (decision D12); the sandbox draws them and computes nothing (A11.16).
+
+| Layer | What it shows | From |
+|---|---|---|
+| E | arrows coloured by \|E\| | 11a |
+| B | in a flat scene the across-plane B_z as a diverging wash, red out of the page and blue into it; arrows in 3D | 11a |
+| φ, A | equipotentials; arrows | 11a; the gauge chosen at 11c (Coulomb or Lorenz), E and B unchanged by the choice |
+| Field lines | traced from the samples, labelled as drawing | 11a |
+| The induced E | E's curl part alone, closed loops round a changing B | 11b |
+| Flux | through each ring, a number and a graph | 11b |
+| u | the energy density ½(ε₀ E² + B²/μ₀) | 11b (rings' fields), 11c |
+| S | the Poynting vector E × B/μ₀, arrows and streamlines | 11c |
+| ρ, J, the Gauss residual | charge and current on the grid; div E − ρ/ε₀ | 11c |
+| The curl about to be applied | in the lesson mode, the curl of E or of B drawn before a half-step adds it | 11c |
+| Materials, rays, an intensity screen | ε_r tinted; rays over waves; intensity along a line | 11d |
+
+A split view shows any two layers side by side on one clock.
+
+| Sub-tier | The user disturbs | The other field answers |
+|---|---|---|
+| 11a | drags a charge, a wire's end, a magnet | E and B follow at once, labelled "instantaneous (A11.8)" |
+| 11b | moves a magnet, ramps a coil, spins a disc | loops of induced E appear round the changing B at once; a ring's current rises with its time constant L/R; the quasi-static ratio size/(c T) is shown |
+| 11c | paints a bump of B, a swirl of E (no divergence, so Gauss's law holds), drags a charge, switches on a current, starts a dipole | after one Ampère–Maxwell half-step a ring of E surrounds the bump; after the next Faraday half-step a ring of B outside it; the rings spread at c; the far charge answers after r/c |
+| 11d | launches a pulse at glass, paints a material, narrows a slit | the reflected and transmitted pulses, Fresnel's fractions beside them; fringes; rays drawn over the waves |
+
+## Finite propagation, across the sub-tiers
+
+11a and 11b keep A5.1 for electromagnetism and say so in every reading (A11.8, A11.26): 11b reads the quasi-static
+ratio, the light-crossing time of the scene over the time in which its sources change, and flags it above the scene's
+tolerance. 11c ends instantaneous action for electromagnetism, and its plan's section *Finite propagation, for every
+force so far* looks back over every force the engine has: contact and joints at the speed of sound (Tier 9's chain
+as the model of a solid), gravity at the speed of light (Laplace's 1805 argument and its resolution; GW170817), and
+electromagnetism; each earlier instantaneous model kept as a limit, with its bound in the ratio of a crossing time to
+the time over which the sources move.
+
+## The data
+
+The owner asked for real data, historical above all, verified by search and fetch. The environment blocked every
+fetch (Gallica, archive.org, Wikipedia, Project Gutenberg, MIT, DESY, the publishers), so verification used web
+search summaries alone, and the session's search budget ran out before the last items. Each register says, figure by
+figure, what was verified and how; a figure not verified stays out of the datasets until it is read in its printed
+source. Verified, with search summaries as the evidence: Coulomb's three trials (1785); the bounds of Cavendish,
+Maxwell, Plimpton and Lawton, and Williams, Faller and Hill; the photon-mass limit; Ørsted's 45°; Millikan's
+(4.774 ± 0.009) × 10⁻¹⁰ esu; three entries of Geiger and Marsden's gold column; Faraday's ring of 29 August 1831;
+Weber and Kohlrausch's 3.107 × 10⁸ m/s and Maxwell's 1865 comparison with Fizeau's and Foucault's figures; Fizeau's
+apparatus and 315 300 km/s; Foucault's 298 000 ± 500 km/s; Rømer's ten minutes and twenty-two minutes; Hertz's speed
+in air and in wires, and its resolution by Sarasin and de la Rive; Young's wavelengths; Newton's 1/178 000 inch;
+Arago's 2 mm disc; Ptolemy's table of refraction; Descartes's 41°47′; N-BK7's n_d = 1.51680; Laplace's
+7 × 10⁶ c; GW170817's 1.74 ± 0.05 s and its bound. The rest is marked in each register.
+
+## Corrections to the draft, found while finishing it
+
+1. A ring of copper wire carrying a slowly changing current has the self-inductance μ₀ a (ln(8a/b) − 7/4), the
+   current spread through the wire (0.26650 μH for the trigger's ring), where the draft used the high-frequency form
+   with −2 (0.251 μH); and the annealed-copper standard's resistivity gives 1.72414 mΩ and 15.646 mA (11a's trigger
+   to leave).
+2. The ring's nearest point is 0.95 m from the test charge 1 m from its centre: the earliest moment the charge can
+   feel the ring is 3.16886 ns, and the trigger asserts no force before it (11b's trigger to leave).
+3. Slits 1.5 λ apart give bright fringes at 0° and 41.81° and a dark one at 19.47° (11d).
+4. Cavendish's null test needs a sphere of charge in space: a ring of charges in a plane has a field inside under the
+   inverse square (11a, CAVENDISHS_SHELL).
+5. MIT 8.02 Spring 2002: Lecture 26 is "Traveling Waves and Standing Waves" and Lecture 27 "Resonance and Destructive
+   Resonance", per the course listing; the overview's section 13 lists Lecture 27 for electromagnetic waves and should
+   be corrected.
+6. The force and torque on a magnet move from 11b to 11a, forced by Ørsted's needle.
+7. A0.40 is the measured-data convention (DATA.md); the ampere's new Tier 0 assumption takes the next free id.
+8. The Boris step's radius error, √(1 + (Ω dt/2)²) − 1, joins its phase error, both proven in closed form.
+9. The instantaneous field's bound against the retarded one is restated: β²/(1 − β²) for a source in uniform motion,
+   proven from Heaviside's field; the acceleration's share estimated (11c; the overview's section 7 row to follow).
+10. The glass slab's reflection is set against N-BK7's measured index, 4.2165%, beside the trigger's chosen n = 1.5
+    and its 4% (11d).
+
+## The order of work
+
+11a, then 11b and 11c and 11d in turn; Tier 12 may open when 11a closes and run beside 11b to 11d (the overview's
+decision D2). Within each sub-tier, the roles of the overview (E, S, V, P, D, and a data role R) in the order of that
+sub-tier's commit table. 11c has the most engine work and splits it between two agents: the Yee grid, and the
+retarded fields with the look-back over every force.
+
+## Decisions for the owner, across the sub-tiers
+
+Each sub-tier's plan lists its own questions; these cut across them.
+
+| Id | Question | Recommendation |
+|---|---|---|
+| Q11.1 | Where a body's charge lives (11a, Q1) | in the electromagnetic field's membership, Tier 5's idiom; the spec's text item 4 above |
+| Q11.2 | One CODATA edition for the whole engine | 2018, Tier 5's, until a single re-opening moves every constant |
+| Q11.3 | An upper limit in DATA.md (11a, Q5) | add it, with "allowed" and "excluded" |
+| Q11.4 | Figures printed without uncertainty (Coulomb, Fizeau, Weber and Kohlrausch, Geiger and Marsden) | historical statements with no verdict where no spread can be defended; √N for counts; DATA.md's `quoted()` where the source's last digit carries meaning, the lesson saying the comparison is optimistic |
+| Q11.5 | Who reads the unverified sources | an agent with access to Gallica, the Biodiversity Heritage Library, the Royal Society's archive and the APS archive, given the registers' "to read" rows as its brief |
+| Q11.6 | The run-time budget per preset (the overview's D18) | under two minutes by `tools/run_preset.py`; grids in floats with the proven rounding bound (decision D11) |
 
 ---
 
-## 11a: charge, static fields and the Lorentz force
-
-### In one paragraph
-
-Two charged pith balls hang straight down because no Tier 10 Lagrangian knows charge, and no potential U(q) bends two
-particles leaving one place in opposite directions to opposite sides. 11a adds charge as a property of a body and the
-ampere as a fourth base dimension; Coulomb's law, written as a near-duplicate of Tier 5's gravitation on purpose, the
-parallel called out in the code; the electric field and its potential; the magnetic field of wires, loops and
-magnets by Biot–Savart, and from a vector potential as B = curl A by Tier 5's dual numbers; the Lorentz force, the
-first force whose direction depends on the velocity; and the Boris pusher, whose rotation in a uniform magnetic field
-is exact in size and wrong in phase by an amount known in closed form.
-
-### The trigger
-
-`tests/test_tier10_charged_pith_balls.py` (Tier 10's last commit): `scene.set_charge(ball, …)` raises
-`AttributeError`; the balls should hang 0.1314 m apart, each thread at 7.55°; and no U(q) curves two particles leaving
-one place with opposite velocities to opposite sides.
-
-### The physics, and why each law must be so
-
-- **Why the inverse square.** Draw the field as lines leaving a charge, their number fixed by the charge. Through a
-  sphere of radius r they spread over 4π r², so their density, the field, falls as 1/r²: Gauss's law, div E = ρ/ε₀,
-  in three dimensions. The test that the exponent is exactly 2 is a null one: inside a charged hollow sphere the field
-  is zero exactly when the force is 1/r² (Cavendish 1773; Williams, Faller and Hill 1971 found the exponent 2 within
-  3 × 10⁻¹⁶). CHARGED_SHELL_WHAT_IF shows a shell under 1/r^2.1 with a field inside.
-- **The parallel with gravitation.** k q₁ q₂/r² and G m₁ m₂/r² have the same geometry; the differences are two signs of
-  charge and a strength 1.24 × 10³⁶ times larger between two protons. `coulomb_force` is a near-duplicate of
-  `gravitational_force` by the spec's rule, and its docstring says so.
-- **Why there is no stable trap (Earnshaw, 1842).** In empty space φ obeys Laplace's equation, ∇²φ = 0, and a function
-  whose Laplacian is zero has no minimum: its value at a point is the average of its values on any circle around it. A
-  charge placed among fixed charges sits at a saddle and slides off (EARNSHAWS_SADDLE).
-- **The Lorentz force, and why the magnetic part does no work.** F = q(E + v × B). The magnetic part is at right angles
-  to v, so its power, F · v, is zero: a magnetic field turns a charge and never speeds it up. Why a force should depend
-  on velocity at all is relativity's answer: a magnetic force in one frame is an electric force in another (Purcell),
-  the subject of 13b's MAGNETISM_FROM_A_MOVING_FRAME.
-- **No magnetic charges.** div B = 0: B's lines close on themselves. With B = curl A, div B = div curl A = 0 wherever A
-  is twice differentiable, the same equality of mixed partials Tier 5 used for curl grad = 0.
-- **The third law fails between moving charges.** Two charges, one moving along x and one along y, each in the other's
-  magnetic field: the forces on them are neither opposite nor along the line between them (Feynman, Lectures Vol. II,
-  §26-2). Mechanical momentum changes with no outside force (THIRD_LAW_FAILS). 11c answers: the field carries momentum,
-  and the total is kept.
-
-### The mathematics
-
-- **The ampere.** `Dimension` gains `current`; C = A s, V = kg m² s⁻³ A⁻¹, T = kg s⁻² A⁻¹, Wb = T m², H = Wb/A,
-  F = C/V, Ω = V/A.
-- **The cross product in space** (Tier 1 re-opening): a × b = (a_y b_z − a_z b_y, a_z b_x − a_x b_z, a_x b_y − a_y b_x),
-  each product's rounding counted. In a flat scene, a velocity in the plane and B across it give
-  v × (B ẑ) = B (v_y, −v_x) = −B perpendicular(v), with Tier 6's `perpendicular`.
-- **Fields of sources.** A point charge: φ = kq/r, E = −∇φ by duals. A straight wire segment: B of size
-  (μ₀ I/4π d)(sin α₂ − sin α₁), its vector potential along the wire. A loop of radius a: on its axis B = μ₀ I a²/(2(a² +
-  z²)^(3/2)); off it, through the complete elliptic integrals K(k) and E(k), both by Tier 8's arithmetic-geometric mean
-  (E from the AGM's companion sum, its tail bounded by the quadratic convergence). A point dipole:
-  B = (μ₀/4π)(3(m · r̂) r̂ − m)/r³.
-- **Closed forms for the calculator.** Cyclotron motion: a circle of radius m v⊥/(|q| B) at ω = qB/m. Crossed fields:
-  the guiding centre drifts at E × B/B², whatever the charge or the mass, and the charge runs a cycloid. Rutherford
-  scattering: tan(θ/2) = k q Q/(m v² b). The magnetic mirror: μ = m v⊥²/(2B) is kept while B changes slowly; the
-  charge turns back where B reaches B₀/sin² α₀; the loss cone is sin² α < B_min/B_max (30° for a ratio of 4).
-
-### Numerical methods and their declared error
-
-| What | Method | Error declared |
-|---|---|---|
-| A charge in uniform E and B | the Boris pusher: half an electric kick, a rotation of v by the angle θ = 2 atan(qB dt/2m), half a kick | proven: the speed exact up to rounding; the phase error per step, 2 atan(θ/2) − θ (at θ = 0.1 rad, −8.32 × 10⁻⁵ rad), accumulated exactly and declared in the place; the E × B drift reproduced exactly |
-| Nonuniform B (a bottle, a dipole) | Boris | estimated by the half-step shadow (A5.6) |
-| Many charges | Tier 5's World with the Coulomb field, Verlet | estimated as gravitation's (A5.6) |
-| The fields of loops | the AGM | proven |
-| The magnetic mirror's invariant μ | — | read each step; kept to a measured fraction |
-
-### Engine additions
-
-`engine/tier11a_charge/`: `units.py` (`AMPERE`, `COULOMB`, `VOLT`, `TESLA`, `WEBER`, `HENRY`, `FARAD`, `OHM`; `E`,
-`C`, `MU0`, `EPSILON0`, `COULOMB_CONSTANT`); `coulomb.py` (`coulomb_force`, `coulomb_potential_energy`,
-`ElectricInteraction(Field)` with charged members in either formulation, `UniformElectricField`); `magnetic.py`
-(`UniformMagneticField`, `WireSegment`, `WireInThePlane`, `Loop`, `PointDipole`, each with `field_at` and
-`vector_potential_at`); `elliptic.py` (`complete_elliptic_e`, with Tier 8's K); `lorentz.py` (`lorentz_force`,
-`boris_step`, `boris_phase_error`); `closed_form.py` (`cyclotron`, `drift_in_crossed_fields`, `rutherford_angle`,
-`mirror_turning_point`); `assumptions.py`.
-
-**Excluded:** induction (11b); retardation and radiation (11c); matter and conductors as boundary-value problems
-(11d's grid has conductors); relativistic momentum (13b); magnetic monopoles.
-
-### Re-openings
-
-| Earlier tier | What | Commit |
-|---|---|---|
-| 0 | `Dimension` gains `current`, the ampere; A0.40 "Four base dimensions: length, time, mass and current" | `tier0: the ampere, a fourth base dimension` |
-| 1 | `Vector.cross` in three axes returns a vector; A1.6 reworded | `tier1: the cross product in space, for the Lorentz force` |
-| 2 | A2.18, the third law's strong form, registered as a statement the Scene's pairs keep | `tier2: the third law in its strong form, stated` |
-| 5 | `Environment.laws`: a force at right angles to the velocity keeps energy; A5.13 reworded | `tier5: a force at right angles to the velocity keeps energy` |
-| tests | the architecture test orders sub-tiers; new word rows | `tier11a: the architecture test orders sub-tiers` |
-
-### Older models kept as limits
-
-- **Tier 5's instantaneous field** is the formulation here (A5.1 holds through 11b). Its error against the retarded
-  field is bounded at 11c (the main file's section 7).
-- **A uniform magnetic field** stands for a coil's field near its centre: the loop's off-axis field, by K and E,
-  bounds the variation over the region a charge visits, as A5.28 bounds a planet's pull, and the cyclotron calculator
-  is widened by it.
-
-### Assumptions to register
-
-- **A11.1** Charge is a property of a body, in coulombs, any real value; no process in the engine creates or destroys it.
-- **A11.2** The ampere is the fourth base dimension; e and c are exact; μ₀ is CODATA 2018's with its range; ε₀ = 1/(μ₀ c²).
-- **A11.3** Coulomb's law: k q₁ q₂/r² along the line between two charges, equal and opposite; in a flat scene, the
-  inverse square of space (A5.20 carried).
-- **A11.4** Electric and magnetic fields superpose.
-- **A11.5** The Lorentz force, q(E + v × B); its magnetic part does no work.
-- **A11.6** In a flat scene E lies in the plane and B across it, so a charge in the plane stays there; a source whose
-  field would push a charge out of the plane is refused.
-- **A11.7** B from wires, loops and dipoles by Biot–Savart; div B = 0; B = curl A by dual numbers.
-- **A11.8** Through 11b the fields are those of the sources' present places (A5.1 for electromagnetism, relaxed at 11c).
-- **A11.9** The Boris pusher; in a uniform B its rotation per step is 2 atan(qB dt/2m), its phase error proven.
-- **A11.10** Magnetic forces between moving charges are no equal and opposite pair along the line; mechanical momentum
-  is not promised where two moving charges interact.
-- **A11.11** A magnet is a point dipole.
-- **A11.12** Complete elliptic integrals by the arithmetic-geometric mean, their ranges proven by its bracket.
-- **A11.13** (simulation) Charges, wires, loops and magnets by name, changed at any moment.
-- **A11.14** (simulation) The field layers are readings: the sandbox draws E, B, φ and A from them and computes none.
-
-### The Scene, the sandbox's controls and views
-
-| Scene call | Sandbox control |
-|---|---|
-| `set_charge(object_id, charge)` | Inspector, Charge |
-| `set_electrostatics(on)` | Environment: the electric field's group, its members ticked (Tier 5's idiom) |
-| `add_uniform_electric_field(E)`, `add_uniform_magnetic_field(B)` | Environment: "Add a field" |
-| `add_wire(name, start, end, current)`, `add_loop(name, centre, radius, current, axis=None)`, `add_magnet(name, at, moment, carried_by=None)` | Charges and currents panel; Wire tool (drag a segment), Loop tool, Magnet tool |
-| `set_field_formulation("electric", "force" or "potential")` | the field's group |
-
-Views: the layers E (arrows), B (in a flat scene a diverging wash, red out of the page and blue into it), φ
-(equipotentials, Tier 5's style) and A (arrows); field lines traced from the samples; the speed and μ read for a
-charge in a bottle.
-
-### Presets
-
-The spec's acceptance scenarios:
-
-| Key | What it shows |
-|---|---|
-| LIKE_AND_UNLIKE | two 1 μC charges 1 m apart repel with k q²/r² = 8.98755 × 10⁻³ N; flip one and they attract with the same force, exactly |
-| CYCLOTRON | a proton at 10⁶ m/s in 1 T circles with r = 1.04397 cm at 15.2452 MHz; the Boris phase error declared step by step |
-| DIPOLE_FIELD_LINES | + and − charges 0.2 m apart: the lines leave + and end on −, the field along the axis pointing from + to − between them |
-| PITH_BALLS | the trigger made to pass: 7.55° and 0.1314 m |
-
-Wacky scenarios:
-
-| Key | What it shows, and why it is vivid |
-|---|---|
-| MAGNETIC_BOTTLE | a charge between two coils, mirror ratio 4: it spirals back and forth along the axis, trapped; a second charge inside the 30° loss cone escapes through a neck |
-| DRIFT_IN_CROSSED_FIELDS | in E = 1000 V/m across B = 0.01 T an electron and a proton, from rest, run cycloids of very different sizes and drift together at E/B = 10⁵ m/s the same way |
-| EARNSHAWS_SADDLE | a charge at the centre of four fixed like charges: pushed in one direction it returns, in the other it leaves; no arrangement of charges holds it still |
-| RUTHERFORD_GOLD_FOIL | 5 MeV alpha particles at a gold nucleus, at many impact parameters: the closest approach 45.5 fm, the deflections matching tan(θ/2) = k q Q/(m v² b), a few bounced straight back |
-| MASS_SPECTROMETER | three isotopes from one slit land at three radii in proportion to their masses |
-| THIRD_LAW_FAILS | two charges crossing at right angles: the forces drawn on them are not opposite, and the momentum row of the Laws table changes "as the environment allows", with A11.10 named |
-| CHARGED_SHELL_WHAT_IF | a "what if": Coulomb's law as 1/r^2.1; a test charge inside a charged ring of charges feels a push, where under 1/r² it feels none |
-| MAGNETIC_FORCE_DOES_NO_WORK | a charge in a strong nonuniform B: turned every which way, its speed, and so its kinetic energy, unchanged within the rounding of the Boris rotation |
-
-### The lesson
-
-- **The story.** The pith balls hang straight down. What pushes them apart, and how does the push know where the other
-  ball is?
-- **Why.** The inverse square from the geometry of field lines; the null test of the shell; superposition; Laplace's
-  equation forbidding a trap; the magnetic force at right angles to the velocity; no magnetic charges.
-- **What if.** The shell under 1/r^2.1; a magnetic force along the velocity (a "what if" that does work: the speed
-  climbs and the Laws table flags energy); the third law between moving charges.
-- **The numbers.** 8.98755 mN; 1.04397 cm and 15.2452 MHz; 10⁵ m/s; 45.5 fm; 30°.
-- **Guide page.** `docs/guide/pages/tier11a_fields.html`, "Lines that close and lines that end": div and curl of E and
-  B by dual numbers at chosen places; B = curl A worked for a wire; the Boris rotation and its phase error.
-- **Literature.** MIT 8.02 Spring 2002 (Lewin): Lecture 1 (charges, Coulomb's law), 2 (field lines, superposition,
-  dipoles), 3 (Gauss's law), 4 and 5 (potential, E = −grad V), 11 (magnetic field, Lorentz force), 13 (moving charges
-  in B fields, cyclotron, mass spectrometer), 14 (Biot–Savart, Gauss's law for magnetism), 15 (Ampère's law). E. M.
-  Purcell and D. J. Morin, *Electricity and Magnetism*, 3rd ed., ch. 1 to 6. D. J. Griffiths, *Introduction to
-  Electrodynamics*, ch. 2, 3.1 (Laplace, Earnshaw), 5. J. P. Boris, Proc. 4th Conf. Numerical Simulation of Plasmas
-  (1970). C. K. Birdsall and A. B. Langdon, *Plasma Physics via Computer Simulation* (1991), ch. 4 (the Boris
-  rotation). E. R. Williams, J. E. Faller and H. A. Hill, Phys. Rev. Lett. 26, 721 (1971). E. Rutherford, Phil. Mag.
-  21, 669 (1911).
-
-### Commits, in order
-
-1. `tier0: the ampere, a fourth base dimension`; `tier11a: the architecture test orders sub-tiers`.
-2. `tier11a: charge and Coulomb's law, gravitation's twin` — the pith balls pass.
-3. `tier1: the cross product in space, for the Lorentz force`.
-4. `tier11a: the Lorentz force and the Boris pusher, its phase error proven` — the second pith-ball test passes for
-   a magnetic field; the cyclotron's test.
-5. `tier11a: wires, loops and magnets by Biot–Savart; B as the curl of A`; `tier11a: elliptic integrals by the AGM`.
-6. `tier5: a force at right angles to the velocity keeps energy`; `tier2: the third law in its strong form, stated`.
-7. `tier11a: the engine's assumptions`.
-8. `tier11a: charges, fields and currents in the Scene`; `tier11a: the sandbox's charges, currents and field layers`.
-9. The spec's presets; the wacky presets; the notes, walkthrough and guide page.
-10. `tier11a: a magnet pushed into a ring drives no current` (11b's trigger) and
-    `tier11a: a charged gas has no temperature` (Tier 12's trigger), both strict xfails.
-
-### Risks, and questions for the owner
-
-- **Flat scenes.** A11.6 refuses wires across the plane, whose B lies in the plane. Question 1: allow them in solid
-  scenes alone (the plan's choice)?
-- **Field lines.** Tracing them is drawing (like marching squares); the plan traces them in `simulation.readings` from
-  the engine's field, labelled as drawing. Question 2: accept.
-
-### The triggers to leave
-
-- `tests/test_tier11a_magnet_into_a_ring.py`: a magnet of moment 1 A m² moves at 1 m/s along the axis of a ring of
-  radius 5 cm, bent from copper wire 1 mm in radius (resistance 1.68 mΩ, self-inductance 0.251 μH). At 10 cm the flux
-  changes at dΦ/dt = 26.98 μV, so a current of 16.06 mA should flow (L/R = 0.15 ms is short beside the magnet's
-  0.1 s). In 11a a loop's current is what the user sets: it reads 0 A, and the test fails.
-- `tests/test_tier11a_charged_gas_pressure.py`: 200 charged discs in a box; `readings.temperature(scene)` raises
-  `AttributeError` (Tier 12's trigger, the spec's own).
-
----
+The sections below are the draft of 11b, 11c and 11d as it stood on `wip/plans-tiers-8-13`, kept here until each is
+finished in its own file; the index above describes the finished plans.
 
 ## 11b: induction, in the quasi-static limit
 
