@@ -45,6 +45,8 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
+from engine.tier11d_optics.assumptions import ASSUMPTIONS as TIER11D_ENGINE
 from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
 from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
@@ -58,11 +60,13 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data
 from simulation import rigidity as limits
+from simulation import universe as universes
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -175,6 +179,7 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "momentum": figure(momenta.of(obj.mass, reading.v)),
+                "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
@@ -220,6 +225,7 @@ def snapshot(scene):
         "frame": frame(scene),  # A2.20
         "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
+        "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -388,6 +394,8 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 11, TIER11B_ENGINE),
+            ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("engine", 12, TIER12_STATISTICAL_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
@@ -399,6 +407,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 11, TIER11D_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
         )
         for assumption in registry
@@ -760,7 +769,7 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not scene.acting_fields() and not scene.springs():  # A9.18: a spring stores energy too
+    if not scene.acting_fields() and not (scene.springs() or scene.contact_springs()):  # A9.18
         return kinetic, None, kinetic
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
@@ -864,6 +873,9 @@ def _ledger(scene, since, decided):
     with that heat added and that work taken away, agrees with the energy at the start."""
     heat, work = scene.spring_heat(), scene.drive_work()
     found = {"heat": figure(heat), "drive_work": figure(work), "ledger_kept": None}
+    pushed = any(scene.forces(o.id) for o in scene.objects() if scene.held(o.id))
+    if pushed:  # A9.18: a named force's work stands outside the springs' account
+        return found
     if since is None and "" in decided and "_start" in decided:  # A9.18: one stretch, one sum
         found["ledger_kept"] = quantities_agree(decided[""] + heat - work, decided["_start"])
     return found
@@ -1010,11 +1022,12 @@ def laws(scene):
     was not ("broken_at", a figure, or None), and the verdict: "kept",
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
-    environment disagree, the integrator's error or a mistake."""
+    environment disagree, the integrator's error or a mistake. "bent": the ids of
+    the assumptions the scene's universe bends that withdraw the law (A0.41)."""
     system_now = system(scene)
     if system_now is None:
         return []
-    promised = scene.laws()
+    promised, bent = scene.laws(), scene.law_bends()
     observed = {
         "energy": system_now["energy_kept"],
         "momentum": system_now["momentum_kept"],
@@ -1041,9 +1054,18 @@ def laws(scene):
                 "kept": kept,
                 "broken_at": broken_at,
                 "verdict": verdict,
+                "bent": bent.get(law, []),
             }
         )
     return rows
+
+
+def universe(scene):
+    """A0.41: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
+    rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
+    range, what a bend means ("meaning"), "when" it is chosen, its "value" here and ours
+    ("ours_value") in words, whether it is "bent", and this universe's "rule"."""
+    return universes.rows(scene.universe)
 
 
 def law_warnings(scene):

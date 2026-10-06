@@ -53,6 +53,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
+| A0.41 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
@@ -178,6 +179,37 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A11.19 | 11 | engine | Flux through a ring | - |
+| A11.20 | 11 | engine | Faraday's law | - |
+| A11.21 | 11 | engine | Lenz's law | - |
+| A11.22 | 11 | engine | A ring's resistance and self-inductance | - |
+| A11.23 | 11 | engine | Mutual inductance of coaxial rings | - |
+| A11.24 | 11 | engine | A ring's exact step | - |
+| A11.25 | 11 | engine | The induced electric field | - |
+| A11.26 | 11 | engine | The quasi-static limit | - |
+| A11.27 | 11 | engine | Joule heat is booked | - |
+| A11.28 | 11 | engine | A circuit is a damped oscillator | - |
+| A11.29 | 11 | engine | Eddy currents as rings | - |
+| A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
+| A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
+| A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |
+| A11.60 | 11 | engine | The ray model holds where the Fresnel number is large | - |
+| A11.61 | 11 | engine | Rays in graded air follow the ray equation | - |
+| A11.62 | 11 | engine | An index follows its material's dispersion formula within its fitted range | - |
+| A11.67 | 11 | engine | Inverse functions are enclosed through the forward ones | - |
+| A11.68 | 11 | engine | A stack of layers is exact for one plane wave | - |
+| A11.69 | 11 | engine | Light that interferes is coherent and monochromatic | - |
+| A11.70 | 11 | engine | Diffraction is computed by the scalar theory | - |
+| A11.71 | 11 | engine | Matter's index is positive; a negative index is a what-if | - |
+| A11.72 | 11 | engine | Lenses and mirrors in the paraxial limit | - |
+| A11.73 | 11 | engine | A drop and a prism turn rays by Snell's law at each face | - |
+| A11.74 | 11 | engine | Air scatters as independent dipoles far smaller than the wavelength | - |
+| A11.75 | 11 | engine | Polarization is Jones's vector | - |
+| A11.76 | 11 | engine | Guides keep light by total reflection or by conducting walls | - |
+| A11.77 | 11 | simulation | Light leaves at time zero; its paths stand and its front moves at c/n | - |
+| A11.78 | 11 | simulation | A medium is a dataset's or a typed index labelled chosen | - |
+| A11.79 | 11 | simulation | Elements on a table do not overlap | - |
+| A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -212,3 +244,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
 | A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
 | A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |

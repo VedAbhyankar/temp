@@ -29,3 +29,17 @@ Load **Three power stations and Carnot's bound** (`POWER_STATIONS`). The engine 
 ## 5. The limit: molecules that never meet
 
 Load **A universe where molecules never meet** (`ENGINE_WITHOUT_COLLISIONS`). The atoms move in three axes and pass through one another. Watch the histogram: it holds the motion along the axis alone, and after the first adiabatic expansion it has narrowed to the spread of 75 K while the run report gives the motion across the axis at 600 K. The run path leaves the dashed cycle on the first adiabat and stays off it for the rest of the run, and from the second turn on, both baths receive heat while the piston does work on the gas. The engine of section 1 works because its atoms have one axis to share their energy in; atoms in space need collisions to share theirs.
+
+## 6. Entropy counted
+
+Load **Two solids share their energy** (`TWO_EINSTEIN_SOLIDS`). The panel's upper plot is q_A, the quanta in the first solid, tick by tick; the lower is ln W, the logarithm of the pair's arrangements in that macrostate. At tick 0, q_A = 100 and ln W = 221.57. Press Run: by tick 10, q_A = 79 and ln W = 257.68; by tick 50, 63 and 264.28. The lower plot rises steeply and flattens just under 264.42, the peak at q_A = 60 computed from the exact table C(q + 299, q) C(99 − q + 200, 100 − q). At tick 2000 the title gives the second half's mean, 60.96 ± 1.0.
+
+Load **Every arrangement counted** (`SMALL_SOLIDS_COUNTED`). Three oscillators a side and six quanta: the upper plot jumps between 0 and 6, and visits 6, the start, about once in 17 ticks, as 28 of the 462 arrangements require.
+
+## 7. Urns and fluctuations
+
+Load **Ehrenfest's urns empty one into the other** (`EHRENFEST_URNS`). The dashed curve is 50 + 50 × 0.98^t; the run follows it down, 81 at tick 25 beside 80.2, and then wanders about 50 by about 5. Load **Fluctuations shrink as one over root N** (`FLUCTUATIONS_SHRINK`): three panels whose wandering, as a share of N, is 16, 5 and 1.7 percent. Load **Every state returns** (`EHRENFEST_RECURRENCE`): the ten-ball urn's upper plot touches 10 again and again, 25 times in 20 000 ticks.
+
+## 8. The arrow, and the ring run backwards
+
+Load **Kac's ring: an arrow, and its return** (`KAC_RING`). The dashed curve is Boltzmann's −0.8^t. The run follows it for three ticks (−0.800, −0.660, −0.550 beside −0.800, −0.640, −0.512), falls to near zero by tick 10, and stays there, ln W within a few units of 1382.27. At tick 1999 it reads −0.800 again and at tick 2000 it plunges to −1: every ball white. Load **Kac's ring run backwards** (`KAC_RING_BACKWARDS`): the ring is turned round at tick 100, and the plot from 100 to 200 is the mirror of the plot from 0 to 100, ending at −1 at tick 200.

@@ -11,6 +11,8 @@ _READ = "simulation.system_readings"
 _TESTS = "tests/test_tier12_ising.py::"
 _ENGINES = "simulation.engines"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
+_COUNTED = "simulation.counted"
+_COUNTING_TESTS = "tests/test_tier12_counting.py::"
 
 TIER12_STATISTICAL_ASSUMPTIONS = (
     Assumption(
@@ -100,5 +102,17 @@ TIER12_STATISTICAL_ASSUMPTIONS = (
         "count. It is set beside the quasi-static cycle and Carnot's bound (A12.70).",
         [f"{_READ}.heat_engine"],
         [f"{_CYCLE_TESTS}test_a_carnot_engine_of_molecules_agrees_with_its_quasi_static_cycle"],
+    ),
+    Assumption(
+        "A12.79",
+        "A counted system on the scene's clock",
+        "Solids, urns and rings tick once per tick time, which is one step unless given, each "
+        "tick a stated number of hops or moves; a system holds at most 100 000 oscillators, "
+        "balls or sites. Its record keeps every tick's macrostate and ln of its count. An "
+        "average is taken over the run's second half, as a correlated series thinned to at "
+        "most 2000 samples (A12.62), and set beside the exact average (A12.70).",
+        [f"{_COUNTED}.CountedMixin.add_einstein_solids", f"{_COUNTED}.CountedMixin.add_urns",
+         f"{_COUNTED}.CountedMixin.add_kac_ring", f"{_READ}.counted"],  # fmt: skip
+        [f"{_COUNTING_TESTS}test_counted_systems_tick_on_the_clock_and_repeat_from_their_seed"],
     ),
 )

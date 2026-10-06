@@ -1,8 +1,9 @@
 """Tier 5's measured constants: G, and the planets a scene may stand on.
 
 Each measured constant carries three standard uncertainties as its range (A5.2, A0.40).
-A planet is given by its G M and its radius (A5.27). Sources: docs/tier_notes/tier5.md,
-"G, measured" and "A planet, given by G M".
+A planet is given by its G M and its radius (A5.27). The planet does not turn: its sidereal
+rate is named so that what its turning would add can be bounded beside a run (A5.27).
+Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and re-opening 9.
 """
 
 from engine.tier0_kinematics_scalar.quantity import Dimension, Quantity
@@ -19,3 +20,9 @@ EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 MOON_GM = Quantity(4.9028001e12, _GM, radius=SIGMAS * 1e5)  # A5.2
 MOON_RADIUS = Quantity(1737400.0, Dimension(length=1))
 PLANETS = {"earth": (EARTH_GM, EARTH_RADIUS), "moon": (MOON_GM, MOON_RADIUS)}
+
+_RATE = Dimension(time=-1)  # an angle per second, rad/s: the radian is a ratio of lengths
+SIDEREAL_RATES = {
+    "earth": Quantity(7.292115e-5, _RATE, radius=1e-11),  # A5.27: left out, bounded
+    "moon": Quantity(2.6616995e-6, _RATE, radius=1e-10),  # A5.27: left out, bounded
+}
