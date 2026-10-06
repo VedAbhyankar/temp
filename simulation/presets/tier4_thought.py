@@ -1,0 +1,184 @@
+"""Tier 4's thought experiments: what momentum allows, and what it forbids.
+
+Newton's cradle, laid flat: two balls in, two balls out, the one outcome that
+keeps both momentum and kinetic energy. A ping-pong ball riding on a basketball,
+both dropped onto a very heavy body, leaves at nearly three times their speed and
+climbs nearly nine times as high. An astronaut adrift 20 m from her station gets
+home only by throwing her wrench away. Baron Munchhausen, beneath his horse as
+both fall, heaves it up: the horse rises and the Baron is hurled down, and their
+centre of mass falls exactly as a stone does, since no force inside a system
+moves it.
+Each build function calls the Scene's public methods and nothing else, written
+out in full so its explainer can show the very same code.
+"""
+
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    decimal,
+)
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation.presets.preset import Preset
+
+
+def newtons_cradle(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("elastic")
+    for name, along, speed in (
+        ("Ball 1", "-0.126", "1"),
+        ("Ball 2", "-0.1", "1"),
+        ("Ball 3", "0", "0"),
+        ("Ball 4", "0.026", "0"),
+        ("Ball 5", "0.052", "0"),
+    ):
+        ball = scene.add_body(
+            name,
+            x=Vector2(decimal(along, METRE), 0.0 * METRE),
+            v=Vector2(decimal(speed, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("0.1", KILOGRAM),
+            radius=decimal("0.0125", METRE),
+        )
+        if name in ("Ball 4", "Ball 5"):
+            scene.watch_position(ball.id, decimal("0.2", METRE), axis=0)
+    scene.stop_at_time(decimal("0.3", SECOND))
+
+
+def stacked_ball_drop(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    scene.set_collisions("elastic")
+    at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    ground = scene.add_body(
+        "Heavy body",
+        x=Vector2(0.0 * METRE, decimal("-10", METRE)),
+        v=at_rest,
+        mass=decimal("1e9", KILOGRAM),
+        radius=decimal("10", METRE),
+    )
+    basketball = scene.add_body(
+        "Basketball",
+        x=Vector2(0.0 * METRE, decimal("1.12", METRE)),
+        v=at_rest,
+        mass=decimal("0.6", KILOGRAM),
+        radius=decimal("0.12", METRE),
+    )
+    ping_pong = scene.add_body(
+        "Ping-pong ball",
+        x=Vector2(0.0 * METRE, decimal("1.26", METRE)),
+        v=at_rest,
+        mass=decimal("0.0027", KILOGRAM),
+        radius=decimal("0.02", METRE),
+    )
+    scene.unregister("planet", ground.id)
+    scene.watch_velocity(basketball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_when(scene.watch_velocity(ping_pong.id, 0.0 * METRE_PER_SECOND, axis=1))
+
+
+def astronaut_throws_a_wrench(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.02", SECOND))
+    at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    station = scene.add_body(
+        "Station",
+        x=Vector2(decimal("-20", METRE), 0.0 * METRE),
+        v=at_rest,
+        mass=decimal("420000", KILOGRAM),
+    )
+    astronaut = scene.add_body(
+        "Astronaut",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=at_rest,
+        mass=decimal("100", KILOGRAM),
+    )
+    wrench = scene.add_body(
+        "Wrench",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=at_rest,
+        mass=decimal("2", KILOGRAM),
+    )
+    throw = Vector2(decimal("100", NEWTON), 0.0 * NEWTON)
+    scene.set_force_pair(wrench.id, astronaut.id, "throw", throw)
+    scene.schedule_force_pair(wrench.id, astronaut.id, decimal("0.2", SECOND), "throw", None)
+    scene.stop_when(scene.watch_meeting(astronaut.id, station.id, axis=0))
+
+
+def munchhausen(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    horse = scene.add_body(
+        "Horse",
+        x=Vector2(0.0 * METRE, decimal("3", METRE)),
+        v=at_rest,
+        mass=decimal("500", KILOGRAM),
+    )
+    baron = scene.add_body(
+        "Baron",
+        x=Vector2(0.0 * METRE, decimal("1.55", METRE)),
+        v=at_rest,
+        mass=decimal("80", KILOGRAM),
+    )
+    scene.add_body(
+        "Stone",
+        x=Vector2(decimal("2", METRE), decimal("2.8", METRE)),
+        v=at_rest,
+        mass=decimal("10", KILOGRAM),
+    )
+    heave = Vector2(0.0 * NEWTON, decimal("6000", NEWTON))
+    scene.set_force_pair(horse.id, baron.id, "heave", heave)
+    scene.schedule_force_pair(horse.id, baron.id, decimal("0.2", SECOND), "heave", None)
+    scene.stop_at_time(decimal("0.6", SECOND))
+
+
+TIER4_THOUGHT_PRESETS = [
+    Preset(
+        "NEWTONS_CRADLE",
+        "Newton's cradle, laid flat",
+        "Two 0.1 kg balls at 1 m/s strike three at rest, a millimetre apart: two balls leave "
+        "at 1 m/s, the only outcome that keeps 0.2 kg m/s of momentum and 0.1 J of kinetic "
+        "energy at once.",
+        newtons_cradle,
+        focus="Ball 5",
+        view="plane",
+        tier=4,
+    ),
+    Preset(
+        "STACKED_BALL_DROP",
+        "A ping-pong ball on a basketball",
+        "A ping-pong ball riding on a basketball, both dropped 1 m onto a very heavy body: "
+        "the basketball's rebound meets the ping-pong ball head on and sends it up at three "
+        "times the speed, to nearly nine times the height.",
+        stacked_ball_drop,
+        focus="Ping-pong ball",
+        view="plane",
+        tier=4,
+    ),
+    Preset(
+        "ASTRONAUT_THROWS_A_WRENCH",
+        "An astronaut throws her wrench",
+        "Adrift 20 m from her station, a 100 kg astronaut throws a 2 kg wrench away at 10 m/s "
+        "and drifts home at 0.2 m/s in 100 s: momentum, zero before, is zero after.",
+        astronaut_throws_a_wrench,
+        focus="Astronaut",
+        view="plane",
+        strobe=decimal("10", SECOND),
+        tier=4,
+    ),
+    Preset(
+        "MUNCHHAUSEN",
+        "Baron Munchhausen heaves his horse up",
+        "Falling into a swamp, the Baron heaves his horse up with 6000 N: the horse rises, the "
+        "Baron is hurled down, and their centre of mass falls exactly as the stone beside them.",
+        munchhausen,
+        focus="Horse",
+        view="plane",
+        strobe=decimal("0.1", SECOND),
+        tier=4,
+    ),
+]
