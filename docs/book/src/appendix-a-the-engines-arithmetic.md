@@ -1,14 +1,14 @@
 # The engine's arithmetic, proved
 
-Every number in this book carries a range, value ± radius, and the claim made for it is strong: the exact value the number stands for lies inside. A claim that strong deserves a proof, and this appendix gives it, for the four operations the engine is built on. The proof is short. What makes it work is that a computer's rounding, which looks like noise, can be computed exactly.
+Every number in this book carries a {{define:range}}, value ± {{define:radius}}, and the claim made for it is strong: the exact value the number stands for lies inside. A claim that strong deserves a proof, and this appendix gives it, for the four operations the engine is built on. The proof is short. What makes it work is that a computer's rounding, which looks like noise, can be computed exactly.
 
 ## Numbers a computer can hold {#sec:binary64}
 
-The engine computes in IEEE 754 binary64, the double of every modern processor: a sign, 53 binary digits and an exponent. Most decimals have no exact binary64 value. A tenth is 0.000110011001100… in binary, repeating without end, and the nearest double to it is 0.1000000000000000055511151231257827… When a computation's exact result x lies between two doubles, the processor returns the nearer, fl(x), and the relative error of that rounding is bounded:
+The engine computes in IEEE 754 {{define:binary64}},{{chronology:ieee754-1985}} the double of every modern processor: a sign, 53 binary digits and an exponent. Most decimals have no exact binary64 value. A tenth is 0.000110011001100… in binary, repeating without end, and the nearest double to it is 0.1000000000000000055511151231257827… When a computation's exact result x lies between two doubles, the processor returns the nearer, fl(x), and the relative error of that rounding is bounded:
 
 fl(x) = x (1 + δ),  |δ| ≤ u = 2⁻⁵³.  {#eq:rounding}
 
-The bound u, the unit roundoff, is half the spacing of doubles relative to their size.[^epsilon] A common misreading of {{ref:eq:rounding}} is that every result is wrong by about u. It is the most a single rounding can be wrong; many results are exact, and a long computation can be wrong by far more, as each rounding feeds the next.
+The bound u, the {{define:unit roundoff}}, is half the spacing of doubles relative to their size.[^epsilon] A common misreading of {{ref:eq:rounding}} is that every result is wrong by about u. It is the most a single rounding can be wrong; many results are exact, and a long computation can be wrong by far more, as each rounding feeds the next.
 
 The engine begins by admitting the first error. A decimal meant exactly enters through `decimal`, which holds the nearest double with a radius that covers the gap:
 
@@ -23,20 +23,20 @@ The engine begins by admitting the first error. A decimal meant exactly enters t
 The gap is 5.55 × 10⁻¹⁸ s, and the radius, half the spacing of doubles near 0.1, is 6.94 × 10⁻¹⁸ s: the range holds the tenth.
 
 ::: margin
-The exact error of a sum was found by Ole Møller in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp [@dekker1971].
+The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp [@dekker1971].
 :::
 
 ## The rounding error of a sum, exactly {#sec:two-sum}
 
-Here is the fact that makes the proof possible. When two doubles a and b are added, the rounding error of their sum is itself a double, and six more floating-point operations find it:
+Here is the fact that makes the proof possible. When two doubles a and b are added, the rounding error of their sum is itself a double, and five more floating-point operations find it:
 
 s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 
-This is Knuth's TwoSum [@knuth1997, §4.2.2]. The engine's version is three lines:
+This is Knuth's TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2]. The engine's version is three lines:
 
 {{code:quantity:_two_sum}}
 
-For a product, Dekker's TwoProduct splits each factor into two halves of 26 and 27 bits, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
+For a product, Dekker's TwoProduct{{index:TwoProduct}}{{chronology:dekker1971}} splits each factor into two halves of 26 and 27 bits, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
 
 ## Ranges that carry their operands' doubt {#sec:radius-rules}
 
@@ -44,7 +44,7 @@ Now let each operand be a range: a holds the double $v_a$ and the radius $r_a$, 
 
 (v_a + α)(v_b + β) − v_a v_b = v_a β + v_b α + α β,  {#eq:product-spread}
 
-and each term is bounded by its factors' sizes. The engine holds $p = fl(v_a v_b)$, which differs from $v_a v_b$ by the exact error e of TwoProduct, so every exact product the operands allow lies within
+and each term is bounded by its factors' sizes.{{index:range!product of}} The engine holds $p = fl(v_a v_b)$, which differs from $v_a v_b$ by the exact error e of TwoProduct, so every exact product the operands allow lies within
 
 r_{ab} = |e| + |v_a| r_b + |v_b| r_a + r_a r_b  {#eq:product-radius}
 
@@ -56,7 +56,7 @@ r_{a/b} = |e| + (|v_b| r_a + |v_a| r_b) / (|v_b| (|v_b| − r_b)),  {#eq:quotien
 
 r_{√a} = |e| + r_a / √v_a.  {#eq:root-radius}
 
-The quotient's rule needs $|v_b| > r_b$, and the root's a range above zero. Where a divisor's range holds zero the quotient could be any number at all, and the engine refuses it with an `IndeterminateError`. A refusal is a result: it says the operands do not determine the answer.
+The quotient's rule{{index:range!quotient of}} needs $|v_b| > r_b$, and the root's a range above zero. Where a divisor's range holds zero the quotient could be any number at all, and the engine refuses it with an `IndeterminateError`. A refusal is a result: it says the operands do not determine the answer.
 
 ::: example product The radius of a speed gained
 A body falls from rest at 9.8 m/s² for 2 s. Its speed is the product of the two, and {{ref:eq:product-radius}} gives the product's radius from the operands' radii and the product's own rounding.
@@ -89,7 +89,7 @@ A range that always holds the exact value could still be useless, if it were wid
 A tenth of a second added to itself, up to 10 000 times, by the engine. Left: the radius the engine gives the sum (blue) and the true error of the double it holds (pink), worked in exact fractions; both grow as n², the size of each rounding growing with the sum. Right: the true error over the radius, at most 0.914, below the 1 that would put the exact sum at the range's edge: every range holds the exact sum, and none is loose by more than a few times.
 :::
 
-The radius after 10 000 additions is 1.8 × 10⁻¹⁰ s, and the double held is 1.6 × 10⁻¹⁰ s from 1000 s. A bound that holds the truth and lies within a factor of a few of it is what the book's verdicts need: when two ranges fail to overlap, the disagreement is real.
+The radius after 10 000 additions is 1.8 × 10⁻¹⁰ s, and the double held is 1.6 × 10⁻¹⁰ s from 1000 s. A bound that holds the truth and lies within a factor of a few of it is what the book's verdicts need: when two ranges fail to overlap, the disagreement is real. A clock that adds its tick to itself this way, with a tick that has no exact binary form, ran slow by a third of a second in a hundred hours in the Patriot battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} the case {{ref:ch:1}} opens with.
 
 ::: figure calculator
 {{applet:appa.calculator}}
