@@ -92,10 +92,11 @@ def test_a_flat_vector_and_a_solid_one_cannot_be_combined():
         agrees(m(1, 2), m(1, 2, 0))
 
 
-@pytest.mark.parametrize("name", ["cross", "normalize", "angle_between"])
-def test_a_vector_has_no_cross_normalize_or_angle_yet(name):
-    # Each enters with the tier whose scenario needs it (cross: torque at Tier 6), as a
-    # deliberate, visible change. The dot product entered so, with work, at Tier 3.
+@pytest.mark.parametrize("name", ["normalize", "angle_between"])
+def test_a_vector_has_no_normalize_or_angle_yet(name):
+    # Each enters with the tier whose scenario needs it, as a deliberate, visible change.
+    # The dot product entered so, with work, at Tier 3; the cross product, with torque, at
+    # Tier 6.
     with pytest.raises(AttributeError):
         getattr(m(1, 2), name)
     with pytest.raises(AttributeError):
@@ -212,6 +213,37 @@ def test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis():
     assert agrees(kick[1], 10.0 * METRE_PER_SECOND)
     assert agrees(kick[2], quoted("17.320508", METRE_PER_SECOND))
     assert agrees(kick.magnitude(), 20.0 * METRE_PER_SECOND)
+
+
+def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
+    # Re-opened at Tier 6, whose torque, r x F, needs it: in a plane it is one number,
+    # a_x b_y - a_y b_x, positive when b lies counterclockwise of a, its dimension the
+    # product of theirs, the exact answer in its range. In space it is a vector, and
+    # waits for a tier that turns bodies in three axes.
+    east, north = m(3, 0), m(0, 4)
+    assert east.cross(north).value == 12.0 and east.cross(north).radius == 0.0
+    assert north.cross(east).value == -12.0  # the other way round, the other sign
+    assert m(2, 1).cross(m(4, 2)).value == 0.0  # parallel: no area
+    force = Vector(0.0 * SECOND, 5.0 * SECOND)
+    assert m(2, 0).cross(force).dimension == METRE * SECOND
+    with pytest.raises(AxisCountError):
+        m(1, 2).cross(m(1, 2, 3))
+    with pytest.raises(ValueError):
+        Vector3(1.0 * METRE, 2.0 * METRE, 3.0 * METRE).cross(m(1, 2, 3))
+    with pytest.raises(TypeError):
+        m(1, 2).cross(1.0 * METRE)
+    rng = random.Random(6)
+    for _ in range(300):
+        a = [rng.uniform(-1e3, 1e3) for _ in range(2)]
+        b = [rng.uniform(-1e3, 1e3) for _ in range(2)]
+        ra = [abs(x) * 1e-9 * rng.random() for x in a]
+        u = Vector(*(Quantity(x, METRE, r) for x, r in zip(a, ra)))
+        w = Vector(*(Quantity(x, SECOND) for x in b))
+        exact = Fraction(a[0]) * Fraction(b[1]) - Fraction(a[1]) * Fraction(b[0])
+        widest = Fraction(ra[0]) * abs(Fraction(b[1])) + Fraction(ra[1]) * abs(Fraction(b[0]))
+        product = u.cross(w)
+        assert product.dimension == METRE * SECOND
+        assert holds(product, exact) and Fraction(product.radius) >= widest
 
 
 def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():

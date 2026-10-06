@@ -72,13 +72,21 @@ ASSUMPTIONS = (
     Assumption(
         "T1.3",
         "Products of vectors only when needed",
-        "A vector has no cross product, no normalize and no angle between two vectors: each "
-        "waits for the tier that needs it. Two vectors multiply only by the dot product, which "
-        "entered at Tier 3, whose work needs it (a logged re-opening of Tier 1).",
-        [f"{_VECTOR}.Vector", f"{_VECTOR}.Vector.__mul__", f"{_VECTOR}.Vector.dot"],
+        "A vector has no normalize and no angle between two vectors: each waits for the tier "
+        "that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose "
+        "work needs it, and two flat vectors by the cross product, which entered at Tier 6, "
+        "whose torque needs it (each a logged re-opening of Tier 1). The cross product of two "
+        "vectors in space waits for rotation in three axes.",
         [
-            f"{_MATH}test_a_vector_has_no_cross_normalize_or_angle_yet",
+            f"{_VECTOR}.Vector",
+            f"{_VECTOR}.Vector.__mul__",
+            f"{_VECTOR}.Vector.dot",
+            f"{_VECTOR}.Vector.cross",
+        ],
+        [
+            f"{_MATH}test_a_vector_has_no_normalize_or_angle_yet",
             f"{_MATH}test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis",
+            f"{_MATH}test_the_cross_product_of_two_flat_vectors_is_their_signed_area",
         ],
     ),
     Assumption(

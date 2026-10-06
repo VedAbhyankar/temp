@@ -8,9 +8,10 @@ subtract and scale axis by axis, and every result is again a vector (A1). A
 vector's length is the square root of the sum of its squared components,
 Pythagoras, the Euclidean metric (A3).
 
-Two vectors multiply only by the dot product, added when Tier 3's work needed
-it (a logged re-opening of Tier 1). Nothing more exists yet (T1.3): no cross
-product (Tier 6, torque), no normalize, no angle between two vectors. Like a Quantity, a
+Two vectors multiply by the dot product, added when Tier 3's work needed it,
+and two flat vectors by the cross product, added when Tier 6's torque needed it
+(each a logged re-opening of Tier 1). Nothing more exists yet (T1.3): no cross
+product of vectors in space, no normalize, no angle between two vectors. Like a Quantity, a
 Vector never changes once made and is never compared with ==; agrees() asks
 whether two vectors' error boxes overlap, axis by axis (T1.8).
 """
@@ -29,7 +30,8 @@ class AxisCountError(ValueError):
 
 class Vector:
     """One quantity per axis, every one of one dimension (T1.1). Immutable
-    (T1.8); of products of two vectors, only the dot product (T1.3)."""
+    (T1.8); of products of two vectors, the dot product, and in a plane the
+    cross product (T1.3)."""
 
     __slots__ = ("components",)
 
@@ -102,9 +104,9 @@ class Vector:
 
     def __mul__(self, scale):
         """A1: a vector times a number or a quantity, axis by axis. Two vectors
-        multiply only by the dot product (T1.3)."""
+        multiply by dot() and, in a plane, cross() (T1.3)."""
         if isinstance(scale, Vector):
-            raise TypeError("two vectors multiply only by dot() (T1.3)")
+            raise TypeError("two vectors multiply by dot() or cross() (T1.3)")
         return Vector(*(a * scale for a in self.components))
 
     __rmul__ = __mul__
@@ -125,6 +127,27 @@ class Vector:
         for first, second in pairs:
             total = total + first * second
         return total
+
+    def cross(self, other):
+        """The cross product of two flat vectors, a_x b_y - a_y b_x: one number,
+        the signed area of the parallelogram they span, positive when `other`
+        lies counterclockwise of this one; its dimension the product of the two.
+        A position crossed with a force is a torque. Each product and the
+        difference count their rounding (T0.4). Of two vectors in space the cross
+        product is a vector, and waits for rotation in three axes. Re-opened at
+        Tier 6, whose torque needs it (T1.3, T6.2)."""
+        if not isinstance(other, Vector):
+            raise TypeError(f"a cross product needs two vectors, not {other!r}")
+        if other.axes != self.axes:  # A2
+            raise AxisCountError(
+                f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"
+            )
+        if self.axes != 2:
+            raise ValueError(
+                "the cross product of two vectors in space is a vector, and enters with "
+                "rotation in three axes; Tier 6 turns bodies in a plane"
+            )
+        return self[0] * other[1] - self[1] * other[0]
 
     def magnitude(self):
         """The vector's length, √(Σ component²), Pythagoras: the Euclidean metric
