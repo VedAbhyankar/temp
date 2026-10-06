@@ -455,3 +455,68 @@ def energy_drift():
                        colour="range"))  # fmt: skip
     return _svg(560, 310, "A falling ball's mechanical energy under forward Euler, with its range",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 4: two point masses colliding ----------------------------------------------------
+
+
+def cut_shot():
+    """A cut shot at the moment of contact: a 0.17 kg cue ball at 2 m/s strikes an
+    identical ball at rest, whose centre lies 0.057 m away along (0.6, 0.8). The
+    velocities after are tier4_momentum.collisions.elastic's: each ball's change lies
+    along the line of centres, and the two leave at right angles (A4.5, A4.6)."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
+    from engine.tier4_momentum import collisions
+
+    mass = decimal("0.17", KILOGRAM)
+    cue, struck = Vector2(0.0 * METRE, 0.0 * METRE), Vector2(decimal("0.0342", METRE),
+                                                            decimal("0.0456", METRE))  # fmt: skip
+    before = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
+    after_cue, after_struck = collisions.elastic(mass, cue, before, mass, struck, still)
+    metres, speed = 1400.0, 110.0  # pixels per metre of the table, per m/s of velocity
+    ox, oy = 130.0, 250.0
+
+    def place(v):
+        return ox + v[0].value * metres, oy - v[1].value * metres
+
+    def arrow(start, v, colour, dash=False):
+        x, y = start
+        if dash:
+            return _segment(x, y, x + v[0].value * speed, y - v[1].value * speed, colour, 1.6,
+                            "6 4") + _pointer(x + v[0].value * speed * 0.9,
+                                              y - v[1].value * speed * 0.9,
+                                              v[0].value * speed * 0.1,
+                                              -v[1].value * speed * 0.1, colour, 1.6)  # fmt: skip
+        return _pointer(x, y, v[0].value * speed, -v[1].value * speed, colour, 2.4, 9)
+
+    radius = 0.0285 * metres
+    parts = []
+    a, b = place(cue), place(struck)
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    parts.append(_segment(a[0] - dx * 1.0, a[1] - dy * 1.0, b[0] + dx * 2.4, b[1] + dy * 2.4,
+                          "ink-3", 1.0, "2 4"))  # fmt: skip
+    parts.append(_text(b[0] + dx * 2.4 + 6, b[1] + dy * 2.4 + 4, "line of centres", colour="ink-2"))
+    for centre, colour in ((a, "range"), (b, "truth")):
+        ink = _INK[colour]
+        parts.append(
+            f'<circle cx="{centre[0]:.1f}" cy="{centre[1]:.1f}" r="{radius:.1f}" '
+            f'style="fill:color-mix(in srgb, {ink} 10%, transparent);stroke:{ink};'
+            f'stroke-width:1.6"/>'
+        )
+    parts.append(arrow(a, before, "ink-2", dash=True))
+    parts.append(arrow(a, after_cue, "range"))
+    parts.append(arrow(b, after_struck, "truth"))
+    tip_cue = (a[0] + after_cue[0].value * speed, a[1] - after_cue[1].value * speed)
+    tip_struck = (b[0] + after_struck[0].value * speed, b[1] - after_struck[1].value * speed)
+    tip_before = (a[0] + before[0].value * speed, a[1] - before[1].value * speed)
+    parts.append(_text(tip_before[0] + 8, tip_before[1] + 4, "cue ball before: (2, 0) m/s",
+                       colour="ink-2"))  # fmt: skip
+    parts.append(_text(tip_cue[0] + 8, tip_cue[1] + 14,
+                       f"cue ball after: ({after_cue[0].value:.2f}, {after_cue[1].value:.2f}) m/s",
+                       colour="range"))  # fmt: skip
+    parts.append(_text(tip_struck[0] + 10, tip_struck[1] - 2,
+                       f"struck ball after: ({after_struck[0].value:.2f}, "
+                       f"{after_struck[1].value:.2f}) m/s", colour="truth"))  # fmt: skip
+    return _svg(560, 380, "A cut shot: the cue ball and the struck ball leave at right angles",
+                "".join(parts))  # fmt: skip
