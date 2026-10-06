@@ -814,7 +814,8 @@ rest is checked when the notes are written.
   coordinates, amplitude and period, waves, forces at angles (the pendulum), springs.
 - Numerical analysis: R. Courant, K. Friedrichs and H. Lewy, Math. Ann. 100, 32 (1928); E. Hairer, C. Lubich and
   G. Wanner, *Geometric Numerical Integration*, 2nd ed. (2006), ch. I (the harmonic oscillator under Störmer–Verlet);
-  JCGM 100:2008, §4.3.7.
+  JCGM 100:2008, §4.3.7; A. Lindstedt (1882) and H. Poincaré, *Les méthodes nouvelles de la mécanique céleste*,
+  vol. I (1892), for the amplitude correction of a mode (cited from memory, to verify).
 - History and data: the register D9.1 to D9.25; J.-L. Lagrange, *Recherches sur la nature et la propagation du son*
   (1759) †; J. le R. d'Alembert (1747); C. Huygens, *Horologium Oscillatorium* (1673); P.-S. Laplace (1816) on the
   speed of sound; Lord Rayleigh, *The Theory of Sound* (1877); H. Hertz (1882); E. Sabine (1829) and F. Baily (1832) on
