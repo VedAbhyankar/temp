@@ -184,3 +184,8 @@ Sources the chapters cite whose passage was not read when they were written (`do
 | 7 | The date of Newton's letter to Bentley | H. W. Turnbull (ed.), *The Correspondence of Isaac Newton*, vol. 3 (1961), letter 406 |
 | 7 | CODATA's statement of the disagreement among determinations of G | Tiesinga et al., *Rev. Mod. Phys.* 93, 025010 (2021), the section on G |
 | 7 | Kepler's dates of publication | Kepler, *Astronomia nova* (1609) and *Harmonices mundi* (1619), title pages |
+| 8 | Richardson's 1911 paper and the 1927 paper with Gaunt, at the pages on the extrapolation | L. F. Richardson, *Phil. Trans. A* 210, 307–357 (1911); Richardson and Gaunt, *Phil. Trans. A* 226, 299–361 (1927) |
+| 8 | Bruns's theorem on the integrals of the three-body problem | H. Bruns, *Acta Math.* 11, 25–96 (1887) |
+| 8 | Poincaré's prize memoir and its history | H. Poincaré, *Acta Math.* 13 (1890); J. Barrow-Green, *Poincaré and the Three Body Problem* (1997) |
+| 8 | Moore's discovery of the figure eight; the title of his paper | C. Moore, *Phys. Rev. Lett.* 70, 3675 (1993) |
+| 8 | Simó's initial conditions as Chenciner and Montgomery print them | A. Chenciner and R. Montgomery, *Ann. Math.* 152, 881–901 (2000) |
