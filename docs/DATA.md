@@ -30,10 +30,19 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   3. the scatter of a table's readings about a model, the residuals' standard deviation with n − p degrees of
      freedom, labelled *estimated from scatter*. A σ found this way cannot test the model it was fitted to, which
      is circular: such a table is judged by the pattern of its residuals (a trend, against random scatter), and
-     compared only with a different model.
+     compared only with a different model. `simulation.data.scatter_estimated(labels, values, dimension, model,
+     predictions, fitted, source)` makes the table's measurements: the residuals are logarithmic,
+     r = ln(value/prediction), so σ is a share of each value, and each measurement's `basis` reads
+     "scatter about <model>".
 
-  Without any of these, a comparison with the figure is undecided, and says so. `quoted()` stays for a figure whose
-  source states that its digits are its precision.
+  Without any of these, a comparison with the figure is undecided, and says so: `simulation.data.stated(label,
+  value, dimension, source)` holds it, its σ None, its basis "unknown", and `compare` gives the verdict "undecided".
+  `quoted()` stays for a figure whose source states that its digits are its precision.
+- **An upper limit** is a measured bound on a size: Cavendish's exponent within 1/50 of 2, a photon's mass below
+  10⁻¹⁸ eV. `simulation.data.upper_limit(label, value, confidence, dimension, source)` holds it, with the
+  confidence its source states ("" where it states none). A prediction beside it is **allowed** when some value the
+  prediction allows lies at or below the bound, and **excluded** when every value lies above it; the separation
+  reads |prediction| over the bound.
 
 ## Provenance: no figure without its source
 

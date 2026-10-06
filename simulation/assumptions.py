@@ -191,12 +191,18 @@ ASSUMPTIONS = (
         "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
         "prediction, a proven range, agrees with it when some value the prediction allows lies "
         "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
-        "between. Each verdict is statistical: a measurement proves no range.",
+        "between. Each verdict is statistical: a measurement proves no range. A figure printed "
+        "without an uncertainty takes its sigma from the scatter of its table about a model, "
+        "labelled so (it cannot test that model), or else is a statement, and every comparison "
+        "with it is undecided. A measured bound is an upper limit, and a prediction beside it is "
+        "allowed when some value it allows lies below the bound, else excluded.",
         [
             "simulation.data.measured",
             "simulation.data.compare",
             "simulation.data.Measurement.range",
             "simulation.readings.evidence",
+            "simulation.data.scatter_estimated",
+            "simulation.data.upper_limit",
         ],
         [
             "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
@@ -205,6 +211,12 @@ ASSUMPTIONS = (
             "_beyond_five_and_is_in_tension_between",
             "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
             "_standard_uncertainty",
+            "tests/test_simulation_data.py::test_a_prediction_beside_an_upper_limit_is_allowed"
+            "_or_excluded",
+            "tests/test_simulation_data.py::test_a_table_printed_without_uncertainties_takes"
+            "_sigma_from_its_scatter_labelled",
+            "tests/test_simulation_data.py::test_a_figure_printed_without_an_uncertainty_decides"
+            "_nothing",
         ],
     ),
 )
