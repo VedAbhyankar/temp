@@ -1,18 +1,11 @@
-"""Tier 4 - momentum, impulse, and two point masses colliding.
+"""Tier 4: momentum, impulse, and two point masses colliding.
 
-A 0.17 kg billiard ball rolling at 2 m/s into an identical ball at rest stops
-dead, and the other leaves at 2 m/s: Tier 2's trigger, answered. A body's
-momentum is its mass times its velocity, in kg m/s; a force acting for a time
-gives it an impulse, F dt, which is its change of momentum. Two bodies that
-touch, their centres no farther apart than the sum of their radii, while
-closing collide
-in an instant: elastically, momentum and kinetic energy both kept, or sticking
-together, momentum kept and kinetic energy lost (Tier 3's diagnostic finds
-it). The spec's scenarios: equal masses in one dimension exchange velocities;
-a 2 kg body at 3 m/s sticking to a 1 kg body at rest moves on at 2 m/s, its
-kinetic energy down from 9 J to 6 J; and equal masses meeting off centre in a
-plane leave at right angles. Every number carries its range, and every
-conservation is checked by agreement of ranges.
+A 0.17 kg billiard ball rolling at 2 m/s into an identical ball at rest stops dead, and
+the other leaves at 2 m/s: Tier 2's trigger, answered. A force acting for a time gives an
+impulse, F dt, which is the change of momentum. Equal masses in one dimension exchange
+velocities. A 2 kg body at 3 m/s sticking to a 1 kg body at rest moves on at 2 m/s, its
+kinetic energy down from 9 J to 6 J. Equal masses meeting off centre in a plane leave at
+right angles. Every conservation is checked by agreement of ranges.
 """
 
 import pytest
