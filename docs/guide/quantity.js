@@ -758,12 +758,13 @@
 
   /** 10.0 ** place, correctly rounded (as this machine's C pow gives it). */
   function powerOfTen(place) {
-    if (place > 400) throw new OverflowError("(34, 'Result too large')");
+    const beyond = `10**${place} is beyond binary64's largest number`;
+    if (place > 400) throw new OverflowError(beyond);
     if (place < -400) return 0.0;
     const value = place >= 0
       ? ratioToDouble(false, 10n ** BigInt(place), 1n)
       : ratioToDouble(false, 1n, 10n ** BigInt(-place));
-    if (value === Infinity) throw new OverflowError("(34, 'Result too large')");
+    if (value === Infinity) throw new OverflowError(beyond);
     return value;
   }
 
