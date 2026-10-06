@@ -109,7 +109,9 @@ class UniformField(Field):
     origin, and a member's potential energy U = -m g . x. With g = (0, -g) pointing
     down, U = +m g y: the height y = h above the origin, m g h, positive above it.
     The minus sign belongs to the vector form, where g points down and the dot
-    product with an upward displacement is negative."""
+    product with an upward displacement is negative. Near a planet's surface it
+    stands in for Newton's pull, g = G M / R^2, to first order in h / R
+    (gravity.surface_field, A5.21)."""
 
     kind = "uniform field"
     uniform = True

@@ -226,4 +226,34 @@ ASSUMPTIONS = (
             "_space_and_in_a_plane_it_has",
         ],
     ),
+    Assumption(
+        "A5.21",
+        "A uniform field stands in for a planet's pull near its surface",
+        "Near the surface of a sphere of mass M and radius R, Newton's potential is a constant "
+        "plus g h to first order in h / R: phi(R + h) - phi(R) = g h - g h^2 / R + ..., with "
+        "g = G M / R^2. For 0 <= h < R the series alternates with shrinking terms, so what g h "
+        "leaves out is at most g h^2 / R. A uniform field built for the heights from 0 to H has "
+        "g's range widened to hold G M / (R + h)^2 at every one of them, so a closed form with "
+        "that g holds the Newtonian motion of a body that stays in that stretch. A rise in "
+        "potential is worked with G once, G M (r2 - r1) / (r1 r2), so that its range carries G's "
+        "share of the rise alone. G M / R^2 for the Earth's mass and mean radius is 9.820 m/s^2; "
+        "the presets' 9.8 m/s^2 is the standard 9.80665 rounded, a convention near the fall "
+        "measured at sea level at 45 degrees of latitude, which folds in the Earth's spin and "
+        "flattening.",
+        [
+            "engine.tier5_gravitation.gravity.surface_gravity",
+            "engine.tier5_gravitation.gravity.surface_field",
+            "engine.tier5_gravitation.gravity.surface_truncation",
+            "engine.tier5_gravitation.gravity.potential_rise",
+            "engine.tier5_gravitation.fields.UniformField",
+        ],
+        [
+            "tests/test_tier5_surface.py::test_g_at_the_earths_surface_is_g_m_over_r_squared_9_820"
+            "_above_the_standard_9_80665",
+            "tests/test_tier5_surface.py::test_the_uniform_potential_is_newtons_to_first_order_its"
+            "_remainder_at_most_g_h2_over_r",
+            "tests/test_tier5_surface.py::test_a_uniform_field_built_from_the_earth_holds_newtons"
+            "_pull_and_fall_up_to_its_height",
+        ],
+    ),
 )
