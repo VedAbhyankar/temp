@@ -4,6 +4,7 @@ every preset is named and shown in the coverage table, the literature is cited b
 source and lecture, and the trigger test is named and exists. An assumption or preset
 added without its place in the notes fails the build."""
 
+import ast
 import re
 
 from registry_checks import ROOT
@@ -37,22 +38,22 @@ def test_the_notes_have_their_sections_in_order():
     assert all(place >= 0 for place in places) and places == sorted(places)
 
 
-def test_every_section_the_code_points_to_is_in_the_notes():
+def test_every_section_the_code_points_to_is_a_heading_of_the_notes():
     pointed = set()
-    for module in (ROOT / "engine" / "tier7_collision").glob("*.py"):
-        pointed |= set(re.findall(r'"([A-Z][^"]+)"', module.read_text(encoding="utf-8")[:900]))
+    for module in [*(ROOT / "engine" / "tier7_collision").glob("*.py"),
+                   ROOT / "simulation" / "contacts.py"]:  # fmt: skip
+        doc = " ".join(
+            (ast.get_docstring(ast.parse(module.read_text(encoding="utf-8"))) or "").split()
+        )
+        for reference in re.findall(r"tier7\.md, (.*?)\.(?: |$)", doc):
+            pointed |= set(re.findall(r'"([^"]+)"', reference))
     headings = set(re.findall(r"^### (.+)$", text(), re.MULTILINE))
-    named = {name for name in pointed if "tier7.md" not in name and name in headings}
-    assert {"Which pairs to test", "The separating axis test", "The contact manifold",
-            "The impulse at a point", "Several points at once", "A body that never moves",
-            "The ranges a contact carries"} <= named  # fmt: skip
-    assert "### The contact step" in text()
+    assert len(pointed) >= 8 and pointed <= headings, pointed - headings
 
 
 def test_the_notes_cite_tier_7s_literature_by_source_and_lecture():
-    for citation in ("Catto", "GDC" if "GDC" in text() else "Game Developers Conference",
-                     "box2d-lite", "Gregorius", "Souto", "MIT 8.01", "Lewin", "Lecture 16",
-                     "Lecture 20", "Principia"):  # fmt: skip
+    for citation in ("Catto", "Game Developers Conference", "box2d-lite", "Gregorius", "Souto",
+                     "MIT 8.01", "Lewin", "Lecture 16", "Lecture 20", "Principia"):  # fmt: skip
         assert citation in text(), citation
 
 
