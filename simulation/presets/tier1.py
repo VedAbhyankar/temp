@@ -46,7 +46,7 @@ def same_upward_speed(scene):
 
 def complementary_angles(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0005", SECOND))
     for angle in ("15", "30", "45", "60", "75"):
         ball = scene.add_object(
             f"{angle} degrees",
@@ -60,7 +60,7 @@ def complementary_angles(scene):
 
 def rolled_off_a_table(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0001", SECOND))
     for name, along in (("Rolled ball", "3"), ("Dropped ball", "0")):
         ball = scene.add_object(
             name,
@@ -86,7 +86,7 @@ def semi_parabola(scene):
 
 def monkey_and_hunter(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0001", SECOND))
     dart = scene.add_object(
         "Dart",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -175,7 +175,7 @@ def rain_and_car(scene):
 
 def sideways_burn(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     probe = scene.add_object(
         "Probe",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -303,7 +303,7 @@ def crossing_straight_over(scene):
 
 def ball_from_a_moving_cart(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0005", SECOND))
     cart_velocity = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
     throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
     scene.add_object(

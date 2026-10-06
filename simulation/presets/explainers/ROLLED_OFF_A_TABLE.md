@@ -2,13 +2,13 @@
 
 **The calculator's answer.** Both leave with no upward speed, so both fall as y = 1.225 − 4.9t², and both reach y = 0 at **t = 0.5 s**, falling at 4.9 m/s. The rolled ball lands 3 × 0.5 = **1.5 m** out; the dropped one directly below the edge.
 
-**In the scene.** A flat scene, the floor at y = 0. The **Rolled ball** and the **Dropped ball** at (0, 1.225) m, moving at (3, 0) and (0, 0) m/s, both with a = (0, −9.8) m/s², and are stepped every 1 ms. Each has a watch for the floor; the scene stops at the dropped ball's.
+**In the scene.** A flat scene, the floor at y = 0. The **Rolled ball** and the **Dropped ball** at (0, 1.225) m, moving at (3, 0) and (0, 0) m/s, both with a = (0, −9.8) m/s², and are stepped every 0.1 ms. Each has a watch for the floor; the scene stops at the dropped ball's.
 
 **Look.**
 
-*t = 0.25.* Both are 0.919975 ± 0.0012 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
+*t = 0.25.* Both are 0.9188725 ± 0.00012 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
 
-*t = 0.501.* Both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.499 s to 0.502 s. The window holds 0.5 s for each, so both events are **validated**. Over it the rolled ball is between 1.497 and 1.506 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
+*t = 0.5001.* Both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.4999 s to 0.5002 s. The window holds 0.5 s for each, so both events are **validated**. Over it the rolled ball is between 1.4997 and 1.5006 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
 
 **What it shows.** The classic demonstration of the independence of the axes: moving along does not keep a ball up. Seen from the side, the two balls are level at every moment, and their heights are the same numbers at every step.
 
@@ -18,7 +18,7 @@
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
+scene.set_step_size(decimal("0.0001", SECOND))
 for name, along in (("Rolled ball", "3"), ("Dropped ball", "0")):
     ball = scene.add_object(
         name,

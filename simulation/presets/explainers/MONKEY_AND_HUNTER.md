@@ -2,13 +2,13 @@
 
 **The calculator's answer.** The dart reaches the monkey's x when 20t = 20: at **t = 1 s**. By then the dart is at 10 × 1 − 4.9 × 1² = 5.1 m up, and the monkey at 10 − 4.9 = 5.1 m: **they meet, 5.1 m up**. Without gravity the dart would have reached (20, 10), where the monkey was; with it, both have fallen the same 4.9 m below where they would have been.
 
-**In the scene.** A flat scene. The **Dart** starts at (0, 0) m, moving at (20, 10) m/s, and the **Monkey** at (20, 10) m, at rest. Both have a = (0, −9.8) m/s², and both are stepped every 1 ms. A watch asks when they meet along x, and the scene stops there. No watch looks at the heights: whether they agree at that moment is the experiment.
+**In the scene.** A flat scene. The **Dart** starts at (0, 0) m, moving at (20, 10) m/s, and the **Monkey** at (20, 10) m, at rest. Both have a = (0, −9.8) m/s², and both are stepped every 0.1 ms. A watch asks when they meet along x, and the scene stops there. No watch looks at the heights: whether they agree at that moment is the experiment.
 
 **Look.**
 
-*t = 0.5.* The dart is at (10, 3.7775 ± 0.0025) m, where ± 0.0025 m is its range (the calculator: (10, 3.775) m), 1.225 m below its line of aim, which is 5 m up there. The monkey is at (20, 8.7775 ± 0.0025) m, 1.225 m below its branch. Each has fallen the same distance from where it would be without gravity.
+*t = 0.5.* The dart is at (10, 3.775245 ± 0.00025) m, where ± 0.00025 m is its range (the calculator: (10, 3.775) m), 1.225 m below its line of aim, which is 5 m up there. The monkey is at (20, 8.775245 ± 0.00025) m, 1.225 m below its branch. Each has fallen the same distance from where it would be without gravity.
 
-*t = 1.001.* The meeting along x is noticed, an event. Its window runs from 0.999 s to 1.001 s and holds the calculator's 1 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the dart is between 5.0998 and 5.1100 m up and the monkey between 5.0902 and 5.1196 m: both hold 5.1 m, and each other. The dart is still rising, at 0.2 m/s; the monkey falls at 9.8 m/s. The scene stops.
+*t = 1.0001.* The meeting along x is noticed, an event. Its window runs from 0.9999 s to 1.0001 s and holds the calculator's 1 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the dart is between 5.09998 and 5.10100 m up and the monkey between 5.09902 and 5.10196 m: both hold 5.1 m, and each other. The dart is still rising, at 0.2 m/s; the monkey falls at 9.8 m/s. The scene stops.
 
 **What it shows.** Seen from the monkey, the dart has no acceleration at all: both have the same acceleration, so their difference, the dart's motion relative to the monkey, is a straight line at the launch velocity (20, 10) m/s, aimed at the monkey. The relative velocity reads (20, 10) m/s at every moment of the run. Aiming straight at the monkey hits it at any launch speed, if the dart arrives before the monkey reaches the ground.
 
@@ -18,7 +18,7 @@
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
+scene.set_step_size(decimal("0.0001", SECOND))
 dart = scene.add_object(
     "Dart",
     x=Vector2(0.0 * METRE, 0.0 * METRE),

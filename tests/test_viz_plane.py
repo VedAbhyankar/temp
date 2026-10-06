@@ -435,6 +435,7 @@ def test_a_watch_added_in_the_watches_panel_asks_along_the_axis_picked(window):
 
 def test_scheduled_changes_typed_component_by_component_burn_the_probe_sideways(window):
     window.new_scene(2)
+    type_into(window.time_bar.step_size, "0.001")  # the preset's step
     window.objects_panel.add_button.click()
     type_into(window.inspector.name, "Probe")
     type_into(window.inspector.components["v", 0], "10")
