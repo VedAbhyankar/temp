@@ -1,11 +1,13 @@
-"""The book, docs/book/: each tier's notes built into a chapter by tools/build_book.py.
+"""The book, docs/book/: the chapters written in docs/book/src/, built by tools/build_book.py.
 
-The book on disk is what a fresh build makes, so it is never stale. Every directive
-in the notes names something that exists: a figure function, an applet defined in
-its tier's file, a label for each reference, a preset for each preset link, and each
-preset link has its card on the page. Labels are unique and numbers run in order.
-The pages load nothing from the network. The Markdown and the mathematics are
-rendered as the README says, and the lessons window shows each figure's number.
+The book on disk is what a fresh build makes, so it is never stale, and holds no page
+the build no longer makes. The plan (docs/book/src/book.md) holds every source, and the
+contents page lists every part and every planned document. Every directive names
+something that exists: a figure function, an applet defined in its module's file, a
+label for each reference, a preset for each preset link, and each preset link has its
+card on the page. Labels are unique and numbers run in order. The pages load nothing
+from the network. The Markdown and the mathematics are rendered as docs/book/README.md
+says, and the lessons window shows each lesson's figures with their numbers.
 """
 
 import importlib.util
@@ -25,6 +27,7 @@ from simulation import presets
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "docs" / "book"
+SOURCES = sorted(p for p in (BOOK / "src").glob("*.md") if p.name != "book.md")
 NOTES = sorted((ROOT / "docs" / "tier_notes").glob("tier*.md"))
 FIGURE = re.compile(r"\{\{svg:([\w.]+)\}\}")
 APPLET = re.compile(r"\{\{applet:([\w.]+)\}\}")
@@ -52,94 +55,120 @@ def built(build):
     return build.render_all()
 
 
+@pytest.fixture(scope="module")
+def plan(build):
+    return build.Plan()
+
+
 # --- the book on disk ---------------------------------------------------------------------------
 
 
-def test_the_book_on_disk_is_what_a_fresh_build_makes(built):
-    # A change to the notes, a figure, the renderer or the engine without a rebuild
+def test_the_book_on_disk_is_what_a_fresh_build_makes(built, build, plan):
+    # A change to a chapter, a figure, the renderer or the engine without a rebuild
     # (python tools/build_book.py) fails here.
-    assert len(built) == len(NOTES) + 2  # the chapters, the index, the numbers
+    assert len(built) == len(plan.written()) + 4  # the pages, the contents, figures, two numbers
     for path, page in built.items():
         assert path.exists(), f"build the book: {path.name} is missing"
         assert path.read_text(encoding="utf-8") == page, f"rebuild the book: {path.name} is stale"
+    assert build.stale_pages(built) == [], "rebuild the book: it removes pages it no longer makes"
 
 
-def test_the_index_lists_every_chapter_and_its_reference(built, build):
+def test_the_plan_holds_every_source_and_the_contents_list_every_part_and_document(
+    built, build, plan
+):
+    assert {entry.source for entry in plan.written()} == set(SOURCES)
     index = built[build.INDEX]
-    for note in NOTES:
-        tier = re.fullmatch(r"tier(\d+)\.md", note.name).group(1)
-        assert f'href="chapter{tier}.html"' in index
-    assert 'href="chapter0.html#literature"' in index
+    for part in plan.parts:
+        assert f'id="{part.anchor}"' in index, part.name
+        for entry in part.entries:
+            assert entry.name in index, entry.name
+            if entry.source:  # listed under its own title, linked
+                assert f'href="{entry.page}"' in index, entry.name
+            else:  # listed under its planned title, in preparation
+                assert entry.planned.replace("'", "&#x27;") in index, entry.name
+    keys = [entry.key for entry in plan.entries()]
+    assert len(keys) == len(set(keys))
+
+
+def test_a_source_the_plan_does_not_hold_stops_the_build(build, tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "book.md").write_text("# T\n\n## Part I. One\n\n- Chapter 1. First\n", encoding="utf-8")
+    (src / "01-first.md").write_text("# First\n", encoding="utf-8")
+    plan = build.Plan(src / "book.md", src)
+    assert [entry.source.name for entry in plan.written()] == ["01-first.md"]
+    (src / "02-second.md").write_text("# Second\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="no document the plan"):
+        build.Plan(src / "book.md", src)
 
 
 # --- every directive names something that exists ------------------------------------------------
 
 
-def test_every_figure_and_applet_a_chapter_names_exists(build):
-    for note in NOTES:
-        text = note.read_text(encoding="utf-8")
+def test_every_figure_and_applet_a_chapter_or_lesson_names_exists(build):
+    for source in SOURCES + NOTES:
+        text = source.read_text(encoding="utf-8")
         for name in FIGURE.findall(text):
             module, _, function = name.partition(".")
-            source = (
+            path = (
                 ROOT / "tools" / "guide_figures.py"
                 if module == "guide"
                 else ROOT / "tools" / "book_figures" / f"{module}.py"
             )
-            assert re.search(
-                rf"^def {function}\(\):", source.read_text(encoding="utf-8"), re.M
-            ), name
+            assert re.search(rf"^def {function}\(\):", path.read_text(encoding="utf-8"), re.M), name
         for name in APPLET.findall(text):
-            tier = int(re.fullmatch(r"tier(\d+)\.\w+", name).group(1))
-            assert name in build.defined_applets(tier), name
+            assert name in build.defined_applets(name.partition(".")[0]), name
 
 
-def test_every_applet_file_defines_its_own_tiers_applets_once(build):
-    for path in sorted((BOOK / "applets").glob("tier*.js")):
-        tier = int(re.fullmatch(r"tier(\d+)\.js", path.name).group(1))
+def test_every_applet_file_defines_its_own_modules_applets_once(build):
+    for path in sorted((BOOK / "applets").glob("*.js")):
+        if path.name == "kit.js":
+            continue
+        assert build.MODULE.fullmatch(path.stem), f"{path.name}: name it chNN, inta, appa or tierN"
         names = build.APPLET_DEFINED.findall(path.read_text(encoding="utf-8"))
         assert names and len(names) == len(set(names)), path.name
-        assert all(name.startswith(f"tier{tier}.") for name in names), path.name
+        assert all(name.startswith(f"{path.stem}.") for name in names), path.name
 
 
-def test_every_preset_link_names_a_preset_with_its_card_on_the_page(built, build):
-    for note in NOTES:
-        keys = PRESET.findall(note.read_text(encoding="utf-8"))
-        tier = re.fullmatch(r"tier(\d+)\.md", note.name).group(1)
-        page = built[build.BOOK / f"chapter{tier}.html"]
+def test_every_preset_link_names_a_preset_with_its_card_on_the_page(built, plan):
+    for entry in plan.written():
+        keys = PRESET.findall(entry.source.read_text(encoding="utf-8"))
+        page = built[BOOK / entry.page]
         for key in keys:
             presets.find_preset(key)
             assert f'href="#preset-{key}"' in page and f'id="preset-{key}"' in page, key
             assert f"python -m viz --preset {key}" in page, key
 
 
-def test_every_reference_names_a_label_and_every_label_is_numbered_in_order(built, build):
+def test_every_reference_names_a_label_and_every_number_runs_in_order(built, build, plan):
     numbers = json.loads(built[build.NUMBERS])
-    for note in NOTES:
-        tier = re.fullmatch(r"tier(\d+)\.md", note.name).group(1)
-        text = note.read_text(encoding="utf-8")
-        labels = re.findall(r"^:::\s*figure\s+([\w-]+)", text, re.M)
-        assert len(labels) == len(set(labels)), note.name
-        for kind, other, label in re.findall(r"\{\{ref:(fig|eq):(?:(\d+)/)?([\w-]+)\}\}", text):
-            assert f"{kind}:{label}" in numbers[other or tier], (note.name, label)
-        page = built[build.BOOK / f"chapter{tier}.html"]
-        for kind in ("Figure", "eq"):
-            pattern = (
-                r'<span class="fig-no">Figure \d+\.(\d+)</span>'
-                if kind == "Figure"
-                else r'<span class="eq-no">\(\d+\.(\d+)\)</span>'
-            )
-            shown = [int(n) for n in re.findall(pattern, page)]
-            assert shown == list(range(1, len(shown) + 1)), (note.name, kind)
-
-
-def test_every_assumption_id_links_to_a_row_that_exists(built, build):
-    pages = {path.name: page for path, page in built.items() if path.suffix == ".html"}
-    for name, page in pages.items():
-        for where, identity in re.findall(
-            r'<a class="aid" href="([^"#]*)#assumption-(A\d+\.\d+)"', page
+    keys = {entry.key for entry in plan.entries()}
+    for entry in plan.written():
+        text = entry.source.read_text(encoding="utf-8")
+        labels = re.findall(r"^:::\s*(?:figure|example|problem)\s+([\w-]+)", text, re.M)
+        assert len(labels) == len(set(labels)), entry.source.name
+        refs = re.findall(
+            r"\{\{ref:(fig|eq|sec|ex|prob):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([\w-]+)\}\}", text
+        )
+        for kind, other, label in refs:
+            assert f"{kind}:{label}" in numbers[other or entry.key], (entry.source.name, label)
+        for kind, key in re.findall(r"\{\{ref:(ch|part):([\w]+)\}\}", text):
+            assert kind == "part" or key in keys, (entry.source.name, key)
+        page = built[BOOK / entry.page]
+        for pattern in (
+            r'<span class="fig-no">Figure [\w]+\.(\d+)</span>',
+            r'<span class="eq-no">\([\w]+\.(\d+)\)</span>',
+            r'<span class="box-no">Example [\w]+\.(\d+)</span>',
+            r'<span class="box-no">Problem [\w]+\.(\d+)</span>',
         ):
-            target = pages[where or name]
-            assert f'<tr id="assumption-{identity}">' in target, (name, identity)
+            shown = [int(n) for n in re.findall(pattern, page)]
+            assert shown == list(range(1, len(shown) + 1)), (entry.source.name, pattern)
+
+
+def test_numbers_carry_their_documents_name(built, build, plan):
+    numbers = json.loads(built[build.NUMBERS])
+    for entry in plan.written():
+        assert all(n.startswith(f"{entry.key}.") for n in numbers.get(entry.key, {}).values())
 
 
 # --- local files only --------------------------------------------------------------------------
@@ -173,10 +202,13 @@ class Plain:
             "after": lambda block: "",
             "row_anchor": lambda cells: None,
             "footnote_mark": lambda mark: f"<sup>{mark}</sup>",
+            "margin": lambda body: f"<margin>{len(body)}</margin>",
+            "example": lambda rest, body: f"<example {rest}>{len(body)}</example>",
+            "problem": lambda rest, body, shows: f"<problem {rest}>{len(body)}/{len(shows)}</problem>",
         }[name]
 
 
-def test_the_markdown_renders_what_the_notes_use():
+def test_the_markdown_renders_what_the_chapters_use():
     markdown = load("book_markdown")
     text = (
         "Some *emphasis*, **strength** and `code`, a [link](#here) and 0.5*|a|*dt**2.\n\n"
@@ -196,6 +228,47 @@ def test_the_markdown_renders_what_the_notes_use():
     )
     assert "<eq None>v = dx/dt,  a = dv/dt.</eq>" in made
     assert "<eq truncation>½ a dt²</eq>" in made
+
+
+def test_mathematics_in_a_line_is_set_between_dollar_signs():
+    markdown = load("book_markdown")
+    made = markdown.render("Where $|v_b| > r_b$ holds, it costs \\$5 and US$ 3.\n", Plain())
+    assert '<math aria-label="|v_b| &gt; r_b">' in made and "<msub><mi>v</mi>" in made
+    assert "costs $5 and US$ 3." in made and made.count("<math") == 1
+
+
+def test_margin_notes_examples_and_problems_are_fenced_blocks():
+    markdown = load("book_markdown")
+    text = (
+        "::: margin\nA note.\n:::\n\n"
+        "::: example drop When does it land?\n**Strategy.** First.\n\nSecond.\n:::\n\n"
+        "::: problem odd derivation\nShow it.\n::: shows\nThe steps.\n\nThe answer.\n:::\n"
+    )
+    made = markdown.render(text, Plain())
+    assert "<margin>1</margin>" in made
+    assert "<example drop When does it land?>2</example>" in made
+    assert "<problem odd derivation>1/2</problem>" in made
+
+
+def test_a_chapter_numbers_its_sections_examples_and_problems(build):
+    markdown = load("book_markdown")
+    document = build.Document("4", {}, drawn=False)
+    text = (
+        "# Force and mass\n\n## The first law {#sec:first}\n\n### A detail\n\n## Mass\n\n"
+        "::: example push A push\nWork.\n:::\n\n"
+        "::: problem cart estimate\nGuess.\n:::\n\n## Problems\n\n## Further reading\n"
+    )
+    made = markdown.render(text, document)
+    assert document.title == "Force and mass"
+    assert document.labels == {"sec:first": "4.1", "ex:push": "4.1", "prob:cart": "4.1"}
+    assert [(level, number) for level, _, number, _ in document.headings] == [
+        (2, "4.1"), (3, ""), (2, "4.2"), (2, ""), (2, "")
+    ]  # fmt: skip
+    assert 'id="sec-first"' in made and "Example 4.1" in made and "Problem 4.1" in made
+    with pytest.raises(ValueError, match="KIND one of"):
+        markdown.render(
+            "::: problem cart hard\nGuess.\n:::\n", build.Document("4", {}, drawn=False)
+        )
 
 
 def test_the_mathematics_lays_out_fractions_roots_scripts_and_units():
@@ -229,17 +302,24 @@ def test_the_mathematics_lays_out_fractions_roots_scripts_and_units():
     assert math.display_equation("v′ = v − u,  a′ = a.") == ("v′ = v − u,  a′ = a.", None)
 
 
+# --- the lessons, numbered for the lessons window ------------------------------------------------
+
+
 def test_the_lessons_window_shows_each_figure_with_its_number(built, build):
     pytest.importorskip("PySide6")
     from viz.lessons import readable
 
-    numbers = json.loads(built[build.NUMBERS])
+    numbers = json.loads(built[build.LESSON_NUMBERS])
     text = (ROOT / "docs" / "tier_notes" / "tier0.md").read_text(encoding="utf-8")
     shown = readable(text, 0)
     assert "{{" not in shown and ":::" not in shown and "{#eq:" not in shown
-    for label, number in numbers["0"].items():
-        if label.startswith("fig:"):
-            assert f"*Figure {number}* (drawn in the book, docs/book/chapter0.html)" in shown
+    figures = [
+        (label, number) for label, number in numbers["0"].items() if label.startswith("fig:")
+    ]
+    assert figures
+    for label, number in figures:
+        assert f"*Figure {number}* (" in shown
+    assert "tools/book_figures/tier0.py" in shown and "docs/book/applets/tier0.js" in shown
 
 
 # --- the ports of later tiers' arithmetic, bit for bit ------------------------------------------
@@ -353,7 +433,9 @@ def contact_cases(rng):
             u["r"] = abs(u["v"]) * 2
         cases.append({"kind": "push", "a": u})
         e = spec(rng.choice([0.0, 0.5, 1.0, rng.random()]), (0, 0, 0))
-        cases.append({"kind": "impulse", "u": u, "k": spec(rng.uniform(0.1, 5), (0, 0, -1)), "e": e})
+        cases.append(
+            {"kind": "impulse", "u": u, "k": spec(rng.uniform(0.1, 5), (0, 0, -1)), "e": e}
+        )
     cases.append({"kind": "impulse", "u": spec(-2.0, (1, -1, 0)), "k": spec(1.0, (0, 0, -1)),
                   "e": spec(1.2, (0, 0, 0))})  # e above 1 (A7.6)  # fmt: skip
     for _ in range(60):

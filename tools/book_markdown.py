@@ -1,22 +1,27 @@
-"""The book's Markdown: what the tier notes use, read into blocks and written as HTML,
-standard library only.
+"""The book's Markdown, read into blocks and written as HTML, standard library only.
 
 Blocks: headings (#), paragraphs, lists (- and 1., nested by indentation, items of
 several paragraphs), pipe tables (a cell's own | escaped \\|, or set between
 non-spaces, 0.5*|a|*dt), fenced code (```), block quotes (>), rules (---), footnote
-definitions ([^1]: …), and the book's own:
+definitions ([^1]: …), and the book's own fences, closed by a line ::: alone:
 
     ::: figure LABEL            a numbered figure: its directive lines, then its caption
-    {{svg:tier0.NAME}}
+    {{svg:ch02.NAME}}
     The caption, in Markdown.
     :::
+
+    ::: example LABEL Title     a numbered worked example, its body in Markdown
+    ::: problem LABEL KIND      a numbered problem; a line "::: shows" opens what a
+                                correct answer must show
+    ::: margin                  a note set in the margin beside the text
 
     {{session}} … {{/session}}  lines of Python run as the page is built
     {{code:FILE:NAME}}          code cut from a file, on a line of its own
 
 A paragraph that is one line set apart and holds an equation is a display equation
-(tools/book_math.py's display_equation). Inline: **bold**, *italic*, `code`, links
-[text](url), footnote marks [^1], backslash escapes, and the directives {{ref:…}},
+(tools/book_math.py's display_equation). Inline: $v_a + r_a$ set as mathematics (a
+backslash before $ for a dollar sign), **bold**, *italic*, `code`, links [text](url),
+footnote marks [^1], backslash escapes, and the directives {{ref:…}},
 {{eval:…}}, {{repr:…}}, {{assumption:…}}.
 
 What a block becomes is the chapter's to say: render() calls the chapter's methods
@@ -32,6 +37,8 @@ import book_math
 HEADING = re.compile(r"^(#{1,6}) +(.*?)\s*$")
 FENCE = re.compile(r"^```\s*([\w-]*)\s*$")
 FIGURE = re.compile(r"^:::\s*figure\s+([A-Za-z0-9_-]+)\s*$")
+BOX = re.compile(r"^:::\s*(example|problem|margin)\b\s*(.*?)\s*$")
+SHOWS = re.compile(r"^:::\s*shows\s*$")
 LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)]) +(.*)$")
 TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
 DIRECTIVE_LINE = re.compile(r"^\{\{(?:code|svg|applet):[^{}]+\}\}$")
@@ -49,7 +56,7 @@ def _indent(line):
 def _starts_block(line):
     stripped = line.strip()
     return bool(
-        HEADING.match(line) or FENCE.match(line) or FIGURE.match(line)
+        HEADING.match(line) or FENCE.match(line) or FIGURE.match(line) or BOX.match(line)
         or LIST_ITEM.match(line) or stripped == "{{session}}" or DIRECTIVE_LINE.match(stripped)
         or line.startswith(">") or stripped in ("---", "***")
     )  # fmt: skip
@@ -74,6 +81,16 @@ def blocks(lines):
         elif FIGURE.match(line):
             end = _closing(lines, i, lambda text: text.strip() == ":::")
             out.append(("figure", FIGURE.match(line).group(1), lines[i + 1 : end]))
+            i = end + 1
+        elif BOX.match(line):
+            end = _closing(lines, i, lambda text: text.strip() == ":::")
+            kind, rest = BOX.match(line).groups()
+            body = lines[i + 1 : end]
+            if kind == "problem":
+                split = next((k for k, text in enumerate(body) if SHOWS.match(text)), len(body))
+                out.append(("problem", rest, blocks(body[:split]), blocks(body[split + 1 :])))
+            else:
+                out.append((kind, rest, blocks(body)))
             i = end + 1
         elif stripped == "{{session}}":
             end = _closing(lines, i, lambda text: text.strip() == "{{/session}}")
@@ -174,8 +191,9 @@ def _list(lines, i):
 
 # --- inline text ---------------------------------------------------------------------------------
 
-ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>])")
+ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>$])")
 CODE = re.compile(r"(`+)(.+?)\1")
+MATH = re.compile(r"(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?![\w$])")
 INLINE_DIRECTIVE = re.compile(r"\{\{(eval|repr|ref|assumption):(.+?)\}\}")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 FOOTNOTE_MARK = re.compile(r"\[\^([^\]]+)\]")
@@ -195,6 +213,7 @@ def inline(text, chapter):
     text = CODE.sub(
         lambda m: keep(f"<code>{html.escape(m.group(2).strip(), quote=False)}</code>"), text
     )
+    text = MATH.sub(lambda m: keep(book_math.mathml(m.group(1), display=False)), text)
     text = INLINE_DIRECTIVE.sub(lambda m: keep(chapter.inline(m.group(1), m.group(2))), text)
     text = ESCAPE.sub(lambda m: keep(html.escape(m.group(1), quote=False)), text)
     text = html.escape(text, quote=False)
@@ -258,6 +277,12 @@ def _block(block, chapter, tight):
         return chapter.figure(block[1], block[2])
     if kind == "session":
         return chapter.session(block[1])
+    if kind == "example":
+        return chapter.example(block[1], block[2])
+    if kind == "problem":
+        return chapter.problem(block[1], block[2], block[3])
+    if kind == "margin":
+        return chapter.margin(block[2])
     if kind == "directive":
         return chapter.directive(block[1])
     if kind == "quote":

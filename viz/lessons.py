@@ -35,7 +35,7 @@ from viz.app import SandboxWindow
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "tier_notes"
-NUMBERS = ROOT / "docs" / "book" / "numbers.json"  # the book's figure and equation numbers
+NUMBERS = ROOT / "docs" / "tier_notes" / "numbers.json"  # the lessons' figure and equation numbers
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = "preset"  # a link [text](preset:KEY) loads the preset KEY
 _NOTE = re.compile(r"tier(\d+)\.md")
@@ -82,22 +82,26 @@ _INLINE = re.compile(r"\{\{(?:eval|repr|assumption):([^{}]*)\}\}")
 
 
 def readable(text, tier):
-    """A lesson's notes as Qt's Markdown can show them. The notes are also the book's
-    source (tools/build_book.py), whose figures, applets and code are drawn in the
-    book: here a figure keeps its number and caption and points to its chapter, an
-    equation keeps its number, and a reference gives the number it names, from the
-    book's docs/book/numbers.json."""
+    """A lesson's notes as Qt's Markdown can show them. A figure keeps its number and
+    caption and names the module that draws it (tools/book_figures/tierN.py), an
+    equation keeps its number, and a reference gives the number it names, from
+    docs/tier_notes/numbers.json, which tools/build_book.py writes."""
     numbers = {}
     found = NUMBERS if NUMBERS.exists() else None
     if found:
         numbers = json.loads(found.read_text(encoding="utf-8"))
     own = numbers.get(str(tier), {})
-    page = f"docs/book/chapter{tier}.html"
 
     def figure(match):
         number = own.get(f"fig:{match.group(1)}", "")
         caption = " ".join(_DIRECTIVE_LINE.sub("", match.group(2)).split())
-        return f"*Figure {number}* (drawn in the book, {page}). {caption}"
+        if "{{applet:" in match.group(2):
+            where = (
+                f"an applet on the port of the engine's arithmetic, docs/book/applets/tier{tier}.js"
+            )
+        else:
+            where = f"drawn from the engine's numbers by tools/book_figures/tier{tier}.py"
+        return f"*Figure {number}* ({where}). {caption}"
 
     def reference(match):
         kind, other, label = match.groups()

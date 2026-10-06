@@ -1,25 +1,35 @@
-"""Build the book: each tier's notes, docs/tier_notes/tierN.md, the single source,
-become a chapter, docs/book/chapterN.html; docs/book/index.html lists the chapters
-with their sections; docs/book/numbers.json records each chapter's figure and
-equation numbers.
+"""Build the book: the chapters, interludes and appendices written in docs/book/src/
+become pages of docs/book/, numbered across the book, with a contents page by parts and
+a list of figures. docs/book/README.md says how to write a chapter.
+
+The plan of the book is docs/book/src/book.md: its title, its opening words, and its
+parts, each with the chapters, interludes and appendices it holds. A document is
+written as docs/book/src/NN-name.md (Chapter NN), interlude-x-name.md (Interlude X),
+appendix-x-name.md (Appendix X), epilogue-name.md or preface-name.md, and built into
+docs/book/<the same name>.html. A planned document not yet written is listed in the
+contents as in preparation.
 
 The Markdown is tools/book_markdown.py's, the equations tools/book_math.py's. The
 directives are tools/build_guide.py's, imported from it, and the book's own:
 
 - {{code:FILE:NAME}}, {{session}} … {{/session}}, {{eval:EXPR}}, {{repr:EXPR}},
-  {{assumption:ID}}: as in the guide, run in one namespace per chapter;
-- {{svg:tierN.NAME}}: the drawing tools/book_figures/tierN.py's NAME() makes from the
-  engine's numbers as the chapter is built; {{svg:guide.NAME}} one of the guide's;
-- {{applet:tierN.NAME}}: an applet that runs in the reader's browser, defined in
-  docs/book/applets/tierN.js on the port of the engine's arithmetic;
-- ::: figure LABEL … ::: a numbered figure with its caption; an equation line ending
-  in {#eq:LABEL} is labelled; {{ref:fig:LABEL}} and {{ref:eq:LABEL}} give their
-  numbers, {{ref:fig:N/LABEL}} one in chapter N;
+  {{assumption:ID}}: as in the guide, run in one namespace per document;
+- {{svg:chNN.NAME}}: the drawing tools/book_figures/chNN.py's NAME() makes from the
+  engine's numbers as the book is built ({{svg:tierN.NAME}} reuses a lesson's figure,
+  {{svg:guide.NAME}} one of the guide's);
+- {{applet:chNN.NAME}}: an applet that runs in the reader's browser, defined in
+  docs/book/applets/chNN.js on the port of the engine's arithmetic;
+- ::: figure, ::: example, ::: problem, ::: margin: numbered figures, worked examples
+  and problems, and margin notes; an equation line ending in {#eq:LABEL} and a heading
+  ending in {#sec:LABEL} are labelled;
+- {{ref:KIND:LABEL}} for fig, eq, sec, ex and prob, {{ref:KIND:DOC/LABEL}} in another
+  document (DOC is 3, IA, A, Ep), {{ref:ch:DOC}} and {{ref:part:II}}: numbers, linked;
 - [Name](preset:KEY): the preset KEY, with a card naming the sandbox's command.
 
-docs/book/README.md says how to write a chapter.
+The per-tier lessons, docs/tier_notes/tierN.md, are no part of the book. The build
+numbers their figures and equations for the lessons window, docs/tier_notes/numbers.json.
 
-    python tools/build_book.py           # write every chapter, the index and the numbers
+    python tools/build_book.py           # write every page, the numbers, the lessons' numbers
     python tools/build_book.py --check   # exit 1 if a page on disk is stale
 
 tests/test_book.py checks that the book on disk is what this makes.
@@ -43,30 +53,36 @@ import book_markdown  # noqa: E402
 import book_math  # noqa: E402
 import build_guide  # noqa: E402
 
-NOTES = ROOT / "docs" / "tier_notes"
 BOOK = ROOT / "docs" / "book"
+SRC = BOOK / "src"
+PLAN = SRC / "book.md"
 APPLETS = BOOK / "applets"
 PORTS = BOOK / "port"
 INDEX = BOOK / "index.html"
+FIGURES = BOOK / "figures.html"
 NUMBERS = BOOK / "numbers.json"
-PREFACE = BOOK / "preface.md"
-TITLE = "Physics From Scratch"
+NOTES = ROOT / "docs" / "tier_notes"
+LESSON_NUMBERS = NOTES / "numbers.json"
 COMMAND = "python -m viz --preset {key}"
 AID = re.compile(r"\bA(\d+)\.(\d+)\b")
-ASSUMPTION_ROW = re.compile(r"^\*\*(A\d+\.\d+)\*\*$")
-REF = re.compile("\x01ref:(fig|eq):(?:(\\d+)/)?([A-Za-z0-9_-]+)\x01")
-APPLET_DEFINED = re.compile(r"""\.define\(\s*["'](tier\d+\.\w+)["']""")
+REF = re.compile(
+    "\x01ref:(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
+)
+MODULES = r"ch\d\d|int[a-e]|app[a-e]|epilogue|preface|tier\d+"
+APPLET_DEFINED = re.compile(rf"""\.define\(\s*["']((?:{MODULES})\.\w+)["']""")
+MODULE = re.compile(MODULES)
 NOTE_NAME = re.compile(r"tier(\d+)\.md")
-
-
-def notes():
-    """{tier: path} for every tier's notes, in tier order."""
-    found = {}
-    for path in NOTES.glob("tier*.md"):
-        named = NOTE_NAME.fullmatch(path.name)
-        if named:
-            found[int(named.group(1))] = path
-    return dict(sorted(found.items()))
+ENTRY = re.compile(r"^(Chapter|Interlude|Appendix|Epilogue|Preface)(?:\s+(\d+|[A-Z]))?\.\s+(.+)$")
+SOURCE = {
+    "chapter": re.compile(r"(\d{2})-[a-z0-9-]+\.md"),
+    "interlude": re.compile(r"interlude-([a-z])-[a-z0-9-]+\.md"),
+    "appendix": re.compile(r"appendix-([a-z])-[a-z0-9-]+\.md"),
+    "epilogue": re.compile(r"epilogue(?:-[a-z0-9-]+)?\.md"),
+    "preface": re.compile(r"preface(?:-[a-z0-9-]+)?\.md"),
+}
+UNNUMBERED = {"Problems", "Further reading", "Notes", "Sources", "Summary"}
+PROBLEM_KINDS = ("conceptual", "derivation", "estimate", "computational")
+LABEL = re.compile(r"\s*\{#(sec):([A-Za-z0-9_-]+)\}\s*$")
 
 
 def slug(words):
@@ -74,64 +90,190 @@ def slug(words):
     return re.sub(r"[^a-z0-9]+", "-", plain).strip("-") or "section"
 
 
-def defined_applets(tier):
-    """The names docs/book/applets/tierN.js defines, "tier0.euler_dt"."""
-    path = APPLETS / f"tier{tier}.js"
+def plain(words):
+    """Rendered HTML as plain text, for a title attribute or a list."""
+    return html.unescape(re.sub(r"<[^>]+>", "", words))
+
+
+# --- the plan ----------------------------------------------------------------------------------
+
+
+class Entry:
+    """A planned document: Chapter 3, Interlude A, Appendix A, the Epilogue or the Preface;
+    its source in docs/book/src/ once written."""
+
+    def __init__(self, kind, mark, title, part):
+        self.kind, self.mark, self.planned, self.part = kind, mark, title, part
+        self.source = None
+
+    @property
+    def key(self):
+        """The document's name in references and its numbers' prefix: 3, IA, A, Ep, P."""
+        return {"chapter": self.mark, "interlude": f"I{self.mark}", "appendix": self.mark,
+                "epilogue": "Ep", "preface": "P"}[self.kind]  # fmt: skip
+
+    @property
+    def name(self):
+        """ "Chapter 3", "Interlude A", "Appendix A", "Epilogue"."""
+        word = self.kind.capitalize()
+        return f"{word} {self.mark}" if self.mark else word
+
+    @property
+    def page(self):
+        return f"{self.source.stem}.html" if self.source else None
+
+    @property
+    def module(self):
+        """The name of its figures' and applets' files: ch03 (tools/book_figures/ch03.py,
+        docs/book/applets/ch03.js), inta, appa, epilogue, preface."""
+        if self.kind == "chapter":
+            return f"ch{int(self.mark):02d}"
+        if self.kind in ("interlude", "appendix"):
+            return f"{self.kind[:3]}{self.mark.lower()}"
+        return self.kind
+
+    def matches(self, path):
+        found = SOURCE[self.kind].fullmatch(path.name)
+        if not found:
+            return False
+        if self.kind == "chapter":
+            return int(found.group(1)) == int(self.mark)
+        if self.kind in ("interlude", "appendix"):
+            return found.group(1).upper() == self.mark
+        return True
+
+
+class Part:
+    """A part of the book, Part I, or a group with no numeral (the Epilogue, the
+    Appendices): its title, its opening words in Markdown, its entries."""
+
+    def __init__(self, numeral, title):
+        self.numeral, self.title, self.intro, self.entries = numeral, title, [], []
+
+    @property
+    def anchor(self):
+        return f"part-{self.numeral}" if self.numeral else slug(self.title)
+
+    @property
+    def name(self):
+        return f"Part {self.numeral}. {self.title}" if self.numeral else self.title
+
+
+class Plan:
+    """docs/book/src/book.md read: the title, the opening words, the parts and entries,
+    each entry matched to its source."""
+
+    def __init__(self, path=PLAN, src=SRC):
+        self.title, self.opening, self.parts = "", [], []
+        part = None
+        for line in path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if line.startswith("# ") and not self.title:
+                self.title = line[2:].strip()
+            elif line.startswith("## "):
+                heading = line[3:].strip()
+                numbered = re.fullmatch(r"Part ([IVXLC]+)\.\s+(.+)", heading)
+                part = Part(*numbered.groups()) if numbered else Part(None, heading)
+                self.parts.append(part)
+            elif stripped.startswith("- ") and part is not None:
+                found = ENTRY.match(stripped[2:].strip())
+                if not found:
+                    raise ValueError(
+                        f"book.md: {stripped!r} names no chapter, interlude or appendix"
+                    )
+                kind, mark, title = found.groups()
+                part.entries.append(Entry(kind.lower(), mark, title.strip(), part))
+            elif part is None:
+                self.opening.append(line)
+            else:
+                part.intro.append(line)
+        keys = [entry.key for entry in self.entries()]
+        if len(keys) != len(set(keys)):
+            raise ValueError(f"book.md: an entry is planned twice: {keys}")
+        for found in sorted(src.glob("*.md")):
+            if found.name == path.name:
+                continue
+            owners = [entry for entry in self.entries() if entry.matches(found)]
+            if len(owners) != 1:
+                raise ValueError(f"{found.name} is no document the plan (book.md) holds")
+            if owners[0].source is not None:
+                raise ValueError(
+                    f"{found.name} and {owners[0].source.name} are both {owners[0].name}"
+                )
+            owners[0].source = found
+
+    def entries(self):
+        return [entry for part in self.parts for entry in part.entries]
+
+    def written(self):
+        return [entry for entry in self.entries() if entry.source]
+
+
+# --- figures, applets and assumption ids ----------------------------------------------------------
+
+
+def defined_applets(module):
+    """The names docs/book/applets/MODULE.js defines, "ch02.euler_dt"."""
+    path = APPLETS / f"{module}.js"
     return set(APPLET_DEFINED.findall(path.read_text(encoding="utf-8"))) if path.exists() else set()
 
 
 def figure_svg(name):
-    """The drawing a figure function makes: "tier0.NAME" from tools/book_figures/tier0.py,
-    "guide.NAME" from the guide's tools/guide_figures.py."""
+    """The drawing a figure function makes: "ch02.NAME" from tools/book_figures/ch02.py,
+    "tier0.NAME" from a lesson's, "guide.NAME" from the guide's tools/guide_figures.py."""
     module, _, function = name.partition(".")
     if module == "guide":
         return build_guide.figure_svg(function)
-    if not re.fullmatch(r"tier\d+", module) or not function:
-        raise ValueError(f"a figure is named tierN.NAME or guide.NAME, not {name!r}")
+    if not MODULE.fullmatch(module) or not function:
+        raise ValueError(
+            f"a figure is named chNN.NAME (inta, appa), tierN.NAME or guide.NAME, not {name!r}"
+        )
     return getattr(importlib.import_module(f"book_figures.{module}"), function)()
 
 
 def assumption_rows():
-    """{assumption id: tier} for every row of every chapter's assumptions table."""
+    """{assumption id: tier} for every row of every lesson's assumptions table."""
     rows = {}
-    for tier, path in notes().items():
-        for match in re.finditer(
-            r"^\| \*\*(A\d+\.\d+)\*\* \|", path.read_text(encoding="utf-8"), re.M
-        ):
-            rows[match.group(1)] = tier
+    for path in NOTES.glob("tier*.md"):
+        tier = NOTE_NAME.fullmatch(path.name)
+        if not tier:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"^\| \*\*(A\d+\.\d+)\*\* \|", text, re.M):
+            rows[match.group(1)] = int(tier.group(1))
     return rows
 
 
-# --- one chapter ---------------------------------------------------------------------------------
+# --- one document ---------------------------------------------------------------------------------
 
 
-class Chapter:
-    """One tier's notes as they are rendered: the numbers given out so far, the
-    headings for the contents, the presets carded, the applets used. Its methods are
-    what tools/book_markdown.py calls for each block."""
+class Document:
+    """One document as it is rendered: the numbers given out so far, the headings for its
+    contents, the presets carded, the applet files it needs. Its methods are what
+    tools/book_markdown.py calls for each block. With `drawn` False it only numbers:
+    no figure is drawn and no session run (the lessons' numbers)."""
 
-    def __init__(self, tier, path, rows):
-        self.tier, self.path, self.rows = tier, path, rows
-        self.python = build_guide.Session()  # one namespace for the chapter's sessions
-        self.title = f"Tier {tier}"
-        self.labels = {}  # "fig:spacetime" -> "0.1"
-        self.counts = {"fig": 0, "eq": 0}
+    def __init__(self, key, rows, drawn=True, page=""):
+        self.key, self.rows, self.drawn, self.page = key, rows, drawn, page
+        self.python = build_guide.Session() if drawn else None
+        self.title = ""
+        self.labels = {}  # "fig:spacetime" -> "3.1"
+        self.counts = {"fig": 0, "eq": 0, "sec": 0, "ex": 0, "prob": 0}
         self.headings = []  # (level, id, number, words)
         self.ids = set()
         self.pending, self.carded = [], set()
-        self.applet_tiers = set()
-        self.figures = []  # (number, label, kind, caption text)
-        self.in_reference = False
+        self.modules = set()  # the applet files the page loads
+        self.figures = []  # (number, label, interactive, caption html)
 
     # --- numbering
 
     def _number(self, kind, label):
         self.counts[kind] += 1
-        number = f"{self.tier}.{self.counts[kind]}"
+        number = f"{self.key}.{self.counts[kind]}"
         if label:
             key = f"{kind}:{label}"
             if key in self.labels:
-                raise ValueError(f"chapter {self.tier}: the label {key} is used twice")
+                raise ValueError(f"{self.key}: the label {key} is used twice")
             self.labels[key] = number
         return number
 
@@ -145,22 +287,18 @@ class Chapter:
     # --- blocks
 
     def heading(self, level, words):
-        if level == 1:
-            self.title = re.sub(r"^Tier \d+:\s*", "", words)
-            self.title = self.title[:1].upper() + self.title[1:]
-            return ""
+        labelled = LABEL.search(words)
+        unnumbered = words.rstrip().endswith("{-}")
+        words = LABEL.sub("", words).removesuffix("{-}").rstrip()
         shown = book_markdown.inline(words, self)
-        numbered = re.match(r"^(\d+)\.\s+(.*)$", words) if level == 2 else None
+        if level == 1:
+            self.title = shown
+            return ""
         number = ""
-        if level == 2:
-            self.in_reference = words.strip() == "Reference"
-        if numbered:
-            number = f"{self.tier}.{numbered.group(1)}"
-            shown = book_markdown.inline(numbered.group(2), self)
-            anchor = self._unique(f"s{numbered.group(1)}")
-        else:
-            anchor = self._unique(slug(shown))
-        self.headings.append((level, anchor, number, shown, self.in_reference))
+        if level == 2 and not unnumbered and words not in UNNUMBERED:
+            number = self._number("sec", labelled.group(2) if labelled else None)
+        anchor = self._unique(f"sec-{labelled.group(2)}" if labelled else slug(shown))
+        self.headings.append((level, anchor, number, shown))
         mark = f'<span class="secno">{number}</span>' if number else ""
         return f'<h{level} id="{anchor}">{mark}{shown}</h{level}>'
 
@@ -182,20 +320,22 @@ class Chapter:
         while lines and book_markdown.DIRECTIVE_LINE.match(lines[0].strip()):
             directives.append(lines.pop(0).strip())
         if not directives:
-            raise ValueError(f"chapter {self.tier}: figure {label} draws nothing")
+            raise ValueError(f"{self.key}: figure {label} draws nothing")
         caption = " ".join(line.strip() for line in lines if line.strip())
         if not caption:
-            raise ValueError(f"chapter {self.tier}: figure {label} has no caption")
+            raise ValueError(f"{self.key}: figure {label} has no caption")
         number = self._number("fig", label)
+        if not self.drawn:
+            return ""
         panels = "".join(self._panel(directive) for directive in directives)
         interactive = any("{{applet:" in d for d in directives)
-        self.figures.append((number, label, "applet" if interactive else "svg", caption))
+        words = book_markdown.inline(caption, self)
+        self.figures.append((number, label, interactive, words))
         tag = '<span class="fig-tag">Interactive</span>' if interactive else ""
         css = "figure interactive" if interactive else "figure"
         return (
             f'<figure class="{css}" id="fig-{label}"><div class="figure-body">{panels}</div>'
-            f'<figcaption><span class="fig-no">Figure {number}</span>{tag} '
-            f"{book_markdown.inline(caption, self)}</figcaption></figure>"
+            f'<figcaption><span class="fig-no">Figure {number}</span>{tag} {words}</figcaption></figure>'
         )
 
     def _panel(self, directive):
@@ -203,10 +343,10 @@ class Chapter:
         if kind == "svg":
             return f'<div class="panel">{figure_svg(name)}</div>'
         if kind == "applet":
-            tier = re.fullmatch(r"tier(\d+)\.\w+", name)
-            if not tier or name not in defined_applets(int(tier.group(1))):
-                raise ValueError(f"no applet {name}: define it in docs/book/applets/tierN.js")
-            self.applet_tiers.add(int(tier.group(1)))
+            module = name.partition(".")[0]
+            if not MODULE.fullmatch(module) or name not in defined_applets(module):
+                raise ValueError(f"no applet {name}: define it in docs/book/applets/{module}.js")
+            self.modules.add(module)
             anchor = "applet-" + name.replace(".", "-")
             return (
                 f'<div class="applet" id="{anchor}" data-applet="{html.escape(name)}">'
@@ -215,14 +355,52 @@ class Chapter:
             )
         raise ValueError(f"{directive} belongs on a line of its own, outside a figure")
 
+    def example(self, rest, body):
+        label, _, title = rest.partition(" ")
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", label):
+            raise ValueError(f"{self.key}: an example is opened '::: example LABEL Title'")
+        number = self._number("ex", label)
+        heading = book_markdown.inline(title, self) if title else ""
+        return (
+            f'<section class="example" id="ex-{label}"><p class="box-head"><span class="box-no">'
+            f"Example {number}</span> {heading}</p>{book_markdown.render_blocks(body, self)}</section>"
+        )
+
+    def problem(self, rest, body, shows):
+        label, _, kind = rest.partition(" ")
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", label) or kind.strip() not in PROBLEM_KINDS:
+            raise ValueError(
+                f"{self.key}: a problem is opened '::: problem LABEL KIND', KIND one of "
+                f"{', '.join(PROBLEM_KINDS)}: {rest!r}"
+            )
+        number = self._number("prob", label)
+        answer = ""
+        if shows:
+            answer = (
+                '<details class="shows"><summary>What a correct answer shows</summary>'
+                f"{book_markdown.render_blocks(shows, self)}</details>"
+            )
+        return (
+            f'<section class="problem" id="prob-{label}"><p class="box-head"><span class="box-no">'
+            f'Problem {number}</span> <span class="problem-kind">{kind.strip()}</span></p>'
+            f"{book_markdown.render_blocks(body, self)}{answer}</section>"
+        )
+
+    def margin(self, body):
+        return f'<aside class="marginnote">{book_markdown.render_blocks(body, self)}</aside>'
+
     def directive(self, line):
         kind, _, arg = line[2:-2].partition(":")
         if kind == "code":
+            if not self.drawn:
+                return ""
             file_key, _, spec = arg.rpartition(":") if "/" in arg else arg.partition(":")
             return build_guide.code_figure(file_key, spec)
-        raise ValueError(f"chapter {self.tier}: {line} needs a ::: figure with a caption")
+        raise ValueError(f"{self.key}: {line} needs a ::: figure with a caption")
 
     def session(self, text):
+        if not self.drawn:
+            return ""
         return (
             '<div class="session"><pre><code>' f"{self.python.transcript(text)}</code></pre></div>"
         )
@@ -234,8 +412,7 @@ class Chapter:
         )
 
     def row_anchor(self, cells):
-        found = ASSUMPTION_ROW.match(cells[0].strip()) if cells else None
-        return f"assumption-{found.group(1)}" if found else None
+        return None
 
     def after(self, block):
         if block[0] == "heading" or not self.pending:
@@ -262,10 +439,10 @@ class Chapter:
 
     def inline(self, kind, arg):
         if kind in ("eval", "repr"):
-            return self.python.text(arg, kind)
+            return self.python.text(arg, kind) if self.drawn else ""
         if kind == "assumption":
-            return build_guide.assumption_statement(arg)
-        return f"\x01ref:{arg}\x01"  # resolved when every chapter is numbered
+            return build_guide.assumption_statement(arg) if self.drawn else ""
+        return f"\x01ref:{arg}\x01"  # resolved when every document is numbered
 
     def link(self, words, url):
         if url.startswith("preset:"):
@@ -276,9 +453,9 @@ class Chapter:
             self.pending.append(key)
             command = html.escape(COMMAND.format(key=key))
             return f'<a class="preset" href="#preset-{key}" title="{command}">{words}</a>'
-        note = re.fullmatch(r"(?:\.\./tier_notes/)?tier(\d+)\.md(#.*)?", url)
-        if note:
-            url = f"chapter{note.group(1)}.html{note.group(2) or ''}"
+        written = re.fullmatch(r"([a-z0-9-]+)\.md(#.*)?", url)
+        if written and (SRC / f"{written.group(1)}.md").exists():
+            url = f"{written.group(1)}.html{written.group(2) or ''}"
         return f'<a href="{html.escape(url)}">{words}</a>'
 
     def footnote_mark(self, mark):
@@ -286,21 +463,19 @@ class Chapter:
         return f'<sup class="fn" id="fnref-{mark}"><a href="#fn-{mark}">{mark}</a></sup>'
 
     def text(self, words):
-        """Assumption ids in running text, linked to their row in a chapter's table."""
+        """Assumption ids in running text, each with its statement as a tooltip."""
         pieces = re.split(r"(<[^>]+>)", words)
         for i, piece in enumerate(pieces):
-            if piece.startswith("<"):
-                continue
-            pieces[i] = AID.sub(self._aid, piece)
+            if not piece.startswith("<"):
+                pieces[i] = AID.sub(self._aid, piece)
         return "".join(pieces)
 
     def _aid(self, match):
         found = match.group(0)
-        tier = self.rows.get(found)
-        if tier is None:
+        if not self.drawn or found not in self.rows:
             return found
-        where = "" if tier == self.tier else f"chapter{tier}.html"
-        return f'<a class="aid" href="{where}#assumption-{found}">{found}</a>'
+        statement = plain(build_guide.assumption_statement(found))
+        return f'<abbr class="aid" title="{html.escape(statement)}">{found}</abbr>'
 
 
 # --- the pages -------------------------------------------------------------------------------------
@@ -316,131 +491,230 @@ def _head(title, description):
     )
 
 
-def _chapter_list(chapters, current=None):
-    items = []
-    for tier, chapter in chapters.items():
-        here = ' aria-current="page"' if tier == current else ""
-        items.append(
-            f'<li><a href="chapter{tier}.html"{here}><span class="chno">{tier}</span>'
-            f"{chapter.title}</a></li>"
-        )
-    return '<ol class="chapters">' + "".join(items) + "</ol>"
-
-
-def _contents(chapter):
+def _whole_book(plan, current=None):
+    """The sidebar's list of the whole book: parts, and their documents, written or not."""
     rows = []
-    for level, anchor, number, words, reference in chapter.headings:
-        if level == 2 or (level == 3 and reference):
+    for part in plan.parts:
+        items = []
+        for entry in part.entries:
+            label = f'<span class="chno">{html.escape(entry.key if entry.kind == "chapter" else entry.name)}</span>'
+            if entry.source:
+                here = ' aria-current="page"' if entry is current else ""
+                items.append(
+                    f'<li><a href="{entry.page}"{here}>{label}{html.escape(entry.planned)}</a></li>'
+                )
+            else:
+                items.append(
+                    f'<li class="planned"><span>{label}{html.escape(entry.planned)}</span></li>'
+                )
+        rows.append(f'<li class="toc-part"><a href="index.html#{part.anchor}">{html.escape(part.name)}</a>'
+                    f'<ol class="chapters">{"".join(items)}</ol></li>')  # fmt: skip
+    return '<ol class="book-toc">' + "".join(rows) + "</ol>"
+
+
+def _contents(document):
+    rows = []
+    for level, anchor, number, words in document.headings:
+        if level in (2, 3):
             mark = f'<span class="secno">{number}</span>' if number else ""
             rows.append(f'<li class="toc-{level}"><a href="#{anchor}">{mark}{words}</a></li>')
     return '<ol class="toc">' + "".join(rows) + "</ol>"
 
 
-def _scripts(chapter):
-    if not chapter.applet_tiers:
+def _scripts(document):
+    if not document.modules:
         return ""
     sources = ["../guide/quantity.js"]
     sources += [f"port/{path.name}" for path in sorted(PORTS.glob("*.js"))]
-    sources += ["applets/kit.js"] + [f"applets/tier{t}.js" for t in sorted(chapter.applet_tiers)]
+    sources += ["applets/kit.js"] + [f"applets/{m}.js" for m in sorted(document.modules)]
     return "".join(f'<script src="{source}"></script>\n' for source in sources)
 
 
-def chapter_page(chapter, body, chapters):
-    tiers = list(chapters)
-    at = tiers.index(chapter.tier)
+def document_page(plan, entry, document, body):
+    written = plan.written()
+    at = written.index(entry)
     turn = []
     if at > 0:
-        before = chapters[tiers[at - 1]]
+        before = written[at - 1]
         turn.append(
-            f'<a class="prev" href="chapter{before.tier}.html">← Chapter {before.tier}. {before.title}</a>'
+            f'<a class="prev" href="{before.page}">← {before.name}. {html.escape(before.planned)}</a>'
         )
-    if at + 1 < len(tiers):
-        after = chapters[tiers[at + 1]]
+    if at + 1 < len(written):
+        after = written[at + 1]
         turn.append(
-            f'<a class="next" href="chapter{after.tier}.html">Chapter {after.tier}. {after.title} →</a>'
+            f'<a class="next" href="{after.page}">{after.name}. {html.escape(after.planned)} →</a>'
         )
-    title = f"Chapter {chapter.tier}. {re.sub(r'<[^>]+>', '', chapter.title)}"
+    part = entry.part
+    kicker = f'<a href="index.html#{part.anchor}">{html.escape(part.name)}</a>'
+    title = f"{entry.name}. {plain(document.title)}"
     return (
-        _head(f"{title} · {TITLE}", f"{TITLE}, chapter {chapter.tier}: {chapter.title}")
-        + '<body>\n<div class="book">\n<nav class="sidebar" aria-label="Contents">\n'
-        f'<p class="book-title"><a href="index.html">{TITLE}</a></p>\n'
-        f'<details class="toc-box" open><summary>Chapter {chapter.tier}</summary>{_contents(chapter)}</details>\n'
-        f'<details class="toc-box"><summary>Every chapter</summary>{_chapter_list(chapters, chapter.tier)}</details>\n'
-        '</nav>\n<main class="chapter">\n<header class="chapter-head">'
-        f'<p class="kicker">Chapter {chapter.tier} · Tier {chapter.tier} of the engine</p>'
-        f"<h1>{chapter.title}</h1></header>\n{body}\n"
+        _head(f"{title} · {plan.title}", f"{plan.title}, {entry.name}: {plain(document.title)}")
+        + f'<body>\n<div class="book">\n<nav class="sidebar" aria-label="Contents">\n'
+        f'<p class="book-title"><a href="index.html">{html.escape(plan.title)}</a></p>\n'
+        f'<details class="toc-box" open><summary>{entry.name}</summary>{_contents(document)}</details>\n'
+        f'<details class="toc-box"><summary>The book</summary>{_whole_book(plan, entry)}</details>\n'
+        f'</nav>\n<main class="chapter" id="{html.escape(entry.key)}">\n<header class="chapter-head">'
+        f'<p class="kicker">{kicker}</p><h1><span class="chapter-no">{entry.name}</span>'
+        f"{document.title}</h1></header>\n{body}\n"
         f'<nav class="turn">{"".join(turn)}</nav>\n</main>\n</div>\n'
-        + _scripts(chapter)
+        + _scripts(document)
         + "</body>\n</html>\n"
     )
 
 
-def index_page(chapters):
-    entries = []
-    for tier, chapter in chapters.items():
-        lesson = [h for h in chapter.headings if h[0] == 2 and not h[4]]
-        reference = [h for h in chapter.headings if h[0] == 3 and h[4]]
-        figures = "".join(
-            f'<li><a href="chapter{tier}.html#fig-{label}">Figure {number}</a>'
-            f'{" · interactive" if kind == "applet" else ""}</li>'
-            for number, label, kind, _ in chapter.figures
+def index_page(plan, documents, opening, intros):
+    parts = []
+    for part in plan.parts:
+        entries = []
+        for entry in part.entries:
+            if not entry.source:
+                entries.append(
+                    f'<li class="entry planned"><span class="entry-name">{entry.name}</span> '
+                    f'<span class="entry-title">{html.escape(entry.planned)}</span> '
+                    '<span class="in-preparation">in preparation</span></li>'
+                )
+                continue
+            document = documents[entry.key]
+            sections = "".join(
+                f'<li><a href="{entry.page}#{anchor}"><span class="secno">{number}</span>{words}</a></li>'
+                for level, anchor, number, words in document.headings
+                if level == 2 and number
+            )
+            entries.append(
+                f'<li class="entry"><a class="entry-link" href="{entry.page}"><span class="entry-name">'
+                f'{entry.name}</span> <span class="entry-title">{document.title}</span></a>'
+                + (f'<ol class="sections">{sections}</ol>' if sections else "")
+                + "</li>"
+            )
+        numeral = f'<span class="part-no">Part {part.numeral}</span>' if part.numeral else ""
+        title = html.escape(part.title)
+        parts.append(
+            f'<section class="part" id="{part.anchor}"><h2>{numeral}{title}</h2>'
+            f'{intros[part.anchor]}<ol class="entries">{"".join(entries)}</ol></section>'
         )
-        sections = "".join(
-            f'<li><a href="chapter{tier}.html#{anchor}"><span class="secno">{number}</span>{words}</a></li>'
-            for _, anchor, number, words, _ in lesson
-        )
-        refs = " · ".join(
-            f'<a href="chapter{tier}.html#{anchor}">{words}</a>'
-            for _, anchor, _, words, _ in reference
-        )
-        entries.append(
-            f'<section class="entry" id="chapter-{tier}"><h2><a href="chapter{tier}.html">'
-            f'<span class="chno">Chapter {tier}</span>{chapter.title}</a></h2>'
-            f'<ol class="sections">{sections}</ol>'
-            + (f'<p class="refs"><span>Reference:</span> {refs}</p>' if refs else "")
-            + (f'<ol class="figures">{figures}</ol>' if figures else "")
-            + "</section>"
-        )
-    preface = Chapter(-1, PREFACE, {})
-    words = book_markdown.render(PREFACE.read_text(encoding="utf-8"), preface)
     return (
-        _head(TITLE, f"{TITLE}: the physics engine's lessons as a book, chapter by chapter")
+        _head(plan.title, f"{plan.title}: the contents, part by part")
         + '<body>\n<div class="book index">\n<main class="chapter">\n'
-        f'<header class="chapter-head"><p class="kicker">A physics engine, built tier by tier</p>'
-        f"<h1>{TITLE}</h1></header>\n{words}\n"
-        f'<h2 id="contents">Contents</h2>\n{"".join(entries)}\n</main>\n</div>\n</body>\n</html>\n'
+        f'<header class="chapter-head title-page"><h1>{html.escape(plan.title)}</h1></header>\n'
+        f"{opening}\n"
+        '<nav class="book-links"><a href="figures.html">List of figures</a></nav>\n'
+        f'<h2 id="contents" class="contents-head">Contents</h2>\n{"".join(parts)}\n</main>\n</div>\n'
+        "</body>\n</html>\n"
     )
 
 
+def figures_page(plan, documents):
+    groups = []
+    for entry in plan.written():
+        document = documents[entry.key]
+        if not document.figures:
+            continue
+        rows = []
+        for number, label, interactive, caption in document.figures:
+            first = re.split(r"(?<=[.!?])\s", plain(caption), maxsplit=1)[0]
+            tag = ' <span class="fig-tag">Interactive</span>' if interactive else ""
+            rows.append(
+                f'<li><a href="{entry.page}#fig-{label}"><span class="fig-no">Figure {number}</span></a>'
+                f"{tag} {html.escape(first)}</li>"
+            )
+        groups.append(
+            f'<section class="figure-list"><h2><a href="{entry.page}">{entry.name}. '
+            f'{document.title}</a></h2><ol>{"".join(rows)}</ol></section>'
+        )
+    return (
+        _head(
+            f"Figures · {plan.title}", f"{plan.title}: every figure and applet, chapter by chapter"
+        )
+        + '<body>\n<div class="book index">\n<main class="chapter">\n'
+        f'<header class="chapter-head"><p class="kicker"><a href="index.html">{html.escape(plan.title)}'
+        f"</a></p><h1>Figures</h1></header>\n{''.join(groups)}\n</main>\n</div>\n</body>\n</html>\n"
+    )
+
+
+# --- the whole build -----------------------------------------------------------------------------------
+
+
+def _resolver(plan, numbers, documents, here):
+    """A function that writes one cross-reference, numbered and linked."""
+    by_key = {entry.key: entry for entry in plan.entries()}
+    parts = {part.numeral: part for part in plan.parts if part.numeral}
+    words = {"fig": "Figure {}", "eq": "({})", "sec": "Section {}", "ex": "Example {}",
+             "prob": "Problem {}"}  # fmt: skip
+
+    def number(match):
+        kind, other, label = match.groups()
+        if kind == "part":
+            if label not in parts:
+                raise ValueError(f"{here}: no Part {label} in the plan")
+            return f'<a class="ref" href="index.html#{parts[label].anchor}">Part {label}</a>'
+        if kind == "ch":
+            entry = by_key.get(label)
+            if entry is None:
+                raise ValueError(f"{here}: no document {label} in the plan")
+            if not entry.source:
+                return f'<span class="ref planned" title="in preparation">{entry.name}</span>'
+            return f'<a class="ref" href="{entry.page}">{entry.name}</a>'
+        where = other or here
+        found = numbers.get(where, {}).get(f"{kind}:{label}")
+        if found is None:
+            raise ValueError(f"{here}: no {kind}:{label} in {by_key.get(where, where)}")
+        page = "" if where == here else by_key[where].page
+        return f'<a class="ref" href="{page}#{kind}-{label}">{words[kind].format(found)}</a>'
+
+    return number
+
+
+def lesson_numbers():
+    """{tier: {label: number}} for the lessons' figures and equations, numbered as the
+    lessons window shows them: Figure 0.3, (0.7)."""
+    found = {}
+    for path in sorted(NOTES.glob("tier*.md")):
+        tier = NOTE_NAME.fullmatch(path.name)
+        if tier:
+            counter = Document(tier.group(1), {}, drawn=False)
+            book_markdown.render(path.read_text(encoding="utf-8"), counter)
+            found[tier.group(1)] = dict(sorted(counter.labels.items()))
+    return dict(sorted(found.items(), key=lambda item: int(item[0])))
+
+
 def render_all():
-    """{path: text} for every chapter, the index and the numbers."""
+    """{path: text} for every page of the book, its numbers and the lessons' numbers."""
+    plan = Plan()
     rows = assumption_rows()
-    chapters, bodies = {}, {}
-    for tier, path in notes().items():
-        chapter = Chapter(tier, path, rows)
-        bodies[tier] = book_markdown.render(path.read_text(encoding="utf-8"), chapter)
-        chapters[tier] = chapter
-    numbers = {str(t): dict(sorted(c.labels.items())) for t, c in chapters.items()}
+    documents, bodies = {}, {}
+    for entry in plan.written():
+        document = Document(entry.key, rows, page=entry.page)
+        bodies[entry.key] = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
+        if not document.title:
+            raise ValueError(f"{entry.source.name} has no title: open it with '# Title'")
+        documents[entry.key] = document
+    numbers = {key: dict(sorted(d.labels.items())) for key, d in documents.items()}
 
-    def resolve(tier):
-        def number(match):
-            kind, other, label = match.groups()
-            where = int(other) if other else tier
-            found = numbers.get(str(where), {}).get(f"{kind}:{label}")
-            if found is None:
-                raise ValueError(f"chapter {tier}: no {kind}:{label} in chapter {where}")
-            page = "" if where == tier else f"chapter{where}.html"
-            shown = f"Figure {found}" if kind == "fig" else f"({found})"
-            return f'<a class="ref" href="{page}#{kind}-{label}">{shown}</a>'
+    def resolved(text, here):
+        return REF.sub(_resolver(plan, numbers, documents, here), text)
 
-        return number
-
+    for document in documents.values():
+        document.title = resolved(document.title, document.key)
+        document.headings = [
+            (lv, a, n, resolved(w, document.key)) for lv, a, n, w in document.headings
+        ]
+        document.figures = [
+            (n, lb, i, resolved(c, document.key)) for n, lb, i, c in document.figures
+        ]
+    front = Document("P", rows)
+    opening = resolved(book_markdown.render("\n".join(plan.opening), front), "P")
+    intros = {}
+    for part in plan.parts:
+        intros[part.anchor] = resolved(book_markdown.render("\n".join(part.intro), front), "P")
     built = {}
-    for tier, chapter in chapters.items():
-        body = REF.sub(resolve(tier), bodies[tier])
-        built[BOOK / f"chapter{tier}.html"] = chapter_page(chapter, body, chapters)
-    built[INDEX] = index_page(chapters)
+    for entry in plan.written():
+        document = documents[entry.key]
+        body = resolved(bodies[entry.key], entry.key)
+        built[BOOK / entry.page] = document_page(plan, entry, document, body)
+    built[INDEX] = index_page(plan, documents, opening, intros)
+    built[FIGURES] = figures_page(plan, documents)
     built[NUMBERS] = json.dumps(numbers, indent=1, ensure_ascii=False) + "\n"
+    built[LESSON_NUMBERS] = json.dumps(lesson_numbers(), indent=1, ensure_ascii=False) + "\n"
     for path, text in built.items():
         left = re.search(r"\{\{[a-z/]|\x01", text)
         if left:
@@ -450,18 +724,30 @@ def render_all():
     return built
 
 
+def stale_pages(built):
+    """Pages in docs/book/ the build no longer makes."""
+    return sorted(path for path in BOOK.glob("*.html") if path not in built)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a page on disk is stale")
     arguments = parser.parse_args(argv)
+    built = render_all()
     stale = []
-    for out, page in render_all().items():
+    for out, page in built.items():
         if arguments.check:
             if not out.exists() or out.read_text(encoding="utf-8") != page:
                 stale.append(out)
             continue
         out.write_text(page, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)} ({len(page.encode('utf-8')) // 1024} KB)")
+    for old in stale_pages(built):
+        if arguments.check:
+            stale.append(old)
+        else:
+            old.unlink()
+            print(f"removed {old.relative_to(ROOT)}, which the book no longer holds")
     if arguments.check:
         for out in stale:
             print(f"{out.relative_to(ROOT)} is stale")

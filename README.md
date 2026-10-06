@@ -28,7 +28,7 @@ Each tier's notes hold its derivations, its literature, every assumption, the me
 
 **Tier 7, collision detection and impulse-based resolution**, finds where two shapes touch and pushes them apart there: a broad phase over bounding boxes, the separating axis test, a contact manifold of up to two points, and sequential impulses that change linear and angular velocity together, j = −(1 + e) u / K, with a coefficient of restitution for the scene and for each pair, and static bodies for floors and walls. A ball on the Earth bounces back to its height at e = 1 and to e² of it at e = 0.5, a box landing on its corner starts to turn, two discs meeting off centre keep momentum, angular momentum and energy, and a stack of three boxes sinks 0.5 mm in 0.2 s and refuses at 0.232 s, Tier 8's trigger. Every contact is logged and checked against the laws it must keep, and the sandbox draws each one's points, normals and pushes. Nine presets, among them a Newton's cradle of discs and dominoes that skate on ice. See `docs/tier_notes/tier7.md` and `docs/walkthrough/tier7.md`.
 
-**The book** (`docs/book/index.html`) is the lessons as a book, one chapter per tier, built from each tier's notes by `python tools/build_book.py`: derivations with numbered equations, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. `docs/book/README.md` says how to write a chapter.
+**The book**, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
 **The guides** (`docs/guide/index.html`) walk through each tier's hardest parts, built from the engine itself: dimensions and error ranges, proven sines and the metric, the calculator's check, the energy account, two points colliding, dual numbers and the curl, the Earth's pull, turning in a plane.
 
@@ -62,7 +62,7 @@ viz/              the sandbox and the lessons (PySide6); reads the simulation an
 tests/            a module per concern, scenario-named
 docs/tier_notes/  a note per tier
 docs/guide/       the correctness guide, built from template.html by tools/build_guide.py
-docs/book/        the book: a chapter per tier's notes, built by tools/build_book.py
+docs/book/        the book: chapters written in docs/book/src/, built by tools/build_book.py
 ```
 
 ## Running it
