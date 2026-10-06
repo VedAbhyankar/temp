@@ -201,6 +201,28 @@ def skaters_push_apart(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+def skaters_without_the_third_law(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.00025", SECOND))
+    light = scene.add_body(
+        "Light skater",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    heavy = scene.add_body(
+        "Heavy skater",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("100", KILOGRAM),
+    )
+    scene.set_third_law(False)
+    scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
+    scene.watch_velocity(heavy.id, decimal("0.5", METRE_PER_SECOND), axis=0)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 def pulled_together(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
@@ -453,6 +475,17 @@ TIER2_PRESETS = [
         "-2 m/s and +1 m/s.",
         skaters_push_apart,
         focus="Light skater",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "SKATERS_WITHOUT_THE_THIRD_LAW",
+        "Skaters push apart with the third law off",
+        "The same 200 N push for 0.5 s, on the heavy skater alone: it leaves at 1 m/s, the light "
+        "one stays put, and the pair gains 100 kg m/s from nothing.",
+        skaters_without_the_third_law,
+        focus="Heavy skater",
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=2,

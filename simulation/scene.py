@@ -526,6 +526,7 @@ class Scene:
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
+        self._third_law = True  # A2.19: whether a push between two bodies acts on both
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1302,7 +1303,7 @@ class Scene:
             masses=[o.mass for o in bodies],
             positions=[o.particle.x.nominal() for o in bodies],
         )
-        for law, promise in interactions.promises(lone, paired).items():  # A2.18
+        for law, promise in interactions.promises(lone, paired, self._third_law).items():  # A2.19
             if found[law][0]:
                 found[law] = promise
         if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
@@ -1655,11 +1656,28 @@ class Scene:
 
     def set_force_pair(self, first_id, second_id, name, force):
         """A2.15: a push between two bodies, the third law: `force` on the first,
-        its opposite on the second, under one name; None ends both (A2.18)."""
+        its opposite on the second, under one name; None ends both (A2.18). With the
+        third law off, the first alone (A2.19)."""
         self._pairs.register(self._massive(first_id), self._massive(second_id), name)
         self._set_force(first_id, name, force)
-        reaction = None if force is None else pairs.reaction(force)  # A2.18: the other end
-        self._set_force(second_id, name, reaction)
+        self._set_force(second_id, name, interactions.reaction_of(self, force))  # A2.18, A2.19
+
+    @property
+    def third_law(self):
+        """Whether a push between two bodies acts on both, equal and opposite (A2.19)."""
+        return self._third_law
+
+    def set_third_law(self, on):
+        """A2.19: Newton's third law for pushes between two bodies, chosen before a run.
+        Off, each push set as a pair acts on its first body alone; collisions, contacts
+        and gravitation keep their pairs (A2.18)."""
+        if not self._at_start():  # A2.19
+            raise ValueError("the third law is chosen before a run (A2.19)")
+        self._third_law = bool(on)
+        for first, second, name in self.force_pairs():
+            action = self._objects[first].forces.get(name)
+            self._set_force(second, name, interactions.reaction_of(self, action))
+        logger.info("set_third_law: %s", on)
 
     def force_pairs(self):
         """A2.18: every push set as a pair: (first body's id, second body's id, name)."""
@@ -1674,7 +1692,8 @@ class Scene:
         return interactions.interactions(self)
 
     def _check_pairs(self):
-        """A2.18: after every step each interaction's pair sums to zero, or the step fails."""
+        """After every step each interaction is checked (simulation.interactions.check); a
+        failure fails the step, naming the assumption its check enforces."""
         try:
             interactions.check(self)
         except interactions.PairError as reason:
@@ -1871,6 +1890,8 @@ class Scene:
                 self._applied.add(change)
                 obj = self._objects[change.object_id]
                 if isinstance(change, ScheduledForce):  # A2.12
+                    if change.reaction and not self._third_law:  # A2.19: no reaction is made
+                        continue
                     self._put_force(obj, change.name, change.force)
                 else:
                     obj.particle.a = change.acceleration

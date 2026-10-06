@@ -179,6 +179,7 @@ def snapshot(scene):
         "environment": environment(scene),
         "laws": laws(scene),
         "law_checks": scene.law_checks(),
+        "third_law": scene.third_law,  # A2.19
         "law_warnings": law_warnings(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
