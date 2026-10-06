@@ -1,7 +1,8 @@
-"""Every assumption Tier 5's engine adds, stated, with where it is enforced and
-checked, in Tier 0's form. A5.1 is the spec's Foundational Assumptions Registry
-entry that first holds here; T5.n are Tier 5's own. The assumptions of Tiers 0
-to 4 still hold."""
+"""Every assumption Tier 5's engine adds, with where it is enforced and checked.
+
+A5.1 is the spec's foundational A5, which first holds here. The assumptions of Tiers 0
+to 4 still hold.
+"""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
 
