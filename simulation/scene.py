@@ -97,8 +97,7 @@ from simulation import constraints as holding
 from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
-from simulation import oscillation
-from simulation import interactions
+from simulation import frames, interactions, oscillation
 
 logger = logging.getLogger(__name__)
 
@@ -535,6 +534,8 @@ class Scene:
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
+        self._frame = None  # A2.20: the frame the scene is read in; None, its own
+        self._fictitious = True  # A2.20: whether the frame's forces are counted there
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1142,19 +1143,19 @@ class Scene:
         last = obj.phases[-1]
         if kind == "rest" and last.cause == "rest":
             return
-        x0 = last.position(self._time)
+        t0, x0, v0 = self._time, self._held_from(obj), obj.particle.v
         forces = {**obj.forces, **dict(self._constraints.force_on(obj.id))}
         g = self._g_on(obj)
         weight = None if g is None else dynamics.weight(obj.mass, g)
         if kind == "rest":
             still = Vector.zero(self._axes, METRE_PER_SECOND)
-            phase = Phase(self._time, x0, still, Vector.zero(self._axes, METRE_PER_SECOND_SQUARED),
+            phase = Phase(t0, x0, still, Vector.zero(self._axes, METRE_PER_SECOND_SQUARED),
                           "rest", forces, weight)  # fmt: skip
         else:
             planet = self._fields["planet"] if self._acts_on("planet", obj) else None  # A5.28
             pulled_at = None if planet is None else obj.particle.x
-            phase = Phase(self._time, x0, obj.particle.v, acceleration, kind, forces, weight,
-                          pulled_at, planet)  # fmt: skip
+            phase = Phase(t0, x0, v0, acceleration, kind, forces, weight, pulled_at,
+                          planet)  # fmt: skip
             phase.scale = scale
         obj.phases.append(phase)
         theta, _ = obj.spins[-1].state(self._time)
@@ -1162,11 +1163,22 @@ class Scene:
         obj.spins.append(Spin(self._time, theta, zero, zero / SECOND, kind, dict(obj.torques)))
         self._refresh_watches(obj.id, teleported=False)
 
+    def _held_from(self, obj):
+        """Where a body's next stretch begins: where its calculator has it, or, at the first
+        step, where it was placed, for a body placed in contact at rest, whose contact held it
+        from the start and kept the step's pull from moving it (A8.6, A8.19)."""
+        last = obj.phases[-1]
+        if self._steps == 1 and last.cause == "start" and obj.id in self._constraints.from_start:
+            return last.x0
+        return last.position(self._time)
+
     def continue_after_constraint(self, obj):
         """A8.19: a body a persistent constraint moved, whose closed form the scene does not know,
         begins a new stretch from the velocity and spin the solve set; the change is motion, so
         its watches go on (A0.36)."""
+        x0 = self._held_from(obj)
         self._begin_phase(obj, edited="contact")
+        obj.phases[-1].x0 = x0
         obj.phases[-1].cause = "constraint"
         theta, _ = obj.spins[-1].state(self._time)
         obj.spins.append(self._spin(obj, theta, obj.particle.omega, "constraint"))
@@ -2193,9 +2205,54 @@ class Scene:
         except interactions.PairError as reason:
             raise ValidationError(f"at t = {self._time}: {reason}") from reason
 
+    # --- the frame the scene is read in -----------------------------------------------------
+
+    @property
+    def frame(self):
+        """The frame the scene is read in, {"rider": id}; None, the scene's own (A2.20)."""
+        return None if self._frame is None else dict(self._frame)
+
+    @property
+    def fictitious_forces(self):
+        """Whether the frame's own forces are counted on every body there (A2.20)."""
+        return self._fictitious
+
+    def set_frame(self, rider_id):
+        """A2.20: read the scene from a frame riding a body with a mass, its origin at
+        the body's centre, its axes parallel to the scene's; None reads it in the
+        scene's own frame. The scene still steps in its own, inertial frame (A2.10).
+        Chosen at any moment; the first law's verdict there is checked every step."""
+        if rider_id is not None:
+            self._massive(rider_id)  # A2.20: a frame rides a body with a mass
+        self._frame = None if rider_id is None else {"rider": rider_id}
+        self._check_frame()
+        logger.info("set_frame: %s", rider_id)
+
+    def set_fictitious_forces(self, on):
+        """A2.20: whether the frame's own forces, -m A, are counted on every body there.
+        Uncounted, the first two laws fail in a frame that accelerates, and the
+        readings say so; counted, they hold, and every step checks it."""
+        self._fictitious = bool(on)
+        self._check_frame()
+        logger.info("set_fictitious_forces: %s", on)
+
+    def frame_view(self):
+        """A2.20: every body with a mass as the frame reads it (simulation.frames)."""
+        return [] if self._frame is None else frames.observe(self)
+
+    def _check_frame(self):
+        """After every step the first law's verdict in the frame is checked
+        (simulation.frames.check); a failure fails the step, naming its assumption."""
+        try:
+            frames.check(self)
+        except frames.FrameError as reason:
+            raise ValidationError(f"at t = {self._time}: {reason}") from reason
+
     def remove_object(self, object_id):
         """Takes a body out, with every watch, scheduled change and stop that
         depends on it (A0.37)."""
+        if self._frame is not None and self._frame["rider"] == object_id:  # A2.20
+            self._frame = None
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
@@ -2678,6 +2735,7 @@ class Scene:
             self._apply_due_changes()
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
+                self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
                 for obj in self._objects.values():
                     self._record(obj)

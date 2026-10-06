@@ -163,9 +163,10 @@ def resolve(scene, was):
     return records
 
 
-def _pairs(candidates, state):
+def _pairs(candidates, state, margin=0.0, kept=frozenset()):
     """The pairs surely apart, and the touching ones as the solver takes them:
-    (i, j, Manifold, e)."""
+    (i, j, Manifold, e). The pairs in `kept`, keys of pairs in contact the step before, are
+    found touching across a gap of up to `margin` (Tier 8, A8.6)."""
     outlines = [_outline(obj) for obj in candidates]
     fixed = [obj.static for obj in candidates]
     near = set(broad.pairs([outline.bounds(o) for o in outlines], fixed))
@@ -176,7 +177,8 @@ def _pairs(candidates, state):
         key = _key(candidates, i, j)
         manifold = None
         if (i, j) in near:
-            manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j])
+            manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j],
+                                 margin if key in kept else 0.0)  # fmt: skip
         if manifold is None:
             apart.add(key)
         elif manifold.touching:
@@ -200,10 +202,10 @@ def _outline(obj):
         ) from reason
 
 
-def _manifold(first, second, outline_a, outline_b):
+def _manifold(first, second, outline_a, outline_b, margin=0.0):
     """The narrow phase's answer for a pair, refused where the ranges leave no normal (A7.19)."""
     try:
-        return narrow.contact(outline_a, outline_b)
+        return narrow.contact(outline_a, outline_b, margin)
     except IndeterminateError as reason:  # A7.19: no line to push along
         raise ContactError(f"{first.name} and {second.name}: {reason} (A7.19)") from reason
 

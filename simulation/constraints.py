@@ -9,11 +9,11 @@ rest or sliding on a fixed face; and each island is logged and checked. Derivati
 docs/tier_notes/tier8.md, "The constraint step".
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy.units import JOULE
-from engine.tier6_rotation.units import NEWTON_METRE
+from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.solver import ITERATIONS
 from engine.tier6_rotation.body import turned
 from engine.tier7_collision.rounding import nominal
@@ -29,6 +29,7 @@ from simulation.surfaces import Surfaces
 
 SOLVERS = ("tier 7", "tier 8")
 JOINTS = {"distance": DistanceJoint, "revolute": RevoluteJoint, "rope": RopeJoint}
+HOLDING = False  # A8.19 waits: a held stretch meets the passes' residual (Tier 8's plan, commit 22)
 STILL = 1e-9  # m/s and rad/s: a velocity this small at both ends of a step is rest (A8.19)
 
 
@@ -92,6 +93,7 @@ class Constraints:
         self.forces = {}  # object id -> {name: (force, torque)} for the next step (A8.10)
         self.touching = set()  # frozensets of two ids in contact at the last step
         self.start = {}  # object id -> (v, omega) when the step began (A8.2)
+        self.from_start = set()  # ids of bodies placed in contact at rest (A8.6, A8.19)
         self.held = {}  # object id -> the closed form its calculator keeps (A8.19)
         self.log = []
         self.heat = Quantity(0.0, JOULE)
@@ -155,6 +157,7 @@ def capture(scene, at_start):
                 for i, j in near
                 if _at_rest(takers[i]) and _at_rest(takers[j])
             }  # A8.6: bodies placed touching and at rest rest in contact from the start
+            state.from_start = {i for pair in state.touching for i in pair}
 
 
 def _at_rest(obj):
@@ -207,7 +210,8 @@ def _constraints(scene, state, contact_state, takers, index):
     with its friction and memory, and the scene's joints (A8.6, A8.16)."""
     apart, touching = set(), []
     if len(takers) >= 2:
-        apart, touching = contacts._pairs(takers, contact_state)
+        margin, kept = (state.slop.value, state.touching) if state.memory else (0.0, set())
+        apart, touching = contacts._pairs(takers, contact_state, margin, kept)  # A8.6
     joined = state.joined()
     found = []
     kept = []
@@ -289,6 +293,16 @@ def _carry(scene, state, members, constraints, solution):
             if linear is not None:
                 forces = state.forces.setdefault(members[k].id, {})
                 forces[name] = ((1.0 / dt) * linear, angular / dt)  # A8.10: force = P / dt
+    for k, (dvx, dvy, domega) in solution.undone.items():  # A8.8, A8.10: what the passes left
+        if members[k].static or members[k].id not in state.forces:
+            continue
+        body, forces = members[k].particle, state.forces[members[k].id]
+        name = sorted(forces)[0]
+        force, torque = forces[name]
+        m, inertia = body.mass, body.inertia
+        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt for d in (dvx, dvy)))
+        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt
+        forces[name] = (force.widened_by(reach), torque.widened_by(turn))
 
 
 def _name(scene, members, constraint):
@@ -395,11 +409,12 @@ def _calculators(scene, state, members, solution, moved):
                 state.held.pop(obj.id, None)
                 scene.begin_after_correction(obj)
                 continue
-            if rest:
+            if rest and HOLDING:
                 scene.hold(obj, "rest")  # A8.19: held at rest by its constraints
                 state.held[obj.id] = ("rest",)
                 continue
-            sliding = None if lagged else _sliding(scene, members, island, k, solution)
+            sliding = None if lagged or not HOLDING else _sliding(scene, members, island, k,
+                                                                  solution)  # fmt: skip
             if sliding is not None:
                 kind, acceleration, scale = sliding
                 if state.held.get(obj.id) != kind:

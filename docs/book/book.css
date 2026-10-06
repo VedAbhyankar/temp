@@ -322,3 +322,33 @@ nav.turn .next { margin-left: auto; text-align: right; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* the apparatus: notes, bibliography, glossary, chronology, indexes */
+.notes-list { font-size: 0.92rem; color: var(--ink-2); padding-left: 1.6rem; }
+.notes-list p { margin: 0.25rem 0; }
+.fn-back { text-decoration: none; margin-left: 0.2rem; }
+.back-lead { color: var(--ink-2); }
+ol.bibliography { list-style: none; padding: 0; }
+ol.bibliography li.work { padding-left: 2em; text-indent: -2em; margin: 0 0 0.7rem; }
+.cited-in { text-indent: 0; font-size: 0.86rem; color: var(--ink-3); margin: 0.15rem 0 0; }
+dfn { font-style: italic; }
+.ixm { scroll-margin-top: 4rem; }
+dl.glossary dt { font-family: var(--font-display); font-weight: 650; margin-top: 1.2rem; color: var(--ink); }
+dl.glossary dd { margin: 0.2rem 0 0 1.4rem; }
+dl.glossary dd p { margin: 0.2rem 0; }
+.gl-facts, .gl-where, .x-facts, .x-where, .chron-note { font-size: 0.9rem; color: var(--ink-2); }
+table.chronology td { vertical-align: top; }
+td.chron-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+ol.experiments { list-style: none; padding: 0; }
+li.x-entry { border-top: 1px solid var(--rule); padding: 0.6rem 0; }
+.x-name { font-family: var(--font-display); font-weight: 650; color: var(--ink); }
+.x-kind { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+ul.ix, ul.ix-subs { list-style: none; padding-left: 0; margin: 0.2rem 0; }
+ul.ix-subs { padding-left: 1.4rem; }
+ul.ix li { margin: 0.15rem 0; padding-left: 1.4rem; text-indent: -1.4rem; }
+a.ix-def { font-style: italic; }
+.ix-letter h2 { font-size: 1.2rem; margin-top: 1.6rem; }
+@media print {
+  .fn-back { display: none; }
+  .ix-letter, li.work, li.x-entry, dl.glossary dd { break-inside: avoid; }
+}

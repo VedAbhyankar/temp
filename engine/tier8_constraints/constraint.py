@@ -98,6 +98,7 @@ class Solution(Resolution):
     def __init__(self):
         super().__init__()
         self.impulses, self.rows = {}, []
+        self.undone = {}  # body index -> (dv_x, dv_y, domega): what the passes left undone (A8.8)
 
 
 def solve(bodies, constraints, dt, rates, start, applied=None, settings=None):
@@ -339,6 +340,10 @@ def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, sta
     else:  # A8.8: every row began before the step
         declared.record(found, bodies, moving, dofs, state, widths, start, dt)
     record["proven"], record["reasons"] = False, reasons + record["undecided"]
+    undone = declared.unfinished(rows, dofs)  # A8.10: the force carried is known to this
+    for k in moving:
+        at = [i for i, d in enumerate(dofs) if d[0] == k]
+        found.undone[k] = tuple(undone[i] for i in at)
 
 
 def _impulses(found, rows, moving):

@@ -136,6 +136,8 @@ def unfinished(rows, entries):
     residuals = [row.after.value - row.target.value for row in active]
     matrix = [[_dot(c[id(p)], effective[id(q)]) for q in active] for p in active]
     solved = tier7._solve(matrix, [-r for r in residuals])
+    if solved is None:  # rows that repeat one another: the least change that closes them
+        solved = tier7._solve(_regularised(matrix), [-r for r in residuals])
     if solved is None:  # each row alone
         found = [0.0] * size
         for row, r in zip(active, residuals):
@@ -206,6 +208,9 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
     if not active:
         return [up(p) for p in pushes]
     columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
+    if columns is None:  # rows that repeat one another (two points and their friction)
+        matrix = _regularised(matrix)
+        columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
     if columns is None:  # A singular: no row takes any of it back
         return [up(p) for p in pushes]
     found = []
@@ -226,6 +231,14 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
                 found[i] += share * reach[id(p)]
     growth = 1.0 + 64.0 * (len(active) + size + 1) ** 3 * ROUNDING  # the floats' own rounding
     return [up(value * growth) for value in found]
+
+
+def _regularised(matrix):
+    """A + delta I, delta a 1e-9 share of A's largest diagonal entry: where rows repeat one
+    another A has no inverse, but the change of velocity M^-1 J^T z its solutions give is
+    one, the limit delta -> 0 of this one's, to a share of order delta (A8.8)."""
+    delta = 1e-9 * max((abs(matrix[i][i]) for i in range(len(matrix))), default=1.0)
+    return [[a + (delta if i == j else 0.0) for j, a in enumerate(r)] for i, r in enumerate(matrix)]
 
 
 def _solve_many(matrix, rights):
