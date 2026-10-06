@@ -327,3 +327,40 @@ def test_every_tier_2_simulation_assumption_names_code_that_cites_it_and_a_test_
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 2 and held[i]["layer"] == "simulation" for i in ids)
     assert held["A2.1"]["tier"] == 2 and held["A2.3"]["layer"] == "engine"
+
+
+def test_with_the_third_law_off_a_push_acts_on_the_first_alone_and_momentum_is_not_promised():
+    scene, light, heavy = skaters()
+    assert scene.third_law is True
+    scene.set_third_law(False)  # before a run; the light skater's reaction taken away
+    assert scene.third_law is False and readings.snapshot(scene)["third_law"] is False
+    assert "push" in scene.forces(heavy.id) and "push" not in scene.forces(light.id)
+    expected, reason = scene.laws()["momentum"]
+    assert expected is False and reason.startswith("the third law is off")
+    scene.set_law_check("momentum", True)
+    assert [row["kind"] for row in readings.law_warnings(scene)] == ["setting"]
+    scene.stop_at_time(decimal("1", SECOND))
+    assert scene.run()  # the scheduled end of the push, its reaction never made
+    assert vectors_agree(scene.reading(heavy.id).v, moving("1"))
+    assert vectors_agree(scene.reading(light.id).v, moving())  # never pushed back
+    total = readings.system(scene)["momentum"]["components"][0]["value"]
+    assert total == pytest.approx(100.0)  # 200 N for 0.5 s, on one body alone
+    momentum = {row["law"]: row for row in readings.laws(scene)}["momentum"]
+    assert momentum["verdict"] == "changes, as the environment allows"
+    with pytest.raises(ValueError, match="A2.19") as refused:
+        scene.set_third_law(True)
+    assert readings.assumptions_behind(refused.value) == ["A2.19"]
+    scene.reset()
+    scene.set_third_law(True)  # at the start again: the reaction is made once more
+    assert vectors_agree(scene.forces(light.id)["push"], newtons("-200", "0"))
+
+
+def test_with_the_third_law_off_a_reaction_found_fails_the_step():
+    scene, light, heavy = skaters()
+    scene.set_third_law(False)
+    scene.step()
+    light.forces["push"] = newtons("-200", "0")  # a reaction made behind the scene's back
+    scene._begin_phase(light)
+    with pytest.raises(ValidationError, match="the third law is off") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A2.19"]

@@ -7,11 +7,23 @@ from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.induction import INDUCTION
+from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
+from simulation.datasets.sound import SOUND
 
-DATASETS = (GRAVITATION, PENDULUMS, CHAOS, DESCENTS, PARTICLES, RELATIVITY, INDUCTION)
+DATASETS = (
+    GRAVITATION,
+    PENDULUMS,
+    CHAOS,
+    DESCENTS,
+    PARTICLES,
+    RELATIVITY,
+    SOUND,
+    OSCILLATORS,
+    INDUCTION,
+)
 
 
 def find(key):
