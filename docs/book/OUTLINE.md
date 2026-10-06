@@ -34,7 +34,7 @@ are cut by the argument and not by the tiers: a tier may give two chapters, two 
 3. Space. Why a position is a vector; independence of the axes; projectiles; Galileo's ship, the first
    statement of relativity; the metric of space, and what changes in taxicab space.
 
-*Interlude A. How a computer adds.* Floating point, error-free transformations, interval arithmetic, and why the
+"Interlude A. How a computer adds" covers floating point, error-free transformations, interval arithmetic, and why the
 engine rounds every radius up.
 
 ## Part II. Causes (Tiers 2 to 4)
@@ -56,7 +56,7 @@ engine rounds every radius up.
 9. Fields and potentials. The field as a function of place; the gradient, the curl and the divergence by dual
    numbers; when a force has a potential; Gauss's law.
 
-*Interlude B. Truncation, rounding and the declared error.* Local and global error, the order of a method,
+"Interlude B. Truncation, rounding and the declared error" covers local and global error, the order of a method,
 Richardson extrapolation, stability; how each enters a range.
 
 ## Part IV. Bodies with extent (Tiers 6 to 8)
@@ -67,7 +67,7 @@ Richardson extrapolation, stability; how each enters a range.
 12. Constraint and friction. Coulomb's and Amontons's laws with their data; constraints as forces that do no
     work; warm starting and the stack that stands; the pendulum on a joint.
 
-*Interlude C. Solving many contacts at once.* Sequential impulses as an iterative solver; projection; convergence.
+"Interlude C. Solving many contacts at once" covers sequential impulses as an iterative solver; projection; convergence.
 
 ## Part V. Vibration and waves (Tier 9)
 
@@ -83,7 +83,7 @@ Richardson extrapolation, stability; how each enters a range.
 16. Hamilton, phase space and chaos. The Hamiltonian; Liouville's theorem; why symplectic integrators keep the
     energy; Noether's theorem whole; sensitivity to initial conditions measured.
 
-*Interlude D. Geometry of numerical integration.* Symplectic maps, backward error analysis, the shadow Hamiltonian.
+"Interlude D. Geometry of numerical integration" covers symplectic maps, backward error analysis, the shadow Hamiltonian.
 
 ## Part VII. Fields (Tier 11)
 
@@ -96,7 +96,7 @@ Richardson extrapolation, stability; how each enters a range.
 20. Optics. Light in matter; reflection, refraction, interference and diffraction on the grid; Young, Arago,
     Newton's rings; rays as the short-wavelength limit.
 
-*Interlude E. Fields on a grid.* The Yee scheme, the Courant condition, dispersion and what can be proven.
+"Interlude E. Fields on a grid" covers the Yee scheme, the Courant condition, dispersion and what can be proven.
 
 ## Part VIII. Many bodies (Tier 12)
 

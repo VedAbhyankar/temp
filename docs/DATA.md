@@ -28,7 +28,7 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   1. the source's own statement of its precision, elsewhere in the text, or its instrument's resolution, cited;
   2. the scatter of repeated readings of the same quantity, their standard deviation;
   3. the scatter of a table's readings about a model, the residuals' standard deviation with n − p degrees of
-     freedom, labelled *estimated from scatter*. A σ found this way cannot test the model it was fitted to, which
+     freedom, labelled "estimated from scatter". A σ found this way cannot test the model it was fitted to, which
      is circular: such a table is judged by the pattern of its residuals (a trend, against random scatter), and
      compared only with a different model. `simulation.data.scatter_estimated(labels, values, dimension, model,
      predictions, fitted, source)` makes the table's measurements: the residuals are logarithmic,
