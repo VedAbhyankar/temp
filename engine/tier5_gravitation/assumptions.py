@@ -77,9 +77,10 @@ ASSUMPTIONS = (
         "ranges. Under forces that depend on position it is estimated: a shadow run at half "
         "the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) "
         "for an integrator of order p, is declared as the full-step run's global error. An "
-        "estimate's range may miss the truth; the closed-form orbit checks whether it does. "
-        "Beside it the World declares how far the run its inputs' true values make can be from "
-        "its own, proven (A5.23 to A5.25).",
+        "estimate's range may miss the truth, and on the closed-form circle with every input "
+        "exact it does, by 4 parts in 10^4 of Verlet's truncation. Beside it the World declares "
+        "how far the run its inputs' true values make can be from its own, proven (A5.23 to "
+        "A5.25).",
         [
             f"{_WORLD}._proven_truncation",
             f"{_WORLD}._estimated_step",
@@ -90,6 +91,7 @@ ASSUMPTIONS = (
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
             "_body_is",
+            f"{_ERROR}test_with_every_input_exact_the_half_step_estimate_alone_holds_the" "_circle",
         ],
     ),
     Assumption(
