@@ -88,6 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
+from engine.tier5_gravitation.units import SIDEREAL_RATES
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -1746,6 +1747,24 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
                 self._members["planet"] = members
         self._fields_changed()
         logger.info("set_planet: %s", planet)
+
+    def turning_left_out(self, object_id):
+        """A5.27: the planet does not turn. What its turning would add to the body's
+        acceleration, which the scene leaves out, is at most Omega^2 r, the centrifugal
+        pull at the body's distance r from the planet's centre, plus 2 Omega |v|, the
+        Coriolis pull at its speed, Omega the planet's sidereal rate: the upper end of
+        that sum, in m/s^2, named beside the run and kept out of its ranges, which are
+        the model's (decisions, 9). None for a body the planet's pull does not act on."""
+        obj = self._objects[object_id]
+        if obj.mass is None or not self._acts_on("planet", obj):  # A5.27: off the planet
+            return None
+        planet = self._fields["planet"]
+        rate = SIDEREAL_RATES[planet.planet]
+        r = (obj.particle.x - planet.centre).magnitude()
+        bound = (
+            rate * rate * r + 2.0 * rate * obj.particle.v.magnitude()
+        )  # A5.27: Omega^2 r + 2 Omega |v|
+        return Quantity(bound.upper, bound.dimension)
 
     def field_potential(self, object_id, x=None):
         """The body's potential energy in the fields that act on it alone, at the

@@ -175,6 +175,7 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "momentum": figure(momenta.of(obj.mass, reading.v)),
+                "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
