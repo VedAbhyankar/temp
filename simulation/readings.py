@@ -45,6 +45,7 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -105,6 +106,35 @@ def stop_label(scene):
     if isinstance(stop, Watch):
         return f"when {watch_label(scene, stop)}"
     return f"at t = {stop.value:g} {stop.dimension}"
+
+
+def frame(scene):
+    """The frame the scene is read in, as plain data; None for the scene's own (A2.20).
+
+    Its rider's name, whether its forces are counted, and per body with a mass the
+    place, velocity and acceleration read there, the real net force, each of the
+    frame's forces by name, the forces counted, what they leave unexplained, and
+    whether the first two laws hold there: the unexplained acceleration holds zero.
+    """
+    chosen = scene.frame
+    if chosen is None:
+        return None
+    rows = [
+        {
+            "name": row["name"],
+            "holds": row["holds"],
+            "fictitious": {name: figure(f) for name, f in row["fictitious"].items()},
+            **{key: figure(row[key]) for key in ("x", "v", "a", "force", "counted")},
+            "unexplained": figure(row["unexplained"]),
+        }
+        for row in scene.frame_view()
+    ]
+    return {
+        "rider": scene.get_object(chosen["rider"]).name,
+        "turning": bool(chosen.get("turning")),
+        "counted": scene.fictitious_forces,
+        "bodies": rows,
+    }
 
 
 def snapshot(scene):
@@ -180,6 +210,8 @@ def snapshot(scene):
         "laws": laws(scene),
         "law_checks": scene.law_checks(),
         "third_law": scene.third_law,  # A2.19
+        "frame": frame(scene),  # A2.20
+        "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
@@ -349,6 +381,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 12, TIER12_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),

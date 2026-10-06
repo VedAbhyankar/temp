@@ -487,3 +487,21 @@ def test_the_third_law_box_turns_the_reaction_off_before_a_run_and_says_why(wind
     window.step_once()
     assert not box.isEnabled() and "Reset" in box.toolTip()
     assert window.set_third_law(False) is False and "A2.19" in window.last_error
+
+
+def test_the_frame_tab_reads_the_scene_from_a_body_and_counts_its_forces(window):
+    window.new_scene(2)
+    window.set_gravity("earth")
+    window.add_body("Elevator", "1000", ["0", "100"])
+    window.add_body("Apple", "0.2", ["0", "101.5"])
+    panel = window.frame_panel
+    window.refresh()
+    assert panel.rider.currentData() is None and "inertial" in panel.heading.text()
+    panel.rider.activated.emit(panel.rider.findText("riding Elevator"))
+    assert window.scene.frame is not None and panel.counted.isChecked()
+    assert "hold for every body" in panel.heading.text()
+    assert [row[0] for row in panel.rows()] == ["Elevator", "Apple"]
+    panel.counted.click()  # uncounted: the weights act on bodies that do not fall
+    assert window.scene.fictitious_forces is False
+    assert "fail for Elevator, Apple" in panel.heading.text()
+    assert {row[-1] for row in panel.rows()} == {"no"}
