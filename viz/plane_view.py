@@ -25,12 +25,18 @@ or the region shown changes. A pointer over a field arrow names g and phi there.
 Wheel to zoom, drag empty ground to pan, double-click to fit. A body, its
 arrows' rings and a right click are handled as the space view says: drag a
 body to move it, a ring to set its velocity, acceleration or a named force.
+
+A static body (Tier 7), a floor or a wall, is its shape at its true size, filled
+grey and hatched. With View > Contacts, each contact's points, normals and pushes
+are drawn over the bodies (viz.contact_overlay).
 """
+
+import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 
-
+from viz import contact_overlay
 from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
@@ -38,6 +44,7 @@ from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = 48  # pixels from the left edge at which labels along level lines begin
 GROUND_TINT = QColor(150, 110, 60, 22)
+STATIC_FILL = QColor(140, 140, 140, 90)  # a static body: a floor or a wall (Tier 7)
 
 
 class PlaneView(SpaceView):
@@ -45,6 +52,8 @@ class PlaneView(SpaceView):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.show_contacts = True
+        self._contacts = []
         self.setToolTip(
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
@@ -60,6 +69,11 @@ class PlaneView(SpaceView):
         each edge."""
         projection = projection or self.projection()
         return self._lattice(projection.visible(), projection.scale, coarse)
+
+    def show_state(self, snapshot, *args, **kwargs):
+        """As the space view's, keeping the contacts to draw (Tier 7)."""
+        self._contacts = contact_overlay.recent(snapshot)
+        super().show_state(snapshot, *args, **kwargs)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -105,6 +119,10 @@ class PlaneView(SpaceView):
             self._draw_paths(painter, projection, body)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
+        if self.show_contacts:
+            contact_overlay.draw(
+                painter, lambda values: self._point(projection, values), self._contacts, ink
+            )
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
@@ -210,7 +228,40 @@ class PlaneView(SpaceView):
                 painter.drawEllipse(point, 3.0, 3.0)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
+    def _draw_static(self, painter, projection, body, ink):
+        """A static body at its true size, turned to its angle: grey, hatched, named."""
+        measures = body["static"]["measures"]
+        angle = body["static"]["orientation"]["value"]
+        cx, cy = values_of(body["x"])
+        c, s = math.cos(angle), math.sin(angle)
+
+        def at(along, across):
+            return self._point(
+                projection, (cx + along * c - across * s, cy + along * s + across * c)
+            )
+
+        painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 1.2))
+        for brush in (
+            QBrush(STATIC_FILL),
+            QBrush(self._quiet(ink, 60), Qt.BrushStyle.BDiagPattern),
+        ):
+            painter.setBrush(brush)
+            if measures["kind"] == "disc":
+                r = measures["radius"] * projection.scale
+                painter.drawEllipse(at(0.0, 0.0), r, r)
+            else:
+                w, h = 0.5 * measures["width"], 0.5 * measures["height"]
+                painter.drawPolygon(QPolygonF([at(w, h), at(-w, h), at(-w, -h), at(w, -h)]))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        corner = at(0.0, 0.0)
+        if measures["kind"] != "disc":
+            corner = at(-0.5 * measures["width"], 0.5 * measures["height"])
+        self._draw_name(painter, QPointF(corner.x() + 4, corner.y() + 18), body["name"], ink)
+
     def _draw_body(self, painter, projection, body, ink):
+        if "static" in body:
+            self._draw_static(painter, projection, body, ink)
+            return
         colour = QColor(body["color"])
         x = body["x"]
         point = self._point(projection, values_of(x))
