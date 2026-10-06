@@ -98,3 +98,9 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   distance at once (spec A5). When A5 is relaxed, show its effect on every force so far: contact forces at the
   speed of sound (the falling slinky), gravity at the speed of light, electromagnetism by retarded fields.
 - Throughput: the most done per unit time; commit and push often; HANDOVER current at every stop.
+- Rich: every tier with many scenarios and cases, presets for each, lessons that are full. Alternate universes:
+  laws bent or replaced (restitution above 1, negative mass, inverse-cube gravity, a space of four axes, collisions
+  that break momentum), each a Scene switch on the assumption it bends, run and explained, so the reader sees why
+  our universe's laws are what they are.
+- An assumption relaxed or bent is relaxed in the code that enforces it, in a logged re-opening: the check on its
+  line changes with it, and nothing in the code still enforces the old rule silently.
