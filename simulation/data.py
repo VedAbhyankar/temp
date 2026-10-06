@@ -5,6 +5,8 @@ a proven range, is compared with it in standard uncertainties, and the verdict i
 statistical: no measurement proves a range. Conventions: docs/DATA.md.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, decimal, require
 
 SIGMAS = 3  # a measured range spans three standard uncertainties either side (A0.40)
@@ -13,7 +15,8 @@ DISCOVERY = 5  # beyond five, a theory disagrees with a measurement (A0.40)
 # many standard deviations. The radius covers the float's own rounding.
 QUARTILE = Quantity(0.6744897501960817, DIMENSIONLESS, radius=1e-16)
 KINDS = ("standard", "probable")
-VERDICTS = ("agrees", "in tension", "disagrees")
+VERDICTS = ("agrees", "in tension", "disagrees", "undecided")
+LIMIT_VERDICTS = ("allowed", "excluded")  # a prediction beside an upper limit (A0.40)
 
 
 class Source:
@@ -29,17 +32,24 @@ class Source:
 
 
 class Measurement:
-    """A measured figure: its value and standard uncertainty `sigma` (quantities), its source."""
+    """A measured figure: its value and standard uncertainty `sigma` (quantities), its source.
 
-    __slots__ = ("label", "value", "sigma", "source", "note")
+    basis: where sigma comes from: "stated" by the source, a "probable" error converted, or
+    "scatter about <model>", estimated from a table's scatter (DATA.md). sigma is None for
+    a figure printed without an uncertainty and with no scatter to estimate one from: a
+    historical statement, which every comparison leaves undecided."""
 
-    def __init__(self, label, value, sigma, source, note=""):
+    __slots__ = ("label", "value", "sigma", "source", "note", "basis")
+
+    def __init__(self, label, value, sigma, source, note="", basis="stated"):
         self.label, self.value, self.sigma = label, value, sigma
-        self.source, self.note = source, note
+        self.source, self.note, self.basis = source, note, basis
 
     @property
     def range(self):
         """The value widened by SIGMAS standard uncertainties either side (A0.40)."""
+        if self.sigma is None:  # A0.40: no uncertainty known, so no measured range
+            raise ValueError(f"{self.label} was printed without an uncertainty: it has no range")
         return self.value.widened_by(self.sigma * SIGMAS)
 
     def __repr__(self):
@@ -58,7 +68,59 @@ def measured(label, value, uncertainty, dimension, source, kind="standard", note
     if spread.lower <= 0.0:  # A0.40: a measurement with no uncertainty is a definition
         raise ValueError(f"a measured figure has an uncertainty above zero, not {uncertainty}")
     sigma = spread if kind == "standard" else spread / QUARTILE
-    return Measurement(label, decimal(value, dimension), sigma, source, note)
+    return Measurement(label, decimal(value, dimension), sigma, source, note, kind)
+
+
+def stated(label, value, dimension, source, note=""):
+    """A figure as its source prints it, with no uncertainty and none to be estimated: a
+    historical statement. Set beside a prediction it gives no verdict (A0.40, DATA.md)."""
+    return Measurement(label, decimal(value, dimension), None, source, note, "unknown")
+
+
+def scatter_estimated(labels, values, dimension, model, predictions, fitted, source, note=""):
+    """Measurements from a table printed without uncertainties, each sigma estimated from
+    the table's scatter about a model, labelled so (A0.40, DATA.md, rule 3).
+
+        r_i = ln(value_i / prediction_i),  s = sqrt(sum r_i^2 / (n - p)),  sigma_i = s value_i
+
+    values: decimal texts as printed. predictions: the model's values at each reading, as
+    quantities, with the `fitted` parameters p fitted to this table. Such a sigma measures
+    how well the readings agree with the model, so it cannot test that model."""
+    readings = [decimal(text, dimension) for text in values]
+    if len(readings) <= fitted:  # A0.40: no degrees of freedom left, no scatter to read
+        raise ValueError(f"{len(readings)} readings leave no scatter after {fitted} fitted")
+    residuals = [math.log(r.value / p.value) for r, p in zip(readings, predictions)]
+    share = math.sqrt(sum(r * r for r in residuals) / (len(readings) - fitted))
+    basis = f"scatter about {model}"
+    return [
+        Measurement(label, reading, abs(reading) * share, source, note, basis)
+        for label, reading in zip(labels, readings)
+    ]
+
+
+class UpperLimit:
+    """A measured bound: the size of a quantity lies below `value` at the source's
+    `confidence` (a decimal text, or "" where the source states none). A prediction beside
+    it is "allowed" or "excluded" (A0.40)."""
+
+    __slots__ = ("label", "value", "confidence", "source", "note")
+    sigma = None
+    basis = "upper limit"
+
+    def __init__(self, label, value, confidence, source, note=""):
+        self.label, self.value, self.confidence = label, value, confidence
+        self.source, self.note = source, note
+
+    def __repr__(self):
+        return f"UpperLimit({self.label!r}, below {self.value})"
+
+
+def upper_limit(label, value, confidence, dimension, source, note=""):
+    """An UpperLimit from the figures as the source prints them, as decimal texts (A0.40)."""
+    bound = decimal(value, dimension)
+    if bound.lower <= 0.0:  # A0.40: a bound on a size is above zero
+        raise ValueError(f"an upper limit on a size is above zero, not {value}")
+    return UpperLimit(label, bound, confidence, source, note)
 
 
 class Comparison:
@@ -66,7 +128,10 @@ class Comparison:
 
     separation: |prediction - measured| / sigma at the nominal values;
     least: the smallest separation the prediction's proven range allows;
-    verdict: "agrees" (least <= SIGMAS), "disagrees" (least > DISCOVERY), else "in tension".
+    verdict: "agrees" (least <= SIGMAS), "disagrees" (least > DISCOVERY), else "in tension";
+    "undecided" with no sigma (separation and least None). Beside an upper limit, separation
+    and least are |prediction| over the limit, and the verdict "allowed" (least <= 1) or
+    "excluded".
     """
 
     __slots__ = ("theory", "prediction", "measurement", "separation", "least", "verdict")
@@ -85,6 +150,13 @@ def compare(theory, prediction, measurement):
     The verdict is statistical (A0.40): agreement within SIGMAS, disagreement beyond DISCOVERY.
     """
     require(prediction, measurement.value.dimension, "a prediction")
+    if isinstance(measurement, UpperLimit):  # A0.40: some value allowed lies below the bound
+        share = abs(prediction) / measurement.value
+        least = max(share.lower, 0.0)
+        verdict = "allowed" if least <= 1.0 else "excluded"
+        return Comparison(theory, prediction, measurement, share.value, least, verdict)
+    if measurement.sigma is None:  # A0.40: a figure with no known uncertainty decides nothing
+        return Comparison(theory, prediction, measurement, None, None, "undecided")
     ratio = abs(prediction - measurement.value) / measurement.sigma
     least = max(ratio.lower, 0.0)
     if least <= SIGMAS:  # A0.40: some value the prediction allows lies within SIGMAS sigma
@@ -97,7 +169,8 @@ def compare(theory, prediction, measurement):
 
 
 class Dataset:
-    """Measurements from one source, by label, with a key, a title and a note on provenance."""
+    """Measurements from one source, by label, with a key, a title and a note on provenance;
+    a measurement may be an UpperLimit, or a statement with no sigma."""
 
     __slots__ = ("key", "title", "source", "measurements", "note")
 

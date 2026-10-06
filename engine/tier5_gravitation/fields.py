@@ -306,7 +306,8 @@ class Gravitation(Field):
         return total
 
     def pair_force(self, m1, x1, m2, x2, metric):
-        """The force on body 1 from body 2, in this field's formulation (A5.12)."""
+        """The force on body 1 from body 2, in this field's formulation (A5.12). Body 2
+        feels its reaction, the same law with the bodies exchanged (A2.18)."""
         if self.formulation == "force":
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
@@ -319,7 +320,7 @@ class Gravitation(Field):
             total = None
             for j, (other, at) in enumerate(zip(masses, positions)):
                 if j != i:
-                    pull = self.pair_force(m, x, other, at, metric)
+                    pull = self.pair_force(m, x, other, at, metric)  # A2.18: one end each
                     total = pull if total is None else total + pull
             found.append(total if total is not None else _no_force(x))
         return found
@@ -522,6 +523,7 @@ class Environment:
                 "every acting field's force is the negative gradient of its energy",
             )
         outside = [f.kind for f in acting if f.external]
+        # A2.18: a field's pulls between its members are pairs, adding nothing to the total
         found["momentum"] = (
             (False, f"the {outside[0]} pulls from outside the bodies")
             if outside else (True, "every acting field pulls in equal and opposite pairs")
