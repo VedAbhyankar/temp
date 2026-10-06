@@ -11,9 +11,10 @@ joint's violation alone. Soft constraints are forbidden at Tier 8 (the spec, Tie
 "Explicitly forbidden"), so no Tier 8 call can make the block bounce.
 
 The test asks for a height that changes by more than 4 cm within 0.32 s. It is written in
-Tier 8's vocabulary as its plan names it (`add_distance_joint`); until Tier 8 is on main
-the scene has no such call and the test fails for that reason (AttributeError), and once
-Tier 8 lands it fails on its assertion. Either way it is a strict expected failure: the
+Tier 8's vocabulary (`add_distance_joint`, its anchor a place in the scene, on a rigid
+body, since a joint turns what it holds); until Tier 8 is on main the scene has no such
+call and the test fails for that reason (AttributeError), and once Tier 8 lands it fails
+on its assertion. Either way it is a strict expected failure: the
 lasting record of what Tier 8 cannot do. Tier 9's spring passes the same scene
 (tests/test_tier9_spring.py).
 """
@@ -23,6 +24,7 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier6_rotation import shapes
 from simulation.scene import Scene
 
 CEILING = "2"  # m above the ground below the origin
@@ -39,16 +41,18 @@ def test_a_block_pulled_down_and_released_bounces_with_a_period_of_0_628_s():
     scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
     scene.set_planet("earth")
     at = decimal(CEILING, METRE) - decimal(HANGING, METRE) - decimal(PULLED, METRE)
-    block = scene.add_body(
+    block = scene.add_rigid_body(
         "Block",
         Vector2(0.0 * METRE, at),
         Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
         decimal("1", KILOGRAM),
+        shapes.Box(decimal("0.1", METRE), decimal("0.1", METRE)),
     )
+    scene.set_position_correction("projection")  # A8.7: the block put back on the joint
     scene.add_distance_joint(
         "Hanger",
         block.id,
-        Vector2(0.0 * METRE, 0.0 * METRE),
+        block.particle.x,
         anchor_second=Vector2(0.0 * METRE, decimal(CEILING, METRE)),
         length=decimal(HANGING, METRE),
     )

@@ -178,6 +178,17 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A11.19 | 11 | engine | Flux through a ring | - |
+| A11.20 | 11 | engine | Faraday's law | - |
+| A11.21 | 11 | engine | Lenz's law | - |
+| A11.22 | 11 | engine | A ring's resistance and self-inductance | - |
+| A11.23 | 11 | engine | Mutual inductance of coaxial rings | - |
+| A11.24 | 11 | engine | A ring's exact step | - |
+| A11.25 | 11 | engine | The induced electric field | - |
+| A11.26 | 11 | engine | The quasi-static limit | - |
+| A11.27 | 11 | engine | Joule heat is booked | - |
+| A11.28 | 11 | engine | A circuit is a damped oscillator | - |
+| A11.29 | 11 | engine | Eddy currents as rings | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -212,3 +223,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.74 | 12 | engine | A gas of one axis is ideal; across it, molecules that never meet | - |
 | A12.75 | 12 | simulation | A heat engine on the scene's clock | - |
 | A12.76 | 12 | simulation | An engine's efficiency is a statistic of its turns | - |
+| A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
+| A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
+| A12.79 | 12 | simulation | A counted system on the scene's clock | - |

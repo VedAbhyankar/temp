@@ -1,0 +1,54 @@
+"""The tiers by name, in order: Tier 0 to 7 built, Tiers 8 to 13b planned (docs/plans/).
+
+A tier is named by its number, or by its number and a letter for a sub-tier: 11a, 13b. A
+preset's or a lesson's tier may be written either way, 7 or "7", "11a"; tier_key reads both.
+"""
+
+import re
+
+TIERS = (
+    ("0", "scalar kinematics"),
+    ("1", "vector kinematics"),
+    ("2", "Newtonian dynamics"),
+    ("3", "work and energy"),
+    ("4", "momentum and collisions"),
+    ("5", "gravitation and integrators"),
+    ("6", "rotation and rigid bodies"),
+    ("7", "collisions and contacts"),
+    ("8", "constraints, joints and friction"),
+    ("9", "oscillation and waves"),
+    ("10", "analytical mechanics"),
+    ("11a", "charges and the Lorentz force"),
+    ("11b", "induction"),
+    ("11c", "fields that move"),
+    ("11d", "optics"),
+    ("12", "thermodynamics and statistical mechanics"),
+    ("13b", "special relativity"),
+)
+NAMES = dict(TIERS)
+_TIER = re.compile(r"(\d+)([a-z]?)")
+
+
+def tier_key(tier):
+    """A tier as the text that names it: 7 and "7" give "7", "11a" gives "11a"."""
+    return str(tier).strip().lower()
+
+
+def tier_order(tier):
+    """A tier's place in the order: (11, "a") for 11a, (7, "") for 7."""
+    found = _TIER.fullmatch(tier_key(tier))
+    if found is None:
+        return (10**6, tier_key(tier))
+    return (int(found.group(1)), found.group(2))
+
+
+def tier_title(tier):
+    """The title of a tier: "Tier 2, Newtonian dynamics", "Tier 11a, charges and the Lorentz
+    force"."""
+    key = tier_key(tier)
+    return f"Tier {key}, {NAMES.get(key, 'its scenes')}"
+
+
+def ordered(tiers):
+    """The tiers given, each once, in the order of the tiers."""
+    return sorted({tier_key(tier) for tier in tiers}, key=tier_order)
