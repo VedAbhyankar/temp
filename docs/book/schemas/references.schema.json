@@ -1,0 +1,108 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "references.schema.json",
+ "title": "The works the book cites",
+ "description": "docs/book/references.json: one entry per work, a CSL-JSON item (the form Zotero and Pandoc read) of the types and fields below, in order of id. tools/build_book.py writes each as The Chicago Manual of Style (17th ed.) gives it: a shortened note for a citation [@id, locus], the full note in a list of further reading, the full entry in the bibliography. Titles are written as Chicago prints them, in headline style.",
+ "type": "object",
+ "required": ["references"],
+ "additionalProperties": false,
+ "properties": {
+  "$schema": {"type": "string"},
+  "references": {"type": "array", "items": {"$ref": "#/$defs/work"}}
+ },
+ "$defs": {
+  "name": {
+   "description": "A person, family name and given names as the work prints them; or a body, written whole (literal).",
+   "anyOf": [
+    {
+     "type": "object",
+     "required": ["family"],
+     "additionalProperties": false,
+     "properties": {
+      "family": {"type": "string", "minLength": 1},
+      "given": {"type": "string"},
+      "suffix": {"type": "string", "description": "Jr., III"}
+     }
+    },
+    {
+     "type": "object",
+     "required": ["literal"],
+     "additionalProperties": false,
+     "properties": {"literal": {"type": "string", "minLength": 1}}
+    }
+   ]
+  },
+  "names": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}},
+  "date": {
+   "description": "A date as CSL-JSON writes it: [[year]], [[year, month]] or [[year, month, day]]; or literal text for a date no calendar day gives (c. 1604).",
+   "anyOf": [
+    {
+     "type": "object",
+     "required": ["date-parts"],
+     "additionalProperties": false,
+     "properties": {
+      "date-parts": {
+       "type": "array",
+       "minItems": 1,
+       "items": {"type": "array", "minItems": 1, "items": {"type": "integer"}}
+      }
+     }
+    },
+    {
+     "type": "object",
+     "required": ["literal"],
+     "additionalProperties": false,
+     "properties": {"literal": {"type": "string", "minLength": 1}}
+    }
+   ]
+  },
+  "text": {"type": "string", "minLength": 1},
+  "number": {"type": ["string", "integer"]},
+  "work": {
+   "type": "object",
+   "required": ["id", "type", "title", "issued"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+     "description": "The citation key: the first author's family name and the year, lower case (knuth1997, dekker1971); a letter after the year tells two apart (newton1687a)."
+    },
+    "type": {
+     "enum": ["book", "article-journal", "chapter", "paper-conference", "report", "standard", "thesis", "manuscript", "webpage", "dataset"]
+    },
+    "author": {"$ref": "#/$defs/names"},
+    "editor": {"$ref": "#/$defs/names", "description": "The editors of the work, or of the book a chapter is in."},
+    "translator": {"$ref": "#/$defs/names"},
+    "container-author": {"$ref": "#/$defs/names", "description": "The author of the book a chapter is in, where that differs."},
+    "title": {"$ref": "#/$defs/text"},
+    "title-short": {"$ref": "#/$defs/text", "description": "The title a shortened note gives, four words or fewer; needed when the main title is longer."},
+    "container-title": {"$ref": "#/$defs/text", "description": "The journal, the book a chapter is in, the proceedings, or the website."},
+    "collection-title": {"$ref": "#/$defs/text", "description": "A series."},
+    "volume": {"$ref": "#/$defs/number"},
+    "volume-title": {"$ref": "#/$defs/text"},
+    "issue": {"$ref": "#/$defs/number"},
+    "page": {"type": "string", "description": "The pages of an article or chapter, 224-242."},
+    "edition": {"$ref": "#/$defs/number", "description": "3, or as the work names it (Rev. ed.)."},
+    "version": {"$ref": "#/$defs/number"},
+    "number": {"$ref": "#/$defs/number", "description": "A report's or a standard's number, IEEE Std 754-2019."},
+    "genre": {"$ref": "#/$defs/text", "description": "A thesis's kind, PhD diss."},
+    "publisher": {"$ref": "#/$defs/text"},
+    "publisher-place": {"$ref": "#/$defs/text"},
+    "issued": {"$ref": "#/$defs/date"},
+    "original-title": {"$ref": "#/$defs/text"},
+    "original-date": {"$ref": "#/$defs/date"},
+    "original-publisher": {"$ref": "#/$defs/text"},
+    "original-publisher-place": {"$ref": "#/$defs/text"},
+    "archive": {"$ref": "#/$defs/text", "description": "Where a manuscript is held."},
+    "archive-place": {"$ref": "#/$defs/text"},
+    "archive_location": {"$ref": "#/$defs/text", "description": "The manuscript's shelf mark and folio."},
+    "accessed": {"$ref": "#/$defs/date"},
+    "DOI": {"type": "string", "pattern": "^10\\.\\S+$"},
+    "URL": {"type": "string", "pattern": "^https?://\\S+$"},
+    "note": {"$ref": "#/$defs/text", "description": "A last sentence of the bibliography entry, as written."},
+    "sort": {"$ref": "#/$defs/text", "description": "Where the entry files in the bibliography, if its first name misleads."}
+   }
+  }
+ }
+}
