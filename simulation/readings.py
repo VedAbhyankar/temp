@@ -970,6 +970,31 @@ def springs(scene):
     return rows
 
 
+def strings(scene):
+    """A9.8, A9.11: each string now, by name: its steps, Courant number, rounding radius,
+    energy (A9.19), largest slope and whether it lies in the linear domain, the gap from
+    d'Alembert's solution where the step is exact, and its first fifteen sine modes."""
+    rows = []
+    for name, held in scene._oscillation.strings.items():
+        string = held["string"]
+        exact = string.calculator()
+        gap = None if exact is None else max(abs(a - b) for a, b in zip(string.u, exact))
+        rows.append(
+            {
+                "name": name,
+                "steps": string.steps,
+                "courant": string.courant,
+                "radius": string.radius,
+                "energy": string.energy(held["density"]),
+                "largest_slope": string.largest_slope(),
+                "small_slopes": string.small_slopes(),  # A9.11
+                "gap_from_dalembert": gap,
+                "modes": string.modes(15),
+            }
+        )
+    return rows
+
+
 def system_history(scene, nominal=True, most=2000):
     """The system's energies at its recorded steps, for a graph (A5.10): rows of
     {"time", "kinetic", "potential", "mechanical"}, at most `most` of them,
@@ -1084,7 +1109,7 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.41)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
     system_now = system(scene)
     if system_now is None:
         return []
@@ -1122,7 +1147,7 @@ def laws(scene):
 
 
 def universe(scene):
-    """A0.41: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
+    """A0.43: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
     rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
     range, what a bend means ("meaning"), "when" it is chosen, its "value" here and ours
     ("ours_value") in words, whether it is "bent", and this universe's "rule"."""

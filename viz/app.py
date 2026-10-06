@@ -74,7 +74,7 @@ SIDE_TIPS = {
     "Body": "The bodies, and the one selected: its motion, mass, forces and changes",
     "Environment": "The planet, the fields, space, collisions, the integrator and the laws",
     "Assumptions": "Every assumption held, each refusal and failed check flagged",
-    "Universe": "The assumptions a scene may bend, our rule beside this universe's (A0.41)",
+    "Universe": "The assumptions a scene may bend, our rule beside this universe's (A0.43)",
 }
 
 
@@ -466,6 +466,8 @@ class SandboxWindow(
             or scene.planet is not None
             or any(b.mass is not None for b in bodies)
         )
+        if scene.solver == "tier 8":
+            return 8
         if scene.collision_kind == "contact" or any(b.static for b in bodies):
             return 7
         if any(b.shape is not None for b in bodies):

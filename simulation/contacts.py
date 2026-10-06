@@ -335,7 +335,7 @@ def withheld(scene):
     return found
 
 
-# --- the bends of Tier 7's assumptions (A0.41, docs/UNIVERSES.md) --------------------------
+# --- the bends of Tier 7's assumptions (A0.43, docs/UNIVERSES.md) --------------------------
 
 
 def restitution_rule(scene):

@@ -171,6 +171,28 @@ Below t = 1 the isotherm has a loop. Between the spinodal points, where 4tv³ = 
 
 Van der Waals's equation has the right shape and the wrong numbers, and its errors are those of every mean field. Near the critical point the molecules' correlations reach across the fluid; the mean field ignores them, and gives the coexistence curve's exponent β = 1/2 where fluids show about 0.33, as it gives the Ising model β = 1/2 where magnets in a plane show 1/8. Andrews's own 30.92 °C lies 0.06 K below the modern value.
 
+## Maxwell's demon and the price of a bit
+
+### The question
+
+In 1867 Maxwell imagined a being at a door between two boxes of gas who lets only fast molecules pass one way and slow ones the other. One box heats, the other cools, and the demon spends no work. The second law, Maxwell concluded, is a statistical truth about beings who cannot see molecules. Can a demon that can see them beat it?
+
+### Szilard's engine
+
+Szilard (1929) reduced the demon to one molecule and one bit. A molecule at T is in a cylinder of length L; the demon slides a partition into the middle and looks which half the molecule is in. The partition then serves as a piston on the empty side, and the molecule, kept at T by the bath at the end wall, pushes it out to L. For one molecule ⟨P⟩ L = k T, so a slow stroke yields W = k T ln 2, taken as heat from the bath. Turn after turn the engine turns the heat of one bath into work.
+
+[Szilard's engine and the price of a bit](preset:SZILARD_ENGINE) runs it with an argon atom at 300 K, k T ln 2 = 2.871 × 10⁻²¹ J, the partition at 0.5 m/s, each stroke the piston gas's, booked rebound by rebound (A12.73, A12.83). Over 1000 turns the work averages 0.994 ± 0.005 k T ln 2.
+
+### Landauer's cost of forgetting
+
+The demon must record which side it saw before it acts, and its memory is finite; to look again it must reset the record. Landauer (1961) showed that erasing a bit, making a record that could be 0 or 1 into one that is 0, gives at least k T ln 2 of heat to the surroundings. The engine's memory is a second one-molecule cylinder: to erase it, its partition is lifted and the molecule squeezed into the left half against the bath, which costs k T ln 2 on a slow stroke. The scene's erasures average 1.013 ± 0.005 k T ln 2, and the net work of a turn, −0.019 ± 0.007 k T ln 2, agrees with zero. Bennett (1982) completed the argument: measurement can be done without cost, and the price of the demon is the erasure. Bérut and colleagues (2012) measured the heat of erasing one bit in a colloidal bead held in a double-well trap and found it approach k T ln 2 for slow erasures.
+
+### A universe with free memory
+
+[A demon who never forgets](preset:DEMON_WHO_NEVER_FORGETS) skips the erasure. Its 1000 turns draw 0.996 ± 0.005 k T ln 2 each from a single bath: the second law broken, on the books of heat and work. The entropy has not vanished. The bath lost 1000 k ln 2 of entropy, and the memory gained a record with 2¹⁰⁰⁰ possible contents, an entropy of 1000 k ln 2. A universe in which records cost nothing to erase has no second law; ours has one because a finite memory must forget.
+
+[Szilard's engine in a hurry](preset:SZILARD_IN_A_HURRY) moves the partitions at 2.5 and 25 m/s. The work falls to 0.884 and 0.602 k T ln 2 and the erasure rises to 1.026 and 1.335: k T ln 2 is a bound reached slowly, as Carnot's efficiency is.
+
 ## Reference
 
 ### Assumptions
@@ -189,6 +211,8 @@ Van der Waals's equation has the right shape and the wrong numbers, and its erro
 | A12.80 | Van der Waals's fluid: a size and a mean-field attraction, v above 1/3 |
 | A12.81 | Maxwell's equal areas, by bisection on proven brackets; the lever rule |
 | A12.82 | A fluid on the scene's clock: a quasi-static path of legs in (t, v) |
+| A12.83 | Szilard's engine and Landauer's erasure, both strokes the piston gas's |
+| A12.84 | A demon on the scene's clock, read turn by turn |
 
 ### Concept to code
 
@@ -206,6 +230,7 @@ Van der Waals's equation has the right shape and the wrong numbers, and its erro
 | van der Waals, Maxwell's line | `engine/tier12_thermodynamics/van_der_waals.py`: `pressure`, `spinodal`, `coexistence`, `liquid_share`, `constants` |
 | a fluid in the scene | `simulation/fluids.py`: `add_van_der_waals`; `system_readings.fluid` |
 | carbon dioxide | `simulation/datasets/carbon_dioxide.py`: `CARBON_DIOXIDE` |
+| Szilard's engine, Landauer's erasure | `simulation/demon.py`: `add_szilard_engine`; `system_readings.szilard` |
 
 ### Literature
 
@@ -215,6 +240,7 @@ Van der Waals's equation has the right shape and the wrong numbers, and its erro
 - P. and T. Ehrenfest, *Physikalische Zeitschrift* 8, 311 (1907); M. Kac, *Bulletin of the American Mathematical Society* 53, 1002 (1947), and *Probability and Related Topics in Physical Sciences* (1959), chapter III.
 - D. V. Schroeder, *An Introduction to Thermal Physics* (2000), chapters 2 and 3: the Einstein solid counted.
 - MIT 8.333 Statistical Mechanics I (Kardar), Lec. 4: the van der Waals equation and Maxwell's construction.
+- L. Szilard, *Zeitschrift für Physik* 53, 840 (1929); R. Landauer, *IBM Journal of Research and Development* 5, 183 (1961); C. H. Bennett, *International Journal of Theoretical Physics* 21, 905 (1982); A. Bérut et al., *Nature* 483, 187 (2012).
 - T. Andrews, *Philosophical Transactions of the Royal Society* 159, 575 (1869); J. D. van der Waals, thesis (Leiden, 1873); R. Span and W. Wagner, *Journal of Physical and Chemical Reference Data* 25, 1509 (1996).
 - S. Carnot, *Réflexions sur la puissance motrice du feu* (1824); R. Clausius, *Annalen der Physik* 93, 481 (1854).
 - F. L. Curzon and B. Ahlborn, *American Journal of Physics* 43, 22 (1975).

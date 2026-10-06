@@ -53,8 +53,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
-| A0.41 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
+| A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -187,6 +187,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.5 | 9 | engine | exp and log with proven ranges | - |
 | A9.6 | 9 | engine | A linear oscillator's truncation is proven; any other spring run's is estimated | - |
 | A9.7 | 9 | engine | A step past the stable limit is refused | - |
+| A9.8 | 9 | engine | The string is a field with a state of its own | - |
+| A9.9 | 9 | engine | The Courant number is at most 1 | - |
+| A9.10 | 9 | engine | A string's ends are fixed, free or joined | - |
+| A9.11 | 9 | engine | Small slopes | - |
 | A9.12 | 9 | engine | A contact spring pushes and cannot pull | - |
 | A9.13 | 9 | engine | Masses that meet stick | - |
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
@@ -285,6 +289,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.80 | 12 | engine | Van der Waals's fluid | - |
 | A12.81 | 12 | engine | Maxwell's equal areas, by bisection on proven brackets | - |
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
+| A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
+| A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |

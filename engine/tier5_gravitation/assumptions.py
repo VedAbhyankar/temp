@@ -42,7 +42,7 @@ ASSUMPTIONS = (
         "Gravitation is G m1 m2 over r squared",
         "Two bodies attract each other along the line between them with a force of size "
         "G m1 m2 / r^2, equal and opposite: the first force that depends on where another "
-        "body is. A scene's universe may bend the power of r to 3 or 4 (A0.41): the pull "
+        "body is. A scene's universe may bend the power of r to 3 or 4 (A0.43): the pull "
         "between bodies is then G m1 m2 / r^2 (1 m / r)^(n - 2), Newton's at 1 m.",
         [
             f"{_GRAVITY}.acceleration",
