@@ -1,0 +1,47 @@
+"""A frame that moves without turning: what a body's motion reads in it, and the force it adds.
+
+The frame's origin is at X, moving at V with acceleration A; its axes stay parallel to
+the scene's. A body at x reads x' = x - X there. Differentiating twice gives
+a' = a - A, so the second law in the frame needs one force more, the frame force
+-m A (A2.20). The scene itself steps in an inertial frame (A2.10).
+
+Derivation: docs/tier_notes/tier2.md, "A frame that accelerates".
+"""
+
+from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics import closed_form
+
+
+def seen(quantity, of_origin):
+    """A place, velocity or acceleration as the frame reads it (A2.20).
+
+    x' = x - X,  v' = v - V,  a' = a - A
+    """
+    return _vector(quantity) - _vector(of_origin)
+
+
+def frame_force(mass, origin_acceleration):
+    """The force the frame adds to every body with a mass, its origin accelerating (A2.20).
+
+    F_frame = -m A
+    """
+    return -closed_form.checked_mass(mass) * _vector(origin_acceleration)
+
+
+def unexplained(seen_acceleration, counted_force, mass):
+    """The acceleration seen in the frame that the forces counted there leave over (A2.20).
+
+    a' - F_counted (1/m): zero on every axis where the first two laws hold
+    """
+    return _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)
+
+
+def holds(leftover):
+    """Whether an unexplained acceleration holds zero within its ranges, on every axis (A2.20)."""
+    return all(part.lower <= 0.0 <= part.upper for part in _vector(leftover))
+
+
+def _vector(value):
+    if not isinstance(value, Vector):
+        raise TypeError(f"a frame reads vectors, not {value!r}")
+    return value

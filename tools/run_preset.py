@@ -56,6 +56,24 @@ def report(scene, label):
         print(
             f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"
         )
+    frame_report(snapshot["frame"])
+
+
+def frame_report(frame):
+    """The frame the scene is read in, as the Frame panel shows it (readings.frame)."""
+    if frame is None:
+        return
+    print(f"  frame riding {frame['rider']}, its forces counted: {frame['counted']}")
+    for body in frame["bodies"]:
+        print(
+            f"    {body['name']}: x' = {figure_text(body['x'])}, v' = {figure_text(body['v'])}, "
+            f"a' = {figure_text(body['a'])}"
+        )
+        forces = ", ".join(f"{k} {figure_text(f)}" for k, f in body["fictitious"].items())
+        print(f"      real {figure_text(body['force'])}; the frame's: {forces}")
+        print(
+            f"      unexplained {figure_text(body['unexplained'])}: the laws hold {body['holds']}"
+        )
 
 
 def contact_report(row):

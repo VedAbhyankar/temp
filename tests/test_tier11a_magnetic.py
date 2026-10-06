@@ -117,3 +117,31 @@ def test_magnetic_forces_between_two_moving_charges_are_no_equal_and_opposite_pa
     on_first = lorentz.magnetic_part(first[1], magnetic.SlowCharge(q, *second).field_at(first[0]))
     assert all(agrees(f, 0.0 * f) for f in q * on_second)  # the second feels none (A11.13)
     assert agrees(-(q * on_first)[1], MU0 / (4.0 * PI) * q * q * v * v / (d * d))
+
+
+def test_a_flat_scene_refuses_a_magnet_in_its_plane_and_a_field_along_it():
+    in_plane = Vector2(Quantity(1.0, AMPERE_METRE_SQUARED), Quantity(0.0, AMPERE_METRE_SQUARED))
+    with pytest.raises(ValueError, match="A11.7|across the plane"):
+        magnetic.PointDipole(_m(0.0, 0.0), in_plane)
+    along = Vector2(Quantity(1.0, TESLA), Quantity(0.0, TESLA))
+    v = Vector2(Quantity(1.0, METRE_PER_SECOND), Quantity(0.0, METRE_PER_SECOND))
+    with pytest.raises(TypeError):
+        lorentz.magnetic_part(v, along)
+    with pytest.raises(ValueError):
+        magnetic.Loop(_m(0.0, 0.0), Quantity(0.1, METRE), ONE_AMPERE, _m(0.0, 1.0))
+
+
+def test_k_and_e_and_the_series_functions_hold_their_exact_values():
+    import math
+
+    from engine.tier11a_charge import elliptic, functions
+
+    assert agrees(elliptic.k_integral(Quantity(0.25)), Quantity(1.6857503548, radius=1e-10))
+    assert agrees(elliptic.e_integral(Quantity(0.25)), Quantity(1.4674622093, radius=1e-10))
+    assert agrees(elliptic.k_integral(Quantity(0.0)), 0.5 * PI)
+    for x in (-30.0, -1.0, 0.3, 5.0, 700.0):
+        assert agrees(functions.exp(Quantity(x)), Quantity(math.exp(x), radius=4e-16 * math.exp(x)))
+    for x in (1e-30, 0.5, 2.0, 1e30):
+        assert agrees(functions.log(Quantity(x)), Quantity(math.log(x), radius=1e-14))
+    for x in (-3.0, 0.2, 0.9, 40.0):
+        assert agrees(functions.atan(Quantity(x)), Quantity(math.atan(x), radius=1e-15))
