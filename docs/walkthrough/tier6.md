@@ -58,11 +58,11 @@ By hand: ½ m r² = 0.75, m (w² + h²)/12 = 6 × 2/12 = 1 and m L²/12 = 0.5 kg
 
 ## 5. Moving and turning at once: [A spinning baton thrown up](preset:SPINNING_BATON)
 
-A 0.5 kg baton, a rod 0.8 m long, thrown up at (2, 9.8) m/s from 1.5 m, spinning at 12.566 rad/s, two turns a second, in Earth's field, under *Velocity Verlet*. Turn on View > **Trace path** and the strobe: the centre's marks trace a parabola while the baton turns at each.
+A 0.5 kg baton, a rod 0.8 m long, thrown up at (2, 9.8) m/s from 1.5 m, spinning at 12.566 rad/s, two turns a second, on the Earth, under *Velocity Verlet*. Turn on View > **Trace path** and the strobe: the centre's marks trace a parabola while the baton turns at each.
 
-*t = 1.* The centre at the top, (2, 6.4) m; `angle θ` `12.566 ± 2.7e-13 rad  (719.979°)`, two full turns.
+*t = 1.* The centre just past its top, `(1.99999949 ± 6.2e-13, 6.38989441 ± 3e-8) m`; by hand 1.5 + 9.8²/(2 × 9.82022) = 6.3899 m at 0.99794 s. `angle θ` `12.566 ± 2.7e-13 rad  (719.979°)`, two full turns.
 
-*t = 2.* The centre is back at 1.5 m: the Events row reads `Baton reaches y = 1.5 m`, noticed `2 ± 2.6e-16 s`, window `1.999 to 2.001 s`, calculator `2 ± 6.1e-16 s`, `validated`. The angle reads `25.132 ± 6.4e-13 rad` beside the calculator's `25.132 ± 5e-15 rad`: four turns, and the spin never changed. The weight acts at the centre of mass and has no torque about it, so the throw and the spin go on separately. The system's line says the momentum *changed*, by the weight's impulse, and the energy, kinetic (both kinds) plus potential, `34.4653914 J`, is *kept*.
+*t = 1.996.* The centre is back at 1.5 m: the Events row reads `Baton reaches y = 1.5 m`, noticed `1.996 ± 2.6e-16 s`, window `1.995 to 1.996 s`, calculator `1.99588222 ± 4.2e-6 s`, `validated`; by hand 2 × 9.8/9.82022 = 1.99588 s. The angle reads `25.081736 ± 6.4e-13 rad` beside the calculator's `25.081736 ± 6.6e-15 rad`: just short of four turns, and the spin never changed. The engine applies the weight at the centre of mass, with no torque about it, so the throw and the spin go on separately. The centre reads `(3.99199591 ± 1.5e-12, 1.49886574 ± 1.2e-7) m`: under the Earth's pull, which varies, Verlet carries the World's estimate of its error. The system's line says the momentum *changed*, by the weight's impulse, and the energy, kinetic (both kinds) plus potential, `34.4805572 ± 1.8e-6 J`, is *kept*.
 
 ## 6. Rigid bodies built by hand
 
