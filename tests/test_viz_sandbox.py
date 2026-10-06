@@ -311,6 +311,10 @@ def test_the_common_actions_have_shortcuts_named_in_their_tooltips(window):
 
 def test_the_drawer_folds_away_and_opens_again(window):
     window.load_preset("BALL_DROP")
+    if window.drawer.is_folded:  # the window opens with the view at its full height
+        assert window.scene_split.sizes()[1] < 60
+        window.drawer_action.trigger()  # G opens it
+        assert not window.drawer.is_folded and window.scene_split.sizes()[1] >= 200
     window.drawer_action.trigger()  # G
     assert window.drawer.is_folded and not window.drawer_action.isChecked()
     assert window.drawer.maximumHeight() < 60

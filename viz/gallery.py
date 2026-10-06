@@ -161,7 +161,7 @@ class PresetGallery(QWidget):
     def _set_line(self, item, text):
         """A rail item's text, the item as tall as the text wrapped to the rail's width."""
         item.setText(text)
-        room = QRect(0, 0, RAIL_WIDTH - 48, 1000)
+        room = QRect(0, 0, RAIL_WIDTH - 40, 1000)  # the rail less its padding
         flags = int(Qt.TextFlag.TextWordWrap)
         tall = self.rail.fontMetrics().boundingRect(room, flags, text).height()
         item.setSizeHint(QSize(RAIL_WIDTH - 24, tall + 12))

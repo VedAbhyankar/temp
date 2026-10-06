@@ -228,7 +228,6 @@ class SandboxWindow(
             self.drawer.add_page(page, title)
         self.drawer.folded.connect(self._drawer_folded)
         self.drawer.currentChanged.connect(lambda _: self.refresh())
-        self.drawer.set_folded(True)  # the view first; G or a tab opens the graphs and tables
         scene_top = QWidget()
         column = QVBoxLayout(scene_top)
         column.setContentsMargins(0, 0, 0, 0)
@@ -240,6 +239,7 @@ class SandboxWindow(
         self.scene_split.addWidget(self.drawer)
         self.scene_split.setStretchFactor(0, 1)
         self.scene_split.setSizes([660, 280])
+        self.drawer.set_folded(True)  # the view first; G or a tab opens the graphs and tables
         self.stage = QStackedWidget()
         self.stage.addWidget(self.gallery)
         self.stage.addWidget(self.scene_split)
@@ -347,9 +347,10 @@ class SandboxWindow(
         self.drawer_action.blockSignals(True)
         self.drawer_action.setChecked(not folded)
         self.drawer_action.blockSignals(False)
+        total = sum(self.scene_split.sizes())
+        bar = self.drawer.maximumHeight() if folded else 300
+        self.scene_split.setSizes([total - bar, bar])  # folded, the view takes the height
         if not folded:
-            total = sum(self.scene_split.sizes())
-            self.scene_split.setSizes([total - 300, 300])
             self.refresh()  # the page opened is read now
 
     def _built_by_hand(self):

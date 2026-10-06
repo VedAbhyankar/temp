@@ -150,6 +150,8 @@ class PlaneView(SpaceView):
             if y != 0.0 or not self.has_ground:
                 painter.setPen(QPen(axis if y == 0.0 else faint, 1.0))
                 painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
+            if py - 15 < 22:
+                continue  # its label would sit under the axes' title
             painter.setPen(axis)
             painter.drawText(QRectF(4, py - 15, 60, 14), Qt.AlignmentFlag.AlignLeft, number(y, 6))
         if self.has_ground and 0.0 <= ground <= self.height():

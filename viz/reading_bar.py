@@ -17,8 +17,8 @@ class ReadingBar(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("Rail")
-        self.what = caption(wrap=False)
-        self.what.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.what = caption()  # wrapped: the reading column may be narrow
+        self.what.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
         self.switch = Segmented()
         self.switch.add(False, "Lesson", "The tier's lesson, docs/tier_notes")
         self.switch.add(True, "Book", "The book, docs/book: its presets load beside it")
