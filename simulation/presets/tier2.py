@@ -201,6 +201,52 @@ def skaters_push_apart(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+def skaters_without_the_third_law(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.00025", SECOND))
+    light = scene.add_body(
+        "Light skater",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    heavy = scene.add_body(
+        "Heavy skater",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("100", KILOGRAM),
+    )
+    scene.set_third_law(False)
+    scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
+    scene.watch_velocity(heavy.id, decimal("0.5", METRE_PER_SECOND), axis=0)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
+def pair_pushes_itself(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    rear = scene.add_body(
+        "Rear cart",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    front = scene.add_body(
+        "Front cart",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    scene.set_third_law(False)
+    forward = Vector2(decimal("100", NEWTON), 0.0 * NEWTON)
+    scene.set_force_pair(front.id, rear.id, "rear pushes front", forward)
+    scene.set_force_pair(rear.id, front.id, "front pushes rear", forward)
+    scene.watch_velocity(rear.id, decimal("2", METRE_PER_SECOND), axis=0)
+    scene.watch_position(front.id, decimal("2", METRE), axis=0)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 def pulled_together(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
@@ -455,6 +501,28 @@ TIER2_PRESETS = [
         focus="Light skater",
         view="plane",
         strobe=decimal("0.25", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "SKATERS_WITHOUT_THE_THIRD_LAW",
+        "Skaters push apart with the third law off",
+        "The same 200 N push for 0.5 s, on the heavy skater alone: it leaves at 1 m/s, the light "
+        "one stays put, and the pair gains 100 kg m/s from nothing.",
+        skaters_without_the_third_law,
+        focus="Heavy skater",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "PAIR_PUSHES_ITSELF",
+        "A pair that pushes itself along",
+        "With the third law off, two 50 kg carts each push the other forward with 100 N: both "
+        "speed up at 2 m/s^2, together, and the pair gains 200 kg m/s every second.",
+        pair_pushes_itself,
+        focus="Rear cart",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
         tier=2,
     ),
     Preset(
