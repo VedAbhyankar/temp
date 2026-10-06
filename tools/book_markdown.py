@@ -22,8 +22,10 @@ A paragraph that is one line set apart and holds an equation is a display equati
 (tools/book_math.py's display_equation). Inline: $v_a + r_a$ set as mathematics (a
 backslash before $ for a dollar sign), **bold**, *italic*, `code`, links [text](url),
 note marks [^1] and citations [@key, locus], each set after the punctuation that follows
-it where it makes a note at the foot (the chapter's notes_at_foot()), backslash escapes, and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}},
-{{assumption:…}}.
+it where it makes a note at the foot (the chapter's notes_at_foot()), backslash escapes,
+and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}}, {{assumption:…}},
+and the apparatus's marks {{index:…}}, {{define:…}}, {{experiment:…}},
+{{chronology:…}}.
 
 What a block becomes is the chapter's to say: render() calls the chapter's methods
 (heading, equation, figure, directive, session, inline, link, citation, footnote_mark,
@@ -196,7 +198,9 @@ def _list(lines, i):
 ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>$])")
 CODE = re.compile(r"(`+)(.+?)\1")
 MATH = re.compile(r"(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?![\w$])")
-INLINE_DIRECTIVE = re.compile(r"\{\{(eval|repr|ref|num|assumption):(.+?)\}\}")
+INLINE_DIRECTIVE = re.compile(
+    r"\{\{(eval|repr|ref|num|assumption|index|define|experiment|chronology):(.+?)\}\}"
+)
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 CITATION = re.compile(r"\[([^\[\]^]*@[A-Za-z0-9_][^\[\]]*)\](?!\()")
 NOTE = re.compile(r"\[\^([^\]]+)\]|" + CITATION.pattern)

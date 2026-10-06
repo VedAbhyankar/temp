@@ -4,6 +4,7 @@
 - cyclotron, helix, crossed_fields: a charge in uniform fields.
 - mirror_turning_field, loss_cone: a charge in a magnetic bottle.
 - rutherford_angle, closest_approach: a charge passing a fixed charge.
+- parallel_wires_force: Ampere's two parallel segments.
 
 Derivation: docs/tier_notes/tier11a.md, "Two pith balls" and "Four motions in fields".
 """
@@ -20,7 +21,7 @@ from engine.tier1_vectors.angles import PI
 from engine.tier5_gravitation.calculus import sqrt
 from engine.tier11a_charge import functions
 from engine.tier11a_charge.coulomb import OURS
-from engine.tier11a_charge.units import COULOMB
+from engine.tier11a_charge.units import COULOMB, MU0
 
 
 def _tan_sin_squared(theta):
@@ -133,3 +134,14 @@ def closest_approach(charge, nucleus, mass, speed, deflection, law=OURS):
     """
     head_on = law.k * charge * nucleus / (0.5 * mass * speed * speed)
     return 0.5 * head_on * (1.0 + 1.0 / functions.sin(0.5 * deflection))
+
+
+def parallel_wires_force(current1, current2, length, distance):
+    """The pull between two parallel segments of one length, side by side, by Biot-Savart.
+
+        F = mu0 I1 I2 (sqrt(L^2 + d^2) - d) / (2 pi d)
+
+    It is mu0 I1 I2 L / (2 pi d) for wires long beside d; currents in one sense attract.
+    """
+    reach = sqrt(length * length + distance * distance) - distance
+    return MU0 * current1 * current2 * reach / (2.0 * PI * distance)
