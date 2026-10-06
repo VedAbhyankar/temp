@@ -226,3 +226,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
 | A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
 | A12.79 | 12 | simulation | A counted system on the scene's clock | - |
+| A12.80 | 12 | engine | Van der Waals's fluid | - |
+| A12.81 | 12 | engine | Maxwell's equal areas, by bisection on proven brackets | - |
+| A12.82 | 12 | simulation | A fluid on the scene's clock | - |

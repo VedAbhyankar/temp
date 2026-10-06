@@ -3,6 +3,7 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
@@ -33,6 +34,7 @@ DATASETS = (
     THERMAL,
     ISING,
     ENGINES,
+    CARBON_DIOXIDE,
 )
 
 
