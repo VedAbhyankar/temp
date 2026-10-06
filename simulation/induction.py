@@ -581,7 +581,7 @@ class InductionMixin:
         record.angular_frequency = angular_frequency
         record.drive = lambda t: amplitude * sin(angular_frequency * t)
 
-    def add_magnet(self, name, moment, carried_by):
+    def carry_magnet(self, name, moment, carried_by):
         """A point magnet carried by a body: on a line its moment along the line, in a plane
         m_z across it, in space a vector (A11.11, A11.30)."""
         system = self.induction()

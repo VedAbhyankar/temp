@@ -16,6 +16,8 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation.datasets.collisions import COLLISIONS
+from simulation.presets.evidence import restitution, third_law_evidence
 from simulation.presets.preset import Preset
 
 
@@ -402,6 +404,25 @@ def thrown_at_each_other(scene):
     scene.stop_when(scene.watch_position(basketball.id, 0.0 * METRE, axis=1))
 
 
+
+# --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
+
+
+def _collision_evidence(first, second):
+    """Momentum kept, beside Newton's pendulums; and the collision law's ratio of restitution,
+    beside the ratio Newton measured for glass (elastic) or wool (sticking): both laws lie
+    outside his ratios, which he printed as 'about', so that comparison is undecided."""
+    kept = third_law_evidence(first, second, "Momentum kept in the collision")
+
+    def evidence(scene):
+        elastic = scene.collision_kind == "elastic"
+        theory = "Hard bodies, Huygens and Wren: e = 1" if elastic else "Bodies that stick: e = 0"
+        ratio = COLLISIONS["Glass, restitution" if elastic else "Wool, restitution"]
+        return kept(scene) + [(theory, restitution(scene, first, second), ratio)]
+
+    return evidence
+
+
 TIER4_PRESETS = [
     Preset(
         "STOP_SHOT",
@@ -412,6 +433,7 @@ TIER4_PRESETS = [
         view="plane",
         strobe=decimal("0.05", SECOND),
         tier=4,
+        evidence=_collision_evidence("Cue ball", "Object ball"),
     ),
     Preset(
         "PASSING_THROUGH",
@@ -432,6 +454,7 @@ TIER4_PRESETS = [
         view="plane",
         strobe=decimal("0.05", SECOND),
         tier=4,
+        evidence=_collision_evidence("Left glider", "Right glider"),
     ),
     Preset(
         "BOWLING",
@@ -462,6 +485,7 @@ TIER4_PRESETS = [
         view="plane",
         strobe=decimal("0.05", SECOND),
         tier=4,
+        evidence=_collision_evidence("Heavy glider", "Light glider"),
     ),
     Preset(
         "REAR_END",

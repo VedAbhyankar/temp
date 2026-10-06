@@ -224,6 +224,23 @@ def soft_floor(scene):
     scene.stop_at_time(decimal("0.8", SECOND))
 
 
+def plucked_at_a_fifth(scene):
+    scene.set_axes(2)
+    scene.set_integrator("velocity verlet")
+    length, speed = decimal("0.65", METRE), decimal("143", METRE_PER_SECOND)
+    scene.set_step_size(length * (1.0 / 65) / speed)
+    scene.add_string(
+        "String",
+        length,
+        65,
+        speed,
+        ends=("fixed", "fixed"),
+        mass_per_length=decimal("0.005", KILOGRAM / METRE),
+    )
+    scene.pluck("String", decimal("0.13", METRE), decimal("0.13", METRE), decimal("0.003", METRE))
+    scene.stop_at_time(decimal("0.00909", SECOND))
+
+
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -304,6 +321,17 @@ TIER9_PRESETS = [
         soft_floor,
         focus="Ball",
         view="vertical",
+        tier=9,
+    ),
+    Preset(
+        "PLUCKED_AT_A_FIFTH",
+        "A string plucked at a fifth",
+        "A 0.65 m string plucked at a fifth of its length: its 5th, 10th and 15th harmonics are "
+        "silent, since sin(n pi / 5) = 0 for them, and at r = 1 every node keeps to "
+        "d'Alembert's solution exactly.",
+        plucked_at_a_fifth,
+        focus=None,
+        view="horizontal",
         tier=9,
     ),
 ]
