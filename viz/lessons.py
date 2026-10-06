@@ -73,8 +73,11 @@ def _first_heading(path):
 
 class LessonsWindow(SandboxWindow):
     """The sandbox's window with the lessons docked in place of the panels that
-    build a scene by hand: Objects, Inspector, Watches, Presets and Assumptions
-    are made by SandboxWindow but never docked, so never shown. Every control
+    build a scene by hand: Objects, Watches, Presets and Assumptions are made by
+    SandboxWindow but never docked, so never shown. The Inspector is docked,
+    beside the Explainer: each body of a lesson's scene can be changed on its
+    own, its position, velocity, acceleration, mass or forces, as in the
+    sandbox. Every control
     kept is the sandbox's own, making the same Scene calls; loading a preset is
     the sandbox's load_preset, which here also shows the preset's lesson and
     marks its place in the contents. A preset of two or three axes is drawn
@@ -125,6 +128,7 @@ class LessonsWindow(SandboxWindow):
             ("Contents", self.contents, left),
             ("Lesson", self.lesson_text, left),
             ("Explainer", self.explainer, right),
+            ("Inspector", self.inspector, right),
             ("Events", self.events_panel, right),
             ("Compare", self.compare_panel, right),
             ("Readings", self.readings_tabs, bottom),
@@ -133,6 +137,8 @@ class LessonsWindow(SandboxWindow):
         self.splitDockWidget(
             self.docks["Contents"], self.docks["Lesson"], Qt.Orientation.Horizontal
         )
+        self.tabifyDockWidget(self.docks["Explainer"], self.docks["Inspector"])
+        self.docks["Explainer"].raise_()
         self.tabifyDockWidget(self.docks["Events"], self.docks["Compare"])
         self.docks["Events"].raise_()
         self.resizeDocks(

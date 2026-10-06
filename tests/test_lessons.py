@@ -191,7 +191,9 @@ def test_picking_a_preset_in_the_contents_loads_it_and_its_lesson_keeps_it(windo
 
 
 def test_only_a_lessons_presets_are_offered(window):
-    assert set(window.docks) == {"Contents", "Lesson", "Explainer", "Events", "Compare", "Readings"}
+    assert set(window.docks) == {
+        "Contents", "Lesson", "Explainer", "Inspector", "Events", "Compare", "Readings",
+    }  # fmt: skip
     before = window.scene
 
     assert window.load_preset("NO_SUCH_PRESET") is False
@@ -227,3 +229,21 @@ def test_the_command_line_renders_a_screenshot(tmp_path):
     )  # fmt: skip
     assert done.returncode == 0, done.stderr
     assert shot.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_each_body_of_a_lessons_scene_is_changed_on_its_own_in_the_inspector(window):
+    # The Inspector is docked beside the Explainer: setting one body's acceleration
+    # leaves every other body's as it was, on a line and in a plane.
+    for key in ("CHASE", "SAME_UPWARD_SPEED"):
+        window.load_preset(key)
+        first, second = window.scene.objects()
+        others = readings.snapshot(window.scene)["objects"][1]["a"]
+        if window.scene.axes == 1:
+            window.apply_field(first.id, "acceleration", "5")
+        else:
+            window.apply_component(first.id, "acceleration", 0, "3")
+        bodies = readings.snapshot(window.scene)["objects"]
+        assert bodies[1]["a"] == others
+        changed = bodies[0]["a"]
+        value = changed["value"] if "value" in changed else changed["components"][0]["value"]
+        assert value == (5.0 if window.scene.axes == 1 else 3.0)
