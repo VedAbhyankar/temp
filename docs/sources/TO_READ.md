@@ -144,6 +144,28 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 | Cockcroft and Walton's 17 MeV; Rainville and colleagues' 4 × 10⁻⁷ | *Proc. R. Soc. A* 137, 229 (1932); *Nature* 438, 1096 (2005) | the figures |
 | The kind of Michelson and Morley's 1886 "possible error" of ± .02 | *Am. J. Sci.* 31, 377 (1886) | whether it is a probable error, a maximum or another |
 
+## The book, Part II (Chapters 4 to 6)
+
+Works the book cites that have not yet been read at the place cited, with what each is cited for.
+
+- IERS Conventions (2010), IERS Technical Note No. 36, Table 1.1: the Earth's mean angular velocity, 7.292 115 × 10⁻⁵
+  rad/s (Chapter 4, §4.1).
+- R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
+  *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
+  §4.3).
+- A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
+  Radioaktivität und Elektronik* 4 (1907), 411–462, §17: the principle of equivalence (Chapter 4, §4.4).
+- H. Bondi, "Negative Mass in General Relativity", *Reviews of Modern Physics* 29 (1957), 423–428: the runaway pair
+  (Chapter 4, §4.5, uncited).
+- I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
+  Chapter 4's further reading.
+- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
+  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
+- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
+  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
+- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
+  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+
 ## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
 
 Traced on 2026-10-06 by web search; every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`:
@@ -167,6 +189,37 @@ uncertainty.
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
 
+- D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
+- D11d.2: Newton, *Opticks*, Book II, Part I, Observation 6: the six thicknesses, from search summaries.
+- D11d.3: Young's table of undulations (1802): the violet entries, and the DOI, from memory.
+- D11d.4: Arago's report on the 1818 prize, its printing.
+- D11d.5: Descartes's 41°47′ and his index of water; the secondary bow's figure.
+- D11d.6: SCHOTT's N-BK7 data sheet: the Sellmeier coefficients, held from memory and confirmed by reproducing n_d, n_e and ν_d; the catalogue's tolerances.
+- D11d.7: the IAPWS (1997) formulation for water's index; 1.3330 stands as a labelled placeholder.
+- D11d.8: Brewster's table of polarizing angles (1815).
+- D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
+- D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
+- D11d.11: magnesium fluoride's index, for the coating.
+
+## Tier 11a (`docs/plans/tier11a.md`, the register D11a.1 to D11a.15)
+
+Traced on 2026-10-06 by web search; every fetch of a primary page (Gallica, Wikisource, archive.org) was blocked. "In
+the datasets" marks a figure entered from search summaries, its page to be checked.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Histoire de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577; the page of the trials and the words on the leak | in the datasets (`INVERSE_SQUARE`), as printed and scatter-estimated |
+| D11a.2, D11a.3 | Cavendish's 1/50 and Maxwell and MacAlister's 1/21600 | J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879), the pages | in the datasets, read from Falconer, arXiv:1608.01520 |
+| D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
+| D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
+| D11a.6 | The photon mass below 10⁻¹⁸ eV | D. D. Ryutov, *Plasma Phys. Control. Fusion* 49, B429 (2007); the PDG listing | out: in the lesson as a claim |
+| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | out: in the lesson as a claim |
+| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | out: no figures traced |
+| D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
+| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
+| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
+| D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
+| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
 Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
@@ -183,3 +236,11 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
 - D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
   coating preset uses the ideal index alone.
 - Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.
+
+## Evidence for Tiers 2 to 7 (`simulation/datasets/falling.py`, `collisions.py` and the others named below)
+
+| Figure | Source to read | State |
+|---|---|---|
+| Eötvös, Pekár and Fekete's limits, about 5 × 10⁻⁹ | *Ann. Phys.* 68, 11 (1922), the tables | out: read only through Will (2014) and Király's slides |
+| Newton's "3 inches": whether the error is in the chords or in the arcs, and of which descent | the Latin of the Scholium, 3rd ed. (1726) | in the datasets as 3 inches in 8 feet, the reading named in the note |
+| Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
