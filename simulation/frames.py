@@ -12,7 +12,6 @@ Derivation: docs/tier_notes/tier2.md, "A frame that accelerates"; docs/tier_note
 """
 
 from engine.tier0_kinematics_scalar.quantity import SECOND
-from engine.tier2_dynamics import closed_form
 from engine.tier2_dynamics import frames as moving
 from engine.tier6_rotation import frames as turning
 
@@ -85,9 +84,10 @@ def check(scene):
 
 
 def _state(scene, obj):
-    """The body's place, velocity, acceleration and net force now, a = F (1/m) (A2.3)."""
-    force = scene.net_force(obj.id)
-    return obj.particle.x, obj.particle.v, closed_form.acceleration(force, obj.mass), force
+    """The body's place, velocity, acceleration and net force now, F = m a (A2.3), every
+    force in it: named forces, fields, pulls and springs."""
+    acceleration = scene.acceleration_now(obj.id)
+    return obj.particle.x, obj.particle.v, acceleration, obj.mass * acceleration
 
 
 def _spin(rider):

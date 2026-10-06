@@ -1128,3 +1128,81 @@ TIER7_ASSUMPTIONS = (
         ],
     ),
 )
+
+_REL = "simulation.relativity"
+_RSCENE = "tests/test_tier13b_scene.py::"
+
+TIER13B_ASSUMPTIONS = (
+    Assumption(
+        "A13.14",
+        "No rigid body in a relativistic scene yet",
+        "A rigid body moves its far side in the step it is pushed, faster than light; a "
+        "relativistic scene refuses it until its contraction, lag and rim speed are declared.",
+        [f"{_REL}.Relativity.refusals"],
+        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+    ),
+    Assumption(
+        "A13.15",
+        "No force at a distance in a relativistic scene yet",
+        "A massless spring acts at once along its length; a relativistic scene refuses it until "
+        "its flag is built.",
+        [f"{_REL}.Relativity.refusals"],
+        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+    ),
+    Assumption(
+        "A13.16",
+        "Gravitation stays Newton's, outside a relativistic scene",
+        "Newton's pull acts at once; a relativistic scene refuses a planet, gravitation and a "
+        "uniform field until their flags and bounds are built.",
+        [f"{_REL}.Relativity.refusals"],
+        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+    ),
+    Assumption(
+        "A13.19",
+        "Newton's or Einstein's mechanics, chosen before a run",
+        "A scene's mechanics is chosen before a run; a Newtonian scene's readings declare each "
+        "body's model error and the moment it passed the scene's model tolerance.",
+        [f"{_SCENE}.set_relativity", f"{_REL}.newtonian_domain"],
+        [f"{_RSCENE}test_newtons_electron_is_flagged_outside_his_domain_at_four_and_a_half_hundredths_of_c",
+         f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.20",
+        "The scene's clock is its frame's; each body keeps its own",
+        "A step is a slice of the scene's coordinate time; each body's proper time is read, "
+        "watched, recorded and checked against its calculator every step.",
+        [f"{_SCENE}.proper_time", f"{_SCENE}.watch_proper_time", f"{_REL}.RelativisticPhase.proper_time"],
+        [f"{_RSCENE}test_a_muon_clock_watch_fires_at_gamma_times_its_mean_life"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.21",
+        "An event is read in any inertial frame",
+        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation.",
+        [f"{_SCENE}.events", f"{_REL}.Relativity.event"],
+        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.22",
+        "A pair's order is kept in every frame when it is surely timelike",
+        "A surely spacelike pair's order depends on the frame; a pair its ranges cannot decide "
+        "is undecided.",
+        [f"{_SCENE}.order"],
+        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.25",
+        "A what-if speed of light",
+        "A scene may set its own speed of light before a run, surely above zero; every reading "
+        "of the scene then uses it.",
+        [f"{_SCENE}.set_speed_of_light", f"{_REL}.checked_speed_of_light"],
+        [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
+    ),
+    Assumption(
+        "A13.27",
+        "A body without a mass keeps a given proper acceleration",
+        "In a relativistic scene a body without a mass reads its given acceleration as its "
+        "proper acceleration, what an accelerometer it carries shows.",
+        [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
+        [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
+    ),  # fmt: skip
+)

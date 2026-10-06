@@ -17,6 +17,8 @@ _PISTON = f"{_PKG}.piston"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
 _COUNTING = f"{_PKG}.counting"
 _COUNTING_TESTS = "tests/test_tier12_counting.py::"
+_VDW = f"{_PKG}.van_der_waals"
+_VAPOUR_TESTS = "tests/test_tier12_fluids.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -203,5 +205,27 @@ ASSUMPTIONS = (
         "even, 2N if odd.",
         [f"{_COUNTING}.KacRing.__init__", f"{_COUNTING}.KacRing.reverse"],
         [f"{_COUNTING_TESTS}test_kacs_ring_returns_after_its_period_and_retraces_when_reversed"],
+    ),
+    Assumption(
+        "A12.80",
+        "Van der Waals's fluid",
+        "Molecules of a fixed volume b that attract one another weakly obey "
+        "(P + a N^2/V^2)(V - N b) = N k T; in reduced units p = 8t/(3v - 1) - 3/v^2, the same "
+        "for every substance, with v above 1/3, where the molecules fill the volume. The "
+        "attraction is a mean field: each molecule feels the average of the others.",
+        [f"{_VDW}.pressure"],
+        [f"{_VAPOUR_TESTS}test_van_der_waals_holds_its_critical_point_and_corresponding_states"],
+    ),
+    Assumption(
+        "A12.81",
+        "Maxwell's equal areas, by bisection on proven brackets",
+        "Below t = 1 the loop between the spinodal points, where dp/dv > 0, is unstable; the "
+        "fluid there is liquid and vapour at the pressure that makes the areas above and below "
+        "the level line equal, which gives the two phases the same free energy. Each root is "
+        "found by bisection between two points where its function is shown of opposite signs, "
+        "narrowed to a share 1e-13 of its value; a bracket with no change of sign is refused. "
+        "Inside the region the shares follow the lever rule.",
+        [f"{_VDW}._bisect", f"{_VDW}.spinodal", f"{_VDW}.coexistence"],
+        [f"{_VAPOUR_TESTS}test_maxwells_line_has_equal_areas_and_the_tables_vapour_pressure"],
     ),
 )
