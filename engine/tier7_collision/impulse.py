@@ -2,7 +2,9 @@
 
 An impulse j n on body b and -j n on body a, at the point p, changes each body's
 velocity and spin. The closing speed u changes by j K, so j = -(1 + e) u / K turns u
-into -e u. Derivation: docs/tier_notes/tier7.md, "The impulse at a point".
+into -e u. The range e may take is a parameter: 0 to 1 in our universe, the range a
+scene's universe bends it to otherwise (docs/UNIVERSES.md). Derivation:
+docs/tier_notes/tier7.md, "The impulse at a point".
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
@@ -21,22 +23,48 @@ def inverse_inertia(body):
     return body.inverse_inertia if isinstance(body, StaticBody) else 1.0 / body.inertia
 
 
-def checked_restitution(e):
-    """A coefficient of restitution, a plain number surely within 0 and 1 (A7.6)."""
+OURS = (0.0, 1.0)  # e within 0, the points staying together, and 1, elastic (A7.6)
+PUSH_ONLY = -1.0  # below it 1 + e < 0 and the impulse would pull (A7.6)
+
+
+def checked_range(within):
+    """`within`, (lowest, highest), the range e may take, as plain numbers.
+
+    Its lowest is at least -1, so that j = (1 + e) max(-u, 0) / K never pulls (A7.6).
+    """
+    lowest, highest = within
+    if not PUSH_ONLY <= lowest <= highest:  # A7.6: a contact only pushes
+        raise ValueError(
+            f"restitution's range runs from a lowest of at least -1 up, not {lowest:g} to "
+            f"{highest:g}: below -1 a contact would pull (A7.6)"
+        )
+    return lowest, highest
+
+
+def checked_restitution(e, within=OURS, bent=""):
+    """A coefficient of restitution, a plain number surely within `within` (A7.6).
+
+    within: (lowest, highest), 0 and 1 in our universe
+    bent: the words that name a universe's bend of A7.6, for a refusal
+    """
+    lowest, highest = checked_range(within)
     require(e, DIMENSIONLESS, "a coefficient of restitution")
-    if e.lower < 0.0 or e.upper > 1.0:  # A7.6
-        raise ValueError(f"a coefficient of restitution lies within 0 to 1, not {e!r} (A7.6)")
+    if e.lower < lowest or e.upper > highest:  # A7.6
+        raise ValueError(
+            f"a coefficient of restitution lies within {lowest:g} to {highest:g}{bent}, not "
+            f"{e!r} (A7.6)"
+        )
     return e
 
 
-def impulse(closing, k, e):
+def impulse(closing, k, e, within=OURS):
     """The impulse at one point, nothing where the point separates.
 
         j = (1 + e) max(-u, 0) / K
 
-    (A7.5, A7.6)
+    within: the range e may take (A7.5, A7.6)
     """
-    checked_restitution(e)
+    checked_restitution(e, within)
     return (1.0 + e) * push(closing) / k
 
 

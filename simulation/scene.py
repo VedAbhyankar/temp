@@ -100,11 +100,17 @@ from engine.tier9_oscillation import spring as elements
 from engine.tier11a_charge import coulomb, electrostatics, lorentz, magnetic
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
+from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.41)
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
+from simulation.counted import CountedMixin
 from simulation.engines import EnginesMixin
+from simulation.fluids import FluidsMixin
+from simulation.induction import InductionMixin
+from simulation.optics import OpticsMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
+from simulation import universe as universes
 
 logger = logging.getLogger(__name__)
 
@@ -283,10 +289,10 @@ class Collision:
     __slots__ = (
         "time", "object_ids", "kind", "velocities_before", "velocities_after",
         "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
-        "momentum_kept", "energy_kept", "impulses",
+        "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept",
     )  # fmt: skip
 
-    def __init__(self, time, object_ids, kind, before, after, masses):
+    def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
         self.impulses = tuple(
@@ -298,9 +304,19 @@ class Collision:
         self.kinetic_after = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, after))
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
         self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
+        # A4.3 as the universe has it: the first body's impulse is -λ times the second's
+        self.reaction = reaction
+        self.reaction_kept = agrees(self.impulses[0], self.impulses[1] * (-1.0 * reaction))
 
     def __repr__(self):
         return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
+
+
+def _reverses(d, before, after):
+    """Whether the closing speed along d reverses whole, (v1' - v2') · d = -(v1 - v2) · d,
+    the elastic rule that stands where a bend of A4.3 withdraws energy (A4.6)."""
+    closing = (before[0] - before[1]).dot(d)
+    return quantities_agree((after[0] - after[1]).dot(d), -1.0 * closing)  # A4.10
 
 
 def _sum_of(quantities):
@@ -500,7 +516,15 @@ def _with_axes(vector, axes):
     return Vector(*vector.components[:2])
 
 
-class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
+class Scene(
+    SystemsMixin,
+    SpinsMixin,
+    EnginesMixin,
+    CountedMixin,
+    FluidsMixin,
+    OpticsMixin,
+    InductionMixin,
+):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
@@ -527,7 +551,6 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         self._collisions = None
         self._log = []
         self._integrator = "explicit euler"
-        self._metric = EUCLIDEAN
         self._fields = {}  # name -> engine field (A5.15)
         self._members = {}  # name -> set of the ids of the bodies registered to it
         self._on = {}  # name -> whether the field acts
@@ -541,6 +564,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
+        self._universe = universes.Universe()  # A0.41: the assumptions this scene bends
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
@@ -573,6 +597,39 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
 
     def _at_start(self):
         return self._steps == 0
+
+    # --- the universe: assumptions bent (A0.41) -------------------------------------------
+
+    @property
+    def universe(self):
+        """The scene's universe: the assumptions it bends, and to what (A0.41)."""
+        return self._universe
+
+    def bend(self, assumption_id, value):
+        """A0.41: bend an assumption the code registers as bendable to `value`, within its
+        allowed range, before a run or at any moment as its bend allows. The code that
+        enforces it reads the bent rule from then on; our universe's value unbends it."""
+        found = universes.bend_of(assumption_id)
+        if found.when == universes.BEFORE_A_RUN and not self._at_start():  # A0.41
+            raise ValueError(f"{assumption_id} ({found.title}) is bent before a run: reset first")
+        value = self._universe.checked(assumption_id, value)
+        found.admits(self, value)  # A0.41: nothing the scene holds is left outside the rule
+        self._universe.choose(assumption_id, value)
+        found.changed(self)
+        self._world = None
+        logger.info("bend: %s = %s", assumption_id, found.shown(value))
+
+    def unbend(self, assumption_id):
+        """A0.41: give the assumption our universe's rule again."""
+        self.bend(assumption_id, universes.bend_of(assumption_id).ours_value)
+
+    def bends(self):
+        """{assumption id: value} for every assumption this scene bends (A0.41)."""
+        return dict(self._universe.bent)
+
+    def rule(self, assumption_id):
+        """The assumption's parameter in this scene's universe: its bend, or ours (A0.41)."""
+        return self._universe.value(assumption_id)
 
     # --- the number of axes -----------------------------------------------------------------
 
@@ -880,10 +937,10 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
 
     def set_restitution(self, e):
         """A7.14: the scene's coefficient of restitution, a plain number within 0
-        (sticking) and 1 (elastic), chosen before a run."""
+        (sticking) and 1 (elastic), or the range a bend of A7.6 gives; chosen before a run."""
         if not self._at_start():  # A7.14
             raise ValueError("restitution is chosen before a run (A7.14)")
-        self._contacts.set_restitution(e)
+        self._contacts.set_restitution(e, touching.restitution_rule(self))
         logger.info("set_restitution: %s", e)
 
     def set_pair_restitution(self, first_id, second_id, e):
@@ -894,7 +951,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         if first_id == second_id:
             raise ValueError("a restitution belongs to a pair of two bodies")
         self._objects[first_id], self._objects[second_id]  # bodies that are there
-        self._contacts.set_pair(first_id, second_id, e)
+        self._contacts.set_pair(first_id, second_id, e, touching.restitution_rule(self))
         logger.info("set_pair_restitution: %s %s %s", first_id, second_id, e)
 
     def pair_restitution(self, first_id, second_id):
@@ -928,7 +985,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         planet = self._fields.get("planet")
         if planet is None:
             return Vector.zero(self._axes, METRE_PER_SECOND_SQUARED)
-        return planet.variation(region, at, self._metric)
+        return planet.variation(region, at, self.metric)
 
     # --- constraints, friction and joints (Tier 8) ----------------------------------------
 
@@ -1287,19 +1344,19 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
 
     @property
     def metric(self):
-        """The metric of the scene's space (A1.3): Euclidean unless chosen."""
-        return self._metric
+        """The metric of the scene's space (A1.3): Euclidean unless the universe bends it."""
+        return METRICS[self._universe.value("A1.3")]  # A1.3, as the universe has it (A0.41)
 
     def set_metric(self, name):
         """A1.3, A5.14: the scene's metric, "euclidean", "manhattan" or "chebyshev",
         chosen before a run: every distance a field or a collision measures is
-        measured by it, and everything else stays as it is."""
-        if name not in METRICS:
+        measured by it, and everything else stays as it is. A metric other than
+        Euclid's bends A1.3 (A0.41): set_metric(name) is bend("A1.3", name)."""
+        if name not in METRICS:  # A5.14
             raise ValueError(f"a metric is one of {sorted(METRICS)}, not {name!r}")
-        if not self._at_start():
+        if not self._at_start():  # A5.14
             raise ValueError("the metric of space is chosen before a run")
-        self._metric, self._world = METRICS[name], None
-        logger.info("set_metric: %s", name)
+        self.bend("A1.3", name)
 
     def fields(self):
         """The names of the scene's fields, in the order they were made (A5.15)."""
@@ -1319,7 +1376,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
             info["g"] = found.g
         if isinstance(found, environment.PlanetField):  # A5.27: its pull at the ground
             info["planet"] = found.planet
-            info["g"] = found.field_at(Vector.zero(self._axes, METRE), metric=self._metric)
+            info["g"] = found.field_at(Vector.zero(self._axes, METRE), metric=self.metric)
         return info
 
     def _add_field(self, name, made):
@@ -1426,7 +1483,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs or self._charges.charges:
+            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts or self._charges.charges:
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
@@ -1479,7 +1536,8 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         if self._axes == 1:
             raise ValueError("gravitation between bodies needs a scene of two or three axes")
         if on and "gravitation" not in self._fields:
-            self._add_field("gravitation", environment.Gravitation("force"))
+            power = self.rule("A5.3")  # A5.3, the power of distance as the universe has it
+            self._add_field("gravitation", environment.Gravitation("force", power))
             self._fields_changed()
         elif "gravitation" in self._fields:
             self.set_field_on("gravitation", bool(on))
@@ -1525,7 +1583,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         uniform field acts through each member's weight, in the calculator and the
         World alike."""
         index = {obj.id: i for i, obj in enumerate(bodies)}
-        made = environment.Environment(self._metric)
+        made = environment.Environment(self.metric)
         for name, found in self._fields.items():
             if not found.uniform:
                 members = {index[i] for i in self._members[name] if i in index}
@@ -1581,7 +1639,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
                 chosen = [i for i, obj in enumerate(bodies) if obj.id in self._members[name]]
                 if chosen:
                     u = found.potential_energy(
-                        [masses[i] for i in chosen], [positions[i] for i in chosen], self._metric
+                        [masses[i] for i in chosen], [positions[i] for i in chosen], self.metric
                     )
                     total = u if total is None else total + u
         return total if total is not None else 0.0 * (NEWTON * METRE)
@@ -1591,7 +1649,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         places given (A5.15), the springs' stored energy among it (A9.2)."""
         bodies = self._massive_bodies()
         total = self._potential_energy(bodies, masses, positions)
-        if self._oscillation.springs:  # A9.18: the springs' energy, beside the fields'
+        if self._oscillation.springs or self._oscillation.contacts:  # A9.18: springs' energy
             places = {o.id: x for o, x in zip(bodies, positions)}
             total = total + self._oscillation.energy(self, places)
         if self._charges.charges:  # A11.3: the charges' electric energy, beside the rest
@@ -1604,7 +1662,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         the list of the bodies with a mass, which it returns beside it."""
         bodies = self._massive_bodies()
         index = {obj.id: i for i, obj in enumerate(bodies)}
-        made = environment.Environment(self._metric)
+        made = environment.Environment(self.metric)
         for name, found in self._fields.items():
             members = {index[i] for i in self._members[name] if i in index}
             made.add(name, found, members, self._on[name])
@@ -1671,7 +1729,19 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         if found["energy"][0] and self._charges.magnetic:  # A11.17, A5.13: B does no work
             found["energy"] = (True, found["energy"][1] + "; the magnetic force is at right "
                                "angles to each velocity and does no work")  # fmt: skip
+        for law, bent in self._universe.withheld(self).items():  # A0.41: what each bend withdraws
+            if found[law][0]:
+                assumption_id, reason = bent[0]
+                found[law] = (False, f"{reason} ({assumption_id} bent)")
         return found
+
+    def law_bends(self):
+        """A0.41: {law: the ids of the bent assumptions that withdraw it}, for each law a bend
+        of this scene's universe no longer promises."""
+        return {
+            law: [assumption_id for assumption_id, _ in bent]
+            for law, bent in self._universe.withheld(self).items()
+        }
 
     def set_law_check(self, law, on):
         """A5.22: ask that a conservation law be watched: while it is, any setting
@@ -1920,6 +1990,28 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         logger.info("add_dashpot: %s %s-%s b=%s", name, first_id, second_id or anchor, damping)
         return name
 
+    def add_contact_spring(self, name, first_id, reach, second_id=None, anchor=None,
+                           law="hooke", stiffness=None, modulus=None, radius=None):  # fmt: skip
+        """A9.12, A9.17: a contact spring named `name` from the body `first_id` to the body
+        `second_id`, or to the fixed point `anchor`. Closer than `reach` it pushes them apart
+        along the line between them, and apart it gives no force. `law` "hooke": k d with
+        `stiffness` in N/m; "hertz": (4/3) E sqrt(R d) d with `modulus` E in Pa and `radius` R
+        in m; d the compression. Added at any moment."""
+        self._ends(first_id, second_id, anchor)
+        if law == "hertz":
+            made = elements.ContactSpring.hertz(modulus, radius, reach)  # A9.12
+        else:
+            made = elements.ContactSpring("hooke" if law is None else law, reach, stiffness)
+        record = oscillation.Record(made, first_id, second_id, anchor)
+        self._oscillation.add(self._oscillation.contacts, name, record)
+        self._springs_changed(f"the contact spring {name} was added")
+        logger.info("add_contact_spring: %s %s-%s %s", name, first_id, second_id or anchor, law)
+        return name
+
+    def contact_springs(self):
+        """{name: record} of every contact spring, as springs() gives each spring (A9.12)."""
+        return dict(self._oscillation.contacts)
+
     def remove_spring(self, name):
         """A9.17: take the spring or the dashpot `name` away, at any moment."""
         self._oscillation.remove(name)
@@ -2047,7 +2139,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         centre (A5.27); None where no planet pulls it."""
         if not self._acts_on("planet", obj):
             return None
-        planet, metric, mass = self._fields["planet"], self._metric, obj.mass
+        planet, metric, mass = self._fields["planet"], self.metric, obj.mass
         if metric.name != "euclidean":
             return lambda place: planet.field_at(place, metric=metric) * mass
         reach = planet.gm * mass
@@ -2118,9 +2210,9 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         """A4.4 with the scene's metric (A1.3, A5.14): the centres no farther apart
         than the radii's sum, the distance measured as the scene's space measures it:
         in taxicab space two discs touch at the corners of their diamonds."""
-        if self._metric is EUCLIDEAN:
+        if self.metric is EUCLIDEAN:
             return two_bodies.touching(x1, r1, x2, r2)
-        return self._metric.distance(x1, x2).value <= (r1 + r2).value
+        return self.metric.distance(x1, x2).value <= (r1 + r2).value
 
     def _collide(self):
         """A4.9: after a step, every pair of bodies with a radius that touch while
@@ -2133,6 +2225,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         if self._collisions in (None, "contact"):
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
+        reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.41)
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
@@ -2143,17 +2236,25 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
                     continue
                 before = (p.v, q.v)
                 if self._collisions == "elastic":
-                    after = two_bodies.elastic(first.mass, p.x, p.v, second.mass, q.x, q.v)
+                    after = two_bodies.elastic(
+                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction
+                    )
                 else:
-                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v)
+                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v, reaction)
                     after = (together, together)
                 masses = (first.mass, second.mass)
                 found = Collision(
-                    self._time, (first.id, second.id), self._collisions, before, after, masses
-                )
-                broken = not found.momentum_kept or (
-                    self._collisions == "elastic" and not found.energy_kept
-                )
+                    self._time, (first.id, second.id), self._collisions, before, after, masses,
+                    reaction,
+                )  # fmt: skip
+                if self._universe.is_bent("A4.3"):  # A4.3 bent: the impulses λ to 1, e = 1 kept
+                    broken = not found.reaction_kept or (
+                        self._collisions == "elastic" and not _reverses(p.x - q.x, before, after)
+                    )
+                else:
+                    broken = not found.momentum_kept or (
+                        self._collisions == "elastic" and not found.energy_kept
+                    )
                 if broken:
                     raise ValidationError(f"{found} broke a conservation law")
                 self._log.append(found)
@@ -2206,6 +2307,11 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         members, its error bounded by the pull's variation (A5.28)."""
         if self._axes == 1:  # A2.17
             raise ValueError("a planet's pull needs a scene of two or three axes")
+        if planet is not None and self._universe.is_bent("A5.3"):  # A5.3: a planet pulls by 1/r^2
+            raise ValueError(
+                f"a planet pulls by the inverse square, and this universe bends A5.3: "
+                f"{self._universe.rule('A5.3')}; unbend it first (A5.3)"
+            )
         if planet is None:
             for registry in (self._fields, self._members, self._on):
                 registry.pop("planet", None)
@@ -2252,7 +2358,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
             g = self._fields["uniform field"].g
             total = energies.potential(obj.mass, g, x, Vector.zero(self._axes, METRE))
         if self._acts_on("planet", obj):
-            u = self._fields["planet"].potential_at(x, metric=self._metric) * obj.mass
+            u = self._fields["planet"].potential_at(x, metric=self.metric) * obj.mass
             total = u if total is None else total + u
         return total
 
@@ -2266,7 +2372,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         where neither acts on it."""
         g = self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
         if planet and self._acts_on("planet", obj):
-            pull = self._fields["planet"].field_at(obj.particle.x, metric=self._metric)
+            pull = self._fields["planet"].field_at(obj.particle.x, metric=self.metric)
             g = pull if g is None else g + pull
         return g
 
@@ -2304,7 +2410,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self._metric
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric
                     )
                 except IndeterminateError:  # A5.17: no force where the law has no slope
                     continue
@@ -2324,7 +2430,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self._metric
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric
                     )
                 except IndeterminateError as reason:
                     found[other.id] = str(reason)
@@ -2350,6 +2456,11 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         for force in self._forces_on(obj, planet, given):
             total = total + force
         return total
+
+    def acceleration_now(self, object_id):
+        """The body's acceleration in force now, from every force on it, springs and the
+        others' pulls included (A2.13, A9.17)."""
+        return self._acceleration(self._objects[object_id])
 
     def _acceleration(self, obj):
         """The acceleration in force for the step ahead: given, for a body
@@ -2998,7 +3109,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
         except IndeterminateError as reason:  # A5.17: the law is undefined here
             raise ValidationError(
                 f"at t = {self._time} the environment's law is undefined: {reason}. A force from "
-                f"a potential in {self._metric.name} space has no slope where the metric has a "
+                f"a potential in {self.metric.name} space has no slope where the metric has a "
                 "kink; the step is refused"
             ) from reason
 
@@ -3023,7 +3134,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
             span = [between(p, q) for p, q in zip(_parts(x0), _parts(x1))]  # axis by axis (A1.17)
             region = _whole(span, self._axes).widened_by(margin)
             if not world:  # the step took the pull at x0: what it left out, on the body's ranges
-                within = planet.variation(region, x0, self._metric)
+                within = planet.variation(region, x0, self.metric)
                 obj.particle.x = x1.widened_by(within * (0.5 * dt * dt))
                 obj.particle.v = obj.particle.v.widened_by(within * dt)
             if not self._calculated(obj):
@@ -3031,7 +3142,7 @@ class Scene(SystemsMixin, SpinsMixin, EnginesMixin):
             phase = obj.phases[-1]
             if phase.planet is None:  # A8.19: held at rest, its closed form needs no pull
                 continue
-            spread = planet.variation(region, phase.pulled_at, self._metric) * phase.scale
+            spread = planet.variation(region, phase.pulled_at, self.metric) * phase.scale
             dx, dv = phase.model or (Vector.zero(self._axes, METRE),
                                      Vector.zero(self._axes, METRE_PER_SECOND))  # fmt: skip
             phase.model = (

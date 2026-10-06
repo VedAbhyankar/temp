@@ -53,7 +53,7 @@ def type_into(field, text):
 
 def test_the_sandbox_opens_with_its_views_and_every_panel(window):
     side = [window.side_tabs.tabText(i) for i in range(window.side_tabs.count())]
-    assert side == ["Guide", "Body", "Environment", "Assumptions"]
+    assert side == ["Guide", "Body", "Environment", "Assumptions", "Universe"]
     assert window.drawer.titles() == ["Graphs", "Readings", "Events", "Evidence", "Compare"]
     assert window.side_tabs.widget(1) is window.body_page
     assert window.drawer.page("Events") is window.events_page
