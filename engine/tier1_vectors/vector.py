@@ -112,7 +112,7 @@ class Vector:
     def dot(self, other):
         """The dot product, Σ a_i b_i, its dimension the product of the two: a
         force dotted with a displacement is a work. Each product and sum counts
-        its rounding (T0.4). Re-opened at Tier 3, whose work needs it (T1.3)."""
+        its rounding (T0.4). Re-opened at Tier 3, whose work needs it (T1.3, T3.1)."""
         if not isinstance(other, Vector):
             raise TypeError(f"a dot product needs two vectors, not {other!r}")
         if other.axes != self.axes:  # A2
