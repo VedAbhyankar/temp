@@ -498,14 +498,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Subtracting the formulas above, each body's change along the line is a share of the relative velocity's part along it: <var>u</var><sub>1</sub>′ − <var>u</var><sub>1</sub> = −(2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) (<var>u</var><sub>1</sub> − <var>u</var><sub>2</sub>). The relative velocity's part along the line, as a vector, is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>n</var>) <var>n</var>, and with <var>d</var> = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub> that is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var>: the two square roots that <var>n</var> would need cancel. So the engine writes</p>
   <p class="formula"><var>v</var><sub>1</sub>′ = <var>v</var><sub>1</sub> − (2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
   <p class="formula"><var>v</var><sub>2</sub>′ = <var>v</var><sub>2</sub> + (2<var>m</var><sub>1</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
-  <figure class="code"><figcaption><span class="code-name">elastic</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 42–57</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="42" data-last="57"><span class="ln" data-n="42"><span class="t-k">def</span> <span class="t-f">elastic</span>(m1, x1, v1, m2, x2, v2):</span>
+  <figure class="code"><figcaption><span class="code-name">elastic</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 42–58</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="42" data-last="58"><span class="ln" data-n="42"><span class="t-k">def</span> <span class="t-f">elastic</span>(m1, x1, v1, m2, x2, v2):</span>
 <span class="ln" data-n="43">    <span class="t-d">"""The two velocities after an elastic collision of two point masses (A4.5, A4.6).</span></span>
 <span class="ln" data-n="44"></span>
 <span class="ln" data-n="45"><span class="t-d">        v1' = v1 - 2 m2 / (m1 + m2) * ((v1 - v2) · d / d · d) d</span></span>
 <span class="ln" data-n="46"><span class="t-d">        v2' = v2 + 2 m1 / (m1 + m2) * ((v1 - v2) · d / d · d) d</span></span>
 <span class="ln" data-n="47"></span>
 <span class="ln" data-n="48"><span class="t-d">    d = x1 - x2 is the line through the centres, and no unit vector is formed.</span></span>
-<span class="ln" data-n="49"><span class="t-d">    Momentum and kinetic energy are both kept (A4.3).</span></span>
+<span class="ln" data-n="49"><span class="t-d">    Momentum and kinetic energy are both kept (A4.3): the two impulses are a pair (A2.18).</span></span>
 <span class="ln" data-n="50"><span class="t-d">    """</span></span>
 <span class="ln" data-n="51">    m1, m2 = checked_mass(m1), checked_mass(m2)</span>
 <span class="ln" data-n="52">    _positions(x1, x2)</span>
@@ -513,7 +513,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="54">    along = (v1 - v2).dot(d) / d.dot(d)  <span class="t-c"># 1/s</span></span>
 <span class="ln" data-n="55">    share = d * along  <span class="t-c"># m/s</span></span>
 <span class="ln" data-n="56">    total = m1 + m2</span>
-<span class="ln" data-n="57">    <span class="t-k">return</span> v1 - share * (<span class="t-n">2.0</span> * m2 / total), v2 + share * (<span class="t-n">2.0</span> * m1 / total)</span></code></pre></div></figure>
+<span class="ln" data-n="57">    <span class="t-c"># A2.18: m1 (v1' - v1) = -2 m1 m2 / (m1 + m2) share = -m2 (v2' - v2), a pair of impulses</span></span>
+<span class="ln" data-n="58">    <span class="t-k">return</span> v1 - share * (<span class="t-n">2.0</span> * m2 / total), v2 + share * (<span class="t-n">2.0</span> * m1 / total)</span></code></pre></div></figure>
   <p>Three collisions: the stop shot, equal masses head on; a 6 kg bowling ball at 5 m/s into a 1.5 kg pin; and a 0.06 kg tennis ball at 10 m/s into a 0.54 kg basketball:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; m = decimal("0.17", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; print(*collisions.elastic(m, here, moving("2"), m, there, still))</span>
@@ -540,17 +541,18 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§5</span>Sticking, and the energy it loses</h2>
   <p>Bodies that stick share one velocity, and momentum alone fixes it <a class="aid" href="correctness.html#assumption-A4.7">A4.7</a>:</p>
   <p class="formula"><var>v</var>′ = (<var>m</var><sub>1</sub><var>v</var><sub>1</sub> + <var>m</var><sub>2</sub><var>v</var><sub>2</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
-  <figure class="code"><figcaption><span class="code-name">stuck</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 60–70</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="60" data-last="70"><span class="ln" data-n="60"><span class="t-k">def</span> <span class="t-f">stuck</span>(m1, v1, m2, v2):</span>
-<span class="ln" data-n="61">    <span class="t-d">"""The one velocity two bodies share after sticking together (A4.7).</span></span>
-<span class="ln" data-n="62"></span>
-<span class="ln" data-n="63"><span class="t-d">        v' = (m1 v1 + m2 v2) / (m1 + m2)</span></span>
-<span class="ln" data-n="64"></span>
-<span class="ln" data-n="65"><span class="t-d">    It is the total momentum over the total mass, so the momentum is kept (A4.3).</span></span>
-<span class="ln" data-n="66"><span class="t-d">    """</span></span>
-<span class="ln" data-n="67">    m1, m2 = checked_mass(m1), checked_mass(m2)</span>
-<span class="ln" data-n="68">    checked_vector(v1, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="69">    checked_vector(v2, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="70">    <span class="t-k">return</span> (v1 * m1 + v2 * m2) * (<span class="t-n">1</span> / (m1 + m2))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">stuck</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 61–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="61" data-last="72"><span class="ln" data-n="61"><span class="t-k">def</span> <span class="t-f">stuck</span>(m1, v1, m2, v2):</span>
+<span class="ln" data-n="62">    <span class="t-d">"""The one velocity two bodies share after sticking together (A4.7).</span></span>
+<span class="ln" data-n="63"></span>
+<span class="ln" data-n="64"><span class="t-d">        v' = (m1 v1 + m2 v2) / (m1 + m2)</span></span>
+<span class="ln" data-n="65"></span>
+<span class="ln" data-n="66"><span class="t-d">    It is the total momentum over the total mass, so the momentum is kept (A4.3).</span></span>
+<span class="ln" data-n="67"><span class="t-d">    """</span></span>
+<span class="ln" data-n="68">    <span class="t-c"># A2.18: m1 (v' - v1) = -m2 (v' - v2), each body's impulse the other's reaction</span></span>
+<span class="ln" data-n="69">    m1, m2 = checked_mass(m1), checked_mass(m2)</span>
+<span class="ln" data-n="70">    checked_vector(v1, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="71">    checked_vector(v2, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="72">    <span class="t-k">return</span> (v1 * m1 + v2 * m2) * (<span class="t-n">1</span> / (m1 + m2))</span></code></pre></div></figure>
   <p>The kinetic energy before less the kinetic energy after works out, with a line of algebra, to a quantity that depends only on the speed of closing:</p>
   <p class="formula">Δ<var>K</var> = ½ μ |<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>|²,&emsp;&emsp;μ = <var>m</var><sub>1</sub><var>m</var><sub>2</sub> / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>), the reduced mass</p>
   <p>A 2 kg glider at 3 m/s sticks to a 1 kg glider at rest:</p>
@@ -570,29 +572,32 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="kept">
   <h2><span class="sec">§6</span>Kept, within ranges</h2>
   <p>The formulas keep momentum exactly, as algebra. Worked in the engine's arithmetic, every product and quotient rounds, so the momentum after is a range that must overlap the momentum before. In a scene every collision is logged with its bodies' velocities, total momentum and total kinetic energy before and after; momentum must be kept, and kinetic energy too if the collision is elastic, or the step fails <a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> <a class="aid" href="correctness.html#assumption-A4.3">A4.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Collision</span><span class="code-where">simulation/scene.py · lines 258–280</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="258" data-last="280"><span class="ln" data-n="258"><span class="t-k">class</span> <span class="t-f">Collision</span>:</span>
-<span class="ln" data-n="259">    <span class="t-d">"""Two bodies that collided at the end of a step: when, which, how, and</span></span>
-<span class="ln" data-n="260"><span class="t-d">    their velocities, total momentum and total kinetic energy before and after,</span></span>
-<span class="ln" data-n="261"><span class="t-d">    with whether each was kept (A4.10)."""</span></span>
-<span class="ln" data-n="262"></span>
-<span class="ln" data-n="263">    __slots__ = (</span>
-<span class="ln" data-n="264">        <span class="t-s">"time"</span>, <span class="t-s">"object_ids"</span>, <span class="t-s">"kind"</span>, <span class="t-s">"velocities_before"</span>, <span class="t-s">"velocities_after"</span>,</span>
-<span class="ln" data-n="265">        <span class="t-s">"momentum_before"</span>, <span class="t-s">"momentum_after"</span>, <span class="t-s">"kinetic_before"</span>, <span class="t-s">"kinetic_after"</span>,</span>
-<span class="ln" data-n="266">        <span class="t-s">"momentum_kept"</span>, <span class="t-s">"energy_kept"</span>,</span>
-<span class="ln" data-n="267">    )  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="268"></span>
-<span class="ln" data-n="269">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, time, object_ids, kind, before, after, masses):</span>
-<span class="ln" data-n="270">        self.time, self.object_ids, self.kind = time, <span class="t-b">tuple</span>(object_ids), kind</span>
-<span class="ln" data-n="271">        self.velocities_before, self.velocities_after = before, after</span>
-<span class="ln" data-n="272">        self.momentum_before = momenta.total_momentum(<span class="t-b">zip</span>(masses, before))</span>
-<span class="ln" data-n="273">        self.momentum_after = momenta.total_momentum(<span class="t-b">zip</span>(masses, after))</span>
-<span class="ln" data-n="274">        self.kinetic_before = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before))</span>
-<span class="ln" data-n="275">        self.kinetic_after = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, after))</span>
-<span class="ln" data-n="276">        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)</span>
-<span class="ln" data-n="277">        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)</span>
-<span class="ln" data-n="278"></span>
-<span class="ln" data-n="279">    <span class="t-k">def</span> <span class="t-f">__repr__</span>(self):</span>
-<span class="ln" data-n="280">        <span class="t-k">return</span> <span class="t-s">f"Collision({self.object_ids}, {self.kind}, at {self.time})"</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Collision</span><span class="code-where">simulation/scene.py · lines 266–291</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="266" data-last="291"><span class="ln" data-n="266"><span class="t-k">class</span> <span class="t-f">Collision</span>:</span>
+<span class="ln" data-n="267">    <span class="t-d">"""Two bodies that collided at the end of a step: when, which, how, and</span></span>
+<span class="ln" data-n="268"><span class="t-d">    their velocities, total momentum and total kinetic energy before and after,</span></span>
+<span class="ln" data-n="269"><span class="t-d">    with whether each was kept (A4.10)."""</span></span>
+<span class="ln" data-n="270"></span>
+<span class="ln" data-n="271">    __slots__ = (</span>
+<span class="ln" data-n="272">        <span class="t-s">"time"</span>, <span class="t-s">"object_ids"</span>, <span class="t-s">"kind"</span>, <span class="t-s">"velocities_before"</span>, <span class="t-s">"velocities_after"</span>,</span>
+<span class="ln" data-n="273">        <span class="t-s">"momentum_before"</span>, <span class="t-s">"momentum_after"</span>, <span class="t-s">"kinetic_before"</span>, <span class="t-s">"kinetic_after"</span>,</span>
+<span class="ln" data-n="274">        <span class="t-s">"momentum_kept"</span>, <span class="t-s">"energy_kept"</span>, <span class="t-s">"impulses"</span>,</span>
+<span class="ln" data-n="275">    )  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="276"></span>
+<span class="ln" data-n="277">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, time, object_ids, kind, before, after, masses):</span>
+<span class="ln" data-n="278">        self.time, self.object_ids, self.kind = time, <span class="t-b">tuple</span>(object_ids), kind</span>
+<span class="ln" data-n="279">        self.velocities_before, self.velocities_after = before, after</span>
+<span class="ln" data-n="280">        self.impulses = <span class="t-b">tuple</span>(</span>
+<span class="ln" data-n="281">            momenta.of(m, v1 - v0) <span class="t-k">for</span> m, v0, v1 <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before, after)</span>
+<span class="ln" data-n="282">        )  <span class="t-c"># A2.18: what each body was given, m (v' - v), one end of a pair each</span></span>
+<span class="ln" data-n="283">        self.momentum_before = momenta.total_momentum(<span class="t-b">zip</span>(masses, before))</span>
+<span class="ln" data-n="284">        self.momentum_after = momenta.total_momentum(<span class="t-b">zip</span>(masses, after))</span>
+<span class="ln" data-n="285">        self.kinetic_before = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before))</span>
+<span class="ln" data-n="286">        self.kinetic_after = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, after))</span>
+<span class="ln" data-n="287">        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)</span>
+<span class="ln" data-n="288">        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)</span>
+<span class="ln" data-n="289"></span>
+<span class="ln" data-n="290">    <span class="t-k">def</span> <span class="t-f">__repr__</span>(self):</span>
+<span class="ln" data-n="291">        <span class="t-k">return</span> <span class="t-s">f"Collision({self.object_ids}, {self.kind}, at {self.time})"</span></span></code></pre></div></figure>
   <p>Ranges in the positions carry through. A ball moving in a field has Euler's declared error in its place; a place known to half a millimetre gives a line of centres known to about a hundredth of a radian, and the velocities after carry that:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; blurred = Vector2(Quantity(0.0342, METRE, 0.0005), Quantity(0.0456, METRE, 0.0005))</span>
 <span class="in">&gt;&gt;&gt; cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, blurred, still)</span>
@@ -611,15 +616,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 531–539</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="531" data-last="539"><span class="ln" data-n="531"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
-<span class="ln" data-n="532">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
-<span class="ln" data-n="533"></span>
-<span class="ln" data-n="534"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
-<span class="ln" data-n="535"><span class="t-d">    before it and one surely after (A0.21)."""</span></span>
-<span class="ln" data-n="536">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
-<span class="ln" data-n="537">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
-<span class="ln" data-n="538">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
-<span class="ln" data-n="539">    <span class="t-k">return</span> _make(middle, a.dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 544–552</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="544" data-last="552"><span class="ln" data-n="544"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
+<span class="ln" data-n="545">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
+<span class="ln" data-n="546"></span>
+<span class="ln" data-n="547"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
+<span class="ln" data-n="548"><span class="t-d">    before it and one surely after (A0.21)."""</span></span>
+<span class="ln" data-n="549">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
+<span class="ln" data-n="550">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
+<span class="ln" data-n="551">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
+<span class="ln" data-n="552">    <span class="t-k">return</span> _make(middle, a.dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
   <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. A watch on the cue ball reaching 0.443 m asks the scene when that happens, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
 <span class="in">&gt;&gt;&gt; shot = load(find_preset("STOP_SHOT"))</span>

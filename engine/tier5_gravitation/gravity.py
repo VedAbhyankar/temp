@@ -24,21 +24,26 @@ from engine.tier5_gravitation import potential
 from engine.tier5_gravitation.units import G
 
 
-def acceleration(mass, source, at):
+def acceleration(mass, source, at, constant=G):
     """The acceleration a body at `at` gets from a mass at `source`:
     -G M (at - source) / |at - source|^3 (A5.3), from where the source is at
     that same moment, however far (A5.1). The same inverse square in two axes as
-    in three: a flat scene is a plane through space (A5.20)."""
+    in three: a flat scene is a plane through space (A5.20). `constant` is G,
+    CODATA's unless a World hands in G seeded as a dual number, to carry the
+    slope of the motion along G (A5.23)."""
     checked_mass(mass)
     checked_vector(source, METRE, "a source's position")
     d = at - source
     r2 = d.dot(d)
     r3 = r2 * potential.sqrt(r2)
-    return d * (-(G * mass) / r3)
+    return d * (-(constant * mass) / r3)
 
 
 def force(m1, x1, m2, x2):
-    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (A5.3)."""
+    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (A5.3).
+
+    Body 2 feels its reaction, toward body 1 (A2.18).
+    """
     return acceleration(m2, x2, x1) * checked_mass(m1)
 
 

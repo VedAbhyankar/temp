@@ -86,10 +86,11 @@ ASSUMPTIONS = (
         "opposite and act at one point, so the momentum and the angular momentum of the pair are "
         "kept.",
         [
-            f"{_PKG}.solver.impulse",
-            f"{_PKG}.solver._effective",
-            f"{_PKG}.solver._closing",
-            f"{_PKG}.solver._kick",
+            f"{_PKG}.impulse.impulse",
+            f"{_PKG}.impulse.inverse_effective_mass",
+            f"{_PKG}.impulse.lever_arm",
+            f"{_PKG}.solver.closing_speed",
+            f"{_PKG}.solver.apply_impulse",
         ],  # fmt: skip
         [
             f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it",
@@ -106,9 +107,11 @@ ASSUMPTIONS = (
         "never below zero. Whether a point closes is decided on the values the step reached, and "
         "flagged where the ranges leave it open.",
         [
-            f"{_PKG}.solver.checked_restitution",
-            f"{_PKG}.solver.impulse",
-            f"{_PKG}.solver._push",
+            f"{_PKG}.impulse.checked_restitution",
+            f"{_PKG}.impulse.impulse",
+            f"{_PKG}.impulse.push",
+            f"{_PKG}.solver._points",
+            f"{_PKG}.solver._passes",
             f"{_PKG}.solver._closing_undecided",
         ],  # fmt: skip
         [f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it"],
@@ -121,7 +124,12 @@ ASSUMPTIONS = (
         "the total kept at zero or above, for ten passes a step (box2d-lite's count), with no "
         "memory from the step before. What each point's closing speed still lacks of its target "
         "is its residual, measured.",
-        [f"{_PKG}.solver.resolve", f"{_PKG}.solver._solve_island"],
+        [
+            f"{_PKG}.solver.resolve",
+            f"{_PKG}.solver._solve_island",
+            f"{_PKG}.solver._passes",
+            f"{_PKG}.declared.unfinished",
+        ],  # fmt: skip
         [f"{_TESTS}test_a_box_falling_on_its_corner_starts_to_turn_and_one_falling_flat_does_not"],
     ),
     Assumption(
@@ -133,9 +141,9 @@ ASSUMPTIONS = (
         [
             f"{_PKG}.static.StaticBody",
             f"{_PKG}.static._still",
-            f"{_PKG}.solver.inverse_mass",
-            f"{_PKG}.solver.inverse_inertia",
-            f"{_PKG}.solver._islands",
+            f"{_PKG}.impulse.inverse_mass",
+            f"{_PKG}.impulse.inverse_inertia",
+            f"{_PKG}.solver.islands",
         ],  # fmt: skip
         [f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it"],
     ),
@@ -149,10 +157,11 @@ ASSUMPTIONS = (
         "proven bound; for several points by the derivative of the solve along its run, an "
         "estimate.",
         [
-            f"{_PKG}.solver._dofs",
-            f"{_PKG}.solver._proven",
-            f"{_PKG}.solver._estimated",
-            f"{_PKG}.solver._replayed",
+            f"{_PKG}.declared.dofs",
+            f"{_PKG}.declared.proven",
+            f"{_PKG}.declared.estimated",
+            f"{_PKG}.declared.derivative",
+            f"{_PKG}.declared.unfinished",
             f"{_PKG}.solver.Resolution.apply",
         ],  # fmt: skip
         [
@@ -170,13 +179,16 @@ ASSUMPTIONS = (
         "offset moved as far as a step allows), and each place and angle by the size the change "
         "of velocity can reach times the step. Proven for a single point whose pair was surely "
         "apart at the end of the step before and whose touching, closing and faces the ranges "
-        "decide; otherwise estimated, each point as though alone, with each point's residual "
-        "added.",
+        "decide; otherwise estimated: the lag carried through the solve's derivative along its "
+        "run, as the ranges before are, with each point's spread over the geometries the step "
+        "allows and its residual added.",
         [
-            f"{_PKG}.solver._drift",
-            f"{_PKG}.solver._geometry",
-            f"{_PKG}.solver._line_length",
-            f"{_PKG}.solver._solve_island",
+            f"{_PKG}.declared.drift",
+            f"{_PKG}.declared.geometry",
+            f"{_PKG}.declared.line_length",
+            f"{_PKG}.declared.proven",
+            f"{_PKG}.declared.estimated",
+            f"{_PKG}.solver._record_velocities",
         ],  # fmt: skip
         [
             f"{_TESTS}test_the_ranges_after_a_bounce_hold_the_bounce_made_at_the_moment_of_first"

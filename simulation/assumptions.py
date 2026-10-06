@@ -191,12 +191,18 @@ ASSUMPTIONS = (
         "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
         "prediction, a proven range, agrees with it when some value the prediction allows lies "
         "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
-        "between. Each verdict is statistical: a measurement proves no range.",
+        "between. Each verdict is statistical: a measurement proves no range. A figure printed "
+        "without an uncertainty takes its sigma from the scatter of its table about a model, "
+        "labelled so (it cannot test that model), or else is a statement, and every comparison "
+        "with it is undecided. A measured bound is an upper limit, and a prediction beside it is "
+        "allowed when some value it allows lies below the bound, else excluded.",
         [
             "simulation.data.measured",
             "simulation.data.compare",
             "simulation.data.Measurement.range",
             "simulation.readings.evidence",
+            "simulation.data.scatter_estimated",
+            "simulation.data.upper_limit",
         ],
         [
             "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
@@ -205,6 +211,12 @@ ASSUMPTIONS = (
             "_beyond_five_and_is_in_tension_between",
             "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
             "_standard_uncertainty",
+            "tests/test_simulation_data.py::test_a_prediction_beside_an_upper_limit_is_allowed"
+            "_or_excluded",
+            "tests/test_simulation_data.py::test_a_table_printed_without_uncertainties_takes"
+            "_sigma_from_its_scatter_labelled",
+            "tests/test_simulation_data.py::test_a_figure_printed_without_an_uncertainty_decides"
+            "_nothing",
         ],
     ),
 )
@@ -395,6 +407,52 @@ TIER2_ASSUMPTIONS = (
         [f"{_SCENE}.add_body", f"{_SCENE}.set_gravity"],
         [f"{_DYNAMICS}test_masses_and_forces_are_refused_where_they_do_not_belong"],
     ),
+    Assumption(
+        "A2.18",
+        "The third law: every interaction is a pair",
+        "Every interaction between two bodies is a pair at one instant: the push the first "
+        "gives the second and the push the second gives the first are equal and opposite, "
+        "F_12 = -F_21, and so are their integrals over an instant, a collision's or a contact "
+        "point's impulses. A push between two bodies, gravitation's pulls between two members, "
+        "a collision and a contact point are each made as such a pair, one end the other's "
+        "reaction, and one end of a push set as a pair is never changed alone. After every "
+        "step each pair's sum must hold zero within its ranges, or the step fails naming the "
+        "pair. Gravitation's pulls, a collision's impulses and a contact point's lie along one "
+        "line; a push between two bodies may point anywhere, so it keeps the total momentum "
+        "and may turn the pair about the origin. The law holds where action is instantaneous "
+        "(the spec's A5): a contact, and Newton's gravitation, which acts at once across any "
+        "distance. Between moving charges the field carries momentum, and the two forces are "
+        "unequal (Tier 11c).",
+        [
+            f"{_SCENE}.set_force_pair",
+            f"{_SCENE}.schedule_force_pair",
+            f"{_SCENE}.interactions",
+            f"{_SCENE}._check_pairs",
+            f"{_SCENE}.laws",
+            "simulation.interactions.Pairs.register",
+            "simulation.interactions.refuse_one_end",
+            "simulation.interactions.interactions",
+            "simulation.interactions.check",
+            "simulation.interactions.promises",
+            "simulation.scene.Collision",
+            "engine.tier2_dynamics.pairs.reaction",
+            "engine.tier2_dynamics.pairs.balanced",
+            "engine.tier4_momentum.collisions.elastic",
+            "engine.tier4_momentum.collisions.stuck",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.fields.Gravitation.forces",
+            "engine.tier7_collision.solver.apply_impulse",
+        ],
+        [
+            f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite",
+            f"{_DYNAMICS}test_every_interaction_is_a_pair_whose_sum_holds_zero_at_every_step",
+            f"{_DYNAMICS}test_a_pair_that_does_not_sum_to_zero_fails_the_step_naming_the_third"
+            "_law",
+            f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
+            "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
+            "_zero_within_its_ranges",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"
@@ -553,9 +611,10 @@ TIER5_ASSUMPTIONS = (
         "A5.9",
         "Under gravitation there is no calculator",
         "Bodies pulling one another have no closed-form motion: they are not checked against a "
-        "calculator, their events are undetermined, and their ranges are the World's "
-        "estimates (A5.6). The acceleration read for such a body is the one the World's next "
-        "step applies, taken at the bodies' nominal places.",
+        "calculator, their events are undetermined, and their ranges are the World's: its "
+        "truncation estimated (A5.6), its inputs' ranges and its rounding proven (A5.23 to "
+        "A5.25). The acceleration read for such a body is the one the World's next step applies, "
+        "taken at the bodies' nominal places.",
         [
             f"{_SCENE}._calculated",
             f"{_SCENE}._validate",
@@ -726,6 +785,18 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         ],
     ),
     Assumption(
+        "A5.26",
+        "The scene's measured numbers are the World's inputs",
+        "The scene's law of motion names the numbers its accelerations are made of: every "
+        "acting field's (G, a planet's G M), the uniform field's g and each named force. It "
+        "takes from the World a stand-in for any of them, so that the World carries each one's "
+        "range through the run (A5.23).",
+        [f"{_SCENE}._law", f"{_SCENE}._forces_on"],
+        [
+            f"{_ENV}test_the_world_takes_the_planets_g_m_and_a_named_force_as_its_inputs",
+        ],
+    ),
+    Assumption(
         "A5.27",
         "A scene may stand on a planet, its real pull the background",
         "No pull in nature is uniform. A scene may stand on the Earth or the Moon: a sphere of "
@@ -778,5 +849,142 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
             "_within_its_bound",
         ],
+    ),
+)
+
+_CONTACT = "simulation.contacts"
+_TOUCH = "tests/test_simulation_contacts.py::"
+
+TIER7_ASSUMPTIONS = (
+    Assumption(
+        "A7.12",
+        "A static body in a scene",
+        "A scene of two axes may hold static bodies: a shape with an outline, a place and an "
+        "angle, with no mass. A static body stands outside the system and stays where it is: a "
+        "velocity, an acceleration or a scheduled one is refused. It keeps its start on a reset, "
+        "and may be moved by hand. Its scene keeps its two axes.",
+        [
+            f"{_SCENE}.add_static_body",
+            f"{_SCENE}.schedule_acceleration",
+            f"{_SCENE}._change_dimension",
+        ],
+        [f"{_TOUCH}test_a_static_floor_never_moves_lies_in_a_plane_and_keeps_its_start"],
+    ),
+    Assumption(
+        "A7.13",
+        "Contact is a way bodies meet, chosen before a run",
+        "In contact mode every static body and every rigid body whose shape has an outline (a "
+        "disc, or a box with a height) meets the others at its contact points; a body with no "
+        "shape, a rod and a dumbbell pass through, as at the tiers before. Tier 4's closed "
+        "forms, elastic and stick, stay the way points meet. The mode is chosen before a run.",
+        [f"{_SCENE}.set_collisions", f"{_SCENE}._collide", f"{_CONTACT}.takes_part"],
+        [f"{_TOUCH}test_contact_is_chosen_before_a_run_and_points_rods_and_dumbbells_pass_through"],
+    ),
+    Assumption(
+        "A7.14",
+        "Restitution: the scene's, and a pair's own",
+        "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
+        "with its own; each is a plain number within 0 and 1, checked by the engine (A7.6), and "
+        "chosen before a run.",
+        [
+            f"{_SCENE}.set_restitution",
+            f"{_SCENE}.set_pair_restitution",
+            f"{_CONTACT}.Contacts.restitution_of",
+            f"{_CONTACT}.Contacts.set_restitution",
+            f"{_CONTACT}.Contacts.set_pair",
+        ],
+        [f"{_TOUCH}test_restitution_is_checked_chosen_before_a_run_and_a_pair_may_have_its_own"],
+    ),
+    Assumption(
+        "A7.15",
+        "Contacts are resolved after each step",
+        "After each step is checked, every pair of shapes that touch is found by the broad and "
+        "the narrow phase and solved together with the others of its island by the engine's "
+        "sequential impulses; the result is applied. Each body a contact touched begins a new "
+        "stretch of its calculator and of its turning calculator from the velocity and spin the "
+        "contact set, and its watches and its work account start over (A4.11).",
+        [
+            f"{_CONTACT}.resolve",
+            f"{_SCENE}.begin_after_contact",
+            f"{_SCENE}._begin_phase",
+            f"{_SCENE}.step",
+        ],
+        [
+            f"{_TOUCH}test_a_ball_dropped_on_a_floor_on_the_earth_rises_to_e_squared_of_its_height",
+            f"{_TOUCH}test_after_a_contact_each_calculator_begins_again_and_a_watch_starts_over",
+        ],
+    ),
+    Assumption(
+        "A7.16",
+        "Which contacts can be proven",
+        "A pair is fresh when it was surely apart at the end of the step before and neither body "
+        "was touched by a contact or moved by hand since: the contact began within the step. "
+        "Only a fresh pair's single point carries a proven range (A7.9, A7.10); every other "
+        "contact's range is estimated.",
+        [
+            f"{_CONTACT}.resolve",
+            f"{_CONTACT}.Contacts.forget",
+            f"{_SCENE}._edit",
+            f"{_SCENE}._set_spin",
+        ],
+        [f"{_TOUCH}test_a_balls_first_strike_is_fresh_and_a_body_moved_by_hand_is_not"],
+    ),
+    Assumption(
+        "A7.17",
+        "Every contact is logged and checked",
+        "Each island solved at a step is logged: its bodies, its pairs and their restitution, "
+        "each point's place, normal, depth and impulse, whether its ranges are proven, and its "
+        "moving bodies' momentum, angular momentum about the origin and kinetic energy before "
+        "and after. An island of moving bodies alone must keep its momentum and angular "
+        "momentum, and its kinetic energy where every pair has e = 1, or the step fails; a "
+        "static body's push changes the first two legitimately.",
+        [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
+        [
+            f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
+            "_momentum_and_energy"
+        ],
+    ),
+    Assumption(
+        "A7.18",
+        "The laws contacts keep",
+        "Where a pair with e below 1 can meet, the environment no longer promises energy: each "
+        "such contact loses kinetic energy. Where a static body can push, it no longer promises "
+        "momentum or angular momentum: the static body stands outside the system.",
+        [f"{_SCENE}.laws", f"{_CONTACT}.withheld"],
+        [
+            f"{_TOUCH}test_the_laws_withdraw_energy_below_e_1_and_momentum_where_a_static_body"
+            "_pushes"
+        ],
+    ),
+    Assumption(
+        "A7.19",
+        "A contact the step cannot resolve fails it",
+        "The step fails, naming the reason, where a body's ranges have grown too wide to place "
+        "its outline, where the ranges leave two discs no line between their centres, or where a "
+        "touched body is pulled by gravitation between bodies, which bounds no acceleration "
+        "through the step.",
+        [f"{_CONTACT}._outline", f"{_CONTACT}._manifold", f"{_CONTACT}._rates"],
+        [f"{_TOUCH}test_a_contact_whose_ranges_cannot_place_it_fails_the_step_and_says_why"],
+    ),
+    Assumption(
+        "A7.20",
+        "The lag's acceleration through the step",
+        "A body's acceleration through the step a contact was found in bounds the lag (A7.10): "
+        "its named forces and a uniform field hold through a step; a planet's pull is widened by "
+        "its variation over every place the step can reach, as A5.28 bounds it; its angular "
+        "acceleration is its torques' over its moment of inertia.",
+        [f"{_CONTACT}._rates", f"{_SCENE}.planet_variation"],
+        [f"{_TOUCH}test_in_a_planets_pull_the_lags_acceleration_holds_the_pull_along_the_step"],
+    ),
+    Assumption(
+        "A7.21",
+        "A rigid body moves as one",
+        "A contact's impulse changes the whole body's velocity and spin at once, in the step "
+        "the contact is found, its far side included: the body is rigid, the limit of a "
+        "material in which sound travels infinitely fast. A real push crosses a body as a "
+        "wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact "
+        "between two steel balls lasts some 0.1 ms; neither is simulated.",
+        [f"{_CONTACT}.resolve"],
+        [f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step"],
     ),
 )

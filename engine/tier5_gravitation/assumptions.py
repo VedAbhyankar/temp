@@ -8,6 +8,9 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _GRAVITY = "engine.tier5_gravitation.gravity"
 _WORLD = "engine.tier5_gravitation.integrators.World"
 _TESTS = "tests/test_tier5_gravitation.py::"
+_ERROR = "tests/test_tier5_world_error.py::"
+_SENSITIVITY = "engine.tier5_gravitation.sensitivity"
+_ENCLOSURE = "engine.tier5_gravitation.enclosure"
 
 ASSUMPTIONS = (
     Assumption(
@@ -74,7 +77,10 @@ ASSUMPTIONS = (
         "ranges. Under forces that depend on position it is estimated: a shadow run at half "
         "the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) "
         "for an integrator of order p, is declared as the full-step run's global error. An "
-        "estimate's range may miss the truth; the closed-form orbit checks whether it does.",
+        "estimate's range may miss the truth, and on the closed-form circle with every input "
+        "exact it does, by 4 parts in 10^4 of Verlet's truncation. Beside it the World declares "
+        "how far the run its inputs' true values make can be from its own, proven (A5.23 to "
+        "A5.25).",
         [
             f"{_WORLD}._proven_truncation",
             f"{_WORLD}._estimated_step",
@@ -85,6 +91,7 @@ ASSUMPTIONS = (
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
             "_body_is",
+            f"{_ERROR}test_with_every_input_exact_the_half_step_estimate_alone_holds_the" "_circle",
         ],
     ),
     Assumption(
@@ -172,6 +179,8 @@ ASSUMPTIONS = (
             "engine.tier5_gravitation.calculus.divergence",
             "engine.tier5_gravitation.calculus.curl",
             "engine.tier5_gravitation.calculus.sqrt",
+            "engine.tier5_gravitation.calculus.sin",
+            "engine.tier5_gravitation.calculus.cos",
             "engine.tier5_gravitation.potential.force_from",
         ],
         [
@@ -254,6 +263,80 @@ ASSUMPTIONS = (
             "_remainder_at_most_g_h2_over_r",
             "tests/test_tier5_surface.py::test_a_uniform_field_built_from_the_earth_holds_newtons"
             "_pull_and_fall_up_to_its_height",
+        ],
+    ),
+    Assumption(
+        "A5.23",
+        "A World carries its inputs' ranges to first order",
+        "Where the forces depend on position a World makes one run, from the middle of every "
+        "range, and carries beside it the run's change along each input whose range is wider "
+        "than 2^-40 of it: the start's places and velocities, G, a planet's G M, each mass, a "
+        "field's g, a named force, the step. Each change is a column of first derivatives, "
+        "carried through every step by the slopes of the pull, worked by dual numbers (A5.18). "
+        "A narrower range, a decimal's gap, is carried in each step's rounding (A5.25).",
+        [
+            f"{_SENSITIVITY}.significant",
+            f"{_SENSITIVITY}.Sensitivity.__init__",
+            f"{_SENSITIVITY}._Step._kick_pushes",
+            f"{_WORLD}.seeded",
+            "engine.tier5_gravitation.integrators.stand_in",
+        ],
+        [
+            f"{_ERROR}test_the_first_and_second_order_hold_the_runs_from_every_corner_of_the"
+            "_inputs_ranges",
+            f"{_ERROR}test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in"
+            "_the_rounding",
+        ],
+    ),
+    Assumption(
+        "A5.24",
+        "The second order carried, the third bounded over every place the run can be in",
+        "Beside the first order a World carries the second, a column for each pair of inputs, "
+        "by nested dual numbers. What the two leave out, the remainder, is bounded at each kick "
+        "by the curvatures' ranges over a box that holds every place the true run can be in, and "
+        "by the slopes' spread over it, taken from the Hessian by the mean value theorem where "
+        "that spread leads. The bound is proven where the pull has a slope at every place of the "
+        "box. Where it has none, at a body's centre or a kink of the metric, the remainder is "
+        "estimated from the slopes at the nominal places, and the World counts each such step.",
+        [
+            f"{_SENSITIVITY}._Step.kick",
+            f"{_SENSITIVITY}._Step._kick_remainder",
+            f"{_SENSITIVITY}._Step.finish",
+            f"{_SENSITIVITY}._Pull.spread",
+            "engine.tier5_gravitation.slopes._along",
+            "engine.tier5_gravitation.slopes.hessian",
+        ],
+        [
+            f"{_ERROR}test_the_first_and_second_order_hold_the_runs_from_every_corner_of_the"
+            "_inputs_ranges",
+            f"{_ERROR}test_the_second_order_column_is_the_runs_curvature_along_g",
+            f"{_ERROR}test_where_the_pull_has_no_slope_in_the_box_the_remainder_is_counted_an"
+            "_estimate",
+            f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
+        ],
+    ),
+    Assumption(
+        "A5.25",
+        "Every rounding counted, carried in a box that turns with the motion",
+        "The nominal step is worked in interval arithmetic from its point state, so its radius "
+        "holds the step's rounding; the sensitivity's own float arithmetic rounds by at most "
+        "gamma_n of the sizes it adds (Higham). These fresh deviations and the remainder gather "
+        "in a parallelepiped whose columns turn with the motion and are made orthonormal again "
+        "each step (Lohner's QR method), its inverse bounded while it stays near orthonormal. "
+        "After each block of steps its columns are frozen, each times its width, and carried "
+        "exactly from then on. The bound is proven.",
+        [
+            f"{_ENCLOSURE}.Enclosure.advance",
+            f"{_ENCLOSURE}.Enclosure._freeze",
+            f"{_ENCLOSURE}.sizes",
+            f"{_SENSITIVITY}._Step.__init__",
+            f"{_WORLD}._nominal_step",
+        ],
+        [
+            f"{_ERROR}test_with_every_input_exact_the_declared_rest_holds_the_exact_arithmetic"
+            "_run",
+            f"{_ERROR}test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in"
+            "_the_rounding",
         ],
     ),
 )

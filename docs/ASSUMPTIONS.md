@@ -52,6 +52,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.38 | 0 | simulation | Events pair in order | S0.17 |
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
+| A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
+| A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -88,6 +90,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.15 | 2 | simulation | A push between two bodies is a pair | S2.5 |
 | A2.16 | 2 | simulation | A mass is chosen before a run | S2.6 |
 | A2.17 | 2 | simulation | A mass needs vectors | S2.7 |
+| A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
@@ -133,6 +136,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.20 | 5 | engine | A flat scene is a plane through space | — |
 | A5.21 | 5 | engine | A uniform field stands in for a planet's pull near its surface | — |
 | A5.22 | 5 | simulation | A watched law warns at once | - |
+| A5.23 | 5 | engine | A World carries its inputs' ranges to first order | - |
+| A5.24 | 5 | engine | The second order carried, the third bounded over every place the run can be in | - |
+| A5.25 | 5 | engine | Every rounding counted, carried in a box that turns with the motion | - |
+| A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
@@ -147,3 +154,24 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.10 | 6 | simulation | Torques by name | S6.2 |
 | A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
+| A7.1 | 7 | engine | A shape has an outline | - |
+| A7.2 | 7 | engine | The broad phase tries every pair | - |
+| A7.3 | 7 | engine | The separating axis test | - |
+| A7.4 | 7 | engine | A contact manifold: a normal, a depth and up to two points | - |
+| A7.5 | 7 | engine | The impulse at a point changes linear and angular velocity | - |
+| A7.6 | 7 | engine | Restitution, and a contact only pushes | - |
+| A7.7 | 7 | engine | Sequential impulses, a fixed number of passes | - |
+| A7.8 | 7 | engine | A static body never moves | - |
+| A7.9 | 7 | engine | The ranges a contact carries | - |
+| A7.10 | 7 | engine | The contact lag is declared | - |
+| A7.11 | 7 | engine | The penetration is left as it is | - |
+| A7.12 | 7 | simulation | A static body in a scene | - |
+| A7.13 | 7 | simulation | Contact is a way bodies meet, chosen before a run | - |
+| A7.14 | 7 | simulation | Restitution: the scene's, and a pair's own | - |
+| A7.15 | 7 | simulation | Contacts are resolved after each step | - |
+| A7.16 | 7 | simulation | Which contacts can be proven | - |
+| A7.17 | 7 | simulation | Every contact is logged and checked | - |
+| A7.18 | 7 | simulation | The laws contacts keep | - |
+| A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
+| A7.20 | 7 | simulation | The lag's acceleration through the step | - |
+| A7.21 | 7 | simulation | A rigid body moves as one | - |

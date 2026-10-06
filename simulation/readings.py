@@ -44,6 +44,7 @@ from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
+from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -52,11 +53,13 @@ from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
 from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
+from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
 from simulation import data
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
 AXIS_NAMES = ("x", "y", "z")  # along, up, across (A1.10)
+RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an instant
 
 
 def figure(value):
@@ -140,6 +143,10 @@ def snapshot(scene):
                 body["radius"] = figure(obj.radius)
             if obj.shape is not None:
                 body["turning"] = turning(scene, obj.id)
+            if obj.shape is not None or obj.static:  # Tier 7: its latest contacts
+                body["contacts"] = contact_rows(scene, object_id=obj.id, last=3)
+        if obj.static:
+            body["static"] = static_record(obj)
         objects.append(
             body
             | {
@@ -161,6 +168,10 @@ def snapshot(scene):
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "collisions": collision_rows(scene),
+        "restitution": figure(scene.restitution),
+        "pair_restitutions": pair_restitution_rows(scene),
+        "contacts_now": contact_rows(scene, at=scene.time),
+        "contact_count": len(scene.contacts()),
         "total_momentum": _figure_or_none(scene.total_momentum()),
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
@@ -336,6 +347,7 @@ def assumptions_held():
             ("engine", 4, TIER4_ENGINE),
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
+            ("engine", 7, TIER7_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -344,6 +356,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_SIMULATION),
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
+            ("simulation", 7, TIER7_SIMULATION),
         )
         for assumption in registry
     ]
@@ -595,7 +608,7 @@ def work_done(scene, object_id):
         raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
-        (k for k, phase in enumerate(phases) if phase.cause in ("v", "collision")), default=0
+        (k for k, phase in enumerate(phases) if phase.cause in RESTARTS), default=0
     )  # A4.11: a collision's velocity, like one set by hand, starts the account over
     samples = [i for i, k in enumerate(trace.phase) if k >= first]
     by_force, by_weight = {}, None
@@ -1125,6 +1138,116 @@ def field_key(scene):
     return tuple(parts)
 
 
+# --- contacts (Tier 7) -----------------------------------------------------------------
+
+
+def static_record(obj):
+    """A static body's shape and angle, as plain data for drawing it (A7.12)."""
+    shape = obj.particle.shape
+    measures = {"kind": type(shape).__name__.lower()}
+    for name in ("radius", "width", "height"):
+        if hasattr(shape, name):
+            measures[name] = getattr(shape, name).value
+    return {
+        "shape": shape_text(shape),
+        "measures": measures,
+        "orientation": figure(obj.particle.orientation),
+    }
+
+
+def contact_rows(scene, object_id=None, last=None, at=None):
+    """The contacts so far, island by island, as plain data (A7.17): all, or those that
+    touched `object_id`, or those at the moment `at`; the `last` of them, latest last.
+
+    Each row: time; ids and bodies; the moving and the static; each pair with its e; each
+    point's place, normal (from body a toward body b), depth and impulse, with the push
+    j n on each moving body; whether proven, and why not; the velocities and the island's
+    totals before and after; and which laws the contact had to keep, and kept.
+    """
+    found = []
+    for contact in reversed(scene.contacts()):
+        if at is not None and contact.time.value != at.value:
+            if contact.time.value < at.value:
+                break
+            continue
+        if object_id is not None and object_id not in contact.object_ids:
+            continue
+        found.append(contact)
+        if last is not None and len(found) >= last:
+            break
+    return [_contact_row(scene, contact) for contact in reversed(found)]
+
+
+def _contact_row(scene, contact):
+    names = {obj.id: obj.name for obj in scene.objects()}
+
+    def name(object_id):  # a body removed since keeps its id
+        return names.get(object_id, object_id)
+
+    def turning_pair(pair):
+        v, omega = pair
+        return {"v": figure(v), "omega": figure(omega)}
+
+    points = []
+    for point in contact.points:
+        a, b = point.ids
+        push = [
+            {
+                "id": object_id,
+                "body": name(object_id),
+                "vector": figure(sign * point.impulse * point.normal),
+            }
+            for object_id, sign in ((b, 1.0), (a, -1.0))
+            if object_id not in contact.static_ids
+        ]
+        points.append(
+            {
+                "ids": [a, b],
+                "bodies": [name(a), name(b)],
+                "position": figure(point.position),
+                "normal": figure(point.normal),
+                "depth": figure(point.depth),
+                "impulse": figure(point.impulse),
+                "push": push,
+            }
+        )
+    laws = ("momentum", "angular momentum", "energy")
+    return {
+        "time": figure(contact.time),
+        "ids": list(contact.object_ids),
+        "bodies": [name(i) for i in contact.object_ids],
+        "moving": [name(i) for i in contact.moving_ids],
+        "static": [name(i) for i in contact.static_ids],
+        "pairs": [
+            {"ids": [a, b], "bodies": [name(a), name(b)], "e": figure(e)}
+            for a, b, e in contact.pairs
+        ],
+        "points": points,
+        "proven": contact.proven,
+        "reasons": list(contact.reasons),
+        "velocities_before": {
+            name(i): turning_pair(p) for i, p in contact.velocities_before.items()
+        },
+        "velocities_after": {name(i): turning_pair(p) for i, p in contact.velocities_after.items()},
+        "before": {law: figure(contact.before[law]) for law in laws},
+        "after": {law: figure(contact.after[law]) for law in laws},
+        "expected": dict(contact.expected),
+        "kept": dict(contact.kept),
+    }
+
+
+def pair_restitution_rows(scene):
+    """Each pair with its own restitution (A7.14): {"ids", "bodies", "e"}."""
+    return [
+        {
+            "ids": [a, b],
+            "bodies": [scene.get_object(a).name, scene.get_object(b).name],
+            "e": figure(e),
+        }
+        for a, b, e in scene.pair_restitutions()
+    ]
+
+
 # --- measured data beside the theories (A0.40) --------------------------------------------
 
 
@@ -1134,7 +1257,11 @@ def evidence(scene, preset):
     Each row: the theory, the measurement's label and source, the prediction and the
     measured value as figures, sigma, the separation in sigmas, the least separation the
     prediction's range allows, and the verdict, "agrees", "in tension" or "disagrees",
-    which is statistical. [] for a preset with no evidence.
+    which is statistical. "basis" says where sigma comes from: "stated", "probable",
+    "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
+    verdict "undecided"), or "upper limit" (the measured figure a bound, the separation
+    |prediction| over it, the verdict "allowed" or "excluded"). [] for a preset with no
+    evidence.
     """
     if getattr(preset, "evidence", None) is None:
         return []
@@ -1150,7 +1277,8 @@ def evidence(scene, preset):
                 "where": source.where,
                 "prediction": figure(prediction),
                 "measured": figure(measurement.value),
-                "sigma": figure(measurement.sigma),
+                "sigma": None if measurement.sigma is None else figure(measurement.sigma),
+                "basis": measurement.basis,
                 "separation": found.separation,
                 "least": found.least,
                 "verdict": found.verdict,

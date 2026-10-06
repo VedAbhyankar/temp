@@ -1,0 +1,125 @@
+# The book: style sheet
+
+This sheet fixes how the book, *Motion, Measured*, is written. It follows the owner's style sheet for UniverseBuilder
+(`docs/reference/universebuilder_book_STYLE.md`), adapted from a history of science to a physics textbook, and the
+standard guides that sheet draws on: *The Chicago Manual of Style* (the notes-and-bibliography system), Steven
+Pinker's *The Sense of Style* (classic style and the curse of knowledge), Helen Sword's *Stylish Academic Writing*
+(concreteness and engagement), and William Germano's *From Dissertation to Book* (the throughline, chapter
+architecture, the discipline of notes). For the mathematics it adds N. David Mermin's "What's wrong with these
+equations?" (Physics Today 42, no. 10, 1989) and Nicholas Higham's *Handbook of Writing for the Mathematical
+Sciences* (SIAM, 1998); for figures, Edward Tufte's *The Visual Display of Quantitative Information* (1983). The
+project's word style (`docs/STYLE.md`, after `docs/reference/universebuilder_word_style.md`) holds throughout. The
+book's architecture is `docs/book/OUTLINE.md`, its throughline.
+
+## Voice
+
+The author is a physicist and mathematician who has taught this material for decades, writing in the register of a
+university-press textbook. The experience shows in what the author chooses: the example that makes a law visible, the
+step a student stumbles on and the sentence that closes the gap, the measurement that settled a dispute. It shows in
+the choices, and nowhere as anecdote or pose.
+
+Classic style. The author has seen something, in nature, in a calculation or in the sandbox, and shows it to the
+reader: the experiment, what it found, why it matters, what follows. The reader is intelligent and does not yet know
+the matter; every term, symbol and step the reader needs is given where it is first needed. The test is the curse of
+knowledge: what a specialist would skip, the book explains.
+
+Formal and modern. Precise, measured, without colloquialism or rhetoric. The authorial "we" is used for walking the
+reader through a derivation or a computation ("we can now integrate the second equation"), and nowhere else. The
+reader is addressed by what the reader does ("loading the preset shows"), in the third person or the imperative of an
+instruction.
+
+Concrete. Ideas are carried by things and numbers: the 0.17 kg billiard ball at 2 m/s, the 22.5 m tower at Harvard,
+Andrews's isotherm at 31.1 °C. Each abstraction is followed by its example, worked.
+
+Sentences vary in length; most are of moderate length, with active verbs and concrete subjects. A paragraph has one
+job and ends when the job is done.
+
+## Structure
+
+The throughline (`OUTLINE.md`, its five threads) is present in every chapter. Each chapter states early what
+question it answers and why it matters to the whole, and closes by stating what it has established and the question
+it leaves for the next.
+
+A chapter opens with an experiment, a measurement, a problem or a failure the record shows, posed so that the reader
+wants the answer; then the necessary background, no more; then the body in numbered sections with titles that say
+what each section does; then a short conclusion; then the problems and the further reading. Chapters differ in the
+weight and the order of their parts as their material asks: one is built around a single experiment, another around
+a derivation, another around a numerical method and its failure. A chapter treats a subject in historical order where
+the history carries the argument, and in logical order where the logic does, and says which it is doing.
+
+Interludes between parts take up mathematics or numerical methods at length, with their proofs.
+
+Signposting is brief and exact: where the chapter is going, where the reader has arrived. Cross-references name the
+chapter and section ("see Chapter 8, §3"), the equation ("equation 5.3"), the figure ("Figure 11.2").
+
+## Mathematics
+
+Every law stated in words is given also as an equation, every symbol defined where it first appears, and worked on
+numbers. Displayed equations are numbered by chapter, punctuated as part of their sentence, and referred to by number
+and by name ("the energy equation, 5.3"). A derivation is given in full wherever the reader needs it to follow the
+argument; a table of computed values where a computation has many steps.
+
+An approximation is a result in its own right: derived from the general law, its error bounded, its domain stated.
+The older model is kept as the limit of the newer one, with the bound.
+
+Every measured number carries its uncertainty and its source (`docs/DATA.md`); every computed number carries its range
+as the engine gives it. A comparison of a theory with a measurement is stated in standard uncertainties and labelled
+statistical.
+
+## Figures, tables and interactive elements
+
+A figure accompanies every geometric construction, every process in space or time, every argument with more than two
+turns (as an argument map), every comparison of a theory with data, and the chronology of the people and experiments
+a chapter treats. Figures are numbered by chapter, captioned with a full sentence that says what the reader should
+see, and referred to in the text. They are made by scripts in `tools/book_figures/chNN.py` from the engine's own
+numbers or from the sources' data; uncertainty is drawn as a band or a bar.
+
+An interactive element (an applet on the engine's arithmetic, `docs/book/applets/chNN.js`, or a preset to load in the
+sandbox) is used where moving a parameter teaches more than a page; its caption says what to try and what to look for.
+
+Tables are used for data, for comparisons of theories, and for computed values; prose is used for argument.
+
+## Notes, references and the apparatus
+
+The notes-and-bibliography system of *The Chicago Manual of Style*, with shortened notes: each citation is a footnote,
+made by the build from the citation key (`[@key, locus]`); the bibliography at the end gives every work in full.
+Primary sources are cited by their own divisions (the Principia by book, proposition and scholium; a paper by volume
+and page; a table by its number), and studies by page.
+
+Discursive footnotes are kept for what a careful reader needs and the main text does not: a variant reading of an
+experiment, a point where historians differ, a technical aside. A note that grows past a short paragraph belongs in
+the text or in an appendix.
+
+The glossary at the end gives every technical term once: the term the book uses, its definition, its symbol and unit,
+the engine's name for it, and the chapters where it matters. The terms are a controlled vocabulary (`docs/STYLE.md`,
+Terms): one term per concept, used everywhere.
+
+The chronology gives the people, experiments and publications with their dates as the sources give them; a contested
+date appears as a range with the positions in a note.
+
+The indexes: experiments and data sets cited, and a general index.
+
+## Evidence
+
+Every quotation, date, figure of data and attribution rests on a source recorded in the chapter's research dossier
+(`docs/book/dossiers/NN.md`): the work, the edition, the page or table, and where the file or scan is held. A
+contested matter is presented as contested, with the positions and their sources. A story the sources do not support
+(Galileo dropping balls from the tower of Pisa; Newton's apple as an event) is told as the story it is, with what is
+known of its origin.
+
+The book reports what nature was measured to do, what the theories predict, and what scientists and historians have
+argued; where the book takes a position, it says so and gives its reasons.
+
+## Problems
+
+Each chapter closes with problems, graded: questions of understanding, derivations, estimates, and computations done
+in the sandbox or by script, each saying what a complete answer shows.
+
+## Words and forms to avoid
+
+The project's word style, with every construction it bans: definition by negation and its variants, the foil set
+beside a statement, and the intensifiers. No emphasis markers: no bold or italic for emphasis, no bolded run-in
+labels; italics for a term at its definition, for titles of works, and for symbols. No formulaic labels in place of
+exposition ("Key idea:", "Note:", "Takeaway"): a point is made in a sentence, and a long exchange is carried by an
+argument map. No padding: no restatement for its own sake, no summary of what the reader has just read, no
+announcement of what a section will do in place of doing it.
