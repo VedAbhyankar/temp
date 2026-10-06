@@ -1,12 +1,8 @@
-"""The slopes and curvatures of a law's accelerations, by dual numbers, for the
-World's sensitivity (A5.23, A5.24).
+"""The slopes and curvatures of a law's accelerations, by dual numbers (A5.23, A5.24).
 
-Each is one evaluation of the law with a dual number seeded along a direction
-(A5.18): a coordinate of a place, a parameter, or a direction in which the run
-moves when an input moves. Seeded on places that are points, a slope is the
-derivative there, its range only rounding. Seeded on places widened to a box, its
-range holds the slope at every place of the box. Two seeds nested give the second
-derivative along two directions, and along every pair of coordinates the Hessian.
+Each is one evaluation of the law with a dual seeded along a direction (A5.18). Seeded
+on places widened to a box, a slope's range holds the slope at every place of the box.
+Two nested seeds give a second derivative.
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
@@ -26,10 +22,13 @@ _NO_SLOPE = (IndeterminateError, ZeroDivisionError)  # A5.24: a place with no sl
 
 
 class Slopes:
-    """The accelerations' slopes, as floats: A[r][c] = d a_r / d x_c and, for each
-    parameter s, B[s][r] = d a_r / d p_s, the middles of their ranges; dA and dB,
-    the ranges' radii (A5.23). `estimated`: the law had no slope somewhere they were
-    asked over, and the radii are estimated (A5.24)."""
+    """The accelerations' slopes as floats, the middles of their ranges (A5.23, A5.24).
+
+        A[r][c] = d a_r / d x_c,   B[s][r] = d a_r / d p_s
+
+    dA, dB: the ranges' radii.
+    estimated: the law had no slope somewhere, and the radii are estimates.
+    """
 
     __slots__ = ("A", "dA", "absA", "B", "dB", "estimated")
 
@@ -63,10 +62,11 @@ def _parts(found, slope_of):
 
 
 def _along(evaluate, wide, narrow, slope_of):
-    """(middles, radii, estimated): `evaluate` on the `wide` places; where they hold a
-    place with no slope (a body's centre, a kink of the metric, A5.17), on the `narrow`
-    ones, or on either side of them where those have none either; each radius then
-    the slope's size and its range, an estimate (A5.24)."""
+    """(middles, radii, estimated): the slopes `evaluate` gives over the `wide` places.
+
+    Where the box holds a place with no slope (A5.17), the slopes at the `narrow`
+    places, or on either side of them, stand in, their radii estimates (A5.24).
+    """
     try:
         return (*_parts(evaluate(wide), slope_of), False)
     except _NO_SLOPE:  # A5.24: no slope somewhere in the box
@@ -78,9 +78,10 @@ def _along(evaluate, wide, narrow, slope_of):
 
 
 def _either_side(evaluate, places, slope_of):
-    """(middles, radii) holding the slopes a hair to either side of `places`, where the
-    law has a kink: body i's axis k moved by (i + 1)(k + 1) times 2^-30 of the largest
-    coordinate, so that no two bodies move alike (A5.24)."""
+    """(middles, radii) holding the slopes a hair to either side of a kink at `places` (A5.24).
+
+    Body i's axis k moves by (i + 1)(k + 1) 2^-30 of the largest coordinate.
+    """
     scale = max([abs(c.value) for x in places for c in x] + [1.0])
     found = []
     for side in (1.0, -1.0):
@@ -108,10 +109,12 @@ def _seeded(places, i, k, tag):
 
 
 def slopes(law, masses, places, box, seeds=(), given=None):
-    """The slopes of every acceleration at the nominal `places` over `box`, one radius
-    per coordinate (zeros at the places themselves): one dual seed for each
-    coordinate and for each number in `seeds` (A5.23, A5.24). `given` stands numbers
-    in for the law's own: each seeded parameter's middle, at a point."""
+    """The Slopes of every acceleration over `box` about `places` (A5.23, A5.24).
+
+    One dual seed for each coordinate and for each number in `seeds`.
+    box: a radius per coordinate, zeros for the places themselves.
+    given: numbers standing in for the law's own, each seeded parameter's middle.
+    """
     given = dict(given or {})
     wide, columns, parameters = boxed(places, box), [], []
     weights = [given.get(id(m), m) for m in masses]
@@ -137,10 +140,12 @@ def slopes(law, masses, places, box, seeds=(), given=None):
 
 
 def hessian(law, masses, places, box):
-    """(H, estimated): H[k][c][r], an upper bound on |d^2 a_r / dx_k dx_c| over `box` and
-    every parameter's range, by two nested seeds along the coordinates k and c (A5.24).
-    One evaluation for each k <= c, since the order of the two derivatives does not
-    matter. `estimated`: the law had no slope somewhere in the box."""
+    """(H, estimated): an upper bound on the accelerations' second derivatives (A5.24).
+
+        H[k][c][r] >= |d^2 a_r / dx_k dx_c| over `box` and every parameter's range
+
+    One evaluation for each k <= c, the order of the derivatives being free.
+    """
     n = len(box)
     units = [[1.0 if i == k else 0.0 for i in range(n)] for k in range(n)]
     H, guesses = [[None] * n for _ in range(n)], []
@@ -155,11 +160,12 @@ def hessian(law, masses, places, box):
 
 
 def curvature(law, masses, places, box, first, second):
-    """The second derivative of every acceleration along two directions, holding over
-    `box` and every parameter's range (A5.24): (middles, radii, estimated). A
-    direction is (shift, parameter): shift, how far each place component moves, in
-    metres; parameter, a number the direction moves by its radius, or None. Two
-    nested dual seeds, the inner one the earlier (A5.18)."""
+    """(middles, radii, estimated): every acceleration's second derivative along two
+    directions, over `box` and every parameter's range (A5.18, A5.24).
+
+    first, second: each (shift, parameter); shift in metres per place component,
+    parameter a number moved by its radius, or None.
+    """
     inner, outer = calculus._new_tag(), calculus._new_tag()
     given, weights = _moved_parameters(masses, first[1], second[1], inner, outer)
 

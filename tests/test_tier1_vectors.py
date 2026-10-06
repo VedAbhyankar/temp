@@ -25,7 +25,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors.angles import PI, cos, degrees, polar, sin, spherical
+from engine.tier1_vectors.angles import PI, cos, degrees, polar, reduced, sin, spherical
 from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 PI_50 = Fraction("3.14159265358979323846264338327950288419716939937510")
@@ -206,6 +206,17 @@ def test_an_angle_must_be_a_plain_number_and_not_too_large():
         cos(Quantity(100.0))
 
 
+def test_an_oscillators_phase_of_10_rad_is_reduced_by_whole_turns_and_its_cosine_holds_its_exact_value():
+    # cos 10t at t = 1 s, the phase of a 1 kg block on a 100 N/m spring: cos 10 =
+    # -0.83907152907645245225886394782406483451993016513316854683595373104879...
+    phase = reduced(Quantity(10.0))  # two whole turns: 10 - 4 pi = -2.566370614359172...
+    assert abs(phase.value - (10.0 - 4 * math.pi)) < 1e-15 and phase.radius < 1e-15
+    found = cos(phase)
+    assert found.lower <= -0.8390715290764524 <= found.upper and found.radius < 1e-14
+    found = sin(reduced(Quantity(1000.0)))  # 159 turns; sin 1000 = 0.826879540532002...
+    assert found.lower <= 0.8268795405320025 <= found.upper and found.radius < 1e-12
+
+
 def test_20m_per_s_at_45_degrees_is_14_142m_per_s_along_and_up():
     launch = polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS)))
 
@@ -241,8 +252,6 @@ def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
     assert m(2, 0).cross(force).dimension == METRE * SECOND
     with pytest.raises(AxisCountError):
         m(1, 2).cross(m(1, 2, 3))
-    with pytest.raises(ValueError):
-        Vector3(1.0 * METRE, 2.0 * METRE, 3.0 * METRE).cross(m(1, 2, 3))
     with pytest.raises(TypeError):
         m(1, 2).cross(1.0 * METRE)
     rng = random.Random(6)
@@ -257,6 +266,31 @@ def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
         product = u.cross(w)
         assert product.dimension == METRE * SECOND
         assert holds(product, exact) and Fraction(product.radius) >= widest
+
+
+def test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both():
+    # Re-opened at Tier 11a for the Lorentz force q v x B: x cross y is z, the right-hand
+    # rule, and the product lies at right angles to both factors, its size their area.
+    x, y, z = m(1, 0, 0), m(0, 1, 0), m(0, 0, 1)
+
+    def area(*values):
+        return Vector(*(value * (METRE * METRE) for value in values))
+
+    assert agrees(x.cross(y), area(0, 0, 1)) and agrees(y.cross(z), area(1, 0, 0))
+    assert agrees(z.cross(x), area(0, 1, 0)) and agrees(y.cross(x), area(0, 0, -1))
+    a, b = m(2, 3, 4), m(-1, 5, 2)
+    product = a.cross(b)
+    assert agrees(product, area(-14, -8, 13)) and product.dimension == METRE * METRE
+    assert agrees(product.dot(a), 0.0 * METRE**3) and agrees(product.dot(b), 0.0 * METRE**3)
+    flat = m(2, 3).cross(m(-1, 5))  # the flat product is the z component of the one in space
+    assert flat.value == m(2, 3, 0).cross(m(-1, 5, 0))[2].value
+    rng = random.Random(11)
+    for _ in range(200):
+        u = [Fraction(rng.uniform(-1e3, 1e3)) for _ in range(3)]
+        w = [Fraction(rng.uniform(-1e3, 1e3)) for _ in range(3)]
+        found = m(*map(float, u)).cross(m(*map(float, w)))
+        exact = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        assert all(holds(c, e) for c, e in zip(found, exact))
 
 
 def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
