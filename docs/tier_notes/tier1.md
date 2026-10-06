@@ -53,9 +53,17 @@ At 20 m/s and 45° under 9.8 m/s²: T = 2.886 s, R = 40.816 m, H = 10.204 m at 1
 
 Forward Euler's path is exactly a parabola too. With no horizontal acceleration, xₙ = v_x·tₙ exactly, and yₙ = v_y·tₙ − ½g·tₙ(tₙ − dt). As a function of x, y = −g/(2v_x²)·x² + (v_y/v_x + g·dt/(2v_x))·x. That is the same curvature as the true path, with a slope raised by g·dt/(2v_x). A test fits a parabola through three points of a run and finds every other point on it to within 10⁻⁹ m, and the curvature −g/(2v_x²) to within 10⁻¹².
 
+### Accelerations along no axis
+
+From rest under a constant acceleration, x − x₀ = ½at²: one fixed direction times a growing number. The path is a straight line along a, whatever a's direction. Galileo's chords (Two New Sciences, Third Day, Theorem VI, Proposition VI) are the classic case. Down a chord from the top of a vertical circle of diameter D, at θ from the vertical, the acceleration is g cos θ. The chord is D cos θ long, since the angle in a semicircle is right. So D cos θ = ½ g cos θ t², and t = √(2D/g) whatever θ is: 2 s for D = 19.6 m. Here the acceleration along a chord is given. It follows from Galileo's single assumption for inclined planes, that a body reaches the same speed down planes of the same height: the speed gained over a plane of length L and height h is √(2aL) = √(2gh), so a = g·h/L, which is g cos θ for a chord. Why a plane gives it that value, the plane pushing back, is Tier 2's.
+
+With a velocity not along a, each axis is still Tier 0's motion, and the path is still a parabola, but its axis lies along a. A ball at (10, 14.7) m/s with a = (−5, −9.8) m/s² tops out at 1.5 s, is farthest along, 10 m, at 2 s, and comes back down 7.5 m out at 3 s. The independence of the axes holds along any pair of perpendicular directions. Reading the motion along a and across it, though, takes a projection, a dot product, which is Tier 3's (T1.3).
+
 ### Relative motion
 
 The velocity of b seen from a is v_b − v_a, the Galilean addition of velocities, with no limit on its size (T1.10; Tier 13b replaces it). A boat heading straight across a river at 4 m/s, in a 3 m/s current, moves over the ground at (3, 4) m/s, or 5 m/s. It crosses 100 m in 25 s, landing 75 m downstream; seen from a float drifting with the current it moves straight across at 4 m/s. Rain falling at 8 m/s, seen from a car doing 6 m/s, comes at (−6, −8) m/s, or 10 m/s.
+
+Read the other way, a velocity given through a moving medium adds to the medium's. A boat heading upstream at (−3, 4) m/s through the same current moves at (0, 4) m/s over the ground and lands straight across. A ball thrown straight up at 9.8 m/s from a cart doing 2 m/s moves at (2, 9.8) m/s over the ground and lands back in the cart: Galileo's stone falling from a moving ship's mast. A plane climbing at (0, 3, 40) m/s through air drifting at 9 m/s moves at (9, 3, 40) m/s, 41.110 m/s. Seen from the medium, each moves at its velocity through it.
 
 The monkey and the hunter (MIT 8.01, Lecture 4, shown in the lecture hall) is relative motion under a shared acceleration. The dart is aimed straight at the monkey, which lets go of the branch at the shot. Both fall alike, so the monkey sees the dart move in a straight line at its launch velocity, along the line of aim, toward where the monkey was. The dart reaches the monkey's x at t = D / v_x. In that time the line of aim has risen to the monkey's starting height, so in the monkey's frame the dart arrives at the monkey. It hits, at any speed fast enough to arrive before the monkey reaches the ground. From 20 m along and 10 m up, a dart at (20, 10) m/s arrives after 1 s, when both have fallen 4.9 m, at 5.1 m up.
 
@@ -86,8 +94,46 @@ Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the s
 9. [Crossing a river](preset:RIVER_CROSSING)
 10. [Rain seen from a moving car](preset:RAIN_AND_CAR)
 11. [A sideways burn](preset:SIDEWAYS_BURN)
+12. [Galileo's chords](preset:GALILEOS_CHORDS)
+13. [Acceleration at a slant](preset:SLANTED_ACCELERATION)
+14. [Thrown at a wall](preset:THROWN_AT_A_WALL)
+15. [Ships passing](preset:PASSING_SHIPS)
+16. [Crossing straight over](preset:CROSSING_STRAIGHT_OVER)
+17. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART)
+18. [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND): a solid scene, three axes
 
-Between them they use every kind of watch on an axis, several bodies, scheduled changes of a vector acceleration, a stop at a time, and both two and three axes (`tests/test_tier1_presets.py`).
+Between them they use every kind of watch: positions on all three axes, velocities on two, and a meeting along an axis. They have several bodies, scheduled changes of a vector acceleration, a stop at a time, step sizes compared, and both two and three axes. Some bodies move with constant velocity in two axes and in three. One starts from rest with an acceleration along no axis; another has an acceleration along no axis, across its velocity. Pairs of bodies have velocities to subtract in two axes and in three. The test computes this coverage from the loaded scenes themselves, not from their names (`tests/test_tier1_presets.py`).
+
+### Every scenario, and the preset that shows it
+
+The spec's Tier 1 scope is three things: position, velocity and acceleration as directed quantities; projectile motion and the independence of the axes; and relative velocity by addition. Every scenario of that scope that a given, constant (or scheduled) acceleration can model has a preset:
+
+| Scope | Scenario | Presets |
+|---|---|---|
+| Projectile motion | Launch on level ground: range, top, time of flight | [Ball launched at 45 degrees](preset:LAUNCH_45) |
+| Projectile motion | Range against angle; complementary angles land together | [Angles that land together](preset:COMPLEMENTARY_ANGLES) |
+| Projectile motion | Launch from a height | [Thrown from a cliff](preset:CLIFF_LAUNCH) |
+| Projectile motion | Launch level: the semi-parabola | [Galileo's semi-parabola](preset:SEMI_PARABOLA), [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) |
+| Projectile motion | Hitting a wall or a target at a given x: when along, then where up | [Thrown at a wall](preset:THROWN_AT_A_WALL), [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
+| Independence of the axes | One upward speed, different speeds along: one landing time | [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) |
+| Independence of the axes | Rolled off and dropped: level at every step | [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) |
+| Independence of the axes | Along any direction: an acceleration along no axis | [Acceleration at a slant](preset:SLANTED_ACCELERATION) |
+| Directed acceleration | From rest along a slant: a straight line; equal times down chords | [Galileo's chords](preset:GALILEOS_CHORDS) |
+| Directed acceleration | An acceleration along no axis, across the velocity: a tilted parabola that comes back | [Acceleration at a slant](preset:SLANTED_ACCELERATION) |
+| Directed acceleration | A change of acceleration mid-flight | [A sideways burn](preset:SIDEWAYS_BURN) |
+| Directed velocity | Constant velocity in two axes and in three | [Crossing a river](preset:RIVER_CROSSING), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Ships passing](preset:PASSING_SHIPS), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
+| Directed position | Three axes: a turned launch, a climb | [A kick turned to the side](preset:KICK_TO_THE_SIDE), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
+| Relative velocity | By subtraction, in two axes | [Crossing a river](preset:RIVER_CROSSING), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Ships passing](preset:PASSING_SHIPS) |
+| Relative velocity | By subtraction, in three axes | [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
+| Relative velocity | By addition: a velocity given through a moving medium | [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
+| Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
+| Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |
+| Relative position | Level along an axis is not meeting; the closest approach when the relative velocity lies along an axis | [Ships passing](preset:PASSING_SHIPS) |
+| The method | A smaller step: Euler's error and the window shrink | [Ball launched at 45 degrees](preset:LAUNCH_45) (its Compare) |
+
+What no preset can show yet, and why, is under *Deliberately left out*.
+
+### The sandbox and the lessons
 
 **The sandbox** (`python3 -m viz`) draws each scene by the view its axes call for, swapped in whenever a scene is shown. File > New scene starts a line, a plane or a solid scene, and an empty scene can change its number of axes.
 
@@ -140,6 +186,13 @@ Runs of the presets and their variations (each figure is also checked by a test 
 | Kick turned 30° (three axes) | 2.888 s | 2.886 to 2.889 s (x 35.3461 to 35.3829 m, z 20.4071 to 20.4283 m) | 2.886150 s at (35.348, 0, 20.408) m |
 | River crossing, dt = 10 ms | 25 s | 24.99 to 25.01 s (x 74.97 to 75.03 m) | 25 s at (75, 100) m; from the float (0, 4) m/s |
 | Sideways burn, dt = 10 ms | 4.51 s | 4.49 to 4.51 s (x 44.9 to 45.1 m, y 6.1503 to 6.3001 m) | 4.5 s at (45, 6.25) m; (120, 75) m at 12 s |
+| Galileo's chords, dt = 1 ms: the ends of the diameter and the 30° and 60° chords | 2.001 s, all three | 1.999 to 2.002 s, each (30°: x 8.4701 to 8.5040 m, y 4.8706 to 4.9294 m; 60°: y 14.6902 to 14.7098 m) | 2 s at (0, 0), (8.487, 4.9) and (8.487, 14.7) m |
+| Acceleration at a slant, (−5, −9.8) m/s²: top / farthest along / landing | 1.5 s / 2 s / 3.001 s | 1.499 to 1.501 s / 1.999 to 2.001 s (x 9.999997 to 10.010003 m) / 2.999 to 3.003 s (x 7.4850 to 7.5200 m) | 1.5 s at (9.375, 11.025) m / 2 s at (10, 9.8) m / 3 s at 7.5 m |
+| Thrown at a wall 10 m away: top / wall | 1.5 s / 2 s | 1.499 to 1.501 s / 1.999 to 2.001 s (y 9.7951 to 9.8245 m, v_y −4.9098 to −4.8902 m/s) | 1.5 s at (7.5, 11.025) m / 2 s at (10, 9.8) m, moving at (5, −4.9) m/s |
+| Ships passing, dt = 10 ms: level along x | 10 s | 9.99 to 10.01 s (x 59.94 to 60.06 m, both) | 10 s at x = 60 m, 30 m apart |
+| Crossing straight over, dt = 10 ms | 25 s | 24.99 to 25.01 s (y 99.96 to 100.04 m; x exactly 0) | 25 s at (0, 100) m; from the float (−3, 4) m/s |
+| Thrown up from a moving cart: top / landing | 1 s / 2.001 s | 0.999 to 1.001 s / 1.999 to 2.003 s (x 3.998 to 4.006 m) | 1 s at (2, 4.9) m / 2 s at (4, 0) m, the cart at 4 m |
+| Climbing in a crosswind (three axes), dt = 0.1 s: z = 2000 m / y = 300 m | 50 s / 100 s | 49.9 to 50.1 s / 99.9 to 100.1 s (x 899.1 to 900.9 m, z 3996 to 4004 m) | 50 s / 100 s at (900, 300, 4000) m; from the balloon (0, 3, 40) m/s |
 
 Euler's declared error is the true error under a constant acceleration, on every axis: the ball at 45° is 5.8485 ± 0.0025 m up at 0.5 s, the calculator 5.8461 m, 0.00245 m apart. Axes with no acceleration carry rounding alone, about 10⁻¹³ m.
 
@@ -147,12 +200,15 @@ Cost on this machine: a step of a two-axis particle about 26 µs and of a three-
 
 ## Deliberately left out
 
+Every scenario in Tier 1's scope has a preset (the table under *The simulation*). Four that are near it still cannot be presets, each for a stated reason: a ball stopped by a wall or the ground, uniform circular motion, the closest approach of two bodies in general, and aiming a launch of given speed at a given point. Each appears below.
+
 - Dot and cross products, normalize, the angle between two vectors (T1.3): Tier 3 (work) and Tier 6 (torque) bring the first two, each as a logged re-opening of Tier 1.
-- Mass, force, and anything that says why an acceleration has its value: Tier 2. The trigger to leave is exactly this.
-- A ground, a floor, a wall: collisions are Tier 7's. Bodies pass through y = 0.
-- Uniform circular motion (MIT 8.01, Lecture 5). Its acceleration turns with the body at every moment, which a given acceleration, constant through each step, cannot follow. The spec's Tier 1 scope does not include it.
+- Mass, force, and anything that says why an acceleration has its value: Tier 2. The trigger to leave is exactly this. Galileo's chords take the acceleration along each chord as given for this reason.
+- A ground, a floor, a wall: collisions are Tier 7's. Bodies pass through y = 0. So no preset can stop a body at a wall or the ground: *Thrown at a wall* notices the wall, and the ball would fly on through it.
+- Uniform circular motion (MIT 8.01, Lecture 5). Its acceleration turns with the body at every moment, which a given acceleration, constant through each step, cannot follow. The spec's Tier 1 scope does not include it, so it has no preset.
+- The closest approach of two bodies, in general. It comes when their relative velocity is square to the line between them, a dot product (Tier 3). *Ships passing* shows the one case Tier 1 can answer, a relative velocity along an axis, and its explainer shows a case it cannot.
 - Rotation and orientation of a body: Tier 6.
-- Inverse trigonometry: no reading says "the rain slants at 36.87°", because nothing needs an angle out of a vector yet.
+- Inverse trigonometry: no reading says "the rain slants at 36.87°", because nothing needs an angle out of a vector yet. For the same reason no preset aims: the angle that sends a ball of a given speed to a given point is an inverse tangent.
 - Watches on a vector's length or direction, or on the distance between two bodies: no event yet needs one. A watch asks about one axis.
 - Relative motion on a line: Tier 0's scenes stay as they were closed.
 - Relativistic addition of velocities: Tier 13b (T1.10).
@@ -171,8 +227,8 @@ Cost on this machine: a step of a two-axis particle about 26 µs and of a three-
 ## Literature
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 3, "Vectors" (its recording is titled "Vectors - Dot Products - Cross Products - 3D Kinematics"): vectors by components, and the dot and cross products, shown there and deliberately not built here (T1.3). Lecture 4, "The Motion of Projectiles" (its recording, "3D Kinematics - Free Falling Reference Frames"): the independence of the horizontal and vertical motions, the range, and the monkey and the hunter, shown in the lecture hall. The course's OpenCourseWare pages are archived as listed in `tier0.md`; the recordings are at archive.org/details/MIT8.01F99.
-- Galileo Galilei, *Discourses and Mathematical Demonstrations Relating to Two New Sciences* (1638), Fourth Day, "The Motion of Projectiles", translated by Henry Crew and Alfonso de Salvio (Macmillan, 1914). Theorem I, Proposition I, the semi-parabola (p. 244). The Corollary to Proposition VII, that the range is largest at an elevation of 45°, and Proposition VIII, that elevations exceeding and falling short of 45° by equal amounts reach equal ranges (pp. 275–276).
-- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: Salviati's ship's cabin, where motion shared with the ship is not seen aboard it. This is Galilean relative motion.
+- Galileo Galilei, *Discourses and Mathematical Demonstrations Relating to Two New Sciences* (1638), translated by Henry Crew and Alfonso de Salvio (Macmillan, 1914). Third Day, "Naturally Accelerated Motion": the single assumption for inclined planes, that a body reaches equal speeds down planes of equal height (p. 169), and Theorem VI, Proposition VI, that the times of descent along all chords from the top of a vertical circle are equal (pp. 188–189). Fourth Day, "The Motion of Projectiles": Theorem I, Proposition I, the semi-parabola (p. 245). The Corollary to Proposition VII, that the range is largest at an elevation of 45°, and Proposition VIII, that elevations exceeding and falling short of 45° by equal amounts reach equal ranges (pp. 275–276). The pages were checked against the 1914 edition's scan (archive.org, dialoguesconcern00galiuoft) and the transcription at galileoandeinstein.phys.virginia.edu.
+- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: Salviati's ship's cabin, where motion shared with the ship is not seen aboard it, and the stone let fall from a moving ship's mast, which lands at its foot. This is Galilean relative motion.
 - Daniel Shiffman, *The Nature of Code* (2024 edition), Chapter 1, "Vectors": the same incremental build of a vector type, in JavaScript (natureofcode.com).
 - MIT 18.03 *Differential Equations*, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": forward Euler, now applied to each axis.
 - Brook Taylor, *Methodus Incrementorum* (1715), and Joseph-Louis Lagrange, *Théorie des fonctions analytiques* (1797): the series and the remainder bound behind T1.5's sines and cosines. The Lagrange form is in MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison, Lecture 38, "Taylor's Series" (ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-38-taylors-series/; recorded in 2007, its notes numbered lecture 37).
