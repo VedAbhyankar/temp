@@ -520,3 +520,92 @@ def cut_shot():
                        f"{after_struck[1].value:.2f}) m/s", colour="truth"))  # fmt: skip
     return _svg(560, 380, "A cut shot: the cue ball and the struck ball leave at right angles",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 6: rotation in a plane ------------------------------------------------------------
+
+
+def cross_area():
+    """Two flat vectors, a = (3, 0) m and b = (1, 2) m, and the parallelogram they span:
+    its signed area is Vector.cross, a x b = a_x b_y - a_y b_x, worked out by the engine,
+    positive because b lies counterclockwise of a (A1.6)."""
+    a = Vector2(decimal("3", METRE), 0.0 * METRE)
+    b = Vector2(decimal("1", METRE), decimal("2", METRE))
+    area, back = a.cross(b), b.cross(a)
+    frame = _Frame(50, 20, 420, 210, (-0.5, 4.5), (-0.25, 2.25))
+    parts = [frame.axes([(v, f"{v:g}") for v in range(0, 5)], [(v, f"{v:g}") for v in (0, 1, 2)],
+                        "x, m", "y, m")]  # fmt: skip
+    corners = [(0, 0), (a[0].value, a[1].value), ((a + b)[0].value, (a + b)[1].value),
+               (b[0].value, b[1].value)]  # fmt: skip
+    drawn = " ".join(f"{frame.x(p):.1f},{frame.y(q):.1f}" for p, q in corners)
+    parts.append(f'<polygon class="band" points="{drawn}" style="stroke-dasharray:4 3"/>')
+    for v, colour, name in ((a, "range", "a = (3, 0) m"), (b, "truth", "b = (1, 2) m")):
+        x1, y1 = frame.x(v[0].value), frame.y(v[1].value)
+        parts.append(_pointer(frame.x(0), frame.y(0), x1 - frame.x(0), y1 - frame.y(0), colour,
+                              2.4, 9))  # fmt: skip
+        parts.append(_text(x1 + 8, y1 + (16 if v is a else -6), name, colour=colour, strong=True))
+    middle = frame.x((a + b)[0].value / 2), frame.y((a + b)[1].value / 2)
+    parts.append(_text(middle[0], middle[1] - 4, f"a × b = {area.value:g} m²", "middle",
+                       strong=True))  # fmt: skip
+    parts.append(_text(middle[0], middle[1] + 14, f"b × a = {back.value:g} m²", "middle"))
+    # the turn from a to b: counterclockwise, a quarter-circle arc near the origin
+    r0 = 34.0
+    ox, oy = frame.x(0), frame.y(0)
+    end_angle = math.atan2(b[1].value, b[0].value)
+    ex, ey = ox + r0 * math.cos(end_angle), oy - r0 * math.sin(end_angle)
+    parts.append(
+        f'<path d="M{ox + r0:.1f},{oy:.1f} A{r0},{r0} 0 0 0 {ex:.1f},{ey:.1f}" '
+        f'style="fill:none;stroke:var(--ink-2);stroke-width:1.2"/>'
+    )
+    return _svg(500, 280, "The parallelogram two flat vectors span, and its signed area",
+                "".join(parts))  # fmt: skip
+
+
+def _asteroid(shape, sources, speed):
+    """Tier 5's asteroid as a rigid body: 2e9 kg, 10 000 km from a 6e24 kg planet, on
+    a circular orbit, lying at 45 degrees to the line to the planet and not turning."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND
+    from engine.tier1_vectors.angles import degrees
+    from engine.tier6_rotation import turning
+    from engine.tier6_rotation.body import RigidBody
+
+    body = RigidBody(Vector2(decimal("1e7", METRE), 0.0 * METRE),
+                     Vector2(0.0 * METRE_PER_SECOND, speed), decimal("2e9", KILOGRAM), shape,
+                     orientation=degrees(decimal("45", DIMENSIONLESS)))  # fmt: skip
+    return body, turning.Tumbling(body, sources)
+
+
+def asteroid_spin():
+    """The asteroid's spin over 600 one-second steps of velocity Verlet (engine/
+    tier6_rotation/turning.py's Tumbling), with the range the half-step estimate
+    declares (A6.8): the planet pulls its near lump harder than its far one, and turns it
+    clockwise, toward the line between them (A6.6)."""
+    from engine.tier0_kinematics_scalar.quantity import SECOND
+    from engine.tier5_gravitation import gravity
+    from engine.tier6_rotation import shapes
+
+    planet, centre = decimal("6e24", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
+    speed = gravity.circular_speed(planet, decimal("1e7", METRE))
+    body, run = _asteroid(shapes.Dumbbell(decimal("100", METRE)), [(planet, centre)], speed)
+    times, spins, radii = [0.0], [0.0], [0.0]
+    for k in range(1, 601):
+        run.step(decimal("1", SECOND))
+        times.append(float(k))
+        spins.append(body.omega.value * 1e4)
+        radii.append(body.omega.radius * 1e4)
+    frame = _Frame(70, 26, 470, 220, (0, 600), (-3.6, 0.4))
+    parts = [frame.axes([(t, f"{t:g} s") for t in range(0, 601, 100)],
+                        [(v, f"{v:g}") for v in (-3, -2, -1, 0)],
+                        "time", "spin ω, 10⁻⁴ rad/s")]  # fmt: skip
+    parts.append(frame.band(times, [s - r for s, r in zip(spins, radii)],
+                            [s + r for s, r in zip(spins, radii)]))  # fmt: skip
+    parts.append(frame.line([(0, 0), (600, 0)], "ink-3", 1.2, "4 3"))
+    parts.append(frame.line(list(zip(times, spins)), "range", 2.0))
+    end = times[-1], spins[-1]
+    parts.append(frame.dots([end], "range", 3.4))
+    parts.append(_text(frame.x(end[0]) - 8, frame.y(end[1]) + 18,
+                       f"{spins[-1]:.3f} ± {radii[-1]:.3f} × 10⁻⁴ rad/s", "end",
+                       colour="range"))  # fmt: skip
+    parts.append(_text(frame.x(10), frame.y(0) - 8, "not turning at the start", colour="ink-2"))
+    return _svg(560, 300, "The asteroid's spin, turned by the planet's pull, with its range",
+                "".join(parts))  # fmt: skip
