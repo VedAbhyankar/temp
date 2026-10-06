@@ -2,11 +2,16 @@
 
     python3 tools/style.py scan      every tracked text file; exit 1 on a hit, each listed as file:line
 
-No "X, not Y", "not X, but Y", "no X but Y", "rather than", "instead of", "not just / only / merely", no foil
-"X, never Y" or "and never", and none of honestly / genuinely / genuine / actually / truly / really / simply /
-merely. A never that is itself the fact (a rule, a refusal, a conserved quantity) stays, listed in ALLOW with its
-reason, as does a quotation. Text is scanned with its line breaks folded, so a phrase split over two lines is found.
-The rule follows UniverseBuilder's tools/checks/style.py.
+The scan finds:
+
+- "X, not Y", "not X, but Y", "no X but Y", "rather than" and "instead of";
+- "not just", "not only" and "not merely";
+- a foil, "X, never Y" or "and never";
+- honestly, genuinely, genuine, actually, truly, really, simply and merely.
+
+A never that is itself the fact (a rule, a refusal, a conserved quantity) stays, listed in
+ALLOW with its reason, and so does a quotation. Line breaks are folded, so a phrase split
+over two lines is found. The rule follows UniverseBuilder's tools/checks/style.py.
 """
 
 import re
@@ -57,6 +62,7 @@ ALLOW = [
 
 
 def _files():
+    """Every tracked or new text file the scan reads, the guide pages' templates among them."""
     listed = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
         cwd=ROOT, capture_output=True, text=True, check=True,
@@ -76,8 +82,11 @@ def _guide_text(name):
 
 
 def _folded(text):
-    """The text with each line break, and the indentation and comment marks after it, folded to one space (a blank
-    line kept as a break), and for each folded character the index it came from."""
+    """(the folded text, the index in `text` each of its characters came from).
+
+    Each line break, with the indentation and comment marks after it, folds to one space.
+    A blank line stays a break.
+    """
     out, origin, i = [], [], 0
     while i < len(text):
         if text[i] == "\n":
@@ -95,7 +104,7 @@ def _folded(text):
 
 
 def hits():
-    """[(file, line, the phrase found, its context)] for every phrase the rule finds that ALLOW does not keep."""
+    """Every phrase the rule finds that ALLOW does not keep, as (file, line, phrase, context)."""
     allowed = [snippet for snippet, _ in ALLOW]
     found = []
     for name in _files():
@@ -115,6 +124,7 @@ def hits():
 
 
 def main(argv):
+    """Run the scan `argv` asks for, print each hit and their count; the exit code."""
     if argv[1:] != ["scan"]:
         print(__doc__)
         return 2
