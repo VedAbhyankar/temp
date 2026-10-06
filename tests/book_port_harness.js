@@ -1,0 +1,130 @@
+/*
+ * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js and
+ * tier7.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
+ * and writes each result as JSON, every float as Python's float.hex() would write it.
+ * tests/test_book.py makes the cases, works out the engine's own answers in Python,
+ * runs this under Deno and compares the two bit for bit:
+ *
+ *     deno run --no-lock tests/book_port_harness.js < cases.json
+ */
+import "../docs/guide/quantity.js";
+import "../docs/book/port/tier1.js";
+import "../docs/book/port/tier7.js";
+
+const Q = globalThis.PhysicsQuantity;
+const V = globalThis.PhysicsTier1;
+const C = globalThis.PhysicsTier7;
+const hex = Q.floatHex;
+
+const dimension = ([length, time, mass = 0]) => new Q.Dimension(length, time, mass);
+const quantity = (spec) => new Q.Quantity(spec.v, dimension(spec.d), spec.r);
+const vector = (specs) => new V.Vector(...specs.map(quantity));
+const figure = (q) => [hex(q.value), hex(q.radius), String(q.dimension)];
+const arrow = (v) => v.components.map(figure);
+
+/** A moving body's inverses from its mass and moment of inertia, or a static body's. */
+const body = (spec) => (spec === null ? C.STATIC : C.moving(quantity(spec.m), quantity(spec.i)));
+
+function contact(c) {
+  // a: the first body (static or moving), b: the second, moving; one point, normal n
+  const state = { b: [vector(c.vb), quantity(c.wb), null, null] };
+  const a = body(c.a);
+  const b = body(c.b);
+  state.b[2] = b.inverseMass;
+  state.b[3] = b.inverseInertia;
+  if (c.a !== null) state.a = [vector(c.va), quantity(c.wa), a.inverseMass, a.inverseInertia];
+  const normal = vector(c.n);
+  const rnA = C.leverArm(false, vector(c.ra), normal);
+  const rnB = C.leverArm(c.disc, vector(c.rb), normal);
+  const point = { a: "a", b: "b", normal, rnA, rnB };
+  const k = C.inverseEffectiveMass(a, b, rnA, rnB);
+  const before = C.closingSpeed(state, point);
+  const j = C.impulse(before, k, quantity(c.e));
+  C.applyImpulse(state, point, j);
+  const after = C.closingSpeed(state, point);
+  const out = { k: figure(k), rn: [figure(rnA), figure(rnB)], before: figure(before), j: figure(j) };
+  out.after = figure(after);
+  out.vb = arrow(state.b[0]);
+  out.wb = figure(state.b[1]);
+  if (state.a) {
+    out.va = arrow(state.a[0]);
+    out.wa = figure(state.a[1]);
+  }
+  out.kinetic = figure(C.kinetic(quantity(c.b.m), state.b[0]));
+  return out;
+}
+
+function run(c) {
+  switch (c.kind) {
+    case "vector": {
+      const a = vector(c.a);
+      const b = c.b && vector(c.b);
+      const ops = {
+        add: () => arrow(a.add(b)),
+        sub: () => arrow(a.sub(b)),
+        neg: () => arrow(a.neg()),
+        scale: () => arrow(a.mul(typeof c.s === "number" ? c.s : quantity(c.s))),
+        rscale: () => arrow(a.rmul(typeof c.s === "number" ? c.s : quantity(c.s))),
+        dot: () => figure(a.dot(b)),
+        cross: () => figure(a.cross(b)),
+        magnitude: () => figure(a.magnitude()),
+        sizes: () => arrow(a.axisSizes()),
+        widened: () => arrow(a.widenedBy(b)),
+        agrees: () => V.agrees(a, b),
+        text: () => [String(a), a.repr()],
+        times_vector: () => arrow(a.mul(b)),
+      };
+      return ops[c.op]();
+    }
+    case "steps": {
+      const p = new V.Particle(vector(c.x0), vector(c.v0), vector(c.a));
+      const dt = quantity(c.dt);
+      for (let i = 0; i < c.n; i += 1) p.step(dt);
+      return [arrow(p.x), arrow(p.v)];
+    }
+    case "calculator": {
+      const [x0, v0, a, t] = [vector(c.x0), vector(c.v0), vector(c.a), quantity(c.t)];
+      return {
+        x: arrow(V.positionAt(x0, v0, a, t)),
+        v: arrow(V.velocityAt(v0, a, t)),
+        times: V.timesAt(x0, v0, a, c.axis, quantity(c.value)).map(figure),
+        relative: arrow(V.relativeVelocity(v0, V.velocityAt(v0, a, t))),
+      };
+    }
+    case "angle": {
+      const angle = quantity(c.a);
+      return { sin: figure(V.sin(angle)), cos: figure(V.cos(angle)) };
+    }
+    case "degrees":
+      return figure(V.degrees(quantity(c.a)));
+    case "polar":
+      return arrow(V.polar(quantity(c.l), quantity(c.a)));
+    case "spherical":
+      return arrow(V.spherical(quantity(c.l), quantity(c.e), quantity(c.az)));
+    case "turned":
+      return arrow(C.turned(vector(c.r), quantity(c.a)));
+    case "inertia":
+      return figure(C.boxInertia(quantity(c.w), quantity(c.h), quantity(c.m)));
+    case "square":
+      return figure(C.square(quantity(c.a)));
+    case "push":
+      return figure(C.push(quantity(c.a)));
+    case "impulse":
+      return figure(C.impulse(quantity(c.u), quantity(c.k), quantity(c.e)));
+    case "contact":
+      return contact(c);
+    default:
+      throw new Error(`no such case: ${c.kind}`);
+  }
+}
+
+const cases = JSON.parse(await new Response(Deno.stdin.readable).text());
+const results = cases.map((c) => {
+  try {
+    return { ok: run(c) };
+  } catch (error) {
+    if (!(error instanceof Q.PyError)) throw error;
+    return { error: error.name, message: error.message };
+  }
+});
+console.log(JSON.stringify(results));
