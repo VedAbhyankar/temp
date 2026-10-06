@@ -1039,7 +1039,8 @@ def system_text(system):
         return ""
     kept = {True: "kept", False: "CHANGED", None: "undecided"}
     momentum = (
-        f"The system ({system['bodies']} bodies with a mass): momentum "
+        f"The system ({system['bodies']} {'body' if system['bodies'] == 1 else 'bodies'} with a "
+        f"mass): momentum "
         f"{figure_text(system['momentum'], 7)}, at the start "
         f"{figure_text(system['momentum_start'], 7)}: {kept[system['momentum_kept']]}."
     )

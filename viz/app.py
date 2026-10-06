@@ -105,7 +105,14 @@ TITLES = {
     3: "Physics engine sandbox: Tier 1, vector kinematics",
 }
 TITLE = TITLES[1]
-DYNAMICS_TITLE = "Physics engine sandbox: Tier 2, Newtonian dynamics"
+TIER_TITLES = {
+    0: "Tier 0, scalar kinematics",
+    1: "Tier 1, vector kinematics",
+    2: "Tier 2, Newtonian dynamics",
+    3: "Tier 3, work and energy",
+    4: "Tier 4, momentum and collisions",
+    5: "Tier 5, gravitation and integrators",
+}
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 FIELDS = (
     ("none", "No field g"),
@@ -480,11 +487,24 @@ class SandboxWindow(QMainWindow):
         self.fit_view()
 
     def _title(self):
-        """The window's title: the tier of the scene shown, Tier 2's once a body
-        has a mass or the scene a field."""
-        if self.scene.gravity is not None or any(b.mass is not None for b in self.scene.objects()):
-            return DYNAMICS_TITLE
-        return TITLES[self.scene.axes]
+        """The window's title: the tier of the preset shown, or for a scene built
+        by hand the latest tier whose ideas it uses."""
+        if self.preset is not None:
+            tier = self.preset.tier
+        else:
+            scene, bodies = self.scene, self.scene.objects()
+            massive = scene.gravity is not None or any(b.mass is not None for b in bodies)
+            if scene.gravitation or scene.integrator != "explicit euler":
+                tier = 5
+            elif scene.collision_kind is not None or any(
+                b.mass is not None and scene.radius(b.id) is not None for b in bodies
+            ):
+                tier = 4
+            elif massive:
+                tier = 2
+            else:
+                tier = 0 if scene.axes == 1 else 1
+        return f"Physics engine sandbox: {TIER_TITLES[tier]}"
 
     def scene_view(self):
         """The view drawing the scene now: the track, the plane or the solid view."""
@@ -953,8 +973,8 @@ class SandboxWindow(QMainWindow):
             if self.scene.stopped:
                 self.pause()
                 self._say(
-                    f"Stopped {readings.stop_label(self.scene)}, "
-                    f"t = {figure_text(readings.figure(self.scene.time), 8)}."
+                    f"Stopped {readings.stop_label(self.scene)}; the clock reads "
+                    f"{figure_text(readings.figure(self.scene.time), 8)}."
                 )
                 return True
         return False
