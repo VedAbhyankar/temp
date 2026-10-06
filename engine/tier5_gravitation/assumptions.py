@@ -87,4 +87,60 @@ ASSUMPTIONS = (
             "_body_is",
         ],
     ),
+    Assumption(
+        "A5.11",
+        "Fields are properties of the environment, with members",
+        "An environment is space with its metric and the fields acting in it, each with the set "
+        "of bodies registered to it. A body's net force is the sum, over the fields that are on "
+        "and hold it, of each field's force on it; a field turned off, or a body taken out of "
+        "its set, gives it none.",
+        [
+            "engine.tier5_gravitation.fields.Environment",
+            "engine.tier5_gravitation.fields.Environment.forces",
+            "engine.tier5_gravitation.fields.Environment.law",
+            "engine.tier5_gravitation.fields.UniformField",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_an_environment_sums_the_fields_that_are_on_over_their_members"
+        ],
+    ),
+    Assumption(
+        "A5.12",
+        "A field is formulated as a force or as a potential",
+        "A field gives its force either as a law, the cause (the force formulation), or as the "
+        "negative gradient of its potential energy, derived exactly by dual numbers (the potential "
+        "formulation). Gravitation's force law points along the line between two bodies, its "
+        "length and direction by the metric; its potential is -G m1 m2 / r, r by the metric. In "
+        "Euclidean space the two agree.",
+        [
+            "engine.tier5_gravitation.fields.Gravitation",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.fields.Field",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_in_euclidean_space_the_force_law_and_the_gradient_agree",
+            "tests/test_tier5_fields.py::test_in_taxicab_space_the_gradient_leaves_the_line_and_the_"
+            "force_law_keeps_it",
+        ],
+    ),
+    Assumption(
+        "A5.13",
+        "The laws a field keeps follow from its formulation and the metric",
+        "Energy is kept where every acting field's force is the gradient of its energy; momentum "
+        "where no acting field pulls from outside; angular momentum where every pull is along the "
+        "line between two bodies and nothing pulls from outside. A potential in a non-Euclidean "
+        "metric keeps energy and breaks angular momentum; a force law there keeps angular "
+        "momentum and breaks energy. Named forces besides the fields promise nothing.",
+        [
+            "engine.tier5_gravitation.fields.Environment.laws",
+            "engine.tier5_gravitation.fields.Gravitation.conservative",
+            "engine.tier5_gravitation.fields.Gravitation.central",
+        ],
+        [
+            "tests/test_tier5_fields.py::test_the_laws_an_environment_promises_follow_its_fields_and"
+            "_metric",
+            "tests/test_tier5_fields.py::test_a_taxicab_orbit_keeps_what_its_formulation_promises_and"
+            "_breaks_the_rest",
+        ],
+    ),
 )

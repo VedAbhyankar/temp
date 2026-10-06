@@ -1,0 +1,281 @@
+"""The environment: space with its metric, and fields that act on the bodies
+registered to them (A5.11, A5.12, A5.13).
+
+A field is a property of the environment, and the bodies it acts on are a set
+registered to it. A body's acceleration is the sum, over every field that is on
+and has the body among its members, of the force that field gives it, over its
+mass. Turning a field off, or taking a body out of its set, takes its share
+away; nothing else changes.
+
+Each field is written in one of two formulations, the scene's choice:
+
+- "force": the force is the cause, given as a law (Tier 2's view). Gravitation
+  pulls each pair along the line between them, G m1 m2 / r^2 times the unit
+  direction, r and the unit measured by the scene's metric.
+- "potential": a potential energy is the fundamental thing, and the force is
+  its negative gradient, F = -grad U, derived exactly by dual numbers (A5.4).
+  Gravitation's potential is -G m1 m2 / r for each pair, r by the metric.
+
+In Euclidean space the two formulations give the same forces. In another
+metric they part: the potential formulation's force is still the gradient of an
+energy, so energy is kept, but it no longer points along the line between the
+bodies, so angular momentum is not; the force formulation still points along
+that line, so angular momentum is kept, but it is the gradient of no energy, so
+energy is not. Which laws a field keeps follows from its formulation and the
+metric (A5.13), and the simulation checks the laws against the run.
+"""
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+from engine.tier1_vectors.metric import EUCLIDEAN, Metric
+from engine.tier2_dynamics.units import NEWTON
+from engine.tier3_energy import energy
+from engine.tier5_gravitation import potential
+from engine.tier5_gravitation.units import G
+
+FORMULATIONS = ("potential", "force")
+
+
+class Field:
+    """A property of the environment acting on the bodies registered to it, in
+    the force formulation or the potential formulation (A5.12)."""
+
+    kind = "field"
+    uniform = False  # whether the force on a body is the same wherever it is
+    external = False  # whether it acts from outside the bodies, so that momentum is not kept
+
+    def __init__(self, formulation="potential"):
+        if formulation not in FORMULATIONS:
+            raise ValueError(f"a field is formulated as one of {FORMULATIONS}, not {formulation!r}")
+        self.formulation = formulation
+
+    def potential_energy(self, masses, positions, metric):
+        """The members' potential energy in this field, or None if it has none."""
+        raise NotImplementedError
+
+    def forces(self, masses, positions, metric):
+        """The force this field gives each member, in their order."""
+        raise NotImplementedError
+
+    def conservative(self, metric):
+        """Whether its forces are the gradient of an energy, so that energy is kept (A5.13)."""
+        raise NotImplementedError
+
+    def central(self, metric):
+        """Whether it pushes each pair along the line between them and nothing from
+        outside, so that angular momentum is kept (A5.13)."""
+        raise NotImplementedError
+
+
+class UniformField(Field):
+    """A uniform field g: each member weighs m g, wherever it is; its potential
+    energy is -m g . x, zero at the origin (A5.11)."""
+
+    kind = "uniform field"
+    uniform = True
+    external = True
+
+    def __init__(self, g, formulation="potential"):
+        super().__init__(formulation)
+        self.g = g
+
+    def potential_energy(self, masses, positions, metric):
+        origin = positions[0] * 0.0
+        total = None
+        for m, x in zip(masses, positions):
+            u = energy.potential(m, self.g, x, origin)
+            total = u if total is None else total + u
+        return total
+
+    def forces(self, masses, positions, metric):
+        if self.formulation == "force":
+            return [self.g * m for m in masses]
+        origin = positions[0] * 0.0
+        return [
+            potential.force_from(lambda at, m=m: energy.potential(m, self.g, at, origin), x)
+            for m, x in zip(masses, positions)
+        ]
+
+    def conservative(self, metric):
+        return True  # -m g . x is its energy in either formulation, in any metric
+
+    def central(self, metric):
+        return False  # it pushes every member the same way, from outside
+
+
+class Gravitation(Field):
+    """Every pair of members pulls each other (A5.3, A5.12): by the force law,
+    G m1 m2 / r^2 along the unit direction between them, or as the gradient of
+    the pair's potential energy -G m1 m2 / r; r and the direction by the metric."""
+
+    kind = "gravitation"
+
+    def pair_energy(self, m1, x1, m2, x2, metric):
+        return -(G * m1 * m2) / metric.distance(x1, x2, potential.sqrt)
+
+    def potential_energy(self, masses, positions, metric):
+        total = None
+        for i in range(len(positions)):
+            for j in range(i + 1, len(positions)):
+                u = self.pair_energy(masses[i], positions[i], masses[j], positions[j], metric)
+                total = u if total is None else total + u
+        return total
+
+    def pair_force(self, m1, x1, m2, x2, metric):
+        """The force on body 1 from body 2, in this field's formulation (A5.12)."""
+        if self.formulation == "force":
+            d = x2 - x1
+            r = metric.length(d, potential.sqrt)
+            return metric.direction(d, potential.sqrt) * (G * m1 * m2 / (r * r))
+        return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
+
+    def forces(self, masses, positions, metric):
+        found = []
+        for i, (m, x) in enumerate(zip(masses, positions)):
+            total = None
+            for j, (other, at) in enumerate(zip(masses, positions)):
+                if j != i:
+                    pull = self.pair_force(m, x, other, at, metric)
+                    total = pull if total is None else total + pull
+            found.append(total if total is not None else _no_force(x))
+        return found
+
+    def conservative(self, metric):
+        """The gradient of an energy: in the potential formulation by construction,
+        and in the force formulation in Euclidean space alone (A5.13)."""
+        return self.formulation == "potential" or metric.name == "euclidean"
+
+    def central(self, metric):
+        """Along the line between the bodies: the force law by construction, and the
+        gradient of -G m1 m2 / r in Euclidean space alone (A5.13)."""
+        return self.formulation == "force" or metric.name == "euclidean"
+
+
+def _still(x):
+    """No acceleration, of the place's number of axes."""
+    return (x * 0.0) * Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))
+
+
+def _no_force(x):
+    """No force, in newtons, of the place's number of axes."""
+    return (x * 0.0) * Quantity(1.0, NEWTON / METRE)
+
+
+def _gradient_force(energy_at, position):
+    """-grad U at `position`, by dual numbers (A5.4): potential.force_from."""
+    return potential.force_from(energy_at, position)
+
+
+class Environment:
+    """Space with its metric, and the fields acting in it, each with the set of
+    bodies registered to it (A5.11). Bodies are given by their place in the lists
+    of masses and positions the environment is handed."""
+
+    def __init__(self, metric=EUCLIDEAN):
+        if not isinstance(metric, Metric):
+            raise TypeError(f"an environment's space has a Metric, not {metric!r}")
+        self.metric = metric
+        self.fields = {}  # name -> field
+        self.members = {}  # name -> set of body indices
+        self.active = {}  # name -> whether the field is on
+
+    def add(self, name, field, members=(), on=True):
+        self.fields[name], self.members[name], self.active[name] = field, set(members), on
+
+    def remove(self, name):
+        for registry in (self.fields, self.members, self.active):
+            registry.pop(name, None)
+
+    def acting(self):
+        """The fields that are on, with their members: (name, field, members)."""
+        return [(n, f, self.members[n]) for n, f in self.fields.items() if self.active[n]]
+
+    def forces(self, masses, positions):
+        """Each body's net force from every field that is on and holds it (A5.11):
+        the sum, over the fields, of each field's force on its members."""
+        totals = [None] * len(positions)
+        for _, field, members in self.acting():
+            chosen = sorted(i for i in members if i < len(positions))
+            if not chosen:
+                continue
+            given = field.forces([masses[i] for i in chosen], [positions[i] for i in chosen],
+                                 self.metric)  # fmt: skip
+            for i, force in zip(chosen, given):
+                totals[i] = force if totals[i] is None else totals[i] + force
+        return totals
+
+    def potential_energy(self, masses, positions):
+        """The sum of the acting fields' potential energies of their members."""
+        total = None
+        for _, field, members in self.acting():
+            chosen = sorted(i for i in members if i < len(positions))
+            if not chosen:
+                continue
+            u = field.potential_energy([masses[i] for i in chosen],
+                                       [positions[i] for i in chosen], self.metric)  # fmt: skip
+            if u is not None:
+                total = u if total is None else total + u
+        return total
+
+    def law(self):
+        """The environment as a law of motion for a World (A5.11): each body's
+        acceleration its net force from the acting fields over its mass, a body no
+        acting field holds unaccelerated; the potential energy of the acting
+        fields; uniform when every acting field is."""
+        from engine.tier5_gravitation.integrators import Law
+
+        def accelerations(masses, positions):
+            found = []
+            for m, x, force in zip(masses, positions, self.forces(masses, positions)):
+                found.append(_still(x) if force is None else force * (1.0 / m))
+            return found
+
+        def potential_energy(masses, positions):
+            u = self.potential_energy(masses, positions)
+            return (
+                u
+                if u is not None
+                else (masses[0] * 0.0) * Quantity(1.0, METRE * METRE / (SECOND * SECOND))
+            )
+
+        return Law(accelerations, potential_energy, uniform=self.uniform())
+
+    def uniform(self):
+        """Whether every acting field is uniform, so that a closed form follows its members."""
+        return all(field.uniform for _, field, _ in self.acting())
+
+    def laws(self, outside_forces=False):
+        """Which conservation laws the environment's symmetries promise (A5.13):
+        {law: (expected, reason)} for "energy", "momentum" and "angular momentum".
+        `outside_forces`: named forces or torques act besides the fields."""
+        acting = [field for _, field, members in self.acting() if members]
+        metric = self.metric
+        found = {}
+        if outside_forces:
+            reason = "named forces act besides the fields"
+            return {law: (False, reason) for law in ("energy", "momentum", "angular momentum")}
+        broken = [f.kind for f in acting if not f.conservative(metric)]
+        found["energy"] = (
+            (False, f"{broken[0]} in the force formulation in {metric.name} space is the "
+                    "gradient of no energy")
+            if broken else (True, "every acting field's force is the gradient of its energy")
+        )  # fmt: skip
+        outside = [f.kind for f in acting if f.external]
+        found["momentum"] = (
+            (False, f"the {outside[0]} pulls from outside the bodies")
+            if outside else (True, "every acting field pulls in equal and opposite pairs")
+        )  # fmt: skip
+        sideways = [f for f in acting if not f.central(metric)]
+        if outside:
+            found["angular momentum"] = (
+                False,
+                f"the {outside[0]} turns the bodies about the origin",
+            )
+        elif sideways:
+            found["angular momentum"] = (
+                False,
+                f"{sideways[0].kind}'s gradient in {metric.name} space does not point along "
+                "the line between the bodies",
+            )
+        else:
+            found["angular momentum"] = (True, "every pull is along the line between two bodies")
+        return found

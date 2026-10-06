@@ -41,13 +41,14 @@ def cites(source, assumption_id):
 
 
 def numbered(ids, tier):
-    """Whether `ids` are A<tier>.<k>, k counting up by one: a tier's assumptions are
-    numbered in one sequence, the engine's first and then the simulation's."""
+    """Whether `ids` are A<tier>.<k> with k rising: a tier's assumptions are numbered
+    in one sequence, in the order they were made (the first numbers went to the
+    engine's, then the simulation's; later ones are appended, and none is renumbered)."""
     found = [re.fullmatch(rf"A{tier}\.(\d+)", i) for i in ids]
     if not ids or not all(found):
         return False
     numbers = [int(m.group(1)) for m in found]
-    return numbers == list(range(numbers[0], numbers[0] + len(numbers)))
+    return all(a < b for a, b in zip(numbers, numbers[1:]))
 
 
 def missing_tests(registry):
