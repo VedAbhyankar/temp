@@ -300,7 +300,7 @@ def _reverses(d, before, after):
     """Whether the closing speed along d reverses whole, (v1' - v2') · d = -(v1 - v2) · d,
     the elastic rule that stands where a bend of A4.3 withdraws energy (A4.6)."""
     closing = (before[0] - before[1]).dot(d)
-    return quantities_agree((after[0] - after[1]).dot(d), -1.0 * closing)
+    return quantities_agree((after[0] - after[1]).dot(d), -1.0 * closing)  # A4.10
 
 
 def _sum_of(quantities):
@@ -1202,7 +1202,8 @@ class Scene:
         if self._axes == 1:
             raise ValueError("gravitation between bodies needs a scene of two or three axes")
         if on and "gravitation" not in self._fields:
-            self._add_field("gravitation", environment.Gravitation("force"))
+            power = self.rule("A5.3")  # A5.3, the power of distance as the universe has it
+            self._add_field("gravitation", environment.Gravitation("force", power))
             self._fields_changed()
         elif "gravitation" in self._fields:
             self.set_field_on("gravitation", bool(on))
@@ -1554,6 +1555,11 @@ class Scene:
         members, its error bounded by the pull's variation (A5.28)."""
         if self._axes == 1:  # A2.17
             raise ValueError("a planet's pull needs a scene of two or three axes")
+        if planet is not None and self._universe.is_bent("A5.3"):  # A5.3: a planet pulls by 1/r^2
+            raise ValueError(
+                f"a planet pulls by the inverse square, and this universe bends A5.3: "
+                f"{self._universe.rule('A5.3')}; unbend it first (A5.3)"
+            )
         if planet is None:
             for registry in (self._fields, self._members, self._on):
                 registry.pop("planet", None)

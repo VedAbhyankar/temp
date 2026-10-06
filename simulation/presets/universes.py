@@ -78,6 +78,27 @@ def ball_bounces_higher(scene):
     scene.stop_at_time(decimal("2.2", SECOND))
 
 
+def inverse_cube_spiral(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A5.3", 3)
+    scene.add_body(
+        "Heavy body",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Light body",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.8088", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("8", SECOND))
+
+
 UNIVERSE_PRESETS = [
     Preset(
         "MOMENTUM_FROM_NOWHERE",
@@ -101,5 +122,18 @@ UNIVERSE_PRESETS = [
         focus="Ball",
         view="plane",
         tier=7,
+    ),
+    Preset(
+        "INVERSE_CUBE_SPIRAL",
+        "Inverse-cube gravity: the orbit spirals in",
+        "In a universe whose gravitation falls as 1 / r³, a body launched at 99% of the "
+        "circular speed 1 m from a 10¹⁰ kg body does not swing out and back: it spirals in, "
+        "down to 0.388 m in 8 s, and would reach the centre at 8.68 s. Every conservation law "
+        "is kept.",
+        inverse_cube_spiral,
+        focus="Light body",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=5,
     ),
 ]

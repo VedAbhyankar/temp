@@ -88,3 +88,20 @@ def test_a_ball_on_a_floor_with_e_above_1_leaves_faster_than_it_came():
     assert after.lower <= -1.2 * before.value <= after.upper
     [energy] = [row for row in readings.laws(scene) if row["law"] == "energy"]
     assert energy["bent"] == ["A7.6"] and "above 1" in energy["reason"]
+
+
+def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_its_start():
+    scene = presets.load(presets.find_preset("INVERSE_CUBE_SPIRAL"))
+    assert scene.bends() == {"A5.3": 3}
+    assert all(row["bent"] == [] and row["expected"] for row in readings.laws(scene))
+    with pytest.raises(ValueError, match="inverse square") as refusal:
+        scene.set_planet("earth")
+    assert readings.assumptions_behind(refusal.value) == ["A5.3"]
+    for _ in range(500):
+        scene.step()
+    light = [obj for obj in scene.objects() if obj.name == "Light body"][0]
+    heavy = [obj for obj in scene.objects() if obj.name == "Heavy body"][0]
+    gap = light.particle.x - heavy.particle.x
+    assert gap.dot(gap).value == pytest.approx(1 - 0.0132726 * 0.25, abs=1e-5)  # r² = 1 - c t²
+    with pytest.raises(ValueError, match="A5.3"):
+        scene.bend("A5.3", 5)

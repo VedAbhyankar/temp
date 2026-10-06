@@ -8,6 +8,7 @@ contract: docs/UNIVERSES.md.
 
 from engine.tier1_vectors.metric import METRICS
 from engine.tier4_momentum import collisions
+from engine.tier5_gravitation import fields
 from simulation import universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
@@ -85,4 +86,53 @@ universe.register_bend(
     checked=collisions.checked_reaction,
     rule=_reaction_rule,
     withholds=_reaction_withholds,
+)
+
+
+# --- Tier 5: the power of distance in gravitation's law (A5.3) ------------------------------
+
+
+def _power(value):
+    return fields.checked_power(int(value) if isinstance(value, str) else value)
+
+
+def _power_rule(power):
+    if power == fields.INVERSE_SQUARE:
+        return "the pull between two bodies is G m1 m2 / r², the inverse square"
+    return (
+        f"the pull between two bodies is G m1 m2 / r² (1 m / r)^{power - 2}, falling as "
+        f"1 / r^{power}: Newton's at 1 m, weaker beyond it and stronger within"
+    )
+
+
+def _power_admits(scene, power):
+    """A planet's pull stays the inverse square: a scene standing on one keeps A5.3."""
+    if scene.planet is not None and power != fields.INVERSE_SQUARE:  # A5.3
+        raise ValueError(f"the scene stands on {scene.planet}, whose pull is the inverse square")
+
+
+def _power_changed(scene):
+    """The scene's gravitation, where it has one, pulls by the universe's power (A5.3)."""
+    found = scene._fields.get("gravitation")  # the field object the scene holds
+    if found is not None:
+        found.power = scene.rule("A5.3")  # A5.3, as the universe has it
+
+
+universe.register_bend(
+    "A5.3",
+    "The power of distance in gravitation",
+    tier=5,
+    ours="the pull between two bodies is G m1 m2 / r², the inverse square",
+    parameter="the power n",
+    kind="choice",
+    choices=("2", "3", "4"),
+    ours_value=fields.INVERSE_SQUARE,
+    allowed="2, 3 or 4",
+    meaning="The pull between two bodies falls as 1 / r^n, equal to Newton's at 1 m. Energy, "
+    "momentum and angular momentum are all kept, yet for n of 3 or more no circular orbit is "
+    "stable: a body a little too slow spirals into the other, a little too fast spirals away.",
+    checked=_power,
+    rule=_power_rule,
+    admits=_power_admits,
+    changed=_power_changed,
 )
