@@ -4,11 +4,13 @@ A physics engine built one tier at a time, each tier opened by a scenario the ti
 
 Every number in the engine carries its unit and a proven error range. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
 
-## Status: Tier 1, vector kinematics (2D and 3D)
+## Status: Tier 2, Newtonian dynamics (F = ma)
 
 **Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Bodies on one straight line, each with a position, a velocity and an acceleration, are moved together on one clock by forward Euler, which declares its own error. Each step is checked against the closed-form calculator, and each event is validated against the window the simulation proves around it. See `docs/tier_notes/tier0.md`.
 
 **Tier 1, vector kinematics**, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. See `docs/tier_notes/tier1.md`.
+
+**Tier 2, Newtonian dynamics**, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it; they add as vectors, act for one step and are cleared, and its acceleration is their sum over its mass, never set. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Fifteen presets show every scenario the tier covers, from the same push on a cart and a car to a spacecraft docking. See `docs/tier_notes/tier2.md`.
 
 Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec.
 
@@ -27,11 +29,16 @@ engine/tier1_vectors/             vectors, angles, Particle, its calculator, tel
     closed_form.py   the calculator on vectors; relative velocity and position
     telemetry.py     the registry every tier adds its readings to
     assumptions.py   A1-A3 and T1.1-T1.10
+engine/tier2_dynamics/            mass, force, F = ma
+    units.py         the kilogram and the newton
+    closed_form.py   a = F (1/m) and the weight m g, with ranges
+    particle.py      Particle: Tier 1's, given a mass, a force accumulator and a = F/m
+    assumptions.py   A9 and T2.1-T2.8
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     readings.py      plain-data readings, relative motion, CSV export, step-size comparison
     inputs.py        typed text as quantities
-    presets/         fourteen Tier 0 scenes and eleven Tier 1 scenes, each with an explainer
+    presets/         fourteen Tier 0, eleven Tier 1 and fifteen Tier 2 scenes, each with an explainer
     assumptions.py   the simulation's assumptions
 viz/              the sandbox and the lessons (PySide6); reads the simulation, never the engine
 tests/            a module per concern, scenario-named
@@ -56,7 +63,7 @@ python3 -m viz --preset ROCKET             # the sandbox with a preset loaded
 python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (works offscreen)
 ```
 
-The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR and SIDEWAYS_BURN.
+The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR and SIDEWAYS_BURN; for Tier 2, CART_AND_CAR, BLOCK_PUSHED, MASSES_FALL_TOGETHER, CANNON_PUSH, FIRST_LAW, FORCES_ADD, TUG_OF_WAR, SKATERS_PUSH_APART, PULLED_TOGETHER, CRATE_ON_THE_MOON, MASSES_ON_ONE_PATH, WIND_ON_LIGHT_AND_HEAVY, CROSSWIND_KICK (three axes), MODEL_ROCKET and DOCKING.
 
 ### Lessons
 
@@ -141,6 +148,35 @@ ball = scene.add_object("Ball", x=Vector2(0.0 * METRE, 0.0 * METRE),
 scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))   # y = 0, the landing
 scene.run()
 print(readings.event_rows(scene)[0])   # noticed 2.888 s; window 2.886 to 2.889 s; calculator 2.886150 s
+```
+
+## Verify Tier 2
+
+```
+python3 -m pytest tests/test_tier2_dynamics.py              # mathematics and physics: kg, N, a = F/m, the particle
+python3 -m pytest tests/test_tier2_assumptions.py           # every Tier 2 engine assumption enforced
+python3 -m pytest tests/test_simulation_dynamics.py tests/test_tier2_presets.py   # bodies with a mass in scenes
+python3 -m pytest tests/test_tier2_notes.py                 # the notes keep step with the code
+python3 -m pytest tests/test_tier2_billiards.py -rx         # the trigger to leave: an expected failure
+```
+
+In code, a 1 kg block pushed by 5 N:
+
+```python
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation import readings
+from simulation.scene import Scene
+
+scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+block = scene.add_body("Block", x=Vector2(0.0 * METRE, 0.0 * METRE),
+                       v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                       mass=decimal("1", KILOGRAM))
+scene.set_force(block.id, "push", Vector2(decimal("5", NEWTON), 0.0 * NEWTON))
+scene.stop_when(scene.watch_velocity(block.id, decimal("10", METRE_PER_SECOND), axis=0))
+scene.run()
+print(readings.event_rows(scene)[0])   # noticed 2.00 s; window 1.99 to 2.01 s; calculator 2 s; validated
 ```
 
 ## The correctness guide
