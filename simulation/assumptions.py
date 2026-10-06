@@ -183,6 +183,30 @@ ASSUMPTIONS = (
         ["simulation.readings.assumptions_behind"],
         [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
     ),
+    Assumption(
+        "A0.40",
+        "Measured figures keep their uncertainty; comparisons with them are statistical",
+        "A measured figure enters with its source and the standard uncertainty sigma its "
+        "source states, one standard deviation; a probable error, as older sources give, is "
+        "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
+        "prediction, a proven range, agrees with it when some value the prediction allows lies "
+        "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
+        "between. Each verdict is statistical: a measurement proves no range.",
+        [
+            "simulation.data.measured",
+            "simulation.data.compare",
+            "simulation.data.Measurement.range",
+            "simulation.readings.evidence",
+        ],
+        [
+            "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
+            "_range_spans_three_standard_uncertainties",
+            "tests/test_simulation_data.py::test_a_prediction_agrees_within_three_sigma_disagrees"
+            "_beyond_five_and_is_in_tension_between",
+            "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
+            "_standard_uncertainty",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"

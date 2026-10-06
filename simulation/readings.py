@@ -54,6 +54,7 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation import data
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -1245,3 +1246,38 @@ def pair_restitution_rows(scene):
         }
         for a, b, e in scene.pair_restitutions()
     ]
+
+
+# --- measured data beside the theories (A0.40) --------------------------------------------
+
+
+def evidence(scene, preset):
+    """The measurements a preset sets beside its theories, as plain rows (A0.40).
+
+    Each row: the theory, the measurement's label and source, the prediction and the
+    measured value as figures, sigma, the separation in sigmas, the least separation the
+    prediction's range allows, and the verdict, "agrees", "in tension" or "disagrees",
+    which is statistical. [] for a preset with no evidence.
+    """
+    if getattr(preset, "evidence", None) is None:
+        return []
+    rows = []
+    for theory, prediction, measurement in preset.evidence(scene):
+        found = data.compare(theory, prediction, measurement)
+        source = measurement.source
+        rows.append(
+            {
+                "theory": theory,
+                "label": measurement.label,
+                "source": source.citation,
+                "where": source.where,
+                "prediction": figure(prediction),
+                "measured": figure(measurement.value),
+                "sigma": figure(measurement.sigma),
+                "separation": found.separation,
+                "least": found.least,
+                "verdict": found.verdict,
+                "statistical": True,
+            }
+        )
+    return rows
