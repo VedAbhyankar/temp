@@ -37,6 +37,8 @@ class Refresh:
         samples = self._calculator_samples()
         self._show_scene_view(snapshot, watch_rows, samples)
         self._show_overlay()
+        if self.graph_tabs.currentWidget() is self.spacetime:  # Tier 13b's world lines
+            self.spacetime.refresh()
         traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(traces, calculator, snapshot["events"], now,
                                max(self.horizon, now), self.selected, overlays)  # fmt: skip

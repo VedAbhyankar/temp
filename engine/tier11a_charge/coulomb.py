@@ -96,6 +96,7 @@ class ElectricInteraction(Field):
     """
 
     kind = "electric"
+    reads = "electric"  # A5.12: read per coulomb, in volts and V/m, apart from gravitation
 
     def __init__(self, charges=None, formulation="potential", law=OURS):
         super().__init__(formulation)

@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation.datasets.galileo import GALILEO
 from simulation.presets.preset import Preset
 
 
@@ -298,6 +299,19 @@ def drone_climb(scene):
     scene.stop_when(scene.watch_position(drone.id, 0.0 * METRE, axis=1))
 
 
+
+def _projection_evidence(scene):
+    """Folio 116v: a ball let roll from a height h leaves the shelf at a speed, and runs a
+    distance in proportion to it. Energy kept, 1/2 m v^2 = m g h (the rolling's share a
+    constant factor), gives v and the distance as h^(1/2); a speed in proportion to the
+    height fallen, the rule Galileo first held (Two New Sciences, pp. 167-168), as h^1."""
+    power = GALILEO["Folio 116v, the power of the height"]
+    return [
+        ("Energy kept, v^2 = 2 g h: d as h^(1/2)", decimal("0.5", DIMENSIONLESS), power),
+        ("Speed in proportion to height: d as h^1", decimal("1", DIMENSIONLESS), power),
+    ]
+
+
 TIER3_PRESETS = [
     Preset(
         "DROP_ENERGY",
@@ -310,6 +324,7 @@ TIER3_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=3,
+        evidence=_projection_evidence,
     ),
     Preset(
         "EULER_ENERGY_DRIFT",
