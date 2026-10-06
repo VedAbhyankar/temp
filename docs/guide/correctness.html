@@ -1549,52 +1549,55 @@ True</span>
   <p>Tier 1 builds vectors from quantities, and every rule above carries over, axis by axis.</p>
   <h3>One dimension per vector, a stated number of axes</h3>
   <p>A vector's components share one dimension <a class="aid" href="#assumption-A1.4">A1.4</a>, and its number of axes is stated, never assumed <a class="aid" href="#assumption-A1.2">A1.2</a>. A flat vector does not combine with a solid one, and a position does not add to a velocity.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.__init__</span><span class="code-where">engine/tier1_vectors/vector.py · lines 41–51</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="41" data-last="51"><span class="ln" data-n="41">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, *components):</span>
-<span class="ln" data-n="42">        <span class="t-k">if</span> <span class="t-k">not</span> components:</span>
-<span class="ln" data-n="43">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"a vector has at least one axis"</span>)</span>
-<span class="ln" data-n="44">        <span class="t-k">for</span> component <span class="t-k">in</span> components:</span>
-<span class="ln" data-n="45">            <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(component, Quantity):</span>
-<span class="ln" data-n="46">                <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a vector's components are quantities, not {component!r}"</span>)</span>
-<span class="ln" data-n="47">        dimension = components[<span class="t-n">0</span>].dimension</span>
-<span class="ln" data-n="48">        <span class="t-k">for</span> component <span class="t-k">in</span> components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="49">            <span class="t-k">if</span> component.dimension != dimension:  <span class="t-c"># A1.4</span></span>
-<span class="ln" data-n="50">                <span class="t-k">raise</span> DimensionError(<span class="t-s">f"a vector's components share one dimension: {components}"</span>)</span>
-<span class="ln" data-n="51">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"components"</span>, <span class="t-b">tuple</span>(components))</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Vector._match</span><span class="code-where">engine/tier1_vectors/vector.py · lines 83–94</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="83" data-last="94"><span class="ln" data-n="83">    <span class="t-k">def</span> <span class="t-f">_match</span>(self, other, verb):</span>
-<span class="ln" data-n="84">        <span class="t-d">"""A1.2: only vectors with as many axes combine; A1.4: of one dimension."""</span></span>
-<span class="ln" data-n="85">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="86">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"cannot {verb} a vector and {other!r}"</span>)</span>
-<span class="ln" data-n="87">        <span class="t-k">if</span> other.axes != self.axes:</span>
-<span class="ln" data-n="88">            <span class="t-k">raise</span> AxisCountError(</span>
-<span class="ln" data-n="89">                <span class="t-s">f"cannot {verb} a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
-<span class="ln" data-n="90">            )</span>
-<span class="ln" data-n="91">        <span class="t-k">if</span> other.dimension != self.dimension:</span>
-<span class="ln" data-n="92">            <span class="t-k">raise</span> DimensionError(</span>
-<span class="ln" data-n="93">                <span class="t-s">f"cannot {verb} {self} and {other}: {self.dimension} is not {other.dimension}"</span></span>
-<span class="ln" data-n="94">            )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.__init__</span><span class="code-where">engine/tier1_vectors/vector.py · lines 32–42</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="32" data-last="42"><span class="ln" data-n="32">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, *components):</span>
+<span class="ln" data-n="33">        <span class="t-k">if</span> <span class="t-k">not</span> components:</span>
+<span class="ln" data-n="34">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"a vector has at least one axis"</span>)</span>
+<span class="ln" data-n="35">        <span class="t-k">for</span> component <span class="t-k">in</span> components:</span>
+<span class="ln" data-n="36">            <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(component, Quantity):</span>
+<span class="ln" data-n="37">                <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a vector's components are quantities, not {component!r}"</span>)</span>
+<span class="ln" data-n="38">        dimension = components[<span class="t-n">0</span>].dimension</span>
+<span class="ln" data-n="39">        <span class="t-k">for</span> component <span class="t-k">in</span> components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="40">            <span class="t-k">if</span> component.dimension != dimension:  <span class="t-c"># A1.4</span></span>
+<span class="ln" data-n="41">                <span class="t-k">raise</span> DimensionError(<span class="t-s">f"a vector's components share one dimension: {components}"</span>)</span>
+<span class="ln" data-n="42">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"components"</span>, <span class="t-b">tuple</span>(components))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector._match</span><span class="code-where">engine/tier1_vectors/vector.py · lines 74–85</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="74" data-last="85"><span class="ln" data-n="74">    <span class="t-k">def</span> <span class="t-f">_match</span>(self, other, verb):</span>
+<span class="ln" data-n="75">        <span class="t-d">"""Refuse a vector with another number of axes (A1.2) or another dimension (A1.4)."""</span></span>
+<span class="ln" data-n="76">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="77">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"cannot {verb} a vector and {other!r}"</span>)</span>
+<span class="ln" data-n="78">        <span class="t-k">if</span> other.axes != self.axes:</span>
+<span class="ln" data-n="79">            <span class="t-k">raise</span> AxisCountError(</span>
+<span class="ln" data-n="80">                <span class="t-s">f"cannot {verb} a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
+<span class="ln" data-n="81">            )</span>
+<span class="ln" data-n="82">        <span class="t-k">if</span> other.dimension != self.dimension:</span>
+<span class="ln" data-n="83">            <span class="t-k">raise</span> DimensionError(</span>
+<span class="ln" data-n="84">                <span class="t-s">f"cannot {verb} {self} and {other}: {self.dimension} is not {other.dimension}"</span></span>
+<span class="ln" data-n="85">            )</span></code></pre></div></figure>
 
   <h3>Length, and its range cut at zero</h3>
   <p>The length is √(Σ <var>c</var><sub><var>i</var></sub>²), Pythagoras <a class="aid" href="#assumption-A1.3">A1.3</a>. A sum of squares is never negative, but its range can reach below zero when the components' ranges hold zero, and <code>sqrt</code> would refuse it. <code>magnitude()</code> then takes the upper end <var>U</var> of the root of the sum's upper end, and returns <var>U</var>/2 ± <var>U</var>/2, the range [0, <var>U</var>]. Halving is exact in binary64, so the lower end is exactly zero and the upper exactly <var>U</var>.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 155–167</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="155" data-last="167"><span class="ln" data-n="155">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
-<span class="ln" data-n="156">        <span class="t-d">"""The vector's length, √(Σ component²), Pythagoras: the Euclidean metric</span></span>
-<span class="ln" data-n="157"><span class="t-d">        (A1.3). The sum of squares is never negative, so where rounding lets its</span></span>
-<span class="ln" data-n="158"><span class="t-d">        range reach below zero the range is cut at zero."""</span></span>
-<span class="ln" data-n="159">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="160">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="161">            total = total + component * component</span>
-<span class="ln" data-n="162">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="163">            <span class="t-k">return</span> sqrt(total)</span>
-<span class="ln" data-n="164">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
-<span class="ln" data-n="165">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
-<span class="ln" data-n="166">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
-<span class="ln" data-n="167">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">engine/tier1_vectors/vector.py · lines 230–236</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="230" data-last="236"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
-<span class="ln" data-n="231">    <span class="t-d">"""Whether two quantities' ranges overlap, or two vectors' boxes do: every</span></span>
-<span class="ln" data-n="232"><span class="t-d">    axis's range overlapping (A1.11)."""</span></span>
-<span class="ln" data-n="233">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">or</span> <span class="t-b">isinstance</span>(b, Vector):</span>
-<span class="ln" data-n="234">        a._match(b, <span class="t-s">"compare"</span>) <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">else</span> b._match(a, <span class="t-s">"compare"</span>)</span>
-<span class="ln" data-n="235">        <span class="t-k">return</span> <span class="t-b">all</span>(quantities_agree(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components, b.components))</span>
-<span class="ln" data-n="236">    <span class="t-k">return</span> quantities_agree(a, b)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 153–169</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="153" data-last="169"><span class="ln" data-n="153">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+<span class="ln" data-n="154">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
+<span class="ln" data-n="155"></span>
+<span class="ln" data-n="156"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
+<span class="ln" data-n="157"></span>
+<span class="ln" data-n="158"><span class="t-d">        A sum of squares is never negative: where rounding takes its range below zero,</span></span>
+<span class="ln" data-n="159"><span class="t-d">        the range is cut at zero.</span></span>
+<span class="ln" data-n="160"><span class="t-d">        """</span></span>
+<span class="ln" data-n="161">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="162">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="163">            total = total + component * component</span>
+<span class="ln" data-n="164">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="165">            <span class="t-k">return</span> sqrt(total)</span>
+<span class="ln" data-n="166">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
+<span class="ln" data-n="167">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
+<span class="ln" data-n="168">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
+<span class="ln" data-n="169">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">engine/tier1_vectors/vector.py · lines 236–241</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="236" data-last="241"><span class="ln" data-n="236"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
+<span class="ln" data-n="237">    <span class="t-d">"""Whether two quantities' ranges overlap, or two vectors' ranges do on every axis (A1.11)."""</span></span>
+<span class="ln" data-n="238">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">or</span> <span class="t-b">isinstance</span>(b, Vector):</span>
+<span class="ln" data-n="239">        a._match(b, <span class="t-s">"compare"</span>) <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">else</span> b._match(a, <span class="t-s">"compare"</span>)</span>
+<span class="ln" data-n="240">        <span class="t-k">return</span> <span class="t-b">all</span>(quantities_agree(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components, b.components))</span>
+<span class="ln" data-n="241">    <span class="t-k">return</span> quantities_agree(a, b)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector, Vector2, Vector3</span>
 <span class="in">&gt;&gt;&gt; walk = Vector2(3.0 * METRE, 4.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; walk.magnitude()</span>
@@ -1615,32 +1618,33 @@ True</span>
 
   <h3>Sines and cosines with proven ranges</h3>
   <p>π is <code>math.pi</code>, the binary64 number nearest it, with half an ulp of range, which holds π. Angles are plain numbers in radians, and <code>degrees()</code> converts by π/180 <a class="aid" href="#assumption-A1.9">A1.9</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">PI to NEGLIGIBLE_TERM</span><span class="code-where">engine/tier1_vectors/angles.py · lines 23–25</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="23" data-last="25"><span class="ln" data-n="23">PI = Quantity(math.pi, DIMENSIONLESS, <span class="t-n">0.5</span> * math.ulp(math.pi))</span>
-<span class="ln" data-n="24">LARGEST_ANGLE = <span class="t-n">8.0</span>  <span class="t-c"># rad</span></span>
-<span class="ln" data-n="25">NEGLIGIBLE_TERM = <span class="t-n">1e-20</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">degrees</span><span class="code-where">engine/tier1_vectors/angles.py · lines 28–31</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="28" data-last="31"><span class="ln" data-n="28"><span class="t-k">def</span> <span class="t-f">degrees</span>(angle):</span>
-<span class="ln" data-n="29">    <span class="t-d">"""An angle given in degrees, as radians (A1.9)."""</span></span>
-<span class="ln" data-n="30">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle in degrees"</span>)</span>
-<span class="ln" data-n="31">    <span class="t-k">return</span> angle * PI / <span class="t-n">180.0</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">PI to NEGLIGIBLE_TERM</span><span class="code-where">engine/tier1_vectors/angles.py · lines 15–17</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="15" data-last="17"><span class="ln" data-n="15">PI = Quantity(math.pi, DIMENSIONLESS, <span class="t-n">0.5</span> * math.ulp(math.pi))  <span class="t-c"># math.pi's range holds π</span></span>
+<span class="ln" data-n="16">LARGEST_ANGLE = <span class="t-n">8.0</span>  <span class="t-c"># rad: the series is summed unreduced, its rounding growing as e^|x|</span></span>
+<span class="ln" data-n="17">NEGLIGIBLE_TERM = <span class="t-n">1e-20</span>  <span class="t-c"># the series stops at the first term below this</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">degrees</span><span class="code-where">engine/tier1_vectors/angles.py · lines 20–23</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="20" data-last="23"><span class="ln" data-n="20"><span class="t-k">def</span> <span class="t-f">degrees</span>(angle):</span>
+<span class="ln" data-n="21">    <span class="t-d">"""An angle given in degrees, as radians (A1.9)."""</span></span>
+<span class="ln" data-n="22">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle in degrees"</span>)</span>
+<span class="ln" data-n="23">    <span class="t-k">return</span> angle * PI / <span class="t-n">180.0</span></span></code></pre></div></figure>
   <p>Sine and cosine are summed from their Taylor series in quantity arithmetic, every rounding counted <a class="aid" href="#assumption-A1.8">A1.8</a>. Every derivative of sin and cos is at most 1 in size, so by Taylor's theorem with Lagrange's form of the remainder, what is left after the terms up to <var>x</var><sup><var>n</var></sup> is at most |<var>x</var>|<sup><var>n</var>+1</sup>/(<var>n</var> + 1)!, the size of the first term left out. The loop stops when that term is below 10<sup>−20</sup> and adds its size to the radius. An uncertain angle adds its own radius too: the derivatives are at most 1, so sin and cos change no faster than their argument. Beyond ±8 rad the series' largest term, about e<sup>|<var>x</var>|</sup>, makes the rounding too large, and the angle is refused.</p>
-  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">engine/tier1_vectors/angles.py · lines 44–61</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="44" data-last="61"><span class="ln" data-n="44"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
-<span class="ln" data-n="45">    <span class="t-d">"""sin (first power 1) or cos (first power 0) by its Taylor series about 0,</span></span>
-<span class="ln" data-n="46"><span class="t-d">    at the angle's nominal value, widened by the remainder and by the angle's</span></span>
-<span class="ln" data-n="47"><span class="t-d">    own range."""</span></span>
-<span class="ln" data-n="48">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
-<span class="ln" data-n="49">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:</span>
-<span class="ln" data-n="50">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
-<span class="ln" data-n="51">    x = Quantity(angle.value)</span>
-<span class="ln" data-n="52">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
-<span class="ln" data-n="53">    total, power = term, first_power</span>
-<span class="ln" data-n="54">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
-<span class="ln" data-n="55">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
-<span class="ln" data-n="56">        power += <span class="t-n">2</span></span>
-<span class="ln" data-n="57">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
-<span class="ln" data-n="58">            <span class="t-k">break</span></span>
-<span class="ln" data-n="59">        total = total + term</span>
-<span class="ln" data-n="60">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
-<span class="ln" data-n="61">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">engine/tier1_vectors/angles.py · lines 36–54</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="36" data-last="54"><span class="ln" data-n="36"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+<span class="ln" data-n="37">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
+<span class="ln" data-n="38"></span>
+<span class="ln" data-n="39"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
+<span class="ln" data-n="40"><span class="t-d">    """</span></span>
+<span class="ln" data-n="41">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="42">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
+<span class="ln" data-n="43">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
+<span class="ln" data-n="44">    x = Quantity(angle.value)</span>
+<span class="ln" data-n="45">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
+<span class="ln" data-n="46">    total, power = term, first_power</span>
+<span class="ln" data-n="47">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
+<span class="ln" data-n="48">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
+<span class="ln" data-n="49">        power += <span class="t-n">2</span></span>
+<span class="ln" data-n="50">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
+<span class="ln" data-n="51">            <span class="t-k">break</span></span>
+<span class="ln" data-n="52">        total = total + term</span>
+<span class="ln" data-n="53">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
+<span class="ln" data-n="54">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import PI, sin, cos, degrees, polar</span>
 <span class="in">&gt;&gt;&gt; PI, PI.lower, PI.upper</span>
 <span class="out">(Quantity(3.141592653589793, 1, radius=2.220446049250313e-16), 3.1415926535897927, 3.1415926535897936)</span>
