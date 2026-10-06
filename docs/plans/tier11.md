@@ -140,6 +140,25 @@ A split view shows any two layers side by side on one clock.
 | 11c | paints a bump of B, a swirl of E (no divergence, so Gauss's law holds), drags a charge, switches on a current, starts a dipole | after one Ampère–Maxwell half-step a ring of E surrounds the bump; after the next Faraday half-step a ring of B outside it; the rings spread at c; the far charge answers after r/c |
 | 11d | launches a pulse at glass, paints a material, narrows a slit | the reflected and transmitted pulses, Fresnel's fractions beside them; fringes; rays drawn over the waves |
 
+## Presets across the sub-tiers
+
+Each sub-tier's acceptance presets make its trigger pass and cover the spec's scenarios; its inventive presets make a
+law vivid by running the world with it, without it, or beside a historical measurement. The scenes the owner named
+are marked.
+
+| Sub-tier | Acceptance | Inventive | The owner's named scenes |
+|---|---|---|---|
+| 11a | 5: LIKE_AND_UNLIKE, CYCLOTRON_ORBIT, DIPOLE_FIELD_LINES (the spec's three), PITH_BALLS, OPPOSITE_CURVES | 16 | MAGNETIC_BOTTLE; CYCLOTRON_ACCELERATES |
+| 11b | 4: MAGNET_INTO_A_RING, RL_RISE, LC_SLOSH, FARADAYS_RING | 11 | MAGNET_THROUGH_A_COPPER_TUBE and BAR_ON_RAILS_BRAKES, the eddy-current brake |
+| 11c | 4: WIGGLE_AND_WAIT, SHEETS_IN_ONE_DIMENSION, RADIO_ANTENNA_RADIATES, PAINT_B_WATCH_E | 15 | RADIO_ANTENNA_RADIATES |
+| 11d | 4: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES | 17 | MIRAGE_ON_A_HOT_ROAD; RAINBOW_FROM_A_DROP |
+
+The historical measurements each have a preset that sets the theory's prediction beside them: Coulomb's balance,
+Cavendish's shell, Ørsted's needle, Thomson's tube, Millikan's drops, Geiger and Marsden's counts (11a); Faraday's
+ring, Weber and Kohlrausch's speed from the bench (11b); Rømer's Io, Fizeau's wheel, Hertz's standing waves, Laplace's
+delayed pull (11c); Ptolemy's table, Newton's rings, Young's slits, Arago's spot, Descartes's bow, Foucault's water
+(11d).
+
 ## Finite propagation, across the sub-tiers
 
 11a and 11b keep A5.1 for electromagnetism and say so in every reading (A11.8, A11.26): 11b reads the quasi-static
@@ -221,184 +240,3 @@ Each sub-tier's plan lists its own questions; these cut across them.
 | Q11.4 | Historical figures printed without uncertainty (Coulomb, Fizeau, Weber and Kohlrausch, Geiger and Marsden, Ptolemy, Young, Newton, Brewster) | never `quoted()` alone, which understates the scatter (Tier 12's plan found Boyle's table "disagreeing" with Boyle's law at 7 to 8 σ that way): an uncertainty estimated from the table's scatter about the model, labelled so, the lesson saying it cannot test the model beyond that scatter; √N beside it for counts; a single figure with no repeated readings shown as history with no verdict |
 | Q11.5 | Who reads the unverified sources | an agent with access to Gallica, the Biodiversity Heritage Library, the Royal Society's archive and the APS archive, given the registers' "to read" rows as its brief |
 | Q11.6 | The run-time budget per preset (the overview's D18) | under two minutes by `tools/run_preset.py`; grids in floats with the proven rounding bound (decision D11) |
-
----
-
-The section below is the draft of 11d as it stood on `wip/plans-tiers-8-13`, kept here until it is finished in its
-own file; the index above describes the finished plans.
-
-## 11d: optics, as the behaviour of the field in matter
-
-### In one paragraph
-
-A wave meets glass and the grid has no glass. 11d gives each cell a permittivity and a conductivity, and makes some
-cells perfect conductors. Reflection and refraction follow from Maxwell's equations at the boundary, checked against
-Fresnel's equations; interference and diffraction from superposition; thin films' colours from two reflections and a
-half-wave flip. Ray optics returns as the short-wavelength limit, built from Fermat's principle, traced exactly through
-uniform regions and checked against the wave model wherever the two should agree, and shown failing where they
-should not.
-
-### The trigger
-
-`tests/test_tier11c_glass_slab.py` (above).
-
-### The physics, and why each law must be so
-
-- **Why light slows in glass.** The wave shakes the glass's charges; each shaken charge radiates (11c); their wave adds
-  to the passing one a quarter cycle late, and the sum is a wave whose crests advance more slowly: n = √ε_r
-  (Feynman, Lectures Vol. I, ch. 31).
-- **Snell's law from matching crests.** Along the interface the incoming, reflected and transmitted waves must rise
-  and fall together, or the boundary conditions fail somewhere; so their wavenumbers along the surface agree:
-  n₁ sin θ₁ = n₂ sin θ₂. Fresnel's coefficients follow from the continuity of the tangential E and B.
-- **Brewster's angle.** The reflected wave is radiated by the glass's shaken charges; a dipole does not radiate along
-  its axis; at the angle where the refracted and reflected directions are at right angles, the charges in the
-  polarization with E in the plane of incidence shake along the reflected direction, and no light reflects. Fresnel
-  says tan θ_B = n₂/n₁: 56.31° for glass. The other polarization reflects at every angle (BREWSTER_TWO_WAYS).
-- **Total internal reflection, and light that tunnels.** Past the critical angle, asin(1/1.5) = 41.81° from glass to
-  air, no wave travels into the air, and a field decays within a wavelength of the surface. Bring a second glass block
-  within that distance and light crosses the gap (LIGHT_TUNNELS), the optical twin of quantum tunnelling.
-- **Fermat from waves.** Paths near the one of stationary optical length arrive in phase and add; paths elsewhere
-  cancel their neighbours. Rays are the paths that survive: ray optics is the wave's limit as λ → 0, valid where
-  apertures are many wavelengths across (the Fresnel number a²/(λL) ≫ 1).
-- **Poisson's spot.** Poisson derived from Fresnel's wave theory that the shadow of a disc has a bright spot at its
-  centre, as a proof the theory was absurd; Arago looked and found it (1818).
-- **Rainbows.** Rays through a drop are deviated least near 138°, and many rays bunch there: the bow at 42° from the
-  point opposite the sun. Water's index falls with wavelength, so red (n = 1.331) bows at 42.37° and violet (1.343) at
-  40.65°.
-
-### The mathematics
-
-- `Complex`, a pair of quantities with ranges; e^(iθ) by Tier 1's sines; phasors for steady waves.
-- Fresnel's coefficients for both polarizations; R = ((n − 1)/(n + 1))² at normal incidence; the critical and Brewster
-  angles; the evanescent decay length λ/(2π √(n² sin² θ − 1)); frustrated transmission in closed form.
-- Interference: the double slit's Fraunhofer intensity cos²(π d sin θ/λ) sinc²(π a sin θ/λ) and its exact form from path
-  lengths at a finite screen; a grating's maxima d sin θ = m λ; a thin film's reflectance by Airy's sum.
-- Rays: intersections of a line with segments and circles in the engine's arithmetic; Snell and total reflection at
-  each; Fresnel's weights for the split; the optical path ∫ n ds; in a medium whose n² grows linearly with height, rays
-  are parabolas, in closed form (the mirage); elsewhere the ray equation d/ds(n dr/ds) = ∇n, stepped by Verlet.
-- Cauchy's dispersion, n(λ) = A + B/λ², for rays.
-
-### Numerical methods and their declared error
-
-| What | Method | Error declared |
-|---|---|---|
-| A medium on the grid | Yee with ε_r and σ per cell; the Courant number set by vacuum's c, the fastest | as 11c; interfaces not along the grid are staircased, softened by averaging ε over each cell (sub-pixel averaging); the reflection's error measured against Fresnel |
-| Conductors | tangential E set to zero on their cells | — |
-| Rays in uniform regions | exact geometry | proven |
-| Rays in graded media | parabolas in closed form for a linear n²; Verlet on the ray equation otherwise | proven; estimated by the half-step shadow |
-| Ray against wave | — | each ray's lateral range widened by the diffraction blur λL/a, an estimate (the first dark fringe of the aperture); a proven bound is out of reach in general |
-
-### Engine additions
-
-`engine/tier11d_optics/`: `complex_numbers.py` (`Complex`); `materials.py` (`Material(permittivity, conductivity)`,
-`Region` (polygons and discs), `set_material(grid, region, material)` with averaging, `Conductor`); `fresnel.py`
-(`reflectance`, `transmittance`, `snell`, `critical_angle`, `brewster_angle`, `evanescent_length`,
-`frustrated_transmission`); `interference.py` (`double_slit_intensity`, `grating_maxima`, `thin_film_reflectance`);
-`rays.py` (`Ray`, `trace`, `optical_path`, `fermat_path`); `graded.py` (`ray_in_linear_profile`,
-`ray_equation_step`); `cauchy.py`; `measure.py` (`reflected_fraction`, `fringe_positions`); `assumptions.py`.
-
-**Excluded:** dispersive media on the grid (Drude and Lorentz models), nonlinear optics, negative index, anisotropic
-crystals, partial coherence, quantum optics.
-
-### Re-openings
-
-None.
-
-### Older models kept as limits
-
-**Ray optics** as the short-wavelength limit of 11c's waves, its blur λL/a declared in the ray's range (above);
-SLIT_NARROWED narrows a slit from 100 λ to 3 λ, and the ray model's sharp shadow leaves its declared range below about
-10 λ. **A perfect conductor** is the limit σ → ∞ of a lossy one: the skin depth √(2/(μ₀ σ ω)) bounds the error.
-
-### Assumptions to register
-
-- **A11.42** A medium is linear, isotropic, lossless unless it has a conductivity, and the same at every frequency on
-  the grid: n = √ε_r.
-- **A11.43** A perfect conductor's cells hold zero tangential E; a lossy cell has conductivity σ.
-- **A11.44** Interfaces not along the grid are staircased and averaged over each cell; their error is measured against
-  Fresnel's equations.
-- **A11.45** Fresnel's equations and Snell's law in closed form, with proven ranges.
-- **A11.46** Complex numbers carry ranges on both parts.
-- **A11.47** Rays run straight in uniform regions, refract by Snell and reflect wholly past the critical angle, split by
-  Fresnel's weights.
-- **A11.48** The ray model is declared valid where the Fresnel number is large; each ray's lateral range carries the
-  diffraction blur.
-- **A11.49** In a graded medium rays follow d/ds(n dr/ds) = ∇n: parabolas for a linear n², stepped otherwise.
-- **A11.50** Rays' indices follow Cauchy's dispersion.
-- **A11.51** (simulation) Materials are painted into a grid by region and changed at any moment.
-- **A11.52** (simulation) Rays and waves can run in one scene, each drawn, neither acting on the other.
-
-### The Scene, the sandbox's controls and views
-
-`set_material(grid, region, permittivity, conductivity=0)`, `add_conductor(grid, region)`,
-`add_plane_wave(grid, direction, wavelength, polarization, envelope)`, `add_ray(name, start, direction, wavelength)`,
-`set_rays_on(on)`, `fermat_path(start, end, regions)`. Controls: the Material brush (glass, water, metal, a typed ε);
-the Ray tool (drag from a source); the plane-wave source. Views: materials tinted; rays over waves in one view; the
-reflected and transmitted fractions; an intensity screen along a line; the wavelength drawn as a colour
-(a perceptual table in `viz/`, no physics).
-
-### Presets
-
-Acceptance (proposed):
-
-| Key | What it shows |
-|---|---|
-| GLASS_SLAB_REFLECTS | the trigger made to pass: 4.0% reflected at normal incidence, against Fresnel |
-| SNELL_AT_30_DEGREES | a plane wave at 30° into glass bends to 19.47°; the ray agrees |
-| DOUBLE_SLIT_FRINGES | slits 1.5 λ apart: the bright fringes at 19.47° and 41.81°, the wave model's, and none in the ray model |
-| RAYS_AGREE_WITH_WAVES | a lens 40 λ across: the ray's focus inside the wave's focal spot |
-
-Wacky:
-
-| Key | What it shows, and why it is vivid |
-|---|---|
-| LIGHT_TUNNELS | two glass blocks with an air gap past the critical angle: as the gap shrinks below a wavelength, light crosses where no ray can, matching frustrated transmission |
-| POISSONS_SPOT | a bright line at the centre of a strip's shadow, the prediction meant to sink the wave theory, and found |
-| RAINBOW_FROM_A_DROP | rays through a water drop bunch at 42.08°; red at 42.37°, violet at 40.65°; the secondary bow reversed above it |
-| MIRAGE_ON_A_HOT_ROAD | rays through air whose index rises with height curve up as parabolas: the sky seen on the road |
-| LIFEGUARD_FERMAT | a lifeguard runs at 7 m/s on sand and swims at 2 m/s: the quickest path to the swimmer bends at the waterline by Snell's law with an index ratio of 3.5 |
-| BREWSTER_TWO_WAYS | the two polarizations at a glass surface: one's reflection vanishes at 56.31°, the other's never does |
-| SOAP_FILM_COLOURS | a film thinning toward its top: colours band by thickness, and the top turns black, where a film far thinner than a wavelength reflects nothing because of the half-wave flip |
-| FARADAY_CAGE | a wave outside a box of conductor: inside, nothing |
-| WAVEGUIDE_CUTOFF | a metal channel: waves above its cutoff frequency travel along it, below it they die within a width |
-| CHERENKOV_CONE | a charge driven at 0.8 c through a medium of n = 2, faster than light there: a cone of light at cos θ = 1/(n β), 51.32° from its path, the optical sonic boom |
-| SLIT_NARROWED | the ray model's limit (above) |
-
-### The lesson
-
-- **The story.** Light meets glass. Why does it slow, why does it bend, and why does some come back?
-- **Why.** Shaken charges and the late wave; crests matching along the surface; dipoles that cannot radiate along their
-  axis; Fermat from stationary phase.
-- **What if.** Light made of rays alone (no fringes, no Poisson spot, no tunnelling); a drop whose index did not depend
-  on colour (a white bow).
-- **The numbers.** 4%; 19.47°; 56.31°; 41.81°; 42.08°.
-- **Guide page.** `docs/guide/pages/tier11d_optics.html`, "Where rays come from": stationary phase drawn as Feynman's
-  arrows along many paths; Fresnel's coefficients against the grid's measurement; the ray's declared blur.
-- **Literature.** MIT 8.02 Spring 2002 (Lewin): Lecture 28 (index of refraction), 29 (Snell's law, total reflection,
-  dispersion, prisms, Huygens), 30 (polarizers, Malus, Brewster), 31 (rainbows), 33 (double-slit interference), 34
-  (gratings, single-slit diffraction, angular resolution). MIT 8.03 Fall 2004 (Lewin): Lecture 18 (boundary
-  conditions, Snell, total internal reflection, Fresnel, Brewster), 20 (Huygens, interference, thin films), 21
-  (diffraction), 22 (rainbows). Feynman, *Lectures*, Vol. I, ch. 26 (Fermat), 29 and 30 (interference, diffraction), 31
-  (the origin of the refractive index), 33 (polarization). Griffiths, ch. 9. R. Descartes, *Les Météores* (1637), on
-  the rainbow. A. Fresnel, "Mémoire sur la diffraction de la lumière" (1819), with Arago's report. A. Farjadpour et
-  al., Opt. Lett. 31, 2972 (2006): sub-pixel averaging.
-
-### Commits, in order
-
-1. `tier11d: permittivity per cell` — the slab reflects 4%.
-2. `tier11d: conductors`; `tier11d: complex numbers with ranges`; `tier11d: Fresnel's equations`.
-3. `tier11d: interference and diffraction measured against closed forms`.
-4. `tier11d: rays by Fermat's principle`; `tier11d: rays in graded media`; `tier11d: the ray model's declared blur`.
-5. The engine's assumptions; Scene; sandbox; presets; notes, walkthrough, guide page.
-
-### Risks, and questions for the owner
-
-- **Wavelength against grid.** Twenty cells a wavelength keep the grid's phase speed within about 0.3% (at a Courant number of 0.5); a
-  double slit 10 λ from its screen needs about 400 × 200 cells, 50 ms a step. Question 1: acceptable?
-- **Colour.** A thin film's colours need runs at several wavelengths, combined into a colour by a perceptual table in
-  `viz/`. Question 2: accept the table as drawing.
-
-### The trigger to leave
-
-11d closes the electromagnetic track. Its open question, left for 13b, is the one 11c raised: Maxwell's equations
-under Galileo's transformation.
