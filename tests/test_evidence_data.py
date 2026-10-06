@@ -82,3 +82,9 @@ def test_galileos_folios_as_printed_and_their_powers_refitted():
 
 def test_folio_116v_keeps_energy_and_refuses_a_speed_in_proportion_to_height():
     assert [v for _, _, v in _rows("DROP_ENERGY")] == ["agrees", "disagrees"]
+
+
+def test_collisions_keep_momentum_within_newtons_bound_and_his_ratios_decide_nothing():
+    for key in ("STOP_SHOT", "GLIDERS_EXCHANGE", "GLIDERS_STICK"):
+        for run in (False, True):
+            assert [v for _, _, v in _rows(key, run)] == ["allowed", "undecided"], key
