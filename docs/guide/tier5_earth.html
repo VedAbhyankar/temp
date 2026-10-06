@@ -433,17 +433,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The Earth is a sphere of mass <var>M</var> and radius <var>R</var>, fixed, its centre straight below the scene's origin at depth <var>R</var>, so that the origin is on the ground and <var>y</var> is the height above it. Its potential, a scalar field, is Newton's, written to be zero at that ground:</p>
   <p class="formula">φ(<var>x</var>) = G<var>M</var>/<var>R</var> − G<var>M</var>/<var>r</var> = G<var>M</var> (<var>r</var> − <var>R</var>) / (<var>r</var> <var>R</var>),   <var>r</var> the distance from the centre</p>
   <p>Its field is g = −∇φ, pointing to the centre, of size G<var>M</var>/<var>r</var>². A body's potential energy is U = <var>m</var>φ and its weight F = <var>m</var>g. G<var>M</var> is taken as measured, from the orbits of satellites: 3.986004418 × 10¹⁴ m³/s², known to two parts in a billion, where G alone is known to 22 parts per million <a class="aid" href="correctness.html#assumption-A5.27">A5.27</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">PlanetField.potential_at</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 225–228</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="225" data-last="228"><span class="ln" data-n="225">    <span class="t-k">def</span> <span class="t-f">potential_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
-<span class="ln" data-n="226">        <span class="t-d">"""phi = G M (r - R) / (r R), zero at the ground below the origin (A5.27)."""</span></span>
-<span class="ln" data-n="227">        r = metric.distance(at, self.centre, potential.sqrt)</span>
-<span class="ln" data-n="228">        <span class="t-k">return</span> self.gm * (r - self.radius) / (r * self.radius)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">PlanetField.field_at</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 230–236</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="230" data-last="236"><span class="ln" data-n="230">    <span class="t-k">def</span> <span class="t-f">field_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
-<span class="ln" data-n="231">        <span class="t-d">"""g = -grad phi, or the law G M / r^2 toward the centre (A5.27)."""</span></span>
-<span class="ln" data-n="232">        <span class="t-k">if</span> self.formulation == <span class="t-s">"potential"</span>:</span>
-<span class="ln" data-n="233">            <span class="t-k">return</span> potential.force_from(<span class="t-k">lambda</span> place: self.potential_at(place, metric=metric), at)</span>
-<span class="ln" data-n="234">        d = self.centre - at</span>
-<span class="ln" data-n="235">        r = metric.length(d, potential.sqrt)</span>
-<span class="ln" data-n="236">        <span class="t-k">return</span> metric.direction(d, potential.sqrt) * (self.gm / (r * r))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">PlanetField.potential_at</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 195–198</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="195" data-last="198"><span class="ln" data-n="195">    <span class="t-k">def</span> <span class="t-f">potential_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
+<span class="ln" data-n="196">        <span class="t-d">"""phi = G M (r - R) / (r R), zero at the ground below the origin (A5.27)."""</span></span>
+<span class="ln" data-n="197">        r = metric.distance(at, self.centre, potential.sqrt)</span>
+<span class="ln" data-n="198">        <span class="t-k">return</span> self.gm * (r - self.radius) / (r * self.radius)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">PlanetField.field_at</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 200–206</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="200" data-last="206"><span class="ln" data-n="200">    <span class="t-k">def</span> <span class="t-f">field_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
+<span class="ln" data-n="201">        <span class="t-d">"""g = -grad phi, or the law G M / r^2 toward the centre (A5.27)."""</span></span>
+<span class="ln" data-n="202">        <span class="t-k">if</span> self.formulation == <span class="t-s">"potential"</span>:</span>
+<span class="ln" data-n="203">            <span class="t-k">return</span> potential.force_from(<span class="t-k">lambda</span> place: self.potential_at(place, metric=metric), at)</span>
+<span class="ln" data-n="204">        d = self.centre - at</span>
+<span class="ln" data-n="205">        r = metric.length(d, potential.sqrt)</span>
+<span class="ln" data-n="206">        <span class="t-k">return</span> metric.direction(d, potential.sqrt) * (self.gm / (r * r))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.fields import PlanetField</span>
@@ -514,50 +514,49 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="calculator">
   <h2><span class="sec">§7</span>Keeping the calculator honest</h2>
   <p>A body in the Earth's real pull keeps its calculator: a closed form with a constant acceleration, the pull where the stretch began. What that leaves out is bounded every step, from how far the pull can vary over the places the body could reach in the step <a class="aid" href="correctness.html#assumption-A5.28">A5.28</a>. The variation is worked out on a place whose ranges span that region, so the engine's arithmetic holds the pull at every point of it:</p>
-  <figure class="code"><figcaption><span class="code-name">PlanetField.variation</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 248–256</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="248" data-last="256"><span class="ln" data-n="248">    <span class="t-k">def</span> <span class="t-f">variation</span>(self, region, at, metric=EUCLIDEAN):</span>
-<span class="ln" data-n="249">        <span class="t-d">"""A5.28: how far the field anywhere in `region` can differ from its value</span></span>
-<span class="ln" data-n="250"><span class="t-d">        at `at`, axis by axis: a vector of nonnegative bounds in m/s^2. `region` is a</span></span>
-<span class="ln" data-n="251"><span class="t-d">        place whose ranges span the places to cover; the field worked out on it in</span></span>
-<span class="ln" data-n="252"><span class="t-d">        the engine's arithmetic holds the field at every one of them (A0.8), so its</span></span>
-<span class="ln" data-n="253"><span class="t-d">        difference from the field at `at`, at its largest size on each axis, bounds</span></span>
-<span class="ln" data-n="254"><span class="t-d">        the variation."""</span></span>
-<span class="ln" data-n="255">        spread = self._enclosed(region, metric) - self._enclosed(at, metric)</span>
-<span class="ln" data-n="256">        <span class="t-k">return</span> spread.axis_sizes()</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">PlanetField.variation</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 218–225</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="218" data-last="225"><span class="ln" data-n="218">    <span class="t-k">def</span> <span class="t-f">variation</span>(self, region, at, metric=EUCLIDEAN):</span>
+<span class="ln" data-n="219">        <span class="t-d">"""How far the field anywhere in `region` can differ from its value at `at` (A5.28).</span></span>
+<span class="ln" data-n="220"></span>
+<span class="ln" data-n="221"><span class="t-d">        A vector of nonnegative bounds in m/s^2, axis by axis.</span></span>
+<span class="ln" data-n="222"><span class="t-d">        region: a place whose ranges span the places to cover (A0.8).</span></span>
+<span class="ln" data-n="223"><span class="t-d">        """</span></span>
+<span class="ln" data-n="224">        spread = self._enclosed(region, metric) - self._enclosed(at, metric)</span>
+<span class="ln" data-n="225">        <span class="t-k">return</span> spread.axis_sizes()</span></code></pre></div></figure>
   <p>Each step grows the stretch's model error: in velocity by the variation times <var>dt</var>, in position by that error times <var>dt</var> and half the variation times <var>dt</var>². Every position, velocity and moment the calculator gives is widened by it, and a body stepped by forward Euler has its own ranges widened by the variation within the step:</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._bound_planet_model</span><span class="code-where">simulation/scene.py · lines 2166–2199</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="2166" data-last="2199"><span class="ln" data-n="2166">    <span class="t-k">def</span> <span class="t-f">_bound_planet_model</span>(self, bodies, was, world):</span>
-<span class="ln" data-n="2167">        <span class="t-d">"""A5.28: for each body in the planet's pull, the step's places are covered</span></span>
-<span class="ln" data-n="2168"><span class="t-d">        by a region: the span of its places at the step's two ends, ranges and all,</span></span>
-<span class="ln" data-n="2169"><span class="t-d">        widened on each axis by |a_i| dt^2, more than the dt^2 / 8 a path with that</span></span>
-<span class="ln" data-n="2170"><span class="t-d">        acceleration strays from the chord between them. The pull's variation over</span></span>
-<span class="ln" data-n="2171"><span class="t-d">        the region, against the pull where the calculator's stretch began, grows the</span></span>
-<span class="ln" data-n="2172"><span class="t-d">        stretch's model error: dv by the variation times dt, dx by the dv before it</span></span>
-<span class="ln" data-n="2173"><span class="t-d">        times dt and half the variation times dt^2. A body stepped by forward Euler</span></span>
-<span class="ln" data-n="2174"><span class="t-d">        with its weight taken where the step began also has its own ranges widened</span></span>
-<span class="ln" data-n="2175"><span class="t-d">        by the pull's variation within the step, 1/2 dg dt^2 on x and dg dt on v,</span></span>
-<span class="ln" data-n="2176"><span class="t-d">        what a constant force over the step leaves out; the World's estimate covers</span></span>
-<span class="ln" data-n="2177"><span class="t-d">        its own."""</span></span>
-<span class="ln" data-n="2178">        planet, dt = self._fields.get(<span class="t-s">"planet"</span>), self._step_size</span>
-<span class="ln" data-n="2179">        <span class="t-k">for</span> obj <span class="t-k">in</span> bodies:</span>
-<span class="ln" data-n="2180">            x0, v0 = was[obj.<span class="t-b">id</span>]</span>
-<span class="ln" data-n="2181">            x1 = obj.particle.x</span>
-<span class="ln" data-n="2182">            a = self._acceleration(obj)</span>
-<span class="ln" data-n="2183">            margin = a.axis_sizes() * (dt * dt)</span>
-<span class="ln" data-n="2184">            span = [between(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(_parts(x0), _parts(x1))]  <span class="t-c"># axis by axis (A1.17)</span></span>
-<span class="ln" data-n="2185">            region = _whole(span, self._axes).widened_by(margin)</span>
-<span class="ln" data-n="2186">            <span class="t-k">if</span> <span class="t-k">not</span> world:  <span class="t-c"># the step took the pull at x0: what it left out, on the body's ranges</span></span>
-<span class="ln" data-n="2187">                within = planet.variation(region, x0, self._metric)</span>
-<span class="ln" data-n="2188">                obj.particle.x = x1.widened_by(within * (<span class="t-n">0.5</span> * dt * dt))</span>
-<span class="ln" data-n="2189">                obj.particle.v = obj.particle.v.widened_by(within * dt)</span>
-<span class="ln" data-n="2190">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):</span>
-<span class="ln" data-n="2191">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="2192">            phase = obj.phases[-<span class="t-n">1</span>]</span>
-<span class="ln" data-n="2193">            spread = planet.variation(region, phase.pulled_at, self._metric)</span>
-<span class="ln" data-n="2194">            dx, dv = phase.model <span class="t-k">or</span> (Vector.zero(self._axes, METRE),</span>
-<span class="ln" data-n="2195">                                     Vector.zero(self._axes, METRE_PER_SECOND))  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="2196">            phase.model = (</span>
-<span class="ln" data-n="2197">                dx + dv * dt + spread * (<span class="t-n">0.5</span> * dt * dt),</span>
-<span class="ln" data-n="2198">                dv + spread * dt,</span>
-<span class="ln" data-n="2199">            )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._bound_planet_model</span><span class="code-where">simulation/scene.py · lines 2412–2445</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="2412" data-last="2445"><span class="ln" data-n="2412">    <span class="t-k">def</span> <span class="t-f">_bound_planet_model</span>(self, bodies, was, world):</span>
+<span class="ln" data-n="2413">        <span class="t-d">"""A5.28: for each body in the planet's pull, the step's places are covered</span></span>
+<span class="ln" data-n="2414"><span class="t-d">        by a region: the span of its places at the step's two ends, ranges and all,</span></span>
+<span class="ln" data-n="2415"><span class="t-d">        widened on each axis by |a_i| dt^2, more than the dt^2 / 8 a path with that</span></span>
+<span class="ln" data-n="2416"><span class="t-d">        acceleration strays from the chord between them. The pull's variation over</span></span>
+<span class="ln" data-n="2417"><span class="t-d">        the region, against the pull where the calculator's stretch began, grows the</span></span>
+<span class="ln" data-n="2418"><span class="t-d">        stretch's model error: dv by the variation times dt, dx by the dv before it</span></span>
+<span class="ln" data-n="2419"><span class="t-d">        times dt and half the variation times dt^2. A body stepped by forward Euler</span></span>
+<span class="ln" data-n="2420"><span class="t-d">        with its weight taken where the step began also has its own ranges widened</span></span>
+<span class="ln" data-n="2421"><span class="t-d">        by the pull's variation within the step, 1/2 dg dt^2 on x and dg dt on v,</span></span>
+<span class="ln" data-n="2422"><span class="t-d">        what a constant force over the step leaves out; the World's estimate covers</span></span>
+<span class="ln" data-n="2423"><span class="t-d">        its own."""</span></span>
+<span class="ln" data-n="2424">        planet, dt = self._fields.get(<span class="t-s">"planet"</span>), self._step_size</span>
+<span class="ln" data-n="2425">        <span class="t-k">for</span> obj <span class="t-k">in</span> bodies:</span>
+<span class="ln" data-n="2426">            x0, v0 = was[obj.<span class="t-b">id</span>]</span>
+<span class="ln" data-n="2427">            x1 = obj.particle.x</span>
+<span class="ln" data-n="2428">            a = self._acceleration(obj)</span>
+<span class="ln" data-n="2429">            margin = a.axis_sizes() * (dt * dt)</span>
+<span class="ln" data-n="2430">            span = [between(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(_parts(x0), _parts(x1))]  <span class="t-c"># axis by axis (A1.17)</span></span>
+<span class="ln" data-n="2431">            region = _whole(span, self._axes).widened_by(margin)</span>
+<span class="ln" data-n="2432">            <span class="t-k">if</span> <span class="t-k">not</span> world:  <span class="t-c"># the step took the pull at x0: what it left out, on the body's ranges</span></span>
+<span class="ln" data-n="2433">                within = planet.variation(region, x0, self._metric)</span>
+<span class="ln" data-n="2434">                obj.particle.x = x1.widened_by(within * (<span class="t-n">0.5</span> * dt * dt))</span>
+<span class="ln" data-n="2435">                obj.particle.v = obj.particle.v.widened_by(within * dt)</span>
+<span class="ln" data-n="2436">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):</span>
+<span class="ln" data-n="2437">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="2438">            phase = obj.phases[-<span class="t-n">1</span>]</span>
+<span class="ln" data-n="2439">            spread = planet.variation(region, phase.pulled_at, self._metric)</span>
+<span class="ln" data-n="2440">            dx, dv = phase.model <span class="t-k">or</span> (Vector.zero(self._axes, METRE),</span>
+<span class="ln" data-n="2441">                                     Vector.zero(self._axes, METRE_PER_SECOND))  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="2442">            phase.model = (</span>
+<span class="ln" data-n="2443">                dx + dv * dt + spread * (<span class="t-n">0.5</span> * dt * dt),</span>
+<span class="ln" data-n="2444">                dv + spread * dt,</span>
+<span class="ln" data-n="2445">            )</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
 <span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("0.001", SECOND), axes=2)</span>
