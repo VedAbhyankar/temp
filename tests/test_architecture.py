@@ -15,28 +15,35 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TIER_PACKAGE = re.compile(r"tier(\d+)_")
+# A tier's package is tier<N>_, or tier<N><letter>_ for a tier split in sub-tiers (Tier 11 is
+# four: 11a to 11d). A tier is the pair (N, letter), so that (11, "a") < (11, "b") < (11, "c")
+# < (11, "d") < (12, "") < (13, "b"): an 11a module never imports an 11b one.
+TIER_PACKAGE = re.compile(r"tier(\d+)([a-z]?)_")
 
 # Each later tier's concepts as they would appear in a name, from the spec's
 # tier list and its growth table. A name is split into lower-case words, and a
 # word matching any pattern of a tier above the code's own is a leak.
 LATER_TIER_WORDS = {
-    1: r"vectors?|magnitude|relative",
-    2: r"forces?|mass(es)?|weight|gravit\w*|newton\w*",
-    3: r"dot|energ\w*|kinetic|potential",
-    4: r"momentum|impulses?|collisions?|collid\w*|world|elastic|inelastic",
-    5: r"verlet|symplectic|rk4|runge|kutta|kepler|orbit\w*",
-    6: r"cross|torques?|rotat\w*|orientation|inertia|angular|quaternions?|rigid\w*|spin\w*",
-    7: r"restitution|contacts?|manifolds?|aabb|penetration",
-    8: r"friction|constraints?|joints?|revolute|pendulum\w*",
-    9: r"springs?|oscillat\w*|waves?|hooke|damp\w*|resonan\w*",
-    10: r"lagrang\w*|hamilton\w*",
-    11: r"charges?|coulomb|electr\w*|magnet\w*|lorentz",
-    12: r"temperature|pressure|entropy|thermo\w*|ensembles?",
-    13: r"relativi\w*|minkowski|navier|stokes|fluids?",  # relativity, not "relative" (Tier 1)
+    (1, ""): r"vectors?|magnitude|relative",
+    (2, ""): r"forces?|mass(es)?|weight|gravit\w*|newton\w*",
+    (3, ""): r"dot|energ\w*|kinetic|potential",
+    (4, ""): r"momentum|impulses?|collisions?|collid\w*|world|elastic|inelastic",
+    (5, ""): r"verlet|symplectic|rk4|runge|kutta|kepler|orbit\w*",
+    (6, ""): r"cross|torques?|rotat\w*|orientation|inertia|angular|quaternions?|rigid\w*|spin\w*",
+    (7, ""): r"restitution|contacts?|manifolds?|aabb|penetration",
+    (8, ""): r"friction|constraints?|joints?|revolute|pendulum\w*",
+    (9, ""): r"springs?|oscillat\w*|waves?|hooke|damp\w*|resonan\w*",
+    (10, ""): r"lagrang\w*|hamilton\w*",
+    (11, "a"): r"charges?|coulomb|electr\w*|magnet\w*|lorentz",
+    (11, "b"): r"induct\w*|flux|emf|lenz",
+    (11, "c"): r"retarded|yee|poynting|radiat\w*",
+    (11, "d"): r"refract\w*|permittivity|fresnel|snell|optic\w*",
+    (12, ""): r"temperature|pressure|entropy|thermo\w*|ensembles?",
+    (13, ""): r"navier|stokes|fluids?",
+    (13, "b"): r"relativi\w*|minkowski",  # relativity, not "relative" (Tier 1)
     # Vector operations the spec holds back until a tier's own test needs them, tier not yet
     # named: whichever tier adds one changes this line, visibly, in its own commit.
-    99: r"normali[sz]e\w*",
+    (99, ""): r"normali[sz]e\w*",
 }
 # The recorded exceptions: a later tier's word in an earlier tier's file, each a logged
 # re-opening of that tier (its notes' "Re-openings"), made when the later tier opened.
@@ -52,7 +59,7 @@ REOPENED = {
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.
-LATER_TIER_NAMES = {1: {"y", "z", "vy", "vz", "ay", "az"}, 99: {"angle_between"}}
+LATER_TIER_NAMES = {(1, ""): {"y", "z", "vy", "vz", "ay", "az"}, (99, ""): {"angle_between"}}
 
 
 def python_files(package):
@@ -69,11 +76,12 @@ def top(name):
 
 
 def tier_of(name):
-    """The tier number of a module under engine/, None for any other module."""
+    """The tier of a module under engine/, (number, sub-tier letter or ""), None for any
+    other module."""
     parts = name.split(".")
     if len(parts) > 1 and parts[0] == "engine":
         found = TIER_PACKAGE.match(parts[1])
-        return int(found.group(1)) if found else None
+        return (int(found.group(1)), found.group(2)) if found else None
     return None
 
 
@@ -142,12 +150,21 @@ def highest_engine_tier():
     return max(t for t in tiers if t is not None)
 
 
+def test_sub_tiers_are_ordered_within_their_tier_and_before_the_next():
+    order = ["tier10_x", "tier11a_charge", "tier11b_induction", "tier11c_fields_that_move",
+             "tier11d_optics", "tier12_x", "tier13b_relativity"]  # fmt: skip
+    tiers = [tier_of(f"engine.{package}.module") for package in order]
+    assert tiers == sorted(tiers) and len(set(tiers)) == len(tiers)
+    assert tier_of("engine.tier11a_charge.coulomb") < tier_of("engine.tier11b_induction.rings")
+    assert tier_of("simulation.scene") is None
+
+
 def test_no_tier_imports_a_later_tier():
     for path in python_files("engine"):
         own = tier_of(module_name(path))
         if own is None:
             continue
-        later = sorted(name for name in imports_of(path) if (tier_of(name) or -1) > own)
+        later = sorted(name for name in imports_of(path) if (tier_of(name) or (-1, "")) > own)
         assert (
             not later
         ), f"{path.relative_to(ROOT)} is tier {own} and imports a later tier: {later}"
