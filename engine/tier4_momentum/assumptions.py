@@ -1,0 +1,90 @@
+"""Every assumption Tier 4's engine adds, stated, with where it is enforced and
+checked, in Tier 0's form. The assumptions of Tiers 0 to 3 still hold."""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_MOMENTUM = "engine.tier4_momentum.momentum"
+_COLLISIONS = "engine.tier4_momentum.collisions"
+_TESTS = "tests/test_tier4_momentum.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "T4.1",
+        "Momentum is mass times velocity",
+        "A body's momentum is m v, a vector in N s = kg m/s; it is read from the body, never "
+        "used to step it.",
+        [f"{_MOMENTUM}.of", "engine.tier4_momentum.units"],
+        [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
+    ),
+    Assumption(
+        "T4.2",
+        "An impulse is the change of momentum",
+        "A constant force acting for a time gives an impulse F dt, and that is the momentum it "
+        "adds to the body.",
+        [f"{_MOMENTUM}.impulse"],
+        [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
+    ),
+    Assumption(
+        "T4.3",
+        "An isolated system keeps its momentum",
+        "With no force from outside, the total momentum of the bodies never changes: a "
+        "collision, and every pair of equal and opposite forces, only moves momentum between "
+        "them.",
+        [f"{_MOMENTUM}.total_momentum", f"{_COLLISIONS}.elastic", f"{_COLLISIONS}.stuck"],
+        [
+            f"{_TESTS}test_equal_masses_in_one_dimension_exchange_velocities_and_keep_momentum"
+            "_and_energy",
+            f"{_TESTS}test_a_2kg_body_at_3m_per_s_sticking_to_1kg_at_rest_moves_on_at_2_its"
+            "_energy_down_9_to_6_J",
+        ],
+    ),
+    Assumption(
+        "T4.4",
+        "A radius says only whether two bodies touch",
+        "A body is still a point; its radius is a placeholder for a size, used only to say that "
+        "two bodies touch when their centres are no farther apart than the sum of their radii, "
+        "decided on the values the steps reached, as an event is noticed.",
+        [f"{_COLLISIONS}.touching"],
+        [
+            f"{_TESTS}test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide"
+            "_when_closing"
+        ],
+    ),
+    Assumption(
+        "T4.5",
+        "A collision is instant, along the line of centres",
+        "Two bodies that touch while closing collide in an instant, the velocities changing "
+        "along the line through their centres, the only direction two points have; touching "
+        "bodies that are parting do not collide, and nothing spins.",
+        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.elastic"],
+        [
+            f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
+            f"{_TESTS}test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide"
+            "_when_closing",
+        ],
+    ),
+    Assumption(
+        "T4.6",
+        "An elastic collision keeps kinetic energy",
+        "In an elastic collision both the momentum and the kinetic energy of the two bodies are "
+        "kept: equal masses meeting head on exchange velocities, and meeting off centre leave "
+        "at right angles.",
+        [f"{_COLLISIONS}.elastic"],
+        [
+            f"{_TESTS}test_a_billiard_ball_at_2m_per_s_stops_dead_and_sends_an_identical_ball_off"
+            "_at_2",
+            f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
+        ],
+    ),
+    Assumption(
+        "T4.7",
+        "Bodies that stick lose kinetic energy",
+        "Bodies that stick together share one velocity, the total momentum over the total mass; "
+        "momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows.",
+        [f"{_COLLISIONS}.stuck"],
+        [
+            f"{_TESTS}test_a_2kg_body_at_3m_per_s_sticking_to_1kg_at_rest_moves_on_at_2_its_energy"
+            "_down_9_to_6_J"
+        ],
+    ),
+)
