@@ -1,0 +1,96 @@
+"""Every assumption Tier 6's engine adds, stated, with where it is enforced and
+checked, in Tier 0's form. The assumptions of Tiers 0 to 5 still hold."""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier6_rotation"
+_TESTS = "tests/test_tier6_rotation.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "T6.1",
+        "The units of turning",
+        "An angle is a plain number in radians; an angular velocity is radians per second; a "
+        "torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram "
+        "square metre; an angular momentum a kilogram square metre per second.",
+        [f"{_PKG}.units"],
+        [f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i"],
+    ),
+    Assumption(
+        "T6.2",
+        "A shape gives a moment of inertia",
+        "A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is "
+        "1/2 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. "
+        "About a parallel axis at distance d it is I + m d^2.",
+        [
+            f"{_PKG}.shapes.Disc.inertia",
+            f"{_PKG}.shapes.Box.inertia",
+            f"{_PKG}.shapes.Dumbbell.inertia",
+            f"{_PKG}.closed_form.parallel_axis",
+            f"{_PKG}.body.RigidBody.inertia",
+        ],  # fmt: skip
+        [f"{_TESTS}test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis"],
+    ),
+    Assumption(
+        "T6.3",
+        "A torque is r cross F",
+        "A force applied at a point turns a body about its centre of mass with the torque r x F, "
+        "r the point's offset from the centre: in a plane one number, positive counterclockwise. "
+        "The same force also moves the centre as any force does.",
+        [
+            f"{_PKG}.closed_form.torque",
+            f"{_PKG}.body.RigidBody.apply_torque",
+            f"{_PKG}.body.RigidBody.apply_force_at",
+        ],  # fmt: skip
+        [f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i"],
+    ),
+    Assumption(
+        "T6.4",
+        "Torque turns as force moves",
+        "The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; "
+        "under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step "
+        "turns the body by forward Euler and declares 1/2 |alpha| dt^2 on its orientation.",
+        [
+            f"{_PKG}.closed_form.angular_acceleration",
+            f"{_PKG}.closed_form.orientation_at",
+            f"{_PKG}.closed_form.angular_velocity_at",
+            f"{_PKG}.body.RigidBody.step",
+        ],  # fmt: skip
+        [
+            f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i",
+            f"{_TESTS}test_a_rod_released_held_at_one_end_turns_at_first_with_three_g_over_two_l",
+        ],
+    ),
+    Assumption(
+        "T6.5",
+        "A rigid body turns in a plane",
+        "A rigid body is Tier 2's particle with a shape, an orientation and a spin; its "
+        "orientation is a single angle, so it lives in a scene of two axes. Turning in three "
+        "axes waits for a scene that needs it.",
+        [f"{_PKG}.body.RigidBody", f"{_PKG}.body.RigidBody.step"],
+        [
+            f"{_TESTS}test_a_rigid_body_turns_only_in_a_plane",
+            f"{_TESTS}test_a_rod_falling_with_no_torque_does_not_turn",
+        ],
+    ),
+    Assumption(
+        "T6.6",
+        "A pull from far away acts where the mass is",
+        "A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's "
+        "at its two lumps, so that a pull that differs across it gives a torque.",
+        [f"{_PKG}.shapes.Disc.lumps", f"{_PKG}.shapes.Box.lumps", f"{_PKG}.shapes.Dumbbell.lumps"],
+        [f"{_TESTS}test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis"],
+    ),
+    Assumption(
+        "T6.7",
+        "Angular momentum and rotational energy",
+        "A body's angular momentum about its centre is I omega, and about a point P adds the "
+        "orbital part (x - P) x m v; with no torque it is kept. Its rotational kinetic energy "
+        "is 1/2 I omega^2.",
+        [
+            f"{_PKG}.body.RigidBody.angular_momentum",
+            f"{_PKG}.body.RigidBody.rotational_kinetic_energy",
+        ],  # fmt: skip
+        [f"{_TESTS}test_a_spinning_disc_with_no_torque_keeps_its_spin_and_its_angular_momentum"],
+    ),
+)
