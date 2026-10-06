@@ -20,7 +20,7 @@ from simulation.presets.preset import Preset
 
 def cart_and_car(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.0005", SECOND))
     cart = scene.add_body(
         "Cart",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -43,7 +43,7 @@ def cart_and_car(scene):
 
 def block_pushed(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     block = scene.add_body(
         "Block",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -113,7 +113,7 @@ def cannon_push(scene):
 
 def first_law(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     scene.add_body(
         "Puck",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -135,7 +135,7 @@ def first_law(scene):
 
 def forces_add(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     box = scene.add_body(
         "Box",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -159,7 +159,7 @@ def forces_add(scene):
 
 def tug_of_war(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     crate = scene.add_body(
         "Crate pulled both ways",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -181,7 +181,7 @@ def tug_of_war(scene):
 
 def skaters_push_apart(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.00025", SECOND))
     light = scene.add_body(
         "Light skater",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -203,7 +203,7 @@ def skaters_push_apart(scene):
 
 def pulled_together(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     light = scene.add_body(
         "Light skater",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -307,7 +307,7 @@ def crosswind_kick(scene):
 
 def model_rocket(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     scene.set_gravity(
         Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
     )
@@ -326,7 +326,7 @@ def model_rocket(scene):
 
 def docking(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.002", SECOND))
     craft = scene.add_body(
         "Spacecraft",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -346,7 +346,7 @@ def docking(scene):
 
 def hover(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     scene.set_gravity(
         Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
     )
