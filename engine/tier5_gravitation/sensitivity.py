@@ -27,7 +27,7 @@ from engine.tier5_gravitation.enclosure import UP, Enclosure, gamma, scales_for,
 from engine.tier5_gravitation.slopes import curvature, slopes
 
 SEED_SHARE = 2.0**-40  # A5.23: a range wider than this share of its size is seeded
-END_BOX = 2.0  # the end's slopes hold over twice its box, so that the next step may reuse them
+END_BOX = 1.0625  # the end's slopes hold over a box a sixteenth wider, for the next step's start
 
 # Each integrator as shears: ("kick", c, where) is v += c h a(x), x the places at the
 # step's start (0) or as they are now (1); ("drift", c) is x += c h v.
@@ -204,7 +204,8 @@ class _Step:
         """The pull's derivatives at the kick's places (A5.23, A5.24), the last end's
         where they hold here: the same law, places and inputs, and a box inside theirs."""
         places = self.nominal.places[where]
-        key = (self.law, _flat(places)[0], [k for k, _ in self.carried.inputs])
+        key = (self.law, _flat(places)[0], [k for k, _ in self.carried.inputs],
+               [id(p) for p in (*self.law.parameters(), *self.masses)])  # fmt: skip
         kept = self.carried.kept
         if kept is not None and kept[0][0] is key[0] and kept[0][1:] == key[1:]:
             if all(b <= k for b, k in zip(box, kept[1])):
@@ -228,7 +229,9 @@ class _Step:
         else:
             xs = self._places() + [self.size[:nd], self.q[:nd]]
             F, Q, R = (part[:nd] for part in self._reach())
-            R = [(r + e) * UP for r, e in zip(R, self.nominal.rounding[:nd])]
+            # A5.25: the exact places are within the rounding of the stored ones, and the
+            # slopes there differ from the slopes used: the rounding counts twice
+            R = [(r + 2.0 * e) * UP for r, e in zip(R, self.nominal.rounding[:nd])]
         box = [(f + q + r) * UP for f, q, r in zip(F, Q, R)]
         pull = self._pull(where, xs[0], box)
         a, a_radius = _flat(self.nominal.accelerations[where])

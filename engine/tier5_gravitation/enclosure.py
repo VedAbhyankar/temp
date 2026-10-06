@@ -19,8 +19,8 @@ import operator
 from engine.tier0_kinematics_scalar.quantity import UNIT_ROUNDOFF
 
 UP = 1.0 + 2.0**-40  # A5.25: a float sum of at most 4096 nonnegative terms, made a bound
-BLOCK = 50  # A5.25: the steps a young parallelepiped gathers before it is frozen
-DOUBLING = 16  # after every 16 blocks the block's length doubles, so few columns are kept
+BLOCK = 8  # A5.25: the steps a young parallelepiped gathers before it is frozen
+DOUBLING = 64  # after every 64 blocks the block's length doubles, so few columns are kept
 _PARALLEL = 2.0**-26  # a column this much shorter after projection lies in the others' span
 
 

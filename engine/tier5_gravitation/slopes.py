@@ -64,13 +64,35 @@ def _parts(found, slope_of):
 
 def _along(evaluate, wide, narrow, slope_of):
     """(middles, radii, estimated): `evaluate` on the `wide` places; where they hold a
-    place with no slope (a body's centre, A5.17), on the `narrow` ones, each radius
-    then the slope's size and its range, an estimate (A5.24)."""
+    place with no slope (a body's centre, a kink of the metric, A5.17), on the `narrow`
+    ones, or on either side of them where those have none either; each radius then
+    the slope's size and its range, an estimate (A5.24)."""
     try:
         return (*_parts(evaluate(wide), slope_of), False)
     except _NO_SLOPE:  # A5.24: no slope somewhere in the box
-        middles, radii = _parts(evaluate(narrow), slope_of)
+        try:
+            middles, radii = _parts(evaluate(narrow), slope_of)
+        except _NO_SLOPE:  # A5.24: none at the places themselves
+            middles, radii = _either_side(evaluate, narrow, slope_of)
         return middles, [abs(m) + r for m, r in zip(middles, radii)], True
+
+
+def _either_side(evaluate, places, slope_of):
+    """(middles, radii) holding the slopes a hair to either side of `places`, where the
+    law has a kink: body i's axis k moved by (i + 1)(k + 1) times 2^-30 of the largest
+    coordinate, so that no two bodies move alike (A5.24)."""
+    scale = max([abs(c.value) for x in places for c in x] + [1.0])
+    found = []
+    for side in (1.0, -1.0):
+        moved = [
+            Vector(*(c + Quantity(side * 2.0**-30 * scale * (i + 1) * (k + 1), c.dimension)
+                     for k, c in enumerate(x)))
+            for i, x in enumerate(places)
+        ]  # fmt: skip
+        found.append(_parts(evaluate(moved), slope_of))
+    (high, r_high), (low, r_low) = found
+    middles = [0.5 * (a + b) for a, b in zip(high, low)]
+    return middles, [0.5 * abs(a - b) + max(p, q) for a, b, p, q in zip(high, low, r_high, r_low)]
 
 
 def _first(tag):
