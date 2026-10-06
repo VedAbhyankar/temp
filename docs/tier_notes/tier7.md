@@ -1,0 +1,224 @@
+# Tier 7: shapes that touch, and the impulse at a contact point
+
+Tier 6 closed on two boxes 0.2 m square. The upper one is tilted 30°, falls at 2 m/s and turns at 5 rad/s; the lower one turns at −5 rad/s. The upper box's lowest corner strikes the lower box's top face 0.0366 m to the left of both centres. A blow through a centre would move a box and leave its spin alone; this one lands off both centres, so it must change both spins. Tier 6 could turn a box under a torque, but it had no way to find where two shapes touch, and so no point to apply a blow at. Tier 4's collisions act along the line between two centres, between points.
+
+Tier 7 finds the point. Its answer for the two boxes, with e = 0.5: the corner closes on the face at 2.366 m/s, the floor of the lower box pushes back with an impulse of 1.47758 N s, the corner leaves at 1.18301 m/s, and the spins change from +5 and −5 rad/s to −3.11249 and +3.11249 rad/s (`tests/test_tier7_contacts.py`, Tier 6's trigger in Tier 7's vocabulary). Each box is moved by the blow and turned by it, as the blow's place demands.
+
+To get there Tier 7 asks four questions of every pair of shapes, in order. Which pairs might touch? Do they touch? Where, and along which line? What impulse at that place sends them apart as the bodies demand? This is the pipeline of every rigid-body engine since Erin Catto's box2d-lite: broad phase, narrow phase, contact manifold, sequential impulses (`engine/tier7_collision/`). The simulation runs it after every step in contact mode, with static bodies for floors and walls and a coefficient of restitution for each pair (`simulation/contacts.py`, `simulation/scene.py`).
+
+## Scope
+
+**In.** An outline for a disc and for a box with a height. The broad phase over every pair's bounding boxes. The separating axis test for two discs, a disc and a box, and two boxes. The contact manifold: a unit normal, a depth and up to two points. The impulse at a contact point, which changes linear and angular velocity together. The coefficient of restitution e, for the scene and for a pair. Static bodies. Several points solved together by sequential impulses, ten passes a step. The ranges a contact's result carries. Every contact logged and checked against the laws it must keep.
+
+**Forbidden at this tier** (spec, Tier 7). Friction. Joints and every constraint besides a contact. Warm starting and contacts that persist from one step to the next. Collision in three axes.
+
+**Trigger to leave.** Three boxes stacked on a floor sink and tilt, and their ranges grow until the step refuses at 0.232 s (`tests/test_tier7_stacking.py`, see *The trigger to leave*).
+
+## The lesson
+
+### Which pairs to test
+
+Two shapes can touch only if the smallest boxes with sides along the axes that hold them, their bounding boxes, overlap. A disc of radius r at c has the box c ∓ (r, r); a box turned by θ has the box from its corners' least to their greatest coordinates. On each axis the two boxes' intervals either overlap or lie one below the other; if on some axis one interval lies surely below the other, the shapes are surely apart (A7.2).
+
+Every pair is tried, N (N − 1) / 2 of them, and two static bodies are skipped, since neither moves. The three-box stack has a floor and three boxes, 6 pairs; the broad phase passes on the 3 pairs whose boxes touch (floor and Box 1, Box 1 and Box 2, Box 2 and Box 3) and drops the other 3. A finer search, a grid or a tree, waits for a scene slow without it.
+
+### The separating axis test
+
+**Why it must be so.** Take two convex shapes that do not overlap. The point of one nearest the other, and the point of the other nearest it, are joined by a segment; the line through its middle, at right angles to it, has one shape wholly on each side. So two convex shapes are apart exactly when some line separates them. For two convex polygons the separating line can always be taken along one of their faces, so it is enough to try each face's outward normal n as an axis: through a corner v of that face, the other polygon's corners w lie at signed distances n · (w − v), and the least of them is the separation along that axis (A7.3). Any separation above zero is a gap, and the shapes are apart. Two discs are apart when the distance between their centres exceeds the sum of their radii; a disc and a box, when the disc's centre lies farther than r beyond some face's line, or beyond the nearest corner (Gregorius; box2d-lite's `Collide`).
+
+**What breaks without it.** A test along the axes alone, the bounding boxes, says two boxes touch when a turned box's empty corner region overlaps another: the pair would be pushed apart across a visible gap. The broad phase keeps such pairs for the narrow phase, which decides.
+
+**The numbers.** In [A box lands on its corner](preset:BOX_LANDS_ON_A_CORNER) the box's lowest corner reaches the floor's top face in the step ending at 0.2528 s, 0.149 mm below it: the floor's face normal (0, 1) gives the separation −0.000149 m, the largest of the axes, and every other axis overlaps more: the floor's top face is the reference face.
+
+### The contact manifold
+
+Where the shapes overlap, the axis of least penetration, the largest separation, picks the reference face, and the contact pushes along its normal n, from the first body toward the second (A7.4). The second body's face most nearly opposite n, the incident face, is clipped to the strip between the reference face's side lines; each of its corners that lies beneath the reference face is a contact point, with its depth, placed halfway between the two surfaces. A box lying flat on a floor gives two points, its two bottom corners; a box on its corner, one; two discs, one, on the line of centres. Where the place along n is chosen does not matter for the turning: r × n is unchanged when r moves along n.
+
+Faces that tie within the ranges for the reference, and are not parallel, would give different normals: the manifold flags it, and the contact's range is estimated (A7.4, A7.16).
+
+### The impulse at a point
+
+**Why it must be so.** A frictionless surface can only push along its normal: a push with a part along the surface would be friction. The push lasts far shorter than a step, so it is taken whole, as an impulse J = j n at the point p, on the second body, and −j n on the first: Newton's third law, at one point. Each body's material at p moves at v + ω r⊥, where r = p − x is the point's offset from the body's centre and r⊥ = (−r_y, r_x) is r turned a quarter turn. The closing speed is the part of the difference along n,
+
+  u = n · v_b + (r_b × n) ω_b − n · v_a − (r_a × n) ω_a,
+
+below zero while the points approach, using n · r⊥ = r × n. The impulse moves each centre by ±j n / m and turns each body by ±j (r × n) / I (Tier 6's torque, integrated over the blow), and so changes u by j K, with
+
+  K = 1/m_a + 1/m_b + (r_a × n)² / I_a + (r_b × n)² / I_b.
+
+**Restitution.** Newton found, with balls hung as pendulums and let swing into each other, that two bodies part with a relative speed in a fixed ratio to the one they met with, whatever that speed: e, the coefficient of restitution. So u' = −e u, and j K = u' − u = −(1 + e) u gives
+
+  j = −(1 + e) u / K   (A7.5, A7.6).
+
+**Why e lies within 0 and 1.** The work an impulse does at a point is j times the average of the closing speeds before and after, so the kinetic energy changes by
+
+  ΔK = j (u + u') / 2 = −(1 + e) u / K × (1 − e) u / 2 = −(1 − e²) u² / (2K).
+
+At e = 1 the energy is kept exactly; below 1 it falls; at e = 0 the points stay together and the most is lost. An e above 1 would make energy from nothing: a ball at e = 1.2 would rise 1.44 times higher at every bounce. The engine refuses an e outside 0 to 1 (A7.6). And a contact pushes, so j ≥ 0: a point already separating gets nothing, and the total impulse at a point is clamped at zero (A7.6). Surfaces that could pull would glue a ball to the floor.
+
+**What breaks without the point.** Push the box of [A box lands on its corner](preset:BOX_LANDS_ON_A_CORNER) through its centre, as Tier 4's collision would, and it bounces without turning. Push it at the corner and it turns. The same box set level before the run lands on two corners at once at 0.2856 s, each taking 4.20698 N s, and leaves at 1.40 m/s with its spin 7.1 × 10⁻⁷ ± 7.3 × 10⁻⁷ rad/s, zero within its range: two equal blows at equal and opposite offsets turn it by equal and opposite amounts.
+
+**The numbers.** The box, 2 kg and 0.4 m by 0.2 m, has I = m (w² + h²)/12 = 0.0333 kg m². Its corner is at r = (−0.123205, −0.186603) m from its centre and n = (0, 1), so r × n = r_x = −0.123205 m and K = 1/2 + 0.123205² / 0.0333 = 0.95539 per kg. It meets the floor at u = −2.48255 m/s; with e = 0.5, j = 1.5 × 2.48255 / 0.95539 = 3.8977 N s, as the run gives, 3.89773 N s. The box's velocity becomes −2.48255 + 3.8977 / 2 = −0.5337 m/s, the run's −0.533689 ± 0.0015 m/s, and its spin 3.8977 × (−0.123205) / 0.0333 = −14.41 rad/s, the run's −14.4066 ± 0.011 rad/s: clockwise, since the push acts left of the centre. The energy lost, (1 − 0.25) × 2.48255² / (2 × 0.95539) = 2.4191 J, is the run's 6.16307 J before less 3.74399 J after.
+
+### What a contact keeps
+
+The impulses on the two bodies are equal and opposite, so the pair's momentum is kept. They act at one point, so their moments about any point cancel: r × J + r × (−J) = 0, and the pair's angular momentum, Σ (x × m v + I ω), is kept about every point (A7.5). Energy is kept at e = 1 alone.
+
+**The numbers.** In [Two discs meet off centre](preset:DISCS_MEET_OFF_CENTRE) a 1 kg disc of radius 0.1 m slides at 2 m/s and spins at 5 rad/s toward a disc like it at rest, 0.1 m to one side. The normal makes 30° with the motion. A disc's contact point lies on the line through its centre, so r × n = 0 for each, and neither spin changes; along n the equal masses swap their velocity components, so the resting disc leaves at 2 cos 30° = 1.7321 m/s and the moving one at 2 sin 30° = 1 m/s, at right angles. The contact at 0.4134 s is logged with momentum (2, 0) kg m/s before and (2 ± 0.014, 0 ± 0.011) after; angular momentum about the origin −0.075 before and −0.075 ± 0.0016 kg m²/s after; energy 2.0625 J before and 2.0625 ± 0.023 J after (A7.17). At e = 0.5 the same discs keep their momentum and angular momentum and lose energy. They close along n at u = √3 m/s, with K = 1/m_a + 1/m_b = 2 per kg, so ΔK = −0.75 × 3 / 4 = −0.5625 J, and the run reads 2.0625 J before and 1.50001 ± 0.016 J after.
+
+**What breaks without it.** An impulse given to one body of the pair and withheld from the other would move the pair's centre of mass with no outside cause: two discs that met would leave faster together than they came. The contact log checks every island of moving bodies against its momentum, its angular momentum, and its energy where every pair has e = 1, and fails the step where a law the contact must keep is broken (A7.17).
+
+### A body that never moves
+
+A floor is the limit of a body of infinite mass and moment of inertia: 1/m = 1/I = 0, so it drops out of K, and no impulse moves it (A7.8). It stands outside the system, and its push changes the system's momentum: in [A ball bounces back to its height](preset:BALL_BOUNCES_BACK) the ball's momentum turns from −2.21642 to +2.21642 kg m/s at the first bounce, from the floor's impulse of 4.43285 N s, 2 m u. The scene's Laws table no longer promises momentum or angular momentum where a static body can push, and no longer promises energy where a pair with e below 1 can meet (A7.18).
+
+### Several points at once
+
+A box lying flat on a floor touches at two points, and a stack of three boxes at six; each point's impulse changes the closing speed at the others. Sequential impulses take the points one after another, each time applying the change of impulse that brings that point's closing speed to its target, −e times its closing speed before the solve: dj = (b − u) / K, with the point's total impulse P kept at zero or above, P ← max(P + dj, 0), and only the change of P applied (Catto's accumulated impulse). This is the Gauss–Seidel iteration on the points' equations, and it converges over many passes. Tier 7 makes ten passes a step, box2d-lite's count, and keeps no memory from the step before (A7.7). What each point's closing speed still lacks of its target after the passes is its residual, measured.
+
+**The numbers.** At the stack's first step the floor's two corners take 0.01151 and 0.01297 N s, Box 1's top 0.00726 and 0.00844, Box 2's 0.00355 and 0.00419. Each pair's second corner takes more, since the first was solved first and the second closes what is left; and the impulses fall short of the weight's for the step, m g dt = 0.00982 N s a box. Box 3 keeps −0.00208 m/s and starts to turn at 0.00765 rad/s ([Three stacked boxes drift](preset:THREE_BOX_STACK)).
+
+### The ranges a contact carries
+
+The solve runs on the bodies' nominal velocities and the contact's nominal geometry, every rounding counted, as an integrator runs on its state, and then declares what it leaves out (A7.9, A7.10):
+
+- the ranges the velocities had before the contact, carried through the solve;
+- the lag: the contact is found at the end of a step and began up to a step earlier, in a state that differs by one step's motion;
+- with several points, each point's residual.
+
+For a single point, the solve is a map of the island's velocities w (each moving body's v_x, v_y and ω), whose closing speed is u = c · w: f(w) = w + (h(u) − u) d, with d = M⁻¹ cᵀ / K, so that c · d = 1, and h(u) = −e u for an approaching point, u for a separating one. Since h has slopes −e and 1, any two velocities w₀ and w = w₀ + δ map to velocities that differ by δ − λ (c · δ) d with λ between 0 and 1 + e; each component is largest at an end of that interval, so it is bounded by the larger of |δᵢ| and |(S δ)ᵢ|, S = I − (1 + e) d cᵀ. Working S over every geometry the step allows gives a proven bound. The lag adds (1 + e) |dᵢ| Σⱼ |cⱼ| |aⱼ| dt, the change of the closing speed over a step under each body's acceleration a through the step (A7.20), and each place and angle is widened by the change of velocity the contact can make times the step. This holds for a fresh pair, surely apart at the end of the step before, whose touching, closing and faces the ranges decide (A7.16). Otherwise the bound is estimated: S is the solve's derivative along its own run, found by replaying the passes on a unit change of each velocity, and the residuals are added.
+
+The penetration is left as it is: an impulse changes velocities, and moving a body out of another would move it by no law of motion (A7.11).
+
+**The numbers.** The discs' contact is proven, its velocities after carrying ±0.0069 m/s: the line of centres can turn by 2 × 2 m/s × 0.1 ms / 0.2 m = 0.002 rad in the step, and the impulse with it. The ball's first bounce is estimated: its height carries forward Euler's declared ±0.44 mm, more than the 0.05 mm it went into the floor, so the ranges cannot say it touched within this step.
+
+### The contact step
+
+After each step is checked against the calculator, the scene runs the pipeline (A7.15): its static bodies and its rigid bodies with an outline are tried by the broad and the narrow phase; the touching pairs are grouped into islands of bodies in contact and solved by the engine; the result is applied; each touched body begins a new stretch of its calculator and its turning calculator from the velocity and spin the contact set, as Tier 4's collisions did (A4.11), and its watches start over; and each island is logged and checked (A7.17). A body without a shape, a rod and a dumbbell pass through, as at the tiers before (A7.13). A contact the step cannot resolve fails the step and names why: ranges too wide to place an outline, two discs with no line between their centres, or a touched body pulled by gravitation between bodies, which bounds no acceleration through the step (A7.19).
+
+### The bounce, in the Earth's potential
+
+**The law.** A ball dropped onto a floor rises after the bounce to e² of its height, h' = e² h. Derived from energy: falling through h it meets the floor at u with ½ u² = g h; it leaves at e u and rises until ½ (e u)² = g h', so h' = e² h.
+
+**In the Earth's 1/r potential.** The scene has no uniform g: `set_planet("earth")` pulls with G M / r². The ball's centre falls from r = R + h to R, R its distance from the Earth's centre at the contact (6 371 008.8 m + 0.1 m), and gains u² = 2 G M (1/R − 1/(R + h)) = 2 G M h / (R (R + h)). Rising at e u to R + h', it stops when 2 G M h' / (R (R + h')) = e² u², so
+
+  h' / (R + h') = e² h / (R + h),  h' = e² h / (1 + (1 − e²) h / R).
+
+For h = 1 m and e = 0.5 the factor is 1 − 0.75 / 6 371 008.9 = 1 − 1.18 × 10⁻⁷, and the two formulas differ by 0.03 µm on the first bounce's 0.25 m. At e = 1 the factor is 1 exactly: the ball comes back to its height in the 1/r potential too.
+
+**The numbers.** In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627 ± 0.0048 m and 0.0156 ± 0.0061 m: each range holds the 1/r prediction, 0.25, 0.0625 and 0.015625 m less a few hundredths of a micrometre, and the difference between the two predictions is a hundred thousand times smaller than each range. In [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 1, the tops come at 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m for the centre, each holding 1.1 m; the run creeps up 0.9 mm a bounce, forward Euler's energy drift (Tier 3), declared in the ranges.
+
+## The simulation
+
+Every choice is a Scene call and a sandbox control:
+
+- `scene.set_collisions("contact")` (the toolbar's *Meet at contact points*): bodies with an outline meet at contact points (A7.13), chosen before a run.
+- `scene.add_static_body(name, x, shape, orientation=None)`: a floor or a wall, in a scene of two axes (A7.12).
+- `scene.set_restitution(e)` and `scene.set_pair_restitution(a, b, e)`: the scene's e, 1 until chosen, and a pair's own (A7.14), each checked within 0 and 1, chosen before a run.
+- `scene.contacts()` and `readings.contact_rows(scene)`: the log, island by island: each point's place, normal, depth and impulse, the velocities before and after, the laws each contact had to keep and kept (A7.17). `readings.snapshot` gives each body's latest contacts, the contacts of the moment, and the pairs' restitutions.
+- `scene.laws()`: energy withdrawn where a pair with e below 1 can meet, momentum and angular momentum where a static body can push (A7.18).
+
+`tools/run_preset.py KEY --contacts` prints each contact as it is logged.
+
+### Every scenario, and the preset that shows it
+
+| Scenario | Where it comes from | Preset or test |
+|---|---|---|
+| A ball at e = 1 returns to its drop height on every bounce | the spec's scenario | `BALL_BOUNCES_BACK` |
+| A ball at e = 0.5 rises to e² of each height, h' = e² h, in the Earth's 1/r potential | the spec's scenario | `BALL_BOUNCES_LOWER` |
+| A box falling corner first starts to turn; one falling flat does not | the spec's scenario | `BOX_LANDS_ON_A_CORNER` |
+| Two discs meeting off centre keep momentum, angular momentum and, at e = 1, energy | the spec's scenario | `DISCS_MEET_OFF_CENTRE` |
+| Three stacked boxes sink and tilt, measured as Tier 8's trigger | the spec's scenario | `THREE_BOX_STACK` |
+| A spinning box dropped on a spinning box is struck at a corner and turns both | Tier 6's trigger | `tests/test_tier7_contacts.py` |
+
+## Assumptions
+
+Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. The registries in `engine/tier7_collision/assumptions.py` and `simulation/assumptions.py` (`TIER7_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0 to 6 all still hold.
+
+| Id | Title | Statement | Enforced by |
+|---|---|---|---|
+| **A7.1** | A shape has an outline | A disc's outline is its centre and its radius; a box with a height is a convex polygon, its four corners counterclockwise and the outward unit normal of each face, turned by the body's angle, each corner's range holding the true corner. A rod and a dumbbell have no inside for another shape to enter: they have no outline and take no part in contacts. | `tier7_collision.outline.has_outline`, `tier7_collision.outline.outline`, `tier7_collision.outline.of`, `tier7_collision.static.StaticBody` |
+| **A7.2** | The broad phase tries every pair | Every pair of bodies with an outline is tried, N (N - 1) / 2 of them; a pair goes on to the narrow phase unless its bounding boxes are surely apart on some axis. Two static bodies are never paired: neither moves. | `tier7_collision.broad.apart`, `tier7_collision.broad.pairs`, `tier7_collision.outline.bounds` |
+| **A7.3** | The separating axis test | Two convex outlines are apart exactly when a line separates them: for two polygons a line along one of their faces' normals, for two discs the line of centres, for a disc and a polygon a face's normal or the line from a corner to the centre. Whether they touch is decided on the values the step reached, as an event is noticed; where the ranges leave it undecided, the manifold says so in words. | `tier7_collision.narrow.contact`, `tier7_collision.narrow.separations`, `tier7_collision.narrow._discs`, `tier7_collision.narrow._polygon_disc`, `tier7_collision.narrow._polygons`, `tier7_collision.narrow._apart` |
+| **A7.4** | A contact manifold: a normal, a depth and up to two points | Two outlines that touch give a unit normal from the first body toward the second, along the reference face's normal (the face of least penetration), the line of centres or the line from a corner to a disc's centre; and one or two points, the incident face's corners clipped to the strip between the reference face's side lines, those beneath the face kept, each with its depth and placed halfway between the two surfaces. Faces that tie within the ranges, unless they lie flat against each other, are flagged. | `tier7_collision.narrow.Manifold`, `tier7_collision.narrow.ContactPoint`, `tier7_collision.narrow._polygons`, `tier7_collision.narrow._clipped` |
+| **A7.5** | The impulse at a point changes linear and angular velocity | At a contact point p, with r = p - x each body's offset, the closing speed is u = n . v_b + (r_b x n) omega_b - n . v_a - (r_a x n) omega_a. An impulse j n on b and -j n on a at p changes each body's velocity by +-j n / m and its spin by +-j (r x n) / I, and so the closing speed by j K, K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b: j = -(1 + e) u / K turns u into -e u. The impulses on the two bodies are equal and opposite and act at one point, so the momentum and the angular momentum of the pair are kept. | `tier7_collision.impulse.impulse`, `tier7_collision.impulse.inverse_effective_mass`, `tier7_collision.impulse.lever_arm`, `tier7_collision.solver.closing_speed`, `tier7_collision.solver.apply_impulse` |
+| **A7.6** | Restitution, and a contact only pushes | The coefficient of restitution e is a plain number surely within 0 (the points stay together) and 1 (elastic). At a point approaching before the solve, u < 0, the closing speed after is -e u; a point separating gets no impulse; and a point's total impulse is never below zero. Whether a point closes is decided on the values the step reached, and flagged where the ranges leave it open. | `tier7_collision.impulse.checked_restitution`, `tier7_collision.impulse.impulse`, `tier7_collision.impulse.push`, `tier7_collision.solver._points`, `tier7_collision.solver._passes`, `tier7_collision.solver._closing_undecided` |
+| **A7.7** | Sequential impulses, a fixed number of passes | The points of every contact in an island of bodies touching are solved one after another, each brought to its target closing speed by the change of its total impulse, the total kept at zero or above, for ten passes a step (box2d-lite's count), with no memory from the step before. What each point's closing speed still lacks of its target is its residual, measured. | `tier7_collision.solver.resolve`, `tier7_collision.solver._solve_island`, `tier7_collision.solver._passes`, `tier7_collision.declared.unfinished` |
+| **A7.8** | A static body never moves | A static body has a shape with an outline, a place and an angle; its velocity and acceleration are exactly zero for good, and its inverse mass and inverse moment of inertia are zero, so no impulse moves it and it joins no island. | `tier7_collision.static.StaticBody`, `tier7_collision.static._still`, `tier7_collision.impulse.inverse_mass`, `tier7_collision.impulse.inverse_inertia`, `tier7_collision.solver.islands` |
+| **A7.9** | The ranges a contact carries | The solve runs on the bodies' nominal velocities and the contact's nominal geometry, every rounding counted, and then declares the ranges the velocities had before it, carried through it: for a single point by the solve's own map, S = I - (1 + e) d c^T on either side of the clamp, its entries worked over every geometry the step allows, a proven bound; for several points by the derivative of the solve along its run, an estimate. | `tier7_collision.declared.dofs`, `tier7_collision.declared.proven`, `tier7_collision.declared.estimated`, `tier7_collision.declared.derivative`, `tier7_collision.declared.unfinished`, `tier7_collision.solver.Resolution.apply` |
+| **A7.10** | The contact lag is declared | A contact is found at the end of a step and began up to a step earlier. Each velocity after is widened by the impulse's change over the states the step passes through (each velocity changed by |a| dt and each spin by |alpha| dt, the normal turned and each offset moved as far as a step allows), and each place and angle by the size the change of velocity can reach times the step. Proven for a single point whose pair was surely apart at the end of the step before and whose touching, closing and faces the ranges decide; otherwise estimated: the lag carried through the solve's derivative along its run, as the ranges before are, with each point's spread over the geometries the step allows and its residual added. | `tier7_collision.declared.drift`, `tier7_collision.declared.geometry`, `tier7_collision.declared.line_length`, `tier7_collision.declared.proven`, `tier7_collision.declared.estimated`, `tier7_collision.solver._record_velocities` |
+| **A7.11** | The penetration is left as it is | An impulse changes velocities alone: a body found overlapping another is not moved out of it, which would move it by no law of motion. Its place is widened by the lag and kept. | `tier7_collision.solver.Resolution.apply` |
+| **A7.12** | A static body in a scene | A scene of two axes may hold static bodies: a shape with an outline, a place and an angle, with no mass. A static body stands outside the system and stays where it is: a velocity, an acceleration or a scheduled one is refused. It keeps its start on a reset, and may be moved by hand. Its scene keeps its two axes. | `simulation.scene.Scene.add_static_body`, `simulation.scene.Scene.schedule_acceleration`, `simulation.scene.Scene._change_dimension` |
+| **A7.13** | Contact is a way bodies meet, chosen before a run | In contact mode every static body and every rigid body whose shape has an outline (a disc, or a box with a height) meets the others at its contact points; a body with no shape, a rod and a dumbbell pass through, as at the tiers before. Tier 4's closed forms, elastic and stick, stay the way points meet. The mode is chosen before a run. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene._collide`, `simulation.contacts.takes_part` |
+| **A7.14** | Restitution: the scene's, and a pair's own | Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or with its own; each is a plain number within 0 and 1, checked by the engine (A7.6), and chosen before a run. | `simulation.scene.Scene.set_restitution`, `simulation.scene.Scene.set_pair_restitution`, `simulation.contacts.Contacts.restitution_of`, `simulation.contacts.Contacts.set_restitution`, `simulation.contacts.Contacts.set_pair` |
+| **A7.15** | Contacts are resolved after each step | After each step is checked, every pair of shapes that touch is found by the broad and the narrow phase and solved together with the others of its island by the engine's sequential impulses; the result is applied. Each body a contact touched begins a new stretch of its calculator and of its turning calculator from the velocity and spin the contact set, and its watches and its work account start over (A4.11). | `simulation.contacts.resolve`, `simulation.scene.Scene.begin_after_contact`, `simulation.scene.Scene._begin_phase`, `simulation.scene.Scene.step` |
+| **A7.16** | Which contacts can be proven | A pair is fresh when it was surely apart at the end of the step before and neither body was touched by a contact or moved by hand since: the contact began within the step. Only a fresh pair's single point carries a proven range (A7.9, A7.10); every other contact's range is estimated. | `simulation.contacts.resolve`, `simulation.contacts.Contacts.forget`, `simulation.scene.Scene._edit`, `simulation.scene.Scene._set_spin` |
+| **A7.17** | Every contact is logged and checked | Each island solved at a step is logged: its bodies, its pairs and their restitution, each point's place, normal, depth and impulse, whether its ranges are proven, and its moving bodies' momentum, angular momentum about the origin and kinetic energy before and after. An island of moving bodies alone must keep its momentum and angular momentum, and its kinetic energy where every pair has e = 1, or the step fails; a static body's push changes the first two legitimately. | `simulation.contacts.Contact`, `simulation.contacts._checked`, `simulation.readings.contact_rows` |
+| **A7.18** | The laws contacts keep | Where a pair with e below 1 can meet, the environment no longer promises energy: each such contact loses kinetic energy. Where a static body can push, it no longer promises momentum or angular momentum: the static body stands outside the system. | `simulation.scene.Scene.laws`, `simulation.contacts.withheld` |
+| **A7.19** | A contact the step cannot resolve fails it | The step fails, naming the reason, where a body's ranges have grown too wide to place its outline, where the ranges leave two discs no line between their centres, or where a touched body is pulled by gravitation between bodies, which bounds no acceleration through the step. | `simulation.contacts._outline`, `simulation.contacts._manifold`, `simulation.contacts._rates` |
+| **A7.20** | The lag's acceleration through the step | A body's acceleration through the step a contact was found in bounds the lag (A7.10): its named forces and a uniform field hold through a step; a planet's pull is widened by its variation over every place the step can reach, as A5.28 bounds it; its angular acceleration is its torques' over its moment of inertia. | `simulation.contacts._rates`, `simulation.scene.Scene.planet_variation` |
+
+## Measured and logged
+
+| Run | Measured | Exact or derived |
+|---|---|---|
+| Ball, 0.5 kg, r 0.1 m, from 1 m on the Earth, e = 1, dt = 0.2 ms | first contact 0.4514 s, 4.43285 m/s in and 4.43285 ± 0.0039 m/s out, j = 4.43285 N s; tops of the centre 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m, both validated | √(2gh) = 4.4317 m/s at 0.4513 s; 1.1 m every bounce |
+| Same at dt = 0.1 ms | first top 1.10044 ± 0.0022 m | the creep and the range halve with the step |
+| Same ball, e = 0.5 | tops of the lowest point 0.2503 ± 0.0027, 0.0627 ± 0.0048, 0.0156 ± 0.0061 m; kinetic energy 4.91253 J → 1.22813 ± 0.0033 J at the first bounce | e² h = 0.25, 0.0625, 0.015625 m; e² of the energy |
+| Same ball, e = 0.8 | first top at 0.8125 ± 0.0005 s, 0.6406 ± 0.0037 m | T (1 + e) = 0.812 s; 0.64 m |
+| Box, 2 kg, 0.4 m × 0.2 m, tilted 30°, e = 0.5 | one point at x = −0.123205 m at 0.2528 s; j = 3.89773 N s; spin −14.4066 ± 0.011 rad/s; v −0.533689 ± 0.0015 m/s | j = −(1 + e) u / K = 3.8977 N s; j (r × n) / I = −14.41 rad/s |
+| Same box, level | two points at 0.2856 s, 4.20698 N s each; spin 7.1 × 10⁻⁷ ± 7.3 × 10⁻⁷ rad/s | no turning |
+| Same box run on | seven contacts; refused at 0.6216 s, A7.19 | each strike found a step late widens the angle |
+| Discs, 1 kg, r 0.1 m, 0.1 m off centre, 2 m/s, 5 rad/s, e = 1, dt = 0.1 ms | proven; j = 1.73204 N s; speeds 1.73204 and 1.00002 m/s; spins 5 and 0 rad/s; momentum, angular momentum −0.075 kg m²/s and energy 2.0625 J kept | 2 cos 30° = 1.7321, 2 sin 30° = 1 m/s; r × n = 0 |
+| Same, e = 0.5 | energy 2.0625 → 1.50001 ± 0.016 J | ΔK = −(1 − e²) u² / 2K = −0.5625 J |
+| Three boxes, 1 kg, 0.4 m × 0.2 m, stacked, e = 0, dt = 1 ms | in 200 steps Box 3 sinks 0.506 mm and tilts 1.207 mrad, Box 2 sinks 0.437 mm, Box 1 0.241 mm; Box 3's height ±9.8 mm; refused at step 232, t = 0.232 s, A7.19 | at rest for good |
+| Same at dt = 0.5 ms | Box 3 sinks 0.252 mm by 0.2 s; refused at step 889, t = 0.4445 s | at rest for good |
+
+### Measured data
+
+The coefficient of restitution was first measured by Newton, with balls hung as pendulums and let swing into each other (*Principia*, Book I, the Scholium after the Corollaries to the Laws of Motion): balls of wound wool parted with a relative speed about 5/9 of the one they met with, e ≈ 0.56; balls of steel with nearly the same; cork with a little less; glass with about 15/16, e ≈ 0.94. The figures were checked against a search of the Scholium's text; the full wording of Motte's 1729 translation could not be fetched from this session, so the notes quote the ratios alone, and no uncertainty is attached, the source giving none beyond its "about". They enter no preset as evidence (A0.40): a coefficient of restitution is the input of every scene here, and no theory of Tier 7 predicts one. The spec's e = 0.5 lies a little below Newton's wool.
+
+## Deliberately left out
+
+- Friction, and with it any change of a disc's spin at a contact: a frictionless push passes through a disc's centre. Tier 8.
+- Warm starting and contacts that persist between steps, which make a resting stack converge: Tier 8.
+- Moving overlapping bodies apart (box2d-lite's bias velocity, Baumgarte's stabilisation): it moves bodies by no law of motion (A7.11), and is a stability measure for resting contact, Tier 8's.
+- Continuous collision detection. A body is tried where each step leaves it, so one that passes wholly through another within a step is missed: a ball of radius 0.1 m would have to cross a floor 1 m deep and its own 0.2 m in one step of 0.2 ms, at 6000 m/s. No scenario comes near it.
+- Polygons besides the box, and three axes: no scenario needs them.
+- A spatial grid or tree for the broad phase: no scene is slow without it.
+
+## Departures from the spec
+
+1. **Tier 4's closed forms stay, for points.** The spec retires Tier 4's closed-form collisions in this tier's commit. Tier 4's 18 presets collide bodies with a mass and a radius and no shape; the contact pipeline needs an outline (A7.1), which a point has none of. So `set_collisions("elastic")` and `"stick"` remain the way points meet, and `"contact"` the way shapes meet (A7.13). For two discs meeting head on the two agree, and the closed form remains the calculator's answer for points.
+2. **Restitution per pair, with the scene's as the default.** The spec allows per-body or per-pair. A per-body e needs a rule to combine two bodies' figures, which no source of the Literature fixes (Box2D takes the larger); a pair's own e needs none.
+3. **The ranges of a contact.** The spec asks conservation "within tolerance". Every contact here carries a range: proven for a fresh pair's single point, estimated otherwise, with the contact's lag declared, so "within tolerance" means within the declared ranges (A7.9, A7.10, A7.16).
+4. **The stack refuses.** The spec expects the stack to jitter or sink. It sinks, and its ranges, which declare each step's contact as a new impact found a step late, grow until the step refuses at 0.232 s (A7.19). The refusal is the measured failure, beside the drift.
+
+## The trigger to leave
+
+`tests/test_tier7_stacking.py` asks Tier 7 for what it cannot do. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another on a floor on the Earth with e = 0, and should rest there for good. Tier 7 solves each step's contacts afresh, one point after another for ten passes, with no memory of the step before ([Three stacked boxes drift](preset:THREE_BOX_STACK)). Measured at 1 ms steps, in 200 steps the top box sinks 0.506 mm and tilts 1.207 mrad, every box turning from the first step, since the first point of each pair is solved before the second; and each step's contact, declared as a new impact found a step late, widens the ranges until at step 232 they can no longer place Box 2's outline and the step refuses (A7.19). The test asks for warm starting, the impulses of the step before kept and applied first, and for the top box to rest within a hundredth of a millimetre for a second; it fails with Tier 7's vocabulary, a scene having no warm starting to turn on, and is marked as an expected failure, strictly. Contact persistence, warm starting and friction are Tier 8's.
+
+## Concepts and code
+
+| Concept | Formal role | Code (layer) |
+|---|---|---|
+| An outline | a disc's centre and radius; a box's corners and face normals, turned | `tier7_collision.outline.of`, `Round`, `Polygon` (engine) |
+| The broad phase | bounding boxes surely apart on some axis | `tier7_collision.broad.pairs`, `apart` (engine) |
+| The separating axis test | min over corners of n · (w − v), on each face's normal | `tier7_collision.narrow.contact`, `separations` (engine) |
+| The contact manifold | a normal, a depth, up to two clipped points | `tier7_collision.narrow.Manifold`, `ContactPoint` (engine) |
+| The impulse at a point | j = −(1 + e) u / K | `tier7_collision.impulse.impulse`, `inverse_effective_mass` (engine) |
+| Sequential impulses | P ← max(P + (b − u) / K, 0), ten passes | `tier7_collision.solver.resolve` (engine) |
+| The ranges of a contact | S = I − (1 + e) d cᵀ; the lag | `tier7_collision.declared.proven`, `estimated`, `drift` (engine) |
+| A static body | 1/m = 1/I = 0 | `tier7_collision.static.StaticBody` (engine); `Scene.add_static_body` (simulation) |
+| The contact step | pipeline after each step, logged and checked | `simulation.contacts.resolve`, `Contact` (simulation); the Contacts panel (sandbox) |
+| Restitution | u' = −e u, 0 ≤ e ≤ 1 | `Scene.set_restitution`, `set_pair_restitution` (simulation); the toolbar (sandbox) |
+
+## Literature
+
+- Erin Catto, "Fast and Simple Physics using Sequential Impulses", Game Developers Conference 2006, box2d.org/publications: the impulse at a contact point, the accumulated impulse clamped at zero, and "Remember the past" (warm starting, left for Tier 8).
+- Erin Catto, "Understanding Constraints", Game Developers Conference 2014: a contact as a constraint on velocities, the frame Tier 8 generalises.
+- Erin Catto, box2d-lite, github.com/erincatto/box2d-lite: `src/Collide.cpp` (the separating axis test between two boxes, the reference and incident faces, the clipping), `src/Arbiter.cpp` (`Arbiter::PreStep`, the effective mass at a point; `Arbiter::ApplyImpulse`, the accumulated impulse), `src/World.cpp` (ten iterations).
+- Dirk Gregorius, "The Separating Axis Test between Convex Polyhedra", Game Developers Conference 2013: the separating axis theorem and the axes to try.
+- Nilson Souto, "Video Game Physics Tutorial", Toptal, Part II, "Collision Detection for Solid Objects", and Part III, "Constrained Rigid Body Simulation": the same pipeline, told as a narrative.
+- MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference"; Lecture 20, "Angular Momentum - Torques - Conservation of Angular Momentum - Spinning Neutron Stars - Stellar Collapse". The titles are quoted from the listing at archive.org/details/MIT8.01F99.
+- Isaac Newton, *Philosophiae Naturalis Principia Mathematica* (1687), Book I, Axioms or Laws of Motion, the Scholium after Corollary VI: the pendulum collisions and the ratios of restitution, 5 to 9 for wool and 15 to 16 for glass.
