@@ -90,6 +90,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   on Mathematical Software* 44, no. 1 (2017): the machine-checked proofs (Interlude A).
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
   no. 2 (1997), 5–16 (Interlude A).
+- R. Vergara Caffarelli, "How long is Galileo's punctus" (2005), on vergaracaffarelli.it (blocked by this session's
+  network): the length of the punto, and the reading of folio 107v's margin as a rule of 60 punti (Chapter 2).
+- Stillman Drake, *Galileo at Work* (1978): his estimate of the punto, about 0.94 mm, and where he states it
+  (Chapter 2, margin note of §2.1).
+- M. Segre, "Galileo, Viviani and the Tower of Pisa", *Studies in History and Philosophy of Science* 20 (1989),
+  435–451: the historians' positions on the tower story (Chapter 2, §2.4).
+- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7), in a translation with
+  Bekker pages.
 
 ## Tier 13b, special relativity
 
