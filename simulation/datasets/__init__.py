@@ -3,10 +3,11 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.collisions import NEWTON_COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.equivalence import EQUIVALENCE
 
-DATASETS = (GRAVITATION, EQUIVALENCE)
+DATASETS = (GRAVITATION, EQUIVALENCE, NEWTON_COLLISIONS)
 
 
 def find(key):
