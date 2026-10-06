@@ -19,7 +19,9 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector
 
-C = decimal("299792458", METRE_PER_SECOND)  # the speed of light, exact by the metre's definition
+C = decimal(
+    "299792458", METRE_PER_SECOND
+)  # exact by the metre's definition, in every frame (A13.1)
 KINDS = ("timelike", "lightlike", "spacelike", "undecided")
 
 
