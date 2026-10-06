@@ -62,6 +62,11 @@ PORTS = BOOK / "port"
 INDEX = BOOK / "index.html"
 FIGURES = BOOK / "figures.html"
 BIBLIOGRAPHY = BOOK / "bibliography.html"
+GLOSSARY = BOOK / "glossary.html"
+CHRONOLOGY = BOOK / "chronology.html"
+EXPERIMENTS = BOOK / "experiments.html"
+GENERAL_INDEX = BOOK / "general-index.html"
+MARKS = ("index", "define", "experiment", "chronology")
 NUMBERS = BOOK / "numbers.json"
 NOTES = ROOT / "docs" / "tier_notes"
 LESSON_NUMBERS = NOTES / "numbers.json"
@@ -250,10 +255,15 @@ def assumption_rows():
 
 
 class Apparatus:
-    """The book's apparatus, read once a build: the works cited (references.json)."""
+    """The book's apparatus, read once a build: the works cited (references.json), the
+    terms (glossary.json), the events (chronology.json), the experiments and data sets
+    (experiments.json)."""
 
     def __init__(self, references=None):
         self.references = references or book_apparatus.References()
+        self.glossary = book_apparatus.Glossary()
+        self.chronology = book_apparatus.Chronology(self.references)
+        self.experiments = book_apparatus.Experiments(self.references)
 
 
 class Document:
@@ -284,6 +294,8 @@ class Document:
         self.uses = {}  # note number -> how many marks point to it
         self.cited = []  # (key, note number, or a written note's label, or None in a list)
         self.section = ""  # the words of the ## heading the text is under
+        self.locator = key  # where an index points: the section's number, or the document's
+        self.places = []  # (kind, key, sub, anchor, locator) for each mark of the apparatus
         self.in_note = None  # the label of the written note being rendered
 
     # --- numbering
@@ -322,6 +334,8 @@ class Document:
         number = ""
         if level == 2 and not unnumbered and words not in UNNUMBERED:
             number = self._number("sec", labelled.group(2) if labelled else None)
+        if level == 2:
+            self.locator = number or self.key
         anchor = self._unique(f"sec-{labelled.group(2)}" if labelled else slug(shown))
         self.headings.append((level, anchor, number, shown))
         mark = f'<span class="secno">{number}</span>' if number else ""
@@ -574,11 +588,56 @@ class Document:
     # --- inline
 
     def inline(self, kind, arg):
+        if kind in MARKS:
+            return self._place(kind, arg) if self.drawn else ""
         if kind in ("eval", "repr"):
             return self.python.text(arg, kind) if self.drawn else ""
         if kind == "assumption":
             return build_guide.assumption_statement(arg) if self.drawn else ""
         return f"\x01{kind}:{arg}\x01"  # resolved when every document is numbered
+
+    def _place(self, kind, arg):
+        """A mark of the apparatus: {{index:TERM}} or {{index:TERM!SUB}} for the general
+        index; {{define:TERM}} or {{define:TERM|words}} where a term of the glossary is
+        defined, set as a definition; {{experiment:ID}}, {{chronology:ID}} where an entry of
+        experiments.json or chronology.json is treated. Each is an anchor the apparatus's
+        pages link to."""
+        if not self.apparatus:
+            raise ValueError(f"{self.key}: {{{{{kind}:{arg}}}}} belongs in a document of the book")
+        self.counts.setdefault("place", 0)
+        self.counts["place"] += 1
+        anchor = f"ix-{self.counts['place']}"
+        arg = arg.strip()
+        if kind == "index":
+            term, _, sub = (part.strip() for part in arg.partition("!"))
+            if not term or "!" in sub:
+                raise ValueError(
+                    f"{self.key}: an index mark is {{{{index:TERM}}}} or {{{{index:TERM!SUB}}}}: {arg!r}"
+                )
+            self.places.append((kind, term, sub, anchor, self.locator))
+            return f'<span class="ixm" id="{anchor}"></span>'
+        if kind == "define":
+            term, _, words = (part.strip() for part in arg.partition("|"))
+            found = self.apparatus.glossary.find(term)
+            if found is None:
+                raise ValueError(
+                    f"{self.key}: {{{{define:{term}}}}} defines no term of docs/book/glossary.json"
+                )
+            self.places.append((kind, found, "", anchor, self.locator))
+            tip = re.sub(
+                r"\s*\[[^\[\]]*@[^\[\]]*\]|\$",
+                "",
+                self.apparatus.glossary.entries[found]["definition"],
+            )
+            return (
+                f'<dfn id="{anchor}" title="{html.escape(tip, quote=True)}">'
+                f"{html.escape(words or term, quote=False)}</dfn>"
+            )
+        table = getattr(self.apparatus, "experiments" if kind == "experiment" else "chronology")
+        if arg not in table.entries:
+            raise ValueError(f"{self.key}: {{{{{kind}:{arg}}}}} names no entry of {kind}.json")
+        self.places.append((kind, arg, "", anchor, self.locator))
+        return f'<span class="ixm" id="{anchor}"></span>'
 
     def _plain_style(self, words):
         if self.apparatus and "<strong>" in words:
@@ -632,7 +691,14 @@ def _head(title, description):
     )
 
 
-BACK_MATTER = (("figures.html", "List of figures"), ("bibliography.html", "Bibliography"))
+BACK_MATTER = (
+    ("figures.html", "List of figures"),
+    ("chronology.html", "Chronology"),
+    ("glossary.html", "Glossary"),
+    ("bibliography.html", "Bibliography"),
+    ("experiments.html", "Index of experiments and data sets"),
+    ("general-index.html", "General index"),
+)
 
 
 def _back_matter(current=None):
@@ -832,6 +898,237 @@ def figures_page(plan, documents):
     )
 
 
+# --- the apparatus's pages: glossary, chronology, indexes ----------------------------------------
+
+
+class BackText(Document):
+    """The words of the apparatus's entries (a definition, an event, what an experiment
+    measured) in the book's Markdown: a citation set in parentheses, no notes, no marks."""
+
+    def __init__(self, rows, apparatus):
+        super().__init__("P", rows, apparatus=apparatus)
+
+    def notes_at_foot(self):
+        return False
+
+    def footnote_mark(self, label):
+        raise ValueError(f"the apparatus's words carry no note [^{label}]; cite with [@key, locus]")
+
+    def inline(self, kind, arg):
+        if kind in MARKS:
+            raise ValueError(f"the apparatus's words carry no mark {{{{{kind}:{arg}}}}}")
+        return super().inline(kind, arg)
+
+
+def _places(plan, documents):
+    """[(kind, key, sub, entry, anchor, locator)] for every mark of the apparatus, in the
+    order of the book."""
+    found = []
+    for entry in plan.written():
+        for kind, key, sub, anchor, locator in documents[entry.key].places:
+            found.append((kind, key, sub, entry, anchor, locator))
+    return found
+
+
+def _where(entry, anchor, locator):
+    """A place, linked: Chapter 1, §3; Appendix A, where it falls before a section."""
+    shown = entry.name
+    if locator != entry.key:
+        shown += f", §{locator.rpartition('.')[2]}"
+    return f'<a href="{entry.page}#{anchor}">{shown}</a>'
+
+
+def _locators(places):
+    """1.2, 1.4, A.3: each section once, linked to the first mark in it; the place a term
+    is defined set apart (class ix-def)."""
+    seen = {}
+    for entry, anchor, locator, defining in places:
+        if (entry.page, locator) not in seen:
+            seen[(entry.page, locator)] = [anchor, defining]
+        elif defining:
+            seen[(entry.page, locator)][1] = True
+    return ", ".join(
+        f'<a class="ix-loc{" ix-def" if defining else ""}" href="{page}#{anchor}">{locator}</a>'
+        for (page, locator), (anchor, defining) in seen.items()
+    )
+
+
+def _cited(raw, apparatus):
+    """The shortened notes of a citation's text, @key, locus; each linked to its work."""
+    return "; ".join(
+        f'<a class="cite" href="bibliography.html#ref-{key}">'
+        f"{book_apparatus.short_note(apparatus.references.entry(key), locus)}</a>"
+        for _, key, locus in book_apparatus.citations(raw)
+    )
+
+
+def glossary_page(plan, documents, apparatus, words):
+    """Every term of glossary.json: its definition, symbol, unit and name in the engine,
+    the place it is defined and the documents that use it."""
+    glossary = apparatus.glossary
+    defined, used = {}, {}
+    for kind, key, sub, entry, anchor, locator in _places(plan, documents):
+        term = key if kind == "define" else glossary.find(key) if kind == "index" else None
+        if term is None:
+            continue
+        if kind == "define":
+            defined.setdefault(term, (entry, anchor, locator))
+        used.setdefault(term, {}).setdefault(entry.key, (entry, anchor, locator))
+    rows = []
+    for term in sorted(glossary.entries, key=book_apparatus.fold):
+        item = glossary.entries[term]
+        facts = []
+        if item.get("symbol"):
+            facts.append(f'symbol {book_math.mathml(item["symbol"], display=False)}')
+        if item.get("unit"):
+            facts.append(f'unit {html.escape(item["unit"])}')
+        if item.get("engine"):
+            facts.append(f'in the engine <code>{html.escape(item["engine"])}</code>')
+        where = []
+        if term in defined:
+            where.append(f"Defined in {_where(*defined[term])}.")
+        others = [_where(*place) for key, place in used.get(term, {}).items()]
+        if others:
+            where.append(f"Used in {', '.join(others)}.")
+        if item.get("see"):
+            links = ", ".join(
+                f'<a href="#g-{slug(other)}">{html.escape(other)}</a>' for other in item["see"]
+            )
+            where.append(f"See also {links}.")
+        rows.append(
+            f'<dt id="g-{slug(term)}">{html.escape(term)}</dt><dd><p>{words(item["definition"])}</p>'
+            + (f'<p class="gl-facts">{" · ".join(facts)}</p>' if facts else "")
+            + (f'<p class="gl-where">{" ".join(where)}</p>' if where else "")
+            + "</dd>"
+        )
+    body = (
+        '<p class="back-lead">Every technical term of the book, once: its definition, its '
+        "symbol and unit, the engine's name for it, where the book defines it and where it is "
+        "used.</p>"
+        f'<dl class="glossary">{"".join(rows)}</dl>'
+    )
+    return back_page(plan, "Glossary", "every technical term, defined once", body)
+
+
+def chronology_page(plan, documents, apparatus, words):
+    """The events of chronology.json in order of date, each with its source and the places
+    that treat it."""
+    treated = {}
+    for kind, key, sub, entry, anchor, locator in _places(plan, documents):
+        if kind == "chronology":
+            treated.setdefault(key, []).append(_where(entry, anchor, locator))
+    rows = []
+    for item in apparatus.chronology.ordered():
+        event = f"<p>{words(item['event'])}</p>"
+        if item.get("note"):
+            event += f'<p class="chron-note">{words(item["note"])}</p>'
+        rows.append(
+            f'<tr id="c-{item["id"]}"><td class="chron-date">'
+            f'{html.escape(book_apparatus.date_text(item["date"]))}</td><td>{event}</td>'
+            f'<td class="chron-source">{_cited(item["source"], apparatus)}</td>'
+            f'<td class="chron-where">{", ".join(treated.get(item["id"], []))}</td></tr>'
+        )
+    body = (
+        '<p class="back-lead">The people, experiments and publications the book treats, in '
+        "order of date, each date as its source gives it. A range is a date the sources do "
+        "not fix, with the positions in its note.</p>"
+        '<div class="table-scroll"><table class="chronology"><thead><tr><th>Date</th>'
+        "<th>Event</th><th>Source</th><th>In the book</th></tr></thead>"
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+    )
+    return back_page(plan, "Chronology", "the events the book treats, by date", body)
+
+
+def experiments_page(plan, documents, apparatus, words):
+    """The experiments and data sets of experiments.json by name, each with what it
+    measured, its result, its source, where its numbers are held and the places using it."""
+    used = {}
+    for kind, key, sub, entry, anchor, locator in _places(plan, documents):
+        if kind == "experiment":
+            used.setdefault(key, []).append((entry, anchor, locator, False))
+    rows = []
+    for item in apparatus.experiments.ordered():
+        when = book_apparatus.date_text(item["date"])
+        who = "; ".join(html.escape(name) for name in item.get("who", []))
+        head = (
+            f'<p class="x-head"><span class="x-name">{html.escape(item["name"])}</span> '
+            f'<span class="x-kind">{item["kind"]}</span> {when}{"; " + who if who else ""}</p>'
+        )
+        body = f"<p>{words(item['measured'])}</p>"
+        if item.get("result"):
+            body += f'<p class="x-result">{words(item["result"])}</p>'
+        facts = f"Source: {_cited(item['source'], apparatus)}."
+        if item.get("data"):
+            facts += f' Its numbers: <code>{html.escape(item["data"])}</code>.'
+        where = _locators(used.get(item["id"], []))
+        rows.append(
+            f'<li class="x-entry" id="x-{item["id"]}">{head}{body}<p class="x-facts">{facts}</p>'
+            + (f'<p class="x-where">{where}</p>' if where else "")
+            + "</li>"
+        )
+    body = (
+        '<p class="back-lead">Every experiment, observation and data set the book uses, by '
+        "name: what it measured, its result as its source gives it, where the repository holds "
+        "its numbers, and the sections that use it.</p>"
+        f'<ol class="experiments">{"".join(rows)}</ol>'
+    )
+    return back_page(
+        plan, "Index of experiments and data sets", "every experiment and data set used", body
+    )
+
+
+def general_index_page(plan, documents, apparatus):
+    """The general index: every term marked {{index:…}} or {{define:…}} and every
+    experiment marked, by letter, each with its sections; the section that defines a term
+    set apart."""
+    entries = {}
+    for kind, key, sub, entry, anchor, locator in _places(plan, documents):
+        if kind == "chronology":
+            continue
+        term = apparatus.experiments.entries[key]["name"] if kind == "experiment" else key
+        term = apparatus.glossary.find(term) or term
+        head = entries.setdefault(
+            book_apparatus.fold(term), {"term": term, "places": [], "subs": {}}
+        )
+        place = (entry, anchor, locator, kind == "define")
+        if sub:
+            head["subs"].setdefault(book_apparatus.fold(sub), {"term": sub, "places": []})
+            head["subs"][book_apparatus.fold(sub)]["places"].append(place)
+        else:
+            head["places"].append(place)
+    letters = {}
+    for folded in sorted(entries):
+        first = folded[:1].upper()
+        letters.setdefault(first if first.isalpha() else "Symbols and numbers", []).append(folded)
+    groups = []
+    for letter, keys in letters.items():
+        items = []
+        for folded in keys:
+            head = entries[folded]
+            term = html.escape(head["term"])
+            if apparatus.glossary.find(head["term"]):
+                term = f'<a href="glossary.html#g-{slug(head["term"])}">{term}</a>'
+            subs = "".join(
+                f'<li>{html.escape(head["subs"][key]["term"])}, {_locators(head["subs"][key]["places"])}</li>'
+                for key in sorted(head["subs"])
+            )
+            places = _locators(head["places"])
+            items.append(
+                f"<li>{term}{', ' + places if places else ''}"
+                + (f'<ul class="ix-subs">{subs}</ul>' if subs else "")
+                + "</li>"
+            )
+        groups.append(
+            f'<section class="ix-letter"><h2>{letter}</h2><ul class="ix">{"".join(items)}</ul></section>'
+        )
+    body = (
+        '<p class="back-lead">The terms, names and experiments of the book, each with the '
+        "sections that treat it; a section number in italics is where a term is defined. A "
+        "term of the glossary links to its entry there.</p>" + "".join(groups)
+    )
+    return back_page(plan, "General index", "the terms and names, with their sections", body)
+
+
 # --- the whole build -----------------------------------------------------------------------------------
 
 
@@ -927,6 +1224,15 @@ def render_all():
     built[INDEX] = index_page(plan, documents, opening, intros)
     built[FIGURES] = figures_page(plan, documents)
     built[BIBLIOGRAPHY] = bibliography_page(plan, documents, apparatus)
+    back = BackText(rows, apparatus)
+
+    def words(text):
+        return resolved(book_markdown.inline(text, back), "P")
+
+    built[GLOSSARY] = glossary_page(plan, documents, apparatus, words)
+    built[CHRONOLOGY] = chronology_page(plan, documents, apparatus, words)
+    built[EXPERIMENTS] = experiments_page(plan, documents, apparatus, words)
+    built[GENERAL_INDEX] = general_index_page(plan, documents, apparatus)
     built[NUMBERS] = json.dumps(numbers, indent=1, ensure_ascii=False) + "\n"
     built[LESSON_NUMBERS] = json.dumps(lesson_numbers(), indent=1, ensure_ascii=False) + "\n"
     for path, text in built.items():
