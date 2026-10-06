@@ -83,6 +83,56 @@ for r = 2 and f = 1. The molecules give 0.3665 ± 0.0049. Stirling's regenerator
 
 Collisions do more than scatter: they share energy among the axes. [A universe where molecules never meet](preset:ENGINE_WITHOUT_COLLISIONS) runs Carnot's cycle cut for argon in space, γ = 5/3, with atoms that pass through one another. The piston changes only the motion along its axis, so the adiabatic expansion by 2.83 cools that motion by a factor 8, to 75 K, and leaves the motion across the axis at 600 K. The baths then meet a gas far from their own temperatures. After its first turn the engine takes in about 8 × 10⁻¹⁸ J of work a turn and warms both baths: it has become a heater. In our universe a gas compressed along one axis shares the energy with the other axes within a few collision times; equipartition, and with it γ = 5/3 for argon and the closing of Carnot's cycle, is the collisions' work.
 
+## Entropy counted
+
+### The question
+
+Carnot's bound rests on the second law, and the second law was first a statement about engines: heat does not flow by itself from cold to hot. Boltzmann read it as a statement about counting. A macrostate, such as "60 of the 100 quanta in the first solid", is made of many microstates, the arrangements that look the same from outside. The entropy is
+
+    S = k ln W,
+
+W the number of microstates. Why a logarithm, and why should W grow?
+
+### Why entropy is a logarithm
+
+Two independent systems with W₁ and W₂ arrangements have W₁ W₂ together. Entropy is meant to add, like energy, for two systems side by side; the logarithm is the function that turns the product into a sum, ln(W₁W₂) = ln W₁ + ln W₂. The factor k turns the count into joules per kelvin.
+
+### Two solids that share their energy
+
+Einstein's solid is N oscillators, each holding a whole number of quanta ε. The q quanta can be shared among them in Ω(N, q) = C(q + N − 1, q) ways (A12.77): the ways to place q dots and N − 1 bars in a row. Two solids of 300 and 200 oscillators sharing 100 quanta have C(599, 100) = 9.26 × 10¹¹⁵ arrangements. Suppose each is equally likely, which a run of random hops ensures: a hop and its reverse are offered with the same chance. Then the share of the time the first solid holds q_A quanta is Ω_A(q_A) Ω_B(100 − q_A) over the total.
+
+[Two solids share their energy](preset:TWO_EINSTEIN_SOLIDS) starts with all 100 quanta in the first solid, ln W = 221.57. By tick 50 the first solid holds 63 and ln W = 264.28, within 0.14 of the peak 264.42 at q_A = 60; over the second half of the run q_A averages 60.96 ± 1.0. The peak has 4 × 10¹⁸ times the arrangements of the start. No rule pushes the quanta toward the second solid. The macrostate wanders, and spends its time where the arrangements are.
+
+Temperature comes from the same count. Two solids exchanging energy settle where W_A W_B is largest, d ln W_A/dU_A = d ln W_B/dU_B; the quantity that becomes equal is 1/kT:
+
+    1/T = dS/dU.
+
+For the Einstein solid one more quantum multiplies Ω by (q + N)/(q + 1), so kT/ε = 1/ln((q + N)/(q + 1)). At the start the full solid reads 0.727 and the empty one 0.189; at the peak both read 0.56 to 0.57. Heat flows from hot to cold because that direction raises W.
+
+[Every arrangement counted](preset:SMALL_SOLIDS_COUNTED) shrinks the solids to three oscillators each and six quanta, 462 arrangements in all, small enough to list. A run of 20 000 ticks gives q_A = 2.987 ± 0.12 against the exact 3, and the start, 28 of the 462 arrangements, recurs one tick in 17. With six quanta the second law is a weak tendency.
+
+### Ehrenfest's urns: the tendency and its spread
+
+[Ehrenfest's urns empty one into the other](preset:EHRENFEST_URNS): 100 numbered balls in urn A, each tick one drawn at random changes urn. The mean count obeys ⟨n(t)⟩ = 50 + 50 (1 − 2/N)^t, since a ball is drawn from the fuller urn more often; the run reads 81 at tick 25 beside the curve's 80.2, and settles about 50 with a spread of 4.60, beside the binomial's √N/2 = 5. Its entropy ln C(100, n) rises from 0 toward 66.78.
+
+[Fluctuations shrink as one over root N](preset:FLUCTUATIONS_SHRINK) sets urns of 10, 100 and 1000 balls side by side. The share in urn A wanders by 1/(2√N): measured 15.6, 4.9 and 1.7 percent, beside 15.8, 5.0 and 1.6. For a mole, 6 × 10⁻¹³: thermodynamics is the limit in which the fluctuations are too small to see.
+
+## The arrow of time
+
+### Zermelo's objection: every state returns
+
+Poincaré proved (1890) that a bounded mechanical system returns arbitrarily close to its start. Zermelo (1896) concluded that entropy must fall again. Kac (1947) found the time for Ehrenfest's urns exactly: a state recurs on average after the inverse of its share of the long run. All N balls in one urn is one placement in 2^N, so it recurs every 2^N ticks. [Every state returns](preset:EHRENFEST_RECURRENCE) runs 10 balls: in 20 000 ticks all ten were back 25 times, beside the 19.5 expected. With 100 balls the wait is 1.27 × 10³⁰ ticks; at a tick a nanosecond, the age of the universe sees a return with a chance of 3 × 10⁻⁴. Both Zermelo and Boltzmann were right: the state returns, and the second law holds for almost all of the time.
+
+### Loschmidt's objection: run it backwards
+
+Loschmidt (1876) pointed out that the laws of motion run backwards: reverse every velocity of a gas that has spread, and it gathers again, its entropy falling. Kac's ring (1956) makes the objection exact. 2000 balls on a ring of 2000 sites, all white; 200 of the edges marked; each tick every ball moves one site, and a ball that crosses a mark changes colour (A12.78). Boltzmann's way of counting takes a ball's chance of crossing a mark as μ = 0.1 whatever its colour, and gives a difference (black − white)/N of −0.8^t, falling to zero for ever.
+
+[Kac's ring: an arrow, and its return](preset:KAC_RING) reads −0.800 at t = 1, as the count gives, −0.550 at t = 3 beside −0.512, and wanders within a few hundredths of zero from t = 20. At t = 2000 every ball has crossed each of the 200 marks once, an even number of changes: every ball is white again. [Kac's ring run backwards](preset:KAC_RING_BACKWARDS) turns every ball round at t = 100, its entropy within 0.2 of its largest value 1382.27; at t = 200 every ball is white, exactly.
+
+The count fails because it forgets. After a few ticks a ball's colour depends on the marks it has crossed, and the marks it will cross next are the same marks the balls ahead of it crossed: colour and mark are correlated. Boltzmann's count throws the correlations away and gives the arrow; the exact motion keeps them and returns. For times short beside the recurrence the two agree, and the arrow is what we see. Its source is the start: all white is one arrangement in 2²⁰⁰⁰.
+
+A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each collision multiplies the uncertainty of a disc's direction by a factor near 28 in the core's dilute gas, so after about ten collisions a disc's place is no longer proven, and a reversal applied then does not return. The arrow of a real gas is the arrow of a special start, guarded by the impossibility of reversing every molecule to every digit.
+
 ## Reference
 
 ### Assumptions
@@ -95,6 +145,9 @@ Collisions do more than scatter: they share energy among the axes. [A universe w
 | A12.74 | A gas of one axis is ideal; across the axis, molecules that never meet |
 | A12.75 | A heat engine on the scene's clock: its legs, its baths, its piston's speed |
 | A12.76 | An engine's efficiency is a statistic of its turns |
+| A12.77 | Counted systems visit every arrangement equally often: Einstein's solids and Ehrenfest's urns |
+| A12.78 | Kac's ring is deterministic and reversible, and returns after N or 2N ticks |
+| A12.79 | A counted system on the scene's clock: its ticks, its record, its averages |
 
 ### Concept to code
 
@@ -106,10 +159,16 @@ Collisions do more than scatter: they share energy among the axes. [A universe w
 | an engine in the scene | `simulation/engines.py`: `Scene.add_heat_engine` |
 | its readings | `simulation/system_readings.py`: `heat_engine`, `velocity_histogram` |
 | the plants | `simulation/datasets/engines.py`: `ENGINES` |
+| Ω(N, q), S = k ln W, 1/T = dS/dU | `engine/tier12_thermodynamics/counting.py`: `einstein_multiplicity`, `pair_table`, `solid_temperature` |
+| hops, urns, a ring | `counting.EinsteinPair`, `Urns`, `KacRing`, `mean_recurrence`, `kac_prediction` |
+| counted systems in the scene | `simulation/counted.py`: `add_einstein_solids`, `add_urns`, `add_kac_ring`, `reverse_ring` |
 
 ### Literature
 
 - MIT 8.333 Statistical Mechanics I (Kardar), Lec. 1 to 2: the laws of thermodynamics, Carnot engines, Clausius's theorem.
-- Stanford Statistical Mechanics (Susskind), Lec. 4: entropy and the second law.
+- Stanford Statistical Mechanics (Susskind), Lec. 1 (entropy and the conservation of information), Lec. 4 (entropy and the second law), Lec. 7 (entropy against reversibility).
+- MIT 8.333 Statistical Mechanics I (Kardar), Lec. 7 (the H-theorem, Loschmidt's and Zermelo's objections).
+- P. and T. Ehrenfest, *Physikalische Zeitschrift* 8, 311 (1907); M. Kac, *Bulletin of the American Mathematical Society* 53, 1002 (1947), and *Probability and Related Topics in Physical Sciences* (1959), chapter III.
+- D. V. Schroeder, *An Introduction to Thermal Physics* (2000), chapters 2 and 3: the Einstein solid counted.
 - S. Carnot, *Réflexions sur la puissance motrice du feu* (1824); R. Clausius, *Annalen der Physik* 93, 481 (1854).
 - F. L. Curzon and B. Ahlborn, *American Journal of Physics* 43, 22 (1975).
