@@ -3,9 +3,12 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
+from simulation.datasets.descents import DESCENTS
+from simulation.datasets.pendulums import PENDULUMS
 
-DATASETS = (GRAVITATION,)
+DATASETS = (GRAVITATION, PENDULUMS, CHAOS, DESCENTS)
 
 
 def find(key):
