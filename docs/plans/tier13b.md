@@ -262,7 +262,7 @@ transverse velocity is smaller by γ. With m v the transverse momenta fail to ba
 frame. The action gives the same: a free particle's action is −m c² times its proper time, so
 L = −m c² √(1 − v²/c²) − U and p = ∂L/∂v = γ m v (Susskind, Lecture 3). Tier 10's `LagrangianSystem`, given this
 kinetic term, derives the equations of motion by its own dual numbers; a test sets them beside 13b's
-a = (1/(γ m))(F − ((F · v)/c²) v) (commit 14).
+a = (1/(γ m))(F − ((F · v)/c²) v) (commit 15).
 
 **Why E = γ m c².** The 4-momentum p^μ = m dx^μ/dτ = (γ m c, γ m v) has a time component, and c times it is the energy.
 Its Minkowski square is the same in every frame: E² − (pc)² = (m c²)². The work–energy theorem holds as it stands,
@@ -529,3 +529,200 @@ the laws; the record. In a relativistic scene:
 
 In a Newtonian scene the step is the step of Tiers 0 to 12, with `limits.newtonian_bound` added to each stretch's model
 error and the laws' ranges widened (A13.13, A13.19).
+
+## Numerical methods and their declared error
+
+| What | Method | Error declared, in this engine's terms |
+|---|---|---|
+| γ, γ − 1, boosts, intervals, compositions | closed forms in ranges, from the proper velocity u | proven; a boost or a speed whose β range reaches 1 is refused (A13.4) |
+| sinh, cosh, tanh, asinh, atanh | series with proven tails near zero; Tier 9's `exp` and `log` away from it | proven (A13.5) |
+| Steady motion, a constant force, a uniform B, crossed fields | closed forms: hyperbolic motion and the catenary, the helix, the boosted frames | proven |
+| A charge in uniform E and B | the relativistic Boris pusher | proven: in a pure B, \|u\| kept to rounding and the phase error per step 2 atan(θ̃/2) − θ̃, θ̃ = q B dt/(γ m), accumulated exactly and declared in the place; in crossed fields, the run set beside the closed form of the frame where E vanishes (question Q12) |
+| A charge in nonuniform fields; a force from a potential | the relativistic Boris pusher; the leapfrog on (x, p) | estimated by the half-step shadow (A5.6) |
+| Proper time | the closed form where the calculator has one; otherwise the enclosure from the step's speed range, the trapezoid as its nominal value | proven, the enclosure's width over a run proportional to dt (A13.10) |
+| Collisions | exact maps in ranges through the centre-of-momentum frame | proven up to rounding; the lab frame's privilege declared: the two velocity changes are simultaneous in the lab across r₁ + r₂, and their order in a frame at v differs by up to γ v (r₁ + r₂)/c² |
+| A scene seen from a moving frame | bisection on each recorded world line | proven bracket, with the integrator's path between steps (A13.23) |
+| A scene as seen by an observer | bisection on the retarded time, 11c's method | proven bracket (A13.24) |
+| Newtonian scenes | the bounds of the mathematics, accumulated in each stretch; the laws widened | proven (A13.13) |
+| Jüttner's distribution | closed forms in two dimensions | proven; a gas's histogram against them by Tier 12's χ² band, a statistical verdict |
+| The relativistic gas | Tier 12's event-driven stepping with 13b's elastic collisions | each collision as above; the lab frame's privilege over one diameter σ declared |
+| Gravitation in a relativistic scene | Newton's, at once | estimated at order β² + G M/(r c²), flagged (A13.16); general relativity is outside the spec |
+| Rigid bodies in a relativistic scene | Tier 7's and Tier 8's solvers | declared: the contraction (1 − 1/γ) L drawn as a range on the outline; the lag L/v_s where the scene gives a sound speed, L/c as its least value otherwise; a rim speed reaching c refused (A13.14) |
+
+Honest limits: the half-step shadow stays an estimate for nonuniform fields, as at 11a; the declared lag of a rigid
+body is a lower bound on its error unless the scene gives the material's sound speed; the gravitational flag carries
+an order of magnitude and no proof.
+
+## Engine additions
+
+`engine/tier13b_relativity/`, on the `math` module alone, importing nothing from a later tier. It uses Tier 1's
+`Vector`, Tier 9's `exp` and `log`, 11a's units and charges, and 11c's `retarded.Trajectory` and `retarded_time`. Its
+names may use every word up to Tier 13's (`minkowski`, `lorentz`, `relativistic`); the architecture test gains a row
+reserving spacetime's own words (commit 5).
+
+| Module | Holds | Forced by (the failing test that opens it) |
+|---|---|---|
+| `functions.py` | `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, each with a proven range | 0.5 c on 0.5 c composes to 0.8 c through tanh(2 atanh 0.5), the result's range holding 0.8 (commit 6) |
+| `spacetime.py` | `FourVector(Vector)`, refusing `magnitude` and `dot` (A13.2); `event(t, place)`; `minkowski(a, b)`; `interval(a, b)`; `separation_kind(a, b)` (A13.3) | a flash's emission and arrival have an interval agreeing with zero in two frames, where `Vector.magnitude` of their separation gives √2 c t in one and a different number in the other (commit 9) |
+| `lorentz.py` | `C`; `gamma(u)`, `gamma_minus_one(u)`, `proper_velocity(v)` (A13.4, A13.5); `Boost(velocity)` with `event`, `four_vector`, `inverse`; `compose(first, second)` and its `rotation_angle`; `rapidity(v)`; `relative_velocity(of, seen_from)` (A13.11); `doppler(beta, cosine)` | `tests/test_tier11c_michelson_morley.py` passes: light's round trips along and across the motion are equal when its velocity is carried by `Boost` (commit 10) |
+| `fields.py` | `transform_fields(E, B, velocity)`, `field_invariants(E, B)` (A13.12) | `tests/test_tier11c_maxwell_under_galileo.py` passes: the boosted wave's Ampère–Maxwell residual agrees with zero, its amplitude scaled by the Doppler factor 0.577350 at 0.5 c (commit 12) |
+| `dynamics.py` | `RelativisticParticle(place, proper_velocity, rest_mass, charge=None)` with `velocity`, `gamma`, `momentum`, `energy`, `kinetic_energy`, `four_momentum`, `proper_time`, `apply_force`, `step(dt)` (the leapfrog), `boris_step(E, B, dt)` (A13.6, A13.7); `proper_time_step(speed_range, dt)` (A13.10); `Flash(place, direction, energy)` (A13.18) | the electron through a megavolt stays below c (trigger 1, commit 14) |
+| `closed_form.py` | `SteadyMotion`, `ConstantForce` (hyperbolic motion and the catenary), `Helix`, `CrossedFields`, each with `state(t)` and `proper_time(t)` | Bertozzi's five speeds read from one stretch of the calculator; ONE_G_FOR_A_YEAR's 0.875495 years on board (commits 16 and 18) |
+| `collisions.py` | `elastic(first, second, line)`, `sticking(first, second)`, `centre_of_momentum(bodies)`, `rest_mass(energy, momentum)` (A13.8, A13.9) | two 1 kg balls at 0.6 c stick into 2.5 kg, where Tier 4's sticking collision gives 2 kg (commit 23) |
+| `juttner.py` | `tail_fraction(energy, rest_energy, kT)`, `mean_kinetic_energy`, `fraction_faster_than(speed, rest_energy, kT)`, `equipartition_temperature(momenta, velocities, axes)` (A13.17) | the hot gas: none faster than light, the histogram within the χ² band of Jüttner's tail (commit 24) |
+| `limits.py` | `newtonian_bound(speed_range, force, mass, dt)`, `kinetic_energy_bound(mass, speed)`, `momentum_bound`, `clock_bound`, `galilean_addition_bound(u, v)`, `coulomb_bound(beta)` (A13.13) | ELECTRON_THROUGH_A_MEGAVOLT in a Newtonian scene is flagged at 0.0447 c, 0.511 mm into the field (commit 29) |
+| `rigid.py` | `declared_bounds(size, speed, rim_speed, sound_speed=None)` (A13.14) | a disc spun until its rim reaches c is refused (commit 36) |
+| `retarded_gravity.py` | `RetardedNewton(Field)`: Newton's pull toward the source's retarded place, a "what if" labelled so | RETARDED_NEWTON_ORBIT's angular momentum grows at (v/c) G M m/r (commit 38) |
+| `assumptions.py` | A13.1 to A13.18 | commit 39 |
+
+**Excluded, though tempting:**
+
+- general relativity, the curvature of spacetime, gravity carried at c with its aberration cancelled (forbidden by the
+  spec); gravitation stays Newton's and is flagged;
+- spin and Thomas precession: the rotation of composed boosts is read, and no body carries a spin vector;
+- accelerated frames as the scene's own frame (Rindler's coordinates); the scene's frame stays inertial (A2.10);
+- the temperature of a moving body, whose transformation has competing answers in the literature; Jüttner's
+  distribution is used in the gas's rest frame alone;
+- a relativistic dynamics of extended bodies (Born-rigid motion, relativistic elasticity): Tier 9's chain of masses is
+  the model of a body that carries a push, and Tier 7's rigid body stays within declared bounds;
+- radiation reaction (11c's A11.37, with its bound);
+- `normalize`: the boost is written with no unit vector, so the vector operation stays held back;
+- quantum mechanics, pair creation, photons as quanta: a `Flash` is a classical pulse with a lightlike 4-momentum.
+
+## What relativity changes across the codebase, file by file
+
+| File, class or function | Assumption | Now | In a relativistic scene | Commit |
+|---|---|---|---|---|
+| `engine/tier0_kinematics_scalar/particle.py`, `Particle1D` | A0.1 (spec A4), A0.17 | a particle keeps no clock; one time for everything | unchanged code; A0.1 reads "one clock per frame; a body's own time is 13b's proper time", its lag bounded by `limits.clock_bound` | `tier0: one clock per frame, and a proper time for each body` |
+| `simulation/scene.py`, `Scene.time`, `Scene.step` | A0.22 | the scene's one clock; every body steps dt | the coordinate time of the scene's frame (A13.20); `Scene.proper_time(id)`; each body's τ advanced and recorded; the pusher chosen per body | `tier0: the Scene's clock is its frame's, and each body keeps its own` |
+| `simulation/scene.py`, `Occurrence`, `_Tracker`, `watch_*` | A0.27, A0.28, A0.30, A0.38 | an event is a moment with a proven window; events pair in order | an event is a point (t, x) with its window (A13.21); `watch_proper_time`; order across frames (A13.22) | `tier0: the Scene's events are points of spacetime` |
+| `simulation/scene.py`, `Phase`, `Spin` | A0.32 | Tier 8 makes a stretch any closed form with `state(t)` | 13b's `SteadyMotion`, `ConstantForce`, `Helix` and `CrossedFields` join, each with `proper_time(t)` | 13b's own commit 16, on Tier 8's re-opening |
+| `simulation/data.py`, `measured`, `compare` | A0.40 | a figure with a standard uncertainty | `limit(label, bound, dimension, source)`, verdicts "allowed" and "excluded" (question Q7) | `tier0: a measurement may be an upper limit` |
+| `engine/tier1_vectors/vector.py`, `Vector` | A1.1, A1.11 | each operation returns a `Vector` | each operation returns `type(self)`, so a `FourVector` stays one | `tier1: a vector's operations keep its kind` |
+| `engine/tier1_vectors/metric.py`, `Metric` | A1.3 (spec A3) | norms of space, Euclidean by default | unchanged code; A1.3 and the docstring: the metric measures space within one frame, and spacetime's interval is 13b's | `tier1: the metric measures space; spacetime's interval is Tier 13b's` |
+| `engine/tier1_vectors/closed_form.py`, `relative_velocity` | A1.13 | Galilean, with no limit on size | kept; A1.13 reads "the limit of Lorentz's composition, its error bounded by `limits.galilean_addition_bound`" | `tier1: velocities add as the limit of Lorentz's composition` |
+| `engine/tier2_dynamics/particle.py`, `Particle` | A2.1 (spec A9) | mass is conserved | kept in Newtonian scenes; in relativistic ones each body's rest mass is invariant and a composite's includes its internal energy (A13.8) | `tier2: mass is kept in Newtonian scenes` |
+| the same | A2.3 | F = m a | the limit of F = dp/dt, within `limits.newtonian_bound` | `tier2: F = m a as the limit of F = dp/dt` |
+| `simulation/scene.py`, the push pairs | A2.15 | equal and opposite at once, at two places | flagged as action at a distance (A13.15) | `tier2: a push between two bodies acts at a distance, flagged in a relativistic scene` |
+| `engine/tier3_energy/energy.py`, `kinetic_energy` | A3.3 | ½ m v · v | the limit of (γ − 1) m c², within `limits.kinetic_energy_bound` | `tier3: kinetic energy as the limit of (γ − 1) m c²` |
+| `simulation/readings.py`, `energy_ledger` | A3.5 | kinetic, potential; heat at Tier 8, field at 11c | a line for rest energy: heat and sticking collisions move energy into rest mass | `tier3: the energy account books rest energy` |
+| `engine/tier4_momentum/momentum.py` | A4.1, A4.3 | m v | the limit of γ m v, within `limits.momentum_bound` | `tier4: momentum as the limit of γ m v` |
+| `engine/tier4_momentum/collisions.py` | A4.5, A4.6, A4.7 | Newton's elastic and sticking collisions | 13b's `collisions` in relativistic scenes; A4.7 reads "bodies that stick lose kinetic energy to rest energy" | `tier4: collisions keep the 4-momentum in a relativistic scene` |
+| `engine/tier5_gravitation/gravity.py`, `integrators.py` | A5.1 (spec A5) | at once | unchanged code; flagged in a relativistic scene (A13.16) | `tier5: gravitation stays Newton's, flagged in a relativistic scene` |
+| `simulation/readings.py`, the laws registry (P6), the Symmetries table | A5.16 | energy, momentum, angular momentum, each a law | the 4-momentum as one law; the boost charge; the Lorentz-boost row of the Symmetries table, checked by transforming forces and fields | `tier5: the laws gain the 4-momentum and the boost charge` |
+| `engine/tier6_rotation/body.py` | A6.5 | ω unbounded | a rim speed ω r reaching c refused in a relativistic scene, flagged in a Newtonian one | `tier6: a rim faster than light is refused in a relativistic scene` |
+| `engine/tier7_collision/solver.py` | A7.5 to A7.10 | a push crosses a rigid body at once | declared bounds (A13.14) | `tier7: a rigid body in a relativistic scene declares its size over c` |
+| `engine/tier8_constraints/joints.py` | A8.5 | a rigid length kept at once | flagged (A13.15) | `tier8: a joint acts at a distance, flagged in a relativistic scene` |
+| Tier 9's spring | A9.1, A9.2 | a massless spring pushes both ends at once | flagged (A13.15); the chain of masses carries the push | `tier9: a massless spring acts at a distance, flagged in a relativistic scene` |
+| `engine/tier10_analytical/lagrangian.py`, `LagrangianSystem` | A10.1 | L = T − U | T = m c² (1 − √(1 − q̇ · q̇/c²)) accepted, if Tier 10 holds its kinetic term quadratic (question Q11) | `tier10: a kinetic term may be any function of the velocities` |
+| `engine/tier11a_charge/lorentz.py`, `boris_step` | 11a's pusher assumption | the Boris pusher | kept as the limit γ → 1 of 13b's | `tier11a: the Boris pusher as the limit of its relativistic form` |
+| 11c's grid charges, `deposition.py` | 11c's | Boris | 13b's pusher; `galilean.py` stays as the trigger's record | `tier11c: charges on the grid move by the relativistic pusher` |
+| Tier 12's `temperature` | Tier 12's | kT = ⟨½ m v · v⟩ in two dimensions | kT = ⟨p · v⟩/2 (A13.17) | `tier12: temperature from ⟨p · v⟩, of which ⟨m v · v⟩ is the limit` |
+| Tier 12's collisions | Tier 12's | Tier 4's elastic formula | 13b's elastic collision in relativistic scenes | `tier12: the gas collides by the 4-momentum in a relativistic scene` |
+| `tests/test_architecture.py` | (the layering) | row 13: `relativi\w*\|minkowski\|navier\|stokes\|fluids?` | row 13 gains `rapidit\w*\|lightlike\|timelike\|spacelike\|juttner` | `tier13b: the architecture test reserves spacetime's words` |
+| `viz/` | (spectator) | plane and line views | the spacetime diagram, the frame slider, the as-seen view, units of c and MeV in `viz/formatting.py` | 13b's sandbox commits |
+
+**What stays:** the Quantity arithmetic and its proven ranges (A0.5 to A0.12); SI, with c, e and k exact; the dual-number
+calculus; the environment's fields with members and formulations; the calculator idiom and validation by overlapping
+ranges; determinism (A8); continuity (A6); the vector space (A1) and the stated number of axes (A2); Tier 7's
+separating-axis detection; Tier 8's solver within its declared bounds; Tier 9's chain, which becomes the honest model of
+a body that carries a push; 11c's fields entire; and the conservation laws as consequences of symmetry, with energy and
+momentum now one law. Every Newtonian preset stays, validated within its derived domain.
+
+## Re-openings this tier forces
+
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+(CLAUDE.md, rule 5), each opened by a failing test written before the change.
+
+| # | Earlier tier | Commit title | The failing test or check that opens it |
+|---|---|---|---|
+| R1 | 0 (simulation) | `tier0: a measurement may be an upper limit` | Michelson and Morley's "less than the twentieth part" cannot be entered in `simulation.data` |
+| R2 | 1 | `tier1: a vector's operations keep its kind` | a `FourVector` plus a `FourVector` returns a `Vector` |
+| R3 | 1 | `tier1: the metric measures space; spacetime's interval is Tier 13b's` | the wording check of `tests/test_tier1_assumptions.py` against A1.3's new statement |
+| R4 | 0 | `tier0: one clock per frame, and a proper time for each body` | A0.1's statement against `limits.clock_bound` |
+| R5 | 0 (simulation) | `tier0: the Scene's clock is its frame's, and each body keeps its own` | `scene.proper_time(muon)` raises `AttributeError` |
+| R6 | 0 (simulation) | `tier0: the Scene's events are points of spacetime` | an event read in a frame at 0.6 c: `readings.events(scene, frame)` raises |
+| R7 | 1 | `tier1: velocities add as the limit of Lorentz's composition` | BALL_THROWN_FROM_A_FAST_TRAIN's Galilean 1.0 c lies outside `relative_velocity`'s declared domain |
+| R8 | 2 | `tier2: mass is kept in Newtonian scenes` | HEAVIER_WHEN_STUCK |
+| R9 | 2 | `tier2: F = m a as the limit of F = dp/dt` | the electron through a megavolt |
+| R10 | 2 | `tier2: a push between two bodies acts at a distance, flagged in a relativistic scene` | ACTION_AT_A_DISTANCE_SEEN_FROM_A_TRAIN's momentum jump |
+| R11 | 3 | `tier3: kinetic energy as the limit of (γ − 1) m c²` | Bertozzi's 0.5 MeV electron: ½ m v² at 0.86286 c gives 0.19022 MeV |
+| R12 | 3 (simulation) | `tier3: the energy account books rest energy` | HEAVIER_WHEN_STUCK's ledger loses 0.5 c² J |
+| R13 | 4 | `tier4: momentum as the limit of γ m v` | MOMENTUM_IN_TWO_FRAMES |
+| R14 | 4 | `tier4: collisions keep the 4-momentum in a relativistic scene` | HEAVIER_WHEN_STUCK |
+| R15 | 5 | `tier5: gravitation stays Newton's, flagged in a relativistic scene` | a relativistic scene with a planet's pull raises no flag |
+| R16 | 5 (simulation) | `tier5: the laws gain the 4-momentum and the boost charge` | the Laws table of HEAVIER_WHEN_STUCK reads energy BROKEN |
+| R17 | 6 | `tier6: a rim faster than light is refused in a relativistic scene` | EHRENFESTS_DISC spins past c |
+| R18 | 7 | `tier7: a rigid body in a relativistic scene declares its size over c` | PUSHED_ROD's rigid rod moves its far end in the step of the push |
+| R19 | 8 | `tier8: a joint acts at a distance, flagged in a relativistic scene` | a pendulum seen from 0.6 c raises no flag |
+| R20 | 9 | `tier9: a massless spring acts at a distance, flagged in a relativistic scene` | a spring 1 light-second long raises no flag |
+| R21 | 10 | `tier10: a kinetic term may be any function of the velocities` (if needed) | the relativistic Lagrangian refused |
+| R22 | 11a | `tier11a: the Boris pusher as the limit of its relativistic form` | CYCLOTRON_FALLS_OUT_OF_STEP |
+| R23 | 11c | `tier11c: charges on the grid move by the relativistic pusher` | a charge on the grid driven past c |
+| R24 | 12 | `tier12: temperature from ⟨p · v⟩, of which ⟨m v · v⟩ is the limit` | the hot gas's thermometers disagree by 14.4% |
+| R25 | 12 | `tier12: the gas collides by the 4-momentum in a relativistic scene` | the hot gas keeps Newton's momentum and loses the 4-momentum |
+
+R11's numbers: at Bertozzi's 0.5 MeV Einstein's speed is 0.86286 c, and ½ m v² there is ½ × 0.51099895 MeV × 0.74453 =
+0.19022 MeV, 38% of the kinetic energy the electron has.
+
+## Older models kept as limits
+
+Each older model is derived from 13b's law, its error bounded and declared in the ranges; a preset outside its domain
+is flagged at the step where the bound passes the scene's model tolerance (the overview's §7).
+
+| Older model | Domain | Proven bound | Where it enters | A slow preset that keeps validating | The preset where it fails |
+|---|---|---|---|---|---|
+| Newton's second law, F = m a | β ≪ 1 | the true acceleration within (3/2) β² \|F\|/m of F/m | each stretch's `phase.model`, each step | a 1 kg ball at 20 m/s in the Earth's pull: the bound adds 2.2 × 10⁻¹⁵ of its speed, below the printed digits | ELECTRON_THROUGH_A_MEGAVOLT, flagged at 0.0447 c with a model tolerance of 10⁻³ |
+| Kinetic energy ½ m v · v | β ≪ 1 | between (3/8) m v⁴/c² and that plus (5/16) m c² β⁶/(1 − β²) | the energy law's range | the Earth's orbit: 7.51 × 10⁻⁹ of ½ m v² | Bertozzi's points |
+| Momentum m v | β ≪ 1 | between ½ m v β² and ½ m v β²/(1 − β²) | the momentum law's range | every Tier 4 preset | MOMENTUM_IN_TWO_FRAMES |
+| One clock for everything (A0.1, spec A4) | β ≪ 1 and v Δx/c² ≪ the window | a body's clock lags by a fraction between β²/2 and β²/(2 − β²) | each body's proper-time reading | a satellite at 7.8 km/s loses 29 μs a day, read beside the scene's clock | MUON_RACE |
+| Galileo's sum of velocities (A1.13) | u v ≪ c² | collinear: (u + v) u v/c²; any directions: the bound in the mathematics | `readings.relative` widened | two cars at 30 m/s: 6.0 × 10⁻¹³ m/s | BALL_THROWN_FROM_A_FAST_TRAIN, TEN_HALF_LIGHT_BOOSTS |
+| Galileo's transformation of fields (11c's `galilean.py`) | β ≪ 1 | E′⊥ off by (γ − 1)\|E + v × B\|⊥, and B′ by γ \|v × E\|/c² + (γ − 1)\|B⊥\| | the fields' ranges in a moving frame | a magnet moved at 1 m/s past a ring (11b) | MAXWELL_UNDER_LORENTZ |
+| Coulomb's instantaneous field of a moving charge (11a) | β ≪ 1 | relative error at most β²/(1 − β²) (across the motion γ − 1, along it β²) | the force's range | a pith ball moved by hand | HEAVISIDES_SQUASHED_FIELD |
+| Tier 4's elastic and sticking collisions | β ≪ 1 | each body's momentum within `momentum_bound` before and after; the rest mass's growth ΔK/c² | the collision's ranges | billiard balls at 2 m/s: Δm/m of 2.2 × 10⁻¹⁷ | HEAVIER_WHEN_STUCK |
+| Mass kept separately (A2.1, spec A9) | ΔK ≪ m c² | Δm = ΔK/c² | the ledger's rest-energy line | a car crash at 30 m/s: Δm/m = 5.0 × 10⁻¹⁵ | HEAVIER_WHEN_STUCK, EINSTEINS_TWO_FLASHES |
+| Maxwell–Boltzmann (Tier 12) | kT ≪ m c² | the fraction above c, e^(−m c²/2kT); the mean kinetic energy's relative error θ/(1 + θ), θ = kT/(m c²) | the distribution's prediction | electrons at 300 K: θ = 5.06 × 10⁻⁸ | HOT_ELECTRON_GAS |
+| 11a's Boris pusher | γ → 1 | the gyrofrequency off by a factor γ | the helix's phase | 11a's CYCLOTRON at 10⁶ m/s: γ − 1 = 5.6 × 10⁻⁶ | CYCLOTRON_FALLS_OUT_OF_STEP |
+| A rigid body (Tiers 6 to 8) | L/v_s ≪ dt and ω r ≪ c | the lag L/v_s when the sound speed is given; L/c as its least value | the contact's declared lag | Tier 7's three boxes | PUSHED_ROD, EHRENFESTS_DISC |
+
+The satellite's figure: β²/2 at 7.8 km/s is 3.38 × 10⁻¹⁰, 29 μs over 86 400 s. The two cars approach each other at
+30 m/s each: (u + v) u v/c² = 60 × 900/c² m/s = 6.0 × 10⁻¹³ m/s.
+
+## Assumptions to register
+
+Ids continue the registry pattern: engine and simulation share the tier's numbers (HANDOVER, section 7).
+
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A13.1 | Light's speed in vacuum is c = 299 792 458 m/s, exactly, in every inertial frame and whatever its source's motion | `lorentz.C`; `spacetime.separation_kind` for a flash's path | spec A3, A4 together |
+| A13.2 | A spacetime vector is a `FourVector` (ct, x), every component of one dimension; it is measured by the Minkowski product, signature (−, +, +, +); its Euclidean `magnitude` and `dot` are refused | `spacetime.FourVector.magnitude`, `.dot`; `spacetime.minkowski` | A1.3 (spec A3) |
+| A13.3 | A separation's kind (timelike, lightlike, spacelike) is decided on its range; a range holding zero is undecided and flagged, unless the scene states the pair lightlike | `spacetime.separation_kind` | |
+| A13.4 | Frames are related by Lorentz transformations; a boost, or a body's speed, whose β range reaches 1 is refused | `lorentz.Boost`, `lorentz.proper_velocity` | A0.11 carried |
+| A13.5 | γ and γ − 1 are computed from the proper velocity with no subtraction of nearly equal numbers; sinh, cosh, tanh, asinh and atanh carry proven ranges | `lorentz.gamma`, `lorentz.gamma_minus_one`, `functions.*` | |
+| A13.6 | A body's state is its place and its proper velocity u = γ v; p = m u, E = γ m c², and E² = (pc)² + (m c²)² | `dynamics.RelativisticParticle` | A2.3, A4.1 |
+| A13.7 | F = dp/dt for every force; the Lorentz force q(E + v × B) holds in this form at every speed | `dynamics.RelativisticParticle.apply_force`, `.boris_step` | A2.3 |
+| A13.8 | A body's rest mass is the same in every frame; a composite's rest mass is √(E² − \|P\|² c²)/c² of its parts, its internal energy included; heat books into rest mass | `collisions.rest_mass`, `collisions.sticking` | A2.1 (spec A9) |
+| A13.9 | An isolated system keeps its 4-momentum; each collision keeps it exactly, the elastic one by turning the momenta in the centre-of-momentum frame | `collisions.elastic`, `collisions.sticking` | A4.3, A4.6, A4.7 |
+| A13.10 | Each body carries a proper time advanced by ∫ dt/γ: exactly for steady motion and a constant force, by a proven enclosure from the step's speed range otherwise | `dynamics.proper_time_step`, `closed_form.*.proper_time` | A0.1 (spec A4) |
+| A13.11 | Velocities compose by Lorentz's rule; Galileo's u − v is its limit within a proven bound | `lorentz.relative_velocity`, `limits.galilean_addition_bound` | A1.13 |
+| A13.12 | E and B transform into each other under a boost; E · B and E² − c² B² are the same in every frame | `fields.transform_fields` | 11c's Galilean transformation |
+| A13.13 | Newtonian mechanics is the limit β → 0: its acceleration, momentum, kinetic energy and clock differ from relativity's by the proven bounds of `limits` | `limits.newtonian_bound` and its siblings | A2.3, A3.3, A4.1, A0.1 |
+| A13.14 | A rigid body is the limit of an elastic one whose sound speed would be infinite; in a relativistic scene it declares its contraction, its lag and its rim speed, and a rim reaching c is refused | `rigid.declared_bounds` | A4.5, A4.9, A7.5 to A7.10 |
+| A13.15 | A force that acts at once between separated bodies (a push pair, a joint, a massless spring) is flagged in a relativistic scene: its action and reaction are simultaneous in one frame alone | `simulation.relativity.flags` (from the engine's list of such forces) | A2.15, A8.5, Tier 9's spring |
+| A13.16 | Gravitation in a relativistic scene stays Newton's, at once, and is flagged; its error is estimated at order β² + G M/(r c²) | `simulation.relativity.flags` | A5.1 (spec A5) |
+| A13.17 | In equilibrium in the box's frame the gas follows Jüttner's distribution e^(−E/kT); temperature is ⟨p · v⟩/(d k) in d axes | `juttner.equipartition_temperature` | Tier 12's temperature |
+| A13.18 | A flash of light carries a lightlike 4-momentum (E/c, p), \|p\| = E/c, and moves at c | `dynamics.Flash` | |
+
+Simulation:
+
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A13.19 | A scene chooses Newton's or Einstein's mechanics before a run; a Newtonian scene declares the Newtonian bound each step and flags a body whose model error passes the scene's model tolerance | `Scene.set_relativity`, `Scene.set_model_tolerance`, `readings.newtonian_domain` | A2.16 (chosen before a run) |
+| A13.20 | The scene's clock is the coordinate time of the scene's frame; a step is a slice of constant t; each body's proper time is read, watched and recorded | `Scene.step`, `Scene.proper_time`, `Scene.watch_proper_time` | A0.22 |
+| A13.21 | An event is a point (t, x) with a proven window, read in any inertial frame by transforming the window; an event validated in one frame is validated in every frame | `readings.events` | A0.28, A0.30 |
+| A13.22 | Two events keep their order in every frame when their separation is surely timelike; a spacelike pair is flagged "order depends on the frame"; an undecided pair is flagged undecided | `readings.order` | A0.38 |
+| A13.23 | A scene is drawn in a moving frame from its record: each body at the event where t′ is the chosen moment, by bisection; a body with no recorded event at that t′ is left out of the drawing, and the view says so | `readings.spacetime`, `readings.frame_view` | |
+| A13.24 | A scene "as seen" by an observer draws each body at its retarded event, the light arriving now | `readings.as_seen` | |
+| A13.25 | A "what if" speed of light, shared with 11c (A11.41), is flagged in every reading | `Scene.set_speed_of_light` | A13.1 |
+| A13.26 | In a relativistic scene a collision with restitution strictly between 0 and 1 is refused until a rule shares its heat between the two rest masses (question Q5) | `Scene.set_restitution` | A7.6, A7.14 |
+| A13.27 | In a relativistic scene a body without a mass reads its given acceleration as its proper acceleration (question Q4) | `Scene.set_acceleration` | A0.15 (a given acceleration, constant through a step) |
