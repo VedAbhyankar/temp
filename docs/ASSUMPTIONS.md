@@ -193,6 +193,24 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A11.1 | 11 | engine | Charge is a property of a body | - |
+| A11.2 | 11 | engine | The constants of electromagnetism are written once | - |
+| A11.3 | 11 | engine | Coulomb's law | - |
+| A11.4 | 11 | engine | Fields superpose | - |
+| A11.5 | 11 | engine | A static E is the negative gradient of a potential | - |
+| A11.6 | 11 | engine | The Lorentz force | - |
+| A11.7 | 11 | engine | In a flat scene B lies across the plane | - |
+| A11.8 | 11 | engine | Fields are those of the sources where they are now | - |
+| A11.9 | 11 | engine | B from currents by Biot-Savart | - |
+| A11.10 | 11 | engine | Functions with proven ranges | - |
+| A11.11 | 11 | engine | A magnet is a point dipole | - |
+| A11.12 | 11 | engine | Charges are stepped by Boris | - |
+| A11.13 | 11 | engine | Magnetic forces between moving charges are no equal and opposite pair | - |
+| A11.14 | 11 | engine | Charges are slow | - |
+| A11.15 | 11 | simulation | Charges and sources are named and changed at any moment | - |
+| A11.16 | 11 | simulation | The field layers are readings, and field lines are drawing | - |
+| A11.17 | 11 | simulation | The laws the charges promise | - |
+| A11.18 | 11 | simulation | A what if is flagged in every reading | - |
 | A11.19 | 11 | engine | Flux through a ring | - |
 | A11.20 | 11 | engine | Faraday's law | - |
 | A11.21 | 11 | engine | Lenz's law | - |
@@ -267,3 +285,25 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.80 | 12 | engine | Van der Waals's fluid | - |
 | A12.81 | 12 | engine | Maxwell's equal areas, by bisection on proven brackets | - |
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
+| A13.1 | 13 | engine | Light's speed is the same in every frame | - |
+| A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
+| A13.3 | 13 | engine | A separation's kind is decided on its range | - |
+| A13.4 | 13 | engine | Frames are related by Lorentz's transformation, below c | - |
+| A13.5 | 13 | engine | γ and the hyperbolic functions carry proven ranges | - |
+| A13.6 | 13 | engine | A body's state is its place and proper velocity | - |
+| A13.7 | 13 | engine | A force is the rate of change of momentum | - |
+| A13.8 | 13 | engine | Rest mass includes internal energy | - |
+| A13.9 | 13 | engine | Collisions keep the 4-momentum | - |
+| A13.10 | 13 | engine | Each body carries a proper time | - |
+| A13.11 | 13 | engine | Velocities compose by Lorentz's rule | - |
+| A13.13 | 13 | engine | Newton's mechanics is the slow limit | - |
+| A13.14 | 13 | simulation | No rigid body in a relativistic scene yet | - |
+| A13.15 | 13 | simulation | No force at a distance in a relativistic scene yet | - |
+| A13.16 | 13 | simulation | Gravitation stays Newton's, outside a relativistic scene | - |
+| A13.18 | 13 | engine | A flash of light moves at c | - |
+| A13.19 | 13 | simulation | Newton's or Einstein's mechanics, chosen before a run | - |
+| A13.20 | 13 | simulation | The scene's clock is its frame's; each body keeps its own | - |
+| A13.21 | 13 | simulation | An event is read in any inertial frame | - |
+| A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
+| A13.25 | 13 | simulation | A what-if speed of light | - |
+| A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
