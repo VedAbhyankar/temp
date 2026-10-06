@@ -1,0 +1,417 @@
+"""Every edit the sandbox's controls make, each one of the Scene's own public calls.
+
+The text typed is turned into quantities by simulation.inputs, the call is made through the
+window's _attempt, and a refusal changes nothing and is reported. These are the calls a preset
+makes and code can make directly: bodies and their motion, forces and torques, the environment's
+fields and choices, watches, the stop and the step.
+"""
+
+from simulation import inputs
+
+SETTERS = {
+    "position": "set_position",
+    "velocity": "set_velocity",
+    "acceleration": "set_acceleration",
+}
+READINGS = {"position": "x", "velocity": "v", "acceleration": "a"}  # a Reading's names
+PLANETS = ("earth", "moon")  # the planets a scene may stand on (A5.27)
+
+
+class SceneCalls:
+    """The window's edits of the scene; each returns the call's result, or False if refused."""
+
+    # --- bodies -----------------------------------------------------------------------
+
+    def _added(self, body):
+        """A body made by hand: select it, show it, and inspect it."""
+        self.selected = body.id
+        self._built_by_hand()
+        return body.id
+
+    def add_object(self, name=None, x=None):
+        """Add a body without a mass, at rest with no acceleration, at the origin or at `x`
+        (a text per component)."""
+        name = name or f"Body {len(self.scene.objects()) + 1}"
+
+        def add():
+            if self.scene.axes == 1:
+                at, v, a = (inputs.entered(role, "0") for role in READINGS)
+                if x is not None:
+                    at = inputs.entered("position", x[0])
+            else:
+                zero = ["0"] * self.scene.axes
+                at, v, a = (inputs.entered_vector(role, zero) for role in READINGS)
+                if x is not None:
+                    at = inputs.entered_vector("position", x)
+            return self._added(self.scene.add_object(name, x=at, v=v, a=a))
+
+        return self._attempt("Adding a body", add)
+
+    def add_body(self, name=None, mass="1", x=None, v=None):
+        """Add a body with a mass (Tier 2): `mass` typed in kg, `x` and `v` a text per
+        component (zero where not given). A line refuses one (A2.17)."""
+        name = name or f"Body {len(self.scene.objects()) + 1}"
+
+        def add():
+            if self.scene.axes == 1:  # the scene says why it takes none
+                position = inputs.entered("position", "0")
+                velocity = inputs.entered("velocity", "0")
+            else:
+                zero = ["0"] * self.scene.axes
+                position = inputs.entered_vector("position", x or zero)
+                velocity = inputs.entered_vector("velocity", v or zero)
+            mass_typed = inputs.entered("mass", mass)
+            return self._added(self.scene.add_body(name, x=position, v=velocity, mass=mass_typed))
+
+        return self._attempt("Adding a body with a mass", add)
+
+    def add_rigid_body(self, name, mass, x, v, kind, size, height=""):
+        """Add a rigid body (Tier 6): a disc of radius `size`, a box `size` by `height`, a rod
+        or a dumbbell of length `size`, in metres; only in a plane (A6.9)."""
+        name = name or f"Body {len(self.scene.objects()) + 1}"
+
+        def add():
+            if self.scene.axes != 2:
+                raise ValueError("a rigid body turns in a plane: choose a scene of two axes")
+            length = inputs.entered("position", size)
+            shape = {
+                "disc": lambda: inputs.shape("disc", length),
+                "box": lambda: inputs.shape("box", length, inputs.entered("position", height)),
+                "rod": lambda: inputs.shape("rod", length),
+                "dumbbell": lambda: inputs.shape("dumbbell", length),
+            }[kind]()
+            body = self.scene.add_rigid_body(
+                name,
+                x=inputs.entered_vector("position", x),
+                v=inputs.entered_vector("velocity", v),
+                mass=inputs.entered("mass", mass),
+                shape=shape,
+            )
+            return self._added(body)
+
+        return self._attempt("Adding a rigid body", add)
+
+    def remove_object(self, object_id):
+        def remove():
+            self.scene.remove_object(object_id)
+            if self.selected == object_id:
+                self.selected = None
+
+        return self._attempt("Removing a body", remove)
+
+    def remove_selected(self):
+        """Delete: remove the selected body."""
+        if self.selected is not None:
+            return self.remove_object(self.selected)
+        return False
+
+    def rename(self, object_id, name):
+        return self._attempt("Renaming", lambda: self.scene.set_name(object_id, name))
+
+    def recolour(self, object_id, colour):
+        return self._attempt("Recolouring", lambda: self.scene.set_color(object_id, colour))
+
+    def apply_mass(self, object_id, text):
+        """Type a body's mass, in kg: chosen before a run; mid-run the scene refuses it
+        (A2.16)."""
+        return self._attempt(
+            "The mass", lambda: self.scene.set_mass(object_id, inputs.entered("mass", text))
+        )
+
+    def apply_radius(self, object_id, text):
+        """Type a body's radius, in m, or clear it for a point; chosen before a run (A4.8)."""
+        radius = None if not text.strip() else text
+        return self._attempt(
+            "The radius",
+            lambda: self.scene.set_radius(
+                object_id, None if radius is None else inputs.entered("position", radius)
+            ),
+        )
+
+    # --- motion -----------------------------------------------------------------------
+
+    def apply_field(self, object_id, role, text):
+        """Type `text` into a body's position, velocity or acceleration on a line."""
+        setter = getattr(self.scene, SETTERS[role])
+        return self._attempt(f"The {role}", lambda: setter(object_id, inputs.entered(role, text)))
+
+    def apply_component(self, object_id, role, axis, text):
+        """Type one component, on `axis`, of a body's position, velocity or acceleration; its
+        other components stay exactly as they are."""
+        setter = getattr(self.scene, SETTERS[role])
+
+        def edit():
+            now = getattr(self.scene.reading(object_id), READINGS[role])
+            setter(object_id, inputs.entered_component(role, now, axis, text))
+
+        return self._attempt(f"The {role}", edit)
+
+    def apply_vector(self, object_id, role, texts):
+        """Type every component of a body's position, velocity or acceleration."""
+        setter = getattr(self.scene, SETTERS[role])
+        return self._attempt(
+            f"The {role}", lambda: setter(object_id, inputs.entered_vector(role, texts))
+        )
+
+    def apply_by_angles(self, object_id, role, length, angles):
+        """Type a body's velocity (or another vector) as its length and its direction in
+        degrees: one angle in two axes, an elevation and an azimuth in three."""
+        setter = getattr(self.scene, SETTERS[role])
+        return self._attempt(
+            f"The {role}",
+            lambda: setter(object_id, inputs.entered_by_angles(role, length, angles)),
+        )
+
+    def set_at_rest(self, object_id):
+        """A right click's "Set ... at rest": its velocity typed as zero."""
+        if self.scene.axes == 1:
+            return self.apply_field(object_id, "velocity", "0")
+        return self.apply_vector(object_id, "velocity", ["0"] * self.scene.axes)
+
+    def drag_edit(self, object_id, role, name, changes):
+        """A drag in a view: the components it moved, {axis: text}, typed into the body's
+        position, velocity, acceleration or named force, every other component kept exactly.
+        A force one of an equal and opposite pair is set as the pair (A2.15)."""
+        if self.scene.axes == 1:
+            return self.apply_field(object_id, role, changes[0])
+
+        def edit():
+            if role == "force":
+                now = self.scene.forces(object_id)[name]
+                partner = self._partner(object_id, name, now)
+            else:
+                now = getattr(self.scene.reading(object_id), READINGS[role])
+            for axis, text in changes.items():
+                now = inputs.entered_component(role, now, axis, text)
+            if role != "force":
+                return getattr(self.scene, SETTERS[role])(object_id, now)
+            if partner is None:
+                return self.scene.set_force(object_id, name, now)
+            return self.scene.set_force_pair(object_id, partner, name, now)
+
+        return self._attempt(f"Dragging the {role}", edit)
+
+    def _partner(self, object_id, name, force):
+        """The other body whose force of the same name is this one's exact opposite, as
+        set_force_pair leaves them; None if there is none."""
+        opposite = [-part.value for part in force]
+        for obj in self.scene.objects():
+            if obj.id == object_id or obj.mass is None:
+                continue
+            other = self.scene.forces(obj.id).get(name)
+            if other is not None and [part.value for part in other] == opposite:
+                return obj.id
+        return None
+
+    def schedule(self, object_id, when, acceleration):
+        """Schedule a change of acceleration: the text typed on a line, or a text per
+        component."""
+
+        def change():
+            moment = inputs.entered("time", when)
+            if isinstance(acceleration, str):
+                becomes = inputs.entered("acceleration", acceleration)
+            else:
+                becomes = inputs.entered_vector("acceleration", acceleration)
+            return self.scene.schedule_acceleration(object_id, moment, becomes)
+
+        return self._attempt("Scheduling a change", change)
+
+    def unschedule(self, change):
+        return self._attempt("Removing a change", lambda: self.scene.unschedule(change))
+
+    # --- forces and torques -----------------------------------------------------------
+
+    def set_force(self, object_id, name, texts, partner=None, when=""):
+        """Set a named force, typed component by component in N: on the body alone or with
+        `partner` as an equal and opposite pair (A2.15); now, or at `when` (A2.12)."""
+        made = lambda: inputs.entered_vector("force", texts)  # noqa: E731
+        return self._force_change("Setting a force", object_id, name, made, partner, when)
+
+    def set_force_by_angles(self, object_id, name, length, angles, partner=None, when=""):
+        """Set a named force typed as its length in N and its direction in degrees."""
+        made = lambda: inputs.entered_by_angles("force", length, angles)  # noqa: E731
+        return self._force_change("Setting a force", object_id, name, made, partner, when)
+
+    def end_force(self, object_id, name, partner=None, when=""):
+        """End a named force (and its pair's): now, or at the moment typed as `when`."""
+        return self._force_change("Ending a force", object_id, name, lambda: None, partner, when)
+
+    def _force_change(self, what, object_id, name, made, partner, when):
+        """One change of a named force, `made()` giving the force (None for its end): the
+        Scene's set_force, set_force_pair, schedule_force or schedule_force_pair."""
+
+        def change():
+            label = name.strip()
+            if not label:
+                raise ValueError("a force needs a name: push, wind, thrust...")
+            force = made()
+            if when.strip():
+                moment = inputs.entered("time", when)
+                if partner is None:
+                    return self.scene.schedule_force(object_id, moment, label, force)
+                return self.scene.schedule_force_pair(object_id, partner, moment, label, force)
+            if force is None and label not in self.scene.forces(object_id):
+                body = self.scene.get_object(object_id).name
+                raise ValueError(f"{body} has no force named {label!r} to end")
+            if partner is None:
+                return self.scene.set_force(object_id, label, force)
+            return self.scene.set_force_pair(object_id, partner, label, force)
+
+        return self._attempt(what, change)
+
+    def apply_orientation(self, object_id, text):
+        """Type a rigid body's angle, in radians (A6.11)."""
+        return self._attempt(
+            "The angle",
+            lambda: self.scene.set_orientation(object_id, inputs.entered("angle", text)),
+        )
+
+    def apply_omega(self, object_id, text):
+        """Type a rigid body's spin, in rad/s (A6.11)."""
+        return self._attempt(
+            "The spin", lambda: self.scene.set_omega(object_id, inputs.entered("spin", text))
+        )
+
+    def set_torque(self, object_id, name, text):
+        """Set a rigid body's named torque, in N m, or end it with text None (A6.10)."""
+
+        def change():
+            label = (name or "").strip()
+            if not label:
+                raise ValueError("a torque needs a name: motor, brake...")
+            torque = None if text is None else inputs.entered("torque", text)
+            return self.scene.set_torque(object_id, label, torque)
+
+        return self._attempt("Setting a torque", change)
+
+    # --- the environment --------------------------------------------------------------
+
+    def set_planet(self, planet):
+        """Stand the scene on a planet, "earth" or "moon", or on none (A5.27)."""
+        result = self._attempt("The planet", lambda: self.scene.set_planet(planet))
+        self._retitle()
+        return result
+
+    def set_uniform_field(self, texts):
+        """A uniform field g, an idealisation typed per component in m/s² (A2.14)."""
+        result = self._attempt(
+            "The uniform field",
+            lambda: self.scene.set_gravity(inputs.entered_vector("acceleration", texts)),
+        )
+        self._retitle()
+        return result
+
+    def set_gravity(self, choice):
+        """The scene's one pull, as code chooses it: "none"; "earth" or "moon", the planet's
+        real pull (A5.27); or a uniform field typed per component (A2.14). Each choice takes
+        the others away. A line refuses it."""
+
+        def put():
+            if self.scene.axes == 1 or choice in (None, "none"):
+                self.scene.set_gravity(None)
+                self.scene.set_planet(None)
+            elif choice in PLANETS:
+                self.scene.set_gravity(None)
+                self.scene.set_planet(choice)
+            else:
+                field = inputs.entered_vector("acceleration", choice)
+                self.scene.set_planet(None)
+                self.scene.set_gravity(field)
+
+        result = self._attempt("The field", put)
+        self._retitle()
+        return result
+
+    def add_uniform_field(self):
+        """Stand the scene on the Earth: its real pull (A5.27)."""
+        return self.set_gravity("earth")
+
+    def set_gravitation(self, on):
+        """Whether the bodies with a mass pull one another, at any moment (A5.8, A5.15)."""
+        result = self._attempt("Gravitation", lambda: self.scene.set_gravitation(bool(on)))
+        self._retitle()
+        return result
+
+    def set_field_on(self, name, on):
+        """Turn a field on or off, at any moment (A5.15)."""
+        return self._attempt("The field", lambda: self.scene.set_field_on(name, on))
+
+    def set_formulation(self, name, formulation):
+        """A field formulated as a force or as a potential (A5.12, A5.15)."""
+        return self._attempt(
+            "The formulation", lambda: self.scene.set_formulation(name, formulation)
+        )
+
+    def set_member(self, name, object_id, member):
+        """Register a body to a field, or take it out (A5.15)."""
+        call = self.scene.register if member else self.scene.unregister
+        return self._attempt("The field's members", lambda: call(name, object_id))
+
+    def schedule_field(self, name, when, on):
+        """Turn a field on or off at a moment typed in s (A5.15)."""
+        return self._attempt(
+            "The field's schedule",
+            lambda: self.scene.schedule_field(name, inputs.entered("time", when), on),
+        )
+
+    def remove_field(self, name):
+        """Take a field out of the environment (A5.15)."""
+        result = self._attempt("Removing the field", lambda: self.scene.remove_field(name))
+        self._retitle()
+        return result
+
+    def set_metric(self, name):
+        """The metric of space, chosen before a run (A5.14)."""
+        return self._attempt("The metric", lambda: self.scene.set_metric(name))
+
+    def set_collisions(self, kind):
+        """How bodies collide: None, "elastic" or "stick"; chosen before a run (A4.8)."""
+        result = self._attempt("Collisions", lambda: self.scene.set_collisions(kind))
+        self._retitle()
+        return result
+
+    def set_integrator(self, method):
+        """The integrator bodies with a mass are stepped by; chosen before a run (A5.7)."""
+        result = self._attempt("The integrator", lambda: self.scene.set_integrator(method))
+        self._retitle()
+        return result
+
+    # --- watches, the stop and the step -----------------------------------------------
+
+    def add_watch(self, kind, object_ids, text="", axis=None):
+        """Ask when a body reaches a position or a velocity, or when two meet: on a line with
+        no axis, in two or three axes along `axis`."""
+
+        def add():
+            if kind == "meeting":
+                return self.scene.watch_meeting(*object_ids, axis=axis)
+            ask = self.scene.watch_position if kind == "position" else self.scene.watch_velocity
+            return ask(object_ids[0], inputs.entered(kind, text), axis=axis)
+
+        return self._attempt("Adding a watch", add)
+
+    def remove_watch(self, watch):
+        return self._attempt("Removing a watch", lambda: self.scene.unwatch(watch))
+
+    def set_stop_watch(self, watch):
+        result = self._attempt("Choosing the stop", lambda: self.scene.stop_when(watch))
+        self._preview()
+        return result
+
+    def set_stop_time(self, text):
+        result = self._attempt(
+            "Choosing the stop", lambda: self.scene.stop_at_time(inputs.entered("time", text))
+        )
+        self._preview()
+        return result
+
+    def clear_stop(self):
+        return self._attempt("Clearing the stop", self.scene.clear_stop)
+
+    def set_step_size(self, text):
+        result = self._attempt(
+            "The step size", lambda: self.scene.set_step_size(inputs.entered("time", text))
+        )
+        self._preview()
+        return result

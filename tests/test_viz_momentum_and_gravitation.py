@@ -1,8 +1,8 @@
 """The sandbox at Tiers 4 and 5: collisions, momentum, the integrator and gravitation.
 
-The scene toolbar chooses how bodies with a radius collide, the integrator the
+The Environment panel chooses how bodies with a radius collide, the integrator the
 bodies with a mass are stepped by, and whether they pull one another: each the
-Scene's own call, each refused once a run has begun. The Inspector types a
+Scene's own call; the first two are refused once a run has begun. The Inspector types a
 body's radius, blank for a point, and reads out its momentum, m v. The Readings
 give each body's momentum, and the bodies with a mass as one system: total
 momentum and mechanical energy now, beside their start. The Collisions tab lists
@@ -53,16 +53,20 @@ def choose(combo, data):
     combo.activated.emit(combo.currentIndex())
 
 
-def test_the_toolbar_chooses_collisions_the_integrator_and_gravitation_before_a_run(window):
+def test_the_environment_chooses_collisions_the_integrator_and_gravitation(window):
     window.new_scene(axes=2)
     window.add_body("Ball")
-    choose(window.collisions_choice, "stick")
-    choose(window.integrator_choice, "velocity verlet")
-    window.gravitation_box.click()
+    env = window.environment_panel
+    choose(env.collisions_choice, "stick")
+    choose(env.integrator_choice, "velocity verlet")
+    env.gravitation_box.click()
     assert window.scene.collision_kind == "stick"
     assert window.scene.integrator == "velocity verlet" and window.scene.gravitation is True
+    assert env.collisions.summary.text() == "Collide and stick"
+    assert env.stepping.summary.text() == "Velocity Verlet"
+    assert env.gravitation.summary.text() == "on, acting on 1 body"
     window.step_once()
-    assert not window.collisions_choice.isEnabled() and window.gravitation_box.isEnabled()
+    assert not env.collisions_choice.isEnabled() and env.gravitation_box.isEnabled()
     assert window.set_collisions("elastic") is False and window.scene.collision_kind == "stick"
     assert "refused" in window.last_error
 
@@ -77,6 +81,7 @@ def test_the_inspector_types_a_radius_and_reads_out_the_momentum(window):
     body = readings.snapshot(window.scene)["objects"][0]
     assert window.inspector.momentum.text().startswith(figure_text(body["momentum"], 6))
     assert body["momentum"]["components"][0]["value"] == 60.0  # 20 kg x 3 m/s
+    window.readings_panel.set_ranges(True)
     assert window.readings_panel.rows()[0][-1] == figure_text(body["momentum"], 9)
     window.inspector.radius.setText("")
     window.inspector.radius.editingFinished.emit()

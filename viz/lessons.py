@@ -1,21 +1,17 @@
-"""The lessons app: each tier's notes, docs/tier_notes/tier<N>.md, read beside a
-live scene. On the left, the contents: every tier's lesson, titled by its
-notes' first heading, with the tier's presets beneath it. In the middle, the
-lesson's text, in which a link written [text](preset:KEY) loads that preset
-into the scene; the text stays where it is. On the right, the scene, shown
-and driven by the sandbox's own window: the track, the graphs, the time bar,
-the Explainer, Events, Compare and Readings, so loading, playing, stepping,
-resetting and running to the stop behave exactly as they do in the sandbox.
+"""The lessons app: each tier's notes, docs/tier_notes/tier<N>.md, read beside a live scene.
 
-A lesson's presets are the only scenes offered here. Building a scene by
-hand, its bodies, watches and scheduled changes, stays in the sandbox,
-python3 -m viz; Open in the sandbox starts it on the scene shown.
+On the left, the contents: every tier's lesson, titled by its notes' first heading, with the
+lesson's sections beneath it, and below them the lesson's presets. In the middle, the lesson,
+rendered with its tables and formulas at a comfortable width; a link written [text](preset:KEY)
+is a button that loads that preset, and the text stays where it is. On the right, the scene,
+shown and driven by the sandbox's own window: the view, the run bar, and a drawer with the
+Guide, the Body, the graphs, the readings, the events and Compare. Loading, playing, stepping,
+resetting and running to the stop behave exactly as in the sandbox.
+
+A lesson's presets are the only scenes offered here; building a scene by hand stays in the
+sandbox, python3 -m viz, which Open in the sandbox starts on the scene shown.
 
 python3 -m viz.lessons [--lesson N] [--preset KEY] [--run] [--screenshot PATH]
-opens at tier N's lesson (the first by default) and its first preset, or at a
-preset in its tier's lesson; --run runs the scene to its stop; --screenshot
-renders the window to a PNG file and exits, which works offscreen
-(QT_QPA_PLATFORM=offscreen).
 """
 
 import argparse
@@ -26,23 +22,39 @@ from typing import NamedTuple
 
 from PySide6.QtCore import QProcess, Qt
 from PySide6.QtGui import QAction, QDesktopServices
-from PySide6.QtWidgets import QApplication, QTextBrowser, QTreeWidget, QTreeWidgetItem
+from PySide6.QtWidgets import (
+    QApplication,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QSplitter,
+    QToolButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from simulation import presets
 from viz.__main__ import configure_logging
 from viz.app import SandboxWindow
+from viz.drawer import Drawer
+from viz.gallery import tier_title
+from viz.markdown_page import Reader, to_html
+from viz.top_bar import TopBar, menu_button
+from viz.widgets import sized
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "tier_notes"
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = "preset"  # a link [text](preset:KEY) loads the preset KEY
 _NOTE = re.compile(r"tier(\d+)\.md")
-_ENTRY = Qt.ItemDataRole.UserRole  # a contents item's ("lesson", tier) or ("preset", key)
+_ENTRY = Qt.ItemDataRole.UserRole  # a contents item's ("lesson", tier) or ("section", anchor)
 
 
 class Lesson(NamedTuple):
-    """A tier's notes read as a lesson: the tier, the notes' first heading as
-    its title, the notes' file, and the tier's presets."""
+    """A tier's notes read as a lesson: the tier, the notes' first heading as its title, the
+    notes' file, and the tier's presets."""
 
     tier: int
     title: str
@@ -51,9 +63,8 @@ class Lesson(NamedTuple):
 
 
 def find_lessons():
-    """A lesson for each tier's notes, docs/tier_notes/tier<N>.md, in tier
-    order, each with the presets of its tier in the order presets.ALL lists
-    them."""
+    """A lesson for each tier's notes, in tier order, each with the presets of its tier in the
+    order presets.ALL lists them."""
     found = []
     for path in NOTES.glob("tier*.md"):
         named = _NOTE.fullmatch(path.name)
@@ -72,31 +83,17 @@ def _first_heading(path):
 
 
 class LessonsWindow(SandboxWindow):
-    """The sandbox's window with the lessons docked in place of the panels that
-    build a scene by hand: Objects, Watches, Presets and Assumptions are made by
-    SandboxWindow but never docked, so never shown. The Inspector is docked,
-    beside the Explainer: each body of a lesson's scene can be changed on its
-    own, its position, velocity, acceleration, mass or forces, as in the
-    sandbox. Every control
-    kept is the sandbox's own, making the same Scene calls; loading a preset is
-    the sandbox's load_preset, which here also shows the preset's lesson and
-    marks its place in the contents. A preset of two or three axes is drawn
-    in the plane or the solid view, as in the sandbox; File offers no new
-    scene, which is the sandbox's to build."""
+    """The sandbox's window laid out for reading: the contents, the lesson and the scene.
+
+    Every control kept is the sandbox's own, making the same Scene calls; loading a preset is
+    the sandbox's load_preset, which here also shows the preset's lesson and marks it. The
+    Inspector is in the drawer: each body of a lesson's scene can be changed on its own.
+    """
 
     builds_scenes = False
 
     def __init__(self):
-        super().__init__()  # builds the docks with _build_docks below
-        self._fill_contents()
-        self.contents.currentItemChanged.connect(self._picked)
-        self.lesson_text.anchorClicked.connect(self.follow_link)
-        self.sandbox_action = QAction("Open in the sandbox", self)
-        self.sandbox_action.setToolTip(
-            "Change this scene, its bodies, watches and scheduled changes, in the sandbox"
-        )
-        self.sandbox_action.triggered.connect(self.open_in_sandbox)
-        self.time_toolbar.addAction(self.sandbox_action)
+        super().__init__()  # builds the layout with _build_layout below
         self.setWindowTitle(TITLE)
         if self.lessons:
             self.open_lesson(self.lessons[0].tier)
@@ -105,55 +102,70 @@ class LessonsWindow(SandboxWindow):
 
     # --- layout -----------------------------------------------------------------------
 
-    def _build_docks(self):
-        """The contents and the lesson on the left, the Explainer over Events and
-        Compare on the right, the Readings below the scene. SandboxWindow's
-        __init__ calls this in place of its own."""
+    def _build_layout(self):
+        """The contents and the lesson's presets on the left, the lesson in the middle, the
+        scene over its drawer on the right. SandboxWindow's __init__ calls this in place of its
+        own."""
         self.lessons = find_lessons()
         self.lesson = None  # the lesson shown
+        self.top_bar = TopBar()
+        self.sandbox_action = QAction("Open in the sandbox", self)
+        self.sandbox_action.setToolTip(
+            "Change this scene, its bodies, watches and scheduled changes, in the sandbox"
+        )
+        self.sandbox_action.triggered.connect(self.open_in_sandbox)
+        self.top_bar.add_right(menu_button("Show", self.show_menu, "What the views draw"))
+        for item in (self.fit_action, self.sandbox_action):
+            self.top_bar.add_right(QToolButton()).setDefaultAction(item)
         self.contents = QTreeWidget()
         self.contents.setHeaderHidden(True)
         self.contents.setIndentation(14)
-        self.lesson_text = QTextBrowser()
-        self.lesson_text.setOpenLinks(
-            False
-        )  # a link is followed here; the browser navigates nowhere
-        self.lesson_text.document().setDocumentMargin(10)
-        left, right, bottom = (
-            Qt.DockWidgetArea.LeftDockWidgetArea,
-            Qt.DockWidgetArea.RightDockWidgetArea,
-            Qt.DockWidgetArea.BottomDockWidgetArea,
-        )
-        self.setCorner(Qt.Corner.TopLeftCorner, left)
-        self.setCorner(Qt.Corner.BottomLeftCorner, left)
-        for title, widget, area in (
-            ("Contents", self.contents, left),
-            ("Lesson", self.lesson_text, left),
-            ("Explainer", self.explainer, right),
-            ("Inspector", self.inspector, right),
-            ("Events", self.events_panel, right),
-            ("Compare", self.compare_panel, right),
-            ("Readings", self.readings_tabs, bottom),
-        ):
-            self._add_dock(title, widget, area)
-        self.splitDockWidget(
-            self.docks["Contents"], self.docks["Lesson"], Qt.Orientation.Horizontal
-        )
-        self.tabifyDockWidget(self.docks["Explainer"], self.docks["Inspector"])
-        self.docks["Explainer"].raise_()
-        self.tabifyDockWidget(self.docks["Events"], self.docks["Compare"])
-        self.docks["Events"].raise_()
-        self.resizeDocks(
-            [self.docks["Contents"], self.docks["Lesson"], self.docks["Explainer"]],
-            [270, 430, 380],
-            Qt.Orientation.Horizontal,
-        )
-        self.resizeDocks(
-            [self.docks["Explainer"], self.docks["Events"]], [520, 260], Qt.Orientation.Vertical
-        )
-        self.resizeDocks([self.docks["Readings"]], [150], Qt.Orientation.Vertical)
+        self.lesson_presets = QListWidget()
+        self.lesson_presets.setWordWrap(True)
+        self.lesson_text = Reader()
+        self._fill_contents()
+        sidebar = QWidget()
+        column = QVBoxLayout(sidebar)
+        column.setContentsMargins(8, 8, 4, 8)
+        column.addWidget(sized(QLabel("Lessons"), bold=True))
+        column.addWidget(self.contents, 3)
+        column.addWidget(sized(QLabel("Presets in this lesson"), bold=True))
+        column.addWidget(self.lesson_presets, 2)
+        self.drawer = Drawer()
+        for page, title in ((self.explainer, "Guide"), (self.body_page, "Body"),
+                            (self.graphs_page, "Graphs"), (self.readings_page, "Readings"),
+                            (self.events_page, "Events"), (self.compare_panel, "Compare")):
+            self.drawer.addTab(page, title)  # fmt: skip
+        self.drawer.folded.connect(self._drawer_folded)
+        scene_top = QWidget()
+        scene_column = QVBoxLayout(scene_top)
+        scene_column.setContentsMargins(0, 0, 0, 0)
+        scene_column.setSpacing(0)
+        scene_column.addWidget(self.views, 1)
+        scene_column.addWidget(self.time_bar)
+        self.scene_split = QSplitter(Qt.Orientation.Vertical)
+        self.scene_split.addWidget(scene_top)
+        self.scene_split.addWidget(self.drawer)
+        self.scene_split.setSizes([460, 420])
+        self.split = QSplitter(Qt.Orientation.Horizontal)
+        for widget in (sidebar, self.lesson_text, self.scene_split):
+            self.split.addWidget(widget)
+        self.split.setStretchFactor(1, 1)
+        self.split.setStretchFactor(2, 1)
+        self.split.setSizes([260, 640, 700])
+        central = QWidget()
+        layout = QVBoxLayout(central)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self.top_bar)
+        layout.addWidget(self.split, 1)
+        self.setCentralWidget(central)
+        self.contents.currentItemChanged.connect(self._picked)
+        self.lesson_presets.itemClicked.connect(self._preset_picked)
+        self.lesson_text.anchorClicked.connect(self.follow_link)
 
     def _fill_contents(self):
+        """Each lesson, bold, with its sections beneath it."""
         for lesson in self.lessons:
             heading = QTreeWidgetItem([lesson.title])
             heading.setData(0, _ENTRY, ("lesson", lesson.tier))
@@ -162,44 +174,58 @@ class LessonsWindow(SandboxWindow):
             font.setBold(True)
             heading.setFont(0, font)
             self.contents.addTopLevelItem(heading)
-            for preset in lesson.presets:
-                item = QTreeWidgetItem([preset.name])
-                item.setData(0, _ENTRY, ("preset", preset.key))
-                item.setToolTip(0, preset.description)
-                heading.addChild(item)
-            heading.setExpanded(True)
+            _, headings = to_html(lesson.path.read_text(encoding="utf-8"))
+            for level, title, anchor in headings:
+                if level == 2:
+                    item = QTreeWidgetItem([title])
+                    item.setData(0, _ENTRY, ("section", lesson.tier, anchor))
+                    heading.addChild(item)
+
+    def _raise_panel(self, title):
+        """The drawer holds the Guide and the Body here."""
+        if title in self.drawer.titles():
+            self.drawer.set_folded(False)
+            self.drawer.setCurrentWidget(self.drawer.page(title))
+
+    def show_gallery(self, shown=True):
+        """The lessons offer their own presets: no gallery."""
+
+    def _retitle(self):
+        lesson = self.lesson.title if self.lesson else TITLE
+        shown = f"{self.preset.name} · {tier_title(self.preset.tier)}" if self.preset else ""
+        self.top_bar.set_title(lesson, shown)
 
     # --- lessons and their presets ----------------------------------------------------
 
     def open_lesson(self, tier):
-        """Show tier `tier`'s lesson, and load its first preset unless the scene
-        shown is already one of its own."""
+        """Show tier `tier`'s lesson, and load its first preset unless the scene shown is
+        already one of its own."""
         lesson = next((each for each in self.lessons if each.tier == tier), None)
         if lesson is None:
             self._fail(f"No lesson for Tier {tier}: docs/tier_notes/tier{tier}.md does not exist.")
             return False
         self._show_text(lesson)
-        self._mark(("lesson", tier))
+        self._mark(lesson, None)
         if lesson.presets and self.preset not in lesson.presets:
             self.load_preset(lesson.presets[0].key)
         return True
 
     def load_preset(self, key):
-        """Load a lesson's preset as the sandbox does, show its lesson beside it
-        and mark it in the contents. A preset no lesson offers is refused."""
+        """Load a lesson's preset as the sandbox does, show its lesson beside it and mark it.
+        A preset no lesson offers is refused."""
         lesson = next((each for each in self.lessons if key in [p.key for p in each.presets]), None)
         if lesson is None:
             self._fail(f"No lesson offers a preset {key!r}.")
             return False
-        super().load_preset(key)
         self._show_text(lesson)
-        self._mark(("preset", key))
+        super().load_preset(key)
+        self._mark(lesson, key)
         self.setWindowTitle(f"{TITLE}: {self.preset.name}")
         return True
 
     def follow_link(self, url):
-        """A link clicked in the lesson: a preset loads into the scene, a web
-        address opens in the web browser, and the lesson stays as it is."""
+        """A link clicked in the lesson: a preset loads into the scene, a web address opens in
+        the web browser, and the lesson stays as it is."""
         if url.scheme() == PRESET_SCHEME:
             self.load_preset(url.path())
         elif url.scheme() in ("http", "https"):
@@ -208,8 +234,7 @@ class LessonsWindow(SandboxWindow):
             self._fail(f"Not a link the lessons follow: {url.toString()}")
 
     def open_in_sandbox(self):
-        """Start the sandbox, python3 -m viz, on the preset shown, as a process
-        of its own."""
+        """Start the sandbox, python3 -m viz, on the preset shown, as a process of its own."""
         arguments = ["-m", "viz"] + (["--preset", self.preset.key] if self.preset else [])
         started, _ = QProcess.startDetached(sys.executable, arguments, str(ROOT))
         shown = f" on {self.preset.name}" if self.preset else ""
@@ -222,29 +247,44 @@ class LessonsWindow(SandboxWindow):
     def _picked(self, item, _previous):
         if item is None:
             return
-        kind, value = item.data(0, _ENTRY)
-        if kind == "lesson":
-            self.open_lesson(value)
-        else:
-            self.load_preset(value)
+        entry = item.data(0, _ENTRY)
+        self.open_lesson(entry[1])
+        if entry[0] == "section":
+            self.lesson_text.scrollToAnchor(entry[2])
+
+    def _preset_picked(self, item):
+        self.load_preset(item.data(_ENTRY))
 
     def _show_text(self, lesson):
         if lesson is self.lesson:
             return
         self.lesson = lesson
-        self.lesson_text.setMarkdown(lesson.path.read_text(encoding="utf-8"))
+        self.lesson_text.show_markdown(lesson.path.read_text(encoding="utf-8"))
         self.lesson_text.verticalScrollBar().setValue(0)
+        self.lesson_presets.clear()
+        for preset in lesson.presets:
+            item = QListWidgetItem(preset.name)
+            item.setData(_ENTRY, preset.key)
+            item.setToolTip(f"{preset.description}\nClick to load it.")
+            self.lesson_presets.addItem(item)
 
-    def _mark(self, entry):
-        """Make the contents item for `entry` current, without acting on it."""
+    def _mark(self, lesson, key):
+        """Make the lesson current in the contents, and the preset `key` in its list, without
+        acting on either."""
         for i in range(self.contents.topLevelItemCount()):
             heading = self.contents.topLevelItem(i)
-            for item in [heading] + [heading.child(k) for k in range(heading.childCount())]:
-                if item.data(0, _ENTRY) == entry:
-                    self.contents.blockSignals(True)
-                    self.contents.setCurrentItem(item)
-                    self.contents.blockSignals(False)
-                    return
+            mine = heading.data(0, _ENTRY) == ("lesson", lesson.tier)
+            heading.setExpanded(mine)
+            if mine and (self.contents.currentItem() is None
+                         or self.contents.currentItem().data(0, _ENTRY)[1] != lesson.tier):
+                self.contents.blockSignals(True)
+                self.contents.setCurrentItem(heading)
+                self.contents.blockSignals(False)  # fmt: skip
+        for row in range(self.lesson_presets.count()):
+            item = self.lesson_presets.item(row)
+            if item.data(_ENTRY) == key:
+                self.lesson_presets.setCurrentItem(item)
+        self._retitle()
 
 
 def main(argv=None):

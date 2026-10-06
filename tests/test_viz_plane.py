@@ -47,7 +47,7 @@ from viz.formatting import (  # noqa: E402
     number,
     range_text,
 )
-from viz.panels import ReadingsPanel  # noqa: E402
+from viz.readings_panels import ReadingsPanel  # noqa: E402
 from viz.projection import (  # noqa: E402
     PlaneProjection,
     SolidProjection,
@@ -250,7 +250,7 @@ def test_a_flat_scene_is_drawn_in_the_plane_a_solid_one_in_the_solid_view_a_line
     window.load_preset("BALL_DROP")  # back to a line: Tier 0's views and panels
     assert window.scene_view() is window.track and window.track.isVisible()
     assert not window.graph_header.isVisible()
-    assert not window.readings_tabs.tabBar().isVisible()
+    assert window.readings_page.switch.buttons["relative"].isHidden()
     assert window.readings_panel.table.columnCount() == len(ReadingsPanel.HEADINGS)
     assert window.inspector.form.isRowVisible(window.inspector.fields["x"].parentWidget())
     assert not window.inspector.form.isRowVisible(window.inspector.speed.parentWidget())
@@ -266,7 +266,7 @@ def test_a_new_scene_has_one_two_or_three_axes_and_an_empty_one_changes_its_own(
 
     window.axes_actions[2].trigger()  # the empty scene takes two axes
     assert window.scene.axes == 2 and window.scene_view() is window.plane
-    window.objects_panel.add_button.click()
+    window.bodies_panel.add_button.click()
     [body] = readings.snapshot(window.scene)["objects"]
     assert body["x"]["axes"] == 2 and components(body["v"]) == [0.0, 0.0]
     assert window.axes_actions[2].isChecked() and window.axes_actions[3].isEnabled()
@@ -287,6 +287,7 @@ def test_every_tier_1_scene_runs_to_its_stop_and_reads_as_the_simulation_reads_i
     window.open_scene(built(build))
     assert window.scene_view() is {"plane": window.plane, "solid": window.solid}[SCENES[build]]
     assert window.run_to_stop()
+    window.readings_panel.set_ranges(True)
 
     events = readings.event_rows(window.scene)
     rows = window.events_panel.rows()
@@ -317,6 +318,7 @@ def test_a_tier_1_preset_loads_in_its_own_view_and_runs_as_the_sandbox_tests_exp
         assert window.scene_view() is view and window.preset is preset
         assert window.explainer.browser.toPlainText().startswith(preset.name)
         assert window.run_to_stop()
+        window.readings_panel.set_ranges(True)
         rows = window.events_panel.rows()
         assert len(rows) == len(readings.event_rows(window.scene))
         assert all(row[5] == "validated" for row in rows)
@@ -362,7 +364,7 @@ def test_a_velocity_component_typed_in_the_inspector_changes_that_component_alon
 
 def test_a_speed_and_angles_typed_in_the_inspector_give_the_presets_own_vectors(window):
     window.new_scene(2)
-    window.objects_panel.add_button.click()
+    window.bodies_panel.add_button.click()
     window.inspector.speed.setText("20")
     window.inspector.angles[0].setText("45")
     window.inspector.set_direction.click()
@@ -371,7 +373,7 @@ def test_a_speed_and_angles_typed_in_the_inspector_give_the_presets_own_vectors(
     assert ball["v"] == preset_ball["v"]
 
     window.new_scene(3)
-    window.objects_panel.add_button.click()
+    window.bodies_panel.add_button.click()
     assert window.inspector.angle_labels[0].text() == "elevation"
     window.inspector.speed.setText("20")
     window.inspector.angles[0].setText("45")
@@ -388,7 +390,7 @@ def test_a_speed_and_angles_typed_in_the_inspector_give_the_presets_own_vectors(
 def test_the_45_degree_launch_built_by_hand_lands_exactly_as_the_presets_ball_does(window):
     window.new_scene(2)
     type_into(window.time_bar.step_size, "0.001")
-    window.objects_panel.add_button.click()
+    window.bodies_panel.add_button.click()
     type_into(window.inspector.name, "Ball")
     window.inspector.speed.setText("20")
     window.inspector.angles[0].setText("45")
@@ -440,16 +442,17 @@ def test_a_watch_added_in_the_watches_panel_asks_along_the_axis_picked(window):
 def test_scheduled_changes_typed_component_by_component_burn_the_probe_sideways(window):
     window.new_scene(2)
     type_into(window.time_bar.step_size, "0.001")  # the preset's step
-    window.objects_panel.add_button.click()
+    window.bodies_panel.add_button.click()
     type_into(window.inspector.name, "Probe")
     type_into(window.inspector.components["v", 0], "10")
+    editor = window.inspector.schedule_editor
     for when, becomes in (("2", ["0", "2"]), ("7", ["0", "0"])):
-        window.inspector.when.setText(when)
-        for field, text in zip(window.inspector.becomes_components, becomes):
+        editor.when.setText(when)
+        for field, text in zip(editor.becomes_components, becomes):
             field.setText(text)
-        window.inspector.add_change.click()
-    assert window.inspector.schedule.rowCount() == 2
-    assert window.inspector.schedule.item(0, 1).text() == "(0, 2) m/s^2"
+        editor.add_change.click()
+    assert editor.schedule.rowCount() == 2
+    assert editor.schedule.item(0, 1).text() == "(0, 2) m/s^2"
     window.set_stop_time("12")
     assert window.run_to_stop()
 
@@ -606,7 +609,7 @@ def test_the_lessons_open_a_tier_1_preset_in_its_view_and_offer_no_new_scene(
         lessons.load_preset(tier1_presets[0].key)
         assert lessons.scene_view() is lessons.plane
         assert lessons.new_scene_menu is None and not hasattr(lessons, "axes_actions")
-        assert lessons.docks["Readings"].widget() is lessons.readings_tabs
+        assert lessons.drawer.page("Readings") is lessons.readings_page
     finally:
         lessons.close()
 
