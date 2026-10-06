@@ -450,6 +450,14 @@ def _whole(parts, axes):
     return parts[0] if axes == 1 else Vector(*parts)
 
 
+def _with_axes(vector, axes):
+    """A1.14: a vector of a plane given a z of exactly zero, or a vector of space
+    with its z (checked zero) set aside."""
+    if axes == 3:
+        return Vector(*vector.components, Quantity(0.0, vector.dimension))
+    return Vector(*vector.components[:2])
+
+
 class Scene:
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -522,11 +530,85 @@ class Scene:
         return self._axes
 
     def set_axes(self, axes):
-        """The scene's number of axes, set while it holds no body (A1.14)."""
-        if self._objects:
-            raise ValueError("a scene with bodies keeps its number of axes: remove them first")
-        self._axes = self._checked_axes(axes)
+        """The scene's number of axes (A1.14): chosen freely while it holds no body.
+        With bodies, before a run, a plane becomes space and space a plane. From two
+        axes to three, every vector the scene holds gains a z of exactly zero, so
+        every body stays in the plane z = 0, moving in it. From three to two, every
+        vector must have a z of exactly zero (every body in the plane z = 0, moving,
+        pushed and accelerated in it, the field lying in it) and no watch may ask
+        along z, or the change is refused, naming what lies out of the plane. A
+        line's bodies are Tier 0's and keep their one axis; a rigid body turns in a
+        plane (A6.9) and keeps its two."""
+        axes = self._checked_axes(axes)
+        if axes != self._axes and self._objects:
+            self._change_dimension(axes)
+        self._axes = axes
         logger.info("set_axes: %s", axes)
+
+    def _change_dimension(self, axes):
+        """A1.14: the plane made space, or space a plane, with every body kept where
+        it is; the scene then starts again from its start, in its new number of axes."""
+        if self._axes == 1:
+            raise ValueError("a scene with bodies on a line keeps its one axis: remove them first")
+        if axes == 1:
+            raise ValueError(
+                "a line holds Tier 0's bodies alone: a scene with bodies in a plane or in space "
+                "keeps two or three axes"
+            )
+        if not self._at_start():
+            raise ValueError("the number of axes is chosen before a run: reset first")
+        for obj in self._objects.values():
+            if obj.shape is not None:  # A6.9
+                raise ValueError(f"{obj.name} is a rigid body, which turns in a plane (A6.9)")
+        held = self._held_vectors()
+        if axes == 2:
+            for what, vector in held:
+                z = vector.components[2]
+                if z.value != 0.0 or z.radius != 0.0:
+                    raise ValueError(
+                        f"{what} has z = {z}: in a plane every body lies and moves in z = 0"
+                    )
+            for watch in self._watches:
+                if watch.axis == 2:
+                    raise ValueError(f"{watch} asks along z, which a plane has not")
+        made = {id(vector): _with_axes(vector, axes) for _, vector in held}
+        for obj in self._objects.values():
+            obj.start = tuple(None if v is None else made[id(v)] for v in obj.start)
+            obj.start_forces = {k: made[id(f)] for k, f in obj.start_forces.items()}
+            obj.forces = {k: made[id(f)] for k, f in obj.forces.items()}
+            if obj.mass is None:  # every particle made anew before any is read again
+                obj.particle = Particle(*obj.start)
+            else:
+                obj.particle = MassiveParticle(x=obj.start[0], v=obj.start[1], mass=obj.mass)
+        for change in self._schedule:
+            if isinstance(change, ScheduledForce):
+                change.force = None if change.force is None else made[id(change.force)]
+            else:
+                change.acceleration = made[id(change.acceleration)]
+        for found in self._fields.values():
+            if isinstance(found, environment.UniformField):
+                found.g = made[id(found.g)]
+        self._axes = axes
+        self.reset()
+
+    def _held_vectors(self):
+        """[(what, vector)]: every vector the scene holds, named: each body's start
+        and forces, each scheduled change, the uniform field's g."""
+        found = []
+        for obj in self._objects.values():
+            for role, value in zip(("position", "velocity", "acceleration"), obj.start):
+                if value is not None:
+                    found.append((f"{obj.name}'s {role}", value))
+            for forces in (obj.start_forces, obj.forces):
+                found += [(f"{obj.name}'s force {k!r}", f) for k, f in forces.items()]
+        for change in self._schedule:
+            value = getattr(change, "force", None) or getattr(change, "acceleration", None)
+            if value is not None:
+                found.append((f"the change {change}", value))
+        for name, field in self._fields.items():
+            if isinstance(field, environment.UniformField):
+                found.append((f"the {name}'s g", field.g))
+        return found
 
     @staticmethod
     def _checked_axes(axes):

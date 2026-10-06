@@ -270,8 +270,12 @@ def test_a_new_scene_has_one_two_or_three_axes_and_an_empty_one_changes_its_own(
     [body] = readings.snapshot(window.scene)["objects"]
     assert body["x"]["axes"] == 2 and components(body["v"]) == [0.0, 0.0]
     assert not window.axes_choice.isEnabled()
-    assert window.set_axes(3) is False and window.scene.axes == 2  # bodies keep the axes
-    assert "keeps its number of axes" in window.last_error
+    assert window.set_axes(1) is False and window.scene.axes == 2  # a line holds Tier 0's
+    assert "keeps two or three axes" in window.last_error
+    assert window.set_axes(3) and window.scene.axes == 3  # the body stays in z = 0
+    [body] = readings.snapshot(window.scene)["objects"]
+    assert components(body["x"]) == [0.0, 0.0, 0.0]
+    assert window.set_axes(2) and window.scene.axes == 2
     assert window.new_scene(4) is False and window.scene.axes == 2
 
 
