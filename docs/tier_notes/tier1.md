@@ -8,25 +8,90 @@ Tier 0 could not even pose the question. A falling stone on a moving ship has tw
 
 ## 1. Two numbers at once: why a position is a vector
 
-A displacement has a size and a direction, and two displacements combine by placing one after the other, tip to tail: 3 m east and then 4 m north is 5 m to the north-east of the start. Written as components, (3, 0) + (0, 4) = (3, 4) m, and the length is √(3² + 4²) = 5 m. A vector is exactly the object that combines this way: it adds component by component and scales by a number (A1.1). Velocity is the rate of change of the position vector, v = dx/dt, and acceleration the rate of change of velocity, a = dv/dt, each a vector because each is a difference of vectors divided by a time.
+A displacement has a size and a direction, and two displacements combine by placing one after the other, tip to tail: 3 m east and then 4 m north is 5 m to the north-east of the start. Written in components, a displacement in a plane is a pair a = (a_x, a_y), one number per axis. Two of them add, and one scales by a number s, axis by axis (A1.1):
 
-**Why it must be so.** Positions must compose the way displacements do, and the order of two displacements must not matter: walking 3 m east and then 4 m north ends where walking 4 m north and then 3 m east does. That is the commutative addition of vectors. The number of axes is a property of the space, and the engine takes it as a choice of each scene, two or three (A1.2): the same vector type serves both.
+a + b = (a_x + b_x, a_y + b_y),  s a = (s a_x, s a_y).  {#eq:vector-sum}
+
+Its length is Pythagoras's (A1.3):
+
+|a| = √(a_x² + a_y²).  {#eq:length}
+
+In three axes each vector gains a z component, and its length a z² term under the root. With a = (3, 0) m and b = (0, 4) m, {{ref:eq:vector-sum}} gives a + b = (3, 4) m, and {{ref:eq:length}} gives |a + b| = √(3² + 4²) m = 5 m ({{ref:fig:vectors}}).
+
+Velocity is the rate of change of the position vector, and acceleration the rate of change of velocity:
+
+v = dx/dt = lim_{Δt→0} (x(t + Δt) − x(t))/Δt,  a = dv/dt.  {#eq:vector-rates}
+
+Each is a vector: x(t + Δt) − x(t) is a difference of two vectors, and 1/Δt scales it. The limit is taken axis by axis, so the velocity's x component is the rate of change of the position's x component, and its y component the rate of change of the y component. The chords of {{ref:fig:vectors}} show the limit on the path of a ball: every chord's x component is 14.142 m/s, and their y components close on 9.242 m/s as Δt shrinks.
+
+::: figure vectors
+{{svg:tier1.vector_sum}}
+Vectors add tip to tail. Left: a = (3, 0) m and b = (0, 4) m, placed one after the other in either order, reach one place: a + b = b + a = (3, 4) m, whose length the engine gives as 5 m exactly. Right: the path of a ball launched at 20 m/s and 45° (grey, the calculator) and the chords from its place at 0.5 s to its places Δt later. Each chord over its Δt is a velocity, worked by the engine as a vector: (14.142, 4.342) m/s for Δt = 1 s, (14.142, 8.752) m/s for Δt = 0.1 s, closing on the velocity at 0.5 s, (14.142, 9.242) m/s, along the tangent (dashed).
+:::
+
+**Why it must be so.** Positions must compose the way displacements do, and the order of two displacements must not matter: walking 3 m east and then 4 m north ends where walking 4 m north and then 3 m east does. That is the commutative addition of vectors, the two routes round the rectangle of {{ref:fig:vectors}}. The number of axes is a property of the space, and the engine takes it as a choice of each scene, two or three (A1.2): the same vector type serves both.
 
 **Where it holds.** The length of a vector is Pythagoras's, the Euclidean metric of flat space (A1.3, the spec's A3). Tier 5 lets a scene choose another metric and shows what breaks; Tier 13b replaces the metric of space and time by Minkowski's.
 
 ## 2. Why the horizontal and the vertical motions do not disturb each other
 
-A ball rolled off a table at 3 m/s and a ball dropped from its edge at the same moment land together, and the rolled one lands 1.5 m out. The horizontal motion is uniform; the vertical is Tier 0's fall; each goes on as if the other were absent. Under a constant acceleration a, the motion is
+A ball rolled off a table at 3 m/s and a ball dropped from its edge at the same moment land together, and the rolled one lands 1.5 m out. The horizontal motion is uniform; the vertical is Tier 0's fall; each goes on as if the other were absent. Under a constant acceleration a, integrating a = dv/dt and then v = dx/dt from the start gives Tier 0's {{ref:eq:0/velocity}} and {{ref:eq:0/position}} on every axis at once:
 
-x(t) = x₀ + v₀t + ½at²,
+v(t) = v₀ + a t,  x(t) = x₀ + v₀t + ½at².  {#eq:motion}
 
-a vector equation that holds because it holds on every axis separately (A1.5). With a = (0, −g) and a launch at speed v and angle θ, the time of flight is T = 2v sin θ / g, the range R = v² sin 2θ / g, and eliminating t gives the path y = x tan θ − g x² / (2v² cos²θ), a parabola.
+These vector equations hold because they hold on every axis separately (A1.5). The x component of {{ref:eq:motion}} names the x components of x₀, v₀ and a and no others, and the y component the y components: nothing in the motion along x depends on the motion up.
+
+**The projectile.** A ball leaves the origin at speed v and angle θ above the level, under a = (0, −g). Its launch velocity has the components
+
+v₀ = (v cos θ, v sin θ),  {#eq:launch}
+
+and {{ref:eq:motion}} gives, axis by axis,
+
+x(t) = v cos θ t,  y(t) = v sin θ t − ½gt².  {#eq:projectile}
+
+The height is zero again when t (v sin θ − ½gt) = 0: at the launch, and after the time of flight
+
+T = 2v sin θ / g.  {#eq:flight}
+
+In that time the ball moves along by v cos θ T = 2v² sin θ cos θ / g, and since 2 sin θ cos θ = sin 2θ, the range is
+
+R = v² sin 2θ / g.  {#eq:range}
+
+The vertical velocity, v sin θ − gt, is zero at t = T/2, the top, where {{ref:eq:projectile}} gives the height
+
+H = v² sin²θ / (2g).  {#eq:height}
+
+Eliminating the time, t = x/(v cos θ), between the two parts of {{ref:eq:projectile}} gives the path,
+
+y = x tan θ − g x² / (2v² cos²θ),  {#eq:path}
+
+a parabola with its axis upright. At 20 m/s and 45° under 9.8 m/s²: T = 2.886 s, R = 40.816 m, H = 10.204 m at 1.443 s. The sine of 2θ is largest, 1, at θ = 45°, so 45° sends a ball farthest. Since sin 2θ = sin(180° − 2θ), the angles θ and 90° − θ land at one place.
+
+::: figure launch
+{{svg:tier1.launch_45}}
+The ball launched at 20 m/s and 45°, stepped every 1 ms. Left: Euler's place every 0.1 s (blue) on the calculator's parabola (pink); the top, H = 10.204 m at 1.4431 s, and the landing, R = 40.816 m at T = 2.88615 s, are the calculator's, as {{ref:eq:flight}} to {{ref:eq:height}} give them. Right, the landing enlarged: the height's range at each step boundary, ½ g t dt = 14 mm either side at 2.9 s, amber where the range holds zero. The landing lies in the stretch of x shaded, from 40.8142 to 40.8566 m, which holds the calculator's 40.816 m.
+:::
+
+::: figure launcher
+{{applet:tier1.projectile}}
+A launch at any speed and angle, worked by the port of the engine's arithmetic. Set the speed v, the angle θ and Euler's step. Left: the calculator's path (pink) and Euler's places (blue); dashed grey, the launch at 90° − θ, which lands at the same place. Right: the range the calculator gives at every whole degree at this speed, largest at 45°. The readout works {{ref:eq:flight}}, {{ref:eq:range}} and {{ref:eq:height}}, each with its range from the engine's sines, beside the calculator's root of y = 0, and sets Euler's window beside the calculator's T.
+:::
 
 **Why it must be so.** Galileo's argument runs through relativity. Watch the rolled ball from a cart moving along the floor at 3 m/s, its horizontal velocity. In the cart's frame the ball has no horizontal velocity at all: it is a ball let go from rest, and it falls straight down as any dropped ball does. By the principle of relativity of Section 3, the fall seen from the steadily moving cart is the ordinary fall. Seen from the floor, that straight fall is carried along at 3 m/s: the ball drops exactly as far in each moment as the ball let go beside it, while it moves uniformly along. The independence of the axes is relativity applied to a fall.
 
-**The numbers.** [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) lands both balls in one step, their windows holding 0.5 s; the rolled ball over its window lies between 1.4997 and 1.5006 m out. [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) launches two balls up at 14.7 m/s, one at 5 m/s along and one at 25 m/s: their heights are bit for bit equal at every step, and both land at the calculator's 3 s, 15 m and 75 m away. [Ball launched at 45 degrees](preset:LAUNCH_45), the spec's first scenario, tops out at 1.443075 s at (20.408, 10.204) m and lands 40.816 m away at 2.886150 s; a parabola fitted through three points of its run holds every other point to 10⁻⁹ m.
+::: figure strobe
+{{svg:tier1.strobe}}
+Rolled off a table, and dropped, as a flash would catch them every 0.05 s. The preset's two balls leave a 1.225 m table together, one rolled off at 3 m/s and one let go beside it, stepped here every 1 ms. Each flash's dotted line is level: the engine finds the two heights equal to the last bit, range and all, at every one of the 501 steps (A1.5). The rolled ball runs on the calculator's parabola (dashed) and lands 1.5 m out at 0.5 s.
+:::
 
-**What breaks without it.** Suppose a ball's speed along the ground slowed its fall, as many before Galileo held. Then the faster of the two balls in `SAME_UPWARD_SPEED` would land later, and a gun fired level would keep its bullet in the air longer than a bullet dropped beside it. In the sandbox the axes can be coupled by hand: give the fast ball a vertical acceleration of −8 m/s² in place of −9.8 m/s², and it lands at 3.675 s, after its partner, 91.9 m out. Nothing in nature has been found to do this for falling bodies near the ground, to the precision of every test of the parabola since Galileo's.
+**The numbers.** [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) lands both balls in one step, their windows holding 0.5 s; the rolled ball over its window lies between 1.4997 and 1.5006 m out. [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) launches two balls up at 14.7 m/s, one at 5 m/s along and one at 25 m/s: their heights are bit for bit equal at every step, and both land at the calculator's 3 s, 15 m and 75 m away. [Ball launched at 45 degrees](preset:LAUNCH_45), the spec's first scenario, tops out at 1.443075 s at (20.408, 10.204) m and lands 40.816 m away at 2.886150 s; a parabola fitted through three points of its run holds every other point to 10⁻⁹ m. [Angles that land together](preset:COMPLEMENTARY_ANGLES) launches five balls at 20 m/s: 15° and 75° land together 20.408 m out, 30° and 60° 35.348 m out, and 45° farthest, 40.816 m ({{ref:fig:angles}}).
+
+::: figure angles
+{{svg:tier1.complementary}}
+Angles that land together. Left: the calculator's paths at 20 m/s and 15°, 30°, 45°, 60° and 75°; the pairs θ and 90° − θ land at one place, 20.408 m and 35.348 m out, as sin 2θ = sin(180° − 2θ) in {{ref:eq:range}} requires. Right: the range the calculator gives at every whole degree, a curve of sin 2θ, with its top at 45°, 40.816 m.
+:::
+
+**What breaks without it.** Suppose a ball's speed along the ground slowed its fall, as many before Galileo held. Then the faster of the two balls in `SAME_UPWARD_SPEED` would land later, and a gun fired level would keep its bullet in the air longer than a bullet dropped beside it. In the sandbox the axes can be coupled by hand: give the fast ball a vertical acceleration of −8 m/s² in place of −9.8 m/s², and by {{ref:eq:flight}} it lands at 2 × 14.7/8 = 3.675 s, after its partner, 25 × 3.675 = 91.9 m out. Nothing in nature has been found to do this for falling bodies near the ground, to the precision of every test of the parabola since Galileo's.
 
 **Where it holds.** The independence is exact for a constant acceleration. It fails where the acceleration depends on the velocity: air drag grows with speed, and couples the axes (a later tier's damping). It also fails over distances comparable with a planet's size, where the pull turns to point at the planet's centre: Tier 5's Newton's cannon, fired fast enough, falls round the Earth.
 
@@ -34,23 +99,64 @@ a vector equation that holds because it holds on every axis separately (A1.5). W
 
 Galileo's *Dialogue* (1632) shuts the reader below decks in a large ship, with flies, butterflies, a bowl of fish and a bottle dripping into a vessel beneath it. Whether the ship stands still or moves at any steady speed, without rocking, every one of them behaves the same: the fish swim to every side alike, the drops fall into the vessel, and a thing thrown to a friend needs no more force one way than the other. No experiment in the cabin tells that the ship moves. This is the *principle of relativity*.
 
-**Why it must be so: velocities add.** Describe one motion from the ground and from the ship. If the ship moves at the constant vector u, a place x on the ground is x′ = x − u t on board, with one clock for both, t′ = t. Differentiate:
+**Why it must be so: velocities add.** Describe one motion from the ground and from the ship. If the ship moves at the constant vector u, a place x on the ground is the place
 
-v′ = v − u,  a′ = a.
+x′ = x − u t,  t′ = t  {#eq:galilean}
 
-Velocities add as vectors (A1.13): a ball thrown forward at (4, 4.91) m/s on a train doing (30, 0) m/s moves at (34, 4.91) m/s over the ground. Accelerations are the same in both frames, and so is every relative position, x₁ − x₂. Any motion described by its acceleration and the relative places of bodies is therefore described the same way on board and ashore, and the stone let go from the mast, which shares the ship's velocity when released, falls to the foot of the mast.
+on board, with one clock for both. Differentiating once and again with respect to the one time,
+
+v′ = v − u,  a′ = a.  {#eq:galilean-rates}
+
+Velocities add as vectors (A1.13): a ball thrown forward at (4, 4.91) m/s on a train doing (30, 0) m/s moves at (34, 4.91) m/s over the ground. Accelerations are the same in both frames, and so is every relative position, since x₁′ − x₂′ = (x₁ − u t) − (x₂ − u t) = x₁ − x₂. Any motion described by its acceleration and the relative places of bodies is therefore described the same way on board and ashore, and the stone let go from the mast, which shares the ship's velocity when released, falls to the foot of the mast.
 
 **The numbers.** [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN) plays one lob on a train at 30 m/s and on the platform. Over the ground the train's ball flies 34 m at 34.35 m/s; the platform's flies 4 m at 6.33 m/s. Seen from its thrower, each is at (2, 1.229955 ± 0.0025) m at 0.5 s and (4, 0.00491 ± 0.0049) m at 1 s, and both catches are validated in one window, 0.999 to 1.001 s, holding 1 s. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) adds a shot of (−25, 9.82) m/s to a train's (25, 0) m/s: for the ground the ball has no horizontal velocity at all and rises and falls on the spot, its x exactly 0 m at every step, while the cannon moves 50 m away. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) is the stone from the mast: thrown straight up at 9.8 m/s from a cart doing 2 m/s, it lands back in the cart at 2 s, 4 m along.
 
-**What breaks without it.** Suppose a body thrown on the train kept only the velocity of the throw, (4, 4.91) m/s, and lost the train's. Then the stone from the mast would fall behind it by the ship's speed times the fall's time: from a 20 m mast at 5 m/s, 5 × √(2 × 20/9.82) = 10.1 m behind. A sailor could measure the ship's speed with a stone and a tape, and the ship's motion would no longer be relative: there would be one frame, the one whose stones fall at the foot of the mast, singled out from all others.
+::: figure train
+{{svg:tier1.train_catch}}
+One lob, 4 m forward and 4.91 m/s up, thrown on a train at 30 m/s and on the platform, stepped here every 10 ms. Left, both seen from the platform: the train's ball flies 34 m, the platform's 4 m; grey, the train's thrower and catcher every 0.25 s. Right: each ball's place less its thrower's, worked by the engine sample by sample as {{ref:eq:galilean}} has it: the two paths lie on one another, at (2, 1.252 ± 0.025) m at 0.5 s, and both catches at 1 s are validated.
+:::
+
+**What breaks without it.** Suppose a body thrown on the train kept the velocity of the throw alone, (4, 4.91) m/s, and lost the train's. Then the stone from the mast would fall from rest for the time
+
+t = √(2h/g)  {#eq:fall}
+
+that a fall from a height h takes, and land behind the mast's foot by the distance the ship sails meanwhile, u √(2h/g): from a 20 m mast at 5 m/s, 5 × √(2 × 20/9.82) = 10.1 m behind. A sailor could measure the ship's speed with a stone and a tape, and the ship's motion would no longer be relative: there would be one frame, the one whose stones fall at the foot of the mast, singled out from all others.
+
+::: figure mast
+{{applet:tier1.mast}}
+The stone from the mast. A ship sails at u; a stone is let go from the top of its 20 m mast and falls under 9.82 m/s². Seen from the shore it runs a parabola; seen from the deck, x′ = x − u t worked by the port of the engine, it falls straight down to the mast's foot, at every u. Untick the box to give the stone no share of the ship's velocity: it lands u √(2h/g) behind the foot, 10.09 m at 5 m/s, and the ship's speed could be read on the deck.
+:::
 
 **Where it holds.** Velocities add without limit only far below the speed of light; Tier 13b replaces u + v by (u + v)/(1 + uv/c²), whose correction for a 4 m/s throw on a train at 30 m/s is uv/c² = 1.3 × 10⁻¹⁵. The one clock shared by every frame is the spec's assumption A4, absolute simultaneity, which Tier 13b relaxes.
 
 ## 4. The edge of relativity: an accelerating train, and a falling monkey
 
-The principle of relativity covers steady motion. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) tosses a ball straight up beside two trains moving at 10 m/s, one steady and one speeding up at 2 m/s². The ball comes back to hand height at 1 s, 10 m along: in the steady passenger's hand, and 1 m behind the speeding one, whose Relative motion tab reads the ball at (−1.001 ± 0.001, 0 ± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of (−2, −9.82) m/s², as if pushed backwards by something that is not there. A frame that accelerates is told from a steady one by experiment: Galileo's principle has an edge.
+The principle of relativity covers steady motion. Let a frame's origin move as x_f(t), with an acceleration a_f of its own. A place x is then x′ = x − x_f(t) in that frame, and differentiating twice,
 
-A frame can also accelerate with the bodies. [The monkey and the hunter](preset:MONKEY_AND_HUNTER) fires a dart straight at a monkey 20 m away and 10 m up, at the instant the monkey lets go of its branch. Both share the acceleration (0, −9.8) m/s², so seen from the falling monkey the dart has none: it flies straight at the monkey at its launch velocity, (20, 10) m/s, and meets it at 1 s, 5.1 m up, its event validated. A frame that falls with every body in it cancels the fall for all of them at once.
+a′ = a − a_f.  {#eq:accelerating}
+
+[One ball, two trains](preset:ONE_BALL_TWO_TRAINS) tosses a ball straight up beside two trains moving at 10 m/s, one steady and one speeding up at 2 m/s². The ball comes back to hand height at 1 s, 10 m along: in the steady passenger's hand, and 1 m behind the speeding one, whose Relative motion tab reads the ball at (−1.001 ± 0.001, 0 ± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of (0, −9.82) − (2, 0) = (−2, −9.82) m/s², by {{ref:eq:accelerating}}, as if pushed backwards by something that is not there; over the 1 s of its flight that push carries it ½ × 2 × 1² = 1 m back. A frame that accelerates is told from a steady one by experiment: Galileo's principle has an edge.
+
+::: figure trains
+{{svg:tier1.two_trains}}
+One ball tossed up at 4.91 m/s beside two trains at 10 m/s, one steady and one speeding up at 2 m/s², stepped here every 10 ms. Left: from the ground, the ball's path and each thrower's place every 0.25 s. Right: the ball's place less each thrower's, worked by the engine: straight up and down for the steady train, and for the speeding one a parabola leaning back, which ends at −0.99 ± 0.01 m at 1 s, holding the calculator's −1 m.
+:::
+
+A frame can also accelerate with the bodies. [The monkey and the hunter](preset:MONKEY_AND_HUNTER) fires a dart straight at a monkey 20 m away and 10 m up, at the instant the monkey lets go of its branch. Both share the acceleration (0, −g), so by {{ref:eq:motion}} the dart's place less the monkey's is
+
+x_d − x_m = (x_{d0} − x_{m0}) + (v_d − v_m) t,  {#eq:monkey}
+
+with no acceleration in it: seen from the falling monkey, the dart flies in a straight line at its launch velocity. Aimed at the monkey, D along and h up, the dart leaves at v_d = s (D, h) for some rate s, and the monkey from rest; {{ref:eq:monkey}} then reads (s t − 1)(D, h), which reaches zero at t = 1/s. The dart at (20, 10) m/s has s = 1 per second, and meets the monkey at 1 s, 10 − ½ × 9.8 × 1² = 5.1 m up, its event validated. A frame that falls with every body in it cancels the fall for all of them at once.
+
+::: figure monkey
+{{svg:tier1.monkey}}
+The monkey and the hunter, stepped here every 10 ms. Left, from the ground: the dart (blue) on its parabola, the monkey (green) falling from its branch, and every 0.25 s a dotted line from one to the other: each lies along the line of aim, as (s t − 1)(D, h) in {{ref:eq:monkey}} says. Right: the dart's place less the monkey's, worked by the engine: a straight line at (20, 10) m/s, reaching zero at 1 s, the meeting's window 0.99 to 1.01 s.
+:::
+
+::: figure hunter
+{{applet:tier1.monkey}}
+The monkey and the hunter at any speed of the dart, aimed at the branch. The dart reaches the monkey's x at t = 20 m / v_x, and there it is level with the monkey at every speed: the port of the engine's calculator finds both places, and their ranges agree. Below about 15.65 m/s the meeting comes after the monkey falls past y = 0, and since nothing at Tier 1 stops a body there (A0.31) they meet below the ground's level. Seen from the falling monkey, the dart flies straight along the line of aim.
+:::
 
 Kinematics cannot say which of these frames is the one in which a body left alone moves in a straight line at a steady speed; every acceleration here is given, and nothing causes it. Tier 2 answers: Newton's first law defines such frames, inertial frames, and the cause of every departure from steady motion is a force.
 
@@ -90,9 +196,23 @@ Nothing more is built (A1.6). There is no dot product (work, at Tier 3) and no c
 
 A launch is given as a speed and an angle, so Tier 1 needs sin and cos. Angles are plain numbers, in radians; `degrees()` converts by π/180 (A1.9). π is held as `math.pi`, the binary64 number nearest it, with half an ulp of range, which holds π.
 
-sin and cos are summed from their Taylor series, sin x = Σ (−1)ᵏ x²ᵏ⁺¹/(2k+1)! and cos x = Σ (−1)ᵏ x²ᵏ/(2k)!, in Quantity arithmetic. Summing stops when the next term is below 10⁻²⁰. Lagrange's form of the remainder bounds what is left out by |x|ⁿ⁺¹/(n+1)! times the largest (n+1)-th derivative, which for sin and cos is at most 1. That bound is the size of the first term left out, so the range is widened by it. An uncertain angle widens the result by its own radius, since |sin a − sin b| ≤ |a − b| and likewise for cos (the mean value theorem: their derivatives are at most 1 in size) (A1.8).
+sin and cos are summed from their Taylor series in Quantity arithmetic:
+
+sin x = Σ_{k=0}^{∞} (−1)ᵏ x²ᵏ⁺¹/(2k+1)!,  cos x = Σ_{k=0}^{∞} (−1)ᵏ x²ᵏ/(2k)!.  {#eq:series}
+
+Summing stops when the next term is below 10⁻²⁰. Lagrange's form of the remainder bounds what is left out after the term in xⁿ by |x|ⁿ⁺¹/(n+1)! times the largest (n+1)-th derivative on the way, which for sin and cos is at most 1:
+
+|R_n(x)| ≤ |x|ⁿ⁺¹/(n+1)!.  {#eq:remainder}
+
+That bound is the size of the first term left out, so the range is widened by it. An uncertain angle widens the result by its own radius, since |sin a − sin b| ≤ |a − b| and likewise for cos (the mean value theorem: their derivatives are at most 1 in size) (A1.8).
 
 The series are summed without first reducing the angle, so rounding grows with the largest term, about e^|x|/√(2π|x|). At 45° that is a few ulps; at 6 rad, about 10⁻¹⁴. The test bounds every radius by 16 ulps of e^|x|, and angles beyond 8 rad are refused. Checked against 50-digit decimal series at 200 angles, every range holds the exact value, sin 30° holds ½, and sin² + cos² holds 1.
+
+::: figure sines
+{{svg:guide.sine_series_terms}}
+{{svg:guide.sine_radius}}
+Sines with proven ranges. Left: the size of each term of the series {{ref:eq:series}} at 0.5, 3 and 8 rad, worked in the engine's arithmetic, up to the first below 10⁻²⁰, the term left out, whose size bounds the rest by {{ref:eq:remainder}}. The terms grow before they fall, as |x|ⁿ/n! does while n is below |x|. Right: the radius the engine gives sin x and cos x from 0 to 8 rad: the rounding of the largest terms, which grows with e^|x|.
+:::
 
 `polar(length, angle)` is (L cos θ, L sin θ). `spherical(length, elevation, azimuth)` is (L cos e cos φ, L sin e, L cos e sin φ): y up, the azimuth turning from x toward z (A1.10).
 
@@ -106,28 +226,59 @@ Under a constant vector acceleration, x(t) = x₀ + v₀t + ½at² and v(t) = v�
 
 #### The projectile
 
-From the origin at speed v and angle θ on level ground under g, v₀ = (v cos θ, v sin θ):
+From the origin at speed v and angle θ on level ground under g, v₀ = (v cos θ, v sin θ) by {{ref:eq:launch}}, and Section 2 derives the rest:
 
-- y(t) = v sin θ·t − ½gt², which is zero again at the time of flight T = 2v sin θ / g.
-- The range is R = v cos θ·T = 2v² sin θ cos θ / g = **v² sin 2θ / g**, largest at θ = 45°. Since sin 2θ = sin(180° − 2θ), angles θ and 90° − θ land at one place: Galileo's Fourth Day, Proposition VIII.
-- The top comes at T/2, at height H = v² sin²θ / (2g).
-- Eliminating t = x / (v cos θ) gives the path, y = x tan θ − g x² / (2v² cos²θ): a parabola. Launched level (θ = 0), it is Galileo's semi-parabola, from his Fourth Day, Theorem I, Proposition I.
+- y(t) = v sin θ·t − ½gt², which is zero again at the time of flight T = 2v sin θ / g ({{ref:eq:flight}}).
+- The range is R = v cos θ·T = 2v² sin θ cos θ / g = **v² sin 2θ / g** ({{ref:eq:range}}), largest at θ = 45°. Since sin 2θ = sin(180° − 2θ), angles θ and 90° − θ land at one place: Galileo's Fourth Day, Proposition VIII.
+- The top comes at T/2, at height H = v² sin²θ / (2g) ({{ref:eq:height}}).
+- Eliminating t = x / (v cos θ) gives the path, y = x tan θ − g x² / (2v² cos²θ) ({{ref:eq:path}}): a parabola. Launched level (θ = 0), it is Galileo's semi-parabola, from his Fourth Day, Theorem I, Proposition I.
 
 At 20 m/s and 45° under 9.8 m/s²: T = 2.886 s, R = 40.816 m, H = 10.204 m at 1.443 s.
 
-Forward Euler's path is exactly a parabola too. With no horizontal acceleration, xₙ = v_x·tₙ exactly, and yₙ = v_y·tₙ − ½g·tₙ(tₙ − dt). As a function of x, y = −g/(2v_x²)·x² + (v_y/v_x + g·dt/(2v_x))·x. That is the same curvature as the true path, with a slope raised by g·dt/(2v_x). A test fits a parabola through three points of a run and finds every other point on it to within 10⁻⁹ m, and the curvature −g/(2v_x²) to within 10⁻¹².
+Forward Euler's path is exactly a parabola too. With no horizontal acceleration, xₙ = v_x tₙ exactly, and Tier 0's {{ref:eq:0/euler-n}} on the y axis, with a = −g, gives
+
+y_n = v_y t_n − ½ g t_n (t_n − dt).  {#eq:euler-y}
+
+Eliminating tₙ = xₙ/v_x,
+
+y = −g x² / (2v_x²) + (v_y/v_x + g dt / (2v_x)) x.  {#eq:euler-path}
+
+That is the same curvature as the true path, −g/(2v_x²), with the slope at the launch raised by g dt/(2v_x). A test fits a parabola through three points of a run and finds every other point on it to within 10⁻⁹ m, and the curvature −g/(2v_x²) to within 10⁻¹².
+
+::: figure euler-path
+{{svg:tier1.euler_parabola}}
+Forward Euler's path is a parabola. The ball at 20 m/s and 45°, stepped every 0.25 s by the engine's Particle (blue dots), beside the calculator's parabola (pink). Euler's points lie on the parabola of {{ref:eq:euler-path}} (dashed), of the same curvature, −g/(2v_x²) = −0.0245 per metre, its slope at the launch raised from 1 to 1.0866 by g dt/(2v_x).
+:::
 
 #### Accelerations along no axis
 
-From rest under a constant acceleration, x − x₀ = ½at²: one fixed direction times a growing number. The path is a straight line along a, whatever a's direction. Galileo's chords (Two New Sciences, Third Day, Theorem VI, Proposition VI) are the classic case. Down a chord from the top of a vertical circle of diameter D, at θ from the vertical, the acceleration is g cos θ. The chord is D cos θ long, since the angle in a semicircle is right. So D cos θ = ½ g cos θ t², and t = √(2D/g) whatever θ is: 2 s for D = 19.6 m. Here the acceleration along a chord is given. It follows from Galileo's single assumption for inclined planes, that a body reaches the same speed down planes of the same height: the speed gained over a plane of length L and height h is √(2aL) = √(2gh), so a = g·h/L, which is g cos θ for a chord. Why a plane gives that value (the plane pushes back) is Tier 2's question.
+From rest under a constant acceleration, x − x₀ = ½at²: one fixed direction times a growing number. The path is a straight line along a, whatever a's direction. Galileo's chords (Two New Sciences, Third Day, Theorem VI, Proposition VI) are the classic case. Down a chord from the top of a vertical circle of diameter D, at θ from the vertical, the acceleration is g cos θ. The chord is D cos θ long, since the angle in a semicircle is right. So D cos θ = ½ g cos θ t², and
+
+t = √(2D/g)  {#eq:chords}
+
+whatever θ is: 2 s for D = 19.6 m. At any moment t the body on the chord at θ is ½ g cos θ t² from the top, which is where the chord at θ meets a circle ½ g t² across hanging from the same top: at each moment every body lies on one circle, which grows until it is the whole circle at 2 s ({{ref:fig:chords}}). Here the acceleration along a chord is given. It follows from Galileo's single assumption for inclined planes, that a body reaches the same speed down planes of the same height: the speed gained over a plane of length L and height h is √(2aL) = √(2gh), so a = g·h/L, which is g cos θ for a chord. Why a plane gives that value (the plane pushes back) is Tier 2's question.
+
+::: figure chords
+{{svg:tier1.chords}}
+Galileo's chords. From the top of a circle 19.6 m tall, bodies slide down the diameter and down chords 30° and 60° from the vertical, each given the acceleration g cos θ along its chord, and placed by the calculator every 0.5 s. At each moment the three lie on one circle through the top, ½ g t² across (dashed): 1.225 m at 0.5 s, 4.9 m at 1 s, and at 2 s the circle itself, which all three reach together, as {{ref:eq:chords}} says. The engine finds each body within 4.7 × 10⁻¹⁴ m of its moment's circle.
+:::
 
 With a velocity not along a, each axis is still Tier 0's motion, and the path is still a parabola, but its axis lies along a. A ball at (10, 14.7) m/s with a = (−5, −9.8) m/s² tops out at 1.5 s, is farthest along, 10 m, at 2 s, and comes back down 7.5 m out at 3 s. The independence of the axes holds along any pair of perpendicular directions. Reading the motion along a and across it takes a projection, which is a dot product, and the dot product belongs to Tier 3 (A1.6).
 
 #### Relative motion
 
-The velocity of b seen from a is v_b − v_a, the Galilean addition of velocities, with no limit on its size (A1.13; Tier 13b replaces it). A boat heading straight across a river at 4 m/s, in a 3 m/s current, moves over the ground at (3, 4) m/s, or 5 m/s. It crosses 100 m in 25 s, landing 75 m downstream; seen from a float drifting with the current it moves straight across at 4 m/s. Rain falling at 8 m/s, seen from a car doing 6 m/s, comes at (−6, −8) m/s, or 10 m/s.
+The velocity of b seen from a is
+
+v_{ba} = v_b − v_a,  {#eq:relative}
+
+the Galilean addition of velocities, {{ref:eq:galilean-rates}} with u = v_a, with no limit on its size (A1.13; Tier 13b replaces it). A boat heading straight across a river at 4 m/s, in a 3 m/s current, moves over the ground at (3, 4) m/s, or 5 m/s. It crosses 100 m in 25 s, landing 75 m downstream; seen from a float drifting with the current it moves straight across at 4 m/s. Rain falling at 8 m/s, seen from a car doing 6 m/s, comes at (−6, −8) m/s, or 10 m/s.
 
 Read the other way, a velocity given through a moving medium adds to the medium's. A boat heading upstream at (−3, 4) m/s through the same current moves at (0, 4) m/s over the ground and lands straight across. A ball thrown straight up at 9.8 m/s from a cart doing 2 m/s moves at (2, 9.8) m/s over the ground and lands back in the cart: Galileo's stone falling from a moving ship's mast. A plane climbing at (0, 3, 40) m/s through air drifting at 9 m/s moves at (9, 3, 40) m/s, 41.110 m/s. Seen from the medium, each moves at its velocity through it.
+
+::: figure triangles
+{{svg:tier1.velocity_triangles}}
+Velocities through a moving medium, each sum worked by the engine's vector arithmetic, {{ref:eq:relative}} read either way. Left: a boat heading straight across at (0, 4) m/s in a current of (3, 0) m/s moves over the ground at (3, 4) m/s, 5 m/s. Middle: heading upstream at (−3, 4) m/s it moves at (0, 4) m/s and lands straight across. Right: rain falling at (0, −8) m/s, seen from a car doing (6, 0) m/s, comes at (−6, −8) m/s, 10 m/s, from ahead.
+:::
 
 The monkey and the hunter (MIT 8.01, Lecture 4, shown in the lecture hall) is relative motion under a shared acceleration. The dart is aimed straight at the monkey, which lets go of the branch at the shot. Both fall alike, so the monkey sees the dart move in a straight line at its launch velocity, along the line of aim, toward where the monkey was. The dart reaches the monkey's x at t = D / v_x. In that time the line of aim has risen to the monkey's starting height, so in the monkey's frame the dart arrives at the monkey. It hits, at any speed fast enough to arrive before the monkey reaches the ground. From 20 m along and 10 m up, a dart at (20, 10) m/s arrives after 1 s, when both have fallen 4.9 m, at 5.1 m up.
 

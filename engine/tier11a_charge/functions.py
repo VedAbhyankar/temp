@@ -155,22 +155,15 @@ def asin(s):
     return atan(s / sqrt(1.0 - s * s))
 
 
-def reduced(angle):
-    """The angle less the whole turns nearest it, so that it lies within about pi of zero,
-    its range widened by the turns' share of pi's range (A11.10)."""
-    turns = round(angle.value / (2.0 * math.pi))
-    return angle - (2.0 * turns) * PI if turns else angle
-
-
 def sin(angle):
-    """The sine of any angle in radians, reduced by whole turns first (A1.8, A11.10)."""
+    """The sine of any angle in radians, reduced by whole turns first (A1.9), with a dual's slope."""
     if isinstance(angle, Dual):
         return Dual.of(sin(angle.base), cos(angle.base) * angle.slope, angle.tag)
-    return angles.sin(reduced(angle))
+    return angles.sin(angles.reduced(angle))
 
 
 def cos(angle):
-    """The cosine of any angle in radians, reduced by whole turns first (A1.8, A11.10)."""
+    """The cosine of any angle in radians, reduced by whole turns first (A1.9), with a dual's slope."""
     if isinstance(angle, Dual):
         return Dual.of(cos(angle.base), -sin(angle.base) * angle.slope, angle.tag)
-    return angles.cos(reduced(angle))
+    return angles.cos(angles.reduced(angle))
