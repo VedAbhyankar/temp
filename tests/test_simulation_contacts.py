@@ -254,3 +254,11 @@ def test_every_tier_7_simulation_assumption_names_code_that_cites_it_and_a_test_
     assert numbered(ids, 7) and ids[0] == "A7.12"
     assert uncited_enforcers(TIER7_ASSUMPTIONS) == []
     assert missing_tests(TIER7_ASSUMPTIONS) == []
+
+
+def test_the_assumptions_held_gather_tier_7s_engine_and_simulation_registries():
+    held = {entry["id"]: entry for entry in readings.assumptions_held()}
+    for n in range(1, 21):
+        entry = held[f"A7.{n}"]
+        assert entry["tier"] == 7
+        assert entry["layer"] == ("engine" if n <= 11 else "simulation")

@@ -120,6 +120,7 @@ TIER_TITLES = {
     4: "Tier 4, momentum and collisions",
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
+    7: "Tier 7, collision detection and contacts",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
 AXES_SWITCH = (
@@ -137,7 +138,8 @@ COLLISION_CHOICES = (
     (None, "Bodies pass through"),
     ("elastic", "Collide elastically"),
     ("stick", "Collide and stick"),
-)  # the scene toolbar's choices of how bodies with a radius collide (Tier 4)
+    ("contact", "Meet at contact points"),
+)  # the scene toolbar's choices of how bodies collide (Tier 4) or meet by contact (Tier 7)
 INTEGRATORS = (
     ("explicit euler", "Forward Euler"),
     ("symplectic euler", "Symplectic Euler"),
@@ -609,7 +611,9 @@ class SandboxWindow(QMainWindow):
         else:
             scene, bodies = self.scene, self.scene.objects()
             massive = scene.gravity is not None or any(b.mass is not None for b in bodies)
-            if any(b.shape is not None for b in bodies):
+            if scene.collision_kind == "contact" or any(b.static for b in bodies):
+                tier = 7
+            elif any(b.shape is not None for b in bodies):
                 tier = 6
             elif scene.gravitation or scene.integrator != "explicit euler":
                 tier = 5
@@ -974,8 +978,8 @@ class SandboxWindow(QMainWindow):
         )
 
     def set_collisions(self, kind):
-        """How the scene's bodies collide: None, "elastic" or "stick"; chosen before
-        a run (A4.8)."""
+        """How the scene's bodies collide: None, "elastic", "stick" or "contact"; chosen
+        before a run (A4.8, A7.13)."""
         return self._attempt("Collisions", lambda: self.scene.set_collisions(kind))
 
     def set_integrator(self, method):

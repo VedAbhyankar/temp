@@ -14,12 +14,30 @@
 
 **What it shows.** At e = 1 a contact reverses the closing speed and keeps the kinetic energy: the floor's impulse, 2 m u, gives back the speed it takes. The floor is a static body, outside the system, so the ball's momentum changes at each bounce, from −2.216 to +2.216 kg m/s, as the environment allows; its energy, the pull's being a potential, is kept.
 
-**Try.** Set the restitution to 0.5 before running ([Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER)). Set the contact mode off: the ball falls through the floor, as every body did before Tier 7. Halve the step to 0.1 ms: the creep halves to 0.45 mm a bounce, and so does each range.
+**Try.** Set the restitution to 0.5 before running ([Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER)). Set the contact mode off: the ball falls through the floor, as every body did before Tier 7. Halve the step to 0.1 ms: the creep halves, the first top reading 1.10044 ± 0.0022 m, and so does each range.
 
 **Build it yourself.**
 
 ```python
-{{CODE}}
+scene.set_axes(2)
+scene.set_step_size(decimal("0.0002", SECOND))
+scene.set_planet("earth")
+scene.set_collisions("contact")
+scene.set_restitution(decimal("1", DIMENSIONLESS))
+scene.add_static_body(
+    "Floor",
+    x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+    shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+)
+ball = scene.add_rigid_body(
+    "Ball",
+    x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
+    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+    mass=decimal("0.5", KILOGRAM),
+    shape=shapes.Disc(decimal("0.1", METRE)),
+)
+scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+scene.stop_at_time(decimal("2.3", SECOND))
 ```
 
 **Sources.** Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006): the impulse along the contact normal; MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions).

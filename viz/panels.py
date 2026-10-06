@@ -1114,7 +1114,8 @@ class ReadingsPanel(QWidget):
         how = ""
         if axes > 1 and masses:
             collide = {None: "bodies pass through", "elastic": "elastic collisions",
-                       "stick": "colliding bodies stick"}[snapshot["collision_kind"]]  # fmt: skip
+                       "stick": "colliding bodies stick",
+                       "contact": "shapes meet at contact points"}[snapshot["collision_kind"]]  # fmt: skip
             pulls = "    gravitation between bodies" if snapshot["gravitation"] else ""
             how = f"    {snapshot['integrator']}    {collide}{pulls}"
         self.clock.setText(
@@ -1204,7 +1205,9 @@ class CollisionsPanel(QWidget):
                "elastic": "Bodies with a radius collide elastically: momentum and kinetic "
                           "energy are both kept.",
                "stick": "Bodies with a radius stick when they collide: momentum is kept, and "
-                        "kinetic energy is lost."}[kind]  # fmt: skip
+                        "kinetic energy is lost.",
+               "contact": "Shapes meet at contact points (Tier 7): the Contacts panel lists "
+                          "each contact."}[kind]  # fmt: skip
         self.heading.setText(f"{how} {len(rows)} collision{'s' if len(rows) != 1 else ''} so far.")
         self.table.setRowCount(len(rows))
         for row, found in enumerate(rows):

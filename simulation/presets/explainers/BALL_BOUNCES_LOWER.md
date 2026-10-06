@@ -14,14 +14,32 @@
 
 *t = 1.186.* The third top, validated, at 0.115637 ± 0.0061 m: 0.0156 ± 0.0061 m, which holds 0.015625 m. Each bounce's range grows by about 2 mm: the contact is found at the end of a step and began up to a step before, and the ranges declare the difference.
 
-**What it shows.** The restitution is the ratio of speeds after and before, e = −u'/u, and the heights go as its square, h' = e² h, from the energy the ball carries up. The flights shorten as 2 eⁿ T, and their sum, T (1 + 2e / (1 − e)) = 1.354 s, is finite: infinitely many bounces end in a finite time, after which the ball rests on the floor. A real ball's e depends on the ball and the floor: about 0.9 for a superball, 0.75 for a basketball, 0.5 here.
+**What it shows.** The restitution is the ratio of speeds after and before, e = −u'/u, and the heights go as its square, h' = e² h, from the energy the ball carries up. The flights shorten as 2 eⁿ T, and their sum, T (1 + 2e / (1 − e)) = 1.354 s, is finite: infinitely many bounces end in a finite time, after which the ball rests on the floor. The ratio is a property of the two bodies, measured first by Newton with balls hung as pendulums and let swing into each other (Principia, the Scholium to the Laws of Motion): balls of wound wool parted with about 5/9 of the speed they met with, e ≈ 0.56; steel with nearly the same; cork with a little less; glass with about 15/16, e ≈ 0.94. The 0.5 here is the spec's figure, a little below Newton's wool.
 
 **Try.** Set e = 0.8 before running: the first top comes at 0.81 s, 0.64 m up, e² of the drop.
 
 **Build it yourself.**
 
 ```python
-{{CODE}}
+scene.set_axes(2)
+scene.set_step_size(decimal("0.0002", SECOND))
+scene.set_planet("earth")
+scene.set_collisions("contact")
+scene.set_restitution(decimal("0.5", DIMENSIONLESS))
+scene.add_static_body(
+    "Floor",
+    x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+    shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+)
+ball = scene.add_rigid_body(
+    "Ball",
+    x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
+    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+    mass=decimal("0.5", KILOGRAM),
+    shape=shapes.Disc(decimal("0.1", METRE)),
+)
+scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+scene.stop_at_time(decimal("1.2", SECOND))
 ```
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006).
+**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006); Isaac Newton, *Philosophiae Naturalis Principia Mathematica* (1687), Book I, Axioms or Laws of Motion, the Scholium after Corollary VI (the ratios 5 to 9 and 15 to 16).

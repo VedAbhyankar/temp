@@ -10,16 +10,34 @@
 
 *t = 0.2528.* The contact: one point, at (−0.123205, −0.0000744) m, the corner. The box meets the floor at 2.48255 m/s; the impulse is **3.89773 N s**, by hand 1.5 × 2.48255 / 0.95537 = 3.8977 N s. The box's velocity becomes (0, −0.533689 ± 0.0015) m/s, by hand −2.48255 + 3.8977/2 = −0.5337 m/s, and its spin **−14.4066 ± 0.011 rad/s**, by hand 3.8977 × (−0.1232)/0.0333 = −14.41 rad/s. The corner's closing speed, −2.48255 m/s before, is +1.24127 m/s after: −e u.
 
-*t = 0.3.* The box tumbles clockwise at −14.4066 rad/s, its angle −0.156392 ± 0.0034 rad; its rotational energy is 3.45916 J of the 3.94777 J of kinetic energy it carries. The ±0.0034 rad on its angle is the contact's lag: it began up to a step before it was found, and the spin it set would have turned the box by up to 14.4 × 0.0002 = 0.0029 rad in that step.
+*t = 0.3.* The box tumbles clockwise at −14.4066 rad/s, its angle −0.156392 ± 0.0034 rad; of the 4.45358 J of kinetic energy it carries, 3.45916 J is in its turning, ½ I ω², and 0.99442 J in its fall. The ±0.0034 rad on its angle is the contact's lag: it began up to a step before it was found, and the spin it set would have turned the box by up to 14.4 × 0.0002 = 0.0029 rad in that step.
 
 **What it shows.** Where a body is struck decides what the blow does. The same impulse through the centre would move the box and leave it level; at a corner 0.123 m off the centre it also spins the box at 14.4 rad/s. Tier 4's closed form, which acts along the line between two centres, has no place for this: it needs the point of contact.
 
-**Try.** Set the angle to 0 before running: the box lands flat at 0.2856 s on two corners at once, each takes an impulse of 4.20698 N s, and it leaves at 1.40 m/s without turning, its spin at 0.3 s 7.1 × 10⁻⁷ ± 7.3 × 10⁻⁷ rad/s, zero within its range. Run past 0.3 s: at 0.3058 s the other corner strikes. Each strike is found a step late, which widens the angle by the spin times the step, and the next corner strike magnifies that; after five strikes, at 0.6216 s, the ranges have outgrown the box and the step refuses, naming A7.19.
+**Try.** Set the angle to 0 before running: the box lands flat at 0.2856 s on two corners at once, each takes an impulse of 4.20698 N s, and it leaves at 1.40 m/s without turning, its spin at 0.3 s 7.1 × 10⁻⁷ ± 7.3 × 10⁻⁷ rad/s, zero within its range. Run past 0.3 s: at 0.3058 s the other corner strikes. Each strike is found a step late, which widens the angle by the spin times the step, and the next corner strike magnifies that. Seven contacts are logged, the last at 0.6192 s; at 0.6216 s the box's angle reads 0.0024 ± 8.1 rad, its ranges have outgrown the box, and the step refuses, naming A7.19.
 
 **Build it yourself.**
 
 ```python
-{{CODE}}
+scene.set_axes(2)
+scene.set_step_size(decimal("0.0002", SECOND))
+scene.set_planet("earth")
+scene.set_collisions("contact")
+scene.set_restitution(decimal("0.5", DIMENSIONLESS))
+scene.add_static_body(
+    "Floor",
+    x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+    shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+)
+scene.add_rigid_body(
+    "Box",
+    x=Vector2(0.0 * METRE, decimal("0.5", METRE)),
+    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+    mass=decimal("2", KILOGRAM),
+    shape=shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+    orientation=angles.degrees(decimal("30", DIMENSIONLESS)),
+)
+scene.stop_at_time(decimal("0.3", SECOND))
 ```
 
 **Sources.** Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006), the impulse at a contact point; box2d-lite, src/Arbiter.cpp, Arbiter::PreStep (the effective mass at a point); MIT 8.01 Fall 1999 (Lewin), Lecture 20 (angular momentum, torques).

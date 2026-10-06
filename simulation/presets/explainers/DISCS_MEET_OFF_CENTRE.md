@@ -12,12 +12,31 @@
 
 **What it shows.** At a contact the two bodies take equal and opposite impulses at one point, so the pair's momentum is kept, and so is its angular momentum about any point: J and −J at one place have no net turning effect. The ranges after the contact, ±0.007 m/s, are the lag's: the line of centres can turn by 2 × 2 m/s × 0.1 ms / 0.2 m = 0.002 rad in a step, and the impulse with it. Each disc's own spin is untouched, because a frictionless push passes through its centre; what the discs exchange is orbital angular momentum, x × m v. To pass spin from one disc to the other the push must have a part along the surface: friction, Tier 8's.
 
-**Try.** Give the disc at rest a spin of −3 rad/s: it keeps it, and the angular momentum about the origin stays −0.075 − 0.015 = −0.09 kg m²/s. Set e = 0.5: momentum and angular momentum are kept and the energy falls.
+**Try.** Give the disc at rest a spin of −3 rad/s: it keeps it, and the angular momentum about the origin stays −0.075 − 0.015 = −0.09 kg m²/s, which the run reads at 1 s as −0.09 ± 0.027 kg m²/s. Set e = 0.5: momentum and angular momentum are kept, and the energy falls from 2.0625 J to 1.50001 ± 0.016 J. Along n the discs met at √3 m/s and leave at half of it, so ¼ (1 − e²) m (√3 m/s)² = 0.5625 J is lost.
 
 **Build it yourself.**
 
 ```python
-{{CODE}}
+scene.set_axes(2)
+scene.set_step_size(decimal("0.0001", SECOND))
+scene.set_collisions("contact")
+scene.set_restitution(decimal("1", DIMENSIONLESS))
+scene.add_rigid_body(
+    "Spinning disc",
+    x=Vector2(decimal("-1", METRE), decimal("0.05", METRE)),
+    v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+    mass=decimal("1", KILOGRAM),
+    shape=shapes.Disc(decimal("0.1", METRE)),
+    omega=decimal("5", RADIAN_PER_SECOND),
+)
+scene.add_rigid_body(
+    "Disc at rest",
+    x=Vector2(0.0 * METRE, decimal("-0.05", METRE)),
+    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+    mass=decimal("1", KILOGRAM),
+    shape=shapes.Disc(decimal("0.1", METRE)),
+)
+scene.stop_at_time(decimal("1", SECOND))
 ```
 
 **Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic collisions) and Lecture 20 (angular momentum); Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006).

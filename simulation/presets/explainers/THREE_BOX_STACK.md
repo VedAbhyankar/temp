@@ -14,12 +14,30 @@
 
 **What it shows.** Tier 7's limit, measured. Sequential impulses with no memory between steps let a stack sink 2.5 mm/s and turn, where the true stack rests: the trigger to leave, which `tests/test_tier7_stacking.py` records. Tier 8 keeps each contact's impulse from the step before and starts the next step's passes from it (warm starting, Catto's "Remember the past"), so the passes converge over the steps, and adds friction, which stops the boxes sliding off one another.
 
-**Try.** Run on past 0.2 s: the ranges feed one another, a box's angle range into the lever arms of the next contact and those into its spin, and at step 232, t = 0.232 s, they can no longer place Box 2's outline: the step refuses, naming A7.19. Set the step to 0.5 ms: the stack sinks more slowly, and the refusal comes later.
+**Try.** Run on past 0.2 s: the ranges feed one another, a box's angle range into the lever arms of the next contact and those into its spin, and at step 232, t = 0.232 s, they can no longer place Box 2's outline: the step refuses, naming A7.19. Set the step to 0.5 ms: Box 3 sinks 0.252 mm by 0.2 s, half as far, and the refusal comes at step 889, t = 0.4445 s.
 
 **Build it yourself.**
 
 ```python
-{{CODE}}
+scene.set_axes(2)
+scene.set_step_size(decimal("0.001", SECOND))
+scene.set_planet("earth")
+scene.set_collisions("contact")
+scene.set_restitution(decimal("0", DIMENSIONLESS))
+scene.add_static_body(
+    "Floor",
+    x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+    shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+)
+for name, height in (("Box 1", "0.1"), ("Box 2", "0.3"), ("Box 3", "0.5")):
+    scene.add_rigid_body(
+        name,
+        x=Vector2(0.0 * METRE, decimal(height, METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+    )
+scene.stop_at_time(decimal("0.2", SECOND))
 ```
 
 **Sources.** Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006): "Remember the past" (warm starting) and "Pursue the true impulse"; box2d-lite, src/Arbiter.cpp, Arbiter::Update (the impulses carried between steps).
