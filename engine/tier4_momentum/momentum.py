@@ -1,6 +1,9 @@
-"""Momentum and impulse, worked out from a body's state: p = m v, and the
-impulse a force gives over a time, J = F dt, which is the momentum it adds
-(A4.1, A4.2). Like Tier 3's energy, momentum is read after a step, and nothing in a step uses it."""
+"""Momentum and impulse, worked out from a body's state (A4.1, A4.2).
+
+Like Tier 3's energy, momentum is read after a step, and nothing in a step uses it.
+
+Derivation: docs/tier_notes/tier4.md, "Momentum and the newton second" and "Impulse".
+"""
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
@@ -16,7 +19,10 @@ from engine.tier4_momentum.units import NEWTON_SECOND
 
 
 def of(mass, velocity):
-    """p = m v, in kg m/s (A4.1)."""
+    """The momentum of a mass moving at `velocity`, in kg m/s (A4.1).
+
+    p = m v
+    """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
     return velocity * checked_mass(mass)
 
@@ -27,8 +33,10 @@ def momentum(particle):
 
 
 def total_momentum(bodies):
-    """The sum of m v over (mass, velocity) pairs: an isolated system's, kept
-    by every collision and every pair of forces (A4.3)."""
+    """The total momentum, Σ m v, of `bodies`, an iterable of (mass, velocity) pairs.
+
+    Every collision and every pair of equal and opposite forces keeps it (A4.3).
+    """
     bodies = list(bodies)
     if not bodies:
         raise ValueError("a total momentum needs at least one body")
@@ -40,8 +48,10 @@ def total_momentum(bodies):
 
 
 def impulse(force, duration):
-    """J = F dt: what a constant force acting for `duration` adds to a body's
-    momentum, in N s = kg m/s (A4.2)."""
+    """The momentum a constant force adds to a body over `duration`, in N s = kg m/s (A4.2).
+
+    J = F dt
+    """
     checked_vector(force, NEWTON, "a force")
     require(duration, SECOND, "a duration")
     if duration.lower < 0.0:
@@ -50,7 +60,7 @@ def impulse(force, duration):
 
 
 def zero(axes):
-    """No momentum, on `axes` axes."""
+    """The zero momentum on `axes` axes."""
     return Vector.zero(axes, NEWTON_SECOND)
 
 

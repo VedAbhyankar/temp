@@ -1,21 +1,12 @@
 """Tier 3's trigger to leave: forward Euler does not keep a falling ball's energy.
 
-The spec's own trigger: take off the Euler integrator's mask. A 1 kg ball
-dropped from 20 m in Earth's field, stepped at dt = 0.1 s for 100 s, ought to
-keep its mechanical energy, kinetic plus potential, at the 196 J it started
-with: nothing but its weight acts on it, and its weight's work is exactly what
-its potential energy loses. Tier 3 can now measure it after every step, and the
-measurement says otherwise: the energy's nominal value climbs by 1/2 m g^2 t dt,
-480.2 J over the 100 s, a hundredth of that at dt = 0.001 s. Euler's position
-lags the motion it is stepping, by exactly the error it declares; its range
-still holds the 196 J, so nothing is wrong that the engine does not admit. But
-an integrator that kept the energy itself would not need the admission.
-
-This test asks Tier 3 to keep the energy to a millionth over the 100 s. It
-fails with Tier 3's integrator, Tier 0's forward Euler, on that assertion,
-and is marked as an expected failure, strictly, for that reason alone: the
-lasting record of the drift. The spec gives the cure to Tier 5: a symplectic
-integrator, which keeps a bounded energy error over any length of run.
+A 1 kg ball dropped from 20 m, stepped at dt = 0.1 s for 100 s, ought to keep the 196 J
+it started with, since only its weight acts. Its energy's nominal value climbs by
+½ m g² t dt, 480.2 J over the 100 s, and a hundredth of that at dt = 0.001 s. Euler's
+range still holds the 196 J, so the engine admits the drift. The test asks for the
+energy to a millionth and is a strict expected failure, the lasting record of the drift.
+The spec gives the cure to Tier 5: a symplectic integrator, whose energy error stays
+bounded over any length of run.
 """
 
 import pytest

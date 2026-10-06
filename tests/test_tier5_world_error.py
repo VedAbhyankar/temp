@@ -1,0 +1,251 @@
+"""Tier 5, re-opened - how far a World's run can be from the run its true inputs make.
+
+A World under forces that depend on position makes one run from the middle of every
+range. The run its true inputs make, stepped in exact arithmetic, is somewhere else,
+and the World declares how far: the first order along each measured input wide
+enough to seed (A5.23), the second order along each pair and a third-order remainder
+(A5.24), and the rounding of both arithmetics (A5.25). Each bound is checked here
+against runs worked in 50-digit decimal arithmetic, which stands in for exact
+arithmetic: its own error, about 1e-48 of each number, is far below every bound.
+"""
+
+import decimal as decimals
+import itertools
+import math
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics.particle import Particle
+from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation import gravity, integrators, sensitivity
+from engine.tier5_gravitation.units import G
+
+MS = METRE_PER_SECOND
+ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)
+CENTRE_MASS = decimal("1e12", KILOGRAM)
+DIGITS = decimals.Context(prec=50)
+
+
+def exact(number):
+    """A float as the decimal it is, every digit kept."""
+    return decimals.Decimal(number)
+
+
+def verlet_in_decimals(x, v, gm, h, steps):
+    """Velocity Verlet about a mass at the origin, in 50 digits: the places and
+    velocities after each step, as (x, y, vx, vy)."""
+    with decimals.localcontext(DIGITS):
+
+        def pull(p):
+            r2 = p[0] * p[0] + p[1] * p[1]
+            scale = -gm / (r2 * r2.sqrt())
+            return [scale * p[0], scale * p[1]]
+
+        found, a = [], pull(x)
+        for _ in range(steps):
+            x = [p + w * h + c * (h * h / 2) for p, w, c in zip(x, v, a)]
+            a1 = pull(x)
+            v = [w + (c + c1) * (h / 2) for w, c, c1 in zip(v, a, a1)]
+            a = a1
+            found.append(x + v)
+        return found
+
+
+def nominal(world):
+    """The World's nominal run, its m numbers: places, then velocities."""
+    xs, vs = world._main
+    return [c.value for x in xs for c in x] + [c.value for v in vs for c in v]
+
+
+def test_with_every_input_exact_the_declared_rest_holds_the_exact_arithmetic_run():
+    # A5.25: G taken as the exact number 6.6743e-11, the start and the step exact
+    # binary numbers: nothing is seeded, the first and second order are zero, and the
+    # rest holds the rounding of the nominal run alone. It holds the 50-digit run at
+    # every step of an orbit, and stays below a nanometre.
+    constant = Quantity(6.6743e-11, G.dimension)
+
+    def accelerations(masses, positions, given=None):
+        return [gravity.acceleration(CENTRE_MASS, ORIGIN, x, constant) for x in positions]
+
+    law = integrators.Law(accelerations, lambda masses, positions: None, uniform=False)
+    moon = Particle(
+        x=Vector2(decimal("10", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * MS, decimal("2.5", MS)),
+        mass=decimal("1", KILOGRAM),
+    )
+    world = integrators.World([moon], law, "velocity verlet")
+    h = decimal("0.125", SECOND)
+    gm = exact(constant.value) * exact(CENTRE_MASS.value)
+    truth = verlet_in_decimals([exact(10.0), exact(0.0)], [exact(0.0), exact(2.5)], gm,
+                               exact(h.value), 200)  # fmt: skip
+    worst = 0.0
+    for state in truth:
+        world.step(h)
+        bound = world.sensitivity.declared()
+        assert world.sensitivity.inputs == [] and max(world.sensitivity.first_order()) == 0.0
+        for made, true, reach in zip(nominal(world), state, bound):
+            assert abs(exact(made) - true) <= exact(reach)
+        worst = max(worst, max(bound))
+    assert 0.0 < worst < 1e-9
+
+
+def circling(steps_per_orbit=200):
+    """A 1 kg body circling 1e12 kg fixed at the origin, 10 m out, its speed and its
+    step carrying G's range, as tests/test_tier5_gravitation.py's circle."""
+    speed = gravity.circular_speed(CENTRE_MASS, decimal("10", METRE))
+    moon = Particle(
+        x=Vector2(decimal("10", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * MS, speed),
+        mass=decimal("1", KILOGRAM),
+    )
+    law = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)])
+    world = integrators.World([moon], law, "velocity verlet")
+    dt = gravity.period(CENTRE_MASS, decimal("10", METRE)) * (1.0 / steps_per_orbit)
+    return world, speed, dt
+
+
+def corner_runs(speed, dt, steps, signs=None):
+    """{(sG, sv, sh): the 50-digit run from G, the speed and the step each at the
+    middle plus its sign times its radius}."""
+    runs = {}
+    for sG, sv, sh in signs or itertools.product((-1, 1), repeat=3):
+        gm = (exact(G.value) + sG * exact(G.radius)) * exact(CENTRE_MASS.value)
+        v0 = exact(speed.value) + sv * exact(speed.radius)
+        h = exact(dt.value) + sh * exact(dt.radius)
+        runs[(sG, sv, sh)] = verlet_in_decimals([exact(10.0), exact(0.0)], [exact(0.0), v0],
+                                                gm, h, steps)  # fmt: skip
+    return runs
+
+
+def test_the_first_and_second_order_hold_the_runs_from_every_corner_of_the_inputs_ranges():
+    # A5.23, A5.24: G, the start's speed and the step each lie somewhere in their
+    # ranges. The run from each of the eight corners, in 50 digits, lies within the
+    # declared first order, second order and rest of the nominal run, at every step.
+    world, speed, dt = circling()
+    runs = corner_runs(speed, dt, 200)
+    seeded = {made.kind for _, made in world.sensitivity.inputs}
+    for k in range(200):
+        world.step(dt)
+        if k == 0:
+            seeded = {made.kind for _, made in world.sensitivity.inputs}
+        bound, made = world.sensitivity.declared(), nominal(world)
+        for run in runs.values():
+            for value, true, reach in zip(made, run[k], bound):
+                assert abs(exact(value) - true) <= exact(reach)
+    assert seeded == {"start", "parameter", "step"}  # the speed, G and the step
+
+
+def test_the_second_order_column_is_the_runs_curvature_along_g():
+    # A5.24: along G alone, the run is the nominal run plus u e + 1/2 w e^2 + r(e),
+    # |e| <= 1. Half the sum of the runs at e = +1 and e = -1 is 1/2 w + (r+ + r-) / 2,
+    # and half their difference u + (r+ - r-) / 2: the columns the World carries match
+    # the runs to within the declared rest, and w is the curvature, to 1 %.
+    world, speed, dt = circling()
+    runs = corner_runs(speed, dt, 200, signs=[(1, 0, 0), (-1, 0, 0)])
+    for _ in range(200):
+        world.step(dt)
+    carried = world.sensitivity
+    u, w = carried.first[id(G)], carried.second[(id(G), id(G))]
+    rest = carried.rest.hull()
+    made = nominal(world)
+    high, low = runs[(1, 0, 0)][-1], runs[(-1, 0, 0)][-1]
+    for i in range(4):
+        middle = exact(made[i])
+        even = ((high[i] - middle) + (low[i] - middle)) / 2
+        odd = ((high[i] - middle) - (low[i] - middle)) / 2
+        assert abs(even - exact(w[i]) / 2) <= exact(rest[i])
+        assert abs(odd - exact(u[i])) <= exact(rest[i])
+    across = 1  # the place across the track, at the end of the orbit
+    assert abs(float(even_of(runs, made, across)) - w[across] / 2) < 0.01 * abs(w[across] / 2)
+
+
+def even_of(runs, made, i):
+    middle = exact(made[i])
+    high, low = runs[(1, 0, 0)][-1], runs[(-1, 0, 0)][-1]
+    return ((high[i] - middle) + (low[i] - middle)) / 2
+
+
+def test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in_the_rounding():
+    # A5.23: G's range is 6.7e-5 of it, the Earth's G M's 6e-9: each is seeded. A
+    # decimal's gap, 2^-53 of it at most, is carried in each step's rounding, so a
+    # start of 2.58 m/s opens no column and its gap begins the rest.
+    from engine.tier5_gravitation.units import EARTH_GM
+
+    assert sensitivity.significant(G) and sensitivity.significant(EARTH_GM)
+    assert not sensitivity.significant(decimal("2.58", MS))
+    assert sensitivity.significant(Quantity(0.0, METRE, 1e-300))  # any range of a zero
+    moon = Particle(
+        x=Vector2(decimal("10", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * MS, decimal("2.58", MS)),
+        mass=decimal("1", KILOGRAM),
+    )
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+                              "velocity verlet")  # fmt: skip
+    assert world.sensitivity.inputs == []
+    assert world.sensitivity.rest.hull()[3] >= decimal("2.58", MS).radius > 0.0
+    assert [id(n) for n in world.seeded(decimal("0.1", SECOND))] == [id(G)]
+
+
+def test_where_the_pull_has_no_slope_in_the_box_the_remainder_is_counted_an_estimate():
+    # A5.24: a start 10 m from the mass with a range of 11 m may be at the mass itself,
+    # where the pull has no slope. The remainder there is estimated from the slopes at
+    # the nominal places, and the World counts each step it estimated.
+    moon = Particle(
+        x=Vector2(Quantity(10.0, METRE, 11.0), 0.0 * METRE),
+        v=Vector2(0.0 * MS, decimal("2.5", MS)),
+        mass=decimal("1", KILOGRAM),
+    )
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+                              "velocity verlet")  # fmt: skip
+    assert world.sensitivity.estimated == 0
+    for _ in range(3):
+        world.step(decimal("0.125", SECOND))
+    assert world.sensitivity.estimated == 3
+    world, _, dt = circling()
+    for _ in range(20):
+        world.step(dt)
+    assert world.sensitivity.estimated == 0  # the circle's box keeps clear of the mass
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="A5.6: the half-step comparison estimates Verlet's truncation on the circle 4 parts "
+    "in 10^4 short; a proven truncation is the open step",
+)
+def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
+    # G taken as its middle, exact; the speed and the step exact floats. Nothing is
+    # seeded, and the declared range is the truncation's estimate and the rounding. At
+    # 100 steps an orbit the estimate is 0.08253 m on y where the run is 0.08256 m from
+    # the circle; at 200 steps 0.020661 m of 0.020663 m. The circle lies outside.
+    constant = Quantity(G.value, G.dimension)
+
+    def accelerations(masses, positions, given=None):
+        return [gravity.acceleration(CENTRE_MASS, ORIGIN, x, constant) for x in positions]
+
+    law = integrators.Law(accelerations, lambda masses, positions: None, uniform=False)
+    gm = constant.value * CENTRE_MASS.value
+    speed, period = math.sqrt(gm / 10.0), 2.0 * math.pi * math.sqrt(1000.0 / gm)
+    for steps in (100, 200):
+        moon = Particle(
+            x=Vector2(decimal("10", METRE), 0.0 * METRE),
+            v=Vector2(0.0 * MS, Quantity(speed, MS, math.ulp(speed))),
+            mass=decimal("1", KILOGRAM),
+        )
+        world = integrators.World([moon], law, "velocity verlet")
+        h = Quantity(period / steps, SECOND)
+        for _ in range(steps):
+            world.step(h)
+        turned = math.sqrt(gm / 1000.0) * steps * h.value
+        circle = Vector2(Quantity(10.0 * math.cos(turned), METRE, 1e-12),
+                         Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
+        assert world.sensitivity.inputs == []
+        assert vectors_agree(moon.x, circle)

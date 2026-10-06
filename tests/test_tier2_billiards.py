@@ -1,18 +1,11 @@
 """Tier 2's trigger to leave: two billiard balls on a collision course.
 
-A 0.17 kg ball rolls at 2 m/s along a frictionless table straight at an
-identical ball 1 m away, at rest. On a real table the first stops dead at the
-contact and the second leaves at 2 m/s. Tier 2 can move each ball under any
-force it is given, but nothing in it says what happens where they touch: a
-particle has no size, so they never touch; no force arises between them,
-since every force comes from outside (A2.9); and there is no momentum to
-share and no impulse to share it with. The first ball passes straight through
-the second and rolls on at 2 m/s, and the second never moves.
-
-This test asks Tier 2 for the second ball's 2 m/s after the collision. It
-fails with Tier 2's vocabulary, on that assertion, and is marked as an expected
-failure, strictly, for that reason alone: the lasting record of what Tier 2
-cannot do. Collisions, momentum and impulse are Tier 4's and Tier 7's.
+A 0.17 kg ball rolls at 2 m/s along a frictionless table at an identical ball 1 m away,
+at rest. On a real table the first stops dead and the second leaves at 2 m/s. In Tier 2
+a particle has no size, and every force comes from outside (A2.9). So the first ball
+passes through the second, and the second never moves. The test asks for the second
+ball's 2 m/s and is a strict expected failure, the lasting record of what Tier 2 cannot
+do. Collisions, momentum and impulse are Tier 4's and Tier 7's.
 """
 
 import pytest

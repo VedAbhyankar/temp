@@ -1,17 +1,15 @@
-"""Shapes, for the first time a property of a body (A6.2): each gives the moment
-of inertia of a body of that shape about its centre of mass, the mass spread
-evenly over it.
+"""Shapes, which a body has from Tier 6 on (A6.2).
 
-- A Disc of radius r: I = 1/2 m r^2.
-- A Box of width w and height h: I = m (w^2 + h^2) / 12. A thin rod of length L
-  is a box of no height: m L^2 / 12.
-- A Dumbbell of length L: two equal lumps at the ends of a rod with no mass of
-  its own, I = m L^2 / 4. It is the one shape whose mass sits at two points, and
-  a pull from far away acts on each lump (A6.6).
+Each gives its moment of inertia about its centre of mass, the mass spread evenly:
 
-A shape here gives only the inertia and where its mass sits: each lump is a mass
-and its place in the body's own frame, a vector from the centre. Where two shapes
-touch is Tier 7's.
+- a Disc of radius r: I = ½ m r²
+- a Box of width w and height h: I = m (w² + h²) / 12, a thin rod when h is zero
+- a Dumbbell of length L, two equal lumps at the ends of a massless rod: I = m L² / 4
+
+Each also gives its lumps, where its mass sits for a pull from far away (A6.6). Where two
+shapes touch is Tier 7's.
+
+Derivation: docs/tier_notes/tier6.md, "The moment of inertia".
 """
 
 from engine.tier0_kinematics_scalar.quantity import METRE, require
@@ -20,6 +18,7 @@ from engine.tier2_dynamics.closed_form import checked_mass
 
 
 def _length(value, role, zero_allowed=False):
+    """`value`, checked to be a surely positive length, or nonnegative if `zero_allowed`."""
     require(value, METRE, role)
     if value.lower < 0.0 or (not zero_allowed and value.lower <= 0.0):
         raise ValueError(
@@ -37,12 +36,14 @@ class Disc:
         self.radius = _length(radius, "a disc's radius")
 
     def inertia(self, mass):
-        """About its centre: 1/2 m r^2 (A6.2)."""
+        """Its moment of inertia about its centre (A6.2).
+
+        I = ½ m r²
+        """
         return checked_mass(mass) * self.radius * self.radius * 0.5
 
     def lumps(self, mass):
-        """Where its mass sits for a pull from far away: all at the centre, the
-        origin of its own frame (A6.6)."""
+        """Where its mass sits for a pull from far away: all at its centre (A6.6)."""
         return [(checked_mass(mass), Vector.zero(2, METRE))]
 
     def __repr__(self):
@@ -59,13 +60,15 @@ class Box:
         self.height = _length(height, "a box's height", zero_allowed=True)
 
     def inertia(self, mass):
-        """About its centre: m (w^2 + h^2) / 12 (A6.2)."""
+        """Its moment of inertia about its centre (A6.2).
+
+        I = m (w² + h²) / 12
+        """
         w, h = self.width, self.height
         return checked_mass(mass) * (w * w + h * h) / 12.0
 
     def lumps(self, mass):
-        """Where its mass sits for a pull from far away: all at the centre, the
-        origin of its own frame (A6.6)."""
+        """Where its mass sits for a pull from far away: all at its centre (A6.6)."""
         return [(checked_mass(mass), Vector.zero(2, METRE))]
 
     def __repr__(self):
@@ -73,8 +76,7 @@ class Box:
 
 
 class Dumbbell:
-    """Two equal lumps at the ends of a massless rod of length L, along the body's
-    own x."""
+    """Two equal lumps at the ends of a massless rod of length L, along the body's own x."""
 
     __slots__ = ("length",)
 
@@ -82,12 +84,14 @@ class Dumbbell:
         self.length = _length(length, "a dumbbell's length")
 
     def inertia(self, mass):
-        """About its centre: two lumps of m/2 at L/2, so m L^2 / 4 (A6.2)."""
+        """Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).
+
+        I = m L² / 4
+        """
         return checked_mass(mass) * self.length * self.length * 0.25
 
     def lumps(self, mass):
-        """Half the mass at each end, (+L/2, 0) and (-L/2, 0) in the body's own
-        frame (A6.6)."""
+        """Half the mass at each end, (+L/2, 0) and (-L/2, 0) in the body's own frame (A6.6)."""
         half = checked_mass(mass) * 0.5
         end = Vector2(self.length * 0.5, 0.0 * METRE)
         return [(half, end), (half, -end)]
