@@ -462,7 +462,6 @@ TIER2_ASSUMPTIONS = (
             "simulation.interactions.Pairs.register",
             "simulation.interactions.refuse_one_end",
             "simulation.interactions.interactions",
-            "simulation.interactions.check",
             "simulation.interactions.promises",
             "simulation.scene.Collision",
             "engine.tier2_dynamics.pairs.reaction",
@@ -573,8 +572,15 @@ TIER4_ASSUMPTIONS = (
         "Every contact is checked",
         "Each contact is logged with its bodies' velocities, total momentum and total kinetic "
         "energy before and after; the momentum must be kept, and the kinetic energy too if the "
-        "collision is elastic, or the step fails.",
-        [f"{_SCENE}._collide", "simulation.scene.Collision", "simulation.readings.collision_rows"],
+        "collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the "
+        "first body's impulse must be minus the reaction times the second's, and an elastic "
+        "collision's closing speed must reverse whole (A0.41).",
+        [
+            f"{_SCENE}._collide",
+            "simulation.scene.Collision",
+            "simulation.scene._reverses",
+            "simulation.readings.collision_rows",
+        ],
         [
             f"{_COLLIDE}test_2kg_at_3m_per_s_sticking_to_1kg_at_rest_go_on_together_at_2_losing"
             "_3_of_9_J",

@@ -1,0 +1,90 @@
+"""Alternate universes run as presets: each bends one assumption and shows what breaks.
+
+Collisions that break momentum (A4.3 bent to λ = 0.5): the pair gains (1 - λ) J at each
+collision, and the energy it gains depends on the frame, 0.302 J on the table and -0.151 J
+riding with the cue ball. A ball bounces higher (A7.6 bent, e = 1.2): it leaves the floor at
+1.2 times the speed it met it with. Each explainer has its sections and no emphasis markers.
+"""
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from simulation import presets, readings
+from simulation.presets.universes import UNIVERSE_PRESETS
+
+SECTIONS = (
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
+)
+
+
+def kinetic(scene, names):
+    """½ m v² summed over the bodies named, as plain numbers in joules."""
+    found = 0.0
+    for obj in scene.objects():
+        if obj.name in names:
+            v = obj.particle.v
+            found += 0.5 * obj.mass.value * v.dot(v).value
+    return found
+
+
+def test_every_universe_preset_bends_an_assumption_and_its_explainer_has_its_sections():
+    for preset in UNIVERSE_PRESETS:
+        scene = presets.load(preset)
+        assert scene.bends(), preset.key
+        for section in SECTIONS:
+            assert section in preset.explainer, (preset.key, section)
+        assert "**" not in preset.explainer, preset.key
+        body = preset.explainer.split("```python")[1].split("```")[0]
+        assert "scene.bend(" in body
+
+
+def test_collisions_that_break_momentum_make_it_and_their_energy_depends_on_the_frame():
+    scene = presets.load(presets.find_preset("MOMENTUM_FROM_NOWHERE"))
+    assert scene.run()
+    v = {obj.name: obj.particle.v for obj in scene.objects()}
+    assert v["Cue ball, table"][0].value == pytest.approx(2 / 3, 1e-9)
+    assert v["Object ball, table"][0].value == pytest.approx(8 / 3, 1e-9)
+    assert v["Cue ball, riding"][0].value == pytest.approx(-4 / 3, 1e-9)
+    for found in scene.collisions():
+        assert found.reaction_kept and not found.momentum_kept
+    gained = scene.total_momentum()[0].value
+    assert gained == pytest.approx(2 * 0.5 * 0.453333333, 1e-6)  # (1 - λ) J, each pair
+    table = kinetic(scene, {"Cue ball, table", "Object ball, table"}) - 0.34
+    riding = kinetic(scene, {"Cue ball, riding", "Object ball, riding"}) - 0.34
+    assert table == pytest.approx(0.302222, 1e-5) and riding == pytest.approx(-0.151111, 1e-5)
+    assert riding == pytest.approx(table - 2.0 * (gained / 2), 1e-9)  # ΔK' = ΔK - w · ΔP, w = 2
+    rows = {row["law"]: row for row in readings.laws(scene)}
+    for law in ("momentum", "angular momentum", "energy"):
+        assert rows[law]["bent"] == ["A4.3"] and not rows[law]["expected"]
+
+
+def test_a_reaction_outside_0_to_2_is_refused_and_ours_keeps_the_stop_shot():
+    scene = presets.load(presets.find_preset("STOP_SHOT"))
+    with pytest.raises(ValueError, match="within 0 and 2") as refusal:
+        scene.bend("A4.3", decimal("2.5", DIMENSIONLESS))
+    assert readings.assumptions_behind(refusal.value) == ["A0.41"]
+    scene.bend("A4.3", decimal("1", DIMENSIONLESS))
+    assert scene.bends() == {}
+    assert scene.run()
+    assert all(found.momentum_kept and found.energy_kept for found in scene.collisions())
+
+
+def test_a_ball_on_a_floor_with_e_above_1_leaves_faster_than_it_came():
+    scene = presets.load(presets.find_preset("BALL_BOUNCES_HIGHER"))
+    while scene.time.value < 0.46:
+        scene.step()
+    [contact] = scene.contacts()
+    ball = [obj.id for obj in scene.objects() if obj.name == "Ball"][0]
+    before = contact.velocities_before[ball][0][1]
+    after = contact.velocities_after[ball][0][1]
+    assert before.value == pytest.approx(-4.43285, 1e-5)
+    assert after.lower <= -1.2 * before.value <= after.upper
+    [energy] = [row for row in readings.laws(scene) if row["law"] == "energy"]
+    assert energy["bent"] == ["A7.6"] and "above 1" in energy["reason"]

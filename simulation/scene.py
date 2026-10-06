@@ -273,10 +273,10 @@ class Collision:
     __slots__ = (
         "time", "object_ids", "kind", "velocities_before", "velocities_after",
         "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
-        "momentum_kept", "energy_kept", "impulses",
+        "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept",
     )  # fmt: skip
 
-    def __init__(self, time, object_ids, kind, before, after, masses):
+    def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
         self.impulses = tuple(
@@ -288,9 +288,19 @@ class Collision:
         self.kinetic_after = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, after))
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
         self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
+        # A4.3 as the universe has it: the first body's impulse is -λ times the second's
+        self.reaction = reaction
+        self.reaction_kept = agrees(self.impulses[0], self.impulses[1] * (-1.0 * reaction))
 
     def __repr__(self):
         return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
+
+
+def _reverses(d, before, after):
+    """Whether the closing speed along d reverses whole, (v1' - v2') · d = -(v1 - v2) · d,
+    the elastic rule that stands where a bend of A4.3 withdraws energy (A4.6)."""
+    closing = (before[0] - before[1]).dot(d)
+    return quantities_agree((after[0] - after[1]).dot(d), -1.0 * closing)
 
 
 def _sum_of(quantities):
@@ -1462,6 +1472,7 @@ class Scene:
         if self._collisions in (None, "contact"):
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
+        reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.41)
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
@@ -1472,17 +1483,25 @@ class Scene:
                     continue
                 before = (p.v, q.v)
                 if self._collisions == "elastic":
-                    after = two_bodies.elastic(first.mass, p.x, p.v, second.mass, q.x, q.v)
+                    after = two_bodies.elastic(
+                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction
+                    )
                 else:
-                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v)
+                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v, reaction)
                     after = (together, together)
                 masses = (first.mass, second.mass)
                 found = Collision(
-                    self._time, (first.id, second.id), self._collisions, before, after, masses
-                )
-                broken = not found.momentum_kept or (
-                    self._collisions == "elastic" and not found.energy_kept
-                )
+                    self._time, (first.id, second.id), self._collisions, before, after, masses,
+                    reaction,
+                )  # fmt: skip
+                if self._universe.is_bent("A4.3"):  # A4.3 bent: the impulses λ to 1, e = 1 kept
+                    broken = not found.reaction_kept or (
+                        self._collisions == "elastic" and not _reverses(p.x - q.x, before, after)
+                    )
+                else:
+                    broken = not found.momentum_kept or (
+                        self._collisions == "elastic" and not found.energy_kept
+                    )
                 if broken:
                     raise ValidationError(f"{found} broke a conservation law")
                 self._log.append(found)
