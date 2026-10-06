@@ -221,11 +221,13 @@ ASSUMPTIONS = (
         "Forward Euler is Tier 0's one integrator: the position moves at the velocity the step "
         "began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 "
         "a step, is added to the position's range and never corrected.",
-        [f"{_PARTICLE}.step"],
+        [f"{_PARTICLE}.step", f"{_QUANTITY}.Quantity.widened_by"],
         [
             f"{_MOTION}test_car_accelerating_from_rest_at_2m_per_s2_for_10s_reaches_20m_per_s"
             "_after_100m",
             f"{_MOTION}test_halving_dt_changes_when_the_dropped_ball_lands",
+            f"{_MOTION}test_a_body_whose_acceleration_may_be_zero_within_its_range_steps_on_and_holds"
+            "_its_motion",
         ],
     ),
     Assumption(

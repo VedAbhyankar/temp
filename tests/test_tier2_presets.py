@@ -1,0 +1,688 @@
+"""Tier 2's presets: a named scene for every kind of question Newton's three
+laws answer about bodies moved by known, external forces.
+
+Each is built by the Scene's public calls alone, runs to its stop with every
+step checked on every axis, and every event it watches is validated where the
+calculator puts it. The same 200 N push for 2 s speeds a 20 kg cart to 20 m/s
+and a 1000 kg car to 0.4 m/s. A 1 kg block under 5 N reaches 10 m/s and 10 m
+after 2 s, and under 10 N reaches 10 m/s after 1 s. A 10 g marble, a 2 kg and
+a 10 kg ball, weighing 0.098, 19.6 and 98 N, all land from 20 m at 2.0203 s. A
+5 kg cannonball pushed with 100 000 N for one 1 ms step moves, from then on, at
+the velocity of a ball launched at 20 m/s and 45 degrees, 1 cm behind it: top
+at 1.443075 s, down 40.802 m away at 2.885650 s. A puck with no force and a
+sled held by two equal ropes keep their velocities exactly. 3 N east and 4 N
+north give 1 kg 5 m/s^2; with 5 N back along that line a ring stays put. 520 N
+against 500 N moves a crate as 20 N alone does, bit for bit. Skaters of 50 and
+100 kg pushed apart by 200 N for 0.5 s move off at -2 and +1 m/s; pulling on
+a rope with 30 N from 10 m apart they meet at 4.714045 s, 6.667 m from the
+light one's start. On the Moon a 10 kg crate weighs 16.2 N and 50 N still gives
+it 5 m/s^2; from 5 m it lands at 2.484520 s. Launched together, 0.1 kg and
+10 kg share one path; a 1 N wind drifts a 0.5 kg ball ten times as far as a
+5 kg one as both fall; a 1 N crosswind moves a kicked 0.45 kg ball 9.2554 m to
+the side. A 2 kg rocket with 50 N of thrust for 2 s tops out at 77.551 m at
+5.102041 s and lands at 9.080324 s. A 1000 kg spacecraft fired forward, coasted
+and fired back comes to rest 150 m on at 40 s.
+
+Each has an explainer in the earlier tiers' form, whose code, run, builds the
+very same scene, and whose every Try is run here.
+"""
+
+import ast
+import functools
+import inspect
+import re
+
+import pytest
+
+from engine.tier0_kinematics_scalar import quantity
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    agrees,
+    decimal,
+    quoted,
+)
+from engine.tier1_vectors import angles, vector
+from engine.tier1_vectors.angles import degrees, polar
+from engine.tier1_vectors.vector import Vector, Vector2
+from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation import presets, readings
+from simulation.scene import Scene, ScheduledForce
+
+TIER2 = [preset for preset in presets.ALL if preset.tier == 2]
+MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
+
+
+def at(*values):
+    """A position given as decimal strings, exact or quoted ("~20.401")."""
+    return Vector(
+        *(quoted(v[1:], METRE) if v.startswith("~") else decimal(v, METRE) for v in values)
+    )
+
+
+def s(text):
+    """A moment, exact ("2") or quoted ("~2.0203")."""
+    return quoted(text[1:], SECOND) if text.startswith("~") else decimal(text, SECOND)
+
+
+# Each event in the order the scene lists them: what the watch asks, the
+# calculator's moment, and the watched body's position then, axis by axis.
+EXPECTED_EVENTS = {
+    "CART_AND_CAR": [
+        ("Cart reaches v_x = 10 m/s", s("1"), at("5", "0")),
+        ("Car reaches v_x = 0.2 m/s", s("1"), at("0.1", "4")),
+    ],
+    "BLOCK_PUSHED": [
+        ("Block pushed twice as hard reaches v_x = 10 m/s", s("1"), at("5", "2")),
+        ("Block reaches v_x = 10 m/s", s("2"), at("10", "0")),
+    ],
+    "MASSES_FALL_TOGETHER": [
+        ("10 g marble reaches y = 0 m", s("~2.020305"), at("0", "0")),
+        ("2 kg ball reaches y = 0 m", s("~2.020305"), at("1", "0")),
+        ("10 kg ball reaches y = 0 m", s("~2.020305"), at("2", "0")),
+    ],
+    "CANNON_PUSH": [
+        ("Cannonball reaches v_y = 0 m/s", s("~1.443075"), at("~20.401", "~10.197")),
+        ("Cannonball reaches y = 0 m", s("~2.885650"), at("~40.802", "0")),
+        ("Launched ball reaches y = 0 m", s("~2.886150"), at("~40.816", "0")),
+    ],
+    "FIRST_LAW": [("Sled reaches v_x = 4 m/s", s("6"), at("13", "2"))],
+    "FORCES_ADD": [
+        ("Box reaches x = 6 m", s("2"), at("6", "8")),
+        ("Box reaches y = 8 m", s("2"), at("6", "8")),
+    ],
+    "TUG_OF_WAR": [
+        ("Crate pulled both ways reaches v_x = 1 m/s", s("5"), at("2.5", "0")),
+        ("Crate pulled both ways reaches x = 10 m", s("10"), at("10", "0")),
+    ],
+    "SKATERS_PUSH_APART": [
+        ("Light skater reaches v_x = -1 m/s", s("0.25"), at("-0.125", "0")),
+        ("Heavy skater reaches v_x = 0.5 m/s", s("0.25"), at("1.0625", "0")),
+    ],
+    "PULLED_TOGETHER": [
+        ("Light skater meets Heavy skater along x", s("~4.714045"), at("~6.6667", "0")),
+    ],
+    "CRATE_ON_THE_MOON": [
+        ("Pushed crate reaches v_x = 5 m/s", s("1"), at("2.5", "4.19")),
+        ("Pushed crate reaches y = 0 m", s("~2.484520"), at("~15.432", "0")),
+        ("Dropped crate reaches y = 0 m", s("~2.484520"), at("0", "0")),
+    ],
+    "MASSES_ON_ONE_PATH": [
+        ("0.1 kg ball reaches y = 0 m", s("~2.886150"), at("~40.816", "0")),
+        ("10 kg ball reaches y = 0 m", s("~2.886150"), at("~40.816", "0")),
+    ],
+    "WIND_ON_LIGHT_AND_HEAVY": [
+        ("0.5 kg ball reaches y = 0 m", s("~2.020305"), at("~4.0816", "0")),
+        ("5 kg ball reaches y = 0 m", s("~2.020305"), at("~0.40816", "0")),
+    ],
+    "CROSSWIND_KICK": [
+        ("Kick in still air reaches y = 0 m", s("~2.886150"), at("~40.816", "0", "0")),
+        ("Kick in a crosswind reaches y = 0 m", s("~2.886150"), at("~40.816", "0", "~9.2554")),
+    ],
+    "MODEL_ROCKET": [
+        ("Rocket reaches y = 30.4 m", s("2"), at("0", "30.4")),
+        ("Rocket reaches y = 30.4 m", s("~8.204082"), at("0", "30.4")),
+        ("Rocket reaches v_y = 0 m/s", s("~5.102041"), at("0", "~77.551")),
+        ("Rocket reaches y = 0 m", s("~9.080324"), at("0", "0")),
+    ],
+    "DOCKING": [
+        ("Spacecraft reaches x = 100 m", s("25"), at("100", "0")),
+        ("Spacecraft reaches v_x = 2.5 m/s", s("5"), at("6.25", "0")),
+        ("Spacecraft reaches v_x = 2.5 m/s", s("35"), at("143.75", "0")),
+    ],
+}
+
+SECTIONS = (
+    "**The question.**",
+    "**The calculator's answer.**",
+    "**In the scene.**",
+    "**Look.**",
+    "**What it shows.**",
+    "**Try.**",
+    "**Build it yourself.**",
+    "**Sources.**",
+)
+
+
+@functools.cache
+def ran(key):
+    """The preset's scene, run to its stop (shared: tests only read it)."""
+    scene = presets.load(presets.find_preset(key))
+    assert scene.run(), f"{key} never reached its stop"
+    return scene
+
+
+def loaded(key):
+    return presets.load(presets.find_preset(key))
+
+
+def bodies(scene):
+    return {obj.name: obj for obj in scene.objects()}
+
+
+def stepped_to(scene, seconds):
+    """Steps the scene until its clock reads `seconds` (a decimal string)."""
+    moment = decimal(seconds, SECOND)
+    while scene.time.value < moment.value - 1e-9:
+        scene.step()
+    return scene
+
+
+def column(scene, name, role, axis):
+    trace = scene.trace(bodies(scene)[name].id)
+    return list(trace.column(role, axis)), list(trace.radii(role, axis))
+
+
+def force_pairs(scene):
+    """Names under which two bodies carry equal and opposite forces."""
+    found = set()
+    massive = [obj for obj in scene.objects() if obj.mass is not None]
+    for i, first in enumerate(massive):
+        for second in massive[i + 1 :]:
+            mine, theirs = scene.forces(first.id), scene.forces(second.id)
+            for name in set(mine) & set(theirs):
+                if vectors_agree(mine[name] + theirs[name], mine[name] * 0.0):
+                    found.add(name)
+    return found
+
+
+# --- coverage and the events --------------------------------------------------------------
+
+
+def test_the_presets_cover_every_kind_of_scene_tier_2_builds():
+    keys = [preset.key for preset in TIER2]
+    assert keys == list(EXPECTED_EVENTS) and len(keys) == len(set(keys))
+    assert len({preset.name for preset in presets.ALL}) == len(presets.ALL)
+    kinds = set()
+    for preset in TIER2:
+        scene = presets.load(preset)
+        assert scene.axes == {"plane": 2, "solid": 3}[preset.view], preset.key
+        masses = [obj.mass for obj in scene.objects()]
+        assert any(mass is not None for mass in masses), f"{preset.key} has no body with a mass"
+        kinds |= {watch.kind for watch in scene.watches()}
+        kinds |= {f"{scene.axes} axes", "several bodies" if len(masses) > 1 else "one body"}
+        kinds |= {"a field" if scene.gravity is not None else "no field"}
+        kinds |= {"a stop at a watch" if hasattr(scene.stop, "kind") else "a stop at a time"}
+        if any(mass is None for mass in masses):
+            kinds.add("a body without a mass beside bodies with one")
+        for change in scene.scheduled_changes():
+            assert isinstance(change, ScheduledForce), preset.key  # never an acceleration
+            kinds.add("a force ended" if change.force is None else "a force changed")
+        if force_pairs(scene):
+            kinds.add("a pair of forces")
+        if any(len(scene.forces(obj.id)) > 1 for obj in scene.objects() if obj.mass is not None):
+            kinds.add("several named forces on one body")
+    assert kinds == {
+        "position", "velocity", "meeting", "2 axes", "3 axes", "several bodies", "one body",
+        "a field", "no field", "a stop at a watch", "a stop at a time",
+        "a body without a mass beside bodies with one", "a force ended", "a force changed",
+        "a pair of forces", "several named forces on one body",
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("preset", TIER2, ids=lambda preset: preset.key)
+def test_every_preset_runs_to_its_stop_and_every_event_is_validated_where_expected(preset):
+    scene = ran(preset.key)
+    events = readings.event_rows(scene)
+
+    assert [event["watch"] for event in events] == [
+        label for label, _, _ in EXPECTED_EVENTS[preset.key]
+    ]
+    for event, occurrence, (_, moment, position) in zip(
+        events, scene.occurrences(), EXPECTED_EVENTS[preset.key]
+    ):
+        assert event["validated"] is True, f"{event['watch']}: {event['reason']}"
+        assert agrees(occurrence.calculator, moment)
+        assert agrees(occurrence.window, moment)
+        body = occurrence.watch.object_ids[0]
+        x_window, _ = occurrence.state_windows[body]
+        assert vectors_agree(x_window, position), event["watch"]
+        x_calculator, _ = occurrence.calculator_states[body]
+        assert vectors_agree(x_calculator, position), event["watch"]
+    for obj in scene.objects():
+        assert scene.agrees_with_calculator(obj.id)
+
+
+# --- the explainers' claims ---------------------------------------------------------------
+
+
+def test_one_push_gives_the_cart_fifty_times_the_cars_acceleration_and_each_keeps_its_speed():
+    scene = loaded("CART_AND_CAR")
+    cart, car = (scene.reading(obj.id) for obj in scene.objects())
+    assert vectors_agree(cart.a, Vector2(decimal("10", MS2), 0.0 * MS2))
+    assert vectors_agree(car.a, Vector2(decimal("0.2", MS2), 0.0 * MS2))
+    assert agrees(cart.a[0] * cart.mass, car.a[0] * car.mass)  # 200 N on each
+
+    scene = ran("CART_AND_CAR")
+    cart, car = (scene.reading(obj.id) for obj in scene.objects())
+    assert agrees(scene.time, decimal("3", SECOND))
+    assert agrees(cart.v[0], decimal("20", MS)) and agrees(car.v[0], decimal("0.4", MS))
+    assert agrees(cart.calculator_x[0], decimal("40", METRE))
+    assert agrees(car.calculator_x[0], decimal("0.8", METRE))
+    for obj in scene.objects():
+        assert scene.forces(obj.id) == {} and scene.reading(obj.id).a[0].value == 0.0
+
+
+def test_a_1kg_block_under_5N_reaches_10m_per_s_and_10m_after_2s_twice_the_push_twice_as_fast():
+    scene = ran("BLOCK_PUSHED")
+    block, harder = (scene.reading(obj.id) for obj in scene.objects())
+
+    assert agrees(scene.time, decimal("2", SECOND))
+    assert agrees(block.v[0], decimal("10", MS))
+    assert agrees(block.calculator_x[0], decimal("10", METRE))
+    assert agrees(block.x[0], decimal("10", METRE))  # 9.95 +- 0.05: Euler's lag, declared
+    assert agrees(harder.v[0], decimal("20", MS))
+    assert agrees(harder.calculator_x[0], decimal("20", METRE))
+
+
+def test_a_marble_and_two_balls_weigh_in_proportion_to_their_mass_and_fall_as_one():
+    scene = ran("MASSES_FALL_TOGETHER")
+    weights = [scene.weight(obj.id)[1] for obj in scene.objects()]
+    for weight, exact in zip(weights, ("-0.098", "-19.6", "-98")):
+        assert agrees(weight, decimal(exact, NEWTON))
+    names = list(bodies(scene))
+    for role in ("x", "v", "a"):
+        values = [column(scene, name, role, 1)[0] for name in names]
+        assert values[0] == values[1] == values[2], role  # bit for bit, at every step
+    noticed = [o.noticed.value for o in scene.occurrences()]
+    assert noticed[0] == noticed[1] == noticed[2] == pytest.approx(2.021)
+
+    preset = presets.find_preset("MASSES_FALL_TOGETHER")
+    coarse, fine = readings.compare_step_sizes(loaded(preset.key), preset.compare)
+    for event in coarse["events"]:
+        assert event["noticed"]["value"] == pytest.approx(2.03) and event["validated"]
+    assert all(event["validated"] for event in fine["events"])
+
+
+def test_the_cannonball_pushed_for_one_step_moves_as_the_launched_ball_does_1cm_behind_it():
+    scene = loaded("CANNON_PUSH")
+    launched, ball = scene.objects()
+    weight = scene.weight(ball.id)
+    cannon = scene.forces(ball.id)["cannon"]
+    assert vectors_agree(scene.net_force(ball.id), cannon + weight)
+    assert launched.mass is None and ball.mass is not None
+
+    scene.step()  # the push's one step
+    assert scene.forces(ball.id) == {}  # the push is over: only the weight is left
+    assert vectors_agree(scene.net_force(ball.id), weight)
+    pushed, given = scene.reading(ball.id), scene.reading(launched.id)
+    assert vectors_agree(pushed.v, given.v)  # the launched ball's velocity at 1 ms
+    assert all(c.value == 0.0 for c in pushed.x)  # Euler moved it at its start velocity, none
+    # The calculator: 1 cm up the barrel, at half the launched ball's average speed.
+    assert agrees(pushed.calculator_x[0], given.calculator_x[0] * 0.5)
+    assert agrees(pushed.calculator_x.magnitude(), quoted("0.0100", METRE))
+
+    scene = ran("CANNON_PUSH")
+    launched, ball = (scene.reading(obj.id) for obj in scene.objects())
+    assert vectors_agree(launched.v, ball.v)  # one velocity, all the way
+
+
+def test_no_net_force_leaves_the_puck_and_the_sled_at_their_velocities_exactly():
+    scene = stepped_to(loaded("FIRST_LAW"), "5")
+    for name, speed in (("Puck", 3.0), ("Sled", 2.0)):
+        velocity, radius = column(scene, name, "v", 0)
+        assert set(velocity) == {speed} and set(radius) == {0.0}, name
+
+    scene = ran("FIRST_LAW")
+    puck, sled = (scene.reading(obj.id) for obj in scene.objects())
+    assert puck.v[0].value == 3.0 and puck.v[0].radius == 0.0
+    assert agrees(puck.x[0], decimal("24", METRE))
+    assert agrees(sled.v[0], decimal("8", MS))
+    assert agrees(sled.calculator_x[0], decimal("25", METRE))
+
+
+def test_3N_east_and_4N_north_give_5m_per_s2_and_a_closed_triangle_of_forces_none():
+    scene = loaded("FORCES_ADD")
+    box, ring = scene.objects()
+    acceleration = scene.reading(box.id).a
+    assert vectors_agree(acceleration, Vector2(decimal("3", MS2), decimal("4", MS2)))
+    assert agrees(acceleration.magnitude(), decimal("5", MS2))
+    assert all(c.value == 0.0 and c.radius == 0.0 for c in scene.net_force(ring.id))
+
+    scene = ran("FORCES_ADD")
+    for axis, place in ((0, 6.0), (1, 0.0)):
+        values, radii = column(scene, "Ring", "x", axis)
+        assert set(values) == {place} and set(radii) == {0.0}  # it never moved
+
+
+def test_520N_against_500N_moves_a_crate_as_20N_alone_does_bit_for_bit():
+    scene = ran("TUG_OF_WAR")
+    assert column(scene, "Crate pulled both ways", "x", 0) == column(
+        scene, "Crate pulled by 20 N", "x", 0
+    )
+    crate = scene.objects()[0]
+    assert vectors_agree(scene.net_force(crate.id), Vector2(decimal("20", NEWTON), 0.0 * NEWTON))
+
+
+def test_skaters_pushed_apart_feel_one_push_and_move_off_at_minus_2_and_plus_1():
+    scene = loaded("SKATERS_PUSH_APART")
+    light, heavy = scene.objects()
+    assert force_pairs(scene) == {"push"}
+    assert len(scene.scheduled_changes()) == 2  # the pair ends together
+
+    scene = ran("SKATERS_PUSH_APART")
+    light, heavy = (scene.reading(obj.id) for obj in scene.objects())
+    assert agrees(light.v[0], decimal("-2", MS)) and agrees(heavy.v[0], decimal("1", MS))
+    assert agrees(light.v[0] * light.mass, -(heavy.v[0] * heavy.mass))  # 100 kg m/s each way
+    assert agrees(light.calculator_x[0], decimal("-3.5", METRE))
+    assert agrees(heavy.calculator_x[0], decimal("2.75", METRE))
+
+
+def test_skaters_pulling_on_a_rope_meet_two_thirds_of_the_way_from_the_light_one():
+    scene = ran("PULLED_TOGETHER")
+    [meeting] = scene.occurrences()
+    light, heavy = (meeting.calculator_states[obj.id] for obj in scene.objects())
+    assert agrees(light[0][0], quoted("6.6667", METRE)) and agrees(heavy[0][0], light[0][0])
+    assert agrees(light[1][0], quoted("2.8284", MS)) and agrees(heavy[1][0], quoted("-1.4142", MS))
+
+
+def test_a_crate_on_the_moon_weighs_16_2N_and_a_50N_push_still_gives_it_5m_per_s2():
+    scene = loaded("CRATE_ON_THE_MOON")
+    pushed, dropped = scene.objects()
+    assert agrees(scene.weight(pushed.id)[1], decimal("-16.2", NEWTON))
+    assert agrees(scene.reading(pushed.id).a[0], decimal("5", MS2))
+    scene.set_gravity(Vector2(0.0 * MS2, decimal("-9.8", MS2)))  # the same crate on Earth
+    assert agrees(scene.weight(pushed.id)[1], decimal("-98", NEWTON))
+    assert agrees(scene.reading(pushed.id).a[0], decimal("5", MS2))  # mass is not weight
+
+    scene = ran("CRATE_ON_THE_MOON")
+    assert column(scene, "Pushed crate", "x", 1) == column(scene, "Dropped crate", "x", 1)
+
+
+def test_launched_masses_share_one_path_bit_for_bit():
+    scene = ran("MASSES_ON_ONE_PATH")
+    for axis in (0, 1):
+        assert (
+            column(scene, "0.1 kg ball", "x", axis)[0] == column(scene, "10 kg ball", "x", axis)[0]
+        )
+
+
+def test_one_wind_drifts_the_light_ball_ten_times_as_far_and_does_not_touch_the_fall():
+    scene = ran("WIND_ON_LIGHT_AND_HEAVY")
+    assert column(scene, "0.5 kg ball", "x", 1)[0] == column(scene, "5 kg ball", "x", 1)[0]
+    light, heavy = (o.calculator_states[o.watch.object_ids[0]][0][0] for o in scene.occurrences())
+    assert agrees(light, heavy * 10.0)
+
+
+def test_a_crosswind_moves_the_kick_sideways_and_nowhere_else():
+    scene = ran("CROSSWIND_KICK")
+    for axis in (0, 1):
+        assert (
+            column(scene, "Kick in still air", "x", axis)[0]
+            == column(scene, "Kick in a crosswind", "x", axis)[0]
+        )
+    still, windy = scene.objects()
+    assert vectors_agree(
+        scene.net_force(windy.id) - scene.net_force(still.id),
+        vector.Vector3(0.0 * NEWTON, 0.0 * NEWTON, decimal("1", NEWTON)),
+    )
+
+
+def test_the_model_rocket_burns_out_30_4m_up_at_30_4m_per_s_and_tops_out_at_77_551m():
+    scene = loaded("MODEL_ROCKET")
+    [rocket] = scene.objects()
+    assert vectors_agree(scene.reading(rocket.id).a, Vector2(0.0 * MS2, decimal("15.2", MS2)))
+    reading = stepped_to(scene, "2").reading(rocket.id)
+    assert agrees(reading.calculator_x[1], decimal("30.4", METRE))
+    assert agrees(reading.calculator_v[1], decimal("30.4", MS))
+    assert scene.forces(rocket.id) == {}  # burnt out: the weight alone
+    assert vectors_agree(reading.a, Vector2(0.0 * MS2, decimal("-9.8", MS2)))
+
+
+def test_the_spacecraft_fired_forward_coasted_and_fired_back_rests_150m_on_at_40s():
+    scene = ran("DOCKING")
+    [craft] = scene.objects()
+    changes = [
+        (c.time.value, None if c.force is None else c.force[0].value)
+        for c in scene.scheduled_changes()
+    ]
+    assert changes == [(10.0, None), (30.0, -500.0), (40.0, None)]
+    reading = scene.reading(craft.id)
+    assert agrees(scene.time, decimal("40", SECOND))
+    assert agrees(reading.calculator_x[0], decimal("150", METRE))
+    assert agrees(reading.x[0], decimal("150", METRE))
+    assert agrees(reading.v[0], 0.0 * MS) and scene.forces(craft.id) == {}
+
+
+# --- every Try ----------------------------------------------------------------------------
+
+
+def unscheduled(scene, obj):
+    for change in scene.scheduled_changes(obj.id):
+        scene.unschedule(change)
+
+
+def try_cart_and_car(scene):
+    car = bodies(scene)["Car"]
+    scene.set_force(car.id, "push", Vector2(decimal("10000", NEWTON), 0.0 * NEWTON))
+    scene.run()
+    assert agrees(scene.reading(car.id).v[0], decimal("20", MS))
+    assert agrees(scene.reading(car.id).calculator_x[0], decimal("40", METRE))
+    assert agrees(scene.occurrences()[1].calculator, decimal("0.02", SECOND))
+
+
+def try_block_pushed(scene):
+    harder = bodies(scene)["Block pushed twice as hard"]
+    scene.set_mass(harder.id, decimal("2", KILOGRAM))
+    scene.run()
+    assert [o.noticed.value for o in scene.occurrences()] == pytest.approx([2.0, 2.0])
+    assert agrees(scene.occurrences()[0].calculator, decimal("2", SECOND))
+
+
+def try_masses_fall_together(scene):
+    heavy = bodies(scene)["10 kg ball"]
+    scene.set_mass(heavy.id, decimal("1000", KILOGRAM))
+    scene.run()
+    assert all(o.noticed.value == pytest.approx(2.021) for o in scene.occurrences())
+
+
+def try_cannon_push(scene):
+    ball = bodies(scene)["Cannonball"]
+    scene.set_force(
+        ball.id, "cannon", polar(decimal("10000", NEWTON), degrees(decimal("45", DIMENSIONLESS)))
+    )
+    unscheduled(scene, ball)
+    scene.schedule_force(ball.id, decimal("0.01", SECOND), "cannon", None)
+    scene.run()
+    top, landing, _ = scene.occurrences()
+    assert agrees(top.calculator, quoted("1.443075", SECOND))
+    assert vectors_agree(top.calculator_states[ball.id][0], at("~20.337", "~10.133"))
+    assert agrees(landing.calculator, quoted("2.881141", SECOND))
+    assert agrees(landing.calculator_states[ball.id][0][0], quoted("40.675", METRE))
+
+
+def try_first_law(scene):
+    sled = bodies(scene)["Sled"]
+    scene.schedule_force(sled.id, decimal("5", SECOND), "rope ahead", None)
+    scene.run()
+    assert scene.occurrences() == []
+    assert agrees(scene.reading(sled.id).x[0], decimal("16", METRE))
+    assert agrees(scene.reading(sled.id).v[0], decimal("2", MS))
+
+
+def try_forces_add(scene):
+    ring = bodies(scene)["Ring"]
+    scene.set_force(ring.id, "back", None)
+    scene.run()
+    box = bodies(scene)["Box"]
+    shift = at("6", "0")
+    assert vectors_agree(scene.reading(ring.id).x, scene.reading(box.id).x + shift)
+    assert vectors_agree(scene.calculator_state(ring.id, decimal("2", SECOND))[0], at("12", "8"))
+
+
+def try_tug_of_war(scene):
+    crate = bodies(scene)["Crate pulled both ways"]
+    scene.set_force(crate.id, "east team", Vector2(decimal("1520", NEWTON), 0.0 * NEWTON))
+    scene.set_force(crate.id, "west team", Vector2(decimal("-1500", NEWTON), 0.0 * NEWTON))
+    scene.run()
+    assert column(scene, "Crate pulled both ways", "x", 0) == column(
+        scene, "Crate pulled by 20 N", "x", 0
+    )
+
+
+def try_skaters_push_apart(scene):
+    for change in scene.scheduled_changes():
+        scene.unschedule(change)
+    light, heavy = scene.objects()
+    scene.schedule_force_pair(heavy.id, light.id, decimal("1", SECOND), "push", None)
+    scene.run()
+    assert agrees(scene.reading(light.id).v[0], decimal("-4", MS))
+    assert agrees(scene.reading(heavy.id).v[0], decimal("2", MS))
+    assert agrees(scene.reading(light.id).calculator_x[0], decimal("-6", METRE))
+    assert agrees(scene.reading(heavy.id).calculator_x[0], decimal("4", METRE))
+
+
+def try_pulled_together(scene):
+    for obj in scene.objects():
+        scene.set_mass(obj.id, decimal("75", KILOGRAM))
+    scene.run()
+    [meeting] = scene.occurrences()
+    assert agrees(meeting.calculator, decimal("5", SECOND))
+    for x, v in meeting.calculator_states.values():
+        assert agrees(x[0], decimal("5", METRE)) and agrees(abs(v[0]), decimal("2", MS))
+
+
+def try_crate_on_the_moon(scene):
+    scene.set_gravity(Vector2(0.0 * MS2, decimal("-9.8", MS2)))
+    pushed = bodies(scene)["Pushed crate"]
+    assert agrees(scene.weight(pushed.id)[1], decimal("-98", NEWTON))
+    scene.run()
+    five, landing, _ = scene.occurrences()
+    assert agrees(five.calculator, decimal("1", SECOND)) and five.validated
+    assert agrees(landing.calculator, quoted("1.010153", SECOND))
+    assert agrees(landing.calculator_states[pushed.id][0][0], quoted("2.551", METRE))
+
+
+def try_masses_on_one_path(scene):
+    for obj in scene.objects():
+        scene.set_velocity(obj.id, polar(decimal("20", MS), degrees(decimal("60", DIMENSIONLESS))))
+    scene.run()
+    for occurrence in scene.occurrences():
+        assert agrees(occurrence.calculator, quoted("3.534798", SECOND))
+        x, _ = occurrence.calculator_states[occurrence.watch.object_ids[0]]
+        assert agrees(x[0], quoted("35.348", METRE))
+
+
+def try_wind_on_light_and_heavy(scene):
+    heavy = bodies(scene)["5 kg ball"]
+    scene.set_force(heavy.id, "wind", Vector2(decimal("10", NEWTON), 0.0 * NEWTON))
+    scene.run()
+    for occurrence in scene.occurrences():
+        x, _ = occurrence.calculator_states[occurrence.watch.object_ids[0]]
+        assert agrees(x[0], quoted("4.0816", METRE))
+
+
+def try_crosswind_kick(scene):
+    windy = bodies(scene)["Kick in a crosswind"]
+    scene.set_mass(windy.id, decimal("0.9", KILOGRAM))
+    scene.run()
+    x, _ = scene.occurrences()[1].calculator_states[windy.id]
+    assert agrees(x[2], quoted("4.6277", METRE))
+
+
+def try_model_rocket(scene):
+    rocket = bodies(scene)["Rocket"]
+    scene.set_mass(rocket.id, decimal("4", KILOGRAM))
+    scene.run()
+    top, landing = scene.occurrences()  # 30.4 m is never reached
+    assert agrees(top.calculator, quoted("2.551020", SECOND))
+    assert agrees(top.calculator_states[rocket.id][0][1], quoted("6.888", METRE))
+    assert agrees(landing.calculator, quoted("3.736628", SECOND))
+
+
+def try_docking(scene):
+    craft = bodies(scene)["Spacecraft"]
+    for change in scene.scheduled_changes(craft.id)[1:]:
+        scene.unschedule(change)
+    backward = Vector2(decimal("-500", NEWTON), 0.0 * NEWTON)
+    scene.schedule_force(craft.id, decimal("50", SECOND), "thruster", backward)
+    scene.schedule_force(craft.id, decimal("60", SECOND), "thruster", None)
+    scene.stop_at_time(decimal("60", SECOND))
+    scene.run()
+    assert agrees(scene.occurrences()[2].calculator, decimal("55", SECOND))
+    assert agrees(scene.reading(craft.id).calculator_x[0], decimal("250", METRE))
+    assert agrees(scene.reading(craft.id).v[0], 0.0 * MS)
+
+
+TRIES = {
+    name[len("try_") :].upper(): function
+    for name, function in list(globals().items())
+    if name.startswith("try_")
+}
+
+
+@pytest.mark.parametrize("preset", TIER2, ids=lambda preset: preset.key)
+def test_every_try_does_what_its_explainer_says(preset):
+    scene = presets.load(preset)
+    TRIES[preset.key](scene)
+    assert all(o.validated for o in scene.occurrences())
+
+
+# --- how the presets are made -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("preset", TIER2, ids=lambda preset: preset.key)
+def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
+    tree = ast.parse(inspect.getsource(preset.build).lstrip())
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "scene"
+        ):
+            assert not node.attr.startswith("_"), f"{preset.key} reaches into scene.{node.attr}"
+        assert not (isinstance(node, ast.Attribute) and node.attr == "particle")
+
+
+def scheduled(scene):
+    return [
+        (c.time.value, c.object_id, c.name, None if c.force is None else [f.value for f in c.force])
+        for c in scene.scheduled_changes()
+    ]
+
+
+@pytest.mark.parametrize("preset", TIER2, ids=lambda preset: preset.key)
+def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+    text = preset.explainer
+    positions = [text.find(section) for section in SECTIONS]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert re.search(
+        r"^\*t = [0-9.]+", text, re.MULTILINE
+    ), f"{preset.key} has no moment-by-moment paragraph"
+    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+
+    built_by_hand = Scene()
+    namespace = {
+        "scene": built_by_hand,
+        **{name: getattr(quantity, name) for name in quantity.__all__},
+        **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
+        **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "sin", "cos")},
+        "KILOGRAM": KILOGRAM,
+        "NEWTON": NEWTON,
+    }
+    exec(code, namespace)
+    built_by_preset = presets.load(preset)
+    assert readings.snapshot(built_by_hand) == readings.snapshot(built_by_preset)
+    assert [readings.watch_label(built_by_hand, w) for w in built_by_hand.watches()] == [
+        readings.watch_label(built_by_preset, w) for w in built_by_preset.watches()
+    ]
+    assert scheduled(built_by_hand) == scheduled(built_by_preset)
+
+
+def test_tier_2s_explainers_cite_only_the_verified_sources():
+    allowed = (
+        "MIT 8.01 Fall 1999 (Lewin)",
+        "*Principia* (1687)",
+        "*The Nature of Code*",
+        "NASA NSSDC",
+        "The spec's",
+    )
+    for preset in TIER2:
+        sources = preset.explainer.split("**Sources.**", 1)[1]
+        assert any(name in sources for name in allowed), preset.key
+        for lecture in re.findall(r"Lecture (\d+)", sources):
+            assert lecture in ("4", "6", "7"), (preset.key, lecture)
