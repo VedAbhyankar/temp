@@ -92,10 +92,10 @@ def test_a_flat_vector_and_a_solid_one_cannot_be_combined():
         agrees(m(1, 2), m(1, 2, 0))
 
 
-@pytest.mark.parametrize("name", ["dot", "cross", "normalize", "angle_between"])
-def test_a_vector_has_no_dot_cross_normalize_or_angle_yet(name):
-    # Each enters with the tier whose scenario needs it (dot: work at Tier 3; cross:
-    # torque at Tier 6), as a deliberate, visible change.
+@pytest.mark.parametrize("name", ["cross", "normalize", "angle_between"])
+def test_a_vector_has_no_cross_normalize_or_angle_yet(name):
+    # Each enters with the tier whose scenario needs it (cross: torque at Tier 6), as a
+    # deliberate, visible change. The dot product entered so, with work, at Tier 3.
     with pytest.raises(AttributeError):
         getattr(m(1, 2), name)
     with pytest.raises(AttributeError):
@@ -212,3 +212,31 @@ def test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis():
     assert agrees(kick[1], 10.0 * METRE_PER_SECOND)
     assert agrees(kick[2], quoted("17.320508", METRE_PER_SECOND))
     assert agrees(kick.magnitude(), 20.0 * METRE_PER_SECOND)
+
+
+def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
+    # Re-opened at Tier 3, whose work, F . d, needs it: the dot product multiplies the
+    # dimensions, holds the exact answer in its range, and is the square of the length
+    # for a vector with itself.
+    across, along = m(0, 3), m(4, 0)
+    assert across.dot(along).value == 0.0 and across.dot(along).radius == 0.0
+    assert agrees(m(1, 2, 2).dot(m(1, 2, 2)), 9.0 * METRE * METRE)
+    velocity = Vector(1.0 * METRE_PER_SECOND, 2.0 * METRE_PER_SECOND)
+    assert m(3, 4).dot(velocity).dimension == METRE * METRE_PER_SECOND
+    with pytest.raises(AxisCountError):
+        m(1, 2).dot(m(1, 2, 3))
+    with pytest.raises(TypeError):
+        m(1, 2).dot(1.0 * METRE)
+    rng = random.Random(3)
+    for _ in range(300):
+        axes = rng.choice((2, 3))
+        a = [rng.uniform(-1e3, 1e3) for _ in range(axes)]
+        b = [rng.uniform(-1e3, 1e3) for _ in range(axes)]
+        ra = [abs(x) * 1e-9 * rng.random() for x in a]
+        u = Vector(*(Quantity(x, METRE, r) for x, r in zip(a, ra)))
+        w = Vector(*(Quantity(x, SECOND) for x in b))
+        exact = sum(Fraction(x) * Fraction(y) for x, y in zip(a, b))
+        widest = sum(Fraction(r) * abs(Fraction(y)) for r, y in zip(ra, b))
+        product = u.dot(w)
+        assert product.dimension == METRE * SECOND
+        assert holds(product, exact) and Fraction(product.radius) >= widest

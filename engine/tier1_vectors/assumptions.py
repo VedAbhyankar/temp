@@ -71,11 +71,15 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "T1.3",
-        "No products of vectors yet",
-        "A vector has no dot product, no cross product, no normalize and no angle between two "
-        "vectors, and two vectors cannot be multiplied: each waits for the tier that needs it.",
-        [f"{_VECTOR}.Vector", f"{_VECTOR}.Vector.__mul__"],
-        [f"{_MATH}test_a_vector_has_no_dot_cross_normalize_or_angle_yet"],
+        "Products of vectors only when needed",
+        "A vector has no cross product, no normalize and no angle between two vectors: each "
+        "waits for the tier that needs it. Two vectors multiply only by the dot product, which "
+        "entered at Tier 3, whose work needs it (a logged re-opening of Tier 1).",
+        [f"{_VECTOR}.Vector", f"{_VECTOR}.Vector.__mul__", f"{_VECTOR}.Vector.dot"],
+        [
+            f"{_MATH}test_a_vector_has_no_cross_normalize_or_angle_yet",
+            f"{_MATH}test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis",
+        ],
     ),
     Assumption(
         "T1.4",

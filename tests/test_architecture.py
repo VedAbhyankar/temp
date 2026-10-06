@@ -43,6 +43,8 @@ LATER_TIER_WORDS = {
 REOPENED = {
     # The units algebra gained its third base dimension, mass, when Tier 2 opened.
     ("engine/tier0_kinematics_scalar/quantity.py", "mass"),
+    # Vectors gained the dot product when Tier 3's work needed it.
+    ("engine/tier1_vectors/vector.py", "dot"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.

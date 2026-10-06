@@ -8,8 +8,9 @@ subtract and scale axis by axis, and every result is again a vector (A1). A
 vector's length is the square root of the sum of its squared components,
 Pythagoras, the Euclidean metric (A3).
 
-Nothing more exists yet (T1.3): no dot product (Tier 3, work), no cross product
-(Tier 6, torque), no normalize, no angle between two vectors. Like a Quantity, a
+Two vectors multiply only by the dot product, added when Tier 3's work needed
+it (a logged re-opening of Tier 1). Nothing more exists yet (T1.3): no cross
+product (Tier 6, torque), no normalize, no angle between two vectors. Like a Quantity, a
 Vector never changes once made and is never compared with ==; agrees() asks
 whether two vectors' error boxes overlap, axis by axis (T1.8).
 """
@@ -28,7 +29,7 @@ class AxisCountError(ValueError):
 
 class Vector:
     """One quantity per axis, every one of one dimension (T1.1). Immutable
-    (T1.8); no products of vectors yet (T1.3)."""
+    (T1.8); of products of two vectors, only the dot product (T1.3)."""
 
     __slots__ = ("components",)
 
@@ -100,13 +101,30 @@ class Vector:
         return Vector(*(-a for a in self.components))
 
     def __mul__(self, scale):
-        """A1: a vector times a number or a quantity, axis by axis. A product of
-        two vectors does not exist yet (T1.3)."""
+        """A1: a vector times a number or a quantity, axis by axis. Two vectors
+        multiply only by the dot product (T1.3)."""
         if isinstance(scale, Vector):
-            raise TypeError("no product of two vectors exists at Tier 1 (T1.3)")
+            raise TypeError("two vectors multiply only by dot() (T1.3)")
         return Vector(*(a * scale for a in self.components))
 
     __rmul__ = __mul__
+
+    def dot(self, other):
+        """The dot product, Σ a_i b_i, its dimension the product of the two: a
+        force dotted with a displacement is a work. Each product and sum counts
+        its rounding (T0.4). Re-opened at Tier 3, whose work needs it (T1.3)."""
+        if not isinstance(other, Vector):
+            raise TypeError(f"a dot product needs two vectors, not {other!r}")
+        if other.axes != self.axes:  # A2
+            raise AxisCountError(
+                f"cannot dot a {self.axes}-axis vector and a {other.axes}-axis one"
+            )
+        pairs = zip(self.components, other.components)
+        first, second = next(pairs)
+        total = first * second
+        for first, second in pairs:
+            total = total + first * second
+        return total
 
     def magnitude(self):
         """The vector's length, √(Σ component²), Pythagoras: the Euclidean metric
