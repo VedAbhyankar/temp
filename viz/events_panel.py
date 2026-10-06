@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QListWidget,
+    QListWidgetItem,
     QPushButton,
     QSplitter,
     QVBoxLayout,
@@ -30,6 +31,7 @@ from viz.formatting import (
     range_text,
     verdict_text,
 )
+from viz.icons import dot, dots
 from viz.widgets import VERDICT_COLOURS, caption, field, rows, set_row, sized, table
 
 
@@ -107,8 +109,10 @@ class WatchesPanel(QWidget):
         self._watches = [row["watch"] for row in watch_rows]
         current = self.list.currentRow()
         self.list.clear()
+        colours = {body["id"]: body["color"] for body in bodies}
         for row in watch_rows:
-            self.list.addItem(row["label"] + ("   (the scene stops here)" if row["is_stop"] else ""))
+            text = row["label"] + ("   (the scene stops here)" if row["is_stop"] else "")
+            self.list.addItem(QListWidgetItem(dots(colours.get(i, "#ffffff") for i in row["object_ids"]), text))
         if 0 <= current < self.list.count():
             self.list.setCurrentRow(current)
         for combo in (self.first, self.second):
@@ -116,7 +120,7 @@ class WatchesPanel(QWidget):
             combo.blockSignals(True)
             combo.clear()
             for body in bodies:
-                combo.addItem(body["name"], body["id"])
+                combo.addItem(dot(body["color"]), body["name"], body["id"])
             index = combo.findData(chosen)
             combo.setCurrentIndex(
                 index if index >= 0 else (1 if combo is self.second and len(bodies) > 1 else 0)
@@ -176,8 +180,10 @@ class EventsPanel(QWidget):
         self.table.currentCellChanged.connect(lambda row, *_: self._show_details(row))
         self._events = []
 
-    def refresh(self, events):
+    def refresh(self, events, colours=None):
+        """Show the events; `colours`, each body's colour by its id, marks the bodies of each."""
         self._events = events
+        colours = colours or {}
         self.table.setRowCount(len(events))
         for row, event in enumerate(events):
             texts = [
@@ -190,6 +196,8 @@ class EventsPanel(QWidget):
                 + (f": {event['reason']}" if event["reason"] else ""),
             ]
             set_row(self.table, row, texts, self._describe(event))
+            ids = [body["id"] for body in event["bodies"] if body["id"] in colours]
+            self.table.item(row, 0).setIcon(dots(colours[i] for i in ids))
             self.table.item(row, 5).setForeground(QColor(VERDICT_COLOURS[event["validated"]]))
         if not events:
             self.details.setText("No events yet. Ask a question on the left, then run.")

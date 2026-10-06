@@ -1,0 +1,95 @@
+"""The scene run again from its start: at other step sizes for Compare, and once at its own step
+to preview how long the run lasts and where each body goes.
+
+Each run is readings.compare_step_sizes, a copy of the scene stepped to its stop; the scene
+shown does not move. The errors and drifts read from the runs are the simulation's own.
+"""
+
+import logging
+import re
+
+from simulation import inputs, readings
+from simulation.scene import ValidationError
+
+logger = logging.getLogger(__name__)
+
+REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
+
+
+class Comparisons:
+    """Compare's runs and the preview; `comparisons`, `horizon` and `preview_extents` hold them."""
+
+    def compare(self, text):
+        """Run the scene from its start at each step size typed, to its stop."""
+
+        def run():
+            parts = [part for part in re.split(r"[,\s]+", text.strip()) if part]
+            sizes = [inputs.entered("time", part) for part in parts]
+            if not sizes:
+                raise ValueError("type one or more step sizes")
+            self.comparisons = readings.compare_step_sizes(self.scene, sizes)
+            self.compare_panel.show_runs(self.comparisons)
+            self.compare_panel.show_drifts(self.energy_drifts(self.comparisons))
+            self.compare_panel.show_errors(self.position_errors(self.comparisons))
+
+        return self._attempt("Comparing step sizes", run)
+
+    @staticmethod
+    def position_errors(runs):
+        """Each compared run's position error at its end, for each body.
+
+        Its simulated position less the calculator's (readings.error_history) on the axis where
+        it is largest, and the error the steps declared there: [{"step", "body", "color",
+        "error", "declared"}].
+        """
+        errors = []
+        for run in runs:
+            copy = run["scene"]
+            for body in copy.objects():
+                last = readings.error_history(copy, body.id)[-1]["x_error"]
+                worst = max(last, key=lambda part: abs(part["value"]))
+                errors.append({"step": run["step_size"], "body": body.name, "color": body.color,
+                               "error": worst["value"], "declared": worst["radius"]})  # fmt: skip
+        return errors
+
+    @staticmethod
+    def energy_drifts(runs):
+        """In a field, each compared run's mechanical energy at its start and at its end, for
+        each body with a mass, and the change between their nominal values (Tier 3):
+        [{"step", "body", "color", "start", "end", "change"}]; none without a field."""
+        drifts = []
+        for run in runs:
+            copy = run["scene"]
+            if copy.gravity is None:
+                continue
+            for body in copy.objects():
+                if body.mass is None:
+                    continue
+                history = readings.energy_history(copy, body.id)
+                start, end = history[0]["mechanical"], history[-1]["mechanical"]
+                drifts.append({"step": run["step_size"], "body": body.name, "color": body.color,
+                               "start": start, "end": end,
+                               "change": end["value"] - start["value"]})  # fmt: skip
+        return drifts
+
+    def _preview(self):
+        """How long the scene runs to its stop, for the graphs' time axis; and, in two or three
+        axes, where each body goes on the way, so a fitted view shows the whole run."""
+        self.horizon = 1.0
+        self.preview_extents = {}
+        if self.scene.stop is None:
+            return
+        try:
+            [run] = readings.compare_step_sizes(self.scene, [self.scene.step_size])
+        except (ValidationError, *REFUSED) as reason:
+            logger.info("no preview of the run: %s", reason)
+            return
+        self.horizon = run["time"]["value"]
+        copy = run["scene"]
+        if copy.axes > 1:
+            for body in copy.objects():
+                trace = copy.trace(body.id)
+                self.preview_extents[body.id] = [
+                    (min(trace.column("x", axis)), max(trace.column("x", axis)))
+                    for axis in range(copy.axes)
+                ]

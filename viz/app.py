@@ -13,14 +13,11 @@ reported in the status bar, naming the assumption it enforces. Nothing here comp
 """
 
 import logging
-import re
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
-    QFileDialog,
     QHBoxLayout,
-    QInputDialog,
     QMainWindow,
     QSplitter,
     QStackedWidget,
@@ -30,17 +27,21 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from simulation import inputs, presets, readings
+from simulation import presets, readings
 from simulation.scene import Scene, ValidationError
+from viz import additions
+from viz.additions import Additions
 from viz.assumptions_panel import AssumptionsPanel
 from viz.bodies_panel import BodiesPanel
 from viz.clock import FRAME_MS, Clock
+from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
 from viz.environment_panel import EnvironmentPanel
 from viz.error_view import ErrorGraph
 from viz.events_panel import EventsPanel, WatchesPanel, events_page
+from viz.evidence_panel import EvidencePanel
 from viz.formatting import figure_text, number
 from viz.gallery import PresetGallery, tier_title
 from viz.graph_view import GraphView
@@ -63,15 +64,23 @@ from viz.widgets import caption
 logger = logging.getLogger(__name__)
 
 REGION_MS = 90  # ms the view rests after a zoom or a pan before its field is read again
-REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 AXES_WORDS = {1: "a line", 2: "a plane", 3: "space"}
+SIDE_TIPS = {
+    "Guide": "The preset's walkthrough, the paragraph for the moment on the clock marked",
+    "Body": "The bodies, and the one selected: its motion, mass, forces and changes",
+    "Environment": "The planet, the fields, space, collisions, the integrator and the laws",
+    "Assumptions": "Every assumption held, each refusal and failed check flagged",
+}
 
 
-class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow):
+class SandboxWindow(
+    SceneCalls, Comparisons, Clock, LawWarnings, Refresh, Menus, Additions, QMainWindow
+):
     """The sandbox: one Scene, its views, its panels, and every control."""
 
     builds_scenes = True  # whether the window offers a new, empty scene to build
     side_titles = ("Guide", "Body", "Environment", "Assumptions")
+    drawer_titles = ("Graphs", "Readings", "Events", "Evidence", "Compare")
 
     def __init__(self):
         use_paper()  # before any widget is made, so every one is made on paper
@@ -82,6 +91,7 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         self._build_actions()
         self._build_menus()
         self._build_layout()
+        additions.install(self)
         self.statusBar().showMessage(
             "Pick a preset to start (P), or press New for an empty line, plane or space."
         )
@@ -114,6 +124,8 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         self._field_due = 0.0  # while playing, the field is read again from then
         self._error_due = 0.0  # while playing, the error graph is read again from then
         self._energy_due = 0.0  # while playing, the energy graph is read again from then
+        self._evidence_due = 0.0  # while playing, the evidence is read again from then
+        self._init_additions()
         self._region_timer = QTimer(self)
         self._region_timer.setSingleShot(True)
         self._region_timer.setInterval(REGION_MS)
@@ -165,6 +177,7 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         self.watches_panel, self.events_panel = WatchesPanel(self), EventsPanel()
         self.events_page = events_page(self.watches_panel, self.events_panel)
         self.compare_panel = ComparePanel(self)
+        self.evidence_panel = EvidencePanel()
         self.time_bar = RunBar(self)
         self.gallery = PresetGallery(presets.ALL)
         self.gallery.picked.connect(self.load_preset)
@@ -208,10 +221,12 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         self.top_bar = TopBar()
         self._fill_top_bar()
         self.drawer = Drawer()
-        for page, title in ((self.graphs_page, "Graphs"), (self.readings_page, "Readings"),
-                            (self.events_page, "Events"), (self.compare_panel, "Compare")):
-            self.drawer.addTab(page, title)  # fmt: skip
+        pages = (self.graphs_page, self.readings_page, self.events_page, self.evidence_panel,
+                 self.compare_panel)  # fmt: skip
+        for page, title in zip(pages, self.drawer_titles):
+            self.drawer.add_page(page, title)
         self.drawer.folded.connect(self._drawer_folded)
+        self.drawer.currentChanged.connect(lambda _: self.refresh())
         scene_top = QWidget()
         column = QVBoxLayout(scene_top)
         column.setContentsMargins(0, 0, 0, 0)
@@ -231,6 +246,9 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         for title, widget in zip(self.side_titles, (self.explainer, self.body_page,
                                                     self.environment_panel, self.assumptions_panel)):
             self.side_tabs.addTab(widget, title)  # fmt: skip
+        for index, title in enumerate(self.side_titles):
+            tip = f"{SIDE_TIPS[title]} (Ctrl+{index + 1})"
+            self.side_tabs.setTabToolTip(index, tip)
         self.split = QSplitter(Qt.Orientation.Horizontal)
         self.split.addWidget(self.stage)
         self.split.addWidget(self.side_tabs)
@@ -320,6 +338,7 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         if not folded:
             total = sum(self.scene_split.sizes())
             self.scene_split.setSizes([total - 300, 300])
+            self.refresh()  # the page opened is read now
 
     def _built_by_hand(self):
         """A body made by hand: the scene is shown, and the body inspected."""
@@ -484,108 +503,5 @@ class SandboxWindow(SceneCalls, Clock, LawWarnings, Refresh, Menus, QMainWindow)
         self._retitle()
         self._preview()
         self._say(f"Loaded {preset.name}.")
-        self.refresh()
-        return True
-
-    def compare(self, text):
-        """Run the scene from its start at each step size typed, to its stop."""
-
-        def run():
-            parts = [part for part in re.split(r"[,\s]+", text.strip()) if part]
-            sizes = [inputs.entered("time", part) for part in parts]
-            if not sizes:
-                raise ValueError("type one or more step sizes")
-            self.comparisons = readings.compare_step_sizes(self.scene, sizes)
-            self.compare_panel.show_runs(self.comparisons)
-            self.compare_panel.show_drifts(self.energy_drifts(self.comparisons))
-            self.compare_panel.show_errors(self.position_errors(self.comparisons))
-
-        return self._attempt("Comparing step sizes", run)
-
-    @staticmethod
-    def position_errors(runs):
-        """Each compared run's position error at its end, for each body.
-
-        Its simulated position less the calculator's (readings.error_history) on the axis where
-        it is largest, and the error the steps declared there: [{"step", "body", "error",
-        "declared"}].
-        """
-        errors = []
-        for run in runs:
-            copy = run["scene"]
-            for body in copy.objects():
-                last = readings.error_history(copy, body.id)[-1]["x_error"]
-                worst = max(last, key=lambda part: abs(part["value"]))
-                errors.append({"step": run["step_size"], "body": body.name,
-                               "error": worst["value"], "declared": worst["radius"]})  # fmt: skip
-        return errors
-
-    @staticmethod
-    def energy_drifts(runs):
-        """In a field, each compared run's mechanical energy at its start and at its end, for
-        each body with a mass, and the change between their nominal values (Tier 3):
-        [{"step", "body", "start", "end", "change"}]; none without a field."""
-        drifts = []
-        for run in runs:
-            copy = run["scene"]
-            if copy.gravity is None:
-                continue
-            for body in copy.objects():
-                if body.mass is None:
-                    continue
-                history = readings.energy_history(copy, body.id)
-                start, end = history[0]["mechanical"], history[-1]["mechanical"]
-                drifts.append({"step": run["step_size"], "body": body.name, "start": start,
-                               "end": end, "change": end["value"] - start["value"]})  # fmt: skip
-        return drifts
-
-    def _preview(self):
-        """How long the scene runs to its stop, for the graphs' time axis; and, in two or three
-        axes, where each body goes on the way, so a fitted view shows the whole run."""
-        self.horizon = 1.0
-        self.preview_extents = {}
-        if self.scene.stop is None:
-            return
-        try:
-            [run] = readings.compare_step_sizes(self.scene, [self.scene.step_size])
-        except (ValidationError, *REFUSED) as reason:
-            logger.info("no preview of the run: %s", reason)
-            return
-        self.horizon = run["time"]["value"]
-        copy = run["scene"]
-        if copy.axes > 1:
-            for body in copy.objects():
-                trace = copy.trace(body.id)
-                self.preview_extents[body.id] = [
-                    (min(trace.column("x", axis)), max(trace.column("x", axis)))
-                    for axis in range(copy.axes)
-                ]
-
-    # --- files and dialogs ------------------------------------------------------------
-
-    def export_csv(self, path):
-        with open(path, "w", encoding="utf-8", newline="") as out:
-            out.write(readings.history_csv(self.scene))
-        self._say(f"Wrote the run to {path}.")
-
-    def _export_dialog(self):
-        path, _ = QFileDialog.getSaveFileName(self, "Export run as CSV", "run.csv", "CSV (*.csv)")
-        if path:
-            self.export_csv(path)
-
-    def _strobe_dialog(self):
-        text, ok = QInputDialog.getText(
-            self, "Strobe", "Mark each body every (s), 0 for none:", text=str(self.strobe or 0)
-        )
-        if ok:
-            self.set_strobe(text)
-
-    def set_strobe(self, text):
-        try:
-            value = readings.figure(inputs.entered("time", text))["value"]
-        except REFUSED as refusal:
-            self._fail(f"Strobe refused: {refusal}")
-            return False
-        self.strobe = value if value > 0 else None
         self.refresh()
         return True

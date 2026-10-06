@@ -53,7 +53,7 @@ def type_into(field, text):
 def test_the_sandbox_opens_with_its_views_and_every_panel(window):
     side = [window.side_tabs.tabText(i) for i in range(window.side_tabs.count())]
     assert side == ["Guide", "Body", "Environment", "Assumptions"]
-    assert window.drawer.titles() == ["Graphs", "Readings", "Events", "Compare"]
+    assert window.drawer.titles() == ["Graphs", "Readings", "Events", "Evidence", "Compare"]
     assert window.side_tabs.widget(1) is window.body_page
     assert window.drawer.page("Events") is window.events_page
     assert window.stage.currentWidget() is window.gallery  # the way in
@@ -316,3 +316,72 @@ def test_the_drawer_folds_away_and_opens_again(window):
     assert window.drawer.maximumHeight() < 60
     window.drawer.tabBarClicked.emit(1)  # a tab clicked opens it
     assert not window.drawer.is_folded and window.drawer_action.isChecked()
+
+
+def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monkeypatch):
+    from simulation.datasets import find
+
+    measured = find("GRAVITATION")["G"]
+
+    def evidence(scene):
+        return [("Newton, the constant as measured", measured.value, measured),
+                ("A constant twice as large", measured.value * 2.0, measured)]  # fmt: skip
+
+    window.load_preset("CAR_FROM_REST")  # no evidence: the page says so
+    window.drawer.setCurrentWidget(window.evidence_panel)
+    assert window.evidence_panel.rows() == [] and not window.evidence_panel.note.isHidden()
+    monkeypatch.setattr(presets.find_preset("BALL_DROP"), "evidence", evidence)
+    window.load_preset("BALL_DROP")
+
+    found = readings.evidence(window.scene, window.preset)
+    panel = window.evidence_panel
+    assert panel.verdicts() == [row["verdict"] for row in found] == ["agrees", "disagrees"]
+    [agrees, disagrees] = panel.rows()
+    assert agrees[0] == "Newton, the constant as measured" and agrees[1] == "G"
+    assert agrees[4] == "0σ" and agrees[6] == "agrees" and disagrees[6] == "disagrees"
+    assert disagrees[5].endswith("σ") and float(disagrees[5][:-1]) > 5
+    assert "statistical" in panel.table.horizontalHeaderItem(6).text()
+    assert "CODATA" in panel.sources.text() and panel.note.isHidden()
+
+
+def test_each_bodys_colour_marks_it_wherever_it_is_named(window):
+    window.load_preset("CHASE")
+    window.run_to_stop()
+    window.drawer.setCurrentWidget(window.readings_page)
+    for row in range(window.readings_panel.table.rowCount()):
+        assert not window.readings_panel.table.item(row, 0).icon().isNull()
+    assert not window.events_panel.table.item(0, 0).icon().isNull()  # both bodies of a meeting
+    assert not window.watches_panel.list.item(0).icon().isNull()
+    assert not window.time_bar.stop.itemIcon(2).isNull()
+    assert not window.watches_panel.first.itemIcon(0).isNull()
+
+
+def test_a_later_tiers_page_and_overlay_join_the_sandbox(window):
+    from PySide6.QtWidgets import QLabel
+
+    read, drawn = [], []
+
+    class Overlay:
+        def show_state(self, snapshot):
+            drawn.append(("state", snapshot["time"]["value"]))
+
+        def paint(self, painter, projection, view):
+            drawn.append(("paint", view))
+
+    page = window.add_readings_page(
+        "joined", "Joined", QLabel(), "A later tier's readings",
+        shown=lambda snapshot: snapshot["axes"] > 1,
+        read=lambda scene, snapshot, found: read.append(found),
+    )  # fmt: skip
+    switch = window.add_overlay(Overlay(), "Joined marks", "A later tier's marks", ("plane",))
+    assert switch in window.show_menu.actions()
+    window.load_preset("BALL_DROP")  # a line: the page is not offered
+    assert window.readings_page.switch.buttons["joined"].isHidden() and read == []
+    window.load_preset("LAUNCH_45")
+    assert not window.readings_page.switch.buttons["joined"].isHidden() and read[-1] is page
+    window.plane.grab()
+    assert ("paint", window.plane) in drawn
+    switch.trigger()  # off: the plane draws it no more
+    drawn.clear()
+    window.plane.grab()
+    assert not any(kind == "paint" for kind, _ in drawn)

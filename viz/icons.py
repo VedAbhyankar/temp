@@ -1,7 +1,8 @@
 """The sandbox's icons, painted as shapes so they stay sharp at any scale.
 
 Each icon is drawn on a 20 by 20 grid in one colour: play, pause, step, run (to the stop),
-reset, presets, fit, add, chevrons for a section that folds, and a coloured dot for a body.
+reset, presets, fit, add, chevrons for a section that folds, and a coloured dot for a body (or
+a row of dots, one for each body a row names).
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -87,13 +88,25 @@ def icon(name, colour=INK):
 
 def dot(colour, size=12):
     """A body's colour as a round dot with a thin dark rim."""
+    return dots([colour], size)
+
+
+def dots(colours, size=12):
+    """Each body's colour as a round dot with a thin dark rim, side by side, overlapping a
+    little; an icon as wide as it is tall, so a row of one dot and a row of two line up."""
+    colours = list(colours)[:3] or ["#ffffff"]
     pixmap = QPixmap(size * SCALE, size * SCALE)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setPen(QPen(QColor(INK), SCALE * 0.8))
-    painter.setBrush(QBrush(QColor(colour)))
     margin = SCALE * 1.5
-    painter.drawEllipse(QRectF(margin, margin, size * SCALE - 2 * margin, size * SCALE - 2 * margin))
+    across = size * SCALE - 2 * margin  # one dot alone fills the icon
+    diameter = across if len(colours) == 1 else across / (1 + 0.6 * (len(colours) - 1))
+    top = margin + (across - diameter) / 2
+    for index, colour in enumerate(colours):
+        painter.setBrush(QBrush(QColor(colour)))
+        left = margin + index * 0.6 * diameter
+        painter.drawEllipse(QRectF(left, top, diameter, diameter))
     painter.end()
     return QIcon(pixmap)

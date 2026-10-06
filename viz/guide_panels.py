@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from viz.formatting import figure_text, number, range_text, verdict_text
+from viz.icons import dot
 from viz.markdown_page import Reader
 from viz.widgets import UpAndDown, caption, rows, set_row, table
 
@@ -223,6 +224,8 @@ class ComparePanel(QWidget):
                 _ratio(error["error"], smallest[error["body"]]["error"]),
             ]
             set_row(self.errors, index, texts)
+            if "color" in error:
+                self.errors.item(index, 1).setIcon(dot(error["color"]))
 
     def error_rows(self):
         return rows(self.errors)
@@ -246,6 +249,8 @@ class ComparePanel(QWidget):
                 _ratio(drift["change"], smallest[drift["body"]]["change"]),
             ]
             set_row(self.drift, index, texts)
+            if "color" in drift:
+                self.drift.item(index, 1).setIcon(dot(drift["color"]))
 
     def drift_rows(self):
         return rows(self.drift)

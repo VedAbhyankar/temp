@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from viz.formatting import figure_text, number
+from viz.icons import dot, dots
 from viz.widgets import components_row, direction_row, field, fit_rows, rows, set_headings, set_row
 from viz.widgets import table
 from viz.widgets import with_unit
@@ -141,6 +142,7 @@ class ForcesEditor(QWidget):
             for other in bodies
             if "mass" in other and other["id"] != body["id"]
         ]
+        colours = {other["id"]: other["color"] for other in bodies}
         offered = [
             (self.force_partner.itemText(i), self.force_partner.itemData(i))
             for i in range(self.force_partner.count())
@@ -150,7 +152,9 @@ class ForcesEditor(QWidget):
             self.force_partner.blockSignals(True)
             self.force_partner.clear()
             for text, object_id in partners:
-                self.force_partner.addItem(text, object_id)
+                shown = [body["color"]] + ([colours[object_id]] if object_id else [])
+                self.force_partner.addItem(dots(shown) if object_id else dot(body["color"]),
+                                           text, object_id)  # fmt: skip
             ids = [object_id for _, object_id in partners]
             self.force_partner.setCurrentIndex(ids.index(chosen) if chosen in ids else 0)
             self.force_partner.blockSignals(False)

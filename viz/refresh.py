@@ -10,9 +10,11 @@ from bisect import bisect_left
 
 from simulation import readings
 from simulation.readings import AXIS_NAMES
+from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
 from viz.graph_view import thinned
 
+REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 CALCULATOR_SAMPLES = 160
 
@@ -48,11 +50,14 @@ class Refresh:
         self._show_relative(snapshot)
         self._show_energy(snapshot, body, now)
         self._show_error(body, now)
-        self.events_panel.refresh(snapshot["events"])
+        colours = {body["id"]: body["color"] for body in snapshot["objects"]}
+        self.events_panel.refresh(snapshot["events"], colours)
         collide = snapshot["collision_kind"] is not None or bool(snapshot["collisions"])
         self.readings_page.set_shown("collisions", collide)
         if collide:
             self.collisions_panel.refresh(snapshot)
+        self._show_additions(snapshot)
+        self._show_evidence()
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)
 
@@ -270,6 +275,20 @@ class Refresh:
                 "_energy_due", lambda: readings.energy_history(self.scene, body["id"])
             )
             self.energy_graph.show_state(history, body_label(body), now, horizon)
+
+    def _show_evidence(self):
+        """The preset's measurements beside its theories (A0.40), read while their page is
+        open, and while playing no more often than reading them allows."""
+        if self.drawer.is_folded or self.drawer.currentWidget() is not self.evidence_panel:
+            return
+        if not self._due("_evidence_due"):
+            return
+        try:
+            found = self._read("_evidence_due", lambda: readings.evidence(self.scene, self.preset))
+        except (ValidationError, *REFUSED) as reason:
+            self.evidence_panel.refresh([], f"The evidence could not be read: {reason}.")
+            return
+        self.evidence_panel.refresh(found)
 
     def _show_error(self, body, now):
         """The error graph, when shown: the selected body's simulated position and velocity

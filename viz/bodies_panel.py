@@ -81,6 +81,9 @@ class BodiesPanel(QWidget):
         self.remove_button.clicked.connect(self._remove)
         self.list.itemClicked.connect(self._picked)
         self.list.currentItemChanged.connect(lambda item, _: self._picked(item))
+        self.builds = sandbox.builds_scenes  # the lessons window changes bodies, adding none
+        for widget in (self.add_button, self.remove_button):
+            widget.setVisible(self.builds)
         self._show_axes(1)
 
     def _build_form(self):
@@ -128,7 +131,7 @@ class BodiesPanel(QWidget):
         if axes == self.axes:
             return
         self.axes = axes
-        self.new_body.setVisible(axes > 1)
+        self.new_body.setVisible(axes > 1 and self.builds)
         for action in (self.add_massive, self.add_typed):
             action.setEnabled(axes > 1)
         for widget in self._third_axis:

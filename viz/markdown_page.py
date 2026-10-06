@@ -92,7 +92,7 @@ def _code_block(lines):
     code = html.escape("\n".join(lines), quote=False)
     return (
         f'<table width="100%" cellpadding="8" cellspacing="0" style="background-color: {CHROME};'
-        f' margin-bottom: 12px;"><tr><td><pre style="margin: 0px;">{code}</pre></td></tr></table>'
+        f' margin-bottom: 12px;"><tr><td><pre style="margin: 0px; white-space: pre-wrap;">{code}</pre></td></tr></table>'
     )
 
 

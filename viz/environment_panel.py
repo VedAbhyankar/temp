@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from viz.formatting import figure_text
+from viz.icons import dot
 from viz.widgets import (
     VERDICT_COLOURS,
     Section,
@@ -106,8 +107,9 @@ class FieldControls(QWidget):
         self.members = {}
         members = QGridLayout()
         members.addWidget(QLabel("Acts on"), 0, 0)
-        for index, (object_id, label) in enumerate(bodies):
+        for index, (object_id, label, colour) in enumerate(bodies):
             box = QCheckBox(label)
+            box.setIcon(dot(colour))
             box.toggled.connect(
                 lambda checked, i=object_id: sandbox.set_member(name, i, checked)
             )
@@ -304,7 +306,7 @@ class EnvironmentPanel(QWidget):
         for widget in self._third_g:
             widget.setVisible(snapshot["axes"] == 3)
         fields = {found["name"]: found for found in env["fields"]}
-        bodies = [(b["id"], b["name"]) for b in snapshot["objects"] if "mass" in b]
+        bodies = [(b["id"], b["name"], b["color"]) for b in snapshot["objects"] if "mass" in b]
         shape = sorted(fields), bodies
         if shape != self._shown_fields:  # rebuilt only when the fields or the bodies change
             self._shown_fields = shape

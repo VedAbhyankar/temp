@@ -1,5 +1,6 @@
 """The preset gallery: every preset as a card, grouped by tier, each with its one-line
-description; a click loads it. A search line narrows the cards to those whose name, description
+description; a click loads it. A card says the space it is drawn in, and whether the preset sets
+its theory beside measurements. A search line narrows the cards to those whose name, description
 or key holds the words typed, and the tier buttons jump to a tier.
 """
 
@@ -59,7 +60,10 @@ class Card(QFrame):
         layout.setSpacing(4)
         layout.addWidget(name)
         layout.addWidget(caption(preset.description), 1)
-        layout.addWidget(caption(f"Tier {preset.tier} · {VIEWS[preset.view]}", wrap=False))
+        where = f"Tier {preset.tier} · {VIEWS[preset.view]}"
+        if getattr(preset, "evidence", None) is not None:
+            where += " · beside measurements"  # its Evidence page has rows
+        layout.addWidget(caption(where, wrap=False))
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(

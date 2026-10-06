@@ -7,8 +7,9 @@ or preset is shown.
 """
 
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
-from PySide6.QtWidgets import QMenu, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QMessageBox
 
+from simulation import inputs, readings
 from viz.help_texts import SHORTCUTS, TIERS_TEXT
 from viz.solid_view import VIEWS as SOLID_VIEWS
 
@@ -48,6 +49,7 @@ class Menus:
         self.gallery_action = a("Presets", self.show_gallery, "P", True, tip="Show the presets")
         self.drawer_action = a("Graphs and tables", self._show_drawer, "G", True, True)
         self.remove_action = a("Remove the selected body", self.remove_selected, "Delete")
+        self.remove_action.setEnabled(self.builds_scenes)  # the lessons add and remove none
         self.export_action = a("Export run as CSV...", self._export_dialog, "Ctrl+E")
         self.quit_action = a("Quit", self.close, "Ctrl+Q")
         self.help_action = a("Keyboard and mouse", self._shortcuts_dialog, "F1")
@@ -143,6 +145,37 @@ class Menus:
         help_menu.addAction("The tiers").triggered.connect(self._tiers_dialog)
         self.show_menu = QMenu("Show", self)  # the top bar's; View in the menu bar holds it too
         self._fill(self.show_menu, self.show_items())
+
+    # --- files and dialogs ------------------------------------------------------------
+
+    def export_csv(self, path):
+        """Write the run, every body at every step, as the simulation's own CSV."""
+        with open(path, "w", encoding="utf-8", newline="") as out:
+            out.write(readings.history_csv(self.scene))
+        self._say(f"Wrote the run to {path}.")
+
+    def _export_dialog(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Export run as CSV", "run.csv", "CSV (*.csv)")
+        if path:
+            self.export_csv(path)
+
+    def _strobe_dialog(self):
+        text, ok = QInputDialog.getText(
+            self, "Strobe", "Mark each body every (s), 0 for none:", text=str(self.strobe or 0)
+        )
+        if ok:
+            self.set_strobe(text)
+
+    def set_strobe(self, text):
+        """Mark each body's place every `text` seconds of the record; 0 for none."""
+        try:
+            value = readings.figure(inputs.entered("time", text))["value"]
+        except (ValueError, TypeError, ArithmeticError, KeyError) as refusal:
+            self._fail(f"Strobe refused: {refusal}")
+            return False
+        self.strobe = value if value > 0 else None
+        self.refresh()
+        return True
 
     def _shortcuts_dialog(self):
         QMessageBox.information(self, "Keyboard and mouse", SHORTCUTS)

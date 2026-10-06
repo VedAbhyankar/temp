@@ -15,6 +15,15 @@ from viz.widgets import Segmented
 
 FOLDED_TIP = "Show the graphs and tables (G)"
 OPEN_TIP = "Fold the drawer away, giving the view the room (G)"
+PAGE_TIPS = {
+    "Guide": "The preset's walkthrough, the paragraph for the moment on the clock marked",
+    "Body": "The bodies, and the one selected: its motion, mass, forces and changes",
+    "Graphs": "Position, velocity and acceleration against time; the error; the energy",
+    "Readings": "Every body now, one body seen from another, the energy, the collisions",
+    "Events": "The questions asked of the motion, and their answers",
+    "Evidence": "Each theory's prediction beside what was measured, in standard uncertainties",
+    "Compare": "The scene run again from its start at other step sizes",
+}
 
 
 class Drawer(QTabWidget):
@@ -32,6 +41,12 @@ class Drawer(QTabWidget):
         self.is_folded = False
         self.fold_button.clicked.connect(lambda: self.set_folded(not self.is_folded))
         self.tabBarClicked.connect(lambda _: self.set_folded(False))
+
+    def add_page(self, page, title):
+        """Add `page` under the tab `title`, its tooltip saying what it holds."""
+        index = self.addTab(page, title)
+        self.setTabToolTip(index, f"{PAGE_TIPS.get(title, title)} (G folds the drawer)")
+        return index
 
     def page(self, title):
         """The page under the tab `title`."""

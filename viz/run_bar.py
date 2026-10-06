@@ -9,7 +9,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton
 
 from viz.formatting import number
-from viz.icons import icon
+from viz.icons import dots, icon
 from viz.paper import PAPER
 from viz.widgets import sized
 
@@ -67,10 +67,10 @@ class RunBar(QFrame):
         self.step_size.setFixedWidth(76)
         self.step_size.setToolTip("The step dt, in seconds: the clock's advance in one step")
         self.stop = QComboBox()
-        _by_characters(self.stop, 18)
+        _by_characters(self.stop, 24)
         self.stop.setToolTip("When the scene stops: at a time, or when a watch is answered")
         self.stop_time = QLineEdit()
-        self.stop_time.setFixedWidth(76)
+        self.stop_time.setFixedWidth(100)
         self.stop_time.setPlaceholderText("time")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 5, 10, 5)
@@ -124,8 +124,10 @@ class RunBar(QFrame):
         self.stop.clear()
         self.stop.addItem("none")
         self.stop.addItem("at a time")
+        colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         for row in watch_rows:
-            self.stop.addItem(f"when {row['label']}")
+            marks = dots(colours.get(i, "#ffffff") for i in row["object_ids"])
+            self.stop.addItem(marks, f"when {row['label']}")
         stop = snapshot["stop"]
         if stop.startswith("at t ="):
             self.stop.setCurrentIndex(1)

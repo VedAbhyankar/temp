@@ -8,10 +8,10 @@ and "All columns" adds the calculator's columns, the vectors' lengths and the mo
 tooltip always holds the value with its range.
 """
 
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget
 
 from viz.formatting import component_figure, component_names, figure_text
+from viz.icons import dot, dots
 from viz.widgets import caption, rows, set_headings, set_row, table
 
 LENGTH_NAMES = {"x": "length |x|", "v": "speed |v|", "a": "length |a|"}
@@ -147,7 +147,7 @@ class ReadingsPanel(QWidget):
             set_row(self.table, row, shown)
             for column, text in enumerate(full):
                 self.table.item(row, column).setToolTip(text)
-            self.table.item(row, 0).setForeground(QColor(body["color"]).darker(115))
+            self.table.item(row, 0).setIcon(dot(body["color"]))
 
     @staticmethod
     def _scene_line(snapshot, masses):
@@ -237,7 +237,7 @@ class RelativePanel(QWidget):
             combo.blockSignals(True)
             combo.clear()
             for body in bodies:
-                combo.addItem(body["name"], body["id"])
+                combo.addItem(dot(body["color"]), body["name"], body["id"])
             combo.setCurrentIndex(combo.findData(chosen))
             combo.blockSignals(False)
 
@@ -309,6 +309,7 @@ class CollisionsPanel(QWidget):
 
     def refresh(self, snapshot):
         found = snapshot["collisions"]
+        colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         count = f"{len(found)} collision{'s' if len(found) != 1 else ''} so far."
         self.heading.setText(f"{self.HOW[snapshot['collision_kind']]} {count}")
         self.table.setRowCount(len(found))
@@ -328,6 +329,7 @@ class CollisionsPanel(QWidget):
                 yes[each["energy_kept"]],
             ]
             set_row(self.table, row, texts)
+            self.table.item(row, 1).setIcon(dots(colours.get(i, "#ffffff") for i in each["ids"]))
 
     def rows(self):
         return rows(self.table)
