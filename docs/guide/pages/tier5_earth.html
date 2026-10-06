@@ -1,0 +1,132 @@
+<title>The Earth's Pull</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 5 · the real pull, the uniform field, and when the difference matters</p>
+  <h1>The Earth's Pull</h1>
+  <p class="lede">There is no uniform gravitational field in nature. The Earth pulls toward its centre, and the pull falls as the square of the distance. The engine gives a scene the Earth's real pull, with the Earth as its fixed background, and shows when the uniform field of the textbooks is close enough: within the run's own declared error, or not.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawing and the table were worked out by the engine and the simulation as the page was made. <a href="index.html">Every guide</a> · <a href="tier5_calculus.html">Slopes without steps</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#field"><span>1</span>The pull, as a field</a></li>
+    <li><a href="#zooms"><span>2</span>Three scales</a></li>
+    <li><a href="#height"><span>3</span>How it falls with height</a></li>
+    <li><a href="#ninepointeight"><span>4</span>Why 9.8, and why 9.82</a></li>
+    <li><a href="#derivation"><span>5</span>The uniform field, derived</a></li>
+    <li><a href="#tolerance"><span>6</span>When the difference matters</a></li>
+    <li><a href="#calculator"><span>7</span>Keeping the calculator honest</a></li>
+    <li><a href="#sources"><span>8</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="field">
+  <h2><span class="sec">§1</span>The pull, as a field</h2>
+  <p>The Earth is a sphere of mass <var>M</var> and radius <var>R</var>, fixed, its centre straight below the scene's origin at depth <var>R</var>, so that the origin is on the ground and <var>y</var> is the height above it. Its potential, a scalar field, is Newton's, written to be zero at that ground:</p>
+  <p class="formula">φ(<var>x</var>) = G<var>M</var>/<var>R</var> − G<var>M</var>/<var>r</var> = G<var>M</var> (<var>r</var> − <var>R</var>) / (<var>r</var> <var>R</var>),   <var>r</var> the distance from the centre</p>
+  <p>Its field is g = −∇φ, pointing to the centre, of size G<var>M</var>/<var>r</var>². A body's potential energy is U = <var>m</var>φ and its weight F = <var>m</var>g. G<var>M</var> is taken as measured, from the orbits of satellites: 3.986004418 × 10¹⁴ m³/s², known to two parts in a billion, where G alone is known to 22 parts per million <a class="aid" href="correctness.html#assumption-A5.27">A5.27</a>.</p>
+  {{code:engine/tier5_gravitation/fields.py:PlanetField.potential_at}}
+  {{code:engine/tier5_gravitation/fields.py:PlanetField.field_at}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2
+>>> from engine.tier5_gravitation.fields import PlanetField
+>>> from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+>>> earth = PlanetField("earth", 2)
+>>> print(earth.field_at(Vector2(0.0 * METRE, 0.0 * METRE)))
+>>> print(earth.field_at(Vector2(decimal("1000", METRE), 0.0 * METRE)))
+>>> print(earth.potential_at(Vector2(0.0 * METRE, decimal("20", METRE))))
+{{/session}}</code></pre></div></div>
+  <p class="note">9.82022 m/s² straight down at the ground. A kilometre along, the pull leans back toward the centre by 1.5 mm/s², the ground's curve. Twenty metres up, a kilogram has 196.404 J more potential energy.</p>
+</section>
+
+<section id="zooms">
+  <h2><span class="sec">§2</span>Three scales</h2>
+  <p>The same field, drawn three times on one shading scale. Round the planet it points at the centre and pales with distance. A thousand kilometres up it leans in and pales with height. In a 100 m box, the size of a sandbox scene, the arrows are parallel and one shade: the uniform field's look, though the pull still differs from top to bottom by a few parts in a hundred thousand.</p>
+  {{svg:earth_zooms}}
+  <p class="note">Arrows of one length show direction; shade, pale to deep, shows size on a log scale shared by the three panels. Places inside the Earth are left out: there the pull is not that of a point.</p>
+</section>
+
+<section id="height">
+  <h2><span class="sec">§3</span>How it falls with height</h2>
+  <p>At a height <var>h</var>, <var>g</var>(<var>h</var>) = G<var>M</var>/(<var>R</var> + <var>h</var>)². For <var>h</var> much smaller than <var>R</var>, the pull is smaller than at the ground by about 2<var>h</var>/<var>R</var> of itself: 3 parts in 100 000 for every 100 m.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> g0 = EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)
+>>> def up(h): return Vector2(0.0 * METRE, decimal(h, METRE))
+>>> def pull(h): return earth.field_at(up(h))[1]
+>>> for h in ("100", "1000", "10000", "100000", "400000"): print(f"{h:>6} m: {pull(h)}, smaller by {1 + pull(h) / g0}")
+{{/session}}</code></pre></div></div>
+  <p class="note">At 400 km, the height of the space station, the pull is still 8.69 m/s², 89% of the ground's. The station is falling freely, not out of the pull.</p>
+</section>
+
+<section id="ninepointeight">
+  <h2><span class="sec">§4</span>Why 9.8, and why 9.82</h2>
+  <p>G<var>M</var>/<var>R</var>² for the Earth's mean radius, 6 371 008.8 m, is 9.82022 m/s². The textbooks' 9.8 is the standard gravity, 9.80665 m/s², rounded: a convention of 1901, near the fall measured at sea level at 45° of latitude. The two differ because the ground spins. A body standing on the equator goes round the axis once a day, and part of the pull is spent turning it, ω²<var>R</var>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> omega = Quantity(7.2921150e-5, DIMENSIONLESS / SECOND)
+>>> print(omega * omega * EARTH_RADIUS)
+{{/session}}</code></pre></div></div>
+  <p>0.034 m/s² at the equator, ω²<var>R</var> cos² of the latitude elsewhere, 0.017 m/s² at 45°; the flattening of the Earth, 21 km shorter from pole to centre than from equator to centre, adds the rest. The engine's scenes do not spin, so the pull they feel is the pull of the sphere, 9.82022 m/s².</p>
+</section>
+
+<section id="derivation">
+  <h2><span class="sec">§5</span>The uniform field, derived</h2>
+  <p>Near the ground, Newton's potential is a constant plus <var>g</var><var>h</var>, to first order in <var>h</var>/<var>R</var>. With <var>g</var> = G<var>M</var>/<var>R</var>²:</p>
+  <p class="formula">φ(<var>R</var> + <var>h</var>) − φ(<var>R</var>) = G<var>M</var><var>h</var> / (<var>R</var>(<var>R</var> + <var>h</var>)) = <var>g</var><var>h</var> − <var>g</var><var>h</var>²/<var>R</var> + <var>g</var><var>h</var>³/<var>R</var>² − …</p>
+  <p>For 0 ≤ <var>h</var> &lt; <var>R</var> the terms alternate in sign and shrink, so <var>g</var><var>h</var> leaves out at most <var>g</var><var>h</var>²/<var>R</var> <a class="aid" href="correctness.html#assumption-A5.21">A5.21</a>. The uniform field's potential energy is −<var>m</var>g·<var>x</var>; with g pointing down, (0, −<var>g</var>), that is +<var>m</var><var>g</var><var>h</var>. The minus sign belongs to the vector form.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> def exact(h): return earth.potential_at(up(h))
+>>> def bound(h): return g0 * decimal(h, METRE) * decimal(h, METRE) / EARTH_RADIUS
+>>> for h in ("20", "490", "10000"): print(f"{h:>5} m: g h - exact = {g0 * decimal(h, METRE) - exact(h)}, bound {bound(h)}")
+{{/session}}</code></pre></div></div>
+  <p class="note">Per kilogram: at 20 m the uniform field's energy is 0.6 mJ too large, at 490 m 0.37 J, at 10 km 154 J. Each difference lies within its bound.</p>
+</section>
+
+<section id="tolerance">
+  <h2><span class="sec">§6</span>When the difference matters</h2>
+  <p>Six flights, each run twice by forward Euler at the step shown: once in a uniform field of the Earth's pull at the ground, once in the Earth's real pull. Both runs take the same number of steps, until the uniform one lands. The question is whether the run, as it declares its own error, could tell the two apart at all.</p>
+  {{svg:earth_tolerances}}
+  <p>For a ball dropped or thrown in a playground, and for a 490 m drop, the two runs end closer together than the run's own declared range: the uniform field is within the tolerance, and nothing the run can show distinguishes it from the real pull. For a shell fired at 300 m/s, flying 43 s and 9 km, and for drops of 10 and 100 km, the difference outgrows the declared range. There the uniform field gives a wrong answer that the run could detect, and the real pull is needed.</p>
+  <p class="note">The last column but one is the bound on how far the calculator's closed form, with the pull where it began, may stand from the real motion: see the next section.</p>
+</section>
+
+<section id="calculator">
+  <h2><span class="sec">§7</span>Keeping the calculator honest</h2>
+  <p>A body in the Earth's real pull keeps its calculator: a closed form with a constant acceleration, the pull where the stretch began. What that leaves out is bounded every step, from how far the pull can vary over the places the body could reach in the step <a class="aid" href="correctness.html#assumption-A5.28">A5.28</a>. The variation is worked out on a place whose ranges span that region, so the engine's arithmetic holds the pull at every point of it:</p>
+  {{code:engine/tier5_gravitation/fields.py:PlanetField.variation}}
+  <p>Each step grows the stretch's model error: in velocity by the variation times <var>dt</var>, in position by that error times <var>dt</var> and half the variation times <var>dt</var>². Every position, velocity and moment the calculator gives is widened by it, and a body stepped by forward Euler has its own ranges widened by the variation within the step:</p>
+  {{code:simulation/scene.py:Scene._bound_planet_model}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier2_dynamics.units import KILOGRAM
+>>> from simulation.scene import Scene
+>>> scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+>>> scene.set_planet("earth")
+>>> ball = scene.add_body("Ball", Vector2(0.0 * METRE, decimal("20", METRE)), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), decimal("1", KILOGRAM))
+>>> scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+>>> scene.run()
+>>> print(scene.occurrences()[0].calculator)
+>>> print(ball.phases[-1].model[0])
+{{/session}}</code></pre></div></div>
+  <p class="note">The ball lands at 2.01823 s, against the 2.0203 s a uniform 9.8 m/s² gives. The closed form's model error by then is 21 µm on the height, and the moment carries it.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§8</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A5.27">A5.27</a>{{assumption:A5.27}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.28">A5.28</a>{{assumption:A5.28}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.21">A5.21</a>{{assumption:A5.21}}</p>
+  <ul>
+    <li>G. Petit and B. Luzum (eds.), <em>IERS Conventions (2010)</em>, IERS Technical Note 36, table 1.1: the Earth's G<var>M</var>.</li>
+    <li>H. Moritz, "Geodetic Reference System 1980", <em>Journal of Geodesy</em> 74 (2000): the mean radius R1.</li>
+    <li>MIT 8.01 Fall 1999 (Lewin), Lecture 11: universal gravitation, and <var>g</var> at the surface.</li>
+    <li>J. R. Taylor, <em>Classical Mechanics</em> (University Science Books, 2005), §9.4 (the centrifugal force on a spinning Earth) and §4.3 (a force as −∇U).</li>
+  </ul>
+</section>
+</main>
+</div>
