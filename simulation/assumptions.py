@@ -483,6 +483,34 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
         ],
     ),
+    Assumption(
+        "A2.20",
+        "A frame that accelerates is read from the scene's own",
+        "The scene steps in its own frame, inertial (A2.10). It may be read from a frame riding "
+        "a body with a mass: its origin at the body's centre X, its axes parallel to the "
+        "scene's. There a body reads x' = x - X, v' = v - V and a' = a - A, and the first two "
+        "laws hold once the frame force -m A is counted on every body. After every step, with "
+        "the frame's forces counted, each body's a' less the forces counted over its mass must "
+        "hold zero within its ranges, or the step fails. Uncounted, the readings show the laws "
+        "failing wherever A is not zero.",
+        [
+            f"{_SCENE}.set_frame",
+            f"{_SCENE}.set_fictitious_forces",
+            f"{_SCENE}.frame_view",
+            f"{_SCENE}.step",
+            "simulation.frames.observe",
+            "simulation.frames.check",
+            "simulation.readings.frame",
+            "engine.tier2_dynamics.frames.seen",
+            "engine.tier2_dynamics.frames.frame_force",
+            "engine.tier2_dynamics.frames.unexplained",
+            "engine.tier2_dynamics.frames.holds",
+        ],
+        [
+            f"{_DYNAMICS}test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted",
+            f"{_DYNAMICS}test_a_frame_force_left_out_of_the_count_fails_the_step",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"

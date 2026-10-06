@@ -364,3 +364,46 @@ def test_with_the_third_law_off_a_reaction_found_fails_the_step():
     with pytest.raises(ValidationError, match="the third law is off") as failure:
         scene.step()
     assert readings.assumptions_behind(failure.value) == ["A2.19"]
+
+
+def falling_elevator():
+    scene = plane()
+    scene.set_planet("earth")
+    elevator = scene.add_body("Elevator", x=at("0", "100"), v=moving(), mass=kg("1000"))
+    apple = scene.add_body("Apple", x=at("0", "101.5"), v=moving(), mass=kg("0.2"))
+    return scene, elevator, apple
+
+
+def test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted():
+    scene, elevator, apple = falling_elevator()
+    assert scene.frame is None and scene.frame_view() == [] and readings.frame(scene) is None
+    scene.set_frame(elevator.id)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()  # the verdict checked every step
+    lift, fruit = scene.frame_view()
+    assert vectors_agree(lift["x"], at()) and all(c.lower <= 0.0 <= c.upper for c in lift["a"])
+    assert fruit["holds"] and lift["holds"]
+    frame_force = fruit["fictitious"]["frame"]  # -m A: the elevator's weight per kg, turned up
+    left = (frame_force + fruit["force"])[1].value  # the tide's force on the apple, m a'
+    assert left == pytest.approx(0.2 * 4.624e-6, rel=1e-3)
+    assert fruit["a"][1].value == pytest.approx(4.624e-6, rel=1e-3)  # the tide, 2 g h / R
+    assert fruit["a"][1].lower > 0.0  # surely upward
+    scene.set_fictitious_forces(False)  # uncounted: the laws fail, by -A, for both
+    shown = readings.frame(scene)
+    assert shown["counted"] is False and not any(row["holds"] for row in shown["bodies"])
+    assert shown["bodies"][1]["unexplained"]["components"][1]["value"] == pytest.approx(9.82, 1e-3)
+    scene.step()  # uncounted, the step does not fail: the observer chose not to count
+    scene.set_frame(None)
+    assert scene.frame is None and readings.snapshot(scene)["frame"] is None
+
+
+def test_a_frame_force_left_out_of_the_count_fails_the_step(monkeypatch):
+    scene, elevator, apple = falling_elevator()
+    scene.set_frame(elevator.id)
+    scene.step()
+    from engine.tier2_dynamics import frames as moving_frames
+
+    monkeypatch.setattr(moving_frames, "frame_force", lambda m, a: a * 0.0 * m)
+    with pytest.raises(ValidationError, match="unexplained") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A2.20"]
