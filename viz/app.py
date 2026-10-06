@@ -135,6 +135,8 @@ TIER_TITLES = {
     5: "Tier 5, gravitation and integrators",
     6: "Tier 6, rotation and rigid bodies",
     7: "Tier 7, collision detection and contacts",
+    8: "Tier 8, constraints, joints and friction",
+    9: "Tier 9, oscillation and waves",
     12: "Tier 12, statistical mechanics and thermodynamics",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
@@ -655,7 +657,9 @@ class SandboxWindow(QMainWindow):
         else:
             scene, bodies = self.scene, self.scene.objects()
             massive = scene.gravity is not None or any(b.mass is not None for b in bodies)
-            if scene.collision_kind == "contact" or any(b.static for b in bodies):
+            if scene.solver == "tier 8":
+                tier = 8
+            elif scene.collision_kind == "contact" or any(b.static for b in bodies):
                 tier = 7
             elif any(b.shape is not None for b in bodies):
                 tier = 6
