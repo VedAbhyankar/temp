@@ -19,6 +19,14 @@ the Readings give its mass and the net force on it. The graphs plot x, v and
 a against time as before: a body's a(t) is its net force over its mass, and
 the net force itself is not recorded per step, so it has no graph of its own.
 
+Once a body has a mass (Tier 3), the Readings' Energy tab gives the selected
+body's kinetic, potential and mechanical energy now and the work each force
+has done on it beside its kinetic energy's change; the graphs' Energy tab
+plots its energies against time, the mechanical energy also at a scale of its
+own against its starting value, where forward Euler's drift shows; and
+Compare gives each run's change in mechanical energy in a field. All of it is
+read from the simulation, after the steps: energy moves and stops nothing.
+
 An edit the scene refuses (text that is no number, a value of the wrong
 dimension, a moment already passed, a calculator that will not guess) changes
 nothing and is reported in the status bar. A step that breaks an error bound
@@ -54,7 +62,9 @@ from PySide6.QtWidgets import (
 from simulation import inputs, presets, readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import Scene, ValidationError
-from viz.formatting import component_names, figure_text, number
+from viz.energy_panel import EnergyPanel
+from viz.energy_view import EnergyGraph
+from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
 from viz.panels import (
@@ -152,12 +162,20 @@ class SandboxWindow(QMainWindow):
         box.setSpacing(0)
         box.addWidget(self.graph_header)
         box.addWidget(self.graphs, 1)
+        self.energy_graph = EnergyGraph()
+        self.graph_tabs = QTabWidget()  # its tabs show once a body has a mass (Tier 3)
+        self.graph_tabs.setDocumentMode(True)
+        self.graph_tabs.addTab(graph_box, "Motion: x, v, a")
+        self.graph_tabs.addTab(self.energy_graph, "Energy")
+        self.graph_tabs.tabBar().hide()
+        self._energy_due = 0.0  # while playing, the energy graph is read again from then
         splitter = QSplitter(Qt.Orientation.Vertical)
         splitter.addWidget(self.views)
-        splitter.addWidget(graph_box)
+        splitter.addWidget(self.graph_tabs)
         splitter.setSizes([380, 520])
         self.setCentralWidget(splitter)
         self.graph_component.currentIndexChanged.connect(lambda _: self.refresh())
+        self.graph_tabs.currentChanged.connect(lambda _: self.refresh())
 
         self.objects_panel = ObjectsPanel(self)
         self.inspector = InspectorPanel(self)
@@ -167,6 +185,9 @@ class SandboxWindow(QMainWindow):
         self.readings_tabs = QTabWidget()
         self.readings_tabs.addTab(self.readings_panel, "Bodies")
         self.readings_tabs.addTab(self.relative_panel, "Relative motion")
+        self.energy_panel = EnergyPanel()
+        self.readings_tabs.addTab(self.energy_panel, "Energy")  # shown once a body has a mass
+        self.readings_tabs.setTabVisible(2, False)
         self.readings_tabs.tabBar().hide()
         self.events_panel = EventsPanel()
         self.explainer = ExplainerPanel()
@@ -286,6 +307,7 @@ class SandboxWindow(QMainWindow):
         action(help_menu, "About Tier 0", self._about)
         action(help_menu, "About Tier 1", self._about_tier1)
         action(help_menu, "About Tier 2", self._about_tier2)
+        action(help_menu, "About Tier 3", self._about_tier3)
 
     def _build_scene_toolbar(self):
         """New scene, of 1, 2 or 3 axes; the number of axes of the scene shown,
@@ -389,6 +411,7 @@ class SandboxWindow(QMainWindow):
         self.strobe = None
         self.comparisons = []
         self.compare_panel.table.setRowCount(0)
+        self.compare_panel.show_drifts([])
         self.preview_extents = {}
         self._component_axes = None
         for view in (self.plane, self.solid):
@@ -815,8 +838,36 @@ class SandboxWindow(QMainWindow):
                 raise ValueError("type one or more step sizes")
             self.comparisons = readings.compare_step_sizes(self.scene, sizes)
             self.compare_panel.show_runs(self.comparisons)
+            self.compare_panel.show_drifts(self.energy_drifts(self.comparisons))
 
         return self._attempt("Comparing step sizes", run)
+
+    @staticmethod
+    def energy_drifts(runs):
+        """In a field, each compared run's mechanical energy at its start and at
+        its end, as the simulation reads them from the run's record, for each
+        body with a mass, and the change between their nominal values (Tier 3):
+        [{"step", "body", "start", "end", "change"}]; none without a field."""
+        drifts = []
+        for run in runs:
+            copy = run["scene"]
+            if copy.gravity is None:
+                continue
+            for body in copy.objects():
+                if body.mass is None:
+                    continue
+                history = readings.energy_history(copy, body.id)
+                start, end = history[0]["mechanical"], history[-1]["mechanical"]
+                drifts.append(
+                    {
+                        "step": run["step_size"],
+                        "body": body.name,
+                        "start": start,
+                        "end": end,
+                        "change": end["value"] - start["value"],
+                    }
+                )
+        return drifts
 
     def _preview(self):
         """How long the scene runs to its stop, for the graphs' time axis; and, in
@@ -914,6 +965,21 @@ class SandboxWindow(QMainWindow):
             "that is Tier 4's.",
         )
 
+    def _about_tier3(self):
+        QMessageBox.about(
+            self,
+            "Tier 3: work and energy",
+            "A body with a mass has a kinetic energy, ½ m v·v, and in the scene's field a "
+            "potential energy, zero at the origin; their sum is its mechanical energy. A force "
+            "does work F·d over the body's displacement, and the work of every force together "
+            "is the change in its kinetic energy: the Energy tab of the Readings checks it, "
+            "force by force, each value with its range.\n\nEnergy is read after each step and "
+            "never drives one. Read from a falling ball, it shows forward Euler's drift: the "
+            "mechanical energy's nominal value climbs by ½ m g² t dt, while its declared range "
+            "still holds the value it started with (the Energy graph, and Compare at two step "
+            "sizes). An integrator that keeps the energy is Tier 5's.",
+        )
+
     def _set_vertical(self, on):
         self.track.set_vertical(on)
 
@@ -924,7 +990,7 @@ class SandboxWindow(QMainWindow):
         self.refresh()
 
     def _set_ranges(self, on):
-        self.graphs.show_ranges = on
+        self.graphs.show_ranges = self.energy_graph.show_ranges = on
         for view in (self.track, self.plane, self.solid):
             view.show_ranges = on
         self.refresh()
@@ -1066,6 +1132,45 @@ class SandboxWindow(QMainWindow):
             seen = readings.relative(self.scene, of=of, seen_from=seen_from)
         self.relative_panel.show_motion(seen, snapshot["axes"])
 
+    def _show_energy(self, snapshot, body, now):
+        """Tier 3's energy, shown once a body has a mass: in the Readings' Energy
+        tab, the selected body's energies now and the work done on it; in the
+        graphs' Energy tab, its energies against time, read from its record when
+        that tab is shown (while playing, no more often than reading it allows).
+        Energy is only read here: it moves and stops nothing (S3.2)."""
+        masses = any("mass" in each for each in snapshot["objects"])
+        self.readings_tabs.setTabVisible(2, masses)
+        self.graph_tabs.tabBar().setVisible(masses)
+        if not masses:
+            if self.readings_tabs.currentWidget() is self.energy_panel:
+                self.readings_tabs.setCurrentWidget(self.readings_panel)
+            if self.graph_tabs.currentIndex() != 0:
+                self.graph_tabs.blockSignals(True)
+                self.graph_tabs.setCurrentIndex(0)
+                self.graph_tabs.blockSignals(False)
+            return
+        massive = body is not None and "mass" in body
+        self.energy_panel.refresh(
+            body, readings.work_done(self.scene, body["id"]) if massive else None
+        )
+        if self.graph_tabs.currentWidget() is not self.energy_graph:
+            return
+        horizon = max(self.horizon, now)
+        if not massive:
+            note = (
+                "Select a body with a mass: its energy is drawn here."
+                if body is None
+                else f"{body['name']} has no mass, and so no energy: select one that has."
+            )
+            self.energy_graph.show_state([], "", now, horizon, note)
+            return
+        if self.playing and time.monotonic() < self._energy_due:
+            return
+        started = time.monotonic()
+        history = readings.energy_history(self.scene, body["id"])
+        self._energy_due = time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started))
+        self.energy_graph.show_state(history, body_label(body), now, horizon)
+
     def refresh(self):
         """Read the scene back and redraw everything."""
         snapshot = readings.snapshot(self.scene)
@@ -1119,6 +1224,7 @@ class SandboxWindow(QMainWindow):
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
+        self._show_energy(snapshot, body, now)
         self.events_panel.refresh(snapshot["events"])
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)
