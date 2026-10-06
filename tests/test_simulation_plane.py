@@ -279,16 +279,62 @@ def test_step_sizes_compare_in_a_flat_scene():
     assert coarse["events"][0]["noticed"]["value"] > fine["events"][0]["noticed"]["value"]
 
 
-def test_an_empty_scene_takes_its_number_of_axes_and_a_peopled_one_keeps_it():
+def test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own():
     scene = Scene()
     assert scene.axes == 1
     scene.set_axes(3)
     assert scene.axes == 3
-    scene.add_object("Ball", x=flat(0, 0, 0), v=flat(0, 0, 0, unit=MS), a=falling(3))
-    with pytest.raises(ValueError):
-        scene.set_axes(2)  # its bodies have three
+    scene.set_axes(1)
+    scene.add_object("Car", x=0.0 * METRE, v=decimal("6", MS), a=0.0 * MS2)
+    with pytest.raises(ValueError, match="keeps its one axis"):
+        scene.set_axes(2)  # a line's bodies are Tier 0's
+    assert scene.axes == 1
     with pytest.raises(ValueError):
         Scene().set_axes(0)
+
+
+def test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when_all_stay_there():
+    from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+
+    scene, ball = launched("45")
+    cart = scene.add_body("Cart", x=flat(3, 0), v=flat(1, 0, unit=MS), mass=2.0 * KILOGRAM)
+    scene.set_force(cart.id, "push", flat(4, 0, unit=NEWTON))
+    scene.set_gravity(flat(0, -9.8, unit=MS2))
+    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+    scene.stop_when(landing)
+
+    scene.set_axes(3)  # every vector gains a z of exactly zero
+    assert scene.axes == 3
+    for body in readings.snapshot(scene)["objects"]:
+        for key in ("x", "v", "a"):
+            assert body[key]["axes"] == 3
+            assert body[key]["components"][2] == {"value": 0.0, "radius": 0.0}
+    assert [part.value for part in scene.forces(cart.id)["push"]] == [4.0, 0.0, 0.0]
+    assert [part.value for part in scene.gravity] == [0.0, -9.8, 0.0]
+    assert scene.run()  # the 45 degree launch lands 40.8 m away, in z = 0 throughout
+    [down] = scene.occurrences(landing)
+    assert down.validated
+    assert abs(scene.reading(ball.id).x[0].value - 40.8163) < 0.05
+    assert scene.reading(ball.id).x[2].value == 0.0
+
+    with pytest.raises(ValueError, match="before a run"):
+        scene.set_axes(2)
+    scene.reset()
+    scene.set_axes(2)  # every body lay and moved in z = 0
+    assert scene.axes == 2 and readings.snapshot(scene)["objects"][0]["x"]["axes"] == 2
+
+    scene.set_axes(3)
+    scene.set_velocity(cart.id, flat(1, 0, 0.5, unit=MS))
+    with pytest.raises(ValueError, match="Cart's velocity has z"):
+        scene.set_axes(2)  # the cart moves out of the plane
+    assert scene.axes == 3
+    scene.set_velocity(cart.id, flat(1, 0, 0, unit=MS))
+    across = scene.watch_position(cart.id, 0.0 * METRE, axis=2)
+    with pytest.raises(ValueError, match="asks along z"):
+        scene.set_axes(2)
+    scene.unwatch(across)
+    scene.set_axes(2)
+    assert scene.axes == 2
 
 
 def test_relative_motion_is_tier_1s_and_a_line_scene_has_none():

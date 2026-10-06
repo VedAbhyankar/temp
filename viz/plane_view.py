@@ -13,6 +13,15 @@ line, upright for a watch on x and level for a watch on y. A body with a
 mass (Tier 2) carries its mass in its label and a dark core, and, with View >
 Force arrows, its forces: each named force, its weight and the net force.
 
+With View > Show the potential field and Show the vector field, the plane draws
+the environment beneath the bodies (viz.field_overlay): the potential phi as a heat
+map with its equipotentials, and the field g as arrows of one length coloured by
+|g|, a colour bar for each at the foot of the view. The samples are the
+simulation's, readings.field_samples over a lattice of nodes SAMPLE_PIXELS apart
+on the screen, anchored at the origin and reaching SPARE_NODES beyond each edge,
+so a short pan needs none read again; the window reads them again when the field
+or the region shown changes. A pointer over a field arrow names g and phi there.
+
 Wheel to zoom, drag empty ground to pan, double-click to fit. A body, its
 arrows' rings and a right click are handled as the space view says: drag a
 body to move it, a ring to set its velocity, acceleration or a named force.
@@ -20,6 +29,7 @@ body to move it, a ring to set its velocity, acceleration or a named force.
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
+
 
 from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
@@ -39,6 +49,21 @@ class PlaneView(SpaceView):
             "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
             "move it, a ring to set its arrow; right-click to add a body"
         )
+
+    # --- the environment's potential and field ---------------------------------------
+
+    def field_request(self, coarse=False, projection=None):
+        """The nodes the potential and the field are sampled at for the view as it is,
+        as readings.field_samples takes them: the region shown, on a lattice at least
+        SAMPLE_PIXELS apart on the screen (twice as wide when `coarse`, while the scene
+        plays), anchored at the origin so that panning keeps it, SPARE_NODES beyond
+        each edge."""
+        projection = projection or self.projection()
+        return self._lattice(projection.visible(), projection.scale, coarse)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.region_changed.emit()
 
     def projection(self):
         """Where the view draws the scene now: fitted to it, or as zoomed and panned."""
@@ -68,8 +93,13 @@ class PlaneView(SpaceView):
         font = QFont(painter.font())
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
         painter.setFont(font)
-        self._names, self._rings = [], []
+        self._begin_paint()
+        scales = self._overlay_scales()
+        self._draw_potential(painter, projection.to_screen, scales)
         self._draw_grid(painter, projection, ink)
+        self._draw_equipotentials_and_field(
+            painter, projection.to_screen, projection.offset, scales
+        )
         self._draw_watches(painter, projection, ink)
         for body in self._bodies:
             self._draw_paths(painter, projection, body)
@@ -77,7 +107,9 @@ class PlaneView(SpaceView):
             self._draw_body(painter, projection, body, ink)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
+        self._draw_overlay_legend(painter, ink, scales, self.width())
         self._draw_hint(painter, ink, LABELS + 4)
+        self._draw_hovered(painter, ink)
         if not self._bodies:
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
@@ -241,6 +273,7 @@ class PlaneView(SpaceView):
         position = event.position()
         self._view = self.projection().zoomed(factor, position.x(), position.y())
         self.update()
+        self.region_changed.emit()
 
     def mousePressEvent(self, event):
         if self._take(event):
@@ -261,3 +294,8 @@ class PlaneView(SpaceView):
         moved = event.position() - start
         self._view = projection.panned(moved.x(), moved.y())
         self.update()
+        self.region_changed.emit()
+
+    def fit(self):
+        super().fit()
+        self.region_changed.emit()

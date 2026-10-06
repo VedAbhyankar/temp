@@ -81,6 +81,11 @@ class PlaneProjection:
         metre: offset's inverse, how a drag on the screen is read back."""
         return px, -py
 
+    def in_plane(self, px, py, axis=None, value=0.0):
+        """The step a drag of (px, py) pixels makes: in the plane, the step it draws,
+        offset's inverse (`axis` and `value` belong to the solid view's planes)."""
+        return self.unturned(px, py)
+
     def visible(self):
         """The region shown, [(x_low, x_high), (y_low, y_high)]."""
         left, top = self.to_world(0.0, 0.0)
@@ -169,6 +174,40 @@ class SolidProjection:
         """The point drawn at the pixel (px, py) in the plane of the screen through
         the view's centre."""
         step = self.unturned(px - 0.5 * self.width, py - 0.5 * self.height)
+        return tuple(c + s / self.scale for c, s in zip(self.centre, step))
+
+    def toward(self):
+        """The direction in the scene that points out of the screen, toward the person
+        looking: every point along it is drawn at one pixel."""
+        cos_a, sin_a, cos_e, sin_e = self._turn
+        return sin_a * cos_e, sin_e, cos_a * cos_e
+
+    def facing_axis(self):
+        """The axis the view looks along most squarely, and so the coordinate plane it
+        faces: 2 (the x-y plane) from the front and in the turned view first shown, 1
+        (x-z) from above, 0 (z-y) from the side; a tie goes to z, then to y."""
+        toward = self.toward()
+        return max((2, 1, 0), key=lambda axis: round(abs(toward[axis]), 9))
+
+    def in_plane(self, px, py, axis, value=0.0):
+        """The step, per pixel per metre, that is drawn as (px, py) pixels and whose
+        component along `axis` is `value`: a drag on the screen read back within the
+        plane where that coordinate is held, along the line of sight. This is how
+        UniverseBuilder reads a drag: the ray under the pointer meeting a plane."""
+        step = self.unturned(px, py)
+        toward = self.toward()
+        along = (value - step[axis]) / toward[axis]
+        return tuple(s + along * t for s, t in zip(step, toward))
+
+    def on_plane(self, px, py, axis, value=0.0):
+        """The point drawn at the pixel (px, py) on the plane where the coordinate
+        `axis` is `value` (metres): where the line of sight through the pixel meets it."""
+        step = self.in_plane(
+            px - 0.5 * self.width,
+            py - 0.5 * self.height,
+            axis,
+            (value - self.centre[axis]) * self.scale,
+        )
         return tuple(c + s / self.scale for c, s in zip(self.centre, step))
 
     def _screen_axes(self):

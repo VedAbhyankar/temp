@@ -6,6 +6,11 @@ simulation.readings and refreshes every view and panel.
 The scene is drawn by the view its number of axes calls for: the track for a
 line (Tier 0), the plane for two axes and the solid view for three (Tier 1).
 The views swap whenever a scene is shown, made, or given its number of axes.
+The scene toolbar's switch, Line, 2D and 3D, gives the scene shown its number of
+axes, as UniverseBuilder's view toolbar turns between its flat and solid views: a
+plane made space keeps every body in z = 0 and turns the solid view to face it,
+where a new body is made too; space flattens when every body lies in z = 0, and a
+refusal says what lies out of the plane.
 In a scene of two or three axes every value is typed and read component by
 component, the graphs plot the component chosen above them, and the Readings
 dock also shows the motion of one body seen from another.
@@ -51,7 +56,7 @@ import time
 from bisect import bisect_left
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -94,6 +99,7 @@ from viz.panels import (
     WatchesPanel,
 )
 from viz.plane_view import PlaneView
+from viz.solid_view import TURNED
 from viz.solid_view import VIEWS as SOLID_VIEWS
 from viz.solid_view import SolidView
 from viz.track_view import TrackView
@@ -116,6 +122,11 @@ TIER_TITLES = {
     6: "Tier 6, rotation and rigid bodies",
 }
 SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
+AXES_SWITCH = (
+    (1, "Line", "A line, one axis (Tier 0); a scene with bodies keeps its own"),
+    (2, "2D", "A plane, x along and y up: space flattens when every body lies in z = 0"),
+    (3, "3D", "Space, z across: every body of a plane stays in z = 0"),
+)  # the scene toolbar's switch between a line, a plane and space
 FIELDS = (
     ("none", "No pull"),
     ("earth", "The Earth's pull: G M / r², 9.820 m/s² at the ground"),
@@ -143,6 +154,11 @@ RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
 RUN_STEPS_OF_TIME = 100_000  # or this many of the scene's steps, where that is longer
 CALCULATOR_SAMPLES = 160
+REGION_MS = 90  # ms the plane rests after a zoom or a pan before its field is read again
+CHECKED_STYLE = (
+    "QToolButton:checked:enabled { background-color: palette(highlight); "
+    "color: palette(highlighted-text); border-radius: 4px; }"
+)  # a toolbar's chosen setting, read at a glance, as UniverseBuilder's view toolbar has it
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 SETTERS = {
     "position": "set_position",
@@ -178,6 +194,12 @@ class SandboxWindow(QMainWindow):
         self._timer = QTimer(self)
         self._timer.setInterval(FRAME_MS)
         self._timer.timeout.connect(self._tick)
+        self._field_key = None  # what the plane's field samples were read for
+        self._field_due = 0.0  # while playing, the field is read again from then
+        self._region_timer = QTimer(self)
+        self._region_timer.setSingleShot(True)
+        self._region_timer.setInterval(REGION_MS)
+        self._region_timer.timeout.connect(self._show_overlay)
 
         self.track = TrackView()
         self.plane = PlaneView()
@@ -192,6 +214,8 @@ class SandboxWindow(QMainWindow):
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
+        self.plane.region_changed.connect(self._region_changed)
+        self.solid.region_changed.connect(self._region_changed)
         self.graphs = GraphView()
         self.graph_component = QComboBox()
         self.graph_component.setToolTip("The component the graphs plot against time")
@@ -258,6 +282,7 @@ class SandboxWindow(QMainWindow):
         self._build_menus()
         if self.builds_scenes:
             self._build_scene_toolbar()
+        self._build_view_toolbar()
         self.statusBar().showMessage(
             "Load a preset from the Presets panel, or add a body and build a scene."
         )
@@ -352,6 +377,26 @@ class SandboxWindow(QMainWindow):
         self.force_arrows_action = action(
             view_menu, "Force arrows", self._set_force_arrows, None, True, True
         )
+        self.equal_arrows_action = action(
+            view_menu, "Arrows of one length, size by shade", self.set_equal_arrows, None, True,
+            False,
+        )  # fmt: skip
+        view_menu.addSeparator()
+        self.vector_field_action = action(
+            view_menu, "Show the vector field", self.set_vector_field_shown, None, True, False
+        )
+        self.vector_field_action.setToolTip(
+            "The field g = -grad φ over the plane (A5.12): arrows of one length giving its "
+            "direction, coloured by |g|, on a log scale where it spans decades"
+        )
+        self.potential_field_action = action(
+            view_menu, "Show the potential field", self.set_potential_field_shown, None, True, False
+        )
+        self.potential_field_action.setToolTip(
+            "The potential φ over the plane (A5.12), the potential energy per kilogram of a test "
+            "body: a heat map, and equipotentials at even steps of φ"
+        )
+        view_menu.addSeparator()
         action(view_menu, "Slopes on the graphs", self._set_slopes, None, True, True)
         action(view_menu, "Strobe interval...", self._strobe_dialog)
         action(view_menu, "Fit the view", self.fit_view, "F")
@@ -388,12 +433,16 @@ class SandboxWindow(QMainWindow):
         new_button.setToolTip("Start an empty scene: a line, a plane or space")
         new_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         new_button.setMenu(self.new_scene_menu)
-        self.axes_choice = QComboBox()
-        for axes, text in SCENE_KINDS:
-            self.axes_choice.addItem(text, axes)
-        self.axes_choice.activated.connect(
-            lambda index: self.set_axes(self.axes_choice.itemData(index))
-        )
+        self.axes_actions = {}  # the switch between a line, 2D and 3D, as UniverseBuilder's views
+        switch = QActionGroup(self)
+        switch.setExclusive(True)
+        for axes, text, tip in AXES_SWITCH:
+            item = QAction(text, self)
+            item.setCheckable(True)
+            item.setToolTip(tip)
+            item.triggered.connect(lambda _=False, n=axes: self.set_axes(n))
+            switch.addAction(item)
+            self.axes_actions[axes] = item
         self.field_choice = QComboBox()
         for key, text in FIELDS:
             self.field_choice.addItem(text, key)
@@ -405,8 +454,13 @@ class SandboxWindow(QMainWindow):
         row.setContentsMargins(8, 0, 0, 0)
         row.addWidget(QLabel("field"))
         row.addWidget(self.field_choice)
+        self.scene_toolbar.setStyleSheet(CHECKED_STYLE)
         self.scene_toolbar.addWidget(new_button)
-        self.scene_toolbar.addWidget(self.axes_choice)
+        self.scene_toolbar.addSeparator()
+        self.scene_toolbar.addWidget(QLabel(" Axes: "))
+        for item in self.axes_actions.values():
+            self.scene_toolbar.addAction(item)
+        self.scene_toolbar.addSeparator()
         self.field_action = self.scene_toolbar.addWidget(field)
         self.collisions_choice = QComboBox()
         for kind, text in COLLISION_CHOICES:
@@ -428,6 +482,18 @@ class SandboxWindow(QMainWindow):
         ]
         self.insertToolBar(self.time_toolbar, self.scene_toolbar)
         self.insertToolBarBreak(self.time_toolbar)  # the clock's controls on a row of their own
+
+    def _build_view_toolbar(self):
+        """What the views draw over every scene, as UniverseBuilder's view toolbar has
+        it: the vector field and the potential field, the View menu's own two actions,
+        each a setting of the sandbox kept whatever scene or preset is shown."""
+        self.view_toolbar = QToolBar("View")
+        self.view_toolbar.setMovable(False)
+        self.view_toolbar.setStyleSheet(CHECKED_STYLE)
+        self.view_toolbar.addWidget(QLabel(" Show: "))
+        self.view_toolbar.addAction(self.vector_field_action)
+        self.view_toolbar.addAction(self.potential_field_action)
+        self.addToolBar(self.view_toolbar)
 
     # --- the one place every edit goes through ----------------------------------------
 
@@ -480,12 +546,29 @@ class SandboxWindow(QMainWindow):
         return True
 
     def set_axes(self, axes):
-        """Give the scene shown `axes` axes; a scene with bodies keeps its own."""
+        """The 2D/3D switch: give the scene shown `axes` axes, the Scene's set_axes. An
+        empty scene takes any; with bodies, before a run, a plane becomes space with
+        every body kept in the plane z = 0, the solid view turned to face it, so a new
+        body is made in it too; space becomes a plane when every body lies and moves in
+        z = 0, and is refused otherwise, the status bar saying what lies out of it."""
+        before, peopled = self.scene.axes, bool(self.scene.objects())
+        self.preview_extents = {}  # the run previewed in the old number of axes is no guide
         result = self._attempt("The number of axes", lambda: self.scene.set_axes(axes))
-        if result:
-            self.fit_view()
-            self.setWindowTitle(self._title())
-            self._say(f"The scene has {axes} {'axis' if axes == 1 else 'axes'}.")
+        self._preview()
+        if not result:
+            self.refresh()  # the switch shows the axes the scene kept
+            return result
+        if axes == 3 and before == 2:
+            self.solid.turn_to(*TURNED)  # facing the x-y plane, the bodies' own
+        self.fit_view()
+        self.setWindowTitle(self._title())
+        message = f"The scene has {axes} {'axis' if axes == 1 else 'axes'}."
+        if peopled and (before, axes) == (2, 3):
+            message += " Every body stays in the plane z = 0, and a new body is made there."
+        elif peopled and (before, axes) == (3, 2):
+            message += " Every body lay and moved in the plane z = 0."
+        self._say(message)
+        self.refresh()
         return result
 
     def open_scene(self, scene):
@@ -1441,9 +1524,86 @@ class SandboxWindow(QMainWindow):
         self.plane.show_forces = self.solid.show_forces = on
         self.refresh()
 
+    def set_equal_arrows(self, on):
+        """Draw the bodies' arrows of one length, each shaded by its size, pale for the
+        least and deep for the greatest, or to scale: for sizes that span decades."""
+        self.plane.equal_arrows = self.solid.equal_arrows = bool(on)
+        self.equal_arrows_action.blockSignals(True)
+        self.equal_arrows_action.setChecked(bool(on))
+        self.equal_arrows_action.blockSignals(False)
+        self.refresh()
+
     def _set_slopes(self, on):
         self.graphs.show_slopes = on
         self.refresh()
+
+    # --- the environment's potential and field (A5.12) ------------------------------
+
+    def set_vector_field_shown(self, on):
+        """Show the vector field, g = -grad phi, in every view that draws it: over the
+        plane, and on the plane the solid view faces; arrows of one length coloured by
+        |g|. A setting of the sandbox, kept when a preset is loaded, the scene is reset
+        or a new scene is made."""
+        self.plane.show_field = self.solid.show_field = bool(on)
+        self._overlay_toggled()
+
+    def set_potential_field_shown(self, on):
+        """Show the potential field, phi, in every view that draws it: a heat map with
+        its equipotentials. A setting of the sandbox, kept as the vector field's is."""
+        self.plane.show_potential = self.solid.show_potential = bool(on)
+        self._overlay_toggled()
+
+    def _overlay_toggled(self):
+        for item, on in ((self.potential_field_action, self.plane.show_potential),
+                         (self.vector_field_action, self.plane.show_field)):  # fmt: skip
+            item.blockSignals(True)
+            item.setChecked(on)
+            item.blockSignals(False)
+        self._field_key = None
+        self.refresh()
+        if self.plane.overlay_shown() and self.scene.axes == 1:
+            self._say("The fields are drawn in a plane or in space: a line shows none.")
+
+    def _show_overlay(self):
+        """The potential and the field sampled for the view drawing the scene,
+        readings.field_samples over the nodes the view asks for: over the region the plane
+        shows, or on the plane the solid view faces. Read again when the field or that
+        region changes, and while playing no more often than reading it allows."""
+        view = self.scene_view()
+        for other in (self.plane, self.solid):
+            if other is not view and other.field_samples is not None:
+                other.show_field_samples(None)
+        if view is self.track or not view.overlay_shown():
+            if view is not self.track and view.field_samples is not None:
+                view.show_field_samples(None)
+            self._field_key = None
+            return
+        moving = self.playing or view.dragging()
+        request = view.field_request(coarse=moving)
+        key = readings.field_key(self.scene)
+        if key == self._field_key and view.field_covers(request):
+            return
+        if moving and time.monotonic() < self._field_due:
+            return
+        started = time.monotonic()
+        samples = readings.field_samples(
+            self.scene,
+            request["bounds"],
+            request["count"],
+            across=request["across"],
+            potential=view.show_potential,
+            field=view.show_field,
+            plane=request["plane"],
+        )
+        self._field_due = time.monotonic() + max(0.2, 3.0 * (time.monotonic() - started))
+        self._field_key = key
+        view.show_field_samples(samples, request)
+
+    def _region_changed(self):
+        """A view zoomed, panned, turned or resized: its samples are read again shortly
+        after, once the pointer rests, so a drag across the view is not held up by them."""
+        if self.scene_view() is not self.track and self.scene_view().overlay_shown():
+            self._region_timer.start()
 
     # --- reading the scene back -------------------------------------------------------
 
@@ -1548,14 +1708,8 @@ class SandboxWindow(QMainWindow):
                 self.readings_panel
             )  # a line has no relative motion
         self.graphs.set_component(None if axes == 1 else AXIS_NAMES[self.graph_axis])
-        if self.builds_scenes:
-            self.axes_choice.setCurrentIndex(self.axes_choice.findData(axes))
-            self.axes_choice.setEnabled(not self.scene.objects())
-            self.axes_choice.setToolTip(
-                "The scene's number of axes"
-                if not self.scene.objects()
-                else "A scene with bodies keeps its number of axes: File > New scene starts anew"
-            )
+        if self.builds_scenes:  # the switch shows the scene's axes, whatever was pressed
+            self.axes_actions[axes].setChecked(True)
 
     def _show_relative(self, snapshot):
         """The motion of the body chosen seen from the other, read by the simulation."""
@@ -1689,6 +1843,7 @@ class SandboxWindow(QMainWindow):
                 self.selected,
                 self.preview_extents,
             )
+        self._show_overlay()
         traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(
             traces,

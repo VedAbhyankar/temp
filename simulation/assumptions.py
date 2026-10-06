@@ -192,18 +192,27 @@ TIER1_ASSUMPTIONS = (
     Assumption(
         "A1.14",
         "A scene states its number of axes",
-        "A scene has one axis, two or three, chosen while it holds no body. On a line its "
-        "values are quantities and its bodies Tier 0's Particle1D; in two or three axes its "
-        "values are vectors of exactly that many axes and its bodies Tier 1's Particle.",
+        "A scene has one axis, two or three, chosen freely while it holds no body. With "
+        "bodies, before a run, a plane becomes space, every vector it holds given a z of "
+        "exactly zero, so every body stays in the plane z = 0; and space becomes a plane "
+        "only when every vector's z is exactly zero and no watch asks along z, or the change "
+        "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
+        "and a rigid body its two. On a line the values are quantities and the bodies Tier "
+        "0's Particle1D; in two or three axes the values are vectors of exactly that many "
+        "axes and the bodies Tier 1's Particle.",
         [
             f"{_SCENE}._checked_axes",
             f"{_SCENE}.set_axes",
+            f"{_SCENE}._change_dimension",
+            "simulation.scene._with_axes",
             f"{_SCENE}._checked",
             f"{_SCENE}.add_object",
         ],
         [
             f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
-            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_peopled_one_keeps_it",
+            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
+            f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
+            "_all_stay_there",
         ],
     ),
     Assumption(
