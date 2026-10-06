@@ -61,7 +61,7 @@ class AssumptionsPanel(QTreeWidget):
                 item.setToolTip(0, f"Flagged at t = {when}: {message}\n\n" + item.toolTip(0))
 
     def mark_bent(self, rows):
-        """A0.41: each assumption the scene's universe bends in purple, its tooltip leading
+        """A0.43: each assumption the scene's universe bends in purple, its tooltip leading
         with this universe's rule; the others red where flagged, else black."""
         flagged = {found for key in self._flagged for found in key[0]}
         for row in rows:
