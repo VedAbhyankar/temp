@@ -17,8 +17,9 @@ Tier 1 ended with a 20 kg shopping cart and a 1000 kg car pushed by the same 200
 7. A force for one step: [A cannon's push](preset:CANNON_PUSH)
 8. Forces that change on schedule: [A model rocket's thrust](preset:MODEL_ROCKET), [A drone hovers, climbs, and climbs on](preset:HOVER), [A spacecraft docks](preset:DOCKING)
 9. The third law: [Skaters push apart](preset:SKATERS_PUSH_APART), [Skaters pull on a rope](preset:PULLED_TOGETHER)
-10. A scene built by hand, and forces under the pointer
-11. The limit: two billiard balls
+10. Thought experiments: the third law switched off, mass by pushing, the hammer and the feather, the falling elevator
+11. A scene built by hand, and forces under the pointer
+12. The limit: two billiard balls
 
 ## 1. One push, a cart and a car: [One push, a cart and a car](preset:CART_AND_CAR)
 
@@ -170,7 +171,21 @@ all `validated`. Over the top's window the rocket is at y `77.520615 to 77.58142
 
 *t = 4.715.* `Stopped when Light skater meets Heavy skater along x; the clock reads 4.715 ± 7.5e-16 s.` The window, `4.714 to 4.716 s`, holds the calculator's `4.71404521 ± 2.4e-15 s`; over it the light skater is at `6.6637103 to 6.6721969 m` and the heavy one at `6.6639016 to 6.6681448 m`, moving at `2.8284 to 2.8296 m/s` and `-1.4148 to -1.4142 m/s`. Their momenta read `(141.45 ± 1.2e-11, 0)` and `(-141.45 ± 1.2e-11, 0) kg m/s`: equal and opposite all the way. The meeting point divides the 10 m in the inverse ratio of the masses.
 
-## 10. A scene built by hand, and forces under the pointer
+## 10. Thought experiments: [Newton's third law switched off](preset:THIRD_LAW_SWITCHED_OFF), [Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW), [A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF), [Weighing without weight](preset:WEIGHED_WITHOUT_WEIGHT), [The hammer and the feather on the Moon](preset:HAMMER_AND_FEATHER), [The falling elevator](preset:FALLING_ELEVATOR), [An apple in a falling elevator](preset:APPLE_IN_A_FALLING_ELEVATOR)
+
+These presets earn the lesson's laws by bending them or by setting them against a measurement. Each explainer gives the full account; here is what to watch for.
+
+**[Newton's third law switched off](preset:THIRD_LAW_SWITCHED_OFF).** Play it with the Environment panel open. After the first step, 0.01 s, the system's momentum reads (0.06, 0) kg m/s, all of it the one-sided pair's, and the Laws table reads momentum *changes, as the environment allows*. At 1 s the pushes end: both light pucks move at 6 m/s, the honest heavy puck at −3 m/s and the one-sided one not at all, and the system carries (6, 0) kg m/s. At 3 s the honest pair's centre of mass is at ⅓ m, where it began, and the one-sided pair's at 5.32 ± 0.01 m, moving at 2 m/s.
+
+**[Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW) and [A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF).** Here the switch is the scene's own: the toolbar's *third law* box is unticked (`set_third_law(False)`). In the first, the heavy skater leaves at 1 m/s and the light one stays put; at 0.5 s the system's momentum reads (100, 0) kg m/s. In the second, the two carts each read one force of (100, 0) N and speed up together at 2 m/s²; at 2 s they move at 4 m/s with 400 kg m/s and 800 J, and the Laws table has read *changes* since the first step. Tick the box after a **Reset** and play again: the skaters leave at −2 and +1 m/s, the carts stay where they stand.
+
+**[Weighing without weight](preset:WEIGHED_WITHOUT_WEIGHT).** Play it. At 0.5 s spring A ends with the standard kilogram at 5 m/s and the unknown body at −1.351351351 m/s: their ratio, 3.7 to within 1.1 × 10⁻¹⁴, is the unknown mass in kilograms, found with nothing to weigh against. Rows C and D, ending at 1 s, show the ratios multiplying along a chain: 2 between the 3.7 kg and 7.4 kg bodies, 7.4 between the kilogram and the 7.4 kg body.
+
+**[The hammer and the feather on the Moon](preset:HAMMER_AND_FEATHER).** At 0 s the Inspector reads weights of 2.14396 N, 0.0487265 N and 9745.3 N on the hammer, the feather and the elephant. At 0.5 s all three are 1.39738 ± 0.00041 m up at −0.812108 m/s. At 1.405 s all three landings are noticed in one step, each window holding the calculator's 1.40363 s, *validated*. The Evidence panel sets the engine's prediction, no difference, beside Newton's pendulums and MICROSCOPE.
+
+**[The falling elevator](preset:FALLING_ELEVATOR) and [An apple in a falling elevator](preset:APPLE_IN_A_FALLING_ELEVATOR).** In the first, open the Relative motion tab. At 1 s the apple, seen from the passenger, moves at −1.23305612 × 10⁻⁶ m/s toward the passenger and about 3.08 × 10⁻⁶ m/s upward: the two tides, times 1 s. By 4 s it has come 9.86 µm nearer sideways, its range a few nanometres. In the second, open the Frame tab: the scene is read from the elevator itself. At 0.5 s the apple's frame force, (0, 1.96398) N, cancels its weight, and its acceleration there reads the tide, 4.62396 × 10⁻⁶ m/s². Untick *count the frame's forces* and the laws fail at once, the unexplained acceleration (0, 9.81993) m/s².
+
+## 11. A scene built by hand, and forces under the pointer
 
 **A body with a mass.** File > **New scene** > **A plane, 2 axes**; type `0.001` as the step. In two or three axes the Objects panel has a box below **Add body**, `A body with a mass, moved by forces`: type the name `Ball`, the mass `2`, the position `0` and `20`, keep the velocity at zero and the shape at a point, and press **Add body with mass**. The list reads `Ball · 2 kg`, the title `Physics engine sandbox: Tier 2, Newtonian dynamics`. A body with a mass on a line is refused: `Adding a body with a mass refused: a body with a mass needs a scene of two or three axes`.
 
@@ -184,7 +199,7 @@ Add the watch `Ball reaches y = 0 m` and stop at it. Step to 1 s: the ball is at
 
 **The pointer.** The selected body carries a ring at the tip of each named force's arrow; drag it and the force follows the pointer, typed to the decimal place one pixel spans, as **Set force** would set it. Drag the wind's ring until it reads 2 N: `wind` `(2, 0) N` `2 N`. A force of a pair is set as the pair. A body with a mass has no acceleration ring: its acceleration is read from its forces. Right-click empty plane: `Add a body at (13.9, 20) m` adds a body without a mass, and `Add a body with a mass of 1 kg at (13.9, 20) m` one with.
 
-## 11. The limit: two billiard balls
+## 12. The limit: two billiard balls
 
 A 0.17 kg ball rolls at 2 m/s across a frictionless table at an identical ball 1 m away. On a real table the first stops dead at the contact and the second leaves at 2 m/s. Build it: **New scene** > **A plane, 2 axes**, step `0.001`; add `Cue ball`, 0.17 kg at (0, 0) moving at (2, 0) m/s, and `Object ball`, 0.17 kg at (1, 0); add the watch **meets** `Object ball` along `x`; set the stop to `1` s and run. The status bar: `Stopped at t = 1 s; the clock reads 1 ± 1.3e-16 s.` The watch answered, `Cue ball meets Object ball along x`, `0.5 ± 6.5e-17 s`, window `0.499 to 0.501 s`, calculator `0.5 s`, `validated`: the centres coincided at 0.5 s. Nothing happened there. At 1 s the cue ball is at `(2 ± 2.4e-15, 0) m`, still moving at `(2, 0) m/s`, and the object ball at `(1, 0) m`, at rest. The balls passed through each other: a particle has no size, every force comes from outside (A2.9), and nothing in Tier 2 says what happens where two bodies touch.
 

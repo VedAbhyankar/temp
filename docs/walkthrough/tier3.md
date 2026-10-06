@@ -21,8 +21,9 @@ Tier 2 moved bodies with forces and ended with two billiard balls that passed th
 9. Two forces, and a pair: [The work on a rocket](preset:ROCKET_WORK), [Skaters pushing apart](preset:PUSH_APART)
 10. Three axes: [Kicks in three directions](preset:KICKS_IN_SPACE), [A drone's slanted thrust](preset:DRONE_CLIMB)
 11. Forward Euler's drift: [Euler's energy drift](preset:EULER_ENERGY_DRIFT)
-12. An energy account kept by hand
-13. The limit: a hundred seconds of drift
+12. Thought experiments: a crash as a fall, work seen from a train, the pull switched on mid-flight
+13. An energy account kept by hand
+14. The limit: a hundred seconds of drift
 
 ## 1. The energy of a fall: [Energy of a dropped ball](preset:DROP_ENERGY)
 
@@ -178,7 +179,17 @@ Load it. A 1 kg ball 490 m up, stepped every 0.1 s, a step chosen large so that 
 
 **Compare.** The field holds `0.1, 0.001`. **Run comparison**: the drift table reads `4802 ± 7.8e-13 J`, `4850.02 ± 48 J`, `+48.02 J`, `100×` at 0.1 s, and `4802 ± 7.8e-13 J`, `4802.4802 ± 0.48 J`, `+0.4802 J`, `1×` at 1 ms; the error table, `4.9 m` and `0.049 m`. A step a hundred times smaller, a drift a hundred times smaller: the drift comes from the integrator, and the physics keeps the energy.
 
-## 12. An energy account kept by hand
+## 12. Thought experiments: [A crash as a fall](preset:CRASH_AS_A_FALL), [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN), [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT)
+
+These three presets earn the lesson's laws: the speed counts twice in the energy, work belongs to a frame, and energy is kept because the law keeps no calendar. Each explainer gives the full account; here is what to watch for.
+
+**[A crash as a fall](preset:CRASH_AS_A_FALL).** Load it and press **Play**. Two 1500 kg cars fall in the Earth's real pull, from 39.29 m and from 157.15 m. At 1 s both have fallen 4.9 m at about 9.82 m/s, the lower car a little faster, 9.82011 m/s against 9.81974 m/s, since the pull is stronger nearer the Earth. The first car reaches 100 km/h and the ground at 2.83 s, both windows holding the calculator's moments, *validated*, with ½ × 1500 × 27.78² = 578 751 J of kinetic energy, the potential energy it started with. The second reaches 200 km/h and the ground at 5.66 s: twice the speed, four times the height, twice the time.
+
+**[Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN).** Play it and open the Readings' Energy tab. At 1 s select the ball thrown on the platform: the hand did 99.5 ± 0.5 J and the ball gained 100 J, *agree*. Select the ball thrown on the train: 699.5 ± 0.5 J done and 700 J gained, *agree*. Select the train: −599.995 J done and −599.995 J of kinetic energy lost. One push, two works, each equal to its own kinetic energy gained; the 600 J between them is u · Δp = 30 m/s × 20 kg m/s, and it came out of the train.
+
+**[The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT).** Play it and open the Environment panel. Until 1 s the ball climbs at a steady 10 m/s with 50 J of kinetic energy and the Laws table reads energy *kept*. At 1 s the pull comes on, the ball 10 m up: the mechanical energy reads 148.202 J, 50 J of kinetic energy and 98.2021 J of potential energy the place now has, and the line above the Laws table reads *Checked from t = 1 s, when the environment changed*. The ball tops out at 2.019 s and passes its starting height at 3.773 s, both events *validated*, the calculator's velocity there −17.2164 m/s. The work account reads 98.33 ± 0.27 J done by the weight against 98.46 J of kinetic energy gained, *agree*: the theorem holds, while the energy of the old law and of the new are two different sums.
+
+## 13. An energy account kept by hand
 
 **The account.** **New scene** > **A plane, 2 axes**, step `0.001`. Add a body with a mass, `Block`, 1 kg at (0, 10) m: the Readings and the graphs gain their **Energy** tabs. Choose Earth's field and set a force `push` of (2, 0) N. The Energy tab: `potential U` `98 ± 1.6e-14 J`, `by push` `0 J`, `by its weight` `0 J`.
 
@@ -190,7 +201,7 @@ Load it. A 1 kg ball 490 m up, stepped every 0.1 s, a step chosen large so that 
 
 **A jump by hand.** Type the position (0, 10). The block jumps back up: `potential U` `98 ± 1.6e-14 J`, `mechanical E = K + U` `154.02 ± 2.8e-12 J`, and the work account is unchanged, `by its weight` `47.97198 ± 0.14 J`. A jump is no displacement and does no work (A3.10). *t = 2.5:* the weight has done `107.97297 ± 0.17 J` since 1 s: 47.97 J before the jump and, by hand, 9.8 × 6.125 = 60.03 J over the 6.125 m it fell after it.
 
-## 13. The limit: a hundred seconds of drift
+## 14. The limit: a hundred seconds of drift
 
 The spec's trigger: take off forward Euler's mask. A 1 kg ball dropped from 20 m, stepped every 0.1 s for 100 s, ought to keep the 196 J it starts with. Build it: **New scene** > **A plane, 2 axes**, step `0.1`; a body with a mass, 1 kg at (0, 20) m; Earth's field; the stop at `100` s; run. `Stopped at t = 100 s; the clock reads 100 ± 1.2e-14 s.` The ball is at `(0, -48931 ± 49) m`, falling through a ground that stops nothing, at `(0, -980 ± 1.5e-11) m/s`. The Energy tab: `kinetic K` `480200 ± 1.5e-8 J`, `potential U` `-479523.8 ± 4.8e2 J`, `mechanical E = K + U` `676.2 ± 4.8e2 J`. The Energy graph's line: `now 676.2 ± 4.8e2 J;  at the start 196 ± 3.2e-14 J;  change +480.2 J (nominal)`. By hand ½ m g² t dt = ½ × 96.04 × 100 × 0.1 = 480.2 J. Compare at `0.1, 0.01` gives `+480.2 J` and `+48.02 J`, `10×` and `1×`. The range still holds 196 J, since the engine declares Euler's error; an integrator that kept the energy would have nothing to declare.
 
