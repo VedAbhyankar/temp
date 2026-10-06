@@ -146,6 +146,7 @@ ASSUMPTIONS = (
             f"{_QUANTITY}._coerce",
             f"{_QUANTITY}.decimal",
             f"{_QUANTITY}.quoted",
+            f"{_QUANTITY}._power_of_ten",
             f"{_QUANTITY}._parse_decimal",
         ],
         [
@@ -154,6 +155,7 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_a_figure_quoted_to_three_digits_stands_for_half_a_unit_either_side"
             "_of_its_last",
             f"{_ARITHMETIC}test_malformed_decimal_text_is_refused_even_when_its_number_is_known",
+            f"{_ARITHMETIC}test_a_quoted_half_unit_is_the_same_on_every_machine",
         ],
     ),
     Assumption(

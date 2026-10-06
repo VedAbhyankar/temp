@@ -60,6 +60,11 @@ JavaScript port is compared with the engine under Deno). `tools/screenshot.py gu
 it, read the built HTML. The sandbox runs headless with `QT_QPA_PLATFORM=offscreen`, and `tools/screenshot.py
 sandbox KEY` draws it to a PNG.
 
+In a cloud container (Ubuntu, Python 3.13, as on 2026-10-06): Qt needs `apt-get install -y libegl1 libgl1
+libxkbcommon0 libfontconfig1 libdbus-1-3`; make a venv (`python3 -m venv /home/user/venv`) and install the packages
+above plus `deno` (on PyPI); run the tests with `PATH=/home/user/venv/bin:$PATH PYTHON=/home/user/venv/bin/python
+tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too. The full suite took 34 minutes there.
+
 ## 4. Status
 
 | Tier | Subject | State |
@@ -71,7 +76,7 @@ sandbox KEY` draws it to a PNG.
 | 4 | Momentum and closed-form collisions | Closed. 18 presets. |
 | 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 19 presets plus `UNIFORM_FIELD_FROM_NEWTON`. |
 | 6 | Rotation and rigid bodies in a plane | Closed. 5 presets. |
-| 7 | Collision detection and impulse-based resolution | In progress: the engine (`engine/tier7_collision/`: broad phase, the separating axis test, the contact manifold, impulses at contact points, static bodies) is built with 18 tests; the simulation, sandbox, presets and notes are not. See section 8. |
+| 7 | Collision detection and impulse-based resolution | In progress on branch `wip/tier7-contacts`: the engine (merged on the session branch) and, on the branch, the solver split by concern, static bodies, contact mode and restitution in the Scene, Tier 6's spinning boxes passing, Tier 8's stack recorded, five acceptance presets (last commit unreviewed). Notes, overlay, walkthrough and guide page to do. See section 8. |
 
 ## 5. Ideas a newcomer must hold
 
@@ -139,31 +144,57 @@ tier.
 
 ## 8. Open work and known issues
 
-Work stopped on 2026-10-06 when the account's usage limit ended the agents doing it. The last full test run (1129 passed, 7 xfailed) was before the final merges of the guide pages and Tier 7's engine; the tests those touch pass, and a full run (`tools/test.sh`) is the first thing to do. In order of priority:
+Updated 2026-10-06 (cloud session). The working branch is `claude/gallant-bardeen-orf5fm`, pushed; `main` is the
+state before it. Work in progress lives on pushed `wip/` branches, each built on the working branch; a commit whose
+message says "work in progress, stopped mid-step" is unreviewed and untested.
 
-1. **Finish Tier 7.** The engine is merged (`engine/tier7_collision/`, `tests/test_tier7_contacts.py`, its own
-   registry `engine/tier7_collision/assumptions.py`, which `simulation.readings.assumptions_held` does not yet
-   gather). Still to build: the Scene's contact mode, restitution and static bodies; `Scene.laws` withdrawing energy
-   where contacts with e < 1 can occur; readings of contacts; the sandbox's contact overlay; presets with explainers
-   for the spec's four acceptance scenarios (the bouncing ball at e = 1 and 0.5, the box falling corner first, two
-   circles colliding off centre, the three-box stack measured as Tier 8's trigger, a strict xfail in Tier 8's
-   vocabulary); Tier 6's spinning-boxes trigger made to pass; `docs/tier_notes/tier7.md`, `docs/walkthrough/tier7.md`,
-   a guide page `docs/guide/pages/tier7_contacts.html`, the README's status, the window's title for Tier 7.
-2. **Branch `wip/world-error-model`**: the World (A5.6) carrying G's, G M's, g's and the masses' ranges through each
-   step as first-order sensitivities by dual numbers (`engine/tier5_gravitation/sensitivity.py`). The found case
-   now validates (a ball in a uniform field with g exactly 9.8 under Verlet, which failed at t = 0.43 s), and a
-   planet's pull carries G M's range; but `tests/test_tier5_gravitation.py::test_every_step_encloses_the_true_
-   circular_orbit` fails, and the rounding bound, the second-order bound, the registry (new ids A5.23–A5.26), the
-   notes and the guide page `tier5_world.html` are not done. Rebase it on main, fix, finish.
-3. **Branch `wip/earth-presets`**: the presets of Tiers 2–6 moved from a uniform 9.8 m/s² field to
-   `scene.set_planet("earth")`; Tier 2's explainers and notes partly regenerated, Tiers 3–6's not. Every changed
-   preset's explainer, its tier's Measured table, its walkthrough moments and the preset tests must be regenerated
-   from runs (`tools/run_preset.py`). Do it after item 2, since it moves the quoted ranges of presets stepped by the
-   World.
-4. **A guide page for the World's error estimate** (Tier 5), with item 2.
-5. **The sandbox toolbar** still carries the field and gravitation controls beside the Environment panel; the owner
-   wants each environmental property to have its own panel, and the toolbar's controls to move there.
-6. **Tier 8** next: constraints, joints, friction, stacking stability, opened by Tier 7's three-box stack.
+**Done on the working branch this session.**
+- The guide builds the same under Python 3.12+ (f-string tokens); `quoted()`'s 10^place is now correctly rounded on
+  every machine (Tier 0 re-opening 4); the full suite passed apart from those and one timing-dependent viz test.
+- `docs/STYLE.md` gained "Code" (short docstrings, derivations in the notes, short modules) and a new shape for the
+  tier notes (each law earned: why it must be so, a "what if" run in the sandbox, the numbers; reference at the end).
+- Measured data (`docs/DATA.md`, `simulation/data.py`, `simulation/datasets/`, A0.40, Tier 0 re-opening 5): every
+  trigger and lesson is to be set against real, historical measurements, each figure with its source; a theory's
+  proven prediction is compared in standard uncertainties, agreeing within 3σ, disagreeing beyond 5σ, labelled
+  statistical. A preset's `evidence` gives the rows, `readings.evidence` reads them.
+
+**In order of priority.**
+1. **Tier 7**, branch `wip/tier7-contacts` (an agent is finishing it): acceptance presets checked, notes as a lesson,
+   the overlay (`viz/contact_overlay.py`), walkthrough, guide page `tier7_contacts.html`, inventive presets. Then
+   merge into the working branch.
+2. **The World's error model**, branch `wip/world-error-rebased` (an agent is finishing it): rebased on the working
+   branch; `test_every_step_encloses_the_true_circular_orbit` to fix at its root cause; rounding and second-order
+   bounds (`enclosure.py`, `slopes.py` started, unreviewed); A5.23 to A5.26; notes; guide page `tier5_world.html`.
+3. **Earth presets**, branch `wip/earth-presets` (old base): after item 2, every preset near the ground on
+   `set_planet("earth")`, its explainer, notes table, walkthrough and test regenerated by `tools/run_preset.py`.
+4. **Newton's laws made explicit.** The first (A2.6) and second (A2.3) laws are registered and enforced; the third
+   is only made by construction (A2.15, Tier 4's collisions, Tier 5's pairs, Tier 7's impulses). Register it (a
+   Tier 2 re-opening), cite it where each interaction is made, check every pair each step, add a third-law toggle
+   (a one-sided push that drives a pair along, the Laws table flagging momentum). Give the inertial frame (A2.10) a
+   check that can fail: a scene seen from an accelerating frame (Tier 2) or a rotating one (Tier 6 re-opening),
+   where the first law fails until the fictitious forces are counted.
+5. **The sandbox redesign**, branch `wip/sandbox-redesign` (2 reviewed commits: the space view split, the field
+   tests waiting on their condition; then a large unreviewed WIP commit of the new layout). The owner finds the
+   sandbox cluttered and unintuitive: the world view small among forms and wide tables. Goal: the view central, one
+   contextual inspector, one section per environment property (HANDOVER's old item 5), run controls in one strip,
+   a preset gallery, readable lessons window.
+6. **Lessons and thought experiments**, branch `wip/lessons-tiers-0-6`: Tiers 0 and 1 rewritten as lessons with
+   new presets (Achilles, a chase on a moving deck, Galileo's ship on rails); presets for Tiers 2-5 started
+   (FALLING_ELEVATOR, HAMMER_AND_FEATHER, THIRD_LAW_SWITCHED_OFF, unreviewed). Continue Tiers 2-6: each law earned,
+   each conservation law tied to its symmetry with a toggle that breaks it, historical data via `simulation.data`.
+7. **Readability**, branch `wip/readability`: Tier 0's docstrings shortened (unreviewed); continue Tiers 1-6, then
+   `scene.py` (2,300 lines) and `readings.py` split by concern once items 1 and 2 are merged.
+8. **Plans**, branch `wip/plans-tiers-8-13`: a large draft, `docs/plans/tiers_8_to_13.md` and per-tier files
+   (Tier 8 to 13b; a proposed split of Tier 11 into static fields, induction, Maxwell's equations on a grid and
+   optics, which relaxes the spec's A5; relativity forced by Maxwell; the spec's A1-A9 mapped to the code; older
+   models kept as limits with bounded errors). Unreviewed; finish it with real historical data for each trigger
+   (Mercury's perihelion, Lummer and Pringsheim's black body, Millikan, Michelson and Morley, the muon). A plan
+   beyond Tier 13 (quantum mechanics, general relativity) was asked for and not yet written.
+
+**Decisions waiting on the owner.**
+- Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40); and then G's and the planets' GM,
+  which the engine carries at 1σ today, brought to the same convention (a Tier 5 re-opening).
+- The Tier 11 split and the relaxation of the spec's A5, as the plan proposes.
 
 ## 9. Moving to the cloud
 

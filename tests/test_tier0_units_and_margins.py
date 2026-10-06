@@ -213,6 +213,21 @@ def test_a_figure_quoted_to_three_digits_stands_for_half_a_unit_either_side_of_i
     assert math.isclose(quoted("1.5e3", METRE).radius, 50.0, rel_tol=1e-12)
 
 
+def test_a_quoted_half_unit_is_the_same_on_every_machine():
+    # The half unit of a figure's last digit comes from 10**place correctly rounded, made from
+    # the exact integer or ratio. A platform's pow() need not round correctly: Linux's C library
+    # gives 10.0**23 one ulp above the nearest number, and the radius moved with the machine.
+    for place in (-320, -30, -3, 0, 3, 22, 23, 24, 25, 300):
+        exact = Fraction(10) ** place
+        radius = quoted(f"1e{place}", METRE).radius
+        assert Fraction(radius) >= exact / 2  # half a unit of the last digit, held
+        assert radius >= math.nextafter(0.5 * float(exact), math.inf)  # float(): correctly rounded
+    # 8.27e25's last digit is at 10**23: the radius the correctly rounded power gives, everywhere
+    assert quoted("8.27e25", SECOND).radius.hex() == "0x1.52d02c7e14efdp+75"
+    with pytest.raises(OverflowError, match="beyond binary64"):
+        quoted("1e400", METRE)
+
+
 def test_a_phenomenon_is_validated_when_its_error_range_overlaps_the_references():
     calculator = 2.0203050891044216 * SECOND
 

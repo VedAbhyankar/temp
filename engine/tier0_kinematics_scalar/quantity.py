@@ -581,10 +581,28 @@ def quoted(text, dimension):
     of its last digit (2.015 to 2.025), in units of `dimension` (A0.10)."""
     significand, place = _parse_decimal(text)
     value = float(text)
-    half_unit = math.nextafter(0.5 * 10.0**place, math.inf)
+    half_unit = math.nextafter(0.5 * _power_of_ten(place), math.inf)
     return Quantity(
         value, dimension, _up(half_unit + _representation_gap(value, significand, place))
     )
+
+
+def _power_of_ten(place):
+    """10**place in binary64, correctly rounded, the same on every machine (A0.10).
+
+    It is converted from the exact integer 10**place, or from the exact ratio
+    1 / 10**-place, each in one correct rounding. The platform's pow() need not
+    round correctly: on Linux's C library 10.0**23 lands one ulp above the
+    nearest number. Within half an ulp, 0.5 * 10**place rounded up a step holds
+    half a unit of the last digit: the step is at least the rounding."""
+    if place > 400:  # A0.10: far beyond binary64's largest number
+        raise OverflowError(f"10**{place} is beyond binary64's largest number")
+    if place < -400:
+        return 0.0  # below half the least subnormal: rounds to zero
+    try:
+        return float(10**place) if place >= 0 else 1 / 10**-place
+    except OverflowError as error:
+        raise OverflowError(f"10**{place} is beyond binary64's largest number") from error
 
 
 _DIGITS = frozenset("0123456789")

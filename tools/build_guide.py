@@ -135,6 +135,32 @@ def locate(path, spec):
 
 
 _BUILTINS = set(dir(builtins))
+# Python 3.12 and later split an f-string into its own tokens, start, middle, the names in its
+# braces, end; Python 3.11 gives one STRING token. Both are highlighted as one string.
+_FSTRING_START = getattr(tokenize, "FSTRING_START", None)
+_FSTRING_END = getattr(tokenize, "FSTRING_END", None)
+
+
+def _whole_strings(tokens):
+    """The tokens with each f-string, from its start to its matching end, made one STRING token
+    spanning it, as Python 3.11 tokenizes it, so a page is built the same under either."""
+    opened, depth = None, 0
+    for token in tokens:
+        if token.type == _FSTRING_START:
+            depth += 1
+            if depth == 1:
+                opened = token
+            continue
+        if depth:
+            if token.type == _FSTRING_END:
+                depth -= 1
+                if depth == 0:
+                    text = opened.string + "…" + token.string  # its quotes, for "d" or "s"
+                    yield tokenize.TokenInfo(
+                        tokenize.STRING, text, opened.start, token.end, opened.line
+                    )
+            continue
+        yield token
 
 
 def _token_classes(path):
@@ -143,7 +169,8 @@ def _token_classes(path):
     source_lines = source.splitlines()
     classes = {}
     previous = None
-    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+    tokens = tokenize.generate_tokens(io.StringIO(source).readline)
+    for token in _whole_strings(tokens):
         kind, text = token.type, token.string
         css = None
         if kind == tokenize.COMMENT:

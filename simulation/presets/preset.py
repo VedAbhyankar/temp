@@ -18,7 +18,10 @@ class Preset:
     the explainer follows; view, the way the scene is drawn: a line
     "vertical" or "horizontal", two axes as a "plane", three as a "solid";
     strobe, the time between strobe marks, or None; compare, step
-    sizes to run the scene at side by side; tier, the tier it belongs to.
+    sizes to run the scene at side by side; tier, the tier it belongs to;
+    evidence, a function of the scene, run or not, giving the measurements the
+    preset sets beside its theories, (theory, prediction, Measurement) each
+    (simulation.data, A0.40), or None.
     """
 
     __slots__ = (
@@ -32,17 +35,29 @@ class Preset:
         "strobe",
         "compare",
         "tier",
+        "evidence",
     )
 
     def __init__(
-        self, key, name, description, build, *, focus, view, strobe=None, compare=(), tier=0
+        self,
+        key,
+        name,
+        description,
+        build,
+        *,
+        focus,
+        view,
+        strobe=None,
+        compare=(),
+        tier=0,
+        evidence=None,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
         self.key, self.name, self.description, self.build = key, name, description, build
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
-        self.compare, self.tier = compare, tier
+        self.compare, self.tier, self.evidence = compare, tier, evidence
 
     def __repr__(self):
         return f"Preset({self.key!r})"
