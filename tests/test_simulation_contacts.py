@@ -258,7 +258,29 @@ def test_every_tier_7_simulation_assumption_names_code_that_cites_it_and_a_test_
 
 def test_the_assumptions_held_gather_tier_7s_engine_and_simulation_registries():
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
-    for n in range(1, 21):
+    for n in range(1, 22):
         entry = held[f"A7.{n}"]
         assert entry["tier"] == 7
         assert entry["layer"] == ("engine" if n <= 11 else "simulation")
+
+
+def test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step():
+    # A7.21: a box tilted 30 degrees strikes the floor at its lowest corner; in the step
+    # the contact is found, its highest corner, 0.45 m away, already moves sideways at
+    # -omega r_y, as a rigid body's does. A real box would wait for sound to cross it.
+    scene, _ = floor_scene(dt="0.0002")
+    tilt = decimal("0.5235987755982988", DIMENSIONLESS)  # 30 degrees
+    box = scene.add_rigid_body("Box", place("0", "0.2"), velocity("0", "-2"),
+                               decimal("2", KILOGRAM),
+                               shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+                               orientation=tilt)  # fmt: skip
+    while not scene.contacts():
+        scene.step()
+    [strike] = scene.contacts()
+    assert strike.time.value == scene.time.value
+    (v0, w0), (v1, w1) = strike.velocities_before[box.id], strike.velocities_after[box.id]
+    r_x, r_y = 0.123205, 0.186603  # the highest corner's offset from the centre
+    far_before = (v0[0].value - w0.value * r_y, v0[1].value + w0.value * r_x)
+    far_after = (v1[0].value - w1.value * r_y, v1[1].value + w1.value * r_x)
+    assert far_before[0] == 0.0 and far_after[0] > 2.0  # sideways at once, 0.45 m away
+    assert abs(far_after[0] + w1.value * r_y) < 1e-12 and w1.upper < 0.0

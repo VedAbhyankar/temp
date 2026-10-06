@@ -148,7 +148,7 @@ def resolve(scene, was):
     rates = [_rates(scene, obj, was) for obj in candidates]
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(candidates) if not o.static}
     resolution = solver.resolve(bodies, touching, scene.step_size, rates, fresh)
-    resolution.apply(bodies)
+    resolution.apply(bodies)  # A7.21: each impulse moves the whole body at once
     records = [
         _record(scene, candidates, island, resolution, before, touching)
         for island in resolution.islands

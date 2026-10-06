@@ -314,3 +314,66 @@ def test_try_the_bounce_at_half_the_step_creeps_half_as_far():
     first = tops(scene, body(scene, "Ball"))[0]
     assert abs(first.value - 1.00044) < 1e-5 and first.radius < 0.0023
     assert first.lower <= 1.0 <= first.upper
+
+
+def test_the_cradle_passes_the_blow_down_the_row_and_one_disc_leaves_at_1_m_per_s(runs):
+    scene = runs("NEWTONS_CRADLE")
+    strikes = scene.contacts()
+    assert [round(strike.time.value, 4) for strike in strikes] == [0.1001, 0.1021, 0.1042, 0.1063]
+    for strike in strikes:
+        assert (
+            strike.kept
+            == strike.expected
+            == {
+                "momentum": True,
+                "angular momentum": True,
+                "energy": True,
+            }
+        )
+        assert abs(strike.points[0].impulse.value - 1.0) < 1e-9
+    for k in range(1, 5):
+        v = body(scene, f"Disc {k}").particle.v
+        assert abs(v[0].value) < 1e-9 and v[0].lower <= 0.0 <= v[0].upper
+    last = body(scene, "Disc 5").particle
+    assert abs(last.v[0].value - 1.0) < 1e-9 and abs(last.x[0].value - 0.9997) < 1e-4
+
+
+def test_in_the_closed_box_walls_change_v_x_floors_v_y_and_the_energy_is_kept(runs):
+    scene = runs("SUPERBALL_IN_A_BOX")
+    ball = body(scene, "Superball")
+    assert len(scene.contacts()) == 9
+    for strike in scene.contacts():
+        [point] = strike.points
+        (v0, _), (v1, _) = strike.velocities_before[ball.id], strike.velocities_after[ball.id]
+        level = abs(point.normal[0].value) > 0.5  # a wall's normal
+        changed, kept = (0, 1) if level else (1, 0)
+        assert abs(v1[changed].value + v0[changed].value) < 1e-9  # reversed: e = 1
+        assert abs(v1[kept].value - v0[kept].value) < 1e-9  # untouched
+    system = readings.snapshot(scene)["system"]
+    assert system["energy_kept"] and abs(system["mechanical_start"]["value"] - 2.09101) < 1e-5
+
+
+def test_dominoes_on_ice_skate_upright_and_the_last_leaves_at_1_m_per_s(runs):
+    scene = runs("DOMINOES_ON_ICE")
+    strikes = [s for s in scene.contacts() if len(s.moving_ids) > 1]
+    assert [round(s.time.value, 4) for s in strikes] == [0.05, 0.1, 0.15]
+    for strike in strikes:
+        assert strike.kept["momentum"] and strike.kept["energy"]
+    last = body(scene, "Domino 4").particle
+    assert abs(last.v[0].value - 1.0) < 1e-5 and abs(last.x[0].value - 0.55) < 1e-5
+    for k in range(1, 5):
+        domino = body(scene, f"Domino {k}").particle
+        assert abs(domino.orientation.value) < 1e-4  # upright: nothing turned it over
+        assert domino.orientation.lower <= 0.0 <= domino.orientation.upper
+
+
+def test_the_moons_bounce_tops_at_the_same_heights_2_459_times_as_late(runs):
+    moon, earth = runs("BALL_BOUNCES_ON_THE_MOON"), runs("BALL_BOUNCES_LOWER")
+    g_moon = 4.9028001e12 / 1737400.0**2
+    ratio = (9.82022 / g_moon) ** 0.5
+    assert abs(ratio - 2.4589) < 1e-4
+    for on_moon, on_earth in zip(moon.occurrences(), earth.occurrences()):
+        assert on_moon.window.lower <= on_earth.window.value * ratio + 1e-3
+        assert on_earth.window.value * ratio - 1e-3 <= on_moon.window.upper
+    for height, h in zip(tops(moon, body(moon, "Ball")), (0.25, 0.0625, 0.015625)):
+        assert height.lower <= h <= height.upper

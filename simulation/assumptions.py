@@ -905,4 +905,15 @@ TIER7_ASSUMPTIONS = (
         [f"{_CONTACT}._rates", f"{_SCENE}.planet_variation"],
         [f"{_TOUCH}test_in_a_planets_pull_the_lags_acceleration_holds_the_pull_along_the_step"],
     ),
+    Assumption(
+        "A7.21",
+        "A rigid body moves as one",
+        "A contact's impulse changes the whole body's velocity and spin at once, in the step "
+        "the contact is found, its far side included: the body is rigid, the limit of a "
+        "material in which sound travels infinitely fast. A real push crosses a body as a "
+        "wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact "
+        "between two steel balls lasts some 0.1 ms; neither is simulated.",
+        [f"{_CONTACT}.resolve"],
+        [f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step"],
+    ),
 )

@@ -133,6 +133,97 @@ def three_box_stack(scene):
     scene.stop_at_time(decimal("0.2", SECOND))
 
 
+def newtons_cradle(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("1", DIMENSIONLESS))
+    for k, x in enumerate(("-0.3", "0", "0.202", "0.404", "0.606")):
+        scene.add_rigid_body(
+            f"Disc {k + 1}",
+            x=Vector2(decimal(x, METRE), 0.0 * METRE),
+            v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.1", METRE)),
+        )
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
+def superball_in_a_box(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("1", DIMENSIONLESS))
+    for name, x, y, width, height in (
+        ("Floor", "0", "-0.25", "3.4", "0.5"),
+        ("Ceiling", "0", "1.45", "3.4", "0.5"),
+        ("Left wall", "-1.75", "0.6", "0.5", "1.7"),
+        ("Right wall", "1.75", "0.6", "0.5", "1.7"),
+    ):
+        scene.add_static_body(
+            name,
+            x=Vector2(decimal(x, METRE), decimal(y, METRE)),
+            shape=shapes.Box(decimal(width, METRE), decimal(height, METRE)),
+        )
+    scene.add_rigid_body(
+        "Superball",
+        x=Vector2(decimal("-1", METRE), decimal("0.5", METRE)),
+        v=Vector2(decimal("4", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND)),
+        mass=decimal("0.1", KILOGRAM),
+        shape=shapes.Disc(decimal("0.1", METRE)),
+    )
+    scene.stop_at_time(decimal("2", SECOND))
+
+
+def ball_bounces_on_the_moon(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_planet("moon")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0.5", DIMENSIONLESS))
+    scene.add_static_body(
+        "Floor",
+        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+    )
+    ball = scene.add_rigid_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, decimal("1.1", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.5", KILOGRAM),
+        shape=shapes.Disc(decimal("0.1", METRE)),
+    )
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_at_time(decimal("3", SECOND))
+
+
+def dominoes_on_ice(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    scene.add_static_body(
+        "Ice",
+        x=Vector2(decimal("1", METRE), decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+    )
+    dominoes = []
+    for k, x in enumerate(("0", "0.1", "0.2", "0.3")):
+        domino = scene.add_rigid_body(
+            f"Domino {k + 1}",
+            x=Vector2(decimal(x, METRE), decimal("0.15", METRE)),
+            v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("0.1", KILOGRAM),
+            shape=shapes.Box(decimal("0.05", METRE), decimal("0.3", METRE)),
+        )
+        if dominoes:
+            scene.set_pair_restitution(dominoes[-1].id, domino.id, decimal("1", DIMENSIONLESS))
+        dominoes.append(domino)
+    scene.stop_at_time(decimal("0.4", SECOND))
+
+
 TIER7_PRESETS = [
     Preset(
         "BALL_BOUNCES_BACK",
@@ -183,6 +274,48 @@ TIER7_PRESETS = [
         "ranges grow until the run can no longer place the boxes: Tier 8's trigger.",
         three_box_stack,
         focus="Box 3",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "NEWTONS_CRADLE",
+        "A Newton's cradle of discs",
+        "Five 1 kg discs in a row, 2 mm apart: the first, at 1 m/s, stops dead, and the "
+        "last leaves at 1 m/s. Equal masses at e = 1 swap their velocities, one pair at a "
+        "time down the row.",
+        newtons_cradle,
+        focus="Disc 5",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "SUPERBALL_IN_A_BOX",
+        "A superball in a closed box",
+        "A superball with e = 1 thrown inside a box of four walls on the Earth bounces off "
+        "floor, walls and ceiling, and its energy stays where it began.",
+        superball_in_a_box,
+        focus="Superball",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "DOMINOES_ON_ICE",
+        "Dominoes on ice skate",
+        "A domino pushed at 1 m/s along frictionless ice strikes the next, and the row "
+        "skates off together upright: with no friction to hold a domino's foot, nothing "
+        "tips it over.",
+        dominoes_on_ice,
+        focus="Domino 4",
+        view="plane",
+        tier=7,
+    ),
+    Preset(
+        "BALL_BOUNCES_ON_THE_MOON",
+        "The same bounce on the Moon",
+        "The ball of the bounce at e = 0.5, dropped from 1 m on the Moon: the same heights, "
+        "and every flight 2.46 times as long as on the Earth.",
+        ball_bounces_on_the_moon,
+        focus="Ball",
         view="plane",
         tier=7,
     ),
