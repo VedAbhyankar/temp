@@ -7,16 +7,20 @@ seen from another, and the Assumptions.
 On a line every value is one number with its range. In a scene of two or
 three axes a position, a velocity and an acceleration are vectors: each is
 typed and read component by component, every component with its own range,
-beside its length."""
+beside its length. A body with a mass (Tier 2) is added with its mass; its
+forces are typed as vectors of newtons, and its acceleration is read, never
+typed: the one its forces give."""
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QColorDialog,
     QComboBox,
     QFormLayout,
+    QFrame,
     QGridLayout,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -24,6 +28,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QScrollArea,
     QTableWidget,
     QTableWidgetItem,
     QTreeWidget,
@@ -35,6 +40,7 @@ from PySide6.QtWidgets import (
 from simulation.inputs import UNIT_SYMBOLS
 from simulation.readings import AXIS_NAMES
 from viz.formatting import (
+    body_label,
     component_figure,
     component_names,
     components_range_text,
@@ -43,6 +49,7 @@ from viz.formatting import (
     is_vector,
     number,
     range_text,
+    unit_symbol,
     verdict_text,
 )
 
@@ -62,13 +69,38 @@ def _field(placeholder=""):
     return field
 
 
+def _unit_label(role):
+    """The unit of a field for `role`, as the sandbox writes it: N for a force."""
+    return QLabel(unit_symbol(UNIT_SYMBOLS[role]))
+
+
 def _with_unit(field, role):
     row = QWidget()
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.addWidget(field, 1)
-    layout.addWidget(QLabel(UNIT_SYMBOLS[role]))
+    layout.addWidget(_unit_label(role))
     return row
+
+
+def _direction_row(length, angles, labels, role, button):
+    """A vector typed as its length, in the unit of `role`, with `button` beside
+    it, and its direction below, one or two angles in degrees, each after its
+    label. Returns the row and the second angle's widgets, which only a scene
+    of three axes shows."""
+    row = QWidget()
+    grid = QGridLayout(row)
+    grid.setContentsMargins(0, 0, 0, 0)
+    grid.setHorizontalSpacing(3)
+    grid.addWidget(length, 0, 0, 1, 2)
+    grid.addWidget(_unit_label(role), 0, 2)
+    grid.addWidget(button, 0, 3, 1, 3)
+    second_degrees = QLabel("°")
+    for column, widget in enumerate(
+        (labels[0], angles[0], QLabel("°"), labels[1], angles[1], second_degrees)
+    ):
+        grid.addWidget(widget, 1, column)
+    return row, [labels[1], angles[1], second_degrees]
 
 
 def _components_row(stem, role):
@@ -88,7 +120,7 @@ def _components_row(stem, role):
         fields.append(field)
         if axis == 2:
             third += [label, field]
-    layout.addWidget(QLabel(UNIT_SYMBOLS[role]))
+    layout.addWidget(_unit_label(role))
     return row, third, fields
 
 
@@ -130,29 +162,74 @@ def _rows(table):
 
 
 class ObjectsPanel(QWidget):
-    """Every body in the scene; Add and Remove."""
+    """Every body in the scene; Add and Remove. In a scene of two or three axes
+    a body with a mass (Tier 2) is added too, from the name, mass, position and
+    velocity typed below the list (S2.7); the list gives each such body's mass
+    beside its name."""
 
     def __init__(self, sandbox):
         super().__init__()
         self.sandbox = sandbox
+        self.axes = None
         self.list = QListWidget()
         self.add_button = QPushButton("Add body")
+        self.add_button.setToolTip("A body whose acceleration is given, as at Tiers 0 and 1")
         self.remove_button = QPushButton("Remove")
         buttons = QHBoxLayout()
         buttons.addWidget(self.add_button)
         buttons.addWidget(self.remove_button)
+        self.massive_box = QGroupBox("A body with a mass, moved by forces")
+        self.new_name = _field("name")
+        self.new_mass = _field("mass")
+        self.new_mass.setText("1")
+        position_row, third_x, self.new_position = _components_row("x", "position")
+        velocity_row, third_v, self.new_velocity = _components_row("v", "velocity")
+        for field in self.new_position + self.new_velocity:
+            field.setText("0")
+        self._third_axis = third_x + third_v
+        self.add_massive_button = QPushButton("Add body with mass")
+        self.add_massive_button.setToolTip(
+            "A body with this mass, at this position, moving at this velocity: its forces "
+            "and the scene's field move it (Tier 2)"
+        )
+        naming = QHBoxLayout()
+        naming.addWidget(self.new_name, 3)
+        naming.addSpacing(4)
+        naming.addWidget(QLabel("mass"))
+        naming.addWidget(_with_unit(self.new_mass, "mass"), 2)
+        form = QFormLayout(self.massive_box)
+        form.setContentsMargins(6, 2, 6, 4)
+        form.setVerticalSpacing(3)
+        form.addRow("Name", naming)
+        form.addRow("Position", position_row)
+        form.addRow("Velocity", velocity_row)
+        form.addRow(self.add_massive_button)
+        self.list.setMinimumHeight(44)  # in two or three axes the form below takes the room
         layout = QVBoxLayout(self)
         layout.addWidget(self.list, 1)
         layout.addLayout(buttons)
+        layout.addWidget(self.massive_box)
         self.add_button.clicked.connect(lambda: self.sandbox.add_object())
+        self.add_massive_button.clicked.connect(self._add_massive)
         self.remove_button.clicked.connect(self._remove)
         self.list.currentItemChanged.connect(self._picked)
+        self._show_axes(1)
 
-    def refresh(self, bodies, selected):
+    def _show_axes(self, axes):
+        """A body with a mass is added only in two or three axes (S2.7)."""
+        if axes == self.axes:
+            return
+        self.axes = axes
+        self.massive_box.setVisible(axes > 1)
+        for widget in self._third_axis:
+            widget.setVisible(axes == 3)
+
+    def refresh(self, bodies, selected, axes=1):
+        self._show_axes(axes)
         self.list.blockSignals(True)
         self.list.clear()
         for body in bodies:
-            item = QListWidgetItem(body["name"])
+            item = QListWidgetItem(body_label(body))
             item.setData(_ID, body["id"])
             item.setForeground(QColor(body["color"]).darker(115))
             self.list.addItem(item)
@@ -168,6 +245,45 @@ class ObjectsPanel(QWidget):
     def _remove(self):
         if self.sandbox.selected is not None:
             self.sandbox.remove_object(self.sandbox.selected)
+
+    def _add_massive(self):
+        axes = self.axes
+        self.sandbox.add_body(
+            self.new_name.text().strip() or None,
+            self.new_mass.text(),
+            [field.text() for field in self.new_position[:axes]],
+            [field.text() for field in self.new_velocity[:axes]],
+        )
+
+
+class _UpAndDown(QScrollArea):
+    """A scroll area that scrolls up and down only: as wide as its content needs,
+    so a dock holding it is too, as the content alone would make it."""
+
+    def __init__(self, content):
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWidget(content)
+
+    def minimumSizeHint(self):
+        wide = self.widget().minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width()
+        return QSize(wide, super().minimumSizeHint().height())
+
+    def sizeHint(self):
+        """The content's own: given the room, the area shows it all, unscrolled."""
+        hint = self.widget().sizeHint()
+        return QSize(hint.width() + self.verticalScrollBar().sizeHint().width(), hint.height())
+
+
+class _Squeezable(QWidget):
+    """A scroll area's content that, at a given width, asks only for its least
+    height: its tables give up room before the area scrolls, as they would in a
+    dock of their own."""
+
+    def heightForWidth(self, width):
+        return self.layout().totalMinimumHeightForWidth(width)
 
 
 def _change_text(change):
@@ -193,7 +309,19 @@ class InspectorPanel(QWidget):
     elevation and an azimuth in three. Below the fields every component is
     read out with its range, beside each vector's length, the calculator's
     position and velocity, the body's telemetry and whether it agrees with
-    the calculator."""
+    the calculator.
+
+    A body with a mass (Tier 2) has its mass in place of acceleration fields:
+    its acceleration is the one its forces give, read out, never typed
+    (S2.1). Its mass is chosen before a run; typed mid-run, the scene refuses
+    it and the status bar says why (S2.6). Its Forces section lists each
+    named force on it, its weight m g and the net force, every component with
+    its range, beside each one's length. Below the list a named force is set,
+    ended or scheduled: typed by its components or as a length and its
+    angles; on the body alone, or as a pair, on it and, equal and opposite,
+    on another body with a mass (S2.5); now, or at a moment to come (S2.2).
+    Its scheduled changes are changes of force. The Inspector scrolls when
+    the dock is too short for it."""
 
     ROLES = (("x", "position"), ("v", "velocity"), ("a", "acceleration"))
 
@@ -201,10 +329,16 @@ class InspectorPanel(QWidget):
         super().__init__()
         self.sandbox = sandbox
         self.axes = None
+        self.massive = None
         self.heading = QLabel("No body selected.")
         self.heading.setWordWrap(True)
         self.name = _field()
         self.colour = QPushButton("Colour...")
+        self.mass = _field("mass")
+        self.mass.setToolTip("Chosen before a run (A9): mid-run the scene refuses a new mass")
+        self._mass_row = _with_unit(self.mass, "mass")
+        self.caused = QLabel()
+        self.caused.setToolTip("The acceleration its forces give, F/m: read, never typed (S2.1)")
         self.fields = {symbol: _field() for symbol, _ in self.ROLES}
         self.components = {}  # (symbol, axis) -> the field for that component
         self._shown = {}  # field -> the text last shown in it
@@ -219,26 +353,16 @@ class InspectorPanel(QWidget):
         self.angles = [_field("degrees"), _field("degrees")]
         self.angle_labels = [QLabel(), QLabel()]
         self.set_direction = QPushButton("Set")
-        self._direction_row = QWidget()
-        grid = QGridLayout(self._direction_row)
-        grid.setContentsMargins(0, 0, 0, 0)
-        grid.setHorizontalSpacing(3)
-        grid.addWidget(self.speed, 0, 0, 1, 2)
-        grid.addWidget(QLabel(UNIT_SYMBOLS["velocity"]), 0, 2)
-        grid.addWidget(self.set_direction, 0, 3, 1, 3)
-        second_degrees = QLabel("°")
-        for column, widget in enumerate(
-            (self.angle_labels[0], self.angles[0], QLabel("°"), self.angle_labels[1],
-             self.angles[1], second_degrees)
-        ):  # fmt: skip
-            grid.addWidget(widget, 1, column)
-        self._second_angle = [self.angle_labels[1], self.angles[1], second_degrees]
+        self._direction_row, self._second_angle = _direction_row(
+            self.speed, self.angles, self.angle_labels, "velocity", self.set_direction
+        )
         self.values = _table(["quantity", "value ± range"])
         self.note = QLabel()
         self.note.setWordWrap(True)
         self.form = QFormLayout()
         self.form.addRow("Name", self.name)
         self.form.addRow("Colour", self.colour)
+        self.form.addRow("Mass", self._mass_row)
         self._line_rows = []
         for symbol, role in self.ROLES:
             row = _with_unit(self.fields[symbol], role)
@@ -248,6 +372,9 @@ class InspectorPanel(QWidget):
             self.form.addRow(role.capitalize(), self._component_rows[symbol])
             if symbol == "v":
                 self.form.addRow("Speed, direction", self._direction_row)
+        self.form.addRow("Acceleration", self.caused)
+        self._build_forces()
+        self.schedule_title = QLabel("Scheduled changes of acceleration")
         self.schedule = _table(["at t", "acceleration becomes"])
         self.when = _field("time")
         self.becomes = _field("acceleration")
@@ -256,22 +383,31 @@ class InspectorPanel(QWidget):
         self._third_axis += third
         self.add_change = QPushButton("Schedule")
         self.remove_change = QPushButton("Remove change")
-        adding = QHBoxLayout()
+        self._adding = QWidget()
+        adding = QHBoxLayout(self._adding)
+        adding.setContentsMargins(0, 0, 0, 0)
         adding.addWidget(_with_unit(self.when, "time"))
         adding.addWidget(self._becomes_row)
         adding.addWidget(self.add_change)
-        layout = QVBoxLayout(self)
+        content = _Squeezable()
+        layout = QVBoxLayout(content)
         layout.addWidget(self.heading)
         layout.addLayout(self.form)
+        layout.addWidget(self.forces_box)  # a body with a mass's: first after its fields
         layout.addWidget(self.values, 1)
         layout.addWidget(self.note)
-        layout.addWidget(QLabel("Scheduled changes of acceleration"))
+        layout.addWidget(self.schedule_title)
         layout.addWidget(self.schedule, 1)
         layout.addWidget(self._becomes_vector)
-        layout.addLayout(adding)
+        layout.addWidget(self._adding)
         layout.addWidget(self.remove_change)
+        self.scroll = _UpAndDown(content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.scroll)
         self.name.editingFinished.connect(self._rename)
         self.colour.clicked.connect(self._recolour)
+        self.mass.editingFinished.connect(self._edit_mass)
         for symbol, role in self.ROLES:
             self.fields[symbol].editingFinished.connect(lambda s=symbol, r=role: self._edit(s, r))
             for axis in range(3):
@@ -283,8 +419,69 @@ class InspectorPanel(QWidget):
             field.returnPressed.connect(self._direct)
         self.add_change.clicked.connect(self._schedule)
         self.remove_change.clicked.connect(self._unschedule)
+        self.forces.cellClicked.connect(self._force_picked)
+        self.set_force_button.clicked.connect(self._set_force)
+        self.set_force_by_angles.clicked.connect(self._set_force_by_angles)
+        for field in (self.force_length, *self.force_angles):
+            field.returnPressed.connect(self._set_force_by_angles)
+        self.end_force_button.clicked.connect(self._end_force)
         self._changes = []
+        self._force_rows = []
         self._show_axes(1)
+        self._show_massive(False)
+
+    def _build_forces(self):
+        """The Forces section of a body with a mass: its forces now, and the
+        fields that set, end or schedule a named force."""
+        self.forces_box = QWidget()
+        self.forces = _table(["force", "components", "length"])
+        self.forces.setMinimumHeight(110)
+        self.forces.setToolTip("Click a named force to edit it below")
+        self.force_name = _field("name: push, wind...")
+        self.force_partner = QComboBox()
+        self.force_partner.setToolTip(
+            "On this body alone, or as a pair (S2.5): the force on this body and, equal and "
+            "opposite, on the other"
+        )
+        self._force_components_row, third, self.force_components = _components_row("F", "force")
+        self._third_axis += third
+        self.force_length = _field("length")
+        self.force_angles = [_field("degrees"), _field("degrees")]
+        self.force_angle_labels = [QLabel(), QLabel()]
+        self.set_force_by_angles = QPushButton("Set")
+        self.set_force_by_angles.setToolTip("Set the force as this length and direction")
+        self._force_direction_row, second = _direction_row(
+            self.force_length,
+            self.force_angles,
+            self.force_angle_labels,
+            "force",
+            self.set_force_by_angles,
+        )
+        self._second_angle += second
+        self.force_when = _field("now")
+        self.force_when.setToolTip(
+            "Empty: the change is made now. A moment to come: it is scheduled for then (S2.2)"
+        )
+        self.set_force_button = QPushButton("Set force")
+        self.set_force_button.setToolTip("Set the force as these components")
+        self.end_force_button = QPushButton("End force")
+        form = QFormLayout()
+        form.addRow("Name", self.force_name)
+        form.addRow("Acting on", self.force_partner)
+        form.addRow("Components", self._force_components_row)
+        form.addRow("Length, direction", self._force_direction_row)
+        form.addRow("At t", _with_unit(self.force_when, "time"))
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.set_force_button)
+        buttons.addWidget(self.end_force_button)
+        title = QLabel("<b>Forces</b> on it now")
+        title.setToolTip("Each named force, its weight m g in the scene's field, and the net force")
+        box = QVBoxLayout(self.forces_box)
+        box.setContentsMargins(0, 4, 0, 4)
+        box.addWidget(title)
+        box.addWidget(self.forces, 1)
+        box.addLayout(form)
+        box.addLayout(buttons)
 
     def _show_axes(self, axes):
         """The fields a scene of `axes` axes takes: one per value on a line, one per
@@ -307,16 +504,45 @@ class InspectorPanel(QWidget):
         self._becomes_vector.setVisible(vector)
         if vector:
             first, second, hint = DIRECTION_HINTS[axes]
-            self.angle_labels[0].setText(first)
-            self.angle_labels[1].setText(second)
+            for labels in (self.angle_labels, self.force_angle_labels):
+                labels[0].setText(first)
+                labels[1].setText(second)
             self._direction_row.setToolTip(f"The velocity as a speed and its direction: {hint}")
+            self._force_direction_row.setToolTip(
+                f"The force as its length and its direction: {hint}"
+            )
+        self.scroll.updateGeometry()
 
-    def refresh(self, body, at_start, schedule_rows, axes=1):
+    def _show_massive(self, massive):
+        """The fields of a body with a mass, whose forces move it, or of one whose
+        acceleration is given."""
+        if massive == self.massive:
+            return
+        self.massive = massive
+        vector = self.axes > 1
+        self.form.setRowVisible(self._component_rows["a"], vector and not massive)
+        self.form.setRowVisible(self._mass_row, massive)
+        self.form.setRowVisible(self.caused, massive)
+        self.forces_box.setVisible(massive)
+        self._adding.setVisible(not massive)
+        self._becomes_vector.setVisible(vector and not massive)
+        changed = "force" if massive else "acceleration"
+        self.schedule_title.setText(f"Scheduled changes of {changed}")
+        _set_headings(self.schedule, ["at t", f"{changed} becomes"])
+        self.scroll.updateGeometry()
+
+    def refresh(self, body, at_start, schedule_rows, axes=1, bodies=()):
+        """Show `body`, a snapshot's record, or none; `bodies`, every body in the
+        snapshot, gives those a force may be paired with."""
+        if axes != self.axes:
+            self.massive = None  # the axes' rows are shown afresh: so are a mass's
         self._show_axes(axes)
+        self._show_massive(body is not None and "mass" in body)
         enabled = body is not None
         for widget in (
             self.name,
             self.colour,
+            self.mass,
             *self.fields.values(),
             *self.components.values(),
             self.speed,
@@ -326,12 +552,23 @@ class InspectorPanel(QWidget):
             self.becomes,
             *self.becomes_components,
             self.add_change,
+            self.force_name,
+            self.force_partner,
+            *self.force_components,
+            self.force_length,
+            *self.force_angles,
+            self.set_force_by_angles,
+            self.force_when,
+            self.set_force_button,
+            self.end_force_button,
         ):
             widget.setEnabled(enabled)
         if body is None:
             self.heading.setText("No body selected: pick one in Objects, or add one.")
             self.schedule.setRowCount(0)
             self.values.setRowCount(0)
+            self.forces.setRowCount(0)
+            self._force_rows = []
             return
         self.heading.setText(f"<b>{body['name']}</b> ({body['id']})")
         if not self.name.hasFocus():
@@ -352,6 +589,9 @@ class InspectorPanel(QWidget):
                         field.setCursorPosition(0)  # a narrow field shows a number's start
                     field.setToolTip(f"{name} = {figure_text(part, 12)}")
             self._show_values(body, axes)
+        if self.massive:
+            self._show_mass(body)
+            self._show_forces(body, bodies)
         self.note.setText(
             "At t = 0 an edit sets this body's start."
             if at_start
@@ -362,14 +602,75 @@ class InspectorPanel(QWidget):
         for row, change in enumerate(schedule_rows):
             _set_row(self.schedule, row, [figure_text(change["time"]), _change_text(change)])
 
+    def _show_mass(self, body):
+        """A body with a mass: its mass, in its field unless it is being typed, and
+        the acceleration its forces give."""
+        if not self.mass.hasFocus():
+            self._shown[self.mass] = number(body["mass"]["value"], 10)
+            self.mass.setText(self._shown[self.mass])
+        self.mass.setToolTip(
+            f"m = {figure_text(body['mass'], 12)}: chosen before a run (A9); mid-run the scene "
+            "refuses a new mass"
+        )
+        self.caused.setText(f"{figure_text(body['a'], 6)}  (F/m)")
+
+    def _show_forces(self, body, bodies):
+        """The body's forces now, as the simulation reads them out: each named
+        force, its weight in the scene's field and the net force; and the other
+        bodies with a mass it may be paired with."""
+        rows = [("force", name, figure) for name, figure in body["forces"].items()]
+        rows += [("weight", "weight m g", body["weight"]), ("net", "net force", body["net_force"])]
+        self._force_rows = rows
+        self.forces.setRowCount(len(rows))
+        quiet = self.palette().placeholderText().color()
+        for row, (kind, name, figure) in enumerate(rows):
+            if figure is None:
+                texts = [name, "none (no field)", "-"]
+            else:
+                texts = [name, figure_text(figure, 8), figure_text(figure["magnitude"], 8)]
+            _set_row(self.forces, row, texts)
+            for column in range(len(texts)):
+                item = self.forces.item(row, column)
+                font = item.font()
+                font.setItalic(kind != "force")
+                item.setFont(font)
+                item.setForeground(quiet if kind != "force" else self.palette().text().color())
+        partners = [("this body alone", None)] + [
+            (f"it and, opposite, {other['name']}", other["id"])
+            for other in bodies
+            if "mass" in other and other["id"] != body["id"]
+        ]
+        offered = [
+            (self.force_partner.itemText(i), self.force_partner.itemData(i))
+            for i in range(self.force_partner.count())
+        ]
+        if offered != partners:  # rebuilt only when it changes, so an open list stays open
+            chosen = self.force_partner.currentData()
+            self.force_partner.blockSignals(True)
+            self.force_partner.clear()
+            for text, object_id in partners:
+                self.force_partner.addItem(text, object_id)
+            ids = [object_id for _, object_id in partners]
+            self.force_partner.setCurrentIndex(ids.index(chosen) if chosen in ids else 0)
+            self.force_partner.blockSignals(False)
+
     def _show_values(self, body, axes):
-        """Every component with its range, each vector's length, the calculator's
-        position and velocity, the telemetry, and the agreement with the calculator."""
+        """Every component with its range, each vector's length; for a body with a
+        mass, its mass, weight and net force; the calculator's position and
+        velocity, the telemetry, and the agreement with the calculator."""
         rows = []
         for symbol, _ in self.ROLES:
             for axis, name in enumerate(component_names(symbol, axes)):
                 rows.append((name, figure_text(component_figure(body[symbol], axis), 12)))
             rows.append((LENGTH_NAMES[symbol], figure_text(body[symbol]["magnitude"], 12)))
+        if "mass" in body:
+            weight = body["weight"]
+            rows += [
+                ("mass m", figure_text(body["mass"], 12)),
+                ("weight m g", "none: no field" if weight is None else figure_text(weight, 12)),
+                ("net force F", figure_text(body["net_force"], 12)),
+                ("length |F|", figure_text(body["net_force"]["magnitude"], 12)),
+            ]
         rows.append(("calculator position", figure_text(body["calculator_x"], 12)))
         rows.append(("calculator velocity", figure_text(body["calculator_v"], 12)))
         for name, figure in body["telemetry"].items():
@@ -383,6 +684,10 @@ class InspectorPanel(QWidget):
     def value_rows(self):
         """The readout below the fields, as text: [quantity, value ± range]."""
         return _rows(self.values)
+
+    def force_rows(self):
+        """The Forces table, as text: [force, components with their ranges, length]."""
+        return _rows(self.forces)
 
     def _rename(self):
         if self.sandbox.selected is not None and self.name.text().strip():
@@ -407,6 +712,14 @@ class InspectorPanel(QWidget):
             return
         self.sandbox.apply_component(self.sandbox.selected, role, axis, field.text())
 
+    def _edit_mass(self):
+        """A mass typed: applied unless unchanged; refused, the field shows the
+        body's mass again."""
+        if self.sandbox.selected is None or self.mass.text() == self._shown.get(self.mass):
+            return
+        if not self.sandbox.apply_mass(self.sandbox.selected, self.mass.text()):
+            self.mass.setText(self._shown.get(self.mass, ""))
+
     def _direct(self):
         if self.sandbox.selected is not None and self.axes and self.axes > 1:
             self.sandbox.apply_by_angles(
@@ -429,6 +742,42 @@ class InspectorPanel(QWidget):
         row = self.schedule.currentRow()
         if 0 <= row < len(self._changes):
             self.sandbox.unschedule(self._changes[row])
+
+    def _force_picked(self, row, _column):
+        """A named force clicked in the table: its name and components, to edit."""
+        if 0 <= row < len(self._force_rows) and self._force_rows[row][0] == "force":
+            _, name, figure = self._force_rows[row]
+            self.force_name.setText(name)
+            for field, part in zip(self.force_components, figure["components"]):
+                field.setText(number(part["value"], 10))
+                field.setCursorPosition(0)
+
+    def _force_call(self):
+        """What every force edit names: the body, the force's name, the body it is
+        paired with (None for none), and the moment typed (empty for now)."""
+        return dict(
+            object_id=self.sandbox.selected,
+            name=self.force_name.text(),
+            partner=self.force_partner.currentData(),
+            when=self.force_when.text(),
+        )
+
+    def _set_force(self):
+        if self.sandbox.selected is not None and self.axes > 1:
+            texts = [field.text() for field in self.force_components[: self.axes]]
+            self.sandbox.set_force(texts=texts, **self._force_call())
+
+    def _set_force_by_angles(self):
+        if self.sandbox.selected is not None and self.axes > 1:
+            self.sandbox.set_force_by_angles(
+                length=self.force_length.text(),
+                angles=[field.text() for field in self.force_angles[: self.axes - 1]],
+                **self._force_call(),
+            )
+
+    def _end_force(self):
+        if self.sandbox.selected is not None and self.axes > 1:
+            self.sandbox.end_force(**self._force_call())
 
 
 class WatchesPanel(QWidget):
@@ -547,7 +896,9 @@ class ReadingsPanel(QWidget):
     """Every body now: the simulation's x, v, a beside the calculator's x, v,
     each with its error range, and whether the ranges overlap. In two or
     three axes each vector is read component by component, every component
-    with its range, and its length beside it."""
+    with its range, and its length beside it. Once a body has a mass or the
+    scene a field (Tier 2), each body with a mass has its mass and the net
+    force on it in columns of their own, and the field g heads the table."""
 
     HEADINGS = ["Body", "x", "v", "a", "calculator x", "calculator v", "agrees"]
 
@@ -560,14 +911,15 @@ class ReadingsPanel(QWidget):
         layout.addWidget(self.table, 1)
 
     @classmethod
-    def headings(cls, axes):
+    def headings(cls, axes, masses=False):
         """The columns for a scene of `axes` axes: on a line, HEADINGS; in two or
-        three axes, the vectors named by their components, then their lengths."""
+        three axes, the vectors named by their components, then their lengths;
+        with `masses`, then each body's mass and the net force on it."""
         if axes == 1:
             return list(cls.HEADINGS)
         position = f"({', '.join(component_names('x', axes))})"
         velocity = f"({', '.join(component_names('v', axes))})"
-        return [
+        found = [
             "Body",
             f"position {position}",
             f"velocity {velocity}",
@@ -579,16 +931,26 @@ class ReadingsPanel(QWidget):
             LENGTH_NAMES["v"],
             LENGTH_NAMES["a"],
         ]
+        if masses:
+            found += ["mass", f"net force ({', '.join(component_names('F', axes))})", "length |F|"]
+        return found
 
     def refresh(self, snapshot):
+        axes = snapshot["axes"]
+        bodies = snapshot["objects"]
+        masses = any("mass" in body for body in bodies)
+        field = ""
+        if axes > 1 and (masses or snapshot["gravity"] is not None):
+            gravity = snapshot["gravity"]
+            field = (
+                "    field g: none" if gravity is None else f"    field g = {figure_text(gravity)}"
+            )
         self.clock.setText(
             f"t = {figure_text(snapshot['time'], 9)}    "
             f"step = {figure_text(snapshot['step_size'])}    "
-            f"stop: {snapshot['stop']}"
+            f"stop: {snapshot['stop']}{field}"
         )
-        axes = snapshot["axes"]
-        _set_headings(self.table, self.headings(axes))
-        bodies = snapshot["objects"]
+        _set_headings(self.table, self.headings(axes, masses))
         self.table.setRowCount(len(bodies))
         for row, body in enumerate(bodies):
             texts = [body["name"]] + [
@@ -597,6 +959,12 @@ class ReadingsPanel(QWidget):
             texts.append("yes" if body["agrees"] else "NO")
             if axes > 1:
                 texts += [figure_text(body[key]["magnitude"], 9) for key in ("x", "v", "a")]
+            if masses and "mass" in body:
+                net = body["net_force"]
+                texts += [figure_text(body["mass"], 9), figure_text(net, 9)]
+                texts.append(figure_text(net["magnitude"], 9))
+            elif masses:
+                texts += ["-", "-", "-"]
             _set_row(self.table, row, texts)
             self.table.item(row, 0).setForeground(QColor(body["color"]).darker(115))
 
