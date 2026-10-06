@@ -55,7 +55,7 @@ The geocentric constant G M of the Earth is known far better than either factor.
 
 ## Kepler's laws, derived from Newton's {#sec:kepler}
 
-Johannes Kepler found three regularities in Tycho Brahe's observations of the planets. The first two he published in 1609 in the *Astronomia nova*: each planet moves on an ellipse with the Sun at one focus, and the line from the Sun to the planet sweeps equal areas in equal times. The third, in the *Harmonices mundi* of 1619, relates the planets to one another: the squares of their periods are as the cubes of their mean distances from the Sun. *Kepler's laws*{{define:Kepler's laws}} were found in data; Newton showed that each follows from equation {{ref:eq:newton-law}} and the laws of motion. We derive them here for a body of mass m pulled by a fixed mass M at the origin, and correct for the motion of M at the end.
+Johannes Kepler found three regularities in Tycho Brahe's observations of the planets. The first two he published in 1609 in the *Astronomia nova*: each planet moves on an ellipse with the Sun at one focus, and the line from the Sun to the planet sweeps equal areas in equal times. The third, in the *Harmonices mundi* of 1619, relates the planets to one another: the squares of their periods are as the cubes of their mean distances from the Sun.{{chronology:kepler1609}}{{chronology:kepler1619}} *Kepler's laws*{{define:Kepler's laws}} were found in data; Newton showed that each follows from equation {{ref:eq:newton-law}} and the laws of motion. We derive them here for a body of mass m pulled by a fixed mass M at the origin, and correct for the motion of M at the end.
 
 The body's acceleration is
 
@@ -124,7 +124,7 @@ Interactive. A planet starts 46.0 × 10⁹ m from the Sun at the chosen speed an
 
 The Moon test and Kepler's laws fix the product G M of each attracting body. They cannot separate G from M. A planet's G M can be measured to nine digits from its satellites, and its mass is unknown until G is known. The value of G requires the attraction between two bodies whose masses are weighed on a balance, and that attraction is small: two lead balls of a tonne each, a metre apart, pull on each other with 6.7 × 10⁻⁵ N, the weight of 7 mg.
 
-Henry Cavendish measured it in 1798 with a torsion balance designed by John Michell, who died before he could use it.[@cavendish1798, 469] A light rod hangs from a thin wire, with a small lead ball at each end. Two large lead balls are brought near the small ones, on opposite sides, so that their pulls turn the rod the same way, and the wire twists until its restoring torque balances them. {{experiment:cavendish1798-density}}
+Henry Cavendish measured it in 1798 with a torsion balance designed by John Michell, who died before he could use it.[@cavendish1798, 469] A light rod hangs from a thin wire, with a small lead ball at each end. Two large lead balls are brought near the small ones, on opposite sides, so that their pulls turn the rod the same way, and the wire twists until its restoring torque balances them. {{experiment:cavendish1798-density}}{{chronology:cavendish1798}}
 
 We can derive what the balance measures. Let the small balls each have mass m, at a distance L from the wire, and let each large ball of mass M sit at a distance d from the small ball beside it. Each pull is G M m / d², and the pair turns the rod with the torque 2 L G M m / d². A wire twisted through the angle θ resists with the torque κθ, where κ is the wire's torsion constant, so at rest
 
