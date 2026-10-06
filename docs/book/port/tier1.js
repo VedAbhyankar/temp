@@ -123,11 +123,14 @@
       if (other.axes !== this.axes) {
         throw new AxisCountError(`cannot cross a ${this.axes}-axis vector and a ${other.axes}-axis one`);
       }
+      if (this.axes === 3) {
+        // in space, the vector at right angles to both (re-opened at Tier 11a, A1.6)
+        const [ax, ay, az] = [0, 1, 2].map((i) => this.get(i));
+        const [bx, by, bz] = [0, 1, 2].map((i) => other.get(i));
+        return new Vector(ay.mul(bz).sub(az.mul(by)), az.mul(bx).sub(ax.mul(bz)), ax.mul(by).sub(ay.mul(bx)));
+      }
       if (this.axes !== 2) {
-        throw new Q.PyValueError(
-          "the cross product of two vectors in space is a vector, and enters with " +
-            "rotation in three axes; Tier 6 turns bodies in a plane",
-        );
+        throw new Q.PyValueError(`a cross product is taken in two axes or three, not ${this.axes}`);
       }
       return this.get(0).mul(other.get(1)).sub(this.get(1).mul(other.get(0)));
     }
