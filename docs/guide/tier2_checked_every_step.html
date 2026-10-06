@@ -434,7 +434,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <figure class="code"><figcaption><span class="code-name">acceleration</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 18–24</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="18" data-last="24"><span class="ln" data-n="18"><span class="t-k">def</span> <span class="t-f">acceleration</span>(net_force, mass):</span>
 <span class="ln" data-n="19">    <span class="t-d">"""The acceleration a net force, a vector of newtons, gives a mass (A2.3).</span></span>
 <span class="ln" data-n="20"></span>
-<span class="ln" data-n="21"><span class="t-d">        a = F * (1/m)</span></span>
+<span class="ln" data-n="21"><span class="t-d">    a = F * (1/m)</span></span>
 <span class="ln" data-n="22"><span class="t-d">    """</span></span>
 <span class="ln" data-n="23">    checked_vector(net_force, NEWTON, <span class="t-s">"a net force"</span>)</span>
 <span class="ln" data-n="24">    <span class="t-k">return</span> net_force * (<span class="t-n">1</span> / checked_mass(mass))</span></code></pre></div></figure>

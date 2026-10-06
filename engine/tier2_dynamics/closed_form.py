@@ -18,7 +18,7 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 def acceleration(net_force, mass):
     """The acceleration a net force, a vector of newtons, gives a mass (A2.3).
 
-        a = F * (1/m)
+    a = F * (1/m)
     """
     checked_vector(net_force, NEWTON, "a net force")
     return net_force * (1 / checked_mass(mass))
