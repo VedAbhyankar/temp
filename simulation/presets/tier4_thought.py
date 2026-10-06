@@ -20,6 +20,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
+    Quantity,
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
@@ -190,23 +191,56 @@ def newtons_pendulum_collisions(scene):
     scene.stop_at_time(decimal("0.6", SECOND))
 
 
-def kept_in_newtons_collisions(scene):
-    """The imbalance of each case's two changes of motion, (Δp_A + Δp_B) / p_A before, by
-    Tier 7's impulse on the scene's starting state, beside Newton's stated precision (A0.40).
+def _velocity_before(scene, body):
+    """A body's velocity along the line of the cases, as the run began, with its range."""
+    trace = scene.trace(body.id)
+    return Quantity(trace.column("v", 0)[0], METRE_PER_SECOND, trace.radii("v", 0)[0])
 
-    The impulse j = (1 + e) max(-u, 0) / K changes A's momentum by -j and B's by +j, u the
-    closing speed and K = 1/m_A + 1/m_B (A2.18, A7.5). Exactly the two changes cancel; the
-    range is the rounding alone."""
+
+def descartes(before_a, before_b):
+    """Equal bodies' velocities after meeting, by Descartes's rules of 1644: the quantity of
+    motion, size times speed, kept as a sum of magnitudes.
+
+    Rule 6, B at rest: A comes back with 3/4 of its speed and B leaves with 1/4. Rule 3,
+    head on at unequal speeds: both go the faster's way at the mean of the two speeds.
+    Rule 7, one way: both go on at the mean of the two velocities. (A0.40)"""
+    quarter = decimal("0.25", DIMENSIONLESS)
+    if before_b.value == 0.0:
+        return before_a * (quarter * -3.0), before_a * quarter
+    if before_a.value * before_b.value < 0.0:
+        mean = (abs(before_a) + abs(before_b)) * 0.5
+        way = 1.0 if abs(before_a.value) > abs(before_b.value) else -1.0
+        return mean * way, mean * way
+    mean = (before_a + before_b) * 0.5
+    return mean, mean
+
+
+DESCARTES_RULE = {"1": 6, "2": 3, "3": 7}
+
+
+def kept_in_newtons_collisions(scene):
+    """Each case's imbalance of the two changes of motion, (Δp_A + Δp_B) / p_A before, beside
+    Newton's stated precision (A0.40): by the third law, through Tier 7's impulse
+    j = (1 + e) max(-u, 0) / K (A2.18, A7.5), and by Descartes's rules.
+
+    Exactly, the third law's two changes cancel; its range is the rounding alone."""
     bodies = scene.objects()
     measurement = find("NEWTON_COLLISIONS")["momentum imbalance, pendulums"]
-    theory = "Newton: equal and opposite changes of motion (A2.18, A4.3)"
     rows = []
     for a, b in zip(bodies[0::2], bodies[1::2]):
-        va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+        case = a.name.rsplit(" ", 1)[-1]
+        va, vb = _velocity_before(scene, a), _velocity_before(scene, b)
+        before = a.mass * va
         k = 1.0 / a.mass + 1.0 / b.mass
         j = impulse(vb - va, k, scene.pair_restitution(a.id, b.id))
-        imbalance = ((j * -1.0) + j) / (a.mass * va)
-        rows.append((theory, imbalance, measurement))
+        newton = ((j * -1.0) + j) / before
+        rows.append((f"Newton, case {case}: equal and opposite changes (A2.18)", newton,
+                     measurement))  # fmt: skip
+        after_a, after_b = descartes(va, vb)
+        cartesian = (a.mass * (after_a - va) + b.mass * (after_b - vb)) / before
+        rule = DESCARTES_RULE[case]
+        rows.append((f"Descartes, case {case}: rule {rule}, size times speed kept", cartesian,
+                     measurement))  # fmt: skip
     return rows
 
 

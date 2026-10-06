@@ -97,7 +97,17 @@
   "fig:switch": "3.4",
   "fig:switch-applet": "3.5"
  },
- "4": {},
+ "4": {
+  "eq:centre-of-mass": "4.3",
+  "eq:elastic": "4.4",
+  "eq:impulse": "4.2",
+  "eq:momentum-rate": "4.1",
+  "fig:centre": "4.1",
+  "fig:cradle": "4.2",
+  "fig:cradle-applet": "4.3",
+  "fig:rules": "4.4",
+  "fig:rules-applet": "4.5"
+ },
  "5": {},
  "6": {},
  "7": {}
