@@ -224,7 +224,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A0.41",
+        "A0.43",
         "A scene's universe: an assumption bent is bent where it is enforced",
         "A scene may bend an assumption its tier registers as bendable: our universe's rule, "
         "the parameter that bends it and its allowed range are registered with it. The bend "
@@ -501,10 +501,13 @@ TIER2_ASSUMPTIONS = (
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
-        "changes by the push's impulse.",
+        "changes by the push's impulse. The switch is a bend of the scene's universe (A0.43): "
+        'set_third_law(on) is bend("A2.19", on), and the Universe panel shows it.',
         [
             f"{_SCENE}.set_third_law",
             f"{_SCENE}.third_law",
+            f"{_SCENE}.remake_reactions",
+            "simulation.bends._third_law_withholds",
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.laws",
             f"{_SCENE}._apply_due_changes",
@@ -516,6 +519,8 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_with_the_third_law_off_a_push_acts_on_the_first_alone_and"
             "_momentum_is_not_promised",
             f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
+            "tests/test_simulation_universe.py::test_the_third_law_is_a_bend_of_a2_19_and_its"
+            "_scene_call_the_same",
         ],
     ),
     Assumption(
@@ -638,7 +643,7 @@ TIER4_ASSUMPTIONS = (
         "energy before and after; the momentum must be kept, and the kinetic energy too if the "
         "collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the "
         "first body's impulse must be minus the reaction times the second's, and an elastic "
-        "collision's closing speed must reverse whole (A0.41).",
+        "collision's closing speed must reverse whole (A0.43).",
         [
             f"{_SCENE}._collide",
             "simulation.scene.Collision",
@@ -827,7 +832,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "A5.14",
         "The metric is the scene's, chosen before a run",
         "A scene chooses the metric of its space before a run: Euclidean, manhattan or "
-        "chebyshev, a metric other than Euclid's a bend of A1.3 (A0.41). Every distance a field "
+        "chebyshev, a metric other than Euclid's a bend of A1.3 (A0.43). Every distance a field "
         "or a collision measures is measured by it; vectors, the dot product, kinetic energy and "
         "work stay as they are.",
         [f"{_SCENE}.set_metric", f"{_SCENE}._touching"],
@@ -1018,7 +1023,7 @@ TIER7_ASSUMPTIONS = (
         "Restitution: the scene's, and a pair's own",
         "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
         "with its own; each is a plain number within 0 and 1, or within the range a bend of A7.6 "
-        "gives (A0.41), checked by the engine (A7.6), and chosen before a run.",
+        "gives (A0.43), checked by the engine (A7.6), and chosen before a run.",
         [
             f"{_SCENE}.set_restitution",
             f"{_SCENE}.set_pair_restitution",

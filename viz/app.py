@@ -74,7 +74,7 @@ SIDE_TIPS = {
     "Body": "The bodies, and the one selected: its motion, mass, forces and changes",
     "Environment": "The planet, the fields, space, collisions, the integrator and the laws",
     "Assumptions": "Every assumption held, each refusal and failed check flagged",
-    "Universe": "The assumptions a scene may bend, our rule beside this universe's (A0.41)",
+    "Universe": "The assumptions a scene may bend, our rule beside this universe's (A0.43)",
 }
 
 

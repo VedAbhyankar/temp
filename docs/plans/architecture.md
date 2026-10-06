@@ -258,13 +258,13 @@ Each Scene call that opens a feature passes through the scene's gate before it c
 
 ```python
 def set_collisions(self, kind):
-    self._tier.allows("contacts" if kind == "contact" else "closed-form collisions")  # A0.43
+    self._tier.allows("contacts" if kind == "contact" else "closed-form collisions")  # A0.44
     ...
 ```
 
 A scene is made at the highest tier the engine holds, `Scene()`, or declared, `Scene(tier=5)` and
 `scene.set_tier(5)`, and a feature above its tier is refused with a `TierError` naming the feature, the tier that
-opens it and the scene's own, through the assumption that licenses the refusal (new, A0.43, "A scene stands on a
+opens it and the scene's own, through the assumption that licenses the refusal (new, A0.44, "A scene stands on a
 tier"). Lowering the tier of a scene that already uses a higher feature is refused too, naming the feature. The
 sandbox gets a Tier control beside the integrator's, the readings report the tier (`readings.snapshot(scene)["tier"]`),
 and every preset's `tier=` stops being a hint: `simulation.presets.load` builds the scene at the preset's tier, and a
@@ -338,7 +338,7 @@ Stage 0, preparation (before any file moves; no conflict with the agents' branch
 |---|---|---|
 | 0.1 | `tier0: the run comparison tool` | `tools/compare_runs.py`: runs every preset to its stop, writes `readings.snapshot` at the end and at the preset's `--at` moments to a JSON file; `--against FILE` compares two such files figure by figure, exact. The acceptance test of every later stage. |
 | 0.2 | `tier0: the three packages, empty, with the layering rules` | `mathematics/__init__.py`, `physics/__init__.py` with their docstrings; `physics/tiers.py` with `TIERS` and `requires`; `tests/test_architecture.py` gains P1 to P6, T1, T4, M1, M2, S1 and S2, each passing on empty packages and a still-whole `engine/`, beside the old rules, which stay until commit 4.1. |
-| 0.3 | `tier0: a scene stands on a tier` | the failing test first (`Scene(tier=5).set_collisions("contact")` raises); A0.43 registered; `simulation/scene/tier.py`'s `TierGate`; the gate in each Scene call `physics.tiers.GATED_CALLS` lists; T5; `readings.snapshot(...)["tier"]`; `presets.load` at the preset's tier; the preset test; the sandbox's Tier control (viz). Several commits in practice, one per layer. |
+| 0.3 | `tier0: a scene stands on a tier` | the failing test first (`Scene(tier=5).set_collisions("contact")` raises); A0.44 registered; `simulation/scene/tier.py`'s `TierGate`; the gate in each Scene call `physics.tiers.GATED_CALLS` lists; T5; `readings.snapshot(...)["tier"]`; `presets.load` at the preset's tier; the preset test; the sandbox's Tier control (viz). Several commits in practice, one per layer. |
 | 0.4 | `tier5: the World's inputs as the Scene's own record` | the failing test: a scene cannot say which calls built it. `simulation/record.py`: `Scene` records every public call (name and arguments as text, through `simulation.inputs`' inverse), the step size, the integrator, the metric, the tier, the assumptions in force; `readings.record(scene)`. Needed by the language and the server; placed here because the migration's own comparison tool uses it to prove a scene rebuilt from its record is the same scene. |
 
 Stage 1, the mathematics engine (after Tier 13b's code lands, section 8; order from the bottom of the dependency

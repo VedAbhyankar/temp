@@ -1112,7 +1112,7 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.41)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
     system_now = system(scene)
     if system_now is None:
         return []
@@ -1150,7 +1150,7 @@ def laws(scene):
 
 
 def universe(scene):
-    """A0.41: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
+    """A0.43: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
     rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
     range, what a bend means ("meaning"), "when" it is chosen, its "value" here and ours
     ("ours_value") in words, whether it is "bent", and this universe's "rule"."""
