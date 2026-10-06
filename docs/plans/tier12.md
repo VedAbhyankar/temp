@@ -543,3 +543,160 @@ scale height), each with its own model error, and a reading agrees with it when 
 (1.13 µs an addition, 2.03 µs a multiplication; overview, P10) for no proof. The plan proposes that a gas past its
 horizon continue in binary64 with each collision's rounding bounded for the energy alone, a factor of about twenty
 in speed; the readings name the mode.
+
+## Engine additions
+
+`engine/tier12_thermodynamics/`, the `math` module alone, nothing from a later tier. Names avoid the words the
+architecture test reserves for Tier 13 (`relativi…`, `minkowski`, `navier`, `stokes`, `fluid`): the drag of a liquid
+on a grain is `drag_coefficient` in code, and Stokes's name appears in the notes alone. The words Tier 12 owns
+(`temperature`, `pressure`, `entropy`, `thermo…`, `ensemble`) enter with this package. The engine draws nothing at
+random: every random number reaches it as a stream of uniform numbers from the simulation's seeded generator (A12.18,
+the spec's A8).
+
+| Module | Holds | Forced by (the failing test that opens it) |
+|---|---|---|
+| `units.py` | `KELVIN`, `JOULE_PER_KELVIN`, `BOLTZMANN` (exact), `AVOGADRO` (exact) | the trigger: a temperature needs its unit (commit 3) |
+| `diagnostics.py` | `temperature(bodies, axes)`, an instant's kinetic temperature with its range; `WallTally`, each wall impulse with its time, wall and place along the wall; `pressure(tally, wall, start, end)`; `virial_pressure(tally, area, axes, temperature)`; the telemetry entries `temperature` and `pressure` registered for a gas (the spec's telemetry layer) | the trigger: 11a's charged gas has a temperature and a pressure (commit 3) |
+| `statistics.py` | `mean`, `standard_error`, `block_average` (Flyvbjerg and Petersen's doubling), `verdict(tail)` at A0.40's thresholds, `chi_squared`, `chi_squared_tail` (even degrees of freedom, closed form), `critical_value` by bisection | the trigger's pressure, stated with its error (commit 4) |
+| `meeting.py` | `discs_meet(first, second)`, returning "meets" with the time's range, "misses" or "undecided"; `wall_time`, `moving_wall_time`, `piston_time`, `tether_time`; `earliest_positive_root(a, b, c)` for quadratics with ranges | two discs head-on meet at the moment the calculator gives; a grazing pair is decided on its ranges (commit 5) |
+| `heap.py` | `EventHeap`: push, pop, peek, with each event's collision counts | a run of 10⁴ events in time order (commit 6) |
+| `gas.py` | `Disc` (radius, mass, place, velocity, its own time, collision count, whether its place is proven); `HardDiscGas(discs, boundaries, axes)`: `advance_to(t)`, `next_event()`, `reverse()`, `energy()`, `tally`, `predictability()` | two discs in a box: every collision equals Tier 4's `elastic`; the energy proven over 10⁴ events (commit 7) |
+| `cells.py` | `CellGrid(width)`, each disc's cell and the edges' crossing times | 400 discs give the same events, bit for bit, with cells and without (commit 8) |
+| `boundaries.py` | `Wall`, `MovingWall(path)` (Tier 8's `Steady` and `Turning` paths), `FreePiston(mass, axis, field)`, `ThermalWall(temperature, uniforms)`, `Partition(wall, lifted_at)`, `Gauge(wall, start, end)`, `Door(rule)` | a slow piston halving the area doubles the temperature (commit 9); a thermal wall brings a gas to its temperature (commit 10) |
+| `distributions.py` | `maxwell_boltzmann(axes, mass, temperature)`, `shell_marginal(count, energy, mass)`, `effusion(axes, mass, temperature, selector)`, `bin_probabilities`, `tail_fraction`, `error_function` with its proven remainder | 400 discs at one speed pass the χ² test against the shell (commit 11) |
+| `equations_of_state.py` | `ideal_pressure`, `hard_disc_z` (Henderson), `hard_sphere_z` (Carnahan and Starling), `sound_speed(z, dz, heat_capacity)` | P A/(N k T) at η = 0.02 agrees with 1.0413 and disagrees with 1 (commit 12) |
+| `entropy.py` | `coarse_counts(places, grid)`, `log_multiplicity(counts)`, `entropy(counts)`, `mixing_entropy(fractions)`, `h_function(histogram, reference)` | 100 discs from one cell reach within 3 k of ln W's mean at equilibrium (commit 14) |
+| `reversible.py` | `LatticeGas(places, velocities, quantum, step)` on integers, soft discs, leapfrog; `reverse()` | 10⁴ steps out and 10⁴ back return every disc, bit for bit (commit 15) |
+| `roots.py` | `earliest_root(f, f_prime, start, end, tolerance)`: interval bisection with ranges and the interval Newton test | a disc meets a flap turning at 10⁹ rad s⁻¹ at the moment the bisection proves (commit 16) |
+| `kinetic.py` | `mean_free_path`, `collision_rate`, `drag_coefficient`, `diffusion_constant(temperature, drag)`, `error_growth`, `horizon` | the predictability reading against 9.6 collisions per disc (commit 13); Einstein's relation (commit 18) |
+| `heat_capacity.py` | `quadratic_terms`, `heat_capacity(terms, count)`, `adiabatic_exponent(terms)`, `crystal_heat_capacity(axes, count)` | a crystal of 256 atoms on Tier 9's springs holds 2 k per atom in a plane (commit 19) |
+| `ensembles.py` | `Ensemble(runs)`: the mean of a reading across runs and its standard error, the seeds recorded beside them | the sound pulse averaged over 20 seeds (commit 20) |
+| `tethers.py` | `Tether(first, second, length)`: an inner wall at full length | a chain of 20 tethers pulls with a tension proportional to T (commit 21) |
+| `assumptions.py` | A12.1 to A12.22 | commit 24 |
+
+**Excluded, though tempting:**
+
+- quantum statistics, Bose–Einstein and Fermi–Dirac (forbidden by the spec), and Einstein's and Debye's solids, which
+  answer diamond (Tier 14d);
+- attraction between molecules (square wells, van der Waals), phase transitions, and the melting of hard discs at high
+  density (E. P. Bernard and W. Krauth, *Phys. Rev. Lett.* 107, 155704 (2011); to verify): no scenario of the spec
+  needs them, and Regnault's and Andrews's departures from the ideal law are the lesson's edge of the model;
+- rough discs and rigid dumbbells, whose turning would give air's γ = 7/5 from mechanics: air's γ stays a counting
+  formula until a scenario needs molecules that turn in space (Tier 6 holds no three-dimensional rotation);
+- thermostats (Langevin, Nosé–Hoover, velocity rescaling) and Monte Carlo sampling (Metropolis and colleagues, 1953):
+  a temperature is reached by thermal walls and collisions alone;
+- a solver of Boltzmann's equation (Bird's direct simulation Monte Carlo);
+- periodic boundaries: every scene's gas is in a box whose walls measure its pressure;
+- transport coefficients beyond the Brownian drag and Fourier's heat flow (Maxwell's 1866 viscosity, independent of
+  the density, stays in the lesson's story);
+- the Ising model and magnetism (Susskind's Lecture 8 subject);
+- three-dimensional views beyond projections onto a plane.
+
+## Departures from the spec
+
+Each is said explicitly, with the code-level reason (CLAUDE.md, rule 8; the spec's Operating Instructions, item 7).
+
+1. **A new way to step bodies.** The spec calls Tier 12 "deliberately not a new simulation primitive", diagnostics
+   over the existing World. The event-driven gas is a new stepper. Tier 7's stepped contacts test 79 800 pairs a step
+   at 400 discs, each with declared ranges, and a disc moving farther than its diameter in a step passes through
+   another: at 1500 m s⁻¹, the far tail at 273.15 K, a disc of 0.34 nm crosses its diameter in 0.23 ps, so a nanosecond
+   needs over 4000 steps of 79 800 pair tests (overview, decision D15). The diagnostics stay diagnostics: `temperature`
+   and `pressure` read any bodies and any tally, the World's charged gas included, and the event-driven gas is a test
+   bed whose single collisions equal Tiers 4 and 7's.
+2. **Pressure from the gas's own walls.** The spec measures pressure "from the existing Tier 7 wall-collision
+   impulses". The trigger's gas does so. The event-driven gas tallies its own walls' impulses, the same quantity
+   (2 m v_n per hit), since Tier 7's solver does not run in it.
+3. **Discs with radius.** The spec repurposes "Tier 5's gravitation-free, elastic-collision-only point masses". Points
+   never meet; the gas uses Tier 4's discs with radius and Tier 4's elastic formula.
+4. **Entropy counted exactly.** The spec asks for entropy "qualitatively, via the number of accessible microstates".
+   The plan counts ln W exactly with ranges on a stated grid: within the spec's micro-state counter, and more precise
+   than it asks.
+5. **Space made discrete, once.** The spec's A6 is "not relaxed". The lattice gas puts places and velocities on
+   integers so that a reversal is exact: A6 broken knowingly in one "what if" preset, flagged by A12.12.
+6. **Two more triggers to leave.** Beside the spec's (no speed limit), equipartition's failures open the quantum line
+   of `docs/plans/beyond_tier_13.md`: diamond's heat capacity (14d) and the cavity's modes (14a, with 11c). They are
+   written as strict expected failures only if the owner adopts that plan (question Q11).
+
+## Re-openings this tier forces
+
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+(CLAUDE.md, rule 5). The spec forbids changing Tiers 5 and 7 to add thermodynamics, and the plan changes neither.
+
+| Earlier tier | File, class or assumption | Change | Why | Commit title |
+|---|---|---|---|---|
+| 0 | `quantity.Dimension`, `_dimension`, `units`; new Tier 0 assumption (the next free id, A0.42 if A0.40 is the data convention and 11a's ampere takes A0.41) | a fifth exponent, temperature, with the kelvin; `tests/test_architecture.py` records the word in `REOPENED` | temperature has a unit, and k is exact | `tier0: the kelvin, a fifth base dimension` |
+| 3 (simulation) | the energy ledger (`readings.energy_ledger`), A3.5 | two lines: "work by walls on paths" and "heat through thermal walls" | Joule's paddle; the thermal walls | `tier3: the energy account books work by moving walls and heat through walls` |
+| 5 (simulation) | the laws registry (prerequisite P6), A5.16 | a statistical row: "second law: the coarse entropy does not fall by more than three of its standard errors"; energy withdrawn where a thermal wall or a demon acts | the arrow of time read as a law, broken by the fiat demon | `tier5: the laws gain the second law, read statistically` |
+| 8 | `driven.py` paths | a path made of stretches (`Stretches([(duration, Steady(v)), …])`), if Tier 8 closes without one | a piston that moves and stops (BOYLES_J_TUBE, NEWTON_AGAINST_LAPLACE) | `tier8: a path made of stretches, for a piston that moves and stops` |
+| 9 | `spring.Spring` (A9.2) | a quadratic term beside the cubic one, ⅓ α (ℓ − ℓ₀)³ in the energy (question Q8) | FPUT's first runs used the quadratic force | `tier9: a spring with a quadratic term, for FPUT's α chain` |
+| 11a | `tests/test_tier11a_charged_gas_pressure.py` | the strict expected-failure marker removed when the test passes, as Tier 8 removed Tier 7's | the trigger passes | in Tier 12's commit 3 |
+| 4, 7 | none in code | a test proves that one event calls Tier 4's `elastic` and agrees with Tier 7's solve at e = 1 within ranges, and that Tier 7's stepped gas tends to the event-driven one as dt → 0 | the stepped gas as a limit | in commit 7 |
+
+## Older models kept as limits
+
+- **The ideal gas law** is the dilute limit of hard discs: Z − 1 = 2η + O(η²), and Henderson's formula as the
+  estimate beyond. At η = 0.02, 0.005 and 0.001, Z = 1.0413, 1.0101 and 1.0020: the ideal law's error shrinks with the
+  density, and IDEAL_GAS_LAW shows it. DENSE_GAS at η = 0.3 has Z = 2.064 (1.6 at first order): the ideal law
+  disagrees, Henderson's agrees.
+- **Maxwell–Boltzmann** is the N → ∞ limit of the shell's marginal, with ln(f_shell/f_MB) = (2x − x²/2 − 1)/N +
+  O(1/N²), x = m v²/2kT: +0.13% at x = 1, −1.8% at x = 6 for N = 400. A long run resolves the difference, and the
+  verdict against Maxwell–Boltzmann turns to "in tension" before the verdict against the shell moves.
+- **Maxwell–Boltzmann** is in turn the k T ≪ m c² limit of Maxwell–Jüttner (13b): HOT_ELECTRON_GAS, the trigger to
+  leave.
+- **Boyle's law** is the isothermal limit of a compression slow beside the walls' exchange of heat; **the adiabatic
+  law** T A = constant is the limit of a compression fast beside it and slow beside the molecules; a piston slammed at
+  speeds near the molecules' makes more heat than either (PISTON_SLOW_AND_SLAMMED).
+- **Newton's speed of sound** would be the limit of waves so short that heat crosses them during a period, a
+  wavelength of the order of the mean free path, where the continuum laws themselves fail. In a gas Newton's formula
+  has no domain, and the plan says so.
+- **Tier 7's stepped contacts** at e = 1 are the dt → 0 limit of the event-driven gas, the difference bounded by
+  |Δv| dt per collision; **Tier 4's two-body collision** is one event.
+- **The rigid body** is the c → ∞ limit of a body that carries sound (ROD_AGAINST_GAS_COLUMN).
+- **Dulong and Petit's law** is the classical limit k T ≫ h ν of the quantum solid, which Tier 14d builds; Tier 12
+  shows the classical law and the data where it fails.
+- **The coarse entropy** of a grid tends to the fine-grained count as the cells shrink, and the fine-grained count is
+  constant by Liouville's theorem (Tier 10): the second law lives in the coarse view.
+- **Einstein's relation** D ζ = k T is exact in the linear limit (small forces); the kinetic formula for ζ is an
+  estimate for a dilute gas and specular walls.
+
+## Assumptions to register
+
+Ids continue Tier 8's registry pattern: engine and simulation share the tier's numbers (HANDOVER, section 7).
+
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A12.1 | Temperature is the mean kinetic energy per axis, ⟨½ m v_a²⟩ = ½ k T; for a gas whose energy is all kinetic, T = 2E/(d N k) from the conserved energy | `diagnostics.temperature` | |
+| A12.2 | Pressure on a wall is the momentum it receives per unit time per unit length (area in space), over a stated window, reported as a mean with a standard error | `diagnostics.pressure` | |
+| A12.3 | Discs and spheres are smooth and hard: they meet when their centres are the sum of their radii apart and exchange momentum along the line of centres, elastically | `meeting.discs_meet`, `gas.HardDiscGas` | A4.5, A4.6 carried |
+| A12.4 | Events are taken in time order; a meeting the ranges leave undecided, or two events sharing a disc whose times the ranges cannot order, is flagged and taken in a fixed order | `gas.HardDiscGas.next_event` | |
+| A12.5 | A disc's place is proven until its first undecided event; from there it is nominal and counted as lost | `gas.Disc`, `gas.HardDiscGas.predictability` | |
+| A12.6 | An average over a run is a statistic: a mean with a standard error from block averages whose length passes the correlation time | `statistics.block_average` | |
+| A12.7 | A statistical comparison agrees when its tail probability is at least 2.70 × 10⁻³, disagrees below 5.73 × 10⁻⁷, and is in tension between: A0.40's 3σ and 5σ | `statistics.verdict` | A0.40 carried |
+| A12.8 | The χ² test counts the discs of snapshots spaced past the correlation time as independent; its degrees of freedom are the bins less one, an even number, and its tail is the closed form | `statistics.chi_squared_tail` | |
+| A12.9 | Every state of a given energy is equally likely (equal a-priori probability) and colliding discs are uncorrelated before they meet (molecular chaos): the premises of the shell's marginal and of Maxwell–Boltzmann | `distributions.shell_marginal`, `distributions.maxwell_boltzmann` | flagged failing in FERMI_PASTA_ULAM_TSINGOU |
+| A12.10 | Entropy is k ln W over a stated grid; a disc whose range straddles a cell edge is counted both ways and the entropy's range covers both | `entropy.coarse_counts`, `entropy.log_multiplicity` | |
+| A12.11 | Temperature is a base dimension, in kelvins; k = 1.380649 × 10⁻²³ J K⁻¹ exactly | `units.BOLTZMANN`, Tier 0's `Dimension` | Tier 0's new assumption |
+| A12.12 | The lattice gas puts places and velocities on integers and rounds each force the same way forward and back, so a reversal is exact: the spec's A6 broken knowingly | `reversible.LatticeGas` | spec A6, in one preset |
+| A12.13 | An event time no formula gives is the earliest root isolated by interval bisection with the interval Newton test: proven | `roots.earliest_root` | |
+| A12.14 | Neighbours are sought in a grid of cells at least as wide as the largest pair's σ; a crossing of a cell's edge is an event | `cells.CellGrid` | |
+| A12.15 | A wall on a path follows its path; no impulse changes it; its work on the gas is the sum of J · u over its hits | `boundaries.MovingWall` | A8.9 carried |
+| A12.16 | A free piston moves along one axis under its weight and the gas's impulses | `boundaries.FreePiston` | |
+| A12.17 | A thermal wall re-emits each disc with a velocity drawn at its temperature from the flux-weighted distribution; the energy exchanged is heat, and the gas is open | `boundaries.ThermalWall` | the spec's A7, stressed |
+| A12.18 | The engine draws nothing at random: each uniform number comes from the simulation's seeded stream | `boundaries.ThermalWall`, `tests/test_architecture.py` (no `random` in `engine/`) | the spec's A8, kept |
+| A12.19 | Equations of state past the second virial term (Henderson's, Carnahan and Starling's) and the kinetic formulas are estimates with their own model error | `equations_of_state`, `kinetic` | |
+| A12.20 | Every disc in a gas feels the same uniform field, the pull at the box's floor; the planet's variation over the box is declared | `gas.HardDiscGas` | A5.28 carried |
+| A12.21 | Each quadratic term of the energy holds ½ k T on average (classical equipartition); C_V = (f/2) N k and γ = 1 + 2/f | `heat_capacity.heat_capacity` | fails for diamond: the quantum line's trigger |
+| A12.22 | A tether lets its beads move freely up to its length and turns them back elastically at it | `tethers.Tether` | |
+
+Simulation:
+
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A12.23 | A gas's starting state is drawn from a seeded generator, placed without overlap by random sequential addition; the seed is part of the scene | `Scene.add_gas`, `simulation.gas.place` | |
+| A12.24 | A demon by fiat is a rule with no mechanism; every reading flags it and the Laws table withdraws the second law | `Scene.add_demon` | |
+| A12.25 | An ensemble is a list of runs from recorded seeds; its means' standard errors are across runs | `simulation.ensembles.run` | |
+| A12.26 | The gas advances exactly to each frame of the Scene; an edit by hand re-predicts every event and starts a new stretch for the laws | `Scene.step`, `simulation.gas` | A5.16 |
+| A12.27 | Past the predictability horizon a gas may run in binary64, each collision's rounding bounded for the energy alone; the readings name the mode (question Q4) | `Scene.set_gas_arithmetic` | |
+| A12.28 | Each reading is labelled "proven" or "statistical", and each statistical reading carries its verdict against its prediction | `readings.thermal` | |
+| A12.29 | The open system's flows (work by walls on paths, heat through thermal walls) are booked; energy is promised for a gas with neither | `Scene.laws`, `readings.energy_ledger` | A3.5, A5.16 |
+| A12.30 | A three-dimensional gas is shown as its projection on a chosen plane; its readings are its own | `viz` gas view | spec A2 (the axes a configuration choice) |
