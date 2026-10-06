@@ -142,3 +142,18 @@ def test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular
     assert asteroid.omega.upper < 0.0  # surely turned, clockwise, toward the planet's line
     assert agrees(asteroid.angular_momentum(about=centre), start)
     assert agrees(disc.omega, 0.0 * RADIAN_PER_SECOND)
+
+
+def test_a_push_at_one_end_of_a_rod_moves_its_far_end_in_the_same_step():
+    # A6.14: a rigid rod 1 m long has no speed of sound; its far end moves at once
+    rod = RigidBody(at(), still(), decimal("1", KILOGRAM), shapes.Box(decimal("1", METRE),
+                    0.0 * METRE))  # fmt: skip
+    far = Vector2(decimal("0.5", METRE), 0.0 * METRE)
+    before = rod.point(far)
+    for _ in range(3):  # forward Euler moves the place a step after the velocity
+        rod.apply_force_at(Vector2(decimal("-0.5", METRE), 0.0 * METRE),
+                           Vector2(decimal("1000", NEWTON), 0.0 * NEWTON))  # fmt: skip
+        rod.step(decimal("0.000001", SECOND))
+    moved = rod.point(far) - before
+    assert agrees(rod.v[0], decimal("0.003", MS)) and rod.omega.value == 0.0
+    assert moved[0].lower > 0.0  # steel would hold it still for 192 microseconds (A9.14)
