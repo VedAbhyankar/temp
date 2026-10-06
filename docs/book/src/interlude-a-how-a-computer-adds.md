@@ -4,7 +4,7 @@ Add 1 to 10¹⁶ in binary64 and subtract 10¹⁶ again. The answer printed is 0
 
 ## The numbers, and one rounding {#sec:rounding}
 
-A binary64 number other than zero is ± m × 2^{e−52}, with an integer significand m and an exponent e. The normal numbers have 2⁵² ≤ m < 2⁵³, so the leading bit of m is always 1, and the format stores the other 52; the leading bit is implied, and the significand has 53 bits for the price of 52. David Goldberg's survey records that the idea was first published in 1967 and that Knuth attributes it to Konrad Zuse, whose relay computers of 1938 to 1941 already worked in binary floating point.[@goldberg1991floating; @rojas1997zuse]
+A binary64 number other than zero is ± m × 2^{e−52}, with an integer significand m and an exponent e. The normal numbers have 2⁵² ≤ m < 2⁵³, so the leading bit of m is always 1, and the format stores the other 52; the leading bit is implied, and the significand has 53 bits for the price of 52. David Goldberg's survey records that the idea was first published in 1967 and that Knuth attributes it to Konrad Zuse, whose relay computers of 1938 to 1941 already worked in binary floating point.[@goldberg1991; @rojas1997zuse]
 
 Between 2^k and 2^{k+1} the numbers are evenly spaced, 2^{k−52} apart: this spacing is ulp(x), the *unit in the last place*, for every x in that stretch. {{ref:fig:spacing}} draws it. The spacing doubles at each power of two, and relative to x it lies between 2⁻⁵³ and 2⁻⁵², so the binary64 numbers are equally dense on a logarithmic scale.
 
@@ -25,7 +25,7 @@ which is the standard model of {{ref:ch:1}}.[@higham2002accuracy, chap. 2] Below
 
 ## When a subtraction is exact {#sec:sterbenz}
 
-One operation never rounds. If x and y are binary64 numbers with y/2 ≤ x ≤ 2y, then x − y is a binary64 number, and the hardware returns it exactly. This is Sterbenz's lemma.[@sterbenz1974floating; @goldberg1991floating, Theorem 11] The proof is a count of spacings. Take 0 < y ≤ x ≤ 2y, and let 2^k ≤ y < 2^{k+1}. Both x and y are whole multiples of 2^{k−52}, the spacing at y, since x is at least y and its own spacing is no finer; so x − y is a whole multiple of 2^{k−52}. And 0 ≤ x − y ≤ y < 2^{k+1}, so x − y needs at most 53 bits at that spacing. A whole multiple of 2^{k−52} below 2^{k+1} is a binary64 number, and the subtraction has nothing to round. The case x ≤ y follows by symmetry.
+One operation never rounds. If x and y are binary64 numbers with y/2 ≤ x ≤ 2y, then x − y is a binary64 number, and the hardware returns it exactly. This is Sterbenz's lemma.[@sterbenz1974floating; @goldberg1991, Theorem 11] The proof is a count of spacings. Take 0 < y ≤ x ≤ 2y, and let 2^k ≤ y < 2^{k+1}. Both x and y are whole multiples of 2^{k−52}, the spacing at y, since x is at least y and its own spacing is no finer; so x − y is a whole multiple of 2^{k−52}. And 0 ≤ x − y ≤ y < 2^{k+1}, so x − y needs at most 53 bits at that spacing. A whole multiple of 2^{k−52} below 2^{k+1} is a binary64 number, and the subtraction has nothing to round. The case x ≤ y follows by symmetry.
 
 The lemma is why the next section's algorithms work: each of their subtractions is arranged to take two numbers within a factor of two of each other.
 
@@ -35,9 +35,9 @@ Let a and b be binary64 numbers with |a| ≥ |b|, and s = fl(a + b). The roundin
 
 z = fl(s − a),  e = fl(b − z).  {#eq:fast-two-sum}
 
-This is Dekker's *FastTwoSum*.[@dekker1971floating; @goldberg1991floating, after Theorem 14] We sketch why both operations are exact for a and b of the same sign, the case that carries the idea. Then s lies between a and 2a, since b is no larger than a, so a ≤ s ≤ 2a and Sterbenz's lemma makes s − a exact: z is the part of b that the sum kept. The remainder b − z is the part it dropped, a number smaller than half a spacing of s, and it is a multiple of the spacing of b, which bounds its bits; it too is a binary64 number, so the second subtraction is exact. Then e = b − z = b − (s − a) = (a + b) − s, the whole rounding error, recovered exactly. The case of opposite signs is proved along the same lines, with Sterbenz's lemma applied where a and b nearly cancel.
+This is Dekker's *FastTwoSum*.[@dekker1971; @goldberg1991, after Theorem 14] We sketch why both operations are exact for a and b of the same sign, the case that carries the idea. Then s lies between a and 2a, since b is no larger than a, so a ≤ s ≤ 2a and Sterbenz's lemma makes s − a exact: z is the part of b that the sum kept. The remainder b − z is the part it dropped, a number smaller than half a spacing of s, and it is a multiple of the spacing of b, which bounds its bits; it too is a binary64 number, so the second subtraction is exact. Then e = b − z = b − (s − a) = (a + b) − s, the whole rounding error, recovered exactly. The case of opposite signs is proved along the same lines, with Sterbenz's lemma applied where a and b nearly cancel.
 
-The engine cannot afford the comparison of |a| with |b|, a branch at every addition, and uses the branch-free form that Knuth proved in his *Seminumerical Algorithms*, after Møller:[@knuth1997seminumerical, §4.2.2, Theorem B; @moller1965quasi]
+The engine cannot afford the comparison of |a| with |b|, a branch at every addition, and uses the branch-free form that Knuth proved in his *Seminumerical Algorithms*, after Møller:[@knuth1997, §4.2.2, Theorem B; @moller1965]
 
 s = fl(a + b),  t = fl(s − a),  e = fl((a − fl(s − t)) + fl(b − t)).  {#eq:two-sum}
 
@@ -52,7 +52,7 @@ TwoSum recovers exactly what a sum lost, and Dekker's product exactly what a pro
 
 ## What a product lost {#sec:two-product}
 
-The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971floating; @goldberg1991floating, Theorem 6] The split, due to Veltkamp, uses the constant C = 2²⁷ + 1:
+The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split, due to Veltkamp, uses the constant C = 2²⁷ + 1:
 
 c = fl(C a),  a_high = fl(c − fl(c − a)),  a_low = fl(a − a_high).  {#eq:split}
 
@@ -78,11 +78,11 @@ The margin costs little. A radius of 1 m becomes 1.0000000000000011 m, wider by 
 
 ## Summing many numbers {#sec:summation}
 
-A long sum is where the facts combine. A running total t ← t + x rounds once per addition, and each rounding is at most u times the total so far, so n additions of a number x can drift by up to about u n² x/2, the bound of {{ref:ch:1}}'s clock. William Kahan proposed in 1965 to carry each addition's error forward and subtract it from the next term:[@kahan1965remarks; @goldberg1991floating, Theorem 8]
+A long sum is where the facts combine. A running total t ← t + x rounds once per addition, and each rounding is at most u times the total so far, so n additions of a number x can drift by up to about u n² x/2, the bound of {{ref:ch:1}}'s clock. William Kahan proposed in 1965 to carry each addition's error forward and subtract it from the next term:[@kahan1965remarks; @goldberg1991, Theorem 8]
 
 y = x − c,  t′ = t + y,  c = (t′ − t) − y,  t = t′.  {#eq:kahan}
 
-The correction c is FastTwoSum's error, with the sign reversed, computed whenever the running total is larger than the term. Goldberg proves that the compensated sum of n numbers x_j has an error of at most (2u + O(n u²)) Σ |x_j|, a bound that does not grow with n until n u is of order 1.[@goldberg1991floating, Theorem 8]
+The correction c is FastTwoSum's error, with the sign reversed, computed whenever the running total is larger than the term. Goldberg proves that the compensated sum of n numbers x_j has an error of at most (2u + O(n u²)) Σ |x_j|, a bound that does not grow with n until n u is of order 1.[@goldberg1991, Theorem 8]
 
 The engine takes a third course. It sums as the hardware does, so its value is the plain running total, and it counts each addition's exact error into the radius by TwoSum. {{ref:fig:summation}} sets the three side by side for 0.1 added n times. The plain sum drifts, to 1.9 × 10⁻⁸ after 10⁵ additions. Kahan's sum lands on the binary64 number nearest n/10 at every checkpoint. The engine's value drifts with the plain sum, and its radius, 2.4 × 10⁻⁸ after 10⁵ additions, holds the exact n/10 at every checkpoint: the engine reports the drift and does not remove it. The scene's clock, which computes the time as the product n × dt (A0.22), avoids the long sum altogether.
 
