@@ -82,24 +82,24 @@ a number that cannot be traced to a source is left out).
 
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
-| D13.1 | Electrons of kinetic energy 0.5, 1.0 and 1.5 MeV (a Van de Graaff generator) and 4.5 and 15 MeV (a linear accelerator), timed over a flight path of 8.4 m; v²/c² = 0.752, 0.828, 0.922, 0.974 and 1.0; the kinetic energy checked by calorimetry, the heat in an aluminium target divided by the electrons counted from the charge it collected. Flight times 3.23, 3.08, 2.92, 2.84 and 2.80 × 10⁻⁸ s | W. Bertozzi, "Speed and kinetic energy of relativistic electrons", *Am. J. Phys.* 32(7), 551–555 (1964), doi 10.1119/1.1970770; the film *The Ultimate Speed* (Educational Services Inc., 1962) | error bars in the paper's figure, to read | the paper, its pages, the energies, the 8.4 m, the method and the five v²/c², from search summaries; the flight times are **unverified** (from memory; they agree with the v²/c² to the printed digits); the calorimetric figure is to read | ELECTRONS_AT_THE_ULTIMATE_SPEED; trigger 1 |
+| D13.1 | Electrons of kinetic energy 0.5, 1.0 and 1.5 MeV (a Van de Graaff generator) and 4.5 and 15 MeV (a linear accelerator), timed over a flight path of 8.4 m; v²/c² = 0.752, 0.828, 0.922, 0.974 and 1.0; the kinetic energy checked by calorimetry, the heat in an aluminium target divided by the electrons counted from the charge it collected. Flight times 3.23, 3.08, 2.92, 2.84 and 2.80 × 10⁻⁸ s | W. Bertozzi, "Speed and kinetic energy of relativistic electrons", *Am. J. Phys.* 32(7), 551–555 (1964), doi 10.1119/1.1970770; the film *The Ultimate Speed* (Educational Services Inc., 1962) | error bars in the paper's figure, to read | the paper, its pages, the energies, the 8.4 m, the method and the five v²/c², from search summaries; the flight times are unverified (from memory; they agree with the v²/c² to the printed digits); the calorimetric figure is to read | ELECTRONS_AT_THE_ULTIMATE_SPEED; trigger 1 |
 | D13.2 | A light path of about 11 m, "2 × 10⁷ wave-lengths of yellow light", so "the displacement to be expected was 0.4 fringe"; "the actual displacement was certainly less than the twentieth part of this, and probably less than the fortieth part" | A. A. Michelson and E. W. Morley, "On the relative motion of the Earth and the luminiferous ether", *Am. J. Sci.* (3rd series) 34(203), 333–345 (November 1887) | an upper limit (question Q7); the readings at sixteen azimuths, noon and evening, printed in the paper, to transcribe | the journal, volume, pages, the 11 m, the 2 × 10⁷, the 0.4 and both quoted limits, from search summaries | MICHELSON_MORLEY; trigger 2; THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION |
-| D13.3 | An interferometer with arms of unequal length, watched for months while the Earth's velocity changed: no significant shift | R. J. Kennedy and E. M. Thorndike, "Experimental establishment of the relativity of time", *Phys. Rev.* 42, 400–418 (1932), doi 10.1103/PhysRev.42.400 | to read | the paper and its null result, from search summaries; the arms' difference (16 cm is quoted by some summaries, a path difference of 31.8 cm by another) and the velocity bound the authors draw are **unverified** | THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION |
+| D13.3 | An interferometer with arms of unequal length, watched for months while the Earth's velocity changed: no significant shift | R. J. Kennedy and E. M. Thorndike, "Experimental establishment of the relativity of time", *Phys. Rev.* 42, 400–418 (1932), doi 10.1103/PhysRev.42.400 | to read | the paper and its null result, from search summaries; the arms' difference (16 cm is quoted by some summaries, a path difference of 31.8 cm by another) and the velocity bound the authors draw are unverified | THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION |
 | D13.4 | The Hβ line (486.1 nm) of hydrogen canal rays from H₂⁺ and H₃⁺ ions accelerated through about 6700 to 20 755 V, seen forward and backward at once: the centre of gravity of the two Doppler-shifted lines moves to the red by λβ²/2 | H. E. Ives and G. R. Stilwell, "An experimental study of the rate of a moving atomic clock", *J. Opt. Soc. Am.* 28(7), 215–226 (1938) | per voltage, in the paper's table, to read | the paper, the ions, the line, the voltages' range and the method, from search summaries; the measured shifts are to read | CANAL_RAYS; THREE_EXPERIMENTS_FIX_THE_TRANSFORMATION |
-| D13.5 | Mesotrons (muons) counted at Denver and at Echo Lake, about thirty miles west and higher; the softer group decays about three times faster than the more penetrating one; proper lifetime (2.4 ± 0.3) × 10⁻⁶ s | B. Rossi and D. B. Hall, "Variation of the rate of decay of mesotrons with momentum", *Phys. Rev.* 59, 223–228 (1941) | ± 0.3 μs | the paper, the two sites, the factor of three and the lifetime, from search summaries; the sites' altitudes (1616 m and 3240 m) are **unverified** | the lesson's history |
-| D13.6 | Muons of 0.9950 to 0.9954 c counted on Mount Washington, 563 an hour over six runs, and at sea level in Cambridge, Massachusetts; about 27 an hour expected at sea level without time dilation; observed dilation factor 8.8 ± 0.8, against the effective factor 8.4 ± 2 calculated for the detection's geometry and the muons' slowing in the air | D. H. Frisch and J. H. Smith, "Measurement of the relativistic time dilation using μ-mesons", *Am. J. Phys.* 31, 342–355 (1963) | 8.8 ± 0.8; 8.4 ± 2; the counts' uncertainties to read | the paper, the speeds, the 563, the 27 and both factors, from search summaries. The sea-level count is given as 408 an hour by one summary and 412 by another; the height of the summit above the lower station as 1907 m by one and 1917 m above sea level by another: **unverified** until read | MOUNT_WASHINGTON_MUONS |
+| D13.5 | Mesotrons (muons) counted at Denver and at Echo Lake, about thirty miles west and higher; the softer group decays about three times faster than the more penetrating one; proper lifetime (2.4 ± 0.3) × 10⁻⁶ s | B. Rossi and D. B. Hall, "Variation of the rate of decay of mesotrons with momentum", *Phys. Rev.* 59, 223–228 (1941) | ± 0.3 μs | the paper, the two sites, the factor of three and the lifetime, from search summaries; the sites' altitudes (1616 m and 3240 m) are unverified | the lesson's history |
+| D13.6 | Muons of 0.9950 to 0.9954 c counted on Mount Washington, 563 an hour over six runs, and at sea level in Cambridge, Massachusetts; about 27 an hour expected at sea level without time dilation; observed dilation factor 8.8 ± 0.8, against the effective factor 8.4 ± 2 calculated for the detection's geometry and the muons' slowing in the air | D. H. Frisch and J. H. Smith, "Measurement of the relativistic time dilation using μ-mesons", *Am. J. Phys.* 31, 342–355 (1963) | 8.8 ± 0.8; 8.4 ± 2; the counts' uncertainties to read | the paper, the speeds, the 563, the 27 and both factors, from search summaries. The sea-level count is given as 408 an hour by one summary and 412 by another; the height of the summit above the lower station as 1907 m by one and 1917 m above sea level by another: unverified until read | MOUNT_WASHINGTON_MUONS |
 | D13.7 | Caesium clocks flown round the world on airliners in October 1971. Predicted gain over the ground clocks at the Naval Observatory: eastward −40 ± 23 ns, westward +275 ± 21 ns, of which the gravitational part 144 and 179 ns and the kinematic part −184 and +96 ns. Observed: −59 ± 10 ns and +273 ± 7 ns | J. C. Hafele and R. E. Keating, "Around-the-world atomic clocks: predicted relativistic time gains" and "…: observed relativistic time gains", *Science* 177, 166–168 and 168–170 (1972) | as printed; the parts' own uncertainties to read | the totals, the parts and the flights, from search summaries | AROUND_THE_WORLD_CLOCKS |
-| D13.8 | Muons stored in a ring at γ = 29.33: mean lives τ⁺ = 64.419(58) μs and τ⁻ = 64.368(29) μs; the time dilation factor agrees with experiment to a fractional 2 × 10⁻³ at 95% confidence; assuming special relativity, τ₀⁻ = 2.1948(10) μs | J. Bailey, K. Borer, F. Combley, H. Drumm, F. Krienen, F. Lange, E. Picasso, W. von Ruden, F. J. M. Farley, J. H. Field, W. Flegel and P. M. Hattersley, "Measurements of relativistic time dilatation for positive and negative muons in a circular orbit", *Nature* 268, 301–305 (1977) | as printed | the figures, from search summaries; the author list from memory, to check; the ring's size and momentum (14 m, 3.094 GeV/c) are **unverified** | MUONS_IN_A_STORAGE_RING |
+| D13.8 | Muons stored in a ring at γ = 29.33: mean lives τ⁺ = 64.419(58) μs and τ⁻ = 64.368(29) μs; the time dilation factor agrees with experiment to a fractional 2 × 10⁻³ at 95% confidence; assuming special relativity, τ₀⁻ = 2.1948(10) μs | J. Bailey, K. Borer, F. Combley, H. Drumm, F. Krienen, F. Lange, E. Picasso, W. von Ruden, F. J. M. Farley, J. H. Field, W. Flegel and P. M. Hattersley, "Measurements of relativistic time dilatation for positive and negative muons in a circular orbit", *Nature* 268, 301–305 (1977) | as printed | the figures, from search summaries; the author list from memory, to check; the ring's size and momentum (14 m, 3.094 GeV/c) are unverified | MUONS_IN_A_STORAGE_RING |
 | D13.9 | Positive muon's mean life at rest 2 196 980.3(2.2) ps | MuLan collaboration (D. M. Webber et al.), "Detailed report of the MuLan measurement of the positive muon lifetime and determination of the Fermi constant", *Phys. Rev. D* 87, 052003 (2013) | 2.2 ps | the figure and the journal, from search summaries | every muon preset |
-| D13.10 | A GPS satellite's clock loses about 7 μs a day by its speed and gains about 45 μs a day by its height in the Earth's potential, about 38 μs a day in all; before launch its frequency is set to 10.22999999543 MHz, below the nominal 10.23 MHz | N. Ashby, "Relativity in the Global Positioning System", *Living Rev. Relativity* 6, 1 (2003); the frequency also from *GPS World*, "Inside the box: GPS and relativity" | none printed in the summaries | the three rates and the frequency, from search summaries; the orbit's semi-major axis 26 561.75 km, used below, is **unverified** | GPS_CLOCK; the trigger to leave |
+| D13.10 | A GPS satellite's clock loses about 7 μs a day by its speed and gains about 45 μs a day by its height in the Earth's potential, about 38 μs a day in all; before launch its frequency is set to 10.22999999543 MHz, below the nominal 10.23 MHz | N. Ashby, "Relativity in the Global Positioning System", *Living Rev. Relativity* 6, 1 (2003); the frequency also from *GPS World*, "Inside the box: GPS and relativity" | none printed in the summaries | the three rates and the frequency, from search summaries; the orbit's semi-major axis 26 561.75 km, used below, is unverified | GPS_CLOCK; the trigger to leave |
 | D13.11 | Water at 7.059 m/s in two tubes of 1.487 m, light of 526 nm: the fringes moved 0.23 when the flow reversed; repeated in 1886 with the drag coefficient found 0.434 ± 0.02 | H. Fizeau, *Comptes Rendus* 33, 349–355 (1851); A. A. Michelson and E. W. Morley, "Influence of motion of the medium on the velocity of light", *Am. J. Sci.* 31, 377–386 (1886) | 1886: ± 0.02; 1851: to read | the figures, from search summaries (K. Brown's *MathPages*, "Fresnel's drag coefficient and dispersion"); the two papers' volumes and pages are from memory, to check | FIZEAUS_MOVING_WATER |
-| D13.12 | γ-rays from neutral pions moving at 0.99975 c, timed over a known path: their speed is c whatever the source's; in c′ = c + k v, k = (−3 ± 13) × 10⁻⁵ | T. Alväger, F. J. M. Farley, J. Kjellman and I. Wallin, "Test of the second postulate of special relativity in the GeV region", *Phys. Lett.* 12, 260 (1964) | ± 13 × 10⁻⁵ | the paper, the pions' speed and the method, from search summaries; the value of k is **unverified** | the lesson: the second postulate |
+| D13.12 | γ-rays from neutral pions moving at 0.99975 c, timed over a known path: their speed is c whatever the source's; in c′ = c + k v, k = (−3 ± 13) × 10⁻⁵ | T. Alväger, F. J. M. Farley, J. Kjellman and I. Wallin, "Test of the second postulate of special relativity in the GeV region", *Phys. Lett.* 12, 260 (1964) | ± 13 × 10⁻⁵ | the paper, the pions' speed and the method, from search summaries; the value of k is unverified | the lesson: the second postulate |
 | D13.13 | Momentum and speed of three groups of β-particles from radium B, each measured, against γ m v | M. M. Rogers, A. W. McReynolds and F. T. Rogers Jr., "A determination of the masses and velocities of three radium B beta-particles: the relativistic mass of the electron", *Phys. Rev.* 57, 379 (1940) | to read | the paper exists; its figures are to read | MOMENTUM_OF_BETA_RAYS, once read |
-| D13.14 | m_e c² = 0.51099895000(15) MeV; m_μ c² = 105.6583755(23) MeV; m_p c² = 938.27208816(29) MeV; c, e and k exact | CODATA 2018: E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, *Rev. Mod. Phys.* 93, 025010 (2021) | as printed | **unverified** in this session (from memory); CODATA 2018 is the source DATA.md already uses for G | every preset with a particle |
+| D13.14 | m_e c² = 0.51099895000(15) MeV; m_μ c² = 105.6583755(23) MeV; m_p c² = 938.27208816(29) MeV; c, e and k exact | CODATA 2018: E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, *Rev. Mod. Phys.* 93, 025010 (2021) | as printed | unverified in this session (from memory); CODATA 2018 is the source DATA.md already uses for G | every preset with a particle |
 | D13.15 | GRB 170817A arrived 1.74 ± 0.05 s after the gravitational wave GW170817; the speed of gravity differs from c by between −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ of c | B. P. Abbott et al. (LIGO, Virgo, Fermi GBM and INTEGRAL), *Astrophys. J. Lett.* 848, L13 (2017) | as printed | from search summaries | the lesson: gravity travels at c; A13.16 |
 | D13.16 | Without aberration, Newton's gravity would need to travel faster than 2 × 10¹⁰ c; in general relativity aberration is cancelled by velocity-dependent terms | S. Carlip, "Aberration and the speed of gravity", *Phys. Lett. A* 267, 81–87 (2000) | (a theory) | from search summaries | RETARDED_NEWTON_ORBIT |
 | D13.17 | One-dimensional molecular dynamics of a relativistic gas settles to Jüttner's distribution | D. Cubero, J. Casado-Pascual, J. Dunkel, P. Talkner and P. Hänggi, "Thermal equilibrium and statistical thermometers in special relativity", *Phys. Rev. Lett.* 99, 170601 (2007) | (a simulation) | from search summaries | HOT_ELECTRON_GAS |
-| D13.18 | Lithium-7 struck by protons splits into two α-particles carrying about 17 MeV, the mass lost times c²; a direct test of E = m c² from γ-ray wavelengths and ion masses to about 4 × 10⁻⁷ | J. D. Cockcroft and E. T. S. Walton, *Proc. R. Soc. A* 137, 229 (1932); S. Rainville et al., "A direct test of E = mc²", *Nature* 438, 1096 (2005) | to read | **unverified** (from memory; the search budget ran out) | the lesson on A9, once read |
+| D13.18 | Lithium-7 struck by protons splits into two α-particles carrying about 17 MeV, the mass lost times c²; a direct test of E = m c² from γ-ray wavelengths and ion masses to about 4 × 10⁻⁷ | J. D. Cockcroft and E. T. S. Walton, *Proc. R. Soc. A* 137, 229 (1932); S. Rainville et al., "A direct test of E = mc²", *Nature* 438, 1096 (2005) | to read | unverified (from memory; the search budget ran out) | the lesson on A9, once read |
 | D13.19 | Tier 12's gas at 10⁹ K: 5.156% of its electrons above c under Maxwell–Boltzmann | this engine, Tier 12 (planned): `tests/test_tier12_hot_electron_gas.py` | the run's own ranges | computed: e^(−m c²/2kT) with D13.14's m c² | HOT_ELECTRON_GAS |
 
 Bertozzi's five points need a remark. Beside Einstein's prediction (the table below), the points at 1.0 and 4.5 MeV
@@ -169,14 +169,14 @@ A figure with no uncertainty is a definition and enters through `decimal()`: c =
 
 ### Two principles
 
-- *Relativity.* Galileo's sailor below decks (*Dialogue*, 1632; GALILEOS_SHIP, the thread's Tier 2 retrofit) finds no
+- The first principle is relativity. Galileo's sailor below decks (*Dialogue*, 1632; GALILEOS_SHIP, the thread's Tier 2 retrofit) finds no
   experiment that tells the ship's steady speed. The principle: the laws take one form in every frame moving steadily
   with respect to an inertial one. Tier 2 holds it for mechanics with Galileo's transformation x′ = x − vt, t′ = t
   (A1.13, A2.10).
-- *The speed of light is a law.* Maxwell's equations give waves at c = 1/√(μ₀ ε₀) with no frame named, and 11c's grid
+- The speed of light is a law. Maxwell's equations give waves at c = 1/√(μ₀ ε₀) with no frame named, and 11c's grid
   carries a pulse at that speed from μ₀ and ε₀ alone. If the laws hold in every frame, c holds in every frame, whatever
   the source's motion: γ-rays from pions moving at 0.99975 c travel at c (D13.12).
-- *Einstein's entry* (1905, its first paragraph): a magnet moved past a conductor and a conductor moved past a magnet
+- Einstein's entry (1905, its first paragraph) sets two cases side by side: a magnet moved past a conductor and a conductor moved past a magnet
   drive the same current, and Maxwell–Lorentz theory explains the first by an electric field and the second by a
   magnetic force. What is measured depends on the relative motion alone. 11b's induction presets show the two
   currents equal.
@@ -192,13 +192,13 @@ light runs at c in every direction, and S′ an apparatus moving through it at v
 motion scaled by 1/b(v) as S sees them, lengths across it by 1/d(v), and a clock at rest in S′ advancing α(v) seconds
 for each second of S. Galileo's transformation has α = b = d = 1.
 
-- *Michelson–Morley* compares light's round trips along and across the motion over arms of equal length L′ in S′. In
+- Michelson–Morley compares light's round trips along and across the motion over arms of equal length L′ in S′. In
   S the arms measure L′/b and L′/d, and the round trips take 2(L′/b)γ²/c and 2(L′/d)γ/c. Equal times in every
   orientation require b = γ d.
-- *Kennedy–Thorndike* compares round trips over unequal arms, L₁ along and L₂ across, while the Earth's velocity
+- Kennedy–Thorndike compares round trips over unequal arms, L₁ along and L₂ across, while the Earth's velocity
   changes through the year. The source's phase advances ν₀ α cycles per second of S, so with b = γ d the count of
   fringes is N = ν₀ α (2γ/(c d))(L₁ − L₂). A count fixed while v changes requires α γ/d = 1.
-- *Ives–Stilwell* measures α itself: the light of moving atoms, seen forward and backward, has its centre of gravity
+- Ives–Stilwell measures α itself: the light of moving atoms, seen forward and backward, has its centre of gravity
   moved to the red by the factor 1/α. They found 1/α = γ within their plates' accuracy (D13.4, figures to read).
 
 Together: α = 1/γ (time dilation), d = 1, b = γ (contraction along the motion). What remains, the term in x of t′,
@@ -476,19 +476,19 @@ the velocity of a body moving at u, seen from a frame moving at v.
 dp/dt = F with p = m u gives a = (1/(γ m))(F − ((F · v)/c²) v): along v the inertia is γ³ m, across it
 γ m. The Lorentz force is dp/dt = q (E + v × B) with v = (1/γ) u.
 
-- *The relativistic Boris pusher* (J. P. Boris, 1970; Birdsall and Langdon, *Plasma Physics via Computer Simulation*,
+- The relativistic Boris pusher (J. P. Boris, 1970; Birdsall and Langdon, *Plasma Physics via Computer Simulation*,
   §15-4, to check): u⁻ = uⁿ + (q dt/2m) E; rotate u⁻ about B by θ = 2 atan(q |B| dt/(2 γ̄ m)), γ̄ = √(1 + |u⁻|²/c²), to
   u⁺; uⁿ⁺¹ = u⁺ + (q dt/2m) E; x advances by (dt/γⁿ⁺¹) uⁿ⁺¹. In a uniform B with E = 0, |u| is kept to rounding and
   the phase error per step is 2 atan(θ̃/2) − θ̃ with θ̃ = q B dt/(γ m): 11a's closed form with m replaced by γ m, so
   proven. In crossed fields at relativistic speeds Boris's pusher gives a wrong drift where E + v × B = 0 (J.-L. Vay,
   *Phys. Plasmas* 15, 056701 (2008)): question Q12.
-- *A force from a potential.* H = √(m² c⁴ + |p|² c²) + U(x) is separable, so the leapfrog on (x, p) is symplectic:
+- A force can come from a potential. H = √(m² c⁴ + |p|² c²) + U(x) is separable, so the leapfrog on (x, p) is symplectic:
   p½ = p − (dt/2) ∇U(x), x′ = x + dt v(p½), p′ = p½ − (dt/2) ∇U(x′), with v(p) = (c²/E(p)) p.
 
 ### Closed forms for the calculator
 
-- *Steady motion:* x = x₀ + v t, τ = t/γ.
-- *A constant force, any starting momentum p₀:* p(t) = p₀ + F t exactly. With F̂ = (1/|F|) F, p∥ = p · F̂,
+- In steady motion, x = x₀ + v t, τ = t/γ.
+- Under a constant force, from any starting momentum p₀, p(t) = p₀ + F t exactly. With F̂ = (1/|F|) F, p∥ = p · F̂,
   p⊥ = p₀ − (p₀ · F̂) F̂ (fixed) and E⊥ = √(m² c⁴ + |p⊥|² c²):
   - along F, x∥(t) − x∥(0) = (E(t) − E(0))/|F|;
   - across it, x⊥(t) − x⊥(0) = (c/|F|)(φ(t) − φ(0)) p⊥, with φ = asinh(c p∥/E⊥);
@@ -497,9 +497,9 @@ dp/dt = F with p = m u gives a = (1/(γ m))(F − ((F · v)/c²) v): along v the
   From rest this is hyperbolic motion, x = (c²/a₀)(√(1 + (a₀ t/c)²) − 1), τ = (c/a₀) asinh(a₀ t/c). With p⊥ ≠ 0 the
   path is a catenary: E = E⊥ cosh φ, so x∥ − x∥(0) = (E⊥/|F|)(cosh(|F| x⊥/(|p⊥| c) + φ(0)) − cosh φ(0)), measuring x⊥
   from its start along p⊥.
-- *A uniform B, with E = 0:* the speed is kept, and the path is a helix whose circle has radius |p⊥|/(|q| B) and angular
+- In a uniform B, with E = 0, the speed is kept, and the path is a helix whose circle has radius |p⊥|/(|q| B) and angular
   frequency ω = q B/(γ m), 11a's cyclotron with m replaced by γ m; τ = t/γ.
-- *Crossed uniform fields, E ⊥ B:* where |E| < c|B|, the frame at w = E × B/B² has E′ = 0 and B′ = (1/γ_w) B, and there
+- In crossed uniform fields, E ⊥ B, where |E| < c|B|, the frame at w = E × B/B² has E′ = 0 and B′ = (1/γ_w) B, and there
   the motion is the uniform-B helix; where |E| > c|B|, the frame at c² E × B/|E|² has no magnetic field, and there the
   force is constant. Each closed form is the frame's motion boosted back.
 
@@ -507,11 +507,11 @@ dp/dt = F with p = m u gives a = (1/(γ m))(F − ((F · v)/c²) v): along v the
 
 Both kinds keep P = Σ p and E = Σ E exactly (A13.9).
 
-- *Sticking:* the composite has M = √(E² − |P|² c²)/c² and velocity (c²/E) P (A13.8).
-- *Elastic, two bodies:* in the centre-of-momentum frame, at velocity (c²/E) P, each momentum keeps its size and turns;
+- When two bodies stick, the composite has M = √(E² − |P|² c²)/c² and velocity (c²/E) P (A13.8).
+- When two bodies meet elastically, in the centre-of-momentum frame, at velocity (c²/E) P, each momentum keeps its size and turns;
   for discs, the components along the line of centres are reversed (Tier 4's rule, A4.5); then boost back. Tier 4's
   elastic formula is its limit.
-- *Restitution between 0 and 1* needs a rule for sharing the heat between the two rest masses: refused for now (A13.26,
+- Restitution between 0 and 1 needs a rule for sharing the heat between the two rest masses: refused for now (A13.26,
   question Q5).
 
 ### Maxwell–Jüttner in two dimensions
@@ -524,22 +524,22 @@ Tier 9's `log`, by bisection on the monotone tail; the direction uniform.
 The Newtonian bounds, proven, the overview's §7.1 with remainders. With β = v/c, γ = Σ c_n β^(2n),
 c_n = binom(2n, n)/4ⁿ: c₀ = 1, c₁ = 1/2, c₂ = 3/8, c₃ = 5/16, every c_n positive and falling.
 
-- *Kinetic energy:* (γ − 1) m c² − ½ m v² = m c² Σ_(n≥2) c_n β^(2n), so
+- The kinetic energy's excess, (γ − 1) m c² − ½ m v², is m c² Σ_(n≥2) c_n β^(2n), so
   (3/8) m v⁴/c² ≤ (γ − 1) m c² − ½ m v² ≤ (3/8) m v⁴/c² + (5/16) m c² β⁶/(1 − β²). At 0.1 c the error is
   3.78153 × 10⁻⁵ m c², between the bounds 3.75000 × 10⁻⁵ and 3.78157 × 10⁻⁵; at 30 km/s it is 7.51 × 10⁻⁹ of ½ m v².
-- *Momentum:* ½ m v β² ≤ γ m v − m v ≤ ½ m v β²/(1 − β²).
-- *Time:* β²/2 ≤ 1 − 1/γ ≤ β²/(2 − β²): a body's own clock lags the scene's by at most that fraction of the time (the
+- The momentum's excess obeys ½ m v β² ≤ γ m v − m v ≤ ½ m v β²/(1 − β²).
+- The clock's lag obeys β²/2 ≤ 1 − 1/γ ≤ β²/(2 − β²): a body's own clock lags the scene's by at most that fraction of the time (the
   limit that A0.1, one clock for everything, is).
-- *Acceleration:* Newton's F/m and the true a differ by (1/m)(1 − γ⁻³) F∥ + (1/m)(1 − γ⁻¹) F⊥, of size at most
+- In acceleration, Newton's F/m and the true a differ by (1/m)(1 − γ⁻³) F∥ + (1/m)(1 − γ⁻¹) F⊥, of size at most
   (1 − γ⁻³)|F|/m ≤ (3/2) β² |F|/m, since (1 − β²)^(3/2) ≥ 1 − (3/2) β² (Bernoulli's inequality, exponent at least 1).
-- *Velocities:* for u and v along one line in one sense, w = (u + v)/(1 + u v/c²) and 0 ≤ (u + v) − w ≤ (u + v) u v/c².
+- For velocities u and v along one line in one sense, w = (u + v)/(1 + u v/c²) and 0 ≤ (u + v) − w ≤ (u + v) u v/c².
   For any directions, Lorentz's u′ and Galileo's u − v differ by at most
   [|u| β_v² + β_u β_v (|u| + ½ |v|)]/(1 − β_u β_v): the difference's numerator is
   (1/γ_v − 1) u + (u · v/c²)(u − v/(1 + γ_v)), with |1/γ_v − 1| ≤ β_v² and |u − v/(1 + γ_v)| ≤ |u| + ½|v|, and its
   denominator 1 − u · v/c² is at least 1 − β_u β_v. Over 200 000 random pairs below c the difference reached 0.9995 of
   the bound.
 
-*The bound's accumulation in a stretch.* The calculator's acceleration is F/m, constant over its stretch. The true
+The bound accumulates over a stretch. The calculator's acceleration is F/m, constant over its stretch. The true
 (relativistic) acceleration differs from it by at most δa = (3/2) β_max² |F|/m, where β_max is the largest speed the
 body's range allows over the step. So |v_true − v_calc| ≤ Σ δa dt, and |x_true − x_calc| ≤ Σ (|Δv| dt + ½ δa dt²),
 added to the stretch's `phase.model` as A5.28 adds the pull's variation (the overview's §7). The bound is proven
@@ -693,7 +693,7 @@ momentum now one law. Every Newtonian preset stays, validated within its derived
 
 ## Re-openings this tier forces
 
-Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under "Re-openings"
 (CLAUDE.md, rule 5), each opened by a failing test written before the change.
 
 | # | Earlier tier | Commit title | The failing test or check that opens it |
@@ -828,7 +828,7 @@ so; the rest work at any moment.
 
 ### Views
 
-- *The spacetime diagram*, new (the V role's main work): ct up, x along; in a flat scene the axis along the frame's
+- The spacetime diagram is new (the V role's main work). It sets ct up and x along; in a flat scene the axis along the frame's
   velocity, the other axis projected, the choice printed on the view. Each body's world line, with proper-time ticks at
   a chosen interval; flashes as lines at 45°; light cones at selected events; events with their windows as short
   segments. The lab's axes and the chosen frame's axes (x′ at slope β, ct′ at slope 1/β), calibrated by the invariant
@@ -836,11 +836,11 @@ so; the rest work at any moment.
   slider tilts the axes live; when the line of simultaneity sweeps past one event of a spacelike pair, the pair's order
   flips in the Events panel. A world line's start is draggable, editing the body's starting velocity, and refused at a
   speed reaching c.
-- *The plane view in the chosen frame*: every body at the chosen moment t′, its outline contracted along the motion,
+- The plane view in the chosen frame draws every body at the chosen moment t′, its outline contracted along the motion,
   with the contraction's range drawn for a rigid body.
-- *The light clock*, animated beside a moving one, each tick counted on both.
-- *As seen*: bodies at their retarded places for the observer (Terrell's rotation).
-- *Graphs*: v²/c² against kinetic energy, with Bertozzi's points and their bars, Newton's line and Einstein's curve; γ
+- The light clock is animated beside a moving one, each tick counted on both.
+- The view "As seen" draws bodies at their retarded places for the observer (Terrell's rotation).
+- The graphs plot v²/c² against kinetic energy, with Bertozzi's points and their bars, Newton's line and Einstein's curve; γ
   against time; each body's proper time against the scene's; the Newtonian model error against time with the tolerance
   line; a muon population's survival against the lab's time and against its proper time.
 - Dark text on white, as every view.

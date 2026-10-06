@@ -196,10 +196,10 @@ spec's Tier 11:
 
 | Sub-tier | Adds | Forced by (written in the sub-tier before's vocabulary) | Relaxes |
 |---|---|---|---|
-| **11a: charge, static fields, the Lorentz force** | charge, the ampere; Coulomb's law; E and its potential φ; B from wires and coils by Biot–Savart, and from the vector potential A as B = curl A by dual numbers; the Lorentz force; the Boris pusher; the three-axis cross product | `tests/test_tier10_charged_pith_balls.py`: the spec's own trigger | — |
-| **11b: induction** | magnetic flux; Faraday's law in a loop, EMF = −dΦ/dt; Lenz's law; rings with resistance and self-inductance; magnets as dipoles that move; the quasi-static limit, stated with its domain | `tests/test_tier11a_magnet_into_a_ring.py`: a magnet pushed into a copper ring at 1 m/s drives no current in 11a | — |
-| **11c: fields that move** | Maxwell's four equations stepped on a Yee grid, E and B each with its own state; the displacement current; charge-conserving current deposition; an absorbing boundary; Liénard–Wiechert retarded fields of point charges; field energy and momentum; the Poynting vector | `tests/test_tier11b_wiggle_and_wait.py`: a current switched on in a coil pushes a test charge 1 m away within the first nanosecond; causality forbids any push before 3.33564 ns | A5 for electromagnetism; the strong third law (momentum survives with the field's momentum counted) |
-| **11d: optics** | permittivity and conductivity per cell; perfect conductors; reflection and refraction checked against Fresnel's equations; interference, diffraction, thin films; complex numbers with ranges; ray optics by Fermat's principle, checked against the waves | `tests/test_tier11c_glass_slab.py`: a plane wave meets a slab of n = 1.5 and the grid has no glass to reflect 4% | — |
+| 11a: charge, static fields, the Lorentz force | charge, the ampere; Coulomb's law; E and its potential φ; B from wires and coils by Biot–Savart, and from the vector potential A as B = curl A by dual numbers; the Lorentz force; the Boris pusher; the three-axis cross product | `tests/test_tier10_charged_pith_balls.py`: the spec's own trigger | — |
+| 11b: induction | magnetic flux; Faraday's law in a loop, EMF = −dΦ/dt; Lenz's law; rings with resistance and self-inductance; magnets as dipoles that move; the quasi-static limit, stated with its domain | `tests/test_tier11a_magnet_into_a_ring.py`: a magnet pushed into a copper ring at 1 m/s drives no current in 11a | — |
+| 11c: fields that move | Maxwell's four equations stepped on a Yee grid, E and B each with its own state; the displacement current; charge-conserving current deposition; an absorbing boundary; Liénard–Wiechert retarded fields of point charges; field energy and momentum; the Poynting vector | `tests/test_tier11b_wiggle_and_wait.py`: a current switched on in a coil pushes a test charge 1 m away within the first nanosecond; causality forbids any push before 3.33564 ns | A5 for electromagnetism; the strong third law (momentum survives with the field's momentum counted) |
+| 11d: optics | permittivity and conductivity per cell; perfect conductors; reflection and refraction checked against Fresnel's equations; interference, diffraction, thin films; complex numbers with ranges; ray optics by Fermat's principle, checked against the waves | `tests/test_tier11c_glass_slab.py`: a plane wave meets a slab of n = 1.5 and the grid has no glass to reflect 4% | — |
 
 The spec's acceptance scenarios for Tier 11 (like and opposite charges with Coulomb's force exactly; cyclotron motion
 at r = mv/(qB); the dipole's field lines from + to −) all belong to 11a. The spec's trigger to Tier 12 (a charged gas)
@@ -336,7 +336,7 @@ it by name.
 ## 6. Re-openings forced by each tier
 
 Each re-opening is its own commit, prefixed with the earlier tier's number, logged in that tier's notes under
-*Re-openings* (CLAUDE.md, rule 5), with its Failure line naming the later tier's need. The tier files give the
+"Re-openings" (CLAUDE.md, rule 5), with its Failure line naming the later tier's need. The tier files give the
 details; this is the full list.
 
 | Forced by | Earlier tier | File, class or assumption | Change | Commit title |

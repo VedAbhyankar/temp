@@ -24,7 +24,7 @@ sphere, Ørsted's needle, Thomson's cathode rays, Millikan's drops, Geiger and M
 
 ### What Tier 10 does
 
-`tests/test_tier10_charged_pith_balls.py`, Tier 10's last commit (its plan, *The trigger to leave*), in two tests:
+`tests/test_tier10_charged_pith_balls.py`, Tier 10's last commit (its plan, "The trigger to leave"), in two tests:
 
 - `test_two_charged_pith_balls_on_threads_hang_apart`. Two 1 g balls hang from one point on 0.5 m threads (Tier 8's
   distance joints) in the Earth's pull, g = 9.82022 m/s² (`scene.set_planet("earth")`). Each is given 50 nC. At
@@ -62,13 +62,13 @@ until it is read in the printed source (DATA.md: a number that cannot be traced 
 | D11a.6 | Photon mass m_γ < 1 × 10⁻¹⁸ eV (a reduced Compton wavelength of about 1.3 AU), from the magnetohydrodynamics of the solar wind to Pluto's orbit | Particle Data Group listing, citing D. D. Ryutov, *Plasma Phys. Control. Fusion* 49, B429 (2007) | the bound | the limit and its origin, from the PDG listings' summaries; the journal reference from memory | the lesson: what δ = 0 means |
 | D11a.7 | With the wire within three-quarters of an inch of the needle, the needle's declination is about 45°; farther away the angle diminishes | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (Copenhagen, 21 July 1820), in its English translation | none | the passage, from a search summary of the translation; the battery's description unread | OERSTEDS_NEEDLE |
 | D11a.8 | The force of a long straight current on a magnetic pole falls as the reciprocal of the distance, at right angles to the wire and to the perpendicular from it | J.-B. Biot and F. Savart, read to the Académie on 30 October 1820, *Annales de chimie et de physique* 15, 222 (1820) | none | the finding, from search summaries; the date and the printing from memory; no figures traced | WIRE_FIELD_FALLS_AS_ONE_OVER_R; the lesson |
-| D11a.9 | Parallel currents attract, opposed currents repel; equilibrium (null) experiments fix the force between current elements | A.-M. Ampère, *Mémoire sur la théorie mathématique des phénomènes électrodynamiques, uniquement déduite de l'expérience* (1826, printed 1827) | (null experiments: no figure) | **unverified** (from memory) | PARALLEL_CURRENTS_ATTRACT; the lesson |
-| D11a.10 | m/e of cathode rays the same whatever the gas and the cathode's metal, about a thousandth of the hydrogen ion's; two methods (a thermal method and electric and magnetic deflection) | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | to read | the citation and the finding; the tables' values **unread** | THOMSONS_TUBE |
+| D11a.9 | Parallel currents attract, opposed currents repel; equilibrium (null) experiments fix the force between current elements | A.-M. Ampère, *Mémoire sur la théorie mathématique des phénomènes électrodynamiques, uniquement déduite de l'expérience* (1826, printed 1827) | (null experiments: no figure) | unverified (from memory) | PARALLEL_CURRENTS_ATTRACT; the lesson |
+| D11a.10 | m/e of cathode rays the same whatever the gas and the cathode's metal, about a thousandth of the hydrogen ion's; two methods (a thermal method and electric and magnetic deflection) | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | to read | the citation and the finding; the tables' values unread | THOMSONS_TUBE |
 | D11a.11 | e = (4.774 ± 0.009) × 10⁻¹⁰ esu | R. A. Millikan, "On the elementary electrical charge and the Avogadro constant", *Phys. Rev.* 2, 109–143 (1913) | ± 0.009 × 10⁻¹⁰ esu | the figure, its uncertainty and the citation, from search summaries (APS News, the paper's reprint) | MILLIKANS_OIL_DROPS |
-| D11a.12 | Scintillations N against the angle φ, gold and silver foils, 5° to 150°: gold at 150°, N = 33.1, N sin⁴(φ/2) = 28.8; at 37.5°, N = 3300; at 15°, N sin⁴(φ/2) = 38.4 | H. Geiger and E. Marsden, "The laws of deflexion of α particles through large angles", *Phil. Mag.* (6) 25, 604–623 (1913), Table II | none printed | the three entries, from search summaries; the rest of the table **unread**, and the gold count at 15° given as 105 400 by one summary, which is silver's (105 400 × sin⁴ 7.5° = 30.6) | RUTHERFORD_GOLD_FOIL |
-| D11a.13 | μ₀ = 1.25663706212(19) × 10⁻⁶ N A⁻²; m_e = 9.1093837015(28) × 10⁻³¹ kg; m_p = 1.67262192369(51) × 10⁻²⁷ kg; m_α = 6.6446573357(20) × 10⁻²⁷ kg; e/m_e = 1.75882001076(53) × 10¹¹ C/kg | CODATA 2018: E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, *Rev. Mod. Phys.* 93, 025010 (2021) | as given | **unverified** here (from memory); checked against NIST's table when `simulation/datasets/codata.py` is written. CODATA 2022 gives μ₀ = 1.25663706127(20) × 10⁻⁶ N A⁻², also from memory (question Q3) | every scene |
-| D11a.14 | The geomagnetic field at Copenhagen in 1820, horizontal intensity and declination | the historical field model gufm1: A. Jackson, A. R. T. Jonkers and M. R. Walker, *Phil. Trans. R. Soc. A* 358, 957 (2000) | the model's | **unverified** (from memory); no figure read | OERSTEDS_NEEDLE |
-| D11a.15 | The viscosity of air at the temperature of Millikan's chamber | to be sourced: Millikan's own value in the 1913 paper, and a modern reference | — | **unsourced** | MILLIKANS_OIL_DROPS |
+| D11a.12 | Scintillations N against the angle φ, gold and silver foils, 5° to 150°: gold at 150°, N = 33.1, N sin⁴(φ/2) = 28.8; at 37.5°, N = 3300; at 15°, N sin⁴(φ/2) = 38.4 | H. Geiger and E. Marsden, "The laws of deflexion of α particles through large angles", *Phil. Mag.* (6) 25, 604–623 (1913), Table II | none printed | the three entries, from search summaries; the rest of the table unread, and the gold count at 15° given as 105 400 by one summary, which is silver's (105 400 × sin⁴ 7.5° = 30.6) | RUTHERFORD_GOLD_FOIL |
+| D11a.13 | μ₀ = 1.25663706212(19) × 10⁻⁶ N A⁻²; m_e = 9.1093837015(28) × 10⁻³¹ kg; m_p = 1.67262192369(51) × 10⁻²⁷ kg; m_α = 6.6446573357(20) × 10⁻²⁷ kg; e/m_e = 1.75882001076(53) × 10¹¹ C/kg | CODATA 2018: E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, *Rev. Mod. Phys.* 93, 025010 (2021) | as given | unverified here (from memory); checked against NIST's table when `simulation/datasets/codata.py` is written. CODATA 2022 gives μ₀ = 1.25663706127(20) × 10⁻⁶ N A⁻², also from memory (question Q3) | every scene |
+| D11a.14 | The geomagnetic field at Copenhagen in 1820, horizontal intensity and declination | the historical field model gufm1: A. Jackson, A. R. T. Jonkers and M. R. Walker, *Phil. Trans. R. Soc. A* 358, 957 (2000) | the model's | unverified (from memory); no figure read | OERSTEDS_NEEDLE |
+| D11a.15 | The viscosity of air at the temperature of Millikan's chamber | to be sourced: Millikan's own value in the 1913 paper, and a modern reference | — | unsourced | MILLIKANS_OIL_DROPS |
 
 ### What each model predicts beside the data
 
@@ -262,17 +262,17 @@ which the Laws table reads for a charge gyrating off centre.
 
 ### Motion in fields: four closed forms, each a why
 
-- *The cyclotron frequency is blind to the speed.* In a uniform B a charge moves on a circle of radius
+- The cyclotron frequency is blind to the speed. In a uniform B a charge moves on a circle of radius
   r = m v⊥/(|q| B), in a time 2π m/(|q| B): a faster charge runs a larger circle in the same time. That is why
   Lawrence's cyclotron can push a charge across one gap at a steady frequency.
-- *The drift in crossed fields is blind to the charge and the mass.* In E across B, a charge drifts at E × B/B². A
+- The drift in crossed fields is blind to the charge and the mass. In E across B, a charge drifts at E × B/B². A
   frame moving at that velocity sees the electric field E + u × B = 0 (Galileo's change of frame, valid while u ≪ c)
   and a pure B, in which every charge circles: so every charge drifts with the frame.
-- *The magnetic mirror.* Where B changes slowly along a field line, the flux through a charge's gyration circle is
+- The third motion is the magnetic mirror. Where B changes slowly along a field line, the flux through a charge's gyration circle is
   kept, π r² B ∝ m v⊥²/B: μ = m v⊥²/(2B) is an adiabatic invariant. Speed is kept too (no work), so as B grows v⊥
   takes the whole speed, and the charge turns back where B = B₀/sin² α₀, α₀ its pitch angle where B = B₀. A charge
   whose sin² α₀ is below B_min/B_max escapes: the loss cone, 30° for a mirror ratio of 4.
-- *Rutherford's sin⁻⁴.* A charge passing a fixed point charge moves on a hyperbola, deflected by φ with
+- The fourth is Rutherford's scattering, which goes as sin⁻⁴. A charge passing a fixed point charge moves on a hyperbola, deflected by φ with
   tan(φ/2) = k q Q/(m v² b), b the impact parameter. The fraction of a uniform beam deflected beyond φ is the area
   π b(φ)², so the number per unit solid angle at φ goes as 1/sin⁴(φ/2).
 
@@ -417,7 +417,7 @@ electrons; collective plasma effects (Debye screening belongs to Tier 12's gas);
 
 ## Re-openings this tier forces
 
-Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*.
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under "Re-openings".
 
 | Earlier tier | File, class or assumption | Change | Why | Commit title |
 |---|---|---|---|---|
@@ -565,29 +565,29 @@ drawn by a script from a preset's run into `docs/guide/assets/tier11a/`, and eve
 
 ### Chapter: Charges and the fields they make
 
-1. *Two pith balls that hang straight down.* The trigger, posed: what pushes the balls apart, and how does the push
+1. "Two pith balls that hang straight down" covers the trigger, posed: what pushes the balls apart, and how does the push
    know where the other ball is? Figure: the two runs side by side, Tier 10's and 11a's.
-2. *Coulomb's balance.* The torsion fibre, the three trials, the two readings of the geometry, the leaking charge.
+2. "Coulomb's balance" covers the torsion fibre, the three trials, the two readings of the geometry, the leaking charge.
    Figure: torsion against separation on log axes, the trials as points, the lines of exponent 2 and 1.9.
    Interactive: COULOMBS_TORSION_BALANCE, the leak slider.
-3. *Why the inverse square: lines through a sphere.* Gauss's law, the shell, Cavendish's null method; the bounds of
+3. "Why the inverse square: lines through a sphere" covers Gauss's law, the shell, Cavendish's null method; the bounds of
    1773, 1877, 1936 and 1971 on one axis, 0.02 down to 3 × 10⁻¹⁶. Interactive: CAVENDISHS_SHELL, δ on a slider.
-4. *Gravitation's twin.* The same geometry, two signs, 10³⁶. A table: the two laws, symbol by symbol.
-5. *The field and its potential.* E as a test charge's force per coulomb; φ; equipotentials. Figure: the dipole's
+4. "Gravitation's twin" covers the same geometry, two signs, 10³⁶. A table: the two laws, symbol by symbol.
+5. "The field and its potential" covers E as a test charge's force per coulomb; φ; equipotentials. Figure: the dipole's
    lines and equipotentials, drawn from the run.
-6. *No trap for a charge.* Earnshaw, the mean-value property, the saddle. Interactive: EARNSHAWS_SADDLE.
-7. *A current turns a needle.* Ørsted's 45°, Biot and Savart's 1/d, Ampère's parallel wires. Figure: tan δ against
+6. "No trap for a charge" covers Earnshaw, the mean-value property, the saddle. Interactive: EARNSHAWS_SADDLE.
+7. "A current turns a needle" covers Ørsted's 45°, Biot and Savart's 1/d, Ampère's parallel wires. Figure: tan δ against
    1/d from the run, a straight line through Ørsted's point.
-8. *Lines that close.* div B = 0, B = curl A, worked for a wire by dual numbers.
-9. *A force that does no work.* The Lorentz force; the power v · (v × B) = 0; the "what if" that breaks it; the
+8. "Lines that close" covers div B = 0, B = curl A, worked for a wire by dual numbers.
+9. "A force that does no work" covers the Lorentz force; the power v · (v × B) = 0; the "what if" that breaks it; the
    velocity-dependent potential and the canonical momentum, Tier 10's machinery answering its own trigger.
-10. *Four motions in fields.* The cyclotron's speed-blind period, the speed-blind and mass-blind drift, the mirror and
+10. "Four motions in fields" covers the cyclotron's speed-blind period, the speed-blind and mass-blind drift, the mirror and
     its loss cone, Rutherford's hyperbola; each a preset with its calculator.
-11. *Weighing the electron.* Thomson's crossed fields; Millikan's drops; the 3.24σ and the viscosity of air.
-12. *The nucleus.* Geiger and Marsden's counts beside Rutherford's 1/sin⁴ and Thomson's atom.
-13. *Two moving charges and Newton's third law.* The failure stated, the question left for 11c.
-14. *The step that turns a velocity.* Boris's rotation, its closed-form orbit, the two proven errors.
-15. *What the model leaves out.* Fields that change (11b), fields that take time to arrive (11c), matter (11d),
+11. "Weighing the electron" covers Thomson's crossed fields; Millikan's drops; the 3.24σ and the viscosity of air.
+12. "The nucleus" covers Geiger and Marsden's counts beside Rutherford's 1/sin⁴ and Thomson's atom.
+13. "Two moving charges and Newton's third law" covers the failure stated, the question left for 11c.
+14. "The step that turns a velocity" covers Boris's rotation, its closed-form orbit, the two proven errors.
+15. "What the model leaves out" covers fields that change (11b), fields that take time to arrive (11c), matter (11d),
     speeds near c (13b).
 
 Reference material closes the chapter: the assumptions table, the measured results, the data register with its

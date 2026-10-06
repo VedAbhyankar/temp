@@ -34,21 +34,21 @@ n_d = 1.51680 (D11d.6) gives ((0.51680)/(2.51680))² = 4.2165% at 587.6 nm.
 ### What nature does: the register of measured data
 
 "Verified" says what was checked on 2026-10-06 with web search alone; every fetch was blocked, and the search budget
-ran out before the items marked unverified (the index, *The data*).
+ran out before the items marked unverified (the index, "The data").
 
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
 | D11d.1 | Refraction from air into water: angles of incidence 10°, 20°, …, 80° give refraction 8°, 15½°, 22½°, 29°, 35°, 40½°, 45½°, 50° | Ptolemy, *Optics*, Book V (2nd century), in the translation of A. M. Smith, *Ptolemy's Theory of Visual Perception*, *Trans. Am. Phil. Soc.* 86(2) (1996) | none | the eight pairs, from search summaries; the translation's citation from memory | PTOLEMY_AGAINST_SNELL |
 | D11d.2 | With a convex lens on a flat glass, the most luminous parts of the first six rings lie where the air is 1/178 000, 3/178 000, 5/178 000, 7/178 000, 9/178 000 and 11/178 000 of an inch thick | I. Newton, *Opticks* (1704), Book II, Part I | none | the figures, from search summaries of the text; the observation's number to read | NEWTONS_RINGS |
 | D11d.3 | The length of an undulation in air, in parts of an inch: extreme red 0.0000266, red 0.0000256, yellow 0.0000227; the violet entries to read | T. Young, "On the theory of light and colours", the Bakerian Lecture read 12 November 1801, *Phil. Trans. R. Soc.* 92, 12–48 (1802) | none | the three entries and the date, from search summaries; the pages from memory | YOUNGS_DOUBLE_SLIT |
-| D11d.4 | A bright spot at the centre of the shadow of an opaque disc, seen by Arago with a disc 2 mm across fixed to glass with wax; the prediction drawn by Poisson from Fresnel's memoir as an absurdity; the prize to Fresnel (1819) | F. Arago's report on the Académie's prize of 1818; A. Fresnel, "Mémoire sur la diffraction de la lumière" | none (an observation) | the disc, the story and the prize, from search summaries; the report's printing **to read** | POISSONS_SPOT |
-| D11d.5 | The greatest radius of the primary rainbow, 41°47′ | R. Descartes, *Les Météores* (1637), Discourse 8 | none | the figure, from search summaries; the secondary bow's figure and Descartes's index of water **to read** | RAINBOW_FROM_A_DROP |
-| D11d.6 | N-BK7: n_d = 1.51680 at 587.6 nm, ν_d = 64.17; n_e = 1.51872 | SCHOTT, optical glass data sheet N-BK7 | the catalogue's tolerance, to read | the indices and the Abbe number, from a search summary of the data sheet; the Sellmeier coefficients **to read** | GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES |
-| D11d.7 | The refractive index of water against wavelength and temperature | IAPWS, "Release on the refractive index of ordinary water substance as a function of wavelength, temperature and pressure" (1997); A. H. Harvey, J. S. Gallagher and J. M. H. Levelt Sengers, *J. Phys. Chem. Ref. Data* 27, 761 (1998) | the formulation's | **unverified** (from memory); 1.3330 at 589 nm and 20 °C, the value commonly tabulated, used below as a placeholder labelled so | RAINBOW_FROM_A_DROP, PTOLEMY_AGAINST_SNELL |
-| D11d.8 | The index of refraction is the tangent of the angle of polarization; polarizing angles of many substances | D. Brewster, "On the laws which regulate the polarisation of light by reflexion from transparent bodies", *Phil. Trans. R. Soc.* 105, 125 (1815) | to read | the paper and the law's statement, from search summaries; the table of angles **to read** | BREWSTER_TWO_WAYS |
-| D11d.9 | The index of air against wavelength, pressure and temperature | B. Edlén, *Metrologia* 2, 71 (1966) | the formula's | **unverified** (from memory) | MIRAGE_ON_A_HOT_ROAD |
-| D11d.10 | Light travels more slowly in water than in air, by a rotating mirror | L. Foucault, *C. R. Acad. Sci.* 30, 551 (1850); H. Fizeau and L. Breguet (1850) | none | **unverified** (from memory) | LIGHT_SLOWER_IN_WATER |
-| D11d.11 | The index of magnesium fluoride for a quarter-wave coating | a materials table, to source | — | **unsourced** | ANTI_REFLECTION_COATING |
+| D11d.4 | A bright spot at the centre of the shadow of an opaque disc, seen by Arago with a disc 2 mm across fixed to glass with wax; the prediction drawn by Poisson from Fresnel's memoir as an absurdity; the prize to Fresnel (1819) | F. Arago's report on the Académie's prize of 1818; A. Fresnel, "Mémoire sur la diffraction de la lumière" | none (an observation) | the disc, the story and the prize, from search summaries; the report's printing to read | POISSONS_SPOT |
+| D11d.5 | The greatest radius of the primary rainbow, 41°47′ | R. Descartes, *Les Météores* (1637), Discourse 8 | none | the figure, from search summaries; the secondary bow's figure and Descartes's index of water to read | RAINBOW_FROM_A_DROP |
+| D11d.6 | N-BK7: n_d = 1.51680 at 587.6 nm, ν_d = 64.17; n_e = 1.51872 | SCHOTT, optical glass data sheet N-BK7 | the catalogue's tolerance, to read | the indices and the Abbe number, from a search summary of the data sheet; the Sellmeier coefficients to read | GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES |
+| D11d.7 | The refractive index of water against wavelength and temperature | IAPWS, "Release on the refractive index of ordinary water substance as a function of wavelength, temperature and pressure" (1997); A. H. Harvey, J. S. Gallagher and J. M. H. Levelt Sengers, *J. Phys. Chem. Ref. Data* 27, 761 (1998) | the formulation's | unverified (from memory); 1.3330 at 589 nm and 20 °C, the value commonly tabulated, used below as a placeholder labelled so | RAINBOW_FROM_A_DROP, PTOLEMY_AGAINST_SNELL |
+| D11d.8 | The index of refraction is the tangent of the angle of polarization; polarizing angles of many substances | D. Brewster, "On the laws which regulate the polarisation of light by reflexion from transparent bodies", *Phil. Trans. R. Soc.* 105, 125 (1815) | to read | the paper and the law's statement, from search summaries; the table of angles to read | BREWSTER_TWO_WAYS |
+| D11d.9 | The index of air against wavelength, pressure and temperature | B. Edlén, *Metrologia* 2, 71 (1966) | the formula's | unverified (from memory) | MIRAGE_ON_A_HOT_ROAD |
+| D11d.10 | Light travels more slowly in water than in air, by a rotating mirror | L. Foucault, *C. R. Acad. Sci.* 30, 551 (1850); H. Fizeau and L. Breguet (1850) | none | unverified (from memory) | LIGHT_SLOWER_IN_WATER |
+| D11d.11 | The index of magnesium fluoride for a quarter-wave coating | a materials table, to source | — | unsourced | ANTI_REFLECTION_COATING |
 
 ### What each model predicts beside the data
 
@@ -410,24 +410,24 @@ meant to hold (RAYS_AGREE_WITH_WAVES, the rainbow, the mirage), near 1 or below 
 
 Figures from runs into `docs/guide/assets/tier11d/`.
 
-1. *Light meets glass.* The trigger; 4%; the question: why does light slow, bend, and partly come back?
-2. *A table from Alexandria.* Ptolemy's refraction, its arithmetic progression, Snell's sine law, Descartes and Fermat.
+1. "Light meets glass" covers the trigger; 4%; the question: why does light slow, bend, and partly come back?
+2. "A table from Alexandria" covers Ptolemy's refraction, its arithmetic progression, Snell's sine law, Descartes and Fermat.
    Figure: Ptolemy's pairs and Snell's curve on one plot, the residuals beneath.
-3. *Shaken electrons and late waves.* Why n; the quarter-cycle lag. Interactive: GLASS_SLAB_REFLECTS, the pulse
+3. "Shaken electrons and late waves" covers why n; the quarter-cycle lag. Interactive: GLASS_SLAB_REFLECTS, the pulse
    splitting.
-4. *Crests that keep in step.* Boundary conditions, Snell's law, Fresnel's coefficients. Interactive:
+4. "Crests that keep in step" covers boundary conditions, Snell's law, Fresnel's coefficients. Interactive:
    SNELL_AT_30_DEGREES with rays over waves.
-5. *The angle with no reflection.* Brewster's dipoles. Interactive: BREWSTER_TWO_WAYS.
-6. *Light where no ray can go.* Total reflection, the evanescent field, tunnelling. Interactive: LIGHT_TUNNELS.
-7. *Newton's rings and Young's slits.* The half-wave flip; 1/178 000 inch; the first wavelength. Interactive:
+5. "The angle with no reflection" covers Brewster's dipoles. Interactive: BREWSTER_TWO_WAYS.
+6. "Light where no ray can go" covers total reflection, the evanescent field, tunnelling. Interactive: LIGHT_TUNNELS.
+7. "Newton's rings and Young's slits" covers the half-wave flip; 1/178 000 inch; the first wavelength. Interactive:
    NEWTONS_RINGS, YOUNGS_DOUBLE_SLIT.
-8. *The spot that should not be there.* Poisson, Fresnel, Arago. Interactive: POISSONS_SPOT.
-9. *Where rays come from.* Stationary phase drawn as Feynman's arrows along many paths; Fermat; the lifeguard.
-10. *The bow in the drop.* Least deviation, dispersion, the secondary bow, the dark band, the supernumeraries rays
+8. "The spot that should not be there" covers Poisson, Fresnel, Arago. Interactive: POISSONS_SPOT.
+9. "Where rays come from" covers stationary phase drawn as Feynman's arrows along many paths; Fermat; the lifeguard.
+10. "The bow in the drop" covers least deviation, dispersion, the secondary bow, the dark band, the supernumeraries rays
     cannot make. Interactive: RAINBOW_FROM_A_DROP.
-11. *A road that looks wet.* Graded media and the parabola. Interactive: MIRAGE_ON_A_HOT_ROAD.
-12. *Metal, cages and guides.* Conductors, cutoff, Cherenkov's cone.
-13. *Where the ray model ends.* SLIT_NARROWED; the Fresnel number; what the electromagnetic track leaves open for
+11. "A road that looks wet" covers graded media and the parabola. Interactive: MIRAGE_ON_A_HOT_ROAD.
+12. "Metal, cages and guides" covers conductors, cutoff, Cherenkov's cone.
+13. "Where the ray model ends" covers SLIT_NARROWED; the Fresnel number; what the electromagnetic track leaves open for
     13b (the frame of reference) and beyond (the photon).
 
 ### Guide page

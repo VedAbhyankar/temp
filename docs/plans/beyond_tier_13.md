@@ -8,7 +8,7 @@ its trigger fails in the engine as it then stands. It builds on `docs/plans/tier
 
 ## Data
 
-Every trigger is set against what nature was measured to do (`docs/DATA.md`). A figure marked *verify* is
+Every trigger is set against what nature was measured to do (`docs/DATA.md`). A figure marked "verify" is
 recalled from the literature and must be checked against its source before it enters `simulation/datasets/`; a
 figure is never entered unchecked.
 
@@ -87,12 +87,12 @@ component). A wave function on a 1D grid; the Hamiltonian as a tridiagonal matri
 
 ### Numerical method and its declared error
 
-- *Proven:* Crank-Nicolson is unitary in exact arithmetic, so the norm drifts only by rounding; the drift per step is
+- The proof covers this: Crank-Nicolson is unitary in exact arithmetic, so the norm drifts only by rounding; the drift per step is
   bounded by the floating-point error of the Thomas solve, counted in the run's own arithmetic, and checked against
   the declared bound each step (as Tier 0 checks every step).
-- *Estimated:* the truncation error, O(dt² + dx²), from runs at half the step and half the spacing (Richardson,
+- The estimate covers the truncation error, O(dt² + dx²), from runs at half the step and half the spacing (Richardson,
   as the World does at A5.6), registered as an estimate.
-- *Speed:* a run is made in plain floats (the nominal run), its error declared at checkpoints, as the World does;
+- For speed, a run is made in plain floats (the nominal run), its error declared at checkpoints, as the World does;
   a Quantity on every grid point every step would be about 100 times slower.
 
 ### Engine additions

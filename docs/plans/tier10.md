@@ -78,30 +78,30 @@ printed source (DATA.md: a number that cannot be traced to a source is left out)
 |---|---|---|---|---|---|
 | D10.1 | The Panthéon pendulum: a 28 kg brass-coated lead bob on a 67 m wire, a swing of about 16 s; the plane of swing turning clockwise about 11.3° an hour, a full turn in about 32 hours | L. Foucault, "Démonstration physique du mouvement de rotation de la terre au moyen du pendule", *C. R. Acad. Sci. Paris* 32, 135–138 (1851), presented by Arago on 3 February 1851, after the demonstration in the meridian room of the Paris Observatory that day; the Panthéon pendulum hung a few weeks later | none | the wire, the bob, the 16 s, the 11.3° an hour and the 32 hours, from search summaries (Wikipedia, the Linda Hall Library, APS News "This month in physics history"); the paper's volume, pages and date, from booksellers' and library records. The memoir's own figures are unread | FOUCAULT_PANTHEON |
 | D10.2 | The sine law: the plane turns at the Earth's rate times the sine of the latitude; none at the equator, a full turn a sidereal day at a pole | Foucault (1851), as above | (a law: no figure) | that Foucault derived and stated it, from search summaries | the lesson; FOUCAULT_BY_LATITUDE |
-| D10.3 | A short Foucault pendulum, about 1.5 m, its turning measured to about 1% | H. Kamerlingh Onnes, *Nieuwe bewijzen voor de aswenteling der aarde*, doctoral thesis, Groningen (1879), suggested by Kirchhoff | "about 1%" | the thesis, its title and the accuracy, from search summaries (Wikipedia, the Nobel Foundation's biography, the KNAW biography); the measured rates **unread** | the lesson's story; FOUCAULT_BY_LATITUDE once read |
-| D10.4 | A driven 26.9° S pendulum turns at 6.8 ± 0.3 ° an hour, against 6.810° an hour expected | "A short driven Foucault pendulum at 26.9° S latitude", *Revista Brasileira de Ensino de Física* (2023), SciELO | ± 0.3 °/h, its kind (σ or a range) to read | the figures and the title, from search summaries of the SciELO page and DOAJ; the authors **to read** | FOUCAULT_BY_LATITUDE |
-| D10.5 | 9.89° an hour measured, within 0.5 and within 0.2 ° an hour in two settings | "A Foucault's pendulum design", *Rev. Sci. Instrum.* (2010), PubMed 21133496 | ± 0.5 and ± 0.2 °/h, their kind to read | the figures and the title, from a search summary; the authors, the latitude and the settings **to read** | FOUCAULT_BY_LATITUDE once read |
-| D10.6 | A 480.3 cm pendulum's turning, and Foucault's 67 m Panthéon parameters, modelled as Airy's precession, the Coriolis turning and the support's anisotropy together; Airy's precession can cancel the Earth's and stop the turning | N. N. Salva and H. R. Salva, "Interplay between Airy and Coriolis precessions in a real Foucault pendulum", *Am. J. Phys.* 93(4) (2025), arXiv 2502.12230 | to read | the authors, the journal, the 480.3 cm and the finding, from search summaries (AIP Scilight, EBSCO, AAPT's April 2025 contents); the measured rates **to read** | AIRYS_OVAL; FOUCAULT_PANTHEON's explainer |
-| D10.7 | An oval swing's apses advance: the time from one apse to the next is half a revolution's divided by 1 − (3/8) sin² α | G. B. Airy, "On the vibration of a free pendulum in an oval differing little from a straight line", read 9 May 1851, *Mem. R. Astron. Soc.* 20 (1851) | (a theory) | the title, the date and the result, from search summaries of an annotated copy (members.loria.fr/DRoegel) and of D10.6; the volume's pages **to read** | AIRYS_OVAL |
-| D10.8 | Two double pendulums released alike part as e^(λt): measured λ = 7.5 ± 1.5 s⁻¹ for typical starting states; the authors' simulation of an idealized model, 7.9 ± 0.4 s⁻¹ | T. Shinbrot, C. Grebogi, J. Wisdom and J. A. Yorke, "Chaos in a double pendulum", *Am. J. Phys.* 60, 491–499 (1992) | ± 1.5 s⁻¹ and ± 0.4 s⁻¹, their kind to read | both figures, from the abstract as search summaries quote it; the apparatus (two physical pendulums: arm lengths, masses, moments of inertia), the starting states and the measuring method **to read**; a description of aluminium arms about 10.75 inches long found on a demonstration page is **unverified** as theirs | SHINBROTS_PENDULUM; DOUBLE_PENDULUM_TWINS's explainer |
+| D10.3 | A short Foucault pendulum, about 1.5 m, its turning measured to about 1% | H. Kamerlingh Onnes, *Nieuwe bewijzen voor de aswenteling der aarde*, doctoral thesis, Groningen (1879), suggested by Kirchhoff | "about 1%" | the thesis, its title and the accuracy, from search summaries (Wikipedia, the Nobel Foundation's biography, the KNAW biography); the measured rates unread | the lesson's story; FOUCAULT_BY_LATITUDE once read |
+| D10.4 | A driven 26.9° S pendulum turns at 6.8 ± 0.3 ° an hour, against 6.810° an hour expected | "A short driven Foucault pendulum at 26.9° S latitude", *Revista Brasileira de Ensino de Física* (2023), SciELO | ± 0.3 °/h, its kind (σ or a range) to read | the figures and the title, from search summaries of the SciELO page and DOAJ; the authors to read | FOUCAULT_BY_LATITUDE |
+| D10.5 | 9.89° an hour measured, within 0.5 and within 0.2 ° an hour in two settings | "A Foucault's pendulum design", *Rev. Sci. Instrum.* (2010), PubMed 21133496 | ± 0.5 and ± 0.2 °/h, their kind to read | the figures and the title, from a search summary; the authors, the latitude and the settings to read | FOUCAULT_BY_LATITUDE once read |
+| D10.6 | A 480.3 cm pendulum's turning, and Foucault's 67 m Panthéon parameters, modelled as Airy's precession, the Coriolis turning and the support's anisotropy together; Airy's precession can cancel the Earth's and stop the turning | N. N. Salva and H. R. Salva, "Interplay between Airy and Coriolis precessions in a real Foucault pendulum", *Am. J. Phys.* 93(4) (2025), arXiv 2502.12230 | to read | the authors, the journal, the 480.3 cm and the finding, from search summaries (AIP Scilight, EBSCO, AAPT's April 2025 contents); the measured rates to read | AIRYS_OVAL; FOUCAULT_PANTHEON's explainer |
+| D10.7 | An oval swing's apses advance: the time from one apse to the next is half a revolution's divided by 1 − (3/8) sin² α | G. B. Airy, "On the vibration of a free pendulum in an oval differing little from a straight line", read 9 May 1851, *Mem. R. Astron. Soc.* 20 (1851) | (a theory) | the title, the date and the result, from search summaries of an annotated copy (members.loria.fr/DRoegel) and of D10.6; the volume's pages to read | AIRYS_OVAL |
+| D10.8 | Two double pendulums released alike part as e^(λt): measured λ = 7.5 ± 1.5 s⁻¹ for typical starting states; the authors' simulation of an idealized model, 7.9 ± 0.4 s⁻¹ | T. Shinbrot, C. Grebogi, J. Wisdom and J. A. Yorke, "Chaos in a double pendulum", *Am. J. Phys.* 60, 491–499 (1992) | ± 1.5 s⁻¹ and ± 0.4 s⁻¹, their kind to read | both figures, from the abstract as search summaries quote it; the apparatus (two physical pendulums: arm lengths, masses, moments of inertia), the starting states and the measuring method to read; a description of aluminium arms about 10.75 inches long found on a demonstration page is unverified as theirs | SHINBROTS_PENDULUM; DOUBLE_PENDULUM_TWINS's explainer |
 | D10.9 | The challenge: the curve of quickest descent between two points; five solutions (the two Bernoullis, Newton, Leibniz, L'Hôpital), printed in *Acta Eruditorum*, May 1697 (Leibniz p. 205, Johann pp. 206–211, Jakob pp. 211–214) | Johann Bernoulli, "Problema novum ad cujus solutionem Mathematici invitantur", *Acta Eruditorum*, June 1696 | (history) | from search summaries (MacTutor, Wikipedia) | BRACHISTOCHRONE_RACE; the lesson's story |
-| D10.10 | Transit times of a toy car over several paths between two points, timed to 0.001 s by an electromagnetic release and a purpose-built clock; standard deviations of about 0.001 s; the paths differing by 0.05 to 0.5 s; the cycloid fastest | F. M. Phelps III, F. M. Phelps IV, B. Zorn and J. Gormley, "An experimental study of the brachistochrone", *Eur. J. Phys.* 3, 1–4 (1982), doi 10.1088/0143-0807/3/1/001 | about 0.001 s | the method, the resolution and the spread, from the abstract; the times for each path and the track's geometry **to read** | BRACHISTOCHRONE_RACE once read |
-| D10.11 | A billiard ball rolling in grooved cycloidal and straight tracks; the cycloid fastest; released from several points, it reaches the bottom at one time | "Cycloid experiment for freshmen physics labs", *Turkish J. Phys.* 42 (2018), arXiv 1702.06597 | to read | the experiment, from the abstract; the authors and the times **to read** | TAUTOCHRONE once read |
+| D10.10 | Transit times of a toy car over several paths between two points, timed to 0.001 s by an electromagnetic release and a purpose-built clock; standard deviations of about 0.001 s; the paths differing by 0.05 to 0.5 s; the cycloid fastest | F. M. Phelps III, F. M. Phelps IV, B. Zorn and J. Gormley, "An experimental study of the brachistochrone", *Eur. J. Phys.* 3, 1–4 (1982), doi 10.1088/0143-0807/3/1/001 | about 0.001 s | the method, the resolution and the spread, from the abstract; the times for each path and the track's geometry to read | BRACHISTOCHRONE_RACE once read |
+| D10.11 | A billiard ball rolling in grooved cycloidal and straight tracks; the cycloid fastest; released from several points, it reaches the bottom at one time | "Cycloid experiment for freshmen physics labs", *Turkish J. Phys.* 42 (2018), arXiv 1702.06597 | to read | the experiment, from the abstract; the authors and the times to read | TAUTOCHRONE once read |
 | D10.12 | The cycloid is the tautochrone: found by Huygens in 1659, proved in *Horologium Oscillatorium* (Paris, 1673); cycloidal cheeks to make a clock's pendulum keep time at any swing; clocks tried at sea in 1662 and 1686 | C. Huygens, *Horologium Oscillatorium sive de motu pendulorum* (1673) | (history) | from search summaries (Museo Galileo, Wikipedia, MacTutor) | TAUTOCHRONE; GALILEO_AND_HUYGENS |
-| D10.13 | A pendulum's swing takes the same time whatever its width | G. Galileo, *Discorsi e dimostrazioni matematiche intorno a due nuove scienze* (Leiden, 1638), First Day | (a claim) | the claim, in general terms, from search summaries (Museo Galileo); his words and the widths he named **unverified** | GALILEO_AND_HUYGENS |
-| D10.14 | An apse that advances 3°3′ in a revolution goes with a force inversely as the 2 4/243 power of the distance (Book I, Prop. 45, Cor. 2); the Sun's pull, computed, gives about half the Moon's apsidal motion (1°31′28″) | I. Newton, *Philosophiae Naturalis Principia Mathematica* (London, 1687) | none | the proposition, the 3°3′, the 2 4/243 and the half, from search summaries (Wikipedia, "Newton's theorem of revolving orbits"; arXiv 2310.05584's abstract); Newton's text and its page in the Cohen–Whitman translation **to read** | NEWTONS_MOON |
-| D10.15 | Gravitation as the 2.00000016 power of the distance would move Mercury's perihelion as observed; the excess Newcomb found, 43″ a century, as Hall quotes it | A. Hall, "A suggestion in the theory of Mercury", *Astron. J.* 14, 49–51 (1894), dated Boston, 2 June 1894; S. Newcomb (1895) used 2.0000001612 for the four inner planets | none | the paper, its date, the exponent and Newcomb's 43″, from search summaries (the ADS scan's record; a Cambridge IAU paper); Le Verrier's figure as Hall quotes it (one summary says 88.7″) **to read**; the lunar test that ruled the exponent out, early in the twentieth century, from a summary, its author and figures **to read** | HALLS_EXPONENT |
+| D10.13 | A pendulum's swing takes the same time whatever its width | G. Galileo, *Discorsi e dimostrazioni matematiche intorno a due nuove scienze* (Leiden, 1638), First Day | (a claim) | the claim, in general terms, from search summaries (Museo Galileo); his words and the widths he named unverified | GALILEO_AND_HUYGENS |
+| D10.14 | An apse that advances 3°3′ in a revolution goes with a force inversely as the 2 4/243 power of the distance (Book I, Prop. 45, Cor. 2); the Sun's pull, computed, gives about half the Moon's apsidal motion (1°31′28″) | I. Newton, *Philosophiae Naturalis Principia Mathematica* (London, 1687) | none | the proposition, the 3°3′, the 2 4/243 and the half, from search summaries (Wikipedia, "Newton's theorem of revolving orbits"; arXiv 2310.05584's abstract); Newton's text and its page in the Cohen–Whitman translation to read | NEWTONS_MOON |
+| D10.15 | Gravitation as the 2.00000016 power of the distance would move Mercury's perihelion as observed; the excess Newcomb found, 43″ a century, as Hall quotes it | A. Hall, "A suggestion in the theory of Mercury", *Astron. J.* 14, 49–51 (1894), dated Boston, 2 June 1894; S. Newcomb (1895) used 2.0000001612 for the four inner planets | none | the paper, its date, the exponent and Newcomb's 43″, from search summaries (the ADS scan's record; a Cambridge IAU paper); Le Verrier's figure as Hall quotes it (one summary says 88.7″) to read; the lunar test that ruled the exponent out, early in the twentieth century, from a summary, its author and figures to read | HALLS_EXPONENT |
 | D10.16 | Of all central forces, only the inverse square and Hooke's law close every bounded orbit | J. Bertrand, "Théorème relatif au mouvement d'un point attiré vers un centre fixe", *C. R. Acad. Sci.* 77, 849–853 (1873), session of 20 October 1873 | (a theorem) | from search summaries (Wikipedia; arXiv 0704.2396, an English translation) | INVERSE_CUBE_UNIVERSE |
 | D10.17 | The vector kept by the Kepler problem, pointing at the perihelion: known to Hermann and Johann Bernoulli (1710), Laplace (1799), Hamilton; Runge (1919); Lenz, *Z. Phys.* 24, 197–207 (1924); used by Pauli for hydrogen, *Z. Phys.* 36, 336–363 (1926) | H. Goldstein, "Prehistory of the 'Runge–Lenz' vector", *Am. J. Phys.* 43, 737–738 (1975); "More on the prehistory of the Laplace or Runge–Lenz vector", 44, 1123 (1976) | (history) | from search summaries | ECCENTRICITY_ARROW; the lesson |
 | D10.18 | Each continuous symmetry of an action gives a conserved quantity (the first theorem); symmetries that depend on arbitrary functions give identities (the second) | E. Noether, "Invariante Variationsprobleme", *Nachr. Ges. Wiss. Göttingen, Math.-Phys. Kl.* 1918, 235–257, presented by F. Klein on 26 July 1918 | (a theorem) | from search summaries (EuDML; arXiv 1902.01989; arXiv 2004.09254); one summary gives the pages as 235–247, to settle from the scan | the lesson; the Noether table |
 | D10.19 | A pendulum whose pivot is shaken fast enough stands upside down: for a ≪ l, stable when a Ω > √(2 g l) | A. Stephenson, "On a new type of dynamical stability", *Mem. Proc. Manchester Lit. Phil. Soc.* 52 (1908); P. L. Kapitza, "Dynamic stability of a pendulum when its point of suspension vibrates", *Zh. Eksp. Teor. Fiz.* 21, 588–597 (1951); N. N. Bogolyubov's proof (1942) | (a theory) | Kapitza's title, journal and pages; Stephenson's 1908 title (scans at tlakoba.w3.uvm.edu); the condition and Bogolyubov's proof, from search summaries. Stephenson's volume number is from memory | KAPITZA_PENDULUM |
-| D10.20 | Saturn's moon Hyperion tumbles chaotically: predicted from its shape and orbit (e ≈ 0.1); lightcurves taken from the ground found its rotation not periodic. A later study's model parameters: ω₀ = 0.89 ± 0.22, e = 0.1042 | J. Wisdom, S. J. Peale and F. Mignard, "The chaotic rotation of Hyperion", *Icarus* 58, 137 (1984); J. J. Klavetter, *Astron. J.* (1989, two papers) | ω₀ ± 0.22 | the prediction and its confirmation, from search summaries (Springer, arXiv 1306.4920); the parameters from a summary of a later paper, its source **to trace**; Klavetter's volumes and pages **to read** | HYPERION_TUMBLES |
+| D10.20 | Saturn's moon Hyperion tumbles chaotically: predicted from its shape and orbit (e ≈ 0.1); lightcurves taken from the ground found its rotation not periodic. A later study's model parameters: ω₀ = 0.89 ± 0.22, e = 0.1042 | J. Wisdom, S. J. Peale and F. Mignard, "The chaotic rotation of Hyperion", *Icarus* 58, 137 (1984); J. J. Klavetter, *Astron. J.* (1989, two papers) | ω₀ ± 0.22 | the prediction and its confirmation, from search summaries (Springer, arXiv 1306.4920); the parameters from a summary of a later paper, its source to trace; Klavetter's volumes and pages to read | HYPERION_TUMBLES |
 | D10.21 | The planets' motion is chaotic with a Lyapunov time of about 5 million years (computed) | J. Laskar, "A numerical experiment on the chaotic behaviour of the Solar System", *Nature* 338, 237–238 (1989) | (a computation) | from search summaries (arXiv astro-ph/0111600 and others) | the lesson: the horizon at the scale of the Solar System |
-| D10.22 | A slinky hung from its top and let go: its bottom stays at rest until the collapse front from the top reaches it, about 0.3 s for real slinkies, read from high-speed films | R. C. Cross and M. S. Wheatland, "Modeling a falling slinky", *Am. J. Phys.* 80, 1051 (2012), arXiv 1208.4629; M. G. Calkin, *Am. J. Phys.* 61, 261–264 (1993) | to read | the finding and the 0.3 s, from the abstract; each slinky's mass, stiffness and measured time **to read** | SLINKY_BOTTOM_WAITS |
-| D10.23 | Measured periods of a pendulum at large amplitudes | L. P. Fulcher and B. F. Davis, "Theoretical and experimental study of the motion of the simple pendulum", *Am. J. Phys.* 44, 51–55 (1976) | to read | the paper exists; its figures **to read** | PENDULUM_LAGRANGE_AND_JOINT once read |
-| D10.24 | A body dropped down a mine shaft lands east of the plumb line | F. Reich, Freiberg (1831); E. H. Hall, *Phys. Rev.* (1903) | to read | **unverified**, from memory: shaft depth, deflection and Hall's figures all untraced | EASTWARD_FALL once traced |
-| D10.25 | The double pendulum's and the hanging chain's normal modes | D. Bernoulli, *Comment. Acad. Sci. Imp. Petrop.* 6 (1733, printed 1738) | (a theory) | **unverified**, from memory | the lesson's story, once traced |
-| D10.26 | The phase space of a star in a galaxy's potential, regular at low energy and chaotic above about 1/8 | M. Hénon and C. Heiles, *Astron. J.* 69, 73 (1964) | (a computation) | **unverified**, from memory | HENON_HEILES |
+| D10.22 | A slinky hung from its top and let go: its bottom stays at rest until the collapse front from the top reaches it, about 0.3 s for real slinkies, read from high-speed films | R. C. Cross and M. S. Wheatland, "Modeling a falling slinky", *Am. J. Phys.* 80, 1051 (2012), arXiv 1208.4629; M. G. Calkin, *Am. J. Phys.* 61, 261–264 (1993) | to read | the finding and the 0.3 s, from the abstract; each slinky's mass, stiffness and measured time to read | SLINKY_BOTTOM_WAITS |
+| D10.23 | Measured periods of a pendulum at large amplitudes | L. P. Fulcher and B. F. Davis, "Theoretical and experimental study of the motion of the simple pendulum", *Am. J. Phys.* 44, 51–55 (1976) | to read | the paper exists; its figures to read | PENDULUM_LAGRANGE_AND_JOINT once read |
+| D10.24 | A body dropped down a mine shaft lands east of the plumb line | F. Reich, Freiberg (1831); E. H. Hall, *Phys. Rev.* (1903) | to read | unverified, from memory: shaft depth, deflection and Hall's figures all untraced | EASTWARD_FALL once traced |
+| D10.25 | The double pendulum's and the hanging chain's normal modes | D. Bernoulli, *Comment. Acad. Sci. Imp. Petrop.* 6 (1733, printed 1738) | (a theory) | unverified, from memory | the lesson's story, once traced |
+| D10.26 | The phase space of a star in a galaxy's potential, regular at low energy and chaotic above about 1/8 | M. Hénon and C. Heiles, *Astron. J.* 69, 73 (1964) | (a computation) | unverified, from memory | HENON_HEILES |
 
 No measurement of a double pendulum's normal-mode frequencies with a stated uncertainty was found, and no measured
 Panthéon turning rate with an uncertainty. Question Q12 asks the owner how to fill those gaps.
@@ -386,22 +386,22 @@ it builds a Lagrangian of particles.
 
 ### Why no Lagrangian of point particles alone can carry a delayed force
 
-1. *The state.* The Euler–Lagrange equations of L(q, q̇, t) are second-order equations: the places and velocities at
+1. The first reason lies in the state. The Euler–Lagrange equations of L(q, q̇, t) are second-order equations: the places and velocities at
    one moment, 2n numbers, fix the whole future. A force on body 2 at t that depends on body 1's place at t − r/c makes
    the future depend on body 1's path over the whole interval from t − r/c to t: a function, infinitely many numbers.
    No finite list of coordinates holds it. The numbers that are missing are the coordinates of whatever carries the
    news: a field's values at each place, or the links of a chain.
-2. *The momentum.* If body 1 pushes body 2 now and body 2's push reaches body 1 later, the bodies' total momentum
+2. The second lies in the momentum. If body 1 pushes body 2 now and body 2's push reaches body 1 later, the bodies' total momentum
    changes between the two with no outside force: the third law fails in time. Noether's theorem holds for any action
    unchanged by a shift of every place, so the momentum that is kept must include more than the bodies'. In
    electromagnetism it is the field's, ε₀ ∫ E × B dV (11c).
-3. *The actions that try.* A. D. Fokker (*Z. Phys.* 58, 386 (1929); one search summary gives the volume as 28, to settle) and J. A. Wheeler and R. P. Feynman (*Rev. Mod.
+3. The third is the record of the actions that have tried. A. D. Fokker (*Z. Phys.* 58, 386 (1929); one search summary gives the volume as 28, to settle) and J. A. Wheeler and R. P. Feynman (*Rev. Mod.
    Phys.* 17, 157 (1945), from memory; 21, 425–433 (1949), "Classical electrodynamics in terms of direct interparticle action")
    wrote an action for charges alone, with interactions half retarded and half advanced. It is a double integral over
    two whole world lines, of a form that no ∫ L(q(t), q̇(t), t) dt takes; its equations need each body's past and
    future, and its conserved quantities are integrals over the histories, which are the field's momentum and energy in
    another form.
-4. *The theorem.* D. G. Currie, T. F. Jordan and E. C. G. Sudarshan, "Relativistic invariance and Hamiltonian theories
+4. The fourth is a theorem. D. G. Currie, T. F. Jordan and E. C. G. Sudarshan, "Relativistic invariance and Hamiltonian theories
    of interacting particles", *Rev. Mod. Phys.* 35, 350–375 (1963): in a Hamiltonian theory whose canonical coordinates
    are the particles' places and whose equations hold in every inertial frame, the particles cannot interact.
 
@@ -649,7 +649,7 @@ whose 11b row holds `lenz`. So the Laplace–Runge–Lenz vector is `eccentricit
 
 ## Re-openings this tier forces
 
-Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under "Re-openings"
 (CLAUDE.md, rule 5).
 
 | Earlier tier | File, class or assumption | Change | Why | Commit title |
@@ -834,24 +834,24 @@ coordinates suit it, and what does that rule say a body cannot do?
 
 ### Sections, each earned (why it must be so, what if, the numbers)
 
-1. *One function in place of forces.* The action, its stationary path, why L = T − U (and the ball that falls up),
+1. "One function in place of forces" covers the action, its stationary path, why L = T − U (and the ball that falls up),
    stationary and least, the wiggled paths.
-2. *Coordinates of your choosing.* Constraints drop out; turning coordinates bring Coriolis and the centrifugal pull;
+2. "Coordinates of your choosing" shows that constraints drop out; turning coordinates bring Coriolis and the centrifugal pull;
    Foucault's sine law as a solid angle; Airy's oval; the eastward fall.
-3. *Symmetry and what it keeps.* Noether's theorem, proved in three lines; the table of every symmetry the tiers met;
+3. "Symmetry and what it keeps" covers Noether's theorem, proved in three lines; the table of every symmetry the tiers met;
    Jacobi's integral on the spinning hoop; the swing that gains energy because its L knows the time.
-4. *Phase space.* The Hamiltonian; Liouville's theorem from a symmetric Hessian; the blob that keeps its area; why
+4. "Phase space" covers the Hamiltonian; Liouville's theorem from a symmetric Hessian; the blob that keeps its area; why
    symplectic steps keep H in a band and RK4's error grows.
-5. *Order and chaos.* The double pendulum's twins, the Lyapunov exponent, the horizon; Poincaré's sections;
+5. "Order and chaos" covers the double pendulum's twins, the Lyapunov exponent, the horizon; Poincaré's sections;
    Hyperion; the Solar System's 5 million years.
-6. *Orbits that close.* Bertrand's theorem, the eccentricity vector and its hidden symmetry, Newton's Moon, Hall's
+6. "Orbits that close" covers Bertrand's theorem, the eccentricity vector and its hidden symmetry, Newton's Moon, Hall's
    exponent for Mercury.
-7. *Quickest descent and equal time.* Bernoulli's challenge and his light; Huygens's cycloid; Galileo's claim set
+7. "Quickest descent and equal time" covers Bernoulli's challenge and his light; Huygens's cycloid; Galileo's claim set
    against both.
-8. *Stability made by motion.* The hoop's pitchfork and Kapitza's pendulum standing on its head.
-9. *What a Lagrangian of particles cannot hold.* Action at once; why a delay needs a field's coordinates; the slinky's
+8. "Stability made by motion" covers the hoop's pitchfork and Kapitza's pendulum standing on its head.
+9. "What a Lagrangian of particles cannot hold" covers action at once; why a delay needs a field's coordinates; the slinky's
    bottom waiting; the step to 11c.
-10. *The edge.* Two charged pith balls hang straight down, and no U(q) bends a path by its velocity: the trigger to
+10. "The edge" covers two charged pith balls hang straight down, and no U(q) bends a path by its velocity: the trigger to
     leave.
 
 ### Figures, drawn from runs by a script (`tools/build_guide.py`'s pattern; assets are local files)
@@ -874,13 +874,13 @@ coordinates suit it, and what does that rule say a body cannot do?
 
 ### Applets (in the guide pages, with `applets.js` as the existing pages use; each applet's numbers at its default settings are checked against the engine's by the guide's build test)
 
-- *Draw a path:* drag the control points of a thrown ball's path; S updates; the true path's S is marked; switch to the
+- In "Draw a path", drag the control points of a thrown ball's path; S updates; the true path's S is marked; switch to the
   oscillator and pass half a period to see the saddle.
-- *Phase plane:* click to start a pendulum; drag a blob of states; choose the integrator; read the area.
-- *Foucault at any latitude:* a slider for φ; the rate, the turn's period and the cone's solid angle.
-- *Bertrand's rosettes:* a slider for n; the orbit and the angle from perihelion to aphelion.
-- *The race:* drag the end point; the cycloid's, the line's and the circle's times.
-- *The difference quotient's V:* a slider for h; the error of (L(q + h) − L(q − h))/(2h) on a log scale, the dual's
+- In "Phase plane", click to start a pendulum; drag a blob of states; choose the integrator; read the area.
+- In "Foucault at any latitude", a slider for φ; the rate, the turn's period and the cone's solid angle.
+- In "Bertrand's rosettes", a slider for n; the orbit and the angle from perihelion to aphelion.
+- In "The race", drag the end point; the cycloid's, the line's and the circle's times.
+- In "The difference quotient's V", a slider for h; the error of (L(q + h) − L(q − h))/(2h) on a log scale, the dual's
   derivative beside it.
 
 ### Guide page

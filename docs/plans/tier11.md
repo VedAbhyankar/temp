@@ -24,10 +24,10 @@ its own.
   and keeps each instantaneous model as a limit with a bounded error (`tier11c.md`, *Finite propagation, for every
   force so far*).
 - Real data, historical above all, each theory's prediction beside it, each figure with its exact source, verified
-  where the environment allowed and marked where it did not (below, *The data*).
+  where the environment allowed and marked where it did not (below, "The data").
 - Finite propagation for every force so far is the owner's emphasis, and 11c carries it.
 - The fields as layers the user toggles, separately and together, built on Tier 5's environment of fields, and the
-  user disturbing one field to watch the other respond (below, *Fields seen and disturbed*).
+  user disturbing one field to watch the other respond (below, "Fields seen and disturbed").
 
 ## The spec text to change
 
@@ -40,23 +40,23 @@ each quoted as the new text.
    declared bound. Gravitation keeps A5: general relativity is out of scope; Newton's instantaneous pull stays, its
    error estimated at the post-Newtonian order and the speed of gravity bounded by observation (GW170817).*
 2. Tier 11's section becomes four sections, Tier 11a to 11d, each in the spec's form:
-   - *Tier 11a — Charge, static fields and the Lorentz force.* Physics scope: charge; Coulomb's law (the parallel with
+   - Tier 11a covers charge, static fields and the Lorentz force. Physics scope: charge; Coulomb's law (the parallel with
      gravitation called out in the code); E and φ; B from currents and magnets by Biot–Savart and as curl A; the
      Lorentz force. Math/code introduced: the ampere; the cross product in space; complete elliptic integrals by the
      AGM; the Boris step. Forbidden: fields that change in time; retardation; relativistic electrodynamics. Trigger to
      leave: a magnet pushed into a copper ring drives no current; and a charged gas has no temperature (to Tier 12).
      Acceptance: the spec's three scenarios of Tier 11 (like and unlike charges, cyclotron motion at r = m v/(q B),
      the dipole's field lines), and the pith balls.
-   - *Tier 11b — Induction, in the quasi-static limit.* Flux; Faraday's law; Lenz's law as energy conservation; rings
+   - Tier 11b covers induction, in the quasi-static limit. Flux; Faraday's law; Lenz's law as energy conservation; rings
      with resistance and inductance; the induced E, a field with a curl; the quasi-static limit with its ratio read.
      Forbidden: the displacement current; retardation; radiation. Trigger to leave: a charge 1 m from a ring feels
      the ring's current switched on within the first nanosecond.
-   - *Tier 11c — Fields that move.* The displacement current, forced by charge conservation; Maxwell's equations on
+   - Tier 11c covers fields that move. The displacement current, forced by charge conservation; Maxwell's equations on
      a Yee grid; the retarded fields of point charges; energy and momentum in the field; the end of instantaneous
      action for electromagnetism. Forbidden: matter on the grid; radiation reaction; three-axis grids beyond tests.
      Triggers to leave: a plane wave meets a slab of glass the grid cannot hold; Maxwell's equations, carried to a
      moving frame by Galileo's rules, fail.
-   - *Tier 11d — Optics.* Permittivity and conductivity per cell; reflection, refraction, interference,
+   - Tier 11d covers optics. Permittivity and conductivity per cell; reflection, refraction, interference,
      diffraction, thin films against Fresnel and against measurement; ray optics as the short-wavelength limit.
      Forbidden: dispersive and nonlinear media on the grid; quantum optics.
 3. Tier 11's "Explicitly forbidden": *Maxwell's equations as a grid PDE before 11c, where causality forces them;

@@ -39,22 +39,22 @@ and at 3.1 ns, and fails.
 ### What nature does: the register of measured data
 
 "Verified" says what was checked on 2026-10-06 with web search alone; every fetch was blocked, and the search budget
-ran out before the items marked unverified (the index, *The data*).
+ran out before the items marked unverified (the index, "The data").
 
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
 | D11c.1 | The eclipse of Io expected on 9 November 1676 would come ten minutes late, and did; light takes about 22 minutes to cross the diameter of the Earth's orbit | O. Rømer, announced to the Académie in September and 21 November 1676; "Démonstration touchant le mouvement de la lumière", *Journal des sçavans*, December 1676 | none | the prediction, its confirmation, the 22 minutes and the Journal's printing, from search summaries; the article's day and pages from memory | ROMERS_IO |
-| D11c.2 | A toothed wheel of 720 teeth chopping a beam sent 8633 m from Suresnes to Montmartre and back: 315 300 km/s, as summaries convert it | H. Fizeau, "Sur une expérience relative à la vitesse de propagation de la lumière", *C. R. Acad. Sci.* 29, 90–92 (1849) | none | the wheel, the distance, the printing and the converted figure, from search summaries; Fizeau's own figure (in leagues) and the rate of the first eclipse **to read** | FIZEAUS_WHEEL |
+| D11c.2 | A toothed wheel of 720 teeth chopping a beam sent 8633 m from Suresnes to Montmartre and back: 315 300 km/s, as summaries convert it | H. Fizeau, "Sur une expérience relative à la vitesse de propagation de la lumière", *C. R. Acad. Sci.* 29, 90–92 (1849) | none | the wheel, the distance, the printing and the converted figure, from search summaries; Fizeau's own figure (in leagues) and the rate of the first eclipse to read | FIZEAUS_WHEEL |
 | D11c.3 | 298 000 km/s, accurate to about 500 km/s, by a rotating mirror | L. Foucault, *C. R. Acad. Sci.* 55, 501–503 and 792–796 (1862) | ± 500 km/s (its kind, a standard uncertainty or a limit, to read) | the figure, its uncertainty and the pages, from search summaries | the lesson's table |
 | D11c.4 | Weber and Kohlrausch's ratio of units, 310 740 000 m/s (D11b.5) | as D11b.5 | as D11b.5 | as D11b.5 | the lesson's table |
 | D11c.5 | Maxwell set the velocity of transverse undulations from Weber and Kohlrausch, 310 740 000 m/s, beside Fizeau's 314 858 000 and Foucault's 298 000 000 m/s, and wrote that they agree so exactly that light must be the same medium's undulations | J. C. Maxwell, "A dynamical theory of the electromagnetic field", *Phil. Trans. R. Soc.* 155, 459–512 (1865), Part VI | none | the three figures and the inference, from search summaries (M. Longair's commentary, *Phil. Trans. R. Soc. A* 373, 20140473 (2015)) | the lesson |
-| D11c.6 | Electric waves in air, their length measured from the sparks of a detector moved through a hall and their frequency calculated from the oscillator's capacitance and inductance: a speed comparable to light's (about 2.8 × 10⁸ m/s, as one secondary summary gives it); along wires, about 1.6 times slower, a conflict with Maxwell's theory; repeated in a larger hall by É. Sarasin and L. de la Rive (1890–91), the two speeds equal, the conflict traced to reflections in Hertz's room | H. Hertz, "Über die Ausbreitungsgeschwindigkeit der electrodynamischen Wirkungen", *Sitzungsber. Preuss. Akad. Wiss.*, 10 February 1888, pp. 197–210; J. Z. Buchwald, C.-P. Yeang, N. Stemeroff, J. Barton and Q. Harrington, "What Heinrich Hertz discovered about electric waves in 1887–1888", *Arch. Hist. Exact Sci.* 75, 125–171 (2021) | to read | the papers and the story, from search summaries; the figures 2.8 × 10⁸ m/s and 1.6 **unverified** in a primary source | HERTZS_STANDING_WAVES |
-| D11c.7 | c = 299 792 458 m/s exactly, by the definition of the metre of 1983; the last measurement before it, 299 792 456.2 ± 1.1 m/s | the 17th CGPM (1983); K. M. Evenson et al., *Phys. Rev. Lett.* 29, 1346 (1972) | ± 1.1 m/s | **unverified** (from memory) | the lesson's table |
+| D11c.6 | Electric waves in air, their length measured from the sparks of a detector moved through a hall and their frequency calculated from the oscillator's capacitance and inductance: a speed comparable to light's (about 2.8 × 10⁸ m/s, as one secondary summary gives it); along wires, about 1.6 times slower, a conflict with Maxwell's theory; repeated in a larger hall by É. Sarasin and L. de la Rive (1890–91), the two speeds equal, the conflict traced to reflections in Hertz's room | H. Hertz, "Über die Ausbreitungsgeschwindigkeit der electrodynamischen Wirkungen", *Sitzungsber. Preuss. Akad. Wiss.*, 10 February 1888, pp. 197–210; J. Z. Buchwald, C.-P. Yeang, N. Stemeroff, J. Barton and Q. Harrington, "What Heinrich Hertz discovered about electric waves in 1887–1888", *Arch. Hist. Exact Sci.* 75, 125–171 (2021) | to read | the papers and the story, from search summaries; the figures 2.8 × 10⁸ m/s and 1.6 unverified in a primary source | HERTZS_STANDING_WAVES |
+| D11c.7 | c = 299 792 458 m/s exactly, by the definition of the metre of 1983; the last measurement before it, 299 792 456.2 ± 1.1 m/s | the 17th CGPM (1983); K. M. Evenson et al., *Phys. Rev. Lett.* 29, 1346 (1972) | ± 1.1 m/s | unverified (from memory) | the lesson's table |
 | D11c.8 | The speed of gravity at least 7 × 10⁶ times light's, from the Moon's motion, if gravity were carried by a stream of finite speed | P.-S. Laplace, *Traité de mécanique céleste*, Vol. IV (1805), Book X, ch. VII | the bound | the bound, the volume, book and chapter, from search summaries (S. Carlip, "Aberration and the speed of gravity", *Phys. Lett. A* 267, 81 (2000), arXiv gr-qc/9909087) | LAPLACES_DELAYED_PULL |
 | D11c.9 | GW170817 and GRB 170817A arrived 1.74 ± 0.05 s apart; the speed of gravitational waves equals c within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ of it | B. P. Abbott et al. (LIGO, Virgo, Fermi GBM, INTEGRAL), "Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A", *Astrophys. J. Lett.* 848, L13 (2017) | as given | the delay, its uncertainty and the bound, from search summaries | the look-back |
-| D11c.10 | The speed of sound in mild steel: shear waves 3235 m/s; compression waves 5890 to 5960 m/s, depending on the table | engineering tables compiled from the *American Institute of Physics Handbook* and others | none printed | the shear figure, and the disagreement between tables, from a search summary; **unverified** in a primary table (Kaye and Laby to read) | PUSH_A_LONG_ROD's real-material note |
-| D11c.11 | The aberration of starlight, about 20″, explained by the Earth's speed over light's | J. Bradley, *Phil. Trans. R. Soc.* 35, 637 (1729) | to read | **unverified** (from memory) | the look-back: the analogy Laplace used |
-| D11c.12 | The pressure of light on a mirror, measured | P. Lebedew, *Ann. Phys.* 6, 433 (1901); E. F. Nichols and G. F. Hull, *Phys. Rev.* 13, 307 (1901) | to read | **unverified** (from memory) | the lesson: the field's momentum measured |
+| D11c.10 | The speed of sound in mild steel: shear waves 3235 m/s; compression waves 5890 to 5960 m/s, depending on the table | engineering tables compiled from the *American Institute of Physics Handbook* and others | none printed | the shear figure, and the disagreement between tables, from a search summary; unverified in a primary table (Kaye and Laby to read) | PUSH_A_LONG_ROD's real-material note |
+| D11c.11 | The aberration of starlight, about 20″, explained by the Earth's speed over light's | J. Bradley, *Phil. Trans. R. Soc.* 35, 637 (1729) | to read | unverified (from memory) | the look-back: the analogy Laplace used |
+| D11c.12 | The pressure of light on a mirror, measured | P. Lebedew, *Ann. Phys.* 6, 433 (1901); E. F. Nichols and G. F. Hull, *Phys. Rev.* 13, 307 (1901) | to read | unverified (from memory) | the lesson: the field's momentum measured |
 
 ### What each model predicts beside the data
 
@@ -564,29 +564,29 @@ states its charges' Coulomb energy against their kinetic energy, as 11a's preset
 
 Figures drawn from runs into `docs/guide/assets/tier11c/`.
 
-1. *When does the far charge feel it?* The trigger; 11b's answer, "at once"; the question.
-2. *A speed from the bench, again.* Weber and Kohlrausch's ratio; Maxwell's table of 1865. Figure: the measurements of
+1. "When does the far charge feel it" covers the trigger; 11b's answer, "at once"; the question.
+2. "A speed from the bench, again" covers Weber and Kohlrausch's ratio; Maxwell's table of 1865. Figure: the measurements of
    c from Rømer to Evenson on one axis, each with its uncertainty where it has one.
-3. *The current that charge conservation demands.* The displacement current derived; the capacitor's paradox closed.
-4. *Two curls that make a wave.* The wave equation; c from μ₀ and ε₀. Interactive: PAINT_B_WATCH_E, one half-step at a
+3. "The current that charge conservation demands" covers the displacement current derived; the capacitor's paradox closed.
+4. "Two curls that make a wave" covers the wave equation; c from μ₀ and ε₀. Interactive: PAINT_B_WATCH_E, one half-step at a
    time.
-5. *The field is the source's past.* The retarded time; its uniqueness; the light cone drawn. Interactive:
+5. "The field is the source's past" covers the retarded time; its uniqueness; the light cone drawn. Interactive:
    WIGGLE_AND_WAIT, three formulations.
-6. *Where a moving charge's field points.* Heaviside's field; the cancellation; the instantaneous model's bound.
+6. "Where a moving charge's field points" covers Heaviside's field; the cancellation; the instantaneous model's bound.
    Interactive: HEAVISIDES_FIELD_POINTS_TO_NOW.
-7. *A kink that runs away.* Thomson's argument; 1/R; Larmor; the antenna; the blue sky. Interactive:
+7. "A kink that runs away" covers Thomson's argument; 1/R; Larmor; the antenna; the blue sky. Interactive:
    RADIO_ANTENNA_RADIATES, KINKED_FIELD_LINES.
-8. *Energy and momentum in empty space.* Poynting's theorem in two lines; light's pressure; the third law settled.
+8. "Energy and momentum in empty space" covers Poynting's theorem in two lines; light's pressure; the third law settled.
    Interactive: THIRD_LAW_FAILS_AND_THE_FIELD_PAYS.
-9. *Hertz's room.* Standing waves, the wall, the conflict and its resolution. Interactive: HERTZS_STANDING_WAVES,
+9. "Hertz's room" covers standing waves, the wall, the conflict and its resolution. Interactive: HERTZS_STANDING_WAVES,
    CHOCOLATE_IN_A_MICROWAVE.
-10. *Flatland's wake.* Two dimensions against three.
-11. *The grid and its honest limits.* The Yee cell; the exact dispersion of each plane wave; why no proven bound for
+10. "Flatland's wake" covers two dimensions against three.
+11. "The grid and its honest limits" covers the Yee cell; the exact dispersion of each plane wave; why no proven bound for
     a scene with walls and sources; the refinement estimate. Figure: the dispersion relation's phase speed against
     direction at N = 10, 20, 40.
-12. *Every force, looked back on.* The table of crossing ratios; the push down a rod; Laplace's fear and its
+12. "Every force, looked back on" covers the table of crossing ratios; the push down a rod; Laplace's fear and its
     resolution; GW170817. Interactive: PUSH_A_LONG_ROD, LAPLACES_DELAYED_PULL.
-13. *What the model leaves out.* Matter (11d); radiation reaction; the frame of reference (13b's trigger).
+13. "What the model leaves out" covers matter (11d); radiation reaction; the frame of reference (13b's trigger).
 
 ### Guide pages
 

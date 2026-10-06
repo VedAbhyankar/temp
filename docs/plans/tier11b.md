@@ -35,25 +35,25 @@ there, and at most 215.802 μV, where z = a/2 = 2.5 cm. The ring's resistance wi
 (D11b.6) is 1.72414 mΩ, and its self-inductance with the current spread through the wire is 0.26650 μH, so its time
 constant L/R = 0.15457 ms is short beside the 0.05 s the magnet takes to cross a ring's radius: the current follows
 the EMF over R, 15.646 mA at 10 cm and 125.17 mA at its peak, within (L/R²) max|dEMF/dt| = 1.35 mA (below,
-*Older models kept as limits*). The current pushes the magnet back with I |dΦ/dz| = 0.42205 μN at 10 cm, and the ring
+"Older models kept as limits"). The current pushes the magnet back with I |dΦ/dz| = 0.42205 μN at 10 cm, and the ring
 turns 0.42205 μW into heat. In 11a the ring is a `Loop` whose current the user sets: it reads 0 A, and the test fails.
 
 ### What nature does: the register of measured data
 
 "Verified" says what was checked on 2026-10-06 with web search alone; every fetch was blocked and the session's
-search budget ran out before the items marked unverified were reached (the index, *The data*).
+search budget ran out before the items marked unverified were reached (the index, "The data").
 
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
 | D11b.1 | An iron ring about 6 inches across, wound with coils of copper wire on its two halves; one coil joined to a battery, the other to a galvanometer: at the moment the battery's circuit was made, a transitory current in the galvanometer, and at the moment it was broken, a transitory current the other way; none while the battery's current was steady | M. Faraday, laboratory diary, 29 August 1831; "Experimental Researches in Electricity", First Series, *Phil. Trans. R. Soc.* 122, 125–162 (1832), read 24 November 1831 | none (no figure) | the date, the ring's size and the transient at make and at break, from search summaries (the Royal Institution's account); the Phil. Trans. pages from memory | FARADAYS_RING; the lesson |
-| D11b.2 | A copper disc turned between the poles of a magnet gives a steady current between its axle and its rim | M. Faraday, the same series, autumn 1831 | none | **unverified** (from memory; the paragraph to locate) | FARADAY_DISC |
-| D11b.3 | The current induced flows in the direction whose electrodynamic action opposes the motion that induced it | H. F. E. Lenz, *Ann. Phys. Chem.* 31, 483 (1834) | none | **unverified** (from memory) | the lesson; LENZ_REVERSED |
-| D11b.4 | A coil's own current, broken, makes a spark larger than a short wire's: self-induction | J. Henry, *Am. J. Sci.* 22, 403 (1832) | none | **unverified** (from memory) | the lesson |
-| D11b.5 | The ratio of the electromagnetic to the electrostatic unit of charge, a speed: 3.107 × 10⁸ m/s, quoted by Maxwell (1865) as 310 740 000 metres per second | R. Kohlrausch and W. Weber, experiment of 1855–56, printed as "Elektrodynamische Maassbestimmungen insbesondere Zurückführung der Stromintensitäts-Messungen auf mechanisches Maass", *Abh. Königl. Sächs. Ges. Wiss.* (1857) | to read | the figure and Maxwell's quotation, from search summaries (the Royal Society's commentary by M. Longair on Maxwell's 1865 paper, *Phil. Trans. R. Soc. A* 373, 20140473 (2015)); their paper's title and printing from memory, and the factor √2 between Weber's constant and this ratio **unverified** | TWO_BENCH_CONSTANTS_MAKE_A_SPEED; 11c's lesson |
-| D11b.6 | The International Annealed Copper Standard: resistivity 1/58 Ω mm²/m at 20 °C | the IACS, adopted 1913 (US Bureau of Standards Circular 31) | a definition | **unverified** (from memory) | every copper ring |
-| D11b.7 | A magnet dropped through a vertical copper tube falls at a steady speed far below free fall; the speed measured against the tube's wall thickness | C. S. MacLatchy, P. Backman and L. Bogan, "A quantitative magnetic braking experiment", *Am. J. Phys.* 61, 1096 (1993) | to read | **unverified** (from memory) | MAGNET_THROUGH_A_COPPER_TUBE |
-| D11b.8 | A ring of aluminium over a coil carrying alternating current leaps off | E. Thomson, 1887 | none | **unverified** (from memory) | JUMPING_RING |
-| D11b.9 | Electrons accelerated to 2.3 MeV by the induced field of a rising magnetic flux | D. W. Kerst, *Phys. Rev.* 58, 841 (1940) | to read | **unverified** (from memory) | BETATRON |
+| D11b.2 | A copper disc turned between the poles of a magnet gives a steady current between its axle and its rim | M. Faraday, the same series, autumn 1831 | none | unverified (from memory; the paragraph to locate) | FARADAY_DISC |
+| D11b.3 | The current induced flows in the direction whose electrodynamic action opposes the motion that induced it | H. F. E. Lenz, *Ann. Phys. Chem.* 31, 483 (1834) | none | unverified (from memory) | the lesson; LENZ_REVERSED |
+| D11b.4 | A coil's own current, broken, makes a spark larger than a short wire's: self-induction | J. Henry, *Am. J. Sci.* 22, 403 (1832) | none | unverified (from memory) | the lesson |
+| D11b.5 | The ratio of the electromagnetic to the electrostatic unit of charge, a speed: 3.107 × 10⁸ m/s, quoted by Maxwell (1865) as 310 740 000 metres per second | R. Kohlrausch and W. Weber, experiment of 1855–56, printed as "Elektrodynamische Maassbestimmungen insbesondere Zurückführung der Stromintensitäts-Messungen auf mechanisches Maass", *Abh. Königl. Sächs. Ges. Wiss.* (1857) | to read | the figure and Maxwell's quotation, from search summaries (the Royal Society's commentary by M. Longair on Maxwell's 1865 paper, *Phil. Trans. R. Soc. A* 373, 20140473 (2015)); their paper's title and printing from memory, and the factor √2 between Weber's constant and this ratio unverified | TWO_BENCH_CONSTANTS_MAKE_A_SPEED; 11c's lesson |
+| D11b.6 | The International Annealed Copper Standard: resistivity 1/58 Ω mm²/m at 20 °C | the IACS, adopted 1913 (US Bureau of Standards Circular 31) | a definition | unverified (from memory) | every copper ring |
+| D11b.7 | A magnet dropped through a vertical copper tube falls at a steady speed far below free fall; the speed measured against the tube's wall thickness | C. S. MacLatchy, P. Backman and L. Bogan, "A quantitative magnetic braking experiment", *Am. J. Phys.* 61, 1096 (1993) | to read | unverified (from memory) | MAGNET_THROUGH_A_COPPER_TUBE |
+| D11b.8 | A ring of aluminium over a coil carrying alternating current leaps off | E. Thomson, 1887 | none | unverified (from memory) | JUMPING_RING |
+| D11b.9 | Electrons accelerated to 2.3 MeV by the induced field of a rising magnetic flux | D. W. Kerst, *Phys. Rev.* 58, 841 (1940) | to read | unverified (from memory) | BETATRON |
 
 ### What each model predicts beside the data
 
@@ -388,24 +388,24 @@ the loops grow outside it, where B is zero. The status bar shows the quasi-stati
 Each figure drawn by a script from a run into
 `docs/guide/assets/tier11b/`; each preset link opens the sandbox.
 
-1. *A magnet, a ring, and nothing.* 11a's dark ring; Faraday's question of 1831: a current makes a magnetic field;
+1. "A magnet, a ring, and nothing" covers 11a's dark ring; Faraday's question of 1831: a current makes a magnetic field;
    can a magnetic field make a current? Figure: the trigger's EMF against the magnet's distance, peaking at a/2.
-2. *Faraday's ring.* The make and the break, the pulses of equal area; the iron left out and said. Interactive:
+2. "Faraday's ring" covers the make and the break, the pulses of equal area; the iron left out and said. Interactive:
    FARADAYS_RING, the switch.
-3. *One current, two explanations.* The two thought experiments; curl E = −∂B/∂t; Einstein's opening paragraph.
+3. "One current, two explanations" covers the two thought experiments; curl E = −∂B/∂t; Einstein's opening paragraph.
    Interactive: MAGNET_AND_CONDUCTOR.
-4. *A field with no source.* The induced E's closed loops; Stokes; no potential. Figure: the induced-E layer round a
+4. "A field with no source" covers the induced E's closed loops; Stokes; no potential. Figure: the induced-E layer round a
    ramped solenoid, inside and outside.
-5. *Lenz, or why the magnet is pushed back.* Energy conservation fixing a sign. Interactive: LENZ_REVERSED.
-6. *Where the energy goes.* Self-inductance; ½ L I²; B²/(2μ₀); Joule heat. Figure: the ledger of BAR_ON_RAILS_BRAKES,
+5. "Lenz, or why the magnet is pushed back" covers energy conservation, fixing a sign. Interactive: LENZ_REVERSED.
+6. "Where the energy goes" covers self-inductance; ½ L I²; B²/(2μ₀); Joule heat. Figure: the ledger of BAR_ON_RAILS_BRAKES,
    kinetic energy turning to heat.
-7. *Two rings and a symmetric number.* Mutual inductance by Neumann and Maxwell; the AGM again.
-8. *The circuit is Tier 9's oscillator.* LC_SLOSH; the energy passing between two fields.
-9. *Brakes made of copper.* The tube as a stack of rings; the thin-tube formula derived; the eddy brake; the ring
+7. "Two rings and a symmetric number" covers mutual inductance by Neumann and Maxwell; the AGM again.
+8. "The circuit is Tier 9's oscillator" covers LC_SLOSH; the energy passing between two fields.
+9. "Brakes made of copper" covers the tube as a stack of rings; the thin-tube formula derived; the eddy brake; the ring
    pendulum. Figure: the magnet's speed against time, reaching its terminal speed.
-10. *Machines.* The Faraday disc and the flux rule's exception; the spinning ring; the jumping ring; the betatron.
-11. *A speed from the bench.* Weber and Kohlrausch, 1856; the sandbox's own measurement; the question for 11c.
-12. *What the model leaves out.* The quasi-static ratio; the capacitor's paradox; iron; the field's travel.
+10. "Machines" covers the Faraday disc and the flux rule's exception; the spinning ring; the jumping ring; the betatron.
+11. "A speed from the bench" covers Weber and Kohlrausch, 1856; the sandbox's own measurement; the question for 11c.
+12. "What the model leaves out" covers the quasi-static ratio; the capacitor's paradox; iron; the field's travel.
 
 ### Guide page
 
