@@ -504,6 +504,9 @@ class SandboxWindow(QMainWindow):
             self.scene_toolbar.addWidget(widget)
             for widget in (self.collisions_choice, self.integrator_choice, self.gravitation_box)
         ]
+        self.third_law_box = QCheckBox("third law")
+        self.third_law_box.clicked.connect(self.set_third_law)
+        self.third_law_action = self.scene_toolbar.addWidget(self.third_law_box)
         self.restitution_field = QLineEdit()
         self.restitution_field.setMaximumWidth(60)
         self.restitution_field.editingFinished.connect(
@@ -1054,11 +1057,24 @@ class SandboxWindow(QMainWindow):
         """Whether the bodies with a mass pull one another; chosen before a run (A5.8)."""
         return self._attempt("Gravitation", lambda: self.scene.set_gravitation(bool(on)))
 
+    def set_third_law(self, on):
+        """Whether a push between two bodies acts on both, equal and opposite; chosen
+        before a run (A2.19)."""
+        return self._attempt("The third law", lambda: self.scene.set_third_law(bool(on)))
+
     def _show_dynamics(self, snapshot, at_start):
-        """The toolbar's collisions, integrator and gravitation: the scene's, in two
-        or three axes, each chosen before a run."""
+        """The toolbar's third law, collisions, integrator and gravitation: the scene's,
+        the last three in two or three axes, each chosen before a run."""
         if not self.builds_scenes:
             return
+        self.third_law_box.setChecked(snapshot["third_law"])
+        self.third_law_box.setEnabled(at_start)
+        self.third_law_box.setToolTip(
+            "Newton's third law for the pushes set between two bodies (A2.18): off, each "
+            "push acts on its first body alone, and the pair's momentum is not kept (A2.19)"
+            if at_start
+            else "Chosen before a run: Reset to change it"
+        )
         flat = snapshot["axes"] > 1
         for action in self.dynamics_actions:
             action.setVisible(flat)
