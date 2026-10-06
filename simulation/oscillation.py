@@ -17,6 +17,7 @@ from engine.tier3_energy.units import JOULE
 from engine.tier9_oscillation import chain as chains
 from engine.tier9_oscillation import spring as elements
 from engine.tier9_oscillation.stepping import SpringWorld
+from engine.tier9_oscillation.string import String
 from engine.tier9_oscillation.system import SpringSystem
 from simulation import oscillator
 
@@ -46,6 +47,7 @@ class Oscillation:
         self.springs, self.dashpots, self.contacts = {}, {}, {}
         self.drags, self.drives = {}, {}  # id -> damping; (id, name) -> DrivingForce
         self.chains = {}  # name -> {"ids", "spacing", "mass", "stiffness", "ends", ...}
+        self.strings = {}  # name -> {"string", "origin", "along", "density"} (A9.8)
         self.world, self.order = None, []
         self.log = []  # (time, Meeting)
         self.heat = Quantity(0.0, JOULE)
@@ -132,6 +134,8 @@ class Oscillation:
     def reset(self):
         """Back to the start: every lump undone, the log, the heat and the work cleared."""
         self.log, self.world, self.calculators, self.previous = [], None, {}, None
+        for held in self.strings.values():
+            held["string"].restart()
         self.heat, self.work = Quantity(0.0, JOULE), Quantity(0.0, JOULE)
 
     # --- the engine's system and stepper ---------------------------------------------------
@@ -178,6 +182,7 @@ class Oscillation:
     def step(self, scene):
         """Step the held bodies by the scene's step (A9.6, A9.13), log the meetings, and book
         the heat and the work (A9.18). Returns the step's meetings."""
+        self.step_strings(scene)
         bodies = self.held(scene)
         if not bodies:
             return []
@@ -222,8 +227,35 @@ class Oscillation:
             self.calculators = {}
         return meetings
 
+    def step_strings(self, scene):
+        """Step every string by the scene's step, which must be the string's own (A9.8)."""
+        for name, held in self.strings.items():
+            string = held["string"]
+            if not agrees(scene.step_size, string.dt):  # A9.8: one clock for the scene
+                raise OscillationError(
+                    f"the string {name} steps by {string.dt} at its Courant number "
+                    f"{string.courant}; the scene's step is {scene.step_size} (A9.8)"
+                )
+            string.step()
+
+    def check_strings(self):
+        """A9.9: at r = 1 each string's nodes against d'Alembert's solution, within the
+        string's rounding radius, or the step fails."""
+        for name, held in self.strings.items():
+            string = held["string"]
+            exact = string.calculator()
+            if exact is None:
+                continue
+            gap = max(abs(a - b) for a, b in zip(string.u, exact))
+            if gap > string.radius:  # A9.9: at r = 1 the step is d'Alembert's, exactly
+                raise OscillationError(
+                    f"the string {name} after {string.steps} steps is {gap} m from d'Alembert's "
+                    f"solution, beyond its rounding radius {string.radius} m (A9.9)"
+                )
+
     def check(self, scene):
         """A9.25: each closed form against its body's ranges, or the step fails."""
+        self.check_strings()
         for object_id, calculator in self.calculators.items():
             obj = scene.get_object(object_id)
             x, v = calculator.state(scene.time)
@@ -402,3 +434,21 @@ def chain_modes(scene, name):
         energy = (w * w + omega * omega * x * x) * (m * weight * 0.5)
         rows.append((omega, energy))
     return rows
+
+
+# --- strings ---------------------------------------------------------------------------------
+
+
+def add_string(scene, name, length, cells, wave_speed, ends, courant, start, direction,
+               mass_per_length):  # fmt: skip
+    """A9.8 to A9.10: a string named `name` laid from `start` along `direction`, its
+    displacement drawn across it in the scene's plane, its mass per length kept for its
+    energy."""
+    if name in scene._oscillation.strings:
+        raise ValueError(f"the scene already has a string named {name!r}")
+    string = String(cells, length, wave_speed, ends, courant)
+    along = direction * (1.0 / direction.magnitude())
+    scene._oscillation.strings[name] = {
+        "string": string, "origin": start, "along": along, "density": mass_per_length,
+    }  # fmt: skip
+    return string

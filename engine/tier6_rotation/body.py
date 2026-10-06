@@ -113,9 +113,10 @@ class RigidBody(Particle):
         """Apply `force` at the point `offset` from the centre of mass (A6.3).
 
         It moves the centre as any force does and turns the body by r × F. Both vectors
-        are in the scene's directions.
+        are in the scene's directions. The far side of the body feels it in the same step:
+        the push crosses the body at once (A6.14).
         """
-        self.apply_force(force)
+        self.apply_force(force)  # A6.14: the whole body feels the push in this step
         self.apply_torque(closed_form.torque(offset, force))
 
     def point(self, local):
@@ -145,8 +146,9 @@ class RigidBody(Particle):
         return self._inertia * self._omega * self._omega * 0.5
 
     def step(self, dt):
-        """Move the centre by Tier 2's step, then turn the body by forward Euler (A6.4, A6.5)."""
-        super().step(dt)
+        """Move the centre by Tier 2's step, then turn the body by forward Euler (A6.4, A6.5).
+        Every point moves together, as if its speed of sound were infinite (A6.14)."""
+        super().step(dt)  # A6.14: the centre and every point with it, at once
         self.turn(dt)
 
     def turn(self, dt, method="explicit euler"):

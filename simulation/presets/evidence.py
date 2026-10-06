@@ -1,0 +1,69 @@
+"""What presets of several tiers read from a scene to set beside a measurement (A0.40).
+
+Each function reads the scene's state and its record through the Scene's public methods,
+after the steps, and nothing in the scene uses it (A3.9).
+"""
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, decimal
+from engine.tier1_vectors.vector import Vector
+from simulation.datasets.collisions import COLLISIONS
+
+NO_CHANGE = decimal("0", DIMENSIONLESS)
+
+
+def named(scene, name):
+    """The scene's body called `name`."""
+    return next(obj for obj in scene.objects() if obj.name == name)
+
+
+def start_velocity(scene, obj):
+    """The body's velocity at the first sample of its record."""
+    trace = scene.trace(obj.id)
+    return Vector(*(Quantity(trace.column("v", k)[0], METRE_PER_SECOND, trace.radii("v", k)[0])
+                    for k in range(trace.axes)))  # fmt: skip
+
+
+def change_of_motion(scene, obj):
+    """m (v - v0): the body's change of motion since the start of its record (A2.6)."""
+    return obj.mass * (scene.reading(obj.id).v - start_velocity(scene, obj))
+
+
+def imbalance(scene, first, second):
+    """How unequal two bodies' changes of motion are, |dp1 + dp2| / |dp1|: zero under the
+    third law. Before the run, from the forces on them now, |F1 + F2| / |F1|; None while
+    neither has changed nor is pushed."""
+    a, b = named(scene, first), named(scene, second)
+    if scene.time.value == 0.0:
+        one, other = scene.net_force(a.id), scene.net_force(b.id)
+    else:
+        one, other = change_of_motion(scene, a), change_of_motion(scene, b)
+    size = one.magnitude()
+    if size.upper == 0.0:
+        return None
+    return (one + other).magnitude() / size
+
+
+def third_law_evidence(first, second, law="Newton's third law"):
+    """Evidence: the scene's changes of motion beside Newton's pendulums, the theory named
+    by whether the scene keeps the third law (A2.19)."""
+
+    def evidence(scene):
+        theory = law if scene.third_law else "Pushes without the third law"
+        limit = COLLISIONS["Newton's pendulums, the changes of motion unequal by"]
+        found = imbalance(scene, first, second)
+        if found is None:  # nothing has changed yet: the law's own figure
+            return [(theory + ", before any change", NO_CHANGE, limit)]
+        return [(theory, found, limit)]
+
+    return evidence
+
+
+def restitution(scene, first, second):
+    """The ratio of the speed two bodies part with to the one they met with, along their
+    line, from the run; before they meet, the collision law's: 1 elastic, 0 sticking (A4.8)."""
+    a, b = named(scene, first), named(scene, second)
+    if scene.collisions():
+        before = (start_velocity(scene, b) - start_velocity(scene, a)).magnitude()
+        after = (scene.reading(b.id).v - scene.reading(a.id).v).magnitude()
+        return after / before
+    return decimal("1" if scene.collision_kind == "elastic" else "0", DIMENSIONLESS)

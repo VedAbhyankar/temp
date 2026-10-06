@@ -13,6 +13,9 @@ _ENGINES = "simulation.engines"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
 _COUNTED = "simulation.counted"
 _COUNTING_TESTS = "tests/test_tier12_counting.py::"
+_FLUID_TESTS = "tests/test_tier12_fluids.py::"
+_DEMON = "simulation.demon"
+_DEMON_TESTS = "tests/test_tier12_demon.py::"
 
 TIER12_STATISTICAL_ASSUMPTIONS = (
     Assumption(
@@ -114,5 +117,42 @@ TIER12_STATISTICAL_ASSUMPTIONS = (
         [f"{_COUNTED}.CountedMixin.add_einstein_solids", f"{_COUNTED}.CountedMixin.add_urns",
          f"{_COUNTED}.CountedMixin.add_kac_ring", f"{_READ}.counted"],  # fmt: skip
         [f"{_COUNTING_TESTS}test_counted_systems_tick_on_the_clock_and_repeat_from_their_seed"],
+    ),
+    Assumption(
+        "A12.82",
+        "A fluid on the scene's clock",
+        "A fluid moves along straight legs in (t, v), each over a stated time, and is read at "
+        "every step at the state its path reaches then: a quasi-static path of equilibrium "
+        "states, with no time for the fluid to lag. Given its substance's T_c and P_c it is "
+        "read in kelvin and pascal.",
+        [
+            "simulation.fluids.FluidSystem",
+            "simulation.fluids.FluidsMixin.add_van_der_waals",
+            f"{_READ}.fluid",
+        ],
+        [f"{_FLUID_TESTS}test_a_fluid_runs_its_path_and_condenses_where_maxwell_says"],
+    ),
+    Assumption(
+        "A12.83",
+        "Szilard's engine and Landauer's erasure",
+        "One molecule in a cylinder; each turn the demon looks which half it is in and lets it "
+        "push a partition out from the middle to the far end against the bath, the cylinder "
+        "mirrored when the molecule is on the right. The demon's memory is a second "
+        "one-molecule cylinder; to wipe it, its partition is lifted and the molecule squeezed "
+        "back into the left half against the same bath. Both strokes are the piston gas's "
+        "(A12.73), at the partition's steady speed.",
+        [f"{_DEMON}.SzilardSystem._turn"],
+        [f"{_DEMON_TESTS}test_szilards_work_and_landauers_cost_are_each_kt_ln_2_when_slow"],
+    ),
+    Assumption(
+        "A12.84",
+        "A demon on the scene's clock, read turn by turn",
+        "Szilard's engine runs whole turns only, as many as fit the scene's time; a turn is "
+        "one stroke, or two with the erasure. The turns are independent samples: each mean's "
+        "standard error is the spread over the square root of the count, set beside k T ln 2 "
+        "(A12.70).",
+        [f"{_DEMON}.DemonMixin.add_szilard_engine", f"{_DEMON}.SzilardSystem.advance_to",
+         f"{_READ}.szilard"],  # fmt: skip
+        [f"{_DEMON_TESTS}test_a_demon_runs_whole_turns_and_repeats_from_its_seed"],
     ),
 )

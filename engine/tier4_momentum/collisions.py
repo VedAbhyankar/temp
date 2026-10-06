@@ -5,12 +5,35 @@ A body is a point with a mass, and a radius that says only whether two bodies to
 their centres (A4.5). An elastic collision keeps momentum and kinetic energy (A4.6).
 Bodies that stick keep momentum and lose kinetic energy (A4.7).
 
+The reaction, the impulse the first body takes as a multiple of the one it gives, is 1 in
+our universe (A4.3); a universe may bend it (docs/UNIVERSES.md).
+
 Derivation: docs/tier_notes/tier4.md, "When two bodies collide" and the two sections after.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, require
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    Quantity,
+    require,
+)
 from engine.tier1_vectors.vector import AxisCountError
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+
+PAIR = Quantity(1.0, DIMENSIONLESS)  # our universe's reaction: the impulses a pair (A4.3)
+REACTIONS = (0.0, 2.0)  # the reactions a universe may bend to, as plain numbers (A4.3)
+
+
+def checked_reaction(reaction):
+    """The reaction, a plain number surely within 0 and 2; 1 in our universe (A4.3).
+
+    Below 0 both bodies would be pushed the same way; at 0 the first feels nothing.
+    """
+    require(reaction, DIMENSIONLESS, "a reaction")
+    if reaction.lower < REACTIONS[0] or reaction.upper > REACTIONS[1]:  # A4.3
+        raise ValueError(f"a collision's reaction lies within 0 and 2, not {reaction!r} (A4.3)")
+    return reaction
 
 
 def touching(x1, r1, x2, r2):
@@ -39,37 +62,47 @@ def closing(x1, v1, x2, v2):
     return (v1 - v2).dot(x1 - x2).value < 0.0
 
 
-def elastic(m1, x1, v1, m2, x2, v2):
+def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR):
     """The two velocities after an elastic collision of two point masses (A4.5, A4.6).
 
-        v1' = v1 - 2 m2 / (m1 + m2) * ((v1 - v2) · d / d · d) d
-        v2' = v2 + 2 m1 / (m1 + m2) * ((v1 - v2) · d / d · d) d
+        v1' = v1 - 2 λ m2 / (m1 + λ m2) * ((v1 - v2) · d / d · d) d
+        v2' = v2 + 2 m1 / (m1 + λ m2) * ((v1 - v2) · d / d · d) d
 
-    d = x1 - x2 is the line through the centres, and no unit vector is formed.
-    Momentum and kinetic energy are both kept (A4.3): the two impulses are a pair (A2.18).
+    d = x1 - x2, the line of centres; λ, the reaction, is 1 in our universe, where
+    momentum and kinetic energy are kept and the impulses are a pair (A2.18, A4.3).
     """
-    m1, m2 = checked_mass(m1), checked_mass(m2)
+    m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
     _positions(x1, x2)
     d = x1 - x2
     along = (v1 - v2).dot(d) / d.dot(d)  # 1/s
     share = d * along  # m/s
-    total = m1 + m2
-    # A2.18: m1 (v1' - v1) = -2 m1 m2 / (m1 + m2) share = -m2 (v2' - v2), a pair of impulses
-    return v1 - share * (2.0 * m2 / total), v2 + share * (2.0 * m1 / total)
+    weight = _weighed(m2, reaction)
+    total = m1 + weight
+    # A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
+    return v1 - share * (2.0 * weight / total), v2 + share * (2.0 * m1 / total)
 
 
-def stuck(m1, v1, m2, v2):
+def stuck(m1, v1, m2, v2, reaction=PAIR):
     """The one velocity two bodies share after sticking together (A4.7).
 
-        v' = (m1 v1 + m2 v2) / (m1 + m2)
+        v' = (m1 v1 + λ m2 v2) / (m1 + λ m2)
 
-    It is the total momentum over the total mass, so the momentum is kept (A4.3).
+    With λ = 1, our universe's reaction, it is the total momentum over the total mass,
+    and the momentum is kept (A4.3).
     """
-    # A2.18: m1 (v' - v1) = -m2 (v' - v2), each body's impulse the other's reaction
-    m1, m2 = checked_mass(m1), checked_mass(m2)
+    # A2.18, A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction
+    m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
     checked_vector(v1, METRE_PER_SECOND, "a velocity")
     checked_vector(v2, METRE_PER_SECOND, "a velocity")
-    return (v1 * m1 + v2 * m2) * (1 / (m1 + m2))
+    weight = _weighed(m2, reaction)
+    return (v1 * m1 + v2 * weight) * (1 / (m1 + weight))
+
+
+def _weighed(m2, reaction):
+    """λ m2, and m2 itself where λ is exactly 1, so that our universe's numbers are untouched."""
+    if reaction.value == 1.0 and reaction.radius == 0.0:
+        return m2
+    return m2 * reaction
 
 
 def _positions(x1, x2):
