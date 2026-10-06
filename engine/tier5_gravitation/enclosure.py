@@ -1,12 +1,9 @@
-"""A box that turns with the motion: how a World carries the deviations its first
-and second order leave out (A5.25).
+"""A box that turns with the motion, carrying the deviations a World's first and second
+order leave out (A5.25).
 
-Each step adds fresh deviations, its rounding and its remainder, and the step's
-Jacobian carries them on. Boxed axis by axis they would grow by about e^(2 pi) a
-turn of an orbit, the wrapping effect. Here they gather for a block of steps in a
-parallelepiped C [-w, w] whose columns turn with the motion and are made
-orthonormal again each step (Lohner's QR method). At the block's end its columns,
-each times its width, are frozen: every later step carries them exactly.
+The deviations gather in a parallelepiped C [-w, w] whose columns turn with the motion
+(Lohner's QR method). After a block of steps its columns are frozen, and every later
+step carries them exactly.
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
@@ -30,14 +27,18 @@ def _length(column):
 
 
 def gamma(n):
-    """gamma_n = n u / (1 - n u): the relative rounding of a float sum of n products
-    (Higham, Accuracy and Stability of Numerical Algorithms, eq. 3.4)."""
+    """The relative rounding of a float sum of n products (Higham, eq. 3.4).
+
+    gamma_n = n u / (1 - n u)
+    """
     return n * UNIT_ROUNDOFF / (1.0 - n * UNIT_ROUNDOFF)
 
 
 def sizes(columns, weights):
-    """sum_j |column_j| weight_j, an upper bound in floats (A5.25): the sum of n terms
-    rounds by at most gamma_n of itself, and the margin 1 + 2 gamma_(n+2) holds that."""
+    """An upper bound in floats on each number of sum_j |column_j| weight_j (A5.25).
+
+    The margin 1 + 2 gamma_(n+2) holds the sum's rounding.
+    """
     if not columns:
         return []
     total = [0.0] * len(columns[0])
@@ -49,9 +50,11 @@ def sizes(columns, weights):
 
 
 def scales_for(reach, spread=2.0**-60):
-    """A power of two for each number, near 1 / its reach, so that numbers of every
-    size weigh alike when the columns are made orthonormal. A reach below `spread`
-    times the largest counts as that, and with no reach at all every scale is 1."""
+    """A power of two near 1 / reach for each number, so all sizes weigh alike.
+
+    spread: a reach below this times the largest counts as that.
+    With no reach at all, every scale is 1.
+    """
     largest = max(reach, default=0.0)
     if not largest > 0.0 or not math.isfinite(largest):
         return [1.0] * len(reach)
@@ -74,9 +77,10 @@ def _orthogonal(column, basis):
 
 
 def _orthonormal(columns):
-    """An orthonormal basis made from `columns` in their order, by Gram-Schmidt run
-    twice. A column in the span of those before it gives way to the unit vector
-    most orthogonal to them."""
+    """An orthonormal basis from `columns` in their order, by Gram-Schmidt run twice.
+
+    A column in the span of those before it gives way to the axis most orthogonal to them.
+    """
     basis = []
     for column in columns:
         made = _orthogonal(column, basis)
@@ -90,8 +94,7 @@ def _orthonormal(columns):
 
 
 def _strayed(basis):
-    """A bound on ||Q^T Q - I||, its largest row sum, for the float basis Q (A5.25):
-    the computed departure, and gamma_m for each entry's rounding."""
+    """A bound on ||Q^T Q - I||, the largest row sum, for the float basis Q (A5.25)."""
     m, worst = len(basis), 0.0
     for i, q in enumerate(basis):
         row = sum(abs(_dot(q, p) - (1.0 if i == j else 0.0)) for j, p in enumerate(basis))
@@ -100,9 +103,12 @@ def _strayed(basis):
 
 
 def _seen(q, columns, widths, reach, fresh):
-    """How far the step's image and its fresh deviations reach along q (A5.25):
+    """How far the step's image and its fresh deviations reach along q (A5.25).
+
         sum_j |q . c_j| w_j + gamma_m |q| . reach + |q| . fresh
-    reach: sum_j |c_j| w_j, which bounds the rounding of each q . c_j."""
+
+    reach: sum_j |c_j| w_j, which bounds the rounding of each q . c_j.
+    """
     size = [abs(c) for c in q]
     turned = sum(abs(_dot(q, column)) * w for column, w in zip(columns, widths))
     return (turned + gamma(len(q)) * _dot(size, reach) + _dot(size, fresh)) * UP
@@ -113,9 +119,10 @@ def _identity(m):
 
 
 class Enclosure:
-    """R in C [-w, w] plus the frozen columns, each times a number from -1 to 1 (A5.25).
-    C's columns are floats and w is nonnegative. The state is a World's m numbers:
-    places, axis by axis and body by body, then velocities."""
+    """The set C [-w, w] plus the frozen columns, each times a number in [-1, 1] (A5.25).
+
+    The state is a World's m numbers: places, axis by axis and body by body, then velocities.
+    """
 
     def __init__(self, widths):
         self.columns, self.widths = _identity(len(widths)), [float(w) for w in widths]
@@ -130,10 +137,14 @@ class Enclosure:
         return sizes(self.carried(), self.widths + [1.0] * len(self.frozen))
 
     def advance(self, image, fresh, scales):
-        """The enclosure after a step (A5.25). `image`: every carried column moved by
-        the step, as computed; `fresh`: a bound on each number's fresh deviation, the
-        image's rounding in it; `scales`: each number's weight, a power of two.
-            w' = |Q^-1 D J C| w + |Q^-1 D| fresh,   C' = D^-1 Q,   D = diag(scales)"""
+        """Move the enclosure on by a step (A5.25).
+
+            w' = |Q^-1 D J C| w + |Q^-1 D| fresh,   C' = D^-1 Q,   D = diag(scales)
+
+        image: every carried column moved by the step.
+        fresh: a bound on each number's fresh deviation, the image's rounding in it.
+        scales: each number's weight, a power of two.
+        """
         m = len(self.columns)
         self.frozen = image[m:]
         weighed = [_weighed(column, scales) for column in image[:m]]
@@ -153,9 +164,10 @@ class Enclosure:
             self._freeze()
 
     def _freeze(self):
-        """The young parallelepiped's columns, each times its width, join the frozen
-        ones (A5.25). Each product rounds by at most u of itself; a new young box in
-        the axes, u times their sizes with a margin, holds that."""
+        """Freeze the young columns, each times its width, and start a new box (A5.25).
+
+        The new box, in the axes, holds the products' rounding.
+        """
         made = [[c * w for c in column] for column, w in zip(self.columns, self.widths) if w]
         rounding = [s * 2.0 * UNIT_ROUNDOFF for s in sizes(made, [1.0] * len(made))]
         self.frozen += made

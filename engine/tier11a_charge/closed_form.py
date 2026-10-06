@@ -1,6 +1,9 @@
 """The calculators of Tier 11a's scenes, each a closed form or a proven bracket.
 
 - pith_ball_angle: two charged balls on threads, by bisection with ranges.
+- cyclotron, helix, crossed_fields: a charge in uniform fields.
+- mirror_turning_field, loss_cone: a charge in a magnetic bottle.
+- rutherford_angle, closest_approach: a charge passing a fixed charge.
 
 Derivation: docs/tier_notes/tier11a.md, "Two pith balls" and "Four motions in fields".
 """
@@ -13,6 +16,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors import angles
+from engine.tier1_vectors.angles import PI
+from engine.tier5_gravitation.calculus import sqrt
+from engine.tier11a_charge import functions
 from engine.tier11a_charge.coulomb import OURS
 from engine.tier11a_charge.units import COULOMB
 
@@ -68,3 +74,62 @@ def _narrowed(low, high, target):
         if not moved:
             break
     return between(Quantity(low), Quantity(high))
+
+
+def cyclotron(charge, mass, field, speed):
+    """(radius, angular frequency, period) of a charge circling across a uniform B.
+
+    r = m v / (|q| B);  Omega = |q| B / m;  T = 2 pi m / (|q| B), the same at every speed
+    """
+    omega = abs(charge) * field / mass
+    return speed / omega, omega, 2.0 * PI / omega
+
+
+def helix(charge, mass, field, speed, pitch_angle):
+    """(radius, pitch) of a charge whose velocity makes `pitch_angle` with a uniform B.
+
+    r = m v sin alpha / (|q| B);  pitch = 2 pi m v cos alpha / (|q| B)
+    """
+    radius, _, period = cyclotron(charge, mass, field, speed)
+    return radius * functions.sin(pitch_angle), speed * functions.cos(pitch_angle) * period
+
+
+def crossed_fields(charge, mass, electric, magnetic):
+    """(drift velocity, cycloid's height) of a charge released from rest in E across B.
+
+    u = E x B / B^2, the same for every charge and mass;  height = 2 m |E| / (|q| B^2)
+    """
+    squared = magnetic.dot(magnetic)
+    drift = (1.0 / squared) * electric.cross(magnetic)
+    height = 2.0 * mass * sqrt(electric.dot(electric)) / (abs(charge) * squared)
+    return drift, height
+
+
+def mirror_turning_field(field_where_launched, pitch_angle):
+    """The field where a charge turns back, B_0 / sin^2 alpha_0: mu = m v_perp^2 / (2 B) is kept."""
+    s = functions.sin(pitch_angle)
+    return field_where_launched / (s * s)
+
+
+def loss_cone(mirror_ratio):
+    """The pitch angle below which a charge escapes a bottle, asin(sqrt(B_min / B_max))."""
+    return functions.asin(sqrt(1.0 / mirror_ratio))
+
+
+def rutherford_angle(charge, nucleus, mass, speed, impact, law=OURS):
+    """The deflection of a charge passing a fixed charge on a hyperbola.
+
+    tan(phi / 2) = k q Q / (m v^2 b)
+    """
+    ratio = law.sign * law.k * charge * nucleus / (mass * speed * speed * impact)
+    require(ratio, DIMENSIONLESS, "Rutherford's ratio")
+    return 2.0 * functions.atan(ratio)
+
+
+def closest_approach(charge, nucleus, mass, speed, deflection, law=OURS):
+    """The least distance of a repelled charge from the nucleus, for its deflection phi.
+
+    d = (k q Q / (m v^2 / 2)) (1 + 1 / sin(phi / 2)) / 2,  k q Q / E_k head-on
+    """
+    head_on = law.k * charge * nucleus / (0.5 * mass * speed * speed)
+    return 0.5 * head_on * (1.0 + 1.0 / functions.sin(0.5 * deflection))
