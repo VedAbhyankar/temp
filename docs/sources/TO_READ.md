@@ -103,3 +103,24 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 | Rogers, McReynolds and Rogers's three β groups | *Phys. Rev.* 57, 379 (1940) | the figures |
 | Cockcroft and Walton's 17 MeV; Rainville and colleagues' 4 × 10⁻⁷ | *Proc. R. Soc. A* 137, 229 (1932); *Nature* 438, 1096 (2005) | the figures |
 | The kind of Michelson and Morley's 1886 "possible error" of ± .02 | *Am. J. Sci.* 31, 377 (1886) | whether it is a probable error, a maximum or another |
+
+## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
+
+Traced on 2026-10-06 by web search; every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`:
+D11b.1 (Faraday's First Series, its DOI 10.1098/rstl.1832.0006 and the ring's six inches), D11b.5 (Weber and
+Kohlrausch's ratio as Maxwell quoted it), D11b.9 (Kerst's 2.3 MeV), and D11b.10, added: Levin, da Silveira and
+Rizzato, *Am. J. Phys.* 74, 815 (2006), a copper pipe 1.7 m long, 7.85 mm in radius, its wall 1.9 mm, and the times
+of passage of one, two and three 6 g neodymium magnets, 22.9 s, 26.7 s and 23.7 s, each printed with no
+uncertainty.
+
+| Id | What is missing | Why it is unread | Where it is needed |
+|---|---|---|---|
+| D11b.1 | Faraday's paragraphs 27 to 30 as printed: the iron's thickness, the coils' wire lengths, the battery, the galvanometer's swing | Project Gutenberg's eBook 14986 holds the text; the site is blocked here | FARADAYS_RING's explainer |
+| D11b.2 | Faraday's disc: the paragraph of the First Series where a revolving copper plate gives a steady current | the same | FARADAY_DISC |
+| D11b.3 | Lenz, *Ann. Phys. Chem.* 31, 483 (1834): the rule's wording | untraced | the lesson; LENZ_REVERSED |
+| D11b.4 | Henry, *Am. J. Sci.* 22, 403 (1832): the spark at the break | untraced | the lesson |
+| D11b.5 | Kohlrausch and Weber (1857): their individual determinations, to estimate an uncertainty from their scatter | untraced | TWO_BENCH_CONSTANTS_MAKE_A_SPEED |
+| D11b.6 | The IACS, US Bureau of Standards Circular 31 (1913): 1/58 Ω mm²/m at 20 °C, used as a definition | untraced | every copper ring |
+| D11b.7 | MacLatchy, Backman and Bogan, *Am. J. Phys.* 61, 1096 (1993): the terminal speeds against the wall's thickness | publisher; found by search with no figure | MAGNET_THROUGH_A_COPPER_TUBE |
+| D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
+| D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
