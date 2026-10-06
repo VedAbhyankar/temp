@@ -109,6 +109,7 @@ def test_in_taxicab_space_each_formulation_keeps_what_it_promises_and_the_laws_s
     laws = orbit("manhattan", "force")
     assert laws["angular momentum"]["verdict"] == "kept"
     assert laws["energy"]["verdict"] == "changes, as the environment allows"
+    assert "has a curl where a member is" in laws["energy"]["reason"]  # computed (A5.19)
     laws = orbit("euclidean", "potential")
     assert all(row["verdict"] == "kept" for row in laws.values())
     assert not any(row["verdict"] == "BROKEN" for row in laws.values())

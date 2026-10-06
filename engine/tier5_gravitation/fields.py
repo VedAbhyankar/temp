@@ -16,21 +16,34 @@ Each field is written in one of two formulations, the scene's choice:
   its negative gradient, F = -grad U, derived exactly by dual numbers (A5.4).
   Gravitation's potential is -G m1 m2 / r for each pair, r by the metric.
 
+A field is read at any place as a test body of one kilogram would feel it: its
+potential phi, in J/kg, a scalar field; its field g, in m/s^2 (N/kg), a vector
+field, g = -grad phi in the potential formulation; and its curl, the curl of g.
+A body of mass m there has the potential energy U = m phi and the force
+F = m g = -grad U.
+
 In Euclidean space the two formulations give the same forces. In another
-metric they part: the potential formulation's force is still the gradient of an
-energy, so energy is kept, but it no longer points along the line between the
-bodies, so angular momentum is not; the force formulation still points along
-that line, so angular momentum is kept, but it is the gradient of no energy, so
-energy is not. Which laws a field keeps follows from its formulation and the
-metric (A5.13), and the simulation checks the laws against the run.
+metric they part: the potential formulation's force is still the negative
+gradient of an energy, so energy is kept, but it no longer points along the
+line between the bodies, so angular momentum is not; the force formulation
+still points along that line, so angular momentum is kept, but it has a curl,
+so it is the negative gradient of no energy, and energy is not kept. Which
+laws a field keeps follows from its formulation and the metric, the curl
+computed where the bodies are (A5.13, A5.19), and the simulation checks the
+laws against the run.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    SECOND,
+    IndeterminateError,
+    Quantity,
+)
 from engine.tier1_vectors.metric import EUCLIDEAN, Metric
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy import energy
-from engine.tier5_gravitation import potential
+from engine.tier5_gravitation import calculus, potential
 from engine.tier5_gravitation.units import G
 
 FORMULATIONS = ("potential", "force")
@@ -70,8 +83,18 @@ class Field:
         a vector at each place."""
         raise NotImplementedError
 
+    def curl_at(self, at, masses, positions, metric):
+        """The curl of the field at the place `at`, in 1/s^2 (A5.19): calculus.curl of
+        field_at, by dual numbers, nested where the field is itself a gradient. A
+        field that is -grad phi has none where phi is twice continuously
+        differentiable; a force law whose curl is not zero somewhere is the
+        negative gradient of no energy, since its work round a small loop there,
+        the curl times the loop's area, is not zero."""
+        return calculus.curl(lambda place: self.field_at(place, masses, positions, metric), at)
+
     def conservative(self, metric):
-        """Whether its forces are the gradient of an energy, so that energy is kept (A5.13)."""
+        """Whether its forces are the negative gradient of an energy, so that energy
+        is kept (A5.13)."""
         raise NotImplementedError
 
     def central(self, metric):
@@ -81,8 +104,14 @@ class Field:
 
 
 class UniformField(Field):
-    """A uniform field g: each member weighs m g, wherever it is; its potential
-    energy is -m g . x, zero at the origin (A5.11)."""
+    """A uniform acceleration field g, the same vector at every place (A5.11): each
+    member weighs m g wherever it is. Its potential is phi = -g . x, zero at the
+    origin, and a member's potential energy U = -m g . x. With g = (0, -g) pointing
+    down, U = +m g y: the height y = h above the origin, m g h, positive above it.
+    The minus sign belongs to the vector form, where g points down and the dot
+    product with an upward displacement is negative. Near a planet's surface it
+    stands in for Newton's pull, g = G M / R^2, to first order in h / R
+    (gravity.surface_field, A5.21)."""
 
     kind = "uniform field"
     uniform = True
@@ -118,7 +147,7 @@ class UniformField(Field):
         return potential.force_from(lambda place: -self.g.dot(place), at)
 
     def conservative(self, metric):
-        return True  # -m g . x is its energy in either formulation, in any metric
+        return True  # g = -grad(-g . x) in either formulation, in any metric: no curl
 
     def central(self, metric):
         return False  # it pushes every member the same way, from outside
@@ -126,8 +155,9 @@ class UniformField(Field):
 
 class Gravitation(Field):
     """Every pair of members pulls each other (A5.3, A5.12): by the force law,
-    G m1 m2 / r^2 along the unit direction between them, or as the gradient of
-    the pair's potential energy -G m1 m2 / r; r and the direction by the metric."""
+    G m1 m2 / r^2 along the unit direction between them, or as the negative
+    gradient of the pair's potential energy -G m1 m2 / r; r and the direction by
+    the metric."""
 
     kind = "gravitation"
 
@@ -169,6 +199,8 @@ class Gravitation(Field):
         return total
 
     def field_at(self, at, masses, positions, metric):
+        """G M / r^2 toward each member, summed; the same inverse square in two axes as
+        in three, a flat scene being a plane through space (A5.20)."""
         if self.formulation == "potential":
             return potential.force_from(
                 lambda place: self.potential_at(place, masses, positions, metric), at
@@ -182,13 +214,16 @@ class Gravitation(Field):
         return total if total is not None else _still(at)
 
     def conservative(self, metric):
-        """The gradient of an energy: in the potential formulation by construction,
-        and in the force formulation in Euclidean space alone (A5.13)."""
+        """The negative gradient of an energy (A5.13): in the potential formulation
+        by construction; in the force formulation in Euclidean space alone, where
+        the law is -grad of -G m1 m2 / r. In another metric the law's curl is not
+        zero (curl_at computes it at any place: 0.0104 1/s^2 at (6, 8) m from 1e12 kg
+        in taxicab space), so it is the negative gradient of no energy (A5.19)."""
         return self.formulation == "potential" or metric.name == "euclidean"
 
     def central(self, metric):
-        """Along the line between the bodies: the force law by construction, and the
-        gradient of -G m1 m2 / r in Euclidean space alone (A5.13)."""
+        """Along the line between the bodies: the force law by construction, and
+        -grad of -G m1 m2 / r in Euclidean space alone (A5.13)."""
         return self.formulation == "force" or metric.name == "euclidean"
 
 
@@ -307,22 +342,40 @@ class Environment:
         """Whether every acting field is uniform, so that a closed form follows its members."""
         return all(field.uniform for _, field, _ in self.acting())
 
-    def laws(self, outside_forces=False):
+    def laws(self, outside_forces=False, masses=None, positions=None):
         """Which conservation laws the environment's symmetries promise (A5.13):
         {law: (expected, reason)} for "energy", "momentum" and "angular momentum".
-        `outside_forces`: named forces or torques act besides the fields."""
+        `outside_forces`: named forces or torques act besides the fields. Given the
+        bodies' masses and places, each force law's curl is computed where each of
+        its members is, from the others (A5.19): a curl whose range excludes zero
+        proves the law the negative gradient of no energy, and the reason quotes it."""
         acting = [field for _, field, members in self.acting() if members]
         metric = self.metric
         found = {}
         if outside_forces:
             reason = "named forces act besides the fields"
             return {law: (False, reason) for law in ("energy", "momentum", "angular momentum")}
+        curled = None if positions is None else self.curl_found(masses, positions)
         broken = [f.kind for f in acting if not f.conservative(metric)]
-        found["energy"] = (
-            (False, f"{broken[0]} in the force formulation in {metric.name} space is the "
-                    "gradient of no energy")
-            if broken else (True, "every acting field's force is the gradient of its energy")
-        )  # fmt: skip
+        if curled is not None:
+            kind, _, curl = curled
+            found["energy"] = (
+                False,
+                f"{kind} in the force formulation in {metric.name} space has a curl where a "
+                f"member is, {curl:.6g}, its range clear of zero, so it is the negative gradient "
+                "of no energy",
+            )
+        elif broken:
+            found["energy"] = (
+                False,
+                f"{broken[0]} in the force formulation in {metric.name} space is the negative "
+                "gradient of no energy",
+            )
+        else:
+            found["energy"] = (
+                True,
+                "every acting field's force is the negative gradient of its energy",
+            )
         outside = [f.kind for f in acting if f.external]
         found["momentum"] = (
             (False, f"the {outside[0]} pulls from outside the bodies")
@@ -337,9 +390,46 @@ class Environment:
         elif sideways:
             found["angular momentum"] = (
                 False,
-                f"{sideways[0].kind}'s gradient in {metric.name} space does not point along "
-                "the line between the bodies",
+                f"{sideways[0].kind}'s force, -grad U, in {metric.name} space does not point "
+                "along the line between the bodies",
             )
         else:
             found["angular momentum"] = (True, "every pull is along the line between two bodies")
         return found
+
+    def curl_found(self, masses, positions):
+        """The largest curl of an acting force law whose range excludes zero, each
+        computed where one of the law's members is, from the other members (A5.19):
+        (kind, the member's place in the lists, the curl); None where every curl
+        computed agrees with zero. A place where the law has no slope, as the
+        taxicab distance has none where a component of the separation is zero
+        (A5.17), is passed over."""
+        found = None
+        for _, field, members in self.acting():
+            if field.formulation != "force" or field.uniform:
+                continue
+            chosen = sorted(i for i in members if i < len(positions))
+            for i in chosen:
+                others = [j for j in chosen if j != i]
+                if not others:
+                    continue
+                try:
+                    curl = field.curl_at(positions[i], [masses[j] for j in others],
+                                         [positions[j] for j in others], self.metric)  # fmt: skip
+                except (IndeterminateError, ZeroDivisionError):
+                    continue
+                if _clear_of_zero(curl) and (found is None or _size(curl) > _size(found[2])):
+                    found = (field.kind, i, curl)
+        return found
+
+
+def _clear_of_zero(value):
+    """Whether a quantity's range, or some component's of a vector, excludes zero."""
+    parts = value.components if isinstance(value, Vector) else (value,)
+    return any(part.lower > 0.0 or part.upper < 0.0 for part in parts)
+
+
+def _size(value):
+    """The largest nominal size of a quantity, or of a vector's components."""
+    parts = value.components if isinstance(value, Vector) else (value,)
+    return max(abs(part.value) for part in parts)

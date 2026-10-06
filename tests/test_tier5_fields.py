@@ -4,33 +4,40 @@ potential.
 
 A uniform field gives each member m g in either formulation. Gravitation pulls a
 1 kg body 10 m from a 1e12 kg one with G M m / r^2 = 0.667 N toward it: in
-Euclidean space the force law and the gradient of -G M m / r agree. In taxicab
-space they part. The gradient of -G M m / (|dx| + |dy|) points along (1, 1),
-off the line between the bodies; the force law still points along the line.
-So the potential formulation keeps energy and breaks angular momentum, and the
-force formulation keeps angular momentum and breaks energy, as the environment's
-laws say, and as a run of an orbit shows.
+Euclidean space the force law and -grad of -G M m / r agree. In taxicab space
+they part. The force -grad of -G M m / (|dx| + |dy|) at (6, 8) m points along
+(-1, -1), off the line between the bodies; the force law still points along the
+line, and has a curl there, 0.0104 1/s^2, so it is the negative gradient of no
+energy. So the potential formulation keeps energy and breaks angular momentum,
+and the force formulation keeps angular momentum and breaks energy, as the
+environment's laws say, and as a run of an orbit shows. In three axes the field
+has no divergence in empty space, Gauss's law; in a plane the inverse square has
+G M / r^3.
 """
 
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    IndeterminateError,
     agrees,
     decimal,
 )
-from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN
-from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
+from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation import fields, gravity, integrators
+from engine.tier5_gravitation import calculus, fields, gravity, integrators
+from engine.tier5_gravitation.units import G
 from registry_checks import missing_tests, uncited_enforcers
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
+PER_S2 = DIMENSIONLESS / (SECOND * SECOND)
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
 BIG, SMALL = decimal("1e12", KILOGRAM), decimal("1", KILOGRAM)
 
@@ -61,7 +68,7 @@ def test_in_taxicab_space_the_gradient_leaves_the_line_and_the_force_law_keeps_i
     masses, places = [BIG, SMALL], [at("0"), at("6", "8")]
     by_gradient = fields.Gravitation("potential").forces(masses, places, MANHATTAN)[1]
     by_law = fields.Gravitation("force").forces(masses, places, MANHATTAN)[1]
-    assert agrees(by_gradient[0], by_gradient[1])  # along (1, 1): off the line (6, 8)
+    assert agrees(by_gradient[0], by_gradient[1])  # along (-1, -1): off the line (6, 8)
     assert agrees(by_law[0] * 8.0, by_law[1] * 6.0)  # along the line (6, 8)
     gravitation = fields.Gravitation("potential")
     assert gravitation.conservative(MANHATTAN) and not gravitation.central(MANHATTAN)
@@ -119,6 +126,62 @@ def test_the_potential_is_a_scalar_field_and_the_field_its_negative_gradient():
     assert vectors_agree(uniform.field_at(at("0", "3"), [], [], EUCLIDEAN), EARTH)
 
 
+def test_the_taxicab_force_law_has_a_curl_so_it_is_the_negative_gradient_of_no_energy():
+    # g = G M d / (|dx| + |dy|)^3, d from the place to the mass: curl g = dg_y/dx - dg_x/dy
+    # = 3 G M (d_y sgn d_x - d_x sgn d_y) / r^4 = 3 G M (2 m) / (14 m)^4 = 0.0104243 1/s^2 at
+    # (6, 8) m from 1e12 kg, its range 1.6e-6 1/s^2 each way, G's 22 parts per million
+    law = fields.Gravitation("force")
+    curl = law.curl_at(at("6", "8"), [BIG], [at("0")], MANHATTAN)
+    exact = 3.0 * G * BIG * decimal("2", METRE) / decimal("38416", METRE**4)
+    assert curl.dimension == PER_S2 and agrees(curl, exact) and curl.lower > 0.0
+    assert abs(curl.value - 0.0104243) < 1e-7 and curl.radius < 2e-6
+    # and in chebyshev space, -3 G M d_x sgn d_y / d_y^4 = -0.293304 1/s^2 there
+    assert law.curl_at(at("6", "8"), [BIG], [at("0")], CHEBYSHEV).upper < 0.0
+    # the environment's verdict on energy is computed from the curl, and quotes it
+    env = fields.Environment(MANHATTAN)
+    env.add("gravitation", law, members={0, 1})
+    expected, reason = env.laws(masses=[BIG, SMALL], positions=[at("0"), at("6", "8")])["energy"]
+    assert not expected and "curl" in reason and "0.0104243" in reason
+    kind, where, found = env.curl_found([BIG, SMALL], [at("0"), at("6", "8")])
+    assert (kind, where) == ("gravitation", 1) and agrees(found, exact)
+
+
+def test_the_euclidean_law_and_every_gradient_have_no_curl_where_phi_is_smooth():
+    euclidean = fields.Gravitation("force").curl_at(at("6", "8"), [BIG], [at("0")], EUCLIDEAN)
+    assert agrees(euclidean, 0.0 * PER_S2) and euclidean.radius < 1e-5
+    # the potential formulation's field is -grad phi; its curl, by nested duals, holds the
+    # zero that the symmetry d2phi/dxdy = d2phi/dydx gives, in every metric off the kinks
+    for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV):
+        curl = fields.Gravitation("potential").curl_at(at("6", "8"), [BIG], [at("0")], metric)
+        assert agrees(curl, 0.0 * PER_S2)
+    # on the line x = 0 through the mass |dx| has a kink: phi has no slope there, and no curl
+    with pytest.raises(IndeterminateError):
+        fields.Gravitation("potential").curl_at(at("0", "8"), [BIG], [at("0")], MANHATTAN)
+    env = fields.Environment(EUCLIDEAN)
+    env.add("gravitation", fields.Gravitation("force"), members={0, 1})
+    assert env.curl_found([BIG, SMALL], [at("0"), at("6", "8")]) is None
+    assert env.laws(masses=[BIG, SMALL], positions=[at("0"), at("6", "8")])["energy"][0]
+    uniform = fields.UniformField(EARTH, "force")  # a constant field: no curl, exactly
+    assert uniform.curl_at(at("6", "8"), [], [], EUCLIDEAN).radius == 0.0
+
+
+def test_in_three_axes_the_field_has_no_divergence_in_empty_space_and_in_a_plane_it_has():
+    # Gauss's law: div g = -4 pi G rho, zero where there is no mass; 13 m from 1e12 kg
+    solid = Vector3(decimal("3", METRE), decimal("4", METRE), decimal("12", METRE))
+    centre = Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE)
+    for formulation in fields.FORMULATIONS:
+        field = fields.Gravitation(formulation)
+        spread = calculus.divergence(lambda p: field.field_at(p, [BIG], [centre], EUCLIDEAN), solid)
+        assert agrees(spread, 0.0 * PER_S2) and spread.radius < 1e-5
+    # in a plane the same inverse square: div (G M / r^2 toward the mass) = G M / r^3 > 0,
+    # 0.066743 1/s^2 at 10 m; a 1 / r pull would have none
+    field = fields.Gravitation("force")
+    plane = calculus.divergence(
+        lambda p: field.field_at(p, [BIG], [at("0")], EUCLIDEAN), at("6", "8")
+    )
+    assert agrees(plane, G * BIG / decimal("1000", METRE**3)) and plane.lower > 0.0
+
+
 def orbit_run(metric, formulation, step="0.05", steps=400):
     """A 1 kg moon set circling a 1e12 kg planet 10 m out, both free, under Verlet."""
     # 10 m out at (6, 8), off the axes, where the taxicab distance has a slope
@@ -155,6 +218,7 @@ def test_a_taxicab_orbit_keeps_what_its_formulation_promises_and_breaks_the_rest
 def test_every_field_assumption_names_code_that_cites_it():
     from engine.tier5_gravitation.assumptions import ASSUMPTIONS
 
-    fields_ones = [a for a in ASSUMPTIONS if a.id in ("A5.11", "A5.12", "A5.13")]
-    assert len(fields_ones) == 3
+    named = ("A5.11", "A5.12", "A5.13", "A5.19", "A5.20")
+    fields_ones = [a for a in ASSUMPTIONS if a.id in named]
+    assert len(fields_ones) == 5
     assert uncited_enforcers(fields_ones) == [] and missing_tests(fields_ones) == []

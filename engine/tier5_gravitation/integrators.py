@@ -50,8 +50,9 @@ class Law:
 
 
 def uniform_field(field):
-    """A uniform field g: every body's acceleration g, wherever it is; its
-    potential energy -m g . x, zero at the origin."""
+    """A uniform acceleration field g: every body's acceleration g, wherever it
+    is; its potential energy -m g . x, zero at the origin, which is +m g h at a
+    height h when g points down (A5.21 derives it from Newton's law)."""
 
     def accelerations(masses, positions):
         return [field for _ in positions]

@@ -69,14 +69,18 @@ def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(wind
     assert window.run_to_stop()
 
     rows = window.events_panel.rows()
-    assert len(rows) == len(readings.event_rows(window.scene))
-    # Under gravitation no closed form follows a body: its events are undetermined and its
-    # agreement reads "-" (A5.9); every other event is validated and every body agrees.
-    pulled = window.scene.gravitation
-    assert all(row[5].startswith("undetermined" if pulled else "validated") for row in rows)
-    snapshot = readings.snapshot(window.scene)
+    events = readings.event_rows(window.scene)
+    assert len(rows) == len(events)
+    # No closed form follows a body that gravitation pulls: its events are undetermined and
+    # its agreement reads "-" (A5.9); every other event is validated and every other body
+    # agrees, a body outside gravitation's set included (A5.15).
+    scene = window.scene
+    for row, event in zip(rows, events):
+        pulled = any(scene.pulled(body["id"]) for body in event["bodies"])
+        assert row[5].startswith("undetermined" if pulled else "validated")
+    snapshot = readings.snapshot(scene)
     for row, body in zip(window.readings_panel.rows(), snapshot["objects"]):
-        agrees = "-" if pulled and "mass" in body else "yes"
+        agrees = "-" if scene.pulled(body["id"]) else "yes"
         assert row[0] == body["name"] and row[1] == figure_text(body["x"], 9) and row[6] == agrees
     assert not window.track.grab().isNull() and not window.graphs.grab().isNull()
 

@@ -791,7 +791,7 @@ class Scene:
 
     def set_formulation(self, name, formulation):
         """A5.12, A5.15: a field's formulation, "force" (the force is the cause) or
-        "potential" (the force is the gradient of its energy)."""
+        "potential" (the force is the negative gradient of its energy, -grad U)."""
         if formulation not in environment.FORMULATIONS:
             raise ValueError(f"a formulation is one of {environment.FORMULATIONS}")
         self._fields[name].formulation = formulation
@@ -1042,15 +1042,21 @@ class Scene:
     def laws(self):
         """The conservation laws the scene's environment promises, from its fields
         and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
-        reason)}. Named forces or torques promise nothing. Bodies that stick when
-        they meet (A4.8) lose kinetic energy, and their pair's impulse, along their
-        relative velocity, need not lie along the line between them, so neither
-        energy nor angular momentum is promised where they can meet."""
+        reason)}. Named forces or torques promise nothing. Each force law's curl is
+        computed where its members are, at their nominal places as the World's next
+        step takes them (A5.19). Bodies that stick when they meet (A4.8) lose kinetic
+        energy, and their pair's impulse, along their relative velocity, need not lie
+        along the line between them, so neither energy nor angular momentum is
+        promised where they can meet."""
         made, bodies = self._environment()
         outside = any(o.forces or o.torques for o in bodies) or any(
             isinstance(c, ScheduledForce) for c in self._schedule
         )
-        found = made.laws(outside_forces=outside)
+        found = made.laws(
+            outside_forces=outside,
+            masses=[o.mass for o in bodies],
+            positions=[o.particle.x.nominal() for o in bodies],
+        )
         if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
             if found["energy"][0]:
                 found["energy"] = (False, "bodies that stick when they meet lose kinetic energy")

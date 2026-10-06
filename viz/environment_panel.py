@@ -46,7 +46,7 @@ METRIC_CHOICES = (
     ("chebyshev", "Chebyshev: the largest component's size"),
 )
 FORMULATION_CHOICES = (
-    ("potential", "a potential: the force is the gradient of its energy"),
+    ("potential", "a potential: the force is the negative gradient of its energy"),
     ("force", "a force: the force is the cause, given as a law"),
 )
 VERDICT_COLOUR = {"kept": VERDICT_COLOURS[True], "BROKEN": VERDICT_COLOURS[False]}
