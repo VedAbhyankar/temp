@@ -683,11 +683,9 @@ class SandboxWindow(QMainWindow):
         self.field_action.setVisible(axes > 1)
         if axes == 1:
             return
-        self.field_choice.setEnabled(at_start)
         self.field_choice.setToolTip(
-            "The scene's uniform field g: each body with a mass weighs m g in it (A2.14)"
-            if at_start
-            else "The field is chosen before a run: Reset to change it"
+            "The scene's uniform field g: each body with a mass registered to it weighs m g in "
+            "it (A2.14); a field of the environment, changed at any moment (A5.15)"
         )
         index = 0
         if gravity is not None:
@@ -832,12 +830,10 @@ class SandboxWindow(QMainWindow):
             widget.setEnabled(at_start)
             widget.setToolTip(tip if at_start else later)
             widget.setCurrentIndex(widget.findData(data))
-        self.gravitation_box.setEnabled(at_start)
         self.gravitation_box.setChecked(snapshot["gravitation"])
         self.gravitation_box.setToolTip(
-            "Whether the bodies with a mass pull one another, F = G m₁ m₂ / r² (A5.8)"
-            if at_start
-            else later
+            "Whether the bodies with a mass pull one another, F = G m₁ m₂ / r² (A5.8): a field "
+            "of the environment, turned on or off at any moment (A5.15)"
         )
 
     def _add_here(self, place, with_mass):

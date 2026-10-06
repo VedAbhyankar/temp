@@ -62,7 +62,7 @@ def test_the_toolbar_chooses_collisions_the_integrator_and_gravitation_before_a_
     assert window.scene.collision_kind == "stick"
     assert window.scene.integrator == "velocity verlet" and window.scene.gravitation is True
     window.step_once()
-    assert not window.collisions_choice.isEnabled() and not window.gravitation_box.isEnabled()
+    assert not window.collisions_choice.isEnabled() and window.gravitation_box.isEnabled()
     assert window.set_collisions("elastic") is False and window.scene.collision_kind == "stick"
     assert "refused" in window.last_error
 

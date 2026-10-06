@@ -327,12 +327,12 @@ def test_the_field_chosen_in_the_toolbar_is_the_scenes_field(window):
     assert f"field g = {figure_text(readings.snapshot(window.scene)['gravity'])}" in header
     assert values(body_named(window, "Probe")["weight"]) == pytest.approx([0.0, -11.13, 0.0])
 
-    window.step_once()
-    gravity = window.scene.gravity
-    assert not choice.isEnabled()
-    assert window.set_gravity("earth") is False and window.scene.gravity is gravity
-    assert "chosen before a run" in window.last_error
-    assert window.set_gravity("none") is False and window.scene.gravity is gravity
+    window.step_once()  # a field of the environment changes at any moment (A5.15)
+    assert choice.isEnabled()
+    assert window.set_gravity("earth") and readings.figure(window.scene.gravity) == readings.figure(
+        Vector3(0.0 * MS2, decimal("-9.8", MS2), 0.0 * MS2)
+    )
+    assert window.set_gravity("none") and window.scene.gravity is None
 
     window.new_scene(1)  # a line has no field
     assert not window.field_action.isVisible()
