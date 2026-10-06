@@ -553,9 +553,10 @@ TIER5_ASSUMPTIONS = (
         "A5.9",
         "Under gravitation there is no calculator",
         "Bodies pulling one another have no closed-form motion: they are not checked against a "
-        "calculator, their events are undetermined, and their ranges are the World's "
-        "estimates (A5.6). The acceleration read for such a body is the one the World's next "
-        "step applies, taken at the bodies' nominal places.",
+        "calculator, their events are undetermined, and their ranges are the World's: its "
+        "truncation estimated (A5.6), its inputs' ranges and its rounding proven (A5.23 to "
+        "A5.25). The acceleration read for such a body is the one the World's next step applies, "
+        "taken at the bodies' nominal places.",
         [
             f"{_SCENE}._calculated",
             f"{_SCENE}._validate",
@@ -723,6 +724,18 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         [
             f"{_ENV}test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the"
             "_step_that_breaks_it",
+        ],
+    ),
+    Assumption(
+        "A5.26",
+        "The scene's measured numbers are the World's inputs",
+        "The scene's law of motion names the numbers its accelerations are made of: every "
+        "acting field's (G, a planet's G M), the uniform field's g and each named force. It "
+        "takes from the World a stand-in for any of them, so that the World carries each one's "
+        "range through the run (A5.23).",
+        [f"{_SCENE}._law", f"{_SCENE}._forces_on"],
+        [
+            f"{_ENV}test_the_world_takes_the_planets_g_m_and_a_named_force_as_its_inputs",
         ],
     ),
     Assumption(

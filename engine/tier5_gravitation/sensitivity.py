@@ -11,9 +11,6 @@ rounding, carried with the remainder in a box that turns with the motion
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
-import math
-import operator
-
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier5_gravitation.enclosure import UP, Enclosure, gamma, scales_for, sizes
 from engine.tier5_gravitation.slopes import curvature, hessian, slopes
@@ -39,7 +36,7 @@ def significant(number):
 
 
 def _dot(a, b):
-    return sum(map(operator.mul, a, b))
+    return sum(x * y for x, y in zip(a, b))
 
 
 def _mv(matrix, vector):
@@ -381,7 +378,7 @@ class _Pull:
             for rows in zip(wide.A, point.A, wide.dA)
         ]
         self.tight = None  # (H, offset), worked out when a kick asks for it
-        self.where = (stepping, places, box, rho)
+        self.where = (law, masses, places, box, rho)  # for the Hessian, if it is asked
         found = iter(zip(point.B, point.dB))
         made = [next(found) if i.kind == "parameter" else ([0.0] * nd,) * 2
                 for i in stepping.inputs]  # fmt: skip
@@ -421,8 +418,7 @@ class _Pull:
     def _tight(self):
         """(H, offset), worked out once (A5.24)."""
         if self.tight is None:
-            stepping, places, box, rho = self.where
-            law, masses = stepping.law, stepping.masses
+            law, masses, places, box, rho = self.where
             full = slopes(law, masses, places, rho)
             H, guess = hessian(law, masses, places, box)
             offset = [

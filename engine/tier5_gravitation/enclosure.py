@@ -12,7 +12,6 @@ Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
 import math
-import operator
 
 from engine.tier0_kinematics_scalar.quantity import UNIT_ROUNDOFF
 
@@ -23,7 +22,7 @@ _PARALLEL = 2.0**-26  # a column this much shorter after projection lies in the 
 
 
 def _dot(a, b):
-    return sum(map(operator.mul, a, b))
+    return sum(x * y for x, y in zip(a, b))
 
 
 def _length(column):
