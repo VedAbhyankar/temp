@@ -144,95 +144,95 @@ tier.
 
 ## 8. Open work and known issues
 
-Updated 2026-10-06 (cloud session). The working branch is `claude/gallant-bardeen-orf5fm`, pushed; `main` is the
-state before it. Work in progress lives on pushed `wip/` branches, each built on the working branch; a commit whose
-message says "work in progress, stopped mid-step" is unreviewed and untested.
+Updated 2026-10-06, 20:40 UTC (cloud session). `main` is the integration branch the owner pulls to try the project;
+the session's working branch `claude/gallant-bardeen-orf5fm` follows it. Work in progress lives on pushed `wip/`
+branches; a commit whose message says "work in progress" is unreviewed and untested.
 
-**Done on the working branch this session.**
-- The guide builds the same under Python 3.12+ (f-string tokens); `quoted()`'s 10^place is now correctly rounded on
-  every machine (Tier 0 re-opening 4); the full suite passed apart from those and one timing-dependent viz test.
-- `docs/STYLE.md` gained "Code" (short docstrings, derivations in the notes, short modules) and a new shape for the
-  tier notes (each law earned: why it must be so, a "what if" run in the sandbox, the numbers; reference at the end).
-- Measured data (`docs/DATA.md`, `simulation/data.py`, `simulation/datasets/`, A0.40, Tier 0 re-opening 5): every
-  trigger and lesson is to be set against real, historical measurements, each figure with its source; a theory's
-  proven prediction is compared in standard uncertainties, agreeing within 3σ, disagreeing beyond 5σ, labelled
-  statistical. A preset's `evidence` gives the rows, `readings.evidence` reads them.
+The goal (the owner, 2026-10-06). Every tier through 13b built in code, rich, and the book complete; then Tier 14
+(quantum mechanics), the restructuring into a mathematics engine, a physics engine and a simulation and UI engine,
+the scene language with its compiler and parameter search, and the platforms (browser, server, container).
+`docs/plans/next_session.md` holds the prompt to open a new session with, the estimate, and the ideas. The lessons
+are per-tier documents (`docs/tier_notes/tierN.md`); the book is a separately authored book (`docs/book/STYLE.md`,
+on the owner's UniverseBuilder style sheet kept verbatim in `docs/reference/`; `docs/book/OUTLINE.md`). Every plan
+decision is taken (`docs/plans/decisions.md`).
 
-**Merged on the working branch (2026-10-06, evening).** Tier 7 complete; the World's error model (Tier 5
-re-opening 7: parameters' ranges as sensitivities, rounding and second-order bounds, A5.23 to A5.26, the guide page
-`tier5_world.html`; the circular orbit enclosed at every step); measured constants at 3σ (re-opening 6); readable
-docstrings for Tiers 0 to 4 and 6; the lessons of Tiers 0 and 1; the plans for Tiers 8 to 13b and beyond.
+Integration. Each agent works on its own `wip/` branch, pushes after every commit, and merges each finished step
+into `main` itself (fetch main, merge, re-run the tests it touched plus `tests/test_architecture.py` and
+`tests/test_style.py`, push to main; retry if main moved). `main` must always run. A tier's Scene support lives in
+its own module, held by the Scene as a component (the pattern of `simulation/contacts.py`). An agent stopped by a
+limit leaves a commit marked "work in progress" on its branch and is relaunched from it.
 
-**The goal now (the owner, 2026-10-06):** every tier through 13b built in code, and the book complete. The
-lessons are per-tier documents (`docs/tier_notes/tierN.md`); the book is a separately authored book
-(`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). Every plan decision is taken (`docs/plans/decisions.md`).
-
-**Integration.** `main` is the branch the owner pulls to try the project. Each agent works on its own `wip/` branch,
-pushes after every commit, and merges each finished step into `main` itself (fetch main, merge, re-run the tests it
-touched, push to main; retry if main moved). `main` must always run. A tier's Scene support lives in its own module,
-held by the Scene as a component (the pattern of `simulation/contacts.py`).
-
-**An end-to-end check after every merge (the owner, 2026-10-06).** When an agent's work lands on `main`, a QA agent
+An end-to-end check after every merge (the owner, 2026-10-06). When an agent's work lands on `main`, a QA agent
 checks `main` end to end and fixes what it finds: the full suite; every preset run by `tools/run_preset.py`; the
 sandbox drawn offscreen (`tools/screenshot.py sandbox KEY`) with presets from every tier; the guide and the book
 built; README, HANDOVER and the lessons against the code. It fixes what is broken and makes the upgrades it judges
 worth making, each its own commit to `main`. One QA pass at a time; merges that land together share one pass.
 
-**Workstreams (queued 2026-10-06 19:50 UTC behind the account's spend limit, which resets at 00:00 UTC).**
-- Tier 8 (`wip/tier8`), Tier 9 (`wip/tier9`), Tier 10 (`wip/tier10`), Tier 11a (`wip/tier11a`), Tier 12
-  (`wip/tier12`), each by its plan in `docs/plans/`, engines built in parallel, each trigger written against the
-  previous tier's names.
-- The book: infrastructure (`wip/book`: `tools/build_book.py` builds `docs/book/src/NN-name.md` chapters, figures in
-  `tools/book_figures/chNN.py`, applets in `docs/book/applets/chNN.js`); Part I (`wip/book-part1`) and Part II
-  (`wip/book-part2`).
-- Lessons of Tiers 2-6 (`wip/lessons-tiers-0-6`); Earth presets (`wip/earth-presets-2`); Newton's laws made explicit
-  (`wip/newton-laws`: the third law registered and checked, a toggle, non-inertial frames); the sandbox redesign
-  (`wip/sandbox-redesign`).
-- Next, as prerequisites land on main: Tiers 11b, 11c, 11d after 11a; Tier 13b after 11c and 12; the book's later
-  parts as their tiers land; readability of Tiers 5 and 7, `scene.py` and `readings.py`.
+Rich, with alternate universes (the owner, 2026-10-06). Every tier carries many scenarios and cases, and alternate
+universes: an enforced assumption becomes a Scene switch (`scene.bend`, `docs/UNIVERSES.md`), the check on its line
+applies the bent rule, the Laws table and the Assumptions panel flag it, and presets show each universe (collisions
+above all: restitution above 1, negative mass, momentum broken). Relaxing an assumption, for a tier or a universe,
+changes the code that enforces it, in a logged re-opening. Statistical mechanics, thermodynamics, electromagnetism
+and optics are covered exhaustively, with 2D and 3D scenes.
 
-**Decided by the owner (2026-10-06).** Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ
-(A0.40; G and the planets' G M brought to it, Tier 5 re-opening 6). The Tier 11 split (static fields, induction,
-Maxwell's equations on a grid, optics), relaxing the spec's A5. Real, historical data in every trigger.
+Workstreams running (2026-10-06, 20:40 UTC), one agent each. The Session column is the claim: a session takes a row
+by writing its id there and pushing to `main` before its agent starts, and takes no row a live session holds
+(`docs/plans/next_session.md`, "Using it").
 
-**Plans.** Finished and merged on the working branch, one agent per tier, each in Tier 8's form (trigger and data
-register, physics and why, methods and their declared error, engine additions, assumptions, re-openings, older
-models as limits, presets, a book chapter, commits, risks, the owner's decisions): `docs/plans/tier8.md`,
-`tier9.md`, `tier10.md`, `tier11.md` (an index of `tier11a.md` to `tier11d.md`), `tier12.md`, `tier13b.md`, the
-overview `tiers_8_to_13.md`, and `beyond_tier_13.md` (quantum mechanics, general relativity). Web fetches were
-blocked for the agents: many figures are marked "verify" or "to read" and stay out of the datasets until traced.
-Each plan ends with the owner's decisions (Tier 8: 14; Tier 10: 15; Tier 12: 16; Tier 13b: 15; others in their
-files), none taken yet. Findings: Tier 9's frequency checks carry the amplitude correction (A9.23, A9.24); a reversed
-gas returns only within about 3 collisions per disc; historical figures without a stated uncertainty take sigma
-from a cited source or the scatter (`docs/DATA.md`); their printed digits measure no precision.
+| Workstream | Branch | Session |
+| --- | --- | --- |
+| Tier 8, constraints and friction | `wip/tier8` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 9, oscillation and waves | `wip/tier9` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 10, analytical mechanics | `wip/tier10` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11a, charges, static fields, the Lorentz force | `wip/tier11a` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11b, induction and circuits | `wip/tier11b` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11c, Maxwell's equations on a Yee grid | `wip/tier11c` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 11d, optics (rays first, waves on 11c's grid) | `wip/tier11d` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 12, the gas's engine core | `wip/tier12` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 12 in full (cycles, entropy, phases, transport, on the core) | `wip/tier12-full` | `session_01VY74ta6zghaePx228pSmQu` |
+| Tier 13b, special relativity | `wip/tier13b` | `session_01VY74ta6zghaePx228pSmQu` |
+| Alternate universes (`scene.bend`) | `wip/universes` | `session_01VY74ta6zghaePx228pSmQu` |
+| Newton's laws made explicit (the third law checked and bendable; non-inertial frames) | `wip/newton-laws` | `session_01VY74ta6zghaePx228pSmQu` |
+| The lessons of Tiers 2 to 6 | `wip/lessons-tiers-0-6` | `session_01VY74ta6zghaePx228pSmQu` |
+| The Earth's presets on its real pull | `wip/earth-presets-2` | `session_01VY74ta6zghaePx228pSmQu` |
+| The sandbox redesign | `wip/sandbox-redesign` | `session_01VY74ta6zghaePx228pSmQu` |
+| Emphasis markers removed, the rule enforced | `wip/no-emphasis` | `session_01VY74ta6zghaePx228pSmQu` |
+| The book's build and apparatus | `wip/book` | `session_01VY74ta6zghaePx228pSmQu` |
+| The book, Part I (Chapters 1 to 3) | `wip/book-part1` | `session_01VY74ta6zghaePx228pSmQu` |
+| The book, Part II (Chapters 4 to 6) | `wip/book-part2` | `session_01VY74ta6zghaePx228pSmQu` |
+| The QA pass on main | `wip/qa` | `session_01VY74ta6zghaePx228pSmQu` |
+| The plans for the three engines, the scene language, the platforms | `wip/architecture-plan` | `session_01G7LmZVMQ358iQK7NFRUzch` |
 
-**Workstreams running (2026-10-06, about 18:00 UTC), each pushing to its branch after every commit.** Tier 7
-(`wip/tier7-contacts`), the World's error model (`wip/world-error-rebased`), the interactive book (`wip/book`:
-`tools/build_book.py` turning each tier's notes into `docs/book/chapterN.html`; figures in
-`tools/book_figures/tierN.py`, applets in `docs/book/applets/tierN.js`), the Tier 2-6 lessons
-(`wip/lessons-tiers-0-6`), the sandbox redesign (`wip/sandbox-redesign`), readability of Tiers 2-4 and 6
-(`wip/readability`). A stopped workstream resumes from its branch; a commit marked "work in progress" is unreviewed.
+Next, as prerequisites land on main: the book's Parts III to IX as their tiers land; readability of Tiers 5 and 7,
+`scene.py` and `readings.py`; Tier 14a once 11c's grid is on main; the restructuring once 13b's code is on main.
 
-**Upgrades proposed (not yet built).**
-- *Explainers computed from runs.* An explainer's numbers written as placeholders, `{{run:KEY t=10 x.y}}`, filled
-  by a build script from `tools/run_preset.py` and checked by a test, as the guide's `{{session}}` is. A change to
-  the physics (the World's error model, the 3σ ranges, the Earth's pull) would then regenerate every explainer,
-  notes table and walkthrough at once, where today each is regenerated by hand.
-- *Theories side by side.* A scene run under several theories at once (a uniform g, Newton's 1/r², the
-  relativistic correction; a classical and a quantum packet), each prediction a band drawn over the measured data
-  with its error bars: the trigger to the next tier seen as the moment a band leaves the data.
-- *Real orbits under simulated ones.* JPL Horizons ephemerides saved as datasets and drawn beneath a run.
-- *Speed.* The suite takes 34 minutes. A profile of SPINNING_BATON (3.7 s) puts the time in `Quantity.__mul__`'s
+Decided by the owner (2026-10-06). Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40; G
+and the planets' G M brought to it, Tier 5 re-opening 6). The Tier 11 split (static fields, induction, Maxwell's
+equations on a grid, optics), relaxing the spec's A5. Real, historical data in every trigger. Every other plan
+question decided by the coordinating session (`docs/plans/decisions.md`).
+
+Plans. One per tier, each in Tier 8's form (trigger and data register, physics and why, methods and their declared
+error, engine additions, assumptions, re-openings, older models as limits, presets, a book chapter, commits, risks,
+decisions): `docs/plans/tier8.md`, `tier9.md`, `tier10.md`, `tier11.md` (an index of `tier11a.md` to `tier11d.md`),
+`tier12.md`, `tier13b.md`, the overview `tiers_8_to_13.md`, and `beyond_tier_13.md` (quantum mechanics, general
+relativity). Figures marked "verify" or "to read" stay out of the datasets until traced (`docs/sources/TO_READ.md`).
+
+Upgrades proposed (not yet built; `docs/plans/next_session.md` ranks more).
+- Explainers computed from runs. An explainer's numbers written as placeholders, `{{run:KEY t=10 x.y}}`, filled by
+  a build script from `tools/run_preset.py` and checked by a test, as the guide's `{{session}}` is. A change to the
+  physics would then regenerate every explainer, notes table and walkthrough at once.
+- Theories side by side. A scene run under several theories at once, each prediction a band drawn over the
+  measured data with its error bars: the trigger to the next tier seen as the moment a band leaves the data.
+- Real orbits under simulated ones. JPL Horizons ephemerides saved as datasets and drawn beneath a run.
+- Speed. The suite takes 34 minutes. A profile of SPINNING_BATON (3.7 s) puts the time in `Quantity.__mul__`'s
   bookkeeping and in making results (`_make`, `_set`'s three `object.__setattr__` calls, `isinstance` checks), with
   Dekker's TwoProduct at 0.09 s: `math.fma` would gain under 3 %, setting the slots through their descriptors and a
-  leaner `_make` more. A Tier 0 re-opening, after the readability branch merges.
-- *A scene fuzzer.* Random scenes built from the Scene's public calls, run, and checked for the invariants (ranges
-  that agree with the calculator, laws the environment promises): the differential tests that found the 10²³
-  rounding, extended to the whole simulation.
-- *The contact's moment within a step.* Tier 7 declares the lag of a contact found at the end of a step; finding
-  the moment of first touch by root-finding within the step (conservative advancement) would remove most of it.
+  leaner `_make` more. A Tier 0 re-opening.
+- A scene fuzzer. Random scenes built from the Scene's public calls, run, and checked for the invariants.
+- The contact's moment within a step, found by root-finding (conservative advancement), removing most of the lag
+  Tier 7 declares.
 
-**Continuous integration.** `.github/workflows/tests.yml` runs the suite on every push in four groups side by side.
+Continuous integration. `.github/workflows/tests.yml` runs the suite on every push in four groups side by side.
 
 ## 9. Moving to the cloud
 

@@ -3,11 +3,16 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
+from simulation.datasets.descents import DESCENTS
 from simulation.datasets.oscillators import OSCILLATORS
+from simulation.datasets.particles import PARTICLES
+from simulation.datasets.pendulums import PENDULUMS
+from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.sound import SOUND
 
-DATASETS = (GRAVITATION, SOUND, OSCILLATORS)
+DATASETS = (GRAVITATION, PENDULUMS, CHAOS, DESCENTS, PARTICLES, RELATIVITY, SOUND, OSCILLATORS)
 
 
 def find(key):

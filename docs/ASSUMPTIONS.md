@@ -52,6 +52,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.38 | 0 | simulation | Events pair in order | S0.17 |
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
+| A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
+| A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -88,6 +90,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.15 | 2 | simulation | A push between two bodies is a pair | S2.5 |
 | A2.16 | 2 | simulation | A mass is chosen before a run | S2.6 |
 | A2.17 | 2 | simulation | A mass needs vectors | S2.7 |
+| A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |

@@ -104,3 +104,23 @@ def test_every_calculus_assumption_names_code_that_cites_it():
 
     [entry] = [a for a in ASSUMPTIONS if a.id == "A5.18"]
     assert uncited_enforcers([entry]) == [] and missing_tests([entry]) == []
+
+
+def test_dual_numbers_carry_sines_and_cosines_at_two_levels_of_nesting():
+    """Re-opening 8 (Tier 10): d sin u = cos u du and d cos u = -sin u du, as calculus.sqrt
+    does for roots. f(x) = sin(x) cos(x) at x = 0.7: f' = cos 2x = 0.169967, f'' = -2 sin 2x
+    = -1.970899, each exact within its range; an angle of 20 rad is reduced by whole turns."""
+
+    def f(p):
+        return calculus.sin(p[0]) * calculus.cos(p[0])
+
+    here = Vector(decimal("0.7", DIMENSIONLESS))
+    first = calculus.partial(f, here, 0)
+    second = calculus.partial(lambda p: calculus.partial(f, p, 0), here, 0)
+    assert abs(first.value - 0.16996714290024104) < 1e-15 and first.radius < 1e-14
+    assert abs(second.value + 1.9708994599769203) < 1e-14 and second.radius < 1e-13
+    # sin(20) = 0.912945..., reduced by three turns with pi's own range carried
+    far = calculus.sin(decimal("20", DIMENSIONLESS))
+    assert abs(far.value - 0.9129452507276277) < 1e-14 and far.radius < 1e-13
+    slope = calculus.partial(lambda p: calculus.cos(p[0]), Vector(decimal("20", DIMENSIONLESS)), 0)
+    assert abs(slope.value + 0.9129452507276277) < 1e-14
