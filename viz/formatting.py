@@ -4,7 +4,8 @@ Presentation only: nothing here changes a value, it only writes it down.
 A figure is a quantity's {"value", "radius", "unit"}; a vector's figure is
 {"unit", "axes", "components", "magnitude"}, each component a {"value",
 "radius"} in the one unit. Each is written component by component, every
-component with its own range. A force's unit, kg m/s^2, is written N."""
+component with its own range. A force's unit, kg m/s^2, is written N; an
+energy's, kg m^2/s^2, J; a power's, kg m^2/s^3, W."""
 
 import math
 
@@ -31,13 +32,17 @@ def _value_text(part, digits):
     return f"{number(part['value'], digits)} ± {number(part['radius'], 2)}"
 
 
-NAMED_UNITS = {"kg m/s^2": "N"}  # the newton, by its name
+NAMED_UNITS = {
+    "kg m/s^2": "N",  # the newton (Tier 2)
+    "kg m^2/s^2": "J",  # the joule, a newton metre (Tier 3)
+    "kg m^2/s^3": "W",  # the watt, a joule per second (Tier 3)
+}  # the units the sandbox writes by their names
 
 
 def unit_symbol(unit):
     """A unit as the sandbox writes it: the simulation's own text, except the
-    newton, which the simulation reads out as what it is, kg m/s^2 (T2.1), and
-    the sandbox writes by its name, N."""
+    units the simulation reads out as what they are, kg m/s^2 (T2.1), kg m^2/s^2
+    and kg m^2/s^3 (T3.7), which the sandbox writes by their names: N, J and W."""
     return NAMED_UNITS.get(unit, unit)
 
 

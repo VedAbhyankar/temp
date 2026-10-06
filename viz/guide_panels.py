@@ -172,7 +172,14 @@ class ExplainerPanel(QWidget):
 
 class ComparePanel(QWidget):
     """The scene, from its start, run at several step sizes to its stop: the
-    spec's halving-the-step scenario for any scene."""
+    spec's halving-the-step scenario for any scene.
+
+    In a field (Tier 3), each body with a mass also has its mechanical energy
+    at the start and at the end of each run read out, and the change between
+    their nominal values: with its weight the only force on it, a change that
+    is forward Euler's drift, shrinking with the step, a hundredth as large at
+    a hundredth of the step. The last column compares each run's change with
+    the change at the smallest step."""
 
     HEADINGS = [
         "step",
@@ -182,6 +189,14 @@ class ComparePanel(QWidget):
         "proven window",
         "calculator",
         "verdict",
+    ]
+    DRIFT_HEADINGS = [
+        "step",
+        "body",
+        "E at the start",
+        "E at the end",
+        "change (nominal)",
+        "× the smallest step's",
     ]
 
     def __init__(self, sandbox):
@@ -193,6 +208,12 @@ class ComparePanel(QWidget):
         self.overlay = QCheckBox("Draw the runs on the position graph")
         self.overlay.setChecked(True)
         self.table = _table(self.HEADINGS)
+        self.drift_title = QLabel(
+            "Mechanical energy at the end of each run less at its start, nominal: with the "
+            "weight the only force on a body, the change is the integrator's drift."
+        )
+        self.drift_title.setWordWrap(True)
+        self.drift = _table(self.DRIFT_HEADINGS)
         top = QHBoxLayout()
         top.addWidget(self.sizes, 1)
         top.addWidget(QLabel("s"))
@@ -201,8 +222,43 @@ class ComparePanel(QWidget):
         layout.addLayout(top)
         layout.addWidget(self.overlay)
         layout.addWidget(self.table, 1)
+        layout.addWidget(self.drift_title)
+        layout.addWidget(self.drift, 1)
         self.run_button.clicked.connect(lambda: self.sandbox.compare(self.sizes.text()))
         self.overlay.toggled.connect(lambda _: self.sandbox.refresh())
+        self.show_drifts([])
+
+    def show_drifts(self, drifts):
+        """Each run's mechanical energy at its start and end, for each body with a
+        mass: [{"step", "body", "start", "end", "change"}], figures but for the
+        change, a number of joules; none hides the table."""
+        self.drift_title.setVisible(bool(drifts))
+        self.drift.setVisible(bool(drifts))
+        smallest = {}
+        for drift in drifts:
+            known = smallest.get(drift["body"])
+            if known is None or drift["step"]["value"] < known["step"]["value"]:
+                smallest[drift["body"]] = drift
+        self.drift.setRowCount(len(drifts))
+        for index, drift in enumerate(drifts):
+            reference = smallest[drift["body"]]["change"]
+            ratio = "-" if reference == 0.0 else f"{number(drift['change'] / reference, 4)}×"
+            sign = "+" if drift["change"] >= 0.0 else "−"
+            texts = [
+                figure_text(drift["step"]),
+                drift["body"],
+                figure_text(drift["start"], 8),
+                figure_text(drift["end"], 8),
+                f"{sign}{number(abs(drift['change']), 6)} J",
+                ratio,
+            ]
+            _set_row(self.drift, index, texts)
+
+    def drift_rows(self):
+        return [
+            [self.drift.item(r, c).text() for c in range(self.drift.columnCount())]
+            for r in range(self.drift.rowCount())
+        ]
 
     def show_runs(self, runs):
         rows = []
