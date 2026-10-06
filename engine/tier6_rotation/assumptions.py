@@ -119,4 +119,19 @@ ASSUMPTIONS = (
             "_momentum"
         ],
     ),
+    Assumption(
+        "A6.14",
+        "A rigid body passes a push across itself at once",
+        "Tier 6 re-opened at Tier 9: a force at one point of a rigid body moves and turns the "
+        "whole body within the step it acts, its far side included, as if its speed of sound "
+        "were infinite. A real body carries the push at its speed of sound c, crossing a length "
+        "L in tau = L/c; Tier 9 bounds what this assumption leaves out, (2/3) a tau^2 in place "
+        "under a steady push and dv tau after a blow, for a uniform bar (A9.14).",
+        [f"{_PKG}.body.RigidBody.apply_force_at", f"{_PKG}.body.RigidBody.step"],
+        [
+            f"{_TESTS}test_a_push_at_one_end_of_a_rod_moves_its_far_end_in_the_same_step",
+            "tests/test_tier9_rigid_limit.py::test_a_pushed_bar_of_masses_keeps_its_far_end_still"
+            "_then_stays_in_the_band",
+        ],
+    ),
 )

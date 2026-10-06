@@ -26,6 +26,16 @@ from engine.tier5_gravitation import calculus, potential
 from engine.tier5_gravitation.units import G, PLANETS
 
 FORMULATIONS = ("potential", "force")
+INVERSE_SQUARE = 2  # our universe's power of distance in gravitation's law (A5.3)
+POWERS = (2, 3, 4)  # the powers a universe may bend it to (A5.3)
+REACH = Quantity(1.0, METRE)  # where a bent law's pull equals Newton's (A5.3)
+
+
+def checked_power(power):
+    """The power n of distance in gravitation's law, 2 in our universe, else 3 or 4 (A5.3)."""
+    if isinstance(power, bool) or power not in POWERS:  # A5.3
+        raise ValueError(f"gravitation's power of distance is one of {POWERS}, not {power!r}")
+    return int(power)
 
 
 class Field:
@@ -253,9 +263,25 @@ class Gravitation(Field):
 
     kind = "gravitation"
 
-    def __init__(self, formulation="potential"):
+    def __init__(self, formulation="potential", power=INVERSE_SQUARE):
         super().__init__(formulation)
         self.G = G  # CODATA's, with its range (A5.2); a World may seed it (A5.23)
+        self.power = checked_power(power)  # A5.3: 2, or the power a universe bends it to
+
+    def _beyond(self, value, r):
+        """`value` times (REACH / r)^(n - 2): itself for the inverse square (A5.3).
+
+        F = G m1 m2 / r^2 (REACH / r)^(n - 2),  U = -G m1 m2 / r (REACH / r)^(n - 2) / (n - 1)
+        """
+        for _ in range(self.power - INVERSE_SQUARE):
+            value = value * REACH / r
+        return value
+
+    def _per_power(self, energy, r):
+        """A pair's or a place's energy for the law's power: -k / r for n = 2 (A5.3)."""
+        if self.power == INVERSE_SQUARE:
+            return energy
+        return self._beyond(energy, r) * (1.0 / (self.power - 1))
 
     def parameters(self):
         """G (A5.23)."""
@@ -265,7 +291,8 @@ class Gravitation(Field):
         return self._with("G", values[id(self.G)]) if id(self.G) in values else self
 
     def pair_energy(self, m1, x1, m2, x2, metric):
-        return -(self.G * m1 * m2) / metric.distance(x1, x2, potential.sqrt)
+        r = metric.distance(x1, x2, potential.sqrt)
+        return self._per_power(-(self.G * m1 * m2) / r, r)
 
     def potential_energy(self, masses, positions, metric):
         total = None
@@ -280,7 +307,8 @@ class Gravitation(Field):
         if self.formulation == "force":
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
-            return metric.direction(d, potential.sqrt) * (self.G * m1 * m2 / (r * r))
+            pull = self._beyond(self.G * m1 * m2 / (r * r), r)  # A5.3, as the field's power
+            return metric.direction(d, potential.sqrt) * pull
         return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
 
     def forces(self, masses, positions, metric):
@@ -297,7 +325,8 @@ class Gravitation(Field):
     def potential_at(self, at, masses, positions, metric):
         total = None
         for m, x in zip(masses, positions):
-            phi = -(self.G * m) / metric.distance(at, x, potential.sqrt)
+            r = metric.distance(at, x, potential.sqrt)
+            phi = self._per_power(-(self.G * m) / r, r)
             total = phi if total is None else total + phi
         return total
 
@@ -311,7 +340,7 @@ class Gravitation(Field):
         for m, x in zip(masses, positions):
             d = x - at
             r = metric.length(d, potential.sqrt)
-            pull = metric.direction(d, potential.sqrt) * (self.G * m / (r * r))
+            pull = metric.direction(d, potential.sqrt) * self._beyond(self.G * m / (r * r), r)
             total = pull if total is None else total + pull
         return total if total is not None else _still(at)
 

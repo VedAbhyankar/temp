@@ -50,6 +50,8 @@ class SystemsView(QWidget):
                 self._engine(painter, box, row, ink)
             elif row["kind"] == "spin lattice":
                 self._lattice(painter, box, row, ink)
+            elif row["kind"] == "fluid":
+                self._fluid(painter, box, row, ink)
             else:
                 self._counted(painter, box, row, ink)
         painter.end()
@@ -96,6 +98,31 @@ class SystemsView(QWidget):
         centres = [0.5 * (edges[k] + edges[k + 1]) for k in range(len(counts))]
         curve = list(zip(centres, expected))
         self._line(painter, box, frame, curve, QPen(ink, 1.5))
+
+    # --- a van der Waals fluid -----------------------------------------------------------
+
+    def _fluid(self, painter, box, row, ink):
+        painter.setPen(ink)
+        share = "" if row["liquid share"] is None else f", liquid {number(row['liquid share'], 3)}"
+        text = (f"{row['name']}: T/T_c = {number(row['t'], 4)}, V/V_c = {number(row['v'], 4)}, "
+                f"P/P_c = {number(row['p'], 4)}{share}")  # fmt: skip
+        painter.drawText(QRectF(box.left() + 6, box.top() + 4, box.width() - 12, 34),
+                         Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, text)  # fmt: skip
+        area = QRectF(box.left() + MARGIN, box.top() + 44, box.width() - MARGIN - 10,
+                      box.height() - 90)  # fmt: skip
+        frame = (0.4, 4.4, 0.0, 2.0)
+        self._axes(painter, area, frame, ink, "V/V_c", "P/P_c")
+        quiet = QColor(ink)
+        quiet.setAlpha(90)
+        inside = [(v, p) for v, p in row["dome"] if frame[0] <= v <= frame[1]]
+        self._line(painter, area, frame, inside, QPen(quiet, 1, Qt.PenStyle.DotLine))
+        loop = [(v, p) for v, p in row["loop"] if frame[2] - 0.5 <= p <= frame[3]]
+        self._line(painter, area, frame, loop, QPen(quiet, 1, Qt.PenStyle.DashLine))
+        self._line(painter, area, frame, row["isotherm"], QPen(ink, 1.5))
+        self._line(painter, area, frame, row["path"], QPen(QColor(30, 60, 160), 2))
+        painter.setBrush(QColor(30, 60, 160))
+        painter.drawEllipse(self._map(area, frame, row["v"], row["p"]), 4, 4)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
 
     # --- a counted system: solids, urns, a ring ------------------------------------------
 
