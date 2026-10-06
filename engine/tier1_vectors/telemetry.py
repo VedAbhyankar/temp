@@ -1,17 +1,13 @@
-"""The telemetry registry: every quantity the implemented tiers can compute
-about a body, registered once by the tier that computes it, and read out
-together by the body's telemetry() (spec: Simulation & Telemetry Layer).
+"""The telemetry registry: every quantity the implemented tiers compute about a body.
 
-It opens at Tier 1, with position, velocity, acceleration and speed. A later
-tier adds its own entries; none is ever replaced or removed (A1.12), so a
-quantity appears in a body's telemetry exactly when some tier has the code
-that computes it.
+Each tier registers the quantities it computes, once, and a body's telemetry() reads
+them out together (spec: Simulation & Telemetry Layer). An entry is never replaced or
+removed (A1.12). Tier 1 registers position, velocity, acceleration and speed.
 """
 
 
 class TelemetryEntry:
-    """One registered quantity: its name, the tier that computes it, the kind of
-    body it applies to, what it means, and how to read it from such a body."""
+    """One registered quantity: its name, tier, kind of body, meaning, and how to read it."""
 
     __slots__ = ("name", "tier", "kind", "meaning", "read")
 
@@ -23,12 +19,13 @@ class TelemetryEntry:
 
 
 class TelemetryRegistry:
+    """The registered quantities, in the order registered."""
+
     def __init__(self):
         self._entries = []
 
     def register(self, name, tier, kind, meaning, read):
-        """Add a quantity; one already registered for that kind of body is
-        refused, and the first entry stays (A1.12)."""
+        """Add a quantity; one already registered for that kind of body is refused (A1.12)."""
         if any(e.name == name and issubclass(kind, e.kind) for e in self._entries):
             raise ValueError(
                 f"{name!r} is already registered for {kind.__name__}: entries only grow"
