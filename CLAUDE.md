@@ -2,7 +2,8 @@
 
 Full spec (tier-by-tier physics scope, math additions, forbidden items, acceptance
 scenarios, literature citations, assumptions registry, telemetry layer):
-https://claude.ai/artifact/4FwgEd1rBnA18yCN7kQQN4
+`Physics Engine From Scratch — Tiered Build Specification.md` at the repository root
+(a copy of the live Claude Doc https://claude.ai/artifact/4FwgEd1rBnA18yCN7kQQN4).
 
 Read that doc in full before writing any code. It is the source of truth; this file
 is just the distilled operating rules so you don't have to re-fetch it every turn.
@@ -57,7 +58,31 @@ docs/
 
 ## Start here
 
-Work tier 0 first. Do not read ahead into later tiers' implementation details beyond
-what's needed to know tier 0's boundary. Write `tests/test_tier0_ball_drop.py` first
-(the free-fall scenario from the spec), watch it fail, then write
-`engine/tier0_kinematics_scalar/` to pass it.
+Read `HANDOVER.md`: where the project stands (Tiers 0-7), how to run it, the ideas a
+newcomer must hold, the open work, and how the owner works. The tools are described
+in `tools/README.md`.
+
+## The owner's standing directives
+
+Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section 6):
+
+- Rigour first: strict ranges on every calculation, exact terms (correct the owner
+  when they slip), every simplified formula derived from the general law and shown
+  to agree within the ranges. There is no uniform gravity: near the ground use the
+  planet's real pull (`scene.set_planet("earth")`).
+- Every assumption documented, enforced in code that cites its id on the line of
+  the check, and tested; failing conditions shown in the simulation as well.
+- Vector notation once vectors exist: scalar times vector, never component
+  operations cast to a vector.
+- The simulation is first class, like ~/Desktop/UniverseBuilder: every choice a
+  Scene call and a sandbox control; presets for every scenario, explainers with
+  numbers read from runs; editable, draggable objects; dark text on white.
+- Substance over tests: physics, simulation, presets and explanations first; tests
+  later, and not the measure of progress.
+- Each tier gets notes, a granular walkthrough, explainers, and a guide page for its
+  hardest parts (docs/guide/pages/), in the word style of docs/STYLE.md
+  (`python tools/style.py scan` reports 0 hits).
+- Assets (HTML pages and the like) are local files in the repo, built by a script,
+  never published as links.
+- Keep dt small enough that the integrator's error does not affect results.
+- Delegate and parallelise large work to agents in worktrees; granular commits.
