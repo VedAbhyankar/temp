@@ -1,31 +1,120 @@
 # Plan: Tier 8, constraints, joints, friction and stacking stability
 
-Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier8_constraints/`.
+Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier8_constraints/`. Written on 2026-10-06 from the draft of
+the same day, against Tier 7 as it stands on branch `wip/tier7-contacts` (the engine `engine/tier7_collision/`, the
+Scene's contact calls, the presets in `simulation/presets/tier7.py`, the notes `docs/tier_notes/tier7.md`) and the
+measured-data convention of `docs/DATA.md` (A0.40, `simulation/data.py`). The sections follow the overview's order;
+a register of measured data and a section on the solver's order of operations are added.
 
 ## In one paragraph
 
-Tier 7 resolves each contact alone, with no memory between steps and no friction, so three boxes stacked on a floor
-sink and jitter, and a block on a slope slides however rough the slope. Tier 8 recognizes the pattern Tier 7 used, a
-constraint on the bodies' velocities enforced by an impulse, and names it. A `Constraint` holds its accumulated
-impulse from one step to the next (warm starting), a contact is matched to the same contact a step later by the
-features that made it, friction joins the normal impulse at each point under Coulomb's law with a static and a
-kinetic coefficient, and two joints follow from the same base: a distance joint and a revolute joint. A position
-correction moves bodies apart without touching their velocities and declares how far. The pendulum's period gets its
-exact value, from Gauss's arithmetic-geometric mean, with a proven range; the small-angle formula becomes its limit.
+Tier 7 solves each contact afresh every step, with no memory and no friction. Three 1 kg boxes stacked on a floor
+sink 0.506 mm in 0.2 s and tilt, and their ranges grow until the step refuses at 0.232 s. A steel block on a 30°
+steel slope slides away at 4.91 m/s², where the handbook's coefficient of static friction, 0.74, holds it still. Tier 8 names the pattern Tier 7 used, a
+constraint on the bodies' velocities kept by an impulse along the constraint's gradient, and gives it three things:
+a memory (warm starting: each contact starts its solve from its impulse of the step before, matched to the same
+contact by the features that made it); friction under Coulomb's law, with a static and a kinetic coefficient; and two
+joints built on the same base, a distance joint and a revolute joint. A position correction moves bodies back onto
+their constraints without touching their velocities, and declares the distance it moved them and the energy that
+changed. The pendulum's period gets its exact value from Gauss's arithmetic-geometric mean, with a proven range, and
+the small-angle formula becomes its limit with a proven error.
 
-## The trigger
+## The trigger, against what was measured
 
-Two strict expected failures, written in Tier 7's vocabulary when Tier 7 closes (prerequisite P1):
+### What Tier 7 does, measured in this engine
 
-- `tests/test_tier7_three_box_stack.py::test_three_boxes_stacked_on_a_floor_stay_within_a_tenth_of_a_millimetre`.
-  Three 1 kg boxes, 0.5 m square, stacked at rest on a static floor in the Earth's pull, stepped every 1 ms for 10 s
-  with contacts on (`scene.set_contacts(True)`, `scene.add_static_body("Floor", …)`, Tier 7's Scene calls). The test
-  asserts the top box's height stays within 0.1 mm of its start. Tier 7's solver, ten passes a step with no memory and
-  the penetration left as it is (A7.7, A7.11), lets each box sink by about g dt² a step, 9.82 μm, before the contact
-  stops it; the measured drift is logged in Tier 7's notes as the number Tier 8 must beat.
-- `tests/test_tier7_block_on_an_incline.py::test_a_block_on_a_rough_30_degree_slope_stays_put`. A 1 kg box on a
-  static slope at 30°. With friction μ_s = 0.6 > tan 30° = 0.57735 it would stay. Tier 7 has no friction: the test
-  calls `scene.set_friction("rubber", "concrete", static=…, kinetic=…)`, which raises `AttributeError`.
+**The stack.** `tests/test_tier7_stacking.py::test_three_stacked_boxes_rest_for_a_second_within_a_hundredth_of_a_millimetre`
+exists on `wip/tier7-contacts` as a strict expected failure. Three 1 kg boxes, 0.4 m by 0.2 m, stand at heights
+0.1, 0.3 and 0.5 m on a static floor in the Earth's pull, with e = 0, stepped every 1 ms
+([Three stacked boxes drift](preset:THREE_BOX_STACK)). Tier 7's notes record the run:
+
+| After 200 steps (0.2 s) | Box 1 | Box 2 | Box 3 |
+|---|---|---|---|
+| Sunk | 0.241 mm | 0.437 mm | 0.506 mm |
+| Tilted | | | 1.207 mrad |
+| Height's range | | | ±9.8 mm |
+
+At step 232 (t = 0.232 s) the ranges can no longer place Box 2's outline, and the step refuses (A7.19). The first
+step shows both causes. Each corner of a resting box should carry half the weight above it over the step: 3 m g dt / 2
+= 0.0147303 N s at each floor corner, 0.0098202 N s at each of Box 1's top corners, 0.0049101 N s at each of Box 2's,
+with g = 9.82022 m/s² and dt = 1 ms. Tier 7 gives 0.01151 and 0.01297 N s at the floor, 0.00726 and 0.00844 N s on
+Box 1, 0.00355 and 0.00419 N s on Box 2. The totals fall short of the weights (ten passes started from zero leave the
+iteration unfinished, A7.7), and each pair's second corner takes more than its first (the first is solved first, so
+the box turns). Box 3 keeps −0.00208 m/s and turns at 0.00765 rad/s. The test asks for `scene.set_warm_starting(True)`
+and for the top box to stay within 0.01 mm of 0.5 m for 1 s, its range under 0.01 mm; today the call raises
+`AttributeError`.
+
+**The slope.** Tier 7's contact can only push along its normal (A7.5), so a box on a static slope at angle θ slides at
+g sin θ, 4.91011 m/s² at 30° on the Earth's ground. Prerequisite P1 adds the second trigger in the form the stacking
+test set: `tests/test_tier7_block_on_a_slope.py::test_a_steel_block_on_a_steel_slope_at_30_degrees_stays_put`, a strict
+expected failure that calls `scene.set_surface` (Tier 8's vocabulary; `AttributeError` today), its docstring logging
+the slide measured in a Tier 7 preset, BLOCK_ON_A_FRICTIONLESS_SLOPE: the box's acceleration along the slope, read
+from the run, against g sin 30° = 4.91011 m/s².
+
+**The braking car.** Tier 0's [car brakes to a stop](preset:BRAKING_CAR) and, pressed on, reverses: its −6 m/s² is
+given outright, and its explainer says "Friction is what lets real brakes go when the wheels stop, and friction is a
+later tier's subject." Tier 8 is that tier (BRAKING_CAR_STAYS_STOPPED).
+
+### What nature does: the register of measured data
+
+Every figure below is named with its exact source. "Verified" says what was checked while this plan was written, on
+2026-10-06, with web search alone (the environment's fetches of publishers' pages, Gallica, archive.org and
+box2d.org were blocked); box2d-lite's source was read whole from its public repository. A figure marked unverified
+stays out of `simulation/datasets/` until it is checked against the printed source (DATA.md: a number that cannot be
+traced to a source is left out).
+
+| Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
+|---|---|---|---|---|---|
+| D8.1 | Friction "about one third" of the load, the same for iron, copper, lead and wood, each greased; independent of the area of contact | G. Amontons, "De la résistance causée dans les machines", read to the Académie Royale des Sciences in December 1699, printed in *Histoire de l'Académie Royale des Sciences, année 1699, avec les Mémoires* (Paris, 1702) | none | the figure, the materials, the springs Amontons loaded and measured with, and the 1702 printing, from I. M. Hutchings, "A note on Guillaume Amontons and the laws of friction", *Proc. IMechE Part J: J. Engineering Tribology* (2021), doi 10.1177/13506501211039385. Hutchings also finds the laws stated six months earlier, in Amontons's paper on a heat engine, from measurements on glass polishing. The memoir's pages are unchecked | AMONTONS_BRICK; the lesson's story |
+| D8.2 | Friction a quarter of the weight | Leonardo da Vinci's notebooks, read by I. M. Hutchings, "Leonardo da Vinci's studies of friction", *Wear* (2016) | none | the paper exists and dates the sketches 1506–08 (Codex Atlanticus); the "quarter" is unverified | the lesson's story, if verified |
+| D8.3 | The angle at which a body on a plane begins to slide gives the ratio of friction to load as its tangent; friction in motion is less than friction at rest; an experiment proposed to measure friction in motion from a body's descent of a slope | L. Euler, "Sur le frottement des corps solides", *Mémoires de l'Académie des Sciences de Berlin* 4 (1748, printed 1750), Eneström E143 | (a theory: no figure) | from the Euler Archive's record and search summaries | EULERS_INCLINE; the lesson |
+| D8.4 | Friction nearly proportional to the load, over woods, iron and copper, dry and with water, olive oil, tallow, axle grease and soot; static friction of wood rising with the time of repose, over periods from half a second to almost four days | C. A. Coulomb, *Théorie des machines simples, en ayant égard au frottement de leurs parties et à la roideur des cordages*, the Académie's double prize of 1781, from experiments at the arsenal of Rochefort; printed in *Mémoires de mathématique et de physique présentés à l'Académie royale des sciences par divers savans* 10 (1785) | to read | the title, the prize, Rochefort, the materials and lubricants, the repose times, from search summaries of Dowson's and Popova and Popov's histories. The brief's title, "Essai sur la théorie des machines simples", matches no printing found: the printed title is the one given here | the lesson; COULOMBS_REPOSE as a "what the model leaves out" |
+| D8.5 | Static coefficients after long repose: pine on pine 0.56, oak on pine 0.66, elm on elm 0.46, oak on oak 0.43 | attributed to Coulomb (1785) by a secondary summary | none seen | **unverified**: not traced to a page of the memoir | none until traced |
+| D8.6 | A body drawn along a plane by a falling weight: the friction of hard bodies in motion is a uniformly retarding force | S. Vince, "On the motion of bodies affected by friction", *Phil. Trans. R. Soc.* 75, 165–189 (1785), read 25 November 1784, doi 10.1098/rstl.1785.0010 | to read | the paper, its date and its question; the conclusion's wording is unverified | the lesson: kinetic friction independent of speed |
+| D8.7 | Oak on oak, dry: fibres parallel μ_s 0.62, μ_k 0.48; fibres crossed μ_s 0.54, μ_k 0.32 | A. Morin, "Nouvelles expériences sur le frottement, faites à Metz en 1831, 1832 et 1833", *Mémoires présentés par divers savants à l'Académie des Sciences* (1833 and 1835) | none seen | Morin's memoirs and their years verified; the four figures appear in engineering tables, their attribution to Morin **unverified** | OAK_ON_OAK, once traced |
+| D8.8 | Mild steel on mild steel, dry: static 0.74, sliding 0.57 | tables in R. L. Weber, K. V. Manning and M. W. White, *College Physics*, 4th ed. (McGraw-Hill), as compiled by G. Elert's *Physics Factbook*; the CRC *Handbook of Chemistry and Physics* prints a table of coefficients taken from D. D. Fuller in the *American Institute of Physics Handbook*, 3rd ed. (1972) | none printed | the pair of figures, widely tabulated; the handbook's page and its own source **unverified** | the slope's trigger; BLOCK_HOLDS_ON_A_SLOPE, BLOCK_SLIDES_DOWN_A_SLOPE |
+| D8.9 | A steel speed skate on ice: mean coefficient 0.0046 on the straights, 0.0059 in the curves, measured with instrumented skates during skating | J. J. de Koning, G. de Groot and G. J. van Ingen Schenau, "Ice friction during speed skating", *J. Biomechanics* 25(6), 565–571 (1992) | to read from the paper's tables | the figures and the method, from the abstract | ICE_THEN_SANDPAPER, RACE_DOWN_A_RAMP |
+| D8.10 | Sliding friction of a sledge on sand falls as water is added, to about half the dry pulling force at the right water content, and rises again with more water | A. Fall, B. Weber, M. Pakpour, N. Lenoir, N. Shahidzadeh, J. Fiscina, C. Wagner and D. Bonn, "Sliding friction on wet and dry sand", *Phys. Rev. Lett.* 112, 175502 (2014) | to read from the paper's figure | the finding and the halving, from the abstract and APS's summary; the coefficients per water content **unverified** | EGYPTIAN_SLEDGE |
+| D8.11 | Stops with ABS shorter than with the wheels locked on most surfaces; on loose gravel, 27.2% longer on average | G. J. Forkenbrock, M. Flick and W. R. Garrott, "A comprehensive light vehicle antilock brake system test track performance evaluation", SAE Technical Paper 1999-01-1287 (NHTSA's Light Vehicle ABS Research Program) | to read from the paper's tables | the finding and the 27.2%, from the abstract | LOCKED_WHEELS_AGAINST_ABS |
+| D8.12 | Static friction measured again and again on one interface scatters, and the scatter belongs to the interface | G. Albertini, S. Karrer, M. D. Grigoriu and D. S. Kammer, "Stochastic properties of static friction", *J. Mech. Phys. Solids* (2021), arXiv 2005.06113 | (the subject of the paper) | from the abstract | the lesson: why a coefficient carries a standard uncertainty |
+| D8.13 | A block on a tilted plane slides at an angle read on camera; μ_s = tan θ | W. Lewin, MIT 8.01 Fall 1999, Lecture 8, "Frictional Forces", recorded 24 September 1999 | none | the lecture and its demonstration, from the course listing; the angle he reads is **unverified** | the lesson |
+| D8.14 | The free end of a falling folded chain accelerates faster than g | M. G. Calkin and R. H. March, "The dynamics of a falling chain: I", *Am. J. Phys.* 57, 154–157 (1989) | to read | **unverified** (cited from memory) | CHAIN_FALLS_FASTER_THAN_G |
+| D8.15 | Tier 7's stack: the drift and the refusal above | this engine, `wip/tier7-contacts`: `docs/tier_notes/tier7.md`, Measured; the test's docstring | the run's own ranges | read from the branch | STACK_WITHOUT_MEMORY |
+
+No published incline experiment giving an angle of slip with a stated uncertainty was found. Question 8 asks the
+owner how to fill that gap.
+
+### What each model predicts beside the data
+
+g = 9.82022 m/s², a 1 kg block; "slides at" is its acceleration along the slope, g(sin θ − μ_k cos θ).
+
+| What is observed | No friction (Tier 7) | Coulomb with Amontons's μ = 1/3 | Coulomb, oak on oak, 0.62 and 0.48 (D8.7, unverified) | Coulomb, mild steel, 0.74 and 0.57 (D8.8) | Measured |
+|---|---|---|---|---|---|
+| Angle of slip, atan μ_s | 0° | 18.435° | 31.799° | 36.501° | none with an uncertainty (question 8) |
+| Block on a 30° slope | slides at 4.91011 m/s² | slides at 2.07526 m/s² | stays: it needs 4.91011 N of friction, its ceiling is 0.62 × 8.50456 N = 5.27283 N | stays: ceiling 6.29338 N | the tables' coefficients are themselves measurements: no angle of slip with its uncertainty was found |
+| Block on a 35° slope | slides at 5.63265 m/s² | slides at 2.95123 m/s² | slides at 1.77141 m/s² | stays: tan 35° = 0.70021 < 0.74 | |
+| Block on a 40° slope | slides at 6.31232 m/s² | slides at 3.80474 m/s² | slides at 2.70141 m/s² | slides at 2.02436 m/s²: it needs 6.31232 N, its ceiling is 0.74 × 7.52273 N = 5.56682 N | |
+| Friction against load | none | F = N/3 | F = μ N | F = μ N | proportional (Amontons, Coulomb, D8.1, D8.4) |
+| Friction against area | none | none | none | none | none for metals and wood (D8.1); rubber departs |
+| Static friction after a long rest | | | | | rises over days for wood (Coulomb, D8.4): outside A8.1 |
+| Speed skate on ice, 2 m down 30° | 0.90258 s | | | | with D8.9's 0.0046: 0.90619 s |
+
+Amontons's surfaces were greased, so his one third is a greased figure: set beside dry oak by Morin's figure, it slips
+13° early. The two oak figures disagree with each other too: D8.5's 0.43 after a long repose gives an angle of slip of
+23.268°, and an oak block on a 30° oak slope would slide, where D8.7's 0.62 holds it. Both are unverified, and
+tracing them is commit 2. That spread between sources is the lesson's first fact: μ belongs to a pair of surfaces in
+a condition, and a law that takes μ from a table is as good as the table. The acceptance scenarios therefore use the
+handbook's mild steel (D8.8), whose pair of figures is the most widely tabulated, and the oak figures wait.
+
+### How the figures enter
+
+A dataset `simulation/datasets/friction.py`, `FRICTION`, holds each verified figure as `measured(label, value,
+uncertainty, DIMENSIONLESS, source)` with its `Source` (citation, table or page, URL). A figure whose source prints no
+uncertainty enters through `quoted()`, half a unit of its last digit, by DATA.md's rule; for a friction coefficient
+that rule claims far less spread than D8.12 shows, and question 9 asks the owner whether to keep it. Amontons's "about
+one third" has no last digit: the plan shows it as a historical statement in the lesson and sets it beside no
+prediction in σ. A preset that names a real material uses a measured figure; any other pair's coefficients are
+"chosen", and the Surfaces panel says which (A8.16).
 
 ## The physics, and why each law must be so
 
@@ -100,7 +189,7 @@ ground, g = 9.82022 m/s²: T₀ = 2.00502 s; at 5° T = 2.00598 s (T/T₀ = 1.00
 **A pendulum from existing shapes.** A dumbbell (Tier 6) pinned at one of its lumps is a simple pendulum: the pinned
 lump sits on the axis, the other swings at L, I about the pin is (m/2) L² and the torque arm of the weight is L/2, so
 T₀ = 2π√((m/2) L²/(m g L/2)) = 2π√(L/g). A disc on a distance joint to its centre is a simple pendulum too: the joint
-pulls through the centre and never turns the disc.
+pulls through the centre, and the disc keeps its spin.
 
 ## Numerical methods and their declared error
 
