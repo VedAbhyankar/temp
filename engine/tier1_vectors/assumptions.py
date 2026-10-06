@@ -104,6 +104,7 @@ ASSUMPTIONS = (
             f"{_MATH}test_a_vector_has_no_normalize_or_angle_yet",
             f"{_MATH}test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis",
             f"{_MATH}test_the_cross_product_of_two_flat_vectors_is_their_signed_area",
+            f"{_MATH}test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both",
         ],
     ),
     Assumption(

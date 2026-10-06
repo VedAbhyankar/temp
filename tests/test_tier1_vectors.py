@@ -263,7 +263,7 @@ def test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both():
     x, y, z = m(1, 0, 0), m(0, 1, 0), m(0, 0, 1)
 
     def area(*values):
-        return Vector(*(value * METRE * METRE for value in values))
+        return Vector(*(value * (METRE * METRE) for value in values))
 
     assert agrees(x.cross(y), area(0, 0, 1)) and agrees(y.cross(z), area(1, 0, 0))
     assert agrees(z.cross(x), area(0, 1, 0)) and agrees(y.cross(x), area(0, 0, -1))
