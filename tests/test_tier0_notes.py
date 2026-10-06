@@ -1,4 +1,4 @@
-"""Tier 0's notes, docs/tier_notes/tier0.md, kept in step with the code.
+"""Tier 0's notes, docs/tier_notes/tier0.md, a lesson and then its reference, kept in step with the code.
 
 The notes fail here when a section is missing, a source of the literature is uncited,
 or an assumption or a preset has no place in them.
@@ -9,17 +9,28 @@ from simulation import presets, readings
 
 NOTES = ROOT / "docs" / "tier_notes" / "tier0.md"
 SECTIONS = (
-    "## Scope",
-    "## The mathematics",
-    "## The physics",
-    "## The simulation",
-    "## Assumptions",
-    "## Measured and logged",
-    "## Deliberately left out",
-    "## Departures from the spec",
-    "## The trigger to leave",
-    "## Literature",
+    "## 1. ",
+    "## Reference",
+    "### Scope",
+    "### The mathematics",
+    "### The simulation",
+    "### Assumptions",
+    "### Measured and logged",
+    "### Deliberately left out",
+    "### Departures from the spec",
+    "### The trigger to leave",
+    "### Concepts and code",
+    "### Literature",
 )
+
+
+STORY = ("**Why it must be so.**", "**What breaks without it.**", "**Where it holds.**")
+
+
+def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_the_reference():
+    text = NOTES.read_text(encoding="utf-8")
+    lesson = text.split("## Reference", 1)[0]
+    assert all(part in lesson for part in STORY)
 
 
 def test_the_notes_have_their_sections_in_order():
