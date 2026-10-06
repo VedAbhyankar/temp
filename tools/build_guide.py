@@ -1,10 +1,13 @@
-"""Build the guide to dimensions and error ranges, docs/guide/correctness.html.
+"""Build the guides: docs/guide/correctness.html, the guide to dimensions and
+error ranges, from docs/guide/template.html; and each tier's walkthrough of its
+hardest parts, docs/guide/<name>.html from docs/guide/pages/<name>.html; and
+docs/guide/index.html, the list of them all.
 
-The page is made from docs/guide/template.html, and nothing in it is copied by
-hand:
+Nothing in a page is copied by hand:
 
 - {{code:FILE:NAME}} becomes the source of NAME (a function, class, method or
-  assignment, found with ast) in FILE, one of the short names in SOURCES: its
+  assignment, found with ast) in FILE, one of the short names in SOURCES or a
+  path from the repository's root: its
   own lines with their numbers, the comment lines just above it included.
   NAME..OTHER runs from one statement to another; NAME+N takes the N
   statements after it as well.
@@ -19,9 +22,13 @@ hand:
   gathers, grouped by layer and tier.
 - {{script}} is docs/guide/quantity.js, the port of the arithmetic, and
   docs/guide/applets.js, the instruments, inlined.
+- {{style}} is docs/guide/style.css, the one look every page shares.
+- {{svg:NAME}} is the drawing tools/guide_figures.py's NAME() makes from the
+  engine's own numbers as the page is built.
+- {{pages}} is the list of every page, each with its title and its lede.
 
-    python tools/build_guide.py           # write the page
-    python tools/build_guide.py --check   # exit 1 if the page on disk is stale
+    python tools/build_guide.py           # write every page
+    python tools/build_guide.py --check   # exit 1 if a page on disk is stale
 
 tests/test_guide.py checks that the page on disk is what this makes.
 """
@@ -31,6 +38,7 @@ import ast
 import builtins
 import contextlib
 import html
+import importlib.util
 import io
 import keyword
 import re
@@ -45,6 +53,9 @@ if str(ROOT) not in sys.path:
 GUIDE = ROOT / "docs" / "guide"
 TEMPLATE = GUIDE / "template.html"
 PAGE = GUIDE / "correctness.html"
+PAGES = GUIDE / "pages"  # each tier's walkthrough of its hardest parts, a template each
+INDEX = GUIDE / "index.html"
+STYLE = GUIDE / "style.css"
 SCRIPTS = (GUIDE / "quantity.js", GUIDE / "applets.js")
 
 SOURCES = {
@@ -59,8 +70,8 @@ SOURCES = {
 }
 PLACEHOLDER = re.compile(
     r"\{\{session\}\}\n(?P<session>.*?)\{\{/session\}\}"
-    r"|\{\{(?P<kind>code|eval|repr|dimrow|assumption):(?P<arg>.*?)\}\}"
-    r"|\{\{(?P<word>assumptions|script)\}\}",
+    r"|\{\{(?P<kind>code|eval|repr|dimrow|assumption|svg):(?P<arg>.*?)\}\}"
+    r"|\{\{(?P<word>assumptions|script|style|pages)\}\}",
     re.DOTALL,
 )
 
@@ -193,7 +204,7 @@ def highlighted(path, first, last):
 
 
 def code_figure(file_key, spec):
-    path = SOURCES[file_key]
+    path = SOURCES.get(file_key, file_key)
     first, last = locate(path, spec)
     label = spec.replace("..", " to ").replace("+", " and the next ")
     span = f"line {first}" if first == last else f"lines {first}–{last}"
@@ -336,8 +347,45 @@ def script():
     return joined
 
 
-def render():
-    """The page, built afresh from the template, the sources and the engine."""
+def figure_svg(name):
+    """The drawing tools/guide_figures.py's `name`() makes, from the engine's numbers."""
+    spec = importlib.util.spec_from_file_location("guide_figures", ROOT / "tools" / "guide_figures.py")
+    figures = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(figures)
+    return getattr(figures, name)()
+
+
+def page_templates():
+    """{output path: template path} for every page: the correctness guide, then each
+    tier's walkthrough in the order of their names."""
+    found = {PAGE: TEMPLATE}
+    for template in sorted(PAGES.glob("*.html")):
+        found[GUIDE / template.name] = template
+    return found
+
+
+def _title_and_lede(template):
+    text = template.read_text(encoding="utf-8")
+    title = re.search(r"<title>(.*?)</title>", text, re.S).group(1).strip()
+    lede = re.search(r'<p class="lede">(.*?)</p>', text, re.S)
+    plain = re.sub(r"<[^>]+>|\{\{.*?\}\}", "", lede.group(1)) if lede else ""
+    return title, " ".join(plain.split())
+
+
+def pages_list():
+    """Every page, linked, with its title and its lede."""
+    items = []
+    for out, template in page_templates().items():
+        title, lede = _title_and_lede(template)
+        items.append(
+            f'<li><a href="{html.escape(out.name)}">{html.escape(title)}</a>'
+            f'<p class="muted">{html.escape(lede)}</p></li>'
+        )
+    return '<ol class="pages">' + "".join(items) + "</ol>"
+
+
+def render(template=TEMPLATE):
+    """A page, built afresh from its template, the sources and the engine."""
     session = Session()
 
     def fill(match):
@@ -348,34 +396,54 @@ def render():
             return assumptions_table()
         if word == "script":
             return script()
+        if word == "style":
+            return STYLE.read_text(encoding="utf-8")
+        if word == "pages":
+            return pages_list()
         kind, arg = match.group("kind"), match.group("arg")
         if kind == "code":
-            file_key, _, spec = arg.partition(":")
+            file_key, _, spec = arg.rpartition(":") if "/" in arg else arg.partition(":")
             return code_figure(file_key, spec)
         if kind in ("eval", "repr"):
             return session.text(arg, kind)
         if kind == "dimrow":
             return session.dimension_row(arg)
+        if kind == "svg":
+            return figure_svg(arg)
         return assumption_statement(arg)
 
-    page = PLACEHOLDER.sub(fill, TEMPLATE.read_text(encoding="utf-8"))
+    page = PLACEHOLDER.sub(fill, template.read_text(encoding="utf-8"))
     left = re.search(r"\{\{[a-z/]", page)
     if left:
         raise ValueError(f"an unfilled placeholder: {page[left.start():left.start() + 60]!r}")
     return page
 
 
+def render_all():
+    """{output path: page} for every page and the index."""
+    built = {out: render(template) for out, template in page_templates().items()}
+    built[INDEX] = render(GUIDE / "index.template.html")
+    return built
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if the page on disk is stale")
+    parser.add_argument("--check", action="store_true", help="fail if a page on disk is stale")
     arguments = parser.parse_args(argv)
-    page = render()
+    stale = []
+    for out, page in render_all().items():
+        if arguments.check:
+            if not out.exists() or out.read_text(encoding="utf-8") != page:
+                stale.append(out)
+            continue
+        out.write_text(page, encoding="utf-8")
+        print(f"wrote {out.relative_to(ROOT)} ({len(page.encode('utf-8')) // 1024} KB)")
     if arguments.check:
-        stale = not PAGE.exists() or PAGE.read_text(encoding="utf-8") != page
-        print(f"{PAGE.relative_to(ROOT)} is {'stale' if stale else 'up to date'}")
+        for out in stale:
+            print(f"{out.relative_to(ROOT)} is stale")
+        if not stale:
+            print("every guide page is up to date")
         return 1 if stale else 0
-    PAGE.write_text(page, encoding="utf-8")
-    print(f"wrote {PAGE.relative_to(ROOT)} ({len(page.encode('utf-8')) // 1024} KB)")
     return 0
 
 

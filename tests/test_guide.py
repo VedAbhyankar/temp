@@ -88,6 +88,14 @@ def test_the_guide_on_disk_is_what_a_fresh_build_makes():
     assert page() == build_guide().render()
 
 
+def test_every_guide_page_on_disk_is_what_a_fresh_build_makes():
+    # each tier's walkthrough of its hardest parts, and the index of every page
+    built = build_guide().render_all()
+    assert len(built) >= 3
+    for out, made in built.items():
+        assert out.read_text(encoding="utf-8") == made, f"rebuild {out.name}"
+
+
 def test_every_piece_of_code_on_the_page_is_its_files_own_text_at_the_lines_it_names():
     snippets = SNIPPET.findall(page())
     assert len(snippets) >= 40

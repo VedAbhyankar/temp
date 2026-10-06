@@ -1,0 +1,653 @@
+<title>Slopes Without Steps</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 5 · dual numbers, the gradient, the divergence and the curl</p>
+  <h1>Slopes Without Steps</h1>
+  <p class="lede">Tier 5 needs the slope of a field at a place: the force is the negative gradient of the potential energy, and whether a force has a potential at all is decided by its curl. The engine takes every slope exactly, within a proven range, with no step to choose. This page shows how, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawings plot values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#why"><span>1</span>Why not a small step</a></li>
+    <li><a href="#dual"><span>2</span>A number that carries its slope</a></li>
+    <li><a href="#rules"><span>3</span>The rules, in code</a></li>
+    <li><a href="#partial"><span>4</span>One axis at a time</a></li>
+    <li><a href="#gradient"><span>5</span>The gradient: potential to field</a></li>
+    <li><a href="#divcurl"><span>6</span>Divergence and curl</a></li>
+    <li><a href="#nested"><span>7</span>Slopes of slopes</a></li>
+    <li><a href="#taxicab"><span>8</span>A force with no potential</a></li>
+    <li><a href="#corner"><span>9</span>Where there is no slope</a></li>
+    <li><a href="#sources"><span>10</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="why">
+  <h2><span class="sec">§1</span>Why not a small step</h2>
+  <p>The usual way to find a slope is to step: f′(<var>x</var>) ≈ (f(<var>x</var> + <var>h</var>) − f(<var>x</var>)) / <var>h</var>. It has two errors pulling against each other. The truncation, the curve's bend over the step, shrinks as <var>h</var> shrinks; the rounding of the two nearly equal values grows as <var>h</var> shrinks, because their difference loses digits. No <var>h</var> makes both small, and neither error is known, only estimated. An engine that promises every range holds the exact value cannot use a guess.</p>
+  <p>Dual numbers remove the step. The slope is carried along with the value through every operation, by the rules of calculus, and comes out exact, with only the rounding of the arithmetic itself, which the engine counts as it counts every rounding <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>.</p>
+</section>
+
+<section id="dual">
+  <h2><span class="sec">§2</span>A number that carries its slope</h2>
+  <p>A dual number is <var>a</var> + <var>b</var>ε, where ε is a new symbol with one rule: ε² = 0. The part <var>a</var> is the value; the part <var>b</var> is the slope. Square one by hand, with the rule:</p>
+  <p class="formula">(3 + ε)² = 9 + 6ε + ε² = 9 + 6ε</p>
+  <p>The value is 3² = 9, and the slope is 6, the derivative of <var>x</var>² at 3. Nothing was stepped: the ε² that a step would leave as an error is zero by the rule. Any function built from additions, multiplications, divisions and square roots does the same: give it <var>x</var> + 1ε, and out comes f(<var>x</var>) + f′(<var>x</var>)ε. In the engine a dual is a <code>Quantity</code> with a <code>slope</code> beside its value, both with ranges:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.calculus import Dual</span>
+<span class="in">&gt;&gt;&gt; x = Dual.of(decimal("3", METRE), Quantity(1.0, DIMENSIONLESS), 1)</span>
+<span class="in">&gt;&gt;&gt; x * x</span>
+<span class="out">Dual(Quantity(9.0, m^2, radius=0.0), slope=Quantity(6.0, m, radius=0.0), tag=1)</span>
+<span class="in">&gt;&gt;&gt; (x * x).slope</span>
+<span class="out">Quantity(6.0, m, radius=0.0)</span></code></pre></div></div>
+  <p class="note">The slope of <var>x</var>² is 2<var>x</var> = 6 m: metres squared per metre. The seed's slope is the plain number 1, so the slope has the value's dimension over the place's.</p>
+</section>
+
+<section id="rules">
+  <h2><span class="sec">§3</span>The rules, in code</h2>
+  <p>Each operation on a dual applies one rule of calculus to the slope. A sum's slope is the sum of the slopes. A product's is the product rule, (<var>a</var> + <var>a</var>′ε)(<var>b</var> + <var>b</var>′ε) = <var>ab</var> + (<var>a</var>′<var>b</var> + <var>ab</var>′)ε:</p>
+  <figure class="code"><figcaption><span class="code-name">Dual.__mul__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 90–99</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="90" data-last="99"><span class="ln" data-n="90">    <span class="t-k">def</span> <span class="t-f">__mul__</span>(self, other):</span>
+<span class="ln" data-n="91">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="92">            <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="93">        meets = self._meets(other)</span>
+<span class="ln" data-n="94">        <span class="t-k">if</span> meets == <span class="t-s">"later"</span>:</span>
+<span class="ln" data-n="95">            <span class="t-k">return</span> other.__rmul__(self)</span>
+<span class="ln" data-n="96">        <span class="t-k">if</span> meets == <span class="t-s">"same"</span>:  <span class="t-c"># (a + a'e)(b + b'e) = a b + (a' b + a b') e</span></span>
+<span class="ln" data-n="97">            slope = self.slope * other.base + self.base * other.slope</span>
+<span class="ln" data-n="98">            <span class="t-k">return</span> Dual.of(self.base * other.base, slope, self.tag)</span>
+<span class="ln" data-n="99">        <span class="t-k">return</span> Dual.of(self.base * other, self.slope * other, self.tag)</span></code></pre></div></figure>
+  <p>A quotient's is the quotient rule, (<var>a</var>/<var>b</var>)′ = (<var>a</var>′<var>b</var> − <var>ab</var>′)/<var>b</var>²:</p>
+  <figure class="code"><figcaption><span class="code-name">Dual.__truediv__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 103–111</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="103" data-last="111"><span class="ln" data-n="103">    <span class="t-k">def</span> <span class="t-f">__truediv__</span>(self, other):</span>
+<span class="ln" data-n="104">        meets = self._meets(other)</span>
+<span class="ln" data-n="105">        <span class="t-k">if</span> meets == <span class="t-s">"later"</span>:</span>
+<span class="ln" data-n="106">            <span class="t-k">return</span> other.__rtruediv__(self)</span>
+<span class="ln" data-n="107">        <span class="t-k">if</span> meets == <span class="t-s">"same"</span>:  <span class="t-c"># (a / b)' = (a' b - a b') / b^2</span></span>
+<span class="ln" data-n="108">            below = other.base</span>
+<span class="ln" data-n="109">            slope = (self.slope * below - self.base * other.slope) / (below * below)</span>
+<span class="ln" data-n="110">            <span class="t-k">return</span> Dual.of(self.base / below, slope, self.tag)</span>
+<span class="ln" data-n="111">        <span class="t-k">return</span> Dual.of(self.base / other, self.slope / other, self.tag)</span></code></pre></div></figure>
+  <p>A square root's is the chain rule, d√<var>u</var> = d<var>u</var> / (2√<var>u</var>), which a distance √(<var>d</var>·<var>d</var>) needs:</p>
+  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 129–135</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="129" data-last="135"><span class="ln" data-n="129"><span class="t-k">def</span> <span class="t-f">sqrt</span>(x):</span>
+<span class="ln" data-n="130">    <span class="t-d">"""The square root of a quantity or of a dual number, d sqrt(u) = du / (2 sqrt(u)),</span></span>
+<span class="ln" data-n="131"><span class="t-d">    at every level of a nested dual (A5.18)."""</span></span>
+<span class="ln" data-n="132">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(x, Dual):</span>
+<span class="ln" data-n="133">        root = sqrt(x.base)</span>
+<span class="ln" data-n="134">        <span class="t-k">return</span> Dual.of(root, x.slope / (<span class="t-n">2.0</span> * root), x.tag)</span>
+<span class="ln" data-n="135">    <span class="t-k">return</span> q.sqrt(x)</span></code></pre></div></figure>
+  <p>Every product, quotient and root inside these rules is the engine's own interval arithmetic, so the slope's range is proven exactly as the value's is.</p>
+</section>
+
+<section id="partial">
+  <h2><span class="sec">§4</span>One axis at a time</h2>
+  <p>A field is a function of a place, a vector. To find its slope along one axis, the partial derivative ∂f/∂<var>x</var><sub><var>k</var></sub>, the engine seeds the place along that axis: each component becomes a dual, with slope 1 on axis <var>k</var> and 0 on the others, and the field is worked out once at that seeded place.</p>
+  <figure class="code"><figcaption><span class="code-name">_seeded</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 144–149</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="144" data-last="149"><span class="ln" data-n="144"><span class="t-k">def</span> <span class="t-f">_seeded</span>(x, axis, tag):</span>
+<span class="ln" data-n="145">    <span class="t-d">"""The place x + e u_axis: each component a dual of the seed `tag`, its slope</span></span>
+<span class="ln" data-n="146"><span class="t-d">    one along `axis` and zero along every other (A5.18)."""</span></span>
+<span class="ln" data-n="147">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="148">        *(Dual.of(c, _ONE <span class="t-k">if</span> k == axis <span class="t-k">else</span> _ZERO, tag) <span class="t-k">for</span> k, c <span class="t-k">in</span> <span class="t-b">enumerate</span>(x.components))</span>
+<span class="ln" data-n="149">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">partial</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 160–170</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="160" data-last="170"><span class="ln" data-n="160"><span class="t-k">def</span> <span class="t-f">partial</span>(f, x, axis):</span>
+<span class="ln" data-n="161">    <span class="t-d">"""df/dx_axis at the place x, exact within its range (A5.18): of a scalar field</span></span>
+<span class="ln" data-n="162"><span class="t-d">    a quantity, of a vector field the vector of its components' partials, each of</span></span>
+<span class="ln" data-n="163"><span class="t-d">    dimension f's over x's. One evaluation of f, at x seeded along the axis."""</span></span>
+<span class="ln" data-n="164">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="165">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a field is differentiated at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="166">    tag = _new_tag()</span>
+<span class="ln" data-n="167">    value = f(_seeded(x, axis, tag))</span>
+<span class="ln" data-n="168">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, Vector):</span>
+<span class="ln" data-n="169">        <span class="t-k">return</span> Vector(*(_slope(c, tag, x) <span class="t-k">for</span> c <span class="t-k">in</span> value.components))</span>
+<span class="ln" data-n="170">    <span class="t-k">return</span> _slope(value, tag, x)</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.calculus import partial, gradient, divergence, curl</span>
+<span class="in">&gt;&gt;&gt; here = Vector2(decimal("3", METRE), decimal("4", METRE))</span>
+<span class="in">&gt;&gt;&gt; partial(lambda place: place[0] * place[0], here, 0)</span>
+<span class="out">Quantity(6.0, m, radius=0.0)</span>
+<span class="in">&gt;&gt;&gt; partial(lambda place: place[0] * place[0], here, 1)</span>
+<span class="out">Quantity(0.0, m, radius=0.0)</span></code></pre></div></div>
+  <p class="note">∂(<var>x</var>²)/∂<var>x</var> = 2<var>x</var> = 6 m at (3, 4); along <var>y</var> the function does not change, and its slope is exactly zero.</p>
+</section>
+
+<section id="gradient">
+  <h2><span class="sec">§5</span>The gradient: potential to field</h2>
+  <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, <strong>g = −∇φ</strong>: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
+  <figure class="code"><figcaption><span class="code-name">gradient</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 173–179</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="173" data-last="179"><span class="ln" data-n="173"><span class="t-k">def</span> <span class="t-f">gradient</span>(f, x):</span>
+<span class="ln" data-n="174">    <span class="t-d">"""grad f at the place x, (df/dx_1, ..., df/dx_n), of a scalar field f: a vector</span></span>
+<span class="ln" data-n="175"><span class="t-d">    of dimension f's over x's (A5.18). The field of a potential is -grad phi, and a</span></span>
+<span class="ln" data-n="176"><span class="t-d">    force from a potential energy is -grad U."""</span></span>
+<span class="ln" data-n="177">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="178">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a gradient is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="179">    <span class="t-k">return</span> Vector(*(partial(f, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)))</span></code></pre></div></figure>
+  <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation import calculus</span>
+<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.units import G</span>
+<span class="in">&gt;&gt;&gt; M = decimal("1e12", KILOGRAM)</span>
+<span class="in">&gt;&gt;&gt; def phi(place): return -(G * M) / calculus.sqrt(place.dot(place))</span>
+<span class="in">&gt;&gt;&gt; print(phi(here))</span>
+<span class="out">-13.3486 ± 0.0003 m^2/s^2</span>
+<span class="in">&gt;&gt;&gt; print(gradient(phi, here))</span>
+<span class="out">(1.60183, 2.13578) ± 4.8e-05 m/s^2</span>
+<span class="in">&gt;&gt;&gt; print(-gradient(phi, here))</span>
+<span class="out">(-1.60183, -2.13578) ± 4.8e-05 m/s^2</span></code></pre></div></div>
+  <p>The field is −∇φ = (−1.60183, −2.13578) m/s²: G<var>M</var>/<var>r</var>² = 2.6697 m/s² toward the mass, along (−0.6, −0.8). Its ranges carry G's own 22 parts per million.</p>
+  <svg class="guide-figure" viewBox="0 0 300 330" role="img" aria-label="The field around a mass in Euclidean space" style="max-width:100%;height:auto;font-family:var(--font-body)"><g transform="translate(0,0)"><rect x="0" y="0" width="300" height="300" fill="#fbfcfd" stroke="#d4dde5"/><line x1="15.0" y1="285.0" x2="24.9" y2="275.1" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="24.9,275.1 23.3,280.6 19.4,276.7" fill="#ccdbeb"/><line x1="15.0" y1="258.0" x2="25.9" y2="249.3" stroke="#bed2e7" stroke-width="1.6"/><polygon points="25.9,249.3 23.7,254.5 20.3,250.2" fill="#bed2e7"/><line x1="15.0" y1="231.0" x2="27.0" y2="223.8" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="27.0,223.8 24.1,228.7 21.3,224.0" fill="#b2c9e3"/><line x1="15.0" y1="204.0" x2="28.0" y2="198.8" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="28.0,198.8 24.4,203.2 22.3,198.1" fill="#a7c2e0"/><line x1="15.0" y1="177.0" x2="28.7" y2="174.3" stroke="#9fbdde" stroke-width="1.6"/><polygon points="28.7,174.3 24.4,177.9 23.3,172.5" fill="#9fbdde"/><line x1="15.0" y1="150.0" x2="29.0" y2="150.0" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="29.0,150.0 24.0,152.8 24.0,147.2" fill="#9dbbdd"/><line x1="15.0" y1="123.0" x2="28.7" y2="125.7" stroke="#9fbdde" stroke-width="1.6"/><polygon points="28.7,125.7 23.3,127.5 24.4,122.1" fill="#9fbdde"/><line x1="15.0" y1="96.0" x2="28.0" y2="101.2" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="28.0,101.2 22.3,101.9 24.4,96.8" fill="#a7c2e0"/><line x1="15.0" y1="69.0" x2="27.0" y2="76.2" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="27.0,76.2 21.3,76.0 24.1,71.3" fill="#b2c9e3"/><line x1="15.0" y1="42.0" x2="25.9" y2="50.7" stroke="#bed2e7" stroke-width="1.6"/><polygon points="25.9,50.7 20.3,49.8 23.7,45.5" fill="#bed2e7"/><line x1="15.0" y1="15.0" x2="24.9" y2="24.9" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="24.9,24.9 19.4,23.3 23.3,19.4" fill="#ccdbeb"/><line x1="42.0" y1="285.0" x2="50.7" y2="274.1" stroke="#bed2e7" stroke-width="1.6"/><polygon points="50.7,274.1 49.8,279.7 45.5,276.3" fill="#bed2e7"/><line x1="42.0" y1="258.0" x2="51.9" y2="248.1" stroke="#adc6e2" stroke-width="1.6"/><polygon points="51.9,248.1 50.3,253.6 46.4,249.7" fill="#adc6e2"/><line x1="42.0" y1="231.0" x2="53.2" y2="222.6" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="53.2,222.6 50.9,227.8 47.6,223.4" fill="#9dbbdd"/><line x1="42.0" y1="204.0" x2="54.5" y2="197.7" stroke="#8db0d9" stroke-width="1.6"/><polygon points="54.5,197.7 51.3,202.4 48.8,197.5" fill="#8db0d9"/><line x1="42.0" y1="177.0" x2="55.6" y2="173.6" stroke="#82a9d6" stroke-width="1.6"/><polygon points="55.6,173.6 51.4,177.5 50.1,172.1" fill="#82a9d6"/><line x1="42.0" y1="150.0" x2="56.0" y2="150.0" stroke="#7ea6d4" stroke-width="1.6"/><polygon points="56.0,150.0 51.0,152.8 51.0,147.2" fill="#7ea6d4"/><line x1="42.0" y1="123.0" x2="55.6" y2="126.4" stroke="#82a9d6" stroke-width="1.6"/><polygon points="55.6,126.4 50.1,127.9 51.4,122.5" fill="#82a9d6"/><line x1="42.0" y1="96.0" x2="54.5" y2="102.3" stroke="#8db0d9" stroke-width="1.6"/><polygon points="54.5,102.3 48.8,102.5 51.3,97.6" fill="#8db0d9"/><line x1="42.0" y1="69.0" x2="53.2" y2="77.4" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="53.2,77.4 47.6,76.6 50.9,72.2" fill="#9dbbdd"/><line x1="42.0" y1="42.0" x2="51.9" y2="51.9" stroke="#adc6e2" stroke-width="1.6"/><polygon points="51.9,51.9 46.4,50.3 50.3,46.4" fill="#adc6e2"/><line x1="42.0" y1="15.0" x2="50.7" y2="25.9" stroke="#bed2e7" stroke-width="1.6"/><polygon points="50.7,25.9 45.5,23.7 49.8,20.3" fill="#bed2e7"/><line x1="69.0" y1="285.0" x2="76.2" y2="273.0" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="76.2,273.0 76.0,278.7 71.3,275.9" fill="#b2c9e3"/><line x1="69.0" y1="258.0" x2="77.4" y2="246.8" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="77.4,246.8 76.6,252.5 72.2,249.2" fill="#9dbbdd"/><line x1="69.0" y1="231.0" x2="78.9" y2="221.1" stroke="#86abd7" stroke-width="1.6"/><polygon points="78.9,221.1 77.3,226.6 73.4,222.7" fill="#86abd7"/><line x1="69.0" y1="204.0" x2="80.6" y2="196.2" stroke="#709cd0" stroke-width="1.6"/><polygon points="80.6,196.2 78.0,201.3 75.0,196.7" fill="#709cd0"/><line x1="69.0" y1="177.0" x2="82.3" y2="172.6" stroke="#6390ca" stroke-width="1.6"/><polygon points="82.3,172.6 78.4,176.8 76.7,171.5" fill="#6390ca"/><line x1="69.0" y1="150.0" x2="83.0" y2="150.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="83.0,150.0 78.0,152.8 78.0,147.2" fill="#5d8bc7"/><line x1="69.0" y1="123.0" x2="82.3" y2="127.4" stroke="#6390ca" stroke-width="1.6"/><polygon points="82.3,127.4 76.7,128.5 78.4,123.2" fill="#6390ca"/><line x1="69.0" y1="96.0" x2="80.6" y2="103.8" stroke="#709cd0" stroke-width="1.6"/><polygon points="80.6,103.8 75.0,103.3 78.0,98.7" fill="#709cd0"/><line x1="69.0" y1="69.0" x2="78.9" y2="78.9" stroke="#86abd7" stroke-width="1.6"/><polygon points="78.9,78.9 73.4,77.3 77.3,73.4" fill="#86abd7"/><line x1="69.0" y1="42.0" x2="77.4" y2="53.2" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="77.4,53.2 72.2,50.9 76.6,47.6" fill="#9dbbdd"/><line x1="69.0" y1="15.0" x2="76.2" y2="27.0" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="76.2,27.0 71.3,24.1 76.0,21.3" fill="#b2c9e3"/><line x1="96.0" y1="285.0" x2="101.2" y2="272.0" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="101.2,272.0 101.9,277.7 96.8,275.6" fill="#a7c2e0"/><line x1="96.0" y1="258.0" x2="102.3" y2="245.5" stroke="#8db0d9" stroke-width="1.6"/><polygon points="102.3,245.5 102.5,251.2 97.6,248.7" fill="#8db0d9"/><line x1="96.0" y1="231.0" x2="103.8" y2="219.4" stroke="#709cd0" stroke-width="1.6"/><polygon points="103.8,219.4 103.3,225.0 98.7,222.0" fill="#709cd0"/><line x1="96.0" y1="204.0" x2="105.9" y2="194.1" stroke="#5785c5" stroke-width="1.6"/><polygon points="105.9,194.1 104.3,199.6 100.4,195.7" fill="#5785c5"/><line x1="96.0" y1="177.0" x2="108.5" y2="170.7" stroke="#3e6fba" stroke-width="1.6"/><polygon points="108.5,170.7 105.3,175.4 102.8,170.5" fill="#3e6fba"/><line x1="96.0" y1="150.0" x2="110.0" y2="150.0" stroke="#3265b4" stroke-width="1.6"/><polygon points="110.0,150.0 105.0,152.8 105.0,147.2" fill="#3265b4"/><line x1="96.0" y1="123.0" x2="108.5" y2="129.3" stroke="#3e6fba" stroke-width="1.6"/><polygon points="108.5,129.3 102.8,129.5 105.3,124.6" fill="#3e6fba"/><line x1="96.0" y1="96.0" x2="105.9" y2="105.9" stroke="#5785c5" stroke-width="1.6"/><polygon points="105.9,105.9 100.4,104.3 104.3,100.4" fill="#5785c5"/><line x1="96.0" y1="69.0" x2="103.8" y2="80.6" stroke="#709cd0" stroke-width="1.6"/><polygon points="103.8,80.6 98.7,78.0 103.3,75.0" fill="#709cd0"/><line x1="96.0" y1="42.0" x2="102.3" y2="54.5" stroke="#8db0d9" stroke-width="1.6"/><polygon points="102.3,54.5 97.6,51.3 102.5,48.8" fill="#8db0d9"/><line x1="96.0" y1="15.0" x2="101.2" y2="28.0" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="101.2,28.0 96.8,24.4 101.9,22.3" fill="#a7c2e0"/><line x1="123.0" y1="285.0" x2="125.7" y2="271.3" stroke="#9fbdde" stroke-width="1.6"/><polygon points="125.7,271.3 127.5,276.7 122.1,275.6" fill="#9fbdde"/><line x1="123.0" y1="258.0" x2="126.4" y2="244.4" stroke="#82a9d6" stroke-width="1.6"/><polygon points="126.4,244.4 127.9,249.9 122.5,248.6" fill="#82a9d6"/><line x1="123.0" y1="231.0" x2="127.4" y2="217.7" stroke="#6390ca" stroke-width="1.6"/><polygon points="127.4,217.7 128.5,223.3 123.2,221.6" fill="#6390ca"/><line x1="123.0" y1="204.0" x2="129.3" y2="191.5" stroke="#3e6fba" stroke-width="1.6"/><polygon points="129.3,191.5 129.5,197.2 124.6,194.7" fill="#3e6fba"/><line x1="123.0" y1="177.0" x2="132.9" y2="167.1" stroke="#21458c" stroke-width="1.6"/><polygon points="132.9,167.1 131.3,172.6 127.4,168.7" fill="#21458c"/><line x1="123.0" y1="150.0" x2="137.0" y2="150.0" stroke="#122661" stroke-width="1.6"/><polygon points="137.0,150.0 132.0,152.8 132.0,147.2" fill="#122661"/><line x1="123.0" y1="123.0" x2="132.9" y2="132.9" stroke="#21458c" stroke-width="1.6"/><polygon points="132.9,132.9 127.4,131.3 131.3,127.4" fill="#21458c"/><line x1="123.0" y1="96.0" x2="129.3" y2="108.5" stroke="#3e6fba" stroke-width="1.6"/><polygon points="129.3,108.5 124.6,105.3 129.5,102.8" fill="#3e6fba"/><line x1="123.0" y1="69.0" x2="127.4" y2="82.3" stroke="#6390ca" stroke-width="1.6"/><polygon points="127.4,82.3 123.2,78.4 128.5,76.7" fill="#6390ca"/><line x1="123.0" y1="42.0" x2="126.4" y2="55.6" stroke="#82a9d6" stroke-width="1.6"/><polygon points="126.4,55.6 122.5,51.4 127.9,50.1" fill="#82a9d6"/><line x1="123.0" y1="15.0" x2="125.7" y2="28.7" stroke="#9fbdde" stroke-width="1.6"/><polygon points="125.7,28.7 122.1,24.4 127.5,23.3" fill="#9fbdde"/><line x1="150.0" y1="285.0" x2="150.0" y2="271.0" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="150.0,271.0 152.8,276.0 147.2,276.0" fill="#9dbbdd"/><line x1="150.0" y1="258.0" x2="150.0" y2="244.0" stroke="#7ea6d4" stroke-width="1.6"/><polygon points="150.0,244.0 152.8,249.0 147.2,249.0" fill="#7ea6d4"/><line x1="150.0" y1="231.0" x2="150.0" y2="217.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="150.0,217.0 152.8,222.0 147.2,222.0" fill="#5d8bc7"/><line x1="150.0" y1="204.0" x2="150.0" y2="190.0" stroke="#3265b4" stroke-width="1.6"/><polygon points="150.0,190.0 152.8,195.0 147.2,195.0" fill="#3265b4"/><line x1="150.0" y1="177.0" x2="150.0" y2="163.0" stroke="#122661" stroke-width="1.6"/><polygon points="150.0,163.0 152.8,168.0 147.2,168.0" fill="#122661"/><path d="M147.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="150.0" y1="123.0" x2="150.0" y2="137.0" stroke="#122661" stroke-width="1.6"/><polygon points="150.0,137.0 147.2,132.0 152.8,132.0" fill="#122661"/><line x1="150.0" y1="96.0" x2="150.0" y2="110.0" stroke="#3265b4" stroke-width="1.6"/><polygon points="150.0,110.0 147.2,105.0 152.8,105.0" fill="#3265b4"/><line x1="150.0" y1="69.0" x2="150.0" y2="83.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="150.0,83.0 147.2,78.0 152.8,78.0" fill="#5d8bc7"/><line x1="150.0" y1="42.0" x2="150.0" y2="56.0" stroke="#7ea6d4" stroke-width="1.6"/><polygon points="150.0,56.0 147.2,51.0 152.8,51.0" fill="#7ea6d4"/><line x1="150.0" y1="15.0" x2="150.0" y2="29.0" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="150.0,29.0 147.2,24.0 152.8,24.0" fill="#9dbbdd"/><line x1="177.0" y1="285.0" x2="174.3" y2="271.3" stroke="#9fbdde" stroke-width="1.6"/><polygon points="174.3,271.3 177.9,275.6 172.5,276.7" fill="#9fbdde"/><line x1="177.0" y1="258.0" x2="173.6" y2="244.4" stroke="#82a9d6" stroke-width="1.6"/><polygon points="173.6,244.4 177.5,248.6 172.1,249.9" fill="#82a9d6"/><line x1="177.0" y1="231.0" x2="172.6" y2="217.7" stroke="#6390ca" stroke-width="1.6"/><polygon points="172.6,217.7 176.8,221.6 171.5,223.3" fill="#6390ca"/><line x1="177.0" y1="204.0" x2="170.7" y2="191.5" stroke="#3e6fba" stroke-width="1.6"/><polygon points="170.7,191.5 175.4,194.7 170.5,197.2" fill="#3e6fba"/><line x1="177.0" y1="177.0" x2="167.1" y2="167.1" stroke="#21458c" stroke-width="1.6"/><polygon points="167.1,167.1 172.6,168.7 168.7,172.6" fill="#21458c"/><line x1="177.0" y1="150.0" x2="163.0" y2="150.0" stroke="#122661" stroke-width="1.6"/><polygon points="163.0,150.0 168.0,147.2 168.0,152.8" fill="#122661"/><line x1="177.0" y1="123.0" x2="167.1" y2="132.9" stroke="#21458c" stroke-width="1.6"/><polygon points="167.1,132.9 168.7,127.4 172.6,131.3" fill="#21458c"/><line x1="177.0" y1="96.0" x2="170.7" y2="108.5" stroke="#3e6fba" stroke-width="1.6"/><polygon points="170.7,108.5 170.5,102.8 175.4,105.3" fill="#3e6fba"/><line x1="177.0" y1="69.0" x2="172.6" y2="82.3" stroke="#6390ca" stroke-width="1.6"/><polygon points="172.6,82.3 171.5,76.7 176.8,78.4" fill="#6390ca"/><line x1="177.0" y1="42.0" x2="173.6" y2="55.6" stroke="#82a9d6" stroke-width="1.6"/><polygon points="173.6,55.6 172.1,50.1 177.5,51.4" fill="#82a9d6"/><line x1="177.0" y1="15.0" x2="174.3" y2="28.7" stroke="#9fbdde" stroke-width="1.6"/><polygon points="174.3,28.7 172.5,23.3 177.9,24.4" fill="#9fbdde"/><line x1="204.0" y1="285.0" x2="198.8" y2="272.0" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="198.8,272.0 203.2,275.6 198.1,277.7" fill="#a7c2e0"/><line x1="204.0" y1="258.0" x2="197.7" y2="245.5" stroke="#8db0d9" stroke-width="1.6"/><polygon points="197.7,245.5 202.4,248.7 197.5,251.2" fill="#8db0d9"/><line x1="204.0" y1="231.0" x2="196.2" y2="219.4" stroke="#709cd0" stroke-width="1.6"/><polygon points="196.2,219.4 201.3,222.0 196.7,225.0" fill="#709cd0"/><line x1="204.0" y1="204.0" x2="194.1" y2="194.1" stroke="#5785c5" stroke-width="1.6"/><polygon points="194.1,194.1 199.6,195.7 195.7,199.6" fill="#5785c5"/><line x1="204.0" y1="177.0" x2="191.5" y2="170.7" stroke="#3e6fba" stroke-width="1.6"/><polygon points="191.5,170.7 197.2,170.5 194.7,175.4" fill="#3e6fba"/><line x1="204.0" y1="150.0" x2="190.0" y2="150.0" stroke="#3265b4" stroke-width="1.6"/><polygon points="190.0,150.0 195.0,147.2 195.0,152.8" fill="#3265b4"/><line x1="204.0" y1="123.0" x2="191.5" y2="129.3" stroke="#3e6fba" stroke-width="1.6"/><polygon points="191.5,129.3 194.7,124.6 197.2,129.5" fill="#3e6fba"/><line x1="204.0" y1="96.0" x2="194.1" y2="105.9" stroke="#5785c5" stroke-width="1.6"/><polygon points="194.1,105.9 195.7,100.4 199.6,104.3" fill="#5785c5"/><line x1="204.0" y1="69.0" x2="196.2" y2="80.6" stroke="#709cd0" stroke-width="1.6"/><polygon points="196.2,80.6 196.7,75.0 201.3,78.0" fill="#709cd0"/><line x1="204.0" y1="42.0" x2="197.7" y2="54.5" stroke="#8db0d9" stroke-width="1.6"/><polygon points="197.7,54.5 197.5,48.8 202.4,51.3" fill="#8db0d9"/><line x1="204.0" y1="15.0" x2="198.8" y2="28.0" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="198.8,28.0 198.1,22.3 203.2,24.4" fill="#a7c2e0"/><line x1="231.0" y1="285.0" x2="223.8" y2="273.0" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="223.8,273.0 228.7,275.9 224.0,278.7" fill="#b2c9e3"/><line x1="231.0" y1="258.0" x2="222.6" y2="246.8" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="222.6,246.8 227.8,249.2 223.4,252.5" fill="#9dbbdd"/><line x1="231.0" y1="231.0" x2="221.1" y2="221.1" stroke="#86abd7" stroke-width="1.6"/><polygon points="221.1,221.1 226.6,222.7 222.7,226.6" fill="#86abd7"/><line x1="231.0" y1="204.0" x2="219.4" y2="196.2" stroke="#709cd0" stroke-width="1.6"/><polygon points="219.4,196.2 225.0,196.7 222.0,201.3" fill="#709cd0"/><line x1="231.0" y1="177.0" x2="217.7" y2="172.6" stroke="#6390ca" stroke-width="1.6"/><polygon points="217.7,172.6 223.3,171.5 221.6,176.8" fill="#6390ca"/><line x1="231.0" y1="150.0" x2="217.0" y2="150.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="217.0,150.0 222.0,147.2 222.0,152.8" fill="#5d8bc7"/><line x1="231.0" y1="123.0" x2="217.7" y2="127.4" stroke="#6390ca" stroke-width="1.6"/><polygon points="217.7,127.4 221.6,123.2 223.3,128.5" fill="#6390ca"/><line x1="231.0" y1="96.0" x2="219.4" y2="103.8" stroke="#709cd0" stroke-width="1.6"/><polygon points="219.4,103.8 222.0,98.7 225.0,103.3" fill="#709cd0"/><line x1="231.0" y1="69.0" x2="221.1" y2="78.9" stroke="#86abd7" stroke-width="1.6"/><polygon points="221.1,78.9 222.7,73.4 226.6,77.3" fill="#86abd7"/><line x1="231.0" y1="42.0" x2="222.6" y2="53.2" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="222.6,53.2 223.4,47.6 227.8,50.9" fill="#9dbbdd"/><line x1="231.0" y1="15.0" x2="223.8" y2="27.0" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="223.8,27.0 224.0,21.3 228.7,24.1" fill="#b2c9e3"/><line x1="258.0" y1="285.0" x2="249.3" y2="274.1" stroke="#bed2e7" stroke-width="1.6"/><polygon points="249.3,274.1 254.5,276.3 250.2,279.7" fill="#bed2e7"/><line x1="258.0" y1="258.0" x2="248.1" y2="248.1" stroke="#adc6e2" stroke-width="1.6"/><polygon points="248.1,248.1 253.6,249.7 249.7,253.6" fill="#adc6e2"/><line x1="258.0" y1="231.0" x2="246.8" y2="222.6" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="246.8,222.6 252.5,223.4 249.2,227.8" fill="#9dbbdd"/><line x1="258.0" y1="204.0" x2="245.5" y2="197.7" stroke="#8db0d9" stroke-width="1.6"/><polygon points="245.5,197.7 251.2,197.5 248.7,202.4" fill="#8db0d9"/><line x1="258.0" y1="177.0" x2="244.4" y2="173.6" stroke="#82a9d6" stroke-width="1.6"/><polygon points="244.4,173.6 249.9,172.1 248.6,177.5" fill="#82a9d6"/><line x1="258.0" y1="150.0" x2="244.0" y2="150.0" stroke="#7ea6d4" stroke-width="1.6"/><polygon points="244.0,150.0 249.0,147.2 249.0,152.8" fill="#7ea6d4"/><line x1="258.0" y1="123.0" x2="244.4" y2="126.4" stroke="#82a9d6" stroke-width="1.6"/><polygon points="244.4,126.4 248.6,122.5 249.9,127.9" fill="#82a9d6"/><line x1="258.0" y1="96.0" x2="245.5" y2="102.3" stroke="#8db0d9" stroke-width="1.6"/><polygon points="245.5,102.3 248.7,97.6 251.2,102.5" fill="#8db0d9"/><line x1="258.0" y1="69.0" x2="246.8" y2="77.4" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="246.8,77.4 249.2,72.2 252.5,76.6" fill="#9dbbdd"/><line x1="258.0" y1="42.0" x2="248.1" y2="51.9" stroke="#adc6e2" stroke-width="1.6"/><polygon points="248.1,51.9 249.7,46.4 253.6,50.3" fill="#adc6e2"/><line x1="258.0" y1="15.0" x2="249.3" y2="25.9" stroke="#bed2e7" stroke-width="1.6"/><polygon points="249.3,25.9 250.2,20.3 254.5,23.7" fill="#bed2e7"/><line x1="285.0" y1="285.0" x2="275.1" y2="275.1" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="275.1,275.1 280.6,276.7 276.7,280.6" fill="#ccdbeb"/><line x1="285.0" y1="258.0" x2="274.1" y2="249.3" stroke="#bed2e7" stroke-width="1.6"/><polygon points="274.1,249.3 279.7,250.2 276.3,254.5" fill="#bed2e7"/><line x1="285.0" y1="231.0" x2="273.0" y2="223.8" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="273.0,223.8 278.7,224.0 275.9,228.7" fill="#b2c9e3"/><line x1="285.0" y1="204.0" x2="272.0" y2="198.8" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="272.0,198.8 277.7,198.1 275.6,203.2" fill="#a7c2e0"/><line x1="285.0" y1="177.0" x2="271.3" y2="174.3" stroke="#9fbdde" stroke-width="1.6"/><polygon points="271.3,174.3 276.7,172.5 275.6,177.9" fill="#9fbdde"/><line x1="285.0" y1="150.0" x2="271.0" y2="150.0" stroke="#9dbbdd" stroke-width="1.6"/><polygon points="271.0,150.0 276.0,147.2 276.0,152.8" fill="#9dbbdd"/><line x1="285.0" y1="123.0" x2="271.3" y2="125.7" stroke="#9fbdde" stroke-width="1.6"/><polygon points="271.3,125.7 275.6,122.1 276.7,127.5" fill="#9fbdde"/><line x1="285.0" y1="96.0" x2="272.0" y2="101.2" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="272.0,101.2 275.6,96.8 277.7,101.9" fill="#a7c2e0"/><line x1="285.0" y1="69.0" x2="273.0" y2="76.2" stroke="#b2c9e3" stroke-width="1.6"/><polygon points="273.0,76.2 275.9,71.3 278.7,76.0" fill="#b2c9e3"/><line x1="285.0" y1="42.0" x2="274.1" y2="50.7" stroke="#bed2e7" stroke-width="1.6"/><polygon points="274.1,50.7 276.3,45.5 279.7,49.8" fill="#bed2e7"/><line x1="285.0" y1="15.0" x2="275.1" y2="24.9" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="275.1,24.9 276.7,19.4 280.6,23.3" fill="#ccdbeb"/><circle cx="150.0" cy="150.0" r="5" fill="#c2185b"/><text x="150" y="320" text-anchor="middle" font-size="13" fill="#132130">Euclidean: -grad phi and the law agree</text></g></svg>
+  <p class="note">Arrows of one length show the direction at each place; their shade, pale to deep, shows the size on a log scale, deepest near the mass.</p>
+</section>
+
+<section id="divcurl">
+  <h2><span class="sec">§6</span>Divergence and curl</h2>
+  <p>A vector field has two slopes that mean something on their own. The <strong>divergence</strong>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <strong>curl</strong>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
+  <figure class="code"><figcaption><span class="code-name">divergence</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 182–191</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="182" data-last="191"><span class="ln" data-n="182"><span class="t-k">def</span> <span class="t-f">divergence</span>(F, x):</span>
+<span class="ln" data-n="183">    <span class="t-d">"""div F at the place x, dF_1/dx_1 + ... + dF_n/dx_n, of a vector field F: a</span></span>
+<span class="ln" data-n="184"><span class="t-d">    quantity of dimension F's over x's (A5.18)."""</span></span>
+<span class="ln" data-n="185">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="186">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a divergence is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="187">    total = <span class="t-k">None</span></span>
+<span class="ln" data-n="188">    <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes):</span>
+<span class="ln" data-n="189">        term = partial(F, x, axis)[axis]</span>
+<span class="ln" data-n="190">        total = term <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + term</span>
+<span class="ln" data-n="191">    <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 194–210</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="194" data-last="210"><span class="ln" data-n="194"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
+<span class="ln" data-n="195">    <span class="t-d">"""curl F at the place x, of a vector field F, of dimension F's over x's (A5.18):</span></span>
+<span class="ln" data-n="196"><span class="t-d">    in two axes the number dF_y/dx - dF_x/dy, in three the vector (dF_z/dy - dF_y/dz,</span></span>
+<span class="ln" data-n="197"><span class="t-d">    dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy). A field that is -grad phi has none where</span></span>
+<span class="ln" data-n="198"><span class="t-d">    phi is twice continuously differentiable (A5.19)."""</span></span>
+<span class="ln" data-n="199">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="200">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="201">    <span class="t-k">if</span> x.axes <span class="t-k">not</span> <span class="t-k">in</span> (<span class="t-n">2</span>, <span class="t-n">3</span>):</span>
+<span class="ln" data-n="202">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or three, not {x.axes}"</span>)</span>
+<span class="ln" data-n="203">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
+<span class="ln" data-n="204">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="205">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
+<span class="ln" data-n="206">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="207">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
+<span class="ln" data-n="208">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
+<span class="ln" data-n="209">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
+<span class="ln" data-n="210">    )</span></code></pre></div></figure>
+  <p>Two fields show the difference: one that spreads straight out, F = (<var>x</var>, <var>y</var>), and one that turns, F = (−<var>y</var>, <var>x</var>), each per second squared.</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; rate = Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))</span>
+<span class="in">&gt;&gt;&gt; def spreading(place): return place * rate</span>
+<span class="in">&gt;&gt;&gt; def turning(place): return Vector2(-place[1], place[0]) * rate</span>
+<span class="in">&gt;&gt;&gt; print(divergence(spreading, here), curl(spreading, here))</span>
+<span class="out">2 1/s^2 0 1/s^2</span>
+<span class="in">&gt;&gt;&gt; print(divergence(turning, here), curl(turning, here))</span>
+<span class="out">0 1/s^2 2 1/s^2</span></code></pre></div></div>
+  <p class="note">The spreading field has divergence 2 and no curl; the turning field has curl 2 and no divergence. A field that is −∇φ never turns: its work round any loop is zero, which is what makes its energy kept.</p>
+</section>
+
+<section id="nested">
+  <h2><span class="sec">§7</span>Slopes of slopes</h2>
+  <p>The field g = −∇φ is itself found by differentiating. Its curl needs the slopes of those slopes: second derivatives of φ. The engine nests duals: a dual's value and slope may themselves be duals of an earlier seed. Each seed has a tag, a later seed's larger, and where a dual of one seed meets a dual of another, the later treats the earlier as a constant.</p>
+  <figure class="code"><figcaption><span class="code-name">Dual._meets</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 57–67</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="57" data-last="67"><span class="ln" data-n="57">    <span class="t-k">def</span> <span class="t-f">_meets</span>(self, other):</span>
+<span class="ln" data-n="58">        <span class="t-d">"""How `other` enters an operation with this dual (A5.18): "same", a dual of</span></span>
+<span class="ln" data-n="59"><span class="t-d">        this seed; "later", a dual of a later seed, to which this one is a constant,</span></span>
+<span class="ln" data-n="60"><span class="t-d">        so the later one's operation is used; or "constant", anything else, whose</span></span>
+<span class="ln" data-n="61"><span class="t-d">        slope along this seed is zero."""</span></span>
+<span class="ln" data-n="62">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Dual):</span>
+<span class="ln" data-n="63">            <span class="t-k">if</span> other.tag == self.tag:</span>
+<span class="ln" data-n="64">                <span class="t-k">return</span> <span class="t-s">"same"</span></span>
+<span class="ln" data-n="65">            <span class="t-k">if</span> other.tag &gt; self.tag:</span>
+<span class="ln" data-n="66">                <span class="t-k">return</span> <span class="t-s">"later"</span></span>
+<span class="ln" data-n="67">        <span class="t-k">return</span> <span class="t-s">"constant"</span></span></code></pre></div></figure>
+  <p>Without the tags, two slopes taken along different axes could be added together by mistake, the error Siskind and Pearlmutter named "perturbation confusion". With them, ∂²φ/∂<var>x</var>∂<var>y</var> comes out the same in either order, as it must for a smooth φ, and the curl of −∇φ is zero within its range:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; print(partial(lambda p: partial(phi, p, 0), here, 1))</span>
+<span class="out">-0.768879 ± 1.7e-05 1/s^2</span>
+<span class="in">&gt;&gt;&gt; print(partial(lambda p: partial(phi, p, 1), here, 0))</span>
+<span class="out">-0.768879 ± 1.7e-05 1/s^2</span>
+<span class="in">&gt;&gt;&gt; print(curl(lambda place: -gradient(phi, place), here))</span>
+<span class="out">1.11022e-16 ± 3.5e-05 1/s^2</span></code></pre></div></div>
+</section>
+
+<section id="taxicab">
+  <h2><span class="sec">§8</span>A force with no potential</h2>
+  <p>Measure distance as a taxi drives, |Δ<var>x</var>| + |Δ<var>y</var>|, and the two ways of writing gravitation part. As the gradient of the potential, φ = −G<var>M</var>/(|Δ<var>x</var>| + |Δ<var>y</var>|), the field points across the diamond-shaped places of equal potential, along the diagonals. Given as a law, G<var>M</var>/<var>r</var>² along the line to the mass, it points at the mass, but its strength depends on the direction as well as the distance.</p>
+  <svg class="guide-figure" viewBox="0 0 640 330" role="img" aria-label="Two fields around a mass in taxicab space" style="max-width:100%;height:auto;font-family:var(--font-body)"><g transform="translate(0,0)"><rect x="0" y="0" width="300" height="300" fill="#fbfcfd" stroke="#d4dde5"/><line x1="15.0" y1="285.0" x2="24.9" y2="275.1" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="24.9,275.1 23.3,280.6 19.4,276.7" fill="#ccdbeb"/><line x1="15.0" y1="258.0" x2="24.9" y2="248.1" stroke="#bacfe6" stroke-width="1.6"/><polygon points="24.9,248.1 23.3,253.6 19.4,249.7" fill="#bacfe6"/><line x1="15.0" y1="231.0" x2="24.9" y2="221.1" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="24.9,221.1 23.3,226.6 19.4,222.7" fill="#a7c2e0"/><line x1="15.0" y1="204.0" x2="24.9" y2="194.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="24.9,194.1 23.3,199.6 19.4,195.7" fill="#91b3da"/><line x1="15.0" y1="177.0" x2="24.9" y2="167.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="24.9,167.1 23.3,172.6 19.4,168.7" fill="#77a1d2"/><path d="M12.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="15.0" y1="123.0" x2="24.9" y2="132.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="24.9,132.9 19.4,131.3 23.3,127.4" fill="#77a1d2"/><line x1="15.0" y1="96.0" x2="24.9" y2="105.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="24.9,105.9 19.4,104.3 23.3,100.4" fill="#91b3da"/><line x1="15.0" y1="69.0" x2="24.9" y2="78.9" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="24.9,78.9 19.4,77.3 23.3,73.4" fill="#a7c2e0"/><line x1="15.0" y1="42.0" x2="24.9" y2="51.9" stroke="#bacfe6" stroke-width="1.6"/><polygon points="24.9,51.9 19.4,50.3 23.3,46.4" fill="#bacfe6"/><line x1="15.0" y1="15.0" x2="24.9" y2="24.9" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="24.9,24.9 19.4,23.3 23.3,19.4" fill="#ccdbeb"/><line x1="42.0" y1="285.0" x2="51.9" y2="275.1" stroke="#bacfe6" stroke-width="1.6"/><polygon points="51.9,275.1 50.3,280.6 46.4,276.7" fill="#bacfe6"/><line x1="42.0" y1="258.0" x2="51.9" y2="248.1" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="51.9,248.1 50.3,253.6 46.4,249.7" fill="#a7c2e0"/><line x1="42.0" y1="231.0" x2="51.9" y2="221.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="51.9,221.1 50.3,226.6 46.4,222.7" fill="#91b3da"/><line x1="42.0" y1="204.0" x2="51.9" y2="194.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="51.9,194.1 50.3,199.6 46.4,195.7" fill="#77a1d2"/><line x1="42.0" y1="177.0" x2="51.9" y2="167.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="51.9,167.1 50.3,172.6 46.4,168.7" fill="#5f8cc8"/><path d="M39.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="42.0" y1="123.0" x2="51.9" y2="132.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="51.9,132.9 46.4,131.3 50.3,127.4" fill="#5f8cc8"/><line x1="42.0" y1="96.0" x2="51.9" y2="105.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="51.9,105.9 46.4,104.3 50.3,100.4" fill="#77a1d2"/><line x1="42.0" y1="69.0" x2="51.9" y2="78.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="51.9,78.9 46.4,77.3 50.3,73.4" fill="#91b3da"/><line x1="42.0" y1="42.0" x2="51.9" y2="51.9" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="51.9,51.9 46.4,50.3 50.3,46.4" fill="#a7c2e0"/><line x1="42.0" y1="15.0" x2="51.9" y2="24.9" stroke="#bacfe6" stroke-width="1.6"/><polygon points="51.9,24.9 46.4,23.3 50.3,19.4" fill="#bacfe6"/><line x1="69.0" y1="285.0" x2="78.9" y2="275.1" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="78.9,275.1 77.3,280.6 73.4,276.7" fill="#a7c2e0"/><line x1="69.0" y1="258.0" x2="78.9" y2="248.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="78.9,248.1 77.3,253.6 73.4,249.7" fill="#91b3da"/><line x1="69.0" y1="231.0" x2="78.9" y2="221.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="78.9,221.1 77.3,226.6 73.4,222.7" fill="#77a1d2"/><line x1="69.0" y1="204.0" x2="78.9" y2="194.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="78.9,194.1 77.3,199.6 73.4,195.7" fill="#5f8cc8"/><line x1="69.0" y1="177.0" x2="78.9" y2="167.1" stroke="#4273bb" stroke-width="1.6"/><polygon points="78.9,167.1 77.3,172.6 73.4,168.7" fill="#4273bb"/><path d="M66.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="69.0" y1="123.0" x2="78.9" y2="132.9" stroke="#4273bb" stroke-width="1.6"/><polygon points="78.9,132.9 73.4,131.3 77.3,127.4" fill="#4273bb"/><line x1="69.0" y1="96.0" x2="78.9" y2="105.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="78.9,105.9 73.4,104.3 77.3,100.4" fill="#5f8cc8"/><line x1="69.0" y1="69.0" x2="78.9" y2="78.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="78.9,78.9 73.4,77.3 77.3,73.4" fill="#77a1d2"/><line x1="69.0" y1="42.0" x2="78.9" y2="51.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="78.9,51.9 73.4,50.3 77.3,46.4" fill="#91b3da"/><line x1="69.0" y1="15.0" x2="78.9" y2="24.9" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="78.9,24.9 73.4,23.3 77.3,19.4" fill="#a7c2e0"/><line x1="96.0" y1="285.0" x2="105.9" y2="275.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="105.9,275.1 104.3,280.6 100.4,276.7" fill="#91b3da"/><line x1="96.0" y1="258.0" x2="105.9" y2="248.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="105.9,248.1 104.3,253.6 100.4,249.7" fill="#77a1d2"/><line x1="96.0" y1="231.0" x2="105.9" y2="221.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="105.9,221.1 104.3,226.6 100.4,222.7" fill="#5f8cc8"/><line x1="96.0" y1="204.0" x2="105.9" y2="194.1" stroke="#4273bb" stroke-width="1.6"/><polygon points="105.9,194.1 104.3,199.6 100.4,195.7" fill="#4273bb"/><line x1="96.0" y1="177.0" x2="105.9" y2="167.1" stroke="#27539f" stroke-width="1.6"/><polygon points="105.9,167.1 104.3,172.6 100.4,168.7" fill="#27539f"/><path d="M93.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="96.0" y1="123.0" x2="105.9" y2="132.9" stroke="#27539f" stroke-width="1.6"/><polygon points="105.9,132.9 100.4,131.3 104.3,127.4" fill="#27539f"/><line x1="96.0" y1="96.0" x2="105.9" y2="105.9" stroke="#4273bb" stroke-width="1.6"/><polygon points="105.9,105.9 100.4,104.3 104.3,100.4" fill="#4273bb"/><line x1="96.0" y1="69.0" x2="105.9" y2="78.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="105.9,78.9 100.4,77.3 104.3,73.4" fill="#5f8cc8"/><line x1="96.0" y1="42.0" x2="105.9" y2="51.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="105.9,51.9 100.4,50.3 104.3,46.4" fill="#77a1d2"/><line x1="96.0" y1="15.0" x2="105.9" y2="24.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="105.9,24.9 100.4,23.3 104.3,19.4" fill="#91b3da"/><line x1="123.0" y1="285.0" x2="132.9" y2="275.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="132.9,275.1 131.3,280.6 127.4,276.7" fill="#77a1d2"/><line x1="123.0" y1="258.0" x2="132.9" y2="248.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="132.9,248.1 131.3,253.6 127.4,249.7" fill="#5f8cc8"/><line x1="123.0" y1="231.0" x2="132.9" y2="221.1" stroke="#4273bb" stroke-width="1.6"/><polygon points="132.9,221.1 131.3,226.6 127.4,222.7" fill="#4273bb"/><line x1="123.0" y1="204.0" x2="132.9" y2="194.1" stroke="#27539f" stroke-width="1.6"/><polygon points="132.9,194.1 131.3,199.6 127.4,195.7" fill="#27539f"/><line x1="123.0" y1="177.0" x2="132.9" y2="167.1" stroke="#122661" stroke-width="1.6"/><polygon points="132.9,167.1 131.3,172.6 127.4,168.7" fill="#122661"/><path d="M120.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="123.0" y1="123.0" x2="132.9" y2="132.9" stroke="#122661" stroke-width="1.6"/><polygon points="132.9,132.9 127.4,131.3 131.3,127.4" fill="#122661"/><line x1="123.0" y1="96.0" x2="132.9" y2="105.9" stroke="#27539f" stroke-width="1.6"/><polygon points="132.9,105.9 127.4,104.3 131.3,100.4" fill="#27539f"/><line x1="123.0" y1="69.0" x2="132.9" y2="78.9" stroke="#4273bb" stroke-width="1.6"/><polygon points="132.9,78.9 127.4,77.3 131.3,73.4" fill="#4273bb"/><line x1="123.0" y1="42.0" x2="132.9" y2="51.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="132.9,51.9 127.4,50.3 131.3,46.4" fill="#5f8cc8"/><line x1="123.0" y1="15.0" x2="132.9" y2="24.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="132.9,24.9 127.4,23.3 131.3,19.4" fill="#77a1d2"/><path d="M147.0,282.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,255.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,228.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,201.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,174.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,120.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,93.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,66.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,39.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><path d="M147.0,12.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="177.0" y1="285.0" x2="167.1" y2="275.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="167.1,275.1 172.6,276.7 168.7,280.6" fill="#77a1d2"/><line x1="177.0" y1="258.0" x2="167.1" y2="248.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="167.1,248.1 172.6,249.7 168.7,253.6" fill="#5f8cc8"/><line x1="177.0" y1="231.0" x2="167.1" y2="221.1" stroke="#4273bb" stroke-width="1.6"/><polygon points="167.1,221.1 172.6,222.7 168.7,226.6" fill="#4273bb"/><line x1="177.0" y1="204.0" x2="167.1" y2="194.1" stroke="#27539f" stroke-width="1.6"/><polygon points="167.1,194.1 172.6,195.7 168.7,199.6" fill="#27539f"/><line x1="177.0" y1="177.0" x2="167.1" y2="167.1" stroke="#122661" stroke-width="1.6"/><polygon points="167.1,167.1 172.6,168.7 168.7,172.6" fill="#122661"/><path d="M174.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="177.0" y1="123.0" x2="167.1" y2="132.9" stroke="#122661" stroke-width="1.6"/><polygon points="167.1,132.9 168.7,127.4 172.6,131.3" fill="#122661"/><line x1="177.0" y1="96.0" x2="167.1" y2="105.9" stroke="#27539f" stroke-width="1.6"/><polygon points="167.1,105.9 168.7,100.4 172.6,104.3" fill="#27539f"/><line x1="177.0" y1="69.0" x2="167.1" y2="78.9" stroke="#4273bb" stroke-width="1.6"/><polygon points="167.1,78.9 168.7,73.4 172.6,77.3" fill="#4273bb"/><line x1="177.0" y1="42.0" x2="167.1" y2="51.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="167.1,51.9 168.7,46.4 172.6,50.3" fill="#5f8cc8"/><line x1="177.0" y1="15.0" x2="167.1" y2="24.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="167.1,24.9 168.7,19.4 172.6,23.3" fill="#77a1d2"/><line x1="204.0" y1="285.0" x2="194.1" y2="275.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="194.1,275.1 199.6,276.7 195.7,280.6" fill="#91b3da"/><line x1="204.0" y1="258.0" x2="194.1" y2="248.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="194.1,248.1 199.6,249.7 195.7,253.6" fill="#77a1d2"/><line x1="204.0" y1="231.0" x2="194.1" y2="221.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="194.1,221.1 199.6,222.7 195.7,226.6" fill="#5f8cc8"/><line x1="204.0" y1="204.0" x2="194.1" y2="194.1" stroke="#4273bb" stroke-width="1.6"/><polygon points="194.1,194.1 199.6,195.7 195.7,199.6" fill="#4273bb"/><line x1="204.0" y1="177.0" x2="194.1" y2="167.1" stroke="#27539f" stroke-width="1.6"/><polygon points="194.1,167.1 199.6,168.7 195.7,172.6" fill="#27539f"/><path d="M201.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="204.0" y1="123.0" x2="194.1" y2="132.9" stroke="#27539f" stroke-width="1.6"/><polygon points="194.1,132.9 195.7,127.4 199.6,131.3" fill="#27539f"/><line x1="204.0" y1="96.0" x2="194.1" y2="105.9" stroke="#4273bb" stroke-width="1.6"/><polygon points="194.1,105.9 195.7,100.4 199.6,104.3" fill="#4273bb"/><line x1="204.0" y1="69.0" x2="194.1" y2="78.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="194.1,78.9 195.7,73.4 199.6,77.3" fill="#5f8cc8"/><line x1="204.0" y1="42.0" x2="194.1" y2="51.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="194.1,51.9 195.7,46.4 199.6,50.3" fill="#77a1d2"/><line x1="204.0" y1="15.0" x2="194.1" y2="24.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="194.1,24.9 195.7,19.4 199.6,23.3" fill="#91b3da"/><line x1="231.0" y1="285.0" x2="221.1" y2="275.1" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="221.1,275.1 226.6,276.7 222.7,280.6" fill="#a7c2e0"/><line x1="231.0" y1="258.0" x2="221.1" y2="248.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="221.1,248.1 226.6,249.7 222.7,253.6" fill="#91b3da"/><line x1="231.0" y1="231.0" x2="221.1" y2="221.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="221.1,221.1 226.6,222.7 222.7,226.6" fill="#77a1d2"/><line x1="231.0" y1="204.0" x2="221.1" y2="194.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="221.1,194.1 226.6,195.7 222.7,199.6" fill="#5f8cc8"/><line x1="231.0" y1="177.0" x2="221.1" y2="167.1" stroke="#4273bb" stroke-width="1.6"/><polygon points="221.1,167.1 226.6,168.7 222.7,172.6" fill="#4273bb"/><path d="M228.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="231.0" y1="123.0" x2="221.1" y2="132.9" stroke="#4273bb" stroke-width="1.6"/><polygon points="221.1,132.9 222.7,127.4 226.6,131.3" fill="#4273bb"/><line x1="231.0" y1="96.0" x2="221.1" y2="105.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="221.1,105.9 222.7,100.4 226.6,104.3" fill="#5f8cc8"/><line x1="231.0" y1="69.0" x2="221.1" y2="78.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="221.1,78.9 222.7,73.4 226.6,77.3" fill="#77a1d2"/><line x1="231.0" y1="42.0" x2="221.1" y2="51.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="221.1,51.9 222.7,46.4 226.6,50.3" fill="#91b3da"/><line x1="231.0" y1="15.0" x2="221.1" y2="24.9" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="221.1,24.9 222.7,19.4 226.6,23.3" fill="#a7c2e0"/><line x1="258.0" y1="285.0" x2="248.1" y2="275.1" stroke="#bacfe6" stroke-width="1.6"/><polygon points="248.1,275.1 253.6,276.7 249.7,280.6" fill="#bacfe6"/><line x1="258.0" y1="258.0" x2="248.1" y2="248.1" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="248.1,248.1 253.6,249.7 249.7,253.6" fill="#a7c2e0"/><line x1="258.0" y1="231.0" x2="248.1" y2="221.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="248.1,221.1 253.6,222.7 249.7,226.6" fill="#91b3da"/><line x1="258.0" y1="204.0" x2="248.1" y2="194.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="248.1,194.1 253.6,195.7 249.7,199.6" fill="#77a1d2"/><line x1="258.0" y1="177.0" x2="248.1" y2="167.1" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="248.1,167.1 253.6,168.7 249.7,172.6" fill="#5f8cc8"/><path d="M255.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="258.0" y1="123.0" x2="248.1" y2="132.9" stroke="#5f8cc8" stroke-width="1.6"/><polygon points="248.1,132.9 249.7,127.4 253.6,131.3" fill="#5f8cc8"/><line x1="258.0" y1="96.0" x2="248.1" y2="105.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="248.1,105.9 249.7,100.4 253.6,104.3" fill="#77a1d2"/><line x1="258.0" y1="69.0" x2="248.1" y2="78.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="248.1,78.9 249.7,73.4 253.6,77.3" fill="#91b3da"/><line x1="258.0" y1="42.0" x2="248.1" y2="51.9" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="248.1,51.9 249.7,46.4 253.6,50.3" fill="#a7c2e0"/><line x1="258.0" y1="15.0" x2="248.1" y2="24.9" stroke="#bacfe6" stroke-width="1.6"/><polygon points="248.1,24.9 249.7,19.4 253.6,23.3" fill="#bacfe6"/><line x1="285.0" y1="285.0" x2="275.1" y2="275.1" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="275.1,275.1 280.6,276.7 276.7,280.6" fill="#ccdbeb"/><line x1="285.0" y1="258.0" x2="275.1" y2="248.1" stroke="#bacfe6" stroke-width="1.6"/><polygon points="275.1,248.1 280.6,249.7 276.7,253.6" fill="#bacfe6"/><line x1="285.0" y1="231.0" x2="275.1" y2="221.1" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="275.1,221.1 280.6,222.7 276.7,226.6" fill="#a7c2e0"/><line x1="285.0" y1="204.0" x2="275.1" y2="194.1" stroke="#91b3da" stroke-width="1.6"/><polygon points="275.1,194.1 280.6,195.7 276.7,199.6" fill="#91b3da"/><line x1="285.0" y1="177.0" x2="275.1" y2="167.1" stroke="#77a1d2" stroke-width="1.6"/><polygon points="275.1,167.1 280.6,168.7 276.7,172.6" fill="#77a1d2"/><path d="M282.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="285.0" y1="123.0" x2="275.1" y2="132.9" stroke="#77a1d2" stroke-width="1.6"/><polygon points="275.1,132.9 276.7,127.4 280.6,131.3" fill="#77a1d2"/><line x1="285.0" y1="96.0" x2="275.1" y2="105.9" stroke="#91b3da" stroke-width="1.6"/><polygon points="275.1,105.9 276.7,100.4 280.6,104.3" fill="#91b3da"/><line x1="285.0" y1="69.0" x2="275.1" y2="78.9" stroke="#a7c2e0" stroke-width="1.6"/><polygon points="275.1,78.9 276.7,73.4 280.6,77.3" fill="#a7c2e0"/><line x1="285.0" y1="42.0" x2="275.1" y2="51.9" stroke="#bacfe6" stroke-width="1.6"/><polygon points="275.1,51.9 276.7,46.4 280.6,50.3" fill="#bacfe6"/><line x1="285.0" y1="15.0" x2="275.1" y2="24.9" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="275.1,24.9 276.7,19.4 280.6,23.3" fill="#ccdbeb"/><circle cx="150.0" cy="150.0" r="5" fill="#c2185b"/><text x="150" y="320" text-anchor="middle" font-size="13" fill="#132130">-grad phi, the potential&#x27;s field</text></g><g transform="translate(340,0)"><rect x="0" y="0" width="300" height="300" fill="#fbfcfd" stroke="#d4dde5"/><line x1="15.0" y1="285.0" x2="24.9" y2="275.1" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="24.9,275.1 23.3,280.6 19.4,276.7" fill="#ccdbeb"/><line x1="15.0" y1="258.0" x2="25.9" y2="249.3" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="25.9,249.3 23.7,254.5 20.3,250.2" fill="#c0d3e7"/><line x1="15.0" y1="231.0" x2="27.0" y2="223.8" stroke="#b2cae3" stroke-width="1.6"/><polygon points="27.0,223.8 24.1,228.7 21.3,224.0" fill="#b2cae3"/><line x1="15.0" y1="204.0" x2="28.0" y2="198.8" stroke="#a1bede" stroke-width="1.6"/><polygon points="28.0,198.8 24.4,203.2 22.3,198.1" fill="#a1bede"/><line x1="15.0" y1="177.0" x2="28.7" y2="174.3" stroke="#8bafd8" stroke-width="1.6"/><polygon points="28.7,174.3 24.4,177.9 23.3,172.5" fill="#8bafd8"/><line x1="15.0" y1="150.0" x2="29.0" y2="150.0" stroke="#6f9bd0" stroke-width="1.6"/><polygon points="29.0,150.0 24.0,152.8 24.0,147.2" fill="#6f9bd0"/><line x1="15.0" y1="123.0" x2="28.7" y2="125.7" stroke="#8bafd8" stroke-width="1.6"/><polygon points="28.7,125.7 23.3,127.5 24.4,122.1" fill="#8bafd8"/><line x1="15.0" y1="96.0" x2="28.0" y2="101.2" stroke="#a1bede" stroke-width="1.6"/><polygon points="28.0,101.2 22.3,101.9 24.4,96.8" fill="#a1bede"/><line x1="15.0" y1="69.0" x2="27.0" y2="76.2" stroke="#b2cae3" stroke-width="1.6"/><polygon points="27.0,76.2 21.3,76.0 24.1,71.3" fill="#b2cae3"/><line x1="15.0" y1="42.0" x2="25.9" y2="50.7" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="25.9,50.7 20.3,49.8 23.7,45.5" fill="#c0d3e7"/><line x1="15.0" y1="15.0" x2="24.9" y2="24.9" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="24.9,24.9 19.4,23.3 23.3,19.4" fill="#ccdbeb"/><line x1="42.0" y1="285.0" x2="50.7" y2="274.1" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="50.7,274.1 49.8,279.7 45.5,276.3" fill="#c0d3e7"/><line x1="42.0" y1="258.0" x2="51.9" y2="248.1" stroke="#b4cbe4" stroke-width="1.6"/><polygon points="51.9,248.1 50.3,253.6 46.4,249.7" fill="#b4cbe4"/><line x1="42.0" y1="231.0" x2="53.2" y2="222.6" stroke="#a5c0df" stroke-width="1.6"/><polygon points="53.2,222.6 50.9,227.8 47.6,223.4" fill="#a5c0df"/><line x1="42.0" y1="204.0" x2="54.5" y2="197.7" stroke="#92b3da" stroke-width="1.6"/><polygon points="54.5,197.7 51.3,202.4 48.8,197.5" fill="#92b3da"/><line x1="42.0" y1="177.0" x2="55.6" y2="173.6" stroke="#79a2d3" stroke-width="1.6"/><polygon points="55.6,173.6 51.4,177.5 50.1,172.1" fill="#79a2d3"/><line x1="42.0" y1="150.0" x2="56.0" y2="150.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="56.0,150.0 51.0,152.8 51.0,147.2" fill="#5d8bc7"/><line x1="42.0" y1="123.0" x2="55.6" y2="126.4" stroke="#79a2d3" stroke-width="1.6"/><polygon points="55.6,126.4 50.1,127.9 51.4,122.5" fill="#79a2d3"/><line x1="42.0" y1="96.0" x2="54.5" y2="102.3" stroke="#92b3da" stroke-width="1.6"/><polygon points="54.5,102.3 48.8,102.5 51.3,97.6" fill="#92b3da"/><line x1="42.0" y1="69.0" x2="53.2" y2="77.4" stroke="#a5c0df" stroke-width="1.6"/><polygon points="53.2,77.4 47.6,76.6 50.9,72.2" fill="#a5c0df"/><line x1="42.0" y1="42.0" x2="51.9" y2="51.9" stroke="#b4cbe4" stroke-width="1.6"/><polygon points="51.9,51.9 46.4,50.3 50.3,46.4" fill="#b4cbe4"/><line x1="42.0" y1="15.0" x2="50.7" y2="25.9" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="50.7,25.9 45.5,23.7 49.8,20.3" fill="#c0d3e7"/><line x1="69.0" y1="285.0" x2="76.2" y2="273.0" stroke="#b2cae3" stroke-width="1.6"/><polygon points="76.2,273.0 76.0,278.7 71.3,275.9" fill="#b2cae3"/><line x1="69.0" y1="258.0" x2="77.4" y2="246.8" stroke="#a5c0df" stroke-width="1.6"/><polygon points="77.4,246.8 76.6,252.5 72.2,249.2" fill="#a5c0df"/><line x1="69.0" y1="231.0" x2="78.9" y2="221.1" stroke="#95b5db" stroke-width="1.6"/><polygon points="78.9,221.1 77.3,226.6 73.4,222.7" fill="#95b5db"/><line x1="69.0" y1="204.0" x2="80.6" y2="196.2" stroke="#80a7d5" stroke-width="1.6"/><polygon points="80.6,196.2 78.0,201.3 75.0,196.7" fill="#80a7d5"/><line x1="69.0" y1="177.0" x2="82.3" y2="172.6" stroke="#6793cc" stroke-width="1.6"/><polygon points="82.3,172.6 78.4,176.8 76.7,171.5" fill="#6793cc"/><line x1="69.0" y1="150.0" x2="83.0" y2="150.0" stroke="#4575bd" stroke-width="1.6"/><polygon points="83.0,150.0 78.0,152.8 78.0,147.2" fill="#4575bd"/><line x1="69.0" y1="123.0" x2="82.3" y2="127.4" stroke="#6793cc" stroke-width="1.6"/><polygon points="82.3,127.4 76.7,128.5 78.4,123.2" fill="#6793cc"/><line x1="69.0" y1="96.0" x2="80.6" y2="103.8" stroke="#80a7d5" stroke-width="1.6"/><polygon points="80.6,103.8 75.0,103.3 78.0,98.7" fill="#80a7d5"/><line x1="69.0" y1="69.0" x2="78.9" y2="78.9" stroke="#95b5db" stroke-width="1.6"/><polygon points="78.9,78.9 73.4,77.3 77.3,73.4" fill="#95b5db"/><line x1="69.0" y1="42.0" x2="77.4" y2="53.2" stroke="#a5c0df" stroke-width="1.6"/><polygon points="77.4,53.2 72.2,50.9 76.6,47.6" fill="#a5c0df"/><line x1="69.0" y1="15.0" x2="76.2" y2="27.0" stroke="#b2cae3" stroke-width="1.6"/><polygon points="76.2,27.0 71.3,24.1 76.0,21.3" fill="#b2cae3"/><line x1="96.0" y1="285.0" x2="101.2" y2="272.0" stroke="#a1bede" stroke-width="1.6"/><polygon points="101.2,272.0 101.9,277.7 96.8,275.6" fill="#a1bede"/><line x1="96.0" y1="258.0" x2="102.3" y2="245.5" stroke="#92b3da" stroke-width="1.6"/><polygon points="102.3,245.5 102.5,251.2 97.6,248.7" fill="#92b3da"/><line x1="96.0" y1="231.0" x2="103.8" y2="219.4" stroke="#80a7d5" stroke-width="1.6"/><polygon points="103.8,219.4 103.3,225.0 98.7,222.0" fill="#80a7d5"/><line x1="96.0" y1="204.0" x2="105.9" y2="194.1" stroke="#6b97ce" stroke-width="1.6"/><polygon points="105.9,194.1 104.3,199.6 100.4,195.7" fill="#6b97ce"/><line x1="96.0" y1="177.0" x2="108.5" y2="170.7" stroke="#5180c2" stroke-width="1.6"/><polygon points="108.5,170.7 105.3,175.4 102.8,170.5" fill="#5180c2"/><line x1="96.0" y1="150.0" x2="110.0" y2="150.0" stroke="#2958a5" stroke-width="1.6"/><polygon points="110.0,150.0 105.0,152.8 105.0,147.2" fill="#2958a5"/><line x1="96.0" y1="123.0" x2="108.5" y2="129.3" stroke="#5180c2" stroke-width="1.6"/><polygon points="108.5,129.3 102.8,129.5 105.3,124.6" fill="#5180c2"/><line x1="96.0" y1="96.0" x2="105.9" y2="105.9" stroke="#6b97ce" stroke-width="1.6"/><polygon points="105.9,105.9 100.4,104.3 104.3,100.4" fill="#6b97ce"/><line x1="96.0" y1="69.0" x2="103.8" y2="80.6" stroke="#80a7d5" stroke-width="1.6"/><polygon points="103.8,80.6 98.7,78.0 103.3,75.0" fill="#80a7d5"/><line x1="96.0" y1="42.0" x2="102.3" y2="54.5" stroke="#92b3da" stroke-width="1.6"/><polygon points="102.3,54.5 97.6,51.3 102.5,48.8" fill="#92b3da"/><line x1="96.0" y1="15.0" x2="101.2" y2="28.0" stroke="#a1bede" stroke-width="1.6"/><polygon points="101.2,28.0 96.8,24.4 101.9,22.3" fill="#a1bede"/><line x1="123.0" y1="285.0" x2="125.7" y2="271.3" stroke="#8bafd8" stroke-width="1.6"/><polygon points="125.7,271.3 127.5,276.7 122.1,275.6" fill="#8bafd8"/><line x1="123.0" y1="258.0" x2="126.4" y2="244.4" stroke="#79a2d3" stroke-width="1.6"/><polygon points="126.4,244.4 127.9,249.9 122.5,248.6" fill="#79a2d3"/><line x1="123.0" y1="231.0" x2="127.4" y2="217.7" stroke="#6793cc" stroke-width="1.6"/><polygon points="127.4,217.7 128.5,223.3 123.2,221.6" fill="#6793cc"/><line x1="123.0" y1="204.0" x2="129.3" y2="191.5" stroke="#5180c2" stroke-width="1.6"/><polygon points="129.3,191.5 129.5,197.2 124.6,194.7" fill="#5180c2"/><line x1="123.0" y1="177.0" x2="132.9" y2="167.1" stroke="#3164b4" stroke-width="1.6"/><polygon points="132.9,167.1 131.3,172.6 127.4,168.7" fill="#3164b4"/><line x1="123.0" y1="150.0" x2="137.0" y2="150.0" stroke="#122661" stroke-width="1.6"/><polygon points="137.0,150.0 132.0,152.8 132.0,147.2" fill="#122661"/><line x1="123.0" y1="123.0" x2="132.9" y2="132.9" stroke="#3164b4" stroke-width="1.6"/><polygon points="132.9,132.9 127.4,131.3 131.3,127.4" fill="#3164b4"/><line x1="123.0" y1="96.0" x2="129.3" y2="108.5" stroke="#5180c2" stroke-width="1.6"/><polygon points="129.3,108.5 124.6,105.3 129.5,102.8" fill="#5180c2"/><line x1="123.0" y1="69.0" x2="127.4" y2="82.3" stroke="#6793cc" stroke-width="1.6"/><polygon points="127.4,82.3 123.2,78.4 128.5,76.7" fill="#6793cc"/><line x1="123.0" y1="42.0" x2="126.4" y2="55.6" stroke="#79a2d3" stroke-width="1.6"/><polygon points="126.4,55.6 122.5,51.4 127.9,50.1" fill="#79a2d3"/><line x1="123.0" y1="15.0" x2="125.7" y2="28.7" stroke="#8bafd8" stroke-width="1.6"/><polygon points="125.7,28.7 122.1,24.4 127.5,23.3" fill="#8bafd8"/><line x1="150.0" y1="285.0" x2="150.0" y2="271.0" stroke="#6f9bd0" stroke-width="1.6"/><polygon points="150.0,271.0 152.8,276.0 147.2,276.0" fill="#6f9bd0"/><line x1="150.0" y1="258.0" x2="150.0" y2="244.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="150.0,244.0 152.8,249.0 147.2,249.0" fill="#5d8bc7"/><line x1="150.0" y1="231.0" x2="150.0" y2="217.0" stroke="#4575bd" stroke-width="1.6"/><polygon points="150.0,217.0 152.8,222.0 147.2,222.0" fill="#4575bd"/><line x1="150.0" y1="204.0" x2="150.0" y2="190.0" stroke="#2958a5" stroke-width="1.6"/><polygon points="150.0,190.0 152.8,195.0 147.2,195.0" fill="#2958a5"/><line x1="150.0" y1="177.0" x2="150.0" y2="163.0" stroke="#122661" stroke-width="1.6"/><polygon points="150.0,163.0 152.8,168.0 147.2,168.0" fill="#122661"/><path d="M147.0,147.0l6,6m0,-6l-6,6" stroke="#8a5a00" stroke-width="1.2"/><line x1="150.0" y1="123.0" x2="150.0" y2="137.0" stroke="#122661" stroke-width="1.6"/><polygon points="150.0,137.0 147.2,132.0 152.8,132.0" fill="#122661"/><line x1="150.0" y1="96.0" x2="150.0" y2="110.0" stroke="#2958a5" stroke-width="1.6"/><polygon points="150.0,110.0 147.2,105.0 152.8,105.0" fill="#2958a5"/><line x1="150.0" y1="69.0" x2="150.0" y2="83.0" stroke="#4575bd" stroke-width="1.6"/><polygon points="150.0,83.0 147.2,78.0 152.8,78.0" fill="#4575bd"/><line x1="150.0" y1="42.0" x2="150.0" y2="56.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="150.0,56.0 147.2,51.0 152.8,51.0" fill="#5d8bc7"/><line x1="150.0" y1="15.0" x2="150.0" y2="29.0" stroke="#6f9bd0" stroke-width="1.6"/><polygon points="150.0,29.0 147.2,24.0 152.8,24.0" fill="#6f9bd0"/><line x1="177.0" y1="285.0" x2="174.3" y2="271.3" stroke="#8bafd8" stroke-width="1.6"/><polygon points="174.3,271.3 177.9,275.6 172.5,276.7" fill="#8bafd8"/><line x1="177.0" y1="258.0" x2="173.6" y2="244.4" stroke="#79a2d3" stroke-width="1.6"/><polygon points="173.6,244.4 177.5,248.6 172.1,249.9" fill="#79a2d3"/><line x1="177.0" y1="231.0" x2="172.6" y2="217.7" stroke="#6793cc" stroke-width="1.6"/><polygon points="172.6,217.7 176.8,221.6 171.5,223.3" fill="#6793cc"/><line x1="177.0" y1="204.0" x2="170.7" y2="191.5" stroke="#5180c2" stroke-width="1.6"/><polygon points="170.7,191.5 175.4,194.7 170.5,197.2" fill="#5180c2"/><line x1="177.0" y1="177.0" x2="167.1" y2="167.1" stroke="#3164b4" stroke-width="1.6"/><polygon points="167.1,167.1 172.6,168.7 168.7,172.6" fill="#3164b4"/><line x1="177.0" y1="150.0" x2="163.0" y2="150.0" stroke="#122661" stroke-width="1.6"/><polygon points="163.0,150.0 168.0,147.2 168.0,152.8" fill="#122661"/><line x1="177.0" y1="123.0" x2="167.1" y2="132.9" stroke="#3164b4" stroke-width="1.6"/><polygon points="167.1,132.9 168.7,127.4 172.6,131.3" fill="#3164b4"/><line x1="177.0" y1="96.0" x2="170.7" y2="108.5" stroke="#5180c2" stroke-width="1.6"/><polygon points="170.7,108.5 170.5,102.8 175.4,105.3" fill="#5180c2"/><line x1="177.0" y1="69.0" x2="172.6" y2="82.3" stroke="#6793cc" stroke-width="1.6"/><polygon points="172.6,82.3 171.5,76.7 176.8,78.4" fill="#6793cc"/><line x1="177.0" y1="42.0" x2="173.6" y2="55.6" stroke="#79a2d3" stroke-width="1.6"/><polygon points="173.6,55.6 172.1,50.1 177.5,51.4" fill="#79a2d3"/><line x1="177.0" y1="15.0" x2="174.3" y2="28.7" stroke="#8bafd8" stroke-width="1.6"/><polygon points="174.3,28.7 172.5,23.3 177.9,24.4" fill="#8bafd8"/><line x1="204.0" y1="285.0" x2="198.8" y2="272.0" stroke="#a1bede" stroke-width="1.6"/><polygon points="198.8,272.0 203.2,275.6 198.1,277.7" fill="#a1bede"/><line x1="204.0" y1="258.0" x2="197.7" y2="245.5" stroke="#92b3da" stroke-width="1.6"/><polygon points="197.7,245.5 202.4,248.7 197.5,251.2" fill="#92b3da"/><line x1="204.0" y1="231.0" x2="196.2" y2="219.4" stroke="#80a7d5" stroke-width="1.6"/><polygon points="196.2,219.4 201.3,222.0 196.7,225.0" fill="#80a7d5"/><line x1="204.0" y1="204.0" x2="194.1" y2="194.1" stroke="#6b97ce" stroke-width="1.6"/><polygon points="194.1,194.1 199.6,195.7 195.7,199.6" fill="#6b97ce"/><line x1="204.0" y1="177.0" x2="191.5" y2="170.7" stroke="#5180c2" stroke-width="1.6"/><polygon points="191.5,170.7 197.2,170.5 194.7,175.4" fill="#5180c2"/><line x1="204.0" y1="150.0" x2="190.0" y2="150.0" stroke="#2958a5" stroke-width="1.6"/><polygon points="190.0,150.0 195.0,147.2 195.0,152.8" fill="#2958a5"/><line x1="204.0" y1="123.0" x2="191.5" y2="129.3" stroke="#5180c2" stroke-width="1.6"/><polygon points="191.5,129.3 194.7,124.6 197.2,129.5" fill="#5180c2"/><line x1="204.0" y1="96.0" x2="194.1" y2="105.9" stroke="#6b97ce" stroke-width="1.6"/><polygon points="194.1,105.9 195.7,100.4 199.6,104.3" fill="#6b97ce"/><line x1="204.0" y1="69.0" x2="196.2" y2="80.6" stroke="#80a7d5" stroke-width="1.6"/><polygon points="196.2,80.6 196.7,75.0 201.3,78.0" fill="#80a7d5"/><line x1="204.0" y1="42.0" x2="197.7" y2="54.5" stroke="#92b3da" stroke-width="1.6"/><polygon points="197.7,54.5 197.5,48.8 202.4,51.3" fill="#92b3da"/><line x1="204.0" y1="15.0" x2="198.8" y2="28.0" stroke="#a1bede" stroke-width="1.6"/><polygon points="198.8,28.0 198.1,22.3 203.2,24.4" fill="#a1bede"/><line x1="231.0" y1="285.0" x2="223.8" y2="273.0" stroke="#b2cae3" stroke-width="1.6"/><polygon points="223.8,273.0 228.7,275.9 224.0,278.7" fill="#b2cae3"/><line x1="231.0" y1="258.0" x2="222.6" y2="246.8" stroke="#a5c0df" stroke-width="1.6"/><polygon points="222.6,246.8 227.8,249.2 223.4,252.5" fill="#a5c0df"/><line x1="231.0" y1="231.0" x2="221.1" y2="221.1" stroke="#95b5db" stroke-width="1.6"/><polygon points="221.1,221.1 226.6,222.7 222.7,226.6" fill="#95b5db"/><line x1="231.0" y1="204.0" x2="219.4" y2="196.2" stroke="#80a7d5" stroke-width="1.6"/><polygon points="219.4,196.2 225.0,196.7 222.0,201.3" fill="#80a7d5"/><line x1="231.0" y1="177.0" x2="217.7" y2="172.6" stroke="#6793cc" stroke-width="1.6"/><polygon points="217.7,172.6 223.3,171.5 221.6,176.8" fill="#6793cc"/><line x1="231.0" y1="150.0" x2="217.0" y2="150.0" stroke="#4575bd" stroke-width="1.6"/><polygon points="217.0,150.0 222.0,147.2 222.0,152.8" fill="#4575bd"/><line x1="231.0" y1="123.0" x2="217.7" y2="127.4" stroke="#6793cc" stroke-width="1.6"/><polygon points="217.7,127.4 221.6,123.2 223.3,128.5" fill="#6793cc"/><line x1="231.0" y1="96.0" x2="219.4" y2="103.8" stroke="#80a7d5" stroke-width="1.6"/><polygon points="219.4,103.8 222.0,98.7 225.0,103.3" fill="#80a7d5"/><line x1="231.0" y1="69.0" x2="221.1" y2="78.9" stroke="#95b5db" stroke-width="1.6"/><polygon points="221.1,78.9 222.7,73.4 226.6,77.3" fill="#95b5db"/><line x1="231.0" y1="42.0" x2="222.6" y2="53.2" stroke="#a5c0df" stroke-width="1.6"/><polygon points="222.6,53.2 223.4,47.6 227.8,50.9" fill="#a5c0df"/><line x1="231.0" y1="15.0" x2="223.8" y2="27.0" stroke="#b2cae3" stroke-width="1.6"/><polygon points="223.8,27.0 224.0,21.3 228.7,24.1" fill="#b2cae3"/><line x1="258.0" y1="285.0" x2="249.3" y2="274.1" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="249.3,274.1 254.5,276.3 250.2,279.7" fill="#c0d3e7"/><line x1="258.0" y1="258.0" x2="248.1" y2="248.1" stroke="#b4cbe4" stroke-width="1.6"/><polygon points="248.1,248.1 253.6,249.7 249.7,253.6" fill="#b4cbe4"/><line x1="258.0" y1="231.0" x2="246.8" y2="222.6" stroke="#a5c0df" stroke-width="1.6"/><polygon points="246.8,222.6 252.5,223.4 249.2,227.8" fill="#a5c0df"/><line x1="258.0" y1="204.0" x2="245.5" y2="197.7" stroke="#92b3da" stroke-width="1.6"/><polygon points="245.5,197.7 251.2,197.5 248.7,202.4" fill="#92b3da"/><line x1="258.0" y1="177.0" x2="244.4" y2="173.6" stroke="#79a2d3" stroke-width="1.6"/><polygon points="244.4,173.6 249.9,172.1 248.6,177.5" fill="#79a2d3"/><line x1="258.0" y1="150.0" x2="244.0" y2="150.0" stroke="#5d8bc7" stroke-width="1.6"/><polygon points="244.0,150.0 249.0,147.2 249.0,152.8" fill="#5d8bc7"/><line x1="258.0" y1="123.0" x2="244.4" y2="126.4" stroke="#79a2d3" stroke-width="1.6"/><polygon points="244.4,126.4 248.6,122.5 249.9,127.9" fill="#79a2d3"/><line x1="258.0" y1="96.0" x2="245.5" y2="102.3" stroke="#92b3da" stroke-width="1.6"/><polygon points="245.5,102.3 248.7,97.6 251.2,102.5" fill="#92b3da"/><line x1="258.0" y1="69.0" x2="246.8" y2="77.4" stroke="#a5c0df" stroke-width="1.6"/><polygon points="246.8,77.4 249.2,72.2 252.5,76.6" fill="#a5c0df"/><line x1="258.0" y1="42.0" x2="248.1" y2="51.9" stroke="#b4cbe4" stroke-width="1.6"/><polygon points="248.1,51.9 249.7,46.4 253.6,50.3" fill="#b4cbe4"/><line x1="258.0" y1="15.0" x2="249.3" y2="25.9" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="249.3,25.9 250.2,20.3 254.5,23.7" fill="#c0d3e7"/><line x1="285.0" y1="285.0" x2="275.1" y2="275.1" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="275.1,275.1 280.6,276.7 276.7,280.6" fill="#ccdbeb"/><line x1="285.0" y1="258.0" x2="274.1" y2="249.3" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="274.1,249.3 279.7,250.2 276.3,254.5" fill="#c0d3e7"/><line x1="285.0" y1="231.0" x2="273.0" y2="223.8" stroke="#b2cae3" stroke-width="1.6"/><polygon points="273.0,223.8 278.7,224.0 275.9,228.7" fill="#b2cae3"/><line x1="285.0" y1="204.0" x2="272.0" y2="198.8" stroke="#a1bede" stroke-width="1.6"/><polygon points="272.0,198.8 277.7,198.1 275.6,203.2" fill="#a1bede"/><line x1="285.0" y1="177.0" x2="271.3" y2="174.3" stroke="#8bafd8" stroke-width="1.6"/><polygon points="271.3,174.3 276.7,172.5 275.6,177.9" fill="#8bafd8"/><line x1="285.0" y1="150.0" x2="271.0" y2="150.0" stroke="#6f9bd0" stroke-width="1.6"/><polygon points="271.0,150.0 276.0,147.2 276.0,152.8" fill="#6f9bd0"/><line x1="285.0" y1="123.0" x2="271.3" y2="125.7" stroke="#8bafd8" stroke-width="1.6"/><polygon points="271.3,125.7 275.6,122.1 276.7,127.5" fill="#8bafd8"/><line x1="285.0" y1="96.0" x2="272.0" y2="101.2" stroke="#a1bede" stroke-width="1.6"/><polygon points="272.0,101.2 275.6,96.8 277.7,101.9" fill="#a1bede"/><line x1="285.0" y1="69.0" x2="273.0" y2="76.2" stroke="#b2cae3" stroke-width="1.6"/><polygon points="273.0,76.2 275.9,71.3 278.7,76.0" fill="#b2cae3"/><line x1="285.0" y1="42.0" x2="274.1" y2="50.7" stroke="#c0d3e7" stroke-width="1.6"/><polygon points="274.1,50.7 276.3,45.5 279.7,49.8" fill="#c0d3e7"/><line x1="285.0" y1="15.0" x2="275.1" y2="24.9" stroke="#ccdbeb" stroke-width="1.6"/><polygon points="275.1,24.9 276.7,19.4 280.6,23.3" fill="#ccdbeb"/><circle cx="150.0" cy="150.0" r="5" fill="#c2185b"/><text x="150" y="320" text-anchor="middle" font-size="13" fill="#132130">G M / r² along the line, the law</text></g></svg>
+  <p>The law's curl at (6, 8) m, worked out by the engine, has a range clear of zero. So it turns, does work round a loop, and is the negative gradient of no energy. In Euclidean space the same law's curl is zero within its range <a class="aid" href="correctness.html#assumption-A5.19">A5.19</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN</span>
+<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation import fields</span>
+<span class="in">&gt;&gt;&gt; law = fields.Gravitation("force")</span>
+<span class="in">&gt;&gt;&gt; moon, planet = Vector2(decimal("6", METRE), decimal("8", METRE)), Vector2(0.0 * METRE, 0.0 * METRE)</span>
+<span class="in">&gt;&gt;&gt; print(law.curl_at(moon, [M], [planet], MANHATTAN))</span>
+<span class="out">0.0104243 ± 1.6e-06 1/s^2</span>
+<span class="in">&gt;&gt;&gt; print(law.curl_at(moon, [M], [planet], EUCLIDEAN))</span>
+<span class="out">0 ± 4.3e-06 1/s^2</span></code></pre></div></div>
+  <p>This is why the Laws table can say, for the taxicab force law, that energy is not kept, and quote the curl that decides it. The <code>TAXICAB_ORBIT_BY_FORCE</code> preset shows the consequence: the moon's energy reading moves from −1.430 to −0.481 J while its angular momentum stays exactly 25.83464 kg m²/s.</p>
+</section>
+
+<section id="corner">
+  <h2><span class="sec">§9</span>Where there is no slope</h2>
+  <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size rather than pick a side:</p>
+  <figure class="code"><figcaption><span class="code-name">Dual.__abs__</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 117–123</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="117" data-last="123"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">__abs__</span>(self):</span>
+<span class="ln" data-n="118">        <span class="t-k">if</span> self.lower &lt;= <span class="t-n">0.0</span> &lt;= self.upper:</span>
+<span class="ln" data-n="119">            <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="120">                <span class="t-s">f"a size |x| has no slope where x may be zero, and x here is "</span></span>
+<span class="ln" data-n="121">                <span class="t-s">f"{self.value:g} ± {self.radius:.2g} {self.dimension}"</span></span>
+<span class="ln" data-n="122">            )</span>
+<span class="ln" data-n="123">        <span class="t-k">return</span> self <span class="t-k">if</span> self.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> -self</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; abs(Dual.of(0.0 * METRE, Quantity(1.0, DIMENSIONLESS), 2))</span>
+<span class="out err">IndeterminateError: a size |x| has no slope where x may be zero, and x here is 0 ± 0 m</span></code></pre></div></div>
+  <p>The taxicab potential has such corners on the lines through each body parallel to the axes. A step that needs the field there is refused, with this reason, in the sandbox's status bar <a class="aid" href="correctness.html#assumption-A5.17">A5.17</a>. The crosses in the drawing above mark those places.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§10</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A5.18">A5.18</a>A scalar field, a function giving one number at each place, has a gradient, the vector of its partial derivatives; a vector field has a divergence, the sum of each component's partial along its own axis, and a curl, dF_y/dx - dF_x/dy in two axes and a vector in three. The engine takes each partial by one dual number seeded along its axis, exact within its range, each rounding counted. Each seed has its own tag, a later seed's larger; a dual whose parts are duals of an earlier seed carries second derivatives, and a later seed takes an earlier one's dual as a constant, so derivatives along different seeds never mix.</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.19">A5.19</a>A field that is -grad phi has no curl wherever phi is twice continuously differentiable, since its second derivatives are symmetric, d2phi/dxdy = d2phi/dydx. So a force law whose curl at some place has a range clear of zero is the negative gradient of no energy: its work round a small loop there is the curl times the loop's area (Stokes), and energy is not kept. On a region in which every loop can shrink to a point and the field's curl is zero at every place, the field is -grad of a potential. The taxicab potential fails the condition on the lines through each body parallel to the axes, where |dx| or |dy| has a kink and no slope (A5.17). The environment computes each force law's curl where its members are, and the laws it promises quote a curl that decides them.</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.17">A5.17</a>Where the environment's law has no value, as a potential's gradient has none where the metric has a kink (the taxicab distance wherever a component of the separation is zero), the pull is read as undefined, with the reason, and a step that needs it is refused with that reason, as a step that breaks a range is.</p>
+  <ul>
+    <li>A. Griewank and A. Walther, <em>Evaluating Derivatives</em>, 2nd ed. (SIAM, 2008), ch. 3: forward-mode differentiation, dual numbers.</li>
+    <li>J. M. Siskind and B. A. Pearlmutter, "Perturbation confusion and referential transparency" (IFL 2005): why nested derivatives need tagged seeds.</li>
+    <li>MIT 18.02 Fall 2007 (Auroux): the gradient, the divergence, the curl and Green's and Stokes's theorems.</li>
+    <li>J. R. Taylor, <em>Classical Mechanics</em> (University Science Books, 2005), §4.2–4.4: when a force has a potential.</li>
+  </ul>
+</section>
+</main>
+</div>
