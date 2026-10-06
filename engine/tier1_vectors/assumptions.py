@@ -82,8 +82,9 @@ ASSUMPTIONS = (
         "A vector has no normalize and no angle between two vectors: each waits for the tier "
         "that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose "
         "work needs it, and two flat vectors by the cross product, which entered at Tier 6, "
-        "whose torque needs it (each a logged re-opening of Tier 1). The cross product of two "
-        "vectors in space waits for rotation in three axes.",
+        "whose torque needs it, and two vectors in space by the cross product in space, a "
+        "vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged "
+        "re-opening of Tier 1).",
         [
             f"{_VECTOR}.Vector",
             f"{_VECTOR}.Vector.__mul__",

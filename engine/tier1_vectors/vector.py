@@ -2,10 +2,10 @@
 
 A vector states its number of axes, two or three, and vectors with different numbers
 never combine (A1.2). Vectors add, subtract and scale axis by axis (A1.1). Two of them
-multiply by dot() and, in a plane, cross() (A1.6). A Vector never changes, and agrees()
+multiply by dot() and cross() (A1.6). A Vector never changes, and agrees()
 compares two of them axis by axis (A1.11).
 
-Derivation: docs/tier_notes/tier1.md, "Vectors", and its re-openings 1, 2 and 4.
+Derivation: docs/tier_notes/tier1.md, "Vectors", and its re-openings 1, 2, 4 and 5.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -23,8 +23,8 @@ class AxisCountError(ValueError):
 class Vector:
     """One quantity per axis, every one of one dimension (A1.4).
 
-    It never changes once made (A1.11). Of products of two vectors it has dot() and,
-    in a plane, cross() (A1.6).
+    It never changes once made (A1.11). Of products of two vectors it has dot() and
+    cross() (A1.6).
     """
 
     __slots__ = ("components",)
@@ -99,7 +99,7 @@ class Vector:
     def __mul__(self, scale):
         """The vector scaled by a number or a quantity, axis by axis (A1.1).
 
-        Two vectors multiply by dot() and, in a plane, cross() (A1.6).
+        Two vectors multiply by dot() and cross() (A1.6).
         """
         if isinstance(scale, Vector):
             raise TypeError("two vectors multiply by dot() or cross() (A1.6)")
@@ -129,13 +129,17 @@ class Vector:
         return total
 
     def cross(self, other):
-        """The cross product of two flat vectors: the signed area of the parallelogram they span.
+        """The cross product: in a plane the signed area of the parallelogram two vectors
+        span, a number; in space the vector at right angles to both, of that area.
 
-            a × b = a_x b_y - a_y b_x
+            flat:  a × b = a_x b_y - a_y b_x
+            space: a × b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x)
 
-        It is positive when `other` lies counterclockwise of this vector. Position × force
-        is a torque. Each product and the difference count their rounding (A0.8).
-        Re-opened at Tier 6, whose torque needs it (A1.6, A6.2).
+        It is positive (or points along +z) when `other` lies counterclockwise of this
+        vector seen from +z. Position × force is a torque; velocity × field the Lorentz
+        force's turn. Each product and difference counts its rounding (A0.8). Re-opened
+        at Tier 6, whose torque needs the flat one, and at Tier 11a, whose Lorentz force
+        needs the one in space (A1.6, A6.2).
         """
         if not isinstance(other, Vector):
             raise TypeError(f"a cross product needs two vectors, not {other!r}")
@@ -143,12 +147,12 @@ class Vector:
             raise AxisCountError(
                 f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"
             )
-        if self.axes != 2:
-            raise ValueError(
-                "the cross product of two vectors in space is a vector, and enters with "
-                "rotation in three axes; Tier 6 turns bodies in a plane"
-            )
-        return self[0] * other[1] - self[1] * other[0]
+        if self.axes == 2:
+            return self[0] * other[1] - self[1] * other[0]
+        if self.axes != 3:  # A1.6: a cross product is of two vectors in a plane or in space
+            raise ValueError(f"a cross product is taken in two axes or three, not {self.axes}")
+        (ax, ay, az), (bx, by, bz) = self.components, other.components
+        return Vector(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
 
     def magnitude(self):
         """The vector's Euclidean length, by Pythagoras (A1.3).
