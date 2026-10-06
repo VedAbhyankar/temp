@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QWidget
 from viz.formatting import nice_ceiling, number, ticks
 
 LEFT, RIGHT, TOP, BOTTOM, GAP = 64, 16, 8, 26, 14  # pixels
+LEGEND = 18  # pixels: the row above the plots that names each body by its colour
 MOST_POINTS = 1500  # the most samples drawn per curve; longer runs are thinned evenly
 PLOTS = (("x", "x (m)"), ("v", "v (m/s)"), ("a", "a (m/s²)"))
 COMPARISON_DASHES = (Qt.PenStyle.DashLine, Qt.PenStyle.DashDotLine, Qt.PenStyle.DotLine)
@@ -83,9 +84,10 @@ class GraphView(QWidget):
     # --- geometry ---------------------------------------------------------------------
 
     def _plot_rects(self):
-        height = (self.height() - TOP - BOTTOM - GAP * 2) / 3.0
+        height = (self.height() - TOP - LEGEND - BOTTOM - GAP * 2) / 3.0
         width = self.width() - LEFT - RIGHT
-        return [QRectF(LEFT, TOP + k * (height + GAP), width, height) for k in range(3)]
+        top = TOP + LEGEND
+        return [QRectF(LEFT, top + k * (height + GAP), width, height) for k in range(3)]
 
     def _value_range(self, name):
         values = []
@@ -278,17 +280,25 @@ class GraphView(QWidget):
         painter.drawText(point(t + half, value + slope * half) + QPointF(4, 0), label)
 
     def _draw_legend(self, painter, ink):
-        x = LEFT + 210
+        """Each body's colour and name, and the calculator's dash, in the row above the plots,
+        at its right."""
+        metrics = painter.fontMetrics()
+        names = [trace["name"] for trace in self._traces.values()]
+        if self.show_calculator and self._traces:
+            names.append("calculator")
+        width = sum(30 + metrics.horizontalAdvance(name) for name in names) - 8
+        x = max(LEFT, self.width() - RIGHT - width)
+        middle, base = TOP + 5, TOP + 9
         for trace in self._traces.values():
             painter.setPen(QPen(QColor(trace["color"]), 3.0))
-            painter.drawLine(QPointF(x, TOP + 10), QPointF(x + 18, TOP + 10))
+            painter.drawLine(QPointF(x, middle), QPointF(x + 18, middle))
             painter.setPen(ink)
-            painter.drawText(QPointF(x + 22, TOP + 14), trace["name"])
-            x += 30 + painter.fontMetrics().horizontalAdvance(trace["name"])
+            painter.drawText(QPointF(x + 22, base), trace["name"])
+            x += 30 + metrics.horizontalAdvance(trace["name"])
         if self.show_calculator and self._traces:
             painter.setPen(QPen(ink, 1.2, Qt.PenStyle.DashLine))
-            painter.drawLine(QPointF(x, TOP + 10), QPointF(x + 18, TOP + 10))
-            painter.drawText(QPointF(x + 22, TOP + 14), "calculator")
+            painter.drawLine(QPointF(x, middle), QPointF(x + 18, middle))
+            painter.drawText(QPointF(x + 22, base), "calculator")
 
     # --- hover readout ----------------------------------------------------------------
 

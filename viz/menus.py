@@ -1,0 +1,254 @@
+"""The window's actions, its menus and the Show menu, with a shortcut for each common action.
+
+Each action is made once and offered wherever it belongs: in the menu bar, in the top bar's
+Show menu, on a button. Its tooltip names its shortcut. The view settings it toggles (the
+arrows, the calculator, the ranges, the fields) are settings of the sandbox, kept whatever scene
+or preset is shown.
+"""
+
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QMessageBox
+
+from simulation import inputs, readings
+from viz.help_texts import SHORTCUTS, TIERS_TEXT
+from viz.solid_view import VIEWS as SOLID_VIEWS
+
+SCENE_KINDS = ((1, "A line, 1 axis"), (2, "A plane, 2 axes"), (3, "Space, 3 axes"))
+AXES_SWITCH = (
+    (1, "Line", "A line, one axis (Tier 0); a scene with bodies keeps its own"),
+    (2, "2D", "A plane, x along and y up: space flattens when every body lies in z = 0"),
+    (3, "3D", "Space, z across: every body of a plane stays in z = 0"),
+)  # the top bar's switch between a line, a plane and space
+
+
+class Menus:
+    """The window's actions and menus."""
+
+    def _action(self, text, slot, shortcut=None, checkable=False, checked=False, tip=""):
+        """An action of the window: its text, what it does, and its shortcut in its tooltip."""
+        item = QAction(text, self)
+        if shortcut:
+            item.setShortcut(QKeySequence(shortcut))
+        item.setCheckable(checkable)
+        item.setChecked(checked)
+        item.setToolTip(f"{tip or text} ({shortcut})" if shortcut else (tip or text))
+        item.triggered.connect(slot)
+        self.addAction(item)  # the shortcut works wherever the focus is in the window
+        return item
+
+    def _build_actions(self):
+        a = self._action
+        self.new_scene_menu = None
+        self.play_action = a("Play or pause", self.toggle_play, "Space")
+        self.step_action = a("Step", self.step_once, "Right", tip="Take one step")
+        self.run_action = a("Run to stop", self.run_to_stop, "Ctrl+R")
+        self.reset_action = a("Reset", self.reset, "R", tip="Reset to the start")
+        self.slower_action = a("Slower", lambda: self.time_bar.change_speed(-1), "[")
+        self.faster_action = a("Faster", lambda: self.time_bar.change_speed(1), "]")
+        self.fit_action = a("Fit the view", self.fit_view, "F", tip="Show the whole scene")
+        self.gallery_action = a("Presets", self.show_gallery, "P", True, tip="Show the presets")
+        self.drawer_action = a("Graphs and tables", self._show_drawer, "G", True, True)
+        self.remove_action = a("Remove the selected body", self.remove_selected, "Delete")
+        self.remove_action.setEnabled(self.builds_scenes)  # the lessons add and remove none
+        self.export_action = a("Export run as CSV...", self._export_dialog, "Ctrl+E")
+        self.quit_action = a("Quit", self.close, "Ctrl+Q")
+        self.help_action = a("Keyboard and mouse", self._shortcuts_dialog, "F1")
+        self.vertical_action = a("Track upright", self._set_vertical, None, True, True)
+        self.calculator_action = a("Calculator ring and curves", self._set_calculator, None,
+                                   True, True)  # fmt: skip
+        self.ranges_action = a("Error ranges", self._set_ranges, None, True, True)
+        self.values_action = a("The selected body's values on the view", self._set_values,
+                               None, True, False)  # fmt: skip
+        self.velocity_action = a("Velocity arrows", self._set_velocity_arrows, None, True, True)
+        self.acceleration_action = a("Acceleration arrows", self._set_acceleration_arrows, None,
+                                     True, False)  # fmt: skip
+        self.force_arrows_action = a("Force arrows", self._set_force_arrows, None, True, True)
+        self.equal_arrows_action = a("Arrows of one length, size by shade", self.set_equal_arrows,
+                                     None, True, False)  # fmt: skip
+        self.vector_field_action = a(
+            "Vector field", self.set_vector_field_shown, None, True, False,
+            "The field g = -grad φ over the plane (A5.12): arrows of one length giving its "
+            "direction, coloured by |g|, on a log scale where it spans decades",
+        )  # fmt: skip
+        self.potential_field_action = a(
+            "Potential field", self.set_potential_field_shown, None, True, False,
+            "The potential φ over the plane (A5.12), the potential energy per kilogram of a test "
+            "body: a heat map, and equipotentials at even steps of φ",
+        )  # fmt: skip
+        self.slopes_action = a("Slopes on the graphs", self._set_slopes, None, True, True)
+        self.strobe_action = a("Strobe interval...", self._strobe_dialog)
+        self.side_views_action = a("Side views", self.solid.set_side_views, None, True, True)
+        self.solid.side_button.toggled.connect(self.side_views_action.setChecked)
+        self.tab_actions = [
+            a(title, lambda _=False, t=title: self._raise_panel(t), f"Ctrl+{index + 1}",
+              tip=f"Show the {title} panel")
+            for index, title in enumerate(("Guide", "Body", "Environment", "Assumptions"))
+        ]  # fmt: skip
+        if self.builds_scenes:
+            self.axes_actions = {}
+            switch = QActionGroup(self)
+            switch.setExclusive(True)
+            for axes, text, tip in AXES_SWITCH:
+                item = QAction(text, self)
+                item.setCheckable(True)
+                item.setToolTip(tip)
+                item.triggered.connect(lambda _=False, n=axes: self.set_axes(n))
+                switch.addAction(item)
+                self.axes_actions[axes] = item
+
+    def show_items(self):
+        """The Show menu's items: what the views draw over the scene."""
+        return [
+            self.velocity_action, self.acceleration_action, self.force_arrows_action,
+            self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
+            self.values_action, None, self.vector_field_action, self.potential_field_action,
+            None, self.strobe_action, self.vertical_action, self.side_views_action,
+        ]  # fmt: skip
+
+    def _fill(self, menu, items):
+        for item in items:
+            if item is None:
+                menu.addSeparator()
+            else:
+                menu.addAction(item)
+
+    def _build_menus(self):
+        bar = self.menuBar()
+        file_menu = bar.addMenu("File")
+        if self.builds_scenes:
+            self.new_scene_menu = file_menu.addMenu("New scene")
+            for axes, text in SCENE_KINDS:
+                item = self.new_scene_menu.addAction(text)
+                item.triggered.connect(lambda _=False, n=axes: self.new_scene(n))
+            self._fill(file_menu, [self.gallery_action])
+        self._fill(file_menu, [None, self.export_action, None, self.quit_action])
+        run_menu = bar.addMenu("Run")
+        self._fill(run_menu, [self.play_action, self.step_action, self.run_action,
+                              self.reset_action, None, self.slower_action, self.faster_action,
+                              None])  # fmt: skip
+        watch_menu = run_menu.addMenu("Warn when a law is not kept")
+        self.law_check_actions = {}
+        for law in ("energy", "momentum", "angular momentum"):
+            item = watch_menu.addAction(law.capitalize())
+            item.setCheckable(True)
+            item.triggered.connect(lambda checked, n=law: self.set_law_check(n, checked))
+            self.law_check_actions[law] = item
+        view_menu = bar.addMenu("View")
+        self._fill(view_menu, self.show_items() + [None, self.slopes_action, None, self.fit_action])
+        solid_menu = view_menu.addMenu("Turn the solid view")
+        for text, (azimuth, elevation) in SOLID_VIEWS:
+            item = solid_menu.addAction(text)
+            item.triggered.connect(lambda _=False, e=elevation, z=azimuth: self.solid.turn_to(z, e))
+        self._fill(
+            view_menu, [None, self.drawer_action, self.remove_action, None] + self.tab_actions
+        )
+        help_menu = bar.addMenu("Help")
+        self._fill(help_menu, [self.help_action])
+        help_menu.addAction("The tiers").triggered.connect(self._tiers_dialog)
+        self.show_menu = QMenu("Show", self)  # the top bar's; View in the menu bar holds it too
+        self._fill(self.show_menu, self.show_items())
+
+    # --- files and dialogs ------------------------------------------------------------
+
+    def export_csv(self, path):
+        """Write the run, every body at every step, as the simulation's own CSV."""
+        with open(path, "w", encoding="utf-8", newline="") as out:
+            out.write(readings.history_csv(self.scene))
+        self._say(f"Wrote the run to {path}.")
+
+    def _export_dialog(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Export run as CSV", "run.csv", "CSV (*.csv)")
+        if path:
+            self.export_csv(path)
+
+    def _strobe_dialog(self):
+        text, ok = QInputDialog.getText(
+            self, "Strobe", "Mark each body every (s), 0 for none:", text=str(self.strobe or 0)
+        )
+        if ok:
+            self.set_strobe(text)
+
+    def set_strobe(self, text):
+        """Mark each body's place every `text` seconds of the record; 0 for none."""
+        try:
+            value = readings.figure(inputs.entered("time", text))["value"]
+        except (ValueError, TypeError, ArithmeticError, KeyError) as refusal:
+            self._fail(f"Strobe refused: {refusal}")
+            return False
+        self.strobe = value if value > 0 else None
+        self.refresh()
+        return True
+
+    def _shortcuts_dialog(self):
+        QMessageBox.information(self, "Keyboard and mouse", SHORTCUTS)
+
+    def _tiers_dialog(self):
+        QMessageBox.about(self, "The tiers", TIERS_TEXT)
+
+    # --- the settings the views draw by ------------------------------------------------
+
+    def _set_vertical(self, on):
+        self.track.set_vertical(on)
+
+    def _set_calculator(self, on):
+        self.graphs.show_calculator = on
+        for view in (self.track, self.plane, self.solid):
+            view.show_calculator = on
+        self.refresh()
+
+    def _set_ranges(self, on):
+        self.graphs.show_ranges = self.energy_graph.show_ranges = on
+        for view in (self.track, self.plane, self.solid):
+            view.show_ranges = on
+        self.refresh()
+
+    def _set_values(self, on):
+        self.plane.show_values = self.solid.show_values = on
+        self.refresh()
+
+    def _set_velocity_arrows(self, on):
+        self.plane.show_velocity = self.solid.show_velocity = on
+        self.refresh()
+
+    def _set_acceleration_arrows(self, on):
+        self.plane.show_acceleration = self.solid.show_acceleration = on
+        self.acceleration_action.setChecked(bool(on))
+        self.refresh()
+
+    def _set_force_arrows(self, on):
+        self.plane.show_forces = self.solid.show_forces = on
+        self.refresh()
+
+    def set_equal_arrows(self, on):
+        """Draw the bodies' arrows of one length, each shaded by its size, or to scale."""
+        self.plane.equal_arrows = self.solid.equal_arrows = bool(on)
+        self.equal_arrows_action.blockSignals(True)
+        self.equal_arrows_action.setChecked(bool(on))
+        self.equal_arrows_action.blockSignals(False)
+        self.refresh()
+
+    def _set_slopes(self, on):
+        self.graphs.show_slopes = on
+        self.refresh()
+
+    def set_vector_field_shown(self, on):
+        """Show the vector field, g = -grad phi, in every view that draws it (A5.12)."""
+        self.plane.show_field = self.solid.show_field = bool(on)
+        self._overlay_toggled()
+
+    def set_potential_field_shown(self, on):
+        """Show the potential field, phi, in every view that draws it: a heat map with its
+        equipotentials (A5.12)."""
+        self.plane.show_potential = self.solid.show_potential = bool(on)
+        self._overlay_toggled()
+
+    def _overlay_toggled(self):
+        for item, on in ((self.potential_field_action, self.plane.show_potential),
+                         (self.vector_field_action, self.plane.show_field)):  # fmt: skip
+            item.blockSignals(True)
+            item.setChecked(on)
+            item.blockSignals(False)
+        self._field_key = None
+        self.refresh()
+        if self.plane.overlay_shown() and self.scene.axes == 1:
+            self._say("The fields are drawn in a plane or in space: a line shows none.")
