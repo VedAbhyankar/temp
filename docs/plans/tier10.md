@@ -643,79 +643,202 @@ Simulation:
 | A10.20 | A twin starts a set offset from its system, and their separation is read every step | `Scene.add_twin` | |
 | A10.21 | A system's start is dragged in the view where its catalogue entry inverts its embedding; otherwise it is typed | `Scene.set_system_start` | |
 
-<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
-
 ## The Scene, the sandbox's controls and views
 
-| Scene call | Sandbox control |
-|---|---|
-| `add_system(name, kind, parameters, start)` from the catalogue, or `add_system(name, coordinates=…, embedding=…, masses=…, potential=…, start=…)` | Systems panel: the catalogue, each parameter typed; the start dragged in the view |
-| `set_system_integrator(name, method)` | Systems panel: Störmer–Verlet, implicit midpoint, forward Euler, RK4 |
-| `add_twin(name, coordinate, offset)` | Systems panel: "Add a twin 10⁻⁹ apart" |
-| `add_phase_cloud(name, system, centre, spread, count)` | Phase view: drag a disc of states |
-| `set_coordinates_frame(name, angular_velocity)` (rotating coordinates) | Systems panel: "Seen from a turntable turning at" |
-| `set_lagrangian_sign(name, sign)` ("what if" L = T + U, flagged by A10.1) | Systems panel, under What if |
-| `set_gravitation_exponent(n)` | Environment panel, gravitation's group, under What if |
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
+so; the rest work at any moment, and each change starts a new stretch for the laws (A5.16).
 
-Views: the phase plane (q against p) with the cloud and its area; a Poincaré section for the double pendulum; the
-Noether table (each coordinate, ignorable or not, its momentum and whether kept); the separation of twins on a log
-scale against time, its slope λ; the action of the true path beside wiggled paths (for the guide page); the systems
-drawn by their embeddings in the plane view.
+| Scene call | Sandbox control | Assumption |
+|---|---|---|
+| `add_system(name, kind, parameters, start)`, `kind` from the catalogue | Systems panel: "Add a system", the catalogue as a list with a small drawing of each; each parameter typed with its unit | A10.17 |
+| `add_system(name, coordinates=…, embedding=…, masses=…, inertias=…, potential=…, start=…)` | the Lagrangian editor (decision D16, the tier's last commit) | A10.1, A10.4, A10.15 |
+| `set_system_start(name, q, q_dot)` | drag a bob in the plane view, for catalogue entries that invert their embedding; type the coordinates otherwise | A10.21 |
+| `set_system_integrator(name, method, dt=None)`: "stormer-verlet", "implicit-midpoint", "rk4", "forward-euler" | Systems panel, the integrator list; Störmer–Verlet greyed for a system whose H is not separable, its tooltip saying why | A10.7 to A10.9 |
+| `set_system_frame(name, angular_velocity)`: turning coordinates | Systems panel: "Seen from a turntable turning at …" | A10.12 |
+| `set_planet("earth", turning=True, latitude=φ)` (re-opening of Tier 5) | Environment panel, the planet's group: "The planet turns", "Latitude" | A5.30 |
+| `set_lagrangian_sign(name, sign)` | Systems panel, under What if: "L = T + U" | A10.1 |
+| `set_gravitation_exponent(n)` (re-opening of Tier 5) | Environment panel, gravitation's group, under What if | A5.29, A10.16 |
+| `add_twin(name, of, coordinate, offset)` | Systems panel: "Add a twin 10⁻⁹ rad apart", the offset editable | A10.20 |
+| `add_phase_cloud(name, system, centre, spread, count)` | Phase view: drag a disc of states | A10.19 |
+| `add_section(name, system, coordinate, value, upward=True)` | Section view: the coordinate and the value that define it | A10.14 |
+| `watch_crossing(system, coordinate, value)` | Watches menu: "when θ₁ crosses 0" | |
 
-A free-form Lagrangian editor is decision D16: the catalogue first, then an editor with a small parser of arithmetic,
-sin, cos, sqrt and exp over the named coordinates (no `eval`).
+**Readings.** `readings.systems(scene)`: each system's coordinates, velocities and momenta, H or Jacobi's integral with
+its range, the integrator's declared error and the last step's symplectic defect. `readings.symmetries(scene)`, the
+Noether table: each symmetry checked, whether exactly (by L's form) or as evidence at the states checked, its charge,
+and whether it is kept. `readings.phase(scene, name)`: H on a grid of (q, p) computed by the simulation for the
+contours, the trajectory, each cloud and its area with its estimate. `readings.section(scene, name)`: the section's
+points with their windows. `readings.twins(scene)`: the separation, the Lyapunov estimate in each window, the horizon.
+`readings.action(scene, name)`: S along the true path and along wiggled paths. `readings.evidence(scene, preset)`: the
+measured rows of DATA.md, each with its verdict.
+
+**Views.** The plane view draws each system by its embedding: rods, bobs, a hoop, a cycloidal wire; Foucault's
+pendulum seen from above, the swing's trace on the floor and a compass rose that turns with the ground. The phase view
+plots q across and p up, with H's contours (level sets drawn by the view from the simulation's grid), the separatrix
+marked, and each cloud with its area. The section view plots a section's points, coloured by the run's energy. The
+twins graph plots log₁₀ of the separation against time, with the fitted slope and the horizon. Further graphs: H − H₀
+for each integrator side by side (HAMILTONIAN_KEPT); the hoop's equilibrium angle against Ω, the pitchfork; the
+effective potentials of the hoop and of Kapitza's pendulum; S(ε) for wiggled paths; the normal modes' shapes as bars.
+The Noether table sits beside the Laws table. Dark text on white, as every view.
 
 ## Presets
 
+Each preset is built by the Scene's public calls alone; every number below is computed from the formulas in this plan,
+and each explainer quotes the run's own, with its range. A preset whose subject is measured carries `evidence` rows
+(DATA.md).
+
 ### The spec's acceptance scenarios
 
-| Key | Scene | What it shows |
+| Key | Scene | What it shows, with the numbers to check |
 |---|---|---|
-| PENDULUM_LAGRANGE_AND_JOINT | a Lagrangian pendulum beside Tier 8's revolute pendulum, 1 m, at 5° and at 90° | at 5° both give 2.00598 s; at 90° the Lagrangian pendulum's period agrees with the AGM's 2.36661 s and its energy holds within its range, while the joint pendulum's violation and energy drift are read beside it |
-| DOUBLE_PENDULUM_TWINS | two double pendulums released at 120° and 120°, the second's first angle 10⁻⁹ rad more | they move as one for seconds, then part: the separation's slope on the log graph is λ, and the horizon 20.7/λ is read; each run's own declared range spans a full turn at about the same moment |
-| HAMILTONIAN_KEPT | a pendulum at 60° for 10⁵ steps under forward Euler, RK4 and Störmer–Verlet | Euler's H climbs; RK4's drifts slowly; Verlet's oscillates in a band that does not grow; each Verlet step's Jacobian proven symplectic |
+| PENDULUM_LAGRANGE_AND_JOINT | a 1 m Lagrangian pendulum beside Tier 8's revolute pendulum, at 5° and at 90°, in the Earth's pull | at 5° both swing in 2.0059769 s (the AGM); at 90° in 2.3666091 s, the small-angle 2.0050222 s missing by 18%; the rod's tension from Lagrange's multiplier, m(ℓ θ̇² + g cos θ), agrees with the joint's force; the joint's violation and the energy each correction moves are read beside a Lagrangian pendulum that has neither; Fulcher and Davis's measured periods beside both, once read (D10.23) |
+| DOUBLE_PENDULUM_TWINS | two double pendulums, 1 kg bobs on 1 m links, released at 120° and 120°, the twin's first angle 10⁻⁹ rad more | they move as one for seconds, then part: the plan's float run gives λ ≈ 1.29 s⁻¹ over 60 s and 1 rad of θ₂ apart at 14.87 s, the horizon 20.723/λ ≈ 16 s; each run's own declared range of θ₂ spans a full turn near the same moment; Shinbrot's measured 7.5 ± 1.5 s⁻¹ for his apparatus is quoted, and compared in SHINBROTS_PENDULUM |
+| HAMILTONIAN_KEPT | a 1 m pendulum at 60°, stepped by forward Euler, RK4 and Störmer–Verlet at 1 ms for 10⁵ steps, and the same at 0.05 s as a "what if" | at 1 ms: Euler's H up 110% at 100 s; RK4 within 10⁻¹² of H₀; Verlet within 2.25 × 10⁻⁶, its band not growing. At 0.05 s: Euler over the top at 4.6 s; RK4 losing 1.43 × 10⁻⁴ of H₀ each 50 s, 1.43% at 5000 s; Verlet within 0.563%, the band not growing; each Verlet step's Jacobian checked symplectic |
 
-### Wacky scenarios
+### Inventive scenarios
 
-| Key | What it shows, and why it is vivid |
+| Key | One line, with its numbers |
 |---|---|
-| INVERSE_CUBE_UNIVERSE | a "what if" universe: gravitation as r^(−n). n = 2: the ellipse closes. n = 2.1: its axis turns 19.47° each orbit, a rosette. n = 3: the circular orbit nudged by 1% spirals into the sun or escapes (Cotes's spirals). Bertrand's theorem, and why our solar system's orbits close |
-| BRACHISTOCHRONE_RACE | beads down a cycloid and down a straight wire from the same top to a point 1 m lower and 1.571 m along: the cycloid arrives at 0.70888 s, the straight wire at 0.84034 s; the shortest path is the slower one |
-| TAUTOCHRONE | three beads released at three heights on the same cycloid arrive at the bottom together, at 0.70888 s (Huygens, 1673) |
-| BEAD_ON_A_SPINNING_HOOP | a hoop of radius 0.5 m spun faster and faster: below 4.4318 rad/s the bead rests at the bottom; above, the bottom becomes unstable and the bead climbs to a side; at 6 rad/s it settles at 56.94° and swings about it at 5.028 rad/s. The symmetric state is lost: a pitchfork bifurcation |
-| KAPITZA_PENDULUM | a 0.2 m pendulum whose pivot is shaken by 2 cm at 150 rad/s stands on its head and swings about the top at 7.96 rad/s; below 99.1 rad/s it falls (Kapitza, 1951) |
-| LIOUVILLE_BLOB | 2000 pendulum states in a disc of phase space: under Störmer–Verlet the blob shears into a thin spiral filament, its area unchanged; under forward Euler at ω dt = 0.1 each step grows the area by 1.01, 20 959 times in 1000 steps |
-| BALL_FALLS_UP | a "what if": L = T + U. The ball released at rest rises with acceleration g; the lesson's derivation of why L is T − U |
-| FOUCAULT_ON_A_TURNTABLE | a mass on a spring swinging along a line, seen from a turntable turning at 0.1 rad/s: its line of swing turns backwards at 0.1 rad/s. The Coriolis force appears in the equations from L in turning coordinates, with no force typed |
-| SWING_PUMPED | a pendulum whose length shortens by 5% at the bottom of each swing and lengthens at each end: its swing grows. L depends on time, and the energy function's row says it is not promised (Noether) |
-| RUNGE_LENZ_ARROW | the Kepler ellipse with its Runge–Lenz vector drawn: fixed at n = 2, turning at n = 2.1; the hidden symmetry made visible |
-| MERRY_GO_ROUND_IN_ITS_OWN_FRAME | Tier 8's merry-go-round pendulum as a two-coordinate Lagrangian in turning coordinates: the centrifugal term is its "gravity", ω² R, and its period 3.1416 s comes out of L |
+| FOUCAULT_PANTHEON | Foucault's pendulum as it hung (D10.1): a 28 kg bob on 67 m at 48.8462° N on a turning Earth in its real pull. It swings in 16.4241 s, and its plane turns clockwise at 11.3251° an hour, a full turn in 31.788 h, with no Coriolis force typed: L in the ground's coordinates holds it. Set beside Foucault's "about 11.3°", a historical statement with no uncertainty. |
+| FOUCAULT_BY_LATITUDE | One pendulum at the pole (15.0411° an hour), in Paris, at 26.9° S (6.8051° an hour, anticlockwise) and on the equator (none). The 26.9° S row is set beside 6.8 ± 0.3 ° an hour (D10.4): agrees. |
+| AIRYS_OVAL | The Panthéon pendulum on a planet that does not turn, released into an oval of a = 3 m, b = 1 cm: its apses advance at 9.59 × 10⁻⁷ rad/s, (3/8) ω a b/L², with no Earth turning at all. On the turning Earth that adds 1.7% to the sine law: why Foucault's demonstrators release from rest (D10.6, D10.7). |
+| EASTWARD_FALL | A ball dropped 20 m at Paris on the turning Earth lands 1.29 mm east of the plumb line; one dropped 158.5 m at Freiberg, 27.6 mm. Coriolis's force from L. The historical shaft measurements wait to be traced (D10.24). |
+| WIGGLED_PATHS | A 1 kg ball thrown up for 1 s, its path wiggled by ε sin(π t/τ): S rises by m π² ε²/(4τ), 0.024674 J s at 10 cm, a minimum. A 1 m pendulum's small swing over 1.5 s, wiggled the same way: S falls, since 1.5 s is past half a period (1.00251 s), a saddle. |
+| BALL_FALLS_UP | A "what if": L = T + U. The ball released at rest rises at 9.82022 m/s²; the Laws table names A10.1; the explainer derives why the sign must be minus. |
+| BRACHISTOCHRONE_RACE | Beads from rest down a cycloid and a straight wire to a point 1 m lower and π/2 m along: the cycloid arrives at 0.70888 s, the straight wire at 0.84034 s, the shortest path the slower. A rolling ball (k = 2/5) takes each × √(7/5): 0.83876 s and 0.99431 s, set beside Phelps's measured times once read (D10.10). |
+| TAUTOCHRONE | Three beads released at three heights on one cycloid of radius 0.5 m reach the bottom together at 0.70888 s: in its arc length the bead is a linear oscillator, its error proven (Tier 9's bound). |
+| GALILEO_AND_HUYGENS | A circular pendulum of 2 m beside Huygens's cycloidal pendulum of the same small-swing period, released at 10°, 45° and 90°: the circle's quarter swing takes 0.71023, 0.73722 and 0.83672 s, the cycloid's 0.70888 s at every width. Galileo's claim (D10.13) beside Huygens's cheeks (D10.12). |
+| BEAD_ON_A_SPINNING_HOOP | A hoop of 0.5 m spun up slowly: below 4.43175 rad/s the bead rests at the bottom; above, the bottom turns unstable and the bead climbs; at 6 rad/s it settles at 56.937° and swings about it at 5.0284 rad/s. Jacobi's integral is kept and the bead's energy is not: the motor works. |
+| KAPITZA_PENDULUM | A 0.2 m pendulum whose pivot is shaken by 2 cm at 150 rad/s stands on its head and swings about the top at 8.0117 rad/s (Kapitza's average: 7.9623); slowed below 99.31 rad/s (the average: 99.097) it falls. |
+| LIOUVILLE_BLOB | A disc of pendulum states in phase space: under Störmer–Verlet it shears into a filament and keeps its area within the estimate; under forward Euler at ω h = 0.1 the area grows by 1.01 each step, 20 959 times in 1000 steps. The cloud's size is question Q6. |
+| INVERSE_CUBE_UNIVERSE | Gravitation as r⁻ⁿ: at n = 2 the ellipse closes; at n = 2.1 its axis turns 19.474° an orbit, a rosette; at n = 3 a circular orbit nudged by 1% spirals into the sun or away (Cotes's spirals). Bertrand's theorem (D10.16), and why the Solar System's orbits nearly close. |
+| ECCENTRICITY_ARROW | The Kepler ellipse with its eccentricity vector drawn at the focus: fixed at n = 2, its bracket with H agreeing with zero; turning at n = 2.1, its bracket surely nonzero. The hidden symmetry made visible (D10.17). |
+| HALLS_EXPONENT | Mercury about the Sun for a century under Hall's 2.00000016 (D10.15): its perihelion turns 0.10480″ an orbit, 43.51″ in 415.2 orbits, the excess Newcomb found. The Moon under the same law: its perigee 137.54″ a century beyond the inverse square's, which lunar theory ruled out. |
+| NEWTONS_MOON | Newton's reading of the Moon's apse (D10.14): an orbit whose apse advances 3°3′ a revolution has, for a nearly circular orbit, n = 2.01673; Newton printed 2 4/243. The run shows the rosette for each. |
+| DOUBLE_PENDULUM_SECTION | Poincaré sections of the double pendulum at the energies of releases from 10°, 60°, 90° and 120°: closed curves giving way to a scattered sea. |
+| TRIPLE_PENDULUM | Three 1 kg bobs on 1 m links, built in three lines of embedding: normal modes 2.02064, 4.74661 and 7.85930 rad/s, released in the slowest and then from 90°. |
+| SPRING_PENDULUM | A bob on a spring 1 m long at rest (natural length 0.75 m), its bounce at twice its swing, 6.26745 against 3.13372 rad/s: started bouncing, it trades its bounce for a swing and back. |
+| SWING_PUMPED | A 2.5 m swing whose rider squats by 5% at each end and stands at the bottom: each half swing raises 1 − cos θ by 1.16635, 10° growing to 10.80°, 11.67°, 12.61°. L depends on t, and the Noether table shows the energy function unpromised. |
+| MERRY_GO_ROUND_IN_ITS_OWN_FRAME | Tier 8's merry-go-round pendulum (a 0.5 m rope on a 2 m disc turning at 1 rad/s) as a Lagrangian in turning coordinates: the centrifugal term is its gravity, ω² R; small swings take π s, a 5° swing 3.14309 s. |
+| HYPERION_TUMBLES | Saturn's moon Hyperion in the planar spin-orbit model, ω₀ = 0.89, e = 0.1042 (D10.20): its section at each periapse passage shows a chaotic sea around the synchronous spin, and a twin parts within orbits. Set beside Wisdom's prediction and Klavetter's lightcurves, once read. |
+| HENON_HEILES | A star in Hénon and Heiles's galactic potential: sections at E = 1/12, 1/8 and 1/6, regular curves dissolving (D10.26, untraced: the energies are the classic ones, from memory). |
+| SLINKY_BOTTOM_WAITS | A slinky of 40 turns, 0.2 kg, stiffness 1 N/m (chosen), as 40 coordinates in the Earth's pull: let go, its bottom does not move until the front arrives at √(M/(3k)) = 0.2582 s, beside a massless spring whose bottom moves at once. Cross and Wheatland filmed about 0.3 s for real slinkies (D10.22). The lesson's model of finite propagation. |
+| SHINBROTS_PENDULUM | Once D10.8's apparatus is read: two physical pendulums with Shinbrot's arms, released as he released them, twins 10⁻⁹ rad apart; the engine's λ with its spread beside the measured 7.5 ± 1.5 s⁻¹. |
 
-## The lesson
+## The lesson: a chapter of the book
 
-- **The story.** Tier 9's double pendulum leaks energy at its joints. Is there a way to get the motion without ever
-  computing the rod's pull?
-- **Why it must be so.** Least action and why L = T − U; why the constraints vanish; Noether's symmetry and quantity;
-  phase-space flow without divergence, from the same equality of mixed partials as Tier 5's curl-free gradient; why
-  symplectic steps keep orbits.
-- **What if.** L = T + U; gravitation as r^(−2.1) and r^(−3); an integrator that grows phase-space area.
-- **The numbers.** 2.36661 s at 90°; 19.47° of turning per orbit at n = 2.1; 0.70888 s against 0.84034 s; 4.4318
-  rad/s and 56.94°; the horizon 20.7/λ.
-- **Guide page.** `docs/guide/pages/tier10_least_action.html`, "The action, its stationary path, and Noether's
-  quantities": the action of a thrown ball's true path beside wiggled paths; the Euler–Lagrange equation derived by
-  dual numbers on a worked pendulum; finite differences' error against the step size (the "V"); a step's Jacobian
-  and its determinant under three integrators.
-- **Literature.** L. Susskind, *Classical Mechanics: The Theoretical Minimum*, Stanford 2011: Lecture 3 (the
-  Lagrangian, least action, the Euler–Lagrange equations), 4 (symmetry and conservation laws), 5 and 6 (the
-  Hamiltonian, Hamilton's equations), 7 (Liouville's theorem), 8 (Poisson brackets, angular momentum). MIT 8.223
-  (IAP 2017) and 8.09 (Fall 2014) lecture notes. L. D. Landau and E. M. Lifshitz, *Mechanics*, §2 (least action),
-  §§6 to 9 (conservation laws), §15 (Kepler), §30 (motion in a rapidly oscillating field). R. P. Feynman, *Lectures*,
-  Vol. II, ch. 19 (the principle of least action). E. Noether, "Invariante Variationsprobleme", Nachr. Ges. Wiss.
-  Göttingen (1918). J. Bertrand, C. R. Acad. Sci. 77, 849 (1873). P. L. Kapitza, Zh. Eksp. Teor. Fiz. 21, 588
-  (1951). J. Bernoulli, Acta Eruditorum (1696): the brachistochrone. C. Huygens, *Horologium Oscillatorium* (1673): the
-  tautochrone. E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, ch. VI (symplectic methods,
-  the implicit midpoint rule) and IX (backward error analysis). R. Krawczyk, Computing 4, 187 (1969); R. E. Moore,
-  R. B. Kearfott and M. J. Cloud, *Introduction to Interval Analysis* (SIAM, 2009), ch. 8.
+The owner asked for the lessons as a rigorous, richly illustrated, interactive book, from the undergraduate to the
+graduate level. Tier 10's chapter is `docs/tier_notes/tier10.md`, in STYLE.md's structure, with its figures drawn from
+the engine's numbers and its applets in the guide pages.
+
+**The story.** A double pendulum built from joints drifts at its joints, and its equations, written force by force,
+take a page that a third link would triple. A pendulum hung in the Panthéon in 1851 turned its plane 11.3° an hour with
+no force anyone could point to. The question: is there one rule from which every motion follows, in whatever
+coordinates suit it, and what does that rule say a body cannot do?
+
+**Sections, each earned (why it must be so, what if, the numbers).**
+
+1. *One function in place of forces.* The action, its stationary path, why L = T − U (and the ball that falls up),
+   stationary and least, the wiggled paths.
+2. *Coordinates of your choosing.* Constraints drop out; turning coordinates bring Coriolis and the centrifugal pull;
+   Foucault's sine law as a solid angle; Airy's oval; the eastward fall.
+3. *Symmetry and what it keeps.* Noether's theorem, proved in three lines; the table of every symmetry the tiers met;
+   Jacobi's integral on the spinning hoop; the swing that gains energy because its L knows the time.
+4. *Phase space.* The Hamiltonian; Liouville's theorem from a symmetric Hessian; the blob that keeps its area; why
+   symplectic steps keep H in a band and RK4's error grows.
+5. *Order and chaos.* The double pendulum's twins, the Lyapunov exponent, the horizon; Poincaré's sections;
+   Hyperion; the Solar System's 5 million years.
+6. *Orbits that close.* Bertrand's theorem, the eccentricity vector and its hidden symmetry, Newton's Moon, Hall's
+   exponent for Mercury.
+7. *Quickest descent and equal time.* Bernoulli's challenge and his light; Huygens's cycloid; Galileo's claim set
+   against both.
+8. *Stability made by motion.* The hoop's pitchfork and Kapitza's pendulum standing on its head.
+9. *What a Lagrangian of particles cannot hold.* Action at once; why a delay needs a field's coordinates; the slinky's
+   bottom waiting; the step to 11c.
+10. *The edge.* Two charged pith balls hang straight down, and no U(q) bends a path by its velocity: the trigger to
+    leave.
+
+**Figures, drawn from runs by a script** (`tools/build_guide.py`'s pattern; assets are local files):
+
+| Figure | From |
+|---|---|
+| S(ε) for the thrown ball and for the pendulum past half a period: a parabola and a saddle | WIGGLED_PATHS |
+| The cycloid, the line and the circle with the three beads' positions at equal times | BRACHISTOCHRONE_RACE, GALILEO_AND_HUYGENS |
+| Foucault's trace on the Panthéon's floor over an hour, and the rate against latitude with the measured points | FOUCAULT_PANTHEON, FOUCAULT_BY_LATITUDE |
+| The latitude's cone of the vertical over a day, its solid angle 2π(1 − sin φ) | computed |
+| The pendulum's phase portrait with its separatrix, and the blob's filament at 0, 250, 500, 1000 steps | LIOUVILLE_BLOB |
+| H − H₀ for forward Euler, RK4 and Störmer–Verlet on one graph, at 1 ms and at 0.05 s | HAMILTONIAN_KEPT |
+| The twins' log-separation against time, its slope and the horizon | DOUBLE_PENDULUM_TWINS |
+| Poincaré sections at four energies | DOUBLE_PENDULUM_SECTION |
+| Rosettes at n = 2, 2.1, 2.5 and 3, and the eccentricity vector's direction against time | INVERSE_CUBE_UNIVERSE, ECCENTRICITY_ARROW |
+| The hoop's pitchfork: equilibrium angle against Ω | BEAD_ON_A_SPINNING_HOOP |
+| Kapitza's effective potential at 80, 99 and 150 rad/s | KAPITZA_PENDULUM |
+| The slinky's turns against time, the front and the still bottom | SLINKY_BOTTOM_WAITS |
+| The difference quotient's error against h, the "V", beside the dual's exact derivative | the guide's computation |
+
+**Applets** (in the guide pages, with `applets.js` as the existing pages use; each applet's numbers at its default
+settings are checked against the engine's by the guide's build test):
+
+- *Draw a path:* drag the control points of a thrown ball's path; S updates; the true path's S is marked; switch to the
+  oscillator and pass half a period to see the saddle.
+- *Phase plane:* click to start a pendulum; drag a blob of states; choose the integrator; read the area.
+- *Foucault at any latitude:* a slider for φ; the rate, the turn's period and the cone's solid angle.
+- *Bertrand's rosettes:* a slider for n; the orbit and the angle from perihelion to aphelion.
+- *The race:* drag the end point; the cycloid's, the line's and the circle's times.
+- *The difference quotient's V:* a slider for h; the error of (L(q + h) − L(q − h))/(2h) on a log scale, the dual's
+  derivative beside it.
+
+**Guide page.** `docs/guide/pages/tier10_least_action.html`, "The action, its stationary path, and Noether's
+quantities": the wiggled paths and the saddle; the Euler–Lagrange equations of the double pendulum derived by nested
+duals, every seed shown; the difference quotient's error as a "what if"; Noether's three-line proof worked on the hoop;
+a step's Jacobian and its symplectic defect under three integrators, as a table. A second page, if the owner wants the
+phase-space material on its own (question Q11): `docs/guide/pages/tier10_phase_space.html`, "Phase space, symplectic
+steps and the horizon".
+
+**Notes and walkthrough.** `docs/tier_notes/tier10.md` (the story, each law's why, what if and numbers, then the
+reference material: assumptions, measured results, the register, what was left out, departures from the spec, the
+trigger to leave, the concept-to-code table, the literature); `docs/walkthrough/tier10.md`, preset by preset, every
+number worked by hand beside the sandbox's.
+
+**Literature.** † marks what was checked while this plan was written; the rest is checked when the notes are written.
+
+- MIT 8.223, Classical Mechanics II, January IAP 2017 (Prof. Matthew Evans†; typed student notes, those for Lectures
+  7, 9 and 12 not posted†): Lec. 1 introduction and 8.01 refresher†; 2 building up to the principle of least action†;
+  3 the principle and the Lagrangian workflow†; 4 the mechanics of Lagrangians†; 5 a full example and the conservation
+  of energy†; 6 the conservation of momentum and the centre of mass†; 8 Kepler's laws†; 10 oscillators†; 14 tricky
+  potentials†; 15 introduction to Hamiltonian mechanics†; 16 Poisson brackets†; 17 canonical transforms†;
+  18 connections†; the course's external resource "When action is not least"†.
+- MIT 8.09, Classical Mechanics III, Fall 2014, lecture notes by chapter: 1 a review of analytical mechanics†;
+  2 rigid body dynamics†; 3 vibrations and oscillations†; 4 canonical transformations, Hamilton–Jacobi and action-angle
+  variables; 5 perturbation theory; 7 chaos and nonlinear dynamics (the instructor and Chapters 4 to 7 from memory).
+- L. Susskind, *Classical Mechanics*, Stanford, Fall 2011 (theoreticalminimum.com): Lec. 3, 10 October 2011†, the
+  Lagrangian, least action, the Euler–Lagrange equations; 4, 17 October†, symmetry and conservation laws; 5† the
+  Hamiltonian; 6† Hamilton's equations; 7, 7 November†, the flow in phase space, Liouville's theorem; 8, 14 November†,
+  Poisson brackets, angular momentum and symmetries; 9, 21 November†, electric and magnetic forces (a charge's
+  Lagrangian: the trigger to leave); 10, 28 November†, particles and fields. The book, L. Susskind and G. Hrabovsky,
+  *The Theoretical Minimum* (2013), Lectures 6 to 11†.
+- L. Susskind, *Special Relativity and Classical Field Theory* (2012), Lec. 9, the Lagrangian for Maxwell's equations
+  (the overview's †): the finite-propagation section's pointer.
+- L. D. Landau and E. M. Lifshitz, *Mechanics*, 3rd ed.: §2 least action; §§3–4 Galileo's principle and the free
+  particle's L; §§6–9 conservation laws; §§14–15 the central field and Kepler; §27 parametric resonance; §30 a rapidly
+  oscillating field; §§40–46 Hamilton's equations, Poisson brackets, canonical transformations, Liouville.
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. II, ch. 19, the principle of least
+  action.
+- H. Goldstein, C. Poole and J. Safko, *Classical Mechanics*, 3rd ed. (2002): ch. 2 (variational principles, the
+  brachistochrone), 3 (the central force, Bertrand's theorem, the Laplace–Runge–Lenz vector), 8 and 9 (Hamilton's
+  equations, canonical transformations, Liouville), 11 (chaos). V. I. Arnold, *Mathematical Methods of Classical
+  Mechanics*, 2nd ed. (1989), ch. 3, 4, 8, 9.
+- E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, 2nd ed. (2006): ch. I (the pendulum and Kepler
+  as examples), VI (symplectic integration, the implicit midpoint rule), IX (backward error analysis). R. Krawczyk
+  (1969); R. E. Moore, R. B. Kearfott and M. J. Cloud (2009), ch. 8; G. Benettin, L. Galgani, A. Giorgilli and
+  J.-M. Strelcyn, *Meccanica* 15, 9 (1980), Lyapunov exponents; G. J. Cooper (1987).
+- History: the register D10.1 to D10.26; J.-L. Lagrange, *Mécanique analytique* (1788); W. R. Hamilton, "On a general
+  method in dynamics", *Phil. Trans. R. Soc.* (1834, 1835); H. Poincaré, *Les méthodes nouvelles de la mécanique
+  céleste* (1892–1899); C. G. Gray and E. F. Taylor (2007).
+- Finite propagation: A. D. Fokker (1929); J. A. Wheeler and R. P. Feynman (1945, 1949†); D. G. Currie, T. F. Jordan
+  and E. C. G. Sudarshan (1963)†; C. G. Darwin (1920)†.
+
+<!-- The sections below are the draft of 2026-10-06, rewritten section by section in the commits that follow. -->
 
 ## Commits, in order
 
