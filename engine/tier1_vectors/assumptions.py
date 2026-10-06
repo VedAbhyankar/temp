@@ -37,13 +37,20 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A1.3",
-        "Lengths are Euclidean (spec A3)",
-        "A vector's length is the square root of the sum of its squared components "
-        "(Pythagoras): flat space, and nonnegative, so where rounding lets a sum of "
-        "squares reach below zero its range starts at exactly zero.",
-        [f"{_VECTOR}.Vector.magnitude"],
+        "Lengths are measured by the scene's metric, Euclidean by default (spec A3)",
+        "A vector's Euclidean length is the square root of the sum of its squared components "
+        "(Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero "
+        "its range starts at exactly zero. Distance is a property of space, chosen per scene: "
+        "Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); "
+        "the dot product stays Euclidean whatever the metric.",
+        [
+            f"{_VECTOR}.Vector.magnitude",
+            "engine.tier1_vectors.metric.Metric.length",
+            "engine.tier1_vectors.metric.largest",
+        ],  # fmt: skip
         [
             f"{_MATH}test_a_walk_3m_east_and_4m_north_ends_5m_away",
+            f"{_MATH}test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths",
             f"{_MATH}test_a_length_holds_the_exact_length_of_five_hundred_vectors",
             f"{_MOTION}test_a_body_at_rest_has_speed_zero_within_a_range_that_never_goes"
             "_below_zero",

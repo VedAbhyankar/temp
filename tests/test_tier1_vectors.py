@@ -272,3 +272,25 @@ def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
         product = u.dot(w)
         assert product.dimension == METRE * SECOND
         assert holds(product, exact) and Fraction(product.radius) >= widest
+
+
+def test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths():
+    # Re-opened at Tier 6's environment: distance is a property of space, chosen per scene.
+    # The walk 3 m east and 4 m north is 5 m long by Pythagoras, 7 m by the taxicab and
+    # 4 m by the chessboard king; each length holds its exact value, every rounding counted.
+    from engine.tier0_kinematics_scalar.quantity import IndeterminateError
+    from engine.tier1_vectors import metric
+
+    walk = m(3, 4)
+    assert agrees(metric.EUCLIDEAN.length(walk), 5.0 * METRE)
+    assert agrees(metric.MANHATTAN.length(walk), 7.0 * METRE)
+    assert agrees(metric.CHEBYSHEV.length(walk), 4.0 * METRE)
+    assert agrees(metric.MANHATTAN.distance(m(1, 1), m(-2, 5)), 7.0 * METRE)
+    direction = metric.MANHATTAN.direction(walk)  # length one by its own metric
+    assert agrees(metric.MANHATTAN.length(direction), Quantity(1.0))
+    tie = Vector(Quantity(2.0, METRE, 0.1), Quantity(2.0, METRE, 0.1))
+    assert metric.CHEBYSHEV.length(tie).upper >= 2.1  # undecided largest: the range holds both
+    assert set(metric.METRICS) == {"euclidean", "manhattan", "chebyshev"}
+    with pytest.raises(TypeError):
+        metric.EUCLIDEAN.length(3.0 * METRE)
+    assert IndeterminateError

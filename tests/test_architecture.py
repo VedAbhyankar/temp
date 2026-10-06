@@ -47,6 +47,8 @@ REOPENED = {
     ("engine/tier1_vectors/vector.py", "dot"),
     # Flat vectors gained the cross product when Tier 6's torque needed it.
     ("engine/tier1_vectors/vector.py", "cross"),
+    # The metric of space became a choice; a Euclidean length is the root of a dot product.
+    ("engine/tier1_vectors/metric.py", "dot"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.
