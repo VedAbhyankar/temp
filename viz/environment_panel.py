@@ -4,16 +4,19 @@ its own, and the conservation laws set against what the run does (A5.14-A5.16).
 **Space** chooses the metric before a run: Euclidean, manhattan or chebyshev,
 every distance a field or a collision measures being measured by it.
 
-**Each field** has a group of its own: on or off, at any moment; its
-formulation, the force given as the cause or derived as the gradient of a
-potential; and the bodies registered to it, a box each, ticked for a member.
-A uniform field also types its g. Fields are added from the buttons below the
-groups and taken away from their own group.
+**Each field** has a group of its own: on or off, at any moment, or at a
+moment typed ahead, as a scheduled force is; its formulation, the force given
+as the cause or derived as the gradient of a potential; and the bodies
+registered to it, a box each, ticked for a member. A uniform field also shows
+its g. Fields are added from the buttons below the groups and taken away from
+their own group.
 
 **Laws** gives energy, momentum and angular momentum: whether the environment
 promises each and why, whether the run has kept it, and the verdict. A promised
 law that the run breaks is flagged BROKEN, in red: the simulation and the
-environment disagree.
+environment disagree. The laws are checked over the present stretch: from the
+start, or from the moment the environment last changed or a body was set by
+hand, which the line above the table names (A5.16).
 
 Every number and verdict is the simulation's (readings.environment and
 readings.laws); the panel computes nothing, and every control is one of the
@@ -27,6 +30,7 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QVBoxLayout,
@@ -76,6 +80,8 @@ class EnvironmentPanel(QWidget):
         adding.addWidget(self.add_uniform)
         adding.addWidget(self.add_gravitation)
         self.laws = _table(["law", "promised", "why", "kept", "verdict"])
+        self.since = QLabel()
+        self.since.setWordWrap(True)
         self.laws.setMinimumHeight(120)
         content = QWidget()
         layout = QVBoxLayout(content)
@@ -86,6 +92,7 @@ class EnvironmentPanel(QWidget):
         layout.addWidget(
             QLabel("<b>Laws</b>: what the environment promises, and what the run does")
         )
+        layout.addWidget(self.since)
         layout.addWidget(self.laws, 1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -123,13 +130,23 @@ class EnvironmentPanel(QWidget):
                 box.blockSignals(False)
             if "g" in field:
                 group["g"].setText(f"g = {figure_text(field['g'])}")
+            group["schedule"].setText(schedule_text(field["schedule"]))
         kinds = {f["kind"] for f in env["fields"]}
         self.add_uniform.setVisible("uniform field" not in kinds)
         self.add_gravitation.setVisible("gravitation" not in kinds)
+        since = snapshot["system"] and snapshot["system"].get("since")
+        reason = snapshot["system"] and snapshot["system"].get("since_reason")
+        self.since.setText(
+            "Checked from the start of the run"
+            if not reason
+            else f"Checked from t = {figure_text(since)}, when {reason}"
+        )
         rows = snapshot["laws"]
         self.laws.setRowCount(len(rows))
         for row, law in enumerate(rows):
             kept = {True: "yes", False: "no", None: "undecided"}[law["kept"]]
+            if law.get("broken_at"):
+                kept = f"no, from t = {figure_text(law['broken_at'])}"
             texts = [
                 law["law"],
                 "yes" if law["expected"] else "no",
@@ -185,9 +202,41 @@ class EnvironmentPanel(QWidget):
                 members.addWidget(box)
             members.addStretch(1)
             layout.addLayout(members)
+            when, turn, schedule = QLineEdit(), QComboBox(), QPushButton("Schedule")
+            when.setPlaceholderText("a moment, s")
+            when.setMaximumWidth(90)
+            turn.addItem("turn off", False)
+            turn.addItem("turn on", True)
+            schedule.clicked.connect(
+                lambda _=False, n=name, w=when, t=turn: self.sandbox.schedule_field(
+                    n, w.text(), t.currentData()
+                )
+            )
+            timed = QHBoxLayout()
+            timed.addWidget(QLabel("at t ="))
+            timed.addWidget(when)
+            timed.addWidget(turn)
+            timed.addWidget(schedule)
+            timed.addStretch(1)
+            layout.addLayout(timed)
+            entry["schedule"] = QLabel()
+            entry["when"], entry["turn"] = when, turn
+            layout.addWidget(entry["schedule"])
             self._groups[name] = entry
             self.fields_layout.addWidget(group)
 
     def law_rows(self):
         """The Laws table, as text: [law, promised, why, kept, verdict]."""
         return _rows(self.laws)
+
+
+def schedule_text(schedule):
+    """A field's scheduled turnings, earliest first: "off at 0.5 s (done)"."""
+    if not schedule:
+        return ""
+    parts = [
+        f"{'on' if c['on'] else 'off'} at {figure_text(c['time'])}"
+        + (" (done)" if c["done"] else "")
+        for c in schedule
+    ]
+    return "Scheduled: " + ", ".join(parts)

@@ -139,3 +139,43 @@ def test_every_environment_assumption_names_code_that_cites_it_and_a_test_that_e
     assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == ["A5.14", "A5.15", "A5.16", "A5.17"]
     assert uncited_enforcers(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
+
+
+def test_a_field_scheduled_off_lets_the_ball_coast_and_a_reset_turns_it_back_on():
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_gravity(EARTH)
+    ball = scene.add_body("Ball", at("0"), Vector2(decimal("5", MS), decimal("9.8", MS)),
+                          decimal("1", KILOGRAM))  # fmt: skip
+    change = scene.schedule_field("uniform field", decimal("0.5", SECOND), False)
+    for _ in range(100):
+        scene.step()
+    # off at 0.5 s, moving at (5, 9.8 - 4.9) m/s; at 1 s it is 2.45 m further up and 2.5 along
+    assert not scene.field("uniform field")["on"] and scene.applied(change)
+    x = scene.reading(ball.id).x
+    assert abs(x[0].value - 5.0) < 1e-9 and abs(x[1].value - (3.675 + 2.45)) < 0.05
+    # the laws are checked from the moment the environment changed, and all three hold
+    assert readings.system(scene)["since_reason"] == "the environment changed"
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
+    scene.reset()
+    assert scene.field("uniform field")["on"] and not scene.applied(change)
+
+
+def test_a_law_broken_at_one_step_stays_broken_though_its_total_comes_back():
+    # A taxicab potential turns the moon's angular momentum at once; over the run it swings
+    # between about 21 and 35 kg m^2/s and passes back through its start, 25.8, more than once
+    scene = Scene(step_size=decimal("0.005", SECOND), axes=2)
+    scene.set_metric("manhattan")
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.set_formulation("gravitation", "potential")
+    scene.add_body("Planet", at("0"), still(), decimal("1e12", KILOGRAM))
+    scene.add_body("Moon", at("6", "8"), Vector2(decimal("-2.06677", MS), decimal("1.55008", MS)),
+                   decimal("1", KILOGRAM))  # fmt: skip
+    scene.step()
+    breaks = scene.law_breaks()
+    assert (
+        set(breaks) == {"angular momentum"}
+        and abs(breaks["angular momentum"].value - 0.005) < 1e-12
+    )
+    [row] = [r for r in readings.laws(scene) if r["law"] == "angular momentum"]
+    assert row["kept"] is False and row["verdict"] == "changes, as the environment allows"

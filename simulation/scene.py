@@ -223,6 +223,19 @@ class ScheduledForce:
         return f"ScheduledForce({self.object_id!r}, at {self.time}, {self.name} = {self.force})"
 
 
+class ScheduledField:
+    """At `time`, the field `name` turns on or off (A5.15). `before` is whether it
+    was on when the change was made, so that a reset can undo it."""
+
+    __slots__ = ("time", "name", "on", "before")
+
+    def __init__(self, time, name, on):
+        self.time, self.name, self.on, self.before = time, name, on, None
+
+    def __repr__(self):
+        return f"ScheduledField({self.name!r}, at {self.time}, {'on' if self.on else 'off'})"
+
+
 class Collision:
     """Two bodies that collided at the end of a step: when, which, how, and
     their velocities, total momentum and total kinetic energy before and after,
@@ -451,6 +464,7 @@ class Scene:
         self._steps = 0
         self._time = 0.0 * SECOND
         self._schedule = []
+        self._field_schedule = []  # A5.15: fields turned on or off at a moment
         self._applied = set()
         self._watches = []
         self._trackers = {}
@@ -467,6 +481,9 @@ class Scene:
         self._fields = {}  # name -> engine field (A5.15)
         self._members = {}  # name -> set of the ids of the bodies registered to it
         self._on = {}  # name -> whether the field acts
+        self._laws_since = None  # A5.16: the system the laws are checked from; None, the start
+        self._laws_start = None  # its totals: momentum, energy, angular momentum
+        self._law_breaks = {}  # law -> the first moment in the stretch it was not kept
         self._world = None
 
     # --- the clock -------------------------------------------------------------------------
@@ -656,6 +673,7 @@ class Scene:
             obj.spins = [self._spin(obj, body.orientation, body.omega, "start")]
         else:
             obj.spins.append(self._spin(obj, body.orientation, body.omega, cause))
+            self._laws_restart(f"a body's {cause} was set by hand")
         logger.info("set_%s: %s at t=%s", cause, object_id, self._time)
 
     def turning_of(self, object_id):
@@ -795,6 +813,7 @@ class Scene:
             raise ValueError(f"the scene has no field {name!r}")
         for registry in (self._fields, self._members, self._on):
             registry.pop(name)
+        self._field_schedule = [c for c in self._field_schedule if c.name != name]
         self._fields_changed()
         logger.info("remove_field: %s at t=%s", name, self._time)
 
@@ -805,18 +824,96 @@ class Scene:
     def _acts_on(self, name, obj):
         return name in self._fields and self._on[name] and obj.id in self._members[name]
 
-    def _fields_changed(self):
+    def _fields_changed(self, record=True):
         """Every body's forces may have changed: at the start each calculator begins
-        again, later each starts a new stretch; the World is made afresh (A5.15)."""
+        again, later each starts a new stretch, recorded now unless a step records
+        it; the World is made afresh (A5.15)."""
         self._world = None
         for obj in self._massive_bodies():
             if self._at_start():
                 self._restart(obj)
             else:
                 self._begin_phase(obj)
-                self._record(obj)
+                if record:
+                    self._record(obj)
         for object_id in list(self._objects):
             self._refresh_watches(object_id, teleported=False)
+        self._laws_restart("the environment changed")
+
+    def _laws_restart(self, reason):
+        """A5.16: the laws are checked from now: a change of the environment or a
+        body moved by hand begins a new stretch over which each law the environment
+        promises must hold. At the start, the start is that moment."""
+        if self._at_start():
+            return
+        bodies = self._massive_bodies()
+        self._laws_start, self._law_breaks = self._system_totals(), {}
+        self._laws_since = {
+            "time": self._time,
+            "reason": reason,
+            "x": {o.id: o.particle.x for o in bodies},
+            "v": {o.id: o.particle.v for o in bodies},
+            "omega": {o.id: o.particle.omega for o in bodies if o.shape is not None},
+        }
+
+    def _system_totals(self):
+        """A5.16: the bodies with a mass as one system now: {"momentum", "energy",
+        "angular momentum" (in a plane)}: the total momentum; the kinetic energy,
+        each rigid body's 1/2 I omega^2, and the potential energy of every acting
+        field; and the angular momentum about the origin, each body's x cross m v and
+        a rigid body's I omega. A total its ranges cannot decide is None (A0.11)."""
+        bodies = self._massive_bodies()
+        if not bodies:
+            return {}
+        masses = [o.mass for o in bodies]
+        xs, vs = [o.particle.x for o in bodies], [o.particle.v for o in bodies]
+        found = {"momentum": momenta.total_momentum(list(zip(masses, vs)))}
+        try:
+            total = None
+            for obj, m, v in zip(bodies, masses, vs):
+                k = energies.kinetic(m, v)
+                if obj.shape is not None:
+                    k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
+                total = k if total is None else total + k
+            if self.acting_fields():
+                total = total + self.potential_energy(masses, xs)
+            found["energy"] = total
+        except IndeterminateError:  # a distance that may be zero within its range
+            found["energy"] = None
+        if self._axes == 2:
+            spin = None
+            for obj, x, v in zip(bodies, xs, vs):
+                part = x.cross(v * obj.mass)
+                if obj.shape is not None:
+                    part = part + obj.particle.inertia * obj.particle.omega
+                spin = part if spin is None else spin + part
+            found["angular momentum"] = spin
+        return found
+
+    def _check_laws(self):
+        """A5.16: each law's total now against its total when the stretch began; the
+        first moment one disagrees is kept, so that a law broken and restored within
+        a stretch is still known to have been broken."""
+        if self._laws_start is None:
+            return
+        for law, now in self._system_totals().items():
+            start = self._laws_start.get(law)
+            if now is None or start is None or law in self._law_breaks:
+                continue
+            same = agrees(now, start) if isinstance(now, Vector) else quantities_agree(now, start)
+            if not same:
+                self._law_breaks[law] = self._time
+
+    def law_breaks(self):
+        """A5.16: {law: the first moment in the present stretch its total disagreed
+        with its total when the stretch began}, for every law not kept at some step."""
+        return dict(self._law_breaks)
+
+    def laws_since(self):
+        """A5.16: the system the laws are checked from, as it was when the present
+        stretch began: {"time", "reason", "x", "v", "omega" (each by body id)}; None
+        when the stretch is the whole run, from the start."""
+        return self._laws_since
 
     @property
     def gravitation(self):
@@ -1238,6 +1335,8 @@ class Scene:
         else:
             self._begin_phase(obj, edited=name)
             self._record(obj)
+            if obj.mass is not None and name in ("x", "v"):
+                self._laws_restart(f"a body's {name} was set by hand")
         self._refresh_watches(object_id, teleported=name in ("x", "v"))
         self._restart_world()
         logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
@@ -1319,8 +1418,35 @@ class Scene:
             self.schedule_force(second_id, time, name, opposite),
         )
 
+    def schedule_field(self, name, time, on):
+        """A5.15: from `time` on, the field `name` is on or off: it takes effect at
+        the first step whose time reaches `time`, as a scheduled force does (A0.26).
+        A reset turns it back as it was."""
+        require(time, SECOND, "a moment")
+        if name not in self._fields:
+            raise ValueError(f"the scene has no field {name!r}; its fields are {self.fields()}")
+        if time.upper < self._time.lower:
+            raise ValueError(f"{time} has passed (t = {self._time}); turn the field on or off")
+        change = ScheduledField(time, name, bool(on))
+        self._field_schedule.append(change)
+        logger.info("schedule_field: %s", change)
+        self._apply_due_changes()
+        return change
+
+    def field_schedule(self, name=None):
+        """Every field's scheduled turning on or off (or one field's), earliest first."""
+        found = [c for c in self._field_schedule if name is None or c.name == name]
+        return sorted(found, key=lambda c: c.time.value)
+
+    def applied(self, change):
+        """Whether a scheduled change has taken effect in this run."""
+        return change in self._applied
+
     def unschedule(self, change):
-        self._schedule.remove(change)
+        if isinstance(change, ScheduledField):
+            self._field_schedule.remove(change)
+        else:
+            self._schedule.remove(change)
         self._applied.discard(change)
         logger.info("unschedule: %s", change)
 
@@ -1331,6 +1457,12 @@ class Scene:
 
     def _apply_due_changes(self):
         """A0.26: each change whose moment the clock's range has reached, once a run."""
+        for change in self.field_schedule():  # A5.15: a field turned on or off
+            if change not in self._applied and self._time.upper >= change.time.lower:
+                self._applied.add(change)
+                change.before, self._on[change.name] = self._on[change.name], change.on
+                self._fields_changed(record=False)
+                logger.info("field %s turned %s at t=%s", change.name, change.on, self._time)
         for change in self.scheduled_changes():
             if change not in self._applied and self._time.upper >= change.time.lower:
                 self._applied.add(change)
@@ -1509,7 +1641,11 @@ class Scene:
         """A0.24: back to t = 0, every body at its start, every record cleared."""
         self._epoch, self._steps_in_epoch, self._steps = 0.0 * SECOND, 0, 0
         self._time = 0.0 * SECOND
+        for change in reversed(self.field_schedule()):  # A5.15: each field as it began
+            if change in self._applied:
+                self._on[change.name] = change.before
         self._applied.clear()
+        self._laws_since, self._laws_start, self._law_breaks = None, None, {}
         self._log = []
         self._world = None
         for obj in self._objects.values():
@@ -1540,6 +1676,8 @@ class Scene:
         noticed in this step.
         A law the environment leaves undefined refuses the step (A5.17)."""
         before = self._time
+        if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
+            self._laws_start, self._law_breaks = self._system_totals(), {}
         try:
             world = self._integrator != "explicit euler" or not all(
                 self._calculated(o) for o in self._massive_bodies()
@@ -1565,6 +1703,7 @@ class Scene:
             self._collide()
             self._apply_due_changes()
             if not self._lookahead:
+                self._check_laws()
                 for obj in self._objects.values():
                     self._record(obj)
                 for occurrence in noticed:

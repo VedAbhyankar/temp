@@ -611,8 +611,9 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "The scene's uniform field and its gravitation are fields of its environment, each with "
         "the set of bodies registered to it and a formulation; a body with a mass is registered "
         "to every field when it is made, and may be taken out or put back. A field may be turned "
-        "on or off, re-formulated or changed at any moment: each member's calculator then starts "
-        "a new stretch and the World is made afresh.",
+        "on or off, re-formulated or changed at any moment, by hand or scheduled for a moment "
+        "ahead, as a force is: each member's calculator then starts a new stretch and the World "
+        "is made afresh. A reset turns each scheduled field back as it began.",
         [
             f"{_SCENE}.set_field_on",
             f"{_SCENE}.remove_field",
@@ -623,21 +624,35 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             f"{_SCENE}._law",
             f"{_SCENE}._potential_energy",
             f"{_SCENE}.set_gravity",
+            f"{_SCENE}.schedule_field",
+            f"{_SCENE}._apply_due_changes",
         ],
         [
             f"{_ENV}test_a_field_acts_on_its_members_alone_and_turns_on_and_off_mid_run",
+            f"{_ENV}test_a_field_scheduled_off_lets_the_ball_coast_and_a_reset_turns_it_back_on",
         ],
     ),
     Assumption(
         "A5.16",
         "The laws are checked, and a broken promise is flagged",
-        "After every step the system's energy, momentum and angular momentum are read beside "
-        "their start, and set against what the environment promises: kept; changing, as the "
-        "environment allows; or BROKEN, where a promised law fails, the flag that the run and "
-        "the environment disagree.",
-        ["simulation.readings.laws", f"{_SCENE}.laws"],
+        "After every step the system's energy, momentum and angular momentum are set beside "
+        "their totals when the present stretch began: the start of the run, or the moment the "
+        "environment last changed or a body was set by hand. A law whose total disagrees at any "
+        "step, within the ranges, is not kept from that moment on, though the total come back. "
+        "Each is set against what the environment promises: kept; changing, as the environment "
+        "allows; or BROKEN, where a promised law fails, the flag that the run and the "
+        "environment disagree.",
+        [
+            "simulation.readings.laws",
+            f"{_SCENE}.laws",
+            f"{_SCENE}._check_laws",
+            f"{_SCENE}._laws_restart",
+            f"{_SCENE}._system_totals",
+        ],
         [
             f"{_ENV}test_in_taxicab_space_each_formulation_keeps_what_it_promises_and_the_laws_say_so",
+            f"{_ENV}test_a_law_broken_at_one_step_stays_broken_though_its_total_comes_back",
+            f"{_ENV}test_a_field_scheduled_off_lets_the_ball_coast_and_a_reset_turns_it_back_on",
         ],
     ),
     Assumption(

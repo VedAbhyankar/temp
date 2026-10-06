@@ -634,8 +634,10 @@ def _system_energies(scene, masses, positions, velocities):
 
 
 def system(scene):
-    """The bodies with a mass as one system now, beside the system at its first
-    record (A5.10): {"bodies", "momentum", "momentum_start", "momentum_kept",
+    """The bodies with a mass as one system now, beside the system at the start of
+    the present stretch (A5.10, A5.16): its first record, or the moment the
+    environment last changed or a body was set by hand, "since" (a figure) and
+    "since_reason" (None from the start). {"bodies", "momentum", "momentum_start", "momentum_kept",
     "kinetic", "potential", "mechanical", "mechanical_start", "energy_kept",
     "mechanical_nominal", "mechanical_nominal_start"}, each a figure (potential
     None where nothing gives any). "mechanical" is None where the ranges are too
@@ -654,9 +656,17 @@ def system(scene):
     now_v = [scene.reading(o.id).v for o in bodies]
     start_x = [_recorded(t, "x", METRE, 0) for t in traces]
     start_v = [_recorded(t, "v", METRE_PER_SECOND, 0) for t in traces]
+    start_omega = {o.id: o.start_spin[1] for o in bodies if o.start_spin}
+    since = scene.laws_since()
+    if since is not None:  # A5.16: from the moment the present stretch began
+        start_x = [since["x"].get(o.id, x) for o, x in zip(bodies, start_x)]
+        start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
+        start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
     momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
     found = {
+        "since": figure(since["time"] if since else 0.0 * SECOND),
+        "since_reason": since["reason"] if since else None,
         "bodies": len(bodies),
         "momentum": figure(momentum_now),
         "momentum_start": figure(momentum_start),
@@ -664,9 +674,7 @@ def system(scene):
     }
     if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
         spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
-        spin_start = _angular_momentum(
-            bodies, start_x, start_v, lambda o: o.start_spin[1] if o.start_spin else None
-        )
+        spin_start = _angular_momentum(bodies, start_x, start_v, lambda o: start_omega.get(o.id))
         found["angular_momentum"] = figure(spin_now)
         found["angular_momentum_start"] = figure(spin_start)
         found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
@@ -675,7 +683,7 @@ def system(scene):
     for obj in bodies:
         if obj.shape is not None:
             inertia = obj.particle.inertia
-            for when, omega in (("", obj.particle.omega), ("_start", obj.start_spin[1])):
+            for when, omega in (("", obj.particle.omega), ("_start", start_omega[obj.id])):
                 k = inertia * omega * omega * 0.5
                 spinning[when] = k if spinning[when] is None else spinning[when] + k
     for when, xs, vs in (("", now_x, now_v), ("_start", start_x, start_v)):
@@ -702,6 +710,15 @@ def system(scene):
         found[f"mechanical_nominal{when}"] = figure(nominal)
     both = "" in decided and "_start" in decided
     found["energy_kept"] = quantities_agree(decided[""], decided["_start"]) if both else None
+    breaks = scene.law_breaks()  # A5.16: a law not kept at some step of the stretch is not kept
+    for key, law in (
+        ("momentum", "momentum"),
+        ("energy", "energy"),
+        ("angular_momentum", "angular momentum"),
+    ):
+        if law in breaks and found.get(f"{key}_kept") is not None:
+            found[f"{key}_kept"] = False
+    found["breaks"] = {law: figure(moment) for law, moment in breaks.items()}
     return found
 
 
@@ -812,9 +829,11 @@ LAW_NAMES = ("energy", "momentum", "angular momentum")
 def laws(scene):
     """The conservation laws, promised and observed (A5.13, A5.16): for energy,
     momentum and angular momentum, whether the scene's environment promises it
-    and why, whether the run has kept it (the system's value now agreeing with
-    its start within their ranges; None where it cannot be decided or read), and
-    the verdict: "kept", "changes, as the environment allows", or, where a
+    and why, whether the run has kept it (the system's value at every step of
+    the present stretch agreeing with its value when the stretch began, within
+    their ranges; None where it cannot be decided or read), the first moment it
+    was not ("broken_at", a figure, or None), and the verdict: "kept",
+    "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake."""
     system_now = system(scene)
@@ -838,15 +857,25 @@ def laws(scene):
             verdict = "BROKEN"
         else:
             verdict = "changes, as the environment allows"
+        broken_at = system_now["breaks"].get(law)
         rows.append(
-            {"law": law, "expected": expected, "reason": reason, "kept": kept, "verdict": verdict}
+            {
+                "law": law,
+                "expected": expected,
+                "reason": reason,
+                "kept": kept,
+                "broken_at": broken_at,
+                "verdict": verdict,
+            }
         )
     return rows
 
 
 def environment(scene):
     """The scene's environment as plain data (A5.15): its metric, and each field
-    with its kind, formulation, whether it is on, and its members by name."""
+    with its kind, formulation, whether it is on, its members by name, and its
+    scheduled turnings on or off ("schedule": time, on, whether done, and the
+    handle to give back to the scene)."""
     found = []
     for name in scene.fields():
         info = scene.field(name)
@@ -857,6 +886,10 @@ def environment(scene):
             "on": info["on"],
             "members": [scene.get_object(i).name for i in info["members"]],
             "member_ids": list(info["members"]),
+            "schedule": [
+                {"time": figure(c.time), "on": c.on, "done": scene.applied(c), "change": c}
+                for c in scene.field_schedule(name)
+            ],
         }
         if "g" in info:
             entry["g"] = figure(info["g"])

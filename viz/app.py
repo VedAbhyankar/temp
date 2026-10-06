@@ -778,6 +778,14 @@ class SandboxWindow(QMainWindow):
         call = self.scene.register if member else self.scene.unregister
         return self._attempt("The field's members", lambda: call(name, object_id))
 
+    def schedule_field(self, name, when, on):
+        """Turn a field on or off at a moment typed in s, as a scheduled force
+        changes (A5.15): the Scene's schedule_field."""
+        return self._attempt(
+            "The field's schedule",
+            lambda: self.scene.schedule_field(name, inputs.entered("time", when), on),
+        )
+
     def remove_field(self, name):
         """Take a field out of the environment (A5.15)."""
         return self._attempt("Removing the field", lambda: self.scene.remove_field(name))
