@@ -233,11 +233,15 @@ def test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both():
     # Re-opened at Tier 11a for the Lorentz force q v x B: x cross y is z, the right-hand
     # rule, and the product lies at right angles to both factors, its size their area.
     x, y, z = m(1, 0, 0), m(0, 1, 0), m(0, 0, 1)
-    assert agrees(x.cross(y), m(0, 0, 1)) and agrees(y.cross(z), m(1, 0, 0))
-    assert agrees(z.cross(x), m(0, 1, 0)) and agrees(y.cross(x), m(0, 0, -1))
+
+    def area(*values):
+        return Vector(*(value * (METRE * METRE) for value in values))
+
+    assert agrees(x.cross(y), area(0, 0, 1)) and agrees(y.cross(z), area(1, 0, 0))
+    assert agrees(z.cross(x), area(0, 1, 0)) and agrees(y.cross(x), area(0, 0, -1))
     a, b = m(2, 3, 4), m(-1, 5, 2)
     product = a.cross(b)
-    assert agrees(product, m(-14, -8, 13)) and product.dimension == METRE * METRE
+    assert agrees(product, area(-14, -8, 13)) and product.dimension == METRE * METRE
     assert agrees(product.dot(a), 0.0 * METRE**3) and agrees(product.dot(b), 0.0 * METRE**3)
     flat = m(2, 3).cross(m(-1, 5))  # the flat product is the z component of the one in space
     assert flat.value == m(2, 3, 0).cross(m(-1, 5, 0))[2].value
