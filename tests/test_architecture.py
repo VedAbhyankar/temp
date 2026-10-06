@@ -40,7 +40,8 @@ LATER_TIER_WORDS = {
     (11, "d"): r"refract\w*|permittivity|fresnel|snell|optic\w*",
     (12, ""): r"temperature|pressure|entropy|thermo\w*|ensembles?",
     (13, ""): r"navier|stokes|fluids?",
-    (13, "b"): r"relativi\w*|minkowski",  # relativity, not "relative" (Tier 1)
+    # relativity, and "relative" stays Tier 1's; spacetime's own words are reserved with it
+    (13, "b"): r"relativi\w*|minkowski|spacetime|rapidit\w*|lightlike|timelike|spacelike|juttner",
     # Vector operations the spec holds back until a tier's own test needs them, tier not yet
     # named: whichever tier adds one changes this line, visibly, in its own commit.
     (99, ""): r"normali[sz]e\w*",
