@@ -1,277 +1,141 @@
 # Plan: Tier 9, oscillation and waves
 
-Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier9_oscillation/`.
+Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier9_oscillation/`. Written on 2026-10-06 from the draft of
+the same day, against the plan for Tier 8 (`docs/plans/tier8.md` on branch `wip/plan-tier8`; Tier 8 is planned and not
+built), the engine as it stands (Tier 5's `World` and `Law` in `engine/tier5_gravitation/integrators.py`, Tier 6's
+`reduced` in `engine/tier6_rotation/body.py`, Tier 1's series in `engine/tier1_vectors/angles.py`) and the
+measured-data convention of `docs/DATA.md` (A0.40, `simulation/data.py`). The sections follow the overview's order. A
+register of measured data, a section on finite propagation (the owner's thread: a push takes time to cross a body)
+and the chapter of the book are added.
 
 ## In one paragraph
 
-A joint holds a block rigidly; a spring lets it bounce. Tier 9 adds the spring as a force of the environment, Hooke's
-law earned as the first term of any smooth potential near its minimum, then damping, a driving force and
-resonance, coupled oscillators and their normal modes, a chain of masses carrying a wave, and the first field with a
-state of its own: a string on a grid, stepped on the scene's clock beside the bodies. For linear systems the
-integrator's error is proven, since the exact motion keeps the energy norm; at a Courant number of exactly 1 the
-string's scheme is exact on its nodes.
+Tier 8's joint holds a block rigidly, and Tier 6 to 8's bodies pass a push from one end to the other within the step
+it is applied. A real block bounces on a spring, and a real slinky released from its top keeps its bottom still for
+about 0.3 s, until the news of the release arrives (Cross and Wheatland, 2012). Tier 9 adds the spring as a force
+between bodies, Hooke's law earned as the first term of any smooth potential near its minimum; linear damping and a
+driving force; resonance and its counterfeit, self-excitation; coupled oscillators and their normal modes; a chain of
+masses that carries a push at a finite speed, v = a√(k/m), the speed of sound of the continuum it approaches; and the
+first field with a state of its own, a string on a grid, stepped on the scene's clock beside the bodies. With the
+chain the engine can say what a rigid body is: the limit of an elastic body whose speed of sound is infinite. The
+error of that limit is proven for a uniform bar, (2/3) a τ² for a steady push and Δv τ after a blow, τ the time sound
+takes to cross the body. For every linear system the integrator's error is proven, by setting the step's matrix
+beside the exact flow's; at a Courant number of exactly 1 the string's scheme is exact on its nodes. The register sets
+each law beside what was measured: Galileo's pendulums at 80°, Huygens's clocks, Kater's pendulum, the Tacoma Narrows
+bridge, London's Millennium Bridge, the speed of sound in steel, aluminium and air, and the falling slinky.
 
-## The trigger
+## The trigger, against what was measured
 
-`tests/test_tier8_hung_from_a_spring.py::test_a_block_pulled_down_and_released_bounces_with_a_period_of_0_628_s`,
-written in Tier 8's vocabulary (`scene.add_distance_joint`): a 1 kg block hung by a joint where a 100 N/m spring would
-hang, pulled down 5 cm and released. The test asserts that its height changes by more than 4 cm within 0.32 s, half
-the spring's period 2π√(m/k) = 0.62832 s. The joint holds it still, and Tier 8 forbids soft constraints.
+### What Tier 8 does
 
-## The physics, and why each law must be so
+**The block on a joint.** `tests/test_tier8_hung_from_a_spring.py::test_a_block_pulled_down_and_released_bounces_with_a_period_of_0_628_s`
+is Tier 8's last commit (Tier 8's plan, commit 32), a strict expected failure written in Tier 8's vocabulary. A 1 kg
+block hangs in the Earth's pull from a ceiling by a distance joint (`scene.add_distance_joint`), its length the length
+at which a 100 N/m spring would hang the block: the spring's rest length plus the static stretch m g/k = 0.0982022 m,
+with g = 9.82022 m/s². Pulled down 5 cm and released, the spring would carry the block through x(t) = −0.05 cos 10t m
+about that place, with the period 2π√(m/k) = 0.62832 s. The test asserts that the block's height changes by more
+than 4 cm within 0.32 s, half a period. The joint's projection puts the block back on the joint's circle at the first
+step (Tier 8's plan, A8.7), and its height then changes by the joint's violation alone, which Tier 8's Joints panel
+reads each step; the test's docstring logs that figure, measured, when Tier 8 runs. Soft constraints are forbidden at
+Tier 8 (spec, Tier 8, "Explicitly forbidden"), so no Tier 8 call can make the block bounce.
 
-**Why Hooke's law is everywhere.** Any smooth potential U(x) near a minimum x₀ has U′(x₀) = 0, so its Taylor series
-starts U(x₀) + ½ U″(x₀)(x − x₀)² + …: near its minimum every potential is a parabola, and every force is
-−U″(x₀)(x − x₀). A pendulum, a molecule's bond, a ruler twanged on a desk and a bridge all oscillate for this reason
-alone, with k = U″(x₀). Hooke's law is the first term of a series, true where the next term is small (section on
-limits).
+**The push that crosses a body within one step (a second trigger, proposed).** Every body from Tier 6 on is rigid.
+Tier 7's impulse at a contact point changes the whole body's velocity in the step it is applied (A7.5); Tier 8's
+joints pass a pull along a chain of links within one solve. The owner's directive names the idealization: a rigid
+body moves at once, as if its speed of sound were infinite. A second strict expected failure, written in Tier 8's
+vocabulary, makes the idealization a failing test:
+`tests/test_tier8_falling_chain.py::test_the_bottom_of_a_hanging_chain_stays_still_until_the_release_reaches_it`.
+Forty discs of 6.25 g (0.25 kg in all) hang from a fixed point, each joined to the next by a distance joint, at the
+heights the turns of an ideal slinky of 0.25 kg and 1 N/m would have: from 0 to 1.2275 m above the bottom disc,
+spaced as the hanging spring's stretch, (i m g)/(39 k) for the i-th gap from the bottom. At t = 0 the top joint is
+removed. A chain of rigid links in free fall carries no tension, so every disc falls at g from the first step: the
+bottom disc has dropped 1 mm at 14.27 ms, 12.28 mm at 0.05 s and 0.409 m at 0.2887 s. The test asserts that the bottom
+disc stays within 1 mm of its place for 0.25 s, as an elastic chain's bottom does (the ideal slinky's collapse time is
+√(M/(3k)) = 0.2887 s, derived below) and as a real slinky's does (D9.18). Under Tier 8 it fails at the step after
+14.27 ms. Whether to add this second trigger is decision Q4.
 
-**Why the period does not depend on the amplitude, and when it does.** Under F = −kx, doubling the amplitude doubles
-the force at every point, so the motion is the same motion scaled: x(t) = A cos(ωt + φ) with ω = √(k/m) for every A.
-That scaling holds for the parabola alone. Under F = −k x³ the force at twice the distance is eight times larger and
-the period halves when the amplitude doubles (ANHARMONIC_CLOCK). Galileo's chandelier kept time because its swing was
-small.
+### What nature does: the register of measured data
 
-**Damping.** A force against the velocity, −b v, takes energy at the rate b v². The motion m ẍ + b ẋ + k x = 0 has
-the characteristic roots −γ ± √(γ² − ω₀²), γ = b/2m: two complex roots (the swing decays inside the envelope e^(−γt)),
-one double root (critical: the quickest return with no overshoot), two real roots (a slow creep back).
+Every figure below is named with its exact source. "Verified" says what was checked while this plan was written, on
+2026-10-06, with web search alone. Every fetch the session tried (arXiv, the publishers, the University of Sydney,
+the AIP's servers, a handbook reprint, an early-modern text archive) was blocked by the environment's egress policy,
+and the session's search budget ran out before every lead was followed (who measured the sound speed Newton set
+beside his prediction, Hooke's own weights, the slinkies' table). A figure marked unverified stays out of
+`simulation/datasets/` until it is checked against the printed source (DATA.md: a number that cannot be traced to a
+source is left out).
 
-**Resonance.** A drive F₀ cos Ωt in step with the motion pushes the swing at the right moment every cycle: at Ω = ω₀
-with no damping the amplitude grows as F₀ t/(2 m ω₀) and nothing stops it. Off resonance the drive alternately adds
-and takes energy, and the motion beats.
+| Id | Figure or claim, as the source gives it | Source | Uncertainty stated | Verified | Used by |
+|---|---|---|---|---|---|
+| D9.1 | Pendulums of one length swing in equal times whatever their arcs, the "admirable property" | G. Galileo to Guidobaldo del Monte, Padua, 29 November 1602 | (a claim) | the letter, its date and its claim, from search summaries drawing on the Museo Galileo | the lesson's story |
+| D9.2 | Two pendulums of one length, one swinging through arcs of more than 80°, the other through a few degrees, keep the same count, differing by no whole swing and no part of one | G. Galileo, *Discorsi e dimostrazioni matematiche intorno a due nuove scienze* (Leiden, 1638), First Day; S. Drake, "New light on a Galilean claim about pendulums", *Isis* 66, 92–95 (1975), who sets an 80° swing beside a 2° one; R. Ariotti, "Galileo on the isochrony of the pendulum", *Isis* 59 (1968) | none | the claim, its angles and the two papers, from search summaries; the page and the wording of the *Discorsi* unverified | GALILEO_AT_EIGHTY_DEGREES |
+| D9.3 | A replication: pendulums started at 80° and 10° kept the same count through 30 swings, which took 1¾ minutes | a search summary whose source was not identified | none | **unverified** | none until traced |
+| D9.4 | Galileo's pendulum experiments repeated in 2006 with an apparatus close to the one he describes, with computer models and the texts | P. Palmieri, "A phenomenology of Galileo's experiments with pendulums", *Brit. J. Hist. Sci.* 42(4), 479–513 (2009) | to read | the paper and its method, from search summaries; its counts and amplitudes unverified | the lesson |
+| D9.5 | Two pendulum clocks hung from one beam fall into opposite step; disturbed, they return to it, within about half an hour; "an odd kind of sympathy" | C. Huygens to his father Constantijn, 26 February 1665; to R. Moray for the Royal Society, 27 February 1665 (*Œuvres complètes*, vol. V, *Correspondance 1664–1665*) | none | the letters, their dates, the phrase and the opposite step, from search summaries; the half hour from one summary | HUYGENS_CLOCKS |
+| D9.6 | A replica of the pair, the clocks on a platform on wheels free to roll along a track, the swings recorded by lasers: the opposite step, for the most part, and the same step not | M. Bennett, M. F. Schatz, H. Rockwood and K. Wiesenfeld, "Huygens's clocks", *Proc. R. Soc. Lond. A* 458, 563–579 (2002) | to read | the paper and its apparatus, from search summaries and a Georgia Tech release; its rates and times unverified | HUYGENS_CLOCKS |
+| D9.7 | The pendulum beating seconds at London: 39.13929 inches of Sir George Shuckburgh Evelyn's standard scale | H. Kater, "An account of experiments for determining the length of the pendulum vibrating seconds in the latitude of London", *Phil. Trans. R. Soc.* 108, 33–102 (1818), read 29 January 1818 | to read | the figure, the scale and the paper, from two search summaries | KATERS_PENDULUM, once the scale's inch is traced |
+| D9.8 | The same pendulum in a vacuum, at sea level, at 62 °F: 39.13858 inches from knife edge to knife edge | Kater (1818), as quoted in "Gravitational conundrum: confusing clock-rate measurements on the 'First Fleet' from England to Australia", arXiv 2211.11441 (2022) | none seen | the figure from a search summary of that paper; which of D9.7 and D9.8 is Kater's final reduced figure **unverified**; E. Sabine (1829) and F. Baily (1832) later corrected the reduction to a vacuum | the lesson, once traced |
+| D9.9 | Tacoma Narrows, 7 November 1940: the last oscillations twisted at 12 cycles a minute, a period of 5 s (0.2 Hz), timed by stopwatch | F. B. Farquharson (published 1949), as cited by D. W. Olson, S. F. Wolf and J. M. Hook, "The Tacoma Narrows Bridge collapse", *Physics Today* 68(11), 64 (2015) | none | the figures and their attribution from search summaries of Olson et al. and of other secondary sources; Farquharson's report unread | TACOMA_TWIST |
+| D9.10 | The same morning: wind of 38 mph early, 42 mph (19 m/s) by 10:00; the vertical waves turned to twisting a few minutes after 10:00; about 700 cycles of twist in the hour before the fall; a 600 ft length of deck fell at 11:02 | the same, and secondary summaries | none | from search summaries | TACOMA_TWIST |
+| D9.11 | Vertical waves before the twist at 36 to 38 cycles a minute (0.60 to 0.63 Hz) | Olson et al. (2015), as summarised | none | **unverified**: one summary printed "cycles per second" beside "0.60–0.63 Hz" | none until traced |
+| D9.12 | Vortices shed by a 42 mph wind at about 1 Hz, far from the 0.2 Hz twist; the twist was a self-excited oscillation whose growth rose with the wind, and no resonance | K. Y. Billah and R. H. Scanlan, "Resonance, Tacoma Narrows bridge failure, and undergraduate physics textbooks", *Am. J. Phys.* 59(2), 118–124 (1991) | (the 1 Hz is an estimate from a Strouhal number) | the figures and the argument, from search summaries | TACOMA_TWIST; the lesson |
+| D9.13 | London's Millennium Bridge, opened 10 June 2000, swayed sideways under its crowds. First lateral modes: 0.49 Hz (central span), 0.77 Hz (south span), 1.05 Hz (north span). Any bridge with a lateral frequency below about 1.3 Hz is at risk under enough walkers. 37 viscous dampers and 52 inertial dampers were fitted from May 2001 to January 2002; the bridge reopened on 22 February 2002 | P. Dallard, A. J. Fitzpatrick, A. Flint, S. Le Bourva, A. Low, R. M. Ridsdill Smith and M. Willford, "The London Millennium Footbridge", *The Structural Engineer* 79(22) (2001); S. H. Strogatz, D. M. Abrams, A. McRobie, B. Eckhardt and E. Ott, "Crowd synchrony on the Millennium Bridge", *Nature* 438, 43–44 (2005) | none seen | the frequencies, dates and dampers from a search summary of an encyclopaedia citing Dallard et al.; the 1.3 Hz from the paper's abstract; Dallard's pages, modal masses, damping ratios and force per walker **unverified** | MILLENNIUM_BRIDGE_CROWD |
+| D9.14 | A critical crowd of 160 to 180 walkers, above which they fall into step with the deck | a later paper's summary of the Millennium Bridge's tests | none | **unverified** at the source | the lesson, once traced |
+| D9.15 | Speeds of sound at room temperature, in m/s, as plane longitudinal (bulk), plane shear, and extensional in thin rods: rolled aluminium 6420, 3040, 5000; mild steel 5960, 3235, 5200; Armco iron 5960, 3240, 5200; stainless steel 347 5790, 3100, 5000 | the *CRC Handbook of Chemistry and Physics*, table "Speed of sound in various media" (51st edition, as reprinted by reference sites) | none printed | each row from search summaries of two reprints of the table; the edition and page **unverified** | STEEL_ROD_PUSHED, RIGID_LIMIT, the materials (A9.20) |
+| D9.16 | Dry air at 0 °C and 101.325 kPa: 331.29 m/s, replacing the long-quoted 331.45 m/s; the maximum uncertainty about 200 ppm | G. S. K. Wong, "Speed of sound in standard air", *J. Acoust. Soc. Am.* 79(5), 1359–1366 (1986) | a maximum, 200 ppm | the figure, the conditions and the uncertainty, from the abstract as summarised | NEWTONS_SOUND_IN_AIR |
+| D9.17 | The Paris Academy's measurement of 1738: 332 m/s | as summarised from an encyclopaedia's history; the figure in toises and the observers **unverified** | none | from a search summary | the lesson, once traced |
+| D9.18 | A slinky hung from its top and released: its bottom stays at rest until the collapsing top reaches it; the collapse time is typically about 0.3 s | R. C. Cross and M. S. Wheatland, "Modeling a falling slinky", *Am. J. Phys.* 80(12), 1051–1060 (2012), arXiv 1208.4629; after M. G. Calkin, "Motion of a falling spring", *Am. J. Phys.* 61(3), 261–264 (1993) | to read from the paper's tables | the finding and the 0.3 s, from the abstract as summarised; the two slinkies' masses, stiffnesses and measured collapse times **unverified** | FALLING_SLINKY; the second trigger |
+| D9.19 | Newton's prediction of the speed of sound in air, 979 ft/s, from the air's springiness under Boyle's law; the third edition raises it to 1142 ft/s by a correction for the "crassitude" of the air's particles | I. Newton, *Principia*, Book II, Props. 48–50 and the scholium (3rd ed., 1726) | none | the two figures and the correction from search summaries (MathPages; *Acoustics Today*, January 2009); the measurement Newton set beside them, and who made it, **unverified** | NEWTONS_SOUND_IN_AIR (Newton's prediction alone) |
+| D9.20 | Newton's cradle: the line of balls breaks up at the first collision, small gaps opening between them, and over many swings all the balls come to move in phase; a simulation with a finite elastic response and viscoelastic losses agrees with measured velocities | S. Hutzler, G. Delaney, D. Weaire and F. MacLeod, "Rocking Newton's cradle", *Am. J. Phys.* 72(12), 1508–1516 (2004); F. Herrmann and P. Schmälzle, "Simple explanation of a well-known collision experiment", *Am. J. Phys.* 49(8), 761–764 (1981); E. J. Hinch and S. Saint-Jean, "The fragmentation of a line of balls by an impact", *Proc. R. Soc. Lond. A* 455 (1999) | to read | the findings from abstracts as summarised; the measured velocities **unverified** | SPRINGY_NEWTONS_CRADLE |
+| D9.21 | Pendulum waves: 15 pendulums, a 60 s cycle, the longest swinging 51 times in it and each shorter one once more, the shortest 65 times | R. E. Berg, "Pendulum waves: a demonstration of wave motion using pendula", *Am. J. Phys.* 59(2), 186–187 (1991) | (a design) | from search summaries and Harvard's lecture-demonstration page | PENDULUM_WAVE |
+| D9.22 | "Ut tensio sic vis": the power of a spring is in proportion to its stretch; published as an anagram in 1676, solved in 1678 | R. Hooke, *Lectures de Potentia Restitutiva, or of Spring* (London, 1678) | none | the statement and the dates from search summaries; Hooke's weights and extensions **unverified** | the lesson |
+| D9.23 | A spring's own mass adds about a third of itself to the load it carries, measured on partial springs of n of N coils | Lord Rayleigh, *The Theory of Sound*, vol. 1 (1877) (section to verify); "Influence of the mass of the spring on its static and dynamic effects", *Am. J. Phys.* 47, 1076–1078 (1979) (authors Galloni and Kohen; initials unverified); "Effective mass of an oscillating spring", *The Physics Teacher* 45(2), 100 (2007) (authors and year read from a catalogue record) | to read | the third from search summaries; the measured periods **unverified** | MASSIVE_SPRING |
+| D9.24 | A wine glass broken by sound, on camera | W. Lewin, MIT 8.03 Fall 2004, Lecture 10, "Exam 1 Review, Breaking Wine Glass with Sound" | none | the lecture's title, from a course listing; the glass's frequency and the sound's level **unverified** | WINE_GLASS_BREAKS |
+| D9.25 | The trigger's state under Tier 8: the joint's violation, and the block's height for 0.32 s | this engine, Tier 8's commit 32 | the run's ranges | logged when Tier 8 runs | the trigger's docstring |
 
-**Normal modes, from symmetry.** Two equal pendulums joined by a spring are unchanged when the two are swapped. Under
-that swap a motion is either symmetric (both swing together, the spring never stretched: ω₁ = √(g/L)) or
-antisymmetric (they swing opposite, the spring adds 2k/m: ω₂ = √(g/L + 2k/m)). Every motion is a sum of the two; when
-one pendulum starts alone the sum beats, and the swing passes back and forth at the difference frequency.
+No measurement of a mass on a spring with a stated uncertainty was traced. D9.23's papers hold such data; tracing
+them is part of commit 2 (decision Q15).
 
-**Waves, from Newton's second law.** In a chain of masses m joined by springs k at spacing a, each mass obeys
-m ẍ_j = k(x_(j+1) − 2x_j + x_(j−1)). As a → 0 with k a and m/a held, the right side becomes k a² ∂²x/∂s², and the
-chain obeys the wave equation ∂²x/∂t² = v² ∂²x/∂s² with v = a√(k/m). Why that speed: the only speed made from a
-spring constant per length (newtons) and a mass per length (kg/m) is their ratio's root.
+### What each model predicts beside the data
 
-**Why a pulse reflects upright from a free end and inverted from a fixed end.** At a fixed end the displacement is
-always zero; the wave equation's solution that keeps it zero is the incoming pulse plus an inverted image arriving
-from beyond the end. At a free end the slope is always zero; the image is upright. Energy has nowhere else to go, so
-the whole pulse comes back.
+g = 9.82022 m/s², the engine's Earth at its ground, unless a row says otherwise. "Plain-float run" marks a number
+computed while this plan was written by a short script outside the engine (forward integration in floats, no ranges);
+each is read again from the engine's own run when the preset is built.
 
-**Why discreteness slows short waves.** The chain's modes satisfy ω = 2√(k/m) sin(qa/2): long waves travel at
-a√(k/m), short ones slower, and no wave oscillates faster than 2√(k/m). A crystal has a highest frequency for this
-reason.
+| What is observed | The older model | Tier 9's model | Measured | What the comparison says |
+|---|---|---|---|---|
+| Two 1 m pendulums released together at 80° and at 2° (Galileo, D9.2) | the harmonic oscillator, T₀ = 2π√(L/g) = 2.00502 s for both: no lag | the pendulum is an oscillator whose potential is no parabola. Tier 8's exact period gives 2.28070 s and 2.00518 s, a ratio of 1.13741: the wide one falls a whole swing behind after 7.28 swings while its amplitude holds | no difference of one swing over many (Galileo); D9.3 unverified | the claim fails as stated. Air drag shrinks the wide swing and slows the lag; how much, a preset reads from runs (GALILEO_AT_EIGHTY_DEGREES) |
+| Huygens's two clocks on one beam (D9.5, D9.6) | two separate pendulums: each keeps its own rate; no locking | two pendulums on a cart held by a dashpot: the in-phase mode moves the cart and the dashpot damps it; the opposite-step mode leaves the cart still and keeps its energy. Any start decays to the opposite step | the opposite step, regained within about half an hour | the linear model gives which state survives; the escapements that keep real clocks swinging are outside it (Q3) |
+| Kater's seconds pendulum in London (D9.7) | the engine's Earth, a sphere that does not turn: a seconds pendulum is g/π² = 0.994996 m long | — | 39.13929 in = 0.994138 m, if the inch is 25.4 mm: g = π² L = 9.81175 m/s² | the engine's Earth pulls 863 ppm too hard at London. The Earth turns (at 51.5° N the centrifugal term, ω² R cos² φ, is 0.0131 m/s² with the sidereal rate 7.292115 × 10⁻⁵ rad/s) and it is flattened; the engine's sphere has neither. The verdict in σ waits for Kater's uncertainty and the scale's inch |
+| Tacoma Narrows' twist (D9.9, D9.12) | resonance: a drive at the 1 Hz vortex shedding on a 0.2 Hz mode holds the twist at 1/\|1 − 25\| = 1/24 of the drive's static twist, with no growth | self-excitation: a wind moment in step with the twist's rate, a damping below zero, grows the twist as e^(σt) at the mode's own 0.2 Hz | twist at 0.2 Hz, growing with the wind; 700 cycles in the hour before the fall | resonance fails on the frequency; self-excitation agrees in kind. Its rate σ needs the deck's aerodynamic coefficients, untraced: chosen in the preset |
+| The Millennium Bridge's sway (D9.13, D9.14) | walkers who ignore the deck: sideways forces in random phases add as √N, and the sway grows smoothly with the crowd | walkers whose sideways push follows the deck's velocity: a damping −N c_w that cancels the deck's own at N_c = 2 ζ ω M/c_w; no sway below N_c, growth above | sway above a critical crowd, 160 to 180 (unverified) | the threshold's form agrees. Its number needs the span's modal mass M, damping ratio ζ and the force per walker c_w (Dallard et al., unverified): chosen until traced |
+| A 1 m mild steel bar pushed at one end | rigid: the far end moves in the step the push begins | a chain of masses and springs whose continuum speed is the bar speed: the far end is still for τ = L/c = 192.31 µs | bar speed 5200 m/s (D9.15) | the chain is built from the bar speed itself; a prediction of the bar speed needs Young's modulus and the density, traced separately (Q15) |
+| Sound in dry air at 0 °C (D9.16) | Newton's: the air's stiffness is its pressure (Boyle's law), v = √(p/ρ) = 280.016 m/s at 101.325 kPa and 1.29226 kg/m³ | Laplace's: the stiffness is γ p, γ = 7/5 for a gas of two-atom molecules: 331.320 m/s | 331.29 m/s, 200 ppm at most (Wong) | with the 200 ppm read as a rectangular bound (σ = 0.0383 m/s, Q6), Newton's disagrees by 1340 σ and Laplace's agrees, 0.78 σ apart. Why squeezing heats the air, and so stiffens it, is Tier 12's subject: the thread is noted there. The density uses the molar mass of dry air, 28.9647 g/mol (to trace) |
+| The falling slinky's bottom (D9.18) | rigid (Tiers 6 to 8): it falls at once, ½ g t², 0.409 m by 0.2887 s | the ideal slinky (Calkin's model, a chain of zero rest length): still until t_c = √(M/(3k)) = 0.2887 s for M = 0.25 kg and k = 1 N/m (chosen); a plain-float chain of 40 masses: 0.2925 s | still until about 0.3 s | the comparison in σ waits for the paper's table (Q15) |
+| Newton's cradle, three steel balls touching, one coming in at v₀ (D9.20) | rigid impulses (Tier 7): one ball out at v₀, or what the solver's order gives (Tier 8's NEWTONS_CRADLE) | springy balls (plain-float runs): with Hooke's contacts the three leave at (−0.130, 0.150, 0.980) v₀; with Hertz's, force ∝ compression^(3/2), at (−0.071, 0.076, 0.995) v₀ | the line breaks up at the first collision | agreement in kind; the measured velocities to read |
+| The trigger's block on a 100 N/m spring | the joint: no bounce | Hooke's law: 0.62832 s. With the spring's own mass m_s = 0.1 kg, Rayleigh's third gives 0.638705 s and the exact chain 0.638772 s | the third, measured (D9.23, to read) | Rayleigh's third errs by μ²/45 in ω², μ = m_s/m, to leading order: 2.1 × 10⁻⁴ here |
 
-**What breaks without it.** A cubic spring: clocks that run fast when wound hard. No damping at resonance: the
-amplitude grows until something breaks (WINE_GLASS_BREAKS). A spring stiffer along x than y: its pull no longer
-points at the anchor, angular momentum is lost (ANISOTROPIC_SPRING, the thread's rotation row).
+### How the figures enter
 
-## The mathematics
+Two datasets in `simulation/datasets/`, each figure a `measured()` or `quoted()` entry with its `Source` (citation,
+table or page, URL), as `constants.py` does:
 
-- **exp and log with proven ranges** (`functions.py`): exp by range reduction x = n ln 2 + r, |r| ≤ ½ ln 2, its
-  Taylor series summed until the next term is below 10⁻²⁰, the remainder bounded by the next term over (1 − |r|),
-  ln 2's range carried n times; log by atanh's series in (x − 1)/(x + 1). Needed for e^(−γt).
-- **Closed forms** (`closed_form.py`): the harmonic, damped (three regimes) and driven oscillator, including the
-  growth at exact resonance, t sin ω₀t; the steady-state amplitude F₀/(m √((ω₀² − Ω²)² + (2γΩ)²)).
-- **Normal modes of a chain with fixed ends**: ω_n = 2√(k/m) sin(nπ/(2(N + 1))), shapes sin(n j π/(N + 1)): the
-  chain's calculator, exact, its ranges from Tier 1's sines.
-- **Mode amplitudes** of any state, by projection on the shapes (`chain.mode_amplitudes`).
-- **The string**: d'Alembert's solution f(s − vt) + g(s + vt); the leapfrog scheme u_j^(n+1) = 2u_j^n − u_j^(n−1)
-  + r²(u_(j+1)^n − 2u_j^n + u_(j−1)^n), r = v dt/ds, the Courant number. At r = 1 it reads
-  u_j^(n+1) = u_(j+1)^n + u_(j−1)^n − u_j^(n−1), which every f(s − vt) + g(s + vt) sampled at the nodes satisfies
-  exactly: one step moves each sampled wave one node. Below 1, each Fourier mode e^(i(ks − ωt)) obeys
-  sin(ω dt/2) = r sin(k ds/2): the scheme's exact phase error, mode by mode.
-- **The proven bound for a linear system** (`linear_bound.py`). Write a state as y = (x, v) and its energy norm
-  ‖y‖_E = √(vᵀ M v + xᵀ K x). The exact motion keeps ‖·‖_E. Let Φ be one step of the integrator and φ the exact motion
-  over dt. The global error obeys e_(n+1) = φ(e_n) + (Φ − φ)(y_n), so ‖e_(n+1)‖_E ≤ ‖e_n‖_E + ‖(Φ − φ) y_n‖_E. For
-  velocity Verlet the entries of Φ − φ are series in ω dt with alternating, shrinking terms; for ω dt ≤ 1,
-  ‖(Φ − φ) y‖_E ≤ (ω dt)³/6 ‖y‖_E, at the system's highest ω, which Gershgorin's theorem bounds by
-  ω_max² ≤ max_i Σ_j |K_ij|/m_i (4k/m for the chain). y_n is the run's own state, with its range: the bound is computed
-  from the run, step by step, and proven. With damping the exact motion shrinks ‖·‖_E, and the same sum still bounds
-  the error.
+- `sound.py`, `SOUND`: D9.15's rows (each material's three speeds) and D9.16's air.
+- `oscillators.py`, `OSCILLATORS`: D9.9's 12 cycles a minute, D9.13's three lateral frequencies, and Kater's length
+  (D9.7) once the scale's inch is traced.
 
-## Numerical methods and their declared error
+The rules of DATA.md apply, with three points the owner decides:
 
-| What | Method | Error declared |
-|---|---|---|
-| A mass on a spring; a chain; damped or driven linear systems | velocity Verlet (Tier 5) | proven: the sum of local bounds above, in the energy norm, turned into ranges on x and v |
-| Stability | ω_max dt < 2 for Verlet | refused otherwise, the refusal naming A9.7 |
-| Nonlinear springs (cubic, the elastic pendulum) | velocity Verlet | estimated by the half-step shadow, Richardson's 4/3 (A5.6) |
-| The string at r = 1 | leapfrog | exact on the nodes; ranges from rounding alone |
-| The string at r < 1 | leapfrog | estimated by a run at half ds and half dt; beside it, the dispersion relation's exact phase error for the pulse's dominant wavenumber |
-| The string's small slopes | — | the largest |∂u/∂s| read each step; the linear wave equation is flagged outside its domain above 0.1 (A9.11) |
+1. **Trailing zeros.** A handbook figure with no uncertainty enters through `quoted()`, half a unit of its last
+   digit. "5200 m/s" has two readings: ±0.5 m/s, or ±50 m/s if its zeros only fill places. The CRC table prints its
+   speeds to tens or hundreds; question Q7 proposes half a unit of the last nonzero digit for an integer that ends in
+   zeros, flagged in the source's note.
+2. **A maximum uncertainty.** Wong's 200 ppm is a bound, which DATA.md's two kinds (standard and probable) do not
+   cover. The Guide to the Expression of Uncertainty in Measurement (JCGM 100:2008, §4.3.7) reads a bound a with no
+   other knowledge as a rectangular distribution, σ = a/√3. Question Q6 proposes a third kind, "maximum", in
+   `simulation.data.measured`: a logged re-opening of Tier 0's data convention (A0.40).
+3. **Claims without figures.** Galileo's and Huygens's statements enter the lesson as statements, beside the models'
+   predictions, and beside no σ.
 
-## Engine additions
+A preset that names a real structure or material takes its figure from a dataset; every other parameter is "chosen"
+and labelled so in the Springs panel and the explainer (A9.20).
 
-`engine/tier9_oscillation/`:
-
-- `functions.py`: `exp`, `log`.
-- `spring.py`: `Spring(first, second, stiffness, rest_length, anchors, cubic=0)` (the cubic term for the "what if"
-  and for Tier 12's chain), `force_on(first)`, `energy()`; `SpringField(Field)`, Tier 5's environment field whose
-  members are pairs, in either formulation (the force as Hooke's law, or as −∇ of ½ k (ℓ − ℓ₀)²); `Dashpot(first,
-  second, damping)`; `drag(body, b)`.
-- `driving.py`: `DrivingForce(amplitude, angular_frequency, phase)`, a force that depends on time.
-- `closed_form.py`: `harmonic`, `damped`, `driven_steady`, `resonant_growth`.
-- `chain.py`: `Chain(count, mass, stiffness, spacing, ends)`, `normal_modes()`, `mode_amplitudes(state)`,
-  `chain_state(t)` (the calculator).
-- `string.py`: `String(cells, length, speed, ends)`, the first field with a state: displacements on the nodes as a list
-  of floats with one rounding radius for the whole string; `step(dt)`, `courant(dt)`, `dispersion(k, dt)`,
-  `pluck(at, width, height)`, `energy()`.
-- `linear_bound.py`: `energy_norm`, `verlet_local_bound(omega_max, dt, state)`, `highest_frequency(stiffness, masses)`.
-- `assumptions.py`.
-
-**Excluded:** membranes and grids in two axes (11c's Yee grid is the next grid, forced there); absorbing ends for the
-string (fixed, free and periodic are enough for Tier 9's scenarios); torsion springs; nonlinear wave equations beyond
-the cubic spring; electromagnetic waves (11c).
-
-## Re-openings this tier forces
-
-| Earlier tier | What | Why | Commit |
-|---|---|---|---|
-| 1 | `reduced(angle)` moves from `tier6_rotation/body.py` to `tier1_vectors/angles.py`; Tier 6 imports it from there | an oscillator's phase ωt passes Tier 1's ±8 rad limit in under a second at ω = 10 rad/s; reduction by whole turns is Tier 1's mathematics | `tier1: angles reduced by whole turns before their series` |
-| 5 | `integrators.Law.accelerations` may take the velocities; `World` passes them; A5.5 and A5.6 reworded | drag and dashpots depend on velocity | `tier5: a law of motion may depend on the bodies' velocities` |
-
-## Older models kept as limits
-
-- **Hooke's law** as the small-amplitude limit of a smooth potential: |U(x) − ½ U″(x₀)(x − x₀)²| ≤ max|U‴| |x − x₀|³/6
-  over the visited range. For the cubic spring the harmonic calculator's place is widened by this; in ANHARMONIC_CLOCK
-  the harmonic calculator fails at 10 cm and passes at 1 mm.
-- **The rigid joint** (Tier 8) as the limit k → ∞ of a spring: the static stretch m g/k, 0.98 mm for 1 kg on
-  10⁴ N/m, bounds the joint's length error; RIGID_ROD_FROM_A_SPRING runs a spring pendulum beside Tier 8's joint
-  pendulum, agreeing within the bound at 10⁴ N/m and failing at 100 N/m (9.8 cm).
-- **The point contact** (Tiers 4 and 7) as the limit of a stiff contact spring: the contact lasts τ = π√(m*/k), during
-  which the body moves at most |v| τ and other forces change its velocity by at most |a| τ. SOFT_FLOOR: a 1 kg ball on a
-  floor of 1000 N/m stays in contact 0.0993 s, and the impulse model's bounce time misses by that much; a floor of
-  10⁷ N/m, 1 ms, is within the run's range.
-- **The continuum wave speed** as the long-wave limit of the chain: the group speed is a√(k/m) cos(qa/2), so the
-  relative error is at most (qa)²/8; DISPERSION_RACE shows it fail for a pulse two masses wide.
-
-## Assumptions to register
-
-Engine:
-
-- **A9.1** Hooke's law: a spring pulls its two ends along the line between them with k(ℓ − ℓ₀), equal and opposite.
-- **A9.2** A spring has no mass and stores ½ k (ℓ − ℓ₀)² (plus ¼ c (ℓ − ℓ₀)⁴ with a cubic term).
-- **A9.3** Damping is linear: a dashpot's force is −b times the relative velocity along its line; drag is −b v.
-- **A9.4** A driving force F₀ cos(Ωt + φ) depends on time, so energy is not promised while it acts.
-- **A9.5** exp and log carry proven ranges.
-- **A9.6** A linear system's truncation is proven: the exact motion keeps the energy norm, so the global error is at
-  most the sum of each step's local bound.
-- **A9.7** Verlet is stable for ω_max dt < 2, ω_max bounded by Gershgorin's theorem; a larger step is refused.
-- **A9.8** The string is a field with a state of its own, displacements on N + 1 nodes, stepped by leapfrog on the
-  scene's clock.
-- **A9.9** The Courant number r = v dt/ds is surely at most 1; at exactly 1 the scheme is exact on the nodes.
-- **A9.10** A string's ends are fixed (u = 0), free (∂u/∂s = 0, by a mirrored node) or joined (periodic).
-- **A9.11** Small slopes: the string's tension is constant; outside |∂u/∂s| ≤ 0.1 the linear wave equation is flagged.
-
-Simulation:
-
-- **A9.12** Springs, dashpots and drives are named and change at any moment, each change a new stretch.
-- **A9.13** A spring between two bodies is internal: it promises momentum and angular momentum, and energy unless a
-  dashpot or a drive acts; a spring to a fixed point promises energy alone.
-- **A9.14** A string's energy, ½ Σ μ ds u̇² + ½ Σ T (Δu)²/ds, is read and checked each step.
-
-## The Scene, the sandbox's controls and views
-
-| Scene call | Sandbox control |
-|---|---|
-| `add_spring(name, first_id, second_id, stiffness, rest_length=None, anchor_first=None, anchor_second=None, cubic=0)` | Spring tool: click two bodies, or a body and empty space; the stiffness and rest length in the Springs panel |
-| `add_dashpot(name, first_id, second_id, damping)`, `set_drag(object_id, damping)` | Springs panel; Inspector, Drag |
-| `set_driving_force(object_id, name, amplitude, angular_frequency, phase=0)` | Inspector, Forces: a "Driving" kind beside the constant ones |
-| `add_chain(name, count, start, end, mass, stiffness, ends)` | Objects panel: "Add a chain", with its count, length, masses, stiffness and ends |
-| `add_string(name, length, cells, wave_speed, ends, courant=1)`, `pluck(name, at, width, height)`, `set_string_ends(name, left, right)` | Objects panel: "Add a string"; Pluck tool: drag the string into a shape; the ends in its group |
-| `resonance_curve(object_id, frequencies)` (copies run as `compare_step_sizes` runs them) | Graphs: a Resonance tab |
-
-Views: springs drawn as coils whose turns spread with the stretch; the string as a curve with its nodes; the chain
-coloured by each mass's displacement; a bar chart of the energy in each normal mode; the phase plane (x against v),
-where a harmonic motion is an ellipse and a damped one a spiral, the view Tier 10 builds on; the energy graph with the
-spring's energy beside the kinetic.
-
-## Presets
-
-### The spec's acceptance scenarios
-
-| Key | Scene | What it shows |
-|---|---|---|
-| SPRING_AND_MASS | 1 kg on 100 N/m, pulled 0.1 m | x(t) = 0.1 cos 10t m, period 0.62832 s, validated every step against the calculator under symplectic Euler and Verlet |
-| DAMPED_THREE_WAYS | three copies with b = 4, 20, 50 kg/s | under-damped (γ = 2/s, ω_d = 9.79796 rad/s, inside e^(−2t)), critical, over-damped (roots −2.0871/s and −47.913/s) |
-| RESONANCE | 1 N at Ω = 10 rad/s on the undamped spring, beside Ω = 8 rad/s | the first grows by 0.05 m each second; the second beats within 2F₀/(m|ω₀² − Ω²|) = 0.0556 m |
-| CHAIN_WAVE_SPEED | chains of 10, 25, 50 and 100 masses over 5 m, k a = 25 N and m/a = 1 kg/m | a Gaussian pulse's speed, measured by watches at two masses, approaches 5 m/s as the masses multiply, each within (qa)²/8 |
-
-### Wacky scenarios
-
-| Key | What it shows, and why it is vivid |
-|---|---|
-| PULSE_REFLECTS | a chain of 100 masses fixed at the left end and free at the right: a pulse comes back upright from the free end and inverted from the fixed end, the images of the lesson made visible |
-| PENDULUM_WAVE | fifteen pendulums of 0.3443 m down to 0.2120 m, swinging 51 to 65 times in 60 s: travelling waves, standing patterns, chaos to the eye, and at 60 s every bob in a line again. A second run with the small-angle lengths at 15° fails to realign; a third with lengths from the exact period (Tier 8's AGM) realigns |
-| ELASTIC_PENDULUM_SWAP | a 1 kg bob on a spring of 39.28 N/m and rest length 0.75 m, so the spring's frequency is twice the swing's: it starts bouncing and turns to swinging, then back, energy passing between two motions with no outside help |
-| COUPLED_PENDULUM_BEATS | two 1 m pendulums joined by a 0.5 N/m spring: one starts alone, and its whole swing passes to the other in 20.2 s and comes back at 40.4 s |
-| PLUCKED_AT_A_FIFTH | a string plucked at a fifth of its length: the mode bars show the 5th and 10th harmonics silent (Thomas Young, 1800) |
-| WINE_GLASS_BREAKS | a spring with a breaking stretch of 5 cm, driven at resonance by 1 N: a watch on its stretch predicts the break at t = 2 m ω₀ x/F₀ = 1.0 s, and it breaks |
-| ANHARMONIC_CLOCK | a "what if": Hooke's law made cubic, F = −c x³. Two clocks wound to 1 cm and 2 cm: the second runs twice as fast |
-| DISPERSION_RACE | the same sharp pulse on a 20-mass chain and on a Courant-1 string: on the string it keeps its shape exactly; on the chain it spreads into a ringing tail, the short waves lagging |
-| ANISOTROPIC_SPRING | a mass on springs of 100 N/m along x and 64 N/m along y draws a Lissajous figure; the Laws table shows angular momentum changing, with the symmetry that is broken named |
-| RIGID_ROD_FROM_A_SPRING | the joint as the stiff limit (above) |
-| SOFT_FLOOR | the contact impulse as the stiff limit (above) |
-| HUYGENS_CLOCKS (stretch) | two pendulums hung from one cart free to slide fall into opposite step, as Huygens saw in 1665 |
-
-## The lesson
-
-- **The story.** Tier 8's block hangs still on its joint. Where does the bounce come from, and why does every
-  bounce in the world look the same?
-- **Why it must be so.** Every minimum is a parabola. Scaling makes the period independent of the amplitude for
-  that parabola alone. Damping's three regimes are the three cases of a quadratic's roots. Symmetry picks the normal
-  modes. The wave equation is Newton's second law for a chain in the limit; its speed is the only speed its two
-  constants make; the reflections are images.
-- **What if.** A cubic spring; resonance with no damping; a stiffer spring along one axis; a chain too coarse for its
-  pulse.
-- **The numbers.** 0.62832 s; the envelope e^(−2t); 0.05 m a second at resonance; 5 m/s on the chain; 20.2 s for the
-  swing to pass between the pendulums.
-- **Guide page.** `docs/guide/pages/tier9_waves.html`, "From a chain of masses to the wave equation, and the step that
-  makes the scheme exact": the chain's dispersion curve beside the string's, the proof that r = 1 is exact, the
-  images at the two ends, and the energy-norm argument for the proven bound.
-- **Literature.** MIT 8.01 Fall 1999 (Lewin), Lecture 10 (Hooke's law, springs, pendulums, simple harmonic motion).
-  MIT 8.03 Fall 2004 (Lewin), Lectures 1 (periodic oscillations), 2 (beats, damped free oscillations, Q), 3 and 4
-  (driven oscillations, resonance), 5 to 7 (coupled oscillators, the wave equation), 11 (Fourier analysis), 12
-  (dispersion). MIT 18.03 Spring 2010 (Mattuck), Lectures 9 and 10 (second-order linear equations, damped
-  oscillations) and 14 (resonance). MIT 18.085 Fall 2008 (Strang), Lectures 8 (springs and masses) and 9
-  (oscillation). MIT 18.303 Fall 2006 notes (the wave equation, finite differences). D. Shiffman, *The Nature of Code*,
-  ch. 3. R. Courant, K. Friedrichs and H. Lewy, Math. Ann. 100, 32 (1928). T. Young, Phil. Trans. 90, 106 (1800).
-  E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, ch. I (the harmonic oscillator under
-  Störmer–Verlet).
-
-## Commits, in order
-
-1. The trigger exists (Tier 8's last commit).
-2. `tier1: angles reduced by whole turns before their series` (re-opening).
-3. `tier9: a spring, Hooke's law, as a field of the environment` — the trigger test passes with a spring in place of
-   the joint; SHM against the closed form.
-4. `tier9: exp and log with proven ranges`.
-5. `tier9: the oscillator's closed forms, and a proven bound for linear systems`.
-6. `tier5: a law of motion may depend on the bodies' velocities` (re-opening).
-7. `tier9: damping and driving` — the three regimes; resonance.
-8. `tier9: a chain of masses and its normal modes`.
-9. `tier9: the string, a field with a state of its own` — the Courant-1 exactness test.
-10. `tier9: the engine's assumptions A9.1 to A9.11`.
-11. `tier9: springs, dashpots, drives, chains and strings in the Scene`, A9.12 to A9.14, readings.
-12. `tier9: the sandbox's spring tool, strings, mode bars and the phase plane`.
-13. `tier9: the spec's presets`; then the wacky presets, two or three a commit, each with its explainer.
-14. `tier9: the notes`, `tier9: the walkthrough`, `tier9: a guide to the chain, the string and the exact step`.
-15. `tier9: a double pendulum's joints leak` — Tier 10's trigger, a strict xfail.
-
-## Risks, and questions for the owner
-
-- **The proven linear bound's constant.** The (ω dt)³/6 constant must be derived term by term for each integrator the
-  scene offers and checked against the closed form in a test; symplectic Euler's is first order, ½ (ω dt)². Question
-  1: offer the proven bound for symplectic Euler and Verlet alone, forward Euler keeping its own?
-- **The string's float storage.** One rounding radius for the whole string, grown each step by the scheme's bound,
-  keeps it fast (the engine's arithmetic in plain floats is about 50 times faster than Quantities per cell). Question
-  2: accept, as for 11c's grid (decision D11)?
-- **Huygens's clocks** depend on friction at the cart and are sensitive. Question 3: keep it as a stretch.
-
-## The trigger to leave
-
-`tests/test_tier9_double_pendulum.py::test_a_double_pendulum_built_from_joints_keeps_its_energy_and_its_slow_mode`.
-Two 1 kg disc bobs on distance joints of 1 m (pivot to the first, the first to the second), in the Earth's pull,
-released in the slow normal mode, θ₁ = 2°, θ₂ = √2 × 2°. The test asserts: energy kept within 10⁻⁹ of its start over
-20 s; each joint's length within 10⁻⁹ m; the first bob's angular frequency, from its crossings, agreeing with
-√((2 − √2) g/L) = 2.39845 rad/s. The joint solver's residual and its position correction exceed the first two by
-orders of magnitude; the measured numbers are logged in Tier 9's notes. Deriving the double pendulum's equations by
-hand, joint by joint, is the error-prone route the spec names; a triple pendulum does not scale (spec, Tier 9).
