@@ -53,6 +53,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
+| A0.41 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
@@ -157,6 +158,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
 | A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
+| A6.14 | 6 | engine | A rigid body passes a push across itself at once | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
@@ -178,6 +180,19 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A9.1 | 9 | engine | Hooke's law | - |
+| A9.2 | 9 | engine | A spring has no mass | - |
+| A9.3 | 9 | engine | Damping is linear | - |
+| A9.4 | 9 | engine | A drive comes from outside | - |
+| A9.5 | 9 | engine | exp and log with proven ranges | - |
+| A9.6 | 9 | engine | A linear oscillator's truncation is proven; any other spring run's is estimated | - |
+| A9.7 | 9 | engine | A step past the stable limit is refused | - |
+| A9.12 | 9 | engine | A contact spring pushes and cannot pull | - |
+| A9.13 | 9 | engine | Masses that meet stick | - |
+| A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
+| A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
+| A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
+| A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
 | A11.19 | 11 | engine | Flux through a ring | - |
 | A11.20 | 11 | engine | Faraday's law | - |
 | A11.21 | 11 | engine | Lenz's law | - |
@@ -189,6 +204,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.27 | 11 | engine | Joule heat is booked | - |
 | A11.28 | 11 | engine | A circuit is a damped oscillator | - |
 | A11.29 | 11 | engine | Eddy currents as rings | - |
+| A11.30 | 11 | simulation | Induction in a scene | - |
+| A11.31 | 11 | simulation | The induction's energy account | - |
+| A11.32 | 11 | simulation | What ifs are flagged | - |
 | A11.33 | 11c | engine | Maxwell's equations with the displacement current | - |
 | A11.35 | 11c | engine | E and B on staggered places and times | - |
 | A11.36 | 11c | engine | The Courant condition | - |
@@ -260,3 +278,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.77 | 12 | engine | Counted systems visit every arrangement equally often | - |
 | A12.78 | 12 | engine | Kac's ring is deterministic and reversible | - |
 | A12.79 | 12 | simulation | A counted system on the scene's clock | - |
+| A12.80 | 12 | engine | Van der Waals's fluid | - |
+| A12.81 | 12 | engine | Maxwell's equal areas, by bisection on proven brackets | - |
+| A12.82 | 12 | simulation | A fluid on the scene's clock | - |

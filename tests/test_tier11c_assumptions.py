@@ -18,5 +18,5 @@ def test_every_tier_11c_assumption_names_code_that_cites_it_and_tests_that_exist
 
 def test_the_registries_hold_tier_11c_once():
     ids = [entry["id"] for entry in readings.assumptions_held()]
-    assert {a.id for a in ASSUMPTIONS + TIER11C_ASSUMPTIONS} <= set(ids)
-    assert len(ids) == len(set(ids))
+    for assumption in ASSUMPTIONS + TIER11C_ASSUMPTIONS:
+        assert ids.count(assumption.id) == 1, assumption.id

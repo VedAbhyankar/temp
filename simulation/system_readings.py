@@ -11,8 +11,9 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
+from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import data, optics_readings
+from simulation import data, fluids, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -353,6 +354,8 @@ def view_rows(scene):
             rows.append(optics_readings.table_row(scene, system.name))
         elif system.kind in COUNTED:
             rows.append(counted(scene, system.name))
+        elif system.kind == "fluid":
+            rows.append(fluid(scene, system.name))
     return rows
 
 
@@ -497,9 +500,73 @@ def _counted_lines(scene, name):
     return lines
 
 
+# --- van der Waals fluids ----------------------------------------------------------------
+
+
+def dome(points=40):
+    """The coexistence curve: (v_l, p) and (v_g, p) for t from 0.5 to just below 1, joined
+    at the critical point (1, 1)."""
+    temperatures = [0.5 + 0.4999 * (1.0 - (1.0 - k / points) ** 2) for k in range(points)]
+    found = [fluids.coexistence(t) for t in temperatures]
+    return (
+        [(v_l, p) for p, v_l, _ in found]
+        + [(1.0, 1.0)]
+        + [(v_g, p) for p, _, v_g in reversed(found)]
+    )
+
+
+def fluid(scene, name, most=2000):
+    """A fluid now: (t, v, p) and its share of liquid, in kelvin and pascal where its
+    substance is given; the path run so far; its isotherm, with Maxwell's line and with the
+    loop; the coexistence curve (A12.82)."""
+    system = scene.system(name)
+    record = system.record
+    t, v, p, liquid = (record[key][-1] for key in ("t", "v", "p", "liquid"))
+    step = max(1, len(record["v"]) // most)
+    volumes = [0.45 + 0.02 * k for k in range(1, 200)]
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "t": t,
+        "v": v,
+        "p": p,
+        "liquid share": None if math.isnan(liquid) else liquid,
+        "path": list(zip(record["v"][::step], record["p"][::step])),
+        "isotherm": vdw.isotherm(t, volumes),
+        "loop": vdw.isotherm(t, volumes, maxwell=False),
+        "dome": dome(),
+        "critical": system.critical,
+    }
+    if t < 1.0:
+        p_level, v_l, v_g = fluids.coexistence(t)
+        row["coexistence"] = {"p": p_level, "v_l": v_l, "v_g": v_g}
+    if system.critical is not None:
+        tc, pc = system.critical
+        row["in SI"] = {"T": t * tc, "P": p * pc}
+    return row
+
+
+def _fluid_lines(scene, name):
+    row = fluid(scene, name)
+    share = (
+        "one phase" if row["liquid share"] is None else f"liquid share {row['liquid share']:.6g}"
+    )
+    lines = [
+        f"  {name}: fluid, t = {row['t']:.6g}, v = {row['v']:.6g}, p = {row['p']:.6g}, {share}"
+    ]
+    if "coexistence" in row:
+        c = row["coexistence"]
+        lines.append(f"    Maxwell: p = {c['p']:.8g}, v_l = {c['v_l']:.8g}, v_g = {c['v_g']:.8g}")
+    if "in SI" in row:
+        lines.append(f"    T = {row['in SI']['T']:.6g} K, P = {row['in SI']['P']:.6g} Pa")
+    return lines
+
+
 REPORTERS = {
+    "fluid": _fluid_lines,
     "spin lattice": _spin_lines,
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
     "optical table": optics_readings.report_lines,
+    "induction": lambda scene, name: induction.report_lines(scene, name),  # read at the call
 }

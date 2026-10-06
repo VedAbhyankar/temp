@@ -223,6 +223,36 @@ ASSUMPTIONS = (
             "_nothing",
         ],
     ),
+    Assumption(
+        "A0.41",
+        "A scene's universe: an assumption bent is bent where it is enforced",
+        "A scene may bend an assumption its tier registers as bendable: our universe's rule, "
+        "the parameter that bends it and its allowed range are registered with it. The bend "
+        "is a value of that parameter within its allowed range, chosen before a run or at any "
+        "moment as its registration says, and refused otherwise, as is a bend that would leave "
+        "outside its rule something the scene already holds. The code that enforces the "
+        "assumption reads the scene's rule on the line of its check, and a refusal there names "
+        "the assumption and the bend. A conservation law a bend withdraws is no longer promised, "
+        "and the Laws table names the bend. Our universe's value unbends it.",
+        [
+            "simulation.universe.register_bend",
+            "simulation.universe.bend_of",
+            "simulation.universe.Universe.checked",
+            f"{_SCENE}.bend",
+            f"{_SCENE}.laws",
+            f"{_SCENE}.law_bends",
+        ],
+        [
+            "tests/test_simulation_universe.py::test_a_bend_is_registered_once_and_a_scene_bends"
+            "_only_what_is_registered",
+            "tests/test_simulation_universe.py::test_a_bend_lies_within_its_allowed_range_and_is"
+            "_chosen_before_a_run",
+            "tests/test_simulation_universe.py::test_a_bent_check_names_the_assumption_and_the"
+            "_bend_when_it_refuses",
+            "tests/test_simulation_universe.py::test_a_law_a_bend_withdraws_is_not_promised_and"
+            "_names_the_bend",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"
@@ -436,7 +466,6 @@ TIER2_ASSUMPTIONS = (
             "simulation.interactions.Pairs.register",
             "simulation.interactions.refuse_one_end",
             "simulation.interactions.interactions",
-            "simulation.interactions.check",
             "simulation.interactions.promises",
             "simulation.scene.Collision",
             "engine.tier2_dynamics.pairs.reaction",
@@ -601,8 +630,15 @@ TIER4_ASSUMPTIONS = (
         "Every contact is checked",
         "Each contact is logged with its bodies' velocities, total momentum and total kinetic "
         "energy before and after; the momentum must be kept, and the kinetic energy too if the "
-        "collision is elastic, or the step fails.",
-        [f"{_SCENE}._collide", "simulation.scene.Collision", "simulation.readings.collision_rows"],
+        "collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the "
+        "first body's impulse must be minus the reaction times the second's, and an elastic "
+        "collision's closing speed must reverse whole (A0.41).",
+        [
+            f"{_SCENE}._collide",
+            "simulation.scene.Collision",
+            "simulation.scene._reverses",
+            "simulation.readings.collision_rows",
+        ],
         [
             f"{_COLLIDE}test_2kg_at_3m_per_s_sticking_to_1kg_at_rest_go_on_together_at_2_losing"
             "_3_of_9_J",
@@ -785,8 +821,9 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "A5.14",
         "The metric is the scene's, chosen before a run",
         "A scene chooses the metric of its space before a run: Euclidean, manhattan or "
-        "chebyshev. Every distance a field or a collision measures is measured by it; vectors, "
-        "the dot product, kinetic energy and work stay as they are.",
+        "chebyshev, a metric other than Euclid's a bend of A1.3 (A0.41). Every distance a field "
+        "or a collision measures is measured by it; vectors, the dot product, kinetic energy and "
+        "work stay as they are.",
         [f"{_SCENE}.set_metric", f"{_SCENE}._touching"],
         [
             f"{_ENV}test_the_metric_is_chosen_before_a_run_and_measures_where_bodies_touch",
@@ -974,8 +1011,8 @@ TIER7_ASSUMPTIONS = (
         "A7.14",
         "Restitution: the scene's, and a pair's own",
         "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
-        "with its own; each is a plain number within 0 and 1, checked by the engine (A7.6), and "
-        "chosen before a run.",
+        "with its own; each is a plain number within 0 and 1, or within the range a bend of A7.6 "
+        "gives (A0.41), checked by the engine (A7.6), and chosen before a run.",
         [
             f"{_SCENE}.set_restitution",
             f"{_SCENE}.set_pair_restitution",
