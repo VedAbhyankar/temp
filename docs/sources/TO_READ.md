@@ -189,6 +189,37 @@ uncertainty.
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
 
+- D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
+- D11d.2: Newton, *Opticks*, Book II, Part I, Observation 6: the six thicknesses, from search summaries.
+- D11d.3: Young's table of undulations (1802): the violet entries, and the DOI, from memory.
+- D11d.4: Arago's report on the 1818 prize, its printing.
+- D11d.5: Descartes's 41°47′ and his index of water; the secondary bow's figure.
+- D11d.6: SCHOTT's N-BK7 data sheet: the Sellmeier coefficients, held from memory and confirmed by reproducing n_d, n_e and ν_d; the catalogue's tolerances.
+- D11d.7: the IAPWS (1997) formulation for water's index; 1.3330 stands as a labelled placeholder.
+- D11d.8: Brewster's table of polarizing angles (1815).
+- D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
+- D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
+- D11d.11: magnesium fluoride's index, for the coating.
+
+## Tier 11a (`docs/plans/tier11a.md`, the register D11a.1 to D11a.15)
+
+Traced on 2026-10-06 by web search; every fetch of a primary page (Gallica, Wikisource, archive.org) was blocked. "In
+the datasets" marks a figure entered from search summaries, its page to be checked.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Histoire de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577; the page of the trials and the words on the leak | in the datasets (`INVERSE_SQUARE`), as printed and scatter-estimated |
+| D11a.2, D11a.3 | Cavendish's 1/50 and Maxwell and MacAlister's 1/21600 | J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879), the pages | in the datasets, read from Falconer, arXiv:1608.01520 |
+| D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
+| D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
+| D11a.6 | The photon mass below 10⁻¹⁸ eV | D. D. Ryutov, *Plasma Phys. Control. Fusion* 49, B429 (2007); the PDG listing | out: in the lesson as a claim |
+| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | out: in the lesson as a claim |
+| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | out: no figures traced |
+| D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
+| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
+| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
+| D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
+| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
 Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
@@ -205,3 +236,40 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
 - D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
   coating preset uses the ideal index alone.
 - Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.
+
+## Evidence for Tiers 2 to 7 (`simulation/datasets/falling.py`, `collisions.py` and the others named below)
+
+| Figure | Source to read | State |
+|---|---|---|
+| Eötvös, Pekár and Fekete's limits, about 5 × 10⁻⁹ | *Ann. Phys.* 68, 11 (1922), the tables | out: read only through Will (2014) and Király's slides |
+| Newton's "3 inches": whether the error is in the chords or in the arcs, and of which descent | the Latin of the Scholium, 3rd ed. (1726) | in the datasets as 3 inches in 8 feet, the reading named in the note |
+| Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
+
+## The book, Chapter 10 (`docs/book/dossiers/10.md`)
+
+Traced on 2026-10-06 by web search; each source's host was out of reach, so each figure rests on a search summary.
+
+- Hudson and Ostro, *Science* 270, 84–86 (1995): Toutatis's periods, 5.41 and 7.35 days, and its dimensions, 4.60 × 2.40 × 1.92 km, with their uncertainties.
+- Bracewell and Garriott, *Nature* 182, 760–762 (1958): the account of Explorer 1's tumble, its timing after launch.
+- Euler, E292, *Mémoires de l'Académie des sciences de Berlin* 14 (1765): the volume's pages, 154–193, from memory; the place of the equations in it.
+- Euler, *Theoria motus* (1765): the chapters on the moment of inertia and the principal axes.
+- Segner, *Specimen theoriae turbinum* (1755): the proof of three free axes.
+- Poinsot, *Théorie nouvelle de la rotation des corps* (1834).
+- Archimedes, *On the Equilibrium of Planes*, I.6–7, Heath's page.
+- Lagrange, "Recherches sur la libration de la lune" (1764): the volume and pages of the *Œuvres*, 6: 5–61, from memory.
+- Williams and Boggs (2008), 16th International Workshop on Laser Ranging: γ = (227.7 ± 0.7) × 10⁻⁶ as printed, and whether its ± is a standard uncertainty.
+- Rambaux and Williams, *Celest. Mech. Dyn. Astron.* 109, 85–100 (2011): the free libration's period, 1056.13 days, and its uncertainty.
+- Williams et al., *J. Geophys. Res. Planets* 119, 1546 (2014): the Moon's mean moment of inertia, 0.392728 ± 0.000012, and the kind of its ±.
+- NASA's Moon Fact Sheet: the eccentricity, 0.0549.
+
+## The book, Chapter 11 (`docs/book/dossiers/11.md`)
+
+Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's host was out of reach.
+
+- International Tennis Federation, *Rules of Tennis*, Rule 3 and Appendix I: the rebound window, 53 to 58 inches from 100, in the current edition, and the conditions of the test.
+- Bridges, Hatzes and Lin, *Nature* 309, 333–335 (1984): the coefficients of restitution of ice against speed, with their scatter.
+- Johnson, *Contact Mechanics* (1985), §11.1: Hertz's duration of impact, the constant 2.87, as printed.
+- Hertz, *J. reine angew. Math.* 92, 156–171 (1882).
+- Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
+- Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
+- Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.

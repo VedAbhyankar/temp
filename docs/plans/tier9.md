@@ -334,12 +334,12 @@ verify): with it the three leave at (−0.071, 0.076, 0.995) v₀, nearer the id
 **Which assumption this re-opens, and how the older model is kept.** No tier registers rigidity. The overview
 (section 5.2) lists "a contact acts at once across a rigid body" (A4.5, A4.9, A7.5 to A7.10) as an implicit assumption
 to be registered at 13b. Tier 9 is where it can first be relaxed by simulation, so Tier 9 registers it, as a
-re-opening of Tier 6 (A6.13, "a rigid body passes a push across itself at once"), and gives it its limit; 13b then
+re-opening of Tier 6 (A6.14, "a rigid body passes a push across itself at once"), and gives it its limit; 13b then
 adds that no sound speed may exceed c. CLAUDE.md, rule 8 asks for such a move to be said with its code-level reason:
 Tier 9's chain is the first class in the engine that can carry a push at a finite speed, so the overview's row moves
 from 13b to Tier 9. The older model is kept whole. Every rigid body stays rigid unless the scene builds it as a chain;
 a body given a material declares its crossing time τ and adds the rigid limit's bound to its ranges (A9.14, A9.20); a
-body with no material is flagged "speed of sound not given: rigid by assumption (A6.13)" in the Assumptions panel.
+body with no material is flagged "speed of sound not given: rigid by assumption (A6.14)" in the Assumptions panel.
 
 **Sound in air, and Newton's prediction.** The chain's law v = √(stiffness/inertia) holds in air as in steel. Newton
 took the air's stiffness from Boyle's law, p V constant, so the stiffness is the pressure p, and found 979 ft/s
@@ -565,14 +565,14 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
 | 0 (simulation) | `simulation.data.measured`; A0.40 | a third kind of uncertainty, "maximum": σ = a/√3, the rectangular distribution of JCGM 100:2008, §4.3.7 (Q6) | Wong's 200 ppm is a bound | `tier0: a stated maximum uncertainty becomes a standard uncertainty` |
 | 1 | `reduced(angle)` moves from `tier6_rotation/body.py` to `tier1_vectors/angles.py`; Tier 6 imports it from there | an oscillator's phase ωt passes Tier 1's ±8 rad limit in under a second at ω = 10 rad/s; reduction by whole turns is Tier 1's mathematics | the harmonic calculator | `tier1: angles reduced by whole turns before their series` |
 | 5 | `integrators.Law.accelerations` and `fields.Field.forces` may take the velocities; `World` passes them; A5.5 and A5.6 reworded | drag and dashpots depend on velocity; 11a's Lorentz force will too | DAMPED_THREE_WAYS | `tier5: a law of motion may depend on the bodies' velocities` |
-| 6 | new A6.13, "a rigid body passes a push across itself at once (its speed of sound is infinite)", cited at the lines where `RigidBody.apply_force_at` and `RigidBody.step` (`tier6_rotation/body.py`) move the whole body | the rigid limit, the owner's thread; the overview had placed it at 13b | STEEL_ROD_PUSHED | `tier6: a rigid body passes a push across itself at once, stated` |
-| 7 | A7.5's statement | the impulse at a point changes the whole body's velocity at once: the rigid limit A6.13, its error declared where the body has a material (A9.14, A9.20) | the same | `tier7: an impulse changes a whole body at once, the rigid limit` |
+| 6 | new A6.14, "a rigid body passes a push across itself at once (its speed of sound is infinite)", cited at the lines where `RigidBody.apply_force_at` and `RigidBody.step` (`tier6_rotation/body.py`) move the whole body | the rigid limit, the owner's thread; the overview had placed it at 13b | STEEL_ROD_PUSHED | `tier6: a rigid body passes a push across itself at once, stated` |
+| 7 | A7.5's statement | the impulse at a point changes the whole body's velocity at once: the rigid limit A6.14, its error declared where the body has a material (A9.14, A9.20) | the same | `tier7: an impulse changes a whole body at once, the rigid limit` |
 | 4 | A4.5's statement | "a collision is instant" becomes the limit τ → 0 of a contact spring, its error \|v\| τ in place and \|a\| τ in velocity | SOFT_FLOOR | `tier4: an instant collision is the limit of a contact spring` |
 | 8 (planned) | A8.4, A8.5 of Tier 8's plan | a joint is the limit k → ∞ of a spring, its length's error m g/k; Tier 8's plan defers this limit to Tier 9 | RIGID_ROD_FROM_A_SPRING | `tier8: a joint is the stiff limit of a spring` |
 | 3 | A3.5, the energy account | the ledger books spring energy, a dashpot's heat and a drive's work | DAMPED_THREE_WAYS, RESONANCE | `tier3: the energy account books springs, dashpots and drives` |
 
 Two changes to the overview follow, made by whoever keeps it (this plan's agent edits `tier9.md` alone): section 5.2's
-row "A contact acts at once across a rigid body" moves from 13b to Tier 9, registered as A6.13 and bounded by A9.14;
+row "A contact acts at once across a rigid body" moves from 13b to Tier 9, registered as A6.14 and bounded by A9.14;
 and section 7's row "Instantaneous signal across a rigid body" splits in two, an elastic body at Tier 9 (sound speed
 finite) and 13b (no sound speed above c). The laws registry (prerequisite P6) gains rows from Tier 9 without a
 re-opening: a drive and a fed dashpot open the system, and the Laws table flags energy "fed from outside" with the
@@ -612,6 +612,9 @@ source the scene names.
 
 ## Assumptions to register
 
+The id A6.13 was taken by Tier 6's turning frame before this tier was built; the rigid limit is registered as A6.14, and
+this plan names it so throughout.
+
 Ids continue the registry's pattern: engine and simulation share the tier's numbers (HANDOVER, section 7).
 
 | Id | Statement, one line | Enforced at | Relaxes or re-opens |
@@ -629,7 +632,7 @@ Ids continue the registry's pattern: engine and simulation share the tier's numb
 | A9.11 | Small slopes: the string's tension is constant; outside \|∂u/∂s\| ≤ 0.1 the linear wave equation is flagged | `string.String.largest_slope` | |
 | A9.12 | A contact spring pushes and cannot pull: by Hooke's law, or Hertz's (a force proportional to the compression to the power 3/2), while compressed, and with no force apart | `spring.ContactSpring.force_on` | A4.5, A7.6 for scenes that choose it |
 | A9.13 | Masses of a chain whose spring falls below its solid length meet and stick by Tier 4's perfectly inelastic collision; the overshoot within the step is declared as a lag | `chain.meet` | |
-| A9.14 | A rigid body is the limit c → ∞ of an elastic one: a uniform bar's points stay within (2/3) a τ² of the rigid motion under a steady push and within Δv τ after a blow, τ = L/c; for other shapes the same with the longest dimension, estimated | `rigid_limit.steady_push_bound`, `rigid_limit.blow_bound` | A6.13 |
+| A9.14 | A rigid body is the limit c → ∞ of an elastic one: a uniform bar's points stay within (2/3) a τ² of the rigid motion under a steady push and within Δv τ after a blow, τ = L/c; for other shapes the same with the longest dimension, estimated | `rigid_limit.steady_push_bound`, `rigid_limit.blow_bound` | A6.14 |
 | A9.15 | A damped oscillator's closed form decides its regime on the range of γ − ω₀; where that range holds zero, both neighbouring forms are computed and the wider declared | `closed_form.damped` | |
 | A9.16 | A chain's normal modes are its calculator: closed forms with Tier 1's sines, the shapes orthogonal, the mode amplitudes by projection | `chain.normal_modes`, `chain.mode_amplitudes` | |
 | A9.23 | The linear model is the small-amplitude limit: a frequency or period set beside a finite-amplitude run carries its amplitude correction, exact by the AGM for the pendulum, the cubic spring and the twist against vertical springs, estimated from a run at half the amplitude for coupled coordinates and geometric springs; or the amplitude is chosen so that the correction's bound lies below the declared error | `closed_form.amplitude_correction`, `closed_form.cubic_period`, `closed_form.twist_period` | the harmonic closed form's domain; the spec's "within tolerance" for SHM |
@@ -641,12 +644,12 @@ Simulation:
 | A9.17 | Springs, dashpots and drives are named and change at any moment; each change starts a new stretch for the laws | `Scene.add_spring`, `Scene.add_dashpot`, `Scene.set_driving_force`, `Scene.remove_spring` | A5.16 |
 | A9.18 | A spring or dashpot between two bodies is internal: it promises momentum and angular momentum, and energy unless a dashpot or a drive acts; a spring to a fixed point promises energy alone | `Scene.laws` | |
 | A9.19 | A string's energy, ½ Σ μ ds u̇² + ½ Σ T (Δu)²/ds, is read and checked each step | `readings.strings` | |
-| A9.20 | A body's material gives its bar speed of sound, from the dataset; the rigid limit's bound enters the body's ranges; a body with no material is rigid by assumption, and flagged | `Scene.set_material`, `simulation.rigidity` | A6.13 |
+| A9.20 | A body's material gives its bar speed of sound, from the dataset; the rigid limit's bound enters the body's ranges; a body with no material is rigid by assumption, and flagged | `Scene.set_material`, `simulation.rigidity` | A6.14 |
 | A9.21 | A parameter a preset takes from a real structure or material is measured, from a dataset with its source; every other is chosen, and labelled so | the presets' builders, `readings.springs` | A0.40 |
 | A9.22 | A wave's arrival is a watch: the moment a body first moves farther than a stated distance, its window from the step | `Scene.watch_arrival` | A0.27 |
 | A9.24 | A harmonic calculator's stretch is widened by its amplitude correction (A9.23); a check whose correction exceeds its tolerance is flagged "outside the linear domain", and a check that relies on a small amplitude states the bound it used | the Scene's harmonic stretch, `readings.laws` | A9.23 |
 
-The Tier 6 re-opening adds A6.13, "A rigid body passes a push across itself at once: its speed of sound is
+The Tier 6 re-opening adds A6.14, "A rigid body passes a push across itself at once: its speed of sound is
 infinite", enforced where `RigidBody` moves the whole body in a step, relaxed where a scene builds a body as a chain
 (Tier 9), bounded by A9.14.
 
@@ -665,7 +668,7 @@ so; the rest work at any moment.
 | `add_bar(name, length, mass, material, count, start, direction)`: a chain whose continuum speed is the material's bar speed | Objects panel: "Add a bar", with a material menu read from the dataset | A9.20, A9.21 |
 | `add_slinky(name, mass, stiffness, count, top)`: a chain of zero rest length and zero solid length, hung in balance from a spring to `top` | Objects panel: "Add a slinky" | A9.13 |
 | `add_string(name, length, cells, wave_speed, ends, courant=1)`, `pluck(name, at, width, height)`, `set_string_ends(name, left, right)` | Objects panel: "Add a string"; Pluck tool: drag the string into a shape; its ends in its group | A9.8 to A9.11 |
-| `set_material(object_id, material)`, `materials()` | Inspector, Material: "rigid" (the default) or a material from the dataset, its bar speed and source shown | A9.20, A6.13 |
+| `set_material(object_id, material)`, `materials()` | Inspector, Material: "rigid" (the default) or a material from the dataset, its bar speed and source shown | A9.20, A6.14 |
 | `remove_spring(name)`, `springs()`, `spring(name)` | Springs panel: each spring's stretch, force and energy; a remove button (which releases a slinky) | A9.17 |
 | `resonance_curve(object_id, frequencies)` (copies run as `compare_step_sizes` runs them) | Graphs: a Resonance tab | A9.4 |
 | `watch_arrival(object_id, distance)`; `watch_stretch(spring_name, value)` | Watches menu | A9.22 |
@@ -778,7 +781,7 @@ numbers are read from runs. Each section below names its question, its diagrams 
 | 9.11 The exact step | d'Alembert's solution on the grid; the dispersion relation; the chain under Verlet as the string; Courant's condition | the stencil and the characteristics through the grid at r = 1; sin(ω dt/2) = r sin(k ds/2) for r = 0.5, 0.9 and 1 | a Courant slider, with a pulse |
 | 9.12 A push takes time | the bar speed; the rigid body as the limit c → ∞, its two bounds proven; the slinky; the springy cradle; Newton's air and Laplace's (D9.15 to D9.20) | the steel bar's space-time diagram, the front at c beside the rigid body's line; the slinky's frames, the bottom still until 0.29 s; the cradle's outgoing velocities under Hooke and Hertz; the rigid band against τ/dt | a bar with a material menu and a length slider, showing τ and the band; the slinky's release |
 | 9.13 What the integrator leaves out, proven | the energy norm; the three per-mode bounds; the step's matrix against the exact flow's | each bound against h with the measured error beneath it, from runs | |
-| 9.14 Reference | the assumptions A9.1 to A9.22 and A6.13; the measured results; what was left out; departures from the spec; the trigger to leave; concept to code; the literature | | |
+| 9.14 Reference | the assumptions A9.1 to A9.22 and A6.14; the measured results; what was left out; departures from the spec; the trigger to leave; concept to code; the literature | | |
 
 **Guide page.** `docs/guide/pages/tier9_waves.html`, "From a chain of masses to the wave equation, and a push that
 takes time": the chain's dispersion curve beside the string's; the proof that r = 1 is exact, and the chain under
@@ -845,9 +848,9 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
 | 12 | E | `tier9: a chain of masses and its normal modes` | the spec's chain scenario; the modes' frequencies for three end conditions against the run's spectrum |
 | 13 | E | `tier9: masses that meet, for a slinky` | the chain's bottom still until the collapse time, within the run's window |
 | 14 | E | `tier9: contact springs, by Hooke's law and Hertz's` (Q8) | two balls exchange exactly; three part as the plain-float runs gave |
-| 15 | E | `tier6: a rigid body passes a push across itself at once, stated` | A6.13 cited on the lines that move a whole body; the assumptions test finds it |
+| 15 | E | `tier6: a rigid body passes a push across itself at once, stated` | A6.14 cited on the lines that move a whole body; the assumptions test finds it |
 | 16 | E | `tier9: the rigid body as the limit of an elastic one` | the steel bar's far end still for its crossing time; every mass within (2/3) a τ² of the rigid motion |
-| 17 | E | `tier7: an impulse changes a whole body at once, the rigid limit` | A7.5's wording, citing A6.13 and A9.14 |
+| 17 | E | `tier7: an impulse changes a whole body at once, the rigid limit` | A7.5's wording, citing A6.14 and A9.14 |
 | 18 | E | `tier4: an instant collision is the limit of a contact spring` | A4.5's wording; SOFT_FLOOR's contact time against the impulse's lag |
 | 19 | E | `tier8: a joint is the stiff limit of a spring` | the joint's length range widened by m g/k where a scene names a stiffness |
 | 20 | E | `tier9: the string, a field with a state of its own` | the exactness at r = 1 over 10⁶ steps, the rounding radius within one rounding a step; the chain under Verlet at dt = a/v equal to the string bit for bit |
@@ -906,7 +909,7 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
 | Q8 | Hertz's contact law at Tier 9, beside Hooke's | yes: the springy cradle of steel balls needs it, and it is a spring's law |
 | Q9 | A damping below zero, allowed when the scene names its outside source (wind, walkers) | yes, the Laws table flagging energy as fed from outside |
 | Q10 | The Millennium Bridge's walkers: Dallard's linear negative damping first, Strogatz's phase oscillators a stretch | accept |
-| Q11 | A6.13 registered at Tier 6 and bounded at Tier 9, the overview's row moved from 13b | accept (CLAUDE.md, rule 8: Tier 9's chain is the first class that carries a push at a finite speed) |
+| Q11 | A6.14 registered at Tier 6 and bounded at Tier 9, the overview's row moved from 13b | accept (CLAUDE.md, rule 8: Tier 9's chain is the first class that carries a push at a finite speed) |
 | Q12 | Kater against the engine's Earth, which does not turn: shown as a disagreement naming the Earth's turning and shape, with a turning Earth left for Tier 10's rotating coordinates | accept |
 | Q13 | Newton's and Laplace's air at Tier 9, with γ given and Tier 12 earning it | accept; Tier 12's plan gains the thread |
 | Q14 | A body with no material: rigid by assumption, flagged in the Assumptions panel and carrying no error | accept |
