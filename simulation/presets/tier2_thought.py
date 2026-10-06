@@ -19,7 +19,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics import closed_form as dynamics
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from simulation.datasets import find
 from simulation.presets.preset import Preset
 
 
@@ -78,6 +80,22 @@ def hammer_and_feather(scene):
     scene.stop_at_time(decimal("1.5", SECOND))
 
 
+def equal_falls(scene):
+    """Newton's Eötvös ratio for the hammer and the feather, beside MICROSCOPE's (A0.40).
+
+    Each falls at its weight over its mass, m g (1/m), in the one field at the hammer's
+    place: eta = 2 (a1 - a2) / (a1 + a2), zero within its rounding (A2.7). Exactly, eta is
+    zero for every g, so g's nominal value serves, and the range is the rounding alone."""
+    hammer, feather = scene.objects()[:2]
+    g = scene.field_at(scene.reading(hammer.id).x).nominal()
+    falls = [
+        dynamics.acceleration(dynamics.weight(b.mass, g), b.mass)[1] for b in (hammer, feather)
+    ]
+    eta = (falls[0] - falls[1]) / ((falls[0] + falls[1]) * 0.5)
+    measured = find("EQUIVALENCE")["eta(Ti, Pt)"]
+    return [("Newton: the mass that weighs is the mass that resists (A2.7)", eta, measured)]
+
+
 def falling_elevator(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.002", SECOND))
@@ -121,12 +139,13 @@ TIER2_THOUGHT_PRESETS = [
         "HAMMER_AND_FEATHER",
         "The hammer and the feather on the Moon",
         "Apollo 15's drop: a 1.32 kg hammer, a 0.03 kg feather and a 6 t elephant let go from "
-        "1.6 m in the Moon's real pull land together at 1.404 s.",
+        "1.6 m in the Moon's real pull land together at 1.40363 s.",
         hammer_and_feather,
         focus="Feather",
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=2,
+        evidence=equal_falls,
     ),
     Preset(
         "FALLING_ELEVATOR",
