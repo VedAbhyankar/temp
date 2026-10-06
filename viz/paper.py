@@ -59,6 +59,11 @@ QFrame#Bar {{ background: {CHROME}; border: none; border-bottom: 1px solid {LINE
 QFrame#RunBar {{ background: {CHROME}; border: none; border-top: 1px solid {LINE};
     border-bottom: 1px solid {LINE}; }}
 QFrame#Rail {{ background: {CHROME}; border: none; border-bottom: 1px solid {LINE}; }}
+QListWidget#TierRail {{ background: {CHROME}; border: none; border-right: 1px solid {LINE};
+    border-radius: 0px; padding: 14px 6px; }}
+QListWidget#TierRail::item {{ padding: 5px 8px; border-radius: 6px; color: {INK}; }}
+QListWidget#TierRail::item:disabled {{ color: {FADED_INK}; }}
+QListWidget#TierRail::item:selected {{ background: {ACCENT_SOFT}; color: #0b3d91; }}
 QTabWidget::pane {{ border: none; border-top: 1px solid {LINE}; }}
 QTabWidget::tab-bar {{ left: 6px; }}
 QTabBar::tab {{ background: transparent; border: none; padding: 7px 11px 6px 11px;

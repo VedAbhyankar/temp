@@ -43,9 +43,9 @@ from viz import book_view
 from viz.__main__ import configure_logging
 from viz.app import SandboxWindow
 from viz.drawer import Drawer
-from viz.gallery import tier_title
 from viz.markdown_page import Reader, to_html
 from viz.reading_bar import ReadingBar
+from viz.tiers import tier_key, tier_order, tier_title
 from viz.top_bar import TopBar, menu_button
 from viz.widgets import sized
 
@@ -54,7 +54,7 @@ NOTES = ROOT / "docs" / "tier_notes"
 BOOK = ROOT / "docs" / "book"
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = book_view.PRESET_SCHEME
-_NOTE = re.compile(r"tier(\d+)\.md")
+_NOTE = re.compile(r"tier(\d+[a-z]?)\.md")
 _ENTRY = Qt.ItemDataRole.UserRole  # a contents item's ("lesson", tier) or ("section", tier, …)
 
 
@@ -62,7 +62,7 @@ class Lesson(NamedTuple):
     """A tier's notes read as a lesson: the tier, the notes' first heading as its title, the
     notes' file, and the tier's presets."""
 
-    tier: int
+    tier: object  # 7, or "11a" for a sub-tier
     title: str
     path: Path
     presets: list
@@ -80,10 +80,11 @@ def find_lessons():
     for path in NOTES.glob("tier*.md"):
         named = _NOTE.fullmatch(path.name)
         if named is not None:
-            tier = int(named.group(1))
-            offered = [preset for preset in presets.ALL if preset.tier == tier]
+            name = named.group(1)
+            tier = int(name) if name.isdigit() else name
+            offered = [preset for preset in presets.ALL if tier_key(preset.tier) == name]
             found.append(Lesson(tier, _first_heading(path), path, offered))
-    return sorted(found, key=lambda lesson: lesson.tier)
+    return sorted(found, key=lambda lesson: tier_order(lesson.tier))
 
 
 def _first_heading(path):
@@ -281,7 +282,9 @@ class LessonsWindow(SandboxWindow):
     def open_lesson(self, tier):
         """Show tier `tier`'s lesson, and load its first preset unless the scene shown is
         already one of its own."""
-        lesson = next((each for each in self.lessons if each.tier == tier), None)
+        lesson = next(
+            (each for each in self.lessons if tier_key(each.tier) == tier_key(tier)), None
+        )
         if lesson is None:
             self._fail(f"No lesson for Tier {tier}: docs/tier_notes/tier{tier}.md does not exist.")
             return False
@@ -376,13 +379,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="python3 -m viz.lessons", description="Each tier's lesson beside its presets."
     )
-    parser.add_argument("--lesson", type=int, help="open tier N's lesson, e.g. 0")
+    parser.add_argument("--lesson", help="open tier N's lesson, e.g. 0 or 11a")
     parser.add_argument("--preset", help="load a preset by key, e.g. BALL_DROP, in its lesson")
     parser.add_argument("--run", action="store_true", help="run the scene to its stop")
     parser.add_argument("--screenshot", help="render the window to this PNG file and exit")
     args, qt_args = parser.parse_known_args(argv)
     lessons = find_lessons()
-    if args.lesson is not None and args.lesson not in [lesson.tier for lesson in lessons]:
+    if args.lesson is not None and tier_key(args.lesson) not in [
+        tier_key(lesson.tier) for lesson in lessons
+    ]:
         parser.error(f"no lesson for tier {args.lesson}")
     if args.preset and args.preset not in [p.key for lesson in lessons for p in lesson.presets]:
         parser.error(f"no lesson offers a preset {args.preset!r}")

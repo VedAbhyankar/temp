@@ -1,42 +1,36 @@
 """The preset gallery: every preset as a card, grouped by tier, each with its one-line
 description; a click loads it. A card says the space it is drawn in, and whether the preset sets
 its theory beside measurements. A search line narrows the cards to those whose name, description
-or key holds the words typed, and the tier buttons jump to a tier.
+or key holds the words typed.
+
+On the left a rail lists every tier, from Tier 0 to Tier 13b, with its name and the number of its
+presets shown; a click scrolls to the tier, and the rail marks the tier in view. A tier still
+being built (docs/plans/) is listed, faded, with no presets yet, so the rail keeps one place for
+each tier as it lands.
 """
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QRect, QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
     QScrollArea,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
+from viz.tiers import TIERS, ordered, tier_key, tier_title
 from viz.widgets import caption, sized
 
-TIERS = {
-    0: "scalar kinematics",
-    1: "vector kinematics",
-    2: "Newtonian dynamics",
-    3: "work and energy",
-    4: "momentum and collisions",
-    5: "gravitation and integrators",
-    6: "rotation and rigid bodies",
-    7: "collisions and contacts",
-}
 VIEWS = {"vertical": "a line", "horizontal": "a line", "plane": "a plane", "solid": "space"}
 CARD_WIDTH = 252  # pixels
 SPACING = 12  # pixels between cards
-
-
-def tier_title(tier):
-    """The title of tier `tier`: "Tier 2, Newtonian dynamics"."""
-    return f"Tier {tier}, {TIERS.get(tier, 'its scenes')}"
+RAIL_WIDTH = 250  # pixels
+_TIER = Qt.ItemDataRole.UserRole
 
 
 class Card(QFrame):
@@ -60,7 +54,7 @@ class Card(QFrame):
         layout.setSpacing(4)
         layout.addWidget(name)
         layout.addWidget(caption(preset.description), 1)
-        where = f"Tier {preset.tier} · {VIEWS[preset.view]}"
+        where = f"Tier {tier_key(preset.tier)} · {VIEWS[preset.view]}"
         if getattr(preset, "evidence", None) is not None:
             where += " · beside measurements"  # its Evidence page has rows
         layout.addWidget(caption(where, wrap=False))
@@ -78,7 +72,7 @@ class Card(QFrame):
 
 
 class PresetGallery(QWidget):
-    """The cards by tier, the search line and the tier buttons above them."""
+    """The tier rail, the search line, and the cards by tier."""
 
     picked = Signal(str)
 
@@ -89,27 +83,24 @@ class PresetGallery(QWidget):
         self.search = QLineEdit()
         self.search.setPlaceholderText("Find a preset: a word of its name or description")
         self.search.setClearButtonEnabled(True)
-        self.search.setMaximumWidth(420)
-        jumps = QHBoxLayout()
-        jumps.setSpacing(2)
+        self.search.setMaximumWidth(460)
         content = QWidget()
         self._column = QVBoxLayout(content)
-        self._column.setContentsMargins(24, 8, 24, 24)
+        self._column.setContentsMargins(24, 4, 24, 24)
         self._column.setSpacing(8)
-        for tier in sorted({preset.tier for preset in presets}):
-            self._add_section(tier, [p for p in presets if p.tier == tier])
-            jump = QToolButton()
-            jump.setText(f"Tier {tier}")
-            jump.setToolTip(tier_title(tier))
-            jump.clicked.connect(lambda _=False, t=tier: self.scroll_to(t))
-            jumps.addWidget(jump)
-        jumps.addStretch(1)
+        tiers = ordered([tier for tier, _ in TIERS] + [preset.tier for preset in presets])
+        for tier in tiers:
+            mine = [p for p in presets if tier_key(p.tier) == tier]
+            if mine:
+                self._add_section(tier, mine)
         self._column.addStretch(1)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setWidget(content)
+        self.rail = self._build_rail(tiers)
         head = QVBoxLayout()
-        head.setContentsMargins(24, 18, 24, 6)
+        head.setContentsMargins(24, 18, 24, 10)
         head.setSpacing(6)
         head.addWidget(sized(QLabel("Presets"), points=6, bold=True))
         head.addWidget(
@@ -119,15 +110,61 @@ class PresetGallery(QWidget):
             )
         )
         head.addWidget(self.search)
-        head.addLayout(jumps)
-        layout = QVBoxLayout(self)
+        cards = QVBoxLayout()
+        cards.setContentsMargins(0, 0, 0, 0)
+        cards.setSpacing(0)
+        cards.addLayout(head)
+        cards.addWidget(self.scroll, 1)
+        layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        layout.addLayout(head)
-        layout.addWidget(self.scroll, 1)
+        layout.addWidget(self.rail)
+        layout.addLayout(cards, 1)
         self.search.textChanged.connect(self.filter)
         self.search.returnPressed.connect(self._load_first)
+        self.scroll.verticalScrollBar().valueChanged.connect(self._follow_scroll)
         self._columns = 0
+        self._count_rail()
+
+    def _build_rail(self, tiers):
+        """The list of every tier, a click on one scrolling to its presets."""
+        rail = QListWidget()
+        rail.setObjectName("TierRail")
+        rail.setFixedWidth(RAIL_WIDTH)
+        rail.setWordWrap(True)
+        rail.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        for tier in tiers:
+            item = QListWidgetItem()
+            item.setData(_TIER, tier)
+            rail.addItem(item)
+        rail.itemClicked.connect(lambda item: self.scroll_to(item.data(_TIER)))
+        return rail
+
+    def _count_rail(self):
+        """Each tier's line in the rail: its title and the presets shown, or that it is being
+        built."""
+        for row in range(self.rail.count()):
+            item = self.rail.item(row)
+            tier = item.data(_TIER)
+            title = tier_title(tier)
+            if tier not in self._sections:
+                self._set_line(item, f"{title}\nbeing built")
+                item.setToolTip(f"{title}: no presets yet; its plan is docs/plans/.")
+                item.setFlags(Qt.ItemFlag.NoItemFlags)
+                continue
+            shown = sum(card.matches for card in self._sections[tier][3])
+            self._set_line(item, f"{title}\n{shown} preset{'s' if shown != 1 else ''}")
+            item.setToolTip(f"{title}: show its presets")
+            enabled = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+            item.setFlags(enabled if shown else Qt.ItemFlag.NoItemFlags)
+
+    def _set_line(self, item, text):
+        """A rail item's text, the item as tall as the text wrapped to the rail's width."""
+        item.setText(text)
+        room = QRect(0, 0, RAIL_WIDTH - 48, 1000)
+        flags = int(Qt.TextFlag.TextWordWrap)
+        tall = self.rail.fontMetrics().boundingRect(room, flags, text).height()
+        item.setSizeHint(QSize(RAIL_WIDTH - 24, tall + 12))
 
     def _add_section(self, tier, presets):
         heading = sized(QLabel(tier_title(tier)), points=2, bold=True)
@@ -154,7 +191,7 @@ class PresetGallery(QWidget):
 
     def _reflow(self, force=False):
         """Lay the shown cards out in as many columns as the width holds."""
-        room = self.width() - 48 - self.scroll.verticalScrollBar().sizeHint().width()
+        room = self.scroll.width() - 48 - self.scroll.verticalScrollBar().sizeHint().width()
         columns = max(1, (room + SPACING) // (CARD_WIDTH + SPACING))
         if columns == self._columns and not force:
             return
@@ -169,7 +206,7 @@ class PresetGallery(QWidget):
     def filter(self, text):
         """Show the cards whose name, description or key holds every word of `text`."""
         words = text.lower().split()
-        for tier, (heading, holder, _, cards) in self._sections.items():
+        for heading, holder, _, cards in self._sections.values():
             for card in cards:
                 card.matches = all(word in card.words for word in words)
                 card.setVisible(card.matches)
@@ -177,6 +214,7 @@ class PresetGallery(QWidget):
             heading.setVisible(shown)
             holder.setVisible(shown)
         self._reflow(force=True)
+        self._count_rail()
 
     def visible_keys(self):
         return [key for key, card in self.cards.items() if card.matches]
@@ -192,5 +230,20 @@ class PresetGallery(QWidget):
             card.set_current(each == key)
 
     def scroll_to(self, tier):
-        heading = self._sections[tier][0]
-        self.scroll.verticalScrollBar().setValue(heading.y() - 8)
+        """Bring tier `tier`'s presets to the top."""
+        section = self._sections.get(tier_key(tier))
+        if section is not None:
+            self.scroll.verticalScrollBar().setValue(section[0].y() - 8)
+
+    def _follow_scroll(self, value):
+        """Mark in the rail the tier whose presets are at the top of the view."""
+        current = None
+        for tier, (heading, _, _, _) in self._sections.items():
+            if heading.isVisible() and heading.y() - 8 <= value + 40:
+                current = tier
+        for row in range(self.rail.count()):
+            item = self.rail.item(row)
+            if item.data(_TIER) == current and self.rail.currentItem() is not item:
+                self.rail.blockSignals(True)
+                self.rail.setCurrentItem(item)
+                self.rail.blockSignals(False)

@@ -1,7 +1,8 @@
 """The drawer under the view, and the pages it holds that switch between a few views of one kind.
 
-The drawer's tabs (Graphs, Readings, Events, Compare) sit on a bar that stays when the drawer
-folds, giving the view its full height; a click on a tab opens it again. A switched page shows
+The drawer's tabs (Graphs, Readings, Events, Evidence, Compare) sit on a bar that stays when the
+drawer folds, giving the view its full height; a click on a tab, or a page brought forward by a
+control, opens it again. A switched page shows
 one of its views at a time, chosen by a row of buttons at its top (Motion, Error, Energy on the
 Graphs page), with room on that row for the page's own controls.
 """
@@ -41,6 +42,7 @@ class Drawer(QTabWidget):
         self.is_folded = False
         self.fold_button.clicked.connect(lambda: self.set_folded(not self.is_folded))
         self.tabBarClicked.connect(lambda _: self.set_folded(False))
+        self.currentChanged.connect(lambda _: self.set_folded(False))  # a page asked for shows
 
     def add_page(self, page, title):
         """Add `page` under the tab `title`, its tooltip saying what it holds."""

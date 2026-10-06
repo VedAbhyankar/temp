@@ -8,11 +8,14 @@ field are read again while playing no more often than reading them allows.
 import time
 from bisect import bisect_left
 
+from PySide6.QtGui import QIcon
+
 from simulation import readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
 from viz.graph_view import thinned
+from viz.icons import dot
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
@@ -39,6 +42,7 @@ class Refresh:
                                max(self.horizon, now), self.selected, overlays)  # fmt: skip
         self.bodies_panel.refresh(snapshot["objects"], self.selected, axes)
         body = next((b for b in snapshot["objects"] if b["id"] == self.selected), None)
+        self._mark_body_tab(body)
         at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
         schedule = readings.schedule_rows(self.scene, self.selected) if body else []
         self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
@@ -60,6 +64,17 @@ class Refresh:
         self._show_evidence()
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)
+
+    def _mark_body_tab(self, body):
+        """The Body tab carries the selected body's colour, wherever the tab is."""
+        shown = None if body is None else body["color"]
+        if shown == getattr(self, "_body_tab_colour", False):
+            return
+        self._body_tab_colour = shown
+        for tabs in (getattr(self, "side_tabs", None), self.drawer):
+            index = -1 if tabs is None else tabs.indexOf(self.body_page)
+            if index >= 0:
+                tabs.setTabIcon(index, QIcon() if shown is None else dot(shown))
 
     def _show_scene_view(self, snapshot, watch_rows, samples):
         """The track, the plane or the solid view, given the scene as read now."""
