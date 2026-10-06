@@ -144,6 +144,28 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 | Cockcroft and Walton's 17 MeV; Rainville and colleagues' 4 × 10⁻⁷ | *Proc. R. Soc. A* 137, 229 (1932); *Nature* 438, 1096 (2005) | the figures |
 | The kind of Michelson and Morley's 1886 "possible error" of ± .02 | *Am. J. Sci.* 31, 377 (1886) | whether it is a probable error, a maximum or another |
 
+## The book, Part II (Chapters 4 to 6)
+
+Works the book cites that have not yet been read at the place cited, with what each is cited for.
+
+- IERS Conventions (2010), IERS Technical Note No. 36, Table 1.1: the Earth's mean angular velocity, 7.292 115 × 10⁻⁵
+  rad/s (Chapter 4, §4.1).
+- R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
+  *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
+  §4.3).
+- A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
+  Radioaktivität und Elektronik* 4 (1907), 411–462, §17: the principle of equivalence (Chapter 4, §4.4).
+- H. Bondi, "Negative Mass in General Relativity", *Reviews of Modern Physics* 29 (1957), 423–428: the runaway pair
+  (Chapter 4, §4.5, uncited).
+- I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
+  Chapter 4's further reading.
+- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
+  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
+- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
+  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
+- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
+  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+
 ## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
 
 Traced on 2026-10-06 by web search; every fetch (arXiv, Project Gutenberg) was blocked. Entered in `INDUCTION`:
@@ -178,6 +200,23 @@ uncertainty.
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
+
+Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
+scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
+(Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
+(SCHOTT's datasheet), D11d.7 (IAPWS R9-97), D11d.8 (Brewster 1815, the transcription of the
+scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). Left:
+
+- D11d.1: Table V.1's entry at 40° is unclear in the scan (28.0 or 29.0); the text reads 29, and the
+  dataset uses the text.
+- D11d.6: SCHOTT's tolerance on a melt's n_d (the "step"); the catalogue's indices stand as nominal
+  statements.
+- D11d.7: water's density at 0 °C and 0.1 MPa, to check `water()` against Table 3's 1.334344.
+- D11d.9: Edlén's 1966 paper itself; the dataset uses Birch and Downs's update as NIST prints it.
+- D11d.10: Fizeau and Breguet (1850), the companion experiment; untraced, and no comparison uses it.
+- D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
+  coating preset uses the ideal index alone.
+- Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.
 
 ## The book, Chapter 10 (`docs/book/dossiers/10.md`)
 

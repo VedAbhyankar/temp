@@ -96,6 +96,27 @@ def test_a_box_lying_flat_in_a_floor_touches_it_at_its_two_bottom_corners():
     assert vectors_agree(other.normal, -found.normal) and len(other.points) == 2
 
 
+def test_a_resting_boxs_two_points_carry_the_same_features_a_step_later():
+    # Tier 8's memory matches a point to the same point a step later by what made it (A7.4).
+    shape = shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE))
+    features = []
+    for y, tilt in (("0.099", "0"), ("0.0989", "0.0001")):
+        box = RigidBody(place("0", y), velocity("0", "0"), decimal("2", KILOGRAM), shape,
+                        orientation=decimal(tilt, DIMENSIONLESS))  # fmt: skip
+        found = narrow.contact(outline.of(floor()), outline.of(box))
+        features.append(sorted(p.feature for p in found.points))
+    assert features[0] == features[1] and len(set(features[0])) == 2
+    assert all(feature[:3] == (0, 1, 3) for feature in features[0])  # the floor's top face
+    wide = RigidBody(place("0", "0.099"), velocity("0", "0"), decimal("2", KILOGRAM),
+                     shapes.Box(decimal("30", METRE), decimal("0.2", METRE)))  # fmt: skip
+    cut = narrow.contact(outline.of(floor()), outline.of(wide))  # wider than the floor
+    assert sorted(p.feature[3:] for p in cut.points) == [("cut", "end"), ("cut", "start")]
+    disc = RigidBody(place("0", "0.099"), velocity("0", "0"), decimal("1", KILOGRAM),
+                     shapes.Disc(decimal("0.1", METRE)))  # fmt: skip
+    [point] = narrow.contact(outline.of(floor()), outline.of(disc)).points
+    assert point.feature == ("face", 1)
+
+
 def test_two_discs_touch_along_the_line_between_their_centres():
     a = outline.Round(place("0", "0"), decimal("0.1", METRE))
     b = outline.Round(place("0.114", "0.152"), decimal("0.1", METRE))  # 0.19 m away

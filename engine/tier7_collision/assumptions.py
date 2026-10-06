@@ -67,7 +67,9 @@ ASSUMPTIONS = (
         "the reference face's normal (the face of least penetration), the line of centres or the "
         "line from a corner to a disc's centre; and one or two points, the incident face's corners "
         "clipped to the strip between the reference face's side lines, those beneath the face "
-        "kept, each with its depth and placed halfway between the two surfaces. Faces that tie "
+        "kept, each with its depth and placed halfway between the two surfaces, and the "
+        "features that made it: the reference face, the incident face and the corner kept or "
+        "the side that cut it, the same for the same point a step later. Faces that tie "
         "within the ranges, unless they lie flat against each other, are flagged.",
         [
             f"{_PKG}.narrow.Manifold",
@@ -75,7 +77,10 @@ ASSUMPTIONS = (
             f"{_PKG}.narrow._polygons",
             f"{_PKG}.narrow._clipped",
         ],  # fmt: skip
-        [f"{_TESTS}test_a_box_lying_flat_in_a_floor_touches_it_at_its_two_bottom_corners"],
+        [
+            f"{_TESTS}test_a_box_lying_flat_in_a_floor_touches_it_at_its_two_bottom_corners",
+            f"{_TESTS}test_a_resting_boxs_two_points_carry_the_same_features_a_step_later",
+        ],
     ),
     Assumption(
         "A7.5",
