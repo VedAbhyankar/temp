@@ -156,6 +156,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.10 | 6 | simulation | Torques by name | S6.2 |
 | A6.11 | 6 | simulation | The turning is checked every step | S6.3 |
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
+| A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
@@ -177,6 +178,24 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A11.1 | 11a | engine | Charge is a property of a body | - |
+| A11.2 | 11a | engine | The constants of electromagnetism are written once | - |
+| A11.3 | 11a | engine | Coulomb's law | - |
+| A11.4 | 11a | engine | Fields superpose | - |
+| A11.5 | 11a | engine | A static E is the negative gradient of a potential | - |
+| A11.6 | 11a | engine | The Lorentz force | - |
+| A11.7 | 11a | engine | In a flat scene B lies across the plane | - |
+| A11.8 | 11a | engine | Fields are those of the sources where they are now | - |
+| A11.9 | 11a | engine | B from currents by Biot-Savart | - |
+| A11.10 | 11a | engine | Functions with proven ranges | - |
+| A11.11 | 11a | engine | A magnet is a point dipole | - |
+| A11.12 | 11a | engine | Charges are stepped by Boris | - |
+| A11.13 | 11a | engine | Magnetic forces between moving charges are no equal and opposite pair | - |
+| A11.14 | 11a | engine | Charges are slow | - |
+| A11.15 | 11a | simulation | Charges and sources are named and changed at any moment | - |
+| A11.16 | 11a | simulation | The field layers are readings, and field lines are drawing | - |
+| A11.17 | 11a | simulation | The laws the charges promise | - |
+| A11.18 | 11a | simulation | A what if is flagged in every reading | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |

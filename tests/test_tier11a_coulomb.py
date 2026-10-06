@@ -148,7 +148,11 @@ def test_an_environment_reads_gravitation_and_charge_apart_each_in_its_own_unit(
     assert g.components[0].dimension == METRE_PER_SECOND_SQUARED
     assert e.components[0].dimension == VOLT_PER_METRE
     r = 1.25**0.5  # each body is sqrt(1.25) m from the place
-    assert agrees(e.components[1], Quantity(2.0 * 8.9875517923e9 * 1e-6 / r**3, VOLT_PER_METRE, 1e-3))
-    assert agrees(g.components[1], Quantity(-2.0 * 6.6743e-11 / r**3, METRE_PER_SECOND_SQUARED, 1e-14))
+    assert agrees(
+        e.components[1], Quantity(2.0 * 8.9875517923e9 * 1e-6 / r**3, VOLT_PER_METRE, 1e-3)
+    )
+    assert agrees(
+        g.components[1], Quantity(-2.0 * 6.6743e-11 / r**3, METRE_PER_SECOND_SQUARED, 1e-14)
+    )
     phi = made.potential_at(at, masses, places, reads="electric")
     assert agrees(phi, Quantity(2.0 * 8.9875517923e9 * 1e-6 / r, phi.dimension, 1e-2))

@@ -1,0 +1,378 @@
+"""Charges, fields and currents in a scene: Tier 11a's Lorentz force, stepped by Boris.
+
+A body given a charge is held here and stepped apart from Tier 5's World, as Tier 9's springs
+hold theirs: the magnetic force depends on the velocity, which the World's laws never read.
+Each step drifts every held body by its half-step velocity, reads E and B at the new places,
+and turns and kicks each velocity (A11.12). A shadow run at half the step estimates the
+step's error (A5.6). The scene's other forces on a held body (its weight, the planet's pull at
+its new place, its named forces) join the electric kick.
+
+Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
+"""
+
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    Quantity,
+    require,
+)
+from engine.tier1_vectors.angles import PI
+from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.units import NEWTON
+from engine.tier5_gravitation.calculus import sqrt
+from engine.tier5_gravitation.fields import Environment
+from engine.tier11a_charge import coulomb, electrostatics, functions, lorentz, magnetic
+from engine.tier11a_charge.units import (
+    AMPERE,
+    AMPERE_METRE,
+    COULOMB,
+    MU0,
+    SPEED_OF_LIGHT,
+    TESLA,
+    TESLA_METRE,
+)
+
+ORDER = 2  # Boris is second order: the shadow's difference times 4/3 estimates the error (A5.6)
+FAST = 0.01  # a charge's beta past which the Newtonian bound is flagged (A11.14)
+
+
+class ChargeError(ValueError):
+    """A setting the charges cannot step; the scene raises it as a ValidationError."""
+
+
+class Monopole:
+    """A magnetic pole, in a universe with poles: B = (mu0 / 4 pi) g r / r^3 (A11.18).
+
+    Ours has none: div B = 0 (A11.9). Space alone: its field leaves any plane (A11.7).
+    """
+
+    kind = "monopole"
+
+    def __init__(self, at, strength):
+        require(strength, AMPERE_METRE, "a pole's strength")
+        if at.axes != 3:  # A11.7: a pole's field points away from it, out of any plane
+            raise ValueError("a magnetic pole's field leaves the plane: it needs three axes")
+        self.at, self.strength = at, strength
+
+    def field_at(self, at):
+        d = at - self.at
+        r = sqrt(d.dot(d))
+        return (MU0 / (4.0 * PI) * self.strength / (r * r * r)) * d
+
+    def vector_potential_at(self, at):
+        raise ValueError("a pole's field is the curl of no vector potential: div B is not 0")
+
+
+class Charges:
+    """The scene's charges, the fixed sources of E and B, and the Boris step (A11.1, A11.12).
+
+    charges: object id -> charge; electric, magnetic: name -> source
+    """
+
+    def __init__(self):
+        self.charges, self.start = {}, {}
+        self.electric, self.magnetic = {}, {}
+        self.law = coulomb.OURS
+        self.interacting = True  # the charges push one another by Coulomb's law (A11.3)
+        self.between = False  # the charges' slow-speed magnetic fields on one another (A11.13)
+        self.along = 0.0  # the "what if" share of a magnetic force along v (A11.18)
+        self.leaks = {}  # object id -> rate, 1/s (A11.18)
+        self.main = self.shadow = None
+        self.order = []
+        self.log = []  # (time, object id, electric force, magnetic force, magnetic power)
+
+    # --- what the scene holds ----------------------------------------------------------
+
+    def holds(self, object_id):
+        """Whether the body has a charge, so that Boris steps it (A11.1, A11.12)."""
+        return object_id in self.charges
+
+    def held(self, scene):
+        return [o for o in scene.objects() if o.id in self.charges]
+
+    def set_charge(self, scene, object_id, charge):
+        """A11.1: a body's charge, any real number of coulombs; None takes it away."""
+        if charge is None:
+            self.charges.pop(object_id, None)
+            self.start.pop(object_id, None)
+            self.leaks.pop(object_id, None)
+        else:
+            require(charge, COULOMB, "a charge")  # A11.1
+            if scene.get_object(object_id).mass is None:  # A11.1: a charge moves by a force
+                raise ValueError("a charge belongs to a body with a mass")
+            self.charges[object_id] = charge
+            if scene.time.upper == 0.0:
+                self.start[object_id] = charge
+        self.changed()
+
+    def add_source(self, name, source, table):
+        """A11.15: a named source of E or B, added at any moment."""
+        if name in self.electric or name in self.magnetic:
+            raise ValueError(f"the scene has a source named {name!r}")
+        table[name] = source
+        self.changed()
+
+    def remove_source(self, name):
+        if self.electric.pop(name, None) is None and self.magnetic.pop(name, None) is None:
+            raise ValueError(f"the scene has no source {name!r}")
+        self.changed()
+
+    def changed(self):
+        """A11.15: a change begins the step afresh from the bodies as they are."""
+        self.main = self.shadow = None
+
+    def removed(self, object_id):
+        for table in (self.charges, self.start, self.leaks):
+            table.pop(object_id, None)
+        self.changed()
+
+    def reset(self):
+        self.charges = dict(self.start)
+        self.log, self.main, self.shadow = [], None, None
+
+    def what_ifs(self):
+        """A11.18: each bent law in force, as words for every reading's flag."""
+        found = []
+        if self.law.sign != 1.0:
+            found.append("like charges attract")
+        if self.law.bent and self.law.delta != 0.0:
+            found.append(f"Coulomb's exponent is 2 + {self.law.delta:g}")
+        if self.along:
+            found.append(f"a magnetic force with {self.along:g} of its size along v")
+        if self.leaks:
+            found.append("charge leaks away")
+        if any(isinstance(s, Monopole) for s in self.magnetic.values()):
+            found.append("a magnetic pole")
+        return found
+
+    # --- fields at a place --------------------------------------------------------------
+
+    def _interaction(self, scene, ids, places):
+        """Tier 5's environment holding the charges' interaction, read per coulomb (A5.12)."""
+        made = Environment(scene.metric)
+        charges = {i: self.charges[k] for i, k in enumerate(ids)}
+        made.add("electric", coulomb.ElectricInteraction(charges, law=self.law), set(charges))
+        return made, [scene.get_object(k).mass for k in ids], places
+
+    def electric_at(self, scene, at, skip=None, places=None):
+        """E at `at` from the sources and every charge but `skip`, in V/m (A11.4, A11.8)."""
+        total = electrostatics.field_of(list(self.electric.values()), at)
+        if not self.interacting:
+            return total
+        places = places or {k: scene.get_object(k).particle.x for k in self.charges}
+        for k, x in places.items():
+            if k != skip:
+                d = at - x
+                r = scene.metric.length(d, sqrt)
+                total = total + self.law.strength(self.charges[k], r) * (1.0 / r) * d
+        return total
+
+    def potential_at(self, scene, at):
+        """phi at `at`, in volts, from the sources and the charges (A11.4, A11.5)."""
+        total = electrostatics.potential_of(list(self.electric.values()), at)
+        if self.interacting and self.charges:
+            ids = list(self.charges)
+            made, masses, places = self._interaction(
+                scene, ids, [scene.get_object(k).particle.x for k in ids]
+            )
+            total = total + made.potential_at(at, masses, places, reads="electric")
+        return total
+
+    def magnetic_at(self, scene, at, skip=None, places=None, velocities=None):
+        """B at `at`, in teslas: a vector in space, B_z in a plane (A11.4, A11.7)."""
+        total = Vector.zero(3, TESLA) if at.axes == 3 else Quantity(0.0, TESLA)
+        for source in self.magnetic.values():
+            total = total + source.field_at(at)
+        if self.between:  # A11.13: each moving charge's slow-speed field
+            for k, x in (places or {}).items():
+                if k != skip:
+                    total = total + magnetic.SlowCharge(self.charges[k], x, velocities[k]).field_at(
+                        at
+                    )
+        return total
+
+    def vector_potential_at(self, scene, at):
+        """A at `at`, in T m, from the sources (A11.9)."""
+        total = Vector.zero(at.axes, TESLA_METRE) if at.axes == 3 else None
+        for source in self.magnetic.values():
+            part = source.vector_potential_at(at)
+            total = part if total is None else total + part
+        return total if total is not None else Vector.zero(2, TESLA_METRE)
+
+    # --- the forces on the held bodies --------------------------------------------------
+
+    def _other_force(self, scene, obj, at):
+        """Every force but the Lorentz force, the planet's pull taken at `at` (A5.28)."""
+        force = scene._net_force(obj, planet=False)
+        if scene._acts_on("planet", obj):
+            force = force + scene._fields["planet"].field_at(at, metric=scene.metric) * obj.mass
+        return force
+
+    def forces(self, scene, places, velocities):
+        """Each held body's (electric force, B at its place, other force) (A11.4, A11.6)."""
+        found = {}
+        for k, x in places.items():
+            obj, q = scene.get_object(k), self.charges[k]
+            e = self.electric_at(scene, x, skip=k, places=places)
+            b = self.magnetic_at(scene, x, skip=k, places=places, velocities=velocities)
+            other = self._other_force(scene, obj, x)
+            if self.along:  # A11.18: a magnetic force with a part along v, a "what if"
+                v = velocities[k]
+                size = sqrt(_squared(lorentz.magnetic_part(v, b)))
+                speed = sqrt(v.dot(v))
+                if speed.value > 0.0:
+                    other = other + (self.along * q * size / speed) * v
+            found[k] = (q * e, b, other)
+        return found
+
+    # --- the step -----------------------------------------------------------------------
+
+    def _turn(self, v, q, m, push, b, dt):
+        """Boris: a half kick by `push`, the turn about B, a half kick (A11.12)."""
+        kick = push * (0.5 * dt / m)
+        before = v + kick
+        if q.value == 0.0:
+            return before + kick
+        t = (q / m * (0.5 * dt)) * b
+        s = (2.0 / (1.0 + _squared(t))) * t
+        middle = before + lorentz.magnetic_part(before, t)
+        return before + lorentz.magnetic_part(middle, s) + kick
+
+    def _halves(self, scene, places, velocities, dt):
+        """Each body's velocity half a step of `dt` on from `velocities` (A11.12)."""
+        pushes = self.forces(scene, places, velocities)
+        return {
+            k: self._turn(velocities[k], self.charges[k], scene.get_object(k).mass,
+                          pushes[k][0] + pushes[k][2], pushes[k][1], 0.5 * dt)
+            for k in places
+        }  # fmt: skip
+
+    def _advance(self, scene, state, dt):
+        """One leapfrog step: drift by the half-step velocity, then turn and kick (A11.12)."""
+        places, halves = state
+        moved = {k: x + dt * halves[k] for k, x in places.items()}
+        pushes = self.forces(scene, moved, halves)
+        turned = {
+            k: self._turn(halves[k], self.charges[k], scene.get_object(k).mass,
+                          pushes[k][0] + pushes[k][2], pushes[k][1], dt)
+            for k in moved
+        }  # fmt: skip
+        return (moved, turned), pushes
+
+    def _begin(self, scene, bodies):
+        """The main run and its shadow, from the bodies' places and velocities now."""
+        self.order = [o.id for o in bodies]
+        places = {o.id: o.particle.x.nominal() for o in bodies}
+        velocities = {o.id: o.particle.v.nominal() for o in bodies}
+        dt = scene.step_size
+        self.main = (places, _nominal(self._halves(scene, places, velocities, dt)))
+        self.shadow = (dict(places), _nominal(self._halves(scene, places, velocities, 0.5 * dt)))
+
+    def _refuse(self, scene, bodies):
+        for obj in bodies:
+            if scene._oscillation.holds(obj.id):  # A11.15: one stepper holds a body
+                raise ChargeError(f"{obj.name} has a charge and a spring: one stepper holds it")
+            if scene._pulled_by_field(obj):  # A11.15: Tier 5's World alone steps gravitation
+                raise ChargeError(
+                    f"{obj.name} has a charge and is in gravitation between bodies, which Tier "
+                    "5's World alone steps (A11.15)"
+                )
+
+    def step(self, scene):
+        """Step the held bodies by the scene's step, their ranges widened by the estimate."""
+        bodies = self.held(scene)
+        if not bodies:
+            return
+        self._refuse(scene, bodies)
+        if self.main is None or self.order != [o.id for o in bodies]:
+            self._begin(scene, bodies)
+        dt = scene.step_size
+        (places, halves), pushes = self._advance(scene, self.main, dt)
+        shadow, _ = self._advance(scene, self.shadow, 0.5 * dt)
+        shadow, _ = self._advance(scene, _nominal_state(shadow), 0.5 * dt)
+        self.main, self.shadow = (_nominal(places), _nominal(halves)), _nominal_state(shadow)
+        now = scene.time + dt
+        late = self._halves(scene, places, halves, -dt)  # the velocity at the step's end
+        early = self._halves(scene, shadow[0], shadow[1], -0.5 * dt)
+        factor = 2**ORDER / (2**ORDER - 1.0)
+        for obj in bodies:
+            k = obj.id
+            x_error = (places[k] - shadow[0][k]).axis_sizes() * factor  # A5.6
+            v_error = (late[k] - early[k]).axis_sizes() * factor
+            obj.particle.x = places[k].widened_by(x_error)
+            obj.particle.v = late[k].widened_by(v_error)
+            e, b, _ = pushes[k]
+            q = self.charges[k]
+            self.log.append((now, k, e, q * lorentz.magnetic_part(late[k], b),
+                             lorentz.magnetic_power(q, late[k], b)))  # fmt: skip
+        self._leak(dt)
+        del self.log[: max(0, len(self.log) - 4 * len(bodies))]
+
+    def _leak(self, dt):
+        """A11.18: each leaking charge keeps exp(-rate dt) of itself a step."""
+        for k, rate in self.leaks.items():
+            self.charges[k] = self.charges[k] * functions.exp(-rate * dt)
+            self.main = self.shadow = None
+
+    def acceleration(self, scene, obj):
+        """The acceleration the held body has now: the Lorentz force and the rest over m."""
+        places = {k: scene.get_object(k).particle.x for k in self.charges}
+        velocities = {k: scene.get_object(k).particle.v for k in self.charges}
+        e, b, other = self.forces(scene, places, velocities)[obj.id]
+        q = self.charges[obj.id]
+        return (e + q * lorentz.magnetic_part(velocities[obj.id], b) + other) * (1.0 / obj.mass)
+
+    # --- energy and the laws ------------------------------------------------------------
+
+    def energy(self, scene, places):
+        """The held bodies' electric potential energy at `places`: q phi of the sources, and
+        each pair's (A11.3)."""
+        total = Quantity(0.0, NEWTON * METRE)
+        ids = [k for k in self.charges if k in places]
+        sources = list(self.electric.values())
+        for n, k in enumerate(ids):
+            q, x = self.charges[k], places[k]
+            total = total + q * electrostatics.potential_of(sources, x)
+            if self.interacting:
+                for other in ids[n + 1 :]:
+                    r = scene.metric.distance(x, places[other], sqrt)
+                    total = total + q * self.law.potential(self.charges[other], r)
+        return total
+
+    def withheld(self, scene):
+        """{law: reason} for each law the charges' forces do not promise (A11.13, A11.17)."""
+        if not self.charges:
+            return {}
+        found = {}
+        if self.along:  # A11.17: a magnetic force with a part along v does work
+            found["energy"] = "the magnetic force has a part along v (a what if), and does work"
+        elif self.leaks:
+            found["energy"] = "charge leaks away, and the electric energy with it"
+        outside = list(self.electric) + list(self.magnetic)
+        if outside:  # A11.17: a fixed source pushes from outside the bodies
+            found["momentum"] = f"the source {outside[0]!r} pushes from outside the bodies"
+            found["angular momentum"] = f"the source {outside[0]!r} turns the bodies"
+        elif self.between and len(self.charges) > 1:  # A11.13: no equal and opposite pair
+            reason = "magnetic forces between moving charges are no equal and opposite pair"
+            found["momentum"] = found["angular momentum"] = reason
+        return found  # a bent exponent stays central and keeps both (A11.18)
+
+    def betas(self, scene):
+        """Each held body's speed over c, and whether it is past FAST (A11.14)."""
+        found = {}
+        for k in self.charges:
+            v = scene.get_object(k).particle.v
+            beta = sqrt(v.dot(v)) / SPEED_OF_LIGHT
+            found[k] = (beta, beta.upper > FAST)
+        return found
+
+
+def _squared(t):
+    return t.dot(t) if isinstance(t, Vector) else t * t
+
+
+def _nominal(table):
+    return {k: v.nominal() for k, v in table.items()}
+
+
+def _nominal_state(state):
+    return (_nominal(state[0]), _nominal(state[1]))

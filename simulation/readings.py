@@ -45,6 +45,7 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
 from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -55,6 +56,14 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
+from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
+    charge_rows,
+    cyclotron,
+    equipotentials,
+    field_layers,
+    field_line,
+)
 from simulation import data
 from simulation import rigidity as limits
 from simulation.scene import ScheduledForce, Watch
@@ -382,6 +391,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", "11a", TIER11A_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
@@ -392,6 +402,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", "11a", TIER11A_SIMULATION),
         )
         for assumption in registry
     ]
