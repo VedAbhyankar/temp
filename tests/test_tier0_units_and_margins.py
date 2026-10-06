@@ -397,3 +397,22 @@ def test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere():
     assert (ampere * ampere).root() == ampere and str(DIMENSIONLESS / ampere) == "1/A"
     assert pickle.loads(pickle.dumps(volt)) == volt and copy.deepcopy(volt) is volt
     assert Dimension(mass=1) != Dimension(current=1)
+
+
+def test_a_joule_per_kelvin_times_300_kelvins_is_300_joules():
+    # Re-opened at Tier 12: the units algebra gains its fifth base dimension, temperature, in
+    # kelvins (A0.42). A temperature and an energy cannot be added; a constant in joules per
+    # kelvin, as Boltzmann's is, turns the one into the other.
+    kelvin = Dimension(temperature=1)
+    joule = Dimension(mass=1, length=2, time=-2)
+    assert str(kelvin) == "K" and str(joule / kelvin) == "kg m^2/s^2 K"
+    assert (joule / kelvin) * kelvin == joule and kelvin != DIMENSIONLESS
+    per_kelvin = decimal("2", joule / kelvin)
+    assert agrees(per_kelvin * decimal("300", kelvin), decimal("600", joule))
+    with pytest.raises(DimensionError):
+        decimal("300", kelvin) + decimal("1", joule)
+    with pytest.raises(DimensionError):
+        kelvin.root()
+    assert (kelvin * kelvin).root() == kelvin and kelvin**-1 == DIMENSIONLESS / kelvin
+    assert copy.deepcopy(kelvin) is kelvin and pickle.loads(pickle.dumps(kelvin)) == kelvin
+    assert "temperature=1" in repr(kelvin)

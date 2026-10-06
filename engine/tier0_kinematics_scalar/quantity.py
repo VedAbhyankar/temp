@@ -63,22 +63,24 @@ class IndeterminateError(ArithmeticError):
 
 
 class Dimension:
-    """A product of powers of the base dimensions length, time, mass and current.
+    """A product of powers of the base dimensions length, time, mass, current and temperature.
 
-    It prints as its SI unit: m, s, kg, m/s, kg m/s^2, A s, 1. Mass joined when Tier 2
-    opened, and current, in amperes, when Tier 11a opened, each a re-opening of Tier 0. A
-    value is held in the SI unit of its dimension and in no other unit (A0.6)."""
+    It prints as its SI unit: m, s, kg, m/s, kg m/s^2, s A, kg m^2/s^2 K, 1. Mass joined when
+    Tier 2 opened, current, in amperes, when Tier 11a did, and temperature, in kelvins, when
+    Tier 12 did: each a re-opening of Tier 0 (A0.42). A value is held in the SI unit of its
+    dimension and in no other unit (A0.6)."""
 
-    __slots__ = ("length", "time", "mass", "current")
+    __slots__ = ("length", "time", "mass", "current", "temperature")
 
-    def __init__(self, length=0, time=0, *, mass=0, current=0):
-        for exponent in (length, time, mass, current):
+    def __init__(self, length=0, time=0, *, mass=0, current=0, temperature=0):
+        for exponent in (length, time, mass, current, temperature):
             if isinstance(exponent, bool) or not isinstance(exponent, int):
                 raise TypeError(f"dimension exponents are whole numbers, not {exponent!r}")
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "time", time)
         object.__setattr__(self, "mass", mass)
-        object.__setattr__(self, "current", current)
+        object.__setattr__(self, "current", current)  # A0.5: amperes, a base dimension
+        object.__setattr__(self, "temperature", temperature)  # A0.42: kelvins, a base dimension
 
     def __setattr__(self, name, value):
         raise AttributeError("a Dimension cannot be changed once made")
@@ -89,20 +91,16 @@ class Dimension:
     def __deepcopy__(self, memo):
         return self
 
+    def _exponents(self):
+        """(length, time, mass, current, temperature): the base dimensions' powers, in order."""
+        return (self.length, self.time, self.mass, self.current, self.temperature)
+
     def __reduce__(self):
         return _dimension, self._exponents()
 
-    def _exponents(self):
-        return (self.length, self.time, self.mass, self.current)
-
     def __mul__(self, other):
-        if isinstance(other, Dimension):  # written out: every product of quantities comes here
-            return _dimension(
-                self.length + other.length,
-                self.time + other.time,
-                self.mass + other.mass,
-                self.current + other.current,
-            )
+        if isinstance(other, Dimension):
+            return _dimension(*(a + b for a, b in zip(self._exponents(), other._exponents())))
         return Quantity(other, self) if _is_number(other) else NotImplemented
 
     def __rmul__(self, other):
@@ -110,12 +108,7 @@ class Dimension:
 
     def __truediv__(self, other):
         if isinstance(other, Dimension):
-            return _dimension(
-                self.length - other.length,
-                self.time - other.time,
-                self.mass - other.mass,
-                self.current - other.current,
-            )
+            return _dimension(*(a - b for a, b in zip(self._exponents(), other._exponents())))
         return NotImplemented
 
     def __rtruediv__(self, other):
@@ -145,7 +138,13 @@ class Dimension:
         return hash(self._exponents())
 
     def __str__(self):
-        units = (("kg", self.mass), ("m", self.length), ("s", self.time), ("A", self.current))
+        units = (
+            ("kg", self.mass),
+            ("m", self.length),
+            ("s", self.time),
+            ("A", self.current),
+            ("K", self.temperature),
+        )
         above = [_power(symbol, exponent) for symbol, exponent in units]
         below = [_power(symbol, -exponent) for symbol, exponent in units]
         top = " ".join(p for p in above if p) or "1"
@@ -155,6 +154,7 @@ class Dimension:
     def __repr__(self):
         more = f", mass={self.mass}" if self.mass else ""
         more += f", current={self.current}" if self.current else ""
+        more += f", temperature={self.temperature}" if self.temperature else ""
         return f"Dimension(length={self.length}, time={self.time}{more})"
 
 
@@ -165,14 +165,16 @@ def _power(symbol, exponent):
     return symbol if exponent == 1 else f"{symbol}^{exponent}"
 
 
-_DIMENSIONS = {}  # (length, time, mass, current) -> the one Dimension a product gives
+_DIMENSIONS = {}  # (length, time, mass, current, temperature) -> the one Dimension made
 
 
-def _dimension(length, time, mass=0, current=0):
+def _dimension(length, time, mass=0, current=0, temperature=0):
     """The one Dimension with these exponents, made once and shared by every product."""
-    key = (length, time, mass, current)
+    key = (length, time, mass, current, temperature)
     if key not in _DIMENSIONS:
-        _DIMENSIONS[key] = Dimension(length, time, mass=mass, current=current)
+        _DIMENSIONS[key] = Dimension(
+            length, time, mass=mass, current=current, temperature=temperature
+        )
     return _DIMENSIONS[key]
 
 

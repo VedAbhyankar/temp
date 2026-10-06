@@ -72,23 +72,25 @@ ASSUMPTIONS = (
         "A0.5",
         "Dimensions are checked",
         "Every physical number carries its dimension, a product of powers of the base "
-        "dimensions: length and time, Tier 0's, mass, added when Tier 2 opened, and current, "
-        "added when Tier 11a opened; quantities of different dimensions are never added, "
-        "subtracted or compared, and each physical role requires its own dimension.",
+        "dimensions: length and time, Tier 0's, mass, added when Tier 2 opened, current, "
+        "added when Tier 11a opened, and temperature, added when Tier 12 opened; quantities "
+        "of different dimensions are never added, subtracted or compared, and each physical "
+        "role requires its own dimension.",
         [f"{_QUANTITY}._same_dimension", f"{_QUANTITY}.require"],
         [
             f"{_ARITHMETIC}test_a_length_and_a_time_cannot_be_added",
             f"{_ARITHMETIC}test_a_push_of_200_newtons_is_200_kilogram_metres_per_second_squared",
             f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere",
+            f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules",
             f"{_MOTION}test_a_particle_refuses_a_position_in_seconds_and_a_time_step_in_metres",
         ],
     ),
     Assumption(
         "A0.6",
         "SI units",
-        "Values are held in SI units, metres, seconds, from Tier 2 kilograms and from Tier 11a "
-        "amperes: a quantity's unit is the SI unit of its dimension, and no other unit exists "
-        "to hold it in.",
+        "Values are held in SI units, metres, seconds, from Tier 2 kilograms, from Tier 11a "
+        "amperes and from Tier 12 kelvins: a quantity's unit is the SI unit of its dimension, "
+        "and no other unit exists to hold it in.",
         [f"{_QUANTITY}.Dimension"],
         [
             f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s",
@@ -280,5 +282,16 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_a_moment_known_only_to_lie_between_two_others",
             f"{_MOTION}test_ball_dropped_from_20m_hits_ground_at_2_02s_falling_at_19_8m_per_s",
         ],
+    ),
+    Assumption(
+        "A0.42",
+        "Temperature is a base dimension, in kelvins",
+        "Temperature is a fifth base dimension beside length, time, mass and current, held in "
+        "kelvins: "
+        "a temperature cannot be added to an energy, and Boltzmann's constant, in joules per "
+        "kelvin, turns one into the other. Added when Tier 12 opened (the SI of 2019 fixes "
+        "the constant exactly).",
+        [f"{_QUANTITY}.Dimension.__init__"],
+        [f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules"],
     ),
 )
