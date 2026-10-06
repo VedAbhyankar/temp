@@ -344,6 +344,29 @@ def docking(scene):
     scene.stop_at_time(decimal("40", SECOND))
 
 
+def hover(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_gravity(
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    )
+    drone = scene.add_body(
+        "Drone",
+        x=Vector2(0.0 * METRE, decimal("10", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("2", KILOGRAM),
+    )
+    scene.set_force(drone.id, "rotors", Vector2(0.0 * NEWTON, decimal("19.6", NEWTON)))
+    scene.schedule_force(
+        drone.id, decimal("2", SECOND), "rotors", Vector2(0.0 * NEWTON, decimal("24.6", NEWTON))
+    )
+    scene.schedule_force(
+        drone.id, decimal("4", SECOND), "rotors", Vector2(0.0 * NEWTON, decimal("19.6", NEWTON))
+    )
+    scene.watch_velocity(drone.id, decimal("2.5", METRE_PER_SECOND), axis=1)
+    scene.stop_at_time(decimal("6", SECOND))
+
+
 TIER2_PRESETS = [
     Preset(
         "CART_AND_CAR",
@@ -509,6 +532,17 @@ TIER2_PRESETS = [
         focus="Spacecraft",
         view="plane",
         strobe=decimal("5", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "HOVER",
+        "A drone hovers, climbs, and climbs on",
+        "2 kg on 19.6 N of rotors hovers at 10 m; 24.6 N for 2 s lifts it to 5 m/s; 19.6 N again "
+        "and it climbs on at 5 m/s, 25 m up at 6 s.",
+        hover,
+        focus="Drone",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
         tier=2,
     ),
 ]

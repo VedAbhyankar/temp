@@ -64,7 +64,8 @@ class Particle(KinematicParticle):
 
     def step(self, dt):
         """One step of Tier 1's forward Euler under a = F / m (T2.2), the forces
-        then cleared (T2.4). With none, a is zero and the velocity unchanged (T2.5)."""
+        then cleared (T2.4). With none, a is zero and the velocity unchanged (T2.5).
+        The frame is inertial: no fictitious force is ever added (T2.9)."""
         self._a = closed_form.acceleration(self._net_force, self._mass)
         super().step(dt)
         self._acting = self._net_force
