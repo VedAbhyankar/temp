@@ -8,7 +8,7 @@
 
 *t = 10.* x = 999.000 m ± 1.000 m, its range (calculator: 1000 m). v = 200 m/s. The scheduled change takes effect at this step, and the calculator starts its second stretch of closed form here, from its own exact state.
 
-*t = 20.* x = 2509.49 m ± 1.49 m (calculator: 2510 m), v = 102 m/s. Coasting, Euler now runs ahead, the reverse of the burn, and the declared range keeps growing whichever way the error goes.
+*t = 20.* x = 2509.49 m ± 1.5 m (calculator: 2510 m), v = 102 m/s. Coasting, Euler now runs ahead, the reverse of the burn, and the declared range keeps growing whichever way the error goes.
 
 *t = 30.41.* The top is noticed, an event. Its window runs from 30.40 s to 30.41 s and holds 30.408 s, and the height over it, 3038.82 m to 3042.82 m, holds 3040.82 m, so the event is **validated**: its window holds the calculator's moment for it.
 

@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 10.* x = 50.0000 m, with a range only a few times 10⁻¹⁴ m wide: the rounding of a thousand additions, and nothing else. With no acceleration, the speed at the start of a step is the speed throughout it, so forward Euler's step is the exact motion, and the declared error, what Euler leaves out of a step, is exactly zero.
+*t = 10.* x = 50 m ± 1.4 × 10⁻¹² m: the rounding of a thousand additions, and nothing else. With no acceleration, the speed at the start of a step is the speed throughout it, so forward Euler's step is the exact motion, and the declared error, what Euler leaves out of a step, is exactly zero.
 
 *t = 20.01.* The mark is passed. At 20.00 s the bike's position came out a hair below 100 m after two thousand roundings, so the step ending at 20.01 s is the one that notices it. The event's window runs from 19.99 s to 20.01 s. It holds the calculator's 20 s, so the event is **validated**: its window holds the calculator's moment for it.
 
