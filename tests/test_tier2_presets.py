@@ -669,7 +669,8 @@ def test_a_one_sided_push_drives_its_pair_while_the_honest_pair_keeps_its_centre
     momenta = {
         obj.id: scene.reading(obj.id).v * scene.reading(obj.id).mass for obj in named.values()
     }
-    assert vectors_agree(momenta[honest[0].id] + momenta[honest[1].id], Vector2(0.0 * MS, 0.0 * MS))
+    nothing = Vector2(0.0 * (KILOGRAM * MS), 0.0 * (KILOGRAM * MS))
+    assert vectors_agree(momenta[honest[0].id] + momenta[honest[1].id], nothing)
     total = momenta[one_sided[0].id] + momenta[one_sided[1].id]
     assert agrees(total[0] / KILOGRAM, decimal("6", MS))
     third = decimal("1", METRE) / decimal("3", DIMENSIONLESS)
