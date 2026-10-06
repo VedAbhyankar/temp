@@ -19,10 +19,8 @@ class Particle1D:
     v: velocity, in m/s, positive toward +x
     a: acceleration, in m/s^2, held through each step
 
-    Each is a Quantity, its dimension checked when it is set. The particle holds
-    nothing else. It has no size and no second axis (A0.13). It has no mass, so two
-    bodies dropped together fall together (A0.14). It has no clock, since time
-    belongs to whoever steps it (A0.1).
+    Each is a Quantity whose dimension is checked when it is set. The particle holds
+    nothing else: no size or second axis (A0.13), no mass (A0.14), no clock (A0.1).
     """
 
     __slots__ = ("_x", "_v", "_a")
@@ -57,12 +55,12 @@ class Particle1D:
         self._a = require(value, METRE_PER_SECOND_SQUARED, "an acceleration a")
 
     def step(self, dt):
-        """Advance by dt with forward Euler, declaring the error it leaves out (A0.15, A0.16).
+        """Advance by dt with forward Euler, declaring the error it leaves out (A0.16).
 
-            x += v*dt, its range widened by 0.5*|a|*dt**2, with a held through the step
+            x += v*dt, its range widened by 0.5*|a|*dt**2
             v += a*dt
 
-        The step reads x, v, a and dt alone, with nothing random (A0.3, A0.4).
+        a is held through the step (A0.15). The step reads x, v, a and dt alone (A0.3, A0.4).
         dt comes from the one clock and must be surely positive (A0.1, A0.17).
         """
         require(dt, SECOND, "a time step dt")

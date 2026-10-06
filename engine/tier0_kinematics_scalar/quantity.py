@@ -559,8 +559,10 @@ def decimal(text, dimension):
 
 
 def quoted(text, dimension):
-    """A figure as written, "2.02", standing for every value within half a unit
-    of its last digit (2.015 to 2.025), in units of `dimension` (A0.10)."""
+    """A measured figure as written, "2.02", standing for 2.015 to 2.025 (A0.10).
+
+    Its range holds every value within half a unit of its last digit, in units of `dimension`.
+    """
     significand, place = _parse_decimal(text)
     value = float(text)
     half_unit = math.nextafter(0.5 * 10.0**place, math.inf)

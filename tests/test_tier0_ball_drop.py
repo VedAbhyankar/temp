@@ -6,10 +6,9 @@ stepped by forward Euler a millisecond at a time, lands in a window its steps pr
 and the window holds the calculator's moment. With steps of 0.1 s and then 0.05 s the
 landing the simulation notices moves. Tier 0 measures this, logs it, and leaves it alone.
 
-The calculator's other answers are checked here too: a ball thrown up from a ledge, the
-top of a throw, a car braking, a police car catching a speeder, two trains meeting, and
-a shelf a thrown ball never reaches. Up is +x, the ground is x = 0, and the vocabulary
-is Tier 0's alone: Particle1D, its Euler step, and the calculator.
+The calculator's other answers are checked here too: a throw from a ledge, the top of a
+throw, a braking car, a police chase, two trains meeting, and a shelf a ball never reaches.
+Up is +x and the ground is x = 0.
 
 The step-size measurements are logged at INFO level:
     python3 -m pytest tests/test_tier0_ball_drop.py --log-cli-level=INFO

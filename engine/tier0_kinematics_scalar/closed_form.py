@@ -29,7 +29,7 @@ def position_at(x0, v0, a, t):
 
 
 def velocity_at(v0, a, t):
-    """v(t)."""
+    """v(t): the velocity at time t of a start at v0 with acceleration a."""
     require(v0, METRE_PER_SECOND, "a starting velocity v0")
     require(a, METRE_PER_SECOND_SQUARED, "an acceleration a")
     require(t, SECOND, "a time t")
@@ -61,7 +61,8 @@ def time_at_velocity(v0, a, v):
 def meeting_times(x1, v1, a1, x2, v2, a2):
     """Every moment t at which x1(t) = x2(t), ascending.
 
-    It is empty when the two never meet, or move as one."""
+    It is empty when the two never meet, or move as one.
+    """
     _check_start(x1, v1, a1)
     _check_start(x2, v2, a2)
     return _real_roots(0.5 * (a1 - a2), v1 - v2, x1 - x2)
@@ -80,13 +81,14 @@ def _exactly_zero(quantity):
 
 
 def _real_roots(p, q, r):
-    """The real roots t of p*t**2 + q*t + r = 0, ascending.
+    """The real roots t of the quadratic, ascending.
 
-    p, q, r: in m/s^2, m/s and m.
-    A tangency within the ranges gives one root whose range covers both roots it might be.
-    An equation that holds at every t has no root: a body resting where it is asked
-    to arrive arrives at no moment (A0.19).
-    One whose leading coefficients may be zero is refused (A0.11)."""
+        p*t**2 + q*t + r = 0, with p in m/s^2, q in m/s, r in m
+
+    A tangency within the ranges gives one root, its range covering both roots it might be.
+    An equation that holds at every t has no root (A0.19).
+    One whose leading coefficients may be zero is refused (A0.11).
+    """
     if _exactly_zero(p):
         if _exactly_zero(q):
             return []  # A0.19
