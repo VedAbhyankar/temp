@@ -1,22 +1,22 @@
-**The question.** Two skaters stand together on frictionless ice, one of 50 kg and one of 100 kg, and push each other apart with 200 N for half a second. How fast does each move off?
+**The question.** The skaters of the preset before this one, 50 kg and 100 kg, push apart with 200 N for half a second. This time Newton's third law is switched off: the light skater pushes the heavy one, and nothing pushes back. Where does each go, and what becomes of their total momentum?
 
-**The calculator's answer.** Newton's third law: the light skater pushes the heavy one with 200 N, and the heavy one pushes back on the light one with 200 N the other way. One push, two ends. The light skater's acceleration is −200/50 = **−4 m/s²**, the heavy one's 200/100 = **2 m/s²**. Halfway through, at **t = 0.25 s**, they move at −1 and 0.5 m/s; after 0.5 s, at **−2 m/s** and **+1 m/s**, and they glide on so. At 2 s the light skater is at −3.5 m and the heavy one at 2.75 m.
+**The calculator's answer.** With the law on, the push has two ends: (200, 0) N on the heavy skater and (−200, 0) N on the light one, and the pair's momentum stays at zero. With the law off, the push acts on its first body alone. The heavy skater's acceleration is a = F / m = 200 / 100 = 2 m/s², so after 0.5 s it moves at v = a t = 1 m/s and has gone ½ a t² = 0.25 m. The light skater feels nothing and stays at the origin. The pair's momentum, p = m₁ v₁ + m₂ v₂, starts at zero and ends at 100 × 1 = 100 kg m/s: the push's impulse, F Δt = 200 × 0.5 = 100 N s, on one body with no reaction to cancel it. From 0.5 s the heavy skater glides on at 1 m/s and reaches 1.25 + 1 × 1.5 = 2.75 m at 2 s.
 
-**In the scene.** A flat scene seen from above, stepped every 0.25 ms, with no field. The **Light skater**, 50 kg, starts at rest at (0, 0) m and the **Heavy skater**, 100 kg, at rest at (1, 0) m. One call sets the push as a pair (`set_force_pair`): "push" of (200, 0) N on the heavy skater and its opposite, (−200, 0) N, on the light one (A2.15). Another schedules the pair's end at 0.5 s. Two watches ask when the light skater reaches v_x = −1 m/s and when the heavy one reaches 0.5 m/s. The scene stops at t = 2 s.
+**In the scene.** A flat scene seen from above, stepped every 0.25 ms, with no field. The Light skater, 50 kg, starts at rest at (0, 0) m and the Heavy skater, 100 kg, at rest at (1, 0) m. The scene turns the third law off before the run (`set_third_law(False)`, A2.19). The push is set as a pair, as in the preset before, and its end is scheduled at 0.5 s; the bent law makes no reaction, so the light skater's "push" is never set. A watch asks when the heavy skater reaches v_x = 0.5 m/s. The scene stops at 2 s.
 
 **Look.**
 
-*t = 0.* The light skater's push reads (−200, 0) N and its acceleration (−4, 0) m/s²; the heavy skater's (200, 0) N and (2, 0) m/s². Both forces carry one name, "push".
+*t = 0.* The heavy skater's push reads (200, 0) N. The light skater has no force at all. The Laws table already says why it promises no momentum: the third law is off, a push between two bodies acts on the first alone, and the two bodies' total momentum changes by its impulse.
 
-*t = 0.25.* Both watches answer in the step ending at 0.25 s, two events. The window of each runs from 0.24975 s to 0.25025 s and holds the calculator's 0.25 s, so both events are **validated**. Over it the light skater is between −0.12525 and −0.12450 m, holding the calculator's −0.125 m, and the heavy one between 1.06225 and 1.06263 m, holding 1.0625 m.
+*t = 0.25.* The watch answers: the heavy skater reaches 0.5 m/s, validated. The momentum's verdict turned from "kept" to "changes, as the environment allows" in the first step, at 0.25 ms.
 
-*t = 0.5.* The push ends for both at once: the pair was scheduled together. The light skater is at −0.49975 ± 0.00025 m, moving at −2 m/s, the heavy one at 1.249875 ± 0.00013 m moving at 1 m/s.
+*t = 0.5.* The push ends. The heavy skater is at (1.24987 ± 0.00013, 0) m against the calculator's 1.25 m, moving at (1, 0) m/s. The light skater has not moved. The system's momentum reads (100 ± 5.6 × 10⁻¹², 0) kg m/s and its kinetic energy 50 J, ½ × 100 × 1².
 
-*t = 2.* The light skater is at −3.49975 ± 0.00025 m against the calculator's −3.5 m, the heavy one at 2.749875 ± 0.00013 m against 2.75 m, each at its own steady speed. The scene stops.
+*t = 2.* The heavy skater is at (2.74987 ± 0.00013, 0) m against 2.75 m; the momentum still reads 100 kg m/s. The scene stops.
 
-**What it shows.** The third law: forces come in pairs, equal and opposite, one on each body, so the scene sets, schedules and ends them as one (A2.15). The same force on unequal masses gives accelerations, and so velocities, in the inverse ratio of the masses: the lighter skater moves off twice as fast. Mass times velocity comes out equal and opposite, 50 × 2 = 100 × 1 kg·m/s: a quantity Tier 4 names, momentum.
+**What it shows.** Take the reaction away and two bodies alone on the ice can give themselves momentum from nothing. In our universe the 100 kg m/s the heavy skater carries off is matched by −100 kg m/s on the light one, and the pair's total stays at zero; that cancellation is the whole of momentum's conservation for two bodies (Tier 4). The step's check holds the bent law to its own word: a reaction found on the second body fails the step (A2.19).
 
-**Try.** Let them push for 1 s instead, the pair's end scheduled at 1 s: they move off at −4 and +2 m/s, and at 2 s the calculator has them at −6 m and 4 m.
+**Try.** Untick "third law" in the toolbar of the preset before this one, Skaters push apart, and run it: it becomes this scene. Tick it again after a Reset and the light skater leaves at −2 m/s once more.
 
 **Build it yourself.**
 
@@ -35,11 +35,11 @@ heavy = scene.add_body(
     v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
     mass=decimal("100", KILOGRAM),
 )
+scene.set_third_law(False)
 scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
 scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
-scene.watch_velocity(light.id, decimal("-1", METRE_PER_SECOND), axis=0)
 scene.watch_velocity(heavy.id, decimal("0.5", METRE_PER_SECOND), axis=0)
 scene.stop_at_time(decimal("2", SECOND))
 ```
 
-**Sources.** Newton, *Principia* (1687), Law III ("To every Action there is always opposed an equal Reaction", Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (contact forces as pairs, equal in magnitude and opposite in direction; the recoil of a gun).
+**Sources.** Newton, Principia (1687), Law III ("To every Action there is always opposed an equal Reaction", Motte's translation, 1729), and Corollary III, the quantity of motion kept by bodies acting on one another; MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".
