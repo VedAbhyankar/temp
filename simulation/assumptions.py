@@ -456,8 +456,11 @@ TIER2_ASSUMPTIONS = (
         "line; a push between two bodies may point anywhere, so it keeps the total momentum "
         "and may turn the pair about the origin. The law holds where action is instantaneous "
         "(the spec's A5): a contact, and Newton's gravitation, which acts at once across any "
-        "distance. Between moving charges the field carries momentum, and the two forces are "
-        "unequal (Tier 11c).",
+        "distance. Between moving charges it fails (Tier 11a, A11.13): a charge moving at v makes "
+        "a magnetic field (mu0 / 4 pi) q v x r / r^3, and the magnetic forces two moving charges "
+        "give each other are unequal and off the line between them. Where a charge moves in "
+        "another's magnetic field the scene withholds momentum and angular momentum (A11.17), "
+        "and the forces are made as no pair; Tier 11c finds the missing momentum in the field.",
         [
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.schedule_force_pair",
@@ -475,6 +478,7 @@ TIER2_ASSUMPTIONS = (
             "engine.tier5_gravitation.fields.Gravitation.pair_force",
             "engine.tier5_gravitation.fields.Gravitation.forces",
             "engine.tier7_collision.solver.apply_impulse",
+            "simulation.charges.Charges.withheld",
         ],
         [
             f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite",
@@ -484,6 +488,8 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
             "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
             "_zero_within_its_ranges",
+            "tests/test_simulation_charges.py::test_two_moving_charges_feel_magnetic_forces_that"
+            "_are_no_pair",
         ],
     ),
     Assumption(
@@ -1128,6 +1134,85 @@ TIER7_ASSUMPTIONS = (
         ],
     ),
 )
+
+_CHARGES = "simulation.charges.Charges"
+_CHARGED = "tests/test_simulation_charges.py::"
+
+TIER11A_ASSUMPTIONS = (
+    Assumption(
+        "A11.15",
+        "Charges and sources are named and changed at any moment",
+        "A body's charge, and every source of E or B (a uniform field, a fixed charge, a shell, "
+        "a wire, a loop, a magnet), is set, added or removed at any moment, each source by its "
+        "name; each change begins a new stretch for the laws and starts the Boris step afresh "
+        "from the bodies as they are. A charged body is stepped by Boris apart from Tier 5's "
+        "World, as Tier 9's springs hold theirs; a body with a charge and a spring, or with a "
+        "charge in gravitation between bodies, is refused.",
+        [
+            f"{_SCENE}.set_charge",
+            f"{_SCENE}.add_wire",
+            f"{_SCENE}.add_loop",
+            f"{_SCENE}.add_magnet",
+            f"{_CHARGES}.add_source",
+            f"{_CHARGES}.changed",
+            f"{_CHARGES}._refuse",
+        ],
+        [
+            f"{_CHARGED}test_a_proton_across_one_tesla_runs_the_cyclotron_circle_within_borises_"
+            "errors",
+            f"{_CHARGED}test_a_source_added_mid_run_begins_a_new_stretch_and_a_charge_on_a_spring"
+            "_is_refused",
+        ],
+    ),
+    Assumption(
+        "A11.16",
+        "The field layers are readings, and field lines are drawing",
+        "The sandbox's layers sample E, phi, B and A at the centres of a grid: a grid of at most "
+        "16 cells a side keeps each sample's range, a finer one keeps the middles alone, for "
+        "drawing, and each sample says which. Field lines and equipotentials are traced from "
+        "nominal samples by fixed steps, the midpoint rule along the field and marching squares "
+        "across phi: drawing, with no physics claimed of them.",
+        [
+            "simulation.charge_readings.field_layers",
+            "simulation.charge_readings.field_line",
+            "simulation.charge_readings.equipotentials",
+        ],
+        [f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus"],
+    ),
+    Assumption(
+        "A11.17",
+        "The laws the charges promise",
+        "Energy is promised where the fields are static and every magnetic force is at right "
+        "angles to its charge's velocity, so that it does no work (A5.13); a magnetic force with "
+        "a part along v, or a charge that leaks, withholds it. Momentum and angular momentum are "
+        "promised where every force is an equal and opposite pair along a line: a fixed source "
+        "pushes from outside, and the magnetic forces between moving charges are no such pair "
+        "(A11.13), so either withholds them.",
+        [f"{_SCENE}.laws", f"{_CHARGES}.withheld"],
+        [
+            f"{_CHARGED}test_a_proton_across_one_tesla_runs_the_cyclotron_circle_within_borises_"
+            "errors",
+            f"{_CHARGED}test_two_like_charges_part_keeping_momentum_and_energy",
+        ],
+    ),
+    Assumption(
+        "A11.18",
+        "A what if is flagged in every reading",
+        "A law bent from ours is a what if, set by a Scene call and named in every reading of the "
+        "charges: Coulomb's exponent 2 + delta, like charges that attract, a magnetic force with "
+        "a part along v, a charge that leaks away, a magnetic pole.",
+        [
+            f"{_SCENE}.set_coulomb_exponent",
+            f"{_SCENE}.set_like_charges_attract",
+            f"{_SCENE}.set_lorentz_what_if",
+            f"{_SCENE}.set_leak",
+            f"{_CHARGES}.what_ifs",
+            "simulation.charges.Monopole",
+        ],
+        [f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged"],
+    ),
+)
+
 
 _REL = "simulation.relativity"
 _RSCENE = "tests/test_tier13b_scene.py::"
