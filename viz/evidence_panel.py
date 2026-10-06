@@ -1,9 +1,11 @@
 """The Evidence panel: each theory's prediction beside what nature was measured to do.
 
 The rows are readings.evidence(scene, preset): the theory, the measurement and its source, the
-prediction, the measured value with its standard uncertainty σ, the separation in σ, the least
-separation the prediction's range allows, and the verdict. A verdict is statistical (A0.40):
-a measurement proves no range. The conventions are in docs/DATA.md.
+prediction, the measured value with its standard uncertainty σ and where σ comes from, the
+separation in σ, the least separation the prediction's range allows, and the verdict. A figure
+with no known σ decides nothing ("undecided"); beside an upper limit the separation is the
+prediction's size over the limit, and the verdict "allowed" or "excluded". A verdict is
+statistical (A0.40): a measurement proves no range. The conventions are in docs/DATA.md.
 """
 
 from PySide6.QtCore import Qt
@@ -17,15 +19,24 @@ HEADINGS = ["theory", "measured", "prediction", "measured value ± σ", "separat
             "least separation", "verdict (statistical)"]  # fmt: skip
 VERDICT_COLOUR = {
     "agrees": VERDICT_COLOURS[True],
+    "allowed": VERDICT_COLOURS[True],
     "in tension": VERDICT_COLOURS[None],
+    "undecided": VERDICT_COLOURS[None],
     "disagrees": VERDICT_COLOURS[False],
+    "excluded": VERDICT_COLOURS[False],
 }
+BASES = {
+    "stated": "",
+    "probable": "σ from a probable error",
+    "unknown": "σ unknown",
+}  # where a sigma comes from, as the measured cell says it; "scatter about ..." is its own
 ABOUT = (
     "Each theory's prediction, a proven range, beside a measurement and its standard "
     "uncertainty σ. The separation is |prediction − measured| / σ; the least separation is the "
     "smallest the prediction's range allows. Within 3σ the theory agrees, beyond 5σ it disagrees, "
-    "between it is in tension. A measurement proves no range, so each verdict is statistical "
-    "(A0.40)."
+    "between it is in tension; a figure with no known σ decides nothing. Beside an upper limit "
+    "the separation is the prediction's size over the limit: within it the theory is allowed, "
+    "beyond it excluded. A measurement proves no range, so each verdict is statistical (A0.40)."
 )
 NONE = (
     "This preset sets no measurement beside its theory. A preset's evidence gives the measured "
@@ -33,15 +44,29 @@ NONE = (
 )
 
 
-def sigmas(value):
-    """A separation in standard uncertainties: "2.31σ"."""
+def sigmas(value, basis="stated"):
+    """A separation: in standard uncertainties, "2.31σ"; beside an upper limit, the share of
+    the limit, "0.42 of the limit"; "-" where nothing is known."""
+    if value is None:
+        return "-"
+    if basis == "upper limit":
+        return f"{number(value, 3)} of the limit"
     return f"{number(value, 3)}σ"
 
 
-def measured_text(value, sigma):
-    """A measured value and its standard uncertainty in one unit: "9.81 ± 0.02 m/s^2"."""
+def measured_text(value, sigma, basis="stated"):
+    """A measured value and its standard uncertainty in one unit, "9.81 ± 0.02 m/s^2", with
+    where the sigma comes from when the source does not state it; "below 3e-5 m" for an upper
+    limit."""
     unit = "" if value["unit"] == "1" else f" {unit_symbol(value['unit'])}"
-    return f"{number(value['value'], 9)} ± {number(sigma['value'], 3)}{unit}"
+    if basis == "upper limit":
+        return f"below {number(value['value'], 9)}{unit}"
+    if sigma is None:
+        return f"{number(value['value'], 9)}{unit} (σ unknown)"
+    said = BASES.get(basis, basis.replace("scatter about", "σ from the scatter about"))
+    return f"{number(value['value'], 9)} ± {number(sigma['value'], 3)}{unit}" + (
+        f" ({said})" if said else ""
+    )
 
 
 def source_text(row):
@@ -84,9 +109,9 @@ class EvidencePanel(QWidget):
                 row["theory"],
                 row["label"],
                 figure_text(row["prediction"], 9),
-                measured_text(row["measured"], row["sigma"]),
-                sigmas(row["separation"]),
-                sigmas(row["least"]),
+                measured_text(row["measured"], row["sigma"], row.get("basis", "stated")),
+                sigmas(row["separation"], row.get("basis", "stated")),
+                sigmas(row["least"], row.get("basis", "stated")),
                 row["verdict"],
             ]
             set_row(self.table, index, texts, f"Source: {source_text(row)}")

@@ -319,13 +319,18 @@ def test_the_drawer_folds_away_and_opens_again(window):
 
 
 def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monkeypatch):
+    from simulation.data import Measurement, UpperLimit
     from simulation.datasets import find
 
     measured = find("GRAVITATION")["G"]
+    printed = Measurement("G as printed", measured.value, None, measured.source, basis="unknown")
+    bound = UpperLimit("a bound on G", measured.value * 2.0, "", measured.source)
 
     def evidence(scene):
         return [("Newton, the constant as measured", measured.value, measured),
-                ("A constant twice as large", measured.value * 2.0, measured)]  # fmt: skip
+                ("A constant twice as large", measured.value * 2.0, measured),
+                ("Newton, beside a figure with no sigma", measured.value, printed),
+                ("Newton, beside a bound", measured.value, bound)]  # fmt: skip
 
     window.load_preset("CAR_FROM_REST")  # no evidence: the page says so
     window.drawer.setCurrentWidget(window.evidence_panel)
@@ -335,11 +340,14 @@ def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monke
 
     found = readings.evidence(window.scene, window.preset)
     panel = window.evidence_panel
-    assert panel.verdicts() == [row["verdict"] for row in found] == ["agrees", "disagrees"]
-    [agrees, disagrees] = panel.rows()
+    verdicts = ["agrees", "disagrees", "undecided", "allowed"]
+    assert panel.verdicts() == [row["verdict"] for row in found] == verdicts
+    [agrees, disagrees, undecided, allowed] = panel.rows()
     assert agrees[0] == "Newton, the constant as measured" and agrees[1] == "G"
     assert agrees[4] == "0σ" and agrees[6] == "agrees" and disagrees[6] == "disagrees"
     assert disagrees[5].endswith("σ") and float(disagrees[5][:-1]) > 5
+    assert undecided[3].endswith("(σ unknown)") and undecided[4] == undecided[5] == "-"
+    assert allowed[3].startswith("below ") and allowed[4] == "0.5 of the limit"
     assert "statistical" in panel.table.horizontalHeaderItem(6).text()
     assert "CODATA" in panel.sources.text() and panel.note.isHidden()
 
