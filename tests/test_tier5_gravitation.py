@@ -193,6 +193,6 @@ def test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the_body
     with pytest.raises(IndeterminateError):
         world.mechanical_energy()
     pull = world.applied_accelerations()[0]  # the run's own pull, at its nominal place, is decided
-    assert pull[1].radius < 3e-5 * abs(pull[1].value)  # G's own range, 22 parts per million
+    assert pull[1].radius < 7e-5 * abs(pull[1].value)  # G's own range, 3 sigma: 67 parts per million
     moon, _, _, _, world = circle("velocity verlet")
-    assert moon.x[0].radius < 0.05 and world.mechanical_energy().radius < 1e-3
+    assert moon.x[0].radius < 0.05 and world.mechanical_energy().radius < 3e-3  # G's 3 sigma

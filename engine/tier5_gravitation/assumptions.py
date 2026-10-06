@@ -24,9 +24,9 @@ ASSUMPTIONS = (
     Assumption(
         "A5.2",
         "G is a measured constant",
-        "Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range CODATA's "
-        "standard uncertainty: a measurement's range, carried into every "
-        "gravitational force and energy.",
+        "Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range three of "
+        "CODATA's standard uncertainties, the convention for a measurement (A0.40), and so for "
+        "the planets' G M; the range is carried into every gravitational force and energy.",
         ["engine.tier5_gravitation.units"],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
