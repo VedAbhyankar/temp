@@ -1,25 +1,30 @@
-"""Tier 0's notes, docs/tier_notes/tier0.md: the derivations behind the tier,
-its literature by course, instructor and lecture, every assumption it makes by
-id, every preset by name, what it deliberately leaves out, where it departs
-from the spec and why, and the trigger to leave. These tests keep the notes in
-step with the code: an assumption or preset added without its place in the
-notes fails the build."""
+"""Tier 0's notes, docs/tier_notes/tier0.md: a lesson, then its reference. The
+lesson is a story in numbered sections, each law with why it must be so, what
+breaks without it and the numbers; the reference holds the derivations, the
+literature by course, instructor and lecture, every assumption by id, every
+preset by name, what the tier leaves out, where it departs from the spec and
+why, and the trigger to leave. These tests keep the notes in step with the code:
+an assumption or preset added without its place in the notes fails the build."""
 
 from registry_checks import ROOT
 from simulation import presets, readings
 
 NOTES = ROOT / "docs" / "tier_notes" / "tier0.md"
 SECTIONS = (
-    "## Scope",
-    "## The mathematics",
-    "## The physics",
-    "## The simulation",
-    "## Assumptions",
-    "## Measured and logged",
-    "## Deliberately left out",
-    "## Departures from the spec",
-    "## The trigger to leave",
-    "## Literature",
+    "## 1. ",
+    "**Why it must be so.**",
+    "**Where it holds.**",
+    "## Reference",
+    "### Scope",
+    "### The mathematics",
+    "### The simulation",
+    "### Assumptions",
+    "### Measured and logged",
+    "### Deliberately left out",
+    "### Departures from the spec",
+    "### The trigger to leave",
+    "### Concepts and code",
+    "### Literature",
 )
 
 
