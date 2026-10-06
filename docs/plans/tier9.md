@@ -484,3 +484,129 @@ no series.
 Honest limits: nonlinear oscillators carry estimated ranges, as Tier 5's orbits do; the rigid limit's bound is proven
 for a bar alone; a driven system's ranges are estimated until the drive's local bound is derived.
 
+## Engine additions
+
+`engine/tier9_oscillation/`, the `math` module alone, nothing from a later tier. Names avoid the words the
+architecture test reserves for later tiers (Tier 10's `lagrang…` and `hamilton…`; Tier 12's `temperature`, `pressure`,
+`entropy` and `thermo…`): the air's stiffness enters as a bulk modulus, and Lagrange's chain is cited in the notes
+alone. The spec's `CoupledOscillatorChain` is built from primitives already in hand (Tier 2's particles, Tier 5's
+`World`, Tier 9's `Spring`), as the spec asks; it is a builder and a calculator, and adds no new force mechanism.
+
+| Module | Holds | Forced by (the failing test that opens it) |
+|---|---|---|
+| `functions.py` | `exp`, `log`, each with a proven range | the damped calculator's envelope e^(−2t) (commit 7) |
+| `spring.py` | `Spring(first, second, stiffness, rest_length, anchors, cubic=0, breaking_stretch=None)`: `force_on(body)`, `energy()`, `stretch()`; `SpringField(Field)`, Tier 5's environment field whose members are pairs, in either formulation (the force by Hooke's law, or −∇ of ½ k (ℓ − ℓ₀)²); `Dashpot(first, second, damping, source=None)`; `drag(body, damping)`; `ContactSpring(first, second, stiffness, law)`, pushing only, by Hooke's law or Hertz's (Q8) | the trigger (commit 5); the dashpots of DAMPED_THREE_WAYS (commit 10); SOFT_FLOOR and the springy cradle (commit 14) |
+| `driving.py` | `DrivingForce(amplitude, angular_frequency, phase, direction)`, a force that depends on time | RESONANCE (commit 10) |
+| `closed_form.py` | `harmonic`, `damped` (its regime decided on ranges, A9.15), `driven_steady`, `resonant_growth`, `beats`, `coupled_pair`, `slinky_collapse_time`, `spring_with_mass` (bisection for β tan β = μ) | each acceptance scenario (commits 5, 7, 10) |
+| `linear.py` | `LinearWorld(World)`, Tier 5's `World` for a linear law with its truncation proven: `step_matrix(method, dt)`, `exact_flow(dt)` (by modes, or exp(hA) by its Taylor series with ranges), `local_bound`, `energy_norm`, `highest_frequency` (Gershgorin); a step with ω_max dt ≥ 2 refused (A9.7) | SPRING_AND_MASS validated within proven ranges (commit 11) |
+| `chain.py` | `chain(count, mass, stiffness, spacing, ends, rest_length=None, solid_length=None)`, Tier 2's particles joined by Springs; `normal_modes(ends)`, `mode_amplitudes(state)`, `chain_state(t)` (the calculator), `dispersion(q)`, `group_speed(q)`, `impedance()`, `meet(pair)` (Tier 4's sticking collision at the solid length) | CHAIN_WAVE_SPEED (commit 12); the slinky (commit 13) |
+| `string.py` | `String(cells, length, speed, ends)`, the first field with a state of its own: displacements on the nodes as floats with one rounding radius (Q2); `step(dt)`, `courant(dt)`, `dispersion(k, dt)`, `pluck(at, width, height)`, `energy()`, `largest_slope()` | the exactness at r = 1 (commit 19) |
+| `rigid_limit.py` | `crossing_time(length, sound_speed)`, `steady_push_bound(acceleration, crossing)`, `blow_bound(velocity_change, crossing)`, `rigid_within_step(crossing, dt)` | the 1 m steel bar's far end, still for 192 µs, and its bound (commit 16) |
+| `assumptions.py` | A9.1 to A9.16 | commit 20 |
+
+`LinearWorld` subclasses Tier 5's `World` from Tier 9, which the architecture test allows (a later tier imports an
+earlier one), so Tier 5 needs no re-opening for the proven bound. Its velocity-dependent forces do need one (below):
+the `Law` that the `World` steps takes positions alone today. Velocity Verlet with a linear dashpot is made explicit by
+solving the step's linear equation for the new velocity exactly: in one dimension v₁ = (v₀ + (h/2)(a₀ + a_x(x₁)))/(1 +
+(h/2) b/m), with a₀ the whole acceleration at the start and a_x(x₁) the spring's alone at the new place; the notes
+write the general matrix case. Its step matrix is then known, and the proven bound applies.
+
+**Excluded, though tempting:**
+
+- membranes and grids in two axes: 11c's Yee grid is the next grid, forced there;
+- absorbing ends for the string: fixed, free and periodic ends serve Tier 9's scenarios;
+- torsion springs: a twist is made by two springs at a deck's edges (TACOMA_TWIST);
+- an elastic solid in two axes with shear springs (an earthquake's P and S waves): no scenario in the spec needs it;
+- an escapement for clocks (Q3), and walkers as phase oscillators (Q10, a stretch);
+- quadratic air drag: A9.3 names linear damping's domain, and the drag of a fast bob waits for a scene;
+- nonlinear wave equations beyond the cubic spring and Hertz's contacts; shock waves (the slinky's collapse front is
+  modelled by masses that meet and stick);
+- a bead held to a curve (the cycloid's clock): Tier 10's generalized coordinates;
+- electromagnetic waves (11c); sound in a gas from its molecules (Tier 12).
+
+## Re-openings this tier forces
+
+Each is its own commit, prefixed with the earlier tier's number and logged in that tier's notes under *Re-openings*
+(CLAUDE.md, rule 5).
+
+| Earlier tier | File, class or assumption | Change | Why | Commit title |
+|---|---|---|---|---|
+| 0 (simulation) | `simulation.data.measured`; A0.40 | a third kind of uncertainty, "maximum": σ = a/√3, the rectangular distribution of JCGM 100:2008, §4.3.7 (Q6) | Wong's 200 ppm is a bound | `tier0: a stated maximum uncertainty becomes a standard uncertainty` |
+| 1 | `reduced(angle)` moves from `tier6_rotation/body.py` to `tier1_vectors/angles.py`; Tier 6 imports it from there | an oscillator's phase ωt passes Tier 1's ±8 rad limit in under a second at ω = 10 rad/s; reduction by whole turns is Tier 1's mathematics | the harmonic calculator | `tier1: angles reduced by whole turns before their series` |
+| 5 | `integrators.Law.accelerations` and `fields.Field.forces` may take the velocities; `World` passes them; A5.5 and A5.6 reworded | drag and dashpots depend on velocity; 11a's Lorentz force will too | DAMPED_THREE_WAYS | `tier5: a law of motion may depend on the bodies' velocities` |
+| 6 | new A6.13, "a rigid body passes a push across itself at once (its speed of sound is infinite)", cited at the lines where `RigidBody.apply_force_at` and `RigidBody.step` (`tier6_rotation/body.py`) move the whole body | the rigid limit, the owner's thread; the overview had placed it at 13b | STEEL_ROD_PUSHED | `tier6: a rigid body passes a push across itself at once, stated` |
+| 7 | A7.5's statement | the impulse at a point changes the whole body's velocity at once: the rigid limit A6.13, its error declared where the body has a material (A9.14, A9.20) | the same | `tier7: an impulse changes a whole body at once, the rigid limit` |
+| 4 | A4.5's statement | "a collision is instant" becomes the limit τ → 0 of a contact spring, its error \|v\| τ in place and \|a\| τ in velocity | SOFT_FLOOR | `tier4: an instant collision is the limit of a contact spring` |
+| 8 (planned) | A8.4, A8.5 of Tier 8's plan | a joint is the limit k → ∞ of a spring, its length's error m g/k; Tier 8's plan defers this limit to Tier 9 | RIGID_ROD_FROM_A_SPRING | `tier8: a joint is the stiff limit of a spring` |
+| 3 | A3.5, the energy account | the ledger books spring energy, a dashpot's heat and a drive's work | DAMPED_THREE_WAYS, RESONANCE | `tier3: the energy account books springs, dashpots and drives` |
+
+Two changes to the overview follow, made by whoever keeps it (this plan's agent edits `tier9.md` alone): section 5.2's
+row "A contact acts at once across a rigid body" moves from 13b to Tier 9, registered as A6.13 and bounded by A9.14;
+and section 7's row "Instantaneous signal across a rigid body" splits in two, an elastic body at Tier 9 (sound speed
+finite) and 13b (no sound speed above c). The laws registry (prerequisite P6) gains rows from Tier 9 without a
+re-opening: a drive and a fed dashpot open the system, and the Laws table flags energy "fed from outside" with the
+source the scene names.
+
+## Older models kept as limits
+
+- **Hooke's law** is the small-amplitude limit of a smooth potential: |U(x) − U(x₀) − ½ U″(x₀) δ²| ≤ max|U‴| |δ|³/6
+  over the visited range, and the force's error is at most ½ max|U‴| δ². For a spring F = −k x − c x³ (k = 100 N/m,
+  c = 10⁴ N/m³, chosen) the cubic term is 10⁻⁴ of Hooke's at 1 mm and equals it at 10 cm: the harmonic calculator,
+  widened by the bound, passes at 1 mm and fails at 10 cm (ANHARMONIC_CLOCK).
+- **The small-angle pendulum** is the harmonic limit of Tier 8's exact period: Galileo's 80° (GALILEO_AT_EIGHTY_DEGREES)
+  is where it fails, by 13.7% a swing.
+- **The rigid joint** (Tier 8) is the limit k → ∞ of a spring: the static stretch m g/k, 0.982 mm for 1 kg on 10⁴ N/m,
+  bounds the joint's length error, and the spring's own period, 2π√(m/k) = 62.8 ms, is short beside a 2 s swing.
+  RIGID_ROD_FROM_A_SPRING runs a spring pendulum beside Tier 8's joint pendulum: they agree within the bound at
+  10⁴ N/m and part at 100 N/m, where the stretch is 9.82 cm.
+- **The point contact** (Tiers 4 and 7) is the limit of a stiff contact spring: the contact lasts τ = π√(m*/k), during
+  which the body moves at most |v| τ and other forces change its velocity by at most |a| τ. SOFT_FLOOR: a 1 kg ball on
+  a floor of 1000 N/m stays in contact 0.0993 s, and the impulse model's bounce time misses by that much; a floor of
+  10⁷ N/m, 0.993 ms, falls within the run's ranges.
+- **The continuum wave speed** is the long-wave limit of the chain: the group speed's relative error is at most
+  (qa)²/8 (DISPERSION_RACE shows it fail for a pulse two masses wide).
+- **The rigid body** is the limit c → ∞ of an elastic one, with (2/3) a τ² and Δv τ proven for a bar (A9.14);
+  RIGID_LIMIT shows the band shrink as τ².
+- **The massless spring** is the limit m_s ≪ m: it errs by about μ/3 in ω², and Rayleigh's third by μ²/45, μ = m_s/m
+  (MASSIVE_SPRING).
+- **The ideal slinky's continuum** is the limit N → ∞ of the chain: the collapse time's convergence is measured
+  (0.2440, 0.2947, 0.2925 s for 10, 20, 40 masses against 0.2887 s in plain-float runs) and estimated in the ranges.
+
+## Assumptions to register
+
+Ids continue the registry's pattern: engine and simulation share the tier's numbers (HANDOVER, section 7).
+
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A9.1 | Hooke's law: a spring pulls its two ends along the line between them with k(ℓ − ℓ₀) (plus c(ℓ − ℓ₀)³ with a cubic term), equal and opposite | `spring.Spring.force_on` | |
+| A9.2 | A spring has no mass and stores ½ k (ℓ − ℓ₀)² (plus ¼ c (ℓ − ℓ₀)⁴); a spring with mass is a chain | `spring.Spring.energy` | |
+| A9.3 | Damping is linear: a dashpot's force is −b times the relative velocity along its line, drag is −b v; b is surely at least zero unless the scene names the outside source that feeds it | `spring.Dashpot.__init__`, `spring.drag` | spec A7 (closed system), flagged where fed |
+| A9.4 | A driving force F₀ cos(Ωt + φ) depends on time and comes from outside: energy is not promised while it acts | `driving.DrivingForce` | spec A7, flagged |
+| A9.5 | exp and log carry proven ranges | `functions.exp`, `functions.log` | |
+| A9.6 | A linear system's truncation is proven: the step's matrix against the exact flow's, each with ranges; the global error is at most the sum of the local bounds against the run's own state | `linear.LinearWorld.step` | A5.6's estimate, for linear laws |
+| A9.7 | Verlet and symplectic Euler are stable for ω_max dt < 2, ω_max bounded by Gershgorin's theorem; a larger step is refused | `linear.highest_frequency`, `linear.LinearWorld.step` | |
+| A9.8 | The string is a field with a state of its own: displacements on N + 1 nodes, held as floats with one rounding radius, stepped by leapfrog on the scene's clock | `string.String` | the overview's point 2 of 4.1: a field that is a function of the sources' present places |
+| A9.9 | The Courant number is surely at most 1; at exactly 1 the scheme is exact on the nodes, and the rounding radius grows by at most one rounding a step | `string.String.step` | |
+| A9.10 | A string's ends are fixed (u = 0), free (∂u/∂s = 0, by a mirrored node) or joined (periodic) | `string.String.__init__` | |
+| A9.11 | Small slopes: the string's tension is constant; outside \|∂u/∂s\| ≤ 0.1 the linear wave equation is flagged | `string.String.largest_slope` | |
+| A9.12 | A contact spring pushes and cannot pull: by Hooke's law, or Hertz's (a force proportional to the compression to the power 3/2), while compressed, and with no force apart | `spring.ContactSpring.force_on` | A4.5, A7.6 for scenes that choose it |
+| A9.13 | Masses of a chain whose spring falls below its solid length meet and stick by Tier 4's perfectly inelastic collision; the overshoot within the step is declared as a lag | `chain.meet` | |
+| A9.14 | A rigid body is the limit c → ∞ of an elastic one: a uniform bar's points stay within (2/3) a τ² of the rigid motion under a steady push and within Δv τ after a blow, τ = L/c; for other shapes the same with the longest dimension, estimated | `rigid_limit.steady_push_bound`, `rigid_limit.blow_bound` | A6.13 |
+| A9.15 | A damped oscillator's closed form decides its regime on the range of γ − ω₀; where that range holds zero, both neighbouring forms are computed and the wider declared | `closed_form.damped` | |
+| A9.16 | A chain's normal modes are its calculator: closed forms with Tier 1's sines, the shapes orthogonal, the mode amplitudes by projection | `chain.normal_modes`, `chain.mode_amplitudes` | |
+
+Simulation:
+
+| Id | Statement, one line | Enforced at | Relaxes or re-opens |
+|---|---|---|---|
+| A9.17 | Springs, dashpots and drives are named and change at any moment; each change starts a new stretch for the laws | `Scene.add_spring`, `Scene.add_dashpot`, `Scene.set_driving_force`, `Scene.remove_spring` | A5.16 |
+| A9.18 | A spring or dashpot between two bodies is internal: it promises momentum and angular momentum, and energy unless a dashpot or a drive acts; a spring to a fixed point promises energy alone | `Scene.laws` | |
+| A9.19 | A string's energy, ½ Σ μ ds u̇² + ½ Σ T (Δu)²/ds, is read and checked each step | `readings.strings` | |
+| A9.20 | A body's material gives its bar speed of sound, from the dataset; the rigid limit's bound enters the body's ranges; a body with no material is rigid by assumption, and flagged | `Scene.set_material`, `simulation.rigidity` | A6.13 |
+| A9.21 | A parameter a preset takes from a real structure or material is measured, from a dataset with its source; every other is chosen, and labelled so | the presets' builders, `readings.springs` | A0.40 |
+| A9.22 | A wave's arrival is a watch: the moment a body first moves farther than a stated distance, its window from the step | `Scene.watch_arrival` | A0.27 |
+
+The Tier 6 re-opening adds A6.13, "A rigid body passes a push across itself at once: its speed of sound is
+infinite", enforced where `RigidBody` moves the whole body in a step, relaxed where a scene builds a body as a chain
+(Tier 9), bounded by A9.14.
+
