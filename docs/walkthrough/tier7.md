@@ -24,7 +24,7 @@ Load **Tier 7: A ball bounces back to its height**. The title reads `Physics eng
 
 *t = 0.9028.* The first top, in the Events panel, validated. The ball's centre reads 1.10089 ± 0.0044 m, which holds 1.1 m: at e = 1 the 1/r potential gives the height back exactly.
 
-*t = 2.3.* Three contacts in the tab, at 0.4514, 1.3544 and 2.2578 s, each `kept, as it must` for energy. The Laws table reads energy `kept`; momentum `changes, as the environment allows`.
+*t = 2.3.* Three contacts in the tab, at 0.4514, 1.3544 and 2.2578 s, each `kept, as it must` for energy. The Laws table reads energy `kept`; momentum `changes, as the environment allows`. The planet's turning, which A5.27 leaves out, would add the centrifugal pull Ω²r and the Coriolis pull 2Ω|v| to the ball's acceleration: `python tools/run_preset.py BALL_BOUNCES_BACK` reads that sum as at most 0.0338778 m/s² at the start of the run and 0.0344679 m/s² at the end.
 
 ## 2. Restitution below 1: [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER)
 
