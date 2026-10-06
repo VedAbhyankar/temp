@@ -677,4 +677,19 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         [f"{_SCENE}.undefined_pulls", f"{_SCENE}.pulls", f"{_SCENE}.step"],
         [f"{_ENV}test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused"],
     ),
+    Assumption(
+        "A5.22",
+        "A watched law warns at once",
+        "Any of the three conservation laws may be watched, at any moment. While one is, a "
+        "setting under which the environment does not promise it (a uniform field for momentum, "
+        "a non-Euclidean metric, bodies that stick) is a warning with the environment's reason, "
+        "and so is the first step of a stretch at which the run does not keep it, with the "
+        "moment. The sandbox pops each warning up once, pauses a run that breaks a watched law, "
+        "and keeps the laws watched from scene to scene.",
+        [f"{_SCENE}.set_law_check", f"{_SCENE}.law_checks", "simulation.readings.law_warnings"],
+        [
+            f"{_ENV}test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the"
+            "_step_that_breaks_it",
+        ],
+    ),
 )

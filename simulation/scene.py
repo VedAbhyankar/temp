@@ -110,6 +110,7 @@ RUN_STEP_LIMIT = 2_000_000  # run() stops here whatever it waits for (A0.33)
 LOOKAHEAD_STEP_LIMIT = 200_000  # how far a copy may run ahead to close an event's window
 AXES = (1, 2, 3)  # a line, a flat scene, a solid one
 COLLISIONS = (None, "elastic", "stick")  # what touching bodies do (A4.8)
+LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
 
 
 class ValidationError(Exception):
@@ -484,6 +485,7 @@ class Scene:
         self._laws_since = None  # A5.16: the system the laws are checked from; None, the start
         self._laws_start = None  # its totals: momentum, energy, angular momentum
         self._law_breaks = {}  # law -> the first moment in the stretch it was not kept
+        self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
 
     # --- the clock -------------------------------------------------------------------------
@@ -1040,12 +1042,39 @@ class Scene:
     def laws(self):
         """The conservation laws the scene's environment promises, from its fields
         and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
-        reason)}. Named forces or torques promise nothing."""
+        reason)}. Named forces or torques promise nothing. Bodies that stick when
+        they meet (A4.8) lose kinetic energy, and their pair's impulse, along their
+        relative velocity, need not lie along the line between them, so neither
+        energy nor angular momentum is promised where they can meet."""
         made, bodies = self._environment()
         outside = any(o.forces or o.torques for o in bodies) or any(
             isinstance(c, ScheduledForce) for c in self._schedule
         )
-        return made.laws(outside_forces=outside)
+        found = made.laws(outside_forces=outside)
+        if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
+            if found["energy"][0]:
+                found["energy"] = (False, "bodies that stick when they meet lose kinetic energy")
+            if found["angular momentum"][0]:
+                found["angular momentum"] = (
+                    False,
+                    "a sticking pair's impulse is along their relative velocity, off the line "
+                    "between them",
+                )
+        return found
+
+    def set_law_check(self, law, on):
+        """A5.22: ask that a conservation law be watched: while it is, any setting
+        under which the environment does not promise it, and any step at which the
+        run does not keep it, is a warning (readings.law_warnings). Set or cleared
+        at any moment."""
+        if law not in LAWS:
+            raise ValueError(f"a conservation law is one of {LAWS}, not {law!r}")
+        (self._law_checks.add if on else self._law_checks.discard)(law)
+        logger.info("set_law_check: %s %s", law, on)
+
+    def law_checks(self):
+        """A5.22: the conservation laws watched, in the order of LAWS."""
+        return [law for law in LAWS if law in self._law_checks]
 
     def world(self):
         """The engine's World stepping the bodies with a mass by the scene's

@@ -75,7 +75,7 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 - *The potential formulation*, U = −G M m / (|Δx| + |Δy|): the places of equal potential are diamonds, and −∇U is at right angles to their sides, along (±1, ±1), off the line to the planet. Energy is kept; angular momentum is not. TAXICAB_ORBIT_BY_POTENTIAL measures it: over 73 s the energy holds −1.430 J within its range, and the angular momentum swings between 21.5 and 35.0 kg m²/s from its start of 25.83.
 - *The force formulation*, G M m / r² along the line, r by taxi: along the line, so angular momentum is kept, 25.83464 kg m²/s at every step; but its strength depends on the direction (on a diagonal it is 1/(2√2) of its strength on an axis at the same straight distance), so round a loop it does work, and it is the gradient of no energy. TAXICAB_ORBIT_BY_FORCE measures it: the energy reading moves from −1.430 to −0.481 J and the moon climbs out to 74 m.
 
-**How the simulation shows it.** The engine's environment says which laws each field promises from its formulation and the metric (A5.13); the scene checks each law's total at every step against its total when the present stretch began (A5.16), and the Environment panel's Laws table shows *kept*, *changes, as the environment allows*, or BROKEN in red where a promised law fails: the flag that the run and the environment disagree. Where the potential has a corner (the taxicab distance on an axis) its gradient has no value; the pull is shown as undefined and the step refused (A5.17).
+**How the simulation shows it.** The engine's environment says which laws each field promises from its formulation and the metric (A5.13); the scene checks each law's total at every step against its total when the present stretch began (A5.16), and the Environment panel's Laws table shows *kept*, *changes, as the environment allows*, or BROKEN in red where a promised law fails: the flag that the run and the environment disagree. Where the potential has a corner (the taxicab distance on an axis) its gradient has no value; the pull is shown as undefined and the step refused (A5.17). A law may also be watched, from the Run menu or the boxes above the Laws table: then a setting under which the environment does not promise it, or the first step that breaks it, pops up a warning at once, and the run pauses at that step (A5.22).
 
 ## The simulation
 
@@ -102,6 +102,11 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 11. [A fall from the Moon's distance](preset:FALL_FROM_THE_MOONS_DISTANCE)
 12. [Two balls pull as they fall](preset:BALLS_PULL_AS_THEY_FALL)
 13. [An orbit-raising burn](preset:ORBIT_RAISING_BURN)
+14. [A circular orbit in Euclidean space](preset:EUCLIDEAN_ORBIT): the environment's control case
+15. [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL): energy kept, angular momentum not
+16. [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE): angular momentum kept, energy not
+17. [A field acts on its members alone](preset:FIELD_WITH_MEMBERS)
+18. [The field turned off mid-flight](preset:FIELD_TURNED_OFF): the laws checked from the moment the environment changed
 
 ### Every scenario, and the preset that shows it
 

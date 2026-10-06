@@ -169,6 +169,9 @@ class SandboxWindow(QMainWindow):
         self.last_message = ""
         self.last_error = ""
         self.last_error_at_step = False
+        self.law_checks = set()  # A5.22: the laws watched, in every scene the window shows
+        self.law_warnings_shown = []  # each warning popped up, newest last
+        self._warned = set()
         self._component_axes = None
         self._debt = 0.0
         self._last_tick = None
@@ -327,6 +330,17 @@ class SandboxWindow(QMainWindow):
         action(run_menu, "Step", self.step_once, "Right")
         action(run_menu, "Run to stop", self.run_to_stop, "Ctrl+R")
         action(run_menu, "Reset", self.reset, "R")
+        watch_menu = run_menu.addMenu("Warn when a law is not kept")
+        self.law_check_actions = {}
+        for law in readings.LAW_NAMES:
+            self.law_check_actions[law] = action(
+                watch_menu,
+                law.capitalize(),
+                lambda checked, n=law: self.set_law_check(n, checked),
+                None,
+                True,
+                False,
+            )
         view_menu = bar.addMenu("View")
         self.vertical_action = action(
             view_menu, "Track upright", self._set_vertical, None, True, True
@@ -485,9 +499,13 @@ class SandboxWindow(QMainWindow):
         return True
 
     def _show_scene(self, scene, preset):
-        """Replace the scene and forget everything shown of the last one."""
+        """Replace the scene and forget everything shown of the last one; the laws
+        the window watches are watched in it too (A5.22)."""
         self.pause()
         self.scene, self.preset = scene, preset
+        for law in self.law_checks:
+            scene.set_law_check(law, True)
+        self._warned = set()
         self.selected = None
         self.strobe = None
         self.comparisons = []
@@ -794,6 +812,64 @@ class SandboxWindow(QMainWindow):
             lambda: self.scene.schedule_field(name, inputs.entered("time", when), on),
         )
 
+    def set_law_check(self, law, on):
+        """Watch a conservation law, in this scene and every scene shown after it
+        (A5.22): a setting that does not promise it, or a step that does not keep
+        it, pops up a warning at once."""
+        if not self._attempt("The check", lambda: self.scene.set_law_check(law, on)):
+            return False
+        (self.law_checks.add if on else self.law_checks.discard)(law)
+        for each, item in self.law_check_actions.items():
+            item.blockSignals(True)
+            item.setChecked(each in self.law_checks)
+            item.blockSignals(False)
+        if on:  # warn afresh about what already goes against it
+            self._warned = {key for key in self._warned if key[0] != law}
+        self.refresh()
+        return True
+
+    def _watched_law_broken(self):
+        """Whether a watched law broke at a step not yet warned of (A5.22)."""
+        breaks = self.scene.law_breaks()
+        return any(
+            (law, "run", breaks[law].value) not in self._warned
+            for law in self.scene.law_checks()
+            if law in breaks
+        )
+
+    def _warn_laws(self, snapshot):
+        """A5.22: each new warning about a watched law pops up, once: a setting the
+        environment does not promise it under, or the first step that broke it. A
+        run that breaks a watched law is paused."""
+        for row in snapshot["law_warnings"]:
+            detail = row["reason"] if row["kind"] == "setting" else row["moment"]["value"]
+            key = (row["law"], row["kind"], detail)
+            if key in self._warned:
+                continue
+            self._warned.add(key)
+            if row["kind"] == "setting":
+                title = f"{row['law'].capitalize()} will not be kept"
+                text = (
+                    f"You asked to be warned when {row['law']} is not kept. In this scene the "
+                    f"environment does not promise it: {row['reason']}."
+                )
+            else:
+                self.pause()
+                title = f"{row['law'].capitalize()} was not kept"
+                text = (
+                    f"At t = {figure_text(row['moment'])} the system's {row['law']} stopped "
+                    f"agreeing with its value when the stretch began, {row['reason']}. "
+                    "The run is paused; see Environment > Laws."
+                )
+            self.law_warnings_shown.append((title, text))
+            self.assumptions_panel.flag(["A5.22"], figure_text(snapshot["time"]), title)
+            box = QMessageBox(
+                QMessageBox.Icon.Warning, title, text, QMessageBox.StandardButton.Ok, self
+            )
+            box.setModal(False)
+            box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            box.show()
+
     def remove_field(self, name):
         """Take a field out of the environment (A5.15)."""
         return self._attempt("Removing the field", lambda: self.scene.remove_field(name))
@@ -1040,6 +1116,7 @@ class SandboxWindow(QMainWindow):
 
     def reset(self):
         self.pause()
+        self._warned = {key for key in self._warned if key[1] != "run"}  # a new run warns anew
         self._attempt("Reset", self.scene.reset)
 
     def run_to_stop(self):
@@ -1076,6 +1153,9 @@ class SandboxWindow(QMainWindow):
                 self.last_error_at_step = True
                 self.pause()
                 self._fail(f"Validation failed: {failure}", failure)
+                return False
+            if self.law_checks and self._watched_law_broken():  # A5.22: stop at that step
+                self.pause()
                 return False
             if self.scene.stopped:
                 self.pause()
@@ -1631,6 +1711,7 @@ class SandboxWindow(QMainWindow):
         self._show_field(snapshot, at_start)
         self._show_dynamics(snapshot, at_start)
         self.environment_panel.refresh(snapshot, at_start)
+        self._warn_laws(snapshot)
         broken = [law["law"] for law in snapshot["laws"] if law["verdict"] == "BROKEN"]
         for law in snapshot["laws"]:  # A5.16: a broken promise is flagged once, with its moment
             if law["verdict"] == "BROKEN":

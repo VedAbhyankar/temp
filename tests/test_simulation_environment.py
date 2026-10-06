@@ -136,7 +136,9 @@ def test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused():
 
 
 def test_every_environment_assumption_names_code_that_cites_it_and_a_test_that_exists():
-    assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == ["A5.14", "A5.15", "A5.16", "A5.17"]
+    assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == [
+        "A5.14", "A5.15", "A5.16", "A5.17", "A5.22",
+    ]  # fmt: skip
     assert uncited_enforcers(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
 
@@ -179,3 +181,31 @@ def test_a_law_broken_at_one_step_stays_broken_though_its_total_comes_back():
     )
     [row] = [r for r in readings.laws(scene) if r["law"] == "angular momentum"]
     assert row["kept"] is False and row["verdict"] == "changes, as the environment allows"
+
+
+def test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the_step_that_breaks_it():
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.add_body(
+        "Ball", at("0", "20"), Vector2(decimal("3", MS), 0.0 * MS), decimal("1", KILOGRAM)
+    )
+    assert readings.law_warnings(scene) == []  # nothing watched
+    scene.set_law_check("momentum", True)
+    assert readings.law_warnings(scene) == []  # nothing acts: momentum is promised and kept
+    scene.set_gravity(EARTH)  # the field pulls from outside: momentum is no longer promised
+    [setting] = readings.law_warnings(scene)
+    assert setting["kind"] == "setting" and "outside" in setting["reason"]
+    scene.step()
+    setting, run = readings.law_warnings(scene)
+    assert run["kind"] == "run" and run["moment"]["value"] == 0.001 and run["promised"] is False
+    scene.set_law_check("momentum", False)
+    assert readings.law_warnings(scene) == [] and scene.law_checks() == []
+    with pytest.raises(ValueError):
+        scene.set_law_check("charge", True)
+    # bodies that stick when they meet promise neither energy nor angular momentum
+    sticky = Scene(axes=2)
+    sticky.set_collisions("stick")
+    for x in ("0", "5"):
+        sticky.add_body(x, at(x), still(), decimal("1", KILOGRAM), radius=decimal("1", METRE))
+    promised = sticky.laws()
+    assert promised["momentum"][0] and not promised["energy"][0]
+    assert not promised["angular momentum"][0]

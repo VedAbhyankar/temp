@@ -164,6 +164,8 @@ def snapshot(scene):
         "system": system(scene),
         "environment": environment(scene),
         "laws": laws(scene),
+        "law_checks": scene.law_checks(),
+        "law_warnings": law_warnings(scene),
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -941,11 +943,41 @@ def laws(scene):
     return rows
 
 
+def law_warnings(scene):
+    """A5.22: for each conservation law the scene watches, what goes against it:
+    a setting under which the environment does not promise it ("kind" "setting",
+    with the environment's reason), and the first step of the present stretch at
+    which the run did not keep it ("kind" "run", with "moment", a figure, and
+    whether the environment promised it). Each row: {"law", "kind", "reason",
+    "moment", "promised"}; [] when nothing goes against a watched law."""
+    checks = scene.law_checks()
+    if not checks or not scene.objects():
+        return []
+    promised, breaks, rows = scene.laws(), scene.law_breaks(), []
+    for law in checks:
+        expected, reason = promised[law]
+        if not expected:
+            rows.append(
+                {"law": law, "kind": "setting", "reason": reason, "moment": None,
+                 "promised": False}
+            )  # fmt: skip
+        if law in breaks:
+            if expected:
+                why = "the environment promises it, so the run and the environment disagree"
+            else:
+                why = f"as the environment allows: {reason}"
+            rows.append(
+                {"law": law, "kind": "run", "reason": why, "moment": figure(breaks[law]),
+                 "promised": expected}
+            )  # fmt: skip
+    return rows
+
+
 def environment(scene):
     """The scene's environment as plain data (A5.15): its metric, and each field
     with its kind, formulation, whether it is on, its members by name, and its
-    scheduled turnings on or off ("schedule": time, on, whether done, and the
-    handle to give back to the scene)."""
+    scheduled turnings on or off ("schedule": time, on, and whether done; the
+    handles are the scene's field_schedule())."""
     found = []
     for name in scene.fields():
         info = scene.field(name)
@@ -957,7 +989,7 @@ def environment(scene):
             "members": [scene.get_object(i).name for i in info["members"]],
             "member_ids": list(info["members"]),
             "schedule": [
-                {"time": figure(c.time), "on": c.on, "done": scene.applied(c), "change": c}
+                {"time": figure(c.time), "on": c.on, "done": scene.applied(c)}
                 for c in scene.field_schedule(name)
             ],
         }

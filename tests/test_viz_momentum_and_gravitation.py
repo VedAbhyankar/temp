@@ -128,3 +128,20 @@ def test_a_refusal_names_its_assumption_and_the_assumptions_panel_flags_it(windo
     assert window.last_error.endswith("[A5.14]")
     [(where, reason)] = window.assumptions_panel.flags()
     assert where == "t = 0.001 ± 1.1e-19 s  A5.14" and "metric" in reason
+
+
+def test_a_watched_law_pops_up_a_warning_for_a_setting_and_pauses_the_run_that_breaks_it(window):
+    window.set_law_check("momentum", True)
+    window.load_preset("FIELD_WITH_MEMBERS")  # Earth's field pulls from outside
+    [(title, text)] = window.law_warnings_shown
+    assert title == "Momentum will not be kept" and "outside" in text
+    assert window.environment_panel.watch["momentum"].isChecked()
+    window.set_law_check("momentum", False)
+    window.set_law_check("angular momentum", True)
+    window.load_preset("TAXICAB_ORBIT_BY_POTENTIAL")  # the check carries from scene to scene
+    assert window.scene.law_checks() == ["angular momentum"]
+    assert window.law_warnings_shown[-1][0] == "Angular momentum will not be kept"
+    window.play()
+    window._advance(5)  # the first step turns it: the run stops there and warns
+    assert window.scene.time.value == 0.005 and not window.playing
+    assert window.law_warnings_shown[-1][0] == "Angular momentum was not kept"

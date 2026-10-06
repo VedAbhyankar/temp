@@ -24,21 +24,13 @@ KEYS = (
 ENVIRONMENT = [p for p in TIER5_PRESETS if p.key in KEYS]
 
 
-def plain(snapshot):
-    """The snapshot without the schedule's handles, which are the scene's own objects."""
-    for field in snapshot["environment"]["fields"]:
-        for change in field["schedule"]:
-            change.pop("change")
-    return snapshot
-
-
 @pytest.mark.parametrize("preset", ENVIRONMENT, ids=lambda preset: preset.key)
 def test_each_environment_explainers_code_builds_its_scene(preset):
     [code] = re.findall(r"```python\n(.*?)```", preset.explainer, re.DOTALL)
     by_hand = Scene()
     names = {n: getattr(quantity, n) for n in quantity.__all__}
     exec(code, {"scene": by_hand, "Vector2": Vector2, "KILOGRAM": KILOGRAM, **names})
-    assert plain(readings.snapshot(by_hand)) == plain(readings.snapshot(presets.load(preset)))
+    assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
 
 
 def test_the_ball_out_of_the_field_flies_level_and_the_one_in_it_falls_19_6m():

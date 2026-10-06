@@ -82,6 +82,19 @@ class EnvironmentPanel(QWidget):
         self.laws = _table(["law", "promised", "why", "kept", "verdict"])
         self.since = QLabel()
         self.since.setWordWrap(True)
+        self.watch = {}
+        watching = QHBoxLayout()
+        watching.addWidget(QLabel("Warn me when it is not kept:"))
+        for law in ("energy", "momentum", "angular momentum"):
+            box = QCheckBox(law)
+            box.setToolTip(
+                f"Pop up a warning when a setting does not promise {law}, or a step breaks it "
+                "(A5.22); kept for every scene"
+            )
+            box.toggled.connect(lambda checked, n=law: self.sandbox.set_law_check(n, checked))
+            self.watch[law] = box
+            watching.addWidget(box)
+        watching.addStretch(1)
         self.laws.setMinimumHeight(120)
         content = QWidget()
         layout = QVBoxLayout(content)
@@ -92,6 +105,7 @@ class EnvironmentPanel(QWidget):
         layout.addWidget(
             QLabel("<b>Laws</b>: what the environment promises, and what the run does")
         )
+        layout.addLayout(watching)
         layout.addWidget(self.since)
         layout.addWidget(self.laws, 1)
         scroll = QScrollArea()
@@ -141,6 +155,10 @@ class EnvironmentPanel(QWidget):
             if not reason
             else f"Checked from t = {figure_text(since)}, when {reason}"
         )
+        for law, box in self.watch.items():
+            box.blockSignals(True)
+            box.setChecked(law in snapshot["law_checks"])
+            box.blockSignals(False)
         rows = snapshot["laws"]
         self.laws.setRowCount(len(rows))
         for row, law in enumerate(rows):

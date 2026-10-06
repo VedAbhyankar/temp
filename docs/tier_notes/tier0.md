@@ -154,6 +154,7 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | **A0.36** | A jump is no motion | Moving a body by hand, an edit of its position or velocity mid-run, is no motion: its watches start over from that moment, so the jump crosses nothing and no window reaches back across it. | `simulation.scene.Scene._refresh_watches` |
 | **A0.37** | What depends on a body leaves with it | Removing a body removes every watch, scheduled change and stop that depends on it. | `simulation.scene.Scene.remove_object` |
 | **A0.38** | Events pair in order | The k-th event the simulation notices for a watch is checked against the k-th moment the calculator reaches for it. | `simulation.scene.Scene._run_ahead` |
+| **A0.39** | A refusal names the assumptions it enforces | When the scene refuses a call or a step fails its check, the assumptions behind it are read from the code that raised it, which cites them: the ids on the line nearest above the raise, kept to those the registry names that function as enforcing; where nothing is cited there, from the failures that caused it, and then from the innermost registered enforcer the failure passed through. The sandbox names them beside the reason and flags them in the Assumptions panel, with the moment. | `simulation.readings.assumptions_behind` |
 
 ## Measured and logged
 
