@@ -895,3 +895,111 @@ def environment(scene):
             entry["g"] = figure(info["g"])
         found.append(entry)
     return {"metric": scene.metric.name, "fields": found}
+
+
+# --- the potential and the field over the plane (Tier 5, A5.12) -----------------------------
+
+
+def _grid(low, high, count):
+    """`count` evenly spaced values from low to high, both ends included."""
+    if count < 2:
+        return [0.5 * (low + high)]
+    return [low + (high - low) * k / (count - 1) for k in range(count)]
+
+
+def _read_at(read, place, reasons):
+    """`read(place)`, or None where the law gives no value there (A5.17): on top of a
+    body, where a distance may be zero, or on a kink of the taxicab metric, where the
+    potential has no slope. The reason is kept in `reasons`."""
+    try:
+        return read(place)
+    except ArithmeticError as reason:
+        reasons.append(str(reason))
+        return None
+
+
+def field_samples(scene, bounds, count, across=0.0, potential=True, field=True):
+    """The environment's potential phi and field g at the nodes of a grid over a stretch
+    of the plane, as plain data for a view to draw (A5.12). Each node's values are the
+    scene's potential_at and field_at: the potential energy per kilogram, and the
+    acceleration, that a test body of one kilogram there would have from every acting
+    field.
+
+    `bounds` is [(x_low, x_high), (y_low, y_high)], in metres; `count` is the number of
+    nodes along each, (nx, ny), or one number for both. In a scene of three axes the grid
+    lies in the plane z = `across` metres. `potential` and `field` choose what is read:
+    the one left out is None at every node.
+
+    Returns {"xs", "ys": the nodes' coordinates; "phi", "phi_radius": rows of values,
+    one row per y from low to high, each with a value per x, None where the scene gives
+    no potential; "g", "g_radius": rows of the field's [g_x, g_y] and the larger radius
+    of the two, None where it gives no field; "g_size": rows of |g|, the engine's length
+    of g; "phi_unit", "g_unit"; "phi_range", "g_range": the least and the greatest phi
+    and |g| at the nodes, None where there are none; "undefined": each reason a node
+    has no value, once: a place on top of a body, or on a kink of the taxicab metric,
+    where the law has no slope (A5.17); "acting": the names of the fields that are on}.
+    None on a line, where no field acts (A2.17)."""
+    if scene.axes == 1:
+        return None
+    nx, ny = (count, count) if isinstance(count, int) else count
+    xs, ys = _grid(*bounds[0], nx), _grid(*bounds[1], ny)
+    extra = [across * METRE] if scene.axes == 3 else []
+    rows = {key: [] for key in ("phi", "phi_radius", "g", "g_radius", "g_size")}
+    reasons, phi_seen, g_seen, units = [], [], [], {}
+    for y in ys:
+        row = {key: [] for key in rows}
+        for x in xs:
+            place = Vector(x * METRE, y * METRE, *extra)
+            phi = _read_at(scene.potential_at, place, reasons) if potential else None
+            g = _read_at(scene.field_at, place, reasons) if field else None
+            size = None if g is None else _read_at(lambda _: g.magnitude(), place, reasons)
+            if phi is not None:
+                units["phi"] = str(phi.dimension)
+                phi_seen.append(phi.value)
+            if size is None:
+                g = None
+            else:
+                units["g"] = str(g.dimension)
+                g_seen.append(size.value)
+            parts = None if g is None else g.components
+            row["phi"].append(None if phi is None else phi.value)
+            row["phi_radius"].append(None if phi is None else phi.radius)
+            row["g"].append(None if g is None else [parts[0].value, parts[1].value])
+            row["g_radius"].append(None if g is None else max(parts[0].radius, parts[1].radius))
+            row["g_size"].append(None if g is None else size.value)
+        for key, found in row.items():
+            rows[key].append(found)
+    return {
+        "xs": xs,
+        "ys": ys,
+        "across": across if scene.axes == 3 else None,
+        **rows,
+        "phi_unit": units.get("phi"),
+        "g_unit": units.get("g"),
+        "phi_range": [min(phi_seen), max(phi_seen)] if phi_seen else None,
+        "g_range": [min(g_seen), max(g_seen)] if g_seen else None,
+        "undefined": list(dict.fromkeys(reasons)),
+        "acting": [name for name in scene.fields() if scene.field(name)["on"]],
+    }
+
+
+def field_key(scene):
+    """What the potential and the field over the scene's space depend on now, as one
+    plain value: the number of axes, the metric, and each field that is on, with its
+    formulation and its g if it is uniform, or else its members' masses and places. Two
+    moments with one key have one potential and one field everywhere, so a view
+    drawing them reads them once (A5.12)."""
+    parts = [scene.axes, scene.metric.name]
+    for name in scene.fields():
+        info = scene.field(name)
+        if not info["on"]:
+            continue
+        if "g" in info:
+            parts.append((name, info["formulation"], tuple(_values(info["g"]))))
+            continue
+        members = tuple(
+            (scene.get_object(i).mass.value, tuple(_values(scene.get_object(i).particle.x)))
+            for i in info["members"]
+        )
+        parts.append((name, info["formulation"], members))
+    return tuple(parts)
