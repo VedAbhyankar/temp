@@ -11,9 +11,10 @@ each meeting is logged with the heat it made (A9.13).
 Derivation: docs/tier_notes/tier9.md, "The simulation".
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
 from engine.tier1_vectors.vector import Vector, agrees
 from engine.tier3_energy.units import JOULE
+from engine.tier9_oscillation import chain as chains
 from engine.tier9_oscillation import spring as elements
 from engine.tier9_oscillation.stepping import SpringWorld
 from engine.tier9_oscillation.system import SpringSystem
@@ -50,6 +51,7 @@ class Oscillation:
         self.heat = Quantity(0.0, JOULE)
         self.work = Quantity(0.0, JOULE)
         self.calculators, self.previous = {}, None
+        self.known = None  # (the moment and the states, every held body's acceleration then)
 
     # --- what is held --------------------------------------------------------------------
 
@@ -69,11 +71,12 @@ class Oscillation:
     def changed(self):
         """A spring, dashpot, drag or drive was added, changed or taken away: the stepper and
         every closed form begin again (A9.17)."""
-        self.world, self.calculators, self.previous = None, {}, None
+        self.world, self.calculators, self.previous, self.known = None, {}, None, None
 
     def forces_changed(self):
         """A force or a field changed: each closed form begins a new stretch from its own
         state, as a constant-acceleration stretch does (A9.25)."""
+        self.known = None
         if self.calculators:
             self.previous, self.calculators = self.calculators, {}
 
@@ -83,7 +86,7 @@ class Oscillation:
         if self.world is not None:
             bodies = self.held(scene)
             self.world.restart([o.particle.x for o in bodies], [o.particle.v for o in bodies])
-        self.calculators, self.previous = {}, None
+        self.calculators, self.previous, self.known = {}, None, None
 
     # --- building ------------------------------------------------------------------------
 
@@ -258,10 +261,13 @@ class Oscillation:
     def acceleration(self, scene, obj):
         """A held body's acceleration now, from every force on it."""
         bodies = self.held(scene)
-        found = self.stepper(scene).accelerations(
-            [o.particle.x for o in bodies], [o.particle.v for o in bodies], scene.time
-        )
-        return found[bodies.index(obj)]
+        key = (scene.time.value, tuple((id(o.particle.x), id(o.particle.v)) for o in bodies))
+        if self.known is None or self.known[0] != key:  # every held body's, once a moment
+            found = self.stepper(scene).accelerations(
+                [o.particle.x for o in bodies], [o.particle.v for o in bodies], scene.time
+            )
+            self.known = (key, found)
+        return self.known[1][bodies.index(obj)]
 
     def withheld(self, scene):
         """The laws the springs, dashpots, drag and drives keep the environment from promising,
@@ -301,3 +307,95 @@ def _outside(scene, bodies):
         ]
 
     return outside
+
+
+# --- chains, built from the Scene's public calls -------------------------------------------
+
+
+def add_chain(scene, name, count, start, end, mass, stiffness, ends, rest_length=None,
+              meets=False):  # fmt: skip
+    """A9.13, A9.16: `count` bodies of `mass` from `start` to `end`, equally spaced, joined in
+    order by springs of `stiffness` (rest length the spacing, unless given); a "fixed" end
+    gains a spring to a wall one spacing beyond it, a "free" one none, and "fixed-free" is
+    fixed at `start`. Returns the bodies' ids, from `start`."""
+    if ends not in chains.ENDS:  # A9.16: the three ends whose modes are closed forms
+        raise ValueError(f"a chain's ends are one of {', '.join(chains.ENDS)}, not {ends!r}")
+    if count < 2:
+        raise ValueError("a chain has at least two masses")
+    step = (end - start) * (1.0 / (count - 1))
+    spacing = step.magnitude()
+    still = Vector.zero(scene.axes, METRE_PER_SECOND)
+    ids = [
+        scene.add_body(f"{name} {j + 1}", x=start + step * float(j), v=still, mass=mass).id
+        for j in range(count)
+    ]
+    rest = spacing if rest_length is None else rest_length
+    for j in range(count - 1):
+        scene.add_spring(f"{name} spring {j + 1}", ids[j], stiffness, second_id=ids[j + 1],
+                         rest_length=rest, meets=meets)  # fmt: skip
+    if ends in ("fixed", "fixed-free"):  # A9.16: u_0 = 0, a wall one spacing before
+        scene.add_spring(f"{name} wall", ids[0], stiffness, anchor=start - step, rest_length=rest)
+    if ends == "fixed":  # A9.16: u_(N+1) = 0, a wall one spacing beyond
+        scene.add_spring(f"{name} far wall", ids[-1], stiffness, anchor=end + step,
+                         rest_length=rest)  # fmt: skip
+    scene._oscillation.chains[name] = {
+        "ids": ids, "spacing": spacing, "mass": mass, "stiffness": stiffness, "ends": ends,
+        "rest": [start + step * float(j) for j in range(count)],
+        "along": step * (1.0 / spacing),
+    }  # fmt: skip
+    return ids
+
+
+def add_slinky(scene, name, mass, stiffness, count, top):
+    """A9.13: an ideal slinky of `mass` and `stiffness` end to end, zero rest length and zero
+    solid length, as `count` bodies hung in balance from the fixed point `top`: `count`
+    springs of count k in series, the first named "<name> top", whose removal lets it go.
+    Each spring carries the weight of the bodies below it, so each body sits that weight
+    over count k below the one above, as vectors; placed again with the pull at the new
+    places, the balance holds to rounding (A5.27). Returns the bodies' ids, from the top."""
+    piece = mass * (1.0 / count)
+    segment = stiffness * float(count)
+    still = Vector.zero(scene.axes, METRE_PER_SECOND)
+    ids = [scene.add_body(f"{name} {j + 1}", x=top, v=still, mass=piece).id for j in range(count)]
+    for _ in range(3):  # the pull at each place, then the places from the pulls
+        weights = [scene.weight(i) for i in ids]
+        if any(w is None for w in weights):
+            raise ValueError("a slinky hangs in a pull: set a planet or a uniform field first")
+        below = weights[0]
+        for w in weights[1:]:
+            below = below + w
+        place = top
+        for i, w in zip(ids, weights):
+            place = place + below * (1.0 / segment)  # A9.1: the stretch k x carries the weight
+            scene.set_position(i, place)
+            below = below - w
+    zero = Quantity(0.0, METRE)
+    scene.add_spring(f"{name} top", ids[0], segment, anchor=top, rest_length=zero)
+    for j in range(count - 1):
+        scene.add_spring(f"{name} spring {j + 1}", ids[j], segment, second_id=ids[j + 1],
+                         rest_length=zero, meets=True)  # fmt: skip
+    scene._oscillation.chains[name] = {
+        "ids": ids, "spacing": None, "mass": piece, "stiffness": segment, "ends": "slinky",
+    }  # fmt: skip
+    return ids
+
+
+def chain_modes(scene, name):
+    """A9.16: [(w_n, energy_n)] of a chain's normal modes now, from the lowest: the state's
+    projections onto the mode shapes, displacements read along the chain from the places
+    the masses were built at."""
+    found = scene._oscillation.chains[name]
+    if found["ends"] not in chains.ENDS:
+        raise ValueError(f"{name} is not a chain with closed-form modes (A9.16)")
+    ids, m, k = found["ids"], found["mass"], found["stiffness"]
+    bodies, along = [scene.get_object(i) for i in ids], found["along"]
+    u = [(b.particle.x - rest).dot(along) for b, rest in zip(bodies, found["rest"])]
+    v = [b.particle.v.dot(along) for b in bodies]
+    modes = chains.normal_modes(len(ids), m, k, found["ends"])
+    places, speeds = chains.mode_amplitudes(modes, u), chains.mode_amplitudes(modes, v)
+    rows = []
+    for (omega, shape), x, w in zip(modes, places, speeds):
+        weight = sum((s * s for s in shape[1:]), shape[0] * shape[0])
+        energy = (w * w + omega * omega * x * x) * (m * weight * 0.5)
+        rows.append((omega, energy))
+    return rows
