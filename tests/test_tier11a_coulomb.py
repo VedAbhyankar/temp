@@ -130,3 +130,29 @@ def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
     assert agrees(COULOMB_CONSTANT * 4.0 * PI * EPSILON0, Quantity(1.0))
     assert agrees(EPSILON0, Quantity(8.8541878128e-12, EPSILON0.dimension, radius=1e-21))
     assert agrees(COULOMB_CONSTANT, Quantity(8.9875517923e9, COULOMB_CONSTANT.dimension, radius=1))
+
+
+def test_an_environment_reads_gravitation_and_charge_apart_each_in_its_own_unit():
+    # Tier 5's re-opening: two 1 kg bodies of 1 uC, 1 m apart, in gravitation and the
+    # electric interaction; the field at a third place is read kind by kind.
+    from engine.tier5_gravitation.fields import Environment, Gravitation
+
+    made = Environment()
+    made.add("gravitation", Gravitation(), {0, 1})
+    made.add("electric", coulomb.ElectricInteraction({0: MICRO, 1: MICRO}), {0, 1})
+    masses = [decimal("1", KILOGRAM)] * 2
+    places = [_m(0.0, 0.0), _m(1.0, 0.0)]
+    at = _m(0.5, 1.0)
+    g = made.field_at(at, masses, places)
+    e = made.field_at(at, masses, places, reads="electric")
+    assert g.components[0].dimension == METRE_PER_SECOND_SQUARED
+    assert e.components[0].dimension == VOLT_PER_METRE
+    r = 1.25**0.5  # each body is sqrt(1.25) m from the place
+    assert agrees(
+        e.components[1], Quantity(2.0 * 8.9875517923e9 * 1e-6 / r**3, VOLT_PER_METRE, 1e-3)
+    )
+    assert agrees(
+        g.components[1], Quantity(-2.0 * 6.6743e-11 / r**3, METRE_PER_SECOND_SQUARED, 1e-14)
+    )
+    phi = made.potential_at(at, masses, places, reads="electric")
+    assert agrees(phi, Quantity(2.0 * 8.9875517923e9 * 1e-6 / r, phi.dimension, 1e-2))

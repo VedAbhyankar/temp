@@ -1,0 +1,324 @@
+# Tier 8: constraints, friction and a stack that rests
+
+## The question
+
+Three boxes of 1 kg, each 0.4 m wide and 0.2 m tall, stand one on another on a floor on the Earth. They should stand
+there for good. Under Tier 7 they do not ([Three stacked boxes drift](preset:THREE_BOX_STACK)). After 0.2 s the top box
+has sunk 0.506 mm and tilted 1.207 mrad, and at 0.232 s its ranges can no longer place its outline and the step
+refuses (A7.19).
+
+A second scene fails as plainly. A steel block set at rest on a steel slope tilted 30° should stay put: a handbook
+gives 0.74 for the coefficient of static friction of mild steel on mild steel, and a block on such a slope stays on any
+slope up to atan 0.74 = 36.5°. Tier 7's contact can only push along its normal (A7.5), so the block slides away at
+g sin 30° = 4.91011 m/s² ([A block slides off a frictionless slope](preset:BLOCK_ON_A_FRICTIONLESS_SLOPE)).
+
+The stack asks for a memory, the slope for a law of friction. Both answers rest on one idea that Tier 7 already used
+without naming it.
+
+## A constraint and its row
+
+Tier 7's contact point kept one condition: the two bodies' surfaces may not close at the point. Write the velocities of
+an island of bodies as one list w (each body's v_x, v_y and ω). The speed at which the surfaces close along the normal
+n at the point p is a linear function of w:
+
+  u = n · v_b + (r_b × n) ω_b − n · v_a − (r_a × n) ω_a = J w,
+
+with r_a = p − x_a and r_b = p − x_b the lever arms. The row J holds the coefficients. A contact asks u ≥ 0 after the
+step. A distance joint holding two anchors at a length L asks u = 0 along the line between them. A pin holding two
+bodies at one point asks u = 0 along two directions. Each is a condition J w = target, kept by an impulse λ along the
+row: the body's velocities change by Δw = M⁻¹ Jᵀ λ, where M holds the masses and moments of inertia (A8.4).
+
+Why must the impulse lie along Jᵀ? A constraint that keeps J w = 0 does no work on any motion it allows. A motion
+δw it allows has J δw = 0, and the work the impulse does on it is λ (J δw) = 0 only when the impulse is λ Jᵀ. Any other
+direction would push the bodies along a motion the constraint allows, and an ideal pin would wind a wheel up from
+nothing. The joints' readings check this: each joint's power, λ times its residual over the step, agrees with zero
+within |λ| |r| (A8.5).
+
+The size of the impulse follows from the row. Applied alone, λ changes the rate by J M⁻¹ Jᵀ λ = K λ, so the impulse that
+brings the rate to its target is
+
+  λ = (target − J w) / K,  K = 1/m_a + 1/m_b + (r_a × n)² / I_a + (r_b × n)² / I_b.
+
+For the floor and the bottom box of the stack, a corner 0.2 m from the centre and I = m (0.4² + 0.2²) / 12 =
+0.016667 kg m², K = 1 + 0.04 / 0.016667 = 3.4 1/kg, the 3.39999 the run prints.
+
+## The contact as a constraint
+
+Tier 7's contact becomes a `ContactConstraint`: one normal row per point of the manifold, whose total impulse never
+pulls (λ ≥ 0, A7.6), and, where the pair's surfaces have friction, one friction row per point along the tangent t =
+(n_y, −n_x). The rows of an island are solved by passes, each row in turn brought to its target with its total impulse
+clamped (projected Gauss–Seidel, Catto's sequential impulses). With friction zero, no memory and ten passes, the solver
+makes Tier 7's operations in Tier 7's order: Tier 7's contact is the limit of Tier 8's (A7.5 is its limit μ = 0).
+
+## A memory
+
+A box resting on another needs the same impulse every step: its weight times the step, m g dt = 0.00982022 N s for a
+1 kg box at 1 ms. Tier 7 starts each step's passes from zero. Ten passes of Gauss–Seidel over the stack's six points
+close the gap geometrically and leave part of it open. In the first step the floor's corners receive 0.01151 and
+0.01297 N s where each needs 0.0147303 N s, and the first corner, solved first, takes less than the second, so the box
+turns.
+
+The physical fact is that a resting contact's force persists. Warm starting uses it: each point starts its solve from
+the impulse it held at the end of the step before, matched to the same point by the features that made it (the
+reference face and the incident corner, Tier 7's re-opening "contact points carry the features that made them"). The
+passes then correct a remainder that shrinks step after step (A8.6).
+
+Tier 8 also lets the remembered impulse act as a force through the next step: F = λ / dt (A8.10). The step's pull and
+the contact's push then cancel inside the integrator, and the boxes do not fall first and get pushed back. At the start
+of the next solve the force already applied is taken out of the velocities and put back as the warm start along this
+step's rows, so that the solve sees each impulse once.
+
+Bodies placed touching and at rest begin in contact: their contact began before the first step (A8.6). A contact that
+persists is kept across a gap of up to the slop, 1e-5 m, so that a block sliding along a face is not dropped when
+rounding lifts it 1e-17 m off the face; the gap is held as it is (the re-opening of Tier 7's narrow phase, A8.6).
+
+## The solve, with a memory
+
+The stack runs under Tier 8's solver with warm starting on ([Three stacked boxes rest](preset:STACK_RESTS)). In the
+first step no impulse is remembered and the pull acts alone through the step, so the top box sinks 4.7 micrometres.
+From the second step the boxes rest. After one second the top box stands at 0.499994 m, 6 micrometres below its
+start, the test's hundredth of a millimetre met with room to spare.
+
+Without the memory the same solver sinks ([Three stacked boxes, solved with no memory](preset:STACK_WITHOUT_MEMORY)):
+after 0.2 s the top box stands at 0.499494 m, half a millimetre down, Tier 7's figure.
+
+What breaks without warm starting is plain from the numbers: ten passes from zero deliver about four fifths of each
+weight, and the remainder is made up by sinking. More passes help slowly, since Gauss–Seidel gains a fixed fraction a
+pass on a stack whose rows couple strongly. A memory gains it once and keeps it.
+
+## The ranges a solve carries
+
+The solve runs on nominal values; the ranges are worked out beside it (A8.8). A velocity after the solve is widened by:
+
+- the ranges it had before, carried through the solve's derivative along its own run, each clamp as it fell;
+- what the passes leave undone, closed by one Newton step to the exact solution of the rows that act, A dz = −r with
+  A = J M⁻¹ Jᵀ. Where two points and their friction repeat one another, A has no inverse, and the step is taken with
+  A + δI, δ a 1e-9 share of its largest diagonal entry: the change of velocity it gives is unique in the limit;
+- the spread of each row's direction over the geometries the ranges allow, projected by I − M⁻¹ Jᵀ A⁻¹ J. A box resting
+  flat on a floor rests at any tilt its range allows, so the rows that act take back the part of the spread they hold;
+  only the part no row holds, a sideways push where nothing grips, remains;
+- a coefficient's own range, and a sticking point that broke loose within the step, (μ_s − μ_k) P_n along its row.
+
+Two lessons came from the stack. A range of 1e-16 carried through the passes as a quantity doubles at each of sixty
+updates, the dependency of interval arithmetic, and reached ±1800 N s in two steps; so the passes run on nominal values
+and the ranges come from the derivative. And the spread of the rows' directions, declared whole, fed the place's range
+back into the next step's spread: the stack's ranges grew until the step refused at 0.295 s. Projected, they stay: the
+top box declares ±3.8e-5 m after one second, all of it from the first ten steps, while the passes started from zero
+have not yet converged and each carried force is known only to what they left undone (A8.10).
+
+## Friction, an empirical law
+
+### Amontons and Coulomb
+
+Guillaume Amontons read a memoir to the Académie Royale des Sciences in December 1699. Loading blocks of iron, copper,
+lead and wood, each greased, and pulling them with springs, he found the friction about one third of the load for all
+four, and the same whatever the area of contact ([Amontons's greased third](preset:AMONTONS_GREASED_THIRD)). Charles
+Augustin Coulomb's prize memoir of 1781, printed in 1785 from experiments at the arsenal of Rochefort, measured woods
+and metals dry and with water, oil, tallow and grease, and found friction nearly proportional to the load, smaller in
+motion than at rest, and, for wood, growing with the time of repose. Coulomb's law gathers these:
+
+- at rest, the friction is whatever keeps the surfaces from sliding, up to μ_s N;
+- sliding, it is μ_k N, against the sliding (A8.1).
+
+### Why it must be so
+
+The law is empirical, but three of its features are forced.
+
+Friction opposes the sliding. A coefficient below zero would push along the sliding and do positive work, and a block
+set sliding on a level floor would speed up from nothing; the scene refuses it (A8.3).
+
+μ_k ≤ μ_s. A sliding point with more friction than held it at rest would stop where it could not start: a block
+nudged into motion on a 37° steel slope would stop again at once, and hold where it had just slipped (A8.3).
+
+Friction grows with the load and ignores the area. Bowden and Tabor's answer (*The Friction and Lubrication of
+Solids*, 1950): two surfaces touch at the tips of their roughness, and the tips yield until the true area of contact
+carries the load, A_real = N / H, with H the softer metal's hardness. Shearing those junctions takes a stress τ, so
+F = τ A_real = (τ / H) N. The apparent area drops out, and μ = τ / H is a property of the pair.
+
+### The wedge and the angle of slip
+
+At a point the forces Coulomb's law allows fill a wedge of half-angle atan μ_s about the normal. A block on a slope
+tilted θ needs m g sin θ along the slope and presses with m g cos θ, so it holds while tan θ ≤ μ_s. Euler read this in
+1748: the angle at which a body begins to slide gives the coefficient as its tangent. For mild steel, atan 0.74 =
+36.501°.
+
+### The numbers
+
+With g = 9.82022 m/s² at the ground and a 1 kg block:
+
+| Scene | Needs along the slope | Ceiling μ_s m g cos θ | The run |
+|---|---|---|---|
+| Steel at 30° ([holds](preset:BLOCK_HOLDS_ON_A_SLOPE)) | 4.91011 N | 0.74 × 8.50456 N = 6.29337 N | rests at (−0.275, 0.476314) m for 0.2 s, its speed ±8.2e-15 m/s |
+| Steel at 40° ([slides](preset:BLOCK_SLIDES_DOWN_A_SLOPE)) | 6.31232 N | 0.74 × 7.52273 N = 5.56682 N | 0.404872 m/s at 0.2 s; g (sin 40° − 0.57 cos 40°) t = 0.404874 m/s |
+| Amontons's third at 30° | 4.91011 N | 8.50456 / 3 = 2.83485 N | 0.415052 m/s at 0.2 s; g (sin 30° − cos 30° / 3) t = 0.415052 m/s |
+| Skate on ice at 30° ([skate](preset:SKATE_ON_AN_ICY_SLOPE)) | 4.91011 N | 0.0046 × 8.50456 N = 0.0391 N | 0.974197 m/s at 0.2 s; 4.87099 m/s² × 0.2 s = 0.974198 m/s |
+
+A sticking point is decided on the range of its sliding speed when the step begins (A8.2). A block released from rest
+on the 40° slope starts the step sticking; its friction reaches its ceiling, μ_s times its push, and the point is still
+moving after the passes. Static friction cannot hold it, so it slides from the step's start, and the passes run again
+with μ_k (A8.2). Without that rule the first two steps would slide at g (sin 40° − 0.74 cos 40°) = 0.744 m/s², and the
+block would lag 2.25 mm/s behind the law.
+
+### What breaks without it
+
+Tier 7's slope is the frictionless world, and the block slides at 4.91 m/s² on any tilt. A world whose surfaces grip
+twice as hard as they press, μ_s = 2 and μ_k = 1.5, holds a block on a 60° slope: it needs 8.50456 N and the contact can
+give 9.82022 N ([A world that grips twice](preset:A_WORLD_THAT_GRIPS_TWICE)). Such a world has walls a cat could stand
+on and no slides; its angle of slip is atan 2 = 63.4°.
+
+## Friction in the scene
+
+Each body has a surface, `scene.set_surface(object_id, "mild steel")`. Each pair of surfaces has a row in the scene's
+table, `scene.set_friction("mild steel", "mild steel", static, kinetic)`, each coefficient a plain number (chosen) or a
+dataset's `Measurement` (measured, its source named). A pair with no row is frictionless (A8.16). Choosing friction,
+a joint, a position correction or a count of passes chooses Tier 8's solver, warm started unless
+`scene.set_warm_starting(False)` follows (A8.6, A8.20).
+
+## The data
+
+`simulation/datasets/friction.py` holds each figure as its source prints it (A0.40):
+
+| Figure | Source | Uncertainty |
+|---|---|---|
+| about one third, greased iron, copper, lead, wood | Amontons, 1699, read through Hutchings (2021) | none printed: a statement |
+| 0.74 static, 0.57 sliding, mild steel on mild steel, dry | Weber, Manning and White, *College Physics*, 4th ed., as compiled in Elert's *Physics Factbook* | none printed |
+| 0.0046 on the straights, 0.0059 in the curves, a speed skate on ice | de Koning, de Groot and van Ingen Schenau, *J. Biomechanics* 25, 565 (1992) | none in the abstract |
+
+No source prints an uncertainty, so each comparison with one figure is undecided. Repeated measurements of static
+friction on one interface scatter, and the scatter belongs to the interface (Albertini, Karrer, Grigoriu and Kammer,
+*J. Mech. Phys. Solids*, 2021): half a unit of a table's last digit would claim far too little. Figures the plan's
+register holds as untraced stay out: Leonardo's quarter of the weight, Coulomb's woods after long repose (oak on oak
+0.43), Morin's oak (0.62 and 0.48). They disagree with one another, and that disagreement is the first fact of the
+subject: μ belongs to a pair of surfaces in a condition.
+
+## Joints
+
+A distance joint holds an anchor on one body at a length from an anchor on another body, or from a fixed place
+(`scene.add_distance_joint`); a rope holds it at most at that length, and it pulls alone (`scene.add_rope`,
+A8.13); a revolute joint pins two bodies at one point, two rows solved together by Cramer's rule, whose determinant is
+at least (1/m_a + 1/m_b)² (`scene.add_revolute_joint`, A8.14). Bodies held by a joint pass through each other. A disc
+swung on a 1 m joint from level keeps its length within 1e-6 m over 0.2 s with projection on
+(`tests/test_tier8_constraints.py`).
+
+The ranges a joint's rows carry grow faster than a contact's: a disc swung from level on a 1 m joint declares ±0.0048 m
+at 0.2 s, and at 0.268 s the anchors' ranges can no longer give the joint a direction and the step refuses. The
+tension's direction is uncertain by the place's range over the length, and that uncertainty moves the bob along its
+swing, which widens the place again. Until the joints' ranges are held, the pendulum is shown by its formula.
+
+## Position correction
+
+A velocity constraint keeps rates, and places drift: a joint's length grows by the step's error each step. A position
+correction moves bodies back along M⁻¹ Jᵀ and leaves velocities alone (projection, `scene.set_position_correction(
+"projection")`), declaring the distance moved and the potential energy changed (A8.7). Baumgarte's alternative adds
+−β C / dt to each row's target, a velocity that pushes the bodies apart and does work no law gives; the scene offers it
+as a "what if".
+
+## The constraint step
+
+After each step the scene gathers its contacts, with each pair's friction and memory, and its joints, groups them into
+islands of bodies they join, and solves each island (A8.20). The impulses are applied, places corrected where asked,
+each constraint's force stored for the next step (A8.10), friction's work booked as heat, −P_t times the mean sliding
+speed over the step (A8.17), and the island logged.
+
+## The pendulum's period
+
+A pendulum of length L swung to θ₀ has, by energy, θ'² = (2 g / L)(cos θ − cos θ₀). The period is
+
+  T = 4 √(L / g) K(k),  k = sin(θ₀ / 2),
+
+with K the complete elliptic integral of the first kind. Gauss found K(k) = π / (2 M(1, √(1 − k²))), where M is the
+arithmetic-geometric mean: from a and b, a' = (a + b)/2 and b' = √(a b) close on one number, every b_n ≤ M ≤ a_n, and the
+gap squares each step. The bracket itself is a proven range (A8.11). So
+
+  T = 2π √(L / g) / M(1, cos(θ₀ / 2)).
+
+The small-angle period T₀ = 2π √(L / g) is its limit. Expanded, T / T₀ = Σ c_n² k^(2n) with c_n = binom(2n, n) / 4ⁿ:
+c_1² = 1/4 and every c_n² ≤ 1/4, so
+
+  k² / 4 ≤ T / T₀ − 1 ≤ k² / (4 (1 − k²)).
+
+| θ₀ | T / T₀ − 1, by the AGM | k² / 4 | k² / (4 (1 − k²)) | T for L = 1 m, g = 9.82022 m/s² |
+|---|---|---|---|---|
+| 5° | 4.76172e-4 | 4.75663e-4 | 4.76569e-4 | 2.00598 s |
+| 30° | 0.0174088 | 0.0167468 | 0.0179492 | 2.03993 s |
+| 90° | 0.180341 | 0.125 | 0.25 | 2.36661 s |
+
+At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings miss by 9.5 ms. At 90° it misses by 18%.
+
+## Assumptions
+
+| Id | Statement | Enforced at |
+|---|---|---|
+| A8.1 | A sliding point's friction is μ_k times its push, against the sliding; a sticking point's at most μ_s times it | `constraint._update` |
+| A8.2 | A point sticks while its sliding speed's range holds zero; a sticking point still moving at its ceiling slides with μ_k from the step's start | `friction.sliding_state`, `constraint._broke_loose` |
+| A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s | `friction.checked_friction` |
+| A8.4 | A constraint is kept on velocities, by an impulse along Jᵀ | `constraint.solve` |
+| A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
+| A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
+| A8.7 | A position correction moves places along M⁻¹ Jᵀ, the distance and energy declared | `correction.project` |
+| A8.8 | A solve's ranges are estimated: carried, undone, spread, coefficients | `declared.estimated` |
+| A8.10 | A constraint's force is its impulse over the step; it is known to what the passes left undone | `constraint.Constraint.force`, `simulation.constraints._carry` |
+| A8.11 | A pendulum's period by the AGM, its range the bracket; the small-angle period within k²/4 to k²/(4(1 − k²)) | `elliptic.arithmetic_geometric_mean`, `pendulum.small_angle_error` |
+| A8.13 | A rope pulls and cannot push | `joints.RopeJoint` |
+| A8.14 | The revolute block's determinant is at least (1/m_a + 1/m_b)² | `joints.RevoluteJoint.prepare` |
+| A8.16 | Each body has a surface; a pair with no row is frictionless | `simulation.surfaces.Surfaces.pair` |
+| A8.17 | Friction's work is heat | `simulation.constraints._heat` |
+| A8.19 | A held stretch of the calculator, at rest or sliding: switched off until it meets the passes' residual | `simulation.constraints.HOLDING` |
+| A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
+
+## Measured results
+
+| Result | Read from |
+|---|---|
+| The top box of the stack rests 6 micrometres below its start for a second, ±3.8e-5 m | `tests/test_tier7_stacking.py`, STACK_RESTS |
+| Without memory it sinks 0.506 mm in 0.2 s | STACK_WITHOUT_MEMORY |
+| A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, BLOCK_HOLDS_ON_A_SLOPE |
+| On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
+| The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
+
+## Left out, and departures from the spec
+
+- Soft constraints, joints with stiffness and damping: forbidden by the spec, Tier 9's springs.
+- A weld joint: the spec's scope names it, and no scenario needs one; it waits for a scenario.
+- Joint motors, angle limits, 3D joints; a direct solver for the complementarity problem; friction that varies with
+  speed or with the time at rest (Coulomb's own repose, Dieterich); rolling resistance.
+- The held calculator stretches (A8.19) are switched off: the rest closed form met the passes' residual of 5e-11 m/s.
+- A pendulum preset waits for the joints' ranges to be held past 0.268 s.
+
+## The trigger to leave
+
+`tests/test_tier8_hung_from_a_spring.py`: a 1 kg block hangs from a ceiling on a distance joint where a 100 N/m spring
+would hang it. Pulled 5 cm down and released, a spring bounces it with the period 2π √(m / k) = 0.62832 s. A joint is
+rigid: projection puts the block back on the joint at the first step, and its height then changes by the joint's
+violation alone. Soft constraints are forbidden at Tier 8, so no Tier 8 call can make it bounce. A strict expected
+failure. `tests/test_tier8_falling_chain.py` adds the falling slinky: a chain of rigid links falls at g from the first
+step, where a real slinky's bottom waits about 0.3 s for the news of the release.
+
+## Concept to code
+
+| Concept | Code |
+|---|---|
+| A constraint, its rows | `engine/tier8_constraints/constraint.py`, `rows.py` |
+| The contact with friction and memory | `contact.py`, `friction.py` |
+| The declared ranges | `declared.py` |
+| Joints | `joints.py` |
+| Position correction | `correction.py` |
+| The AGM and the period | `elliptic.py`, `pendulum.py` |
+| The scene's step | `simulation/constraints.py`, `simulation/surfaces.py` |
+| The data | `simulation/datasets/friction.py` |
+| The presets | `simulation/presets/tier8.py` |
+
+## Literature
+
+- Erin Catto, "Fast and Simple Physics using Sequential Impulses", GDC 2006: the passes, the clamp of the total
+  impulse, warm starting; "Understanding Constraints", GDC 2014: the row J, the impulse along Jᵀ, K = J M⁻¹ Jᵀ.
+- box2d-lite (Erin Catto, `erincatto/box2d-lite`), `Arbiter.cpp` (the feature pairs, warm starting, friction clamped
+  by μ times the normal impulse) and `Joint.cpp` (the revolute joint's 2 × 2 block).
+- Randy Gaul, `ImpulseEngine` and its blog series: the same pipeline, worked more slowly.
+- MIT 8.01, Fall 1999, Walter Lewin, Lecture 8, "Frictional Forces": static and kinetic friction, the block on the
+  tilted plane, μ_s = tan θ.
+- G. Amontons, "De la résistance causée dans les machines", 1699 (1702); C. A. Coulomb, *Théorie des machines
+  simples*, 1781 (1785); L. Euler, "Sur le frottement des corps solides", 1748 (1750); F. P. Bowden and D. Tabor,
+  *The Friction and Lubrication of Solids* (1950); I. M. Hutchings, "A note on Guillaume Amontons and the laws of
+  friction", Proc. IMechE Part J (2021).
+- C. F. Gauss, the arithmetic-geometric mean and its link to the elliptic integral (1799).

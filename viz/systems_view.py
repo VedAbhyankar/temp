@@ -144,7 +144,8 @@ class SystemsView(QWidget):
                        box.bottom() - upper.bottom() - 72)  # fmt: skip
         quiet = QColor(ink)
         quiet.setAlpha(110)
-        for area, key, label in ((upper, "state", "macrostate"), (lower, "log count", "ln W")):
+        labels = row.get("labels", ("macrostate", "ln W"))
+        for area, key, label in ((upper, "state", labels[0]), (lower, "log count", labels[1])):
             values = history[key]
             extra = [p for p in history["prediction"] if p is not None] if key == "state" else []
             low, high = min(values + extra), max(values + extra)
