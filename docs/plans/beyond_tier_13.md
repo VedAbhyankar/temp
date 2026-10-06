@@ -266,6 +266,16 @@ cumulative periastron time shift against the parabola of the prediction. GW15091
 2016): the strain time series from GWOSC, saved as a file, peak strain about 10⁻²¹, 36 and 29 solar masses merging
 (verify). The test asks Tier 15b's two-body orbit to shrink and fails: a geodesic orbit keeps its energy.
 
+**Gravity's speed, the thread through every tier.** Newton's gravity acts at once (the spec's A5). Laplace (1805)
+argued that a pull arriving with a delay would point at where the Sun was, an aberration that would make orbits grow,
+and from the stability of the Moon's orbit bounded the speed of gravity above 7 × 10⁶ c (verify). General
+relativity resolves it: the pull travels at c, and velocity-dependent terms cancel the aberration to first order, so
+orbits stay stable (Carlip, Phys. Lett. A 267, 81, 2000, verify). GW170817 and the gamma-ray burst GRB 170817A
+arrived 1.7 s apart after travelling 40 megaparsecs, bounding the speed of gravity to c within −3 × 10⁻¹⁵ and
++7 × 10⁻¹⁶ (Abbott et al., ApJ 848, L13, 2017, verify). A preset: two planets, one pulled by Newton's instant
+gravity and one by a pull delayed by the light time without the cancelling terms, the second spiralling outward as
+Laplace feared.
+
 **Method.** The weak-field quadrupole formula and Peters-Mathews' da/dt and de/dt, integrated with declared error;
 a template chirp compared with GWOSC's whitened strain. A full numerical relativity solve is out of reach (section
 12).
