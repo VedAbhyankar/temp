@@ -41,6 +41,7 @@ class SpringSystem:
     def __init__(self, masses):
         self.masses = list(masses)
         self.springs, self.dashpots, self.drags, self.drives = {}, {}, {}, {}
+        self.contacts = {}  # name -> Link of a ContactSpring (A9.12)
         self.lump = list(range(len(self.masses)))  # each body's lump: masses that met (A9.13)
 
     def add_spring(self, name, spring, first, second=None, anchor=None, reference=None):
@@ -49,6 +50,10 @@ class SpringSystem:
 
     def add_dashpot(self, name, dashpot, first, second=None, anchor=None):
         self.dashpots[name] = Link(dashpot, first, second, anchor)
+
+    def add_contact(self, name, contact, first, second=None, anchor=None):
+        """A contact spring from body `first` to body `second`, or to the fixed point `anchor`."""
+        self.contacts[name] = Link(contact, first, second, anchor)
 
     def set_drag(self, index, damping):
         """Linear drag on one body, -b v (A9.3); None takes it away."""
@@ -66,7 +71,7 @@ class SpringSystem:
 
     def holds(self, index):
         """Whether any spring, dashpot, drag or drive acts on the body."""
-        links = list(self.springs.values()) + list(self.dashpots.values())
+        links = [*self.springs.values(), *self.dashpots.values(), *self.contacts.values()]
         return (
             any(index in (link.first, link.second) for link in links)
             or index in self.drags
@@ -85,6 +90,12 @@ class SpringSystem:
             found[link.first] = found[link.first] + pull
             if link.second is not None:
                 found[link.second] = found[link.second] - pull
+        for link in self.contacts.values():
+            here, there = link.ends(positions)
+            push = link.element.pull(here, there)  # A9.12: apart along the line, or nothing
+            found[link.first] = found[link.first] + push
+            if link.second is not None:
+                found[link.second] = found[link.second] - push
         for link in self.dashpots.values():
             here, there = link.ends(positions)
             moving = Vector.zero(axes, velocities[0].dimension)
@@ -121,7 +132,7 @@ class SpringSystem:
         return [members for members in found.values() if len(members) > 1]
 
     def energy(self, positions):
-        """The energy stored in every spring, in joules (A9.2)."""
+        """The energy stored in every spring and contact spring, in joules (A9.2, A9.12)."""
         total = Quantity(0.0, JOULE)
         for link in self.springs.values():
             here, there = link.ends(positions)
@@ -130,6 +141,9 @@ class SpringSystem:
                 total = total + separation.dot(separation) * link.element.stiffness * 0.5
             else:
                 total = total + link.element.energy((there - here).magnitude())
+        for link in self.contacts.values():
+            here, there = link.ends(positions)
+            total = total + link.element.energy((there - here).magnitude())  # A9.12
         return total
 
     def meetings(self, positions):

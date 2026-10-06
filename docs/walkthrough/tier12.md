@@ -29,3 +29,27 @@ Load **Three power stations and Carnot's bound** (`POWER_STATIONS`). The engine 
 ## 5. The limit: molecules that never meet
 
 Load **A universe where molecules never meet** (`ENGINE_WITHOUT_COLLISIONS`). The atoms move in three axes and pass through one another. Watch the histogram: it holds the motion along the axis alone, and after the first adiabatic expansion it has narrowed to the spread of 75 K while the run report gives the motion across the axis at 600 K. The run path leaves the dashed cycle on the first adiabat and stays off it for the rest of the run, and from the second turn on, both baths receive heat while the piston does work on the gas. The engine of section 1 works because its atoms have one axis to share their energy in; atoms in space need collisions to share theirs.
+
+## 6. Entropy counted
+
+Load **Two solids share their energy** (`TWO_EINSTEIN_SOLIDS`). The panel's upper plot is q_A, the quanta in the first solid, tick by tick; the lower is ln W, the logarithm of the pair's arrangements in that macrostate. At tick 0, q_A = 100 and ln W = 221.57. Press Run: by tick 10, q_A = 79 and ln W = 257.68; by tick 50, 63 and 264.28. The lower plot rises steeply and flattens just under 264.42, the peak at q_A = 60 computed from the exact table C(q + 299, q) C(99 − q + 200, 100 − q). At tick 2000 the title gives the second half's mean, 60.96 ± 1.0.
+
+Load **Every arrangement counted** (`SMALL_SOLIDS_COUNTED`). Three oscillators a side and six quanta: the upper plot jumps between 0 and 6, and visits 6, the start, about once in 17 ticks, as 28 of the 462 arrangements require.
+
+## 7. Urns and fluctuations
+
+Load **Ehrenfest's urns empty one into the other** (`EHRENFEST_URNS`). The dashed curve is 50 + 50 × 0.98^t; the run follows it down, 81 at tick 25 beside 80.2, and then wanders about 50 by about 5. Load **Fluctuations shrink as one over root N** (`FLUCTUATIONS_SHRINK`): three panels whose wandering, as a share of N, is 16, 5 and 1.7 percent. Load **Every state returns** (`EHRENFEST_RECURRENCE`): the ten-ball urn's upper plot touches 10 again and again, 25 times in 20 000 ticks.
+
+## 8. The arrow, and the ring run backwards
+
+Load **Kac's ring: an arrow, and its return** (`KAC_RING`). The dashed curve is Boltzmann's −0.8^t. The run follows it for three ticks (−0.800, −0.660, −0.550 beside −0.800, −0.640, −0.512), falls to near zero by tick 10, and stays there, ln W within a few units of 1382.27. At tick 1999 it reads −0.800 again and at tick 2000 it plunges to −1: every ball white. Load **Kac's ring run backwards** (`KAC_RING_BACKWARDS`): the ring is turned round at tick 100, and the plot from 100 to 200 is the mirror of the plot from 0 to 100, ending at −1 at tick 200.
+
+## 9. Liquid and vapour
+
+Load **A gas condensed on an isotherm** (`VAN_DER_WAALS_ISOTHERM`). The panel is a P-V diagram in critical units: the solid curve is the isotherm at t = 0.9 with Maxwell's level line at p = 0.647, the dashed curve the loop it replaces, the dotted curve the coexistence dome, and the blue dot the fluid. Press Run. Until v = 2.349 the dot climbs the vapour branch (p = 0.5525 at v = 3.125, t = 25 s); from there it runs level, the title's liquid share rising, 0.057 at t = 50 s and 0.558 at 75 s; past v = 0.603 it climbs the steep liquid branch to p = 2.40.
+
+Load **Carbon dioxide and van der Waals's equation** (`ANDREWS_CARBON_DIOXIDE`): the same run at 273.15 K, its pressure read in pascal by the run report, level at 4.7311 MPa. The evidence rows give van der Waals's critical density 208.7 σ from the measured one. Load **Andrews's continuity** (`CONTINUITY_OF_STATES`): two dots, one crossing the dome, one going over its top through t = 1.1, meeting at v = 0.55. Load **The critical isotherm** (`CRITICAL_ISOTHERM`): the dot at t = 1 crosses v = 1 at t = 80 s where its curve runs level.
+
+## 10. Maxwell's demon
+
+Load **Szilard's engine and the price of a bit** (`SZILARD_ENGINE`). Each step is one turn. The upper plot is the running mean of the work, in units of k T ln 2 = 2.871 × 10⁻²¹ J, with the dashed line at 1; the lower, the running mean of the erasure's cost. Both wander widely over the first turns (1.022 and 0.992 after 10) and settle to 0.994 and 1.013 after 1000; the title's net reads −0.019 ± 0.007. Load **A demon who never forgets** (`DEMON_WHO_NEVER_FORGETS`): the lower plot stays at zero, no erasure, and the work settles at 0.996: the demon's profit, paid for by the 1000 bits it keeps. Load **Szilard's engine in a hurry** (`SZILARD_IN_A_HURRY`): the two panels' curves part from 1, the faster engine's work near 0.60 and its erasure near 1.33.

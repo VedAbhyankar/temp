@@ -10,9 +10,10 @@ import functools
 import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier12_thermodynamics import cycles, ising_exact, montecarlo
+from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
+from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import data
+from simulation import data, demon, fluids, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -321,9 +322,6 @@ def _engine_lines(scene, name):
     return lines
 
 
-REPORTERS = {"spin lattice": _spin_lines, "heat engine": _engine_lines}
-
-
 def velocity_histogram(velocities, mass, temperature, boltzmann, bins=24):
     """The velocities along one axis in `bins` equal bins over four spreads either side,
     beside the count Maxwell and Boltzmann's distribution at `temperature` expects in each:
@@ -352,4 +350,295 @@ def view_rows(scene):
             rows.append(heat_engine(scene, system.name))
         elif system.kind == "spin lattice":
             rows.append(dict(spin_lattice(scene, system.name), grid=system.grid()))
+        elif system.kind == "optical table":
+            rows.append(optics_readings.table_row(scene, system.name))
+        elif system.kind in COUNTED:
+            rows.append(counted(scene, system.name))
+        elif system.kind == "fluid":
+            rows.append(fluid(scene, system.name))
+        elif system.kind == "szilard engine":
+            rows.append(szilard(scene, system.name))
     return rows
+
+
+# --- counted systems ---------------------------------------------------------------------
+
+COUNTED = ("einstein solids", "urns", "kac ring")
+
+
+def counted(scene, name, most=2000):
+    """A counted system now: its macrostate and ln of its count of arrangements, the history
+    of both beside the exact prediction, and the averages of the run's second half with
+    their standard errors beside the exact averages (A12.79)."""
+    system = scene.system(name)
+    ticks, states = system.record["tick"], system.record["state"]
+    step = max(1, len(ticks) // most)
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "seed": system.seed,
+        "ticks": system.ticks,
+        "state now": states[-1],
+        "log count now": system.record["log count"][-1],
+        "history": {
+            "tick": ticks[::step],
+            "state": states[::step],
+            "log count": system.record["log count"][::step],
+            "prediction": [_predicted(system, t) for t in ticks[::step]],
+        },
+        "exact": {},
+        "averages": {},
+        "predictions": [],
+    }
+    row.update(_COUNTED_DETAILS[system.kind](system, row))
+    return row
+
+
+def _predicted(system, tick):
+    """The exact mean macrostate a tick after the start, where a formula gives it."""
+    if system.kind == "urns":
+        moves = tick * system.per_tick
+        return counting.urn_relaxation(system.count, system.in_first, moves)
+    if system.kind == "kac ring":
+        share = sum(system.marked) / system.sites
+        return counting.kac_prediction(share, -1.0, abs(tick))
+    return None
+
+
+def _second_half(system, row, key, exact_mean, label):
+    states = system.record["state"]
+    half = states[len(states) // 2 :]
+    if len(half) < MINIMUM_SAMPLES:
+        return
+    found = montecarlo.estimate(
+        half[:: max(1, len(half) // 2000)]
+    )  # A12.62: thinned, still correlated
+    row["averages"][key] = (found.mean, found.error)
+    where = f"seed {system.seed}, ticks {len(states) - len(half)} to {system.ticks}"
+    row["predictions"].append(verdict_row(label, exact_mean, found, key, where))
+
+
+def _pair_details(system, row):
+    table = counting.pair_table(system.first, system.second, system.model.quanta)
+    total = sum(count for _, count in table)
+    weighted = sum(q * count for q, count in table)
+    mean = Quantity(weighted / total, DIMENSIONLESS, radius=math.ulp(weighted / total))
+    peak = max(table, key=lambda pair: pair[1])
+    start = table[system.quanta_first][1]
+    exact = {
+        "arrangements": total,
+        "ln of all arrangements": math.log(total),
+        "most probable q_A": peak[0],
+        "ln of its arrangements": math.log(peak[1]),
+        "share of the start": start / total,
+        "mean q_A": mean.value,
+        "temperatures now": (
+            counting.solid_temperature(system.first, system.model.quanta_first),
+            counting.solid_temperature(
+                system.second, system.model.quanta - system.model.quanta_first
+            ),
+        ),
+    }
+    out = {"exact": exact}
+    row.update(out)
+    _second_half(system, row, "q_A", mean, "every arrangement equally often")
+    return out
+
+
+def _urn_details(system, row):
+    n = system.count
+    exact = {
+        "mean": n / 2,
+        "spread": math.sqrt(n) / 2,
+        "mean recurrence of the start": counting.mean_recurrence(n, system.in_first),
+        "returns to the start": sum(1 for s in system.record["state"][1:] if s == system.in_first),
+    }
+    half = system.record["state"][len(system.record["state"]) // 2 :]
+    if len(half) >= MINIMUM_SAMPLES:
+        exact["spread of the second half"] = math.sqrt(montecarlo.variance(half))
+    row["exact"] = exact
+    _second_half(system, row, "n", Quantity(n / 2), "Ehrenfest's binomial, N/2")
+    return {}
+
+
+def _ring_details(system, row):
+    start = [0] * system.sites
+    exact = {
+        "marked share": sum(system.marked) / system.sites,
+        "marked edges": sum(system.marked),
+        "period": system.sites * (1 if sum(system.marked) % 2 == 0 else 2),
+        "at its start": system.model.colours == start,
+        "direction": system.model.direction,
+    }
+    row["exact"] = exact
+    return {}
+
+
+_COUNTED_DETAILS = {
+    "einstein solids": _pair_details,
+    "urns": _urn_details,
+    "kac ring": _ring_details,
+}
+
+
+def _counted_lines(scene, name):
+    row = counted(scene, name)
+    lines = [
+        f"  {name}: {row['kind']}, seed {row['seed']}, tick {row['ticks']}; state "
+        f"{row['state now']:.6g}, ln count {row['log count now']:.6g}"
+    ]
+    for key, value in row["exact"].items():
+        text = f"{value:.6g}" if isinstance(value, float) else str(value)
+        if isinstance(value, tuple):
+            text = ", ".join(f"{v:.6g}" for v in value)
+        lines.append(f"    {key}: {text}")
+    for key, (mean, error) in row["averages"].items():
+        lines.append(f"    average {key} over the second half: {mean:.6g} ± {error:.2g}")
+    for p in row["predictions"]:
+        lines.append(
+            f"    {p['theory']}: {p['prediction']:.7g} against {p['measured']:.6g} ± "
+            f"{p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
+        )
+    return lines
+
+
+# --- van der Waals fluids ----------------------------------------------------------------
+
+
+def dome(points=40):
+    """The coexistence curve: (v_l, p) and (v_g, p) for t from 0.5 to just below 1, joined
+    at the critical point (1, 1)."""
+    temperatures = [0.5 + 0.4999 * (1.0 - (1.0 - k / points) ** 2) for k in range(points)]
+    found = [fluids.coexistence(t) for t in temperatures]
+    return (
+        [(v_l, p) for p, v_l, _ in found]
+        + [(1.0, 1.0)]
+        + [(v_g, p) for p, _, v_g in reversed(found)]
+    )
+
+
+def fluid(scene, name, most=2000):
+    """A fluid now: (t, v, p) and its share of liquid, in kelvin and pascal where its
+    substance is given; the path run so far; its isotherm, with Maxwell's line and with the
+    loop; the coexistence curve (A12.82)."""
+    system = scene.system(name)
+    record = system.record
+    t, v, p, liquid = (record[key][-1] for key in ("t", "v", "p", "liquid"))
+    step = max(1, len(record["v"]) // most)
+    volumes = [0.45 + 0.02 * k for k in range(1, 200)]
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "t": t,
+        "v": v,
+        "p": p,
+        "liquid share": None if math.isnan(liquid) else liquid,
+        "path": list(zip(record["v"][::step], record["p"][::step])),
+        "isotherm": vdw.isotherm(t, volumes),
+        "loop": vdw.isotherm(t, volumes, maxwell=False),
+        "dome": dome(),
+        "critical": system.critical,
+    }
+    if t < 1.0:
+        p_level, v_l, v_g = fluids.coexistence(t)
+        row["coexistence"] = {"p": p_level, "v_l": v_l, "v_g": v_g}
+    if system.critical is not None:
+        tc, pc = system.critical
+        row["in SI"] = {"T": t * tc, "P": p * pc}
+    return row
+
+
+def _fluid_lines(scene, name):
+    row = fluid(scene, name)
+    share = (
+        "one phase" if row["liquid share"] is None else f"liquid share {row['liquid share']:.6g}"
+    )
+    lines = [
+        f"  {name}: fluid, t = {row['t']:.6g}, v = {row['v']:.6g}, p = {row['p']:.6g}, {share}"
+    ]
+    if "coexistence" in row:
+        c = row["coexistence"]
+        lines.append(f"    Maxwell: p = {c['p']:.8g}, v_l = {c['v_l']:.8g}, v_g = {c['v_g']:.8g}")
+    if "in SI" in row:
+        lines.append(f"    T = {row['in SI']['T']:.6g} K, P = {row['in SI']['P']:.6g} Pa")
+    return lines
+
+
+# --- Szilard's engine -------------------------------------------------------------------
+
+
+def szilard(scene, name):
+    """Szilard's engine now: each turn's work and erasure cost, their running means in units
+    of k T ln 2, and the means with their standard errors beside k T ln 2 (A12.84)."""
+    system = scene.system(name)
+    found = demon.szilard_reading(system)
+    unit = found["kT ln 2"]
+    work = [t["work"] for t in system.turns]
+    erased = [t["erasure"] for t in system.turns if t["erasure"] is not None]
+    turns = list(range(1, len(work) + 1))
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "erase": system.erase,
+        "seed": system.seed,
+        "ticks": len(work),
+        "state now": found["work"][0] / unit if "work" in found else 0.0,
+        "labels": ("mean work / kT ln 2", "mean erasure cost / kT ln 2"),
+        "history": {
+            "tick": turns or [0],
+            "state": _running(work, unit) or [0.0],
+            "log count": _running(erased, unit) or [0.0] * max(len(turns), 1),
+            "prediction": [1.0] * max(len(turns), 1),
+        },
+        "found": found,
+        "averages": {},
+        "predictions": [],
+    }
+    where = f"seed {system.seed}, turns 1 to {len(work)}"
+    expected = {"work": unit, "erasure": unit, "net": 0.0}
+    labels = {"work": "Szilard: W = k T ln 2", "erasure": "Landauer: Q = k T ln 2",
+              "net": "the second law: W - Q = 0"}  # fmt: skip
+    for key in ("work", "erasure", "net"):
+        if key in found:
+            mean, error = found[key]
+            row["averages"][key] = (mean / unit, error / unit)
+            estimate = montecarlo.Estimate(mean / unit, error / unit, 0.5, len(work))
+            prediction = Quantity(expected[key] / unit, DIMENSIONLESS)
+            row["predictions"].append(verdict_row(labels[key], prediction, estimate, key, where))
+    return row
+
+
+def _running(values, unit):
+    total, out = 0.0, []
+    for k, v in enumerate(values, 1):
+        total += v
+        out.append(total / (k * unit))
+    return out
+
+
+def _szilard_lines(scene, name):
+    row = szilard(scene, name)
+    unit = row["found"]["kT ln 2"]
+    lines = [
+        f"  {name}: Szilard's engine, {row['ticks']} turns, memory "
+        f"{'wiped' if row['erase'] else 'kept'}, seed {row['seed']}; kT ln 2 = {unit:.6g} J"
+    ]
+    for key, (mean, error) in row["averages"].items():
+        lines.append(f"    mean {key}: {mean:.5g} ± {error:.2g} kT ln 2")
+    for p in row["predictions"]:
+        lines.append(
+            f"    {p['theory']}: {p['prediction']:.6g} against {p['measured']:.5g} ± "
+            f"{p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
+        )
+    return lines
+
+
+REPORTERS = {
+    "szilard engine": _szilard_lines,
+    "fluid": _fluid_lines,
+    "spin lattice": _spin_lines,
+    "heat engine": _engine_lines,
+    **{kind: _counted_lines for kind in COUNTED},
+    "optical table": optics_readings.report_lines,
+    "induction": lambda scene, name: induction.report_lines(scene, name),  # read at the call
+}

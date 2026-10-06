@@ -116,7 +116,7 @@ Velocities add without limit only far below the speed of light. {{ref:part:IX}} 
 
 Galileo's condition, "so long as the motion is uniform", marks the principle's edge. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) tosses a ball straight up beside two trains moving at 10 m/s, one steady and one speeding up at 2 m/s². The ball comes back to hand height at 1 s, 10 m along: in the steady passenger's hand, and 1 m behind the speeding one, whose sandbox reads the ball at (−1.001 ± 0.001, 0 ± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of (−2, −9.8) m/s², as if pushed backwards by something that is not there. By equation {{ref:eq:velocity-addition}} differentiated once more, a frame with an acceleration A sees every body with a′ = a − A; the steady frames are the ones in which accelerations agree, and an experiment inside a frame can tell whether the frame accelerates.
 
-Kinematics cannot say which frames are the steady ones: every acceleration in this chapter is given, and nothing causes it. {{ref:ch:4}} answers with Newton's first law, which defines the {{define:inertial frame|inertial frames}} as those in which a body left alone moves in a straight line at a steady speed.
+Kinematics cannot say which frames are the steady ones: every acceleration in this chapter is given, and nothing causes it. {{ref:ch:4}} answers with Newton's first law, which defines the *inertial frames*{{index:inertial frame}} as those in which a body left alone moves in a straight line at a steady speed.
 
 ## The metric of space, and taxicab space {#sec:metric}
 

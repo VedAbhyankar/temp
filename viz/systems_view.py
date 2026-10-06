@@ -50,6 +50,10 @@ class SystemsView(QWidget):
                 self._engine(painter, box, row, ink)
             elif row["kind"] == "spin lattice":
                 self._lattice(painter, box, row, ink)
+            elif row["kind"] == "fluid":
+                self._fluid(painter, box, row, ink)
+            else:
+                self._counted(painter, box, row, ink)
         painter.end()
 
     # --- a heat engine -------------------------------------------------------------------
@@ -95,6 +99,63 @@ class SystemsView(QWidget):
         curve = list(zip(centres, expected))
         self._line(painter, box, frame, curve, QPen(ink, 1.5))
 
+    # --- a van der Waals fluid -----------------------------------------------------------
+
+    def _fluid(self, painter, box, row, ink):
+        painter.setPen(ink)
+        share = "" if row["liquid share"] is None else f", liquid {number(row['liquid share'], 3)}"
+        text = (f"{row['name']}: T/T_c = {number(row['t'], 4)}, V/V_c = {number(row['v'], 4)}, "
+                f"P/P_c = {number(row['p'], 4)}{share}")  # fmt: skip
+        painter.drawText(QRectF(box.left() + 6, box.top() + 4, box.width() - 12, 34),
+                         Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, text)  # fmt: skip
+        area = QRectF(box.left() + MARGIN, box.top() + 44, box.width() - MARGIN - 10,
+                      box.height() - 90)  # fmt: skip
+        frame = (0.4, 4.4, 0.0, 2.0)
+        self._axes(painter, area, frame, ink, "V/V_c", "P/P_c")
+        quiet = QColor(ink)
+        quiet.setAlpha(90)
+        inside = [(v, p) for v, p in row["dome"] if frame[0] <= v <= frame[1]]
+        self._line(painter, area, frame, inside, QPen(quiet, 1, Qt.PenStyle.DotLine))
+        loop = [(v, p) for v, p in row["loop"] if frame[2] - 0.5 <= p <= frame[3]]
+        self._line(painter, area, frame, loop, QPen(quiet, 1, Qt.PenStyle.DashLine))
+        self._line(painter, area, frame, row["isotherm"], QPen(ink, 1.5))
+        self._line(painter, area, frame, row["path"], QPen(QColor(30, 60, 160), 2))
+        painter.setBrush(QColor(30, 60, 160))
+        painter.drawEllipse(self._map(area, frame, row["v"], row["p"]), 4, 4)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+    # --- a counted system: solids, urns, a ring ------------------------------------------
+
+    def _counted(self, painter, box, row, ink):
+        painter.setPen(ink)
+        averages = "; ".join(
+            f"mean {key} {number(mean, 5)} ± {number(error, 2)}"
+            for key, (mean, error) in row["averages"].items()
+        )
+        text = f"{row['name']}: tick {row['ticks']}, state {number(row['state now'], 5)}"
+        painter.drawText(QRectF(box.left() + 6, box.top() + 4, box.width() - 12, 34),
+                         Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
+                         f"{text}; {averages}" if averages else text)  # fmt: skip
+        history = row["history"]
+        ticks = history["tick"]
+        upper = QRectF(box.left() + MARGIN, box.top() + 44, box.width() - MARGIN - 10,
+                       0.5 * box.height() - 60)  # fmt: skip
+        lower = QRectF(upper.left(), upper.bottom() + 40, upper.width(),
+                       box.bottom() - upper.bottom() - 72)  # fmt: skip
+        quiet = QColor(ink)
+        quiet.setAlpha(110)
+        labels = row.get("labels", ("macrostate", "ln W"))
+        for area, key, label in ((upper, "state", labels[0]), (lower, "log count", labels[1])):
+            values = history[key]
+            extra = [p for p in history["prediction"] if p is not None] if key == "state" else []
+            low, high = min(values + extra), max(values + extra)
+            frame = (ticks[0], max(ticks[-1], ticks[0] + 1), low, high if high > low else low + 1)
+            self._axes(painter, area, frame, ink, "tick", label)
+            self._line(painter, area, frame, list(zip(ticks, values)), QPen(QColor(30, 60, 160), 1))
+            if extra:
+                curve = [(t, p) for t, p in zip(ticks, history["prediction"]) if p is not None]
+                self._line(painter, area, frame, curve, QPen(quiet, 2, Qt.PenStyle.DashLine))
+
     # --- a lattice of spins --------------------------------------------------------------
 
     def _lattice(self, painter, box, row, ink):
@@ -130,6 +191,7 @@ class SystemsView(QWidget):
         painter.drawText(QPointF(box.right() - 40, box.bottom() + 14), number(x1, 3))
         painter.drawText(QPointF(box.left() + box.width() / 2 - 40, box.bottom() + 28), x_label)
         painter.drawText(QPointF(box.left() - MARGIN + 2, box.top() + 10), number(y1, 3))
+        painter.drawText(QPointF(box.left() - MARGIN + 2, box.bottom()), number(y0, 3))
         painter.drawText(QPointF(box.left() + 4, box.top() + 14), y_label)
 
     def _line(self, painter, box, frame, points, pen):
