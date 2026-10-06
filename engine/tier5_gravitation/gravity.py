@@ -40,7 +40,10 @@ def acceleration(mass, source, at, constant=G):
 
 
 def force(m1, x1, m2, x2):
-    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (A5.3)."""
+    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (A5.3).
+
+    Body 2 feels its reaction, toward body 1 (A2.18).
+    """
     return acceleration(m2, x2, x1) * checked_mass(m1)
 
 

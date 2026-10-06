@@ -279,8 +279,8 @@ def closing_speed(state, point):
 
 def apply_impulse(state, point, change):
     """An impulse `change` along n at the point, + on b and - on a, to each body's
-    velocity and spin (A7.5)."""
-    for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):
+    velocity and spin (A7.5, A2.18)."""
+    for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):  # A2.18
         if k in state:
             v, omega, im, ii = state[k]
             state[k][0] = v + (sign * change * im) * point.normal
