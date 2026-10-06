@@ -9,10 +9,15 @@ plans that follow it, `docs/plans/language.md` (the scene language and its compi
 (the browser, the server, the containers, the desktop app, and the ideas beyond them), build on the packages this
 plan defines.
 
-The plan is written from the code as it stands on `main` (Tiers 0 to 7, 194 commits) and from the `wip/` branches
-of Tiers 8 to 13b as fetched on 2026-10-06 (`wip/tier8`, `wip/tier9`, `wip/tier10`, `wip/tier11a`, `wip/tier13b`
-carry engine code; `wip/tier11d` and `wip/tier12` are empty so far). Where it speaks of a file a plan names and no
-branch yet holds, it says "planned".
+The plan is written from the code as it stood on `main` on 2026-10-06 (Tiers 0 to 7) and from the `wip/` branches
+of Tiers 8 to 13b fetched the same day (`wip/tier8`, `wip/tier9`, `wip/tier10`, `wip/tier11a`, `wip/tier13b` carry
+engine code; `wip/tier11d` and `wip/tier12` were empty). By the evening `wip/tier10` and `wip/tier13b` had merged:
+`main` now holds `engine/tier10_analytical/` (coordinates, the Lagrangian, the Hamiltonian, the area-keeping steps,
+linear systems, the two arithmetics, potentials) and `engine/tier13b_relativity/` (the proven functions, the Lorentz
+transformation, events and 4-vectors with the Minkowski product), and the ampere as a base dimension. Where the
+plan names one of those branches, read `main`. Where it speaks of a file a plan names and no branch yet holds, it
+says "planned". The coordinating session's `docs/plans/next_session.md` places the restructuring at the end, after
+Tiers 8 to 15 and the book; section 8 takes that as given.
 
 ## 1. What the code is today, and why it wants restructuring
 
@@ -98,8 +103,9 @@ temperature to print a unit.
 | `mathematics/units.py` | 0, 2, 3, 4, 6, 11a, 12 | every named unit, each labelled with the tier that named it (today spread over `quantity.py` and each tier's `units.py`) | `METRE`, `SECOND`, `KILOGRAM`, `NEWTON`, `JOULE`, `WATT`, `NEWTON_SECOND`, `RADIAN`, `NEWTON_METRE`, `KILOGRAM_METRE_SQUARED`, `AMPERE`, `COULOMB`, `VOLT`, `TESLA`, `KELVIN`, and the derived ones |
 | `mathematics/rounding.py` | 7 | floats rounded upward for declared bounds (`engine/tier7_collision/rounding.py`) | `up`, `mul_up`, `sum_up`, `bound`, `nominal`, `spread` |
 | `mathematics/vector.py` | 1 | `Vector`, one quantity per axis (`engine/tier1_vectors/vector.py`) | `Vector`, `Vector2`, `Vector3`, `AxisCountError`, `agrees` |
-| `mathematics/metric.py` | 1, 13b | the metric of space as a choice; the Minkowski interval when Tier 13b lands (`engine/tier1_vectors/metric.py`) | `Metric`, `EUCLIDEAN`, `MANHATTAN`, `CHEBYSHEV`, `METRICS`, `largest`; planned `MINKOWSKI`, `interval` |
-| `mathematics/series.py` | 1, 13b | functions summed as series with proven remainders: sin, cos, polar and spherical directions (`engine/tier1_vectors/angles.py`); exp, log, sinh, cosh, tanh, asinh (`engine/tier13b_relativity/functions.py` on `wip/tier13b`) | `PI`, `degrees`, `sin`, `cos`, `polar`, `spherical`, `exp`, `log`, `sinh`, `cosh`, `tanh`, `asinh` |
+| `mathematics/metric.py` | 1 | the metric of space as a choice (`engine/tier1_vectors/metric.py`; the commit `tier1: the metric measures space; spacetime's interval is Tier 13b's` keeps the two apart) | `Metric`, `EUCLIDEAN`, `MANHATTAN`, `CHEBYSHEV`, `METRICS`, `largest` |
+| `mathematics/spacetime.py` | 13b | events and 4-vectors measured by the Minkowski product (`engine/tier13b_relativity/spacetime.py`) | `Event`, `FourVector`, `minkowski`, `interval` |
+| `mathematics/series.py` | 1, 13b | functions summed as series with proven remainders: sin, cos, polar and spherical directions (`engine/tier1_vectors/angles.py`); exp, log, sinh, cosh, tanh, asinh (`engine/tier13b_relativity/functions.py`) | `PI`, `degrees`, `sin`, `cos`, `polar`, `spherical`, `exp`, `log`, `sinh`, `cosh`, `tanh`, `asinh` |
 | `mathematics/dual.py` | 5, 10 | dual numbers and vector calculus (`engine/tier5_gravitation/calculus.py`); the float `Jet` and the two-arithmetic functions of `engine/tier10_analytical/numbers.py` (`wip/tier10`) | `Dual`, `Jet`, `partial`, `gradient`, `divergence`, `curl`, `sqrt` |
 | `mathematics/slopes.py` | 5 | slopes, Hessians and curvatures of a map by duals (`engine/tier5_gravitation/slopes.py`) | `Slopes`, `slopes`, `hessian`, `curvature`, `boxed` |
 | `mathematics/enclosure.py` | 5 | the box that turns with a flow (`engine/tier5_gravitation/enclosure.py`) | `Enclosure`, `gamma`, `sizes`, `scales_for` |
@@ -144,10 +150,10 @@ every module carries its `TIER`.
 | `physics/contact/broad.py`, `narrow.py`, `outline.py`, `impulse.py`, `solver.py`, `declared.py` | 7 | Tier 7's pipeline, module for module (`engine/tier7_collision/`) | as today |
 | `physics/constraints/` | 8 | `Constraint`, `ContactConstraint`, `DistanceJoint`, `RevoluteJoint`, friction, warm starting, projection (planned, `docs/plans/tier8.md`) | planned |
 | `physics/oscillation/` | 9 | springs, damping, driving, the chain, the string (planned, `docs/plans/tier9.md`) | planned |
-| `physics/analytical/` | 10 | `coordinates.py`, `lagrangian.py`, `potentials.py` (`engine/tier10_analytical/` on `wip/tier10`; its `integrators.py` goes to `mathematics/integrators.py`, its `linear.py` to `mathematics/linear.py`, its `numbers.py` to `mathematics/dual.py`) | `Coordinates`, `System`, `Lagrangian`, `Hamiltonian` |
+| `physics/analytical/` | 10 | `coordinates.py`, `lagrangian.py`, `hamiltonian.py`, `potentials.py` (`engine/tier10_analytical/`; its `integrators.py` goes to `mathematics/integrators.py`, its `linear.py` to `mathematics/linear.py`, its `numbers.py` to `mathematics/dual.py`) | `Coordinates`, `System`, `Lagrangian`, `Hamiltonian` |
 | `physics/electromagnetism/` | 11a to 11d | charge and the Lorentz force, induction, the Yee grid's laws, optics (planned, `docs/plans/tier11*.md`) | planned |
 | `physics/statistical/` | 12 | the hard-disc gas, temperature, pressure, entropy (planned, `docs/plans/tier12.md`) | planned |
-| `physics/relativity/` | 13b | the Lorentz transformation, proper time, the 4-momentum, the Newtonian bounds (planned; `engine/tier13b_relativity/functions.py` goes to `mathematics/series.py`) | planned |
+| `physics/relativity/` | 13b | the Lorentz transformation and what follows from it (`engine/tier13b_relativity/lorentz.py`); proper time, the 4-momentum and the Newtonian bounds (planned); `functions.py` goes to `mathematics/series.py` and `spacetime.py` to `mathematics/spacetime.py` | `boost`, `gamma`, planned `proper_time`, `four_momentum`, `newtonian_bound` |
 | `physics/constants.py` | 5, 11a, 12 | G, the planets' G M and radii, `SIGMAS` (`engine/tier5_gravitation/units.py`); planned: e, ε₀, μ₀, c, k_B, each CODATA 2018 with its range | `G`, `PLANETS`, `EARTH_GM`, `EARTH_RADIUS`, `MOON_GM`, `MOON_RADIUS`, `SIGMAS` |
 | `physics/telemetry.py` | 1 | the registry every tier adds its readings to (`engine/tier1_vectors/telemetry.py`) | `TelemetryRegistry`, `TelemetryEntry`, `TELEMETRY` |
 | `physics/assumptions/__init__.py`, `tier0.py` … `tier13b.py` | each | the engine registries, one module per tier, ids unchanged (`engine/tier*/assumptions.py`); `Assumption` itself | `Assumption`, `ASSUMPTIONS`, `by_tier` |
@@ -416,7 +422,11 @@ A5.5 to A5.7 and A5.23 to A5.25 keep their ids and their tier.
 
 ## 8. When to do it, and the cost of doing it early
 
-Two moments are possible.
+The coordinating session has decided the moment (`docs/plans/next_session.md`, "The order", item 5): the
+restructuring comes at the end, once Tiers 8 to 13b, the book and Tiers 14 and 15 are on `main`, and nothing before
+the end is shaped toward it; its estimate is 10 to 15 agent-hours, with the language and the platforms after it. This
+plan takes that as given: stage 0 is the first week of the end phase, and the two moments below are kept as the
+reasoning behind the decision and as the cost of changing it.
 
 After Tier 13b's code lands on `main` (the recommendation). The agents of Tiers 8 to 13b work on `wip/` branches
 that each touch engine files: `wip/tier11a` rewrites `quantity.py` (the ampere) and `vector.py` (the cross product
@@ -457,7 +467,7 @@ engine early for the browser build (`docs/plans/platforms.md`), and the plain "a
 | Id | Decision | Recommendation |
 |---|---|---|
 | 1 | Package names: `mathematics/`, `physics/`, `simulation/` (with `viz/` and `tools/` as the interfaces) | Accept. They are the three cornerstones `README.md` already names. `maths/` or `calc/` save letters and lose the sentence. |
-| 2 | When: after 13b, or the middle path (stage 0 now, `mathematics/` after 11a, `physics/` after 13b) | After 13b, with stage 0 now. The middle path only if the browser build (`docs/plans/platforms.md`) is wanted before 13b closes. |
+| 2 | When: at the end as `docs/plans/next_session.md` decides, or the middle path (stage 0 now, `mathematics/` after 11a, `physics/` after 13b) | At the end, as decided, with stage 0 as the end phase's first week. The middle path only if the owner wants the browser build (`docs/plans/platforms.md`) before the tiers close. |
 | 3 | The tier as a module constant `TIER` read by the test, or kept in directory names within each package (`physics/tier05_gravitation/`) | The constant. Directories by tier inside `physics/` would repeat today's shape and leave `mathematics/dual.py` with no home. |
 | 4 | Tier 1's and Tier 13b's series in one `mathematics/series.py` with each function labelled, or two modules | One module, each function's docstring labelled with its tier, `TIER = (1, "")` for the module and `TIERS_IN_MODULE = {(1, ""), (13, "b")}` read by rule T2 so 13b's names are no leak in it. |
 | 5 | Tier 10's float `Jet` beside Tier 5's `Dual` in one `mathematics/dual.py`, or `mathematics/jet.py` | One module: the two are one idea in two arithmetics, and `numbers.py` already says so. |

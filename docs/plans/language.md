@@ -560,13 +560,13 @@ Every error carries the file, the line, the column, one sentence saying what is 
 word style:
 
 ```
-fall.scene:9:5: x = 20 m + 3 s adds a length (m) to a time (s).
+fall.mm:9:5: x = 20 m + 3 s adds a length (m) to a time (s).
   Give both terms one dimension; a position is a length.
-fall.scene:3:1: this scene stands on Tier 5, and "collisions contact" needs Tier 7 (contacts, A7.1).
+fall.mm:3:1: this scene stands on Tier 5, and "collisions contact" needs Tier 7 (contacts, A7.1).
   Write "tier 7", or leave contacts out.
-fall.scene:12:1: bend A5.1 names an assumption no Scene switch relaxes: "Forces act instantly at a distance."
+fall.mm:12:1: bend A5.1 names an assumption no Scene switch relaxes: "Forces act instantly at a distance."
   The bendable assumptions are listed by "python -m simulation.language --bends".
-fall.scene:6:3: Ball has no property "spin"; a body on a line has x, v and a.
+fall.mm:6:3: Ball has no property "spin"; a body on a line has x, v and a.
 ```
 
 Refusals at run time (a `ValidationError`, a `ContactError`) are reported the same way, with the statement that
@@ -697,7 +697,7 @@ call the run of section 5.5 as a function; neither touches a `Scene` directly.
 Place: `simulation/language/`, in the simulation engine, above `physics/` and `mathematics/`, beside `presets/` and
 `record.py`. It imports `mathematics.arithmetic` (`Dimension`, `decimal`, `quoted`, `Quantity`), `mathematics.vector`,
 `mathematics.series` (`polar`, `degrees`), `mathematics.dual` (for the inverse search's derivative), `physics.tiers`,
-`physics.assumptions`, `simulation.scene`, `simulation.readings`, `simulation.record`, `simulation.data`,
+`physics.assumptions`, `simulation.mm`, `simulation.readings`, `simulation.record`, `simulation.data`,
 `simulation.datasets`. The architecture test's rule P3 holds it to the standard library and the engines; `viz/` and
 `tools/` call it through `simulation.language.compile`, `run` and `format`.
 
@@ -715,7 +715,7 @@ Tests, scenario-named, in `tests/test_language_*.py`:
   tier line gets Tier 7 from its contact and the record says so.
 - `test_language_bends.py`: `bend` on a bendable assumption lowers to its switch; on another is refused with the
   statement.
-- `test_language_presets.py`: for every preset, `simulation/programs/<KEY>.scene` compiles to the same Scene calls
+- `test_language_presets.py`: for every preset, `simulation/programs/<KEY>.mm` compiles to the same Scene calls
   as the preset's build function (the records compared), and the same scene run to its stop gives the same readings.
 - `test_language_search.py`: for `LAUNCH_45` with the step unstated and `ask landing.time within 1 ms`, the search
   asks for nothing and proves the step irrelevant at 1 ms; with `within 1 us` it asks for the step. The inverse
@@ -727,7 +727,7 @@ Each test is written before the module it tests, per rule 4.
 
 ## 10. Connections
 
-Presets. Each preset becomes a program, `simulation/programs/<KEY>.scene`, written by `format.py` from the preset's
+Presets. Each preset becomes a program, `simulation/programs/<KEY>.mm`, written by `format.py` from the preset's
 record and checked by hand against its build function; the preset's `build` then compiles the program, and the
 explainer's "Build it yourself" shows the program and the Python that the lowering gives, both from one source.
 The sandbox's gallery (`viz/gallery.py` on `wip/sandbox-redesign`) offers "Open as a program" on each card, and
@@ -737,6 +737,10 @@ The book. A problem is a `::: problem` block holding a program and an `ask` (`to
 the build compiles and runs it, writes the answer with its range into the page, and `tests/test_book.py` fails when a
 problem's answer no longer matches the text. In the browser (`docs/plans/platforms.md`) the reader edits and runs the
 program on the engine itself.
+
+Editors. `docs/plans/next_session.md` (form 6) names an editor extension and a notebook cell for the language; both
+call `simulation.language.compile` for the errors underlined as one types and the run beside the text, and
+`docs/plans/platforms.md` section 5 gives them their cost.
 
 Claude. A description in words becomes a program through the Claude API (`docs/plans/platforms.md`, section 6); the
 compiler checks it; the parameter search asks the person for what the description left out, and nothing else.
@@ -751,9 +755,9 @@ layering the Tier 0 registry owns (A0.3x), except where a tier's own lowering is
 | 1 | `tier0: a program's tokens` | `lexer.py`, `errors.py`, the failing test of a token with a wrong indent |
 | 2 | `tier0: a program's tree` | `syntax.py`, `parser.py` for header, settings, bodies and watches; `BALL_DROP`'s program parses |
 | 3 | `tier0: units read exactly` | `units.py`; the dimension check for literals and `+`, `-`, `*`, `/`, `^`; `test_language_dimensions.py` |
-| 4 | `tier0: the Scene calls a program lowers to` | `lower.py`, `run.py`, `render.py` for Tier 0's statements; `BALL_DROP.scene` runs and prints what `run_preset.py` prints |
-| 5 | `tier1: vectors, polar, degrees and axes in a program` | the vector literal, `polar`, `LAUNCH_45.scene` |
-| 6 | `tier2: mass and forces in a program` | `force ... from ... to`, `pair`, `CART_AND_CAR.scene` |
+| 4 | `tier0: the Scene calls a program lowers to` | `lower.py`, `run.py`, `render.py` for Tier 0's statements; `BALL_DROP.mm` runs and prints what `run_preset.py` prints |
+| 5 | `tier1: vectors, polar, degrees and axes in a program` | the vector literal, `polar`, `LAUNCH_45.mm` |
+| 6 | `tier2: mass and forces in a program` | `force ... from ... to`, `pair`, `CART_AND_CAR.mm` |
 | 7 | `tier0: the tier a program stands on` | `semantics.py`'s tier resolution through `physics.tiers`; `test_language_tiers.py` |
 | 8 | `tier0: every default stated and recorded` | `defaults.py`, the record's "assumed" rows |
 | 9 | `tier4: collisions and laws in a program`; `tier5: fields, the planet and gravitation in a program`; `tier6: shapes and torques`; `tier7: statics, contacts and restitution` | one commit each, each with its presets' programs |
@@ -776,7 +780,7 @@ of Tier 5, `tier5: a World's sensitivities read out`, logged).
 | Id | Decision | Recommendation |
 |---|---|---|
 | 1 | The surface: indentation blocks (as the examples) or braces | Indentation. The readers are students and the book; the examples read as a page of a notebook. The lexer's `INDENT`/`DEDENT` is forty lines. |
-| 2 | File extension and name: `.scene` and "the scene language" | Accept. |
+| 2 | File extension and name: `.mm` (for Motion, Measured, the book's title, as `docs/plans/next_session.md` writes `fall.mm` and the tool `mm run`) and "the scene language" | Accept `.mm`, so the files, the command-line tool and the book carry one name. |
 | 3 | Units beyond SI (`km/h`, `eV`, `c`, `deg`) accepted and converted exactly, or SI alone | Accept them: a student writes 10 km/h, and the conversion is exact or its rounding counted. The record shows the SI figure. |
 | 4 | A program with no `tier` line: the greatest tier any statement needs (recorded), or an error | The greatest, recorded. The book's problems always state the tier; a student's first program should run. |
 | 5 | Presets: the program becomes the preset's source (the build function generated), or the build function stays the source and the program is derived | The program becomes the source once commit 12 shows every preset round-trips; until then both exist and the test holds them equal. |

@@ -31,18 +31,18 @@ packages as a wheel built by `tools/build_site.py`, and calls `simulation.preset
 and the port is kept for what it does well: a few instruments that must run before Pyodide's load (about 10 MB,
 some seconds) finishes, and the exact-fraction checks of `applets.js`.
 
-The static site, `docs/site/`, built by `tools/build_site.py` into local files (the owner's directive: assets are
+The static site, `site/`, built by `tools/build_site.py` into local files (the owner's directive: assets are
 files in the repository, built by a script; where they are hosted is the owner's choice):
 
 | Part | Holds | Built from |
 |---|---|---|
-| `docs/site/index.html` | the project's front page: the tiers, the sandbox, the lessons, the guide, the book | `README.md` and the preset tables |
-| `docs/site/sandbox.html` | the sandbox in the browser: a canvas for the plane and the track, panels for the readings, the Laws table, the Assumptions panel, the Events, the Explainer; every control one Scene call made through Pyodide; the gallery of presets; the program editor (`docs/plans/language.md`) | `viz/`'s panel definitions read as data, since `viz/` draws from `simulation.readings` already; the drawing redone in JavaScript on `<canvas>` (WebGL for the solid view, later, decision 3) |
-| `docs/site/lessons/tierN.html` | each tier's lesson with its presets loadable beside the text, as the lessons window does | `docs/tier_notes/tierN.md` through `tools/book_markdown.py` |
-| `docs/site/guide/` | the guide pages with the applets switched to the engine under Pyodide where the page asks for it (`{{applet:...}}` gains `engine=true`) | `tools/build_guide.py` |
-| `docs/site/book/` | the book with live applets and runnable problems | `tools/build_book.py` |
-| `docs/site/engine-<commit>.whl` | the three packages as a wheel, versioned by commit | `python -m build` on `pyproject.toml`, or a zip the page imports |
-| `docs/site/pyodide/` | Pyodide itself, copied in so the site needs no network once opened (about 10 MB for the core plus the standard library) | downloaded once by the build script, pinned by version and hash, kept out of git if the owner prefers (decision 2) |
+| `site/index.html` | the project's front page: the tiers, the sandbox, the lessons, the guide, the book | `README.md` and the preset tables |
+| `site/sandbox.html` | the sandbox in the browser: a canvas for the plane and the track, panels for the readings, the Laws table, the Assumptions panel, the Events, the Explainer; every control one Scene call made through Pyodide; the gallery of presets; the program editor (`docs/plans/language.md`) | `viz/`'s panel definitions read as data, since `viz/` draws from `simulation.readings` already; the drawing redone in JavaScript on `<canvas>` (WebGL for the solid view, later, decision 3) |
+| `site/lessons/tierN.html` | each tier's lesson with its presets loadable beside the text, as the lessons window does | `docs/tier_notes/tierN.md` through `tools/book_markdown.py` |
+| `site/guide/` | the guide pages with the applets switched to the engine under Pyodide where the page asks for it (`{{applet:...}}` gains `engine=true`) | `tools/build_guide.py` |
+| `site/book/` | the book with live applets and runnable problems | `tools/build_book.py` |
+| `site/engine-<commit>.whl` | the three packages as a wheel, versioned by commit | `python -m build` on `pyproject.toml`, or a zip the page imports |
+| `site/pyodide/` | Pyodide itself, copied in so the site needs no network once opened (about 10 MB for the core plus the standard library) | downloaded once by the build script, pinned by version and hash, kept out of git if the owner prefers (decision 2) |
 
 The sandbox page is the real work. `viz/app.py` (1982 lines) and `viz/panels.py` (1529), redesigned on
 `wip/sandbox-redesign` into `viz/scene_calls.py`, `viz/readings_panels.py`, `viz/inspector.py`, `viz/gallery.py`
@@ -65,14 +65,14 @@ of section 5 helps both sides at once.
 
 | Commit | Title | What it does |
 |---|---|---|
-| B1 | `tier0: the engine as a wheel` | `tools/build_site.py` builds `docs/site/engine-<commit>.whl` from the three packages; a test imports the wheel in a fresh interpreter and runs `BALL_DROP`. |
-| B2 | `tier0: the engine runs under Pyodide` | `docs/site/pyodide/` fetched and pinned; `docs/site/smoke.html` loads the wheel and prints `BALL_DROP`'s end reading; `tests/test_site.py` runs it in headless Chromium and compares with `tools/run_preset.py`. |
-| B3 | `tier0: the track and the plane drawn on a canvas` | `docs/site/draw.js` after `viz/projection.py`; the screenshot comparison for Tier 0 and Tier 1 presets. |
-| B4 | `tier0: the panels described as data` | `tools/build_site.py --panels`; `docs/site/panels.js` renders them; the Readings, Laws, Events, Assumptions and Explainer panels. |
-| B5 | `tier0: the sandbox page` | `docs/site/sandbox.html`: the gallery, the controls, the run bar, a Web Worker for the steps. |
+| B1 | `tier0: the engine as a wheel` | `tools/build_site.py` builds `site/engine-<commit>.whl` from the three packages; a test imports the wheel in a fresh interpreter and runs `BALL_DROP`. |
+| B2 | `tier0: the engine runs under Pyodide` | `site/pyodide/` fetched and pinned; `site/smoke.html` loads the wheel and prints `BALL_DROP`'s end reading; `tests/test_site.py` runs it in headless Chromium and compares with `tools/run_preset.py`. |
+| B3 | `tier0: the track and the plane drawn on a canvas` | `site/draw.js` after `viz/projection.py`; the screenshot comparison for Tier 0 and Tier 1 presets. |
+| B4 | `tier0: the panels described as data` | `tools/build_site.py --panels`; `site/panels.js` renders them; the Readings, Laws, Events, Assumptions and Explainer panels. |
+| B5 | `tier0: the sandbox page` | `site/sandbox.html`: the gallery, the controls, the run bar, a Web Worker for the steps. |
 | B6 | `tier5: fields and the solid view in the browser` | the field overlay; the solid view on `<canvas>` with the Python's projection (WebGL later). |
 | B7 | `tier7: contacts drawn in the browser` | the contact overlay. |
-| B8 | `tier0: the lessons, the guide and the book on the site` | the three builds write into `docs/site/`; the guide's applets take `engine=true`. |
+| B8 | `tier0: the lessons, the guide and the book on the site` | the three builds write into `site/`; the guide's applets take `engine=true`. |
 | B9 | `tier0: programs in the browser` | the editor with errors at their lines; `docs/plans/language.md` commit 13's twin. |
 
 ## 2. A server
@@ -80,7 +80,9 @@ of section 5 helps both sides at once.
 ### 2.1 The command-line runner
 
 `python -m simulation.language FILE` (the language plan's commit 4) runs a program to its stop and prints the result.
-The runner adds what a server and a build need: `--until 2.3 s` stops at a time; `--frames 50 Hz` writes the
+Installed by pip it is the tool `mm` (a console script in `pyproject.toml`, the name `docs/plans/next_session.md`
+gives it: `mm run fall.mm --until 3 s --render fall.gif`, `mm check run.cert`, `mm lessons`), the smallest form of
+the project and the one the others call. The runner adds what a server and a build need: `--until 2.3 s` stops at a time; `--frames 50 Hz` writes the
 readings at that rate; `--render out.svg` or `out.png` draws the final frame or a strip of frames
 (`tools/guide_figures.py` already draws SVG from the engine's numbers; a PNG by the pure-Python writer of section 6);
 `--json out.json` writes the result and the record; `--certificate out.cert.json` writes the certificate (section
@@ -277,7 +279,37 @@ problems are.
 
 Value: a lesson plan that runs. Cost: 2 commits. Needs: the language's `ask`.
 
-### 5.9 Ranked by value per unit of effort
+### 5.9 Worlds: small games, each a subset of the engine around one idea
+
+What: `docs/plans/next_session.md` (form 3) names them: a world is one page of the site and one HTML file to send,
+built around a goal and levels ("The Moon test": set the Moon's fall from the apple's and be scored on the 1/3600
+within its range; "Billiards in another universe"; "The slinky"; "Rendezvous"; "The bridge"; "Maxwell's demon";
+"Michelson on a moving Earth"). A world declares the tier it needs, and because no tier imports a later one the
+build ships those modules alone (a Tier 5 world carries Tiers 0 to 5); after the restructuring, the `TIER`
+constants select them. A level ends when the player finds the scenario the tier cannot handle, the project's own
+trigger made into the game's way forward; a score is a verdict on proven ranges.
+
+Value: the lessons' "what if" turned into play, and the triggers felt before they are read. Cost: 3 commits for the
+first world and the build that cuts a tier's subset; 1 to 2 per world after. Needs: the browser sandbox (B1 to B5)
+and the language, since a level is a program with a goal.
+
+### 5.10 An editor and a notebook for the language
+
+What: an extension for VS Code (the language's colours from the grammar, dimension errors underlined as one types by
+`simulation.language.compile` run on each change, a preview pane showing the run) and a `%%scene` cell for Jupyter,
+with JupyterLite (Pyodide again) for the book's problems as notebooks in the browser (`docs/plans/next_session.md`,
+form 6). Value: the language where people already write. Cost: 3 commits (the extension's grammar file is generated
+from `parser.py`'s keyword tables; the cell magic is forty lines). Needs: the language through commit 11 and the
+wheel (B1).
+
+### 5.11 A web component to embed
+
+What: `<motion-scene src="fall.mm">` on any page loads the engine under Pyodide and draws the scene with the site's
+canvas, so the book's applets are available to anyone writing about physics (`docs/plans/next_session.md`, form 7).
+Value: the engine on other people's pages. Cost: 1 commit after B5 (the sandbox page's drawing and worker as a
+custom element). Needs: B1 to B5.
+
+### 5.12 Ranked by value per unit of effort
 
 | Rank | Idea | Value | Cost (commits) | Needs first |
 |---|---|---|---|---|
@@ -294,9 +326,14 @@ Value: a lesson plan that runs. Cost: 2 commits. Needs: the language's `ask`.
 | 11 | GIF and video (5.6) | files for talks and pages | 2 | frames |
 | 12 | The desktop app packaged (section 3) | an app without Python | 3 | nothing |
 | 13 | Containers (2.3) | the service deployed anywhere | 2 | the service |
+| 14 | A web component (5.11) | the engine on any page | 1 | B1 to B5 |
+| 15 | An editor and a notebook (5.10) | the language where people write | 3 | the language, B1 |
+| 16 | Worlds (5.9) | the triggers as play; wide reach | 3 + 1 to 2 each | B1 to B5, the language |
 
-The browser sandbox ranks sixth by this measure and first by reach; the owner's choice (decision 1) decides whether
-it comes before the certificate and time travel.
+The browser sandbox ranks sixth by this measure and first by reach, and `docs/plans/next_session.md` ("The forms it
+can ship in") recommends the website first, the worlds next, the server when a scene outgrows the browser, the
+desktop app last. The two orders agree once the certificate, time travel and the fuzzer (eight commits that need the
+record alone) are read as the end phase's first week, before the browser's nine; decision 1 puts it to the owner.
 
 ## 6. The order, as one sequence
 
@@ -310,7 +347,8 @@ After the architecture's stage 0 (the record) and the language's commits 1 to 12
 6. The runner and the service, S1 to S3; the containers, S4 and S5; S6 with the searches.
 7. Natural language to a program (5.2).
 8. PyPy measured; the fast path; the floats-in-the-run pattern where the plans chose it.
-9. Playlists, exports, the desktop packages.
+9. Worlds, the web component, the editor and the notebook.
+10. Playlists, exports, the desktop packages.
 
 ## 7. Risks
 
@@ -330,7 +368,7 @@ After the architecture's stage 0 (the record) and the language's commits 1 to 12
 | Id | Decision | Recommendation |
 |---|---|---|
 | 1 | The order: the browser first (reach), or the certificate, time travel and the fuzzer first (value per effort) | The three small ones first (about eight commits), then the browser: they need the record alone, and the browser needs the architecture's packages to build a clean wheel. |
-| 2 | Pyodide in the repository (`docs/site/pyodide/`, about 10 MB) or fetched by the build script and kept out of git | Fetched and pinned by version and hash, out of git; the directive asks for assets built by a script and kept as local files, which a pinned fetch satisfies, and the repository stays small. |
+| 2 | Pyodide in the repository (`site/pyodide/`, about 10 MB) or fetched by the build script and kept out of git | Fetched and pinned by version and hash, out of git; the directive asks for assets built by a script and kept as local files, which a pinned fetch satisfies, and the repository stays small. |
 | 3 | The solid view in the browser on `<canvas>` (the Python's projection) or WebGL | Canvas first, line for line with `viz/projection.py`; WebGL when a scene has more bodies than a canvas draws smoothly (Tier 12's 400 discs). |
 | 4 | The service on the standard library's `http.server`, or a framework | The standard library: the service is small, and the engines' rule of no third-party packages extends naturally to the one tool that serves them. |
 | 5 | The book inside the desktop app (QtWebEngine, about 150 MB) or opened in the system's browser from the app | Opened in the system's browser by default; a flag of `tools/package.py` includes QtWebEngine for an offline classroom. |
