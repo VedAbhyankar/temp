@@ -68,8 +68,10 @@ M = 24.704 nH by Maxwell's formula, a coupling M/L = 0.0927.
 electrostatic measure) and by the swing it gives a galvanometer's magnet as it flows (its electromagnetic measure).
 The ratio of the two measures has the dimensions of a speed. In SI it is 1/√(ε₀ μ₀), exactly c = 299 792 458 m/s
 since ε₀ μ₀ c² = 1 is how ε₀ is defined. Their 3.1074 × 10⁸ m/s is 3.65% high. Their own uncertainty is to be read
-(D11b.5); DATA.md's `quoted()`, half a unit of the last printed digit, would claim thousands of σ, and the plan shows
-the figure as history with the gap stated (index, Q11.4). The comparison 11b makes is different: 11b has no
+(D11b.5). DATA.md's `quoted()`, half a unit of the last printed digit, would claim thousands of σ, a verdict on the
+printing, and the plan uses it for no historical figure (index, Q11.4): their paper's individual determinations are
+sought, to estimate an uncertainty from their scatter, labelled so; until they are read, the figure is history with
+the gap stated and no verdict. The comparison 11b makes is different: 11b has no
 account of why a ratio of two bench constants should be a speed at all, or why it should be the speed Fizeau measured
 for light (11c's register). The lesson leaves that as the chapter's last question.
 
@@ -332,9 +334,9 @@ the loops grow outside it, where B is zero. The status bar shows the quasi-stati
 | FARADAY_DISC | A copper disc of radius 0.1 m spinning at 100 rad/s in 0.5 T makes a steady ½ B ω a² = 0.25 V between rim and axle; the flux through any circuit drawn through the disc stays the same, the flux rule's exception (D11b.2). |
 | SPINNING_RING_GENERATOR | The trigger's ring spinning at 50 Hz in 0.01 T: an EMF of amplitude 24.674 mV, the current lagging by 2.78°, the mean heat 0.176 W, equal to the mean torque times the spin; the dynamo's energy account closed. |
 | RING_PENDULUM_THROUGH_A_MAGNET | Waltenhofen's idea with rings: a closed copper ring on a pendulum swings through a magnet's field and stops within a few swings, its energy turned to heat; the same ring cut swings on. |
-| JUMPING_RING | Elihu Thomson's ring (D11b.8) rebuilt in air: a ring above a coil carrying alternating current. Its current lags its EMF by atan(ω L/R), so through each cycle the repulsion wins over the attraction, and the ring rises; with L = 0 (a "what if") the push averages to zero. |
+| JUMPING_RING | Elihu Thomson's ring (D11b.8) rebuilt in air: a ring above a coil carrying alternating current. Its current lags its EMF by atan(ω L/R), so through each cycle the repulsion wins over the attraction, and the mean push grows with the coil's current; the run finds the current at which it passes the ring's weight and the ring rises; with L = 0 (a "what if") the push averages to zero. |
 | BETATRON | A proton on a circle in a solenoid whose field rises at 1 T/s: the induced E alone, 0.05 V/m at 0.1 m, speeds it up with no charge anywhere to push it; it keeps its radius when the field there is half the mean field inside (chosen numbers; Kerst's electrons, D11b.9, are relativistic and wait for 13b). |
-| MAGNET_LEVITATES_OVER_A_PERFECT_RING | The trigger's ring with R = 0 keeps its flux at zero as a magnet descends: its current, −Φ/L, repels the magnet with (Φ/L)\|dΦ/dz\|, at most 7.877 mN, at 1.89 cm; a 1 A m² magnet lighter than 0.802 g floats. |
+| MAGNET_LEVITATES_OVER_A_PERFECT_RING | The trigger's ring with R = 0 keeps its flux at zero as a magnet descends: its current, −Φ/L, repels the magnet with (Φ/L)\|dΦ/dz\|, at most 7.877 mN, at 1.89 cm. A real 1 A m² magnet (about 7.5 g of NdFeB, 73.65 mN of weight) is ten times too heavy and falls through: one ring is too weak. Over a disc of concentric perfect rings (A11.29 with R = 0) the repulsion grows with the rings, and the run finds the disc that floats it and the height. |
 | TWO_BENCH_CONSTANTS_MAKE_A_SPEED | Weber and Kohlrausch's measurement in the sandbox: one capacitor's charge measured by the force between charges and by the swing of a ballistic galvanometer as it discharges; the ratio of the two measures comes out 299 792 458 m/s within the ranges, beside their 3.107 × 10⁸ m/s (D11b.5). The explainer ends on the question: why should two bench constants make a speed? |
 
 ## The lesson: a chapter of the book
@@ -426,7 +428,7 @@ preset.
 | Q2 | Rings coupled to one another (Faraday's ring) or each ring alone with magnets | coupled, with the implicit midpoint rule, its error estimated |
 | Q3 | The step for the trigger | h = 10 μs: the declared step error 2.8 μA, below the test's tolerance |
 | Q4 | A ring with R = 0 (flux kept) without the Meissner effect | accept, named "a perfect ring", the superconductor's own physics said to be outside 11b |
-| Q5 | Weber and Kohlrausch's figure without its uncertainty read | show it as history with the 3.65% gap until their paper is read |
+| Q5 | Weber and Kohlrausch's figure without its uncertainty read | an uncertainty estimated from the scatter of their individual determinations, labelled, once their paper is read; until then history with the 3.65% gap and no verdict; `quoted()` alone never |
 
 ## The trigger to leave
 

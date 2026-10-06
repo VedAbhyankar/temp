@@ -85,9 +85,14 @@ the distance; the geometry of the balance gives the chord between the balls, 2 �
 Trial 2 agrees with the inverse square to 1.3%. Trial 3 falls 12.3% short of the chord-and-arm prediction. Coulomb
 compared 575½ with 576, the torsion the law gives at 9°, half of 18°, and set the shortfall down to the charge
 leaking away during the trial (from the search summaries; the memoir's words are to be read). The source states no
-uncertainty, so DATA.md's rule gives no σ to compare against: the lesson shows the trials as history, the two readings
-side by side, and the preset runs Coulomb's leakage as a "what if" (each ball keeping 93.64% of its charge,
-√(575.5/656.34), brings trial 3 into line).
+uncertainty. DATA.md's `quoted()`, half a unit of the last printed digit (±0.5° on a torsion of 575½°), would put
+trial 3 more than a hundred σ from the law, a verdict on the printed digits and on nothing Coulomb measured. The plan
+uses `quoted()` alone for no historical figure. It estimates an uncertainty from the trials' own scatter about the
+model, labelled "estimated from the scatter about the inverse square": with the scale fitted to all three trials (two
+degrees of freedom left), the logarithmic residuals scatter by 7.2%, and trial 3 lies 1.15 such σ below the fitted
+law. The estimate is circular by construction (it measures how well three trials agree with one scale, and cannot test
+the law beyond that), and the lesson says so. The preset runs Coulomb's leakage as a "what if": each ball keeping
+93.64% of its charge, √(575.5/656.34), brings trial 3 into line.
 
 **The exponent of the inverse square.** The law 1/r^(2+δ), δ = 0 by Coulomb's law (and by a massless photon); a
 photon of mass m_γ makes the potential e^(−r/λ)/r, λ = ħ/(m_γ c).
@@ -118,8 +123,11 @@ N ∝ 1/sin⁴(φ/2) on a fixed area at a fixed distance: N sin⁴(φ/2) constan
 the atom's volume, deflects an α particle by small amounts many times over, and the counts fall as a Gaussian in φ
 whose width is of the order of a degree for a thin gold foil: beyond 90° essentially none. The measured gold column's
 N sin⁴(φ/2) holds between 28.8 (at 150°) and 38.4 (at 15°) while N itself changes by a factor near 4000 and
-1/sin⁴(φ/2) by 2999 (from 1.1487 to 3445.2). The source prints no uncertainty; a count's Poisson spread, √N, is a
-defensible standard uncertainty (33.1 counts: ±17%; 3300: ±1.7%), and question Q4 asks the owner whether to use it.
+1/sin⁴(φ/2) by 2999 (from 1.1487 to 3445.2). The source prints no uncertainty. Two estimates stand beside each other,
+each labelled: a count's Poisson spread, √N (33.1 counts: ±17%; 3300: ±1.7%), and the scatter of N sin⁴(φ/2) about
+its mean, 14% from the three entries read (to be recomputed from the whole column). The gap between them is itself a
+finding: at the small angles the scatter exceeds counting, a sign of the foil's thickness and multiple scattering,
+which the lesson discusses. Question Q4 asks the owner to accept both.
 
 | Angle φ | 1/sin⁴(φ/2) | Gold N (D11a.12) | N sin⁴(φ/2) measured | Rutherford: N sin⁴ constant | Thomson's atom |
 |---|---|---|---|---|---|
@@ -145,6 +153,13 @@ Datasets in `simulation/datasets/`, each figure as `measured(label, value, uncer
 - `scattering.py`: `GEIGER_MARSDEN_1913` (D11a.12, once the table is read).
 - `codata.py`: the constants (D11a.13), each `measured` with CODATA's standard uncertainty, e and c as `decimal()`
   definitions.
+
+A historical figure printed without an uncertainty never enters through `quoted()` alone: half a unit of its last
+digit understates the measurement's scatter, and Tier 12's plan found Boyle's own table "disagreeing" with his law at
+7 to 8 σ that way. Where the source gives several readings (Coulomb's trials, Geiger and Marsden's column), the dataset
+holds an uncertainty estimated from their scatter about the model, `scatter_estimated(label, values, model, source)`,
+labelled so in every verdict; where it gives one figure, the source's own repeated readings are sought, and failing
+them the figure is a historical statement shown with no verdict.
 
 Four of these figures are bounds (D11a.2 to D11a.4, D11a.6). DATA.md has no form for a one-sided limit; the plan adds
 `upper_limit(label, value, confidence, dimension, source)` and a verdict "allowed" or "excluded" for a prediction
@@ -361,7 +376,7 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
 | Earlier tier | File, class or assumption | Change | Why | Commit title |
 |---|---|---|---|---|
 | tests | `tests/test_architecture.py` | a tier read as `tier(\d+)([a-z]?)_`, ordered (11, "a") < (11, "b") < …; LATER_TIER_WORDS gain the rows of 11b, 11c and 11d | four packages for one tier | `tier11a: the architecture test orders sub-tiers` |
-| 0 (simulation) | DATA.md, `simulation/data.py`; A0.40 | an upper limit at a stated confidence, beside a measured value; a prediction is "allowed" or "excluded" by it | the inverse-square bounds, the photon mass | `tier0: a measured upper limit beside a measured value` |
+| 0 (simulation) | DATA.md, `simulation/data.py`; A0.40 | an upper limit at a stated confidence, beside a measured value, a prediction "allowed" or "excluded" by it; and an uncertainty estimated from a table's scatter about a model, labelled so (if Tier 12's plan, its question Q2, has not added it first) | the inverse-square bounds, the photon mass; Coulomb's trials and Geiger and Marsden's column, printed without uncertainties | `tier0: a measured upper limit beside a measured value`; `tier0: an uncertainty estimated from scatter, labelled` |
 | 0 | `Dimension`; A0.5, A0.6 | a base dimension of current, in amperes; a new assumption, the next free Tier 0 id (A0.41 if DATA.md's A0.40 is merged first; `tools/assumptions_table.py` names it) | charge in coulombs, A s | `tier0: the ampere, a fourth base dimension` |
 | 1 | `Vector.cross`; A1.6 | the cross product of two vectors in space, a vector | a helix, a bottle, a needle | `tier1: the cross product in space, for the Lorentz force` |
 | 2 | new A2.18 | "Forces between bodies come in equal and opposite pairs along the line between them", stated, with the presets that keep it | the magnetic forces between moving charges break it | `tier2: the third law in its strong form, stated` |
@@ -447,15 +462,27 @@ to the velocity's arrow. Dark text on white, as every view.
 Each preset is built by the Scene's public calls alone; every number is computed from this plan's formulas, in the
 Earth's pull where gravity enters, and each explainer quotes the run's own.
 
+**The regime of each scene.** A scene shows what it claims only in the regime its numbers put it in. Where charges
+move among one another, the ratio of their Coulomb energy to their kinetic energy decides the regime, and each
+preset states it: LIKE_AND_UNLIKE reads the force at rest, where the ratio is unbounded by design, and then lets
+the two 1 kg bodies part, each reaching 9.48 cm/s as their 8.98755 mJ of Coulomb energy turns kinetic; RUTHERFORD's
+α particles start 0.1 nm from the nucleus, where the Coulomb energy is 4.55 × 10⁻⁴ of the kinetic, so each hyperbola's
+asymptote is reached within the declared error; DRIFT_IN_CROSSED_FIELDS places its electron and proton 0.5 m apart,
+their mutual energy 2.5 × 10⁻⁸ of the electron's largest kinetic energy; OPPOSITE_CURVES runs its two protons as
+members of the magnetic field alone, since two protons at one place would hold an unbounded Coulomb energy;
+THIRD_LAW_FAILS drives its charges at given velocities (Tier 8's driven bodies), so the Coulomb push cannot change
+the motion the scene is about; the trigger to Tier 12 holds a ratio of 0.528 (below). A preset whose ratio the user
+pushes past its claim is flagged in the readings with the ratio shown.
+
 ### The spec's acceptance scenarios, and the trigger
 
 | Key | Scene | What it shows, with the numbers to check |
 |---|---|---|
-| LIKE_AND_UNLIKE | two 1 μC charges 1 m apart, then one flipped | repel with k q²/r² = 8.98755 mN; attract with the same force, the two runs' forces equal and opposite to rounding |
+| LIKE_AND_UNLIKE | two 1 kg bodies of 1 μC, 1 m apart and at rest, then one charge flipped | repel with k q²/r² = 8.98755 mN at the first step; attract with the same force, the two runs' forces equal and opposite to rounding; released, the like pair parts to 9.48 cm/s each, the Coulomb energy 8.98755 mJ turned kinetic |
 | CYCLOTRON_ORBIT | a proton at 10⁶ m/s across 1 T, Ω dt = 0.01 | a circle of r = m v/(q B) = 1.04397 cm at 15.2452 MHz; Boris's radius 1.25 × 10⁻⁵ too large and its phase 5.24 × 10⁻⁵ rad a turn behind, both declared, beside the Newtonian bound's 3.50 × 10⁻⁵ rad |
 | DIPOLE_FIELD_LINES | + and − 1 nC charges 0.2 m apart | lines leave + and end on −; on the axis between them E points from + to −; div E agrees with zero at every sample away from the charges |
 | PITH_BALLS | the trigger made to pass: two 1 g balls on 0.5 m threads, 50 nC each, in the Earth's pull | released at the calculator's 7.54988° they stay within the declared error for 1 s; released hanging straight down, with Tier 9's air drag, they settle to 0.131389 m apart |
-| OPPOSITE_CURVES | the trigger's second test: two protons leaving one place at ±10⁶ m/s across 1 T | they curve to opposite sides, each on a circle of 1.04397 cm; Tier 10's Euler–Lagrange equations of ½ m v² + q v · A give the same paths |
+| OPPOSITE_CURVES | the trigger's second test: two protons leaving one place at ±10⁶ m/s across 1 T, each a member of the magnetic field and not of the other's electric interaction | they curve to opposite sides, each on a circle of 1.04397 cm; Tier 10's Euler–Lagrange equations of ½ m v² + q v · A give the same paths |
 
 ### Inventive scenarios
 
@@ -467,14 +494,14 @@ Earth's pull where gravity enters, and each explainer quotes the run's own.
 | CAVENDISHS_SHELL | A charged shell of radius R in space, a test charge at R/2. Under 1/r² the field inside agrees with zero; under Cavendish's δ = 1/50 it reads 3.956 × 10⁻³ k Q/R², under Maxwell's bound 9.13 × 10⁻⁶; Plimpton and Lawton's and the 1971 bounds beside them (D11a.2 to D11a.5). |
 | MILLIKANS_OIL_DROPS | Oil drops falling through air at Stokes's terminal speed (Tier 9's drag), then held or lifted by E: each drop's charge read from its two speeds comes out in whole multiples; their spacing beside Millikan's (4.774 ± 0.009) × 10⁻¹⁰ esu and the SI's exact e, 3.24σ apart (D11a.11; the air's viscosity D11a.15 to source). |
 | THOMSONS_TUBE | Electrons through crossed E and B: the field B that cancels a given E's deflection gives the speed E/B, the deflection by E alone gives m/e, read from the run beside Thomson's tables (D11a.10, once read) and CODATA's 1.75882 × 10¹¹ C/kg. |
-| RUTHERFORD_GOLD_FOIL | A beam of α particles at a gold nucleus over many impact parameters: the counts in rings of angle reproduce N sin⁴(φ/2) constant; Geiger and Marsden's gold column beside them (D11a.12); a "Thomson's atom" twin (charge spread through a 10⁻¹⁰ m sphere) deflects none past a few degrees. The closest approach for a head-on 5 MeV α: 45.5 fm. |
+| RUTHERFORD_GOLD_FOIL | A beam of 5 MeV α particles, one at a time, launched 0.1 nm from a gold nucleus (Coulomb energy 4.55 × 10⁻⁴ of the kinetic) over many impact parameters: the counts in rings of angle reproduce N sin⁴(φ/2) constant; Geiger and Marsden's gold column beside them (D11a.12); a "Thomson's atom" twin (charge spread through a 10⁻¹⁰ m sphere) deflects none past a few degrees. The closest approach for a head-on 5 MeV α: 45.5 fm. |
 | OERSTEDS_NEEDLE | A compass needle (a dipole on a pivot, Tier 8's revolute joint) under a long wire in a 3D scene with the Earth's horizontal field: 45° at three-quarters of an inch for the current that gives it, 26.6° at twice the distance and 14.0° at four times (D11a.7, D11a.14). |
 | PARALLEL_CURRENTS_ATTRACT | Ampère: two parallel 1 m segments 1 m apart, 1 A each, pull with (μ₀/2π)(√2 − 1) N = 82.84 nN; long wires give μ₀/(2π) per metre, 2.00000000109 × 10⁻⁷ N/m with CODATA 2018's μ₀, the pre-2019 definition of the ampere turned into a measurement. Reverse one current and they repel. |
 | AURORA | A proton released above a magnetized sphere (a point dipole) spirals along the field lines, bounces between the poles and drifts round in longitude: the radiation belt's three motions in one run. Chosen numbers, scaled down; the Earth's dipole moment to source. |
-| DRIFT_IN_CROSSED_FIELDS | In E = 1000 V/m across B = 0.01 T, an electron and a proton released from rest run cycloids 0.1137 mm and 0.2088 m high and drift together at E/B = 10⁵ m/s the same way, whatever their charge and mass. |
+| DRIFT_IN_CROSSED_FIELDS | In E = 1000 V/m across B = 0.01 T, an electron and a proton released from rest 0.5 m apart (their mutual energy 2.5 × 10⁻⁸ of the electron's largest kinetic energy) run cycloids 0.1137 mm and 0.2088 m high and drift together at E/B = 10⁵ m/s the same way, whatever their charge and mass. |
 | EARNSHAWS_SADDLE | A charge at the centre of four fixed like charges: pushed along a side it returns, along a diagonal it leaves; the Laplacian at the centre, by nested duals, agrees with zero. |
 | MASS_SPECTROMETER | Neon ions at 10⁵ m/s across 0.1 T land on circles of 20.73 cm (²⁰Ne) and 22.80 cm (²²Ne), in proportion to their masses (Thomson's discovery of neon's isotopes, 1913, to source). |
-| THIRD_LAW_FAILS | Two charges at right angles, q₂ at the origin moving along y and q₁ approaching along x: q₁ feels a sideways magnetic force and q₂ none; the momentum row reads "not promised" with A11.13 named; 11c's twin finds the momentum in the field. |
+| THIRD_LAW_FAILS | Two charges driven at right angles at 10⁶ m/s (Tier 8's driven bodies, so the Coulomb push leaves their motion alone), q₂ at the origin moving along y and q₁ approaching along x: q₁ feels a sideways magnetic force and q₂ none; the momentum row reads "not promised" with A11.13 named; 11c's twin finds the momentum in the field. |
 | MAGNETIC_FORCE_DOES_NO_WORK | A charge in a strong, twisted B: turned every which way, its speed unchanged to rounding; the "what if" with a magnetic force 1% along v speeds it up for ever, and the Laws table reads energy BROKEN. |
 | WIRE_FIELD_FALLS_AS_ONE_OVER_R | Biot and Savart's experiment in the sandbox: a probe walked away from a long wire reads B d constant within the ranges, and from a 1 m segment departs from it as the segment's ends come into view (D11a.8). |
 
@@ -564,7 +591,7 @@ overview: engine (E), simulation (S), sandbox (V), presets (P), notes, walkthrou
 | # | Role | Commit title | The failing test or the check that opens it |
 |---|---|---|---|
 | 1 | E | `tier11a: the architecture test orders sub-tiers` | an 11a module importing an 11b module fails the test |
-| 2 | R | `tier0: a measured upper limit beside a measured value` | a prediction δ = 0.02 is "excluded" by Maxwell's bound |
+| 2 | R | `tier0: a measured upper limit beside a measured value`; `tier0: an uncertainty estimated from scatter, labelled` (unless Tier 12 has added it) | a prediction δ = 0.02 is "excluded" by Maxwell's bound; Coulomb's trials carry a 7.2% scatter-estimated σ, labelled |
 | 3 | R | `tier11a: the electrostatics, electron, scattering and CODATA datasets` | every figure has a `Source` with its page or table; D11a.9, D11a.10, D11a.12, D11a.13 to D11a.15 traced first; what cannot be traced stays out, said in the notes |
 | 4 | E | `tier0: the ampere, a fourth base dimension` | `Quantity(1.0, COULOMB) / SECOND` has the dimension of current |
 | 5 | E | `tier11a: charge and Coulomb's law, gravitation's twin` | `test_two_charged_pith_balls_on_threads_hang_apart` passes (marker removed); the shell's field inside agrees with zero |
@@ -614,7 +641,7 @@ overview: engine (E), simulation (S), sandbox (V), presets (P), notes, walkthrou
 | Q1 | Where charge lives: the spec adds `charge` to Tier 2's `Particle` and Tier 6's `RigidBody`; Tier 5's idiom keeps a property in the field's membership | the field's membership, as gravitation's masses enter Tier 5: no re-opening of Tier 2 or 6, and the spec's text amended (a departure said, rule 8) |
 | Q2 | Flat scenes and sources whose field leaves the plane | refuse them (A11.7); 3D scenes for needles, bottles and wires across the plane |
 | Q3 | CODATA 2018 (Tier 5's G) or CODATA 2022 for μ₀ and the particle masses | CODATA 2018 throughout, for one edition across the engine; a later re-opening moves every constant at once |
-| Q4 | Geiger and Marsden's counts printed without uncertainty | √N, the Poisson spread of a count, as their standard uncertainty, said in the dataset |
+| Q4 | Historical figures printed without uncertainty (Coulomb's trials, Geiger and Marsden's counts) | never `quoted()` alone: an uncertainty estimated from the table's scatter about the model, labelled; for counts, √N beside it; a single figure with no repeated readings shown as history with no verdict |
 | Q5 | Upper limits in DATA.md | add `upper_limit` and the verdicts "allowed" and "excluded" (commit 2) |
 | Q6 | Coulomb's balance read two ways | show both; the preset uses the chord and the arm, the balance's real geometry |
 | Q7 | The Boris step's default | Ω dt = 0.01, 628 steps a turn: the proven errors stay below 10⁻⁴ of a turn |
@@ -631,5 +658,11 @@ overview: engine (E), simulation (S), sandbox (V), presets (P), notes, walkthrou
   current spread uniformly through the wire (the skin depth at the magnet's 10 Hz is 2.1 cm, twenty times the
   wire's radius), giving L/R = 0.15457 ms, short beside the magnet's 0.1 s. In 11a a loop's current is what the user
   sets: it reads 0 A, and the test fails.
-- **To Tier 12.** `tests/test_tier11a_charged_gas_pressure.py`: 200 charged discs in a box;
-  `readings.temperature(scene)` raises `AttributeError` (the spec's own trigger, in 11a's vocabulary).
+- **To Tier 12.** `tests/test_tier11a_charged_gas_pressure.py::test_a_charged_gas_in_a_box_has_a_temperature_and_a_pressure`
+  (the spec's own trigger, in 11a's vocabulary): 200 discs of 10⁻²⁶ kg in a box 10 μm square, released at 1 km/s in
+  directions drawn from the seed 12, stepped by the World under Coulomb's law between Tier 7's static walls.
+  `readings.temperature(scene)` and `readings.pressure(scene, "right wall")` raise `AttributeError`. The charge is the
+  one Tier 12's plan asks for (its question Q6), 10⁻¹⁹ C, chosen and labelled, below the elementary charge: the
+  kinetic energy is 1.00 × 10⁻¹⁸ J and the Coulomb energy about ½ N(N − 1) k q² × 2.95/L = 5.28 × 10⁻¹⁹ J, a ratio of
+  0.528, so the gas is a gas whose pressure shows both terms of Tier 12's virial theorem. With the draft's 10⁻¹⁸ C the
+  ratio was 53 and the scene a crowd of charges pressing on the walls; with the elementary charge it would be 1.35.
