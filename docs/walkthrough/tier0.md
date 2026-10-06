@@ -45,7 +45,7 @@ The true motion over that millisecond is x = 20 − ½ × 9.8 × 0.001² = 19.99
 
 *t = 2.* By hand, 20 − 19.6 = 0.4 m, and Euler's lag has doubled with the time, ½ × 9.8 × 2 × 0.001 = 0.0098 m. The sandbox: `0.4098 ± 0.0098 m` against `0.4 ± 6.8e-15 m`, falling at `-19.6 ± 9.2e-13 m/s`.
 
-**Run to the stop.** Press **Run to stop** (Ctrl+R). The scene steps until its stop is reached and the status bar says `Stopped when Ball reaches x = 0 m, t = 2.021 ± 3.5e-16 s.`
+**Run to the stop.** Press **Run to stop** (Ctrl+R). The scene steps until its stop is reached and the status bar says `Stopped when Ball reaches x = 0 m; the clock reads 2.021 ± 3.5e-16 s.`
 
 *t = 2.021.* By hand, the true ball reaches the ground when 20 − 4.9t² = 0: t = √(40/9.8) = 2.0203051 s, falling at √(2 × 9.8 × 20) = 19.79899 m/s. Euler's ball lags, so it gets there later: its height h − ½·g·t·(t − dt) is zero at t* = (dt + √(dt² + 8h/g))/2 = (0.001 + √(0.000001 + 16.3265306))/2 = 2.0208051 s, and the scene notices a crossing only at the end of the step whose nominal values cross it (A0.27), so at 2.021 s. There Euler's height is 20 − 4.9 × 2.021 × 2.020 = −0.003858 m, with a declared radius of ½ × 9.8 × 2.021 × 0.001 = 0.0099029 m. The Readings show x `-0.003858 ± 0.0099 m` and v `-19.8058 ± 9.5e-13 m/s`; the calculator, at the same moment, `-0.0137609 ± 1e-14 m`.
 
@@ -71,7 +71,7 @@ The window is proven, step by step. At 2.020 s Euler's height was 20 − 4.9 × 
 
 *t = 5.* By hand, 25 m at 10 m/s, lag 0.005 m. The sandbox: `24.995 ± 0.005 m` and `10 ± 1.3e-12 m/s`. The tangent on x(t) has the slope of the v(t) line's value at 5 s, 10 m/s, and the tangent on v(t) the slope 2 m/s², the a(t) line's height.
 
-*t = 10.* Press **Run to stop**: `Stopped at t = 10 s, t = 10 ± 1.3e-15 s.` By hand, ½ × 2 × 10² = 100 m at 20 m/s, and Euler's lag ½ × 2 × 10 × 0.001 = 0.01 m. The sandbox: x `99.99 ± 0.01 m`, v `20 ± 5.6e-12 m/s`, calculator `100 ± 2.6e-14 m`. The calculator's 100 m lies exactly at the upper edge of the range. Hover over the graphs at 5 s: `Car at t = 5 s: x = 24.995 m, v = 10 m/s, a = 2 m/s²`.
+*t = 10.* Press **Run to stop**: `Stopped at t = 10 s; the clock reads 10 ± 1.3e-15 s.` By hand, ½ × 2 × 10² = 100 m at 20 m/s, and Euler's lag ½ × 2 × 10 × 0.001 = 0.01 m. The sandbox: x `99.99 ± 0.01 m`, v `20 ± 5.6e-12 m/s`, calculator `100 ± 2.6e-14 m`. The calculator's 100 m lies exactly at the upper edge of the range. Hover over the graphs at 5 s: `Car at t = 5 s: x = 24.995 m, v = 10 m/s, a = 2 m/s²`.
 
 **What it shows.** The three graphs are one motion read three ways: a(t) level at 2 m/s², v(t) a straight line whose slope is a, x(t) a parabola whose slope is v. The area under v(t), a triangle ½ × 10 s × 20 m/s, is the 100 m travelled. Under a constant acceleration Euler's velocity is exact and its position short by ½·a·t·dt, which the range declares to the last digit.
 
@@ -112,13 +112,13 @@ The second table gives each body's position error at the end of each run beside 
 
 *t = 2.* By hand, 20 − 4.9 × 2 × 1.9 = 1.38 m, the lag 0.98 m. The sandbox: `1.38 ± 0.98 m` against `0.4 ± 6.7e-15 m`: still well above the ground, where the true ball is 0.4 m from it.
 
-*t = 2.1.* By hand, t* = (0.1 + √(0.01 + 16.3265306))/2 = 2.0709 s, so the landing is noticed at the end of the step to 2.1 s, at 20 − 4.9 × 2.1 × 2.0 = −0.58 m. The sandbox stops with `Stopped when Ball reaches x = 0 m, t = 2.1 ± 1.7e-16 s.`, x `-0.58 ± 1 m` (the radius, ½ × 9.8 × 2.1 × 0.1 = 1.029 m, written to two digits) and v `-20.58 ± 1.1e-14 m/s`. The Events row: noticed `2.1 ± 1.7e-16 s`, window `2 to 2.2 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`.
+*t = 2.1.* By hand, t* = (0.1 + √(0.01 + 16.3265306))/2 = 2.0709 s, so the landing is noticed at the end of the step to 2.1 s, at 20 − 4.9 × 2.1 × 2.0 = −0.58 m. The sandbox stops with `Stopped when Ball reaches x = 0 m; the clock reads 2.1 ± 1.7e-16 s.`, x `-0.58 ± 1 m` (the radius, ½ × 9.8 × 2.1 × 0.1 = 1.029 m, written to two digits) and v `-20.58 ± 1.1e-14 m/s`. The Events row: noticed `2.1 ± 1.7e-16 s`, window `2 to 2.2 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`.
 
 **Compare, and the runs on the graph.** The Compare field holds `0.1, 0.05`. Press **Run comparison**: the 0.1 s run lands at `2.1 ± 1.7e-16 s` in `2 to 2.2 s`, the 0.05 s run at `2.05 ± 2.9e-16 s` in `2 to 2.1 s`, both validated. By hand, at 0.05 s, t* = (0.05 + √(0.0025 + 16.3265306))/2 = 2.0455 s, so the landing is noticed at 2.05 s. With **Draw the runs on the position graph** ticked (the default), each run is drawn over the x(t) graph, dashed, and labelled at its end `dt = 0.1 ± 6.9e-18 s` and `dt = 0.05 ± 3.5e-18 s`. The error table gives `1.029 m` and `0.50225 m`, each equal to its declared error: ½ × 9.8 × 2.1 × 0.1 and ½ × 9.8 × 2.05 × 0.05.
 
 Now type `0.1, 0.05, 0.025, 0.0125` and run the comparison again. The landings are noticed at 2.1, 2.05, `2.05 ± 2.9e-16 s` and `2.0375 ± 1.7e-16 s`, and the windows narrow to `2 to 2.05 s` and `2.0125 to 2.0375 s`: two steps wide. By hand at 0.0125 s, t* = 2.02657 s, and the next boundary of 0.0125 s at or after it is 2.0375 s. Every window holds 2.0203051 s.
 
-Last, set the scene's own step to `0.5`, press **Reset** and **Run to stop**: `Stopped when Ball reaches x = 0 m, t = 2.5 s.`, the window `2 to 3 s`, still `validated`. Coarse as the run is, the range around it is honest.
+Last, set the scene's own step to `0.5`, press **Reset** and **Run to stop**: `Stopped when Ball reaches x = 0 m; the clock reads 2.5 s.`, the window `2 to 3 s`, still `validated`. Coarse as the run is, the range around it is honest.
 
 ## 5. Several bodies on one clock, and the strobe: [Heights as the squares of the times](preset:TIMES_SQUARED)
 
@@ -138,7 +138,7 @@ The strobe dots of the top ball sit at `44.1`, `42.8774`, `39.2049`, `33.0823`, 
 
 ## 6. A stop at a time: [Distances as the odd numbers](preset:ODD_NUMBERS)
 
-**Load it.** Presets > **Tier 0: Distances as the odd numbers**, or `python3 -m viz --preset ODD_NUMBERS`. A ball at 80 m, a strobe every second, and the stop `at a time`, with `4` in the time field beside it.
+**Load it.** Presets > **Tier 0: Distances as the odd numbers**, or `python3 -m viz --preset ODD_NUMBERS`. A ball at 80 m, a strobe every second, and the stop `at a time`, at 4 s: the Readings' heading ends `stop: at t = 4 s`.
 
 | t | the calculator, by hand | Euler, by hand | the sandbox shows | fallen in that second (sandbox) |
 |---|---|---|---|---|
@@ -147,9 +147,9 @@ The strobe dots of the top ball sit at `44.1`, `42.8774`, `39.2049`, `33.0823`, 
 | 3 s | 80 − 44.1 = 35.9 m | 35.9147 m | `35.9147 ± 0.015 m` | 24.4951 m |
 | 4 s | 80 − 78.4 = 1.6 m | 1.6196 m | `1.6196 ± 0.02 m` | 34.2951 m |
 
-The run stops with `Stopped at t = 4 s, t = 4 ± 5.2e-16 s.` The true distances in successive seconds are ½g(2k − 1): 4.9, 14.7, 24.5 and 34.3 m, as 1 : 3 : 5 : 7, Galileo's corollary. Euler covers each second 0.0049 m short, the same shortfall every second, so its ratios are 1 : 3.002 : 5.004 : 7.006. The radii, written to two digits, are ½ × 9.8 × t × 0.001: 0.0049, 0.0098, 0.0147 and 0.0196 m.
+The run stops with `Stopped at t = 4 s; the clock reads 4 ± 5.2e-16 s.` The true distances in successive seconds are ½g(2k − 1): 4.9, 14.7, 24.5 and 34.3 m, as 1 : 3 : 5 : 7, Galileo's corollary. Euler covers each second 0.0049 m short, the same shortfall every second, so its ratios are 1 : 3.002 : 5.004 : 7.006. The radii, written to two digits, are ½ × 9.8 × t × 0.001: 0.0049, 0.0098, 0.0147 and 0.0196 m.
 
-Type `2` into the stop's time field and run from a reset: `Stopped at t = 2 s, t = 2 ± 2.6e-16 s.` with the ball at `60.4098 ± 0.0098 m`. Set the strobe to `0.5` and the marks fall at `80`, `78.7774`, `75.1049`, `68.9823`, `60.4098`, `49.3873`, `35.9147`, `19.9922` and `1.6196` m: half-second distances as 1 : 3 : 5 : 7 : 9 : 11 : 13 : 15.
+Type `2` into the stop's time field and run from a reset: `Stopped at t = 2 s; the clock reads 2 ± 2.6e-16 s.` with the ball at `60.4098 ± 0.0098 m`. Set the strobe to `0.5` and the marks fall at `80`, `78.7774`, `75.1049`, `68.9823`, `60.4098`, `49.3873`, `35.9147`, `19.9922` and `1.6196` m: half-second distances as 1 : 3 : 5 : 7 : 9 : 11 : 13 : 15.
 
 ## 7. A watch on the velocity: [Ball thrown straight up](preset:THROWN_UP)
 
@@ -183,7 +183,7 @@ By hand, it reaches the ground when 9.8 + 4.9t − 4.9t² = 0, that is t² − t
 
 *t = 3.* By hand, 90 − 27 = 63 m at 12 m/s. The sandbox: `63.009 ± 0.009 m`.
 
-*t = 5.* By hand, the car stops when 30 − 6t = 0, at 5 s, after 30 × 5 − 3 × 25 = 75 m. The status bar: `Stopped when Car reaches v = 0 m/s, t = 5 ± 6.5e-16 s.` The Events row: noticed `5 ± 6.5e-16 s`, window `4.999 to 5.001 s`, calculator `5 s`, `validated`, the position over the window `74.999996 to 75.030004 m`. The Readings: x `75.015 ± 0.015 m`, Euler ahead by ½ × 6 × 5 × 0.001 = 0.015 m.
+*t = 5.* By hand, the car stops when 30 − 6t = 0, at 5 s, after 30 × 5 − 3 × 25 = 75 m. The status bar: `Stopped when Car reaches v = 0 m/s; the clock reads 5 ± 6.5e-16 s.` The Events row: noticed `5 ± 6.5e-16 s`, window `4.999 to 5.001 s`, calculator `5 s`, `validated`, the position over the window `74.999996 to 75.030004 m`. The Readings: x `75.015 ± 0.015 m`, Euler ahead by ½ × 6 × 5 × 0.001 = 0.015 m.
 
 **After the stop.** Press **Play** again. Tier 0's car does not stay stopped: its −6 m/s² goes on acting, and the car reverses. At 6 s the Readings show `72.018 ± 0.018 m` at `-6 ± 1.2e-12 m/s` (by hand, 75 − 3 = 72 m); at 10 s, `0.03 ± 0.03 m` at `-30 ± 2.1e-12 m/s`, back where it started. What lets real brakes go when the wheels stop is friction, a later tier's.
 
@@ -240,7 +240,7 @@ The stop is noticed at `35 ± 3.8e-15 s` in the window `34.99 to 35.01 s`, calcu
 
 ## 13. A scene built by hand, edits mid-run, and the run written out
 
-**The dropped ball, built by hand.** File > **New scene** > **A line, 1 axis** (or the **New scene** button in the scene toolbar) starts an empty line; the status bar says `A new scene of 1 axis: add a body to it.` Type `0.001` in the time bar's step field. In the Objects panel press **Add body**: `Body 1` appears at 0 m, at rest, with no acceleration, and the Inspector shows it, its note reading `At t = 0 an edit sets this body's start.` In the Inspector type `Ball` in **Name**, `20` in **Position x** and `-9.8` in **Acceleration a**, pressing Return after each. The Readings row is now `Ball`, `20 m`, `0 m/s`, `-9.8 ± 8.9e-16 m/s^2`. In the Watches panel (tabbed with the Inspector) choose **Body** `Ball`, **Question** `reaches a position`, type `0` in **Value** and press **Add watch**; select the watch in the list and press **Stop at this**. The list now reads `Ball reaches x = 0 m   (the scene stops here)`. **Run to stop**: `Stopped when Ball reaches x = 0 m, t = 2.021 ± 3.5e-16 s.`, the event `2.021 ± 3.5e-16 s` in `2.02 to 2.022 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`: the preset's landing, number for number. A preset is the same Scene calls, made several in a row.
+**The dropped ball, built by hand.** File > **New scene** > **A line, 1 axis** (or the **New scene** button in the scene toolbar) starts an empty line; the status bar says `A new scene of 1 axis: add a body to it.` Type `0.001` in the time bar's step field. In the Objects panel press **Add body**: `Body 1` appears at 0 m, at rest, with no acceleration, and the Inspector shows it, its note reading `At t = 0 an edit sets this body's start.` In the Inspector type `Ball` in **Name**, `20` in **Position x** and `-9.8` in **Acceleration a**, pressing Return after each. The Readings row is now `Ball`, `20 m`, `0 m/s`, `-9.8 ± 8.9e-16 m/s^2`. In the Watches panel (tabbed with the Inspector) choose **Body** `Ball`, **Question** `reaches a position`, type `0` in **Value** and press **Add watch**; select the watch in the list and press **Stop at this**. The list now reads `Ball reaches x = 0 m   (the scene stops here)`. **Run to stop**: `Stopped when Ball reaches x = 0 m; the clock reads 2.021 ± 3.5e-16 s.`, the event `2.021 ± 3.5e-16 s` in `2.02 to 2.022 s`, calculator `2.02030509 ± 9.2e-16 s`, `validated`: the preset's landing, number for number. A preset is the same Scene calls, made several in a row.
 
 Text the scene cannot take is refused, and nothing changes: `twenty` typed as the position gives `The position refused: could not convert string to float: 'twenty'`, and `3 s` typed as the velocity gives `The velocity refused: could not convert string to float: '3 s'`. A typed value is the exact decimal written, in the field's SI unit. **Colour...** chooses the body's colour and **Remove** in the Objects panel removes the selected body, with its watches and scheduled changes (A0.37).
 
@@ -256,7 +256,7 @@ Text the scene cannot take is refused, and nothing changes: `twenty` typed as th
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
-Build the two motions side by side in the sandbox. File > **New scene** > **A line, 1 axis**, step `0.001`; add a body named `Along` with velocity `14.142135624` (20 cos 45°) and no acceleration, and a body named `Up` with the same velocity and acceleration `-9.8`; add the watch `Up reaches x = 0 m` and stop at it. **Run to stop**: `Stopped when Up reaches x = 0 m, t = 2.888 ± 4.7e-16 s.` The event is noticed at `2.888 ± 4.7e-16 s`, window `2.886 to 2.889 s`, calculator `2.88615013 ± 9e-16 s`, `validated`, and `Along` reads `40.8424877 ± 2.6e-12 m`. By hand, 2 × 14.1421/9.8 = 2.886150 s, and Along's place then is 14.1421 × 2.886150 = 40.816 m; at 2.888 s it is 14.1421 × 2.888 = 40.842 m. That is Galileo's independence of the horizontal and the vertical, and Tier 0 runs it. But no one body is the ball: nothing holds its position, nothing can say how far it is from the thrower, and nothing moves it as one thing.
+Build the two motions side by side in the sandbox. File > **New scene** > **A line, 1 axis**, step `0.001`; add a body named `Along` with velocity `14.142135624` (20 cos 45°) and no acceleration, and a body named `Up` with the same velocity and acceleration `-9.8`; add the watch `Up reaches x = 0 m` and stop at it. **Run to stop**: `Stopped when Up reaches x = 0 m; the clock reads 2.888 ± 4.7e-16 s.` The event is noticed at `2.888 ± 4.7e-16 s`, window `2.886 to 2.889 s`, calculator `2.88615013 ± 9e-16 s`, `validated`, and `Along` reads `40.8424877 ± 2.6e-12 m`. By hand, 2 × 14.1421/9.8 = 2.886150 s, and Along's place then is 14.1421 × 2.886150 = 40.816 m; at 2.888 s it is 14.1421 × 2.888 = 40.842 m. That is Galileo's independence of the horizontal and the vertical, and Tier 0 runs it. But no one body is the ball: nothing holds its position, nothing can say how far it is from the thrower, and nothing moves it as one thing.
 
 `tests/test_tier0_thrown_ball.py` asks Tier 0 for the ball as one object and fails in Tier 0's vocabulary: a `Particle1D` refuses a position that is a pair of lengths. It is marked as an expected failure, strictly. Run it:
 
