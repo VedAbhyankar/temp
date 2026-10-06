@@ -45,6 +45,7 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
 from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -55,6 +56,7 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
 from simulation import data
 from simulation import rigidity as limits
 from simulation.scene import ScheduledForce, Watch
@@ -382,6 +384,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 10, TIER10_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
@@ -392,6 +395,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 10, TIER10_SIMULATION),
         )
         for assumption in registry
     ]
@@ -1392,3 +1396,35 @@ def rigidity(scene):
             "band": None if not isinstance(blow, dict) else figure(blow["band"]),
         }
     return rows
+
+
+# --- systems in generalized coordinates (Tier 10) -----------------------------------------
+
+
+def systems(scene):
+    """The Systems panel: each system's coordinates, velocities and momenta with Richardson's
+    estimate (A10.10), H against its start, and the last symplectic check (A10.7)."""
+    return scene.system_component().rows()
+
+
+def symmetries(scene):
+    """The Noether table: each symmetry of each system's L, promised, evidence or broken
+    (A10.6), its quantity at the start and now, and whether a promise was broken (A10.18)."""
+    return scene.system_component().symmetries()
+
+
+def twins(scene):
+    """The twins' graph: each twin's separation from its original, now and step by step
+    (A10.20)."""
+    return scene.system_component().twin_rows()
+
+
+def clouds(scene):
+    """Each phase cloud's area with its estimate, beside its start (A10.19)."""
+    return scene.system_component().cloud_rows()
+
+
+def phase(scene, name, coordinate=0):
+    """The phase view of one system: its path in (q, p), H on a grid for the contours, and
+    its clouds."""
+    return scene.system_component().phase(name, coordinate)

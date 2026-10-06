@@ -178,6 +178,25 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
+| A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
+| A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
+| A10.4 | 10 | engine | L is quadratic in the velocities; constraints are holonomic | - |
+| A10.5 | 10 | engine | H is the Legendre transform of L | - |
+| A10.6 | 10 | engine | A symmetry is promised by L's form | - |
+| A10.7 | 10 | engine | A symplectic step is checked | - |
+| A10.8 | 10 | engine | An implicit step is proven by Krawczyk's test | - |
+| A10.9 | 10 | engine | Stormer-Verlet only for a separable H | - |
+| A10.10 | 10 | engine | Truncation is estimated, and proven for a linear system | - |
+| A10.11 | 10 | engine | Twins and the horizon are read from runs | - |
+| A10.13 | 10 | engine | A bracket that holds zero is evidence at the state | - |
+| A10.15 | 10 | engine | Interactions in a Lagrangian act at once | - |
+| A10.16 | 10 | engine | A pull as r^-n with n other than 2 is a what-if | - |
+| A10.17 | 10 | simulation | A system lives in a scene by name, on the scene's clock | - |
+| A10.18 | 10 | simulation | A system's laws come from its Lagrangian's symmetries | - |
+| A10.19 | 10 | simulation | A cloud of states is stepped together and its area read with its estimate | - |
+| A10.20 | 10 | simulation | A twin starts a set offset away, and the pair's separation is read every step | - |
+| A10.21 | 10 | simulation | A system's start is typed or dragged, and the run begins again from it | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |

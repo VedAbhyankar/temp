@@ -97,6 +97,7 @@ from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, rigidity
+from simulation import systems as generalized
 
 logger = logging.getLogger(__name__)
 
@@ -529,6 +530,7 @@ class Scene:
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
+        self._systems = generalized.Systems()  # Tier 10: systems in generalized coordinates
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._third_law = True  # A2.19: whether a push between two bodies acts on both
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
@@ -1535,6 +1537,50 @@ class Scene:
         """A9.16: [(angular frequency, energy)] of the chain's normal modes now, lowest first."""
         return oscillation.chain_modes(self, name)
 
+    # --- systems in generalized coordinates (Tier 10) -------------------------------------
+
+    def add_system(self, name, kind, start, parameters=None):
+        """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
+        `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
+        one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
+        record = self._systems.add(name, kind, parameters, *start)
+        logger.info("add_system: %s, %s, by %s", name, kind, record.method)
+        return record
+
+    def set_system_start(self, name, q, q_dot):
+        """A10.21: a new start for a system, typed or dragged; its twins move with it."""
+        self._systems.set_start(name, q, q_dot)
+
+    def set_system_integrator(self, name, method, dt=None):
+        """A10.7 to A10.9: "implicit-midpoint", "stormer-verlet" (a separable H alone), "rk4"
+        or "forward-euler"; `dt`, the largest substep, the scene's step if None."""
+        self._systems.set_integrator(name, method, dt)
+
+    def set_lagrangian_sign(self, name, sign):
+        """A10.1: 1 for L = T - U; -1 for the what-if L = T + U, flagged in the laws."""
+        self._systems.set_sign(name, sign)
+
+    def add_twin(self, name, of, coordinate, offset):
+        """A10.20: a copy of the system `of`, started `offset` (a plain number in the
+        coordinate's SI unit) away in `coordinate`; their separation is read every step."""
+        return self._systems.add_twin(name, of, coordinate, offset)
+
+    def add_phase_cloud(self, name, of, spread_q, spread_p, count, coordinate=0):
+        """A10.19: a loop of `count` states about the system `of`'s start, an ellipse of
+        half-axes spread_q and spread_p in the plane of its coordinate `coordinate`."""
+        return self._systems.add_cloud(name, of, spread_q, spread_p, count, coordinate)
+
+    def remove_system(self, name):
+        self._systems.remove(name)
+
+    def generalized_systems(self):
+        """The scene's systems in generalized coordinates, by name (A10.17)."""
+        return dict(self._systems.records)
+
+    def system_component(self):
+        """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
+        return self._systems
+
     def watch_arrival(self, object_id, displacement, axis=None):
         """A9.22: when does a wave arrive at the body? The moment it first passes its place now
         moved by `displacement` (a length with its sign, on `axis` in two or three axes)."""
@@ -2404,6 +2450,7 @@ class Scene:
         self._log = []
         self._contacts.reset()
         self._oscillation.reset()
+        self._systems.reset()  # A10.17: each system at its start
         self._world = None
         for obj in self._objects.values():
             x, v, a = obj.start
@@ -2460,6 +2507,8 @@ class Scene:
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if not self._lookahead:
+                self._systems.step(self)  # A10.17: each system on the scene's clock
             self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
             self._validate()
@@ -2476,6 +2525,8 @@ class Scene:
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)
             return noticed
+        except generalized.SystemError as reason:  # A10.3, A10.8, A10.9: a system refuses
+            raise ValidationError(str(reason)) from reason
         except oscillation.OscillationError as reason:  # A9.17, A9.25: the springs refuse
             raise ValidationError(str(reason)) from reason
         except IndeterminateError as reason:  # A5.17: the law is undefined here
@@ -2639,6 +2690,7 @@ class Scene:
     def _lookahead_copy(self):
         """A copy of the scene to run ahead in, without its records or its stop."""
         records = {id(self._traces): {}, id(self._contacts.log): []}  # the memo maps them empty
+        records[id(self._systems)] = generalized.Systems()  # A10.17: systems are not run ahead
         ahead = copy.deepcopy(self, records)
         ahead._lookahead, ahead._stop = True, None
         return self._own_world(ahead)
