@@ -129,6 +129,15 @@ EXPECTED_EVENTS = {
         ("Plane reaches z = 2000 m", decimal("50", SECOND)),
         ("Plane reaches y = 300 m", decimal("100", SECOND)),
     ],
+    "CATCH_ON_A_TRAIN": [
+        ("Ball on the platform meets Catcher on the platform along x", decimal("1", SECOND)),
+        ("Ball on the train meets Catcher on the train along x", decimal("1", SECOND)),
+    ],
+    "FIRED_BACKWARDS_FROM_A_TRAIN": [
+        ("Ball fired backwards reaches y = 0 m", decimal("2", SECOND)),
+        ("Ball fired forwards reaches y = 0 m", decimal("2", SECOND)),
+    ],
+    "ONE_BALL_TWO_TRAINS": [("Ball reaches y = 0 m", decimal("1", SECOND))],
 }
 
 # The watched body's position at an event, axis by axis.
@@ -171,6 +180,13 @@ EXPECTED_POSITIONS = {
     ("BALL_FROM_A_MOVING_CART", "Ball reaches y = 0 m"): at("4", "0"),
     ("CLIMB_IN_A_CROSSWIND", "Plane reaches z = 2000 m"): at("450", "150", "2000"),
     ("CLIMB_IN_A_CROSSWIND", "Plane reaches y = 300 m"): at("900", "300", "4000"),
+    ("CATCH_ON_A_TRAIN", "Ball on the platform meets Catcher on the platform along x"): at(
+        "4", "0"
+    ),
+    ("CATCH_ON_A_TRAIN", "Ball on the train meets Catcher on the train along x"): at("34", "0"),
+    ("FIRED_BACKWARDS_FROM_A_TRAIN", "Ball fired backwards reaches y = 0 m"): at("0", "0"),
+    ("FIRED_BACKWARDS_FROM_A_TRAIN", "Ball fired forwards reaches y = 0 m"): at("100", "0"),
+    ("ONE_BALL_TWO_TRAINS", "Ball reaches y = 0 m"): at("10", "0"),
 }
 
 SECTIONS = (
@@ -601,3 +617,108 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         (c.time.value, [a.value for a in c.acceleration])
         for c in built_by_preset.scheduled_changes()
     ]
+
+
+# --- the thought experiments ---------------------------------------------------------------
+
+
+def relative_at(scene, of, seen_from):
+    found = readings.relative(scene, of=of.id, seen_from=seen_from.id)
+    return components(found["position"]), components(found["velocity"])
+
+
+def stepped(scene, seconds):
+    while scene.time.value < seconds - 1e-9:
+        scene.step()
+    return scene
+
+
+def test_the_catch_on_the_train_seen_from_its_thrower_is_the_catch_on_the_platform():
+    scene = presets.load(presets.find_preset("CATCH_ON_A_TRAIN"))
+    named = {obj.name: obj for obj in scene.objects()}
+    for _ in range(1000):
+        scene.step()
+        on_train = relative_at(scene, named["Ball on the train"], named["Thrower on the train"])
+        on_platform = relative_at(
+            scene, named["Ball on the platform"], named["Thrower on the platform"]
+        )
+        for train, platform in zip(on_train, on_platform):
+            assert all(abs(t - p) < 1e-9 for t, p in zip(train, platform))
+    assert [round(c, 9) for c in on_train[1]] == [4.0, -4.91]
+
+
+def test_try_an_aircraft_cabin_catches_at_1s_and_a_braking_train_overshoots_its_catcher():
+    scene = presets.load(presets.find_preset("CATCH_ON_A_TRAIN"))
+    named = {obj.name: obj for obj in scene.objects()}
+    cabin = Vector2(decimal("300", MS), 0.0 * MS)
+    for name in ("Thrower on the train", "Catcher on the train"):
+        scene.set_velocity(named[name].id, cabin)
+    scene.set_velocity(
+        named["Ball on the train"].id, cabin + Vector2(decimal("4", MS), decimal("4.91", MS))
+    )
+    scene.run()
+    caught = next(
+        o for o in scene.occurrences() if named["Ball on the train"].id in o.watch.object_ids
+    )
+    assert caught.validated and agrees(caught.calculator, decimal("1", SECOND))
+    assert vectors_agree(caught.calculator_states[named["Ball on the train"].id][0], at("304", "0"))
+    scene = presets.load(presets.find_preset("CATCH_ON_A_TRAIN"))
+    named = {obj.name: obj for obj in scene.objects()}
+    braking = Vector2(decimal("-3", MS2), 0.0 * MS2)
+    for name in ("Thrower on the train", "Catcher on the train"):
+        scene.set_acceleration(named[name].id, braking)
+    scene.run()
+    passed = next(
+        o for o in scene.occurrences() if named["Ball on the train"].id in o.watch.object_ids
+    )
+    assert passed.validated and agrees(passed.calculator, quoted("0.7749", SECOND))
+    height = passed.calculator_states[named["Ball on the train"].id][0][1]
+    assert agrees(height, quoted("0.86", METRE))
+
+
+def test_the_ball_fired_backwards_at_the_trains_speed_goes_straight_up_and_down():
+    scene = run(presets.find_preset("FIRED_BACKWARDS_FROM_A_TRAIN"))
+    cannon, back, ahead = scene.objects()
+    trace = scene.trace(back.id)
+    assert set(trace.column("x", 0)) == {0.0} and set(trace.column("v", 0)) == {0.0}
+    stepped_back = scene.calculator_state(back.id, decimal("2", SECOND))[0]
+    assert vectors_agree(stepped_back, at("0", "0"))
+    assert vectors_agree(scene.calculator_state(cannon.id, decimal("2", SECOND))[0], at("50", "0"))
+    assert vectors_agree(scene.calculator_state(ahead.id, decimal("2", SECOND))[0], at("100", "0"))
+
+
+def test_try_fired_back_at_30m_per_s_it_lands_10m_behind():
+    scene = presets.load(presets.find_preset("FIRED_BACKWARDS_FROM_A_TRAIN"))
+    _, back, _ = scene.objects()
+    scene.set_velocity(back.id, Vector2(decimal("-5", MS), decimal("9.82", MS)))
+    scene.run()
+    landing = scene.occurrences()[0]
+    assert landing.validated and vectors_agree(
+        landing.calculator_states[back.id][0], at("-10", "0")
+    )
+
+
+def test_one_ball_lands_in_the_steady_hand_and_1m_behind_the_speeding_one():
+    scene = run(presets.find_preset("ONE_BALL_TWO_TRAINS"))
+    steady, speeding, ball = scene.objects()
+    [landing] = scene.occurrences()
+    moment = landing.calculator
+    assert agrees(moment, decimal("1", SECOND))
+    ball_x = landing.calculator_states[ball.id][0]
+    assert vectors_agree(ball_x - scene.calculator_state(steady.id, moment)[0], at("0", "0"))
+    assert vectors_agree(ball_x - scene.calculator_state(speeding.id, moment)[0], at("-1", "0"))
+    position, velocity = relative_at(scene, ball, speeding)
+    assert abs(position[0] + 1.001) < 1e-9 and abs(velocity[0] + 2.002) < 1e-9
+
+
+def test_try_a_braking_second_train_leaves_the_ball_1m_ahead():
+    scene = presets.load(presets.find_preset("ONE_BALL_TWO_TRAINS"))
+    _, speeding, ball = scene.objects()
+    scene.set_acceleration(speeding.id, Vector2(decimal("-2", MS2), 0.0 * MS2))
+    scene.run()
+    [landing] = scene.occurrences()
+    gap = (
+        landing.calculator_states[ball.id][0]
+        - scene.calculator_state(speeding.id, landing.calculator)[0]
+    )
+    assert vectors_agree(gap, at("1", "0"))
