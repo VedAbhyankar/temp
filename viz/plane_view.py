@@ -13,7 +13,9 @@ line, upright for a watch on x and level for a watch on y. A body with a
 mass (Tier 2) carries its mass in its label and a dark core, and, with View >
 Force arrows, its forces: each named force, its weight and the net force.
 
-Wheel to zoom, drag to pan, double-click to fit, click a body to select it.
+Wheel to zoom, drag empty ground to pan, double-click to fit. A body, its
+arrows' rings and a right click are handled as the space view says: drag a
+body to move it, a ring to set its velocity, acceleration or a named force.
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -34,7 +36,8 @@ class PlaneView(SpaceView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setToolTip(
-            "Wheel to zoom, drag to pan, double-click to fit, click a body to select it"
+            "Wheel to zoom, drag empty ground to pan, double-click to fit; drag a body to "
+            "move it, a ring to set its arrow; right-click to add a body"
         )
 
     def projection(self):
@@ -65,7 +68,7 @@ class PlaneView(SpaceView):
         font = QFont(painter.font())
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
         painter.setFont(font)
-        self._names = []
+        self._names, self._rings = [], []
         self._draw_grid(painter, projection, ink)
         self._draw_watches(painter, projection, ink)
         for body in self._bodies:
@@ -74,6 +77,7 @@ class PlaneView(SpaceView):
             self._draw_body(painter, projection, body, ink)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
+        self._draw_hint(painter, ink, LABELS + 4)
         if not self._bodies:
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
@@ -229,14 +233,19 @@ class PlaneView(SpaceView):
         self.update()
 
     def mousePressEvent(self, event):
-        picked = self._picked(event.position())
-        if picked is not None:
-            self.object_clicked.emit(picked)
+        if self._take(event):
             return
-        self._drag = (event.position(), self.projection())
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._drag = (event.position(), self.projection())
+
+    def _hold_view(self, projection):
+        self._view = projection
 
     def mouseMoveEvent(self, event):
+        if self._carry(event):
+            return
         if self._drag is None:
+            self._hover(event.position())
             return
         start, projection = self._drag
         moved = event.position() - start

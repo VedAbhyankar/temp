@@ -19,6 +19,21 @@ makes lie one inside the other. The arrows are the simulation's own figures:
 the body's named forces, its weight and its net force as readings.snapshot
 reads them out (force_arrows), never summed or worked out here.
 
+A body is handled by the pointer. Pressing on it selects it, and dragging it
+moves it within the plane of the screen. The selected body carries a ring at
+the tip of each arrow that can be set: its velocity, its acceleration when it
+has no mass and acceleration arrows are shown, and each of its named forces;
+dragging a ring sets that vector, its tip following the pointer. A short
+arrow's ring sits beside the body, where it can be taken. Alt-drag (Option on
+a Mac) from a body draws its velocity from the body to the pointer. A right
+click offers to add a body at that place, with or without a mass, and on a
+body to set it at rest or remove it. The view does no physics for any of it:
+it turns a pointer's pixels into the components a person would type, to the
+decimal place one pixel spans, and the window passes them to the Scene's own
+calls (set_position, set_velocity, set_acceleration, set_force, add_body). A
+drag holds the view and the arrows' scales still until it ends, so the body
+or the tip stays under the pointer.
+
 Nothing here is physics: every position, velocity, acceleration and force
 drawn is one the simulation recorded or read out.
 """
@@ -27,9 +42,9 @@ import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QMenu, QWidget
 
-from viz.formatting import nice_ceiling, number
+from viz.formatting import nice_ceiling, number, typed
 from viz.projection import bounds_of, padded
 
 BODY = 8  # a body's radius in pixels
@@ -44,6 +59,49 @@ FORCE_STYLES = {  # kind: (pen style, width, alpha, what the legend calls it)
     "force": (Qt.PenStyle.SolidLine, 1.8, 255, "a named force"),
 }
 FORCE_ORDER = ("net", "weight", "force")  # drawn in this order: the net force beneath
+RING = 5  # pixels: the radius of a ring at an arrow's tip
+GRAB = 9  # how close a press must be to a ring to take it
+NUDGE = 3  # pixels a press moves before it is a drag
+BESIDE = BODY + 16  # pixels from a body's centre to the ring of an arrow too short to take
+REFERENCES = {  # the scale each kind of arrow is drawn at
+    "velocity": "_speed_reference",
+    "acceleration": "_acceleration_reference",
+    "force": "_force_reference",
+}
+HINT_SELECTED = (
+    "Drag a body to move it, a ring to set its arrow; Alt-drag draws a velocity; "
+    "right-click adds or removes a body"
+)
+HINT = "Click a body to select it, drag it to move it; right-click adds a body"
+
+
+class Ring:
+    """A ring at an arrow's tip: whose arrow, which vector (velocity,
+    acceleration or force, with the force's name), where the ring is drawn,
+    where the body is drawn, and the vector's components as read out."""
+
+    __slots__ = ("object_id", "role", "name", "spot", "base", "values")
+
+    def __init__(self, object_id, role, name, spot, base, values):
+        self.object_id, self.role, self.name = object_id, role, name
+        self.spot, self.base, self.values = spot, base, values
+
+
+class Grab:
+    """A drag under way: what it sets, where it began, the projection and the
+    arrow scale it holds, the components it began from, and the axes it has
+    changed so far, which it keeps sending."""
+
+    __slots__ = (
+        "object_id", "role", "name", "press", "base", "projection", "per_unit", "values",
+        "moving", "touched", "sent",
+    )  # fmt: skip
+
+    def __init__(self, object_id, role, name, press, base, projection, per_unit, values):
+        self.object_id, self.role, self.name = object_id, role, name
+        self.press, self.base, self.projection = press, base, projection
+        self.per_unit, self.values = per_unit, values
+        self.moving, self.touched, self.sent = False, set(), None
 
 
 def values_of(figure):
@@ -81,6 +139,14 @@ class SpaceView(QWidget):
     and the drawing; this holds the scene's state as last shown."""
 
     object_clicked = Signal(str)
+    edit_dragged = Signal(
+        str, str, str, object
+    )  # id, position/velocity/acceleration/force, name, {axis: text}
+    drag_started = Signal()
+    drag_finished = Signal()
+    add_requested = Signal(object, bool)  # [text per axis] in m, with a mass
+    rest_requested = Signal(str)
+    remove_requested = Signal(str)
     AXES = 2
 
     def __init__(self, parent=None):
@@ -105,6 +171,8 @@ class SpaceView(QWidget):
         self._acceleration_reference = 0.0
         self._view = None  # the projection once a person zooms or pans; None: fitted
         self._drag = None
+        self._grab = None  # a body or a ring being dragged
+        self._rings = []  # the rings drawn in the paint under way
         self._names = []  # where names were drawn in the paint under way
 
     # --- data -------------------------------------------------------------------------
@@ -123,6 +191,9 @@ class SpaceView(QWidget):
         self._strobe, self._extents = strobe or {}, extents or {}
         self._selected = selected
         self.force_arrows = {body["id"]: force_arrows_of(body) for body in self._bodies}
+        if self.dragging():
+            self.update()  # the scales hold still under a drag
+            return
         for body in self._bodies:
             self._speed_reference = self._reference(
                 self._speed_reference, body["v"]["magnitude"]["value"]
@@ -294,6 +365,8 @@ class SpaceView(QWidget):
                 self._draw_arrow(painter, point, offset, colour.darker(140), 1.8, dashed)
         if self.show_forces:
             self._draw_forces(painter, projection, body, point)
+        if body["id"] == self._selected:
+            self._draw_rings(painter, projection, body, point, colour)
 
     def _legend_rows(self, ink):
         """The arrow legend's rows: (colour, width, pen style, head, text), one per
@@ -420,6 +493,194 @@ class SpaceView(QWidget):
 
     def mouseReleaseEvent(self, event):
         self._drag = None
+        grab, self._grab = self._grab, None
+        self.unsetCursor()
+        if grab is not None and grab.moving:
+            self.drag_finished.emit()
 
     def mouseDoubleClickEvent(self, event):
         self.fit()
+
+    # --- handling bodies and arrows -----------------------------------------------------
+
+    def dragging(self):
+        """Whether a body or a ring is being dragged now."""
+        return self._grab is not None and self._grab.moving
+
+    def _hold_view(self, projection):
+        """Keep `projection` while a drag goes on: a fitted view would otherwise
+        refit as the body moves, and slide away from under the pointer."""
+        raise NotImplementedError
+
+    def _world_at(self, projection, position):
+        """The point of the scene drawn at the pixel `position`: in the solid view,
+        in the plane of the screen through the view's centre."""
+        return projection.to_world(position.x(), position.y())
+
+    def _vectors_to_ring(self, body):
+        """[(role, name, components)]: the arrows of `body` that carry a ring, as
+        shown: its velocity; its acceleration, if it has no mass; each named force."""
+        found = []
+        if self.show_velocity:
+            found.append(("velocity", "", values_of(body["v"])))
+        if self.show_acceleration and "mass" not in body:
+            found.append(("acceleration", "", values_of(body["a"])))
+        if self.show_forces and "mass" in body:
+            found += [("force", name, values_of(f)) for name, f in body["forces"].items()]
+        return found
+
+    def _reference_for(self, role, projection):
+        """The arrows' reference for `role`; before any is set, the size an arrow
+        ARROW pixels long would span in metres, so that a velocity drawn from
+        rest shows where the body would be a second later."""
+        reference = getattr(self, REFERENCES[role])
+        return reference if reference > 0.0 else nice_ceiling(ARROW / projection.scale)
+
+    def _draw_rings(self, painter, projection, body, point, colour):
+        """A ring at the tip of each arrow of the selected body that can be set,
+        or beside the body where the arrow is too short to take."""
+        for index, (role, name, values) in enumerate(self._vectors_to_ring(body)):
+            per_unit = ARROW / self._reference_for(role, projection)
+            dx, dy = projection.offset(*values)
+            spot = QPointF(point.x() + dx * per_unit, point.y() + dy * per_unit)
+            beside = math.hypot(spot.x() - point.x(), spot.y() - point.y()) < BODY + 8
+            if beside:
+                angle = math.radians(-30.0 + 55.0 * index)
+                spot = QPointF(
+                    point.x() + BESIDE * math.cos(angle), point.y() - BESIDE * math.sin(angle)
+                )
+            ink = QColor(FORCE_COLOUR) if role == "force" else colour.darker(150)
+            painter.setPen(QPen(ink, 1.6))
+            painter.setBrush(QBrush(self.palette().base().color()))
+            painter.drawEllipse(spot, RING, RING)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            if beside:
+                label = name or role[0]
+                painter.drawText(QPointF(spot.x() + RING + 2, spot.y() + 4), label)
+            self._rings.append(Ring(body["id"], role, name, spot, QPointF(point), values))
+
+    def _ring_at(self, position):
+        best, nearest = None, GRAB
+        for ring in self._rings:
+            distance = math.hypot(ring.spot.x() - position.x(), ring.spot.y() - position.y())
+            if distance <= nearest:
+                best, nearest = ring, distance
+        return best
+
+    def _take(self, event):
+        """A press on a ring or a body: the body is selected and a drag begins.
+        Returns whether the press was taken."""
+        if event.button() != Qt.MouseButton.LeftButton:
+            return False
+        position = event.position()
+        ring = self._ring_at(position)
+        if ring is not None:
+            self._begin(ring.object_id, ring.role, ring.name, position, ring.base, ring.values)
+            return True
+        picked = self._picked(position)
+        if picked is None:
+            return False
+        body = next(b for b in self._bodies if b["id"] == picked)
+        base = self._screen_points()[picked]
+        self.object_clicked.emit(picked)
+        if event.modifiers() & Qt.KeyboardModifier.AltModifier:
+            self._begin(picked, "velocity", "", position, base, values_of(body["v"]))
+        else:
+            self._begin(picked, "position", "", position, base, values_of(body["x"]))
+        return True
+
+    def _begin(self, object_id, role, name, press, base, values):
+        projection = self.projection()
+        per_unit = projection.scale
+        if role != "position":
+            reference = self._reference_for(role, projection)
+            setattr(self, REFERENCES[role], reference)  # drawn at the scale the drag uses
+            per_unit = ARROW / reference
+        self._grab = Grab(object_id, role, name, QPointF(press), QPointF(base), projection,
+                          per_unit, tuple(values))  # fmt: skip
+        held = Qt.CursorShape.ClosedHandCursor if role == "position" else Qt.CursorShape.CrossCursor
+        self.setCursor(held)
+
+    def _carry(self, event):
+        """A drag under way, moved to the pointer: the components it now sets,
+        typed to the decimal place one pixel spans, sent once they differ from
+        those it began from. Returns whether a drag is under way."""
+        grab = self._grab
+        if grab is None:
+            return False
+        position = event.position()
+        if not grab.moving:
+            if (position - grab.press).manhattanLength() < NUDGE:
+                return True
+            grab.moving = True
+            self._hold_view(grab.projection)
+            self.drag_started.emit()
+        projection = grab.projection
+        if grab.role == "position":  # the body follows the pointer across the screen
+            step = projection.unturned(position.x() - grab.press.x(), position.y() - grab.press.y())
+            values = [v + s / grab.per_unit for v, s in zip(grab.values, step)]
+        else:  # the tip goes to the pointer; the part out of the screen's plane is kept
+            drawn = projection.unturned(*projection.offset(*grab.values))
+            pointer = projection.unturned(
+                position.x() - grab.base.x(), position.y() - grab.base.y()
+            )
+            values = [v - d + p / grab.per_unit for v, d, p in zip(grab.values, drawn, pointer)]
+        resolution = 1.0 / grab.per_unit
+        changes = {}
+        for axis, (began, now) in enumerate(zip(grab.values, values)):
+            text = typed(now, resolution)
+            if axis in grab.touched or text != typed(began, resolution):
+                grab.touched.add(axis)
+                changes[axis] = text
+        if changes and changes != grab.sent:
+            grab.sent = changes
+            self.edit_dragged.emit(grab.object_id, grab.role, grab.name, changes)
+        return True
+
+    def _hover(self, position):
+        """The pointer's shape over a ring, a body, or nothing."""
+        if self._ring_at(position) is not None:
+            self.setCursor(Qt.CursorShape.CrossCursor)
+        elif self._picked(position) is not None:
+            self.setCursor(Qt.CursorShape.OpenHandCursor)
+        else:
+            self.unsetCursor()
+
+    def context_actions(self, position):
+        """[(text, action)]: what a right click at the pixel `position` offers."""
+        projection = self.projection()
+        found = []
+        picked = self._picked(position)
+        if picked is not None:
+            name = next(b["name"] for b in self._bodies if b["id"] == picked)
+            found.append((f"Set {name} at rest", lambda: self.rest_requested.emit(picked)))
+            found.append((f"Remove {name}", lambda: self.remove_requested.emit(picked)))
+        place = [typed(v, 1.0 / projection.scale) for v in self._world_at(projection, position)]
+        where = ", ".join(place)
+        found.append((f"Add a body at ({where}) m", lambda: self.add_requested.emit(place, False)))
+        found.append(
+            (f"Add a body with a mass of 1 kg at ({where}) m",
+             lambda: self.add_requested.emit(place, True))
+        )  # fmt: skip
+        return found
+
+    def contextMenuEvent(self, event):
+        menu = QMenu(self)
+        for text, act in self.context_actions(QPointF(event.pos())):
+            menu.addAction(text).triggered.connect(act)
+        menu.exec(event.globalPos())
+
+    def _draw_hint(self, painter, ink, left):
+        """How to handle the bodies, at the foot of the view."""
+        if not self._bodies:
+            return
+        text = HINT_SELECTED if self._selected_body() is not None else HINT
+        room = self._drawn_width() - left - 4
+        lines = [text]
+        if painter.fontMetrics().horizontalAdvance(text) > room:  # two lines, at its semicolons
+            parts = text.split("; ")
+            half = (len(parts) + 1) // 2
+            lines = ["; ".join(parts[:half]) + ";", "; ".join(parts[half:])]
+        for row, line in enumerate(lines):
+            rect = QRectF(left, self.height() - 18 * (len(lines) - row), room, 16)
+            self._backed_text(painter, rect, line, self._quiet(ink, 170))

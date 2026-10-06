@@ -42,7 +42,10 @@ def main(argv=None):
 
     from viz.app import SandboxWindow
 
+    from viz.paper import use_paper
+
     app = QApplication([sys.argv[0], *qt_args])
+    use_paper(app)
     window = SandboxWindow()
     window.resize(1600, 980)
     if args.preset:

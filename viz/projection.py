@@ -76,6 +76,11 @@ class PlaneProjection:
         how an arrow for a vector is drawn, whatever the zoom."""
         return dx, -dy
 
+    def unturned(self, px, py):
+        """The step in the scene that a step of (px, py) pixels draws, per pixel per
+        metre: offset's inverse, how a drag on the screen is read back."""
+        return px, -py
+
     def visible(self):
         """The region shown, [(x_low, x_high), (y_low, y_high)]."""
         left, top = self.to_world(0.0, 0.0)
@@ -151,6 +156,20 @@ class SolidProjection:
         metre: how an arrow for a vector is drawn, foreshortened as the view turns it."""
         right, up, _ = self.turned(dx, dy, dz)
         return right, -up
+
+    def unturned(self, px, py):
+        """The step in the plane of the screen that a step of (px, py) pixels
+        draws, per pixel per metre: offset's inverse for a step in that plane,
+        how a drag on the screen is read back. A step out of the screen's plane
+        draws nothing, so a drag never makes one."""
+        right, up = self._screen_axes()
+        return tuple(r * px - u * py for r, u in zip(right, up))
+
+    def to_world(self, px, py):
+        """The point drawn at the pixel (px, py) in the plane of the screen through
+        the view's centre."""
+        step = self.unturned(px - 0.5 * self.width, py - 0.5 * self.height)
+        return tuple(c + s / self.scale for c, s in zip(self.centre, step))
 
     def _screen_axes(self):
         """The directions, in the scene, of the screen's right and up."""

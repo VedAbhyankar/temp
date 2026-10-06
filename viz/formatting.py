@@ -159,3 +159,17 @@ def nice_ceiling(value):
         if value <= multiple * power * (1 + 1e-12):
             return multiple * power
     return 10.0 * power
+
+
+def typed(value, resolution):
+    """`value` written as a person would type it with a pointer whose smallest
+    step is `resolution`: to the decimal place of that step, so a body dragged
+    across a view 100 pixels to the metre lands at 2.35 m, and 2.3517621 m is
+    never sent. Plain decimals, a negative zero written as zero."""
+    if not (math.isfinite(value) and math.isfinite(resolution)) or resolution <= 0.0:
+        raise ValueError(f"no typed value for {value!r} at a resolution of {resolution!r}")
+    places = max(0, -math.floor(math.log10(resolution)))
+    text = f"{round(value, places):.{places}f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return "0" if float(text) == 0.0 else text

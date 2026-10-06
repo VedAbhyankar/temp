@@ -27,6 +27,18 @@ own against its starting value, where forward Euler's drift shows; and
 Compare gives each run's change in mechanical energy in a field. All of it is
 read from the simulation, after the steps: energy moves and stops nothing.
 
+The views take the pointer as well as the panels do. Dragging a body moves
+it; dragging the ring at the tip of the selected body's velocity, its
+acceleration (a body without a mass) or one of its named forces sets that
+vector; Alt-drag from a body draws its velocity; a right click adds a body
+where it is made, or sets a body at rest or removes it. The view types the
+components a pixel resolves, and the window makes the Scene call the
+Inspector makes for the same edit: set_position, set_velocity,
+set_acceleration, set_force (set_force_pair for a force one of an equal and
+opposite pair), add_object, add_body or remove_object. Play pauses while a
+body is dragged. Every window is dark ink on white paper, whatever colour
+scheme the system is in (viz.paper).
+
 An edit the scene refuses (text that is no number, a value of the wrong
 dimension, a moment already passed, a calculator that will not guess) changes
 nothing and is reported in the status bar. A step that breaks an error bound
@@ -67,6 +79,7 @@ from viz.energy_view import EnergyGraph
 from viz.error_view import ErrorGraph
 from viz.formatting import body_label, component_names, figure_text, number
 from viz.graph_view import GraphView, thinned
+from viz.paper import use_paper
 from viz.guide_panels import ComparePanel, ExplainerPanel, PresetsPanel, TimeBar
 from viz.panels import (
     AssumptionsPanel,
@@ -121,6 +134,7 @@ class SandboxWindow(QMainWindow):
     builds_scenes = True  # whether the window offers a new, empty scene to build
 
     def __init__(self):
+        use_paper()  # before any widget is made, so every one is made on paper
         super().__init__()
         self.scene = Scene()
         self.selected = None
@@ -147,6 +161,12 @@ class SandboxWindow(QMainWindow):
         for view in (self.track, self.plane, self.solid):
             self.views.addWidget(view)
             view.object_clicked.connect(self.select)
+            view.edit_dragged.connect(self.drag_edit)
+            view.drag_started.connect(self._drag_started)
+            view.drag_finished.connect(self.refresh)
+            view.add_requested.connect(self._add_here)
+            view.rest_requested.connect(self.set_at_rest)
+            view.remove_requested.connect(self.remove_object)
         self.graphs = GraphView()
         self.graph_component = QComboBox()
         self.graph_component.setToolTip("The component the graphs plot against time")
@@ -176,7 +196,7 @@ class SandboxWindow(QMainWindow):
         splitter = QSplitter(Qt.Orientation.Vertical)
         splitter.addWidget(self.views)
         splitter.addWidget(self.graph_tabs)
-        splitter.setSizes([380, 520])
+        splitter.setSizes([560, 400])  # the scene first
         self.setCentralWidget(splitter)
         self.graph_component.currentIndexChanged.connect(lambda _: self.refresh())
         self.graph_tabs.currentChanged.connect(lambda _: self.refresh())
@@ -441,16 +461,22 @@ class SandboxWindow(QMainWindow):
 
     # --- bodies -----------------------------------------------------------------------
 
-    def add_object(self, name=None):
+    def add_object(self, name=None, x=None):
+        """Add a body without a mass, at rest with no acceleration: at the origin,
+        or at `x`, a text per component."""
         name = name or f"Body {len(self.scene.objects()) + 1}"
 
         def add():
             if self.scene.axes == 1:
-                x, v, a = (inputs.entered(role, "0") for role in READINGS)
+                at, v, a = (inputs.entered(role, "0") for role in READINGS)
+                if x is not None:
+                    at = inputs.entered("position", x[0])
             else:
                 zero = ["0"] * self.scene.axes
-                x, v, a = (inputs.entered_vector(role, zero) for role in READINGS)
-            body = self.scene.add_object(name, x=x, v=v, a=a)
+                at, v, a = (inputs.entered_vector(role, zero) for role in READINGS)
+                if x is not None:
+                    at = inputs.entered_vector("position", x)
+            body = self.scene.add_object(name, x=at, v=v, a=a)
             self.selected = body.id
             return body.id
 
@@ -614,6 +640,60 @@ class SandboxWindow(QMainWindow):
         else:
             self.field_choice.setItemText(custom, FIELDS[custom][1])
         self.field_choice.setCurrentIndex(index)
+
+    def _add_here(self, place, with_mass):
+        """A right click's "Add a body at ...": the place typed as the view read it."""
+        if with_mass:
+            return self.add_body(x=place)
+        return self.add_object(x=place)
+
+    def set_at_rest(self, object_id):
+        """A right click's "Set ... at rest": its velocity typed as zero."""
+        if self.scene.axes == 1:
+            return self.apply_field(object_id, "velocity", "0")
+        return self.apply_vector(object_id, "velocity", ["0"] * self.scene.axes)
+
+    def _drag_started(self):
+        if self.playing:
+            self.pause()
+            self._say("Paused while a body is dragged; Play goes on from the edit.")
+
+    def drag_edit(self, object_id, role, name, changes):
+        """A drag in a view: the components it moved, {axis: text}, typed into the
+        body's position, velocity, acceleration or named force, every other
+        component kept exactly; the Scene's own set_position, set_velocity,
+        set_acceleration or set_force, as the Inspector makes them. A force one
+        of an equal and opposite pair is set as the pair (S2.5)."""
+        if self.scene.axes == 1:
+            return self.apply_field(object_id, role, changes[0])
+
+        def edit():
+            if role == "force":
+                now = self.scene.forces(object_id)[name]
+                partner = self._partner(object_id, name, now)
+            else:
+                now = getattr(self.scene.reading(object_id), READINGS[role])
+            for axis, text in changes.items():
+                now = inputs.entered_component(role, now, axis, text)
+            if role != "force":
+                return getattr(self.scene, SETTERS[role])(object_id, now)
+            if partner is None:
+                return self.scene.set_force(object_id, name, now)
+            return self.scene.set_force_pair(object_id, partner, name, now)
+
+        return self._attempt(f"Dragging the {role}", edit)
+
+    def _partner(self, object_id, name, force):
+        """The other body whose force of the same name is this one's exact
+        opposite, as set_force_pair leaves them; None if there is none."""
+        opposite = [-part.value for part in force]
+        for obj in self.scene.objects():
+            if obj.id == object_id or obj.mass is None:
+                continue
+            other = self.scene.forces(obj.id).get(name)
+            if other is not None and [part.value for part in other] == opposite:
+                return obj.id
+        return None
 
     def remove_object(self, object_id):
         def remove():

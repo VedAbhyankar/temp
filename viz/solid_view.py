@@ -17,8 +17,11 @@ Beside the view, three small fixed views: from above (x and z), from the
 front (x and y) and from the side (z and y). The buttons above them turn
 the main view to the same angles, or back to the turned view.
 
-Drag to turn, Shift+drag (or the right button) to pan, wheel to zoom,
-double-click to fit, click a body to select it.
+Drag empty space to turn, Shift+drag (or the middle button) to pan, wheel to
+zoom, double-click to fit. A body, its arrows' rings and a right click are
+handled as the space view says: a dragged body moves across the screen, its
+depth into the screen kept, and a ring sets its arrow within the screen's
+plane, the part out of it kept.
 """
 
 import math
@@ -72,8 +75,9 @@ class SolidView(SpaceView):
         row.addWidget(self.side_button)
         self.buttons.adjustSize()
         self.setToolTip(
-            "Drag to turn, Shift+drag (or the right button) to pan, wheel to zoom, "
-            "double-click to fit, click a body to select it"
+            "Drag empty space to turn, Shift+drag (or the middle button) to pan, wheel to "
+            "zoom, double-click to fit; drag a body to move it across the screen, a ring to "
+            "set its arrow; right-click to add a body"
         )
 
     # --- the view's angles --------------------------------------------------------------
@@ -134,7 +138,7 @@ class SolidView(SpaceView):
         font = QFont(painter.font())
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
         painter.setFont(font)
-        self._names = []
+        self._names, self._rings = [], []
         projection = self.projection()
         bounds = self.world_bounds()
         main = QRectF(0, 0, projection.width, projection.height)
@@ -147,6 +151,7 @@ class SolidView(SpaceView):
             painter, ink, main.right() - 8, self.buttons.geometry().bottom() + 2
         )
         self._draw_titles(painter, ink, main, below)
+        self._draw_hint(painter, ink, 72)
         if self._side_width():
             self._draw_side_views(painter, bounds, ink)
         if not self._bodies:
@@ -391,9 +396,9 @@ class SolidView(SpaceView):
         self.update()
 
     def mousePressEvent(self, event):
-        picked = self._picked(event.position())
-        if picked is not None:
-            self.object_clicked.emit(picked)
+        if event.button() == Qt.MouseButton.RightButton:
+            return  # the right button is the context menu's
+        if not (event.modifiers() & Qt.KeyboardModifier.ShiftModifier) and self._take(event):
             return
         panning = (
             event.button() != Qt.MouseButton.LeftButton
@@ -401,8 +406,14 @@ class SolidView(SpaceView):
         )
         self._drag = (event.position(), self.projection(), bool(panning))
 
+    def _hold_view(self, projection):
+        self._view = (projection.centre, projection.scale)
+
     def mouseMoveEvent(self, event):
+        if self._carry(event):
+            return
         if self._drag is None:
+            self._hover(event.position())
             return
         start, projection, panning = self._drag
         moved = event.position() - start
