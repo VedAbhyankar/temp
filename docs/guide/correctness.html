@@ -1546,52 +1546,52 @@ True</span>
   <p>Tier 1 builds vectors from quantities, and every rule above carries over, axis by axis.</p>
   <h3>One dimension per vector, a stated number of axes</h3>
   <p>A vector's components share one dimension <a class="aid" href="#assumption-A1.4">A1.4</a>, and its number of axes is stated, never assumed <a class="aid" href="#assumption-A1.2">A1.2</a>. A flat vector does not combine with a solid one, and a position does not add to a velocity.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.__init__</span><span class="code-where">engine/tier1_vectors/vector.py · lines 38–48</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="38" data-last="48"><span class="ln" data-n="38">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, *components):</span>
-<span class="ln" data-n="39">        <span class="t-k">if</span> <span class="t-k">not</span> components:</span>
-<span class="ln" data-n="40">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"a vector has at least one axis"</span>)</span>
-<span class="ln" data-n="41">        <span class="t-k">for</span> component <span class="t-k">in</span> components:</span>
-<span class="ln" data-n="42">            <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(component, Quantity):</span>
-<span class="ln" data-n="43">                <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a vector's components are quantities, not {component!r}"</span>)</span>
-<span class="ln" data-n="44">        dimension = components[<span class="t-n">0</span>].dimension</span>
-<span class="ln" data-n="45">        <span class="t-k">for</span> component <span class="t-k">in</span> components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="46">            <span class="t-k">if</span> component.dimension != dimension:  <span class="t-c"># A1.4</span></span>
-<span class="ln" data-n="47">                <span class="t-k">raise</span> DimensionError(<span class="t-s">f"a vector's components share one dimension: {components}"</span>)</span>
-<span class="ln" data-n="48">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"components"</span>, <span class="t-b">tuple</span>(components))</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Vector._match</span><span class="code-where">engine/tier1_vectors/vector.py · lines 80–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="80" data-last="91"><span class="ln" data-n="80">    <span class="t-k">def</span> <span class="t-f">_match</span>(self, other, verb):</span>
-<span class="ln" data-n="81">        <span class="t-d">"""A1.2: only vectors with as many axes combine; A1.4: of one dimension."""</span></span>
-<span class="ln" data-n="82">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="83">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"cannot {verb} a vector and {other!r}"</span>)</span>
-<span class="ln" data-n="84">        <span class="t-k">if</span> other.axes != self.axes:</span>
-<span class="ln" data-n="85">            <span class="t-k">raise</span> AxisCountError(</span>
-<span class="ln" data-n="86">                <span class="t-s">f"cannot {verb} a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
-<span class="ln" data-n="87">            )</span>
-<span class="ln" data-n="88">        <span class="t-k">if</span> other.dimension != self.dimension:</span>
-<span class="ln" data-n="89">            <span class="t-k">raise</span> DimensionError(</span>
-<span class="ln" data-n="90">                <span class="t-s">f"cannot {verb} {self} and {other}: {self.dimension} is not {other.dimension}"</span></span>
-<span class="ln" data-n="91">            )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.__init__</span><span class="code-where">engine/tier1_vectors/vector.py · lines 41–51</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="41" data-last="51"><span class="ln" data-n="41">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, *components):</span>
+<span class="ln" data-n="42">        <span class="t-k">if</span> <span class="t-k">not</span> components:</span>
+<span class="ln" data-n="43">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"a vector has at least one axis"</span>)</span>
+<span class="ln" data-n="44">        <span class="t-k">for</span> component <span class="t-k">in</span> components:</span>
+<span class="ln" data-n="45">            <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(component, Quantity):</span>
+<span class="ln" data-n="46">                <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a vector's components are quantities, not {component!r}"</span>)</span>
+<span class="ln" data-n="47">        dimension = components[<span class="t-n">0</span>].dimension</span>
+<span class="ln" data-n="48">        <span class="t-k">for</span> component <span class="t-k">in</span> components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="49">            <span class="t-k">if</span> component.dimension != dimension:  <span class="t-c"># A1.4</span></span>
+<span class="ln" data-n="50">                <span class="t-k">raise</span> DimensionError(<span class="t-s">f"a vector's components share one dimension: {components}"</span>)</span>
+<span class="ln" data-n="51">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"components"</span>, <span class="t-b">tuple</span>(components))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector._match</span><span class="code-where">engine/tier1_vectors/vector.py · lines 83–94</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="83" data-last="94"><span class="ln" data-n="83">    <span class="t-k">def</span> <span class="t-f">_match</span>(self, other, verb):</span>
+<span class="ln" data-n="84">        <span class="t-d">"""A1.2: only vectors with as many axes combine; A1.4: of one dimension."""</span></span>
+<span class="ln" data-n="85">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="86">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"cannot {verb} a vector and {other!r}"</span>)</span>
+<span class="ln" data-n="87">        <span class="t-k">if</span> other.axes != self.axes:</span>
+<span class="ln" data-n="88">            <span class="t-k">raise</span> AxisCountError(</span>
+<span class="ln" data-n="89">                <span class="t-s">f"cannot {verb} a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
+<span class="ln" data-n="90">            )</span>
+<span class="ln" data-n="91">        <span class="t-k">if</span> other.dimension != self.dimension:</span>
+<span class="ln" data-n="92">            <span class="t-k">raise</span> DimensionError(</span>
+<span class="ln" data-n="93">                <span class="t-s">f"cannot {verb} {self} and {other}: {self.dimension} is not {other.dimension}"</span></span>
+<span class="ln" data-n="94">            )</span></code></pre></div></figure>
 
   <h3>Length, and its range cut at zero</h3>
   <p>The length is √(Σ <var>c</var><sub><var>i</var></sub>²), Pythagoras <a class="aid" href="#assumption-A1.3">A1.3</a>. A sum of squares is never negative, but its range can reach below zero when the components' ranges hold zero, and <code>sqrt</code> would refuse it. <code>magnitude()</code> then takes the upper end <var>U</var> of the root of the sum's upper end, and returns <var>U</var>/2 ± <var>U</var>/2, the range [0, <var>U</var>]. Halving is exact in binary64, so the lower end is exactly zero and the upper exactly <var>U</var>.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 152–164</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="152" data-last="164"><span class="ln" data-n="152">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
-<span class="ln" data-n="153">        <span class="t-d">"""The vector's length, √(Σ component²), Pythagoras: the Euclidean metric</span></span>
-<span class="ln" data-n="154"><span class="t-d">        (A1.3). The sum of squares is never negative, so where rounding lets its</span></span>
-<span class="ln" data-n="155"><span class="t-d">        range reach below zero the range is cut at zero."""</span></span>
-<span class="ln" data-n="156">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="157">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="158">            total = total + component * component</span>
-<span class="ln" data-n="159">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="160">            <span class="t-k">return</span> sqrt(total)</span>
-<span class="ln" data-n="161">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
-<span class="ln" data-n="162">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
-<span class="ln" data-n="163">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
-<span class="ln" data-n="164">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">engine/tier1_vectors/vector.py · lines 204–210</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="204" data-last="210"><span class="ln" data-n="204"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
-<span class="ln" data-n="205">    <span class="t-d">"""Whether two quantities' ranges overlap, or two vectors' boxes do: every</span></span>
-<span class="ln" data-n="206"><span class="t-d">    axis's range overlapping (A1.11)."""</span></span>
-<span class="ln" data-n="207">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">or</span> <span class="t-b">isinstance</span>(b, Vector):</span>
-<span class="ln" data-n="208">        a._match(b, <span class="t-s">"compare"</span>) <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">else</span> b._match(a, <span class="t-s">"compare"</span>)</span>
-<span class="ln" data-n="209">        <span class="t-k">return</span> <span class="t-b">all</span>(quantities_agree(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components, b.components))</span>
-<span class="ln" data-n="210">    <span class="t-k">return</span> quantities_agree(a, b)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 155–167</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="155" data-last="167"><span class="ln" data-n="155">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+<span class="ln" data-n="156">        <span class="t-d">"""The vector's length, √(Σ component²), Pythagoras: the Euclidean metric</span></span>
+<span class="ln" data-n="157"><span class="t-d">        (A1.3). The sum of squares is never negative, so where rounding lets its</span></span>
+<span class="ln" data-n="158"><span class="t-d">        range reach below zero the range is cut at zero."""</span></span>
+<span class="ln" data-n="159">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="160">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="161">            total = total + component * component</span>
+<span class="ln" data-n="162">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="163">            <span class="t-k">return</span> sqrt(total)</span>
+<span class="ln" data-n="164">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
+<span class="ln" data-n="165">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
+<span class="ln" data-n="166">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
+<span class="ln" data-n="167">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">engine/tier1_vectors/vector.py · lines 230–236</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="230" data-last="236"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
+<span class="ln" data-n="231">    <span class="t-d">"""Whether two quantities' ranges overlap, or two vectors' boxes do: every</span></span>
+<span class="ln" data-n="232"><span class="t-d">    axis's range overlapping (A1.11)."""</span></span>
+<span class="ln" data-n="233">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">or</span> <span class="t-b">isinstance</span>(b, Vector):</span>
+<span class="ln" data-n="234">        a._match(b, <span class="t-s">"compare"</span>) <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">else</span> b._match(a, <span class="t-s">"compare"</span>)</span>
+<span class="ln" data-n="235">        <span class="t-k">return</span> <span class="t-b">all</span>(quantities_agree(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components, b.components))</span>
+<span class="ln" data-n="236">    <span class="t-k">return</span> quantities_agree(a, b)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector, Vector2, Vector3</span>
 <span class="in">&gt;&gt;&gt; walk = Vector2(3.0 * METRE, 4.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; walk.magnitude()</span>

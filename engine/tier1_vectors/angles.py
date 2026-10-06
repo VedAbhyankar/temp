@@ -62,12 +62,14 @@ def _series(angle, first_power):
 
 
 def polar(length, angle):
-    """A two-axis vector of `length` at `angle` above the x axis (y up)."""
-    return Vector2(length * cos(angle), length * sin(angle))
+    """A two-axis vector of `length` at `angle` above the x axis (y up): the
+    length times the unit vector (cos angle, sin angle)."""
+    return length * Vector2(cos(angle), sin(angle))
 
 
 def spherical(length, elevation, azimuth):
     """A three-axis vector of `length`, `elevation` above the level (y up), and
-    `azimuth` turned from the x axis toward the z axis (A1.10)."""
-    level = length * cos(elevation)
-    return Vector3(level * cos(azimuth), length * sin(elevation), level * sin(azimuth))
+    `azimuth` turned from the x axis toward the z axis (A1.10): the length times
+    the unit vector (cos e cos az, sin e, cos e sin az)."""
+    level = cos(elevation)  # the unit direction's reach along the level ground
+    return length * Vector3(level * cos(azimuth), sin(elevation), level * sin(azimuth))

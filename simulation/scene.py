@@ -1098,13 +1098,13 @@ class Scene:
         obj = self._massive(object_id)
         if not self._acts_on("gravitation", obj):
             return {}
-        field, here = self._fields["gravitation"], _nominal(obj.particle.x)
+        field, here = self._fields["gravitation"], obj.particle.x.nominal()
         found = {}
         for other in self._massive_bodies():
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, _nominal(other.particle.x), self._metric
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self._metric
                     )
                 except IndeterminateError:  # A5.17: no force where the law has no slope
                     continue
@@ -1118,13 +1118,13 @@ class Scene:
         obj = self._massive(object_id)
         if not self._acts_on("gravitation", obj):
             return {}
-        field, here = self._fields["gravitation"], _nominal(obj.particle.x)
+        field, here = self._fields["gravitation"], obj.particle.x.nominal()
         found = {}
         for other in self._massive_bodies():
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, _nominal(other.particle.x), self._metric
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self._metric
                     )
                 except IndeterminateError as reason:
                     found[other.id] = str(reason)
@@ -1141,7 +1141,7 @@ class Scene:
     def _net_force(self, obj):
         """A2.13: the forces summed from zero in the particle's own order, so the
         calculator's a = F / m is the particle's to the last bit."""
-        total = Vector(*(0.0 * NEWTON for _ in range(self._axes)))
+        total = Vector.zero(self._axes, NEWTON)
         for force in self._forces_on(obj):
             total = total + force
         return total
@@ -1417,7 +1417,7 @@ class Scene:
         if watch.kind == "velocity":
             return _parts(first.v)[axis] - watch.target
         second = self._objects[watch.object_ids[1]].particle
-        return _parts(first.x)[axis] - _parts(second.x)[axis]
+        return _parts(first.x - second.x)[axis]  # the gap between them, on the watched axis
 
     def _refresh_watches(self, object_id, teleported):
         """After a change to a body: the calculator's moments for its watches
@@ -1806,9 +1806,3 @@ class Scene:
         if twin._world is not None:
             twin._world.law = twin._law()
         return twin
-
-
-def _nominal(vector):
-    """A vector's nominal values, without their ranges: the place the World's
-    run takes a body to be at (A5.9)."""
-    return Vector(*(part.value * part.dimension for part in vector))

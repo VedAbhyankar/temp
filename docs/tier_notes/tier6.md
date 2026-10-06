@@ -47,7 +47,7 @@ Each step turns the body as Tier 0 moved it (A6.4). Forward Euler turns it at th
 
 ### A pull that turns
 
-A pull from far away acts on each lump of a body where the lump is (A6.6). A disc's or a box's mass is taken at its centre, so a distant mass pulls it with no torque. A dumbbell's two lumps are pulled with different forces when one is nearer the planet, and the difference turns it: the torque is Σ rᵢ × Fᵢ, the sum over the lumps of each one's offset from the centre crossed with its pull. With the planet fixed, every pull points at the planet's centre, so the dumbbell's angular momentum about that centre, I ω plus (x − X) × m v, is kept (A6.7): the spin the planet gives it comes out of its orbit. The engine steps such a body by velocity Verlet in its place and its angle together, and declares an estimate of its error from a run at half the step, as Tier 5 does (A6.8).
+A pull from far away acts on each lump of a body where the lump is (A6.6). A disc's or a box's mass is taken at its centre, so a distant mass pulls it with no torque. A dumbbell's two lumps are pulled with different forces when one is nearer the planet, and the difference turns it: the torque is Σ rᵢ × Fᵢ, the sum over the lumps of each one's offset from the centre crossed with its pull. A lump sits at a fixed place r in the body's own frame, and the body's angle θ turns it to R(θ) r = r cos θ + r⊥ sin θ, where r⊥ = (−r_y, r_x) is r turned a quarter turn counterclockwise. The dumbbell's lumps sit at (±L/2, 0): for L = 100 m at θ = 45°, the first is at 50 m × (cos 45°, sin 45°) = (35.355, 35.355) m from the centre. With the planet fixed, every pull points at the planet's centre, so the dumbbell's angular momentum about that centre, I ω plus (x − X) × m v, is kept (A6.7): the spin the planet gives it comes out of its orbit. The engine steps such a body by velocity Verlet in its place and its angle together, and declares an estimate of its error from a run at half the step, as Tier 5 does (A6.8).
 
 ## The physics
 
@@ -152,6 +152,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | Torque | τ = r × F | `tier6_rotation.closed_form.torque`, `RigidBody.apply_force_at` (engine) |
 | Turning under a constant torque | θ₀ + ω₀ t + ½ α t² | `tier6_rotation.closed_form.orientation_at` (engine); `Spin` (simulation) |
 | A rigid body | a particle with a shape, an angle and a spin | `tier6_rotation.body.RigidBody` (engine); `Scene.add_rigid_body` (simulation); the Objects panel's Shape (sandbox) |
+| A vector turned by an angle | R(θ) r = r cos θ + r⊥ sin θ, r⊥ = (−r_y, r_x) | `tier6_rotation.body.turned`, `perpendicular` (engine) |
 | A pull that turns | Σ rᵢ × Fᵢ over the lumps | `tier6_rotation.turning.pull`, `Tumbling` (engine) |
 | Angular momentum, rotational energy | I ω, (x − P) × m v; ½ I ω² | `RigidBody.angular_momentum`, `rotational_kinetic_energy` (engine); the Inspector (sandbox) |
 

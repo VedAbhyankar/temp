@@ -25,8 +25,9 @@ energy is not. Which laws a field keeps follows from its formulation and the
 metric (A5.13), and the simulation checks the laws against the run.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
 from engine.tier1_vectors.metric import EUCLIDEAN, Metric
+from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy import energy
 from engine.tier5_gravitation import potential
@@ -79,7 +80,7 @@ class UniformField(Field):
         self.g = g
 
     def potential_energy(self, masses, positions, metric):
-        origin = positions[0] * 0.0
+        origin = Vector.zero(positions[0].axes, METRE)
         total = None
         for m, x in zip(masses, positions):
             u = energy.potential(m, self.g, x, origin)
@@ -89,7 +90,7 @@ class UniformField(Field):
     def forces(self, masses, positions, metric):
         if self.formulation == "force":
             return [self.g * m for m in masses]
-        origin = positions[0] * 0.0
+        origin = Vector.zero(positions[0].axes, METRE)
         return [
             potential.force_from(lambda at, m=m: energy.potential(m, self.g, at, origin), x)
             for m, x in zip(masses, positions)
@@ -152,12 +153,12 @@ class Gravitation(Field):
 
 def _still(x):
     """No acceleration, of the place's number of axes."""
-    return (x * 0.0) * Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))
+    return Vector.zero(x.axes, METRE / (SECOND * SECOND))
 
 
 def _no_force(x):
     """No force, in newtons, of the place's number of axes."""
-    return (x * 0.0) * Quantity(1.0, NEWTON / METRE)
+    return Vector.zero(x.axes, NEWTON)
 
 
 def _gradient_force(energy_at, position):

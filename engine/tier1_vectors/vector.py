@@ -11,7 +11,10 @@ Pythagoras, the Euclidean metric (A1.3).
 Two vectors multiply by the dot product, added when Tier 3's work needed it,
 and two flat vectors by the cross product, added when Tier 6's torque needed it
 (each a logged re-opening of Tier 1). Nothing more exists yet (A1.6): no cross
-product of vectors in space, no normalize, no angle between two vectors. Like a Quantity, a
+product of vectors in space, no normalize, no angle between two vectors. The
+zero vector, and a vector's nominal values, its radii and its components' sizes,
+each read as a vector, were added so that the later tiers' integrators write
+their error bounds as vector algebra (a logged re-opening). Like a Quantity, a
 Vector never changes once made and is never compared with ==; agrees() asks
 whether two vectors' error boxes overlap, axis by axis (A1.11).
 """
@@ -168,6 +171,29 @@ class Vector:
         component of `bounds`: how a method declares its error axis by axis."""
         self._match(bounds, "widen")
         return Vector(*(a.widened_by(b) for a, b in zip(self.components, bounds.components)))
+
+    @classmethod
+    def zero(cls, axes, dimension):
+        """The zero vector of `axes` axes in `dimension`, every component exactly
+        zero: the sum of no forces, the origin of a scene (A1.1)."""
+        return cls(*(Quantity(0.0, dimension) for _ in range(axes)))
+
+    def nominal(self):
+        """The vector of its components' nominal values, each without its range:
+        the place an integrator's own run takes a body to be at."""
+        return Vector(*(Quantity(c.value, c.dimension) for c in self.components))
+
+    def radii(self):
+        """The vector's range axis by axis: each component's radius, as an exact
+        quantity of the vector's dimension."""
+        return Vector(*(Quantity(c.radius, c.dimension) for c in self.components))
+
+    def axis_sizes(self):
+        """Each component's size, |c_i|, its range kept: the vector a bound worked
+        out axis by axis is built from, as forward Euler's truncation, 1/2 |a_i| dt^2
+        on each axis, is 0.5 * a.axis_sizes() * dt * dt (A1.7). The vector's own
+        length is magnitude()."""
+        return Vector(*(abs(c) for c in self.components))
 
     def __eq__(self, other):  # A1.11
         raise TypeError("vectors are never compared with ==: use agrees(), axis by axis")

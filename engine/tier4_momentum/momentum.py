@@ -51,7 +51,7 @@ def impulse(force, duration):
 
 def zero(axes):
     """No momentum, on `axes` axes."""
-    return Vector(*(0.0 * NEWTON_SECOND for _ in range(axes)))
+    return Vector.zero(axes, NEWTON_SECOND)
 
 
 TELEMETRY.register("momentum", 4, Particle, "its mass times its velocity", momentum)

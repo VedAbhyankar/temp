@@ -78,7 +78,7 @@ class Particle:
         require(dt, SECOND, "a time step dt")
         if dt.lower <= 0.0:
             raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")
-        truncation = Vector(*(0.5 * abs(a) * dt * dt for a in self._a))
+        truncation = 0.5 * self._a.axis_sizes() * dt * dt  # 1/2 |a_i| dt^2 on each axis (A1.7)
         self._x = (self._x + self._v * dt).widened_by(truncation)
         self._v = self._v + self._a * dt
 

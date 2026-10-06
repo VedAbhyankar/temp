@@ -9,11 +9,13 @@ evenly over it.
   its own, I = m L^2 / 4. It is the one shape whose mass sits at two points, and
   a pull from far away acts on each lump (A6.6).
 
-A shape here gives only the inertia, and the lumps of a dumbbell; where two
-shapes touch is Tier 7's.
+A shape here gives only the inertia and where its mass sits: each lump is a mass
+and its place in the body's own frame, a vector from the centre. Where two shapes
+touch is Tier 7's.
 """
 
 from engine.tier0_kinematics_scalar.quantity import METRE, require
+from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier2_dynamics.closed_form import checked_mass
 
 
@@ -39,8 +41,9 @@ class Disc:
         return checked_mass(mass) * self.radius * self.radius * 0.5
 
     def lumps(self, mass):
-        """Where its mass sits for a pull from far away: all at the centre (A6.6)."""
-        return [(checked_mass(mass), None)]
+        """Where its mass sits for a pull from far away: all at the centre, the
+        origin of its own frame (A6.6)."""
+        return [(checked_mass(mass), Vector.zero(2, METRE))]
 
     def __repr__(self):
         return f"Disc(radius={self.radius})"
@@ -61,8 +64,9 @@ class Box:
         return checked_mass(mass) * (w * w + h * h) / 12.0
 
     def lumps(self, mass):
-        """Where its mass sits for a pull from far away: all at the centre (A6.6)."""
-        return [(checked_mass(mass), None)]
+        """Where its mass sits for a pull from far away: all at the centre, the
+        origin of its own frame (A6.6)."""
+        return [(checked_mass(mass), Vector.zero(2, METRE))]
 
     def __repr__(self):
         return f"Box(width={self.width}, height={self.height})"
@@ -85,7 +89,8 @@ class Dumbbell:
         """Half the mass at each end, (+L/2, 0) and (-L/2, 0) in the body's own
         frame (A6.6)."""
         half = checked_mass(mass) * 0.5
-        return [(half, self.length * 0.5), (half, -(self.length * 0.5))]
+        end = Vector2(self.length * 0.5, 0.0 * METRE)
+        return [(half, end), (half, -end)]
 
     def __repr__(self):
         return f"Dumbbell(length={self.length})"

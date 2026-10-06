@@ -19,25 +19,23 @@ half the step, and the gap between the two runs, times 4/3, is declared in the
 ranges of the place, the velocity, the angle and the spin (A5.6, A6.8).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, require
-from engine.tier1_vectors.vector import Vector
+from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, require
 from engine.tier5_gravitation import gravity
 from engine.tier6_rotation import closed_form
-from engine.tier6_rotation.body import RigidBody
+from engine.tier6_rotation.body import RigidBody, turned
 
 
 def pull(body, sources, x=None, theta=None):
     """(force, torque) on `body` from fixed masses `sources`, [(mass, position)],
     each lump pulled where it is: at place x and angle theta if given, else where
-    the body is now (A6.6)."""
+    the body is now (A6.6). A lump at `local` in the body's own frame sits at
+    offset R(theta) local from the centre, and its pull F turns the body by
+    offset x F."""
     x = body.x if x is None else x
     theta = body.orientation if theta is None else theta
     total, tau = None, None
-    for mass, along in body.shape.lumps(body.mass):
-        if along is None:
-            offset = Vector(*(0.0 * part.dimension for part in x))
-        else:
-            offset = _turned(along, theta)
+    for mass, local in body.shape.lumps(body.mass):
+        offset = turned(local, theta)
         at = x + offset
         for big, where in sources:
             force = gravity.force(mass, at, big, where)
@@ -45,15 +43,6 @@ def pull(body, sources, x=None, theta=None):
             turn = closed_form.torque(offset, force)
             tau = turn if tau is None else tau + turn
     return total, tau
-
-
-def _turned(along, theta):
-    """The body-frame point (along, 0) turned by theta into the scene's directions."""
-    from engine.tier1_vectors import angles
-    from engine.tier6_rotation.body import reduced
-
-    angle = reduced(theta)
-    return Vector(along * angles.cos(angle), along * angles.sin(angle))
 
 
 class Tumbling:
@@ -68,9 +57,9 @@ class Tumbling:
 
     def restart(self):
         b = self.body
-        self._main = _nominal_state(b)
+        self._main = _nominal_state((b.x, b.v, b.orientation, b.omega))
         self._shadow = self._main
-        self._start = (_radii(b.x), _radii(b.v), b.orientation.radius, b.omega.radius)
+        self._start = (b.x.radii(), b.v.radii(), _radius(b.orientation), _radius(b.omega))
 
     def angular_momentum_about(self, point):
         """The body's spin and orbit about `point` (A6.7)."""
@@ -78,24 +67,22 @@ class Tumbling:
 
     def step(self, dt):
         """One Verlet step of the place and the angle; the gap to the half-step
-        shadow, times 4/3, declared in every range (A6.8)."""
+        shadow, times 4/3, declared in every range, on top of the range the body
+        started with: x widened by |x_full - x_halves| 4/3 + the start's radii,
+        axis by axis, and so for v, theta and omega (A6.8)."""
         require(dt, SECOND, "a time step dt")
         full = self._verlet(self._main, dt)
         half = dt * 0.5
         shadow = self._verlet(self._verlet(self._shadow, half), half)
-        self._main, self._shadow = _drop(full), _drop(shadow)
+        self._main, self._shadow = _nominal_state(full), _nominal_state(shadow)
+        (x, v, theta, omega), (xs, vs, thetas, omegas) = full, shadow
+        start_x, start_v, start_theta, start_omega = self._start
+        richardson = 4.0 / 3.0  # 2^p / (2^p - 1) for Verlet, of order p = 2
         b = self.body
-        x, v, theta, omega = full
-        gaps = [abs(f - s).upper * (4.0 / 3.0) for f, s in zip(_flat(full), _flat(shadow))]
-        sx, sv, stheta, somega = self._start
-        b.x = Vector(
-            *(c.widened_by(Quantity(g + r, c.dimension)) for c, g, r in zip(x, gaps[0:2], sx))
-        )
-        b.v = Vector(
-            *(c.widened_by(Quantity(g + r, c.dimension)) for c, g, r in zip(v, gaps[2:4], sv))
-        )
-        b.orientation = theta.widened_by(Quantity(gaps[4] + stheta, DIMENSIONLESS))
-        b.omega = omega.widened_by(Quantity(gaps[5] + somega, omega.dimension))
+        b.x = x.widened_by((x - xs).axis_sizes() * richardson + start_x)
+        b.v = v.widened_by((v - vs).axis_sizes() * richardson + start_v)
+        b.orientation = theta.widened_by(abs(theta - thetas) * richardson + start_theta)
+        b.omega = omega.widened_by(abs(omega - omegas) * richardson + start_omega)
 
     def _verlet(self, state, dt):
         x, v, theta, omega = state
@@ -111,25 +98,16 @@ class Tumbling:
         return x1, v1, theta1, omega1
 
 
+def _nominal_state(state):
+    """A state (x, v, theta, omega) without its ranges: the values of the run itself."""
+    x, v, theta, omega = state
+    return x.nominal(), v.nominal(), _nominal(theta), _nominal(omega)
+
+
 def _nominal(q):
     return Quantity(q.value, q.dimension)
 
 
-def _nominal_state(b):
-    return (Vector(*(_nominal(c) for c in b.x)), Vector(*(_nominal(c) for c in b.v)),
-            _nominal(b.orientation), _nominal(b.omega))  # fmt: skip
-
-
-def _drop(state):
-    x, v, theta, omega = state
-    return (Vector(*(_nominal(c) for c in x)), Vector(*(_nominal(c) for c in v)),
-            _nominal(theta), _nominal(omega))  # fmt: skip
-
-
-def _flat(state):
-    x, v, theta, omega = state
-    return [*x, *v, theta, omega]
-
-
-def _radii(vector):
-    return [c.radius for c in vector]
+def _radius(q):
+    """A quantity's radius, as an exact quantity of its dimension."""
+    return Quantity(q.radius, q.dimension)

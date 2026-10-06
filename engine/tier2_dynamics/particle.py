@@ -24,10 +24,10 @@ class Particle(KinematicParticle):
     def __init__(self, x, v, mass):
         if not isinstance(x, Vector):
             raise TypeError(f"a position x must be a vector in {METRE}, not {x!r}")
-        none = Vector(*(0.0 * METRE_PER_SECOND_SQUARED for _ in range(x.axes)))
+        none = Vector.zero(x.axes, METRE_PER_SECOND_SQUARED)
         super().__init__(x, v, none)
         self._mass = closed_form.checked_mass(mass)  # A2.2
-        self._net_force = self._acting = Vector(*(0.0 * NEWTON for _ in range(x.axes)))
+        self._net_force = self._acting = Vector.zero(x.axes, NEWTON)
 
     @property
     def mass(self):
@@ -69,7 +69,7 @@ class Particle(KinematicParticle):
         self._a = closed_form.acceleration(self._net_force, self._mass)
         super().step(dt)
         self._acting = self._net_force
-        self._net_force = Vector(*(0.0 * NEWTON for _ in range(self.axes)))
+        self._net_force = Vector.zero(self.axes, NEWTON)
 
 
 TELEMETRY.register(
