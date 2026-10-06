@@ -24,7 +24,7 @@ from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.particle import Particle as KinematicParticle
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics import closed_form
+from engine.tier2_dynamics import closed_form, pairs
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
@@ -227,3 +227,17 @@ def test_a_body_reports_its_mass_and_the_net_force_on_it_besides_tier_1s_reading
     ]
     assert agrees(readings["mass"], decimal("2", KILOGRAM))
     assert vectors_agree(readings["net force"], newtons("6", "8"))
+
+
+def test_a_push_returns_its_reaction_and_a_pair_sums_to_zero_within_its_ranges():
+    push = Vector2(decimal("0.1", NEWTON), decimal("-9.8", NEWTON))  # neither exact in binary64
+    back = pairs.reaction(push)
+    assert vectors_agree(back, newtons("-0.1", "9.8")) and pairs.balanced(push, back)
+    assert [part.value for part in pairs.imbalance(push, back)] == [0.0, 0.0]
+    # a pair whose second end is 1 uN short is no pair: the third law, broken (A2.18)
+    short = back + newtons("0.000001", "0")
+    assert not pairs.balanced(push, short)
+    with pytest.raises(TypeError):
+        pairs.reaction(decimal("1", NEWTON))  # a push is a vector
+    with pytest.raises(DimensionError):
+        pairs.balanced(push, Vector2(1.0 * MS, 0.0 * MS))  # a pair is of one dimension

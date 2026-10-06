@@ -79,6 +79,7 @@ from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.particle import Particle
 from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
 from engine.tier2_dynamics import closed_form as dynamics
+from engine.tier2_dynamics import pairs
 from engine.tier2_dynamics.particle import Particle as MassiveParticle
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier3_energy import energy as energies
@@ -93,6 +94,7 @@ from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from simulation import contacts as touching
+from simulation import interactions
 
 logger = logging.getLogger(__name__)
 
@@ -235,12 +237,14 @@ class ScheduledAcceleration:
 
 class ScheduledForce:
     """At `time`, the body `object_id`'s force `name` becomes `force`, or ends
-    (force None)."""
+    (force None). `reaction`: the change is the second body's half of a pair
+    (A2.18)."""
 
-    __slots__ = ("time", "object_id", "name", "force")
+    __slots__ = ("time", "object_id", "name", "force", "reaction")
 
-    def __init__(self, time, object_id, name, force):
+    def __init__(self, time, object_id, name, force, reaction=False):
         self.time, self.object_id, self.name, self.force = time, object_id, name, force
+        self.reaction = reaction
 
     def __repr__(self):
         return f"ScheduledForce({self.object_id!r}, at {self.time}, {self.name} = {self.force})"
@@ -267,12 +271,15 @@ class Collision:
     __slots__ = (
         "time", "object_ids", "kind", "velocities_before", "velocities_after",
         "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
-        "momentum_kept", "energy_kept",
+        "momentum_kept", "energy_kept", "impulses",
     )  # fmt: skip
 
     def __init__(self, time, object_ids, kind, before, after, masses):
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
+        self.impulses = tuple(
+            momenta.of(m, v1 - v0) for m, v0, v1 in zip(masses, before, after)
+        )  # A2.18: what each body was given, m (v' - v), one end of a pair each
         self.momentum_before = momenta.total_momentum(zip(masses, before))
         self.momentum_after = momenta.total_momentum(zip(masses, after))
         self.kinetic_before = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, before))
@@ -518,6 +525,7 @@ class Scene:
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
+        self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1280,21 +1288,23 @@ class Scene:
     def laws(self):
         """The conservation laws the scene's environment promises, from its fields
         and its metric (A5.13), for the readings to check (A5.16): {law: (expected,
-        reason)}. Named forces or torques promise nothing. Each force law's curl is
-        computed where its members are, at their nominal places as the World's next
-        step takes them (A5.19). Bodies that stick when they meet (A4.8) lose kinetic
-        energy, and their pair's impulse, along their relative velocity, need not lie
-        along the line between them, so neither energy nor angular momentum is
-        promised where they can meet."""
+        reason)}. Named forces on one body or torques promise nothing; a push set as a
+        pair keeps momentum alone (A2.18). Each force law's curl is computed where its
+        members are, at their nominal places as the World's next step takes them
+        (A5.19). Bodies that stick when they meet (A4.8) lose kinetic energy, and their
+        pair's impulse, along their relative velocity, need not lie along the line
+        between them, so neither energy nor angular momentum is promised where they
+        can meet."""
         made, bodies = self._environment()
-        outside = any(o.forces or o.torques for o in bodies) or any(
-            isinstance(c, ScheduledForce) for c in self._schedule
-        )
+        lone, paired = interactions.named_forces(self, bodies)
         found = made.laws(
-            outside_forces=outside,
+            outside_forces=lone or any(o.torques for o in bodies),
             masses=[o.mass for o in bodies],
             positions=[o.particle.x.nominal() for o in bodies],
         )
+        for law, promise in interactions.promises(lone, paired).items():  # A2.18
+            if found[law][0]:
+                found[law] = promise
         if self._collisions == "stick" and len(bodies) > 1:  # A4.8, A5.16
             if found["energy"][0]:
                 found["energy"] = (False, "bodies that stick when they meet lose kinetic energy")
@@ -1617,7 +1627,12 @@ class Scene:
 
     def set_force(self, object_id, name, force):
         """A2.12: the body's force `name` is `force`, a vector of newtons, from now
-        until changed; None ends it. At the start it is part of the start."""
+        until changed; None ends it. At the start it is part of the start. One end
+        of a pair is refused: a pair is set as a pair (A2.18)."""
+        interactions.refuse_one_end(self, object_id, name)
+        self._set_force(object_id, name, force)
+
+    def _set_force(self, object_id, name, force):
         obj = self._massive(object_id)
         if force is not None:
             self._checked(force, NEWTON, "a force")
@@ -1640,12 +1655,30 @@ class Scene:
 
     def set_force_pair(self, first_id, second_id, name, force):
         """A2.15: a push between two bodies, the third law: `force` on the first,
-        its opposite on the second, under one name; None ends both."""
-        if first_id == second_id:
-            raise ValueError("a pair of forces acts between two bodies")
-        self._massive(first_id), self._massive(second_id)
-        self.set_force(first_id, name, force)
-        self.set_force(second_id, name, None if force is None else -force)
+        its opposite on the second, under one name; None ends both (A2.18)."""
+        self._pairs.register(self._massive(first_id), self._massive(second_id), name)
+        self._set_force(first_id, name, force)
+        reaction = None if force is None else pairs.reaction(force)  # A2.18: the other end
+        self._set_force(second_id, name, reaction)
+
+    def force_pairs(self):
+        """A2.18: every push set as a pair: (first body's id, second body's id, name)."""
+        return self._pairs.all()
+
+    def pair_partner(self, object_id, name):
+        """The other body of the pair `name` this body is one end of; None if none (A2.18)."""
+        return self._pairs.partner(object_id, name)
+
+    def interactions(self):
+        """A2.18: every interaction between two bodies now, each a pair (simulation.interactions)."""
+        return interactions.interactions(self)
+
+    def _check_pairs(self):
+        """A2.18: after every step each interaction's pair sums to zero, or the step fails."""
+        try:
+            interactions.check(self)
+        except interactions.PairError as reason:
+            raise ValidationError(f"at t = {self._time}: {reason}") from reason
 
     def remove_object(self, object_id):
         """Takes a body out, with every watch, scheduled change and stop that
@@ -1653,6 +1686,7 @@ class Scene:
         del self._objects[object_id]
         del self._traces[object_id]
         self._contacts.removed(object_id)
+        self._pairs.removed(object_id)
         self._world = None
         for watch in [w for w in self._watches if object_id in w.object_ids]:
             self.unwatch(watch)
@@ -1760,28 +1794,31 @@ class Scene:
 
     def schedule_force(self, object_id, time, name, force):
         """From `time` on, the body's force `name` is `force` (None ends it): it
-        takes effect at the first step whose time reaches `time` (A0.26, A2.12)."""
+        takes effect at the first step whose time reaches `time` (A0.26, A2.12).
+        One end of a pair is refused: a pair is scheduled as a pair (A2.18)."""
+        interactions.refuse_one_end(self, object_id, name)
+        return self._schedule_force(object_id, time, name, force)
+
+    def _schedule_force(self, object_id, time, name, force, reaction=False):
         require(time, SECOND, "a moment")
         self._massive(object_id)
         if force is not None:
             self._checked(force, NEWTON, "a force")
         if time.upper < self._time.lower:
             raise ValueError(f"{time} has passed (t = {self._time}); set the force instead")
-        change = ScheduledForce(time, object_id, name, force)
+        change = ScheduledForce(time, object_id, name, force, reaction)
         self._schedule.append(change)
         logger.info("schedule_force: %s", change)
         self._apply_due_changes()
         return change
 
     def schedule_force_pair(self, first_id, second_id, time, name, force):
-        """A2.15: a pair scheduled together, equal and opposite, one name."""
-        if first_id == second_id:
-            raise ValueError("a pair of forces acts between two bodies")
-        self._massive(first_id), self._massive(second_id)
-        opposite = None if force is None else -force
+        """A2.15: a pair scheduled together, equal and opposite, one name (A2.18)."""
+        self._pairs.register(self._massive(first_id), self._massive(second_id), name)
+        opposite = None if force is None else pairs.reaction(force)  # A2.18: the other end
         return (
-            self.schedule_force(first_id, time, name, force),
-            self.schedule_force(second_id, time, name, opposite),
+            self._schedule_force(first_id, time, name, force),
+            self._schedule_force(second_id, time, name, opposite, reaction=True),
         )
 
     def schedule_field(self, name, time, on):
@@ -2111,6 +2148,7 @@ class Scene:
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
             if not self._lookahead:
+                self._check_pairs()  # A2.18: every interaction a pair
                 self._check_laws()
                 for obj in self._objects.values():
                     self._record(obj)
