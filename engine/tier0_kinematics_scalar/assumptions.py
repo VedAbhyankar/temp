@@ -104,9 +104,11 @@ ASSUMPTIONS = (
         "Every range holds the truth",
         "Every result's range holds the exact value of what it stands for: each operation's "
         "rounding error is counted exactly where an error-free transformation applies and "
-        "bounded by half an ulp where none does, the operands' ranges are spread through, and "
-        "every radius is rounded upward.",
+        "bounded by half an ulp where none does, or by 2**-1074 where the result is so small "
+        "that half an ulp would itself round to zero; the operands' ranges are spread through, "
+        "and every radius is rounded upward.",
         [
+            f"{_QUANTITY}._half_ulp",
             f"{_QUANTITY}.Quantity.__add__",
             f"{_QUANTITY}.Quantity.__mul__",
             f"{_QUANTITY}.Quantity.__truediv__",
@@ -115,7 +117,8 @@ ASSUMPTIONS = (
         ],
         [
             f"{_ARITHMETIC}test_three_thousand_uncertain_operations_hold_the_exact_answer"
-            "_within_two_ulps_extra"
+            "_within_two_ulps_extra",
+            f"{_ARITHMETIC}test_results_too_small_for_a_normal_number_still_hold_the_exact_answer",
         ],
     ),
     Assumption(
@@ -135,13 +138,20 @@ ASSUMPTIONS = (
         "Inputs mean what they say",
         "A plain number is the binary64 value it is, exactly. A decimal meant exactly enters "
         "through decimal(), with the gap to its binary value as its range; a measured figure "
-        "enters through quoted(), with half a unit of its last digit.",
-        [f"{_QUANTITY}._coerce", f"{_QUANTITY}.decimal", f"{_QUANTITY}.quoted"],
+        "enters through quoted(), with half a unit of its last digit. Text that is no decimal "
+        "figure is refused, whatever was written before it.",
+        [
+            f"{_QUANTITY}._coerce",
+            f"{_QUANTITY}.decimal",
+            f"{_QUANTITY}.quoted",
+            f"{_QUANTITY}._parse_decimal",
+        ],
         [
             f"{_ARITHMETIC}test_a_decimal_enters_exactly_when_binary_can_hold_it_and_with_its_gap"
             "_when_not",
             f"{_ARITHMETIC}test_a_figure_quoted_to_three_digits_stands_for_half_a_unit_either_side"
             "_of_its_last",
+            f"{_ARITHMETIC}test_malformed_decimal_text_is_refused_even_when_its_number_is_known",
         ],
     ),
     Assumption(

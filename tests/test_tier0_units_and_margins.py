@@ -339,3 +339,27 @@ def test_the_same_decimal_written_twice_is_one_number():
     assert near.value == far.value and near is not far
     assert (near - far).radius > 0.0
     assert decimal("-9.8", METRE) is not decimal("-9.8", SECOND)
+
+
+def test_results_too_small_for_a_normal_number_still_hold_the_exact_answer():
+    # Below 2**-1022 binary64 numbers are subnormal, and half an ulp of one rounds to
+    # zero; a rounded result must still get a range, the smallest there is, 2**-1074.
+    tiny = Quantity(1e-310, METRE)
+    assert encloses(tiny / 3.0, Fraction(1e-310) / 3)
+    assert encloses(Quantity(1e-200, METRE) * 1e-120, Fraction(1e-200) * Fraction(1e-120))
+    vanished = Quantity(1e-200, METRE) * 1e-200  # rounds to zero, but is not zero
+    assert vanished.value == 0.0 and encloses(vanished, Fraction(1e-200) * Fraction(1e-200))
+    assert encloses(decimal("1e-320", METRE), Fraction("1e-320"))
+    assert encloses(decimal("3e-324", METRE), Fraction("3e-324"))
+    root = sqrt(Quantity(3e-320, METRE * METRE))
+    assert Fraction(root.lower) ** 2 <= Fraction(3e-320) <= Fraction(root.upper) ** 2
+    assert (Quantity(1e-310, METRE) + Quantity(2e-310, METRE)).radius == 0.0  # sums are exact
+
+
+@pytest.mark.parametrize("text", ["1e", "1E", "+-1", "--1", "-+1", "1e+-2", "1e--2", "²", "1e²"])
+def test_malformed_decimal_text_is_refused_even_when_its_number_is_known(text):
+    decimal("1", METRE), decimal("1", SECOND), decimal("0.01", METRE)  # numbers already known
+    with pytest.raises(ValueError):
+        decimal(text, METRE)
+    with pytest.raises(ValueError):
+        quoted(text, METRE)

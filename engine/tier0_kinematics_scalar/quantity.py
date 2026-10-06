@@ -66,6 +66,7 @@ if not (
 _GROWTH = 1.0 + 2.0**-50
 _SHRINK = 1.0 - 2.0**-50
 _TINY = 2.0**-1072
+_SMALLEST = math.ulp(0.0)  # 2**-1074, the smallest positive binary64 number
 _SPLITTER = 134217729.0  # 2**27 + 1, Veltkamp's splitting constant for 53-bit significands
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
 
@@ -212,7 +213,14 @@ def _two_product(a, b):
 
 
 def _rounding_of_product(p, e):
-    return abs(e) if e is not None else 0.5 * math.ulp(p)
+    return abs(e) if e is not None else _half_ulp(p)
+
+
+def _half_ulp(x):
+    """A bound on the rounding error of a result x rounded to nearest: half an
+    ulp of x, or, where x is subnormal or zero and half an ulp would itself
+    round to zero, the smallest positive number, 2**-1074 (T0.4)."""
+    return max(0.5 * math.ulp(x), _SMALLEST)
 
 
 def _up(radius):
@@ -370,7 +378,7 @@ class Quantity:
         q = a / b  # T0.4: exact when q * b gives a back exactly, else within half an ulp
         p, e = _two_product(q, b)
         exact = e is not None and p == a and e == 0.0
-        radius = 0.0 if exact else 0.5 * math.ulp(q)
+        radius = 0.0 if exact else _half_ulp(q)
         if self.radius or other.radius:
             # |(a + da)/(b + db) - a/b| <= (|b| ra + |a| rb) / (|b| (|b| - rb))
             spread = _product_up(abs(b), self.radius) + _product_up(abs(a), other.radius)
@@ -506,7 +514,7 @@ def sqrt(quantity):
     v, r = quantity.value, quantity.radius
     s = math.sqrt(v)
     p, e = _two_product(s, s)
-    radius = 0.0 if (e is not None and p == v and e == 0.0) else 0.5 * math.ulp(s)
+    radius = 0.0 if (e is not None and p == v and e == 0.0) else _half_ulp(s)
     if r:
         # |sqrt(v') - sqrt(v)| = |v' - v| / (sqrt(v') + sqrt(v)) <= r / sqrt(v)
         radius += r / _down(s) if s > 0.0 else math.nextafter(math.sqrt(r), math.inf)
@@ -563,15 +571,35 @@ def quoted(text, dimension):
     )
 
 
+_DIGITS = frozenset("0123456789")
+
+
+def _is_digits(text, empty_allowed=False):
+    """Whether text is ASCII digits only (or empty, where allowed)."""
+    return set(text) <= _DIGITS and (empty_allowed or text != "")
+
+
 def _parse_decimal(text):
     """'-2.25e2' -> (-225, 0): an integer significand and the power of ten of
-    its last digit."""
-    mantissa, _, exponent = text.strip().lower().partition("e")
-    sign = -1 if mantissa.startswith("-") else 1
-    whole, _, decimals = mantissa.lstrip("+-").partition(".")
-    if not (whole + decimals).isdigit() or (exponent and not exponent.lstrip("+-").isdigit()):
+    its last digit. Text that is no decimal figure, "1e", "+-1", is refused,
+    whether or not its number has been seen before (T0.6)."""
+    mantissa, marker, exponent = text.strip().lower().partition("e")
+    sign = -1 if mantissa[:1] == "-" else 1
+    if mantissa[:1] in ("+", "-"):
+        mantissa = mantissa[1:]
+    whole, _, decimals = mantissa.partition(".")
+    if exponent[:1] in ("+", "-"):
+        exponent_digits = exponent[1:]
+    else:
+        exponent_digits = exponent
+    if not (
+        _is_digits(whole, empty_allowed=True)
+        and _is_digits(decimals, empty_allowed=True)
+        and (whole or decimals)
+        and (not marker or _is_digits(exponent_digits))
+    ):
         raise ValueError(f"{text!r} is not a decimal figure")
-    return sign * int(whole + decimals), (int(exponent) if exponent else 0) - len(decimals)
+    return sign * int(whole + decimals), (int(exponent) if marker else 0) - len(decimals)
 
 
 def _representation_gap(value, significand, place):
@@ -582,4 +610,4 @@ def _representation_gap(value, significand, place):
         exact = denominator == 1 and numerator == significand * 10**place
     else:
         exact = numerator * 10**-place == significand * denominator
-    return 0.0 if exact else 0.5 * math.ulp(value)
+    return 0.0 if exact else _half_ulp(value)
