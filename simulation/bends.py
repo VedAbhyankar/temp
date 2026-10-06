@@ -9,7 +9,7 @@ contract: docs/UNIVERSES.md.
 from engine.tier1_vectors.metric import METRICS
 from engine.tier4_momentum import collisions
 from engine.tier5_gravitation import fields
-from simulation import universe
+from simulation import interactions, universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
 
@@ -40,6 +40,57 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
+)
+
+
+# --- Tier 2: Newton's third law for pushes between two bodies (A2.19) ----------------------
+
+
+def _switch(on):
+    if not isinstance(on, bool):
+        raise ValueError(f"the third law is on (True) or off (False), not {on!r}")
+    return on
+
+
+def _third_law_rule(on):
+    if on:
+        return "a push between two bodies acts on both, equal and opposite"
+    return "a push between two bodies acts on its first body alone, its reaction never made"
+
+
+def _third_law_withholds(scene, on):
+    """Momentum, energy and angular momentum, where pushes set as pairs act (A2.19 bent)."""
+    if on:
+        return {}
+    massive = [o for o in scene.objects() if o.mass is not None]
+    lone, paired = interactions.named_forces(scene, massive)
+    return {
+        law: reason
+        for law, (_, reason) in interactions.promises(lone, paired, third_law=False).items()
+    }
+
+
+def _third_law_changed(scene):
+    """Each push set as a pair gains or loses its reaction, as the universe has it (A2.19)."""
+    scene.remake_reactions()
+
+
+universe.register_bend(
+    "A2.19",
+    "Newton's third law for pushes",
+    tier=2,
+    ours="a push between two bodies acts on both, equal and opposite",
+    parameter="the third law",
+    kind="switch",
+    ours_value=True,
+    allowed="on or off",
+    meaning="Off, a push set as a pair acts on its first body alone and its reaction is never "
+    "made. The two bodies' total momentum changes by the push's impulse. Collisions, contacts "
+    "and gravitation keep their pairs; A4.3 bends a collision's.",
+    checked=_switch,
+    rule=_third_law_rule,
+    withholds=_third_law_withholds,
+    changed=_third_law_changed,
 )
 
 
