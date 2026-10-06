@@ -178,3 +178,20 @@ uncertainty.
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
+
+## The book, Chapter 10 (`docs/book/dossiers/10.md`)
+
+Traced on 2026-10-06 by web search; each source's host was out of reach, so each figure rests on a search summary.
+
+- Hudson and Ostro, *Science* 270, 84–86 (1995): Toutatis's periods, 5.41 and 7.35 days, and its dimensions, 4.60 × 2.40 × 1.92 km, with their uncertainties.
+- Bracewell and Garriott, *Nature* 182, 760–762 (1958): the account of Explorer 1's tumble, its timing after launch.
+- Euler, E292, *Mémoires de l'Académie des sciences de Berlin* 14 (1765): the volume's pages, 154–193, from memory; the place of the equations in it.
+- Euler, *Theoria motus* (1765): the chapters on the moment of inertia and the principal axes.
+- Segner, *Specimen theoriae turbinum* (1755): the proof of three free axes.
+- Poinsot, *Théorie nouvelle de la rotation des corps* (1834).
+- Archimedes, *On the Equilibrium of Planes*, I.6–7, Heath's page.
+- Lagrange, "Recherches sur la libration de la lune" (1764): the volume and pages of the *Œuvres*, 6: 5–61, from memory.
+- Williams and Boggs (2008), 16th International Workshop on Laser Ranging: γ = (227.7 ± 0.7) × 10⁻⁶ as printed, and whether its ± is a standard uncertainty.
+- Rambaux and Williams, *Celest. Mech. Dyn. Astron.* 109, 85–100 (2011): the free libration's period, 1056.13 days, and its uncertainty.
+- Williams et al., *J. Geophys. Res. Planets* 119, 1546 (2014): the Moon's mean moment of inertia, 0.392728 ± 0.000012, and the kind of its ±.
+- NASA's Moon Fact Sheet: the eccentricity, 0.0549.
