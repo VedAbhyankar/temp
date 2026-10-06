@@ -8,17 +8,23 @@ out in full so its explainer can show the very same code.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
     decimal,
 )
+from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation import shapes
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
+from simulation.datasets import find
 from simulation.presets.preset import Preset
+
+EARTH_SPIN = decimal("7.292115e-5", RADIAN_PER_SECOND)  # IERS Conventions (2010), Table 1.1
+BLUMENAU = decimal("-26.9208", DIMENSIONLESS)  # degrees; Scatena and Cammarosano (2026)
 
 
 def spinning_wheel(scene):
@@ -122,6 +128,48 @@ def ball_across_a_merry_go_round(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+def foucault_pendulum_at_blumenau(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    vertical_spin = EARTH_SPIN * angles.sin(angles.degrees(BLUMENAU))  # Ω sin λ, south: < 0
+    floor = scene.add_rigid_body(
+        "Floor",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1000", KILOGRAM),
+        shape=shapes.Disc(decimal("1", METRE)),
+        omega=vertical_spin,
+    )
+    bob = scene.add_body(
+        "Bob",
+        x=Vector2(decimal("0.1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("7", KILOGRAM),
+    )
+    pull = decimal("28.64", NEWTON / METRE)  # m g / L: 7 kg x 9.8202 m/s^2 / 2.4 m
+    scene.add_spring("String's pull", bob.id, pull, anchor=Vector2(0.0 * METRE, 0.0 * METRE),
+                     rest_length=0.0 * METRE)  # fmt: skip
+    scene.set_frame(floor.id, turning=True)
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
+def plane_turning(scene):
+    """The rate the bob's bearing turns in the floor's frame, x' × v' / |x'|², in rad/s."""
+    _, bob = scene.frame_view()
+    x, v = bob["x"], bob["v"]
+    return x.cross(v) * (1 / x.dot(x))
+
+
+def foucault_evidence(scene):
+    """The bob's bearing turning in the floor's frame beside Blumenau's four runs."""
+    dataset = find("PENDULUMS")
+    rate = plane_turning(scene)
+    return [
+        ("Newton's laws read on the turning Earth", rate, dataset[f"Blumenau, run {run}"])
+        for run in (1, 2, 3, 4)
+    ]
+
+
 TIER6_PRESETS = [
     Preset(
         "BALL_ACROSS_A_MERRY_GO_ROUND",
@@ -134,6 +182,18 @@ TIER6_PRESETS = [
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=6,
+    ),
+    Preset(
+        "FOUCAULT_PENDULUM_AT_BLUMENAU",
+        "Foucault's pendulum on the turning Earth",
+        "A 2.4 m pendulum at 26.9 deg S, swinging in a plane fixed among the stars, read from "
+        "the floor turning beneath it at the Earth's spin times sin 26.9 deg: its plane turns "
+        "anticlockwise at 6.81 deg an hour, beside the 6.8 to 7.1 measured there in 2026.",
+        foucault_pendulum_at_blumenau,
+        focus="Bob",
+        view="plane",
+        tier=6,
+        evidence=foucault_evidence,
     ),
     Preset(
         "SPINNING_WHEEL",

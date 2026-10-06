@@ -1853,6 +1853,11 @@ class Scene:
             total = total + force
         return total
 
+    def acceleration_now(self, object_id):
+        """The body's acceleration in force now, from every force on it, springs and the
+        others' pulls included (A2.13, A9.17)."""
+        return self._acceleration(self._objects[object_id])
+
     def _acceleration(self, obj):
         """The acceleration in force for the step ahead: given, for a body
         without a mass; F / m for one with (A2.13), and the others' pulls under
