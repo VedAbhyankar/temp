@@ -101,7 +101,12 @@ class Round:
             raise IndeterminateError("a ray grazes a round surface within its ranges (A11.59)")
         root = sqrt(disc)
         found = []
-        for t in (b - root, b + root):
+        candidates = (b - root, b + root)
+        if leaving:  # A11.59: the ray starts on this surface; the root at zero is the point left
+            if b.lower <= 0.0 <= b.upper:  # A11.59: it may run along the surface
+                raise IndeterminateError("a ray leaves a round surface along it within its ranges")
+            candidates = (b + root,) if b.lower > 0.0 else ()  # inward: the far side; outward: none
+        for t in candidates:
             if t.upper <= self.radius.value * SKIN:
                 continue
             if t.lower <= self.radius.value * SKIN:  # A11.59: a hit at the start, undecided
