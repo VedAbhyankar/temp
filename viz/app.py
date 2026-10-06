@@ -212,6 +212,7 @@ class SandboxWindow(QMainWindow):
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
         self.plane.region_changed.connect(self._region_changed)
+        self.solid.region_changed.connect(self._region_changed)
         self.graphs = GraphView()
         self.graph_component = QComboBox()
         self.graph_component.setToolTip("The component the graphs plot against time")
@@ -529,13 +530,14 @@ class SandboxWindow(QMainWindow):
         body is made in it too; space becomes a plane when every body lies and moves in
         z = 0, and is refused otherwise, the status bar saying what lies out of it."""
         before, peopled = self.scene.axes, bool(self.scene.objects())
+        self.preview_extents = {}  # the run previewed in the old number of axes is no guide
         result = self._attempt("The number of axes", lambda: self.scene.set_axes(axes))
+        self._preview()
         if not result:
             self.refresh()  # the switch shows the axes the scene kept
             return result
         if axes == 3 and before == 2:
             self.solid.turn_to(*TURNED)  # facing the x-y plane, the bodies' own
-        self._preview()
         self.fit_view()
         self.setWindowTitle(self._title())
         message = f"The scene has {axes} {'axis' if axes == 1 else 'axes'}."
@@ -1446,19 +1448,20 @@ class SandboxWindow(QMainWindow):
         self.graphs.show_slopes = on
         self.refresh()
 
-    # --- the environment's potential and field over the plane (A5.12) -----------------
+    # --- the environment's potential and field (A5.12) ------------------------------
 
     def set_vector_field_shown(self, on):
-        """Show the vector field, g = -grad phi, over every scene the plane draws: arrows
-        of one length coloured by |g|. A setting of the sandbox, kept when a preset is
-        loaded, the scene is reset or a new scene is made."""
-        self.plane.show_field = bool(on)
+        """Show the vector field, g = -grad phi, in every view that draws it: over the
+        plane, and on the plane the solid view faces; arrows of one length coloured by
+        |g|. A setting of the sandbox, kept when a preset is loaded, the scene is reset
+        or a new scene is made."""
+        self.plane.show_field = self.solid.show_field = bool(on)
         self._overlay_toggled()
 
     def set_potential_field_shown(self, on):
-        """Show the potential field, phi, over every scene the plane draws: a heat map with
+        """Show the potential field, phi, in every view that draws it: a heat map with
         its equipotentials. A setting of the sandbox, kept as the vector field's is."""
-        self.plane.show_potential = bool(on)
+        self.plane.show_potential = self.solid.show_potential = bool(on)
         self._overlay_toggled()
 
     def _overlay_toggled(self):
@@ -1469,16 +1472,20 @@ class SandboxWindow(QMainWindow):
             item.blockSignals(False)
         self._field_key = None
         self.refresh()
-        if self.plane.overlay_shown() and self.scene.axes != 2:
-            self._say("The fields are drawn in the plane: they show in a scene of two axes.")
+        if self.plane.overlay_shown() and self.scene.axes == 1:
+            self._say("The fields are drawn in a plane or in space: a line shows none.")
 
     def _show_overlay(self):
-        """The potential and the field sampled for the plane view, readings.field_samples
-        over the lattice the view asks for: read again when the field or the region
-        shown has changed, and while playing no more often than reading it allows."""
-        view = self.plane
-        if self.scene.axes != 2 or not view.overlay_shown():
-            if view.field_samples is not None:
+        """The potential and the field sampled for the view drawing the scene,
+        readings.field_samples over the nodes the view asks for: over the region the plane
+        shows, or on the plane the solid view faces. Read again when the field or that
+        region changes, and while playing no more often than reading it allows."""
+        view = self.scene_view()
+        for other in (self.plane, self.solid):
+            if other is not view and other.field_samples is not None:
+                other.show_field_samples(None)
+        if view is self.track or not view.overlay_shown():
+            if view is not self.track and view.field_samples is not None:
                 view.show_field_samples(None)
             self._field_key = None
             return
@@ -1491,16 +1498,22 @@ class SandboxWindow(QMainWindow):
             return
         started = time.monotonic()
         samples = readings.field_samples(
-            self.scene, *request, potential=view.show_potential, field=view.show_field
+            self.scene,
+            request["bounds"],
+            request["count"],
+            across=request["across"],
+            potential=view.show_potential,
+            field=view.show_field,
+            plane=request["plane"],
         )
         self._field_due = time.monotonic() + max(0.2, 3.0 * (time.monotonic() - started))
         self._field_key = key
         view.show_field_samples(samples, request)
 
     def _region_changed(self):
-        """The plane zoomed, panned or resized: its samples are read again shortly after,
-        once the pointer rests, so a drag across the view is not held up by them."""
-        if self.plane.overlay_shown():
+        """A view zoomed, panned, turned or resized: its samples are read again shortly
+        after, once the pointer rests, so a drag across the view is not held up by them."""
+        if self.scene_view() is not self.track and self.scene_view().overlay_shown():
             self._region_timer.start()
 
     # --- reading the scene back -------------------------------------------------------

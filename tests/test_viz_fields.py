@@ -83,8 +83,11 @@ def test_the_fields_stay_shown_through_presets_resets_and_new_scenes(window):
     window.load_preset("SYMPLECTIC_FALL")
     assert window.plane.show_field and window.plane.show_potential
     assert window.plane.field_samples["acting"] == ["uniform field"]
-    window.new_scene(3)  # drawn in the plane: a scene of three axes reads none
-    assert window.plane.show_field and window.plane.field_samples is None
+    window.new_scene(3)  # the solid view draws them: the plane, hidden, holds none
+    assert window.solid.show_field and window.plane.field_samples is None
+    assert window.solid.field_samples["acting"] == []
+    window.new_scene(1)  # a line draws no field
+    assert window.solid.field_samples is None
     window.new_scene(2)
     assert window.vector_field_action.isChecked() and window.potential_field_action.isChecked()
 
@@ -95,12 +98,12 @@ def test_the_plane_draws_the_samples_the_simulation_reads_over_the_region_it_sho
     window.load_preset("EARTH_AND_MOON")
     plane = painted(window)
     samples = plane.field_samples
-    bounds, count = plane.field_request()
-    assert plane.field_covers((bounds, count))
+    request = plane.field_request()
+    assert plane.field_covers(request) and request["plane"] == (0, 1)
     (x_low, x_high), (y_low, y_high) = plane.projection().visible()
     assert samples["xs"][0] < x_low and samples["xs"][-1] > x_high  # past every edge
     assert samples["ys"][0] < y_low and samples["ys"][-1] > y_high
-    again = readings.field_samples(window.scene, bounds, count)
+    again = readings.field_samples(window.scene, request["bounds"], request["count"])
     assert again["phi"] == samples["phi"] and again["g"] == samples["g"]  # nothing of its own
     assert plane._field_arrows  # arrows drawn, one per node they stand on
     centre, tail, tip, (i, j) = plane._field_arrows[0]
@@ -162,3 +165,25 @@ def test_body_arrows_are_drawn_to_scale_or_of_one_length_and_named_under_the_poi
     assert any("pale" in row[-1] and "deep" in row[-1] for row in rows)
     window.set_equal_arrows(False)
     assert not plane.equal_arrows and not window.equal_arrows_action.isChecked()
+
+
+def test_in_space_the_fields_are_drawn_on_the_plane_the_solid_view_faces(window):
+    # The Earth and the Moon made space: from the front, and in the turned view first
+    # shown, the field is drawn on the plane z = 0 they lie in; from above, on y = 0.
+    window.set_vector_field_shown(True)
+    window.set_potential_field_shown(True)
+    window.load_preset("EARTH_AND_MOON")
+    window.set_axes(3)
+    solid = window.solid
+    QTest.qWait(REGION_MS + 60)
+    samples = solid.field_samples
+    assert samples["plane"] == [0, 1] and samples["across"] == 0.0
+    assert len(samples["g"][0][0]) == 3  # every component of g, to draw it as space sees it
+    solid.grab()
+    assert solid._field_arrows
+    centre = solid._field_arrows[0][0]
+    assert solid._hover_text(centre).startswith("field at (")
+    solid.turn_to(0.0, 90.0)
+    QTest.qWait(REGION_MS + 60)
+    assert solid.field_samples["plane"] == [0, 2]  # the plane y = 0, faced from above
+    assert solid.field_covers(solid.field_request())

@@ -1,5 +1,6 @@
-"""The environment's potential and field drawn over the plane: drawing only, of the
-samples readings.field_samples reads from the scene (A5.12).
+"""The environment's potential and field drawn over a plane: the plane view's, or the
+coordinate plane the solid view faces, which it draws by an affine map. Drawing only,
+of the samples readings.field_samples reads from the scene (A5.12).
 
 The potential phi is a scalar field, one number at each place. It is drawn as a heat
 map, a wash of viridis laid thinly on the paper, dark where phi is low (the bottom of a
@@ -31,7 +32,16 @@ pieces joined into curves and their corners rounded within their cells).
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import (
+    QBrush,
+    QColor,
+    QImage,
+    QLinearGradient,
+    QPainterPath,
+    QPen,
+    QPolygonF,
+    QTransform,
+)
 
 from viz.formatting import number, ticks
 
@@ -58,6 +68,9 @@ SAMPLE_PIXELS = 22  # pixels between the nodes sampled for the heat map and the 
 ARROW_PIXELS = 46  # pixels between the field's arrows, about: a whole number of nodes
 FIELD_ARROW = 0.7  # an arrow's length, as a fraction of the space between arrows
 UNITS = {"m^2/s^2": "J/kg", "m/s^2": "m/s²"}  # the units the legend writes by name
+MOST_NODES = 2600  # the most nodes one sampling of the field asks for
+SPARE_NODES = 3  # nodes sampled beyond each edge, so a short pan needs no new samples
+BAR = (150, 9)  # a colour bar's length and thickness, in pixels
 
 
 def unit_text(unit):
@@ -273,8 +286,11 @@ def smooth_path(points):
 
 def draw_heat_map(painter, to_screen, samples, scale):
     """phi as a wash of colour: an image with a pixel per node, drawn smoothly over the
-    nodes' cells. A node on top of a body, where phi has no value, falling without end
-    toward it, takes the scale's lowest colour, as every value below the scale does."""
+    nodes' cells, mapped onto the screen as `to_screen` draws the plane's points, (a, b)
+    to (px, py): a rectangle in the plane view, a parallelogram on a plane of the solid
+    view, which draws a plane by an affine map. A node on top of a body, where phi has
+    no value, falling without end toward it, takes the scale's lowest colour, as every
+    value below the scale does."""
     xs, ys, phi = samples["xs"], samples["ys"], samples["phi"]
     if scale is None or len(xs) < 2 or len(ys) < 2:
         return
@@ -286,13 +302,20 @@ def draw_heat_map(painter, to_screen, samples, scale):
             colour = (
                 deepest if value is None else mapped(POTENTIAL_MAP, scale.fraction(value), alpha)
             )
-            image.setPixelColor(i, len(ys) - 1 - j, colour)
+            image.setPixelColor(i, j, colour)
     dx, dy = xs[1] - xs[0], ys[1] - ys[0]
-    left, top = to_screen(xs[0] - 0.5 * dx, ys[-1] + 0.5 * dy)
-    right, bottom = to_screen(xs[-1] + 0.5 * dx, ys[0] - 0.5 * dy)
+    corner = to_screen(xs[0] - 0.5 * dx, ys[0] - 0.5 * dy)  # pixel (0, 0)'s outer corner
+    along = to_screen(xs[0] + 0.5 * dx, ys[0] - 0.5 * dy)  # one pixel on along the first axis
+    up = to_screen(xs[0] - 0.5 * dx, ys[0] + 0.5 * dy)  # and along the second
+    mapping = QTransform(
+        along[0] - corner[0], along[1] - corner[1],
+        up[0] - corner[0], up[1] - corner[1],
+        corner[0], corner[1],
+    )  # fmt: skip
     painter.save()
     painter.setRenderHint(painter.RenderHint.SmoothPixmapTransform)
-    painter.drawImage(QRectF(QPointF(left, top), QPointF(right, bottom)), image)
+    painter.setTransform(mapping, True)
+    painter.drawImage(QRectF(0.0, 0.0, len(xs), len(ys)), image)
     painter.restore()
 
 
@@ -328,13 +351,17 @@ def arrow_polygon(tail, tip, head_length, head_width, notch=0.25):
 def draw_field_arrows(painter, to_screen, offset, samples, scale):
     """g as arrows of one length, about ARROW_PIXELS apart at whole numbers of nodes,
     each centred on its node, pointing along g as `offset` draws a step on the screen
-    and coloured by |g| on `scale`; a grey cross where g has no value. Returns
-    [(centre, tail, tip, (i, j))] for each arrow drawn, so that a pointer over one can
-    be given its node's values."""
+    and coloured by |g| on `scale`; a grey cross where g has no value. One length in the
+    scene: in the solid view an arrow along the line of sight is foreshortened, as any
+    vector is. Returns [(centre, tail, tip, (i, j))] for each arrow drawn, so that a
+    pointer over one can be given its node's values."""
     xs, ys = samples["xs"], samples["ys"]
-    if len(xs) < 2:
+    if len(xs) < 2 or len(ys) < 2:
         return []
-    node = abs(to_screen(xs[1], ys[0])[0] - to_screen(xs[0], ys[0])[0])
+    origin = to_screen(xs[0], ys[0])
+    node = max(
+        math.dist(origin, to_screen(xs[1], ys[0])), math.dist(origin, to_screen(xs[0], ys[1]))
+    )
     every = max(1, round(ARROW_PIXELS / max(node, 1e-9)))
     length = FIELD_ARROW * every * node
     head = min(9.0, 0.36 * length)
@@ -353,9 +380,9 @@ def draw_field_arrows(painter, to_screen, offset, samples, scale):
                 painter.drawLine(centre + QPointF(-2.5, 2.5), centre + QPointF(2.5, -2.5))
                 continue
             px, py = offset(*g)
-            size = math.hypot(px, py)
-            colour = mapped(FIELD_MAP, scale.fraction(samples["g_size"][j][i]))
-            if size == 0.0 or not math.isfinite(size):
+            size = samples["g_size"][j][i]
+            colour = mapped(FIELD_MAP, scale.fraction(size))
+            if math.hypot(px, py) < 0.06 * size or not size > 0.0 or not math.isfinite(size):
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QBrush(colour))
                 painter.drawEllipse(centre, 1.8, 1.8)
@@ -363,8 +390,11 @@ def draw_field_arrows(painter, to_screen, offset, samples, scale):
             ux, uy = px / size, py / size
             tail = QPointF(centre.x() - 0.5 * length * ux, centre.y() - 0.5 * length * uy)
             tip = QPointF(centre.x() + 0.5 * length * ux, centre.y() + 0.5 * length * uy)
-            neck = QPointF(tip.x() - 0.8 * head * ux, tip.y() - 0.8 * head * uy)
-            head_shape = arrow_polygon(tail, tip, head, 0.78 * head)
+            seen = math.hypot(tip.x() - tail.x(), tip.y() - tail.y())
+            dart = min(head, 0.55 * seen)  # a foreshortened arrow keeps a head it can hold
+            back = (tip.x() - tail.x()) / seen, (tip.y() - tail.y()) / seen
+            neck = QPointF(tip.x() - 0.8 * dart * back[0], tip.y() - 0.8 * dart * back[1])
+            head_shape = arrow_polygon(tail, tip, dart, 0.9 * dart)
             painter.setPen(halo)
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawLine(tail, neck)

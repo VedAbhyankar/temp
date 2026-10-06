@@ -311,3 +311,23 @@ def test_the_field_key_changes_with_what_the_field_depends_on_alone():
     before = readings.field_key(scene)
     scene.step()
     assert readings.field_key(scene) != before
+
+
+def test_in_space_the_grid_lies_in_the_plane_named_and_g_has_every_component():
+    # The plane y = 10 m in Earth's field, 9.8 m/s^2 down: phi = 98 J/kg at every node of
+    # it, and g = (0, -9.8, 0); in the plane z = 0 phi grows with y as in a flat scene.
+    scene = Scene(axes=3)
+    scene.set_gravity(_plane(0, -9.8, 0, unit=MS2))
+    level = readings.field_samples(scene, [(-5.0, 5.0), (-5.0, 5.0)], 3, across=10.0, plane=(0, 2))
+    assert level["plane"] == [0, 2] and level["across"] == 10.0
+    assert all(abs(phi - 98.0) < 1e-9 for row in level["phi"] for phi in row)
+    assert all(g == [0.0, -9.8, 0.0] for row in level["g"] for g in row)
+    upright = readings.field_samples(scene, [(0.0, 1.0), (0.0, 10.0)], 2)
+    assert [row[0] for row in upright["phi"]] == [0.0, 98.0]
+    flat = Scene(axes=2)
+    try:
+        readings.field_samples(flat, [(0.0, 1.0), (0.0, 1.0)], 2, plane=(0, 2))
+    except ValueError as refusal:
+        assert "(0, 1)" in str(refusal)
+    else:
+        raise AssertionError("a flat scene has the plane (0, 1) alone")

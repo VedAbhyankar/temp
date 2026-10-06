@@ -918,38 +918,48 @@ def _read_at(read, place, reasons):
         return None
 
 
-def field_samples(scene, bounds, count, across=0.0, potential=True, field=True):
+def field_samples(scene, bounds, count, across=0.0, potential=True, field=True, plane=(0, 1)):
     """The environment's potential phi and field g at the nodes of a grid over a stretch
-    of the plane, as plain data for a view to draw (A5.12). Each node's values are the
+    of a plane, as plain data for a view to draw (A5.12). Each node's values are the
     scene's potential_at and field_at: the potential energy per kilogram, and the
     acceleration, that a test body of one kilogram there would have from every acting
     field.
 
-    `bounds` is [(x_low, x_high), (y_low, y_high)], in metres; `count` is the number of
-    nodes along each, (nx, ny), or one number for both. In a scene of three axes the grid
-    lies in the plane z = `across` metres. `potential` and `field` choose what is read:
-    the one left out is None at every node.
+    `plane` names the two axes the grid spans, (0, 1), the x-y plane, unless chosen; in a
+    scene of three axes the third axis is held at `across` metres: (0, 1) with across 0
+    is the plane z = 0, (0, 2) the plane y = across, (1, 2) the plane x = across. `bounds`
+    is [(low, high), (low, high)] along the two, in metres; `count` is the number of
+    nodes along each, (nx, ny), or one number for both. `potential` and `field` choose
+    what is read: the one left out is None at every node.
 
-    Returns {"xs", "ys": the nodes' coordinates; "phi", "phi_radius": rows of values,
-    one row per y from low to high, each with a value per x, None where the scene gives
-    no potential; "g", "g_radius": rows of the field's [g_x, g_y] and the larger radius
-    of the two, None where it gives no field; "g_size": rows of |g|, the engine's length
-    of g; "phi_unit", "g_unit"; "phi_range", "g_range": the least and the greatest phi
-    and |g| at the nodes, None where there are none; "undefined": each reason a node
-    has no value, once: a place on top of a body, or on a kink of the taxicab metric,
-    where the law has no slope (A5.17); "acting": the names of the fields that are on}.
-    None on a line, where no field acts (A2.17)."""
+    Returns {"xs", "ys": the nodes' coordinates along the plane's first and second axes;
+    "plane", "across"; "phi", "phi_radius": rows of values, one row per second
+    coordinate from low to high, each with a value per first coordinate, None where the
+    scene gives no potential; "g", "g_radius": rows of the field's components, one per
+    axis of the scene, and the largest of their radii, None where it gives no field;
+    "g_size": rows of |g|, the engine's length of g; "phi_unit", "g_unit"; "phi_range",
+    "g_range": the least and the greatest phi and |g| at the nodes, None where there are
+    none; "undefined": each reason a node has no value, once: a place on top of a body,
+    or on a kink of the taxicab metric, where the law has no slope (A5.17); "acting":
+    the names of the fields that are on}. None on a line, where no field acts (A2.17)."""
     if scene.axes == 1:
         return None
+    first, second = plane
+    held = ({0, 1, 2} - {first, second}).pop() if scene.axes == 3 else None
+    if scene.axes == 2 and tuple(plane) != (0, 1):
+        raise ValueError(f"a scene of two axes is the plane (0, 1) itself, not {plane!r}")
     nx, ny = (count, count) if isinstance(count, int) else count
     xs, ys = _grid(*bounds[0], nx), _grid(*bounds[1], ny)
-    extra = [across * METRE] if scene.axes == 3 else []
     rows = {key: [] for key in ("phi", "phi_radius", "g", "g_radius", "g_size")}
     reasons, phi_seen, g_seen, units = [], [], [], {}
     for y in ys:
         row = {key: [] for key in rows}
         for x in xs:
-            place = Vector(x * METRE, y * METRE, *extra)
+            coordinates = [0.0] * scene.axes
+            coordinates[first], coordinates[second] = x, y
+            if held is not None:
+                coordinates[held] = across
+            place = Vector(*(c * METRE for c in coordinates))
             phi = _read_at(scene.potential_at, place, reasons) if potential else None
             g = _read_at(scene.field_at, place, reasons) if field else None
             size = None if g is None else _read_at(lambda _: g.magnitude(), place, reasons)
@@ -964,14 +974,15 @@ def field_samples(scene, bounds, count, across=0.0, potential=True, field=True):
             parts = None if g is None else g.components
             row["phi"].append(None if phi is None else phi.value)
             row["phi_radius"].append(None if phi is None else phi.radius)
-            row["g"].append(None if g is None else [parts[0].value, parts[1].value])
-            row["g_radius"].append(None if g is None else max(parts[0].radius, parts[1].radius))
+            row["g"].append(None if g is None else [p.value for p in parts])
+            row["g_radius"].append(None if g is None else max(p.radius for p in parts))
             row["g_size"].append(None if g is None else size.value)
         for key, found in row.items():
             rows[key].append(found)
     return {
         "xs": xs,
         "ys": ys,
+        "plane": [first, second],
         "across": across if scene.axes == 3 else None,
         **rows,
         "phi_unit": units.get("phi"),
