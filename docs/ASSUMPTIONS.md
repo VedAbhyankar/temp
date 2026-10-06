@@ -285,6 +285,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.80 | 12 | engine | Van der Waals's fluid | - |
 | A12.81 | 12 | engine | Maxwell's equal areas, by bisection on proven brackets | - |
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
+| A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
+| A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |

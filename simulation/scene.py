@@ -107,6 +107,7 @@ from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.counted import CountedMixin
+from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
@@ -527,6 +528,7 @@ class Scene(
     FluidsMixin,
     OpticsMixin,
     InductionMixin,
+    DemonMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
