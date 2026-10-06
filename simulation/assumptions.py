@@ -395,6 +395,52 @@ TIER2_ASSUMPTIONS = (
         [f"{_SCENE}.add_body", f"{_SCENE}.set_gravity"],
         [f"{_DYNAMICS}test_masses_and_forces_are_refused_where_they_do_not_belong"],
     ),
+    Assumption(
+        "A2.18",
+        "The third law: every interaction is a pair",
+        "Every interaction between two bodies is a pair at one instant: the push the first "
+        "gives the second and the push the second gives the first are equal and opposite, "
+        "F_12 = -F_21, and so are their integrals over an instant, a collision's or a contact "
+        "point's impulses. A push between two bodies, gravitation's pulls between two members, "
+        "a collision and a contact point are each made as such a pair, one end the other's "
+        "reaction, and one end of a push set as a pair is never changed alone. After every "
+        "step each pair's sum must hold zero within its ranges, or the step fails naming the "
+        "pair. Gravitation's pulls, a collision's impulses and a contact point's lie along one "
+        "line; a push between two bodies may point anywhere, so it keeps the total momentum "
+        "and may turn the pair about the origin. The law holds where action is instantaneous "
+        "(the spec's A5): a contact, and Newton's gravitation, which acts at once across any "
+        "distance. Between moving charges the field carries momentum, and the two forces are "
+        "unequal (Tier 11c).",
+        [
+            f"{_SCENE}.set_force_pair",
+            f"{_SCENE}.schedule_force_pair",
+            f"{_SCENE}.interactions",
+            f"{_SCENE}._check_pairs",
+            f"{_SCENE}.laws",
+            "simulation.interactions.Pairs.register",
+            "simulation.interactions.refuse_one_end",
+            "simulation.interactions.interactions",
+            "simulation.interactions.check",
+            "simulation.interactions.promises",
+            "simulation.scene.Collision",
+            "engine.tier2_dynamics.pairs.reaction",
+            "engine.tier2_dynamics.pairs.balanced",
+            "engine.tier4_momentum.collisions.elastic",
+            "engine.tier4_momentum.collisions.stuck",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.fields.Gravitation.forces",
+            "engine.tier7_collision.solver.apply_impulse",
+        ],
+        [
+            f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite",
+            f"{_DYNAMICS}test_every_interaction_is_a_pair_whose_sum_holds_zero_at_every_step",
+            f"{_DYNAMICS}test_a_pair_that_does_not_sum_to_zero_fails_the_step_naming_the_third"
+            "_law",
+            f"{_DYNAMICS}test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone",
+            "tests/test_tier2_dynamics.py::test_a_push_returns_its_reaction_and_a_pair_sums_to"
+            "_zero_within_its_ranges",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"
