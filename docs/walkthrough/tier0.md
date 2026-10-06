@@ -165,15 +165,15 @@ Type `2` into the stop's time field and run from a reset: `Stopped at t = 2 s, t
 
 ## 8. Both roots of the quadratic: [Ball thrown up from a ledge](preset:LEDGE_THROW)
 
-**Load it.** Presets > **Tier 0: Ball thrown up from a ledge**, or `python3 -m viz --preset LEDGE_THROW`. The ball starts on a ledge at `9.8 ± 8.9e-16 m`, thrown up at `4.9 ± 4.4e-16 m/s`.
+**Load it.** Presets > **Tier 0: Ball thrown up from a ledge**, or `python3 -m viz --preset LEDGE_THROW`. The ball starts on a ledge at `9.8 ± 8.9e-16 m`, thrown up at `4.9 ± 4.4e-16 m/s`, and is stepped every 0.1 ms, the step reading `0.0001 ± 6.8e-21 s`: the whole climb lasts 0.5 s, and a step this fine keeps Euler's lag at the top to a fiftieth of a percent of the 1.225 m it climbs.
 
 By hand, it reaches the ground when 9.8 + 4.9t − 4.9t² = 0, that is t² − t − 2 = 0, with roots 2 s and −1 s. The calculator returns both. The scene watches forward from t = 0, so only the landing at 2 s can be an event. The −1 s root is a moment of the same parabola, when a ball on the same arc left the ground.
 
-*t = 0.501.* The top: by hand at 4.9/9.8 = 0.5 s, 9.8 + 4.9²/19.6 = 11.025 m. Noticed at `0.501 ± 6.4e-17 s`, window `0.499 to 0.501 s`, calculator `0.5 ± 9.1e-17 s`, `validated`, the height over the window `11.024994 to 11.029906 m`: the same top as the ball of section 7, the same arc.
+*t = 0.5.* The top: by hand at 4.9/9.8 = 0.5 s, 9.8 + 4.9²/19.6 = 11.025 m. Euler's height runs above it by ½ × 9.8 × 0.5 × 0.0001 = 0.000245 m, and the Readings show `11.025245 ± 0.00025 m`. Noticed at `0.5 ± 5.8e-17 s`, window `0.4999 to 0.5001 s`, calculator `0.5 ± 9.1e-17 s`, `validated`, the height over the window `11.025 to 11.02549 m`: the same top as the ball of section 7, the same arc.
 
-*t = 1.* `9.8049 ± 0.0049 m` at `-4.9 ± 1.4e-13 m/s`: back at the ledge, as fast as it was thrown, falling.
+*t = 1.* `9.80049 ± 0.00049 m` at `-4.9 ± 1.3e-12 m/s`: back at the ledge, as fast as it was thrown, falling.
 
-*t = 2.001.* The landing: noticed `2.001 ± 3.7e-16 s`, window `1.999 to 2.002 s`, calculator `2 ± 7.9e-16 s`, `validated`, the velocity over the window `-14.7196 to -14.6902 m/s`, holding 4.9 − 9.8 × 2 = −14.7 m/s.
+*t = 2.0001.* The landing: noticed `2.0001 ± 2.5e-16 s`, window `1.9999 to 2.0002 s`, calculator `2 ± 7.9e-16 s`, `validated`, the velocity over the window `-14.70196 to -14.69902 m/s`, holding 4.9 − 9.8 × 2 = −14.7 m/s.
 
 ## 9. Slowing down, and a scheduled change: [Car braking to a stop](preset:BRAKING_CAR)
 
@@ -209,11 +209,11 @@ A meeting watch asks when two bodies are at one place: the moment their position
 
 **[Two trains closing head-on](preset:HEAD_ON).** Load it (`--preset HEAD_ON`). The eastbound train at 0 m moving at `20 m/s`, the westbound at `300 m` moving at `-10 m/s`: a velocity's sign is its direction along the line. By hand, 20t = 300 − 10t at t = 10 s, at 200 m. At 5 s the sandbox shows `100 ± 1.1e-12 m` and `250 ± 1e-11 m`, exact up to rounding. The meeting is noticed at `10 ± 1.1e-15 s`, window `9.99 to 10.01 s`, calculator `10 s`, `validated`; over the window the eastbound train lies in `199.8 to 200.2 m` and the westbound in `199.9 to 200.1 m`. Run on, they pass through each other: nothing at Tier 0 knows what a collision is (A0.31).
 
-**[A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN).** Load it (`--preset DROPPED_AND_THROWN`). One ball let go from 20 m, another thrown up from 0 at 20 m/s, both given the same −9.8 m/s². By hand, the −4.9t² drops out of the difference: 20 − 20t = 0 at t = 1 s, 15.1 m up.
+**[A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN).** Load it (`--preset DROPPED_AND_THROWN`). One ball let go from 20 m, another thrown up from 0 at 20 m/s, both given the same −9.8 m/s², stepped every 0.1 ms. By hand, the −4.9t² drops out of the difference: 20 − 20t = 0 at t = 1 s, 15.1 m up.
 
-*t = 0.5.* `18.77745 ± 0.0025 m` and `8.77745 ± 0.0025 m`, against the calculator's `18.775` and `8.775` m: 10 m apart, both high by the same 4.9 × 0.5 × 0.001 = 0.00245 m.
+*t = 0.5.* `18.775245 ± 0.00025 m` and `8.775245 ± 0.00025 m`, against the calculator's `18.775 ± 1.7e-15 m` and `8.775 ± 2e-15 m`: 10 m apart, both high by the same 4.9 × 0.5 × 0.0001 = 0.000245 m.
 
-*t = 1.* Both read `15.1049 ± 0.0049 m`, and the meeting is noticed in the step ending at 1 s itself: noticed `1 ± 1.3e-16 s`, window `0.999 to 1.001 s`, calculator `1 s`, `validated`. Both balls run high by one Euler lag, so their gap is exact. The calculator could find the moment because one decimal written twice is one number, and −9.8 less −9.8 is exactly zero (A0.20).
+*t = 1.* Both read `15.10049 ± 0.00049 m`, and the meeting is noticed in the step ending at 1 s itself: noticed `1 ± 1.2e-16 s`, window `0.9999 to 1.0001 s`, calculator `1 s`, `validated`. Both balls run high by one Euler lag, so their gap is exact. The calculator could find the moment because one decimal written twice is one number, and −9.8 less −9.8 is exactly zero (A0.20).
 
 ## 12. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET) and [Accelerate, cruise, brake](preset:TRIP)
 

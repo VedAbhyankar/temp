@@ -2,19 +2,19 @@
 
 **The calculator's answer.** The motion has three stretches of constant acceleration, each in closed form. Until 2 s: straight along, to (20, 0) m. From 2 s: v_y = 2(t − 2) and y = (t − 2)², while x = 10t still. So v_y = 5 m/s at **t = 4.5 s**, at (45, 6.25) m. At 7 s it is at (70, 25) m moving at (10, 10) m/s. After that it goes straight on at (10, 10) m/s, to **(120, 75) m** at 12 s.
 
-**In the scene.** A flat scene. The **Probe** starts at (0, 0) m, moving at (10, 0) m/s, with a = (0, 0). Two changes are scheduled: a = (0, 2) m/s² at 2 s and (0, 0) at 7 s. A watch asks when v_y reaches 5 m/s. The scene stops at t = 12 s and is stepped every 10 ms.
+**In the scene.** A flat scene. The **Probe** starts at (0, 0) m, moving at (10, 0) m/s, with a = (0, 0). Two changes are scheduled: a = (0, 2) m/s² at 2 s and (0, 0) at 7 s. A watch asks when v_y reaches 5 m/s. The scene stops at t = 12 s and is stepped every 1 ms.
 
 **Look.**
 
-*t = 2.* (20, 0) m exactly, moving at (10, 0) m/s; the burn begins.
+*t = 2.* (20, 0) m, to within 10⁻¹² m of rounding, moving at (10, 0) m/s; the burn begins.
 
-*t = 3.* (30, 0.99 ± 0.01) m, where ± 0.01 m is its range; the calculator's is (30, 1) m, v = (10, 2) m/s. Euler lags behind the acceleration by ½ × 2 × 1 × 0.01 = 0.01 m, exactly the error it declares.
+*t = 3.* (30, 0.999 ± 0.001) m, where ± 0.001 m is its range; the calculator's is (30, 1) m, v = (10, 2) m/s. Euler lags behind the acceleration by ½ × 2 × 1 × 0.001 = 0.001 m, exactly the error it declares.
 
-*t = 4.51.* v_y = 5 m/s is noticed, an event. Its window runs from 4.49 s to 4.51 s and holds 4.5 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the probe is between 44.9 and 45.1 m along and between 6.1503 and 6.3001 m across, which holds (45, 6.25) m.
+*t = 4.501.* v_y = 5 m/s is noticed, an event. Its window runs from 4.499 s to 4.501 s and holds 4.5 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the probe is between 44.99 and 45.01 m along and between 6.2400 and 6.2550 m across, which holds (45, 6.25) m.
 
-*t = 7.* (70, 24.95 ± 0.05) m against (70, 25) m; v = (10, 10) m/s, a speed of 14.1421 m/s. The burn ends.
+*t = 7.* (70, 24.995 ± 0.005) m against (70, 25) m; v = (10, 10) m/s, a speed of 14.1421 m/s. The burn ends.
 
-*t = 12.* (120, 74.95 ± 0.05) m against the calculator's (120, 75) m, still moving at (10, 10) m/s. Euler's 0.05 m was all made during the burn; with no acceleration it adds nothing, and the declared error stays 0.05 m. The scene stops.
+*t = 12.* (120, 74.995 ± 0.005) m against the calculator's (120, 75) m, still moving at (10, 10) m/s. Euler's 0.005 m was all made during the burn; with no acceleration it adds nothing, and the declared error stays 0.005 m. The scene stops.
 
 **What it shows.** A path of a straight line, a parabola and a straight line, joined without a corner: the velocity changes only while there is an acceleration, and its direction turns from along to 45°. The calculator follows each scheduled change with a new closed-form stretch (A0.32), on every axis.
 
@@ -24,7 +24,7 @@
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
+scene.set_step_size(decimal("0.001", SECOND))
 probe = scene.add_object(
     "Probe",
     x=Vector2(0.0 * METRE, 0.0 * METRE),

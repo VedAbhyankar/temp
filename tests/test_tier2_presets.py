@@ -280,7 +280,7 @@ def test_a_1kg_block_under_5N_reaches_10m_per_s_and_10m_after_2s_twice_the_push_
     assert agrees(scene.time, decimal("2", SECOND))
     assert agrees(block.v[0], decimal("10", MS))
     assert agrees(block.calculator_x[0], decimal("10", METRE))
-    assert agrees(block.x[0], decimal("10", METRE))  # 9.95 +- 0.05: Euler's lag, declared
+    assert agrees(block.x[0], decimal("10", METRE))  # 9.995 +- 0.005: Euler's lag, declared
     assert agrees(harder.v[0], decimal("20", MS))
     assert agrees(harder.calculator_x[0], decimal("20", METRE))
 

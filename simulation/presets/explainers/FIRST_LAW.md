@@ -2,19 +2,19 @@
 
 **The calculator's answer.** On the puck there is no force; on the sled the forces sum to 40 − 40 = 0. No net force, no acceleration: the puck keeps **3 m/s** and the sled **2 m/s**, exactly. At 5 s the puck is at 15 m and the sled at 10 m. Then the sled has 40 N on it alone, a = 40/20 = **2 m/s²**: it reaches 4 m/s at **t = 6 s**, 13 m along, and at 8 s moves at 8 m/s, 25 m along, while the puck is at 24 m, still at 3 m/s.
 
-**In the scene.** A flat scene seen from above, stepped every 10 ms, with no field. The **Puck**, 0.17 kg, at (0, 0) m moving at (3, 0) m/s, with no forces. The **Sled**, 20 kg, at (0, 2) m moving at (2, 0) m/s, with two named forces, "rope ahead" (40, 0) N and "rope behind" (−40, 0) N; the rope behind is scheduled to end at 5 s. Both are bodies with a mass: the acceleration is the net force over the mass. A watch asks when the sled reaches v_x = 4 m/s. The scene stops at t = 8 s.
+**In the scene.** A flat scene seen from above, stepped every 1 ms, with no field. The **Puck**, 0.17 kg, at (0, 0) m moving at (3, 0) m/s, with no forces. The **Sled**, 20 kg, at (0, 2) m moving at (2, 0) m/s, with two named forces, "rope ahead" (40, 0) N and "rope behind" (−40, 0) N; the rope behind is scheduled to end at 5 s. Both are bodies with a mass: the acceleration is the net force over the mass. A watch asks when the sled reaches v_x = 4 m/s. The scene stops at t = 8 s.
 
 **Look.**
 
 *t = 0.* The sled's net force reads (0, 0) N, and its acceleration (0, 0): two forces that cancel are, to the sled, no force at all.
 
-*t = 2.5.* The puck is at 7.5 m and the sled at 5 m. Their velocities are 3 and 2 m/s exactly, each with a range of zero: with no acceleration Euler adds nothing to a velocity and declares no error, and the positions carry rounding alone, under 10⁻¹³ m.
+*t = 2.5.* The puck is at 7.5 m and the sled at 5 m. Their velocities are 3 and 2 m/s exactly, each with a range of zero: with no acceleration Euler adds nothing to a velocity and declares no error, and the positions carry rounding alone, under 10⁻¹² m.
 
-*t = 5.* The rope behind lets go. The sled is at 10 m, the calculator's 10 m to within 10⁻¹² m, and its net force is now (40, 0) N, its acceleration (2, 0) m/s².
+*t = 5.* The rope behind lets go. The sled is at 10 m, the calculator's 10 m to within 2 × 10⁻¹² m, and its net force is now (40, 0) N, its acceleration (2, 0) m/s².
 
-*t = 6.* The sled's 4 m/s is noticed in the step ending at 6 s, an event. Its window runs from 5.99 s to 6.01 s and holds the calculator's 6 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the sled is between 12.9403 and 13.0401 m along, which holds 13 m.
+*t = 6.001.* The sled's 4 m/s is noticed in the step ending at 6.001 s, an event. Its window runs from 5.999 s to 6.001 s and holds the calculator's 6 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the sled is between 12.9940 and 13.0040 m along, which holds 13 m.
 
-*t = 8.* The puck is at 24 m, still at exactly 3 m/s; the sled at 24.97 ± 0.03 m against the calculator's 25 m, moving at 8 m/s. The scene stops.
+*t = 8.* The puck is at 24 m, still at exactly 3 m/s; the sled at 24.997 ± 0.003 m against the calculator's 25 m, moving at 8 m/s. The scene stops.
 
 **What it shows.** Newton's first law: with no net force a body keeps its velocity, whether it is at rest or moving (A2.6). The puck with no force and the sled with two equal and opposite forces move alike, because only the sum of the forces acts. Mass plays no part while the sum is zero: the light puck and the heavy sled keep their velocities equally well. The law holds in a frame that is not itself accelerating, as this scene's is.
 
@@ -24,7 +24,7 @@
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
+scene.set_step_size(decimal("0.001", SECOND))
 scene.add_body(
     "Puck",
     x=Vector2(0.0 * METRE, 0.0 * METRE),

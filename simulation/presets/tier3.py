@@ -23,7 +23,7 @@ from simulation.presets.preset import Preset
 
 def drop_energy(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0001", SECOND))
     scene.set_gravity(
         Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
     )
@@ -53,7 +53,7 @@ def euler_energy_drift(scene):
 
 def block_work(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     block = scene.add_body(
         "Block",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -133,7 +133,7 @@ def work_by_weight(scene):
 
 def sideways_work(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     probe = scene.add_body(
         "Probe",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -150,7 +150,7 @@ def sideways_work(scene):
 
 def car_power(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     car = scene.add_body(
         "Car",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -164,7 +164,7 @@ def car_power(scene):
 
 def rocket_work(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     scene.set_gravity(
         Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
     )
@@ -182,7 +182,7 @@ def rocket_work(scene):
 
 def braking_work(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     car = scene.add_body(
         "Car",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -195,7 +195,7 @@ def braking_work(scene):
 
 def same_work_two_rates(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.0005", SECOND))
     for name, lane, push, ends in (
         ("Slow push", "0", "5", "2"),
         ("Fast push", "1", "20", "0.5"),
@@ -214,7 +214,7 @@ def same_work_two_rates(scene):
 
 def push_apart(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     light = scene.add_body(
         "Light skater",
         x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
@@ -300,7 +300,7 @@ def kicks_in_space(scene):
 
 def drone_climb(scene):
     scene.set_axes(3)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     scene.set_gravity(
         Vector3(
             0.0 * METRE_PER_SECOND_SQUARED,
