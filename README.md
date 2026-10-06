@@ -4,13 +4,15 @@ A physics engine built one tier at a time, each tier opened by a scenario the ti
 
 Every number in the engine carries its unit and a proven error range. Every assumption is written down in code, enforced there, and checked by a test. Every scenario a tier covers can be built, run and read in the sandbox.
 
-## Status: Tier 2, Newtonian dynamics (F = ma)
+## Status: Tier 3, work, energy and power
 
 **Tier 0, scalar kinematics (Galilean, 1D)**, is closed. Bodies on one straight line, each with a position, a velocity and an acceleration, are moved together on one clock by forward Euler, which declares its own error. Each step is checked against the closed-form calculator, and each event is validated against the window the simulation proves around it. See `docs/tier_notes/tier0.md`.
 
 **Tier 1, vector kinematics**, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. See `docs/tier_notes/tier1.md`.
 
-**Tier 2, Newtonian dynamics**, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it; they add as vectors, act for one step and are cleared, and its acceleration is their sum over its mass, never set. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Fifteen presets show every scenario the tier covers, from the same push on a cart and a car to a spacecraft docking. See `docs/tier_notes/tier2.md`.
+**Tier 2, Newtonian dynamics**, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it; they add as vectors, act for one step and are cleared, and its acceleration is their sum over its mass, never set. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Sixteen presets show every scenario the tier covers, from the same push on a cart and a car to a drone hovering. See `docs/tier_notes/tier2.md`.
+
+**Tier 3, work, energy and power**, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps and never drives them: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Seventeen presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
 
 Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec.
 
@@ -38,7 +40,7 @@ simulation/       the scene, its readings and its presets; the standard library 
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     readings.py      plain-data readings, relative motion, CSV export, step-size comparison
     inputs.py        typed text as quantities
-    presets/         fourteen Tier 0, eighteen Tier 1 and sixteen Tier 2 scenes, each with an explainer
+    presets/         fourteen Tier 0, eighteen Tier 1, sixteen Tier 2 and seventeen Tier 3 scenes, each with an explainer
     assumptions.py   the simulation's assumptions
 viz/              the sandbox and the lessons (PySide6); reads the simulation, never the engine
 tests/            a module per concern, scenario-named
@@ -63,7 +65,7 @@ python3 -m viz --preset ROCKET             # the sandbox with a preset loaded
 python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (works offscreen)
 ```
 
-The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR, SIDEWAYS_BURN, GALILEOS_CHORDS, SLANTED_ACCELERATION, THROWN_AT_A_WALL, PASSING_SHIPS, CROSSING_STRAIGHT_OVER, BALL_FROM_A_MOVING_CART and CLIMB_IN_A_CROSSWIND (three axes); for Tier 2, CART_AND_CAR, BLOCK_PUSHED, MASSES_FALL_TOGETHER, CANNON_PUSH, FIRST_LAW, FORCES_ADD, TUG_OF_WAR, SKATERS_PUSH_APART, PULLED_TOGETHER, CRATE_ON_THE_MOON, MASSES_ON_ONE_PATH, WIND_ON_LIGHT_AND_HEAVY, CROSSWIND_KICK (three axes), MODEL_ROCKET, DOCKING and HOVER.
+The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET and TRIP; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR, SIDEWAYS_BURN, GALILEOS_CHORDS, SLANTED_ACCELERATION, THROWN_AT_A_WALL, PASSING_SHIPS, CROSSING_STRAIGHT_OVER, BALL_FROM_A_MOVING_CART and CLIMB_IN_A_CROSSWIND (three axes); for Tier 2, CART_AND_CAR, BLOCK_PUSHED, MASSES_FALL_TOGETHER, CANNON_PUSH, FIRST_LAW, FORCES_ADD, TUG_OF_WAR, SKATERS_PUSH_APART, PULLED_TOGETHER, CRATE_ON_THE_MOON, MASSES_ON_ONE_PATH, WIND_ON_LIGHT_AND_HEAVY, CROSSWIND_KICK (three axes), MODEL_ROCKET, DOCKING and HOVER; for Tier 3, DROP_ENERGY, EULER_ENERGY_DRIFT, BLOCK_WORK, THROWN_UP_ENERGY, LAUNCH_ENERGY, SAME_SPEED_ANY_DIRECTION, WORK_BY_WEIGHT, SIDEWAYS_WORK, CAR_POWER, ROCKET_WORK, BRAKING_WORK, SAME_WORK_TWO_RATES, PUSH_APART, ZERO_OF_POTENTIAL, HEAVY_AND_LIGHT_ENERGY, KICKS_IN_SPACE (three axes) and DRONE_CLIMB (three axes).
 
 ### Lessons
 
@@ -185,6 +187,17 @@ scene.set_force(block.id, "push", Vector2(decimal("5", NEWTON), 0.0 * NEWTON))
 scene.stop_when(scene.watch_velocity(block.id, decimal("10", METRE_PER_SECOND), axis=0))
 scene.run()
 print(readings.event_rows(scene)[0])   # noticed 2.00 s; window 1.99 to 2.01 s; calculator 2 s; validated
+```
+
+## Verify Tier 3
+
+```
+python3 -m pytest tests/test_tier3_energy.py                # mathematics and physics: work, energy, power, the drift
+python3 -m pytest tests/test_tier3_assumptions.py           # every Tier 3 engine assumption enforced
+python3 -m pytest tests/test_simulation_energy.py tests/test_tier3_presets.py   # energy read from scenes
+python3 -m pytest tests/test_viz_energy.py                  # the sandbox's energy views, offscreen
+python3 -m pytest tests/test_tier3_notes.py                 # the notes keep step with the code
+python3 -m pytest tests/test_tier3_energy_drift.py -rx      # the trigger to leave: an expected failure
 ```
 
 ## The correctness guide
