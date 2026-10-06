@@ -6,7 +6,10 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.friction import FRICTION
+from simulation.datasets.engines import ENGINES
 from simulation.datasets.induction import INDUCTION
+from simulation.datasets.ising import ISING
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
@@ -26,7 +29,10 @@ DATASETS = (
     OSCILLATORS,
     INDUCTION,
     OPTICS,
+    FRICTION,
     THERMAL,
+    ISING,
+    ENGINES,
 )
 
 

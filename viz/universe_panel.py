@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from viz.panels import BENT_COLOUR
+from viz.widgets import BENT_COLOUR
 
 
 class UniversePanel(QWidget):

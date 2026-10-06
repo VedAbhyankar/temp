@@ -927,7 +927,12 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice.",
+        "sphere is a model, exact by choice. The planet does not turn. Its turning, at its "
+        "sidereal rate Omega, 7.292115e-5 rad/s for the Earth (IERS 2010) and 2.6617e-6 rad/s "
+        "for the Moon, would add to a body's acceleration at most Omega^2 r, the centrifugal "
+        "pull at its distance r from the centre, 0.0339 m/s^2 at the Earth's ground, and "
+        "2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s of its speed. That bound is "
+        "named beside every run on a planet and kept out of the ranges, which are the model's.",
         [
             "engine.tier5_gravitation.fields.PlanetField",
             "engine.tier5_gravitation.fields.PlanetField.potential_at",
@@ -935,12 +940,14 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             f"{_SCENE}.set_planet",
             f"{_SCENE}.field_potential",
             f"{_SCENE}._g_on",
+            f"{_SCENE}.turning_left_out",
         ],
         [
             "tests/test_tier5_planet.py::test_the_earths_pull_is_g_m_over_r_squared_toward_its"
             "_centre_and_falls_with_height",
             f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
             "_within_its_bound",
+            f"{_ENV}test_the_planet_does_not_turn_and_what_its_turning_would_add_is_bounded",
         ],
     ),
     Assumption(

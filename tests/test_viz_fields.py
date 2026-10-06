@@ -1,7 +1,7 @@
 """The sandbox draws the environment and the bodies' vectors.
 
-Show the vector field and Show the potential field are two settings of the sandbox,
-one action each, in the View menu and in the View toolbar. They hold whatever scene or
+The vector field and the potential field are two settings of the sandbox, one action
+each, in the View menu and in the top bar's Show menu. They hold whatever scene or
 preset is shown: a preset loaded, the scene reset or a new scene made leaves them as
 they were. With them on, the plane draws what readings.field_samples reads over the
 region it shows: the potential phi as a heat map with equipotentials, and the field g
@@ -68,15 +68,15 @@ def painted(window):
     return window.plane
 
 
-def test_the_two_fields_are_one_action_each_in_the_view_menu_and_the_view_toolbar(window):
+def test_the_two_fields_are_one_action_each_in_the_view_menu_and_the_show_menu(window):
     menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "View")
     texts = [a.text() for a in menu.actions()]
-    assert "Show the vector field" in texts and "Show the potential field" in texts
-    toolbar = window.view_toolbar.actions()
-    assert window.vector_field_action in toolbar and window.potential_field_action in toolbar
+    assert "Vector field" in texts and "Potential field" in texts
+    shown = window.show_menu.actions()
+    assert window.vector_field_action in shown and window.potential_field_action in shown
     assert not window.plane.show_field and not window.plane.show_potential
 
-    window.vector_field_action.trigger()  # the toolbar's button and the menu's item are one
+    window.vector_field_action.trigger()  # the Show menu's item and the View menu's are one
     assert window.plane.show_field and window.vector_field_action.isChecked()
     window.set_potential_field_shown(True)  # the window's own call, as the action makes
     assert window.plane.show_potential and window.potential_field_action.isChecked()

@@ -17,7 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from simulation import readings  # noqa: E402
-from viz.panels import BENT_COLOUR  # noqa: E402
+from viz.widgets import BENT_COLOUR  # noqa: E402
 
 
 @pytest.fixture(scope="module")

@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The heights do not depend on the pull. h' = e² h comes from energy, ½ u² = g h falling and ½ (e u)² = g h' rising, and g cancels. So the tops are again **0.25, 0.0625 and 0.015625 m**. The times go as 1/√g: the fall takes T = √(2h/g). The Moon's pull at its surface, G M / R² = 4.9028 × 10¹² / 1 737 400² = 1.62422 m/s², against the Earth's 9.82022 m/s², makes every flight √(9.82022 / 1.62422) = **2.4589** times as long: T = 1.1097 s, and the first top at T (1 + e) = **1.6645 s**.
 
-**In the scene.** As in [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER), on the Moon, stepped every 0.5 ms, stopped at 3 s.
+**In the scene.** As in [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER), on the Moon, stepped every 0.5 ms, stopped at 3 s. The Moon does not turn here (A5.27). Turning once a sidereal month, it would add at most Ω² r + 2 Ω |v| = 2.19 × 10⁻⁵ m/s² to a body's acceleration, 14 parts in a million of its pull, at 1.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 **Look.**
 
