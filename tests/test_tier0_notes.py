@@ -12,8 +12,6 @@ from simulation import presets, readings
 NOTES = ROOT / "docs" / "tier_notes" / "tier0.md"
 SECTIONS = (
     "## 1. ",
-    "**Why it must be so.**",
-    "**Where it holds.**",
     "## Reference",
     "### Scope",
     "### The mathematics",
@@ -26,6 +24,15 @@ SECTIONS = (
     "### Concepts and code",
     "### Literature",
 )
+
+
+STORY = ("**Why it must be so.**", "**What breaks without it.**", "**Where it holds.**")
+
+
+def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_the_reference():
+    text = NOTES.read_text(encoding="utf-8")
+    lesson = text.split("## Reference", 1)[0]
+    assert all(part in lesson for part in STORY)
 
 
 def test_the_notes_have_their_sections_in_order():

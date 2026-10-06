@@ -722,3 +722,16 @@ def test_try_a_braking_second_train_leaves_the_ball_1m_ahead():
         - scene.calculator_state(speeding.id, landing.calculator)[0]
     )
     assert vectors_agree(gap, at("1", "0"))
+
+
+def test_coupled_by_hand_a_fast_ball_falling_at_8m_per_s2_lands_after_its_partner():
+    scene = presets.load(presets.find_preset("SAME_UPWARD_SPEED"))
+    slow, fast = scene.objects()
+    scene.set_acceleration(fast.id, Vector2(0.0 * MS2, decimal("-8", MS2)))
+    scene.clear_stop()
+    scene.stop_at_time(decimal("4", SECOND))
+    scene.run()
+    landings = {o.watch.object_ids[0]: o for o in scene.occurrences()}
+    assert agrees(landings[slow.id].calculator, decimal("3", SECOND))
+    assert agrees(landings[fast.id].calculator, decimal("3.675", SECOND))
+    assert vectors_agree(landings[fast.id].calculator_states[fast.id][0], at("91.875", "0"))
