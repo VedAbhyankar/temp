@@ -51,7 +51,7 @@ class Vector:
         return self
 
     def __reduce__(self):
-        return Vector, self.components
+        return type(self), self.components
 
     @property
     def axes(self):
@@ -72,9 +72,15 @@ class Vector:
         return iter(self.components)
 
     def _match(self, other, verb):
-        """Refuse a vector with another number of axes (A1.2) or another dimension (A1.4)."""
+        """Refuse a vector of another kind (A1.1), another number of axes (A1.2) or another
+        dimension (A1.4)."""
         if not isinstance(other, Vector):
             raise TypeError(f"cannot {verb} a vector and {other!r}")
+        if type(other) is not type(self):  # A1.1: each kind of vector is a space of its own
+            raise TypeError(
+                f"cannot {verb} a {type(self).__name__} and a {type(other).__name__}: "
+                "two kinds of vector never combine"
+            )
         if other.axes != self.axes:
             raise AxisCountError(
                 f"cannot {verb} a {self.axes}-axis vector and a {other.axes}-axis one"
@@ -85,16 +91,19 @@ class Vector:
             )
 
     def __add__(self, other):
-        """The sum, axis by axis: again a vector of the same kind (A1.1)."""
+        """The sum, axis by axis: again a vector of the same kind (A1.1).
+
+        Every operation that returns a vector returns one of its operands' kind, so a
+        kind of vector a later tier defines stays that kind (Tier 1's re-opening 5)."""
         self._match(other, "add")
-        return Vector(*(a + b for a, b in zip(self.components, other.components)))
+        return type(self)(*(a + b for a, b in zip(self.components, other.components)))
 
     def __sub__(self, other):
         self._match(other, "subtract")
-        return Vector(*(a - b for a, b in zip(self.components, other.components)))
+        return type(self)(*(a - b for a, b in zip(self.components, other.components)))
 
     def __neg__(self):
-        return Vector(*(-a for a in self.components))
+        return type(self)(*(-a for a in self.components))
 
     def __mul__(self, scale):
         """The vector scaled by a number or a quantity, axis by axis (A1.1).
@@ -103,7 +112,7 @@ class Vector:
         """
         if isinstance(scale, Vector):
             raise TypeError("two vectors multiply by dot() or cross() (A1.6)")
-        return Vector(*(a * scale for a in self.components))
+        return type(self)(*(a * scale for a in self.components))
 
     __rmul__ = __mul__
 
@@ -178,7 +187,7 @@ class Vector:
         It is how a method declares its error axis by axis.
         """
         self._match(bounds, "widen")
-        return Vector(*(a.widened_by(b) for a, b in zip(self.components, bounds.components)))
+        return type(self)(*(a.widened_by(b) for a, b in zip(self.components, bounds.components)))
 
     @classmethod
     def zero(cls, axes, dimension):
@@ -190,11 +199,11 @@ class Vector:
 
         It is the place an integrator's own run takes a body to be at.
         """
-        return Vector(*(Quantity(c.value, c.dimension) for c in self.components))
+        return type(self)(*(Quantity(c.value, c.dimension) for c in self.components))
 
     def radii(self):
         """Each component's radius, as an exact quantity of the vector's dimension."""
-        return Vector(*(Quantity(c.radius, c.dimension) for c in self.components))
+        return type(self)(*(Quantity(c.radius, c.dimension) for c in self.components))
 
     def axis_sizes(self):
         """Each component's size |c_i|, its range kept; magnitude() is the vector's length.
@@ -203,7 +212,7 @@ class Vector:
 
             0.5 * a.axis_sizes() * dt * dt
         """
-        return Vector(*(abs(c) for c in self.components))
+        return type(self)(*(abs(c) for c in self.components))
 
     def __eq__(self, other):  # A1.11
         raise TypeError("vectors are never compared with ==: use agrees(), axis by axis")
@@ -215,7 +224,7 @@ class Vector:
         raise TypeError("a vector has no truth value")
 
     def __repr__(self):
-        return f"Vector({', '.join(repr(c) for c in self.components)})"
+        return f"{type(self).__name__}({', '.join(repr(c) for c in self.components)})"
 
     def __str__(self):
         return self.__format__("")
