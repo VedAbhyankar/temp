@@ -145,3 +145,43 @@ def test_k_and_e_and_the_series_functions_hold_their_exact_values():
         assert agrees(functions.log(Quantity(x)), Quantity(math.log(x), radius=1e-14))
     for x in (-3.0, 0.2, 0.9, 40.0):
         assert agrees(functions.atan(Quantity(x)), Quantity(math.atan(x), radius=1e-15))
+
+
+# --- Re-opened at Tier 11c: the present field's error, bounded (A11.8, A11.48) --------------
+
+
+def _speed(*values):
+    return Vector3(*(Quantity(v, METRE_PER_SECOND) for v in values))
+
+
+def test_the_present_field_of_bohrs_electron_errs_by_at_most_5_3_parts_in_10_5():
+    # Bohr's electron moves at alpha c, alpha = 7.2973525643(11) x 10^-3 (CODATA 2022): its
+    # present field errs by at most alpha^2 / (1 - alpha^2) = 5.3254 x 10^-5 of itself while
+    # it moves uniformly; the acceleration's share, a r / c^2 = alpha^2 on its orbit, is not
+    # in the bound and is the same size, estimated
+    alpha = 7.2973525643e-3
+    bound = magnetic.present_field_bound(_speed(alpha * 299792458.0, 0.0, 0.0))
+    assert abs(bound.value - alpha**2 / (1.0 - alpha**2)) < 1e-12
+    assert 5.3253e-5 < bound.value < 5.3255e-5
+    with pytest.raises(ValueError, match="A11.8"):
+        magnetic.SlowCharge(Quantity(1e-6, COULOMB), _m(0.0, 0.0, 0.0), _speed(3e8, 0.0, 0.0))
+
+
+def test_the_present_field_at_half_light_lies_within_its_bound_of_heavisides():
+    # A 1 uC charge at c/2: Heaviside's exact field (Tier 11c) is 0.75 of Coulomb's ahead of
+    # it and 1.1547 across; the slow charge's B, v x E_Coulomb / c^2, differs from the exact
+    # v x E / c^2 by the same factor, within the bound 1/3 (A11.48)
+    import math
+
+    from engine.tier11c_fields_that_move.field_momentum import heaviside_floats
+
+    c, q, v = 299792458.0, 1e-6, 0.5 * 299792458.0
+    slow = magnetic.SlowCharge(Quantity(q, COULOMB), _m(0.0, 0.0, 0.0), _speed(v, 0.0, 0.0))
+    assert abs(slow.bound.value - 1.0 / 3.0) < 1e-12
+    k = 1.0 / (4.0 * math.pi * (1.0 / (MU0.value * c * c)))
+    for place in ((0.0, 1.0, 0.0), (0.0, 0.0, 2.0), (0.6, 0.8, 0.0), (1.0, 1.0, 1.0)):
+        _, exact = heaviside_floats(q, (0.0, 0.0, 0.0), (v, 0.0, 0.0), place, c, k)
+        present = slow.field_at(_m(*place))
+        size = math.sqrt(sum(b.value**2 for b in present))
+        gap = math.sqrt(sum((b.value - e) ** 2 for b, e in zip(present, exact)))
+        assert gap <= slow.bound.value * size

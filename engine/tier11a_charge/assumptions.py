@@ -56,9 +56,15 @@ ASSUMPTIONS = (
        [f"{_M}test_a_flat_scene_refuses_a_magnet_in_its_plane_and_a_field_along_it"]),
     _a(8, "Fields are those of the sources where they are now",
        "Every field is computed from its sources' present places and velocities, at once: A5.1 "
-       "carried to electromagnetism, relaxed at Tier 11c.",
-       ["magnetic.SlowCharge", "charged_world.ChargedWorld.electric_at"],
-       [f"{_M}test_magnetic_forces_between_two_moving_charges_are_no_equal_and_opposite_pair"]),
+       "carried to electromagnetism, relaxed at Tier 11c. Re-opened there: for a source in "
+       "uniform motion at beta = v/c the present field errs by at most beta^2 / (1 - beta^2) "
+       "of itself (A11.48), read as the slow charge's bound; a source not surely slower than "
+       "light is refused. An accelerating source adds a share of size a r / c^2, estimated.",
+       ["magnetic.SlowCharge", "magnetic.present_field_bound",
+        "charged_world.ChargedWorld.electric_at"],
+       [f"{_M}test_magnetic_forces_between_two_moving_charges_are_no_equal_and_opposite_pair",
+        f"{_M}test_the_present_field_of_bohrs_electron_errs_by_at_most_5_3_parts_in_10_5",
+        f"{_M}test_the_present_field_at_half_light_lies_within_its_bound_of_heavisides"]),
     _a(9, "B from currents by Biot-Savart",
        "B of a current is the Biot-Savart sum; its lines close, div B = 0, and B = curl A; a "
        "place within a wire's radius or on a loop is refused.",

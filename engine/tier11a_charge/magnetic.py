@@ -21,6 +21,7 @@ from engine.tier11a_charge.units import (
     COULOMB,
     MU0,
     MU0_OVER_4PI,
+    SPEED_OF_LIGHT,
     TESLA,
     TESLA_METRE,
 )
@@ -176,15 +177,34 @@ class PointDipole:
         return (MU0_OVER_4PI / d3) * self.moment.cross(r)
 
 
+def present_field_bound(velocity):
+    """beta^2 / (1 - beta^2), beta = |v| / c: the largest relative error of a field computed
+    from a source's present place, Coulomb's E and the slow charge's B, for a source in
+    uniform motion at `velocity` (A11.8).
+
+    Re-opened at Tier 11c, which proves it (A11.48): the exact field of a charge in uniform
+    motion, Heaviside's, points from where the charge is now, as Coulomb's does, and is
+    (1 - beta^2) / (1 - beta^2 sin^2 psi)^(3/2) times it, between 1 - beta^2 along the motion
+    and gamma = 1 / sqrt(1 - beta^2) across it. Both departures, beta^2 and gamma - 1, are at
+    most beta^2 / (1 - beta^2). Its B is v x E / c^2, so the slow charge's B errs by the same
+    factor. A source that accelerates adds a share of relative size a r / c^2, which this leaves out."""
+    beta2 = velocity.dot(velocity) / (SPEED_OF_LIGHT * SPEED_OF_LIGHT)
+    if beta2.upper >= 1.0:  # A11.8: a source surely slower than light has a present field
+        raise ValueError(f"a source at {velocity!r} is not surely slower than light (A11.8)")
+    return beta2 / (1.0 - beta2)
+
+
 class SlowCharge:
     """A charge moving slowly: B = (mu0 / 4 pi) q v x r / r^3, A = (mu0 / 4 pi) q v / r (A11.8).
 
-    Its exact field, and the bound on this one's error, are Tier 11c's.
+    Its exact field is Tier 11c's; this one's relative error is at most `bound`, beta^2 /
+    (1 - beta^2), while the charge moves uniformly (A11.48).
     """
 
     def __init__(self, charge, at, velocity):
         require(charge, COULOMB, "a charge")
         self.charge, self.at, self.velocity = charge, at, velocity
+        self.bound = present_field_bound(velocity)  # A11.8: refused at or above c
 
     def field_at(self, at):
         r = at - self.at
