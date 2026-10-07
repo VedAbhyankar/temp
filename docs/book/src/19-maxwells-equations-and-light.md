@@ -404,6 +404,18 @@ Run propagation.delayed_binary for the retarded pull at c_g = 50 v, 100 v and 20
 With 2000 steps an orbit the retarded separations are 1.2688, 1.1302 and 1.0639, the excess halving with each doubling of c_g as 4π v/c_g predicts, compounding most at 50 v; the carried-forward drifts, 1.34 × 10⁻⁴, 1.69 × 10⁻⁵ and 2.19 × 10⁻⁶, fall by about eight for each doubling, as (v/c_g)³.
 :::
 
+::: problem laplace-aberration derivation
+A light body circles a heavy one at speed v under a pull F = G M m/r². Laplace's gravific fluid, streaming toward the heavy body at c_g, strikes the moving body aberrated, so that its impulse gains a part F v/c_g against the motion. Show that the orbit shrinks by 4π v/c_g of its radius each turn, and that a pull toward the retarded place of a partner of equal mass widens a binary by the same share. Why can the Moon bound c_g by either model?
+::: shows
+The power −F v²/c_g, the energy E = −G M m/(2r) with dE/dt = (G M m/(2r²)) dr/dt, so dr/dt = −2v²/c_g and Δr/r = −4π v/c_g over the period 2π r/v; for the retarded pull the part along the motion has the same size and the opposite sign. A secular drift of either sign shows in the Moon's mean motion, so the observed secular equation bounds |v/c_g| whichever way the pull is turned.
+:::
+
+::: problem long-rod-stiff computational
+Run the struck rod of {{ref:fig:long-rod}} with springs a hundred times stiffer, c_s = 50 m/s, and the step a tenth as long. Predict the bound and the time of the far end's wait, and show that the whole motion is the first one with times and displacements divided by ten.
+::: shows
+The bound Δv L/c_s = 0.1 mm and the wait 0.1 s; the crossing ratio 0.049. At 0.09 s the gap is 8.955 × 10⁻⁵ m, a tenth of 8.955 × 10⁻⁴ m at 0.9 s; at 0.11 s the far mass is 0.2479 mm past 5 m, a tenth of 2.479 mm at 1.1 s. The equations of the chain, with k scaled by 100 and t by 1/10, are the same equations, and the struck velocity fixes the displacements' scale at Δv t.
+:::
+
 ## Further reading
 
 - J. C. Maxwell, "On Physical Lines of Force", Part III, *Philosophical Magazine*, 4th series, 23 (1862): the displacement in the medium, its current, and the ratio beside Fizeau's light, pp. 12–24; and "A Dynamical Theory of the Electromagnetic Field", *Philosophical Transactions* 155 (1865), Part VI.
