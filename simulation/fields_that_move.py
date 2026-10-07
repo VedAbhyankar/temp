@@ -12,7 +12,7 @@ Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
 import logging
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, require
+from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
 from engine.tier11c_fields_that_move import dispersion, retarded
 from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
@@ -351,10 +351,6 @@ class MovingFieldsMixin:
     def set_field_formulation(self, kind):
         """The electromagnetic field as "grid", "retarded" or "instantaneous" (A11.49)."""
         self.moving_fields.set_formulation(kind)
-
-    def set_speed_of_light(self, speed):
-        """A what if: light at `speed`, mu0 kept and eps0 = 1 / (mu0 c^2) (A11.51)."""
-        self.moving_fields.set_speed(require(speed, METRE_PER_SECOND, "light's speed").value)
 
     def set_faraday(self, on):
         """A what if: Faraday's law switched off, or back on (A11.51)."""
