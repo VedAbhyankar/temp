@@ -350,6 +350,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
 | A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
 | A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
+| A12.101 | 12 | engine | A steady force on one disc of the gas, as a train of impulses | - |
+| A12.102 | 12 | engine | Einstein's relation read from the slopes of one window | - |
+| A12.103 | 12 | engine | A heavy disc among light ones, from a canonical start | - |
+| A12.104 | 12 | engine | Epstein's drag, an estimate | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
