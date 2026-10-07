@@ -1383,6 +1383,16 @@ TIER13B_ASSUMPTIONS = (
         [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
         [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
     ),  # fmt: skip
+    Assumption(
+        "A13.29",
+        "A clock's rate is set by its speed alone",
+        "In a relativistic scene a clock runs at dτ/dt = 1/γ; its height in a planet's "
+        "potential, which makes it faster by G M (1/r_ref - 1/r)/c^2, is left out and declared "
+        "by gravity_left_out, valid while G M/(r c^2) is small.",
+        [f"{_REL}.gravity_left_out"],
+        ["tests/test_tier13b_presets.py::test_a_gps_clock_falls_seven_microseconds_a_day_behind"
+         "_and_its_height_is_named_as_left_out"],
+    ),  # fmt: skip
 )
 
 

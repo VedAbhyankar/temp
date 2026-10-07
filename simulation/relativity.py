@@ -17,6 +17,7 @@ from bisect import bisect_right
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
+    METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
@@ -469,6 +470,20 @@ def signals(scene, sender_id, receiver_id, every):
         clock = None if received is None else _over(receiver, received, _clock)
         rows.append({"sent": target, "at": sent, "received": received, "receiver_clock": clock})
     return rows
+
+
+def gravity_left_out(gm, r_clock, r_reference, c=C):
+    """The share of a clock's rate a relativistic scene leaves out by setting it from speed
+    alone (A13.29): a clock at r_clock beside one at r_reference, in the potential -G M/r of a
+    sphere, runs faster by G M (1/r_reference - 1/r_clock)/c^2, the weak-field term of general
+    relativity, valid while G M/(r c^2) is small (5 x 10^-10 at the Earth's surface)."""
+    for r in (r_clock, r_reference):
+        require(r, METRE, "a clock's distance from the centre")
+        if r.lower <= 0.0:  # A13.29: a clock outside the centre, in the 1/r potential
+            raise ValueError(
+                f"a clock's distance from the centre is surely above zero, not {r} (A13.29)"
+            )
+    return gm * (1.0 / r_reference - 1.0 / r_clock) / (c * c)
 
 
 def checked_speed_of_light(c):

@@ -318,11 +318,27 @@ confirms it directly.
 ## The GPS clocks
 
 [A GPS clock loses 7.2 μs a day to its speed](preset:GPS_CLOCK). A satellite on a circular
-orbit of semi-major axis 26 561.75 km moves at √(G M/a) = 3873.83 m/s, and its clock loses
-v²/(2c²) of each day, 7.2131 μs. The run reads 7.2104 ± 0.0031 μs, a range that holds it. Ashby
-(2003) reports that the satellites' clocks gain about 38 μs a day in all, and are set before
-launch to 10.22999999543 MHz to tick 10.23 MHz on orbit. The other 45.7 μs a day comes from the
-clock's height in the Earth's potential, which special relativity does not hold.
+orbit of semi-major axis a0 = 26 561.75 km moves at √(G M/a) = 3873.83 m/s, and its clock loses
+v²/(2c²) = G M/(2 a c²) of each day, 7.2131 μs. The run reads 7.2104 ± 0.0031 μs, a range that
+holds it.
+
+Ashby (2003) prints the whole rate. His equation (35) gives the satellite's terms,
+3 G M/(2 a c²) = 2.5046 × 10⁻¹⁰, of which a third is the speed's, and the geoid's effective
+potential Φ0/c² = −6.9693 × 10⁻¹⁰. The rest, −G M/(a c²) − Φ0/c² = +5.29957 × 10⁻¹⁰, is the
+clock's height in the Earth's potential, +45.788 μs a day; in all the clock gains 38.575 μs a
+day and is set before launch to 10.22999999543 MHz. The height's part is general relativity's,
+outside this tier, and the scene names it as left out (A13.29): for a sphere, a clock at r runs
+faster than one at r_ref by G M (1/r_ref − 1/r)/c², 5.28378 × 10⁻¹⁰ from the equator to a0,
+45.652 μs a day. The 0.136 μs a day between that and Ashby's is the Earth's flattening and the
+ground clock's rotation, the limit of the sphere.
+
+The first test came before GPS. NTS-2, launched on 23 June 1977 with the first caesium clock in
+orbit, ran for about 20 days before its rate was corrected, and its clock was found fast of the
+ground's by +442.5 parts in 10¹², with general relativity predicting +446.5. Tier 13b's speed
+alone gives −81.8 to −83.8 parts in 10¹² for its orbit of 4.2 Earth radii: the wrong sign. With
+the height left out (A13.29) added, +444.0 to +450.0. Ashby prints no uncertainty for the
+measured rate, so the comparison is undecided (docs/sources/TO_READ.md names the report that
+holds it); its sign alone shows that a clock in orbit runs fast, against the speed's part.
 
 ## Alternate universes
 
@@ -346,7 +362,8 @@ clock's height in the Earth's potential, which special relativity does not hold.
 | Mount Washington, share reaching the sea | 0.0545 | 0.752 | 0.722 ± 0.021 | Einstein agrees (1.4σ); Newton disagrees (31.8σ) |
 | Bertozzi, flight times over 8.4 m | 20.0 to 3.7 ns | 32.47 to 28.03 ns | 32.3 to 28.0 ± 0.40 ns | Einstein agrees (0.08σ to 2.54σ); Newton disagrees (30σ to 53σ) |
 | Bertozzi, calorimetric energy at 1.5 MeV | ½ m v² = 0.235 MeV | e V = 1.5 MeV | 1.6 ± 0.16 MeV | e V agrees (0.63σ); ½ m v² disagrees (8.5σ) |
-| GPS clock, the speed's part | 0 | −7.2131 μs a day | about −7 μs a day (Ashby) | stated without uncertainty |
+| GPS clock, the speed's part | 0 | −7.2131 μs a day | −7.2131 μs a day, a third of Ashby's 3 G M/(2 a c²) | a computed figure |
+| NTS-2's rate over the ground's, 1977 | 0 | −8.28 × 10⁻¹¹ (speed); +4.47 × 10⁻¹⁰ with the height (A13.29) | +4.425 × 10⁻¹⁰ | undecided, no uncertainty printed |
 
 ## The simulation
 
@@ -390,7 +407,8 @@ order in every frame (A13.21, A13.22). `readings.relativity`, `readings.newtonia
 | A13.22 | A pair's order is kept when it is surely timelike | `Scene.order` |
 | A13.25 | A what-if speed of light | `Scene.set_speed_of_light` |
 | A13.27 | A body without a mass keeps a given proper acceleration | `Scene.add_object` |
-| A13.28 | A light clock's mirrors lie across its motion | `LightClock`, `Scene.light_clock` |
+| A13.28 | A light clock's mirrors move together, at any angle to the motion (re-opened for Michelson and Morley's arm along it) | `LightClock`, `Scene.light_clock` |
+| A13.29 | A clock's rate is set by its speed alone; its height in a planet's potential is named as left out | `relativity.gravity_left_out` |
 
 ### Left out
 

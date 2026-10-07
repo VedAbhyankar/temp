@@ -6,8 +6,11 @@ import inspect
 
 import pytest
 
+from engine.tier5_gravitation.units import EARTH_GM
 from engine.tier13b_relativity.spacetime import C
 from simulation import presets, readings
+from simulation import relativity as relativistic
+from simulation.datasets.relativity import RELATIVITY
 from simulation.presets.tier13b import TIER13B_PRESETS
 
 SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
@@ -59,10 +62,21 @@ def test_the_stuck_pair_weighs_two_and_a_half_kilograms_and_keeps_its_energy():
     assert readings.system(scene)["energy_kept"]
 
 
-def test_a_gps_clock_falls_seven_microseconds_a_day_behind():
+def test_a_gps_clock_falls_seven_microseconds_a_day_behind_and_its_height_is_named_as_left_out():
+    """A13.29: the scene's clocks run at the rate their speed sets; the height's part, G M
+    (1/a1 - 1/a0)/c^2 = 5.28378e-10 for the GPS orbit, is declared beside Ashby's 5.29957e-10."""
     scene = run("GPS_CLOCK")
     lag = readings.relativity(scene)["bodies"][0]["lag"]
     assert lag.lower <= 7.2131e-6 <= lag.upper
+    a0 = RELATIVITY["GPS orbit's semi-major axis"].value
+    a1 = RELATIVITY["Earth's equatorial radius in WGS-84"].value
+    height = relativistic.gravity_left_out(EARTH_GM, a0, a1)
+    assert abs(height.value - 5.28378e-10) < 1e-15
+    with pytest.raises(ValueError, match="A13.29"):
+        relativistic.gravity_left_out(EARTH_GM, 0.0 * a0, a1)
+    rows = readings.evidence(scene, presets.find_preset("GPS_CLOCK"))
+    assert [r["verdict"] for r in rows] == ["undecided"] * 3
+    assert rows[0]["prediction"]["value"] < 0.0 < rows[1]["prediction"]["value"]
 
 
 def test_a_year_at_one_g_ends_at_point_seven_two_c():

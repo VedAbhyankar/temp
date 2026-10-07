@@ -22,6 +22,7 @@ from engine.tier5_gravitation.units import EARTH_GM
 from engine.tier11a_charge.units import ELECTRON_MASS, ELEMENTARY_CHARGE, VOLT, VOLT_PER_METRE
 from engine.tier13b_relativity import dynamics, functions, lorentz
 from engine.tier13b_relativity.spacetime import C
+from simulation import relativity as relativistic
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.relativity import (
     BERTOZZI_CALORIMETER_RUNS_MEV,
@@ -374,7 +375,13 @@ def one_g_for_a_year(scene):
     scene.stop_at_time(YEAR)
 
 
+EARTH_RADIUS = RELATIVITY["Earth's equatorial radius in WGS-84"].value  # a1
+NTS2_RADII = decimal("4.2", DIMENSIONLESS)  # Ashby: NTS-2's clock "at 4.2 earth radii"
+
+
 def gps_clock(scene):
+    """A GPS satellite's clock and NTS-2's, each at its circular orbit's speed √(G M/a), and a
+    clock at rest; the clocks run at the rate their speed sets (A13.29)."""
     scene.set_axes(2)
     scene.set_step_size(decimal("60", SECOND))
     scene.set_relativity(True)
@@ -382,7 +389,27 @@ def gps_clock(scene):
     v = Vector2(sqrt(EARTH_GM / orbit), 0.0 * METRE_PER_SECOND)
     scene.add_object("Satellite clock", Vector2(ZERO, orbit), v, NO_ACCELERATION)
     scene.add_object("Ground clock", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)
+    nts2 = NTS2_RADII * EARTH_RADIUS
+    w = Vector2(sqrt(EARTH_GM / nts2), 0.0 * METRE_PER_SECOND)
+    scene.add_object("NTS-2 clock", Vector2(ZERO, -nts2), w, NO_ACCELERATION)
     scene.stop_at_time(DAY)
+
+
+def gps_evidence(scene):
+    """NTS-2's clock rate over the ground's, 1977, beside three predictions: the speed's part
+    alone, -G M/(2 a c^2), Tier 13b's; that part with the height's part the scene leaves out
+    (A13.29), G M (1/a1 - 1/a)/c^2; and general relativity's, as Ashby quotes it. "4.2 earth
+    radii" is read as 4.15 to 4.25, the range its last digit allows."""
+    measured = RELATIVITY["NTS-2 clock's rate over clocks on the ground"]
+    radius = between(decimal("4.15", DIMENSIONLESS), decimal("4.25", DIMENSIONLESS)) * EARTH_RADIUS
+    speed = -EARTH_GM / (2.0 * radius * C * C)
+    height = relativistic.gravity_left_out(EARTH_GM, radius, EARTH_RADIUS)
+    einstein = RELATIVITY["general relativity's predicted rate for NTS-2"].value
+    return [
+        ("Tier 13b, the speed alone: -G M/(2 a c^2)", speed, measured),
+        ("The speed and the height left out (A13.29)", speed + height, measured),
+        ("General relativity, as Ashby quotes it", einstein, measured),
+    ]
 
 
 def mr_tompkins_town(scene):
@@ -513,6 +540,7 @@ TIER13B_PRESETS = [
         "satellites' clocks gain 38 μs a day, the rest from gravity, Tier 14's.",
         gps_clock,
         "Satellite clock",
+        gps_evidence,
     ),
     _preset(
         "MR_TOMPKINS_TOWN",

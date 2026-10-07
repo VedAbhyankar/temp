@@ -72,8 +72,10 @@ HAFELE_KEATING = Source(
 ASHBY = Source(
     "N. Ashby, 'Relativity in the Global Positioning System', Living Reviews in Relativity 6, "
     "1 (2003)",
-    where="equations (35) and (36), the factory frequency offset; section 9, the semi-major "
-    "axis a0 of the satellites' orbits",
+    where="read in Europe PMC's full text (PMC5253894, 2026-10-07): equation (18), the "
+    "geoid's effective potential; equations (34) to (36), the rate offset and the factory "
+    "frequency; section 5, NTS-2's measured rate; section 9, the semi-major axis a0 and the "
+    "Earth's equatorial radius a1",
     url="https://link.springer.com/article/10.12942/lrr-2003-1",
 )
 ALVAGER = Source(
@@ -267,6 +269,32 @@ RELATIVITY = Dataset(
         stated(
             "GPS clock's frequency set before launch", "10.22999999543e6", HERTZ, ASHBY,
             note="Equation (36): (1 - 4.4647e-10) x 10.23 MHz.",
+        ),
+        stated(
+            "3 G M/(2 a c^2) for a GPS orbit", "2.5046e-10", DIMENSIONLESS, ASHBY,
+            note="Equation (35), its first term: of it, G M/(2 a c^2) is the speed's part "
+            "v^2/(2 c^2) and G M/(a c^2) the height's.",
+        ),
+        stated(
+            "the geoid's effective potential over c^2", "-6.9693e-10", DIMENSIONLESS, ASHBY,
+            note="Equation (35)'s second term; equation (18) prints -6.96927e-10, the sum of "
+            "the Earth's mass (-6.95348e-10), its quadrupole and the ground's rotation "
+            "(-1.203e-12).",
+        ),
+        stated(
+            "NTS-2 clock's rate over clocks on the ground", "442.5e-12", DIMENSIONLESS, ASHBY,
+            note="Section 5: 'operated for about 20 days ... The frequency measured during "
+            "that interval was +442.5 parts in 10^12 compared to clocks on the ground, while "
+            "general relativity predicted +446.5 parts in 10^12', for a clock 'at 4.2 earth "
+            "radii'. No uncertainty printed (Buisson et al. 1978, to read).",
+        ),
+        stated(
+            "general relativity's predicted rate for NTS-2", "446.5e-12", DIMENSIONLESS, ASHBY,
+            note="Section 5, the prediction beside NTS-2's measured rate.",
+        ),
+        stated(
+            "Earth's equatorial radius in WGS-84", "6.3781370e6", METRE, ASHBY,
+            note="Section 9 and equation (13): a1.",
         ),
         stated(
             "GPS orbit's semi-major axis", "2.656175e7", METRE, ASHBY,
