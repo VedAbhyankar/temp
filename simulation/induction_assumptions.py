@@ -67,7 +67,6 @@ TIER11B_SIMULATION = (
         [
             f"{_SYSTEM}.what_ifs",
             f"{_MIXIN}.set_lenz_sign",
-            "simulation.induction._lenz_sign",
             f"{_MIXIN}.set_inductance_what_if",
         ],
         [
