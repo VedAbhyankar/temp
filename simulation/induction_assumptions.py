@@ -34,12 +34,27 @@ TIER11B_SIMULATION = (
         "The work the sources do and the work the bodies do against the induction pushes "
         "equal the Joule heat plus the gain of (1/2) sum L_ij I_i I_j and (1/2) q^2/C; the "
         "push on a magnet and the push on the ring that makes it are equal and opposite. The "
-        "account is read as kept while its gap is below a hundredth of its largest row, an "
-        "estimate of the one-step lag between the EMF and the push.",
-        [f"{_SYSTEM}.ledger", f"{_SYSTEM}._push", f"{_SYSTEM}.magnetic_energy"],
+        "account is read as kept while its gap is below a hundredth of every energy it moves, "
+        "the field's own included, or its range holds zero. Where every pushed body has a mass "
+        "and no law is bent, the scene's energy law is promised with these rows added to the "
+        "bodies' energy (Tier 3's account re-opened), kept to one step's work, the lag between "
+        "an EMF and its push, plus that share; momentum is withheld, since rings, rails and "
+        "tubes push from outside the bodies.",
+        [
+            f"{_SYSTEM}.ledger",
+            f"{_SYSTEM}._push",
+            f"{_SYSTEM}.magnetic_energy",
+            f"{_SYSTEM}.booked",
+            "simulation.scene.Scene.laws",
+            "simulation.scene.Scene._induction_kept",
+            "simulation.readings._induction_rows",
+        ],
         [
             f"{_TESTS}test_the_trigger_runs_in_the_scene_and_its_current_follows_emf_over_r",
             f"{_TESTS}test_the_bar_on_rails_in_the_scene_follows_its_closed_form",
+            f"{_TESTS}test_the_scenes_energy_law_counts_the_heat_and_withholds_a_carried_magnet",
+            "tests/test_tier11b_presets.py::test_the_lc_circuit_passes_its_energy_to_the_coil_and_"
+            "back_with_its_account_kept",
         ],
     ),
     Assumption(

@@ -111,13 +111,14 @@ from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
-from simulation.induction import InductionMixin
+from simulation.induction import FORCE as INDUCTION_FORCE, InductionMixin
 from simulation.optics import OpticsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
 from simulation import universe as universes
 
+INDUCTION_FORCES = (INDUCTION_FORCE, f"{INDUCTION_FORCE} brake")  # A11.30: the pushes' names
 logger = logging.getLogger(__name__)
 
 # Okabe-Ito colour-blind-safe palette: consecutive bodies stay distinguishable.
@@ -1499,8 +1500,16 @@ class Scene(
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts or self._charges.charges:
+            if (
+                self.acting_fields()
+                or self._oscillation.springs
+                or self._oscillation.contacts
+                or self._charges.charges
+            ):
                 total = total + self.potential_energy(masses, xs)
+            induction, booked, _ = self.induction_account()
+            if booked:  # A11.31: the field's energy and the heat join the bodies' energy
+                total = total + induction.energy_rows()
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
             found["energy"] = None
@@ -1525,8 +1534,26 @@ class Scene(
             if now is None or start is None or law in self._law_breaks:
                 continue
             same = agrees(now, start) if isinstance(now, Vector) else quantities_agree(now, start)
+            if not same and law == "energy":
+                same = self._induction_kept(now, start)
             if not same:
                 self._law_breaks[law] = self._time
+
+    def induction_account(self):
+        """(the induction system or None, whether its account books the energy, why) (A11.31)."""
+        for system in self.systems():
+            if system.kind == "induction":
+                booked, why = system.booked()
+                return system, booked, why
+        return None, False, ""
+
+    def _induction_kept(self, now, start):
+        """A11.31: the energy with the induction's rows kept to the share the one step between
+        an EMF and its push leaves, of the energy the account moves."""
+        induction, booked, _ = self.induction_account()
+        if not booked:
+            return False
+        return abs(now - start).value <= induction.lag_allowance().value
 
     def law_breaks(self):
         """A5.16: {law: the first moment in the present stretch its total disagreed
@@ -1712,7 +1739,9 @@ class Scene(
         between them, so neither energy nor angular momentum is promised where they
         can meet."""
         made, bodies = self._environment()
-        lone, paired = interactions.named_forces(self, bodies)
+        induction, booked, why = self.induction_account()
+        counted = INDUCTION_FORCES if booked else ()  # A11.31: their work is in the account
+        lone, paired = interactions.named_forces(self, bodies, counted)
         found = made.laws(
             outside_forces=lone or any(o.torques for o in bodies),
             masses=[o.mass for o in bodies],
@@ -1742,6 +1771,15 @@ class Scene(
         for law, reason in self._oscillation.withheld(self).items():  # A9.18
             if found[law][0]:
                 found[law] = (False, reason)
+        if induction is not None and induction.pushed_bodies():  # A11.31
+            if not booked:
+                found["energy"] = (False, why)
+            elif found["energy"][0]:
+                found["energy"] = (True, f"{found['energy'][1]}; {why}")
+            for law in ("momentum", "angular momentum"):  # A11.31: rings and rails stand outside
+                if found[law][0]:
+                    found[law] = (False, "the induction pushes from rings, rails and tubes "
+                                  "outside the bodies")  # fmt: skip
         for law, reason in self._charges.withheld(self).items():  # A11.17
             if law in found and found[law][0]:
                 found[law] = (False, reason)
@@ -2166,6 +2204,7 @@ class Scene(
     def lagrangian_component(self):
         """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
         return self._lagrangian
+
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
                    start=None, direction=None, mass_per_length=None):  # fmt: skip
         """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at

@@ -68,11 +68,12 @@ def refuse_one_end(scene, object_id, name):
         )
 
 
-def named_forces(scene, bodies):
+def named_forces(scene, bodies, booked=()):
     """Whether named forces act, now or scheduled, on one body alone (`lone`), and whether
-    any is one end of a push set as a pair (`paired`) (A2.18)."""
+    any is one end of a push set as a pair (`paired`) (A2.18).
+    booked: names of forces whose work an energy account already counts (A11.31)."""
     ends = {(o, n) for first, second, n in scene.force_pairs() for o in (first, second)}
-    named = [(o.id, name) for o in bodies for name in o.forces]
+    named = [(o.id, name) for o in bodies for name in o.forces if name not in booked]
     named += [(c.object_id, c.name) for c in scene.scheduled_changes() if hasattr(c, "name")]
     return any(key not in ends for key in named), any(key in ends for key in named)
 

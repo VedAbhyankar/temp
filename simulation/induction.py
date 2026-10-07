@@ -127,6 +127,7 @@ class Induction:
         self.pushes = Quantity(0.0, JOULE)  # the work the induction pushes did on bodies
         self.drives = Quantity(0.0, JOULE)  # the work the sources did
         self.start_magnetic = None
+        self.last_step = Quantity(0.0, JOULE)  # the account's rows moved by the last step
         self.time = 0.0 * SECOND
 
     # --- the bodies' states ----------------------------------------------------------------
@@ -232,10 +233,12 @@ class Induction:
         self._gradients = {}
         end = self._external(states, time)
         self._previous = end  # the next step's start: the bodies are where this step left them
+        before = abs(self.heat) + abs(self.pushes) + abs(self.drives)
         self._step_rings(h, start, end)
         self._push(h, states)
         self._brake(h, states)
         self._last, self.time = states, time
+        self.last_step = abs(self.heat) + abs(self.pushes) + abs(self.drives) - before
 
     def _emf(self, name, external, time):
         """The EMF round a ring: -s dPhi_ext/dt plus its drive (A11.20, A11.21)."""
@@ -440,6 +443,49 @@ class Induction:
             "kept": kept,
             "what if": self.what_ifs(),
         }
+
+    def pushed_bodies(self):
+        """The ids of every body an induction force acts on: the magnets' and rings' carriers,
+        the bars."""
+        found = {magnet["carrier"] for magnet in self.magnets.values()}
+        found |= {r.carrier for r in self.rings.values() if r.carrier is not None}
+        return found | {bar["body"] for bar in self.bars.values()}
+
+    def booked(self):
+        """(whether the scene's energy is promised with this account's rows, the reason): every
+        pushed body has a mass, so the pushes' work is the bodies' own, and no law is bent
+        (A11.31, A11.32)."""
+        bent = self.what_ifs()
+        if bent:  # A11.32: a bent law keeps no account
+            return False, f"{bent[0]}: the induction makes or loses energy"
+        for body in self.pushed_bodies():
+            if self.scene.get_object(body).mass is None:  # A11.31: a carrier's hand does work
+                name = self.scene.get_object(body).name
+                return False, f"{name} is carried at a given velocity, by work from outside"
+        return True, "counting the rings' field energy and Joule heat, less the sources' work"
+
+    def energy_rows(self):
+        """What the bodies' energy gains to be kept: the field's energy, plus the heat, less the
+        sources' work (A11.31)."""
+        return self.magnetic_energy() + self.heat - self.drives
+
+    def lag_allowance(self):
+        """The gap the one step between an EMF and its push leaves in the bodies' energy: the
+        work one step's pushes move, plus the account's share of all it moves (A11.31). The
+        push found at a step's end acts through the next, so the bodies' energy trails the
+        heat by one step's work."""
+        return self.last_step + BALANCE_SHARE * self.energy_scale()
+
+    def energy_scale(self):
+        """The size of the energy the account moves, for the one-step lag's share (A11.31)."""
+        start = self.start_magnetic if self.start_magnetic is not None else 0.0 * self.heat
+        return (
+            abs(self.heat)
+            + abs(self.magnetic_energy())
+            + abs(start)
+            + abs(self.pushes)
+            + abs(self.drives)
+        )
 
     def what_ifs(self):
         """Every bent law the scene runs under, named with its assumption (A11.32)."""

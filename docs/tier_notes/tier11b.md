@@ -175,6 +175,8 @@ The bar coasts ∫ v dt = v₀ τ in all, and the heat ∫ R I² dt = (B² ℓ²
 
 [The eddy brake: a bar on rails](preset:BAR_ON_RAILS_BRAKES) launches 0.1 kg and 0.2 m at 2 m/s through 0.5 T with 0.01 Ω: τ = 0.1 s, and it coasts 0.2 m. The run reads v = 0.736127 m/s at 0.1 s beside 2/e = 0.735759 m/s, and at 0.5 s v = 0.0134557 m/s and x = 0.198854 m, the heat 0.200091 J beside 0.199991 J. The run's brake is set from the bar's speed at each step's start, a lag of h/τ = 10⁻³ per step, which shows as 0.05% in the heat.
 
+The scene's own energy law reads this account. Tier 3's energy of the bodies, kinetic plus potential, is joined by three rows: the rings' field energy, the Joule heat, and less the work the sources did (A11.31). With them the bar's energy is kept: at 0.1 s the kinetic energy is 0.0270941 J, the heat 0.173047 J, and their sum falls short of the start's 0.2 J by 1.41 × 10⁻⁴ J. That gap is the one step between an EMF and its push: the push found at a step's end acts through the next, so the bodies' energy trails the heat by one step's work, k v² h = 4 × 10⁻⁴ J at the start and less as the bar slows. The law is read as kept within that step's work plus a hundredth of what the account moves. Where a magnet is carried at a given velocity, a hand does work the scene does not see, and the law is withheld with that reason; with Lenz reversed it is withheld as the what if it is. Momentum is withheld in every induction scene: the rails, the rings and the pipe push from outside the bodies.
+
 ### A magnet falling down a copper pipe
 
 Drop a neodymium magnet down a vertical copper pipe and it takes many seconds to come out the bottom. Copper is attracted by no magnet; the brake is induction alone. Y. Levin, F. L. da Silveira and F. B. Rizzato timed it (Am. J. Phys. 74, 815 (2006); the register's figures from search summaries of their arXiv text): a pipe 1.7 m long, inner radius 7.85 mm, wall 1.9 mm, resistivity 1.75 × 10⁻⁸ Ω m; a magnet of 6 g, 6.35 mm in radius and 6.35 mm high; one magnet passes in 22.9 s.
@@ -323,7 +325,8 @@ The presets the plan names and this tier has not built yet: MAGNET_AND_CONDUCTOR
 2. The quasi-static ratio of the trigger reads 6.67 × 10⁻⁹ with the magnet's time taken as the ring's radius over its speed, 0.05 s, and the scene's size as the ring's diameter; the plan's 3.3 × 10⁻⁹ took 0.1 s.
 3. The transformer, the driven circuit and the generator are presets beside the plan's list.
 4. The plan re-opens Tier 5's `Field` and `Environment.forces` so that a field may read the clock. The charges' Boris step sums its fields in `simulation/charges.py`, apart from Tier 5's Environment, so the clock entered there, a re-opening of Tier 11a's simulation (commit `tier11a: a charge's sources may read the clock`).
-5. BETATRON accelerates a proton on Kerst's orbit radius with chosen ramps; his electrons are relativistic, and the comparison is set as two predictions of his unread field.
+5. The plan's Tier 3 re-opening, the energy account booking the field's energy and the Joule heat, is made in the scene's energy law (`Scene.laws`, `Scene._system_totals`, `readings.system`): the rows join the bodies' energy, and the law is kept to one step's work, the lag between an EMF and its push.
+6. BETATRON accelerates a proton on Kerst's orbit radius with chosen ramps; his electrons are relativistic, and the comparison is set as two predictions of his unread field.
 
 ### The trigger to leave
 

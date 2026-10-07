@@ -144,3 +144,24 @@ def test_a_ramped_solenoid_pushes_a_charge_round_and_the_scene_withholds_energy(
     laws = scene.laws()
     assert not laws["energy"][0] and "induced field" in laws["energy"][1]
     assert not laws["momentum"][0] and not laws["angular momentum"][0]
+
+
+def test_the_scenes_energy_law_counts_the_heat_and_withholds_a_carried_magnet():
+    """Tier 3's account re-opened: the bar's kinetic energy turns to heat and the law reads
+    kept with the heat booked; a magnet carried at a given velocity, or Lenz reversed,
+    withholds it (A11.31, A11.32)."""
+    from simulation import presets, readings
+
+    scene = presets.load(presets.find_preset("BAR_ON_RAILS_BRAKES"))
+    for _ in range(1000):  # 0.1 s
+        scene.step()
+    rows = {row["law"]: row for row in readings.laws(scene)}
+    assert rows["energy"]["expected"] and rows["energy"]["verdict"] == "kept"
+    system = readings.system(scene)
+    assert abs(system["joule_heat"]["value"] - 0.173047) < 1e-6
+    assert abs(system["induction_gap"]["value"]) < 2e-4  # the one-step lag, k v^2 h
+    assert not rows["momentum"]["expected"]
+    reversed_scene = presets.load(presets.find_preset("LENZ_REVERSED"))
+    reversed_scene.step()
+    promise = reversed_scene.laws()["energy"]
+    assert not promise[0] and "Lenz" in promise[1]
