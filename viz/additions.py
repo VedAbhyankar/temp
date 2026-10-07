@@ -281,17 +281,20 @@ class Additions:
 
     def show_home(self):
         """The page a later tier's scene is read on, chosen in the Readings, so the drawer opens
-        on it; the drawer stays as it was, folded or not. The Charges page is offered to any
-        massive body in a plane (it reads the body's fields), but is home only to a scene that
-        holds charges or sources of fields."""
-        charged = bool(self.scene.charges() or self.scene.sources())  # as readings "charged"
+        on it; the drawer stays as it was, folded or not. The Springs and Charges pages are offered
+        to any scene of massive bodies in a plane (so a spring or a charge can be added), but are
+        home only to a scene that holds springs or strings, charges or sources of fields."""
+        scene = self.scene
+        held = {  # as readings "charged" and viz.additions._has_springs
+            "springs": bool(scene.springs() or scene.contact_springs() or scene.strings()),
+            "charges": bool(scene.charges() or scene.sources()),
+        }
         for key, _, _, _ in self.added_pages:
-            if key == "charges" and not charged:
-                continue
-            if key in HOMES and not self.readings_page.switch.buttons[key].isHidden():
-                self.readings_page._chosen(key)
-                self.readings_page.switch.set_current(key)
-                return
+            if key in HOMES and held.get(key, True):
+                if not self.readings_page.switch.buttons[key].isHidden():
+                    self.readings_page._chosen(key)
+                    self.readings_page.switch.set_current(key)
+                    return
 
     def _show_additions(self, snapshot):
         """Each added page and section offered while the scene calls for it, and read while
