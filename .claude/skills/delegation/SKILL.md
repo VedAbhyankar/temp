@@ -112,3 +112,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Walkthrough text (Newton's laws presets) | 1 | pass, with a fix | seven numbers matched runs; one drift given as measured; rung 1 right |
 | 2026-10-07 | Dataset traced (Foucault 1851) | 2 | pass, with fixes | the brief's premise wrong (no hourly rate printed); the one bound an observed mean, set as an upper limit; a description matched to the run; rung 2 right |
 | 2026-10-07 | Mechanical fixes after review (Tier 13b batch 1) | 1 | merged | the four fixes checked by computation; the coordinator compared the diff with the reviewer's list |
+| 2026-10-07 | Test fix (a watched-law viz test that ran for minutes) | 2 | pass, merged | cause right: loading TAXICAB_ORBIT_BY_POTENTIAL previews 14600 steps (reviewer timed 90 ms a step); the stub skips only the horizon run, no assertion reads it; reviewer widened the comment's step time; rung 2 right, rung 1 would likely do |
