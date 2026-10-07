@@ -21,7 +21,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier11c_fields_that_move.retarded import LIGHT, Oscillating, Rest, Starting, Uniform
 from engine.tier11c_fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
-from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit, in_air
+from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit
 from simulation.presets.preset import Preset
 
 TIER = "11c"
@@ -58,15 +58,15 @@ def sheets_in_one_dimension(scene):
 def speed_of_light_evidence(scene):
     """Maxwell's 1/sqrt(mu0 eps0), the scene's c (exact in our universe, a what if's when
     bent), beside every measurement of light's speed and the bench's ratio of units: in vacuum
-    c, in a laboratory's air c / n for n from 1 to 1.00032, across the Earth's orbit 2 au / c
-    (D11c.1 to D11c.5, D11c.7; docs/DATA.md)."""
+    c, across the Earth's orbit 2 au / c (D11c.1 to D11c.5, D11c.7; docs/DATA.md). LIGHT_SPEED
+    holds speeds alone; the apparatus beside them is LIGHT_SPEED_APPARATUS, which is no evidence.
+    Foucault's 1862 figure is the speed in space (C. R. 55, p. 501 and p. 796), so it meets c
+    itself (re-opened for Tier 11d's reading of his pages)."""
     c = scene.speed_of_light
     rows = []
     for measurement in LIGHT_SPEED.measurements.values():
         if measurement.label.startswith("Rømer"):
             rows.append(("Maxwell: 2 au / c", across_the_orbit(c), measurement))
-        elif "in air" in measurement.label:
-            rows.append(("Maxwell: c / n in air", in_air(c), measurement))
         else:
             rows.append(("Maxwell: 1 / sqrt(mu0 eps0)", c, measurement))
     return rows
