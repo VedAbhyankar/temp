@@ -105,7 +105,20 @@ def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_sh
     gallery.search.clear()
 
 
-@pytest.mark.parametrize("key", [preset.key for preset in presets.ALL])
+# Tier 10's longest runs, 40 s to 3 min each in the sandbox (2026-10-07): CI runs them, and a
+# local run may deselect them with -m "not slow"
+SLOW_PRESETS = {"DOUBLE_PENDULUM_SECTIONS", "LAGRANGE_POINTS", "KEPLER_IN_HAMILTONS_FORM",
+                "FOUCAULT_PANTHEON"}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        pytest.param(preset.key, marks=pytest.mark.slow) if preset.key in SLOW_PRESETS
+        else preset.key
+        for preset in presets.ALL
+    ],  # fmt: skip
+)
 def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(window, key):
     window.load_preset(key)
     assert window.run_to_stop()

@@ -256,6 +256,16 @@ def lagrangian_report(scene):
             f"{row['start']:.12g} -> {row['now']:.12g} (Richardson's estimate "
             f"{row['estimate']:.2g}), kept {row['kept']}"
         )
+    for name in scene.lagrangian_component().sections:
+        cut = readings.section(scene, name)
+        points = cut["points"]
+        print(f"  section {name} of {cut['system']} ({cut['coordinate']} = {cut['value']:g}): "
+              f"{len(points)} points")  # fmt: skip
+        for point in points[:3] + points[-2:]:
+            coords = ", ".join(f"{q:.6g}" for q in point["q"])
+            momenta = ", ".join(f"{p:.6g}" for p in point["p"])
+            print(f"    t = {point['t']:.6f} s ± {point['window']:.1g}: q ({coords}), "
+                  f"p ({momenta}), H {point['energy']:.9g}")  # fmt: skip
 
 
 def frame_report(frame):
