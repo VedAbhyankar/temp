@@ -221,6 +221,16 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 
 **A universe where gravitation falls as 1/r³.** Under 1/r² a body launched a little below the circular speed swings in and out on an ellipse. In [Inverse-cube gravity: the orbit spirals in](preset:INVERSE_CUBE_SPIRAL) a body launched at 99% of the circular speed 1 m from a 10¹⁰ kg body does not come back out: it spirals in, down to 0.723 m in 6 s, and would reach the centre at 8.68 s, while every conservation law is kept. Under 1/r³ the pull and the turning's need, L²/(m r³), fall alike with r, so once the balance is lost neither wins it back: no orbit near a circle is stable.
 
+## Predictions made and tested
+
+Newton's law earned its standing by predictions about bodies no one had yet seen do the thing predicted. Each is run here as it was made, from what was known then, and set beside what the sky did, the observed figure traced to its source (`simulation/datasets/predictions.py`, `docs/DATA.md`). The decades each needs are the long runs of A5.29 (`simulation/predictions.py`), precomputed with their seeds and re-run by slow tests; the scene in the sandbox is a window of each, stepped by a World.
+
+### Halley's comet returns
+
+Halley's Synopsis of 1705 found the comets of 1531, 1607 and 1682 to share one orbit, and predicted the return "anno scil. 1758". The periods had run 76 and 75 years by turns, and Jupiter's pull, he reckoned, would delay the comet to the end of 1758 or the start of 1759; Clairaut worked Jupiter's and Saturn's pulls along the orbit and named the middle of April 1759 (Maskelyne's account, Phil. Trans. 76, 1786). The comet passed perihelion on 1759 March 13.06 (Horizons, record 90000027).
+
+[Halley's comet returns](preset:HALLEYS_COMET_RETURNS) starts from the orbit fitted to the 1682 observations, at 1682 Aug 31.0 TDB, and runs it to 1759 four ways. Under the Sun alone the return is Kepler's: vis viva gives a = 18.1689 AU, and T = 2π √(a³/G M) = 28 287.21 days, 77.447 years, puts the next perihelion at 1760 Feb 26.49; the long run returns 0.127 days later, and its half-step estimate is 0.127 days. With Jupiter and Saturn the run returns on 1759 March 23.64, 10.57 days after the comet; with the six planets known in 1759, March 16.19, 3.13 days after; with all eight, March 10.41, 2.65 days before. Each return is quoted at a thirty-second of a day, within an estimated 0.12 days. Horizons prints no uncertainty for the observed perihelion, so each verdict is undecided, and the separations are the result: Newton's law with the planets accounts for all but 2.65 of the 350 days the Sun alone misses by. What is left lies outside the law as run: the uncertainty of the 1682 orbit, which Horizons does not print, and the push of the gas the comet sheds near the Sun, a force no planet makes (`docs/sources/TO_READ.md` lists the figure for it still to read).
+
 ## The simulation
 
 **The integrator** is the scene's choice before a run (A5.7): `set_integrator("explicit euler")`, the default, `"symplectic euler"` or `"velocity verlet"`; in the sandbox, the scene toolbar's *Forward Euler*, *Symplectic Euler* or *Velocity Verlet*. Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and named forces alone, the calculator still follows each body in closed form, and every step is checked as before: a ball falling 100 s under Verlet passes every check.
@@ -271,6 +281,7 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 | Gravitation between ordinary bodies on the Earth's real pull | A5.3 with A5.27 | `BALLS_PULL_AS_THEY_FALL` |
 | A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
 | The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
+| Halley's comet returns: Newton's law with the planets against the Sun alone, beside 1759 | A5.29's long runs from Horizons' 1682 orbit | `HALLEYS_COMET_RETURNS` |
 
 ## Assumptions
 

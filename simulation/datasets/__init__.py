@@ -22,6 +22,7 @@ from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
+from simulation.datasets.predictions import PREDICTIONS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.transport import TRANSPORT
@@ -52,6 +53,7 @@ DATASETS = (
     CARBON_DIOXIDE,
     BROWNIAN,
     TRANSPORT,
+    PREDICTIONS,
 )
 
 

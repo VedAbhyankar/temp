@@ -1,0 +1,65 @@
+"""Tier 5's predictions, made and tested: each preset builds from public calls, its explainer's
+code builds the same scene, its evidence reads its precomputed run, and the slow tests re-run
+the long runs from their seeds (decision 6)."""
+
+import re
+
+import pytest
+
+from engine.tier0_kinematics_scalar import quantity
+from engine.tier1_vectors import vector
+from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation.units import G
+from simulation import predictions, presets, readings
+from simulation.datasets import horizons
+from simulation.presets.tier5_predictions import PREDICTION_PRESETS
+from simulation.scene import Scene
+
+SECTIONS = ("### The question", "### In the scene", "### Look", "### What it shows",
+            "### Try", "### Build it yourself", "### Sources")  # fmt: skip
+
+
+@pytest.mark.parametrize("preset", PREDICTION_PRESETS, ids=lambda p: p.key)
+def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+    text = preset.explainer
+    positions = [text.find(section) for section in SECTIONS]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert "**" not in text
+    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    by_hand = Scene()
+    namespace = {"scene": by_hand, "horizons": horizons, "G": G, "KILOGRAM": KILOGRAM,
+                 "Vector3": vector.Vector3, **{n: getattr(quantity, n) for n in quantity.__all__}}  # fmt: skip
+    exec(code, namespace)
+    assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
+
+
+def test_halleys_return_under_the_sun_alone_is_keplers_within_its_estimate():
+    run = predictions.precomputed("halley")
+    alone = run["runs"]["the Sun alone"]
+    kepler = alone["perihelia_half"][0] + run["kepler_period_days"]
+    assert abs(alone["return_jd"] - kepler) < 2 * alone["truncation_days"]
+
+
+def test_halleys_return_comes_nearer_the_observed_with_each_planet_added():
+    runs = predictions.precomputed("halley")["runs"]
+    observed = 2363592.5623  # 1759 Mar 13.06 TDB, Horizons record 90000027
+    misses = [abs(r["return_jd"] - observed) for r in runs.values()]
+    assert misses == sorted(misses, reverse=True)
+    assert misses[-1] < 3.0 and all(r["truncation_days"] < 0.2 for r in runs.values())
+
+
+def test_the_evidence_sets_each_run_beside_the_observed_perihelion():
+    preset = presets.find_preset("HALLEYS_COMET_RETURNS")
+    rows = readings.evidence(Scene(), preset)
+    assert [row["verdict"] for row in rows] == ["undecided"] * 4
+    days = [row["prediction"]["value"] / 86400 for row in rows]
+    assert 10.5 < days[1] - 12.0623 < 10.7  # Jupiter and Saturn: Mar 23.64, against Mar 13.06
+
+
+@pytest.mark.slow
+def test_the_precomputed_halley_runs_come_back_from_their_seed():
+    stored = predictions.precomputed("halley")["runs"]
+    for label in ("the Sun alone", "the Sun, Jupiter and Saturn"):
+        pullers = predictions.HALLEY_SETS[label]
+        again = predictions.halley_return(pullers, predictions.HALLEY_STEPS[1])
+        assert again == pytest.approx(stored[label]["perihelia_half"], abs=1e-6)

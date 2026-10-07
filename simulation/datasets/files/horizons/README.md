@@ -1,0 +1,15 @@
+# JPL Horizons state vectors
+
+Retrieved 2026-10-07 from the Horizons API, https://ssd.jpl.nasa.gov/api/horizons.api (API version 1.2), each file
+the whole text it returned. Every query asked for EPHEM_TYPE='VECTORS', VEC_TABLE='2' (position and velocity),
+OUT_UNITS='KM-S', REF_PLANE='ECLIPTIC' (ecliptic and mean equinox of J2000), CENTER='500@0' (the Solar System
+barycentre), TIME_TYPE='TDB', CSV_FORMAT='YES', OBJ_DATA='YES'.
+
+| Files | COMMAND | START_TIME, STOP_TIME, STEP_SIZE |
+|---|---|---|
+| b10, b199, b299, b3, b4, b5, b6, b7, b8 `_1682.txt` | 10 (Sun), 199 (Mercury), 299 (Venus), 3 (Earth-Moon barycentre), 4 to 8 (the barycentres of Mars to Neptune) | JD2335640.5, JD2335641.5, 1d |
+| halley_1682.txt | 90000026; (1P/Halley, the orbit fitted to the 1682 apparition, "SAO/1682") | JD2335640.5, JD2335641.5, 1d |
+| b10, b5, b6, b7, b8 `_1781_1847.txt` | 10, 5, 6, 7, 8 | 1781-01-01, 1847-01-01, 100d |
+
+The planets' states are DE441's (the header of each file names its source). `simulation/datasets/horizons.py` reads
+them.

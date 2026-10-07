@@ -1,0 +1,305 @@
+"""Newton's world, predictions made and tested: the long runs behind the presets of Halley's
+comet, Uranus and Neptune, and Mercury's perihelion.
+
+Each run starts from JPL's Horizons (simulation/datasets/horizons.py) and is stepped by Tier 5's
+LongRun (engine/tier5_gravitation/long_run.py, A5.29), at a step h and again at h/2: the
+finer result is quoted, its truncation estimated as |r_h - r_(h/2)| / 3 (Richardson, p = 2).
+The runs take minutes, so each ships precomputed in simulation/datasets/files/runs/, with
+its seed (the start, the bodies, the steps), and tests/test_tier5_predictions.py re-runs them
+under the slow mark (docs/plans/decisions.md, decision 6). tools/long_runs.py writes them.
+
+Derivations: docs/tier_notes/tier5.md, "Predictions made and tested".
+"""
+
+import json
+import math
+from decimal import Decimal
+from pathlib import Path
+
+from engine.tier5_gravitation.long_run import LongRun, closest_approaches, richardson
+from simulation.datasets import horizons
+
+RUNS = Path(__file__).resolve().parent / "datasets" / "files" / "runs"
+DAY = horizons.DAY
+
+# Halley's comet: the start is the epoch of the orbit fitted to the 1682 observations,
+# 1682 Aug 31.0 TDB, Horizons record 90000026; the planets there from DE441.
+HALLEY_EPOCH = "2335640.500000000"
+HALLEY_DURATION = 29000  # days: past the return under the Sun alone, 28 302 days on
+HALLEY_STEPS = (1.0 / 16.0, 1.0 / 32.0)  # days: h and h/2
+HALLEY_SETS = {
+    "the Sun alone": ("Sun",),
+    "the Sun, Jupiter and Saturn": ("Sun", "Jupiter", "Saturn"),
+    "the planets known in 1759": ("Sun", "Mercury", "Venus", "Earth and Moon", "Mars",
+                                  "Jupiter", "Saturn"),  # fmt: skip
+    "every planet": ("Sun",) + horizons.PLANETS,
+}
+
+
+def halley_start(pullers):
+    """The comet and the pulling bodies at the 1682 epoch, as a LongRun.
+
+    Under the Sun alone the comet is set relative to the Sun, the Sun at rest: the
+    two-body problem whose closed form is Kepler's ellipse (A5.29's check)."""
+    names = list(pullers) + ["Halley"]
+    gms, places, velocities = [], [], []
+    for name in names:
+        filename = (
+            "halley_1682.txt" if name == "Halley" else f"b{horizons.HORIZONS_ID[name]}_1682.txt"
+        )
+        x, v = horizons.state(filename, HALLEY_EPOCH)
+        gms.append(horizons.gm(name))
+        places.append(x)
+        velocities.append(v)
+    if tuple(pullers) == ("Sun",):
+        places = [x - places[0] for x in places]
+        velocities = [v - velocities[0] for v in velocities]
+    return LongRun(names, gms, places, velocities)
+
+
+def halley_return(pullers, h_days):
+    """The Julian days (TDB) of the comet's closest approaches to the Sun, stepped by h."""
+    run = halley_start(pullers)
+    start = float(HALLEY_EPOCH)
+    times = closest_approaches(run, "Halley", "Sun", h_days * DAY, HALLEY_DURATION * DAY)
+    return [start + t / DAY for t in times]
+
+
+def kepler_period(pullers=("Sun",)):
+    """The comet's period from its 1682 state under the Sun alone, in days, by Kepler's third
+    law: 1/a = 2/r - v^2/(G M) (vis viva), T = 2 pi sqrt(a^3 / (G M))."""
+    run = halley_start(pullers)
+    d, u = run.relative("Halley", "Sun")
+    r = math.sqrt(sum(c * c for c in d))
+    v2 = sum(c * c for c in u)
+    gm = run.gms[run.index("Sun")]
+    a = 1.0 / (2.0 / r - v2 / gm)
+    return 2.0 * math.pi * math.sqrt(a**3 / gm) / DAY, a
+
+
+def compute_halley():
+    """Every set's perihelion dates at h and h/2, and the estimate: the precomputed run's body."""
+    results = {}
+    for label, pullers in HALLEY_SETS.items():
+        coarse, fine = (halley_return(pullers, h) for h in HALLEY_STEPS)
+        results[label] = {
+            "pullers": list(pullers),
+            "perihelia_h": coarse,
+            "perihelia_half": fine,
+            "return_jd": fine[-1],
+            "truncation_days": richardson(coarse[-1], fine[-1]),
+        }
+    period, a = kepler_period()
+    return {
+        "seed": {
+            "start": "Horizons, 1682 Aug 31.0 TDB: record 90000026 (SAO/1682) and DE441",
+            "epoch_jd": HALLEY_EPOCH,
+            "steps_days": list(HALLEY_STEPS),
+            "duration_days": HALLEY_DURATION,
+            "integrator": "velocity verlet, binary64 (A5.29)",
+        },
+        "kepler_period_days": period,
+        "kepler_semi_major_axis_m": a,
+        "runs": results,
+    }
+
+
+def precomputed(name):
+    """A precomputed run, as tools/long_runs.py wrote it."""
+    return json.loads((RUNS / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def jd_text(jd):
+    """A Julian day as a Gregorian date with its decimal day, '1759 Mar 13.06' (Meeus,
+    Astronomical Algorithms, ch. 7), for the explainers."""
+    z, f = divmod(jd + 0.5, 1.0)
+    alpha = int((z - 1867216.25) / 36524.25)
+    a = z + 1 + alpha - int(alpha / 4)
+    b = a + 1524
+    c = int((b - 122.1) / 365.25)
+    d = int(365.25 * c)
+    e = int((b - d) / 30.6001)
+    day = b - d - int(30.6001 * e) + f
+    month = e - 1 if e < 14 else e - 13
+    year = c - 4716 if month > 2 else c - 4715
+    names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    return f"{int(year)} {names[int(month) - 1]} {day:.2f}"
+
+
+def seconds_between(jd_text_late, jd_text_early):
+    """The seconds between two Julian days printed as texts, worked exactly in decimals."""
+    return str((Decimal(jd_text_late) - Decimal(jd_text_early)) * Decimal(86400))
+
+
+# Uranus wanders, Neptune is found. The start is 1781 Jan 1.0 TDB, the year Herschel found
+# Uranus; the planets there from DE441. The sky the runs are set beside is Uranus's place as
+# DE441 gives it every 100 days to 1846 Dec 27: its heliocentric direction, a stand-in for
+# the observations Le Verrier reduced, which DE441 was fitted to among many others.
+URANUS_EPOCH = "2371557.500000000"
+URANUS_END = "2395662.500000000"  # 1847 Jan 1.0 TDB, Le Verrier's epoch for the new planet
+URANUS_SAMPLE_DAYS = 100
+URANUS_FIT_UNTIL = 2395295.5  # 1846 Jan 1.0: the fits use the places through 1845
+URANUS_STEPS = (5.0, 2.5)  # days: h and h/2
+ARCSEC = math.pi / (180.0 * 3600.0)
+AU = 149597870700.0  # m, exact (IAU 2012, resolution B2)
+
+
+def ecliptic_direction(d):
+    """(longitude, latitude) in radians of a heliocentric vector in the ecliptic frame."""
+    return math.atan2(d[1], d[0]) % (2 * math.pi), math.atan2(d[2], math.hypot(d[0], d[1]))
+
+
+def _heliocentric(name, filename_suffix, jd):
+    x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_{filename_suffix}.txt", jd)
+    sx, sv = horizons.state(f"b10_{filename_suffix}.txt", jd)
+    return [c.value for c in (x - sx)], [c.value for c in (v - sv)]
+
+
+def uranus_sky():
+    """[(JD, longitude, latitude)]: Uranus's heliocentric direction from DE441, every 100 days."""
+    sky = []
+    for (jd, _, _, _), (_, _, _, _) in zip(
+        horizons.rows("b7_1781_1847.txt"), horizons.rows("b10_1781_1847.txt")
+    ):
+        d, _ = _heliocentric("Uranus", "1781_1847", jd)
+        sky.append((float(jd), *ecliptic_direction(d)))
+    return sky
+
+
+def uranus_start(pullers, uranus_shift=(0.0,) * 6, unseen=None):
+    """A LongRun at 1781 Jan 1.0: the Sun, `pullers` and Uranus from DE441, Uranus's place
+    moved by uranus_shift[:3] (m) and its velocity by uranus_shift[3:] (m/s); `unseen`, a
+    planet (G M in m^3/s^2, radius in m, longitude in rad) on a circle in the ecliptic about
+    the Sun, prograde, as Le Verrier first posed it."""
+    names = ["Sun"] + list(pullers) + ["Uranus"]
+    gms, places, velocities = [], [], []
+    for name in names:
+        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1781_1847.txt", URANUS_EPOCH)
+        gms.append(horizons.gm(name))
+        places.append(x)
+        velocities.append(v)
+    run = LongRun(names, gms, places, velocities)
+    _fold_inner_planets(run)
+    u = run.index("Uranus")
+    run.x[u] = [run.x[u][k] + uranus_shift[k] for k in range(3)]
+    run.v[u] = [run.v[u][k] + uranus_shift[3 + k] for k in range(3)]
+    if unseen is not None:
+        gm, radius, longitude = unseen
+        speed = math.sqrt(run.gms[0] / radius)  # a circle: v^2 / r = G M / r^2
+        sun_x, sun_v = run.x[0], run.v[0]
+        run.names.append("Unseen planet")
+        run.gms.append(gm)
+        run.x.append([sun_x[0] + radius * math.cos(longitude),
+                      sun_x[1] + radius * math.sin(longitude), sun_x[2]])  # fmt: skip
+        run.v.append([sun_v[0] - speed * math.sin(longitude),
+                      sun_v[1] + speed * math.cos(longitude), sun_v[2]])  # fmt: skip
+        run._a = None
+    return run
+
+
+INNER = ("Mercury", "Venus", "Earth and Moon", "Mars")
+
+
+def _fold_inner_planets(run):
+    """The Sun becomes the Sun and the four inner planets as one body at their centre of
+    mass, with their G M summed. Seen from Uranus, 19 AU out, they are 1.5 AU across at most:
+    what they pull beyond a point mass falls as (1.5 / 19)^2 of their 6 parts in a million,
+    and the runs show it (preset UNSEEN_PLANET_FOUND's explainer): the residuals with every
+    planet stepped and with the inner four folded differ by under a hundredth of the
+    residuals compared."""
+    total = run.gms[0]
+    x = [run.gms[0] * c for c in run.x[0]]
+    v = [run.gms[0] * c for c in run.v[0]]
+    for name in INNER:
+        xi, vi = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1781_1847.txt", URANUS_EPOCH)
+        gm = horizons.gm(name).value
+        total += gm
+        x = [a + gm * c.value for a, c in zip(x, xi)]
+        v = [a + gm * c.value for a, c in zip(v, vi)]
+    run.gms[0] = total
+    run.x[0] = [c / total for c in x]
+    run.v[0] = [c / total for c in v]
+    run._a = None
+
+
+def uranus_track(run, h_days):
+    """Run to 1847 Jan 1.0; [(JD, longitude, latitude)] of Uranus every 100 days, and the
+    unseen planet's heliocentric (longitude, latitude, distance) at the end, if there is one."""
+    start, end = float(URANUS_EPOCH), float(URANUS_END)
+    per = round(URANUS_SAMPLE_DAYS / h_days)
+    track = []
+
+    def record(state):
+        d, _ = state.relative("Uranus", "Sun")
+        track.append((start + state.time / DAY, *ecliptic_direction(d)))
+
+    record(run)
+    count = round((end - start) / h_days)
+    for i in range(1, count + 1):
+        run.step(h_days * DAY)
+        if i % per == 0:
+            record(run)
+    found = None
+    if "Unseen planet" in run.names:
+        d, _ = run.relative("Unseen planet", "Sun")
+        found = (*ecliptic_direction(d), math.sqrt(sum(c * c for c in d)))
+    return track, found
+
+
+def residuals(track, sky, until=None):
+    """Observed minus computed, in arcseconds: [(JD, longitude * cos(latitude), latitude)]."""
+    rows = []
+    for (jd, lon, lat), (jd_sky, lon_sky, lat_sky) in zip(track, sky):
+        if until is not None and jd > until:
+            break
+        dlon = (lon_sky - lon + math.pi) % (2 * math.pi) - math.pi
+        rows.append((jd, dlon * math.cos(lat_sky) / ARCSEC, (lat_sky - lat) / ARCSEC))
+    return rows
+
+
+def _flat(rows):
+    return [c for _, a, b in rows for c in (a, b)]
+
+
+def least_squares(model, guess, scales, iterations=8):
+    """Gauss-Newton: the parameters p minimizing sum r(p)^2, r = model(p) a list of
+    residuals; each slope by a finite difference of its scale; the normal equations solved
+    by Gaussian elimination. Returns (p, r(p))."""
+    p = list(guess)
+    for _ in range(iterations):
+        r0 = model(p)
+        columns = []
+        for k, step in enumerate(scales):
+            q = list(p)
+            q[k] += step
+            columns.append([(a - b) / step for a, b in zip(model(q), r0)])
+        n = len(p)
+        normal = [
+            [sum(a * b for a, b in zip(columns[i], columns[j])) for j in range(n)] for i in range(n)
+        ]
+        right = [-sum(a * b for a, b in zip(columns[i], r0)) for i in range(n)]
+        delta = _solve(normal, right)
+        p = [a + b for a, b in zip(p, delta)]
+        if all(abs(d) < 1e-6 * s for d, s in zip(delta, scales)):
+            break
+    return p, model(p)
+
+
+def _solve(matrix, right):
+    """Gaussian elimination with partial pivoting."""
+    n = len(right)
+    a = [row[:] + [b] for row, b in zip(matrix, right)]
+    for i in range(n):
+        pivot = max(range(i, n), key=lambda r: abs(a[r][i]))
+        a[i], a[pivot] = a[pivot], a[i]
+        for r in range(i + 1, n):
+            f = a[r][i] / a[i][i]
+            a[r] = [x - f * y for x, y in zip(a[r], a[i])]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (a[i][n] - sum(a[i][j] * x[j] for j in range(i + 1, n))) / a[i][i]
+    return x
+
+
+def rms(values):
+    return math.sqrt(sum(v * v for v in values) / len(values))
