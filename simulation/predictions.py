@@ -303,3 +303,103 @@ def _solve(matrix, right):
 
 def rms(values):
     return math.sqrt(sum(v * v for v in values) / len(values))
+
+
+def precession_in_longitude(jd):
+    """p_A, the general precession in longitude from J2000 to the date, in degrees: IAU 2006
+    (Capitaine, Wallace and Chapront 2003, A&A 412, 567; as coded in ERFA's p06e.c), to the
+    second power of t, Julian centuries from J2000; the higher terms reach 2e-4 arcseconds at
+    t = -1.5. A longitude in the ecliptic of J2000 plus p_A is the longitude from the mean
+    equinox of the date, as Le Verrier counted it, to within the tilt between the two
+    ecliptics, about 70 arcseconds by 1847, whose share of a longitude near the ecliptic is a
+    fraction of an arcsecond (an estimate)."""
+    t = (jd - 2451545.0) / 36525.0
+    return (5028.796195 * t + 1.1054348 * t * t) / 3600.0
+
+
+BOUVARD_UNTIL = 2386166.5  # 1821 Jan 1.0: Bouvard's tables of 1821 rest on the places to 1820
+UNSEEN_RADII_AU = (30.0, 33.0, 36.154, 38.4)  # the unseen planet's circles tried (see notes)
+START_LONGITUDES = (0.0, 90.0, 180.0, 270.0)  # degrees: each fit's first guesses
+
+
+def _shift(p):
+    """Uranus's start moved by p[0:3] in units of 10^9 m and p[3:6] in m/s."""
+    return [p[0] * 1e9, p[1] * 1e9, p[2] * 1e9, p[3], p[4], p[5]]
+
+
+def _uranus_fit(sky, until, pullers=("Jupiter", "Saturn"), radius=None, guess=None):
+    """Uranus's start, and with `radius` an unseen planet's G M (10^16 m^3/s^2) and starting
+    longitude, fitted to the places through `until`, at the coarser step."""
+
+    def model(p):
+        unseen = None if radius is None else (p[6] * 1e16, radius, p[7])
+        track, _ = uranus_track(uranus_start(pullers, _shift(p), unseen), URANUS_STEPS[0])
+        return _flat(residuals(track, sky, until))
+
+    scales = [0.01] * 6 + ([] if radius is None else [0.01, 0.001])
+    guess = [0.0] * 6 if guess is None else guess
+    return least_squares(model, guess, scales, iterations=10)
+
+
+def _uranus_report(sky, p, radius=None, pullers=("Jupiter", "Saturn")):
+    """The fitted run's residuals and, with an unseen planet, its place on 1847 Jan 1.0, at
+    h and h/2."""
+    out = {}
+    for label, h in zip(("h", "half"), URANUS_STEPS):
+        unseen = None if radius is None else (p[6] * 1e16, radius, p[7])
+        track, found = uranus_track(uranus_start(pullers, _shift(p), unseen), h)
+        out[label] = {"residuals": residuals(track, sky)}
+        if found is not None:
+            out[label]["longitude_j2000_deg"] = math.degrees(found[0])
+            out[label]["latitude_deg"] = math.degrees(found[1])
+            out[label]["distance_au"] = found[2] / AU
+    return out
+
+
+def compute_uranus():
+    """Bouvard's fit and its failure, Le Verrier's fit without a new planet, the inverse problem
+    for each radius tried, and the run with Neptune: the precomputed run's body."""
+    sky = uranus_sky()
+    bouvard, _ = _uranus_fit(sky, BOUVARD_UNTIL)
+    known, known_r = _uranus_fit(sky, URANUS_FIT_UNTIL)
+    unseen = {}
+    for radius_au in UNSEEN_RADII_AU:
+        best = None
+        for start in START_LONGITUDES:
+            try:
+                p, r = _uranus_fit(sky, URANUS_FIT_UNTIL, radius=radius_au * AU,
+                                   guess=known + [1.0, math.radians(start)])  # fmt: skip
+            except (ValueError, ZeroDivisionError, OverflowError):
+                continue  # A5.29: a guess that throws a planet onto Uranus is dropped
+            if p[6] > 0 and (best is None or rms(r) < best[2]):
+                best = (p, start, rms(r))
+        p, start, spread = best
+        unseen[str(radius_au)] = {
+            "parameters": p,
+            "first_guess_deg": start,
+            "rms_arcsec": spread,
+            "gm_m3_s2": p[6] * 1e16,
+            **_uranus_report(sky, p, radius_au * AU),
+        }
+    neptune = _uranus_report(sky, [0.0] * 6, pullers=("Jupiter", "Saturn", "Neptune"))
+    return {
+        "seed": {
+            "start": "Horizons, 1781 Jan 1.0 TDB: DE441; the inner planets folded into the Sun",
+            "epoch_jd": URANUS_EPOCH,
+            "end_jd": URANUS_END,
+            "steps_days": list(URANUS_STEPS),
+            "sky": "DE441's Uranus, every 100 days, heliocentric, ecliptic of J2000",
+            "fit_until_jd": URANUS_FIT_UNTIL,
+            "bouvard_until_jd": BOUVARD_UNTIL,
+            "integrator": "velocity verlet, binary64 (A5.29); fits by Gauss-Newton",
+        },
+        "bouvard": {"parameters": bouvard, **_uranus_report(sky, bouvard)},
+        "known_planets": {
+            "parameters": known,
+            "rms_arcsec": rms(known_r),
+            **_uranus_report(sky, known),
+        },
+        "unseen_planet": unseen,
+        "neptune": neptune,
+        "precession_1847_deg": precession_in_longitude(float(URANUS_END)),
+    }
