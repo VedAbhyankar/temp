@@ -62,8 +62,8 @@ after it.
    's Gravesande's and du Châtelet's experiments, Coriolis's "travail" (1829), Helmholtz (1847), each in its own form
    mapped to the modern one. The presets that go past weight are the wave 2 session's (its lessons row); the chapters
    link them as they land.
-8. The calculus with rigour (the owner's note 8), in the chapters where each idea is first used, not in a new
-   interlude (a new interlude would reletter Interludes B to E and every label in them): Chapter 2 the derivative as a
+8. The calculus with rigour (the owner's note 8), in the chapters where each idea is first used, since a new
+   interlude would reletter Interludes B to E and every label in them: Chapter 2 the derivative as a
    limit, the definite integral as a limit of sums, the antiderivative, the fundamental theorem joining them, and
    each passage between definite and indefinite said where the text makes it; Chapter 3 vectors inside derivatives
    and integrals (componentwise in a fixed basis; a moving basis differentiated, which the curvilinear sections need);
