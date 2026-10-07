@@ -10,9 +10,9 @@
 
 *t = 0.2.* Box 3 at (−2.0e-6 ± 2.4e-5, 0.499994 ± 3.4e-5) m, its upward speed −6.2e-9 m/s: at rest, 6 micrometres down, all of it from the first steps.
 
-*t = 1.* Box 3 at (−4.6e-5 ± 0.00068, 0.499994 ± 3.8e-5) m, moving sideways at −8.8e-5 m/s. The height holds. The sideways creep is the frictionless world's: the first step tilted the boxes by micro-radians, each push is then a hair off the vertical, and with nothing to grip, the top box slides on the one below.
+*t = 1.* Box 3 at (−4.6e-5 ± 0.00074, 0.499994 ± 4.1e-5) m, moving sideways at −8.8e-5 m/s. The height holds. The sideways creep is the frictionless world's: the first step tilted the boxes by micro-radians, each push is then a hair off the vertical, and with nothing to grip, the top box slides on the one below.
 
-**What it shows.** A resting contact's force persists, and warm starting uses the fact (A8.6): `tests/test_tier7_stacking.py` passes, the top box within a hundredth of a millimetre of its place for a second. The declared range, 3.8e-5 m, comes from the first ten steps, while the passes have not yet converged (A8.8, A8.10).
+**What it shows.** A resting contact's force persists, and warm starting uses the fact (A8.6): `tests/test_tier7_stacking.py` passes, the top box within a hundredth of a millimetre of its place for a second. The declared range, 4.12e-5 m, comes from the first ten steps, while the passes have not yet converged and each carried force is known to the residual of two steps (A8.8, A8.10).
 
 **Try.** Give the boxes and the floor a surface with friction, 0.5 and 0.4, and read Box 3's sideways speed at 1 s beside the frictionless −8.8e-5 m/s. Set the passes to 2 and read how many steps the memory takes to bring the stack to rest.
 

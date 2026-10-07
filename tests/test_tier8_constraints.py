@@ -50,13 +50,18 @@ def test_a_steel_block_on_a_40_degree_slope_slides_at_g_times_sin_less_mu_k_cos(
     """tan 40 = 0.839 exceeds mu_s = 0.74, so the block slides, and kinetic friction
     leaves a = g (sin 40 - 0.57 cos 40) = 2.02437 m/s^2 along the slope (A8.1, A8.2)."""
     scene, block, tilt = _block_on_a_slope("40", "0.74", "0.57")
+    pull = scene.free_acceleration(scene.get_object(block.id))  # the Earth's, where it starts
+    down = [-math.cos(math.radians(40)), -math.sin(math.radians(40))]  # along the slope
+    out = [-math.sin(math.radians(40)), math.cos(math.radians(40))]  # the slope's normal
+    g_down = sum(pull[i].value * down[i] for i in range(2))
+    g_in = -sum(pull[i].value * out[i] for i in range(2))
+    a = g_down - 0.57 * g_in  # 2.02436 m/s^2, the planet's pull 0.42 m above the ground
     scene.stop_at_time(decimal("0.2", SECOND))
     assert scene.run()
-    g = 9.82022
-    a = g * (math.sin(math.radians(40)) - 0.57 * math.cos(math.radians(40)))
     speed = block.particle.v.magnitude()
-    assert abs(speed.value - a * 0.2) < 1e-5 * a * 0.2  # 0.404874 m/s, read 0.404872
-    assert speed.lower <= a * 0.2 <= speed.upper
+    assert abs(speed.value - a * 0.2) < 1e-5 * a * 0.2  # 0.404872 m/s
+    # the pull grows by 2 dh / R = 1.2e-8 of itself as the block slides 0.04 m down
+    assert speed.lower - 2e-8 * a * 0.2 <= a * 0.2 <= speed.upper + 2e-8 * a * 0.2
 
 
 def test_checked_friction_refuses_a_kinetic_coefficient_above_the_static():
@@ -180,3 +185,18 @@ def test_a_joints_line_turns_within_its_proven_range():
     along = direction_range(Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE)))
     across = direction_range(Vector2(Quantity(1.0, METRE), Quantity(0.0, METRE, 0.01)))
     assert along[1].radius < 1e-12 < across[1].radius
+
+
+def test_a_held_block_keeps_one_stretch_of_its_calculator_at_rest_and_sliding():
+    """A8.19: a block held on a 60 degree slope by mu_s = 2 keeps one rest stretch, and a
+    steel block sliding down 40 degrees one slide stretch, each checked at every step
+    against the run; the forces carried are known to the passes' residual of two steps
+    (A8.10)."""
+    for degrees, static, kinetic, kind in (("60", "2", "1.5", "rest"), ("40", "0.74", "0.57",
+                                                                       "slide")):  # fmt: skip
+        scene, block, _ = _block_on_a_slope(degrees, static, kinetic)
+        scene.stop_at_time(decimal("0.2", SECOND))
+        assert scene.run()
+        phases = scene.get_object(block.id).phases
+        assert phases[-1].cause == kind
+        assert phases[-1].t0.value < 0.01 and len(phases) < 8

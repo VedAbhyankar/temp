@@ -191,7 +191,7 @@ def _solve_island(found, bodies, constraints, dt, rates, start, applied, setting
         _tier7_ranges(found, bodies, constraints, rows, pattern, moving, state, rates, dt, record)
     else:
         _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, start, dt, record,
-                      turned)  # fmt: skip
+                      turned, applied)  # fmt: skip
     record["after"] = _totals(bodies, moving, state)
     record["static"] = any(static(bodies[k]) for c in constraints for k in c.joins()
                            if k is not None)  # fmt: skip
@@ -335,9 +335,9 @@ def _tier7_ranges(found, bodies, constraints, rows, pattern, moving, state, rate
 
 
 def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, start, dt, record,
-                  turned=None):  # fmt: skip
+                  turned=None, applied=None):  # fmt: skip
     """Tier 8's declared ranges: estimated (A8.8)."""
-    dofs = tier7_declared.dofs(bodies, moving)
+    dofs = _without_applied(tier7_declared.dofs(bodies, moving), applied or {}, dt)
     lagged = any(r.kind == NORMAL and not r.persistent for r in rows)
     keys = [(k, axis) for k, axis, _, _ in dofs]
     mine = _turned_here(turned, keys)
@@ -355,6 +355,26 @@ def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, sta
     for k in moving:
         at = [i for i, d in enumerate(dofs) if d[0] == k]
         found.undone[k] = tuple(undone[i] for i in at)
+
+
+def _without_applied(dofs, applied, dt):
+    """Each velocity's range less what the last step's constraint force added to it (A8.8,
+    A8.10). The solve takes that force's value out of the velocity exactly (_remove_applied),
+    so its range has no part in the error of what is left: the velocity after the last solve
+    and the step's other forces. The force's range covers the error the next validation sees,
+    and is taken out here alone. The integrator added at least |F|'s range times dt over m;
+    the part taken out is the impulse's range less what dt's own range gave it, rounded down."""
+    found = []
+    for k, axis, inverse, r in dofs:
+        if k in applied:
+            linear, angular = applied[k]
+            part = linear[axis] if axis < 2 else angular
+            share = abs(dt.radius / dt.value) * 2.0 + 2.0**-40  # dt's range, and rounding
+            taken = (part.radius - abs(part.value) * share) * inverse.lower * (1.0 - 2.0**-40)
+            if taken > 0.0:
+                r = max(r - taken, 0.0)
+        found.append((k, axis, inverse, r))
+    return found
 
 
 def _turned_here(turned, keys):

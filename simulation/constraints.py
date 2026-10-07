@@ -16,7 +16,7 @@ from engine.tier3_energy.units import JOULE
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.solver import ITERATIONS
 from engine.tier6_rotation.body import turned
-from engine.tier7_collision.rounding import nominal
+from engine.tier7_collision.rounding import nominal, up
 from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.correction import project
@@ -29,7 +29,7 @@ from simulation.surfaces import Surfaces
 
 SOLVERS = ("tier 7", "tier 8")
 JOINTS = {"distance": DistanceJoint, "revolute": RevoluteJoint, "rope": RopeJoint}
-HOLDING = False  # A8.19 waits: a held stretch meets the passes' residual (Tier 8's plan, commit 22)
+HOLDING = True  # A8.19: a held stretch, its forces known to the passes' residual of two steps
 STILL = 1e-9  # m/s and rad/s: a velocity this small at both ends of a step is rest (A8.19)
 
 
@@ -92,6 +92,7 @@ class Constraints:
         self.carried = {}  # key -> impulses at the end of the last step (A8.6)
         self.turned = None  # the last solve's turned parts, by object id, and its widths (A8.8)
         self.forces = {}  # object id -> {name: (force, torque)} for the next step (A8.10)
+        self.undone = {}  # object id -> what the last solve's passes left undone (A8.8, A8.10)
         self.touching = set()  # frozensets of two ids in contact at the last step
         self.start = {}  # object id -> (v, omega) when the step began (A8.2)
         self.from_start = set()  # ids of bodies placed in contact at rest (A8.6, A8.19)
@@ -324,9 +325,15 @@ def _carry(scene, state, members, constraints, solution):
             if linear is not None:
                 forces = state.forces.setdefault(members[k].id, {})
                 forces[name] = ((1.0 / dt) * linear, angular / dt)  # A8.10: force = P / dt
-    for k, (dvx, dvy, domega) in solution.undone.items():  # A8.8, A8.10: what the passes left
+    before, state.undone = state.undone, {}
+    for k, now in solution.undone.items():  # A8.8, A8.10: what the passes left
+        state.undone[members[k].id] = now
         if members[k].static or members[k].id not in state.forces:
             continue
+        # A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last
+        # solve left, so the force is known to the undone of this step and of the step before
+        last = before.get(members[k].id, (0.0, 0.0, 0.0))
+        dvx, dvy, domega = (up(a + b) for a, b in zip(now, last))
         body, forces = members[k].particle, state.forces[members[k].id]
         name = sorted(forces)[0]
         force, torque = forces[name]

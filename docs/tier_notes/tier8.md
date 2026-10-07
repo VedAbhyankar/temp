@@ -103,8 +103,25 @@ Two lessons came from the stack. A range of 1e-16 carried through the passes as 
 updates, the dependency of interval arithmetic, and reached ±1800 N s in two steps; so the passes run on nominal values
 and the ranges come from the derivative. And the spread of the rows' directions, declared whole, fed the place's range
 back into the next step's spread: the stack's ranges grew until the step refused at 0.295 s. Projected, they stay: the
-top box declares ±3.8e-5 m after one second, all of it from the first ten steps, while the passes started from zero
+top box declares ±4.12e-5 m after one second, all of it from the first ten steps, while the passes started from zero
 have not yet converged and each carried force is known only to what they left undone (A8.10).
+
+### The force a step carries, and the range it needs
+
+The force a constraint gives a body acts on it through the next step, F_n = P_n / dt (A8.10). At rest the exact force
+holds the weight, m g. The solve at step n starts from the velocity the last solve left, whose error from the exact one
+is e_(n−1), and its impulse takes that error back as it holds the weight: P_n = −m g dt + m (e_n − e_(n−1)). So F_n is
+known to m (|e_n| + |e_(n−1)|) / dt, the passes' residual of two steps; each |e| is at most what the passes left undone,
+closed by the Newton step above. The force was first declared to |e_n| alone. The held stretches (A8.19) showed it: on a
+60° slope with μ_s = 2 the residual swings between +1.78e-11 and −1.78e-11 m/s from one step to the next, the velocity in
+the middle of the next step reads −5.35e-11 ± 3.57e-11 m/s, and the rest stretch's exact zero lay outside it. Declared to
+both steps, the force's range holds it.
+
+The solve takes the carried force's value out of the velocity before it starts (`constraint._remove_applied`), exactly,
+so the force's range has no part in the error of what is left. The solve's own input is narrowed by it
+(`constraint._without_applied`): the integrator added at least F's range times dt over m to the velocity's range, and
+that part is taken out, less dt's own range. The stack's top box then reads ±4.12e-5 m after one second, where ±3.8e-5 m
+was read with the force declared to one step.
 
 ## Friction, an empirical law
 
@@ -299,14 +316,14 @@ At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings m
 | A8.14 | The revolute block's determinant is at least (1/m_a + 1/m_b)² | `joints.RevoluteJoint.prepare` |
 | A8.16 | Each body has a surface; a pair with no row is frictionless | `simulation.surfaces.Surfaces.pair` |
 | A8.17 | Friction's work is heat | `simulation.constraints._heat` |
-| A8.19 | A held stretch of the calculator, at rest or sliding: switched off until it meets the passes' residual | `simulation.constraints.HOLDING` |
+| A8.19 | A held stretch of the calculator, at rest or sliding, kept across steps and checked at each | `simulation.constraints.HOLDING`, `Scene.hold` |
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
 
 ## Measured results
 
 | Result | Read from |
 |---|---|
-| The top box of the stack rests 6 micrometres below its start for a second, ±3.8e-5 m | `tests/test_tier7_stacking.py`, STACK_RESTS |
+| The top box of the stack rests 6 micrometres below its start for a second, ±4.12e-5 m | `tests/test_tier7_stacking.py`, STACK_RESTS |
 | Without memory it sinks 0.506 mm in 0.2 s | STACK_WITHOUT_MEMORY |
 | A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, BLOCK_HOLDS_ON_A_SLOPE |
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
@@ -318,7 +335,6 @@ At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings m
 - A weld joint: the spec's scope names it, and no scenario needs one; it waits for a scenario.
 - Joint motors, angle limits, 3D joints; a direct solver for the complementarity problem; friction that varies with
   speed or with the time at rest (Coulomb's own repose, Dieterich); rolling resistance.
-- The held calculator stretches (A8.19) are switched off: the rest closed form met the passes' residual of 5e-11 m/s.
 - A pendulum longer than a period waits for the wrapping effect to be answered (see "Why the joints' ranges grew").
 
 ## The trigger to leave
