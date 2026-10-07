@@ -575,35 +575,35 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="kept">
   <h2><span class="sec">§6</span>Kept, within ranges</h2>
   <p>The formulas keep momentum exactly, as algebra. Worked in the engine's arithmetic, every product and quotient rounds, so the momentum after is a range that must overlap the momentum before. In a scene every collision is logged with its bodies' velocities, total momentum and total kinetic energy before and after; momentum must be kept, and kinetic energy too if the collision is elastic, or the step fails <a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> <a class="aid" href="correctness.html#assumption-A4.3">A4.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Collision</span><span class="code-where">simulation/scene.py · lines 287–315</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="287" data-last="315"><span class="ln" data-n="287"><span class="t-k">class</span> <span class="t-f">Collision</span>:</span>
-<span class="ln" data-n="288">    <span class="t-d">"""Two bodies that collided at the end of a step: when, which, how, and</span></span>
-<span class="ln" data-n="289"><span class="t-d">    their velocities, total momentum and total kinetic energy before and after,</span></span>
-<span class="ln" data-n="290"><span class="t-d">    with whether each was kept (A4.10)."""</span></span>
-<span class="ln" data-n="291"></span>
-<span class="ln" data-n="292">    __slots__ = (</span>
-<span class="ln" data-n="293">        <span class="t-s">"time"</span>, <span class="t-s">"object_ids"</span>, <span class="t-s">"kind"</span>, <span class="t-s">"velocities_before"</span>, <span class="t-s">"velocities_after"</span>,</span>
-<span class="ln" data-n="294">        <span class="t-s">"momentum_before"</span>, <span class="t-s">"momentum_after"</span>, <span class="t-s">"kinetic_before"</span>, <span class="t-s">"kinetic_after"</span>,</span>
-<span class="ln" data-n="295">        <span class="t-s">"momentum_kept"</span>, <span class="t-s">"energy_kept"</span>, <span class="t-s">"impulses"</span>, <span class="t-s">"reaction"</span>, <span class="t-s">"reaction_kept"</span>,</span>
-<span class="ln" data-n="296">    )  <span class="t-c"># fmt: skip</span></span>
+  <figure class="code"><figcaption><span class="code-name">Collision</span><span class="code-where">simulation/scene.py · lines 293–321</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="293" data-last="321"><span class="ln" data-n="293"><span class="t-k">class</span> <span class="t-f">Collision</span>:</span>
+<span class="ln" data-n="294">    <span class="t-d">"""Two bodies that collided at the end of a step: when, which, how, and</span></span>
+<span class="ln" data-n="295"><span class="t-d">    their velocities, total momentum and total kinetic energy before and after,</span></span>
+<span class="ln" data-n="296"><span class="t-d">    with whether each was kept (A4.10)."""</span></span>
 <span class="ln" data-n="297"></span>
-<span class="ln" data-n="298">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):</span>
-<span class="ln" data-n="299">        self.time, self.object_ids, self.kind = time, <span class="t-b">tuple</span>(object_ids), kind</span>
-<span class="ln" data-n="300">        self.velocities_before, self.velocities_after = before, after</span>
-<span class="ln" data-n="301">        self.impulses = <span class="t-b">tuple</span>(</span>
-<span class="ln" data-n="302">            momenta.of(m, v1 - v0) <span class="t-k">for</span> m, v0, v1 <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before, after)</span>
-<span class="ln" data-n="303">        )  <span class="t-c"># A2.18: what each body was given, m (v' - v), one end of a pair each</span></span>
-<span class="ln" data-n="304">        self.momentum_before = momenta.total_momentum(<span class="t-b">zip</span>(masses, before))</span>
-<span class="ln" data-n="305">        self.momentum_after = momenta.total_momentum(<span class="t-b">zip</span>(masses, after))</span>
-<span class="ln" data-n="306">        self.kinetic_before = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before))</span>
-<span class="ln" data-n="307">        self.kinetic_after = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, after))</span>
-<span class="ln" data-n="308">        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)</span>
-<span class="ln" data-n="309">        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)</span>
-<span class="ln" data-n="310">        <span class="t-c"># A4.3 as the universe has it: the first body's impulse is -λ times the second's</span></span>
-<span class="ln" data-n="311">        self.reaction = reaction</span>
-<span class="ln" data-n="312">        self.reaction_kept = agrees(self.impulses[<span class="t-n">0</span>], self.impulses[<span class="t-n">1</span>] * (-<span class="t-n">1.0</span> * reaction))</span>
-<span class="ln" data-n="313"></span>
-<span class="ln" data-n="314">    <span class="t-k">def</span> <span class="t-f">__repr__</span>(self):</span>
-<span class="ln" data-n="315">        <span class="t-k">return</span> <span class="t-s">f"Collision({self.object_ids}, {self.kind}, at {self.time})"</span></span></code></pre></div></figure>
+<span class="ln" data-n="298">    __slots__ = (</span>
+<span class="ln" data-n="299">        <span class="t-s">"time"</span>, <span class="t-s">"object_ids"</span>, <span class="t-s">"kind"</span>, <span class="t-s">"velocities_before"</span>, <span class="t-s">"velocities_after"</span>,</span>
+<span class="ln" data-n="300">        <span class="t-s">"momentum_before"</span>, <span class="t-s">"momentum_after"</span>, <span class="t-s">"kinetic_before"</span>, <span class="t-s">"kinetic_after"</span>,</span>
+<span class="ln" data-n="301">        <span class="t-s">"momentum_kept"</span>, <span class="t-s">"energy_kept"</span>, <span class="t-s">"impulses"</span>, <span class="t-s">"reaction"</span>, <span class="t-s">"reaction_kept"</span>,</span>
+<span class="ln" data-n="302">    )  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="303"></span>
+<span class="ln" data-n="304">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):</span>
+<span class="ln" data-n="305">        self.time, self.object_ids, self.kind = time, <span class="t-b">tuple</span>(object_ids), kind</span>
+<span class="ln" data-n="306">        self.velocities_before, self.velocities_after = before, after</span>
+<span class="ln" data-n="307">        self.impulses = <span class="t-b">tuple</span>(</span>
+<span class="ln" data-n="308">            momenta.of(m, v1 - v0) <span class="t-k">for</span> m, v0, v1 <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before, after)</span>
+<span class="ln" data-n="309">        )  <span class="t-c"># A2.18: what each body was given, m (v' - v), one end of a pair each</span></span>
+<span class="ln" data-n="310">        self.momentum_before = momenta.total_momentum(<span class="t-b">zip</span>(masses, before))</span>
+<span class="ln" data-n="311">        self.momentum_after = momenta.total_momentum(<span class="t-b">zip</span>(masses, after))</span>
+<span class="ln" data-n="312">        self.kinetic_before = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before))</span>
+<span class="ln" data-n="313">        self.kinetic_after = _sum_of(energies.kinetic(m, v) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, after))</span>
+<span class="ln" data-n="314">        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)</span>
+<span class="ln" data-n="315">        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)</span>
+<span class="ln" data-n="316">        <span class="t-c"># A4.3 as the universe has it: the first body's impulse is -λ times the second's</span></span>
+<span class="ln" data-n="317">        self.reaction = reaction</span>
+<span class="ln" data-n="318">        self.reaction_kept = agrees(self.impulses[<span class="t-n">0</span>], self.impulses[<span class="t-n">1</span>] * (-<span class="t-n">1.0</span> * reaction))</span>
+<span class="ln" data-n="319"></span>
+<span class="ln" data-n="320">    <span class="t-k">def</span> <span class="t-f">__repr__</span>(self):</span>
+<span class="ln" data-n="321">        <span class="t-k">return</span> <span class="t-s">f"Collision({self.object_ids}, {self.kind}, at {self.time})"</span></span></code></pre></div></figure>
   <p>Ranges in the positions carry through. A ball moving in a field has Euler's declared error in its place; a place known to half a millimetre gives a line of centres known to about a hundredth of a radian, and the velocities after carry that:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; blurred = Vector2(Quantity(0.0342, METRE, 0.0005), Quantity(0.0456, METRE, 0.0005))</span>
 <span class="in">&gt;&gt;&gt; cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, blurred, still)</span>
@@ -657,8 +657,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p><a class="aid" href="correctness.html#assumption-A4.5">A4.5</a> Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins.</p>
   <p><a class="aid" href="correctness.html#assumption-A4.6">A4.6</a> In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles.</p>
   <p><a class="aid" href="correctness.html#assumption-A4.7">A4.7</a> Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows.</p>
-  <p><a class="aid" href="correctness.html#assumption-A4.3">A4.3</a> With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. A collision's reaction, the impulse the first body takes as a multiple of the one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 (A0.41), and momentum then changes at each collision.</p>
-  <p><a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the first body's impulse must be minus the reaction times the second's, and an elastic collision's closing speed must reverse whole (A0.41).</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.3">A4.3</a> With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. A collision's reaction, the impulse the first body takes as a multiple of the one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 (A0.43), and momentum then changes at each collision.</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the first body's impulse must be minus the reaction times the second's, and an elastic collision's closing speed must reverse whole (A0.43).</p>
   <p><a class="aid" href="correctness.html#assumption-A4.9">A4.9</a> After each step every pair of bodies with a radius that touch while closing collides there and then, pair after pair, by Tier 4's closed form; the true moment of contact lies within that step. The calculator starts a new stretch for each body from its new velocity, and every step is still checked against it.</p>
   <p><a class="aid" href="correctness.html#assumption-A0.21">A0.21</a> Motion is continuous, so a body surely on one side of a place at one moment and surely on the other at a later one passed it in between: that bracket is the window an event is validated against.</p>
   <p><a class="aid" href="correctness.html#assumption-A0.28">A0.28</a> An event lies after the last boundary at which the watched difference was surely on the side it came from and before the first at which it was surely on the other; a copy of the scene runs ahead to find the second, and the scene itself does not move.</p>
