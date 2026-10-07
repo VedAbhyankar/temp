@@ -74,6 +74,7 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
     field_layers,
     field_line,
 )
+from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation.induction_assumptions import TIER11B_SIMULATION
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
 from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
@@ -200,6 +201,7 @@ def snapshot(scene):
                     for other, reason in scene.undefined_pulls(obj.id).items()
                 },
                 "energy": energy(scene, obj.id),
+                "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
                 "momentum": figure(momenta.of(obj.mass, reading.v)),
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
@@ -232,6 +234,7 @@ def snapshot(scene):
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
+        "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -240,6 +243,15 @@ def snapshot(scene):
         "total_momentum": _figure_or_none(scene.total_momentum()),
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
+        "interactions": [  # what holds the bodies together in the system's energy (A5.15, A9.18, A11.3)
+            name
+            for name, held in (
+                ("gravitation", scene.gravitation),
+                ("springs", scene.springs() or scene.contact_springs()),
+                ("charges", scene.charges()),
+            )
+            if held
+        ],
         "system": system(scene),
         "environment": environment(scene),
         "laws": laws(scene),
@@ -256,6 +268,30 @@ def snapshot(scene):
         "objects": objects,
         "events": event_rows(scene),
     }
+
+
+def charge_page(scene):
+    """The Charges page's reading (A11.6, A11.14, A11.18): each charged body's charge, its
+    electric and magnetic forces, the magnetic part's power (it agrees with zero) and its speed
+    over c, as figures; the sources of E and B by name and kind; and every law bent."""
+    rows = []
+    for row in charge_rows(scene):
+        rows.append({
+            "id": row["id"],
+            "name": row["name"],
+            "charge": figure(row["charge"]),
+            "electric force": figure(row["electric force"]),
+            "magnetic force": figure(row["magnetic force"]),
+            "magnetic power": figure(row["magnetic power"]),
+            "power agrees with zero": row["power agrees with zero"],
+            "beta": figure(row["beta"]),
+            "flag": row["flag"],
+        })  # fmt: skip
+    sources = [
+        {"name": name, "family": family, "kind": type(source).__name__}
+        for name, (family, source) in scene.sources().items()
+    ]
+    return {"charges": rows, "sources": sources, "what ifs": scene.what_ifs()}
 
 
 def event_rows(scene):
@@ -803,8 +839,8 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not scene.acting_fields() and not (scene.springs() or scene.contact_springs()):  # A9.18
-        return kinetic, None, kinetic
+    if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
+        return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
 

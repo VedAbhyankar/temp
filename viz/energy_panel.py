@@ -10,8 +10,8 @@ by hand (A3.11), their total, the change in its kinetic energy, and whether
 the two agree within their ranges; and beneath, the power of each force now,
 F . v (readings.power), the rate it is doing work.
 
-Under gravitation between bodies (Tier 5) a pull's potential energy belongs to
-the pair, and the panel reads the bodies with a mass as one system
+Under gravitation between bodies (Tier 5), springs (Tier 9) or charges (Tier 11a) the
+potential energy belongs to the pair, and the panel reads the bodies with a mass as one system
 (show_system): their kinetic, potential and mechanical energy now beside the
 energy they started with, the run's own nominal energy, and the system's
 momentum; the selected body's kinetic energy and momentum; and the power of
@@ -25,6 +25,15 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from viz.formatting import body_label, figure_text
 from viz.panels import VERDICT_COLOURS, _rows, _set_row, _table
 
+NO_ACCOUNT = "is pulled by a force that depends on where the bodies are: the work it does is not counted stretch by stretch."
+WHY = {  # what holds for each interaction that ties the bodies' energies together
+    "gravitation": "pulling one another. A pull's potential energy, −G m₁ m₂ / r, belongs to the pair",
+    "springs": "joined by springs. A spring's potential energy belongs to the pair it joins",
+    "charges": "charged, pushing and pulling one another. A pair of charges' potential energy, "
+    "k q₁ q₂ / r, belongs to the pair",
+    None: "moved by forces that depend on where they are. That force's potential energy belongs "
+    "to the bodies together",
+}
 NO_MASS = "has no mass, and so no energy: its acceleration is given, and no force causes it."
 
 
@@ -53,18 +62,16 @@ class EnergyPanel(QWidget):
         layout.addWidget(self.heading)
         layout.addLayout(columns, 1)
 
-    def show_system(self, system, body, rates=None, gravitation=True):
+    def show_system(self, system, body, rates=None, interactions=("gravitation",)):
         """system: readings.system; body: the selected body's snapshot record, or
-        None; rates: readings.power for it; gravitation: whether the bodies pull one another
-        (Tier 5), else springs hold them (Tier 9, A9.18)."""
+        None; rates: readings.power for it; interactions: readings' "interactions", what ties the
+        bodies' energies together: their pulls (Tier 5), springs (Tier 9, A9.18), charges
+        (Tier 11a, A11.3)."""
         if system is None:
             self.refresh(None, None)
             return
-        why = (
-            "pulling one another. A pull's potential energy, −G m₁ m₂ / r, belongs to the pair"
-            if gravitation
-            else "joined by springs. A spring's potential energy belongs to the pair it joins"
-        )
+        parts = [WHY[name] for name in interactions]
+        why = " and ".join(parts) if parts else WHY[None]
         self.heading.setText(
             f"<b>The system</b>: {system['bodies']} bodies with a mass, {why}, so energy is read "
             "for the system as a whole."
@@ -116,9 +123,13 @@ class EnergyPanel(QWidget):
         readings.work_done for it, None for a body without a mass; rates:
         readings.power for it."""
         if body is None or "mass" not in body or account is None:
-            self.heading.setText(
-                "No body is selected." if body is None else f"{body['name']} {NO_MASS}"
-            )
+            if body is None:
+                text = "No body is selected."
+            elif "mass" in body:
+                text = f"{body['name']} {NO_ACCOUNT}"
+            else:
+                text = f"{body['name']} {NO_MASS}"
+            self.heading.setText(text)
             for table in (self.energies, self.work, self.power):
                 table.setRowCount(0)
             self.verdict.setText("")

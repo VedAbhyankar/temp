@@ -79,12 +79,6 @@ def install(window):
         shown=lambda snapshot: bool(window.lagrangian_rows),
         read=lambda scene, snapshot, page: page.refresh(scene, window.lagrangian_rows),
     )  # fmt: skip
-    window.charge_panel = window.add_readings_page(
-        "charges", "Charges", ChargePanel(),
-        "Each charge's forces, and a charge turning in a magnetic field (Tier 11a)",
-        shown=lambda snapshot: bool(window.scene.charges()),
-        read=lambda scene, snapshot, page: page.refresh(scene, snapshot),
-    )  # fmt: skip
     window.induction_panel = window.add_readings_page(
         "circuits", "Circuits", InductionPanel(),
         "Each ring's current and EMF, and the induction's energy ledger (Tier 11b)",
@@ -102,11 +96,6 @@ def install(window):
     window.string_action = window.add_overlay(
         window.string_overlay, "Strings: the nodes of each string", STRING_TIP, ("plane", "solid")
     )  # fmt: skip
-    window.charge_overlay = ChargeOverlay(lambda: window.scene)
-    window.charge_action = window.add_overlay(
-        window.charge_overlay, "Charges: lines of E and equipotentials", CHARGE_TIP,
-        ("plane", "solid"),
-    )  # fmt: skip
     window.gas_overlay = GasOverlay()
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
@@ -115,6 +104,18 @@ def install(window):
     window.contacts_action = window.add_overlay(
         window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
     )
+    window.charge_overlay = ChargeOverlay()
+    window.charge_panel = window.add_readings_page(
+        "charges", "Charges", ChargePanel(*_charge_calls(window)),
+        "Each charge's forces, the sources of E and B, and the lines of the fields (Tier 11a)",
+        shown=lambda snapshot: bool(snapshot.get("charged"))
+        or (snapshot["axes"] > 1 and any(body.get("mass") is not None for body in snapshot["objects"])),
+        read=lambda scene, snapshot, page: page.refresh(scene, snapshot),
+    )  # fmt: skip
+    window.charge_action = window.add_overlay(
+        window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
+        ("plane", "solid"),
+    )  # fmt: skip
 
 
 SPRING_TIP = (
@@ -124,10 +125,6 @@ SPRING_TIP = (
 STRING_TIP = (
     "Each string drawn node by node over its rest line, its displacement drawn larger by the "
     "factor written beside it (Tier 9)"
-)
-CHARGE_TIP = (
-    "The lines of the electric field, leaving each positive charge and ending on a negative one, "
-    "and the equipotentials that cross them at right angles (Tier 11a)"
 )
 HOMES = ("oscillation", "systems", "charges", "circuits", "gas")  # Tiers 9 to 12
 GAS_TIP = "Each gas's box and its discs at their true size, coloured by speed (Tier 12)"
@@ -148,6 +145,52 @@ def _gas_calls(window):
             )
 
     return arithmetic, walls
+
+
+CHARGES_TIP = (
+    "Each charge and source of fields, the lines of E and of B and the equipotentials, traced "
+    "from nominal samples of the scene's fields (Tier 11a, A11.16)"
+)
+
+
+def _charge_calls(window):
+    """The Charges page's calls, each made through the window's one place for edits, and the
+    hand-over of a drawing to the overlay."""
+
+    def charge(name, text):
+        found = [body for body in window.scene.objects() if body.name == name]
+        if not found:
+            return
+        try:
+            amount = inputs.charge(text)
+        except ValueError as refusal:
+            window._fail(f"Set charge refused: {refusal}", refusal)
+            return
+        window._attempt("Set charge", lambda: window.scene.set_charge(found[0].id, amount))
+
+    def push(on):
+        window._attempt("Coulomb's push", lambda: window.scene.set_electrostatics(on))
+
+    def between(on):
+        window._attempt("Magnetism between charges",
+                        lambda: window.scene.set_magnetism_between_charges(on))  # fmt: skip
+
+    def add(kind, name, text):
+        try:
+            window._attempt("Add source", lambda: inputs.add_source(window.scene, kind, name, text))
+        except (ValueError, KeyError) as refusal:  # the text is no number, or the wrong count
+            window._fail(f"Add source refused: {refusal}", refusal)
+
+    def remove(name):
+        if name:
+            window._attempt("Remove source", lambda: window.scene.remove_source(name))
+
+    def drawing(found):
+        window.charge_overlay.set_drawing(found)
+        window.plane.update()
+        window.solid.update()
+
+    return charge, push, between, add, remove, drawing
 
 
 class Additions:
@@ -217,8 +260,13 @@ class Additions:
 
     def show_home(self):
         """The page a later tier's scene is read on, chosen in the Readings, so the drawer opens
-        on it; the drawer stays as it was, folded or not."""
+        on it; the drawer stays as it was, folded or not. The Charges page is offered to any
+        massive body in a plane (it reads the body's fields), but is home only to a scene that
+        holds charges or sources of fields."""
+        charged = bool(self.scene.charges() or self.scene.sources())  # as readings "charged"
         for key, _, _, _ in self.added_pages:
+            if key == "charges" and not charged:
+                continue
             if key in HOMES and not self.readings_page.switch.buttons[key].isHidden():
                 self.readings_page._chosen(key)
                 self.readings_page.switch.set_current(key)

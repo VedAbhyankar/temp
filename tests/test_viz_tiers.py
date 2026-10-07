@@ -91,17 +91,19 @@ def test_charges_have_a_page_and_lines_of_the_field(window):
     window.load_preset("DIPOLE_FIELD_LINES")
     window.step_once()
     assert offered(window, "charges")
-    assert window.charge_panel.charges.rowCount() == 2
-    assert window.charge_overlay.lines and window.charge_overlay.curves
-    assert all("agrees with zero" in row[4] for row in rows_of(window.charge_panel.charges))
+    page = window.charge_panel
+    assert [row[0] for row in page.rows()] == ["+1 nC", "-1 nC"]
+    drawing = window.charge_overlay.drawing
+    assert drawing["E lines"] and drawing["equipotentials"]
+    assert all("NOT ZERO" not in row[4] for row in page.rows())  # a magnetic force does no work
 
 
 def test_a_lone_charge_in_a_magnetic_field_shows_its_circle(window):
     window.load_preset("CYCLOTRON_ORBIT")
     window.step_once()
-    panel = window.charge_panel
-    assert not panel.cyclotron.isHidden() and panel.cyclotron.rowCount() == 7
-    assert not window.charge_overlay.lines  # one charge's own field draws nothing to read
+    assert offered(window, "charges") and len(window.charge_panel.rows()) == 1
+    drawing = window.charge_overlay.drawing
+    assert drawing["B marks"] and not drawing["E lines"]  # one charge's own field draws no lines
     low, high = window.plane.world_bounds()[0]
     assert high - low < 0.2  # the circle, a centimetre across, is shown whole
 

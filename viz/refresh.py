@@ -295,16 +295,20 @@ class Refresh:
             return
         massive = body is not None and "mass" in body
         rates = readings.power(self.scene, body["id"]) if massive else None
-        held = massive and self.scene.pulled(body["id"])  # a spring's pull, A9.17
-        if snapshot["gravitation"] or held:  # Tier 5, Tier 9: energy is the system's
-            self.energy_panel.show_system(snapshot["system"], body, rates, snapshot["gravitation"])
+        if snapshot["gravitation"] or (
+            massive and body.get("pulled")
+        ):  # Tier 5, 9, 11a: the system's
+            self.energy_panel.show_system(snapshot["system"], body, rates, snapshot["interactions"])
             if self.graph_tabs.currentWidget() is self.energy_graph and self._due("_energy_due"):
                 history = self._read("_energy_due", lambda: readings.system_history(self.scene))
                 bodies = len([b for b in self.scene.objects() if b.mass is not None])
                 name = f"the system of {bodies} bodies"
                 self.energy_graph.show_state(history, name, now, max(self.horizon, now))
             return
-        account = readings.work_done(self.scene, body["id"]) if massive else None
+        # a spring's or a string's pull depends on where the bodies are, and the work it does
+        # is not counted stretch by stretch (readings.work_done refuses): no account is shown
+        counted = massive and not self.scene.pulled(body["id"])
+        account = readings.work_done(self.scene, body["id"]) if counted else None
         self.energy_panel.refresh(body, account, rates)
         if self.graph_tabs.currentWidget() is not self.energy_graph:
             return
