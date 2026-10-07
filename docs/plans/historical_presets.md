@@ -188,6 +188,7 @@ imports a later one). A capability added to a closed tier is a logged re-opening
 | Noether's theorem (1918) | book/05-work-and-energy.md:94; plans/tier10.md:88 (D10.18) | `NOETHER_WITH_A_BENT_LAW` | approximate by nature | nothing |
 | Stephenson (1908) and Kapitza (1951): a pendulum with a fast-shaken pivot stands up | plans/tier10.md:89 (D10.19) | none (`BEAD_ON_A_SPINNING_HOOP` is the nearest) | missing | a pendulum whose pivot moves y = a cos Ωt, the explicit time dependence U(q, t) (Tier 10 has it), stable above a Ω > √(2 g l) |
 | Hyperion's chaotic tumble (Wisdom, Peale and Mignard 1984) | plans/tier10.md:90 (D10.20) | none | missing | the planar spin-orbit model: an elongated body on an eccentric orbit (e ≈ 0.1) turning in the plane under the planet's gravity-gradient torque; needs a Tier 6 body and Tier 5's extended-body pull (A6.6 lumps a body's pull, so a dumbbell stands in). The 3D tumble needs Tier 6's three-axis rotation |
+| The Kirkwood gaps (1866 to 1867) against the asteroid counts by semi-major axis | plans/scenarios.md:58 | none | missing | asteroids as test bodies of the Sun-Jupiter problem, started across 2.0 to 3.5 AU, run for 10⁵ to 10⁶ years; the resonances 3:1, 5:2, 7:3, 2:1 emptied, the counts from the JPL small-body catalogue beside the run. Capabilities: a long restricted three-body run for many bodies (Tier 5's `LongRun` in floats, Tier 10's restricted problem) and a retrieved catalogue like `datasets/trojans.py`. Engine owner: Tier 10 |
 | Laskar's chaotic solar system (1989), Lyapunov time about 5 million years | plans/tier10.md:91 (D10.21) | none | missing | the eight planets from JPL elements run for millions of years (Tier 5's `LongRun` in floats) and two twin runs; compute-bound, so a precomputed run like `predictions.precomputed` |
 | The mine-shaft deflection (Reich, Freiberg 1831; E. H. Hall 1903) | plans/tier10.md:94 (D10.24, unverified) | none | missing | a body dropped down a shaft deflecting east of the plumb line by the Coriolis force (the planet may turn, A5.27 re-opening 13); depth and deflection of both experiments to trace |
 
@@ -225,10 +226,10 @@ imports a later one). A capability added to a closed tier is a logged re-opening
 | Example | Cited at | Preset | Status and difference | What an exact preset needs |
 | --- | --- | --- | --- | --- |
 | Weber and Kohlrausch's Leyden-jar discharges (1856): the ratio of units 310 740 km/s; Maxwell's 1865 step to light | notes/tier11c.md:13 to 27; book/19-maxwells-equations-and-light.md:13, 15, 46 to 61, 384 | `SHEETS_IN_ONE_DIMENSION` (evidence: the speeds measured beside 1/√(μ₀ε₀)) | approximate: the run is a sheet's field at c; the discharges are evidence rows | the five discharges: a Leyden jar of known capacity discharged through a galvanometer, the ratio E/2τ read five times (the ballistic swing and its period): a capacitor and a galvanometer in Tier 11b's circuit with a ballistic reading |
-| Fizeau's toothed wheel, 1849 (314 858 km/s, as Maxwell quoted it) | notes/tier11c.md:22, 32; book/19-maxwells-equations-and-light.md:57, 66; plans/scenarios.md:60 | none | missing | a wheel of 720 teeth turning fast enough to close the gap between the light's departure and return over 8633 m (the apparatus is in `LIGHT_SPEED_APPARATUS`); a pulse in the Scene crossing a path and meeting a Tier 6 wheel. Capability: a light pulse as a body crossing a path (Tier 11d rays with timing). Engine owner: Tier 11d, with Tier 6 |
+| Fizeau's toothed wheel, 1849 (314 858 km/s, as Maxwell quoted it) | notes/tier11c.md:22, 32; book/19-maxwells-equations-and-light.md:57, 66 | none | missing | a wheel of 720 teeth turning fast enough to close the gap between the light's departure and return over 8633 m (the apparatus is in `LIGHT_SPEED_APPARATUS`); a pulse in the Scene crossing a path and meeting a Tier 6 wheel. Capability: a light pulse as a body crossing a path (Tier 11d rays with timing). Engine owner: Tier 11d, with Tier 6 |
 | Foucault's turning mirror, 1862 (298 000 km/s) | notes/tier11c.md:24 to 40; book/19-maxwells-equations-and-light.md:57 | `FOUCAULT_SPEED_OF_LIGHT_1862` (Tier 11d) | exact for the geometry: a pulse over 20 m of air to a mirror and back, 133.5 ns, the mirror's turn read as an angle | the mirror's turning speed and the displacement of the returned image from *C. R.* 55, p. 501 (the line of experiment was 4 to 20 m, the bound on corrections 500 000 m/s); nothing else |
 | Rømer, 1676 | notes/tier11c.md:21, 448; book/19-maxwells-equations-and-light.md:15 | `ROEMER_LIGHT_TIME` [kepler] | n/a: counted under Tier 5 | see Tier 5 |
-| Hertz's waves, 1887 to 1888: oscillations of the order of a hundred-millionth of a second in an open wire circuit; waves along a wire reflected from a wall; 320 000 km/s | book/19-maxwells-equations-and-light.md:145 to 155, 390; notes/tier11c.md:448 | none (`CAVITY_STANDING_WAVE` is a 2.447 GHz oven cavity, not Hertz) | missing (named in the notes as a next commit) | a spark-gap oscillator (a damped LC pulse) driving a wire, a reflecting wall, nodes found by a resonator; the standing wave's node spacing gives λ/2 and the speed λ/T. Capability: a circuit-driven current source on the grid (Tier 11b's LC coupled to Tier 11c's grid). Engine owner: Tier 11c |
+| Hertz's waves, 1887 to 1888: oscillations of the order of a hundred-millionth of a second in an open wire circuit; waves along a wire reflected from a wall; 320 000 km/s | book/19-maxwells-equations-and-light.md:145 to 155, 390; notes/tier11c.md:448; plans/scenarios.md:59 | none (`CAVITY_STANDING_WAVE` is a 2.447 GHz oven cavity, a different apparatus) | missing (named in the notes as a next commit) | a spark-gap oscillator (a damped LC pulse) driving a wire, a reflecting wall, nodes found by a resonator; the standing wave's node spacing gives λ/2 and the speed λ/T. Capability: a circuit-driven current source on the grid (Tier 11b's LC coupled to Tier 11c's grid). Engine owner: Tier 11c |
 | Maxwell's displacement current (1861 to 1865): the charging capacitor | book/19-maxwells-equations-and-light.md:79 to 99, 354 | `WITHOUT_DISPLACEMENT_CURRENT` (an alternate universe) | missing: the capacitor case itself | a wire charging a pair of plates on the grid: the loop integral of B over a flat surface and over a bulging one gives one value only with ε₀ ∂E/∂t. Tier 11c |
 | Laplace on the speed of gravitation (1805; lower limit 7 × 10⁶ c) and GW170817 (2017, 1.74 ± 0.05 s after the gamma rays) | notes/tier11c.md:322 to 345, 361, 386 to 388; notes/tier13b.md:301 | `GRAVITY_AT_LIGHT_SPEED` (evidence from `datasets/gravity_speed.py`) | approximate: two Suns 1.5e11 m apart; Laplace's binaries and gravific fluid are not run | Laplace's own model (the gravific fluid at speed c_g streaming through the moving body, aberrated) in `retarded`; his three binaries (the notes' next commit) |
 | Heaviside (1888), Liénard (1898), Wiechert (1900), Larmor (1897) | notes/tier11c.md:194 to 229 | `RETARDED_NEWS`, `DIPOLE_RADIATES`, `RADIO_ANTENNA_RADIATES` | approximate by nature | nothing |
@@ -312,17 +313,17 @@ One row per historical example; a row that another tier already counts (Boyle in
 | 7 | 0 | 1 | 4 | 1 | 1 | 7 |
 | 8 | 0 | 0 | 3 | 0 | 3 | 6 |
 | 9 | 0 | 0 | 5 | 0 | 0 | 5 |
-| 10 | 0 | 0 | 8 | 0 | 5 | 13 |
+| 10 | 0 | 0 | 8 | 0 | 6 | 14 |
 | 11a | 0 | 0 | 9 | 0 | 2 | 11 |
 | 11b | 0 | 1 | 1 | 2 | 3 | 7 |
 | 11c | 1 | 0 | 3 | 0 | 4 | 8 |
 | 11d | 3 | 0 | 4 | 0 | 4 | 11 |
 | 12 | 2 | 0 | 15 | 0 | 3 | 20 |
 | 13b | 4 | 0 | 4 | 0 | 7 | 15 |
-| **All** | **13** | **10** | **76** | **11** | **50** | **160** |
+| **All** | **13** | **10** | **76** | **11** | **51** | **161** |
 
-Reading the counts. Of 160 examples, 23 have an exact preset (13 on `main`, 10 only on an open branch), 87 an
-approximate one (76 on `main`, 11 on a branch) and 50 none. Exact presets cluster where a dataset and a branch exist:
+Reading the counts. Of 161 examples, 23 have an exact preset (13 on `main`, 10 only on an open branch), 87 an
+approximate one (76 on `main`, 11 on a branch) and 51 none. Exact presets cluster where a dataset and a branch exist:
 Tier 5 on the three Newton's-world branches (six), Tier 13b (four), Tier 11d (three). Tiers 0 to 4 have no exact
 preset on `main`: their examples (Galileo, Zeno, Leibniz, Newton's pendulums) are shown with chosen numbers.
 Approximate presets that need no new engine capability (a second scene with the historical figures) are the cheapest
@@ -331,8 +332,8 @@ pendulum, the double pendulum against Shinbrot's lambda, Chaudesaigues's viscosi
 
 ## Merge first
 
-Ten examples that read "exact" or "approximate" depend on branches that are not on `main`. Merging them in this order
-turns those rows into presets on `main` with no new work: `wip/newtons-world-kepler` (Mars, Rømer, the third law,
+Twenty-one examples have their best preset only on an open branch (10 exact, 11 approximate). Merging the branches
+in this order puts those presets on `main` with no new work: `wip/newtons-world-kepler` (Mars, Rømer, the third law,
 the moons, the Earth's flattening), `wip/newtons-world-predictions` with `wip/neptune` (Halley, Neptune, Cavendish,
 Mercury), `wip/collision-scenarios` (Huygens and Wren, Newton's pendulums, Robins, the cradle, the stack, the crumple
 zone), `wip/tier1-curvilinear` (Huygens's *De vi centrifuga*, the Moon's centripetal acceleration), `wip/tier11b`
@@ -402,7 +403,7 @@ table to trace first.
 **B7. Orbits, stability and the planets** (`simulation/presets/tier10_orbits.py`, rung 3). Presets:
 `HENON_HEILES_SECTIONS` (regular below about 1/8, chaotic above), `NEWTONS_APSIDAL_ADVANCE` (the exponent
 2 4/243, 3°3′ a turn), `STEPHENSON_KAPITZA_PENDULUM`, `HYPERION_TUMBLES` (planar spin-orbit, Wisdom, Peale and
-Mignard), `LASKAR_LYAPUNOV` (the eight planets, twin runs, a precomputed long run), `BERTRAND_CLOSED_ORBITS`.
+Mignard), `LASKAR_LYAPUNOV` (the eight planets, twin runs, a precomputed long run), `KIRKWOOD_GAPS` (the asteroid counts against the 3:1, 5:2 and 2:1 resonances).
 Capabilities: a potential kind in `add_lagrangian_system`; the planar spin-orbit torque on a dumbbell (A6.6 lumps a
 body's pull, so the torque on two lumps stands in); Tier 5's `LongRun` for the planets.
 
@@ -460,4 +461,4 @@ Data: Rossi and Hall's counts, Rogers's three groups and the atomic masses of 7L
   notes, the book or the plans are not listed.
 - Dates and figures in the "what an exact preset needs" column come from the cited line, the plans' registers or the
   datasets (Hutton's densities are in the book; Fizeau's 720 teeth and 8633 m are in `datasets/light_speed.py`). A
-  figure marked "to trace" is a pointer, not a source.
+  figure marked "to trace" is a pointer, and no comparison uses it.
