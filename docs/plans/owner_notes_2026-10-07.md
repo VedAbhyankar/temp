@@ -85,3 +85,38 @@ The ladder, its starting rungs, the review gate and the record are in `.claude/s
 agent types are in `.claude/agents/*.md` (worker, worker-high, builder, builder-high, reviewer) and the sub-agent
 default in `.claude/settings.json`. Copying those three into another repository's `.claude/` gives a new session the
 same structure; the coordinator runs on the strongest model at high effort (`/model`, `/effort high`).
+
+## Later the same day: work and energy, the mathematics, the layout
+
+### The book (book session)
+
+6. Work and energy reworked (Chapters 4 to 7, with Tier 3 to 5's lessons). The general law first, then its
+   instances: work as the line integral of a force along a path, ∫ F · dr, its meaning for a force along a curved
+   path and for one at an angle to the motion; the work–energy theorem derived from Newton's second law for any
+   force; conservative forces defined by path independence, shown equivalent to a force that is minus the gradient
+   of a potential (and, in a simply connected region, to zero curl); the potential energy U defined from that work, so
+   that K + U is conserved as a theorem, with its conditions; non-conservative forces (friction, drag) and where
+   their work goes. Fields and potentials introduced as the general frame, with weight one instance among springs,
+   gravitation between bodies, the electric force. The history of momentum and of vis viva: Descartes's quantity of
+   motion, Huygens, Wallis and Wren (1668), Newton, Leibniz's vis viva and the controversy, 's Gravesande's and
+   du Châtelet's experiments, Coriolis's "travail" (1829), Helmholtz (1847). Either order serves (history first and
+   then the general, organised account; or the general law first and then each historical instance mapped to it);
+   each chapter says which it follows.
+7. Fewer forward references. Each chapter is complete in itself; "a later chapter will show" appears only where a
+   later chapter carries a result this one uses, and then once, with the chapter named.
+8. The calculus done with rigour, in an interlude or in the chapters where it is first used: the derivative as a
+   limit; what v dv means (the chain rule, dv/dt = v dv/dx, and the change of variable it licenses); the definite
+   integral as a limit of sums, the indefinite integral as an antiderivative, the fundamental theorem joining them,
+   and where the text passes from one to the other, said each time; vectors inside integrals (componentwise in a
+   fixed basis; a moving basis differentiated); the line integral, parameterised, with a worked example along two
+   paths. Each with numbers.
+9. Graphics, design and layout: better figures; the layout bugs throughout the chapters found and fixed (each
+   chapter rendered and checked at desktop and phone widths, every figure, table, equation and applet).
+10. The book reads as a book throughout; the guide is the project-specific, implementation-level companion.
+
+### The lessons and presets (wave 2 session, after its lessons 2 to 6 row)
+
+Tier 3 to 5's lessons follow the same general-then-specific order, with presets that go past weight: work along a
+curved path, two paths between the same points (a conservative force and friction), a spring, a general potential,
+a force field whose curl is non-zero, the line integral computed from a run with its bound.
+

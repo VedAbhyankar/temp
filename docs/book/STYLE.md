@@ -57,6 +57,17 @@ proportion, Galileo's odd numbers, Newton's Proposition, Huygens's rule) is disp
 figure in the author's own geometry, and then mapped term by term to the modern equation, saying what carries over
 unchanged, what was reinterpreted, and what the modern form adds.
 
+The general before the particular, or the history before its organised account; each chapter says which order it
+follows. A law is stated and derived in its general form (the work of any force along any path) and each instance is
+then shown as a case of it (weight, a spring, gravitation between bodies). Forward references are rare: a chapter is
+complete in itself, and points ahead once, by chapter, only where a later result is used here.
+
+The calculus is rigorous and explicit. Derivatives and integrals are stated as limits where first used; a definite
+and an indefinite integral are told apart, and each passage from one to the other is said; v dv is the chain rule
+dv/dt = v dv/dx, and the change of variable it licenses is shown; a vector inside an integral is integrated
+componentwise in a fixed basis, and a moving basis is differentiated; a line integral is parameterised and worked on
+numbers.
+
 Paradigms change with care. When the book moves between representations (a number line and an interval, a graph
 of x against t and a path in the x-y plane, components and a vector, one frame and another), it says what changes:
 an x-y path hides its time parameter, which an x-t graph shows on an axis; a position vector needs an origin, and a
