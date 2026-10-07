@@ -390,9 +390,12 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 
 ### Re-openings
 
-- 2026-10-07, for Tier 11d's data: `LIGHT_SPEED` now holds the speeds read from Fizeau's and Foucault's pages in
-  place of the summaries' figures, and speeds alone; the apparatus is `LIGHT_SPEED_APPARATUS`. Foucault 1862 is a speed
-  in space and meets c (6.21σ, was 6.04σ against c / n); the sheets' preset lost its c / n branch, which no row used.
+Tier 11c is closed. Each change made to it since is logged here.
+
+1. **Foucault's speed in space, and the speeds apart from the apparatus (2026-10-07, for Tier 11d's data).** `LIGHT_SPEED` now holds the speeds read from Fizeau's and Foucault's pages in
+   place of the summaries' figures, and speeds alone; the apparatus is `LIGHT_SPEED_APPARATUS`. Foucault 1862 is a speed
+   in space and meets c (6.21σ, was 6.04σ against c / n); the sheets' preset lost its c / n branch, which no row used.
+   Made in the merge of main into the Tier 11d data branch (cc9a9d1), where the two datasets met.
 
 ### The triggers to leave
 
