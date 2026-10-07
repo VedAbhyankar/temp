@@ -16,6 +16,8 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier0_kinematics_scalar.quantity import sqrt
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
 from engine.tier9_oscillation.units import STIFFNESS
 from simulation.presets.preset import Preset
 
@@ -128,6 +130,80 @@ def steel_cradle(scene):
     scene.stop_at_time(decimal("0.0014", SECOND))
 
 
+def _stack(scene, row, x, gap, speed, floor_stiffness, ball_stiffness):
+    """A basketball with a tennis ball `gap` above it, both falling at `speed` as the basketball
+    meets the floor 0.1 mm below it; Hooke contacts with the floor and between the balls."""
+    big, small = decimal("0.12", METRE), decimal("0.033", METRE)
+    low = big + decimal("0.0001", METRE)
+    down = Vector2(0.0 * METRE_PER_SECOND, speed * -1.0)
+    basketball = scene.add_body(
+        f"{row} basketball",
+        x=Vector2(decimal(x, METRE), low),
+        v=down,
+        mass=decimal("0.6", KILOGRAM),
+    )
+    tennis = scene.add_body(
+        f"{row} tennis ball",
+        x=Vector2(decimal(x, METRE), low + big + small + gap),
+        v=down,
+        mass=decimal("0.057", KILOGRAM),
+    )
+    reach = decimal("1", METRE)
+    scene.add_contact_spring(
+        f"{row} floor",
+        basketball.id,
+        reach,
+        anchor=Vector2(decimal(x, METRE), big - reach),
+        stiffness=floor_stiffness,
+    )
+    scene.add_contact_spring(
+        f"{row} between",
+        basketball.id,
+        big + small,
+        second_id=tennis.id,
+        stiffness=ball_stiffness,
+    )
+    return tennis
+
+
+def ball_stack(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.00002", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    g = EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)
+    speed = sqrt(g * decimal("2", METRE))  # sqrt(2 g h) after a drop of h = 1 m
+    floor = decimal("60000", STIFFNESS)
+    between = decimal("20000", STIFFNESS)
+    _stack(scene, "Apart", "-0.4", decimal("0.05", METRE), speed, floor, between)
+    _stack(scene, "Touching", "0", 0.0 * METRE, speed, floor, between)
+    _stack(scene, "Stiff top", "0.4", 0.0 * METRE, speed, floor, between * 100.0)
+    scene.stop_at_time(decimal("0.04", SECOND))
+
+
+def crumple_zone(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_integrator("velocity verlet")
+    speed = decimal("56", DIMENSIONLESS) * decimal("1000", METRE) / decimal("3600", SECOND)
+    for row, y, stiffness in (("Stiff front", "2", "36000000"), ("Crumple zone", "-2", "1000000")):
+        car = scene.add_body(
+            row,
+            x=Vector2(decimal("-0.001", METRE), decimal(y, METRE)),
+            v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1500", KILOGRAM),
+        )
+        scene.add_contact_spring(
+            f"{row} wall",
+            car.id,
+            decimal("1", METRE),
+            anchor=Vector2(decimal("1", METRE), decimal(y, METRE)),
+            stiffness=decimal(stiffness, STIFFNESS),
+        )
+        scene.watch_velocity(car.id, 0.0 * METRE_PER_SECOND, axis=0)
+    scene.stop_at_time(decimal("0.13", SECOND))
+
+
 TIER9_COLLISION_PRESETS = [
     Preset(
         "RIGID_AGAINST_DEFORMABLE",
@@ -150,6 +226,28 @@ TIER9_COLLISION_PRESETS = [
         steel_cradle,
         focus="Touching 5",
         view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "BALL_STACK",
+        "A tennis ball on a basketball",
+        "A tennis ball riding a basketball dropped from 1 m: if the balls meet after the "
+        "basketball's bounce, the tennis ball rises 6.04 m above its release; "
+        "touching, the two contacts overlap and it gains 1.46 m, or nothing when its contact is "
+        "far stiffer than the floor's.",
+        ball_stack,
+        focus="Touching tennis ball",
+        view="plane",
+        tier=9,
+    ),
+    Preset(
+        "CRUMPLE_ZONE",
+        "A crumple zone",
+        "A 1500 kg car meets a rigid wall at 56 km/h: a stiff front stops it in 10 ms with a "
+        "peak of 245 g; a front 36 times softer crushes 0.6 m over 61 ms and peaks at 41 g.",
+        crumple_zone,
+        focus="Crumple zone",
+        view="plane",
         tier=9,
     ),
 ]

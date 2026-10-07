@@ -6,6 +6,7 @@ short runs.
 import ast
 import inspect
 import re
+import sys
 
 import pytest
 
@@ -24,6 +25,11 @@ SECTIONS = (
     "**Build it yourself.**",
     "**Sources.**",
 )
+HEADINGS = tuple(
+    f"### {name}"
+    for name in ("The question", "The calculator's answer", "In the scene", "Look",
+                 "What it shows", "Try", "Build it yourself", "Sources")
+)  # fmt: skip
 
 
 def test_the_presets_begin_with_the_specs_four_acceptance_scenarios():
@@ -44,12 +50,13 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER9, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
+    sections = SECTIONS if text.startswith("**") else HEADINGS  # the older style, or "### "
+    positions = [text.find(section) for section in sections]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE), preset.key
+    assert re.search(r"^(\*t|At t) = [0-9.]+", text, re.MULTILINE), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
-    exec(code, {**vars(tier9), "scene": by_hand})
+    exec(code, {**vars(sys.modules[preset.build.__module__]), "scene": by_hand})
     by_preset = presets.load(preset)
     assert readings.snapshot(by_hand) == readings.snapshot(by_preset)
     assert sorted(by_hand.springs()) == sorted(by_preset.springs())
