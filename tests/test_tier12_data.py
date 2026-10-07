@@ -33,3 +33,28 @@ def test_the_scatter_is_a_third_of_a_percent_and_the_residuals_hold_no_trend():
     ys = [math.log(boyle_row(a).value.value * a / k) for a, _ in BOYLE_ROWS]
     _, slope, error, _ = statistics.line_fit(xs, ys)
     assert abs(slope) < 3 * error  # a residual that grows with the compression: none seen
+
+
+def test_miller_and_kusch_points_are_digitised_with_their_source_and_a_sigma_from_scatter():
+    from simulation.datasets.miller_kusch import MILLER_KUSCH, POINTS, point, smooth_curve
+
+    runs = [run for run, _, _ in POINTS]
+    assert (len(POINTS), runs.count(99), runs.count(97)) == (51, 24, 27)
+    assert len(MILLER_KUSCH.measurements) == 51
+    for run, speed, intensity in POINTS:
+        found = point(run, speed)
+        assert found.value.value == float(intensity) and found.basis.startswith("scatter")
+        assert "arXiv:1312.0166" in found.source.citation and "Digitised" in found.source.where
+        assert 0.19 < found.sigma.value < 0.40  # the scatter 0.198, the reading errors added
+    _, scatter = smooth_curve()
+    assert 0.19 < scatter < 0.21  # 44 degrees of freedom: 51 points, 7 coefficients
+
+
+def test_the_figures_maximum_reads_twenty_where_the_reduced_velocity_is_one():
+    from simulation.datasets.miller_kusch import POINTS, point
+
+    peak = max(POINTS, key=lambda row: float(row[2]))
+    assert abs(float(peak[1]) - 1.0) < 0.03
+    for run, speed in ((99, "1.007"), (97, "0.972"), (97, "1.019")):
+        found = point(run, speed)
+        assert abs(found.value.value - 20.0) <= 3 * found.sigma.value

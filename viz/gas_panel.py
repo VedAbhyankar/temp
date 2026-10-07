@@ -1,6 +1,7 @@
 """The Gas panel: each gas's temperature, pressure, speeds and proven share, as
-simulation.gas_readings reads them, each labelled proven or statistical (A12.28), and the
-controls that change a gas: its arithmetic and its walls.
+simulation.gas_readings reads them, each labelled proven or statistical (A12.28), the
+histogram of the chosen gas's speeds and its gauges (viz.gas_views), and the controls that
+change a gas: its arithmetic and its walls.
 """
 
 from PySide6.QtWidgets import (
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from simulation import gas_readings
+from viz.gas_views import GaugeBoard, SpeedHistogram
 
 HEADINGS = ["gas", "discs", "temperature", "pressure", "Z", "against the model",
             "against the ideal 1", "speeds", "places proven"]  # fmt: skip
@@ -36,7 +38,9 @@ class GasPanel(QWidget):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.gas = QComboBox()
-        self.gas.setToolTip("The gas the controls change")
+        self.gas.setToolTip("The gas the controls change, and the one the histogram and gauges show")
+        self._scene = None
+        self.gas.currentTextChanged.connect(lambda _: self._scene and self._show_views(self._scene))
         self.arithmetic = QComboBox()
         self.arithmetic.addItems(["binary64", "ranges"])
         self.arithmetic.setToolTip("Ranges prove each place until its first undecided event")
@@ -62,10 +66,16 @@ class GasPanel(QWidget):
                        self.wall_temperature, apply_walls):  # fmt: skip
             controls.addWidget(widget)
         controls.addStretch(1)
+        self.histogram = SpeedHistogram()
+        self.gauges = GaugeBoard()
+        views = QHBoxLayout()
+        views.addWidget(self.histogram, 3)
+        views.addWidget(self.gauges, 2)
         layout = QVBoxLayout(self)
         layout.addWidget(self.heading)
         layout.addLayout(controls)
-        layout.addWidget(self.table, 1)
+        layout.addLayout(views, 3)
+        layout.addWidget(self.table, 2)
 
     def rows(self):
         """The table's text, row by row."""
@@ -75,6 +85,7 @@ class GasPanel(QWidget):
         ]
 
     def refresh(self, scene):
+        self._scene = scene
         gases = scene.gases()
         names = [gas.name for gas in gases]
         if [self.gas.itemText(k) for k in range(self.gas.count())] != names:
@@ -94,6 +105,17 @@ class GasPanel(QWidget):
                     self.table.setItem(row, column, item)
                 item.setText(text)
                 item.setToolTip(text)
+        self._show_views(scene)
+
+    def _show_views(self, scene):
+        """The histogram and the gauges of the gas chosen in the controls."""
+        name = self.gas.currentText()
+        if not name or name not in [gas.name for gas in scene.gases()]:
+            self.histogram.show_state("", None)
+            self.gauges.show_state("", None)
+            return
+        self.histogram.show_state(name, gas_readings.speed_histogram(scene, name))
+        self.gauges.show_state(name, gas_readings.gauges(scene, name))
 
 
 def _row(scene, gas):

@@ -1,6 +1,6 @@
 # Numerical methods, a compendium
 
-In 1768 Leonhard Euler set out how to follow a differential equation dy/dx = V when no formula solves it: hold V at its value at the start of a small interval, move y along that slope to the interval's end, and repeat from there.[@euler1768institutiones, §650]{{chronology:euler1768-method}} Two paragraphs later he named the price. Smaller intervals give more accurate values, "yet meanwhile the errors in the individual points are joined together, and even if they are much smaller, on account of the multitude of these they add up."[@euler1768institutiones, §652][^bruce] Every method in this appendix is an answer to that sentence: how large the joined errors grow, what a method keeps exactly while they grow, and how the engine bounds what it leaves out.
+In 1768 Leonhard Euler{{index:Euler, Leonhard}} set out how to follow a differential equation dy/dx = V when no formula solves it: hold V at its value at the start of a small interval, move y along that slope to the interval's end, and repeat from there.[@euler1768institutiones, §650]{{chronology:euler1768-method}} Two paragraphs later he named the price. Smaller intervals give more accurate values, "yet meanwhile the errors in the individual points are joined together, and even if they are much smaller, on account of the multitude of these they add up."[@euler1768institutiones, §652][^bruce] Every method in this appendix is an answer to that sentence: how large the joined errors grow, what a method keeps exactly while they grow, and how the engine bounds what it leaves out.
 
 The appendix is a reference. It gathers every numerical method the engine on main uses, by family, each in one short layout: the scheme as equations; its order, with the local truncation per step and the global error over a run; its stability; what it conserves and what it fails to; the engine's declared error, the way its truncation enters a range; the module and function that hold it, by the code's own names; the chapter or interlude that develops it; and a line of history, each date read in the source cited. A table at the end ({{ref:sec:table}}) sets the methods side by side. The derivations are in the chapters and in {{ref:ch:IB}}; here they are stated and pointed to. Methods of later tiers are added as their tiers land.
 
@@ -44,13 +44,13 @@ with z = (q, q̇) and f(z) = (q̇, q̈).
 | Declared error | Richardson's estimate from a shadow run at half the substep, labelled estimated (A10.10) |
 | Code | `integrators.rk4` (Tier 10) |
 | Developed in | {{ref:ch:15}}, {{ref:ch:16}} |
-| History | Runge's paper on the numerical solution of differential equations, 1895;[@runge1895numerische]{{chronology:runge1895}} Kutta's paper of 1901 is untraced here |
+| History | Runge{{index:Runge, Carl}}'s paper on the numerical solution of differential equations, 1895;[@runge1895numerische]{{chronology:runge1895}} Kutta{{index:Kutta, Martin Wilhelm}}'s paper of 1901 is untraced here |
 
 The growth follows from the step's polynomial. On x″ = −ω² x the step multiplies the complex amplitude by R(i y) = 1 + i y − y²/2 − i y³/6 + y⁴/24, and
 
 |R(i y)|² = 1 − y⁶/72 + y⁸/576,  {#eq:rk4-growth}
 
-which is below 1 for y² < 8. At ω h = 1 the engine's step, read by its Jacobian in dual numbers, shrinks an oscillation by 0.99391 a step, the value equation {{ref:eq:rk4-growth}} gives. A method of high order and small truncation still bleeds energy over a long run; {{ref:ch:16}} sets it beside the symplectic steps for that reason.
+which is below 1 for y² < 8. At ω h = 1 the engine's step, read by its Jacobian in dual numbers, shrinks an oscillation by 0.99391 a step, the value equation {{num:eq:rk4-growth}} gives. A method of high order and small truncation still bleeds energy over a long run; {{ref:ch:16}} sets it beside the symplectic steps for that reason.
 
 ## Symplectic and splitting methods {#sec:symplectic}
 
@@ -67,10 +67,10 @@ v₁ = v + a(x) h,  x₁ = x + v₁ h.  {#eq:symplectic-euler}
 | Order and truncation | 1: a local error of ½ a h² on the place; on an oscillation, after whole periods, the error falls as h² |
 | Stability | growth exactly 1 for ω h ≤ 2; beyond, one eigenvalue exceeds 1 and the run explodes |
 | Keeps | phase-space area exactly; a modified energy, so the energy swings within each turn and returns; the total momentum of pairs |
-| Declared error | as forward Euler: ½ \|a\| h² proven under a uniform field, Richardson's estimate with the factor 2 elsewhere (A5.6); the factor plus one gap in Tier 9 (A9.6) |
+| Declared error | as forward Euler: ½ \|a\| h² proven under a uniform field, Richardson's table to its second column elsewhere in Tier 5's World (A5.6); the factor 2 plus one gap in Tier 9 (A9.6) |
 | Code | `World._advance`, `"symplectic euler"` (Tier 5); `SpringWorld.advance` and `linear.scheme` (Tier 9) |
 | Developed in | {{ref:sec:8/symplectic}}, {{ref:sec:IB/stability}}, {{ref:ch:ID}} |
-| History | Hairer, Lubich and Wanner present it as the composition from which Störmer–Verlet is built[@hairer2003geometric, §1.4] |
+| History | Hairer{{index:Hairer, Ernst}}, Lubich{{index:Lubich, Christian}} and Wanner{{index:Wanner, Gerhard}} present it as the composition from which Störmer–Verlet is built[@hairer2003geometric, §1.4] |
 
 ### Velocity Verlet, or Störmer–Verlet
 
@@ -84,11 +84,11 @@ In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h
 |---|---|
 | Order and truncation | 2: a local error of −⅙ ȧ h³ on the place, a global error of order h²; exact under a constant acceleration |
 | Stability | growth exactly 1 for ω h ≤ 2 (A9.7); the same matrix trace and determinant as symplectic Euler |
-| Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{ref:eq:shadow}}; the total momentum of pairs |
-| Declared error | zero under a uniform field, proven; elsewhere \|run − shadow\| × 4/3 from a shadow at half the step (A5.6, A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
+| Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{num:eq:shadow}}; the total momentum of pairs |
+| Declared error | zero under a uniform field, proven; elsewhere Richardson's table to its second column in Tier 5's World (A5.6), \|run − shadow\| × 4/3 from a shadow at half the step in Tier 6 (A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
 | Code | `World._advance`, `"velocity verlet"` (Tier 5); `Tumbling._verlet` (Tier 6, the angle stepped beside the place); `SpringWorld.advance` (Tier 9); `integrators.stormer_verlet` (Tier 10); `graded.verlet_ray` (Tier 11d, a ray in τ with ds = n dτ); `magnet_and_ring.AxialRun.step` (Tier 11b) |
 | Developed in | {{ref:sec:8/symplectic}}, {{ref:sec:10/stepping}}, {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
-| History | Störmer, 1907, for charged particles in the Earth's magnetic field; Verlet, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton's *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
+| History | Störmer{{index:Störmer, Carl}}, 1907, for charged particles in the Earth's magnetic field; Verlet{{index:Verlet, Loup}}, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton{{index:Newton, Isaac}}'s *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
 
 Three variants are the engine's own. Tier 10 refuses the step where H is not separable with a constant mass matrix, since its kicks would miss forces that depend on the velocities (A10.9). Tier 9 meets forces that do depend on the velocity, a dashpot or drag, and takes the end's force at a predicted velocity, corrected once (`stepping.py`). And for a linear oscillator H = p²/(2m) + ½ k q², one step keeps exactly
 
@@ -96,7 +96,7 @@ H̃ = p²/(2m) + ½ k (1 − (ω h/2)²) q²,  {#eq:shadow}
 
 so H stays within a fraction (ω h)²/(4 − (ω h)²) above H̃ for every step, with no growth: a band proven in closed form (`bands.shadow_energy`, `bands.band`, A10.10).
 
-Hairer, Lubich and Wanner set out the names: the Verlet method in molecular dynamics, the Störmer method after Carl Störmer, who "in 1907, used higher-order variants of it for his computations of the motion of ionised particles in the earth's magnetic field", the Encke method, and the leap-frog method of wave equations; Loup Verlet himself later found the scheme in Delambre's tables of 1792 and in the *Principia*.[@hairer2003geometric, §1.3]
+Hairer{{index:Hairer, Ernst}}, Lubich{{index:Lubich, Christian}} and Wanner{{index:Wanner, Gerhard}} set out the names: the Verlet method in molecular dynamics, the Störmer method after Carl Störmer, who "in 1907, used higher-order variants of it for his computations of the motion of ionised particles in the earth's magnetic field", the Encke method, and the leap-frog method of wave equations; Loup Verlet himself later found the scheme in Delambre{{index:Delambre, Jean-Baptiste Joseph}}'s tables of 1792 and in the *Principia*.[@hairer2003geometric, §1.3]
 
 ### The implicit midpoint rule
 
@@ -130,7 +130,7 @@ u_j^{n+1} = u_j^n + (u_j^n − u_j^{n−1}) + r² ((u_{j+1}^n − u_j^n) + (u_{j
 | Declared error | none at r = 1; every operation's rounding found exactly (TwoSum, and a fused multiply-add for the product), and an error made at step m carried to step n by at most (n − m) times itself in each mode (A9.8) |
 | Code | `String.step` (Tier 9) |
 | Developed in | {{ref:ch:14}}, {{ref:ch:IE}} |
-| History | the condition named after Courant, Friedrichs and Lewy's paper of 1928[@courant1928partiellen]{{chronology:courant1928-cfl}} |
+| History | the condition named after Courant{{index:Courant, Richard}}, Friedrichs{{index:Friedrichs, Kurt}} and Lewy{{index:Lewy, Hans}}'s paper of 1928[@courant1928partiellen]{{chronology:courant1928-cfl}} |
 
 ### Maxwell's equations on a Yee grid
 
@@ -190,7 +190,7 @@ The two cross products turn v⁻ through the angle 2 atan(Ω h/2), Ω = q B/m, a
 | Declared error | proven: the orbit in a uniform B is a regular polygon on a circle known in closed form, so its errors in phase and radius are closed forms (`boris_orbit`, A11.12) |
 | Code | `lorentz.boris_velocity`, `lorentz.boris_step`, `lorentz.boris_orbit`, `lorentz.boris_phase_error`, `lorentz.boris_radius_factor` (Tier 11a); `charged_world.ChargedWorld.step` |
 | Developed in | {{ref:sec:17/cyclotron}} |
-| History | Boris's paper of 1970 on relativistic plasma simulation, as later bibliographies cite it; the paper is unread here[@boris1970]{{chronology:boris1970}} |
+| History | Boris{{index:Boris, Jay P.}}'s paper of 1970 on relativistic plasma simulation, as later bibliographies cite it; the paper is unread here[@boris1970]{{chronology:boris1970}} |
 
 ## Error estimation and extrapolation {#sec:estimation}
 
@@ -200,11 +200,11 @@ A run at the step h and a shadow run at h/2, from the same start, differ by abou
 
 x_h − x ≈ (x_h − x_{h/2}) 2ᵖ/(2ᵖ − 1),  {#eq:richardson}
 
-the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}).
+the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}). Tier 5's World therefore carries a second shadow at h/4 and takes the table to its second column, with that column's length as the margin on every axis ({{ref:sec:8/richardson}}).
 
 | Where | Shadow | Factor | Label |
 |---|---|---|---|
-| Tier 5's World, a pull that depends on place | half step | 2ᵖ/(2ᵖ − 1), plus the sensitivity's bound | estimated (A5.6) |
+| Tier 5's World, a pull that depends on place | half and quarter step | Richardson's table to its second column, that column's length on every axis as the margin, plus the sensitivity's bound | estimated (A5.6) |
 | Tier 6's tumbling body | half step | 4/3 on place, velocity, angle and spin | estimated (A6.8) |
 | Tier 9's spring systems | half step | 2ᵖ/(2ᵖ − 1) + 1, a margin for the terms after the leading one | estimated (A9.6) |
 | Tier 10's systems in a scene | half substep | Richardson's | estimated (A10.10) |
@@ -213,7 +213,7 @@ the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when
 | Tier 11b's flux round a ring, Tier 11d's diffraction | half the points; twice the panels | the gap | estimated (A11.19, A11.70) |
 | Tier 11c's grid | half the cell and half the step, S kept | 4/3, a third run checking the order | estimated (A11.38) |
 
-Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Developed in {{ref:sec:8/richardson}} and {{ref:sec:IB/extrapolation}}. Richardson's paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
+Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Developed in {{ref:sec:8/richardson}} and {{ref:sec:IB/extrapolation}}. Richardson{{index:Richardson, Lewis Fry}}'s paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt{{index:Gaunt, J. Arthur}}, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
 
 ### Proven truncation
 
@@ -222,7 +222,7 @@ Where the mathematics bounds what a step leaves out, the engine adds the bound a
 - Forward and symplectic Euler under an acceleration held through the step: ½ |a| h² on the place, a step (`Particle1D.step`, `World._proven_truncation`, A0.16, A5.6).
 - Velocity Verlet under a uniform field: zero (A5.6).
 - A linear oscillator under any of the three integrators of Tier 5: the global error e obeys e_{n+1} = φ e_n + (Φ − φ)(y_n − y_p(t_n)) + (S(y_p(t_n)) − y_p(t_{n+1})) + r_n, with Φ the step's matrix and φ the exact flow's, both worked with ranges, so ‖e_n‖ is at most the sum of the local terms' norms, each grown by ‖φ‖ a step after it (`linear.LineBound`, A9.6). The norm is √(ω₀² u² + w²), twice the energy per kilogram under the root; the exact flow never lengthens it while the damping is at least zero.
-- Verlet's band on a linear oscillator's energy, equation {{ref:eq:shadow}} (A10.10).
+- Verlet's band on a linear oscillator's energy, equation {{num:eq:shadow}} (A10.10).
 
 ### The sensitivity to the inputs, and a box that turns
 
@@ -239,7 +239,7 @@ The factor by which one step multiplies the size of an oscillation x″ = −x, 
 
 ::: figure convergence
 {{svg:appb.convergence}}
-The distance in the phase plane from the start after one period of x″ = −x, started at (1, 0), against the steps per period N, on log scales, each run the engine's step in binary64. The slopes between 256 and 1024 steps are the orders: 1.02 for forward Euler, 2.00 for velocity Verlet and the implicit midpoint rule, 4.00 for classical Runge–Kutta. Symplectic Euler, of order 1, shows 2.00 after whole periods of an oscillation, the case {{ref:sec:IB/extrapolation}} treats; at 512 steps it misses by 3.94 × 10⁻⁵, as Verlet does. Runge–Kutta reaches 2.9 × 10⁻¹³ at 4096 steps.
+The distance in the phase plane from the start after one period of x″ = −x, started at (1, 0), against the steps per period N, on log scales, each run the engine's step in binary64. The slopes between 256 and 1024 steps are the orders: 1.02 for forward Euler, 2.00 for velocity Verlet and the implicit midpoint rule, 4.00 for classical Runge–Kutta. Symplectic Euler, of order 1, shows 2.00 after whole periods of an oscillation, the case {{ref:sec:IB/extrapolation}} treats; at 512 steps it misses by 3.94 × 10⁻⁵, as Verlet does, so its thin dashed line lies on Verlet's. Runge–Kutta reaches 2.9 × 10⁻¹³ at 4096 steps.
 :::
 
 ## Derivatives by dual numbers {#sec:duals}
@@ -297,7 +297,7 @@ the second with c₀ = k and a tail at most twice the next term, since c_{n+1} =
 | Declared error | the last bracket, proven (A8.11, A9.23, A11.10); E's tail bounded; the slopes dK/dm and dE/dm from K and E themselves, or from their series near m = 0 |
 | Code | `elliptic.arithmetic_geometric_mean`, `complete_elliptic_k` (Tiers 8 and 9); `elliptic.k_integral`, `e_integral` (Tier 11a), used by `magnetic.Loop` and `flux.mutual_inductance_of_rings`; `pendulum.simple_period` (Tier 8); `elliptic.period_ratio` (Tier 9); `exponential` (Tier 12, for Onsager's energy) |
 | Developed in | {{ref:ch:12}}, {{ref:ch:13}}, {{ref:ch:17}} |
-| History | Gauss's diary, 30 May 1799: the mean of 1 and √2 is π/ϖ "to the eleventh decimal place"; the relation K = π/(2M) published in 1818 in a paper on secular perturbations, his only published article on the mean[@cox1984arithmetic, 281]{{chronology:gauss1799-agm}}{{chronology:gauss1818-agm}} |
+| History | Gauss{{index:Gauss, Carl Friedrich}}'s diary, 30 May 1799: the mean of 1 and √2 is π/ϖ "to the eleventh decimal place"; the relation K = π/(2M) published in 1818 in a paper on secular perturbations, his only published article on the mean[@cox1984arithmetic, 281]{{chronology:gauss1799-agm}}{{chronology:gauss1818-agm}} |
 
 ## Quadrature {#sec:quadrature}
 
@@ -318,7 +318,7 @@ A function that rises strictly on [low, high], evaluated in the engine's arithme
 
 ### Newton's method and Krawczyk's test
 
-Newton's method, x₁ = x − F′(x)⁻¹ F(x), converges quadratically near a simple root and proves nothing. Krawczyk's operator makes it a proof: for a box X = c ± r, Y a float inverse of F′(c),
+Newton's method, x₁ = x − F′(x)⁻¹ F(x), converges quadratically near a simple root and proves nothing. Krawczyk{{index:Krawczyk, R.}}'s operator makes it a proof: for a box X = c ± r, Y a float inverse of F′(c),
 
 K(X) = c − Y F(c) + (I − Y F′(X))(X − c),  {#eq:krawczyk}
 
@@ -350,13 +350,13 @@ applying the change of the clamped total: a point's total impulse never pulls (A
 | Declared error | proven for one fresh point; estimated otherwise, from the solve's derivative S along its run, the lag of a contact begun within the step, an uncertain restitution, and what the passes leave undone (A7.9, A7.10) |
 | Code | `solver.resolve`, `solver._passes`, `declared.proven`, `declared.estimated`, `declared.unfinished` (Tier 7) |
 | Developed in | {{ref:sec:11/sequential}}, {{ref:ch:IC}} |
-| History | Catto's talk at the Game Developers Conference of 2006, and box2d-lite's ten passes[@catto2006sequential; @catto-box2dlite] |
+| History | Catto{{index:Catto, Erin}}'s talk at the Game Developers Conference of 2006, and box2d-lite's ten passes[@catto2006sequential; @catto-box2dlite] |
 
 Tier 8 extends the solve to every constraint row (`constraint.solve`, `constraint._passes`, `_update`). A row's total is clamped as its kind demands: a contact pushes, a rope pulls, and friction stays within |P_t| ≤ μ P_n, the clamp moving with the normal impulse (A8.1). A row that persists from the step before starts from its old impulse, *warm starting*, after the forces the step already applied are removed (`_remove_applied`); rows that act together, a joint's, are solved as a block (A8.14). The declared ranges are estimated (A8.8, `declared.estimated` of Tier 8). Developed in {{ref:ch:12}}.
 
 ### Position correction
 
-A constraint the velocities keep can still drift in place. Projection moves each body along M⁻¹ Jᵀ by ΔP = −C/K, a few passes, the nonlinear Gauss–Seidel of box2d's position solver and of SHAKE, and leaves the velocities alone; Baumgarte's alternative adds a target −β C/h to the velocity solve. Either moves bodies by no law of motion, so the distance moved is declared (`correction.project`, `correction.bias`, A8.7). Developed in {{ref:ch:12}}. Baumgarte published his stabilization in 1972; Hairer, Lubich and Wanner credit SHAKE to Ryckaert, Ciccotti and Berendsen in 1977.[@baumgarte1972stabilization; @hairer2003geometric, §6.2]{{chronology:baumgarte1972-stabilization}}
+A constraint the velocities keep can still drift in place. Projection moves each body along M⁻¹ Jᵀ by ΔP = −C/K, a few passes, the nonlinear Gauss–Seidel of box2d's position solver and of SHAKE, and leaves the velocities alone; Baumgarte's alternative adds a target −β C/h to the velocity solve. Either moves bodies by no law of motion, so the distance moved is declared (`correction.project`, `correction.bias`, A8.7). Developed in {{ref:ch:12}}. Baumgarte{{index:Baumgarte, J.}} published his stabilization in 1972; Hairer, Lubich and Wanner credit SHAKE to Ryckaert{{index:Ryckaert, Jean-Paul}}, Ciccotti{{index:Ciccotti, Giovanni}} and Berendsen{{index:Berendsen, Herman J. C.}} in 1977.[@baumgarte1972stabilization; @hairer2003geometric, §6.2]{{chronology:baumgarte1972-stabilization}}
 
 ## Statistical methods {#sec:statistics}
 
@@ -402,19 +402,19 @@ Euler's sentence of 1768 holds for every method here: the errors of the steps jo
 ## Problems
 
 ::: problem rk4-growth derivation
-Apply one step of equation {{ref:eq:rk4}} to x″ = −ω² x, written as z′ = i ω z for z = x + i v/ω, and show that the step multiplies z by R(i y) = 1 + i y − y²/2 − i y³/6 + y⁴/24, y = ω h. Derive equation {{ref:eq:rk4-growth}} and find the stability limit on the imaginary axis.
+Apply one step of equation {{num:eq:rk4}} to x″ = −ω² x, written as z′ = i ω z for z = x + i v/ω, and show that the step multiplies z by R(i y) = 1 + i y − y²/2 − i y³/6 + y⁴/24, y = ω h. Derive equation {{num:eq:rk4-growth}} and find the stability limit on the imaginary axis.
 ::: shows
 The four stages k₁ = i ω z, k₂ = i ω (1 + i y/2) z and so on, combined with the weights 1, 2, 2, 1; |R|² = (1 − y²/2 + y⁴/24)² + (y − y³/6)² = 1 − y⁶/72 + y⁸/576; |R| ≤ 1 while y² ≤ 8, so y ≤ 2√2.
 :::
 
 ::: problem shadow derivation
-Write one step of velocity Verlet on H = p²/(2m) + ½ k q² as a 2 × 2 matrix, show that its determinant is 1, and verify that H̃ of equation {{ref:eq:shadow}} takes the same value before and after the step. Deduce the band (ω h)²/(4 − (ω h)²).
+Write one step of velocity Verlet on H = p²/(2m) + ½ k q² as a 2 × 2 matrix, show that its determinant is 1, and verify that H̃ of equation {{num:eq:shadow}} takes the same value before and after the step. Deduce the band (ω h)²/(4 − (ω h)²).
 ::: shows
 The matrix [[1 − (ωh)²/2, h/m], [−k h (1 − (ωh)²/4), 1 − (ωh)²/2]] of determinant 1; H̃ as the quadratic form it keeps; H − H̃ = ½ k (ωh/2)² q² between 0 and H̃ (ωh)²/(4 − (ωh)²), the second where all of H̃ lies in q.
 :::
 
 ::: problem boris-turn derivation
-Show that the two cross products of equation {{ref:eq:boris}}, with s = 2t/(1 + t²), turn v⁻ about B through the angle 2 atan(|t|) and keep its size. Expand 2 atan(Ω h/2) − Ω h to the first term.
+Show that the two cross products of equation {{num:eq:boris}}, with s = 2t/(1 + t²), turn v⁻ about B through the angle 2 atan(|t|) and keep its size. Expand 2 atan(Ω h/2) − Ω h to the first term.
 ::: shows
 For v⁻ across B, v′ = v⁻ + v⁻ × t turns v⁻ by atan |t| and lengthens it by √(1 + t²); v′ × s brings it to the full angle 2 atan |t| at the original size, since tan(2 atan t) = 2t/(1 − t²); the expansion −(Ω h)³/12.
 :::
@@ -426,7 +426,7 @@ With q = 2 the true error is the gap times 4/3; the declared 3 is 2.25 times it 
 :::
 
 ::: problem agm-steps estimate
-Starting from a = 1 and b = cos(θ₀/2), estimate how many steps of equation {{ref:eq:agm}} bring the gap below the unit roundoff for a pendulum swinging to 90°, using the squaring of the gap, a_{n+1} − b_{n+1} = (a_n − b_n)²/(2(√a_n + √b_n)²), about (a_n − b_n)²/(8M).
+Starting from a = 1 and b = cos(θ₀/2), estimate how many steps of equation {{num:eq:agm}} bring the gap below the unit roundoff for a pendulum swinging to 90°, using the squaring of the gap, a_{n+1} − b_{n+1} = (a_n − b_n)²/(2(√a_n + √b_n)²), about (a_n − b_n)²/(8M).
 ::: shows
 The first gap 1 − cos 45° = 0.29; then 1.3 × 10⁻², 2.4 × 10⁻⁵, 8 × 10⁻¹¹ and 10⁻²¹: four steps, so the engine's twelve-step cap and its stop at 4 × 10⁻¹⁶ of the mean are met at the fourth or fifth.
 :::

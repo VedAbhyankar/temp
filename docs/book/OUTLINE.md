@@ -32,7 +32,7 @@ are cut by the argument and not by the tiers: a tier may give two chapters, two 
    first integrator and its error, halving dt; the calculator that checks the simulation. Zeno's race as the limit
    the step approaches.
 3. **Space.** Why a position is a vector; independence of the axes; projectiles; Galileo's ship, the first
-   statement of relativity; the metric of space, and what changes in taxicab space.
+   statement of relativity; the metric of space, and what changes in taxicab space; motion along a curve: tangent and normal, the radius of curvature, polar components, uniform circular motion, Huygens's v²/r and his evolutes.
 
 *Interlude A. How a computer adds.* Floating point, error-free transformations, interval arithmetic, and why the
 engine rounds every radius up.

@@ -82,7 +82,19 @@ Start every disc at one speed. Each meeting keeps momentum and energy, and share
 
 in a plane. As N grows this tends to Maxwell and Boltzmann's 1 − e^(−m V²/2kT). [One speed becomes a spread of speeds](preset:MAXWELL_BOLTZMANN_FROM_ONE_SPEED) starts 400 discs at 337.198 m/s. By 0.3 ns, 20 meetings per disc, 2000 speeds from snapshots 48 ps apart give χ² = 22.98 at 20 degrees of freedom against the shell and 22.72 against Maxwell and Boltzmann: both agree, below the 42.08 that marks 3σ (A12.7, A12.8).
 
-Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). [Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, v³ e^(−m v²/2kT) (χ² = 9.96 at 10 degrees), and disagree with the spread inside (χ² = 52.09). Miller and Kusch's data points are still to be read from the paper, so no comparison with them is drawn here.
+Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). [Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, v³ e^(−m v²/2kT) (χ² = 9.96 at 10 degrees), and disagree with the spread inside (χ² = 52.09). The next section sets the beam beside Miller and Kusch's measured points.
+
+### Miller and Kusch's beam, 1955
+
+The figure of 1955 shows the intensity of a thallium beam against speed behind the selector, two runs, 97 and 99, against a reduced velocity V whose maximum sits at 1.0, read here as the speed in units of the speed of the intensity maximum (the paper's definition is unread), and the intensity scaled to 20 at V = 1. The paper (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)) could not be read; the points are digitised from a scan of its figure in a secondary source (P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166, Figure 6, top): 24 circles for run 99 and 27 triangles for run 97, read at the pixels of the scan with the axes calibrated on the printed grid. The reading error is a stated maximum, 0.010 in V and 0.10 in intensity (3 pixels), so σ = a/√3. The copy read has no error bars; the sigma of each point is the scatter of the 51 about a smooth curve (a polynomial of degree 6 in V − 1, s = 0.198 with 44 degrees of freedom) with the reading error added in quadrature, from 0.21 to 0.32. A sigma found from scatter tests no model fitted to the same points; the smooth curve is no theory of the beam, so the beam's curves can be tested against it (docs/DATA.md, rule 3). The oven temperatures, the slit and rotor dimensions and the paper's own error bars are unread and left out (docs/sources/TO_READ.md); the figures of 870 K and 944 K the plan carried are unverified.
+
+The selector passes a window of speeds that widens as the speed it selects, a constant fractional resolution (A12.39). The atoms through a slit narrower than the free path carry the flux, v³ e^(−m v²/2kT); the selector adds a factor of v. In units of the maximum the temperature leaves the formula, and the curve behind the selector is
+
+  I(V) = 20 V⁴ e^(2(1 − V²)),
+
+against 20 V³ e^(3(1 − V²)/2) for the flux alone (A12.40). The two scales are read from the figure: putting each curve's peak at V = 1 fixes its oven temperature from the data, so the comparison tests the shape alone and the oven's temperature is untested. `distributions.effusion_density` is the density of speeds, the derivative of `effusion`'s cumulative, with the selector's factor as an option, and `distributions.knudsen` refuses a slit as wide as the free path. [Thallium atoms through a slit, beside Miller and Kusch](preset:MILLER_KUSCH_1955) runs 400 thallium atoms at 870 K (chosen) with a slit 4 nm wide in a free path of 38.1 nm: by 2 ns the 271 atoms that left agree with the flux (χ² = 21.29 at 10 degrees of freedom) and disagree with the spread inside (χ² = 76.09). Set beside seven points of run 99, the v⁴ curve lies within 2.03 standard uncertainties of each, at V = 0.484 to 1.781; the v³ curve is beyond 5σ at five of them, 8.38σ at V = 0.484. Over all 51 points none lies beyond 3σ of the v⁴ curve (rms difference 0.30, 1.5% of the maximum); 35 lie beyond 3σ of v³ (rms 1.52).
+
+The agreement is close and not exact. Averaged over the 20 points below V = 0.9 the data lie 0.26 under the v⁴ curve, and over the 21 above V = 1.2, 0.27 over it. Miller and Kusch say as much of their own figure, in the words the secondary source quotes: "the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve. The intensities at the maximum velocity would no longer coincide and the experimental distribution would then appear to be deficient of atoms on the low velocity side." The abstract adds that the agreement with a Maxwellian oven and an ideal aperture is "very good". No source read attributes a deviation to collisions near the slit, and the paper's own account of the cause of the departure is unread (docs/sources/TO_READ.md); the run here has an ideal slit and none of it. The selector's factor of v is the assumption the data test: with it the shape holds to 1.5% of the maximum, without it the shape fails at 5σ.
 
 ## Engines
 
@@ -275,6 +287,213 @@ The demon must record which side it saw before it acts, and its memory is finite
 
 [Szilard's engine in a hurry](preset:SZILARD_IN_A_HURRY) moves the partitions at 2.5 and 25 m/s. The work falls to 0.884 and 0.602 k T ln 2 and the erasure rises to 1.026 and 1.335: k T ln 2 is a bound reached slowly, as Carnot's efficiency is.
 
+## The random walk that counted molecules
+
+### The question
+
+In 1827 Robert Brown watched grains from pollen jitter in water under his microscope, and dead matter jitter just as well. For eighty years the motion had no accepted cause. In 1905 Einstein proposed one: the grain is struck by the water's molecules, a few too many on one side and then on another, and the size of its wandering counts the molecules. Perrin measured it, grain by grain, from 1908. A gamboge grain 0.367 µm in radius, marked every 30 seconds, moves about 8 µm between marks. What does a displacement of 8 µm say about the number of atoms in a mole?
+
+### Why the kicks and the drag are one
+
+Newton's second law for a grain of mass m moving at v through a liquid at rest reads
+
+  m dv/dt = −ζ v + F(t).
+
+The first term is the liquid's mean pull. For a sphere of radius a moving slowly through a liquid of viscosity η it is Stokes's drag, ζ = 6π η a, valid while the grain's Reynolds number ρ_f v a/η stays below 0.01; for Perrin's grains at their thermal speed it is below 10⁻⁵ (A12.85). The second is everything else the molecules do: kicks with zero mean, each lasting a molecular time. Both come from the same molecules, and equilibrium ties them together. Einstein's argument puts the grains in a field, a force f on each from a potential U. The field drives a drift, n f/ζ grains through a unit area each second; the grains' spreading drives a diffusion back, −D dn/dx. In equilibrium the two cancel:
+
+  −D dn/dx + n f/ζ = 0,  with  f = −dU/dx.
+
+Boltzmann's factor says what the equilibrium is: n ∝ e^(−U/kT), so dn/dx = −n f/(kT)... with the sign of f, dn/dx = n f/(kT). Put in, D n f/(kT) = n f/ζ, and
+
+  D = k T / ζ = k T / (6π η a)  (Einstein, 1905) (A12.86).
+
+The diffusion constant, set by the size of the kicks, is fixed by the drag, set by the liquid's friction. The fluctuation and the dissipation are one quantity seen twice.
+
+How far does the grain go? Solved, the equation of motion gives (Ornstein, 1917) a mean square displacement along one axis of
+
+  ⟨x²⟩ = 2 D [t − τ (1 − e^(−t/τ))],  τ = m/ζ.
+
+For t ≪ τ the grain flies straight, ⟨x²⟩ = (kT/m) t²; for t ≫ τ it walks, ⟨x²⟩ = 2 D t, the relative difference at most τ/t. For Perrin's grains τ = 3.6 × 10⁻⁸ s, so at 30 s the walk is the law to a part in 10⁹. The liquid's own memory, its backflow round the grain, adds at most 2 √(τ_f/(π t)), τ_f = ρ_f a²/η = 1.35 × 10⁻⁷ s, a part in 10⁴ (A12.87). The scene refuses an interval whose departure exceeds 10⁻³. Above it, each interval is one Gaussian step of spread √(2 D t) an axis, drawn from the seeded stream by Box and Muller's transformation (A12.18), and nothing remains of the molecules but the number they leave behind.
+
+Read backwards, ⟨x²⟩ = k T t/(3π η a) counts the atoms. With R = N_A k,
+
+  N_A = R T t / (3π η a ⟨x²⟩).
+
+::: figure walk
+{{svg:tier12.walk_crossover}}
+Ornstein's solution of Newton's law for a kicked, dragged grain (blue), in units of the grain's memory τ = m/ζ: below τ the grain flies straight, ⟨x²⟩ = (kT/m) t² (pink); above it the grain walks, ⟨x²⟩ = 2 D t (green). Perrin marked his grains 8 × 10⁸ memories apart, far up the green line.
+:::
+
+### On a line, in a plane and in space
+
+Each axis walks on its own, so a displacement in d axes has ⟨r²⟩ = 2 d D t. Its length r has the distribution of a Maxwellian speed in d axes: the share within R is P(d/2, R²/(2σ²)), σ² = 2 D t, the regularized incomplete gamma function. In a plane that is 1 − e^(−R²/⟨r²⟩), and the mean length is √π/2 = 0.8862 of the root mean square; on a line, √(2/π) = 0.7979; in space, √(8/3π) = 0.9213. More axes push the lengths away from zero: the room within a sphere of radius R grows as R^d.
+
+[Perrin's grains, marked every 30 s](preset:PERRINS_RINGS) holds 500 grains of 0.367 µm in water of 1.0 mPa s at 293.15 K, chosen. By hand: ζ = 6.918 × 10⁻⁹ kg/s, D = 5.851 × 10⁻¹³ m²/s, ⟨x²⟩ = 35.10 µm² an axis at 30 s. After one interval, 500 displacements as Perrin had, the run reads ⟨x²⟩ = 37.76 ± 1.7 µm², 1.55 standard errors away, and its rings agree with Gauss's law (χ² = 7.80 on 8 degrees). After ten intervals, 5000 displacements: 35.63 ± 0.52 µm², and N_A = 5.93 ± 0.086 × 10²³ against the SI's 6.02214076 × 10²³, agreeing at 1.03 standard errors. [Chaudesaigues's grains on one axis](preset:CHAUDESAIGUES_ON_A_LINE) follows 2000 grains for two minutes: the mean square grows through 54.7, 109.4, 164.0 and 218.7 µm², in proportion to t, and reads 53.90 ± 0.88 µm² a step against 54.68. [The same grains in space](preset:BROWNIAN_GRAINS_IN_SPACE) reads 35.20 ± 0.29 µm² an axis from 10 000 displacements; its first ring holds 2 percent of them, where a plane's holds 6.
+
+### Against Perrin
+
+Perrin's measurements are traced to his pages (`simulation/datasets/brownian.py`, read from the page images of the English translations of 1910 and 1916). Three tests stand against them.
+
+The shape. His 500 displacements of Atoms's Fig. 10, set from one origin and counted in rings e/4 wide, e = 7.84 µm, read 34, 78, 106, 103, 75, 49, 30, 17, 9; Gauss's law with his e gives 30.3, 80.3, 104.5, 101.0, 79.1, 52.1, 29.3, 14.2, 9.2. χ² = 1.54 on 7 degrees, one fitted: agrees, and agrees better than chance would usually allow (the tail 0.98). His 365 displacements of 1909 have a mean of 0.8939 ± 0.0071 of their root mean square; Gauss's √π/2 = 0.8862 lies 1.08 standard errors away. The sigma is the spread of the ratio over 365 independent displacements, by the delta method (`brownian.ratio_error`).
+
+::: figure rings
+{{svg:tier12.perrin_rings}}
+Perrin's 500 displacements of 30 s (Atoms, 1916, p. 119), counted in rings a quarter of e = 7.84 µm wide, each count with its counting error √n (blue), beside Gauss's law with his e (pink dots).
+:::
+
+The size. Chaudesaigues's grains of 0.212 µm in water at 17 °C, η = 0.011 poise, gave ξ² = 50.2 µm² at 30 s (Perrin 1909, p. 60). Einstein's ⟨x²⟩ = k T t/(3π η a) = 54.68 µm². Perrin printed no uncertainty; 221 projections stand behind the figure (p. 65), and the mean square of n Gaussian projections has a relative spread of √(2/n), 9.5 percent, 4.8 µm². Einstein's figure lies 0.93 of it away: agrees.
+
+The count. Perrin's own N from 1500 displacements of his most uniform grains, series VII, was 6.88 × 10²³. Perrin states no uncertainty; counting alone sets a floor, our estimate, of ±0.18 × 10²³ (N/√1500, a plane's displacements; were they projections on one axis, N √(2/1500) = 0.25 × 10²³). Beside the SI's exact 6.02214076 × 10²³ it lies 4.8 standard errors away, or 3.4 on one axis: in tension either way, and a floor, so the true separation is smaller. The mean of his seven series, 6.97 ± 0.32 × 10²³, the sigma from their scatter, lies 2.95 away: agrees. His radii came from the grains' fall through water by Stokes's law, and his viscosities from tables; each carries an error his counts do not show, and N goes as 1/(η a). The run, whose radius, viscosity and temperature are exact, counts 6.02 × 10²³ within its counting error.
+
+### A universe whose liquid does not kick
+
+[Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90: the liquid's molecules pass through each grain, so no kick and no drag. Each grain keeps the velocity it was drawn with at 293.15 K, √(kT/m) = 4.04 mm/s an axis for m = 2.485 × 10⁻¹⁶ kg, and flies 12 cm an axis in 30 s; the mean square grows as t², nine times over in three intervals. Read by Einstein's relation, the run's ⟨x²⟩ of 1.58 × 10¹⁰ µm² counts 1.3 × 10¹⁵ atoms in a mole. Perrin's slow wandering of a few micrometres is the signature of a liquid made of molecules.
+
+## Transport: what molecules carry
+
+### The question
+
+Maxwell derived in 1860 that a gas's viscosity should not depend on its density, and found the result hard to believe: a gas twice as dense has twice the molecules to carry momentum from a moving plate to a still one. In 1865 he swung discs between fixed glass plates in air from half an inch to thirty inches of mercury and found the damping the same. Why should twice the carriers carry no more?
+
+### The free path argument
+
+Picture a gas flowing in layers, its velocity u(y) along x rising with height y. A molecule crossing the plane y = 0 from above last collided about a free path λ above it, and brings the momentum m u(λ) it took there; one from below brings m u(−λ). With n⟨v⟩/d molecules crossing a unit area each second each way, give or take a number of order one, the net flux of momentum down is
+
+  τ ≈ (n ⟨v⟩ / d) × m × 2λ du/dy  ⇒  η ≈ c n m ⟨v⟩ λ,
+
+c a number near ⅓ in space and ½ in a plane. The free path is λ = 1/(√2 n s), s = 2σ in a plane and π σ² in space (Maxwell's √2 counts the targets' own motion). So n λ = 1/(√2 s): the density cancels. Twice the carriers, each carrying half as far. The same argument for energy gives κ ≈ c n c_v ⟨v⟩ λ, free of the density too; for the molecules themselves it gives D ≈ c ⟨v⟩ λ, which falls as 1/n (A12.91).
+
+### Chapman and Enskog's numbers
+
+Chapman (1916) and Enskog (1917) solved Boltzmann's equation for a gas slightly out of equilibrium and made the numbers exact. For hard bodies of diameter σ and mass m in d axes, the first approximation is
+
+  η = (d + 2)/8 · Γ(d/2)/π^((d−1)/2) · √(m k T)/σ^(d−1),
+  κ = d (d + 2)²/(16 (d − 1)) · Γ(d/2)/π^((d−1)/2) · k √(k T/m)/σ^(d−1),
+  D = d Γ(d/2)/(4 π^((d−1)/2)) · √(k T/m)/(n σ^(d−1)).
+
+In space they are Chapman and Cowling's η = 5/(16σ²) √(m k T/π), κ = 75k/(64σ²) √(kT/πm), D = 3/(8nσ²) √(kT/πm); in a plane, Gass's η = 1/(2σ) √(m k T/π) and κ = (2k/σ) √(kT/πm). Both η and κ go as √T and are free of n. The Prandtl number c_p η/(m κ) is (d − 1)/d: 2/3 in space, ½ in a plane, a pure number that tests the theory without knowing σ. Higher approximations raise η by 1.6 percent and κ by 2.5 percent in space; the engine holds the first approximation to 3 percent, and adds Enskog's crowding, at most 6 times the packing η_p, refusing a packing above 0.02 (A12.91).
+
+For argon-like discs of σ = 0.34 nm at 300 K: √(kT/πm) = 141.0 m/s, so κ = (2 × 1.380649 × 10⁻²³/0.34 × 10⁻⁹) × 141.0 = 1.145 × 10⁻¹¹ W/K.
+
+### Fourier's law in the run
+
+A gas between a wall at 450 K and one at 150 K carries heat from one to the other. Each wall's heat is booked hit by hit (A12.92). In the steady state the flux q, the heat per second per unit of wall, is the same at every x, so q = −κ dT/dx; since κ = c √T, T is not straight across the gas. Write Θ = ⅔ T^(3/2), so that dΘ/dx = √T dT/dx and
+
+  q = −c √T dT/dx = −c dΘ/dx.
+
+Θ is straight across the gas whatever the drop, and its slope gives c with no linearization. Near each wall the gas does not reach the wall's temperature: a molecule leaving the wall has met it once, and the first free path holds a jump, Knudsen's. The run reads only slabs two free paths from either wall.
+
+[Heat across a gas, at two densities](preset:FOURIERS_LAW) runs 330 and 165 discs, packings 0.010 and 0.005, in boxes 150 nm by 20 nm, for 12 ns. In the denser gas the slab beside the hot wall reads 394.6 K, 55 K below the wall, and the slab beside the cold wall 191.7 K, 42 K above it; between, the interior falls from 362.3 to 247.7 K. The flux is 0.01702 ± 0.0012 W/m and κ = 1.098 ± 0.086 × 10⁻¹¹ W/K at 300 K, 0.55 standard errors from Chapman and Enskog's 1.145 ± 0.10. The thinner gas gives 0.93 ± 0.12, 1.74 standard errors from 1.145 ± 0.069. The two agree with each other at 1.2 standard errors: half the molecules, the same conductivity.
+
+### Maxwell's air
+
+Maxwell's Table IV (Phil. Trans. 156, 249 (1866), traced to the page images in `simulation/datasets/transport.py`) gives twelve experiments in four groups by pressure, from 0.50 to 29.90 inches of mercury, each the observed decrement L of the discs' swing beside L' calculated on the hypothesis that the viscosity is free of the density. The twelve residuals (L − L')/L' scatter by 0.86 percent each. From the lowest group to the highest, 54.6 times the density, the residual changes by −0.0105 ± 0.0070; the air carries 0.877 of the decrement (his Table III), so the viscosity changes by −0.012 ± 0.008. Kinetic theory's zero lies 1.50 standard errors away: agrees. A viscosity in proportion to the density would have changed by 53.6, 6700 standard errors away. One row of the table does not check: experiment 80's L − L' is +298 in units of 10⁻⁵, and the page prints +279; the L and L' are kept as printed.
+
+::: figure maxwell
+{{svg:tier12.maxwell_viscosity}}
+Maxwell's twelve decrements (Table IV), each the observed over the calculated less one, against the pressure on a logarithmic scale (blue dots; the band their scatter, ±1σ). Kinetic theory's viscosity, free of the density, draws the dashed zero; a viscosity in proportion to the density would climb the amber line and leave the frame before twice the lowest pressure.
+:::
+
+Maxwell also heated his air from 51 °F to 185 °F, a ratio of absolute temperatures of 1.2605, and read a ratio of viscosities of 1.2624, which he took as η ∝ T. Hard bodies give η ∝ √T, a ratio of 1.1227. Modern measurements of air lie between, near T^0.7: molecules soften as they hit harder. Maxwell printed no uncertainty for this ratio, so it stands as a statement, undecided (`stated`).
+
+What the scene leaves out: a viscosity measured in a run, which needs walls that move along themselves; and a diffusion constant measured in a run, which needs a box many free paths wide. Both are given by the theory beside the one measured coefficient.
+
+## Fluctuations
+
+### The question
+
+A gas in equilibrium is still. Its molecules are not: at any instant one half of a box holds a few more of them than the other. By how much? And why does the answer measure how hard the gas is to compress?
+
+### The count in part of a box
+
+Let N molecules each sit, independently, in a part of the box of share p. The count in the part is binomial: mean N p, variance N p (1 − p). For half a box of 400 discs that is 100, a standard deviation of 10 about 200. Molecules that take room are not independent: a disc in the part excludes others from its neighbourhood, and the count wanders less. In an open part of a large system, the grand canonical ensemble gives
+
+  ⟨ΔN²⟩ = k T ∂⟨N⟩/∂μ = ⟨N⟩ · k T (∂n/∂P)_T = ⟨N⟩ S(0),
+
+where the second step uses Gibbs and Duhem's n dμ = dP at fixed T. S(0) is the gas's compressibility in units of the ideal gas's. With βP = n Z(η) and η in proportion to n,
+
+  S(0) = 1 / [d(η Z)/dη].
+
+For Henderson's discs, d(ηZ)/dη = (1 + 3η²/8)/(1 − η)² + 2η (1 + η²/8)/(1 − η)³: at η = 0.25 it is 1.819444 + 1.194444 = 3.013889, so S(0) = 0.3318. For Carnahan and Starling's spheres, d(ηZ)/dη = (1 + 4η + 4η² − 4η³ + η⁴)/(1 − η)⁴, and S(0) = 0.4569 at η = 0.1. A part of a closed box exchanges with the rest, so its count has N p (1 − p) S(0) of variance, the formula held to 3 percent for a part many molecules wide (A12.93).
+
+::: figure structure
+{{svg:tier12.structure_factor}}
+The structure factor S(0), the share of the binomial variance a part of a box keeps, against the packing: Henderson's discs (blue) and Carnahan and Starling's spheres (green). The dots are the scenes' three gases.
+:::
+
+[Molecules in half a box](preset:COUNTS_IN_HALF_A_BOX) counts the discs in the left half of two boxes of 400, every 20 ps for 3 ns; the variance's error is the jackknife's over 20 blocks, since a count stays correlated while discs cross from half to half. In the dilute box the variance is 92.2 ± 19 against 92.20 ± 2.8. In the crowded one, at a packing of 0.15, it is 52.5 ± 8.3 against 52.24 ± 2.4, and independent points' 100 lies 5.7 standard errors away: crowding halves the wandering. [The same in space](preset:COUNTS_IN_SPACE), 400 spheres at a packing of 0.05: 56.1 ± 4.3 against 64.66 ± 4.7, and 100 lies 10 standard errors away. In boxes this small the bulk's packing is itself uncertain, between the whole box's and that of the box the centres reach (0.050 and 0.061 in the cube), and the predictions span both. The same gap shows in the gas core's pressure on the reachable box: the crowded plane reads Z = 1.3928 ± 0.0030, between Henderson's 1.3880 at the whole box's packing and 1.4107 at the reachable one's. Its cause is the discs that crowd the walls (A12.35): Henderson's Z with the walls' excess taken out to first order is 1.3877, 1.7 standard errors from the run.
+
+### The energy at a temperature
+
+A system held at temperature T by a bath has the canonical distribution, p(E) ∝ g(E) e^(−E/kT). With Z = Σ e^(−E/kT), ⟨E⟩ = −∂ ln Z/∂β and ⟨E²⟩ − ⟨E⟩² = ∂² ln Z/∂β² = −∂⟨E⟩/∂β = k T² C. The Ising lattices read their heat capacity exactly this way, from the energy's wandering: [every state counted](preset:ISING_EVERY_STATE_COUNTED) gives C = 0.815 ± 0.010 k a spin from the fluctuations of a 4 × 4 lattice at kT/J = 2.5, against 0.812515 from all 65 536 states.
+
+### The fluctuation and the dissipation
+
+The count's wandering is fixed by the compressibility, the response to a push on the walls; the energy's by the heat capacity, the response to a change of temperature; a Brownian grain's wandering, D, by its drag, the response to a pull (D = kT/ζ). Each is an instance of one law: in equilibrium a system's spontaneous fluctuations are its response to a small force, times k T. The relative size of a fluctuation falls as 1/√N, so a gas of 10²³ molecules is still to a part in 10¹¹: [Ehrenfest's urns of 10, 100 and 1000 balls](preset:FLUCTUATIONS_SHRINK) show the fall.
+
+## Order from spins: the Ising model
+
+### The question
+
+Iron heated past a definite temperature stops being a magnet, as Pierre Curie measured in 1895. Each atom's spin prefers to point along its neighbours'; heat jostles them. Can a pull to align and a temperature alone make a sharp change of state? Ising (1925) set the simplest model: spins s = ±1 on a lattice, an energy
+
+  E = −J Σ s_i s_j − μB Σ s_i,
+
+the first sum over neighbouring pairs. Temperature and field are reduced, t = kT/J and h = μB/J, so the lattice has no units of its own (A12.63).
+
+### Sampling Boltzmann's weights
+
+A lattice of 32 × 32 spins has 2¹⁰²⁴ states; no count reaches them. Metropolis's rule (1953) walks among them: pick a site, propose to flip it, accept with chance min(1, e^(−ΔE/kT)). The flow from a state to another then equals the flow back when each state is weighted by e^(−E/kT): detailed balance, and the chain spends in each state Boltzmann's share (A12.64). Successive states are correlated, so a mean's standard error is √(2 τ var/n), τ the integrated correlation time (A12.62). On a lattice small enough every state can be counted, and [every state counted](preset:ISING_EVERY_STATE_COUNTED) sets Metropolis beside the count on a 4 × 4 square and a 2 × 2 × 2 cube: eight averages, each agreeing, the largest separation 1.66 standard errors.
+
+### Below, at and above t_c
+
+Onsager (1944) solved the square lattice exactly: it orders below kT_c/J = 2/ln(1 + √2) = 2.269185. Kaufman (1949) solved the finite torus. [Spins below, at and above t_c](preset:ISING_ORDER_AND_DISORDER) runs three 32 × 32 lattices at 1.8, 2.269 and 3.2: their energies −1.8598 ± 0.0020, −1.423 ± 0.032 and −0.7440 ± 0.0026 J a spin agree with Kaufman's −1.859304, −1.434001 and −0.745148. Order is a contest: energy favours aligned spins, entropy the many disordered arrangements, and F = E − T S sets the exchange rate.
+
+Yang (1952) proved the spontaneous magnetization, m = [1 − sinh⁻⁴(2J/kT)]^(1/8), which vanishes at t_c as (t_c − t)^(1/8). [Yang's magnetization](preset:ISING_SPONTANEOUS_MAGNETIZATION) reads 0.9112 ± 0.0035 at kT/J = 2 against 0.911319, and 0.790 ± 0.013 at 2.2 against 0.784755. The exponent 1/8 is measured in real magnets made of layers: K₂CoF₄'s 0.123 ± 0.008, Rb₂CoF₄'s 0.119 ± 0.008, and an iron film one atom thick on tungsten, 0.124 ± 0.001 (`simulation/datasets/ising.py`). Each agrees with 1/8, and Weiss's mean field, β = 1/2, is 47 to 376 standard errors away from them. Near a critical point only the number of axes and the symmetry of the order matter: universality.
+
+A finite lattice has no sharp transition, so how does a run find t_c? Binder's cumulant, U = 1 − ⟨m⁴⟩/(3⟨m²⟩²), is 2/3 for an ordered lattice and 0 for a disordered one, and at t_c, where the lattice has no length of its own, it takes one value at every size: U* = 0.61067 ± 0.00024 on the square torus (Malakis and colleagues, 2014). [Binder's cumulant at Onsager's t_c](preset:ISING_ONSAGERS_TEMPERATURE) runs lattices of 8, 16 and 32 a side at 2.269185: U = 0.6129 ± 0.0010, 0.6096 ± 0.0013 and 0.6110 ± 0.0007, 2.3, 0.8 and 0.4 standard errors from U*, while the heat capacity grows with size, 1.143, 1.550 and 1.848 k a spin, as ln L.
+
+[Single flips slow down at t_c](preset:ISING_CRITICAL_SLOWING_DOWN) shows the price of sampling there: on the same lattice at t_c, Metropolis's energy error is 6.2 times Wolff's after the same 3800 samples, and its magnetization never turns over. Wolff's clusters (1989) grow with the bond probability 1 − e^(−2J/kT), the lattice's own correlated clusters, and turn whole.
+
+### A magnet's memory and its growth
+
+[A magnet remembers its field](preset:ISING_HYSTERESIS) sweeps the field from +0.6 to −0.6 and back. Below t_c, at kT/J = 1.5, the lattice still holds m = 0.988 against h = −0.08, and still points down, m = −0.893, against h = +0.43: two ordered states and a barrier between them, a memory. Above t_c it follows the field. [Domains coarsen after a quench](preset:ISING_QUENCH) drops a random lattice to kT/J = 1: its excess energy over equilibrium, about 4J/L for domains L sites across, falls from 0.364 at 10 sweeps to 0.182 at 50 and 0.085 at 200, near t^(−1/2): domains grow as the square root of time (Allen and Cahn, 1979).
+
+### One, two, three and four axes
+
+[A chain of spins never orders](preset:ISING_CHAIN_NEVER_ORDERS): one wall between domains costs 2J and can sit at any of N bonds, a free energy 2J − kT ln N, negative at any T once N is large (Peierls). A ring of 256 at kT/J = 0.8 reads an energy −0.8496 ± 0.0018 against the transfer matrix's −tanh(1.25) = −0.848284, and no magnetization. In two axes a wall is a line whose cost grows with its length, and the square orders. [Spins in three axes](preset:ISING_IN_SPACE): no exact solution exists in space; Ferrenberg, Xu and Landau's clusters on cubes up to 1024³ place the cube's t_c at kT/J = 4.511523, 25 percent below Weiss's 6. Three cubes of 16³ read Binder's U = 0.6655 ± 0.0001 at kT/J = 4, ordered, 0.442 ± 0.022 at t_c, 1.1 standard errors from the cube's own U* = 0.4655 (Hasenbusch, 2010), and −0.15 ± 0.12 at 5, disordered. [Spins in four axes](preset:ISING_FOUR_AXES): the four-axis lattice orders below kT_c/J = 6.680 (Lundow and Markström's computed K_c = 0.1496947), 16.5 percent below Weiss's 8. Weiss's error falls from 43 percent in a plane to 25 in space to 16.5 in four axes: the more neighbours, the better their average stands for each.
+
+## Universes bent
+
+Three of Tier 12's assumptions are switches on the Scene (Scene.bend), each checked in the code that enforces it, on the line of the check (A0.43).
+
+[A gas whose molecules never meet](preset:MOLECULES_NEVER_MEET) bends A12.3: 400 argon discs started at one speed, 337.2 m/s, pass through one another. After a nanosecond and 4052 events, none of them a meeting, every disc still moves at 337.2 m/s; the speeds set against Maxwell and Boltzmann give χ² = 144 000 on 20 degrees. Yet the pressure reads Z = 1.0018 ± 0.0160 and the temperature is 273.15 K: pressure and temperature are means over motion and need no collisions; the spread of speeds is the collisions' work. In our universe the same discs reach Maxwell's spread within a few collision times ([one speed becomes a spread](preset:MAXWELL_BOLTZMANN_FROM_ONE_SPEED)).
+
+[A demon paid nothing](preset:DEMON_PAID_NOTHING) bends A12.83: the demon's memory is wiped with no stroke, no work and no heat. Szilard's engine then draws 0.994 ± 0.005 k T ln 2 of work a turn from one bath, and the net, the same 0.994, lies 187 standard errors from the second law's zero. Every stroke still keeps energy; entropy falls, by k ln 2 a turn. A universe with costless forgetting has perpetual motion of the second kind.
+
+[Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90, above.
+
+## Two and three axes
+
+Every law of the tier is written for d axes, and the scene runs each in a plane and in space, the walks on a line as well.
+
+| Law | In a plane | In space |
+|---|---|---|
+| equipartition | T = E/(N k) | T = 2E/(3 N k) |
+| ideal gas | P L² = N k T, a force per length | P V = N k T, a force per area |
+| free path | 1/(2√2 n σ) | 1/(√2 n π σ²) |
+| hard bodies' Z | Henderson's (1 + η²/8)/(1 − η)² | Carnahan and Starling's (1 + η + η² − η³)/(1 − η)³ |
+| Brownian mean length / r.m.s. | √π/2 = 0.8862 | √(8/3π) = 0.9213 |
+| η, κ (Chapman and Enskog) | √(m k T/π)/(2σ), (2k/σ) √(kT/πm) | 5√(m k T/π)/(16σ²), 75k √(kT/πm)/(64σ²) |
+| Prandtl number | 1/2 | 2/3 |
+| Ising t_c | 2.269185 (Onsager) | 4.5115 (Ferrenberg, Xu and Landau) |
+
+A chain has no Ising order; four axes have the mean field's exponents. Our universe's three axes sit where the mean field gets the shape of a transition right and its numbers wrong.
+
+## The trigger to leave: electrons faster than light
+
+Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, and Newton's mechanics has no speed limit. In a plane the share of molecules faster than a speed V is e^(−mV²/2kT). For electrons at 10⁹ K, m c²/k = 9.1093837 × 10⁻³¹ × (299 792 458)² / 1.380649 × 10⁻²³ = 5.9299 × 10⁹ K, and the share above c is e^(−2.96495) = 5.157 percent. [Electrons faster than light](preset:HOT_ELECTRON_GAS) draws 10 000 electrons at 10⁹ K: 520 move faster than light, beside 515.6 ± 22.1 expected, the fastest at 1.73 c. Bertozzi (1964) timed electrons from 0.5 to 15 MeV over 8.4 m at MIT and found every one slower than light, approaching c as the energy grew; at 15 MeV, ½ m v² = K would give 7.7 c. `tests/test_tier12_hot_electron_gas.py::test_no_electron_in_a_hot_gas_moves_faster_than_light` asks that no electron move faster than c, and fails (a strict expected failure). Nothing in Tier 12 knows that c is a limit. Tier 13b's relativity does, and its Maxwell and Jüttner distribution is the one whose k T ≪ m c² limit is Maxwell and Boltzmann's.
+
 ## Reference
 
 ### Assumptions
@@ -305,6 +524,8 @@ The demon must record which side it saw before it acts, and its memory is finite
 | A12.33 | The box the centres reach |
 | A12.34 | A hole in the box lets a disc out |
 | A12.35 | Discs crowd the walls of a dense gas |
+| A12.39 | An opening narrower than the free path samples the flux |
+| A12.40 | A figure of arbitrary scale is set beside a theory in its own units |
 | A12.71 | Quasi-static processes of an ideal gas: P V = N k T, U = (f/2) N k T, the first law along each leg |
 | A12.72 | A cycle closes; its efficiency is its net work over the heat taken in; a regenerator's heat is counted neither in nor out |
 | A12.73 | Molecules, a moving piston and a bath: v' = 2u − v at the piston, a velocity drawn at the bath, the books kept rebound by rebound |
@@ -319,6 +540,15 @@ The demon must record which side it saw before it acts, and its memory is finite
 | A12.82 | A fluid on the scene's clock: a quasi-static path of legs in (t, v) |
 | A12.83 | Szilard's engine and Landauer's erasure, both strokes the piston gas's |
 | A12.84 | A demon on the scene's clock, read turn by turn |
+| A12.85 | Stokes's drag on a slow sphere, ζ = 6π η a, the grain's Reynolds number below 0.01 |
+| A12.86 | Einstein's relation, D = k T / ζ; N_A read from ⟨x²⟩ |
+| A12.87 | The walk is the limit of Newton's law for the grain: an interval departing by more than 10⁻³ is refused |
+| A12.88 | Perrin's atmosphere: the count falls by e over k T / (m' g) |
+| A12.89 | Brownian grains on the scene's clock, read against 2 D t, Gauss's rings and N_A |
+| A12.90 | The liquid kicks its grains (bendable) |
+| A12.91 | Transport in a dilute gas of hard bodies, Chapman and Enskog's first approximation within 3 percent plus 6 times the packing |
+| A12.92 | Fourier's law read between a hot wall and a cold one, interior slabs only, Θ = ⅔ T^(3/2) fitted |
+| A12.93 | The count in part of a box wanders by the compressibility, N p (1 − p) S(0) |
 
 ### Concept to code
 
@@ -326,7 +556,7 @@ The demon must record which side it saw before it acts, and its memory is finite
 |---|---|
 | a gas of hard discs or spheres, stepped event by event | `engine/tier12_thermodynamics/gas.py`: `Disc`, `HardDiscGas`; `meeting.py`, `heap.py`, `cells.py`, `walls.py` |
 | temperature and pressure | `engine/tier12_thermodynamics/diagnostics.py`: `temperature`, `pressure`, `virial_pressure`; `HardDiscGas.pressure`, `volume` |
-| the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `speed_test`; `statistics.py` |
+| the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `effusion_density`, `knudsen`, `speed_test`; `statistics.py` |
 | a gas in the scene, its readings | `simulation/gases.py`: `Scene.add_gas`, `set_gas_hole`; `simulation/gas_readings.py` |
 | Boyle's table | `simulation/datasets/thermal.py`: `THERMAL` |
 | a quasi-static leg | `engine/tier12_thermodynamics/cycles.py`: `isothermal`, `adiabatic`, `isochoric`, `isobaric` |
@@ -342,6 +572,15 @@ The demon must record which side it saw before it acts, and its memory is finite
 | a fluid in the scene | `simulation/fluids.py`: `add_van_der_waals`; `system_readings.fluid` |
 | carbon dioxide | `simulation/datasets/carbon_dioxide.py`: `CARBON_DIOXIDE` |
 | Szilard's engine, Landauer's erasure | `simulation/demon.py`: `add_szilard_engine`; `system_readings.szilard` |
+| Brownian grains: drag, Einstein's relation, the walk, the rings | `engine/tier12_thermodynamics/brownian.py`: `drag_coefficient`, `diffusion_constant`, `check_walk`, `normal_pair`, `ring_shares`, `shape_test`, `avogadro` |
+| grains in the scene, their readings | `simulation/brownian.py`: `Scene.add_brownian_grains`; `system_readings.grains` |
+| Perrin's measurements | `simulation/datasets/brownian.py`: `BROWNIAN` |
+| η, κ, D of hard bodies | `engine/tier12_thermodynamics/transport.py`: `viscosity`, `conductivity`, `self_diffusion`, `model_error`, `line_fit` |
+| a hot wall and a cold one, the flux and the gradient | `Scene.set_gas_wall`; `HardDiscGas.wall_heat`; `simulation/transport_readings.py`: `conduction` |
+| Maxwell's viscosity of air | `simulation/datasets/transport.py`: `TRANSPORT` |
+| S(0), the count in part of a box | `engine/tier12_thermodynamics/fluctuations.py`: `structure_factor`, `part_variance`; `gas_readings.half_count` |
+| universes bent: molecules that never meet, free erasure, grains unkicked | `simulation/thermal_bends.py`: A12.3, A12.83, A12.90 |
+| electrons faster than light, the trigger | `gas_readings.faster_than_light`; `tests/test_tier12_hot_electron_gas.py` |
 
 ### Literature
 
@@ -357,4 +596,10 @@ The demon must record which side it saw before it acts, and its memory is finite
 - F. L. Curzon and B. Ahlborn, *American Journal of Physics* 43, 22 (1975).
 - B. J. Alder and T. E. Wainwright, *J. Chem. Phys.* 31, 459 (1959); D. Henderson, *Mol. Phys.* 30, 971 (1975); H. Flyvbjerg and H. G. Petersen, *J. Chem. Phys.* 91, 461 (1989).
 - MIT 8.333 Statistical Mechanics I (Kardar), Lec. 7 to 9: kinetic theory, the Boltzmann equation, the virial expansion.
+- A. Einstein, *Annalen der Physik* 17, 549 (1905); L. S. Ornstein, *Proc. Amsterdam* 21, 96 (1919); J. Perrin, *Annales de chimie et de physique* (8) 18, 5 (1909), translated by F. Soddy as *Brownian Movement and Molecular Reality* (1910), and *Atoms*, translated by D. Ll. Hammick (1916). Feynman, *Lectures on Physics* I, ch. 41 (the Brownian movement).
+- J. C. Maxwell, *Philosophical Magazine* 19, 19 (1860), and *Philosophical Transactions* 156, 249 (1866); S. Chapman and T. G. Cowling, *The Mathematical Theory of Non-uniform Gases* (1970), ch. 10; D. M. Gass, *Journal of Chemical Physics* 54, 1898 (1971). Feynman, *Lectures on Physics* I, ch. 43 (diffusion).
+- L. S. Ornstein and F. Zernike, *Proc. Amsterdam* 17, 793 (1914): the count's fluctuation and the compressibility.
+- E. Ising, *Zeitschrift für Physik* 31, 253 (1925); L. Onsager, *Physical Review* 65, 117 (1944); B. Kaufman, *Physical Review* 76, 1232 (1949); C. N. Yang, *Physical Review* 85, 808 (1952); N. Metropolis et al., *Journal of Chemical Physics* 21, 1087 (1953); U. Wolff, *Physical Review Letters* 62, 361 (1989); M. Kardar, *Statistical Physics of Fields* (2007), ch. 1 to 4 and 7 (MIT 8.334).
+- W. Bertozzi, *American Journal of Physics* 32, 551 (1964); F. Jüttner, *Annalen der Physik* 34, 856 (1911): the trigger to Tier 13b.
 - A. Bellemans, Physica 28, 617 (1962): the density near a wall as a cluster expansion; D. Henderson, L. Blum and J. L. Lebowitz, J. Electroanal. Chem. 102, 315 (1979): the contact theorem; N. Clisby and B. M. McCoy, J. Stat. Phys. 122, 15 (2006); J. Kolafa and M. Rottner, Mol. Phys. 104, 3435 (2006); J. Tian, Y. Gui and A. Mulero, arXiv:1606.07180 (2016), their Tables 1 and 2.
+- R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955), through its figure as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6 (a secondary source, digitised); MIT 8.333 (Kardar), Lec. 7: the flux through an opening.
