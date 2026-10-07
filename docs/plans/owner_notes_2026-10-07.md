@@ -43,6 +43,19 @@ justified; representations told apart; history mapped to modern form; paradigm c
    - why the length of a vector is the Euclidean norm (the Pythagorean theorem; the norm that is unchanged by
      rotation), and what other norms (Manhattan, the max norm) would do, with the wacky world below.
 
+5. Circular and curvilinear motion, after vectors and before forces (a later note the same day): the general
+   acceleration a = (dv/dt) T + (v²/ρ) N with the tangent, the normal and the radius of curvature, the polar
+   components, uniform circular motion as the special case, Huygens's v²/r and his evolutes mapped to the modern
+   form. A section of Chapter 3 (or a chapter of its own between space and force), written from the Tier 1 lesson.
+
+## Circular and curvilinear motion (this session, wip/tier1-curvilinear)
+
+A logged re-opening of Tier 1: a prescribed path r(t) with exact derivatives, the intrinsic (tangent and normal) and
+polar decompositions with proven ranges, the same from a sampled path by finite differences; presets (uniform circular
+motion, a wheel spun up, a car speeding through a bend, the projectile decomposed, the cycloid's cusp, the Moon's
+centripetal acceleration, Huygens's De vi centrifuga, an S-bend); sandbox toggles for T, N and the two components
+with the osculating circle; lesson, walkthrough and guide page. Kinematics only: nothing from Tier 2 on.
+
 ## The guide (book session, with the book)
 
 The guide (`docs/guide/pages/`) becomes the project-specific companion: granular, code-level, the place for what the
