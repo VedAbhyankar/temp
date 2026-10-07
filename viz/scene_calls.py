@@ -211,6 +211,26 @@ class SceneCalls:
 
         return self._attempt(f"Dragging the {role}", edit)
 
+    # --- optical tables (Tier 11d) ------------------------------------------------------
+
+    def drag_optics(self, table, kind, name, x, y):
+        """A drag on an optical table: a ray's source or an element moved to (x, y), in metres
+        as drawn, by move_ray or move_element (A11.79 checked)."""
+
+        def move():
+            at = inputs.entered_vector("position", [f"{v:.9g}" for v in (x, y)])
+            if kind == "ray":
+                return self.scene.move_ray(table, name, at)
+            return self.scene.move_element(table, name, at)
+
+        return self._attempt(f"Moving {name}", move)
+
+    def optics_what_if(self, table, what, on):
+        """Bend a law on an optical table, or restore it (A11.78)."""
+        return self._attempt(
+            f"The what-if {what}", lambda: self.scene.set_optics_what_if(table, what, on)
+        )
+
     def _partner(self, object_id, name, force):
         """The other body whose force of the same name is this one's exact opposite, as
         set_force_pair leaves them; None if there is none."""
@@ -400,14 +420,14 @@ class SceneCalls:
 
     def bend(self, assumption_id, text):
         """Bend an assumption to the value typed or chosen as `text`, the Scene's bend:
-        within its allowed range, before a run unless its bend allows any moment (A0.41)."""
+        within its allowed range, before a run unless its bend allows any moment (A0.43)."""
         found = universes.bend_of(assumption_id)
         return self._attempt(
             f"Bending {assumption_id}", lambda: self.scene.bend(assumption_id, found.parse(text))
         )
 
     def unbend(self, assumption_id):
-        """Give an assumption our universe's rule again, the Scene's unbend (A0.41)."""
+        """Give an assumption our universe's rule again, the Scene's unbend (A0.43)."""
         return self._attempt(f"Unbending {assumption_id}", lambda: self.scene.unbend(assumption_id))
 
     def unbend_all(self):

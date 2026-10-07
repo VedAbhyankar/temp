@@ -1,4 +1,4 @@
-"""The Universe panel: the assumptions a scene may bend, each with its control (A0.41).
+"""The Universe panel: the assumptions a scene may bend, each with its control (A0.43).
 
 Each bendable assumption has a group of its own: our universe's rule; the parameter that
 bends it, typed or chosen, with its allowed range in the tooltip; and this universe's rule,

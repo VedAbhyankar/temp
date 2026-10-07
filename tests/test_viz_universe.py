@@ -1,9 +1,9 @@
-"""The sandbox's Universe panel: each bendable assumption with its control (A0.41).
+"""The sandbox's Universe panel: each bendable assumption with its control (A0.43).
 
 The panel lists every assumption a scene may bend, our rule beside this universe's. Typing a
 range into A7.6's field bends it, the scene's own bend; the restitution field then takes
 1.5, which our universe refuses naming A7.6. The bent assumption turns purple in the
-Assumptions panel; a bend chosen before a run is refused mid-run, naming A0.41; and Ours
+Assumptions panel; a bend chosen before a run is refused mid-run, naming A0.43; and Ours
 gives the rule back.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
@@ -59,7 +59,7 @@ def test_the_universe_panel_bends_restitution_and_the_assumptions_panel_shows_it
     window.scene.step()
     window.refresh()
     assert not panel.groups["A7.6"]["control"].isEnabled()
-    assert window.unbend("A7.6") is False and "A0.41" in window.last_error
+    assert window.unbend("A7.6") is False and "A0.43" in window.last_error
     window.reset()
     assert window.set_restitution("1") is not False
     panel.groups["A7.6"]["restore"].click()

@@ -1,4 +1,4 @@
-"""Alternate universes: scenes whose universe bends one assumption (A0.41, docs/UNIVERSES.md).
+"""Alternate universes: scenes whose universe bends one assumption (A0.43, docs/UNIVERSES.md).
 
 Each preset bends one rule our universe keeps, with scene.bend, and runs the scene the
 rule governs. Its explainer says what goes wrong there and why our universe's law is the

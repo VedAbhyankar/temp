@@ -101,16 +101,19 @@ from engine.tier11a_charge import coulomb, electrostatics, magnetic
 from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
-from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.41)
+from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
+from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
+from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
 from simulation import universe as universes
@@ -527,6 +530,8 @@ class Scene(
     FluidsMixin,
     OpticsMixin,
     InductionMixin,
+    DemonMixin,
+    GasesMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -567,10 +572,10 @@ class Scene(
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
-        self._universe = universes.Universe()  # A0.41: the assumptions this scene bends
+        self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
+        self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
-        self._third_law = True  # A2.19: whether a push between two bodies acts on both
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
         self._fictitious = True  # A2.20: whether the frame's forces are counted there
 
@@ -602,37 +607,37 @@ class Scene(
     def _at_start(self):
         return self._steps == 0
 
-    # --- the universe: assumptions bent (A0.41) -------------------------------------------
+    # --- the universe: assumptions bent (A0.43) -------------------------------------------
 
     @property
     def universe(self):
-        """The scene's universe: the assumptions it bends, and to what (A0.41)."""
+        """The scene's universe: the assumptions it bends, and to what (A0.43)."""
         return self._universe
 
     def bend(self, assumption_id, value):
-        """A0.41: bend an assumption the code registers as bendable to `value`, within its
+        """A0.43: bend an assumption the code registers as bendable to `value`, within its
         allowed range, before a run or at any moment as its bend allows. The code that
         enforces it reads the bent rule from then on; our universe's value unbends it."""
         found = universes.bend_of(assumption_id)
-        if found.when == universes.BEFORE_A_RUN and not self._at_start():  # A0.41
+        if found.when == universes.BEFORE_A_RUN and not self._at_start():  # A0.43
             raise ValueError(f"{assumption_id} ({found.title}) is bent before a run: reset first")
         value = self._universe.checked(assumption_id, value)
-        found.admits(self, value)  # A0.41: nothing the scene holds is left outside the rule
+        found.admits(self, value)  # A0.43: nothing the scene holds is left outside the rule
         self._universe.choose(assumption_id, value)
         found.changed(self)
         self._world = None
         logger.info("bend: %s = %s", assumption_id, found.shown(value))
 
     def unbend(self, assumption_id):
-        """A0.41: give the assumption our universe's rule again."""
+        """A0.43: give the assumption our universe's rule again."""
         self.bend(assumption_id, universes.bend_of(assumption_id).ours_value)
 
     def bends(self):
-        """{assumption id: value} for every assumption this scene bends (A0.41)."""
+        """{assumption id: value} for every assumption this scene bends (A0.43)."""
         return dict(self._universe.bent)
 
     def rule(self, assumption_id):
-        """The assumption's parameter in this scene's universe: its bend, or ours (A0.41)."""
+        """The assumption's parameter in this scene's universe: its bend, or ours (A0.43)."""
         return self._universe.value(assumption_id)
 
     # --- the number of axes -----------------------------------------------------------------
@@ -1354,13 +1359,13 @@ class Scene(
     @property
     def metric(self):
         """The metric of the scene's space (A1.3): Euclidean unless the universe bends it."""
-        return METRICS[self._universe.value("A1.3")]  # A1.3, as the universe has it (A0.41)
+        return METRICS[self._universe.value("A1.3")]  # A1.3, as the universe has it (A0.43)
 
     def set_metric(self, name):
         """A1.3, A5.14: the scene's metric, "euclidean", "manhattan" or "chebyshev",
         chosen before a run: every distance a field or a collision measures is
         measured by it, and everything else stays as it is. A metric other than
-        Euclid's bends A1.3 (A0.41): set_metric(name) is bend("A1.3", name)."""
+        Euclid's bends A1.3 (A0.43): set_metric(name) is bend("A1.3", name)."""
         if name not in METRICS:  # A5.14
             raise ValueError(f"a metric is one of {sorted(METRICS)}, not {name!r}")
         if not self._at_start():  # A5.14
@@ -1713,7 +1718,9 @@ class Scene(
             masses=[o.mass for o in bodies],
             positions=[o.particle.x.nominal() for o in bodies],
         )
-        for law, promise in interactions.promises(lone, paired, self._third_law).items():  # A2.19
+        for law, promise in interactions.promises(
+            lone, paired
+        ).items():  # A2.18; A2.19's bend below
             if found[law][0]:
                 found[law] = promise
         stick = self._collisions == "stick" and not self._relativity.on  # A13.8: heat weighs
@@ -1741,14 +1748,14 @@ class Scene(
         if found["energy"][0] and self._charges.magnetic:  # A11.17, A5.13: B does no work
             found["energy"] = (True, found["energy"][1] + "; the magnetic force is at right "
                                "angles to each velocity and does no work")  # fmt: skip
-        for law, bent in self._universe.withheld(self).items():  # A0.41: what each bend withdraws
+        for law, bent in self._universe.withheld(self).items():  # A0.43: what each bend withdraws
             if found[law][0]:
                 assumption_id, reason = bent[0]
                 found[law] = (False, f"{reason} ({assumption_id} bent)")
         return found
 
     def law_bends(self):
-        """A0.41: {law: the ids of the bent assumptions that withdraw it}, for each law a bend
+        """A0.43: {law: the ids of the bent assumptions that withdraw it}, for each law a bend
         of this scene's universe no longer promises."""
         return {
             law: [assumption_id for assumption_id, _ in bent]
@@ -2116,6 +2123,77 @@ class Scene(
         """A9.16: [(angular frequency, energy)] of the chain's normal modes now, lowest first."""
         return oscillation.chain_modes(self, name)
 
+    # --- systems in generalized coordinates (Tier 10) -------------------------------------
+
+    def add_lagrangian_system(self, name, kind, start, parameters=None):
+        """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
+        `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
+        one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
+        record = self._lagrangian.add(name, kind, parameters, *start)
+        logger.info("add_lagrangian_system: %s, %s, by %s", name, kind, record.method)
+        return record
+
+    def set_system_start(self, name, q, q_dot):
+        """A10.21: a new start for a system, typed or dragged; its twins move with it."""
+        self._lagrangian.set_start(name, q, q_dot)
+
+    def set_system_integrator(self, name, method, dt=None):
+        """A10.7 to A10.9: "implicit-midpoint", "stormer-verlet" (a separable H alone), "rk4"
+        or "forward-euler"; `dt`, the largest substep, the scene's step if None."""
+        self._lagrangian.set_integrator(name, method, dt)
+
+    def set_lagrangian_sign(self, name, sign):
+        """A10.1: 1 for L = T - U; -1 for the what-if L = T + U, flagged in the laws."""
+        self._lagrangian.set_sign(name, sign)
+
+    def add_twin(self, name, of, coordinate, offset):
+        """A10.20: a copy of the system `of`, started `offset` (a plain number in the
+        coordinate's SI unit) away in `coordinate`; their separation is read every step."""
+        return self._lagrangian.add_twin(name, of, coordinate, offset)
+
+    def add_phase_cloud(self, name, of, spread_q, spread_p, count, coordinate=0):
+        """A10.19: a loop of `count` states about the system `of`'s start, an ellipse of
+        half-axes spread_q and spread_p in the plane of its coordinate `coordinate`."""
+        return self._lagrangian.add_cloud(name, of, spread_q, spread_p, count, coordinate)
+
+    def remove_lagrangian_system(self, name):
+        self._lagrangian.remove(name)
+
+    def lagrangian_systems(self):
+        """The scene's systems in generalized coordinates, by name (A10.17)."""
+        return dict(self._lagrangian.records)
+
+    def lagrangian_component(self):
+        """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
+        return self._lagrangian
+    def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
+                   start=None, direction=None, mass_per_length=None):  # fmt: skip
+        """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at
+        `wave_speed`, its `ends` each "fixed" or "free", or both "periodic", stepped at the
+        Courant number `courant` (at most 1). It steps on the scene's clock, so the scene's
+        step must be courant ds / c. Laid from `start` along `direction` (the origin and the
+        x axis if None); `mass_per_length` in kg/m (1 if None) gives its energy."""
+        if start is None:
+            start = Vector.zero(self.axes, METRE)
+        if direction is None:
+            zero = Quantity(0.0, METRE)
+            direction = Vector(Quantity(1.0, METRE), *[zero] * (self.axes - 1))
+        density = Quantity(1.0, KILOGRAM / METRE) if mass_per_length is None else mass_per_length
+        oscillation.add_string(self, name, length, cells, wave_speed, ends, courant, start,
+                               direction, density)  # fmt: skip
+        logger.info("add_string: %s of %d cells, %s, r = %s", name, cells, ends, courant)
+        return name
+
+    def pluck(self, name, at, width, height):
+        """A9.8: draw the string `name` into a triangle of `height` at `at` along it, falling
+        to zero `width` either side, and hold it there at rest from now."""
+        self._oscillation.strings[name]["string"].pluck(at, width, height)
+        logger.info("pluck: %s at %s", name, at)
+
+    def strings(self):
+        """{name: String} of every string (A9.8)."""
+        return {name: held["string"] for name, held in self._oscillation.strings.items()}
+
     def watch_arrival(self, object_id, displacement, axis=None):
         """A9.22: when does a wave arrive at the body? The moment it first passes its place now
         moved by `displacement` (a length with its sign, on `axis` in two or three axes)."""
@@ -2375,7 +2453,7 @@ class Scene(
         if self._collisions in (None, "contact"):
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
-        reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.41)
+        reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.43)
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
@@ -2674,20 +2752,25 @@ class Scene(
 
     @property
     def third_law(self):
-        """Whether a push between two bodies acts on both, equal and opposite (A2.19)."""
-        return self._third_law
+        """Whether a push between two bodies acts on both, equal and opposite: A2.19 as the
+        scene's universe has it (A0.43)."""
+        return self.rule("A2.19")  # A2.19, as the universe has it
 
     def set_third_law(self, on):
         """A2.19: Newton's third law for pushes between two bodies, chosen before a run.
         Off, each push set as a pair acts on its first body alone; collisions, contacts
-        and gravitation keep their pairs (A2.18)."""
+        and gravitation keep their pairs (A2.18). The same call as bend("A2.19", on)."""
         if not self._at_start():  # A2.19
             raise ValueError("the third law is chosen before a run (A2.19)")
-        self._third_law = bool(on)
+        self.bend("A2.19", bool(on))
+        logger.info("set_third_law: %s", on)
+
+    def remake_reactions(self):
+        """A2.19: each push set as a pair given its reaction, or none, as the universe has the
+        third law; the bend of A2.19 calls it."""
         for first, second, name in self.force_pairs():
             action = self._objects[first].forces.get(name)
             self._set_force(second, name, interactions.reaction_of(self, action))
-        logger.info("set_third_law: %s", on)
 
     def force_pairs(self):
         """A2.18: every push set as a pair: (first body's id, second body's id, name)."""
@@ -2961,7 +3044,7 @@ class Scene(
                 self._applied.add(change)
                 obj = self._objects[change.object_id]
                 if isinstance(change, ScheduledForce):  # A2.12
-                    if change.reaction and not self._third_law:  # A2.19: no reaction is made
+                    if change.reaction and not self.third_law:  # A2.19 as bent: no reaction is made
                         continue
                     self._put_force(obj, change.name, change.force)
                 else:
@@ -3186,9 +3269,11 @@ class Scene(
         self._contacts.reset()
         self._constraints.reset()
         self._oscillation.reset()
+        self._lagrangian.reset()  # A10.17: each system at its start
         self._charges.reset()
         self._world = None
         self._reset_systems()  # A12.67: each statistical system back to its start
+        self._reset_gases()  # A12.23: each gas rebuilt from its seed
         for obj in self._objects.values():
             x, v, a = obj.start
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
@@ -3253,6 +3338,8 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if not self._lookahead:
+                self._lagrangian.step(self)  # A10.17: each system on the scene's clock
             self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
             self._validate()
@@ -3261,6 +3348,7 @@ class Scene(
             self._apply_due_changes()
             if not self._lookahead:
                 self._advance_systems()  # A12.66: each statistical system to the new time
+                self._advance_gases()  # A12.26: each gas to the new time
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
@@ -3271,6 +3359,8 @@ class Scene(
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)
             return noticed
+        except generalized.SystemError as reason:  # A10.3, A10.8, A10.9: a system refuses
+            raise ValidationError(str(reason)) from reason
         except oscillation.OscillationError as reason:  # A9.17, A9.25: the springs refuse
             raise ValidationError(str(reason)) from reason
         except charging.ChargeError as reason:  # A11.15: the charges refuse
@@ -3445,6 +3535,7 @@ class Scene(
     def _lookahead_copy(self):
         """A copy of the scene to run ahead in, without its records or its stop."""
         records = {id(self._traces): {}, id(self._contacts.log): []}  # the memo maps them empty
+        records[id(self._lagrangian)] = generalized.Systems()  # A10.17: systems are not run ahead
         ahead = copy.deepcopy(self, records)
         ahead._lookahead, ahead._stop = True, None
         return self._own_world(ahead)

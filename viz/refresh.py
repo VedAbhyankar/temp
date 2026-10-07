@@ -49,7 +49,7 @@ class Refresh:
         schedule = readings.schedule_rows(self.scene, self.selected) if body else []
         self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
         self.environment_panel.refresh(snapshot, at_start)
-        universe = readings.universe(self.scene)  # A0.41: the bends, in their panel and as purple
+        universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
         self.universe_panel.refresh(universe, at_start)
         self.assumptions_panel.mark_bent(universe)
         self.show_bends(universe)
