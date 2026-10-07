@@ -192,10 +192,13 @@ def gauges(scene, name):
     gas = scene.gas(name)
     unit = "N/m" if gas.axes == 2 else "Pa"
     t = temperature(scene, name)
-    now = diagnostics.temperature_of_energy(gas.engine.energy(), gas.count, gas.axes)
+    inside = gas.engine.velocities_inside()  # A12.34: the discs that passed out hold no share
+    now = diagnostics.mean_temperature([inside], gas.axes, [gas.mass.value] * len(inside),
+                                       blocks=False)  # T = m Σ v² / (d N k), over the discs inside
     found = {"axes": gas.axes, "unit": unit, "temperature": t["value"].value,
              "temperature_error": t["error"], "temperature_label": t["label"],
-             "temperature_now": now.value, "walls": [], "mean": None, "z": None}  # fmt: skip
+             "temperature_now": now, "walls": [], "mean": None, "z": None,
+             "leaks": any(p.holes for p in gas.engine.planes)}  # fmt: skip
     p = pressure(scene, name)
     if p is None:
         return found

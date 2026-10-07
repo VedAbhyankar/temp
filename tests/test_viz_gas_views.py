@@ -82,7 +82,7 @@ def test_the_gauge_board_gives_each_wall_the_temperature_and_z(app, scene):
     assert lines[-1].startswith("Z at ") and "Henderson" in lines[-1]
     assert colours(board)["bar"] > 100
     board.show_state("argon", {**reading, "walls": [], "z": None})
-    assert board.lines()[-1] == "pressures: after the settling time"
+    assert board.lines()[-1] == "pressures and Z: after the settling time"
 
 
 def test_the_gas_panel_shows_the_chosen_gases_views(app, scene):

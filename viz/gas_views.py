@@ -23,6 +23,13 @@ EMPTY_HISTOGRAM = "A gas's speeds are drawn here."
 EMPTY_GAUGES = "A gas's gauges are drawn here."
 
 
+def _unread(d):
+    """Why the gauges give no pressure: a leaking gas has no steady count (A12.34)."""
+    if d.get("leaks"):
+        return "pressures and Z: none, the walls leak and the count of discs falls (A12.34)"
+    return "pressures and Z: after the settling time"
+
+
 def _frame(painter, rect, x_ticks, y_ticks, map_x, map_y):
     quiet = QColor(INK)
     quiet.setAlpha(45)
@@ -154,7 +161,7 @@ class GaugeBoard(QWidget):
                  + f" K ({d['temperature_label']}); from the kinetic energy now "
                  f"{number(d['temperature_now'], 6)} K"]  # fmt: skip
         if not d["walls"]:
-            return found + ["pressures: after the settling time"]
+            return found + [_unread(d)]
         found += [f"{w['name']}: {number(w['value'], 5)} ± {number(w['error'], 2)} {d['unit']}"
                   for w in d["walls"]]  # fmt: skip
         z = d["z"]
@@ -188,7 +195,7 @@ class GaugeBoard(QWidget):
         y += 24
         if not d["walls"]:
             painter.drawText(QRectF(8, y, self.width() - 16, 18), Qt.AlignmentFlag.AlignLeft,
-                             "Pressures and Z: after the settling time")  # fmt: skip
+                             _unread(d))  # fmt: skip
             painter.end()
             return
         y = self._walls(painter, d, y, bold)

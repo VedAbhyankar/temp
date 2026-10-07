@@ -74,3 +74,22 @@ def test_the_gauges_give_each_wall_the_temperature_and_z_beside_the_equation_of_
     z = g["z"]
     assert z["model"] == "Henderson" and z["verdict"] in ("agrees", "undecided", "disagrees")
     assert z["where"] in ("the middle", "the whole box") and z["model_value"] > 1.0
+
+
+def test_a_leaking_gas_has_no_pressure_and_its_temperature_now_counts_the_discs_inside():
+    scene = Scene(step_size=decimal("10e-12", SECOND))
+    scene.set_axes(2)
+    size = Vector(decimal("12e-9", METRE), decimal("12e-9", METRE))
+    scene.add_gas("argon", 80, size, decimal("273.15", KELVIN), ARGON, DIAMETER, 2,
+                  settle=decimal("30e-12", SECOND))  # fmt: skip
+    scene.set_gas_hole("argon", "right wall", Vector(decimal("2e-9", METRE)),
+                       Vector(decimal("10e-9", METRE)))  # fmt: skip
+    for _ in range(25):
+        scene.step()
+    g = gas_readings.gauges(scene, "argon")
+    assert g["leaks"] and g["walls"] == [] and g["z"] is None
+    h = gas_readings.speed_histogram(scene, "argon")
+    assert 0 < h["count"] < 80 and sum(h["counts"]) == h["count"]  # some discs have left
+    inside = scene.gas("argon").engine.velocities_inside()
+    mean = sum(sum(c * c for c in v) for v in inside) * 6.6335e-26 / (2 * len(inside) * 1.380649e-23)
+    assert abs(g["temperature_now"] - mean) < 1e-9 * mean
