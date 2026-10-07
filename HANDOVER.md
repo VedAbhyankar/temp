@@ -209,6 +209,8 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |
 | End-phase plans | none | `docs/plans/architecture.md`, `language.md`, `platforms.md`, written before the end phase |
 
+Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
+
 Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
 Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus
 5.5 throughout, Fable not used. Every other plan question decided by the coordinating session
