@@ -79,8 +79,10 @@ def negative_mass_fall(scene):
 
         ratio = (a · d / r) / (G M / r²),  d from the negative mass to the positive one
 
-    Bondi's negative mass, one mass of either sign, falls toward a positive mass: ratio 1.
-    Antigravity, a negative gravitational mass with positive inertia, falls away: ratio -1."""
+    Bondi's negative mass, one mass of either sign, falls toward a positive mass: ratio 1, as
+    ours does. Antigravity, a negative gravitational mass with positive inertia, falls away:
+    ratio -1. ALPHA-g tests the sign of antimatter's gravitational mass against its inertia,
+    which is positive; a fall cannot tell Bondi's negative mass from a positive one."""
     falling = ANTIMATTER["ALPHA-g, antihydrogen's fall over g"]
     negative, positive = named(scene, "Negative mass"), named(scene, "Positive mass")
     d = positive.particle.x - negative.particle.x
@@ -88,6 +90,7 @@ def negative_mass_fall(scene):
     toward = scene.acceleration_now(negative.id).dot(d) / sqrt(r2)
     ratio = toward * r2 / (G * positive.mass)
     return [
-        ("A negative mass of Bondi's kind, its fall read from the run", ratio, falling),
+        ("Gravitational and inertial mass of one sign, ours or Bondi's: the run's fall",
+         ratio, falling),
         ("Antigravity: a negative gravitational mass with positive inertia", ANTIGRAVITY, falling),
     ]

@@ -35,7 +35,9 @@ ANTIMATTER = Dataset(
             sqrt(MEASURED * MEASURED + SIMULATED * SIMULATED),
             ANDERSON_2023,
             note="0.13 (statistical and systematic) and 0.16 (simulation), combined in "
-            "quadrature here: 0.206.",
+            "quadrature here: 0.206. It tests the sign of antimatter's gravitational mass "
+            "against its inertial mass, which is positive; it bears on a negative gravitational "
+            "mass, and cannot tell a negative inertial mass of Bondi's kind from ours.",
         ),
     ],
 )
