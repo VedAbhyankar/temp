@@ -136,6 +136,7 @@ def to_html(markdown):
         elif (
             stripped.startswith("|")
             and i + 1 < len(lines)
+            and "-" in lines[i + 1]
             and set(lines[i + 1].strip()) <= set("|-: ")
         ):
             j = i
@@ -160,7 +161,7 @@ def to_html(markdown):
                 i += 1
             out.append(_list(items, ordered))
         else:
-            j = i
+            j = i + 1  # the line met is the paragraph's first, even one that opens with "|"
             while (
                 j < len(lines)
                 and lines[j].strip()
