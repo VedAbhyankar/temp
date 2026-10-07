@@ -158,7 +158,13 @@ class ChangingRing:
 
 class CarriedMagnet:
     """A point magnet (11a's PointDipole) carried at a velocity v: its field is B(x - r(t)),
-    so dB/dt = -(v . grad) B and E = -dA/dt = (v . grad) A, each by duals (A11.25)."""
+    so dB/dt = -(v . grad) B and E = -dA/dt = (v . grad) A, each by duals (A11.25).
+
+    A magnet moving at v is also an electric dipole, p = v x m / c^2 to first order in v/c,
+    whose field, -grad phi, is of the same order as -dA/dt near the magnet. It is left out
+    (A11.25): it is a gradient, so it changes no EMF round a closed loop, and no charge in a
+    Tier 11b scene feels a carried magnet's E. The full field of a moving magnet waits for
+    Tier 13b's transformation of E and B."""
 
     def __init__(self, dipole, velocity):
         self.dipole, self.velocity = dipole, velocity
@@ -171,7 +177,8 @@ class CarriedMagnet:
         return total
 
     def electric_at(self, at):
-        return self._along_velocity(self.dipole.vector_potential_at, at)
+        """-dA/dt alone: the moving magnet's electric dipole v x m / c^2 is left out (A11.25)."""
+        return self._along_velocity(self.dipole.vector_potential_at, at)  # A11.25: no v x m/c^2
 
     def field_rate_at(self, at):
         """dB/dt at a fixed place, -(v . grad) B: a vector, or B_z's rate in a plane."""

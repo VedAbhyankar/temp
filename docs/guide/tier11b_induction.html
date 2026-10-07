@@ -582,13 +582,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="betatron">
   <h2><span class="sec">§5</span>The betatron's half</h2>
   <p>A charge <var>q</var> on a circle of radius <var>r</var> in a guide field <var>B</var> has momentum <var>p</var> = <var>q B r</var>. The induced field round the circle pushes it along: d<var>p</var>/d<var>t</var> = <var>q E</var> = <var>q</var> (dΦ/d<var>t</var>)/(2π<var>r</var>). Both hold at every moment when dΦ/d<var>t</var> = 2π<var>r</var>² d<var>B</var>/d<var>t</var>: starting from zero, the field on the orbit is half the mean field inside it, Φ/(π<var>r</var>²). Neither equation names the mass or the form of <var>p</var>, so the condition holds for Kerst's electrons at 0.98 c as for a slow proton.</p>
-  <figure class="code"><figcaption><span class="code-name">betatron_ratio</span><span class="code-where">engine/tier11b_induction/induced_field.py · lines 225–231</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11b_induction/induced_field.py" data-first="225" data-last="231"><span class="ln" data-n="225"><span class="t-k">def</span> <span class="t-f">betatron_ratio</span>(field_at_orbit, flux_inside, orbit_radius):</span>
-<span class="ln" data-n="226">    <span class="t-d">"""B at the orbit over the mean B inside it, B_orbit / (Phi / (pi r^2)).</span></span>
-<span class="ln" data-n="227"></span>
-<span class="ln" data-n="228"><span class="t-d">    A charge whose momentum grows from rest under the induced field keeps its radius exactly</span></span>
-<span class="ln" data-n="229"><span class="t-d">    when this ratio is 1/2: Wideroe's condition, which Kerst's betatron met."""</span></span>
-<span class="ln" data-n="230">    require(flux_inside, WEBER, <span class="t-s">"a flux"</span>)</span>
-<span class="ln" data-n="231">    <span class="t-k">return</span> field_at_orbit * PI * orbit_radius * orbit_radius / flux_inside</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">betatron_ratio</span><span class="code-where">engine/tier11b_induction/induced_field.py · lines 232–238</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11b_induction/induced_field.py" data-first="232" data-last="238"><span class="ln" data-n="232"><span class="t-k">def</span> <span class="t-f">betatron_ratio</span>(field_at_orbit, flux_inside, orbit_radius):</span>
+<span class="ln" data-n="233">    <span class="t-d">"""B at the orbit over the mean B inside it, B_orbit / (Phi / (pi r^2)).</span></span>
+<span class="ln" data-n="234"></span>
+<span class="ln" data-n="235"><span class="t-d">    A charge whose momentum grows from rest under the induced field keeps its radius exactly</span></span>
+<span class="ln" data-n="236"><span class="t-d">    when this ratio is 1/2: Wideroe's condition, which Kerst's betatron met."""</span></span>
+<span class="ln" data-n="237">    require(flux_inside, WEBER, <span class="t-s">"a flux"</span>)</span>
+<span class="ln" data-n="238">    <span class="t-k">return</span> field_at_orbit * PI * orbit_radius * orbit_radius / flux_inside</span></code></pre></div></figure>
   <p>The BETATRON preset's fields after 0.1 ms: a guide field rising at 100 T/s, filling the orbit of 7.5 cm, and a core of 5 cm rising at 225 T/s:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; t = decimal("0.0001", SECOND)</span>
 <span class="in">&gt;&gt;&gt; guide = 100.0 * t * decimal("1", TESLA_PER_SECOND)</span>
@@ -602,7 +602,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>Assumptions and sources</h2>
   <p><a class="aid" href="correctness.html#assumption-A11.19">A11.19</a> The flux through a ring is the integral of B . dA over a surface it bounds, which by Stokes's theorem is the integral of A . dl round its own circle; a point dipole on the axis gives mu0 p a^2 / (2 (a^2 + z^2)^(3/2)).</p>
   <p><a class="aid" href="correctness.html#assumption-A11.24">A11.24</a> A ring's step is exact for an EMF held through the step; the EMF's change within it moves the current by at most max|dEMF/dt| min(h^2/(2L), h/R), declared in its range.</p>
-  <p><a class="aid" href="correctness.html#assumption-A11.25">A11.25</a> A changing B makes an electric field E = -dA/dt (the Coulomb gauge) whose curl is -dB/dt and whose lines close on themselves: it does work round a closed loop, so it is the gradient of no potential; 11a's static E, curl-free, is its limit when nothing changes. A long solenoid's field is uniform inside and zero outside.</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.25">A11.25</a> A changing B makes an electric field E = -dA/dt (the Coulomb gauge) whose curl is -dB/dt and whose lines close on themselves: it does work round a closed loop, so it is the gradient of no potential; 11a's static E, curl-free, is its limit when nothing changes. A long solenoid's field is uniform inside and zero outside. A magnet carried at v is also an electric dipole v x m/c^2, to first order in v/c; its field, a gradient of the same order as -dA/dt near the magnet, is left out: it changes no EMF round a closed loop, and no charge in a scene feels a carried magnet's E (Tier 13b).</p>
   <p><a class="aid" href="correctness.html#assumption-A11.29">A11.29</a> A conductor symmetric about the axis a magnet moves along carries its eddy currents in coaxial rings, a stack refined until two refinements agree; each ring carries its EMF over its resistance while the magnetic Reynolds number mu0 sigma w v / 2 is small, and a magnet off the axis is refused.</p>
   <ul>
     <li>MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 16 (Faraday's law, Lenz's law), Lecture 17 (eddy currents, magnetic braking), Lecture 20 (inductance and RL circuits).</li>

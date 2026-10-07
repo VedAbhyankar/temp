@@ -10,8 +10,15 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector
+from engine.tier11a_charge.electrostatics import ElectricDipole
 from engine.tier11a_charge.magnetic import PointDipole
-from engine.tier11a_charge.units import AMPERE_METRE_SQUARED, TESLA, VOLT, WEBER
+from engine.tier11a_charge.units import (
+    AMPERE_METRE_SQUARED,
+    SPEED_OF_LIGHT,
+    TESLA,
+    VOLT,
+    WEBER,
+)
 from engine.tier11b_induction import induced_field as induced
 
 
@@ -59,6 +66,38 @@ def test_a_carried_magnets_field_obeys_faradays_law_at_every_place():
     # The trigger's EMF, 26.9753 uV at 10 cm, as the induced field's work round the ring.
     work = induced.circulation([carried], m(0.0, 0.0, 0.0), Quantity(0.05, METRE))
     assert agrees(work, Quantity(-26.9753e-6, VOLT, radius=1e-10))
+
+
+class _Gradient:
+    """An electrostatic source read as the induced field's sum reads a source."""
+
+    def __init__(self, source):
+        self.source = source
+
+    def electric_at(self, at):
+        return self.source.field_at(at)
+
+
+def test_a_carried_magnets_electric_dipole_left_out_is_as_large_and_does_no_work_round_a_loop():
+    # A11.25: the trigger's magnet, 1 A m^2 at 1 m/s, is also an electric dipole v x m/c^2.
+    # Its field is of the order of -dA/dt beside the magnet, and a gradient: no EMF round a ring.
+    moment = Quantity(1.0, AMPERE_METRE_SQUARED)
+    m_vector = Vector(0.0 * moment, 0.0 * moment, moment)
+    dipole = PointDipole(m(0.0, 0.0, 0.1), m_vector)
+    speed = Vector(*(Quantity(v, METRE_PER_SECOND) for v in (1.0, 0.0, 0.0)))
+    p = (1.0 / (SPEED_OF_LIGHT * SPEED_OF_LIGHT)) * speed.cross(m_vector)
+    electric = _Gradient(ElectricDipole(m(0.0, 0.0, 0.1), p))
+    carried = induced.CarriedMagnet(dipole, speed)
+    place = m(0.03, 0.02, 0.05)
+    left_out = electric.electric_at(place).magnitude().value
+    kept = carried.electric_at(place).magnitude().value
+    assert 0.1 < left_out / kept < 10.0  # the same order: no small correction
+    ring = m(0.06, 0.0, 0.0)  # off the magnet's line, so the sideways motion changes its flux
+    work = induced.circulation([electric], ring, Quantity(0.05, METRE))
+    kept_work = induced.circulation([carried], ring, Quantity(0.05, METRE))
+    assert agrees(work, 0.0 * work)  # zero within its range
+    assert abs(kept_work.value) > 1e3 * kept_work.radius  # while -dA/dt drives an EMF
+    assert abs(work.value) < 1e-3 * abs(kept_work.value)
 
 
 def test_a_rings_potential_far_away_is_its_dipoles():

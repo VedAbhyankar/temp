@@ -112,8 +112,12 @@ ASSUMPTIONS = (
         "A changing B makes an electric field E = -dA/dt (the Coulomb gauge) whose curl is "
         "-dB/dt and whose lines close on themselves: it does work round a closed loop, so it "
         "is the gradient of no potential; 11a's static E, curl-free, is its limit when nothing "
-        "changes. A long solenoid's field is uniform inside and zero outside.",
+        "changes. A long solenoid's field is uniform inside and zero outside. A magnet carried "
+        "at v is also an electric dipole v x m/c^2, to first order in v/c; its field, a "
+        "gradient of the same order as -dA/dt near the magnet, is left out: it changes no EMF "
+        "round a closed loop, and no charge in a scene feels a carried magnet's E (Tier 13b).",
         [
+            f"{_INDUCED}.CarriedMagnet.electric_at",
             f"{_INDUCED}.SolenoidRamp",
             f"{_INDUCED}.SolenoidRamp.electric_at",
             f"{_INDUCED}.ring_potential_per_ampere",
@@ -122,6 +126,8 @@ ASSUMPTIONS = (
         [
             f"{_FIELD_TESTS}test_the_induced_fields_curl_is_minus_db_dt_inside_and_zero_outside",
             f"{_FIELD_TESTS}test_a_carried_magnets_field_obeys_faradays_law_at_every_place",
+            f"{_FIELD_TESTS}test_a_carried_magnets_electric_dipole_left_out_is_as_large_and_"
+            "does_no_work_round_a_loop",
             f"{_FIELD_TESTS}test_round_a_circle_the_induced_field_does_work_so_it_has_no_potential",
         ],
     ),
