@@ -22,6 +22,7 @@ A walkthrough takes the reader through one tier in the sandbox, preset by preset
 | 7 | [Shapes that touch](tier7.md) | Static bodies, contact mode and restitution, each contact's points, normals and pushes drawn over the plane, the Contacts tab; 9 presets. |
 | 11a | [Charge, static fields and the Lorentz force](tier11a.md) | Bodies with a charge, sources of E and B (point charges, shells, wires, loops, magnets, uniform fields), the Charges page, the lines of E and B and the equipotentials drawn over the view, Boris's step; 21 presets. |
 | 11b | [Induction and circuits](tier11b.md) | Rings whose current is a state, magnets carried into them, Faraday's ring, brakes of copper, the generator and the transformer, circuits of L, R and C, ramped solenoids and the betatron; the Circuits page and the induced-E overlay; the energy law with the field's energy and the heat booked; 10 presets. |
+| 11c | [Fields that move](tier11c.md) | Maxwell's equations on a Yee grid: sheets, a lesson mode of half-steps, pulses, wakes, antennas, a dipole and a cavity, retarded fields of driven charges, the third law with the field's momentum, and two what ifs; 10 presets. |
 | 13b | [Bodies near the speed of light](tier13b.md) | Einstein's mechanics chosen before a run, each body's own clock and its watch, flashes of light, collisions that weigh their heat, Newton's model error, a what-if speed of light; 10 presets. |
 
 Each walkthrough ends with a pointer to the next.

@@ -2,7 +2,9 @@
 
 Each is one evaluation of the law with a dual seeded along a direction (A5.18). Seeded
 on places widened to a box, a slope's range holds the slope at every place of the box.
-Two nested seeds give a second derivative.
+Two nested seeds give a second derivative. Where the law has no slope in the box (a kink,
+a zero distance), the slopes beside the places stand in and the result is marked estimated
+(A5.24).
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
@@ -33,6 +35,10 @@ class Slopes:
     __slots__ = ("A", "dA", "absA", "B", "dB", "estimated")
 
     def __init__(self, columns, parameters):
+        """columns: one (middles, radii, estimated) per coordinate; parameters: one per seed.
+
+        Each holds the slope of every acceleration component along that coordinate or seed.
+        """
         self.A = [list(row) for row in zip(*(middles for middles, _, _ in columns))]
         self.dA = [list(row) for row in zip(*(radii for _, radii, _ in columns))]
         self.absA = [[abs(a) for a in row] for row in self.A]
@@ -111,7 +117,8 @@ def _seeded(places, i, k, tag):
 def slopes(law, masses, places, box, seeds=(), given=None):
     """The Slopes of every acceleration over `box` about `places` (A5.23, A5.24).
 
-    One dual seed for each coordinate and for each number in `seeds`.
+    One dual seed for each coordinate and for each number in `seeds`, so one evaluation of the
+    law gives one column of A or one row of B.
     box: a radius per coordinate, zeros for the places themselves.
     given: numbers standing in for the law's own, each seeded parameter's middle.
     """
@@ -122,7 +129,7 @@ def slopes(law, masses, places, box, seeds=(), given=None):
         for k in range(x.axes):
             tag = calculus._new_tag()
 
-            def at(where, i=i, k=k, tag=tag):
+            def at(where, i=i, k=k, tag=tag):  # the accelerations, seeded along coordinate (i, k)
                 return law.accelerations(weights, _seeded(where, i, k, tag), given)
 
             columns.append(_along(at, wide, places, _first(tag)))
@@ -132,7 +139,7 @@ def slopes(law, masses, places, box, seeds=(), given=None):
         mine = {**given, id(number): dual}
         moved = [dual if m is number else w for m, w in zip(masses, weights)]
 
-        def at(where, mine=mine, moved=moved):
+        def at(where, mine=mine, moved=moved):  # the accelerations, seeded along this parameter
             return law.accelerations(moved, where, mine)
 
         parameters.append(_along(at, wide, places, _first(tag)))
@@ -174,6 +181,7 @@ def curvature(law, masses, places, box, first, second):
                                  given)  # fmt: skip
 
     def slope_of(c):
+        """The mixed second slope: the outer seed's slope, then the inner seed's of that."""
         if not (isinstance(c, Dual) and c.tag == outer):
             return None
         slope = c.slope

@@ -181,7 +181,10 @@ uncertainty.
 Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1, D11c.4 and D11c.5 as search summaries quote
 them; D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
 apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
-on 2026-10-07.
+on 2026-10-07. Entered in `GRAVITY_SPEED` (`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in
+Laplace's *Traité* IV (1805), Livre X, no. 22, pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where
+7 × 10⁶ c is the speed that would make up the Moon's whole secular equation and his stated bound is 10⁸ c; D11c.9 in
+Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.org/pdf/1710.05834).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
