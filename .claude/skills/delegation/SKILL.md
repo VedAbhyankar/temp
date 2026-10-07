@@ -1,0 +1,71 @@
+---
+name: delegation
+description: How the coordinating session assigns sub-agent work for this project: the ladder of model and effort, the starting rung by kind of task, the review gate before main, escalation on a failed review, and the record of which rung each kind of task needs. Read before launching any sub-agent.
+---
+
+# Delegation: the ladder, the review gate, the record
+
+The owner's rule (2026-10-07): the coordinating, reviewing and orchestrating agent is Opus at high effort; sub-agents
+default to Sonnet at medium effort; each task goes to the cheapest configuration that does it to the project's
+standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
+Opus reviewer passes it.
+
+## The ladder
+
+| Rung | Agent type (`.claude/agents/`) | Model, effort |
+| --- | --- | --- |
+| 1 | `worker` (the default) | Sonnet, medium |
+| 2 | `worker-high` | Sonnet, high |
+| 3 | `builder` | Opus, medium |
+| 4 | `builder-high` | Opus, high |
+| judge | `reviewer` | Opus, high |
+
+Launch by `subagent_type`. A sub-agent inherits the session's thinking setting; its effort comes from its type.
+
+## The starting rung by kind of task
+
+The coordinator picks the starting rung from this table and may start higher for a task with a known trap. These are
+the defaults until the record below shows otherwise.
+
+| Kind of task | Start |
+| --- | --- |
+| Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
+| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 1 |
+| Tests for existing behaviour; walkthrough text from a written lesson | 1 |
+| Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
+| Datasets traced to their sources (`docs/DATA.md`) | 2 |
+| A Scene module for an engine that exists; readings | 2 |
+| The QA pass on main | 2 |
+| A tier's lesson (rich, rigorous, history beside data) | 3 |
+| A book chapter (`docs/book/STYLE.md`) | 3 |
+| Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
+| Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
+
+## The review gate
+
+Sub-agents push their `wip/` branch; only the reviewer pushes to `main`. When a sub-agent reports, the coordinator launches a `reviewer`
+on the branch with the brief and the report. On "pass" the reviewer merges into main. On "fail", the coordinator
+relaunches the task with the reviewer's notes: at the same rung when the notes are small and specific, one rung up
+when the reviewer says so or when the same rung has failed once already. A task that fails at rung 4 goes to the
+owner.
+
+Review costs one Opus pass per task, which is the price of keeping rigour while the work itself runs cheaper. Batch
+small tasks into one review where they touch the same files.
+
+## Calibration
+
+For a kind of task not yet in the record, run one instance at its starting rung and, when it passes, one similar
+instance a rung lower; when it fails, one a rung higher. Keep the cheaper rung that passes review. Each run's outcome
+goes in the record.
+
+## The record
+
+One line per reviewed task: the date, the kind of task, the rung, the verdict, and a short note (what failed, or why
+the rung was right). Update the starting-rung table above when three or more lines for a kind agree.
+
+| Date | Kind of task | Rung | Verdict | Note |
+| --- | --- | --- | --- | --- |
+| 2026-10-06 | (all work so far) | 3 or 4 (Opus) | merged without a review gate | baseline: about $19 an agent-hour at API prices; defects found later by other agents: a style hit and a reserved word on main (Tier 10), a duplicated assumption id (A0.41), a test pinned to the book's sample (fixed), `cmath` in Tier 11d (caught by its own agent) |
+| 2026-10-07 | QA fixes | 2 | fail | the preview stub hid STACK_WITHOUT_MEMORY's crash; Tacoma's phase misstated; rung 2 right for QA, sent back at 2 with notes |
+| 2026-10-07 | a lesson written inside a QA pass | 2 | fail | thin, no uncertainties, derivations missing: lessons start at rung 3 |
+| 2026-10-07 | A book appendix (Appendix C, data and uncertainty) | 3 | pass, merged (3454a05) | reviewer added the missing conclusion, reworded a Bessel sentence resting on an unread source, and listed the untraced items in TO_READ.md; substance and numbers sound |

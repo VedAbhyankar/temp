@@ -37,6 +37,8 @@ class Refresh:
         samples = self._calculator_samples()
         self._show_scene_view(snapshot, watch_rows, samples)
         self._show_overlay()
+        if self.graph_tabs.currentWidget() is self.spacetime:  # Tier 13b's world lines
+            self.spacetime.refresh()
         traces, calculator, overlays = self._graph_data(samples)
         self.graphs.show_state(traces, calculator, snapshot["events"], now,
                                max(self.horizon, now), self.selected, overlays)  # fmt: skip
@@ -47,7 +49,7 @@ class Refresh:
         schedule = readings.schedule_rows(self.scene, self.selected) if body else []
         self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
         self.environment_panel.refresh(snapshot, at_start)
-        universe = readings.universe(self.scene)  # A0.41: the bends, in their panel and as purple
+        universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
         self.universe_panel.refresh(universe, at_start)
         self.assumptions_panel.mark_bent(universe)
         self._warn_laws(snapshot)

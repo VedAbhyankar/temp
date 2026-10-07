@@ -13,7 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
 from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import data, fluids, induction, optics_readings
+from simulation import data, demon, fluids, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -356,6 +356,8 @@ def view_rows(scene):
             rows.append(counted(scene, system.name))
         elif system.kind == "fluid":
             rows.append(fluid(scene, system.name))
+        elif system.kind == "szilard engine":
+            rows.append(szilard(scene, system.name))
     return rows
 
 
@@ -562,11 +564,81 @@ def _fluid_lines(scene, name):
     return lines
 
 
+# --- Szilard's engine -------------------------------------------------------------------
+
+
+def szilard(scene, name):
+    """Szilard's engine now: each turn's work and erasure cost, their running means in units
+    of k T ln 2, and the means with their standard errors beside k T ln 2 (A12.84)."""
+    system = scene.system(name)
+    found = demon.szilard_reading(system)
+    unit = found["kT ln 2"]
+    work = [t["work"] for t in system.turns]
+    erased = [t["erasure"] for t in system.turns if t["erasure"] is not None]
+    turns = list(range(1, len(work) + 1))
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "erase": system.erase,
+        "seed": system.seed,
+        "ticks": len(work),
+        "state now": found["work"][0] / unit if "work" in found else 0.0,
+        "labels": ("mean work / kT ln 2", "mean erasure cost / kT ln 2"),
+        "history": {
+            "tick": turns or [0],
+            "state": _running(work, unit) or [0.0],
+            "log count": _running(erased, unit) or [0.0] * max(len(turns), 1),
+            "prediction": [1.0] * max(len(turns), 1),
+        },
+        "found": found,
+        "averages": {},
+        "predictions": [],
+    }
+    where = f"seed {system.seed}, turns 1 to {len(work)}"
+    expected = {"work": unit, "erasure": unit, "net": 0.0}
+    labels = {"work": "Szilard: W = k T ln 2", "erasure": "Landauer: Q = k T ln 2",
+              "net": "the second law: W - Q = 0"}  # fmt: skip
+    for key in ("work", "erasure", "net"):
+        if key in found:
+            mean, error = found[key]
+            row["averages"][key] = (mean / unit, error / unit)
+            estimate = montecarlo.Estimate(mean / unit, error / unit, 0.5, len(work))
+            prediction = Quantity(expected[key] / unit, DIMENSIONLESS)
+            row["predictions"].append(verdict_row(labels[key], prediction, estimate, key, where))
+    return row
+
+
+def _running(values, unit):
+    total, out = 0.0, []
+    for k, v in enumerate(values, 1):
+        total += v
+        out.append(total / (k * unit))
+    return out
+
+
+def _szilard_lines(scene, name):
+    row = szilard(scene, name)
+    unit = row["found"]["kT ln 2"]
+    lines = [
+        f"  {name}: Szilard's engine, {row['ticks']} turns, memory "
+        f"{'wiped' if row['erase'] else 'kept'}, seed {row['seed']}; kT ln 2 = {unit:.6g} J"
+    ]
+    for key, (mean, error) in row["averages"].items():
+        lines.append(f"    mean {key}: {mean:.5g} ± {error:.2g} kT ln 2")
+    for p in row["predictions"]:
+        lines.append(
+            f"    {p['theory']}: {p['prediction']:.6g} against {p['measured']:.5g} ± "
+            f"{p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
+        )
+    return lines
+
+
 REPORTERS = {
+    "szilard engine": _szilard_lines,
     "fluid": _fluid_lines,
     "spin lattice": _spin_lines,
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
     "optical table": optics_readings.report_lines,
-    "induction": lambda scene, name: induction.report_lines(scene, name),  # read at the call
+    "induction": induction.report_lines,
 }

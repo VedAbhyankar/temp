@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation import presets, readings, system_readings  # noqa: E402
+from simulation import gas_readings, presets, readings, system_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -65,6 +65,9 @@ def report(scene, label):
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
+    for line in gas_readings.report_lines(scene):
+        print(line)
+    relativity_report(scene)
     for event in readings.event_rows(scene):
         print(
             f"  event {event['watch']}: window "
@@ -74,6 +77,45 @@ def report(scene, label):
     for line in system_readings.report_lines(scene):
         print(line)
     frame_report(snapshot["frame"])
+    lagrangian_report(scene)
+
+
+def lagrangian_report(scene):
+    """Each system in generalized coordinates, its twins, clouds and Noether table, as the
+    Systems panel shows them (readings.lagrangian_systems, twins, clouds, symmetries)."""
+    for row in readings.lagrangian_systems(scene):
+        flag = " (what if: L = T + U)" if row["what_if"] else ""
+        print(f"  system {row['name']} ({row['kind']}, {row['method']}){flag}:")
+        for c in row["coordinates"]:
+            print(
+                f"    {c['name']} = {c['q']:.9g} ± {c['q_estimate'] or 0.0:.2g} (Richardson), "
+                f"rate {c['q_dot']:.9g}, p {c['p']:.9g}"
+            )
+        print(
+            f"    H = {row['hamiltonian']:.12g} J, start {row['hamiltonian_start']:.12g} J, "
+            f"drift {row['hamiltonian_drift']:.4g} J; symplectic check {row['symplectic']}"
+        )
+        places = "; ".join("(" + ", ".join(f"{x:.6g}" for x in p) + ")" for p in row["places"])
+        print(f"    places {places} m")
+        if row["eccentricity"]:
+            e = row["eccentricity"]
+            print(f"    eccentricity vector: size {e['size']:.9g}, at {e['angle']:.6f} degrees")
+    for row in readings.twins(scene):
+        print(
+            f"  twin {row['twin']} of {row['of']} ({row['coordinate']} + {row['offset']:g}): "
+            f"separation {row['separation']:.6g}"
+        )
+    for row in readings.clouds(scene):
+        print(
+            f"  cloud {row['cloud']} of {row['of']}: area {row['area']:.9g} ± "
+            f"{row['estimate']:.2g} (start {row['start_area']:.9g} ± {row['start_estimate']:.2g})"
+        )
+    for row in readings.symmetries(scene):
+        print(
+            f"  Noether {row['system']}, {row['symmetry']}: {row['verdict']}; quantity "
+            f"{row['start']:.12g} -> {row['now']:.12g} (Richardson's estimate "
+            f"{row['estimate']:.2g}), kept {row['kept']}"
+        )
 
 
 def frame_report(frame):
@@ -91,6 +133,36 @@ def frame_report(frame):
         print(
             f"      unexplained {figure_text(body['unexplained'])}: the laws hold {body['holds']}"
         )
+
+
+def relativity_report(scene):
+    """Each body's clock, β and γ in a relativistic scene; Newton's model error in another."""
+    found = readings.relativity(scene)
+    for row in found["bodies"]:
+        if row["flash"]:
+            print(f"  {row['name']}: a flash, energy {figure_text(readings.figure(row['energy']))}")
+            continue
+        extra = ""
+        if row.get("rest_mass") is not None:
+            extra = f", rest mass {figure_text(readings.figure(row['rest_mass']))}"
+        if "survival" in row:
+            extra += f", surviving share {figure_text(readings.figure(row['survival']))}"
+        print(
+            f"  {row['name']}: beta {figure_text(readings.figure(row['beta']))}, "
+            f"gamma {figure_text(readings.figure(row['gamma']))}, own clock "
+            f"{figure_text(readings.figure(row['proper_time']))}, behind the scene's by "
+            f"{figure_text(readings.figure(row['lag']))}{extra}"
+        )
+    if found["system"] and found["system"]["rest_mass"] is not None:
+        print(f"  system rest mass {figure_text(readings.figure(found['system']['rest_mass']))}")
+    for row in readings.newtonian_domain(scene):
+        if row["flagged"] is not None:
+            moment, u = row["flagged"]
+            print(
+                f"  {row['name']} left Newton's domain at t = {figure_text(readings.figure(moment))}"
+                f", v = {figure_text(readings.figure(u))}; model error now "
+                f"{figure_text(readings.figure(row['error']))} (A13.13)"
+            )
 
 
 def contact_report(row):
@@ -130,7 +202,8 @@ def main(argv=None):
         for preset in presets.ALL:
             print(f"{preset.key:34} tier {preset.tier}  {preset.name}")
         return 0
-    scene = presets.load(presets.find_preset(arguments.key))
+    preset = presets.find_preset(arguments.key)
+    scene = presets.load(preset)
     report(scene, "start")
     pending, steps = sorted(arguments.at), 0
     while not scene.stopped and steps < 2_000_000:

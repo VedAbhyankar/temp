@@ -43,14 +43,18 @@ from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
 from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
+from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
+from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
 from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
 from engine.tier11d_optics.assumptions import ASSUMPTIONS as TIER11D_ENGINE
 from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
 from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
+from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -60,15 +64,27 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
+from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
+from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
+    charge_rows,
+    cyclotron,
+    equipotentials,
+    field_layers,
+    field_line,
+)
 from simulation.induction_assumptions import TIER11B_SIMULATION
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
-from simulation import data
+from simulation import data, gas_readings
 from simulation import frames as chosen_frames
 from simulation import rigidity as limits
 from simulation import universe as universes
+from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
+from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
+from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
@@ -104,6 +120,8 @@ def watch_label(scene, watch):
     if watch.kind == "meeting":
         along = "" if axis is None else f" along {axis}"
         return f"{first} meets {scene.get_object(watch.object_ids[1]).name}{along}"
+    if watch.kind == "proper time":  # A13.20: the body's own clock
+        return f"{first}'s clock reads {watch.target.value:g} {watch.target.dimension}"
     if watch.kind == "position":
         symbol = axis or "x"
     else:
@@ -260,6 +278,7 @@ def snapshot(scene):
         "gravity": None if scene.gravity is None else figure(scene.gravity),
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
+        "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -445,6 +464,9 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 10, TIER10_ENGINE),
+            ("engine", 11, TIER11A_ENGINE),
+            ("engine", 9, TIER9_ENGINE),
             ("engine", 11, TIER11B_ENGINE),
             ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
@@ -458,9 +480,14 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 10, TIER10_SIMULATION),
+            ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
             ("simulation", 11, TIER11D_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
+            ("simulation", 12, TIER12_GAS_SIMULATION),
+            ("engine", 13, TIER13B_ENGINE),
+            ("simulation", 13, TIER13B_SIMULATION),
         )
         for assumption in registry
     ]
@@ -827,6 +854,41 @@ def _system_energies(scene, masses, positions, velocities):
     return kinetic, potential, kinetic + potential
 
 
+def _relativistic_system(scene):
+    """readings.system for a relativistic scene: the 4-momentum's parts, now and at the start."""
+    now, start = scene._system_totals(), relativistic.start_totals(scene)
+    if not now:
+        return None
+    breaks = scene.law_breaks()
+    kinetic = None
+    for row in relativistic.body_rows(scene):
+        if row.get("kinetic_energy") is not None:
+            k = row["kinetic_energy"]
+            kinetic = k if kinetic is None else kinetic + k
+    found = {
+        "since": figure(0.0 * SECOND),
+        "since_reason": None,
+        "bodies": len([o for o in scene.objects() if o.mass is not None]),
+        "momentum": figure(now["momentum"]),
+        "momentum_start": figure(start["momentum"]),
+        "momentum_kept": vectors_agree(now["momentum"], start["momentum"])
+        and "momentum" not in breaks,
+        "kinetic": None if kinetic is None else figure(kinetic),
+        "potential": None,
+        "mechanical": figure(now["energy"]),
+        "mechanical_start": figure(start["energy"]),
+        "mechanical_nominal": figure(Quantity(now["energy"].value, now["energy"].dimension)),
+        "mechanical_nominal_start": figure(
+            Quantity(start["energy"].value, start["energy"].dimension)
+        ),
+        "energy_kept": quantities_agree(now["energy"], start["energy"]) and "energy" not in breaks,
+        "breaks": {law: figure(moment) for law, moment in breaks.items()},
+    }
+    if "angular momentum" in now:
+        found["angular_momentum"] = figure(now["angular momentum"])
+    return found
+
+
 def system(scene):
     """The bodies with a mass as one system now, beside the system at the start of
     the present stretch (A5.10, A5.16): its first record, or the moment the
@@ -840,7 +902,11 @@ def system(scene):
     the energy of the run the integrator makes, which shows its drift. A "kept"
     is whether the quantity now agrees with its start within their ranges; a
     force, a field or an edit by hand changes either legitimately. None for a
-    scene with no body with a mass. Read, and used by nothing."""
+    scene with no body with a mass. Read, and used by nothing.
+    In a relativistic scene "mechanical" is the total energy Σ γ m c^2, light's and rest
+    energy included, and "kinetic" Σ (γ - 1) m c^2 (A13.9)."""
+    if scene.relativistic:
+        return _relativistic_system(scene)
     bodies = [o for o in scene.objects() if o.mass is not None]
     if not bodies:
         return None
@@ -961,6 +1027,31 @@ def springs(scene):
     return rows
 
 
+def strings(scene):
+    """A9.8, A9.11: each string now, by name: its steps, Courant number, rounding radius,
+    energy (A9.19), largest slope and whether it lies in the linear domain, the gap from
+    d'Alembert's solution where the step is exact, and its first fifteen sine modes."""
+    rows = []
+    for name, held in scene._oscillation.strings.items():
+        string = held["string"]
+        exact = string.calculator()
+        gap = None if exact is None else max(abs(a - b) for a, b in zip(string.u, exact))
+        rows.append(
+            {
+                "name": name,
+                "steps": string.steps,
+                "courant": string.courant,
+                "radius": string.radius,
+                "energy": string.energy(held["density"]),
+                "largest_slope": string.largest_slope(),
+                "small_slopes": string.small_slopes(),  # A9.11
+                "gap_from_dalembert": gap,
+                "modes": string.modes(15),
+            }
+        )
+    return rows
+
+
 def system_history(scene, nominal=True, most=2000):
     """The system's energies at its recorded steps, for a graph (A5.10): rows of
     {"time", "kinetic", "potential", "mechanical"}, at most `most` of them,
@@ -1075,7 +1166,7 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.41)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
     system_now = system(scene)
     if system_now is None:
         return []
@@ -1113,7 +1204,7 @@ def laws(scene):
 
 
 def universe(scene):
-    """A0.41: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
+    """A0.43: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
     rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
     range, what a bend means ("meaning"), "when" it is chosen, its "value" here and ours
     ("ours_value") in words, whether it is "bent", and this universe's "rule"."""
@@ -1474,3 +1565,62 @@ def rigidity(scene):
             "band": None if not isinstance(blow, dict) else figure(blow["band"]),
         }
     return rows
+
+
+# --- systems in generalized coordinates (Tier 10) -----------------------------------------
+
+
+def lagrangian_systems(scene):
+    """The Systems panel: each system's coordinates, velocities and momenta with Richardson's
+    estimate (A10.10), H against its start, and the last symplectic check (A10.7)."""
+    return scene.lagrangian_component().rows()
+
+
+def symmetries(scene):
+    """The Noether table: each symmetry of each system's L, promised, evidence or broken
+    (A10.6), its quantity at the start and now, and whether a promise was broken (A10.18)."""
+    return scene.lagrangian_component().symmetries()
+
+
+def twins(scene):
+    """The twins' graph: each twin's separation from its original, now and step by step
+    (A10.20)."""
+    return scene.lagrangian_component().twin_rows()
+
+
+def clouds(scene):
+    """Each phase cloud's area with its estimate, beside its start (A10.19)."""
+    return scene.lagrangian_component().cloud_rows()
+
+
+def phase(scene, name, coordinate=0):
+    """The phase view of one system: its path in (q, p), H on a grid for the contours, and
+    its clouds."""
+    return scene.lagrangian_component().phase(name, coordinate)
+def relativity(scene):
+    """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
+    energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
+    return {
+        "relativistic": scene.relativistic,
+        "speed_of_light": scene.speed_of_light,
+        "frame": scene.inertial_frame(),
+        "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
+        "system": relativistic.system_row(scene) if scene.relativistic else None,
+    }
+
+
+def newtonian_domain(scene):
+    """Each body's Newtonian model error and the moment it passed the tolerance (A13.13)."""
+    return relativistic.newtonian_domain(scene)
+
+
+def spacetime(scene, frame=None):
+    """Each world line, light's included, in the chosen frame, for the spacetime diagram;
+    nominal values (A13.23)."""
+    return relativistic.world_lines(scene, frame)
+
+
+def moving_frame(scene, beta):
+    """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
+    text), its γ and its rapidity (A13.21)."""
+    return relativistic.frame_reading(scene, beta)

@@ -196,9 +196,14 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
                 points += found
         for extent in self._extents.values():
             points += [tuple(low for low, _ in extent), tuple(high for _, high in extent)]
+        for overlay in self.overlays:  # an overlay with a region of its own (Tier 12's gases)
+            found = overlay.points() if hasattr(overlay, "points") else []
+            points += [tuple(p) + (0.0,) * (self.AXES - len(p)) for p in found]
         bounds = bounds_of(points)
         if bounds is None:
             bounds = [(-1.0, 10.0), (-1.0, 6.0), (-1.0, 6.0)][: self.AXES]
+        elif not self._bodies and len(points) > 0:
+            return padded(bounds, least=0.0)  # a gas a few nanometres across, shown whole
         for watch in self._watches:
             if watch["axis"] is not None and watch["axis"] < self.AXES:
                 low, high = bounds[watch["axis"]]
