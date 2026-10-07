@@ -2,7 +2,9 @@
 
 What if like charges attracted and unlike ones repelled?
 
-### The calculator's answer
+### In the scene
+
+The bodies of LIKE_AND_UNLIKE, in a universe that bends A11.81 (`scene.bend("A11.81", False)`). The run stops at 6 s, before they meet.
 
 The two +1 μC bodies of [Like charges push apart](preset:LIKE_AND_UNLIKE) now pull together with 8.98755 mN. Their energy is −k q²/r = −8.98755 mJ. Falling together from rest 1 m apart, they meet at t = (π/2) √(μ r₀³/(2 k q²)), μ = 0.5 kg the reduced mass: 8.284 s. At separation r each moves at √(k q² (1/r − 1/r₀)/m).
 
@@ -28,7 +30,7 @@ Give the right body −1 μC: in this universe the unlike pair pushes apart.
 
 ```python
 like_and_unlike(scene)
-scene.set_like_charges_attract(True)
+scene.bend("A11.81", False)  # like charges no longer repel
 scene.stop_at_time(decimal("6", SECOND))
 ```
 

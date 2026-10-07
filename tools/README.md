@@ -15,3 +15,15 @@ Scripts for working on the engine. Run each from the repository root with the pr
 | `style.py` | `style.py scan` checks every tracked text file, the guide pages' templates and the book's applets, against the word style in `docs/STYLE.md`, and Markdown for bold (tables included), a run-in label in italics, italics around lowercase words with no definition beside them, and callouts. It must report 0 hits before a commit. |
 
 Black formats Python with a line length of 100: `black -q -l 100 <files>`.
+
+## PyPy
+
+`engine/` and `simulation/` are standard-library Python, and `viz.formatting` imports no Qt, so the headless work runs under PyPy 3.11: `tools/test.sh --pypy` (the engine and simulation groups; the viz tests skip themselves for want of PySide6) and `python tools/run_preset.py KEY --pypy`. `PYPY=/path/to/pypy3` names the interpreter (default `/home/user/pypy/bin/pypy3`, then `pypy3` on the PATH); install PyPy from downloads.python.org/pypy and `pytest==9.1.1` into it. The sandbox and `viz/` stay on CPython.
+
+PyPy's results are not bit-identical to CPython's (the first point below). Use PyPy to test faster and to explore; read every number a lesson, a note, an explainer or the bit-for-bit reference file quotes on CPython. `run_preset.py` prints a one-line warning to that effect whenever it runs under PyPy.
+
+Measured on 2026-10-07, one cloud container, CPython 3.13.16 against PyPy 7.3.23: the engine group 1569 s against 680 s, the simulation group 447 s against 167 s; `SPINNING_BATON` 42 s against 18 s, `ORBIT_RAISING_BURN` 45 s against 22 s, `INVERSE_CUBE_SPIRAL` 187 s against 85 s, `EUCLIDEAN_ORBIT` 1132 s against 448 s (a run under a second loses to PyPy's start-up). The printed report was the same text on the nine presets compared. Three things to know:
+
+- Python's `sum()` of floats is compensated from 3.12 and plain on PyPy 3.11 (`sum([0.1] * 10)` is 1.0 and 0.9999999999999999), so a few last bits differ: in `SPINNING_BATON` the baton's sideways velocity, a rounding residue near 5e-14 m/s, differs by one unit in its last place from step 750 on. `math.sin`, `cos`, `exp`, `log`, `pow`, `hypot`, `fsum` and `float` repr agreed bit for bit on 2 x 10^5 values.
+- `math.fma` is Python 3.13's: the tier 9 string (`PLUCKED_AT_A_FIFTH`) cannot step under PyPy 3.11, and its three rounding tests (six cases) skip there.
+- Three tests fail on CPython as on PyPy: `test_tier0_notes`, `test_tier2_notes` (assumption ids), `test_tier7_presets[BALL_BOUNCES_HIGHER]`.

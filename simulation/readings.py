@@ -54,6 +54,7 @@ from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGIN
 from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
+from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -73,12 +74,15 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
     field_layers,
     field_line,
 )
+from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation.induction_assumptions import TIER11B_SIMULATION
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
+from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data, gas_readings
+from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
@@ -197,6 +201,7 @@ def snapshot(scene):
                     for other, reason in scene.undefined_pulls(obj.id).items()
                 },
                 "energy": energy(scene, obj.id),
+                "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
                 "momentum": figure(momenta.of(obj.mass, reading.v)),
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
@@ -229,6 +234,7 @@ def snapshot(scene):
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
+        "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -253,6 +259,30 @@ def snapshot(scene):
         "objects": objects,
         "events": event_rows(scene),
     }
+
+
+def charge_page(scene):
+    """The Charges page's reading (A11.6, A11.14, A11.18): each charged body's charge, its
+    electric and magnetic forces, the magnetic part's power (it agrees with zero) and its speed
+    over c, as figures; the sources of E and B by name and kind; and every law bent."""
+    rows = []
+    for row in charge_rows(scene):
+        rows.append({
+            "id": row["id"],
+            "name": row["name"],
+            "charge": figure(row["charge"]),
+            "electric force": figure(row["electric force"]),
+            "magnetic force": figure(row["magnetic force"]),
+            "magnetic power": figure(row["magnetic power"]),
+            "power agrees with zero": row["power agrees with zero"],
+            "beta": figure(row["beta"]),
+            "flag": row["flag"],
+        })  # fmt: skip
+    sources = [
+        {"name": name, "family": family, "kind": type(source).__name__}
+        for name, (family, source) in scene.sources().items()
+    ]
+    return {"charges": rows, "sources": sources, "what ifs": scene.what_ifs()}
 
 
 def event_rows(scene):
@@ -421,6 +451,7 @@ def assumptions_held():
             ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("engine", 12, TIER12_STATISTICAL_ENGINE),
+            ("engine", "11c", TIER11C_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -434,6 +465,7 @@ def assumptions_held():
             ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
             ("simulation", 11, TIER11D_SIMULATION),
+            ("simulation", "11c", TIER11C_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
             ("simulation", 12, TIER12_GAS_SIMULATION),
             ("engine", 13, TIER13B_ENGINE),
@@ -798,8 +830,8 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not scene.acting_fields() and not (scene.springs() or scene.contact_springs()):  # A9.18
-        return kinetic, None, kinetic
+    if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
+        return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
 
@@ -1547,6 +1579,8 @@ def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
@@ -1574,3 +1608,51 @@ def moving_frame(scene, beta):
     """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
     text), its γ and its rapidity (A13.21)."""
     return relativistic.frame_reading(scene, beta)
+
+
+def propagation(scene):
+    """Every interaction the scene computes at once, with its crossing ratio, the share of
+    light's crossing time in the bodies' own time scale, flagged past the model tolerance with
+    the assumption it rests on, and its own measure of what acting at once leaves out (A11.52)."""
+    return propagation_rows.rows(scene)
+
+
+def moving_fields(scene):
+    """Tier 11c's fields as the sandbox shows them: each grid's reading (its Courant number,
+    step, energy, rounding radius, Gauss residual, the phase error of its source's wave),
+    each probe's latest E and c B with their radius, the driven charges and the what ifs in
+    force (A11.51); None for a scene without grids or driven charges."""
+    space = scene.moving_fields
+    if not space.grids and not space.charges:
+        return None
+    probes = []
+    for probe in space.probes.values():
+        last = probe.E[-1] + probe.cB[-1] if probe.E else (0.0,)
+        probes.append(
+            {
+                "name": probe.name,
+                "grid": probe.grid,
+                "at_m": probe.at,
+                "time_s": probe.times[-1] if probe.times else None,
+                "E_V_per_m": probe.E[-1] if probe.E else None,
+                "cB_V_per_m": probe.cB[-1] if probe.cB else None,
+                "radius_V_per_m": space.grids[probe.grid].radius(max(map(abs, last))),
+            }
+        )
+    return {
+        "formulation": space.formulation,
+        "what_ifs": space.what_ifs(),
+        "grids": [space.grid_reading(name) for name in space.grids],
+        "probes": probes,
+        "charges": sorted(space.charges),
+    }
+
+
+def momentum_account(scene):
+    """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
+    rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
+    fewer than two driven charges. The rate's quadrature takes seconds: read it at moments."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    return space.momentum_account(scene.time.value)

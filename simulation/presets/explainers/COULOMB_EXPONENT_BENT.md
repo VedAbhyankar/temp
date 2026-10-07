@@ -2,7 +2,9 @@
 
 Suppose the electric force fell as 1/r^2.02, at the edge of what Cavendish could rule out in 1773. What would the shell's inside look like?
 
-### The calculator's answer
+### In the scene
+
+The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`scene.bend("A11.3", 0.02)`, docs/UNIVERSES.md). Every reading of the charges flags the bent law.
 
 The scene's bent law is k q (r₀/r)^δ/r², δ = 0.02, r₀ = 1 m, the length at which it agrees with ours (A11.18). Inside the shell the field at R/2 is 3.956 × 10⁻³ k Q (r₀/R)^δ/R², pointing inward. With k Q/R² = 8.98755 × 10⁵ V/m and (r₀/R)^δ = 10^0.02 = 1.04713, it is 3722.9 V/m, a force of 3.72295 μN on 1 nC.
 
@@ -27,7 +29,7 @@ Set the exponent to 1.98: the field inside points outward, and the test charge d
 ### Build it yourself
 
 ```python
-_shell_scene(scene, 2.0 + 1.0 / 50.0)
+_shell_scene(scene, "0.02")
 ```
 
 ### Sources

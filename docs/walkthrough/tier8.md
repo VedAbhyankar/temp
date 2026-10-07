@@ -37,7 +37,7 @@ turned to heat (A8.17).
 Load the first preset. The block, 1 kg, rests on a slope tilted 30°. Its weight's part along the slope is
 m g sin 30° = 9.82022 × 0.5 = 4.91011 N, and its push into the slope m g cos 30° = 8.50456 N. Static friction can give
 0.74 × 8.50456 = 6.29337 N. Run to 0.2 s: the block reads (−0.275, 0.476314) m at every moment, its velocity
-±8.2e-15 m/s. The force friction gives is 4.91011 N, what keeps the block still, below its ceiling.
+±8.2e-15 m/s. The force friction gives is 4.91011 N, what keeps the block still, below its ceiling. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| to a body's acceleration: 0.0339 m/s² for a body at rest, 0.34% of its pull, and 1.458e-4 m/s² more for each m/s of its speed; the ranges are the model's and leave it out.
 
 ## 2. The block slides
 

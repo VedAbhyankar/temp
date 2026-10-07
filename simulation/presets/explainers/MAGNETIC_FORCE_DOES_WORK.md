@@ -2,7 +2,9 @@
 
 What if the magnetic force had a part along the velocity?
 
-### The calculator's answer
+### In the scene
+
+The proton of [A proton turned by one tesla](preset:CYCLOTRON_ORBIT), in a universe that bends A11.6 to a share of 0.01 along v (`scene.bend("A11.6", ...)`). The run stops after two turns, 1258 steps.
 
 A force along v does work at the rate F_∥ v. With 1% of the magnetic force's size along v, F_∥ = 0.01 q v B, the speed grows as dv/dt = 0.01 q B v/m = 0.01 Ω v: exponentially, by e^(0.01 × 2π) = 1.0648 a turn. The radius m v/(q B) grows with it, and energy appears from nothing.
 
@@ -28,7 +30,7 @@ Set the fraction to −0.01: the proton slows and spirals in, a magnetic brake t
 
 ```python
 cyclotron_orbit(scene)
-scene.set_lorentz_what_if(0.01)
+scene.bend("A11.6", decimal("0.01", DIMENSIONLESS))  # 1% of the force along v
 scene.stop_at_time(decimal("1.3133e-7", SECOND))  # two turns
 ```
 

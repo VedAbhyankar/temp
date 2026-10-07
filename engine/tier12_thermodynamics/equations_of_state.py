@@ -66,3 +66,36 @@ def sound_speed(axes, eta, temperature, mass, boltzmann):
         2.0 * step
     )
     return math.sqrt(boltzmann * temperature / mass * (slope + 2.0 * z * z / axes))
+
+
+# A hard wall holds extra discs against it (A12.35). At second order in the density a centre
+# at height z above the plane its centres reach has, on the wall's side, a cap of its
+# excluded disc (radius σ) where no other centre can stand; the density there rises to
+# ρ (1 + ρ A_out(z)), and the excess per length of wall is
+#     Γ = ρ² ∫₀^σ A_out(z) dz = c_d ρ² σ^(d+1),  c_2 = 2/3 (a plane), c_3 = π/4 (space),
+# the first moment of a half-disc or a half-ball. Docs: tier12.md, "Discs crowd the walls".
+EXCESS_MOMENT = {2: 2.0 / 3.0, 3: math.pi / 4.0}
+
+
+def wall_excess_share(axes, eta, diameter, sides):
+    """s, the share of a gas's discs held against its walls beyond the middle's density, to
+    first order (A12.35): N = ρ_b V + Γ S, so with S / V = Σ_k 2 / L'_k
+
+        s = 1 - ρ_b V / N = c_d ρ σ^(d+1) Σ_k 2 / L'_k,
+
+    with ρ = N / V and η = N v₁ / V on the box the centres reach (sides L'_k), corners left out
+    (order (σ/L')²). An estimate: the runs in tier12.md find the share 1.0 times it at η 0.05
+    and 0.2, and 0.6 to 0.8 times it at η 0.43 to 0.55, where higher orders weigh."""
+    if axes not in EXCESS_MOMENT:  # A12.35: the excess is derived in a plane and in space
+        raise ValueError(f"the wall excess is given for two or three axes, not {axes}")
+    one = math.pi * diameter**2 / 4.0 if axes == 2 else math.pi * diameter**3 / 6.0
+    density = eta / one
+    return EXCESS_MOMENT[axes] * density * diameter ** (axes + 1) * sum(2.0 / s for s in sides)
+
+
+def reach_z(axes, eta, diameter, sides):
+    """The Z a gas reads with N / V on the box its centres reach, its walls' excess allowed
+    for to first order (A12.35): the middle holds ρ (1 - s), at the packing η (1 - s), so
+    P V / (N k T) = (1 - s) Z(η (1 - s))."""
+    share = wall_excess_share(axes, eta, diameter, sides)
+    return (1.0 - share) * z_of(axes, eta * (1.0 - share))

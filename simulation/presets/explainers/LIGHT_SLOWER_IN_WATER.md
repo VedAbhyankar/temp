@@ -12,7 +12,9 @@ One table in air, 4.4 m across. A tube of water 3 m long and 10 cm high lies alo
 
 ### Look
 
-At t = 5 ns, the air ray's front stands at x = −0.201 m. The water ray's front entered the water at 0.667 ns and stands at x = −0.526 m: 0.324 m behind.
+### What it shows
+
+Light in matter is slower, and the factor is the index: the wave theory's prediction, which Foucault's rotating mirror confirmed with a column of water up to 3 m long, light crossing it twice. He could not yet give numbers; he saw the image's deviation larger after water than after air, "sensiblement proportionnelles aux indices de réfraction", observable to a thirtieth of its size, and Arago declared the experiment decisive between the two systems. The scene has no evidence row. The claim that the speed in air over the speed in water is n has no measured ratio for water traced here: Foucault's 1850 note prints "sensiblement proportionnelles aux indices", with no figure to set beside n. Michelson's turning mirror later timed light through water and carbon disulphide; his figure for water is unread (`docs/sources/TO_READ.md`). Foucault's own measurement of the speed of light in space is its own preset, FOUCAULT_SPEED_OF_LIGHT_1862.
 
 At t = 10 ns, the fronts stand at 1.297 m in air and 0.598 m in water: 0.699 m apart, since the gap grows by (1 − 1/1.33335) c every second the light spends in water.
 

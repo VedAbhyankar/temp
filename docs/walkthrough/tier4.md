@@ -148,7 +148,7 @@ Four pucks of 0.2, 0.1, 0.1 and 0.3 kg collide four times in the first half seco
 
 ## 10. A collision in a field: [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)
 
-A 0.6 kg basketball and a 0.2 kg softball, thrown at each other from 10 m apart at (±5, 5) m/s, on the Earth. They rise and fall alike, so they meet head on along x, at 0.9832 s.
+A 0.6 kg basketball and a 0.2 kg softball, thrown at each other from 10 m apart at (±5, 5) m/s, on the Earth. They rise and fall alike, so they meet head on along x, at 0.9832 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0358 m/s² to a body's acceleration, 0.36% of its pull, at 12.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 At t = 0.9832 s, the row: `(5 ± 7.6e-10, -4.6552 ± 1.9e-7) m/s; (-5 ± 7.6e-10, -4.6552 ± 1.9e-7) m/s` before and `(0 ± 0.00017, -4.6552 ± 0.029) m/s; (10 ± 0.0005, -4.6552 ± 0.086) m/s` after. By hand, along x: v₁' = ((0.6 − 0.2) × 5 + 2 × 0.2 × (−5))/0.8 = 0 and v₂' = ((0.2 − 0.6)(−5) + 2 × 0.6 × 5)/0.8 = 10 m/s; up, 5 − 9.82022 × 0.9832 = −4.6552 m/s. The basketball stops dead sideways and drops; the softball flies back at 10 m/s. The ranges after are wider than on the air table: under the pull each ball's position carries Euler's declared error, about 0.5 mm here, and that uncertainty in where the centres are leaves the line of centres uncertain by a few thousandths of a radian.
 

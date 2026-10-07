@@ -35,6 +35,8 @@ Once a scene has a body with a mass, the Readings dock gains an Energy tab and t
 
 ### Load it
 
+Presets > Tier 3: Energy of a dropped ball, or `python3 -m viz --preset DROP_ENERGY`. The title reads `Physics engine sandbox: Tier 3, work and energy: Energy of a dropped ball`. A 2 kg ball hangs at (0, 20) m, on the Earth, stepped every 0.1 ms: the spec's first Tier 3 scenario. The Readings' tab bar now offers Energy, and so do the graphs. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.37% of its pull, at 19.8 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+
 Presets > Tier 3: Energy of a dropped ball, or `python3 -m viz --preset DROP_ENERGY`. The title reads `Physics engine sandbox: Tier 3, work and energy: Energy of a dropped ball`. A 2 kg ball hangs at (0, 20) m, on the Earth, stepped every 0.1 ms: the spec's first Tier 3 scenario. The Readings' tab bar now offers Energy, and so do the graphs.
 
 At t = 0 s, Choose the Readings' Energy tab: `kinetic K` `0 J`, `potential U` `392.8077012 ± 2.4e-6 J`, `mechanical E = K + U` `392.8077012 ± 2.4e-6 J`; the work account reads `by its weight` `0 ± 4.7e-6 J`, `total work W` `0 ± 4.7e-6 J`, `change in kinetic energy ΔK` `0 J`, and the verdict `W = ΔK  ✓ agrees within their ranges, since t = 0 s`. By hand the Earth's potential energy 20 m up is m G M (1/R − 1/(R + h)) = m g₀ h R/(R + h) = 2 × 9.82022 × 20 × (1 − 3.1 × 10⁻⁶) = 392.8077 J; its range is the range of the Earth's G M. Beneath the clock the Readings read the ball as a system: `Mechanical energy 392.807701 ± 2.4e-6 J, at the start 392.807701 ± 2.4e-6 J: kept.`
