@@ -12,6 +12,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    between,
     decimal,
     sqrt,
 )
@@ -22,7 +23,12 @@ from engine.tier11a_charge.units import ELECTRON_MASS, ELEMENTARY_CHARGE, VOLT, 
 from engine.tier13b_relativity import dynamics, lorentz
 from engine.tier13b_relativity.spacetime import C
 from simulation.datasets.particles import PARTICLES
-from simulation.datasets.relativity import BERTOZZI_ENERGIES_MEV, RELATIVITY
+from simulation.datasets.relativity import (
+    BERTOZZI_CALORIMETER_RUNS_MEV,
+    BERTOZZI_ENERGIES_MEV,
+    BERTOZZI_FLIGHT_PATH,
+    RELATIVITY,
+)
 from simulation.presets.preset import Preset
 
 ZERO = 0.0 * METRE
@@ -70,14 +76,49 @@ def electrons_at_the_ultimate_speed(scene):
     scene.stop_at_time(decimal("33e-9", SECOND))
 
 
+PATH = decimal(BERTOZZI_FLIGHT_PATH, METRE)
+LINAC_FIRST_SECTION = decimal("1", METRE)  # p. 554: "the first section of the Linac (about 1 m)"
+
+
+def newton_speed(energy):
+    """Newton's speed for kinetic energy K: v = √(2K/m)."""
+    return sqrt(2.0 * energy / ELECTRON_MASS)
+
+
+def flight_time_windows(speeds):
+    """The flight time over 8.4 m each run allows, given the speed at each run's energy.
+
+    Runs a to c coast at the energy the Van de Graaff gave (the Linac off, p. 553-554): 8.4/v.
+    Run d left the Van de Graaff at 1.5 MeV and gained 3 MeV in the Linac's first metre, so
+    the electron moved at least at v(1.5) there and at v(4.5) after: the time lies between
+    8.4/v(4.5) and 1/v(1.5) + 7.4/v(4.5). Run e gained energy over most of the path, from
+    1.5 to 15 MeV, so its speed lay between v(1.5) and v(15): between 8.4/v(15) and 8.4/v(1.5).
+    Speed grows with energy under both theories, so each window holds the run's time."""
+    coasting = [PATH / v for v in speeds[:3]]
+    run_d = between(PATH / speeds[3], LINAC_FIRST_SECTION / speeds[2] + (PATH - LINAC_FIRST_SECTION) / speeds[3])
+    run_e = between(PATH / speeds[4], PATH / speeds[2])
+    return coasting + [run_d, run_e]
+
+
 def bertozzi_evidence(scene):
+    """Each run's flight time, Einstein's from the scene's electrons and Newton's from
+    v = √(2K/m), beside Table I; then the calorimeter's energy per electron beside e V, the
+    work of the field whatever the speed, and beside Newton's ½ m v² at the timed speed."""
+    einstein = flight_time_windows([obj.particle.v.magnitude() for obj in scene.objects()])
+    newton = flight_time_windows(
+        [newton_speed(decimal(energy, DIMENSIONLESS) * MEV) for energy in BERTOZZI_ENERGIES_MEV]
+    )
     rows = []
-    for obj, energy in zip(scene.objects(), BERTOZZI_ENERGIES_MEV):
-        measured = RELATIVITY[f"Bertozzi v^2/c^2 at {energy} MeV"]
-        beta = obj.particle.v.magnitude() / C
-        rows.append(("Einstein: (v/c)^2 = 1 - 1/γ^2", beta * beta, measured))
-        newton = 2.0 * decimal(energy, DIMENSIONLESS) * MEV / (ELECTRON_MASS * C * C)
-        rows.append(("Newton: (v/c)^2 = 2K/(m c^2)", newton, measured))
+    for energy, mine, his in zip(BERTOZZI_ENERGIES_MEV, einstein, newton):
+        measured = RELATIVITY[f"Bertozzi flight time at {energy} MeV"]
+        rows.append(("Einstein: 8.4 m / v, γ = 1 + K/(m c^2)", mine, measured))
+        rows.append(("Newton: 8.4 m / v, v = √(2K/m)", his, measured))
+    for run in BERTOZZI_CALORIMETER_RUNS_MEV:
+        heat = RELATIVITY[f"Bertozzi calorimetric energy per electron in MeV, {run} MeV setting"]
+        rows.append(("e V: the field's work, whatever the speed", decimal(run, DIMENSIONLESS), heat))
+        timed = RELATIVITY[f"Bertozzi flight time at {run} MeV"].range  # A0.40: 3σ either side
+        v = PATH / timed
+        rows.append(("Newton: ½ m v^2 at the timed speed", 0.5 * ELECTRON_MASS * v * v / MEV, heat))
     return rows
 
 

@@ -33,8 +33,10 @@ BERTOZZI = Source(
     "W. Bertozzi, 'Speed and kinetic energy of relativistic electrons', American Journal of "
     "Physics 32(7), 551-555 (1964), doi 10.1119/1.1970770; the film 'The Ultimate Speed' "
     "(Educational Services Inc., 1962)",
-    where="the five runs: kinetic energies 0.5, 1.0, 1.5, 4.5 and 15 MeV, flight path 8.4 m; "
-    "the figures as quoted by search summaries of the paper (the paper's error bars to read)",
+    where="read from a scan of the printed pages (M. Richmond, RIT, "
+    "spiff.rit.edu/classes/phys314/lectures/relmom/bertozzi.html, 2026-10-07): Table I, p. "
+    "552, the flight times over 8.4 m; p. 553, 'an absolute error of less than 7 x 10^-10 "
+    "sec'; Fig. 3's table, (v/c)^2 observed; p. 555, the calorimetry",
     url="https://doi.org/10.1119/1.1970770",
 )
 FRISCH_SMITH = Source(
@@ -98,6 +100,15 @@ GW170817 = Source(
 BERTOZZI_ENERGIES_MEV = ("0.5", "1.0", "1.5", "4.5", "15")
 BERTOZZI_SPEEDS_SQUARED = ("0.752", "0.828", "0.922", "0.974", "1.0")
 BERTOZZI_FLIGHT_PATH = "8.4"  # m
+# Table I, p. 552: the time for the burst to cross the 8.4 m, as printed in units of 10^-8 s.
+BERTOZZI_FLIGHT_TIMES = ("3.23e-8", "3.08e-8", "2.92e-8", "2.84e-8", "2.80e-8")
+# p. 555: the calorimetry at the settings of the 1.5 and 4.5 MeV runs. Galvanometer deflections
+# of 12 1/2 and 36 1/2 divisions, "each division ... equivalent to about 0.80 joules"; "a total
+# charge of about 6.1 x 10^-6 coulombs (80 register counts)", one count 7.6 x 10^-8 C.
+BERTOZZI_CALORIMETER_RUNS_MEV = ("1.5", "4.5")
+BERTOZZI_DEFLECTIONS = ("12.5", "36.5")  # divisions
+BERTOZZI_JOULES_PER_DIVISION = "0.80"
+BERTOZZI_COUNTS, BERTOZZI_COULOMBS_PER_COUNT = "80", "7.6e-8"
 
 # Michelson and Morley's readings, 1887: the screw-head divisions at the seventeen marks of
 # one turn (16, 1, 2, ..., 16), each the mean of six readings; one division is 0.02 of a
@@ -155,9 +166,32 @@ RELATIVITY = Dataset(
         *(
             stated(
                 f"Bertozzi v^2/c^2 at {energy} MeV", value, DIMENSIONLESS, BERTOZZI,
-                note="Its error bar is to read from the paper's figure.",
+                note="Fig. 3's table, (v/c)^2 observed, worked from Table I's flight time; "
+                "the paper prints no error beside it, and its timing error is the flight "
+                "time's, below.",
             )
             for energy, value in zip(BERTOZZI_ENERGIES_MEV, BERTOZZI_SPEEDS_SQUARED)
+        ),
+        *(
+            measured(
+                f"Bertozzi flight time at {energy} MeV", value, "7e-10", SECOND, BERTOZZI,
+                kind="maximum",
+                note="Table I; 'the separation between the two signals ... represents the "
+                "time of flight of the electron burst with an absolute error of less than "
+                "7 x 10^-10 sec' (p. 553), a maximum: sigma = a/sqrt(3).",
+            )
+            for energy, value in zip(BERTOZZI_ENERGIES_MEV, BERTOZZI_FLIGHT_TIMES)
+        ),
+        *(
+            measured(
+                f"Bertozzi calorimetric energy per electron in MeV, {run} MeV setting", value,
+                spread, DIMENSIONLESS, BERTOZZI,
+                note="'the energies indicated by this direct thermal technique were about 1.6 "
+                "and 4.8 MeV. These agree with the expected energies within the experimental "
+                "error (about 10%)' (p. 555); the 10% read as one standard deviation, as the "
+                "dataset reads a twentieth-century error.",
+            )
+            for run, value, spread in (("1.5", "1.6", "0.16"), ("4.5", "4.8", "0.48"))
         ),
         measured(
             "time dilation factor of muons from Mount Washington", "8.8", "0.8",
