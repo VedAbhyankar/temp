@@ -71,3 +71,21 @@ def test_each_demon_explainer_has_its_sections_and_its_code_builds_the_same_scen
 
     assert settings(built) == settings(by_hand)
     assert readings.stop_label(built) == readings.stop_label(by_hand)
+
+
+def test_a_demon_paid_nothing_draws_work_from_one_bath():
+    scene = Scene()
+    scene.bend("A12.83", False)  # Landauer's price off
+    scene.set_step_size(decimal("1e-6", SECOND))
+    scene.add_szilard_engine("Free", decimal("300", KELVIN), decimal("1e-6", METRE),
+                             decimal("0.5", METRE_PER_SECOND), erase=True, seed=3)  # fmt: skip
+    for _ in range(200):
+        scene.step()
+    system = scene.system("Free")
+    assert len(system.turns) == 200 and all(t["erasure"] == 0.0 for t in system.turns)
+    row = system_readings.szilard(scene, "Free")
+    verdicts = {p["label"]: p["verdict"] for p in row["predictions"]}
+    assert verdicts["work"] == "agrees" and verdicts["net"] == "disagrees"
+    scene.reset()
+    scene.unbend("A12.83")
+    assert system.price and system.turn_time == 2.0 * system.stroke
