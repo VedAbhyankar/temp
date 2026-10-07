@@ -53,16 +53,21 @@ class EnergyPanel(QWidget):
         layout.addWidget(self.heading)
         layout.addLayout(columns, 1)
 
-    def show_system(self, system, body, rates=None):
+    def show_system(self, system, body, rates=None, gravitation=True):
         """system: readings.system; body: the selected body's snapshot record, or
-        None; rates: readings.power for it."""
+        None; rates: readings.power for it; gravitation: whether the bodies pull one another
+        (Tier 5), else springs hold them (Tier 9, A9.18)."""
         if system is None:
             self.refresh(None, None)
             return
+        why = (
+            "pulling one another. A pull's potential energy, −G m₁ m₂ / r, belongs to the pair"
+            if gravitation
+            else "joined by springs. A spring's potential energy belongs to the pair it joins"
+        )
         self.heading.setText(
-            f"<b>The system</b>: {system['bodies']} bodies with a mass, pulling one another. "
-            "A pull's potential energy, −G m₁ m₂ / r, belongs to the pair, so energy is read for "
-            "the system as a whole."
+            f"<b>The system</b>: {system['bodies']} bodies with a mass, {why}, so energy is read "
+            "for the system as a whole."
         )
         undecided = "too wide to decide: see the run's own"
         rows = [
@@ -77,6 +82,9 @@ class EnergyPanel(QWidget):
             ("the run's own E (nominal)", figure_text(system["mechanical_nominal"], 10)),
             ("the run's own E at the start", figure_text(system["mechanical_nominal_start"], 10)),
         ]  # fmt: skip
+        if system.get("heat") is not None:  # A9.18: what dashpots, drag and drives did
+            rows += [("heat made", figure_text(system["heat"], 10)),
+                     ("work of the drives", figure_text(system["drive_work"], 10))]  # fmt: skip
         self._fill(self.energies, rows)
         account = [("momentum of the system", figure_text(system["momentum"], 10)),
                    ("at the start", figure_text(system["momentum_start"], 10))]  # fmt: skip
@@ -92,6 +100,8 @@ class EnergyPanel(QWidget):
              if name not in ("weight", "net")],
         )  # fmt: skip
         kept = system["energy_kept"]
+        if system.get("ledger_kept") is not None:  # A9.18: E + heat - work against E at the start
+            kept = system["ledger_kept"]
         if kept is None:
             text, colour = "The energy is undecided: the ranges are too wide to say.", None
         elif kept:

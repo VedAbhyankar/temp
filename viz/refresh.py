@@ -164,10 +164,15 @@ class Refresh:
         """The calculator's (t, x, v) for each body, when its curves are shown."""
         if not self.graphs.show_calculator:
             return {}
-        return {
-            body.id: readings.calculator_samples(self.scene, body.id, CALCULATOR_SAMPLES)
-            for body in self.scene.objects()
-        }
+        samples = {}
+        for body in self.scene.objects():
+            try:
+                samples[body.id] = readings.calculator_samples(
+                    self.scene, body.id, CALCULATOR_SAMPLES
+                )
+            except ValueError:  # a body on springs: its oscillator is read, not a closed form
+                samples[body.id] = []
+        return samples
 
     # --- the environment's potential and field (A5.12) --------------------------------
 
@@ -278,8 +283,9 @@ class Refresh:
             return
         massive = body is not None and "mass" in body
         rates = readings.power(self.scene, body["id"]) if massive else None
-        if snapshot["gravitation"]:  # Tier 5: energy is the system's
-            self.energy_panel.show_system(snapshot["system"], body, rates)
+        held = massive and self.scene.pulled(body["id"])  # a spring's pull, A9.17
+        if snapshot["gravitation"] or held:  # Tier 5, Tier 9: energy is the system's
+            self.energy_panel.show_system(snapshot["system"], body, rates, snapshot["gravitation"])
             if self.graph_tabs.currentWidget() is self.energy_graph and self._due("_energy_due"):
                 history = self._read("_energy_due", lambda: readings.system_history(self.scene))
                 bodies = len([b for b in self.scene.objects() if b.mass is not None])
