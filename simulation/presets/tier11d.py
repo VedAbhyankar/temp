@@ -236,6 +236,15 @@ def _michelson_evidence(scene):
     return [("a still ether, the Earth at v/c = 1e-4 (fringes)", shift, limit)]
 
 
+def _foucault_evidence(scene):
+    from simulation.datasets.optics import air
+    from simulation.optics import LIGHT_SPEED
+
+    n = air("20")(Quantity(589.3e-9, METRE))
+    return [("light's speed in air, c over Edlen's n at 589.3 nm and 20 degrees C",
+             LIGHT_SPEED / n, find("LIGHT_SPEED")["Foucault's speed of light in air, 1862"])]  # fmt: skip
+
+
 # --- the presets ----------------------------------------------------------------------------
 
 
@@ -349,6 +358,7 @@ TIER11D_PRESETS = [
         "Foucault confirmed in 1850. Newton's corpuscles needed light faster in water.",
         foucault,
         "Foucault's tube",
+        _foucault_evidence,
     ),
     _optics(
         "MICHELSON_ON_A_MOVING_EARTH",

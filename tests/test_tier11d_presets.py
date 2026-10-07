@@ -93,3 +93,9 @@ def test_the_negative_slab_images_every_ray_1_m_beyond_it():
 def test_foucaults_water_delays_light_by_3_333_ns():
     text = lines("LIGHT_SLOWER_IN_WATER")
     assert "16.338 ns" in text and "13.005 ns" in text
+
+
+def test_foucaults_tube_sets_light_in_air_beside_his_1862_speed_and_disagrees():
+    preset = presets.find_preset("LIGHT_SLOWER_IN_WATER")
+    [row] = readings.evidence(run(preset), preset)
+    assert row["verdict"] == "disagrees"

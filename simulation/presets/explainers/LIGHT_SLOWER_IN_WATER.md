@@ -12,7 +12,7 @@
 
 *t = 15 ns.* The scene stops. The water ray's whole path has optical length 4.898018 m, and the air ray's 3.898788 m: their travel times are **16.338 ns** and **13.005 ns**, 3.333 ns apart, the calculator's figure. The water ray kept 0.960 of its power, the rest reflected at the tube's two ends.
 
-**What it shows.** Light in matter is slower, and the factor is the index: the wave theory's prediction, which Foucault's rotating mirror confirmed with a column of water up to 3 m long, light crossing it twice. He could not yet give numbers; he saw the image's deviation larger after water than after air, "sensiblement proportionnelles aux indices de réfraction", observable to a thirtieth of its size, and Arago declared the experiment decisive between the two systems.
+**What it shows.** Light in matter is slower, and the factor is the index: the wave theory's prediction, which Foucault's rotating mirror confirmed with a column of water up to 3 m long, light crossing it twice. He could not yet give numbers; he saw the image's deviation larger after water than after air, "sensiblement proportionnelles aux indices de réfraction", observable to a thirtieth of its size, and Arago declared the experiment decisive between the two systems. The evidence row sets the speed this table gives light in air, c over n_air, 299 711 000 m/s, beside Foucault's figure of 1862, 298 million m/s by the turning mirror, in the first ground measurement of the absolute speed. He wrote that its corrections would not pass 500 000 m/s; read as a maximum (σ = 500 000/√3 = 289 000 m/s), the prediction lies **5.93σ** away: it **disagrees**. The figure is 0.57 percent low, and the bound Foucault gave was narrower than his error.
 
 **Try.** Fill the tube with N-BK7: the delay grows to 5.17 ns. Make the tube 1 m long: the delay falls to 1.11 ns, in proportion.
 
@@ -30,4 +30,4 @@ scene.add_ray("Foucault's tube", "Through the water", at("-1.7", "-0.1"), headin
 scene.add_ray("Foucault's tube", "Through the air", at("-1.7", "0.1"), heading("0"))
 ```
 
-**Sources.** L. Foucault, *C. R. Acad. Sci.* 30, 551 (1850), pp. 555–557 (D11d.10). IAPWS R9-97 (D11d.7). Stone and Zimmerman, NIST (D11d.9).
+**Sources.** L. Foucault, *C. R. Acad. Sci.* 30, 551 (1850), pp. 555–557 (D11d.10). IAPWS R9-97 (D11d.7). Stone and Zimmerman, NIST (D11d.9). L. Foucault, *C. R. Acad. Sci.* 55, 501 (1862), pp. 501–502 (`LIGHT_SPEED`).
