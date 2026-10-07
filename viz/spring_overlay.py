@@ -1,10 +1,9 @@
-"""Springs drawn over the plane (Tier 9): a coil between the two bodies each one joins.
+"""Springs drawn over the plane (Tier 9): a coil from each spring's body to its other end.
 
 A spring stretched past its rest length is drawn in red, one compressed in blue, and a spring
 at rest in the ink, each as a zigzag of fixed width so that a long spring and a short one read as
-springs. A spring to a wall has no body to draw it to and is left to the Springs page. Drawing
-only: the ends and the stretch are the simulation's, from readings.springs. Its switch is in the
-Show menu.
+springs. A spring to a wall is drawn to the wall's place. Drawing only: the ends and the stretch
+are the simulation's, from readings.springs. Its switch is in the Show menu.
 """
 
 import math
@@ -56,10 +55,9 @@ class SpringOverlay:
         }
         self.joined = []
         for row in self._springs_now(snapshot):
-            if row["first"] in places and row["second"] in places:
-                self.joined.append(
-                    (places[row["first"]], places[row["second"]], row["stretch"]["value"])
-                )
+            there = row["anchor"] if row["anchor"] is not None else places.get(row["second"])
+            if row["first"] in places and there is not None:
+                self.joined.append((places[row["first"]], there, row["stretch"]["value"]))
 
     def paint(self, painter, projection, view):
         ink = view.palette().text().color()

@@ -29,8 +29,6 @@ class InductionPanel(QWidget):
         self.verdict = caption("")
         self.current = LinePlot("current (A) against time")
         self.emf = LinePlot("EMF (V) against time")
-        for plot in (self.current, self.emf):
-            plot.x_label = "time (s)"
         self.what_ifs = caption("")
         self._history, self._time = {}, 0.0
         graphs = QHBoxLayout()

@@ -15,6 +15,7 @@ reported in the status bar, naming the assumption it enforces. Nothing here comp
 import logging
 
 from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -54,7 +55,7 @@ from viz.icons import icon
 from viz.inspector import InspectorPanel
 from viz.law_warnings import LawWarnings
 from viz.menus import Menus
-from viz.paper import BAD, use_paper
+from viz.paper import BAD, BENT, use_paper
 from viz.plane_view import PlaneView
 from viz.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
 from viz.refresh import Refresh
@@ -374,6 +375,8 @@ class SandboxWindow(
         short, tip = bent_text(rows)
         self.time_bar.show_bent(short, tip)
         self.bent_badge.show_bent(short, tip)
+        bar = self.side_tabs.tabBar()  # the Universe tab itself turns purple while a bend is on
+        bar.setTabTextColor(self.side_titles.index("Universe"), QColor(BENT) if short else QColor())
 
     def show_turning(self, snapshot):
         """The bound A5.27 leaves out, over the view of a scene on a planet's ground."""
@@ -485,6 +488,9 @@ class SandboxWindow(
         if self.preset is not None:
             return self.preset.tier
         scene, bodies = self.scene, self.scene.objects()
+        later = self._later_tier(scene)
+        if later is not None:
+            return later
         massive = (
             scene.gravity is not None
             or scene.planet is not None
@@ -505,6 +511,21 @@ class SandboxWindow(
         if massive:
             return 2
         return 0 if scene.axes == 1 else 1
+
+    @staticmethod
+    def _later_tier(scene):
+        """The latest of Tiers 9 to 13b whose parts the scene holds, or None."""
+        kinds = {system.kind for system in scene.systems()}
+        found = (
+            ("13b", scene.relativistic),
+            ("12", bool(kinds - {"induction", "optical table"})),
+            ("11d", "optical table" in kinds),
+            ("11b", "induction" in kinds),
+            ("11a", bool(scene.charges())),
+            ("10", bool(scene.lagrangian_component().records)),
+            ("9", bool(scene.springs() or scene.strings())),
+        )
+        return next((tier for tier, held in found if held), None)
 
     def _retitle(self):
         """The window's title and the top bar's: the preset shown, or a scene of one's own, and

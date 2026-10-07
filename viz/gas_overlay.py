@@ -81,7 +81,7 @@ def draw(painter, to_screen, gases, ink):
 
 
 def _key(painter, ink, top):
-    left, upper = 8.0, 8.0
+    left, upper = 8.0, 28.0  # under the view's own caption
     gradient = QLinearGradient(left, 0.0, left + KEY_WIDTH, 0.0)
     gradient.setColorAt(0.0, SLOW)
     gradient.setColorAt(1.0, FAST)

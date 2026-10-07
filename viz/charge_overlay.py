@@ -1,9 +1,10 @@
 """The lines of E and the equipotentials of charges, drawn over the plane (Tier 11a).
 
-A line leaves each positive charge and ends on a negative one (readings.field_line); the
-equipotentials come from a grid of phi by marching squares (readings.equipotentials) and cross the
-lines at right angles. Both are nominal samples for drawing (A11.16). The lines are traced again
-only when a charge has moved, and no oftener than REDRAW seconds. Its switch is in the Show menu.
+With two charges or more, a line leaves each positive charge and ends on a negative one
+(readings.field_line), and the equipotentials, from a grid of phi by marching squares
+(readings.equipotentials), cross the lines at right angles. Both are nominal samples for drawing
+(A11.16). The lines are traced again only when a charge has moved, and no oftener than ten times
+a tracing's own time. Its switch is in the Show menu.
 """
 
 import math
@@ -16,9 +17,9 @@ from simulation import readings
 from viz.formatting import ticks
 from viz.projection import SolidProjection
 
-REDRAW = 0.6  # seconds between two tracings while a charge moves
-LINES_PER_CHARGE = 14
-STEPS = 260  # at most, per line
+REDRAW = 0.6  # seconds, least, between two tracings: ten times a tracing's own time at most
+LINES_PER_CHARGE = 12
+STEPS = 60  # per line: enough to leave the region drawn
 CELLS = 17  # a grid of middles, past A11.16's COARSE
 PHI_LEVELS = 11
 
@@ -42,13 +43,13 @@ class ChargeOverlay:
 
     def __init__(self, scene_now):
         self._scene_now = scene_now  # a call giving the window's scene
-        self._key, self._at = None, 0.0
+        self._key, self._at, self._took = None, 0.0, 0.0
         self.lines, self.curves, self.region, self.note = [], [], None, ""
 
     def show_state(self, snapshot):
         scene = self._scene_now()
         charged = scene.charges() if hasattr(scene, "charges") else {}
-        if not charged:
+        if len(charged) < 2:  # one charge's own field is radial: nothing to read from its lines
             self.lines, self.curves, self.region, self._key = [], [], None, None
             return
         places = {k: [c.value for c in scene.get_object(k).particle.x] for k in charged}
@@ -56,10 +57,13 @@ class ChargeOverlay:
             scene.axes,
             tuple((k, round(q.value, 18), tuple(places[k])) for k, q in charged.items()),
         )
-        if key == self._key or time.monotonic() < self._at + REDRAW:
+        if key == self._key or time.monotonic() < self._at + max(REDRAW, 10.0 * self._took):
             return
-        self._key, self._at = key, time.monotonic()
+        began = time.monotonic()
+        self._key = key
         self._trace(scene, charged, places)
+        self._at = time.monotonic()
+        self._took = self._at - began  # a moving charge is traced for a tenth of the time at most
 
     def points(self):
         """The corners of the region drawn, for fitting the view."""
@@ -91,7 +95,7 @@ class ChargeOverlay:
         self.curves = []
         if scene.axes == 2:
             region = [[_Metres(v) for v in corner] for corner in self.region]
-            self.curves = readings.equipotentials(scene, region, 28, self._levels(scene, region))
+            self.curves = readings.equipotentials(scene, region, 22, self._levels(scene, region))
 
     @staticmethod
     def _levels(scene, region):

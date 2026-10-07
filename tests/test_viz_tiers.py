@@ -28,6 +28,7 @@ from engine.tier0_kinematics_scalar.quantity import (  # noqa: E402
 from engine.tier11a_charge.units import AMPERE_METRE_SQUARED  # noqa: E402
 from simulation import readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
+from viz.paper import BENT  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -59,6 +60,7 @@ def test_a_spring_scene_has_a_springs_page_and_an_energy_of_the_system(window):
     assert panel.springs.rowCount() == len(readings.springs(window.scene)) >= 1
     assert len(panel.tensions.values) == panel.springs.rowCount()
     assert "joined by springs" in window.energy_panel.heading.text()
+    assert len(window.spring_overlay.joined) == panel.springs.rowCount()  # a coil to the wall
     assert window.drawer.is_folded  # the default view stays the scene
 
 
@@ -68,6 +70,8 @@ def test_a_string_scene_draws_its_first_fifteen_modes(window):
     panel = window.oscillation_panel
     assert offered(window, "oscillation")
     assert panel.strings.rowCount() == 1 and len(panel.modes.values) == 15
+    nodes = window.string_overlay.strings[0]
+    assert len(nodes["places"]) == len(nodes["rest"]) == 66 and window.string_overlay.points()
 
 
 def test_a_scene_of_systems_has_its_own_view_and_a_systems_page(window):
@@ -97,6 +101,7 @@ def test_a_lone_charge_in_a_magnetic_field_shows_its_circle(window):
     window.step_once()
     panel = window.charge_panel
     assert not panel.cyclotron.isHidden() and panel.cyclotron.rowCount() == 7
+    assert not window.charge_overlay.lines  # one charge's own field draws nothing to read
 
 
 def rows_of(table):
@@ -125,6 +130,7 @@ def test_a_ring_has_a_circuits_page_with_its_ledger(window):
     for _ in range(40):
         window.step_once()
     assert offered(window, "circuits")
+    assert "Tier 11b" in window.windowTitle()  # a scene by hand is named for its latest tier
     found = readings.induction(window.scene)
     panel = window.induction_panel
     assert panel.rings.rowCount() == len(found["rings"]) == 1
@@ -148,10 +154,15 @@ def test_the_universe_section_resets_to_ours_and_the_view_names_every_bend(windo
     assert not window.time_bar.bent.isHidden() and "A7.6" in window.time_bar.bent.text()
     assert not window.bent_badge.isHidden() and "A7.6" in window.bent_badge.text()
     assert window.universe_panel.ours_button.isEnabled()
+    tab = window.side_tabs.tabBar().tabTextColor(window.side_titles.index("Universe"))
+    assert tab.name() == BENT
     window.universe_panel.ours_button.click()
     assert window.scene.bends() == {}
     assert window.time_bar.bent.isHidden() and window.bent_badge.isHidden()
     assert not window.universe_panel.ours_button.isEnabled()
+    assert (
+        not window.side_tabs.tabBar().tabTextColor(window.side_titles.index("Universe")).isValid()
+    )
 
 
 def test_a_scene_on_the_ground_names_the_bound_a5_27_leaves_out(window):

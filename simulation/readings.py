@@ -951,8 +951,9 @@ def _ledger(scene, since, decided):
 
 def springs(scene):
     """A9.21: each spring now, by name: its ends, stiffness, rest length, length, stretch,
-    tension and stored energy (A9.1, A9.2), each a figure, and where its parameters come
-    from, "chosen" or the dataset row."""
+    tension and stored energy (A9.1, A9.2), each a figure, where its parameters come
+    from, "chosen" or the dataset row, and "anchor": the place of the wall a spring to a wall
+    is fixed to, in metres, None for a spring between two bodies."""
     rows = []
     for name, record in scene.springs().items():
         here = scene.get_object(record.first).particle.x
@@ -972,6 +973,7 @@ def springs(scene):
                 "tension": figure(spring.tension(length)),
                 "energy": figure(spring.energy(length)),
                 "provenance": record.provenance,
+                "anchor": None if record.second is not None else [c.value for c in record.anchor],
             }
         )
     return rows

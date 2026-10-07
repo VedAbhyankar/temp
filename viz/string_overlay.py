@@ -77,4 +77,4 @@ class StringOverlay:
             painter.drawPolyline(QPolygonF(line))
             painter.setPen(ink)
             note = f"{row['name']}: displacement drawn x{factor}" if factor > 1 else row["name"]
-            painter.drawText(QPointF(rest[0].x(), rest[0].y() - 8 - SHOWN), note)
+            painter.drawText(QPointF(rest[0].x() + 6, rest[0].y() - 8), note)
