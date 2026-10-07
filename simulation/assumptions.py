@@ -1235,7 +1235,8 @@ TIER11A_ASSUMPTIONS = (
         "The laws the charges promise",
         "Energy is promised where the fields are static and every magnetic force is at right "
         "angles to its charge's velocity, so that it does no work (A5.13); a magnetic force with "
-        "a part along v, or a charge that leaks, withholds it. Momentum and angular momentum are "
+        "a part along v, a charge that leaks, or a field induced by a ramped solenoid (Tier "
+        "11b, A11.25), whose work is paid by what ramps it, withholds it. Momentum and angular momentum are "
         "promised where every force is an equal and opposite pair along a line: a fixed source "
         "pushes from outside, and the magnetic forces between moving charges are no such pair "
         "(A11.13), so either withholds them.",
@@ -1244,6 +1245,8 @@ TIER11A_ASSUMPTIONS = (
             f"{_CHARGED}test_a_proton_across_one_tesla_runs_the_cyclotron_circle_within_borises_"
             "errors",
             f"{_CHARGED}test_two_like_charges_part_keeping_momentum_and_energy",
+            "tests/test_tier11b_scene.py::test_a_ramped_solenoid_pushes_a_charge_round_and_the_"
+            "scene_withholds_energy",
         ],
     ),
     Assumption(

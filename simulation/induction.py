@@ -601,6 +601,8 @@ class InductionMixin:
             raise ValueError("a solenoid needs a scene of two or three axes")
         made = SolenoidRamp(centre, radius, rate, axis=axis, field=field)
         self.induction().solenoids[name] = made
+        self._charges.changing[name] = made  # A11.25: its E and B push the scene's charges
+        self._charges.changed()
         return made
 
     def add_bar_on_rails(self, name, body_id, length, field, resistance, axis=None):

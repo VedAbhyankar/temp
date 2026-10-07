@@ -72,6 +72,7 @@ class Charges:
     def __init__(self):
         self.charges, self.start = {}, {}
         self.electric, self.magnetic = {}, {}
+        self.changing = {}  # name -> a source whose fields read the clock (A11.15, A11.25)
         self.law = coulomb.OURS
         self.interacting = True  # the charges push one another by Coulomb's law (A11.3)
         self.between = False  # the charges' slow-speed magnetic fields on one another (A11.13)
@@ -208,13 +209,18 @@ class Charges:
             force = force + scene._fields["planet"].field_at(at, metric=scene.metric) * obj.mass
         return force
 
-    def forces(self, scene, places, velocities):
-        """Each held body's (electric force, B at its place, other force) (A11.4, A11.6)."""
+    def forces(self, scene, places, velocities, time=None):
+        """Each held body's (electric force, B at its place, other force) at `time`, the scene's
+        clock unless told (A11.4, A11.6, A11.25)."""
         found = {}
+        now = scene.time if time is None else time
         for k, x in places.items():
             obj, q = scene.get_object(k), self.charges[k]
             e = self.electric_at(scene, x, skip=k, places=places)
             b = self.magnetic_at(scene, x, skip=k, places=places, velocities=velocities)
+            for source in self.changing.values():  # A11.25: a changing B makes an E, both read now
+                e = e + source.electric_at(x)
+                b = b + source.field_at(x, now)
             other = self._other_force(scene, obj, x)
             if self.along:  # A11.18: a magnetic force with a part along v, a "what if"
                 v = velocities[k]
@@ -238,20 +244,22 @@ class Charges:
         middle = before + lorentz.magnetic_part(before, t)
         return before + lorentz.magnetic_part(middle, s) + kick
 
-    def _halves(self, scene, places, velocities, dt):
-        """Each body's velocity half a step of `dt` on from `velocities` (A11.12)."""
-        pushes = self.forces(scene, places, velocities)
+    def _halves(self, scene, places, velocities, dt, time):
+        """Each body's velocity half a step of `dt` on from `velocities`, the fields read at
+        `time` (A11.12)."""
+        pushes = self.forces(scene, places, velocities, time)
         return {
             k: self._turn(velocities[k], self.charges[k], scene.get_object(k).mass,
                           pushes[k][0] + pushes[k][2], pushes[k][1], 0.5 * dt)
             for k in places
         }  # fmt: skip
 
-    def _advance(self, scene, state, dt):
-        """One leapfrog step: drift by the half-step velocity, then turn and kick (A11.12)."""
+    def _advance(self, scene, state, dt, time):
+        """One leapfrog step from `time`: drift by the half-step velocity, then turn and kick with
+        the fields at the step's end (A11.12)."""
         places, halves = state
         moved = {k: x + dt * halves[k] for k, x in places.items()}
-        pushes = self.forces(scene, moved, halves)
+        pushes = self.forces(scene, moved, halves, time + dt)
         turned = {
             k: self._turn(halves[k], self.charges[k], scene.get_object(k).mass,
                           pushes[k][0] + pushes[k][2], pushes[k][1], dt)
@@ -265,8 +273,12 @@ class Charges:
         places = {o.id: o.particle.x.nominal() for o in bodies}
         velocities = {o.id: o.particle.v.nominal() for o in bodies}
         dt = scene.step_size
-        self.main = (places, _nominal(self._halves(scene, places, velocities, dt)))
-        self.shadow = (dict(places), _nominal(self._halves(scene, places, velocities, 0.5 * dt)))
+        now = scene.time
+        self.main = (places, _nominal(self._halves(scene, places, velocities, dt, now)))
+        self.shadow = (
+            dict(places),
+            _nominal(self._halves(scene, places, velocities, 0.5 * dt, now)),
+        )
 
     def _refuse(self, scene, bodies):
         for obj in bodies:
@@ -287,13 +299,14 @@ class Charges:
         if self.main is None or self.order != [o.id for o in bodies]:
             self._begin(scene, bodies)
         dt = scene.step_size
-        (places, halves), pushes = self._advance(scene, self.main, dt)
-        shadow, _ = self._advance(scene, self.shadow, 0.5 * dt)
-        shadow, _ = self._advance(scene, _nominal_state(shadow), 0.5 * dt)
+        t0 = scene.time
+        (places, halves), pushes = self._advance(scene, self.main, dt, t0)
+        shadow, _ = self._advance(scene, self.shadow, 0.5 * dt, t0)
+        shadow, _ = self._advance(scene, _nominal_state(shadow), 0.5 * dt, t0 + 0.5 * dt)
         self.main, self.shadow = (_nominal(places), _nominal(halves)), _nominal_state(shadow)
-        now = scene.time + dt
-        late = self._halves(scene, places, halves, -dt)  # the velocity at the step's end
-        early = self._halves(scene, shadow[0], shadow[1], -0.5 * dt)
+        now = t0 + dt
+        late = self._halves(scene, places, halves, -dt, now)  # the velocity at the step's end
+        early = self._halves(scene, shadow[0], shadow[1], -0.5 * dt, now)
         factor = 2**ORDER / (2**ORDER - 1.0)
         for obj in bodies:
             k = obj.id
@@ -348,7 +361,10 @@ class Charges:
             found["energy"] = "the magnetic force has a part along v (a what if), and does work"
         elif self.leaks:
             found["energy"] = "charge leaks away, and the electric energy with it"
-        outside = list(self.electric) + list(self.magnetic)
+        if self.changing:  # A11.17, A11.25: an induced field's work comes from what ramps it
+            name = next(iter(self.changing))
+            found["energy"] = f"the induced field of {name!r} does work, paid by what ramps it"
+        outside = list(self.electric) + list(self.magnetic) + list(self.changing)
         if outside:  # A11.17: a fixed source pushes from outside the bodies
             found["momentum"] = f"the source {outside[0]!r} pushes from outside the bodies"
             found["angular momentum"] = f"the source {outside[0]!r} turns the bodies"
