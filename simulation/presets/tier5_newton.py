@@ -463,8 +463,8 @@ TIER5_NEWTON_PRESETS = [
         "Kepler's third law, the six planets",
         "The six planets Kepler knew, each started at its perihelion from JPL's elements, "
         "circle the Sun: Mercury is back at its start after 88 days. Kepler's 1619 periods "
-        "and JPL's follow a^(3/2), and Jupiter's period is 0.024% shorter than the law "
-        "without its own mass gives.",
+        "and JPL's follow a^(3/2), and Jupiter's period is 0.045% shorter than the law "
+        "without its own mass gives, 22.8 standard deviations.",
         kepler_third_law,
         focus="Mercury",
         view="plane",
@@ -474,9 +474,10 @@ TIER5_NEWTON_PRESETS = [
     Preset(
         "THIRD_LAW_INVERSE_CUBE",
         "The third law of an inverse-cube universe",
-        "Where gravitation falls as 1 / r³, two moons circling a 10¹⁰ kg body at 1 m and 2 m "
-        "take 7.69 s and 30.76 s: the period grows as the square of the distance, a fourth "
-        "power law a⁴ / T² that Kepler's planets break by hundreds of standard deviations.",
+        "Where gravitation falls as 1 / r³, two moons circling a 10¹⁰ kg body at 1 m and "
+        "1.25 m take 7.69 s and 12.02 s: the period grows as the square of the distance, "
+        "1.25² = 1.5625, a fourth power law a⁴ / T² that Kepler's 1619 table breaks by 46 to "
+        "648 standard deviations.",
         third_law_inverse_cube,
         focus="Outer moon",
         view="plane",
@@ -515,8 +516,8 @@ TIER5_NEWTON_PRESETS = [
         "Rømer times light by Io's eclipses",
         "From 1 August to 9 November 1676 the Earth draws away from Jupiter by over an "
         "astronomical unit, and Io's eclipses, seen by light that must cross that distance, "
-        "fall behind: about 10 minutes, as Romer predicted and saw. His 22 minutes across the "
-        "Earth's orbit is 16.6 today.",
+        "fall behind: about 10 minutes, as Romer predicted and saw. The report's \"twenty two\" "
+        "across the Earth's orbit, minutes as Huygens read it in 1690, is 16.6 today.",
         roemer_light_time,
         focus="Earth",
         view="plane",

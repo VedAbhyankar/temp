@@ -34,7 +34,7 @@ JPL's mean elements (Table 1, valid 1800 to 2050) give a in au and the rate of e
 | Jupiter | 4334.76 d | 4332.82 d | 22.8 σ |
 | Saturn | 10757.07 d | 10755.88 d | 5.6 σ |
 
-Jupiter's own mass shows plainly; Saturn's, 1/3498 of the Sun's, just past the threshold. Kepler's figures, good to a few parts in a thousand, could not show it. The evidence table holds these six rows.
+Jupiter's own mass shows plainly: JPL's period is 0.045% shorter than the massless law gives, 1.94 days. Newton's mass term alone shortens it by 0.048%, 2.07 days; the 2.9 × 10⁻⁵ between them is 1.5 of the σ that the planets' pulls on one another leave. Saturn's mass, 1/3498 of the Sun's, shows just past the threshold. Kepler's figures, good to a few parts in a thousand, could not show it. The evidence table holds these six rows.
 
 ### In the scene
 
