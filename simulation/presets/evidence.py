@@ -5,10 +5,14 @@ after the steps, and nothing in the scene uses it (A3.9).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import sqrt
 from engine.tier1_vectors.vector import Vector
+from engine.tier5_gravitation.units import G
+from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.collisions import COLLISIONS
 
 NO_CHANGE = decimal("0", DIMENSIONLESS)
+ANTIGRAVITY = decimal("-1", DIMENSIONLESS)  # a fall away from the pull, by definition
 
 
 def named(scene, name):
@@ -67,3 +71,23 @@ def restitution(scene, first, second):
         after = (scene.reading(b.id).v - scene.reading(a.id).v).magnitude()
         return after / before
     return decimal("1" if scene.collision_kind == "elastic" else "0", DIMENSIONLESS)
+
+
+def negative_mass_fall(scene):
+    """Evidence: how the negative mass falls toward the positive one, in units of the positive
+    mass's pull G M / r² there, from the scene, beside ALPHA-g's antihydrogen (A2.2 bent).
+
+        ratio = (a · d / r) / (G M / r²),  d from the negative mass to the positive one
+
+    Bondi's negative mass, one mass of either sign, falls toward a positive mass: ratio 1.
+    Antigravity, a negative gravitational mass with positive inertia, falls away: ratio -1."""
+    falling = ANTIMATTER["ALPHA-g, antihydrogen's fall over g"]
+    negative, positive = named(scene, "Negative mass"), named(scene, "Positive mass")
+    d = positive.particle.x - negative.particle.x
+    r2 = d.dot(d)
+    toward = scene.acceleration_now(negative.id).dot(d) / sqrt(r2)
+    ratio = toward * r2 / (G * positive.mass)
+    return [
+        ("A negative mass of Bondi's kind, its fall read from the run", ratio, falling),
+        ("Antigravity: a negative gravitational mass with positive inertia", ANTIGRAVITY, falling),
+    ]

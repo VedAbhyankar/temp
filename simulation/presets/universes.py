@@ -16,6 +16,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
+from simulation.presets.evidence import negative_mass_fall
 from simulation.presets.preset import Preset
 
 
@@ -121,6 +122,27 @@ def glancing_hit_without_the_third_law(scene):
     scene.stop_at_time(decimal("0.5", SECOND))
 
 
+def negative_mass_runaway(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A2.2", "either")
+    scene.add_body(
+        "Negative mass",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("-1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Positive mass",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("10", SECOND))
+
+
 UNIVERSE_PRESETS = [
     Preset(
         "MOMENTUM_FROM_NOWHERE",
@@ -170,5 +192,19 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=5,
+    ),
+    Preset(
+        "NEGATIVE_MASS_RUNAWAY",
+        "A negative mass chases a positive one",
+        "In a universe whose masses may be negative, a body of -10¹⁰ kg and one of +10¹⁰ kg "
+        "start at rest 1 m apart. The positive mass is pushed away and the negative mass pulled "
+        "after it; both speed up at 0.667 m/s², to 6.67 m/s in 10 s, 1 m apart throughout, their "
+        "momentum and energy kept at zero.",
+        negative_mass_runaway,
+        evidence=negative_mass_fall,
+        focus="Positive mass",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=2,
     ),
 ]

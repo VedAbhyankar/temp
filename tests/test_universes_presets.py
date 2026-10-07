@@ -126,3 +126,17 @@ def test_a_glancing_hit_without_the_pair_parts_at_60_degrees_and_gains_1_minus_l
     gained = contact.after["momentum"] - contact.before["momentum"]
     for axis in (0, 1):  # A4.3: the momentum made is (1 - λ) j n
         assert gained[axis].value == pytest.approx(0.5 * (point.impulse * point.normal[axis]).value)
+
+
+def test_the_negative_mass_runaway_keeps_every_law_and_alpha_g_excludes_antigravity():
+    preset = presets.find_preset("NEGATIVE_MASS_RUNAWAY")
+    scene = presets.load(preset)
+    assert scene.bends() == {"A2.2": "either"}
+    for _ in range(100):  # 1 s: both at G |m| / r² t = 0.66743 m/s along +x
+        scene.step()
+    for obj in scene.objects():
+        v = scene.reading(obj.id).v[0]
+        assert v.lower <= 0.66743 <= v.upper, obj.name
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
+    verdicts = [row["verdict"] for row in readings.evidence(scene, preset)]
+    assert verdicts == ["agrees", "disagrees"]  # Bondi's kind falls down; antigravity, up
