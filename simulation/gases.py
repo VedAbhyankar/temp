@@ -18,13 +18,14 @@ from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, req
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import walls
+from engine.tier12_thermodynamics import diagnostics, walls
 from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 STARTS = ("maxwellian", "one speed")
 ARITHMETICS = ("ranges", "binary64")
 PLACING_TRIES = 2000  # random sequential addition: tries for each disc before refusing
+MIDDLE_INSET = 4  # diameters from each wall to the box's middle, past the walls' layers (A12.35)
 METRE_PER_SECOND = METRE / SECOND
 
 
@@ -42,6 +43,7 @@ class SceneGas:
         self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
         self.holes = []  # (wall name, low, high): openings in the box's walls (A12.34)
         self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
+        self.middles = []  # the centres per unit area in the box's middle, at each snapshot
         self.engine = None
         self.build()
 
@@ -76,7 +78,7 @@ class SceneGas:
             discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
             uniform=stream,
         )  # fmt: skip
-        self.snapshots = []
+        self.snapshots, self.middles = [], []
 
     def advance_to(self, time):
         """Every event up to the scene's `time` (seconds), and every snapshot due by then."""
@@ -89,7 +91,17 @@ class SceneGas:
             last += self.snapshot_spacing
             self.engine.advance_to(last)
             self.snapshots.append((last + self.origin, self.engine.velocities_inside()))
+            self.middles.append(self.middle_density())
         self.engine.advance_to(end)
+
+    def middle_density(self):
+        """The centres per unit area (volume) in the box less MIDDLE_INSET diameters on every
+        side, now, or None where the box holds no such middle (A12.35)."""
+        inset = MIDDLE_INSET * self.diameter.value
+        if any(s <= 2.0 * inset for s in self.size):  # A12.35: a middle past the walls' layers
+            return None
+        inside = [list(d.nominal_place(self.engine.now)) for d in self.engine.inside()]
+        return diagnostics.middle_density(inside, [0.0] * self.axes, self.size, inset)
 
     def place(self, index):
         """Disc `index`'s nominal place on the scene's axes: the gas's low corner added."""

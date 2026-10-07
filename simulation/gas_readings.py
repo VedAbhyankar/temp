@@ -47,7 +47,13 @@ def temperature(scene, name):
 
 def pressure(scene, name):
     """The walls' pressure from the settling time to now, Z = P V / (N k T), and both set
-    beside the equation of state's Z and the ideal gas's 1 (A12.2, A12.19, A12.33)."""
+    beside the equation of state's Z and the ideal gas's 1 (A12.2, A12.19, A12.33, A12.35).
+
+    The walls hold extra discs against them (A12.35), so N / V on the box the centres reach
+    overstates the middle's density. Two comparisons are given. Always: Z on the reach beside
+    (1 - s) Z(η (1 - s)), with s the walls' share to first order and s's whole effect on Z
+    joined to the standard error as the estimate's own uncertainty. With snapshots: the
+    middle's density, block-averaged, and P / (ρ k T) beside the equation of state there."""
     gas = scene.gas(name)
     engine = gas.engine
     start, end = gas.settle, engine.now
@@ -59,17 +65,47 @@ def pressure(scene, name):
     kelvin = temperature(scene, name)["value"].value
     volume = engine.volume()
     per = gas.count * BOLTZMANN.value * kelvin / volume  # N k T / V
-    eta = states.packing_fraction(gas.count, 0.5 * gas.diameter.value, volume, gas.axes)
+    sigma = gas.diameter.value
+    eta = states.packing_fraction(gas.count, 0.5 * sigma, volume, gas.axes)
     z, z_error = mean / per, error / per
-    predicted = states.z_of(gas.axes, eta)
+    low, high = engine.reach()
+    sides = [hi - lo for lo, hi in zip(low, high)]
+    share = states.wall_excess_share(gas.axes, eta, sigma, sides)
+    unshifted = states.z_of(gas.axes, eta)
+    predicted = states.reach_z(gas.axes, eta, sigma, sides)  # A12.35: the walls' excess
+    widened = math.hypot(z_error, unshifted - predicted)  # A12.35: the shift, an estimate
     virial = diagnostics.virial_pressure(gas.count, kelvin, gas.axes, volume, engine.virial, end)
     return {
         "walls": walls, "mean": mean, "error": error, "window": (start, end),
         "packing": eta, "z": z, "z_error": z_error, "z_predicted": predicted,
+        "z_unshifted": unshifted, "excess_share": share, "z_range": widened,
         "model": "Henderson" if gas.axes == 2 else "Carnahan and Starling",
-        "verdict": _verdict(z, z_error, predicted), "ideal_verdict": _verdict(z, z_error, 1.0),
+        "verdict": _verdict(z, widened, predicted), "ideal_verdict": _verdict(z, z_error, 1.0),
+        "middle": _middle(gas, mean, error, kelvin),
         "virial_z": virial / per, "label": "statistical",
     }  # fmt: skip
+
+
+def _middle(gas, mean, error, kelvin):
+    """The middle's packing, and P / (ρ k T) beside the equation of state at it, with the
+    walls' and the density's standard errors joined; None with too few snapshots (A12.6,
+    A12.35). mean, error: the walls' pressure and its standard error."""
+    found = [m for m in gas.middles if m is not None]
+    if len(found) < statistics.MIN_BLOCKS:  # A12.6: a block average needs its blocks
+        return None
+    density, density_error, _ = statistics.block_average(found)
+    sigma = gas.diameter.value
+    one = math.pi * sigma**2 / 4.0 if gas.axes == 2 else math.pi * sigma**3 / 6.0
+    eta = density * one
+    k_t = BOLTZMANN.value * kelvin
+    model = states.z_of(gas.axes, eta)
+    slope = (states.z_of(gas.axes, eta + 1e-6) - states.z_of(gas.axes, eta - 1e-6)) / 2e-6
+    # P - ρ k T Z(η) moves with ρ by k T (Z + η Z'): the density's error enters through it
+    spread = math.hypot(error, k_t * (model + eta * slope) * density_error)
+    z, z_error = mean / (density * k_t), spread / (density * k_t)
+    return {"packing": eta, "packing_error": density_error * one, "z": z, "z_error": z_error,
+            "z_predicted": model, "verdict": _verdict(z, z_error, model),
+            "snapshots": len(found)}  # fmt: skip
 
 
 def _verdict(found, error, prediction):
@@ -171,9 +207,18 @@ def report_lines(scene):
             lines.append(
                 f"    pressure {found['mean']:.5g} ± {found['error']:.2g}; Z = {found['z']:.4f} ± "
                 f"{found['z_error']:.4f} at packing {found['packing']:.4f}; {found['model']} "
-                f"{found['z_predicted']:.4f}: {found['verdict']}; ideal 1: {found['ideal_verdict']}; "
-                f"virial Z {found['virial_z']:.4f}"
+                f"{found['z_unshifted']:.4f}, with the walls' excess {found['z_predicted']:.4f} "
+                f"(range ± {found['z_range']:.4f}): {found['verdict']}; ideal 1: "
+                f"{found['ideal_verdict']}; virial Z {found['virial_z']:.4f}"
             )
+            middle = found["middle"]
+            if middle:
+                lines.append(
+                    f"    the middle: packing {middle['packing']:.4f} ± "
+                    f"{middle['packing_error']:.4f}, P/(ρkT) = {middle['z']:.4f} ± "
+                    f"{middle['z_error']:.4f}; {found['model']} {middle['z_predicted']:.4f}: "
+                    f"{middle['verdict']}"
+                )
         beam = effusion(scene, gas.name)
         if beam:
             lines.append(f"    {beam['passed']} discs out through holes; the flux's peak "
