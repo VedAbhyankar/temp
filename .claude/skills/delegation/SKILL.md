@@ -30,7 +30,7 @@ the defaults until the record below shows otherwise.
 | Kind of task | Start |
 | --- | --- |
 | Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
-| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 1 |
+| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
 | Tests for existing behaviour; walkthrough text from a written lesson | 1 |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
