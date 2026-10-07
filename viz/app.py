@@ -540,7 +540,7 @@ class SandboxWindow(
         self._raise_panel("Guide")
         self.show_gallery(False)
         self._retitle()
-        self._preview()
+        self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
         self._say(f"Loaded {preset.name}.")
         self.refresh()
         return True

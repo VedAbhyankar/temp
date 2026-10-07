@@ -9,6 +9,7 @@ the explainers, the notes and the book quote those.
 """
 
 import os
+import time
 
 import pytest
 
@@ -79,7 +80,13 @@ def test_the_sandbox_plays_a_saved_run_and_draws_its_path():
     QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     window = SandboxWindow()
     try:
+        began = time.monotonic()
         window.load_preset("TAXICAB_ORBIT_BY_POTENTIAL")
+        assert time.monotonic() - began < 30.0  # the preview read from the saved run, not run
+        assert window.horizon == 16.0  # the live run's stop
+        moon = [b.id for b in window.scene.objects() if b.name == "Moon"][0]
+        (low_x, high_x), _ = window.preview_extents[moon]
+        assert low_x == pytest.approx(-20.852, abs=0.5) and high_x == 6.0  # to t = 16 s
         panel = window.saved_run_panel
         assert panel.found["key"] == "TAXICAB_ORBIT_BY_POTENTIAL"
         assert panel.slider.maximum() == len(panel.found["frames"]) - 1
