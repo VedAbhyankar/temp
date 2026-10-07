@@ -92,6 +92,30 @@ after it.
     displacement, velocity as vectors; components named as components; the norm as the length); a rung-1 pass per
     Part checks the terms after its rework merges.
 
+11. The nature of interactions in both views, side by side (the owner's later note), inside the Chapter 4 to 7 and 9
+    rework tasks: force as the cause of change of motion with the usual derivations; and, for conservative forces,
+    F = −∇U, the force along the steepest descent of the potential energy at the body's place, with the
+    equivalences proved (path independence, F = −∇U, zero curl in a simply connected region), a pair potential
+    U(|r₁ − r₂|) giving the third law, and momentum and angular momentum conserved from translation and rotation
+    symmetry, as the bridge to Lagrange, Hamilton and Noether (Parts VI). Stated plainly: a body under −∇U obeys
+    m d²x/dt² = −∇U, second order, and rolls through the bottom of a bowl; gradient descent, dx/dt = −∇U, is first
+    order, the overdamped limit under Stokes drag, close to Aristotle's physics. The limits of the potential view:
+    friction and drag, the magnetic force's velocity-dependent generalised potential, time-dependent potentials,
+    fields that carry energy (spec A5). History: Newton 1687, Lagrange 1773–77, Laplace 1782, Green 1828, Gauss 1840,
+    Hamilton 1834–35, Noether 1918, each traced. Chapter 9 carries the equivalences in full; Chapters 4 to 6 set the
+    two views side by side where each first appears.
+12. Snapshots of the simulation in the book (the owner's later note): `{{snapshot:PRESET@t|caption}}`, built by a
+    script (rung 2, `worker-high`, beside the sim block's build code) that loads the preset, runs it to time t,
+    renders the sandbox headless (`QT_QPA_PLATFORM=offscreen`, the path `tools/screenshot.py sandbox` already takes)
+    and stores the PNG under `docs/book/snapshots/`; the book's build only reads the stored file and the run's
+    numbers (so `tools/build_book.py` needs no Qt), checks that each snapshot file exists and is newer than its
+    preset's module, and captions it with the preset, the time and the run's numbers. Chapters choose their
+    moments in their rework tasks (a ball at the top of its arc with its vectors; the Euler orbit after one turn
+    beside the true one).
+13. Every historical example shown by a preset of that example exactly: the coordinating session's audit
+    (`docs/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
+    the book's session reports to the coordinating session each example the audit misses.
+
 Every task's brief follows `.claude/skills/delegation/SKILL.md`, "The brief: a finish line for every agent": the goal
 as checkable deliverables, done-when, a budget of about 8 commits or 90 minutes, out of scope, and the
 stop-and-report conditions. A chapter whose rework is larger than one budget is split into successive tasks resumed in
