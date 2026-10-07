@@ -10,9 +10,8 @@ from engine.tier13b_relativity.spacetime import C
 from simulation import presets, readings
 from simulation.presets.tier13b import TIER13B_PRESETS
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**",
-            "**Sources.**")  # fmt: skip
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
 
 
 def run(key):
