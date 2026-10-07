@@ -339,6 +339,16 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
 
+## Tier 12, Miller and Kusch's atomic beams (D12.14, `simulation/datasets/miller_kusch.py`)
+
+The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99, 1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to this tool, and no open copy was found. The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the paper is read:
+
+- The oven temperature of each run (runs 97 and 99) and its uncertainty. The plan's 870 K and 944 K for thallium came from secondary summaries and are unverified; the arXiv paper says only "an oven to 900 Celsius" for the potassium and thallium experiments, which no primary reading confirms. The comparison in MILLER_KUSCH_1955 needs no temperature, since the reduced velocity V takes the speed of the intensity maximum as its unit; it leaves the temperature untested.
+- The slit's dimensions (the "oven slits designed to closely approximate the ideal aperture"), the rotor's length, radius, slot width and pitch, and its rates (the secondary says "up to 4000 rpm"); the detector.
+- The paper's own table of intensities, its error bars or its statement of precision, and the figure's number in the paper. The dataset's sigma is the scatter of the digitised points about a smooth curve, with the reading errors added.
+- What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
+- The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read says so, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
+
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
 Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
