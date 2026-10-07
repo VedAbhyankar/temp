@@ -115,12 +115,25 @@ def shared(app, tmp_path_factory):
 
     def no_preview():
         # The window runs each scene it loads to its stop once to size the graphs' time axis
-        # (viz.app._preview): minutes for the gravitating presets. The tests of this window
-        # load every preset a lesson links, and each preset's run is checked by
-        # tools/run_preset.py and its own tier's tests.
+        # (viz.app._preview): minutes for the gravitating presets. The tests that read and click
+        # this window skip that run; test_every_linked_preset_previews_without_error below
+        # makes it for each preset, in a window of its own.
         lessons.horizon, lessons.preview_extents = 1.0, {}
 
     lessons._preview = no_preview
+    yield lessons
+    close_window(lessons)
+    patch.undo()
+
+
+@pytest.fixture(scope="module")
+def previewing(app, tmp_path_factory):
+    """A window that runs each scene it loads to its stop, as the sandbox does."""
+    import viz.lessons
+
+    patch = pytest.MonkeyPatch()
+    patch.setattr(viz.lessons, "BOOK", tmp_path_factory.mktemp("no_book_either"))
+    lessons = open_window(app)
     yield lessons
     close_window(lessons)
     patch.undo()
@@ -264,6 +277,14 @@ def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_tha
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
     assert window.lesson_text.toPlainText() == lesson
     assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
+
+
+@pytest.mark.slow  # the previews' runs take minutes in all; CI runs them with the file
+@pytest.mark.parametrize("key", LINKED)
+def test_every_linked_preset_previews_without_error(previewing, key):
+    previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
+    assert previewing.preset is presets.find_preset(key)
+    assert previewing.horizon > 0
 
 
 def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_following(window):
