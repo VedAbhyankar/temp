@@ -20,13 +20,11 @@ At t = 10, the decks are near their balance in the swing: 120 walkers at x = −
 
 At t = 30, the 120-walker deck is at 5.53 mm, the 200-walker deck at 11.33 mm: the second already swings wider than its start.
 
+At t = 60, the 120-walker deck sways within 4.76 mm, e^(−0.01238 × 60) × 10 mm as the formula gives; the 200-walker deck within 20.1 mm, e^(0.01162 × 60) × 10 mm. The Laws table names the walkers as the outside source that feeds the energy (A9.18).
+
 ### Evidence
 
 The mode's frequency, 0.770001 Hz, beside Arup's 0.77 Hz: undecided, since the figure is printed without an uncertainty (A0.40). The model's threshold, 161.3 walkers, beside the 165 Strogatz et al. report, unverified until their paper is read: undecided for the same reason, and the threshold rests on the modal mass and damping, both chosen here.
-
-### Evidence
-
-The mode's frequency, 0.770001 Hz, beside Arup's 0.77 Hz: undecided, since the figure is printed without an uncertainty (A0.40). The model's threshold, 161.3 walkers, beside the 165 Strogatz et al. report: undecided for the same reason, and the threshold rests on the modal mass and damping, both chosen here.
 
 ### What it shows
 

@@ -2,21 +2,19 @@
 
 Suppose the electric force fell as 1/r^2.02, at the edge of what Cavendish could rule out in 1773. What would the shell's inside look like?
 
-### In the scene
-
-The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`scene.bend("A11.3", 0.02)`, docs/UNIVERSES.md). Every reading of the charges flags the bent law.
+### The calculator's answer
 
 The scene's bent law is k q (r₀/r)^δ/r², δ = 0.02, r₀ = 1 m, the length at which it agrees with ours (A11.18). Inside the shell the field at R/2 is 3.956 × 10⁻³ k Q (r₀/R)^δ/R², pointing inward. With k Q/R² = 8.98755 × 10⁵ V/m and (r₀/R)^δ = 10^0.02 = 1.04713, it is 3722.9 V/m, a force of 3.72295 μN on 1 nC.
 
 ### In the scene
 
-The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`set_coulomb_exponent(2.02)`). Every reading of the charges flags the bent law.
+The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`scene.bend("A11.3", 0.02)`, docs/UNIVERSES.md). Every reading of the charges flags the bent law.
 
 ### Look
 
-At t = 0 s, the test charge reads a force of (−3.72295 μN, 0): toward the centre. The flag reads "Coulomb's exponent is 2 + 0.02".
+At t = 0, the test charge reads a force of (−3.72295 μN, 0): toward the centre. The flag reads "Coulomb's exponent is 2 + 0.02".
 
-At t = 1 s, the test charge is at 4.81544 cm, moving inward at 3.66 mm/s; the force has eased to 3.53609 μN nearer the centre, where it vanishes by symmetry. Energy is kept, 9.23512 × 10⁻⁵ J: the bent law still has a potential.
+At t = 1, the test charge is at 4.81544 cm, moving inward at 3.66 mm/s; the force has eased to 3.53609 μN nearer the centre, where it vanishes by symmetry. Energy is kept, 9.23512 × 10⁻⁵ J: the bent law still has a potential.
 
 ### What it shows
 

@@ -2,21 +2,19 @@
 
 Every magnetic field in our universe comes from currents, so its lines close and div B = 0 (A11.9). What would a charge do near a magnetic pole, a source of B as a charge is of E?
 
-### In the scene
-
-A scene in space with the Pole at the origin (`add_monopole`, in a universe that bends A11.9). The Proton starts at (1, 0, 0) cm moving at 10⁵ m/s along +y. The step is 1.04397 × 10⁻¹⁰ s; the run stops after 1000 steps.
+### The calculator's answer
 
 A pole of strength g makes B = (μ₀/4π) g r̂/r². Here g = 1000 A m, so B = 1 T at 1 cm. The force q v × B is at right angles to r̂, so the distance's rate of change obeys d²(r²)/dt² = 2v²: the speed is kept, and the charge moves on a cone with its apex at the pole. The quantity kept is m r × v − (q g μ₀/4π) r̂, the charge's angular momentum plus the field's. No vector potential gives such a B everywhere: div curl A = 0.
 
 ### In the scene
 
-A scene in space with the Pole at the origin (`add_monopole`, A11.18). The Proton starts at (1, 0, 0) cm moving at 10⁵ m/s along +y. The step is 1.04397 × 10⁻¹⁰ s; the run stops after 1000 steps.
+A scene in space with the Pole at the origin (`add_monopole`, in a universe that bends A11.9). The Proton starts at (1, 0, 0) cm moving at 10⁵ m/s along +y. The step is 1.04397 × 10⁻¹⁰ s; the run stops after 1000 steps.
 
 ### Look
 
-At t = 0 s, the magnetic force reads (0, 0, −1.60218 × 10⁻¹⁴) N: q v B with B = 1 T.
+At t = 0, the magnetic force reads (0, 0, −1.60218 × 10⁻¹⁴) N: q v B with B = 1 T.
 
-At t = 1.04397e-7 s, the proton is at (1.43134, 0.14959, −0.13695) cm, 1.4456 cm from the pole, moving at 10⁵ ± 1.6 m/s. The flag reads "a magnetic pole".
+At t = 1.04397e-7, the proton is at (1.43134, 0.14959, −0.13695) cm, 1.4456 cm from the pole, moving at 10⁵ ± 1.6 m/s. The flag reads "a magnetic pole".
 
 ### What it shows
 
