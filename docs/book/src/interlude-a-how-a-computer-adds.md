@@ -114,7 +114,7 @@ The precondition matters. Take a = 1 and b = 10¹⁶, the wrong order. Then s = 
 
 ## TwoSum: what a sum lost, in any order {#sec:two-sum}
 
-Comparing |a| with |b| before every addition costs a branch, which on a pipelined processor can cost more than several additions. Six operations without a branch find the error for any a and b:
+Comparing |a| with |b| before every addition costs a branch, and a branch hinders the compiler's optimization of a loop.[@ogita2005accurate, §1] Six operations without a branch find the error for any a and b:
 
 s = fl(a + b),  t = fl(s − a),  {#eq:two-sum}
 
@@ -220,7 +220,7 @@ Rounding to nearest at the endpoints fails the property. Add [1, 1] and [2⁻⁶
 
 ### Directed rounding from an error-free transformation
 
-The IEEE standard also defines the roundings toward −∞ and +∞, and processors provide them through a mode register; Python's floats and JavaScript's numbers reach only rounding to nearest. TwoSum supplies the directed roundings of a sum from rounding to nearest:
+The IEEE standard also defines the roundings toward −∞ and +∞ and toward zero;[@boldo2017robustness, §2] Python's floats and JavaScript's numbers offer no way to select them, and round every operation to nearest. TwoSum supplies the directed roundings of a sum from rounding to nearest:
 
 Δ(a + b) = s for e ≤ 0,  s⁺ for e > 0;  {#eq:directed}
 
