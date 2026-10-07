@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 3.96 years.* The traveller's first coasting leg ends 0.8 c × 4.95 years = 3.96 light-years out, its clock at 2.97 years. The farthest point, 3.985 light-years, comes at t = 5 years.
+*t = 4.95 years.* The traveller's first coasting leg ends 0.8 c × 4.95 years = 3.96 light-years out, its clock at 2.97 years. The farthest point, 3.98500 light-years (3.7701 × 10¹⁶ m), comes at t = 5 years, where the Relativity readings give its β as 0 within its range and its clock 3.01120 years.
 
 *t = 4.99 years.* The watch's event, validated; the calculator's moment is 4.98863 years, inside the turnaround.
 

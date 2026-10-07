@@ -518,7 +518,7 @@ def light_clock_rows(scene):
     for name, mirrors in scene.light_clocks().items():
         try:
             clock = scene.light_clock(name)
-        except ValueError as refused:  # A13.28: the refusal shown, not a stale clock
+        except ValueError as refused:  # A13.28: a clock its mirrors no longer make is shown refused
             rows.append({"name": name, "mirrors": mirrors, "refused": str(refused)})
             continue
         try:
