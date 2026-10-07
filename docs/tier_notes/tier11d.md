@@ -69,3 +69,114 @@ An argument whose range reaches past 1 is held at the end, since every sine lies
 ### Phasors
 
 A steady wave of one colour is a phasor: its field at a point is the real part of a e^(−iωt), and a carries the amplitude and the phase in one complex number. Two waves meeting at a point add as phasors; reflection multiplies by a complex coefficient. A `Complex` is a pair of quantities of one dimension, each with its own range (A11.58), and e^(iθ) = cos θ + i sin θ comes from Tier 1's series. The check is Euler's: the engine's e^(iπ) is (−1 ± 2.2 × 10⁻¹⁵) + i (2.3 × 10⁻¹⁶ ± 1.1 × 10⁻¹⁵), which holds −1. A square root whose range reaches across the negative real axis, the cut where the root jumps sign, is undecided and refused.
+
+## Crests that keep in step
+
+### The boundary conditions
+
+Maxwell's laws in integral form, applied to a thin loop and a thin box that straddle a boundary between two media, fix what passes across it. Shrink the loop until its short sides vanish: the circulation of E equals minus the rate of change of the flux through a loop of no area, zero, so the tangential E is the same on both sides. The same loop for H gives the tangential H continuous where no surface current flows. The box gives the normal D = ε E and the normal B continuous. Every law of reflection and refraction below follows from these four.
+
+### Snell's law
+
+A plane wave meets a flat boundary. Along the boundary, the incident, the reflected and the transmitted waves must rise and fall together at every point and moment, or the tangential E would match at one point and fail at the next. Each wave varies along the surface as e^(i k_x x), so their wavenumbers along the surface agree:
+
+    k₁ sin θ₁ = k₁ sin θ_r = k₂ sin θ₂,   k = 2π n / λ,
+
+with λ the vacuum wavelength and each angle measured from the normal. The first equality gives the law of reflection, θ_r = θ₁. The second gives Snell's law,
+
+    n₁ sin θ₁ = n₂ sin θ₂.
+
+A plane wave at 30° into N-BK7 (n_d = 1.51680) turns to asin(sin 30°/1.51680) = 19.247°, and at n = 1.5 to 19.471° (`fresnel.snell`, its range 1.4 × 10⁻¹³ degrees).
+
+### Ptolemy's table against the sine law
+
+Ptolemy's pairs for air into water (D11d.1, A. M. Smith's translation of the Optics, Book V, Table V.1) stand below beside Snell's law with water's index against air, 1.33299 ± 1.5 × 10⁻⁵ at 20 °C and 589.3 nm (D11d.7). Smith states the table's accuracy as "to within around half a degree"; read as a bound a on a rectangular distribution, it gives σ = a/√3 = 0.289° (DATA.md). The predictions are read from [Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL), whose eight rays enter water at Ptolemy's incidences:
+
+| Incidence | Ptolemy | Snell, n = 1.33299 | Ptolemy − Snell | Separation | Verdict | Each pair's own index |
+|---|---|---|---|---|---|---|
+| 10° | 8° | 7.4852° | +0.51° | 1.78σ | agrees | 1.2477 |
+| 20° | 15½° | 14.8673° | +0.63° | 2.19σ | agrees | 1.2798 |
+| 30° | 22½° | 22.0304° | +0.47° | 1.63σ | agrees | 1.3066 |
+| 40° | 29° | 28.8303° | +0.17° | 0.59σ | agrees | 1.3259 |
+| 50° | 35° | 35.0774° | −0.08° | 0.27σ | agrees | 1.3356 |
+| 60° | 40½° | 40.5181° | −0.02° | 0.06σ | agrees | 1.3335 |
+| 70° | 45½° | 44.8258° | +0.67° | 2.34σ | agrees | 1.3175 |
+| 80° | 50° | 47.6291° | +2.37° | 8.21σ | disagrees | 1.2856 |
+
+The sine law agrees with every entry to 70° and disagrees at 80°, where Ptolemy's 50° lies 2.37° above it, 8.21σ. The scan of Table V.1 is unclear at 40°; the text reads 29°, used here.
+
+The table hides a second finding. Its first differences are 7½°, 7°, 6½°, 6°, 5½°, 5°, 4½°: the second differences are −½° at every step, exactly, a property no set of independent readings has (`tests/test_tier11d_data.py`). Solve r = a i + b i² through the first two pairs: 10a + 100b = 8 and 20a + 400b = 15½ give b = −0.0025 and a = 0.825, and
+
+    r = 0.825 i − 0.0025 i²
+
+reproduces all eight entries. His glass table (Table V.2) follows r = 0.725 i − 0.0025 i², with the same second difference. Ptolemy read some angles and filled the rest by an arithmetic rule, as Smith's notes 8 and 9 observe. The residuals against the sine law show it: an S, positive at small angles, near zero at 50° and 60°, then rising, a systematic curve far from random scatter. Each pair's own index, sin i/sin r, runs from 1.248 up to 1.336 and back to 1.286, where a law of sines would give one number. The index fitted to the whole table, least squares in ln(table/Snell), is 1.3057 (`ptolemy_fitted_index`), and its residuals keep the S: +0.36° at 10°, −1.05° at 60°, +1.04° at 80°. A σ estimated from that scatter would be circular, so no verdict comes from it (DATA.md, rule 3); the verdicts above use Smith's stated half degree.
+
+The sine law had to wait. Ibn Sahl drew it for burning lenses in Baghdad around 984; Thomas Harriot found it in 1602 and Willebrord Snell around 1621, neither publishing; Descartes printed it in 1637, and Fermat derived it from least time in 1662 (below).
+
+### Fresnel's coefficients
+
+Take s-light, its E across the plane of incidence along y, and let E_i, E_r and E_t be the incident, reflected and transmitted amplitudes at the surface. In a medium of index n a plane wave's H is (n/Z₀) k̂ × E, Z₀ the impedance of vacuum. Tangential E continuous:
+
+    E_i + E_r = E_t.
+
+Tangential H continuous, its component along the surface carrying cos θ:
+
+    n₁ cos θ₁ (E_i − E_r) = n₂ cos θ₂ E_t.
+
+Put the first into the second and solve. With c₁ = cos θ₁ and c₂ = cos θ₂,
+
+    r_s = E_r/E_i = (n₁ c₁ − n₂ c₂)/(n₁ c₁ + n₂ c₂),   t_s = 1 + r_s = 2 n₁ c₁/(n₁ c₁ + n₂ c₂).
+
+For p-light, E in the plane of incidence, H lies along y and is wholly tangential: n₁ (E_i + E_r) = n₂ E_t, and the tangential E gives c₁ (E_i − E_r) = c₂ E_t. Eliminate E_t:
+
+    r_p = (n₂ c₁ − n₁ c₂)/(n₂ c₁ + n₁ c₂),   t_p = 2 n₁ c₁/(n₂ c₁ + n₁ c₂).
+
+`fresnel.Coefficients` holds the general form with the permeabilities μ₁ and μ₂, which reduces to these at μ = 1 (A11.57). The power reflected is R = |r|². The power transmitted per unit area of surface carries the second medium's impedance and the beam's change of width: T = (n₂ c₂/(n₁ c₁)) |t|². For s, with a = n₁c₁ and b = n₂c₂, R + T = ((a − b)² + 4ab)/(a + b)² = 1: no power is lost at a boundary between two lossless media. The engine computes T as 1 − R, refuses it for an absorbing medium, and checks R + T against 1 within 10⁻¹⁴ at five angles for both polarizations.
+
+At normal incidence c₁ = c₂ = 1 and both coefficients become
+
+    r = (n₁ − n₂)/(n₁ + n₂),   R = ((n₁ − n₂)/(n₁ + n₂))²:
+
+0.04 exactly for n = 1.5, and (0.51680/2.51680)² = 4.21646% for N-BK7 at n_d, the trigger's figure, its range 4 × 10⁻¹⁷. The simplified formula agrees with the general one near normal incidence, and the engine measures how near. Unpolarized light's reflection, the mean of R_s and R_p, departs from 4.21646% by 9.4 × 10⁻⁷ at 5°, 1.58 × 10⁻⁵ at 10°, 2.7 × 10⁻⁴ at 20° and 1.56 × 10⁻³ at 30°. Doubling the angle from 5° to 10° multiplies the departure by 16.9: the mean departs as θ⁴, since R_s rises and R_p falls by equal amounts at order θ². Within 10° of the normal, the normal formula holds to 4 × 10⁻⁴ of itself.
+
+| Incidence on N-BK7, n = 1.51680 | R_s | R_p | Unpolarized |
+|---|---|---|---|
+| 0° | 4.2165% | 4.2165% | 4.2165% |
+| 30° | 6.0661% | 2.6783% | 4.3722% |
+| 45° | 9.5978% | 0.9212% | 5.2595% |
+| 56.6038°, Brewster's angle | 15.5287% | 1.1 × 10⁻²⁷ % | 7.7644% |
+| 60° | 18.2347% | 0.1570% | 9.1959% |
+| 80° | 54.5142% | 23.5751% | 39.0447% |
+
+Each figure carries a range below 10⁻¹⁴ from the arithmetic; N-BK7's catalogue index carries no stated tolerance, so the table is the law's, for that index.
+
+Going from a lower index to a higher, r is negative at normal incidence: the reflected wave is flipped by half a wave. From glass to air it is positive. That flip makes the thinnest part of a soap film black and the centre of Newton's rings dark (below).
+
+## Where rays come from
+
+### Fermat's principle from waves
+
+Huygens drew every point of a wavefront as a source of wavelets; Fresnel gave each wavelet its phase, 2π L/λ along an optical path of length L = ∫ n ds. Light arriving at a point is the sum of the wavelets over every path from the source. Along most paths a small change of route changes L by many wavelengths, and neighbouring paths arrive with every phase and cancel. Near a path where L is stationary, its first variation zero, neighbours arrive within a fraction of a wavelength of one another and add. The ray is that path (Feynman, Vol. I, ch. 26; his QED (1985) draws the same sum as arrows). Fermat's principle is the rule that survives as λ → 0:
+
+    δ ∫ n ds = 0.
+
+The paths that add lie within a band where L differs from the stationary path's by less than about λ/2. At a distance L from an aperture that band has a half-width near √(λ L), Fresnel's first zone. A ray describes the light where the aperture's half-width a is many zones across: where the Fresnel number a²/(λ L) is large (A11.60). Each ray then carries a lateral blur λ L/a, the first dark fringe of the aperture's far-field pattern: an estimate, its bound unproven (`rays.blur`).
+
+### Snell's law from least time
+
+A ray runs from A, a height a above a flat boundary, to B, a depth b below it and a horizontal distance d further on, and crosses the boundary at x. Its optical length is
+
+    L(x) = n₁ √(a² + x²) + n₂ √(b² + (d − x)²),
+    dL/dx = n₁ x/√(a² + x²) − n₂ (d − x)/√(b² + (d − x)²) = n₁ sin θ₁ − n₂ sin θ₂.
+
+The derivative is zero at Snell's law, and since d²L/dx² = n₁ a²/(a² + x²)^(3/2) + n₂ b²/(b² + (d − x)²)^(3/2) > 0, the path is the least. `rays.fermat_crossing` finds the crossing by bisection on the sign of dL/dx, its range proven, with no use of Snell's law. Speeds work as well as indices, with 1/v in place of n. A lifeguard 20 m up the beach runs at 7 m/s on sand and swims at 2 m/s to a swimmer 10 m out and 30 m along: the quickest path bends at the waterline with sin θ₁/sin θ₂ = 7/2 = 3.5, and the engine's crossing gives 3.5 within its range (`tests/test_tier11d_rays.py`).
+
+### A ray traced exactly
+
+A ray is a point and a unit direction, each with proven ranges. It runs straight in a uniform medium, and its next surface is the nearest proven hit among flat pieces (segments in a plane, discs in space) and round ones (circles and spheres, or a lens's cap). For a sphere of radius R the hits lie at t = b ∓ √(b² − q), with b = (centre − start) · d and q = |start − centre|² − R². At the hit, with N the unit normal facing the ray, cos i = −d · N and η = n₁/n₂, Snell's law in vector form follows from the two parts of the direction. The part along the surface scales by η, since n₁ sin i = n₂ sin t, and the part along the normal becomes cos t:
+
+    t̂ = η d + (η cos i − cos t) N,   cos t = √(1 − η² (1 − cos² i)),
+
+and the reflected direction is d + (2 cos i) N. Where 1 − η²(1 − cos² i) is surely negative the ray reflects wholly; where its range holds zero the ray is at the critical angle within its ranges, and the trace is refused (A11.59). So is a hit within the ranges of an edge, a graze along a surface, two surfaces met at one place within their ranges, and a ray whose medium does not match the side of the surface it meets. At each partial reflection the ray's power splits by Fresnel's unpolarized share (R_s + R_p)/2; with split on, every reflected share above a thousandth of the starting power is traced as its own path. The same code traces in space, through discs and spheres, since the vectors' axis count is their own.
+
+The optical length Σ n L of each piece is kept with the path. The scene places each ray's front where that length reaches c t (A11.77): light leaves its sources at time zero and runs at c/n. The paths themselves are traced once through the elements as they stand, and an element moved by hand is re-traced at once. That is the idealization of a steady state: it holds while the elements move slowly beside light, which crosses a metre of air in 3.336 ns. The elements are rigid, as Tier 6's bodies are, and their shapes are exact.
