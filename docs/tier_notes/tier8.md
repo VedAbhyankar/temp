@@ -314,16 +314,88 @@ component, as large as one across it. The line's turn depends on the reach acros
 an angle α with sin α ≤ tan α ≤ s = T / (|g₀| − R), so |dᵢ − d₀ᵢ| ≤ s² |d₀ᵢ| + s |t₀ᵢ| (`joints.direction_range`,
 tested against 25 corner and edge gaps of each of 200 random ranges).
 
-With both, the same disc swings past the bottom ([A pendulum on a joint, released from level](preset:PENDULUM_FROM_LEVEL)): ±0.0018 m at 0.3 s, ±0.021 m at 0.5 s, and its x
-range holds zero from 0.581 s to 0.608 s, the AGM's 0.591652 s inside and the small-angle 0.501256 s outside
-(`tests/test_tier8_constraints.py`). A 5° swing runs to 2.1 s, one period.
+With both, the same disc swung past the bottom ([A pendulum on a joint, released from level](preset:PENDULUM_FROM_LEVEL)), its
+ranges per axis ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s, and a 5° swing ran to 2.114 s, one period, and refused.
 
-What remains is Moore's wrapping effect (R. E. Moore, *Interval Analysis*, Prentice-Hall, 1966). The bob's error lies on
-its tangent and turns with it at ω = v / L; a box per axis around a turning segment grows by about 1 + ω dt a step, so
-the ranges grow as e to the angle swept, about e⁴ a period of the wide swing. The real error of a pendulum oscillates.
-Following it needs the error kept in the joint's frame, as a set of vectors carried by the step's linear map (Lohner's
-method, R. J. Lohner, Karlsruhe, 1987), or estimated from a shadow run at half the step, as Tier 9's springs do
-(A9.6). The choice is the owner's; the long pendulum presets wait for it.
+### Why the ranges per axis still grew
+
+The growth was first put down to Moore's wrapping effect: a box per axis around an error that turns with the bob at ω =
+v / L grows by about 1 + ω dt a step, as e to the angle swept. The runs rule it out. The 5° swing sweeps about 0.35 rad
+in the period it lasts, yet its x range grew from 3.42e-4 m at 0.5 s to 0.295 m at 2.0 s, a factor of 9.4 every half
+second, 4.48 a second; and the swing from level grew twelvefold from 0.3 s to 0.5 s, sweeping 0.73 rad. Printed step by
+step, the swing from level's terms at step 300 (θ = 65° from the vertical, v = 2.89 m/s) show where it comes from:
+
+| Term at step 300 | Size | What it is |
+|---|---|---|
+| the velocity's width w carried by Euler, dt w | 7.75e-6 m a step | the place's range |
+| Euler's ½ \|a\| dt² | 5.6e-6 m a step | the place's range |
+| the solve's widening, ½ (\|Δv\| + w_n + w_(n−1)) dt − ½ \|a\| dt² | 7.8e-6 m a step | the place's range: the velocity's width counted again, at both ends |
+| the push across the rod, \|z\| (a / L) / m, z = m (v² / L + g cos θ) dt | 3.1e-5 m/s a step | the velocity's range across the rod |
+| the last step's part along the rod, v a / L, carried by the new I − P onto the turned tangent | 2.05e-5 m/s a step | the velocity's range across the rod |
+
+The last two are one error. Write the bob's true place a distance a along the tangent t from the nominal one, so the
+true rod's outward direction is d + ε t, ε = a / L. Linearised, the solve's velocity after, (I − d dᵀ) w⁺, changes by
+δw′ = (I − d dᵀ) δw⁺ − ε (w⁺ · t) d − ε (w⁺ · d) t. The part along the rod, −ε v d, is the table's last line: the next
+step's I − P, about a rod turned by ω dt, carries it onto the tangent as +ε v ω dt t = +(v² / L)(a / L) dt t. The part
+across, −ε (w⁺ · d) t, is the push across the rod; w⁺ · d = (v² / L + g cos θ) dt is the outward speed the drift and
+the pull gave the bob before the solve, so the push is −(v² / L + g cos θ)(a / L) dt t. Added, the v² parts cancel, and the tangential error obeys δu' = δu − (g cos θ / L) a dt: the pendulum's own
+variational equation, a'' = −(g / L) cos θ a, whose solutions oscillate at √(g / L) = 3.13 a second. Declared as widths,
+each by its size, the two add, δu' = δu + (2 v² / L + g cos θ)(a / L) dt, and the place gains 2 dt w a step, once by
+Euler and once by the widening. The ranges then grow as e to the λ t, λ = √(2 (2 v² / L² + g cos θ / L)), with
+the wrapping on top. At 5°, where v is small, λ = √(2 g / L) = 4.43 a second against the run's 4.48. The cause is the
+range kept per axis: it forgets that the place's error and the velocity's are one error, so a restoring term turns into
+an exponential one.
+
+### Lohner's frame
+
+The fix at that root is to carry the error as one set, the place's and the velocity's together, through the step's
+Jacobian (A8.21, `engine/tier8_constraints/lohner.py`). The set is {L Q u + Σ sₖ nₖ : |uⱼ| ≤ rⱼ, |sₖ| ≤ cₖ}. Q is a
+square frame, orthogonal, and r a box in it; it holds the error's part along the joints, which the true bodies and the
+nominal ones both move on. L restores the velocity's part across the joints, which follows the places: a true body on
+its joint moves along it, J(q*) w* = 0, so J δw = −J ŵ − H δq − (second order), H δq = (dJ δq) ŵ. The nₖ are the parts
+across the joints that follow no error: the joint's gap C, the curvature beyond first order, a gap g + D having |g + D|
+− |g| − d · D between 0 and |D|² / (2 (|g| − |D|)), and the second-order rate, d = g / |g| having second derivatives
+below 3 / |g|².
+
+One step maps the error, to first order, by D = Π [[I, dt I], [G, (I − P) + dt G]]: the drift, the solve at the
+drifted places with its derivative G in them (checked against central differences of the solve, to 1e-9), and Π, the
+projection onto the joints at the step's end. The step's own error adds generators, each a direction times a number in
+[−1, 1]: Euler's error and the widening on the places, projected; the pull's range, carried by I − P; the passes'
+residual; the projection's own move; and one term the ranges per axis never declared, the pull's turn within the step.
+The true pull acts along the rod as it turns, the solve's along the rod at the drifted places. For each body x(s) − x⁺
+= ∫ (v − v(t)) − v(t)(t + dt − s), so ∫ |g(s) − g⁺| ds ≤ Σ (|v| + |Δv|) dt² / 2, and Dunkl and Williams's inequality
+|g / |g| − h / |h|| ≤ 2 |g − h| / (|g| + |h|) (C. F. Dunkl and K. S. Williams, American Mathematical Monthly 71, 1964,
+53) bounds the pull's part across the rod by |E| ≤ |z| Σ (|v| + |Δv|) dt / (2 L − δ), |z| / dt the pull at its mean over
+the step. At the bottom of the swing from level that is 6.5e-5 m/s a step, and the run shows it is real: with it left
+out, the range at 0.6 s is 2.7 mm, and the true bob lies 3.66 mm from the nominal one.
+
+With B = [D L Q, the generators], a Householder factorisation B = Q′ R, B's columns ordered by their reach |Bⱼ| rⱼ, turns
+the frame: Q′'s first column follows the longest direction of the set, and r′ = |Q′ᵀ B| r. The frame is kept in
+(places, τ velocities), τ = √(L / g) = 0.32 s for a 1 m pendulum, where the swing's error turns as a rotation; in metres
+and metres per second it turns along an ellipse, and a square frame wraps it. Every float is rounded up, the frame's
+departure from a right angle ‖Q′ᵀ Q′ − I‖ is added to r′, and each axis's range is the smaller of |L Q′| r′ + Σ |nₖ| cₖ
+and the box around B. The proof is the linearisation's: the true error after the step is D e + the step's own error +
+terms beyond first order, each term lies in the set, and Q′ u = B v has the one solution u = Q′⁻¹ B v.
+
+The calculator needed the same care. A body's calculator keeps, across each constraint step, the force the step carried,
+and the impulse the step gave beyond it was left out of its place: at the first step of the 5° swing it fell freely,
+½ g dt² = 4.9 micrometres, while the bob moved 0.4 micrometres. Each new stretch now begins widened by
+|Pₙ − Pₙ₋₁| dt / (2 m) on each axis (A8.19, `constraints._unforeseen`).
+
+The test (`tests/test_tier8_lohner.py`) integrates the true swing beside the run, θ'' = (a(x) · t) / L in the Earth's
+own pull, by RK4 at a tenth of the step, and checks every step's place and velocity within their ranges. From level the
+range holds the truth at all 620 steps: ±0.0015 m at 0.3 s, ±0.0055 m at 0.5 s, ±0.0094 m at 0.6 s against a true
+error of 3.66e-3 m, a ratio of 2.6. Its x range holds zero from 0.591 s to 0.594 s, the AGM's 0.591652 s inside. The 5°
+swing holds the truth at every one of 20000 steps, ten periods.
+
+### What remains
+
+Lohner's frame follows the error's turn, and what remains is each step's own error, added by its size. Euler's ½ |a| dt²
+and the pull's turn have a sign the bound does not use: along a swing they partly cancel, and the true error stays near
+1e-4 m over ten periods of the 5° swing while the range grows by about 0.7 mm a second. The remedy is a smaller step, the
+bound shrinking with dt, or an error estimated from a shadow run at half the step, as Tier 9's springs do (A9.6). The
+scene keeps the ranges per axis as a what-if, `scene.set_error_frame("axes")`, where the 5° swing refuses at 2.114 s
+(A8.22).
 
 ## What the sandbox shows
 
@@ -431,6 +503,8 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.17 | Friction's work is heat | `simulation.constraints._heat` |
 | A8.19 | A held stretch of the calculator, at rest or sliding, kept across steps and checked at each | `simulation.constraints.HOLDING`, `Scene.hold` |
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
+| A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it | `lohner.advance`, `lohner._turning` |
+| A8.22 | The scene's choice of error frame, Lohner's or per axis, before a run | `Scene.set_error_frame`, `simulation.constraints._carry_frames` |
 
 ## Measured results
 
@@ -448,7 +522,10 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 - A weld joint: the spec's scope names it, and no scenario needs one; it waits for a scenario.
 - Joint motors, angle limits, 3D joints; a direct solver for the complementarity problem; friction that varies with
   speed or with the time at rest (Coulomb's own repose, Dieterich); rolling resistance.
-- A pendulum longer than a period waits for the wrapping effect to be answered (see "Why the joints' ranges grew").
+- Lohner's frame carries islands of distance joints at bodies' centres; a revolute joint, a rope, an anchor off a
+  body's centre and an island with contacts keep their ranges per axis. A swing's range in the frame grows by each
+  step's own error, added by its size; a smaller step or a shadow run at half the step is the remedy (see "What
+  remains").
 
 ## The trigger to leave
 
@@ -475,6 +552,12 @@ step, where a real slinky's bottom waits about 0.3 s for the news of the release
 
 ## Literature
 
+- R. E. Moore, *Interval Analysis*, Prentice-Hall, 1966: the wrapping effect of a box per axis around a turning set.
+- R. J. Lohner, "Enclosing the solutions of ordinary initial and boundary value problems", in E. Kaucher, U. Kulisch
+  and C. Ullrich (eds.), *Computer Arithmetic*, Teubner, 1987, 255 to 286; and his Karlsruhe dissertation, 1988: the
+  error carried as a box in a frame the step's Jacobian turns, kept square by a QR factorisation.
+- C. F. Dunkl and K. S. Williams, "A simple norm inequality", *American Mathematical Monthly* 71 (1964), 53 to 54:
+  |g / |g| − h / |h|| ≤ 2 |g − h| / (|g| + |h|) in an inner product space.
 - Erin Catto, "Fast and Simple Physics using Sequential Impulses", GDC 2006: the passes, the clamp of the total
   impulse, warm starting; "Understanding Constraints", GDC 2014: the row J, the impulse along Jᵀ, K = J M⁻¹ Jᵀ.
 - box2d-lite (Erin Catto, `erincatto/box2d-lite`), `Arbiter.cpp` (the feature pairs, warm starting, friction clamped

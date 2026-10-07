@@ -1,7 +1,7 @@
 """Every assumption Tier 8's engine adds, with where it is enforced and checked.
 
 The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
-the engine's run A8.1 to A8.14, the simulation's A8.12 and A8.15 to A8.20
+the engine's run A8.1 to A8.14 and A8.21, the simulation's A8.12, A8.15 to A8.20 and A8.22
 (simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
 """
 
@@ -130,5 +130,18 @@ ASSUMPTIONS = (
         "range may reach zero is refused.",
         [f"{_PKG}.joints.block_inverse", f"{_PKG}.joints.RevoluteJoint.prepare"],
         [f"{_T}a_bar_pinned_at_one_end_keeps_its_pin"],
+    ),
+    Assumption(
+        "A8.21",
+        "A joint island's error in Lohner's turned frame",
+        "The error of bodies held at their centres by distance joints is carried as a box in a "
+        "frame the step's Jacobian turns and a QR factorisation keeps square, the part across "
+        "the joints set by the joints themselves; each step adds its own error: Euler's, the "
+        "widening, the passes' residual, the curvature beyond first order, and the impulse's "
+        "turn within the step, |z| (|v| + |dv|) dt / (2 L - delta) across the line.",
+        [f"{_PKG}.lohner.advance", f"{_PKG}.lohner._turning", f"{_PKG}.lohner._beyond_first",
+         f"{_PKG}.lohner._kick"],  # fmt: skip
+        ["tests/test_tier8_lohner.py::test_the_bob_from_level_keeps_the_true_swing_in_its_range",
+         "tests/test_tier8_lohner.py::test_a_5_degree_swing_keeps_the_true_swing_past_one_period"],
     ),
 )

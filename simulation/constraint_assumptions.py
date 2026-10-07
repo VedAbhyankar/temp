@@ -72,4 +72,14 @@ TIER8_ASSUMPTIONS = (
         [f"{_HOLD}.resolve"],
         [f"{_T}a_disc_on_a_distance_joint_keeps_its_length", _SLOPE],
     ),
+    Assumption(
+        "A8.22",
+        "The scene's choice of error frame",
+        "A scene carries a joint island's error in Lohner's turned frame by default, or per axis "
+        "where it asks, chosen before a run; an island the frame cannot carry, or whose ranges "
+        "were set by hand since, starts again from its box per axis.",
+        [f"{_SCENE}.set_error_frame", f"{_HOLD}._carry_frames"],
+        ["tests/test_tier8_lohner.py::test_a_5_degree_swing_keeps_the_true_swing_past_one_period",
+         "tests/test_tier8_lohner.py::test_the_error_frame_is_chosen_before_a_run"],
+    ),
 )
