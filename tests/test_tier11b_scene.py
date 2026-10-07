@@ -1,6 +1,8 @@
 """Tier 11b in the Scene: rings, coils, magnets on bodies, brakes, the ledger and the what ifs
 (docs/plans/tier11b.md, commit 13)."""
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
@@ -69,6 +71,18 @@ def test_with_lenz_reversed_the_account_breaks_and_the_reading_says_so():
     # The ring's own current runs away as e^(t/tau), tau = 0.15457 ms: from microamperes to
     # amperes in 3 ms, its heat and its field both paid for by nothing.
     assert abs(system.rings["Ring"].ring.current.value) > 1.0
+
+
+def test_lenz_reversed_is_a_bend_of_a11_21_that_withdraws_energy_and_unbends():
+    scene = trigger_scene()
+    scene.bend("A11.21", -1)  # A0.43: the universe where the induced EMF aids the change
+    assert scene.bends() == {"A11.21": "-1"} and scene.law_bends() == {"energy": ["A11.21"]}
+    assert scene.induction().rings["Ring"].ring.lenz_sign == -1
+    assert scene.laws()["energy"][0] is False
+    with pytest.raises(ValueError, match="A11.21"):
+        scene.bend("A11.21", 2)
+    scene.unbend("A11.21")
+    assert scene.bends() == {} and scene.induction().rings["Ring"].ring.lenz_sign == 1
 
 
 def test_the_bar_on_rails_in_the_scene_follows_its_closed_form():

@@ -16,7 +16,7 @@
 
 *t = 0.004 s.* Both currents below 3 μA. The ledger: the battery gave 1.07035 μJ, the rings made 1.06977 μJ of heat; the gap, 0.58 nJ, is the share the step's straight-line source makes at the moment of the break (A11.30).
 
-**What it shows.** Faraday's pattern exactly: a change of current in one circuit drives the other, a steady current does nothing. Faraday printed no number for his swings, so the run sets the pattern beside his report with no verdict (D11b.1). His iron multiplied M a thousandfold; the air-cored rings keep the pattern and lose the size.
+**What it shows.** Faraday's pattern exactly: a change of current in one circuit drives the other, a steady current does nothing. Faraday printed no number for his swings, so the run sets the pattern beside his report with no verdict (D11b.1). His iron multiplied M by roughly its permeability, a factor of hundreds by estimate; the air-cored rings keep the pattern and lose the size.
 
 **Try.** Move the galvanometer's coil to 0.02 m: M grows and so do the pulses. Make the battery's coil 10 turns: its L grows a hundredfold, its current rises ten times more slowly, and the pulses spread.
 
@@ -32,4 +32,4 @@ scene.drive_ring(
 scene.stop_at_time(decimal("0.004", SECOND))
 ```
 
-**Sources.** M. Faraday, laboratory diary, 29 August 1831, and "Experimental Researches in Electricity", First Series, §§ 27-30 (to read); J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Vol. 2, art. 701; MIT 8.02 Spring 2002 (W. Lewin), Lecture 20.
+**Sources.** M. Faraday, laboratory diary, 29 August 1831, and "Experimental Researches in Electricity", First Series, Phil. Trans. R. Soc. 122, 125 (1832), §§ 27-30 (read in the Internet Archive's scan philtrans01461252); the diary to read; J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Vol. 2, art. 701; MIT 8.02 Spring 2002 (W. Lewin), Lecture 20.

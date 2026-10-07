@@ -2,7 +2,7 @@
 
 **The calculator's answer.** With the sign flipped, a ring's own changing current drives itself: L dI/dt = +R I in place of −R I, so any current grows as e^(t/τ), τ = L/R = 0.15457 ms for the trigger's ring, and doubles every τ ln 2 = 0.107 ms. Each joule of heat R I² and each joule of field energy ½ L I² comes from nowhere: the ring needs no magnet once its current has begun (A11.21).
 
-**In the scene.** Space, no planet. A 7.5 g magnet of 1 A m² on the axis of the trigger's copper ring, 10 cm above it, moving toward it at 1 m/s; the scene steps every 10 μs with Lenz's law reversed, flagged in every reading (A11.32). The run stops at 2 ms.
+**In the scene.** Space, no planet. A 7.5 g magnet of 1 A m² on the axis of the trigger's copper ring, 10 cm above it, moving toward it at 1 m/s; the scene steps every 10 μs with Lenz's law reversed, a bend of A11.21 that the Laws table names as it withdraws energy (A0.43), flagged in every reading (A11.32). The run stops at 2 ms.
 
 **Look.**
 
@@ -16,7 +16,7 @@
 
 **What it shows.** The minus sign in Faraday's law is energy conservation. With the plus sign a ring is an amplifier with no supply: a current of microamperes becomes kiloamperes in two milliseconds, and the heat it makes is paid by nothing. Our universe's ring opposes every change, and that is why a magnet slows when it falls past copper.
 
-**Try.** Set Lenz's sign back to +1: the ledger is kept and the ring carries 15.6 mA. Ignore the ring's inductance as well (a second what if): the ring's own runaway stops, its current is +EMF/R, and the push I Φ′ points along the magnet's motion, so the magnet gains kinetic energy from nothing.
+**Try.** Unbend A11.21, its sign back to +1: the ledger is kept and the ring carries 15.6 mA. Ignore the ring's inductance as well (a second what if): the ring's own runaway stops, its current is +EMF/R, and the push I Φ′ points along the magnet's motion, so the magnet gains kinetic energy from nothing.
 
 **Build it yourself.**
 
@@ -39,7 +39,7 @@ scene.add_ring(
 )
 moment = decimal("1", AMPERE_METRE_SQUARED)
 scene.carry_magnet("Magnet", Vector3(0.0 * moment, 0.0 * moment, moment), magnet.id)
-scene.set_lenz_sign(-1)
+scene.bend("A11.21", -1)  # A0.43: Lenz's law reversed
 scene.stop_at_time(decimal("0.002", SECOND))
 ```
 

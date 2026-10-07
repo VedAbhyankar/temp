@@ -8,13 +8,13 @@ This tier adds that law, Faraday's, and what follows from it: the flux through a
 
 ### A current makes a magnet; can a magnet make a current?
 
-In 1820 Ørsted saw a current turn a compass needle, and within months Ampère and Biot and Savart had the law of the field a current makes (Tier 11a). The converse was the obvious question of the decade, and for eleven years nobody found the answer, because everybody looked for a steady effect. A steady current in one coil laid beside a second coil, joined to a galvanometer, gives no current in the second. Faraday tried it in 1831 with two helices of copper wire wound on one block of wood, the first joined to a battery: in his words, "not the slightest sensible deflection of the galvanometer needle could be observed" (*Experimental Researches in Electricity*, First Series, Phil. Trans. R. Soc. 122, 125 (1832); D11b.1, quoted from search summaries of the text).
+In 1820 Ørsted saw a current turn a compass needle, and within months Ampère and Biot and Savart had the law of the field a current makes (Tier 11a). The converse was the obvious question of the decade, and for eleven years nobody found the answer, because everybody looked for a steady effect. A steady current in one coil laid beside a second coil, joined to a galvanometer, gives no current in the second. Faraday tried it in 1831 with two helices of copper wire wound together on one cylinder of wood, one joined to a galvanometer and the other to a battery: in his words, "not the slightest sensible deflection of the galvanometer needle could be observed" (*Experimental Researches in Electricity*, First Series, Phil. Trans. R. Soc. 122, 125 (1832), §§6–7; D11b.1, read in the printed text, the Internet Archive's scan `philtrans01461252`).
 
 ### The iron ring, 29 August 1831
 
-Faraday then wound his coils on iron. His own description (First Series, §27, the wording from search summaries of the text): "A welded ring was made of soft round bar-iron, the metal being seven-eighths of an inch in thickness, and the ring six inches in external diameter. Three helices were put round one part of this ring, each containing about twenty-four feet of copper wire one twentieth of an inch thick." On the other half went "about sixty feet of similar copper wire in two pieces", the helix B, joined by copper wires to a galvanometer three feet away. The helices of A were joined end to end and to a battery of ten pairs of plates four inches square.
+Faraday then wound his coils on iron. His own description (First Series, §27, read in the same scan): "A welded ring was made of soft round bar-iron, the metal being seven-eighths of an inch in thickness, and the ring six inches in external diameter. Three helices were put round one part of this ring, each containing about twenty-four feet of copper wire one twentieth of an inch thick." On the other half went "about sixty feet of similar copper wire in two pieces", the helix B, joined by copper wires to a galvanometer three feet away. The wires of A were joined end to end and to a battery of ten pairs of plates four inches square.
 
-What he saw (§§27–28, the same summaries): at the moment the battery was joined, the galvanometer "was immediately affected", far more than in any trial on wood, "but though the contact was continued, the effect was not permanent, for the needle soon came to rest in its natural position." On breaking the contact the needle "was again powerfully deflected, but in the contrary direction to that induced in the first instance."
+What he saw (§28): at the moment the battery was joined, the galvanometer "was immediately affected", far more than in any trial on wood, "but though the contact was continued, the effect was not permanent, for the needle soon came to rest in its natural position." On breaking the contact the needle "was again powerfully deflected, but in the contrary direction to that induced in the first instance."
 
 Three facts are in that report. A current that changes in one circuit drives a current in another. A steady current drives nothing. The pulse at the break is opposite to the pulse at the make. Faraday printed no number for either swing, so the register holds his ring's diameter, 6 inches, with an unknown uncertainty, and the pattern beside it (D11b.1, `simulation/datasets/induction.py`).
 
@@ -94,7 +94,7 @@ In the trigger the ring's current is −15.6 mA at 10 cm: by the right-hand rule
 
 ### What breaks without it
 
-[Lenz's law reversed](preset:LENZ_REVERSED) runs the trigger with the sign of Faraday's law flipped (A11.21, flagged in every reading, A11.32). A ring's own current now feeds itself: in place of L dI/dt = −R I the ring obeys L dI/dt = +R I, and any current grows as e^(t/τ) with τ = L/R = 0.15457 ms, doubling every τ ln 2 = 0.107 ms. The run reads:
+[Lenz's law reversed](preset:LENZ_REVERSED) runs the trigger with the sign of Faraday's law flipped: a bend of A11.21, `scene.bend("A11.21", -1)`, which the Laws table names as it withdraws energy (A0.43), flagged in every reading (A11.32). A ring's own current now feeds itself: in place of L dI/dt = −R I the ring obeys L dI/dt = +R I, and any current grows as e^(t/τ) with τ = L/R = 0.15457 ms, doubling every τ ln 2 = 0.107 ms. The run reads:
 
 | t | Ring's current | Heat | Ledger |
 |---|---|---|---|
@@ -179,7 +179,7 @@ The scene's own energy law reads this account. Tier 3's energy of the bodies, ki
 
 ### A magnet falling down a copper pipe
 
-Drop a neodymium magnet down a vertical copper pipe and it takes many seconds to come out the bottom. Copper is attracted by no magnet; the brake is induction alone. Y. Levin, F. L. da Silveira and F. B. Rizzato timed it (Am. J. Phys. 74, 815 (2006); the register's figures from search summaries of their arXiv text): a pipe 1.7 m long, inner radius 7.85 mm, wall 1.9 mm, resistivity 1.75 × 10⁻⁸ Ω m; a magnet of 6 g, 6.35 mm in radius and 6.35 mm high; one magnet passes in 22.9 s.
+Drop a neodymium magnet down a vertical copper pipe and it takes many seconds to come out the bottom. Copper is attracted by no magnet; the brake is induction alone. Y. Levin, F. L. da Silveira and F. B. Rizzato timed it (Am. J. Phys. 74, 815 (2006), §III, read in their arXiv text, physics/0603270v2): a pipe 1.7 m long, inner radius 7.85 mm, wall 1.9 mm, resistivity 1.75 × 10⁻⁸ Ω m; a magnet of 6 g, 6.35 mm in radius and 6.35 mm high; one magnet passes in 22.9 s.
 
 Treat the pipe's wall as a stack of rings, each a slice of height dz at radius a. The magnet falls slowly, so each ring's L/R is short beside the time the magnet takes to pass it, and each ring carries ℰ/R (the resistive limit, its error (L/R²) max|ℰ̇|). A ring at height z below the magnet sees ℰ = v |Φ′(z)| and has the resistance 2π a/(σ w dz) for a wall of thickness w and conductivity σ. The power the stack turns into heat is
 
@@ -195,7 +195,7 @@ With Φ′(z)² = (9/4) μ₀² p² a⁴ z²/(a² + z²)⁵ and the integral ove
 
 The drag is P/v, proportional to v: F = k v. The magnet falls at the terminal speed v_t = m g/k, where the drag balances the Earth's pull. For a wall of finite thickness, the rings in layers from radius a₁ to a₂, the sum over layers replaces w/a⁴ by ∫ da/a⁴ = (1/3)(a₁⁻³ − a₂⁻³) (A11.29).
 
-Levin's paper gives no magnetic moment in the figures held here. A magnet 6.35 mm in radius and 6.35 mm high magnetized to a remanence of 1.3 T has p = B_r V/μ₀ = 0.832 A m², and the volume 0.804 cm³ times the density of sintered NdFeB, about 7.5 g/cm³ (from memory), gives 6.0 g, matching their mass. [A magnet falling down a copper pipe](preset:MAGNET_DOWN_A_COPPER_PIPE) takes that moment, labelled chosen. The run reads 3.469 cm/s at 5 ms and 6.532 cm/s at 0.1 s, its terminal speed. At that speed the pipe takes 1.7 m/(6.532 cm/s) = 26.0 s, beside Levin's 22.9 s. The thin-wall formula, at the wall's mean radius 8.8 mm, gives 25.1 s. A moment of 0.779 A m², a remanence of 1.22 T, reproduces 22.9 s. The verdict is undecided: their time has no stated uncertainty in the summaries read, and the moment is chosen (A0.40). Switch induction off and the magnet falls at g, 4.9 cm in 0.1 s.
+Levin's paper gives no magnetic moment; it gives the field at the centre of a magnet's flat face, measured with a teslameter, 393 mT for one magnet (their Table I), which the preset does not yet use. A magnet 6.35 mm in radius and 6.35 mm high magnetized to a remanence of 1.3 T has p = B_r V/μ₀ = 0.832 A m², and the volume 0.804 cm³ times the density of sintered NdFeB, about 7.5 g/cm³ (from memory), gives 6.0 g, matching their mass. [A magnet falling down a copper pipe](preset:MAGNET_DOWN_A_COPPER_PIPE) takes that moment, labelled chosen. The run reads 3.469 cm/s at 5 ms and 6.532 cm/s at 0.1 s, its terminal speed. At that speed the pipe takes 1.7 m/(6.532 cm/s) = 26.0 s, beside Levin's 22.9 s. The thin-wall formula, at the wall's mean radius 8.8 mm, gives 25.1 s. A moment of 0.779 A m², a remanence of 1.22 T, reproduces 22.9 s. The verdict is undecided: the paper states no uncertainty on its times, and the moment is chosen (A0.40). Their face field read through their own model of a uniformly magnetized cylinder, B = (μ₀ M/2) d/√(d² + r²), gives μ₀ M = 1.11 T and p = 0.712 A m², and since the point dipole's drag grows as p², the ring stack would then give 8.9 cm/s and 19 s, an estimate by that scaling and not a run. The point dipole is the reason for the gap: the magnet is 6.35 mm long in a pipe 7.85 mm in radius, and Levin's own finite-size correction brings their computed speed, 7.3 cm/s, to their measured 7.4 cm/s (their Table I). Rebuilding the preset on the face field is listed in `docs/sources/TO_READ.md`. Switch induction off and the magnet falls at g, 4.9 cm in 0.1 s.
 
 Every joule the Earth's pull gives the magnet beyond its kinetic energy is heat: at 0.1 s the rings have made 0.347 mJ, equal to the work of the push.
 
@@ -209,7 +209,7 @@ A ring of area A spun at ω about a diameter in a field B threads a flux B A cos
 
 ### The betatron
 
-The induced field round a rising flux pushes a charge round a circle with no electrode anywhere. D. W. Kerst built the first machine to use it in 1940 and accelerated electrons "to an energy of 2.3 Mev by means of the electric field accompanying a changing magnetic field", on stable circular orbits in a tube 7.5 cm in radius (Phys. Rev. 58, 841 (1940); the abstract's words and the radius from search summaries, D11b.9).
+The induced field round a rising flux pushes a charge round a circle with no electrode anywhere. D. W. Kerst built the first machine to use it in 1940. By the paper's account, as search summaries give it, he accelerated electrons to 2.3 MeV with the electric field that accompanies a changing magnetic field alone, on stable circular orbits in a tube 7.5 cm in radius (Phys. Rev. 58, 841 (1940), D11b.9; the paper is unread, so its words are not quoted here, and its figures are listed in `docs/sources/TO_READ.md`).
 
 Two conditions keep a charge q on a circle of radius r while it gains speed. The guide field B_g on the orbit bends it: p = q B_g r. The induced field round the orbit pushes it along: dp/dt = q E, with E = (1/(2π r)) dΦ/dt by Faraday's law. Both hold together when
 
@@ -227,7 +227,7 @@ that is, when the field on the orbit is half the mean field inside it. A field u
 
 The orbit keeps its radius within the run's ranges while the proton's energy grows sixteenfold. Boris steps it every 40 ns; the proton's place lags the calculator's by 0.047 rad of the 191.6 rad it turns, a phase error that falls with the square of the step. Energy, momentum and angular momentum are withheld in this scene: the induced field's work is paid by whatever ramps the solenoids (A11.17).
 
-Kerst's 2.3 MeV electrons on a 7.5 cm orbit need p = e B r with p c = √(T² + 2 T m c²) = 2.7642 MeV, a guide field of 0.12294 T at the orbit. Newton's p = √(2 m T) gives 1.5331 MeV/c, a field of 0.06819 T, and a speed of 3.000 c. The field Kerst used decides between the two; it is unread, so the comparison stands with no verdict. Relativity's speed for his electrons, 0.98333 c, is Tier 13b's.
+Kerst's 2.3 MeV electrons on a 7.5 cm orbit need p = e B r with p c = √(T² + 2 T m c²) = 2.7642 MeV, a guide field of 0.12294 T at the orbit. Newton's p = √(2 m T) gives 1.5331 MeV/c, a field of 0.06819 T, and a speed of 3.000 c. The field Kerst used decides between the two; it is unread, so the verdict is undecided (A0.40). Relativity's speed for his electrons, 0.98333 c, is Tier 13b's.
 
 ## Circuits as lumped elements
 
@@ -259,7 +259,7 @@ Ampère's law, ∮ B · dl = μ₀ I through a surface bounded by the loop, give
 
 ## A speed from the bench
 
-In 1855 and 1856 R. Kohlrausch and W. Weber measured one charge twice: by the force it gives another charge, its electrostatic measure, and by the swing it gives a galvanometer's magnet as it flows, its electromagnetic measure. The ratio of the two measures has the dimensions of a speed. Maxwell quoted their result in 1865 as 310 740 000 metres per second (D11b.5; the quotation from search summaries of M. Longair's commentary, Phil. Trans. R. Soc. A 373, 20140473 (2015)). In SI units the ratio is 1/√(ε₀ μ₀), which is exactly c = 299 792 458 m/s, since ε₀ μ₀ c² = 1 is how ε₀ is defined (A11.2). Their figure is 3.65% high. Their own uncertainty is unread, so the figure is history with the gap stated and no verdict.
+In 1855 and 1856 R. Kohlrausch and W. Weber measured one charge twice: by the force it gives another charge, its electrostatic measure, and by the swing it gives a galvanometer's magnet as it flows, its electromagnetic measure. The ratio of the two measures has the dimensions of a speed. Maxwell quoted their result in 1865 as 310 740 000 metres per second, "the number of electrostatic units in one electromagnetic unit of electricity" (J. C. Maxwell, "A Dynamical Theory of the Electromagnetic Field", Phil. Trans. R. Soc. 155, 459 (1865), §96, p. 499, read in the Internet Archive's scan `philtrans00041514`; D11b.5). In SI units the ratio is 1/√(ε₀ μ₀), which is exactly c = 299 792 458 m/s, since ε₀ μ₀ c² = 1 is how ε₀ is defined (A11.2). Their figure is 3.65% high. Their own uncertainty is unread, so the figure is history with the gap stated, and the verdict is undecided (A0.40).
 
 Nothing in this tier says why a ratio of two bench constants, one from a balance of charges and one from a galvanometer, should be a speed at all, or why it should be the speed Fizeau measured for light. That is the question Tier 11c answers.
 
@@ -311,9 +311,9 @@ Each is stated in full in `engine/tier11b_induction/assumptions.py` and `simulat
 | Measurement | Theory | Verdict |
 |---|---|---|
 | Faraday's ring, 1831: a pulse at make, an opposite pulse at break, none while steady | two pulses of equal and opposite charge, M ΔI₁/R | the pattern agrees; no figure printed, so no σ |
-| Weber and Kohlrausch's ratio, 3.1074 × 10⁸ m/s | c = 299 792 458 m/s | 3.65% high; their uncertainty unread, no verdict |
+| Weber and Kohlrausch's ratio, 3.1074 × 10⁸ m/s | c = 299 792 458 m/s | 3.65% high; their uncertainty unread, undecided (A0.40) |
 | Levin, da Silveira and Rizzato's 22.9 s through 1.7 m of pipe | 26.0 s, the ring stack with a chosen moment of 0.832 A m² | undecided: no stated uncertainty, and the moment chosen |
-| Kerst's 2.3 MeV electrons on an orbit of 7.5 cm | a guide field of 0.12294 T (p from relativity) or 0.06819 T (Newton's p) | no verdict: his field unread |
+| Kerst's 2.3 MeV electrons on an orbit of 7.5 cm | a guide field of 0.12294 T (p from relativity) or 0.06819 T (Newton's p) | undecided (A0.40): his field unread |
 
 ### Left out
 

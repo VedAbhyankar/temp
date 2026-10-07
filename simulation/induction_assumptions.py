@@ -61,8 +61,18 @@ TIER11B_SIMULATION = (
         "A11.32",
         "What ifs are flagged",
         "Induction switched off, Lenz's law reversed and a ring's inductance ignored are what "
-        "ifs; each is named in every reading of the induction, with the assumption it bends.",
-        [f"{_SYSTEM}.what_ifs", f"{_MIXIN}.set_lenz_sign", f"{_MIXIN}.set_inductance_what_if"],
-        [f"{_TESTS}test_with_lenz_reversed_the_account_breaks_and_the_reading_says_so"],
+        "ifs; each is named in every reading of the induction, with the assumption it bends. "
+        "Lenz's law reversed is a bend of A11.21, scene.bend('A11.21', -1), which the Laws "
+        "table names as it withdraws energy (A0.43).",
+        [
+            f"{_SYSTEM}.what_ifs",
+            f"{_MIXIN}.set_lenz_sign",
+            "simulation.induction._lenz_sign",
+            f"{_MIXIN}.set_inductance_what_if",
+        ],
+        [
+            f"{_TESTS}test_with_lenz_reversed_the_account_breaks_and_the_reading_says_so",
+            f"{_TESTS}test_lenz_reversed_is_a_bend_of_a11_21_that_withdraws_energy_and_unbends",
+        ],
     ),
 )

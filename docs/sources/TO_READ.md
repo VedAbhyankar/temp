@@ -177,7 +177,7 @@ uncertainty.
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
-| D11b.1 | Faraday's paragraphs 27 to 30 as printed: the iron's thickness, the coils' wire lengths, the battery, the galvanometer's swing | Project Gutenberg's eBook 14986 holds the text; the site is blocked here | FARADAYS_RING's explainer |
+| D11b.1 | Faraday's laboratory diary, 29 August 1831 (the First Series, §§6–7 and 27–28, read on 2026-10-07 in the Internet Archive's scan `philtrans01461252` of Phil. Trans. 122 (1832); the lesson's quotations checked against it word for word) | not sought | FARADAYS_RING's explainer |
 | D11b.2 | Faraday's disc: the paragraph of the First Series where a revolving copper plate gives a steady current | the same | FARADAY_DISC |
 | D11b.3 | Lenz, *Ann. Phys. Chem.* 31, 483 (1834): the rule's wording | untraced | the lesson; LENZ_REVERSED |
 | D11b.4 | Henry, *Am. J. Sci.* 22, 403 (1832): the spark at the break | untraced | the lesson |
@@ -185,7 +185,8 @@ uncertainty.
 | D11b.6 | The IACS, US Bureau of Standards Circular 31 (1913): 1/58 Ω mm²/m at 20 °C, used as a definition | untraced | every copper ring |
 | D11b.7 | MacLatchy, Backman and Bogan, *Am. J. Phys.* 61, 1096 (1993): the terminal speeds against the wall's thickness | publisher; found by search with no figure | MAGNET_THROUGH_A_COPPER_TUBE |
 | D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
-| D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
+| D11b.9 | Kerst, *Phys. Rev.* 58, 841 (1940): the abstract's wording (the lesson paraphrases it and quotes nothing), the 2.3 MeV, the orbit's radius and the guide field at it, which decides between relativity's 0.12294 T and Newton's 0.06819 T | the publisher's page is behind a challenge here | BETATRON; the lesson, its verdict undecided (A0.40) |
+| D11b.10 | Levin et al.: read on 2026-10-07 in arXiv physics/0603270v2. No moment and no uncertainty on the times are printed; Table I gives the field at a magnet's face, 393, 501 and 516 mT for one, two and three magnets, and the measured speeds 7.4, 6.4 and 7.2 cm/s. To do: enter the face fields in `INDUCTION` and rebuild MAGNET_DOWN_A_COPPER_PIPE's moment from 393 mT (p = 0.712 A m² by their uniform-magnetization model), with the point dipole's gap named | done reading; the preset to rebuild | MAGNET_DOWN_A_COPPER_PIPE, which takes a chosen remanence of 1.3 T until then |
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
 

@@ -64,7 +64,7 @@ def lenz_reversed(scene):
     )
     moment = decimal("1", AMPERE_METRE_SQUARED)
     scene.carry_magnet("Magnet", Vector3(0.0 * moment, 0.0 * moment, moment), magnet.id)
-    scene.set_lenz_sign(-1)
+    scene.bend("A11.21", -1)  # A0.43: Lenz's law reversed
     scene.stop_at_time(decimal("0.002", SECOND))
 
 

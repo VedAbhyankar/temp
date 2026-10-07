@@ -41,6 +41,7 @@ from engine.tier11b_induction import eddy, flux, quasi_static
 from engine.tier11b_induction.induced_field import TESLA_PER_SECOND, SolenoidRamp
 from engine.tier11b_induction.network import ELASTANCE, CoupledCircuits
 from engine.tier11b_induction.ring import COPPER_RESISTIVITY, OHM_METRE, Ring
+from simulation import universe
 
 FORCE = "induction"  # the name of the push each carrier feels (A11.30)
 BALANCE_SHARE = 0.01  # the ledger is read as kept while its gap is below this share (A11.31)
@@ -93,7 +94,8 @@ class Induction:
         self.name = "Induction"
         self.scene = scene
         self.rings, self.magnets, self.solenoids, self.bars, self.tubes = {}, {}, {}, {}, {}
-        self.on, self.lenz_sign, self.ignore_inductance = True, 1, False
+        self.on, self.ignore_inductance = True, False
+        self.lenz_sign = int(scene.rule("A11.21"))  # A11.21: the sign of the scene's universe
         self.tolerance = quasi_static.TOLERANCE
         self.reset_ledger()
 
@@ -680,15 +682,9 @@ class InductionMixin:
         system.changed()
 
     def set_lenz_sign(self, sign):
-        """+1 for our universe; -1 reverses Lenz's law, a what if (A11.21, A11.32)."""
-        if sign not in (1, -1):  # A11.21
-            raise ValueError(f"Faraday's law has the sign +1 or -1, not {sign!r}")
-        system = self.induction()
-        system.lenz_sign = sign
-        for record in system.rings.values():
-            if not record.lumped:
-                record.ring.lenz_sign = sign
-        system.changed()
+        """+1 for our universe; -1 reverses Lenz's law: scene.bend("A11.21", sign), a bend
+        flagged as a what if (A0.43, A11.21, A11.32)."""
+        self.bend("A11.21", sign)
 
     def set_inductance_what_if(self, on):
         """Each ring's current follows EMF/R at once, its inductance ignored (A11.32)."""
@@ -755,3 +751,58 @@ def report_lines(scene, name):
             + (", FLAGGED (A11.26)" if flagged else "")
         )
     return lines
+
+
+def _lenz_sign(value):
+    """A11.21's parameter as the scene keeps it, the sign of Faraday's law: "+1" or "-1", from
+    the sign as a number or as the sandbox's choice."""
+    text = value.strip().replace("\u2212", "-") if isinstance(value, str) else value
+    found = {1: "+1", -1: "-1", "+1": "+1", "1": "+1", "-1": "-1"}
+    if isinstance(value, bool) or not isinstance(text, (int, str)) or text not in found:  # A11.21
+        raise ValueError(f"Faraday's law has the sign +1 or -1, not {value!r}")
+    return found[text]
+
+
+def _lenz_rule(value):
+    if value == "+1":
+        return "the induced EMF opposes the change of flux that drives it"
+    return "the induced EMF aids the change of flux that drives it: a ring's current feeds itself"
+
+
+def _lenz_withholds(scene, value):
+    if value == "+1":
+        return {}
+    return {"energy": "Lenz's law reversed: a ring's current feeds itself, from nothing"}
+
+
+def _lenz_changed(scene):
+    """A11.21: the induction reads the scene's sign of Faraday's law on the line of its check."""
+    system, _, _ = scene.induction_account()
+    if system is None:
+        return
+    system.lenz_sign = int(scene.rule("A11.21"))  # A11.21
+    for record in system.rings.values():
+        if not record.lumped:
+            record.ring.lenz_sign = system.lenz_sign
+    system.changed()
+
+
+universe.register_bend(
+    "A11.21",
+    "Lenz's law",
+    tier="11b",
+    ours=_lenz_rule("+1"),
+    parameter="the sign of Faraday's law",
+    kind="choice",
+    choices=("+1", "-1"),
+    ours_value="+1",
+    allowed="+1, ours, or -1",
+    meaning="With the sign reversed a ring's own changing current drives itself: any current "
+    "grows as e^(t/tau), tau = L/R, and its heat and its field's energy come from nothing. A "
+    "brake drives, and a magnet is drawn into a ring.",
+    checked=_lenz_sign,
+    rule=_lenz_rule,
+    when=universe.AT_ANY_MOMENT,
+    withholds=_lenz_withholds,
+    changed=_lenz_changed,
+)
