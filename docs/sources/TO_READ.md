@@ -378,7 +378,7 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - E. Zermelo, Annalen der Physik 57 (1896) 485: read through Uffink.
 - R. Clausius, Annalen der Physik 125 (1865) 353–400: read in Hirst's translation of 1867.
 - J. C. Maxwell, *Theory of Heat*, first edition (London, 1871): the 1872 New York printing read; the first edition's date is untraced.
-- L. Szilard, Z. Phys. 53 (1929) 840; R. Landauer, IBM J. Res. Dev. 5 (1961) 183; C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
+- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German unread. R. Landauer, IBM J. Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
 - P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.

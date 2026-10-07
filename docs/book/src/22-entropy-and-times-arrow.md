@@ -222,7 +222,7 @@ Interval arithmetic makes the horizon visible directly. Carry each place as a ra
 The same function with `arithmetic="ranges"` carries Tier 0's ranges; a disc is lost at its first undecided meeting or by meeting a lost disc (A12.5), and `HardDiscGas.proven_fraction` gives the shares of {{ref:fig:reversed}}. In a forward run the discs lost by 2.4 collisions per disc are 32 to undecided meetings and 16 to lost partners. A defect found here: in the ranges runs the lost discs return worse than the same discs in binary64 (an rms miss of 0.77 diameters at 1.06 collisions, against 1.8 × 10⁻¹¹), which points at the hand-over from ranges to binary64 in `HardDiscGas._lose` and `reverse` (`engine/tier12_thermodynamics/gas.py`, lines 403 and 625); the proven discs are unaffected.
 :::
 
-More digits move the horizon, slowly. By {{ref:eq:horizon}}, each sixteen more decimal digits of ε buy ln(10¹⁶)/ln Λ = 36.84/6.985 = 5.3 more collisions. The gas collides once every 16 ps on average, so to run it back after one nanosecond, 62 collisions per disc, a computation would need ε below (σ/L) Λ^(−62) = 10^(−189.9), 190 decimal digits, and after a second some three billion. A gas in a laboratory is no better placed than the computation: its molecules are disturbed by the walls, by radiation, by the gravitation of the experimenter, each disturbance a rounding error of nature's own, and each multiplied by Λ at every collision.
+More digits move the horizon, slowly. By {{ref:eq:horizon}}, each sixteen more decimal digits of ε buy ln(10¹⁶)/ln Λ = 36.84/6.985 = 5.3 more collisions. The gas collides once every 16 ps on average, so to run it back after one nanosecond, 62 collisions per disc, a computation would need ε below (σ/L) Λ^(−62) = 10^(−189.9), 190 decimal digits, and after a second some 1.9 × 10¹¹. A gas in a laboratory is no better placed than the computation: its molecules are disturbed by the walls, by radiation, by the gravitation of the experimenter, each disturbance a rounding error of nature's own, and each multiplied by Λ at every collision.
 
 This is the arrow's source as the chapter understands it, with its reasons. The laws are symmetric in time. The motion from an orderly start to disorder and the reversed motion back are both lawful. The first begins from a macrostate of few arrangements and needs no special preparation; the second begins from a state chosen among the vast number of disordered states to the precision Λ^(−c), and no hand or arithmetic can choose it once c passes a few collisions. The arrow is the arrow of a special start, kept by the impossibility of reversing every molecule to every digit.
 
@@ -233,7 +233,7 @@ The strategy is to set δ(c) of {{ref:eq:miss}} equal to a diameter and solve fo
 
 The box is L/σ = 62.6 diameters across, log₁₀ 62.6 = 1.80, and log₁₀ 1081 = 3.034. At 100 ps, c = 6.16, so −log₁₀ ε = 1.80 + 18.69 = 20.5 digits: binary64's 15.95 digits fall short by four and a half, as the measured miss of 14.2 diameters at 100 ps shows. At 1 ms, c = 6.2 × 10⁷, and the computation needs 1.9 × 10⁸ digits.
 
-The result signifies that a reversal is a computation whose cost grows linearly in the time to be undone, in digits, and so exponentially in the precision of the starting state. Doubling the time doubles the digits; a computer of any finite size meets the horizon after some multiple of a few collisions.
+The result signifies that the digits a reversal needs grow in proportion to the time to be undone, so the precision of the starting state it needs grows exponentially with that time. Doubling the time nearly doubles the digits; a computer of any finite size meets the horizon after some multiple of a few collisions.
 :::
 
 {{ref:fig:ring-applet}} turns a ring round in the browser.
@@ -325,7 +325,7 @@ The question is the root mean square displacement along one axis in one second o
 
 The strategy is to form ζ, then D by {{ref:eq:einstein-relation}}, then √(2Dt) by {{ref:eq:walk}}. In SI units η = 1.35 × 10⁻³ Pa s, a = 0.5 μm and T = 290.15 K.
 
-The drag is ζ = 6π × 1.35 × 10⁻³ Pa s × 5 × 10⁻⁷ m = 1.272 × 10⁻⁸ kg/s, so D = 1.380649 × 10⁻²³ J/K × 290 K/1.272 × 10⁻⁸ kg/s = 3.147 × 10⁻¹³ m²/s, and √(2 D × 1 s) = 0.793 μm. In one minute, √60 times as far, 6.15 μm. Einstein's N = 6 × 10²³, with his R, gives 0.795 μm: his "0.8 μ" and "about 6 μ" agree with both to the figures he printed.
+The drag is ζ = 6π × 1.35 × 10⁻³ Pa s × 5 × 10⁻⁷ m = 1.272 × 10⁻⁸ kg/s, so D = 1.380649 × 10⁻²³ J/K × 290.15 K/1.272 × 10⁻⁸ kg/s = 3.148 × 10⁻¹³ m²/s, and √(2 D × 1 s) = 0.794 μm. In one minute, √60 times as far, 6.15 μm. Einstein's N = 6 × 10²³, with his R, gives 0.795 μm: his "0.8 μ" and "about 6 μ" agree with both to the figures he printed.
 
 The result signifies how little the walk depends on the molecules' number: λ_x goes as N^(−1/2), so a 10 per cent error in N moves it by 5 per cent, and a measurement of λ_x to a few per cent fixes N to twice that. A grain moving 0.8 μm in a second is an easy object for a microscope, as Einstein said.
 :::
@@ -334,7 +334,7 @@ The walk is the limit of Newton's second law for the grain, m dv/dt = −ζ v + 
 
 ### Perrin's measurements
 
-Perrin{{index:Perrin, Jean}} made the measurement with his students and published it in 1909. He prepared emulsions of gamboge and mastic whose grains were nearly of one size, found their radius from their rate of fall through water by Stokes's law,[@perrin1916atoms, 97–99] and followed single grains under the microscope with a camera lucida, marking each grain's place every 30 s. His most careful series, VII, used grains of radius 0.367 μm obtained "after prolonged centrifuging", the radius known "to within 1 per cent".[@perrin1916atoms, 107] {{experiment:perrin1909-grains}}{{chronology:perrin1909}} To avoid choosing the grains easiest to see, which are slightly larger and "would raise the value of N a little", he "followed the first grain that showed itself in the centre of the field of vision".[@perrin1916atoms, 124]
+Perrin{{index:Perrin, Jean}} made the measurement with his students and published the first series in 1909: gamboge grains of 0.50 and 0.212 μm and mastic grains of 0.52 μm, whose 3000 displacements together gave N = 71.5 × 10²².[@perrin1910brownian, 60–63] {{chronology:perrin1909}} He prepared emulsions of gamboge and mastic whose grains were nearly of one size, found their radius from their rate of fall through water by Stokes's law,[@perrin1916atoms, 97–99] and followed single grains under the microscope with a camera lucida, marking each grain's place every 30 s. His most careful series, VII, reported in Atoms after the memoir of 1909, used grains of radius 0.367 μm obtained "after prolonged centrifuging", the radius known "to within 1 per cent".[@perrin1916atoms, 107] {{experiment:perrin1909-grains}} To avoid choosing the grains easiest to see, which are slightly larger and "would raise the value of N a little", he "followed the first grain that showed itself in the centre of the field of vision".[@perrin1916atoms, 124]
 
 He gave the results of seven series in one table, by viscosity, grain and number of displacements:[@perrin1916atoms, 123]
 
@@ -354,7 +354,7 @@ The verdict a century later is statistical. Perrin printed no uncertainty for N.
 
 ::: figure perrin
 {{svg:ch22.perrin_counts}}
-Perrin's seven counts of atoms lie 8 to 33 per cent above the SI's exact value, except one; their mean agrees with it at 2.95σ, and his best series stands in tension at 4.8σ. Hollow dots: the seven N of Atoms, 1916, p. 123, in units of 10²³. Blue bar: series VII with the counting floor 0.18 × 10²³. Amber: the mean of the seven with the standard error of their scatter. Green: a computation of 500 grains of 0.367 μm in water of exactly known viscosity, marked ten times at 30 s, 5.93 ± 0.086 × 10²³. Pink: N_A = 6.02214076 × 10²³, exact.
+Perrin's seven counts of atoms lie 6 to 33 per cent above the SI's exact value, except one; their mean agrees with it at 2.95σ, and his best series stands in tension at 4.8σ. Hollow dots: the seven N of Atoms, 1916, p. 123, in units of 10²³. Blue bar: series VII with the counting floor 0.18 × 10²³. Amber: the mean of the seven with the standard error of their scatter. Green: a computation of 500 grains of 0.367 μm in water of exactly known viscosity, marked ten times at 30 s, 5.93 ± 0.086 × 10²³. Pink: N_A = 6.02214076 × 10²³, exact.
 :::
 
 ::: example perrin-sigma Perrin's series VII with his radius's uncertainty
@@ -384,10 +384,10 @@ Perrin's count did what the kinetic theory had not done before: it made the numb
 
 Carnot's bound on engines needs a function of state, and Clausius named it entropy: dS = dQ/T along a reversible path, and ΔS ≥ 0 for an isolated system. Boltzmann identified it with a count, S = k ln W, and the identification is exact where the count can be made: two Einstein solids drift to the share of quanta with the most arrangements, and the temperature defined by 1/T = dS/dU is the one that becomes equal. The second law is a tendency of the count, with fluctuations of relative size 1/√N, visible for ten balls and for a grain in water, invisible for a mole. Every state of a bounded system returns, after a time that for a hundred balls and a tick a nanosecond is 4 × 10¹³ years. The laws of motion run backwards, and a model whose arithmetic is exact, Kac's ring, runs back to its start; a gas of discs runs back only while its arithmetic holds its places, a horizon of about five collisions in binary64, each collision multiplying the miss by about a thousand. Maxwell's demon is defeated by the cost of forgetting, k T ln 2 a bit. And the wandering of a grain, which the second law in Clausius's form forbids and in Boltzmann's requires, counted the molecules to within the errors of Perrin's radii and viscosities.
 
-The chapter leaves Newton's mechanics intact. Its molecules move as Newton's laws say, at any speed the distribution of Maxwell and Boltzmann gives them; a gas of electrons at 10⁹ K holds 5 per cent of them faster than light. How mechanics must change so that no body passes the speed of light, and what that does to energy, momentum and the distribution of speeds, is the question of {{ref:part:IX}}.
+The chapter leaves Newton's mechanics intact. Its molecules move as Newton's laws say, at any speed the distribution of Maxwell and Boltzmann gives them; a gas of electrons at 10⁹ K holds 11.5 per cent of them faster than light, and 5.2 per cent when they move in a plane. How mechanics must change so that no body passes the speed of light, and what that does to energy, momentum and the distribution of speeds, is the question of {{ref:part:IX}}.
 
 ::: sim
-[Electrons faster than light](preset:HOT_ELECTRON_GAS) draws 10 000 electrons at 10⁹ K: 520 move faster than light, beside 515.6 ± 22.1 expected, the fastest at 1.732 c; `tests/test_tier12_hot_electron_gas.py` asks that none do, and fails, Tier 12's trigger to leave.
+[Electrons faster than light](preset:HOT_ELECTRON_GAS) draws 10 000 electrons at 10⁹ K moving in a plane: 520 move faster than light, beside 515.6 ± 22.1 expected, the fastest at 1.732 c; `tests/test_tier12_hot_electron_gas.py` asks that none do, and fails, Tier 12's trigger to leave.
 :::
 
 ## Problems
@@ -425,7 +425,7 @@ Balance −D dn/dz − n m′g/ζ = 0 with n ∝ e^(−m′gz/kT); m′ = (4/3)�
 ::: problem horizon-derive derivation
 Derive {{ref:eq:one-collision}} for a disc of diameter σ striking a fixed disc of the same diameter at an impact parameter b, and show that the outgoing angle changes by about 2δ/(σ cos θ) when b changes by δ, θ the angle between the line of centres and the incoming velocity. Explain why the mean over impacts exceeds 2/σ.
 ::: shows
-The angle of reflection about the line of centres is π − 2θ with sin θ = b/σ; dθ/db = 1/(σ cos θ), so the outgoing direction changes by 2δ/(σ cos θ); the mean of 1/cos θ over b uniform in (−σ, σ) diverges logarithmically near grazing impacts.
+The angle of reflection about the line of centres is π − 2θ with sin θ = b/σ; dθ/db = 1/(σ cos θ), so the outgoing direction changes by 2δ/(σ cos θ); the mean of 1/cos θ over b uniform in (−σ, σ) is ½∫₋₁¹ du/√(1 − u²) = π/2, the grazing impacts weighing most, so the mean turn is π δ/σ.
 :::
 
 ::: problem szilard-derive derivation
@@ -461,7 +461,7 @@ Repeat the reversal of {{ref:fig:reversed}} with the discs half the size, 0.17 n
 ::: problem solids-run computational
 Count two solids of 30 and 20 oscillators sharing 10 quanta: list Ω_A Ω_B for every q_A, the most probable q_A and its share of all arrangements, and run random hops for 10 000 ticks to compare the share of time at each q_A with the exact shares by χ².
 ::: shows
-The table from C(q + 29, q) C(39 − q, 10 − q), total C(59, 10); the peak at q_A = 6 with its share; the χ² over the eleven macrostates, merged where fewer than five are expected, near the number of degrees of freedom, the hops being correlated from tick to tick.
+The table from C(q + 29, q) C(29 − q, 10 − q), total C(59, 10); the peak at q_A = 6 with its share; the χ² over the eleven macrostates, merged where fewer than five are expected, near the number of degrees of freedom, the hops being correlated from tick to tick.
 :::
 
 ## Further reading
