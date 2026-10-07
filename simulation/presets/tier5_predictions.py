@@ -21,7 +21,7 @@ from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import predictions
 from simulation.datasets import cavendish, horizons
-from simulation.datasets.predictions import MARCH_1759, PREDICTIONS
+from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.preset import Preset
 
 DAY = decimal("86400", SECOND)
@@ -134,6 +134,33 @@ def cavendish_evidence(scene):
     return [(theory, rho, m) for m in cavendish.CAVENDISH.measurements.values()]
 
 
+def mercurys_perihelion(scene):
+    scene.set_axes(3)
+    scene.set_step_size(decimal("43200", SECOND))  # half a day
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    for name in ("Sun", "Venus", "Jupiter", "Mercury"):
+        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1850.txt", "2396758.500000000")
+        scene.add_body(name, x=x, v=v, mass=mass_of(name))  # 1850 Jan 1.0 TDB
+    scene.stop_at_time(decimal("7603200", SECOND))  # 88 days, one turn of Mercury
+
+
+def mercury_evidence(scene):
+    """Newton's law, the general precession and the planets' pull, beside the observed advance:
+    the planets' share from the long runs at h/2, its range their truncation, estimated
+    (A5.29), and Clemence's precession at three standard uncertainties (A0.40)."""
+    rates = predictions.precomputed("mercury")["rates_arcsec_per_century"]
+    alone, every = rates["the Sun alone"], rates["every planet"]
+    coarse, fine = every[0] - alone[0], every[1] - alone[1]
+    planets = Quantity(fine, DIMENSIONLESS, radius=abs(coarse - fine) / 3)
+    precession = MERCURY[
+        "The general precession of the equinoxes in Mercury's longitude, arcseconds a century"
+    ]
+    newton = planets + precession.range
+    observed = MERCURY["Mercury's perihelion's observed advance, arcseconds a century"]
+    return [("Newton's law: the general precession and every planet's pull", newton, observed)]
+
+
 PREDICTION_PRESETS = [
     Preset(
         "HALLEYS_COMET_RETURNS",
@@ -173,5 +200,18 @@ PREDICTION_PRESETS = [
         strobe=None,
         tier=5,
         evidence=cavendish_evidence,
+    ),
+    Preset(
+        "MERCURYS_PERIHELION",
+        "Mercury's perihelion, the first hint",
+        "The planets turn Mercury's perihelion 530.1 arcseconds a century in Newton's law, "
+        "Clemence 531.5; with the equinox's 5025.6 that leaves 44 of the observed 5599.7 "
+        "unexplained, beyond a hundred standard uncertainties: the trigger to Tier 15b.",
+        mercurys_perihelion,
+        focus="Mercury",
+        view="solid",
+        strobe=None,
+        tier=5,
+        evidence=mercury_evidence,
     ),
 ]

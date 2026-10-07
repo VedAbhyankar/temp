@@ -239,7 +239,15 @@ Herschel found Uranus in 1781; Bouvard's tables of 1821 fitted its places; by th
 
 ### Cavendish weighs the Earth
 
-The fall of a stone measures G M of the Earth, never M. Cavendish set the Earth's pull beside the pull of a mass he had weighed: leaden weights of 2 439 000 grains, 158.04 kg, their centres 8.85 inches, 0.22479 m, from small balls on a torsion balance (Phil. Trans. 88, 1798). The ratio of the two pulls is the measurement, a / g = (M_w / d²) / (M_E / R²), and G cancels from it. [Cavendish weighs the Earth](preset:CAVENDISH_WEIGHS_THE_EARTH) draws a ball toward the weight at G M_w / d² = 2.0875 × 10⁻⁷ m/s², 1.5064 mm in 120 s. Newton's law with today's G M (IERS 2010), G (CODATA 2018) and the GRS80 ellipsoid's volume, (4/3) π a² b (Moritz 2000), gives the mean density 5.51341 times water. Cavendish printed 29 results and no uncertainty; the mean of the 23 with his stiffer wire is 5.4835 ± 0.040 and of all 29, 5.4479 ± 0.041, each σ the scatter of his results over √n (`docs/DATA.md`, rule 2). Today's figure agrees with both, at 0.75 σ and 1.60 σ.
+The fall of a stone measures the product G M of the Earth; M alone needs a second pull. Cavendish set the Earth's pull beside the pull of a mass he had weighed: leaden weights of 2 439 000 grains, 158.04 kg, their centres 8.85 inches, 0.22479 m, from small balls on a torsion balance (Phil. Trans. 88, 1798). The ratio of the two pulls is the measurement, a / g = (M_w / d²) / (M_E / R²), and G cancels from it. [Cavendish weighs the Earth](preset:CAVENDISH_WEIGHS_THE_EARTH) draws a ball toward the weight at G M_w / d² = 2.0875 × 10⁻⁷ m/s², 1.5064 mm in 120 s. Newton's law with today's G M (IERS 2010), G (CODATA 2018) and the GRS80 ellipsoid's volume, (4/3) π a² b (Moritz 2000), gives the mean density 5.51341 times water. Cavendish printed 29 results and no uncertainty; the mean of the 23 with his stiffer wire is 5.4835 ± 0.040 and of all 29, 5.4479 ± 0.041, each σ the scatter of his results over √n (`docs/DATA.md`, rule 2). Today's figure agrees with both, at 0.75 σ and 1.60 σ.
+
+### Mercury's perihelion, the first hint
+
+Mercury's perihelion advances 5599.74 ± 0.41 arcseconds a century from the moving equinox, and the equinox's own motion, the general precession, accounts for 5025.645 ± 0.50 of it (Clemence 1947, as reprinted by Berche and Medina 2024). Under the Sun alone Kepler's ellipse is closed and the advance is zero, so every arcsecond the law gives comes from the planets. [Mercury's perihelion, the first hint](preset:MERCURYS_PERIHELION) reads it from long runs of a century from 1850, each sampling Mercury's osculating ellipse every five days, ϖ = Ω + ω from the Laplace-Runge-Lenz vector e = u × h / μ − d / |d|, in the fixed ecliptic of J2000, and fitting a line. Verlet's own error turns the perihelion backward, −3083.9 arcseconds a century under the Sun alone at a sixteenth of a day, a quarter of its value at an eighth: it is subtracted from every run with a planet. The planets give Venus 276.27, the Earth and Moon 90.18, Mars 2.467, Jupiter 153.55, Saturn 7.523, Uranus 0.136, Neptune 0.065; together 530.12 ± 0.29 (estimated), beside Clemence's sum of 531.5. Newton's law then predicts 5555.77, and the observed 5599.74 lies 107 σ beyond it: it disagrees. The 43.97 arcseconds a century left over (Clemence's 42.56, from his planetary figures) are the first hint that the law itself fails, and the trigger to Tier 15b, gravitation as geometry, whose 43.03 (Clemence's figure) closes them. Whether Clemence's ± are standard or probable errors is to be read on his page (`docs/sources/TO_READ.md`); read as standard, the verdict is the same at any reading.
+
+### Tides and the precession of the equinoxes: left for later tiers
+
+Both are Newton's, and neither can be run on this tier's engine. The precession of the equinoxes is the slow turning of the Earth's axis under the Sun's and the Moon's torque on its equatorial bulge: it needs a body with a shape and a spin, Tier 6's rigid body, and an oblate planet's field, which no tier yet gives (a planet here is a sphere, A5.27). The tides need the difference of the Moon's pull across the Earth, which Tier 5 can compute (`gravity.acceleration` at the near and far sides), and an ocean that answers it, a fluid in equilibrium with that difference, which no tier yet holds. The figures to set beside them, Hipparchus's and the modern 50.3 arcseconds a year, Newton's tidal estimate and measured ranges, stay in the catalogue (`docs/plans/scenarios.md`) until those tiers exist.
 
 ## The simulation
 
@@ -294,6 +302,7 @@ The fall of a stone measures G M of the Earth, never M. Cavendish set the Earth'
 | Halley's comet returns: Newton's law with the planets against the Sun alone, beside 1759 | A5.29's long runs from Horizons' 1682 orbit | `HALLEYS_COMET_RETURNS` |
 | Uranus wanders, and an unseen planet is fitted to its strays: Neptune found | the inverse problem on A5.29's long runs | `UNSEEN_PLANET_FOUND` |
 | Cavendish weighs the Earth: a leaden weight's pull beside the Earth's | A5.3 between ordinary masses | `CAVENDISH_WEIGHS_THE_EARTH` |
+| Mercury's perihelion: the planets' advance beside the observed, 44 arcseconds a century left over | A5.29's long runs; the trigger to Tier 15b | `MERCURYS_PERIHELION` |
 
 ## Assumptions
 
@@ -358,7 +367,7 @@ A run's cost on this machine: a step of two bodies under gravitation, with its h
 - RK4, which the spec allows for checking two-body orbits. Velocity Verlet with the closed forms of Kepler's laws does that check here, and keeps energy, which RK4 does not.
 - Orientation, spin and torque: Tier 6.
 - The speed of gravity: forces act instantly at any distance (A5.1). A finite speed would need a tier beyond the spec's thirteen.
-- Tides, oblate planets and the precession of Mercury's perihelion: each needs a body with a shape, or general relativity (Tier 13).
+- Tides, oblate planets and the precession of the equinoxes: each needs a body with a shape or an ocean (see *Tides and the precession of the equinoxes: left for later tiers*). The 44 arcseconds a century of Mercury's perihelion that the planets leave over need general relativity (Tier 15b).
 
 ## Departures from the spec
 

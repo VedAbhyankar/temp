@@ -8,7 +8,7 @@ A grain is 64.79891 mg and an inch 25.4 mm, so each weight is 158.04 kg and the 
 
 a / g = (M_w / d²) / (M_E / R²),  so  M_E = M_w R² g / (a d²),
 
-and with the Earth's volume V the mean density is ρ = M_E / V. The constant G cancels: Cavendish never needed it, and never wrote it. Today G M_E = 3.986004418 × 10¹⁴ m³/s² (IERS 2010), G = 6.67430 × 10⁻¹¹ (CODATA 2018), and the GRS80 ellipsoid, a = 6 378 137 m and b = 6 356 752.3141 m, has V = (4/3) π a² b; so ρ = G M_E / (G V) = 5513.4 kg/m³, 5.513 times water.
+and with the Earth's volume V the mean density is ρ = M_E / V. The constant G cancels, and Cavendish's paper works with ratios of attractions alone. Today G M_E = 3.986004418 × 10¹⁴ m³/s² (IERS 2010), G = 6.67430 × 10⁻¹¹ (CODATA 2018), and the GRS80 ellipsoid, a = 6 378 137 m and b = 6 356 752.3141 m, has V = (4/3) π a² b; so ρ = G M_E / (G V) = 5513.4 kg/m³, 5.513 times water.
 
 ### In the scene
 
@@ -24,7 +24,7 @@ The evidence. Newton's law with today's figures gives 5.51341, its range from G'
 
 ### What it shows
 
-A pull of 2 × 10⁻⁷ m/s², a fiftieth of a millionth of the Earth's, measured with a wire, a wooden arm and an ivory vernier read through telescopes from outside the room, weighed the Earth to half a percent. Cavendish's 23 later results agree with today's figure within one of their standard uncertainties; his 29 within two. The mean of his first six results, those with the first wire, is 5.31, not the 5.48 his text gives for them; whatever the cause, the stiffer wire's 23 carry his conclusion.
+A pull of 2 × 10⁻⁷ m/s², a fiftieth of a millionth of the Earth's, measured with a wire, a wooden arm and an ivory vernier read through telescopes from outside the room, weighed the Earth to half a percent. Cavendish's 23 later results agree with today's figure within one of their standard uncertainties; his 29 within two. The mean of his first six results, those with the first wire, is 5.31, where his text gives 5.48 for them; whatever the cause, the stiffer wire's 23 carry his conclusion.
 
 The density settled a question older than the measurement: the common rocks of the surface are far lighter than 5.5 times water, so the deep Earth must be denser than its crust, long before seismology found its core. And the same ratio, read the other way, is a measurement of G: G = a d² / M_w. Modern measurements of G still use torsion balances like his, and G, known to 22 parts per million (CODATA 2018), remains the least well known of the fundamental constants.
 
@@ -32,7 +32,7 @@ Two figures in the comparison are estimates. Water's density at a room's tempera
 
 ### Try
 
-Move the ball to twice the distance, 0.44958 m: its pull falls to a quarter, and after 120 s it has moved 0.376 mm instead of 1.506 mm. Or change the weight's mass to 1 kg: the ball barely moves, and the weight moves toward it at the ball's own pull, G × 1 kg / d², the same both ways.
+Move the ball to twice the distance, 0.44958 m: its pull falls to a quarter, and after 120 s it has moved 0.376 mm, a quarter of 1.506 mm. Or change the weight's mass to 1 kg: the ball barely moves, and the weight moves toward it at the ball's own pull, G × 1 kg / d², the same both ways.
 
 ### Build it yourself
 

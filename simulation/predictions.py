@@ -411,3 +411,99 @@ def neptune_longitude(suffix):
     d, _ = _heliocentric("Neptune", suffix, jd)
     lon = math.degrees(ecliptic_direction(d)[0])
     return float(jd), lon, lon + precession_in_longitude(float(jd))
+
+
+# Mercury's perihelion. The start is 1850 Jan 1.0 TDB, near the middle of the observations
+# Le Verrier and Newcomb reduced; the run spans a Julian century.
+MERCURY_EPOCH = "2396758.500000000"
+MERCURY_CENTURY = 36525  # days
+MERCURY_STEPS = (0.125, 0.0625)  # days: h and h/2
+MERCURY_SAMPLE_DAYS = 5
+PLANETS_BEYOND_MERCURY = ("Venus", "Earth and Moon", "Mars", "Jupiter", "Saturn", "Uranus",
+                          "Neptune")  # fmt: skip
+
+
+def mercury_start(pullers):
+    """The Sun, `pullers` and Mercury at 1850 Jan 1.0 TDB from DE441, as a LongRun."""
+    names = ["Sun"] + list(pullers) + ["Mercury"]
+    gms, places, velocities = [], [], []
+    for name in names:
+        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1850.txt", MERCURY_EPOCH)
+        gms.append(horizons.gm(name))
+        places.append(x)
+        velocities.append(v)
+    return LongRun(names, gms, places, velocities)
+
+
+def perihelion_longitude(run, body="Mercury", centre="Sun"):
+    """The longitude of perihelion, varpi = Omega + omega, of the osculating ellipse of `body`
+    about `centre`, in radians, in the ecliptic of J2000. From the relative place d and
+    velocity u, with mu = G (M + m):
+
+        h = d x u,  e = u x h / mu - d / |d|   (the Laplace-Runge-Lenz vector over mu)
+        node n = z x h,  Omega = atan2(n_y, n_x),  omega = the angle from n to e in the plane,
+
+    omega past pi where e points below the ecliptic."""
+    d, u = run.relative(body, centre)
+    mu = run.gms[run.index(centre)] + run.gms[run.index(body)]
+    h = _cross(d, u)
+    r = math.sqrt(sum(c * c for c in d))
+    uh = _cross(u, h)
+    e = [uh[k] / mu - d[k] / r for k in range(3)]
+    n = [-h[1], h[0], 0.0]
+    node = math.atan2(n[1], n[0])
+    cos_w = sum(a * b for a, b in zip(n, e)) / (
+        math.sqrt(sum(c * c for c in n)) * math.sqrt(sum(c * c for c in e))
+    )
+    omega = math.acos(max(-1.0, min(1.0, cos_w)))
+    if e[2] < 0.0:
+        omega = 2 * math.pi - omega
+    return node + omega
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def perihelion_rate(pullers, h_days):
+    """Mercury's perihelion's rate over the century from 1850, arcseconds a Julian century:
+    the slope of a straight line fitted by least squares to varpi sampled every 5 days, the
+    angle unwound."""
+    run = mercury_start(pullers)
+    per = round(MERCURY_SAMPLE_DAYS / h_days)
+    times, angles = [0.0], [perihelion_longitude(run)]
+    for i in range(1, round(MERCURY_CENTURY / h_days) + 1):
+        run.step(h_days * DAY)
+        if i % per == 0:
+            a = perihelion_longitude(run)
+            a += 2 * math.pi * round((angles[-1] - a) / (2 * math.pi))
+            times.append(run.time / DAY / MERCURY_CENTURY)
+            angles.append(a)
+    n = len(times)
+    mt, ma = sum(times) / n, sum(angles) / n
+    slope = sum((t - mt) * (a - ma) for t, a in zip(times, angles)) / sum(
+        (t - mt) ** 2 for t in times
+    )
+    return slope / ARCSEC
+
+
+def compute_mercury():
+    """The rate under the Sun alone (the integrator's own), with each planet alone, and with
+    them all, at h and h/2: the precomputed run's body."""
+    rates = {}
+    sets = {"the Sun alone": ()}
+    sets.update({name: (name,) for name in PLANETS_BEYOND_MERCURY})
+    sets["every planet"] = PLANETS_BEYOND_MERCURY
+    for label, pullers in sets.items():
+        rates[label] = [perihelion_rate(pullers, h) for h in MERCURY_STEPS]
+    return {
+        "seed": {
+            "start": "Horizons, 1850 Jan 1.0 TDB: DE441",
+            "epoch_jd": MERCURY_EPOCH,
+            "duration_days": MERCURY_CENTURY,
+            "steps_days": list(MERCURY_STEPS),
+            "sample_days": MERCURY_SAMPLE_DAYS,
+            "integrator": "velocity verlet, binary64 (A5.29); slope by least squares",
+        },
+        "rates_arcsec_per_century": rates,
+    }

@@ -22,7 +22,7 @@ Conventions: docs/DATA.md.
 from decimal import Decimal
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND
-from simulation.data import Dataset, Source, stated
+from simulation.data import Dataset, Source, measured, stated
 from simulation.datasets.horizons import HORIZONS
 
 HALLEY_1705 = Source(
@@ -118,4 +118,65 @@ PREDICTIONS = Dataset(
     ],
     "Statements: none of these sources prints an uncertainty (A0.40). The longitudes are "
     "counted from the mean equinox of 1 January 1847.",
+)
+
+CLEMENCE_1947 = Source(
+    "G. M. Clemence, 'The relativity effect in planetary motions', Reviews of Modern Physics "
+    "19, 361-364 (1947); his table as reprinted by B. Berche and E. Medina, 'The advance of "
+    "Mercury's perihelion', arXiv:2402.04643 (2024), Table 2",
+    "the contributions to Mercury's perihelion's advance, arcseconds a century; the observed "
+    "advance 5599.74 +- 0.41 from Clemence's 'The motion of Mercury 1765-1937' (1943)",
+    "https://arxiv.org/abs/2402.04643",
+)
+
+# Clemence's figures in arcseconds a century, read in Berche and Medina's reprint of his table.
+# Whether each +- is a standard or a probable error is to be read in Clemence's page
+# (docs/sources/TO_READ.md); until then each is read as a standard uncertainty.
+MERCURY = Dataset(
+    "mercury",
+    "Mercury's perihelion: Clemence's account of its advance (1947)",
+    CLEMENCE_1947,
+    [
+        measured(
+            "Mercury's perihelion's observed advance, arcseconds a century",
+            "5599.74",
+            "0.41",
+            DIMENSIONLESS,
+            CLEMENCE_1947,
+            note="from the equinox of date; Clemence (1943), as his 1947 table gives it",
+        ),
+        measured(
+            "The general precession of the equinoxes in Mercury's longitude, arcseconds a "
+            "century",
+            "5025.645",
+            "0.50",
+            DIMENSIONLESS,
+            CLEMENCE_1947,
+            note="the moving equinox's share of the observed advance, Clemence's figure",
+        ),
+        *(
+            stated(f"Clemence's advance from {name}, arcseconds a century", value,
+                   DIMENSIONLESS, CLEMENCE_1947, note=f"printed +- {spread}")  # fmt: skip
+            for name, value, spread in (
+                ("Venus", "277.856", "0.68"),
+                ("the Earth", "90.038", "0.08"),
+                ("Mars", "2.536", "0.00"),
+                ("Jupiter", "153.584", "0.00"),
+                ("Saturn", "7.302", "0.01"),
+                ("Uranus", "0.141", "0.00"),
+                ("Neptune", "0.042", "0.00"),
+                ("the Sun's asphericity", "0.010", "0.02"),
+            )
+        ),
+        stated(
+            "Clemence's remaining difference, arcseconds a century",
+            "42.56",
+            DIMENSIONLESS,
+            CLEMENCE_1947,
+            note="printed +- 0.94: the observed advance less the general precession and the "
+            "planets, Clemence's sum 5557.18 +- 0.85",
+        ),
+    ],
+    "Clemence's contributions are computations; they are stated here to set the long runs "
+    "beside, and no verdict is drawn from them.",
 )

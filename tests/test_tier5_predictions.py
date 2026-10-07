@@ -109,3 +109,23 @@ def test_cavendish_ball_is_drawn_at_g_m_over_d_squared_and_the_earth_agrees_with
     rows = readings.evidence(scene, preset)
     assert [row["verdict"] for row in rows] == ["agrees", "agrees", "undecided"]
     assert abs(rows[0]["prediction"]["value"] - 5.5134) < 1e-3
+
+
+def test_the_planets_turn_mercurys_perihelion_as_clemence_found_and_43_are_left():
+    rates = predictions.precomputed("mercury")["rates_arcsec_per_century"]
+    alone = rates["the Sun alone"]
+    assert 3.9 < alone[0] / alone[1] < 4.1  # the integrator's own turn falls as h^2
+    every = rates["every planet"][1] - alone[1]
+    assert abs(every - 531.5) < 2.0
+    venus = rates["Venus"][1] - alone[1]
+    assert abs(venus - 277.856) < 2.0
+    rows = readings.evidence(Scene(), presets.find_preset("MERCURYS_PERIHELION"))
+    assert [row["verdict"] for row in rows] == ["disagrees"]
+    assert 43.0 < 5599.74 - rows[0]["prediction"]["value"] < 45.0
+
+
+@pytest.mark.slow
+def test_the_venus_run_comes_back_from_its_seed():
+    stored = predictions.precomputed("mercury")["rates_arcsec_per_century"]["Venus"]
+    again = predictions.perihelion_rate(("Venus",), predictions.MERCURY_STEPS[0])
+    assert again == pytest.approx(stored[0], abs=1e-6)

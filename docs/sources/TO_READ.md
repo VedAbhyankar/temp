@@ -345,3 +345,5 @@ Internet Archive's scan, and the Philosophical Transactions in the archive's OCR
 | Halley's comet's non-gravitational delay, a few days a revolution | D. K. Yeomans and T. Kiang, *MNRAS* 197, 633 to 646 (1981) | out: named in the lesson without a figure |
 | Le Verrier's mass for the planet, printed in the OCR as unreadable | Le Verrier, *Comptes rendus* 23 (1846), p. 432 | out |
 | The first page of Le Verrier's memoir of 31 August 1846 | *Comptes rendus* 23 (1846) | pages 430 to 433 read |
+| Whether Clemence's ± in his table of 1947 are standard or probable errors | G. M. Clemence, *Rev. Mod. Phys.* 19, 361 to 364 (1947); read in B. Berche and E. Medina's reprint, arXiv:2402.04643, Table 2 | in the datasets, read as standard uncertainties |
+| Le Verrier's excess of 38 arcseconds a century (1859) and Newcomb's 43 (1882) | U. J. Le Verrier, *Comptes rendus* 49, 379 (1859); S. Newcomb, *Astronomical Papers* 1 (1882) | out: named in the lesson without the figures |
