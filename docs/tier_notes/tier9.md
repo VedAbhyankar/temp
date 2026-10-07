@@ -36,3 +36,9 @@ This lesson is the tier's first: each preset below with the law it shows and the
 - MIT 8.03 Fall 2004 (W. Lewin): damped and driven oscillations, resonance, waves on a chain and the speed of sound.
 - R. Hooke, "Lectures de Potentia Restitutiva, or of Spring" (London, 1678).
 - R. C. Cross and M. S. Wheatland, "Modeling a falling slinky", Am. J. Phys. 80, 1051 (2012).
+
+## Re-openings
+
+Tier 9 is closed. Each change made to it since is logged here.
+
+1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the modal weight and amplitude of `chain.py` (2 calls) and of `simulation/oscillation.py` (1), and the string's energy and sine modes in `string.py` (3). The string also measured each step's rounding with `math.fma`, which PyPy 3.11 lacks, so `PLUCKED_AT_A_FIFTH` could not step there and three of its tests skipped; it now calls Tier 0's `fma`, `math.fma` where it exists and elsewhere a fallback proven correctly rounded for factors between 2⁻⁴⁵⁰ and 2⁴⁵⁰ (the string's Courant number and its Laplacians lie there, or are zero, in every preset), which refuses a factor outside, naming A0.45. The skips are gone, and the tests run on both. On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

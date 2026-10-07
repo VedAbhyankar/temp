@@ -22,6 +22,7 @@ continuum's speed a sqrt(k/m) within (q a)^2 / 8 of itself.
 Derivation: docs/tier_notes/tier9.md, "Waves, from Newton's second law".
 """
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, sqrt
 from engine.tier1_vectors.angles import PI, cos, reduced, sin
 from engine.tier9_oscillation.closed_form import harmonic
@@ -70,8 +71,8 @@ def mode_amplitudes(modes, displacements):
     shapes being orthogonal (A9.16). `displacements` are quantities, one a mass."""
     found = []
     for _, shape in modes:
-        weight = sum((s * s for s in shape[1:]), shape[0] * shape[0])
-        total = sum(
+        weight = compensated_sum((s * s for s in shape[1:]), shape[0] * shape[0])
+        total = compensated_sum(
             (u * s for u, s in zip(displacements[1:], shape[1:])), displacements[0] * shape[0]
         )
         found.append(total / weight)

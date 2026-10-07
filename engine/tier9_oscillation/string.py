@@ -17,6 +17,7 @@ Derivation: docs/tier_notes/tier9.md, "The exact step".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum, fma
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, require
 
 ENDS = ("fixed", "free", "periodic")
@@ -86,7 +87,7 @@ class String:
         """Advance the string by its step dt, leapfrog at its Courant number (A9.9); the
         first step from rest takes half the change, u^1 = u^0 + (r^2 / 2) L u^0."""
         r2 = self.courant * self.courant
-        r2_error = abs(math.fma(self.courant, self.courant, -r2))
+        r2_error = abs(fma(self.courant, self.courant, -r2))
         first = self.steps == 0
         u, old, last = self.u, self.previous, self.cells
         new, worst = [0.0] * (last + 1), 0.0
@@ -99,7 +100,7 @@ class String:
             lap, e3 = _two_sum(a, b)
             coefficient = r2 * 0.5 if first else r2
             push = coefficient * lap
-            e4 = math.fma(coefficient, lap, -push)
+            e4 = fma(coefficient, lap, -push)
             change, e0, e5 = push, 0.0, 0.0
             if not first:
                 moved, e0 = _two_sum(u[j], -old[j])
@@ -142,8 +143,8 @@ class String:
         scheme: 1/2 mu ds sum (du/dt)^2 + 1/2 T sum (du_now/ds)(du_before/ds) ds, T = mu c^2."""
         mu, ds, c = mass_per_length.value, self.spacing.value, self.speed.value
         dt = self.dt.value
-        moving = sum(((a - b) / dt) ** 2 for a, b in zip(self.u, self.previous))
-        stretched = sum(
+        moving = compensated_sum(((a - b) / dt) ** 2 for a, b in zip(self.u, self.previous))
+        stretched = compensated_sum(
             (self.u[j + 1] - self.u[j]) * (self.previous[j + 1] - self.previous[j])
             for j in range(self.cells)
         )
@@ -154,7 +155,7 @@ class String:
         b_n = (2/N) sum u_j sin(n pi j / N)."""
         n_cells = self.cells
         return [
-            2.0 / n_cells * sum(self.u[j] * math.sin(n * math.pi * j / n_cells)
+            2.0 / n_cells * compensated_sum(self.u[j] * math.sin(n * math.pi * j / n_cells)
                                 for j in range(1, n_cells))
             for n in range(1, count + 1)
         ]  # fmt: skip

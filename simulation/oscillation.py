@@ -11,6 +11,7 @@ each meeting is logged with the heat it made (A9.13).
 Derivation: docs/tier_notes/tier9.md, "The simulation".
 """
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
 from engine.tier1_vectors.vector import Vector, agrees
 from engine.tier3_energy.units import JOULE
@@ -430,7 +431,7 @@ def chain_modes(scene, name):
     places, speeds = chains.mode_amplitudes(modes, u), chains.mode_amplitudes(modes, v)
     rows = []
     for (omega, shape), x, w in zip(modes, places, speeds):
-        weight = sum((s * s for s in shape[1:]), shape[0] * shape[0])
+        weight = compensated_sum((s * s for s in shape[1:]), shape[0] * shape[0])
         energy = (w * w + omega * omega * x * x) * (m * weight * 0.5)
         rows.append((omega, energy))
     return rows
