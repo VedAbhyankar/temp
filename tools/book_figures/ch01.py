@@ -163,7 +163,7 @@ def near_one_tenth():
     body.append(shade(frame, low, high, 0.2, 0.8, "range", 0.2))
     body.append(segment(frame.x(low), frame.y(0.8), frame.x(high), frame.y(0.8), "range", 2))
     body.append(text(frame.x(place(nearest)), frame.y(0.8) - 10,
-                     f"decimal(\"0.1\"): ± {radius:.2f}", "middle", "range", 10))  # fmt: skip
+                     f"the range of the decimal 0.1: ± {radius:.2f}", "middle", "range", 10))  # fmt: skip
     x0 = frame.x(0)
     body.append(arrow(x0, y + 58, 0, -54, "truth", 1.6, 6))
     body.append(text(x0, y + 70, "1/10, exact", "middle", "truth", 10))
@@ -415,7 +415,7 @@ def fraction_ticks():
     """The fractions k/q between 0 and 1 for q = 2, 3, 4, 5, 8 and 10, each row a ruler of
     spacing 1/q, with 1/10 marked on each: filled where it is a tick of the row."""
     rows = (2, 3, 4, 5, 8, 10)
-    frame = Frame(70, 20, 450, 6 * 30, (0, 1), (0, len(rows)))
+    frame = Frame(100, 20, 430, 6 * 30, (0, 1), (0, len(rows)))
     body = []
     for i, q in enumerate(rows):
         y = frame.top + 15 + 30 * i
@@ -505,7 +505,7 @@ def binades():
     for a, b, gap in ((0.5, 1, "⅛"), (1, 2, "¼"), (2, 4, "½")):
         body.append(text(frame.x((a + b) / 2), y - 16, f"gap {gap}", "middle", "range", 10))
     body.append(text(frame.x(0.25), y - 16, "gap 1/16", "middle", "ink-2", 10))
-    body.append(key(40, 140, [("range", "normal: 1.b₁b₂₍₂₎ × 2^e, three significant bits"),
+    body.append(key(40, 140, [("range", "normal: 1.b₁b₂₍₂₎ × 2ᵉ, three significant bits"),
                               ("refuse", "subnormal: 0.b₁b₂₍₂₎ × 2⁻², the last gap carried to 0")]))  # fmt: skip
     return svg(560, 184, "A toy binary format: a gap that doubles binade by binade", "".join(body))
 
@@ -527,7 +527,7 @@ def g_bits():
                     f'style="fill:var(--{kind});fill-opacity:{0.6 if b == "1" else 0.1}"/>')  # fmt: skip
         body.append(text(x + (cell - 1) / 2, top + 13, b, "middle", "ink", 8))
     body.append(text(left, top - 8, "sign", "start", "truth", 10))
-    body.append(text(left + 1 * cell, top + 34, "exponent 10000000010₂ = 1026, so 2^(1026 − 1023) = 2³", "start", "refuse", 10))
+    body.append(text(left + 1 * cell, top + 34, "exponent 10000000010₂ = 1026, so 2¹⁰²⁶⁻¹⁰²³ = 2³", "start", "refuse", 10))
     body.append(text(left + 12 * cell, top - 8, "the significand's 52 stored bits; its leading 1 is implied", "start", "range", 10))
     significand = int("1" + bits[12:], 2)
     body.append(text(left, top + 62, f"value = {significand} × 2⁻⁴⁹", "start", "ink-2", 10))
@@ -582,7 +582,8 @@ def archimedes_bounds():
         )
         body.append(f'<polygon points="{pts}" style="fill:none;stroke:var(--{ink});stroke-width:1.4"/>')
     body.append(text(cx, cy + rad + 26, "perimeter ÷ diameter:", "middle", "ink-2", 10))
-    body.append(text(cx, cy + rad + 40, "3 inside, 2√3 = 3.46 outside", "middle", "ink-2", 10))
+    body.append(text(cx, cy + rad + 40, "3 inside,", "middle", "ink-2", 10))
+    body.append(text(cx, cy + rad + 54, "2√3 = 3.46 outside", "middle", "ink-2", 10))
     lo, hi = Fraction(223, 71), Fraction(22, 7)
     inner = Fraction(6336) / Fraction(8069, 4)
     outer = Fraction(14688) / Fraction(9347, 2)
@@ -595,7 +596,7 @@ def archimedes_bounds():
         body.append(text(frame.x(3.1416), frame.y(yv) - 8, words, "middle", ink, 10))
     body.append(segment(frame.x(math.pi), frame.y(0), frame.x(math.pi), frame.y(3.8), "truth", 1.4, "4 3"))
     body.append(text(frame.x(math.pi) + 4, frame.y(0.7), "π = 3.14159…", "start", "truth", 10))
-    return svg(560, 210, "Archimedes's bounds on π, as polygons and as a range", "".join(body))
+    return svg(560, 224, "Archimedes's bounds on π, as polygons and as a range", "".join(body))
 
 
 def nested_root_two():
