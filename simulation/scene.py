@@ -296,7 +296,7 @@ class Collision:
     __slots__ = (
         "time", "object_ids", "kind", "velocities_before", "velocities_after",
         "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
-        "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept",
+        "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept", "crossings",
     )  # fmt: skip
 
     def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):
@@ -314,6 +314,7 @@ class Collision:
         # A4.3 as the universe has it: the first body's impulse is -λ times the second's
         self.reaction = reaction
         self.reaction_kept = agrees(self.impulses[0], self.impulses[1] * (-1.0 * reaction))
+        self.crossings = {}  # A4.5: each body's rigid limit, set where the scene collides them
 
     def __repr__(self):
         return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
@@ -1302,17 +1303,27 @@ class Scene(
     def set_material(self, object_id, material):
         """A9.20: the body's material, one of materials(), for its bar speed from the dataset
         and the rigid limit's band in its contacts' records (A9.14); None makes it rigid by
-        assumption again (A7.21). A body with a shape alone has a length to cross."""
+        assumption again (A7.21). A body with a shape has a length to cross, and since Tier
+        11c's look-back so has a ball of a radius, its diameter (A4.5)."""
         obj = self._objects[object_id]
         if material is None:
             self._materials.pop(object_id, None)
             return
-        if obj.shape is None:  # A9.20: a point has no length for sound to cross
+        if obj.shape is None and obj.radius is None:  # A9.20, A4.5: a length to cross
             raise ValueError(f"{obj.name} is a point: a material's speed needs a body's length")
         if material not in rigidity.materials():  # A9.21: a material is a dataset's row
             raise ValueError(f"no material {material!r}; one of {', '.join(rigidity.materials())}")
         self._materials[object_id] = material
         logger.info("set_material: %s %s", object_id, material)
+
+    def _crossing(self, obj, velocity_change):
+        """A4.5, A9.14: what an instant collision leaves out for one body: with a material,
+        the blow's record, its band Delta v L / c within which the body's points keep to the
+        motion of a body moved at once; with none, the flag that it is rigid by assumption."""
+        material = self._materials.get(obj.id)
+        if material is None:  # A4.5: no speed of sound, so the infinite one is assumed
+            return rigidity.RIGID
+        return rigidity.blow(obj, material, velocity_change, self.step_size)
 
     def material(self, object_id):
         """The body's material, or None: rigid by assumption (A7.21)."""
@@ -2506,6 +2517,10 @@ class Scene(
                     )
                 if broken:
                     raise ValidationError(f"{found} broke a conservation law")
+                found.crossings = {  # A4.5: the instant collision, the limit of sound's crossing
+                    obj.id: self._crossing(obj, v1 - v0)
+                    for obj, v0, v1 in zip((first, second), before, after)
+                }
                 self._log.append(found)
                 for obj, velocity in ((first, after[0]), (second, after[1])):
                     obj.particle.v = velocity

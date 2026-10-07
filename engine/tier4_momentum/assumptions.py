@@ -68,9 +68,16 @@ ASSUMPTIONS = (
         "A collision is instant, along the line of centres",
         "Two bodies that touch while closing collide in an instant, the velocities changing "
         "along the line through their centres, the only direction two points have; touching "
-        "bodies that are parting do not collide, and nothing spins.",
-        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.elastic"],
+        "bodies that are parting do not collide, and nothing spins. The instant is a limit: a "
+        "real ball's push crosses it at the speed of sound c_s, as through Tier 9's chain, and "
+        "until it arrives the far side has not moved; every point stays within dv L / c_s of "
+        "the instant motion, L the diameter (A9.14). Where the scene states the ball's "
+        "material the band is declared in each collision's record, and a ball with none is "
+        "flagged rigid by assumption.",
+        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.elastic", "simulation.scene.Scene._crossing"],
         [
+            "tests/test_simulation_collisions.py::"
+            "test_two_steel_balls_of_25_mm_declare_the_instant_collisions_band_of_4_8_micrometres",
             f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
             f"{_TESTS}test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide"
             "_when_closing",

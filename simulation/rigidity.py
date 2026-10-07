@@ -48,8 +48,10 @@ def longest(shape):
 
 
 def crossing(obj, material):
-    """tau = L / c for a body with a shape and a material (A9.14)."""
-    return rigid_limit.crossing_time(longest(obj.shape), bar_speed(material))
+    """tau = L / c for a body with a shape, or a ball of a radius, and a material (A9.14):
+    for the ball L is its diameter, 2 r (A4.5)."""
+    length = longest(obj.shape) if obj.shape is not None else obj.radius * 2.0  # A4.5
+    return rigid_limit.crossing_time(length, bar_speed(material))
 
 
 def blow(obj, material, velocity_change, dt):

@@ -166,3 +166,24 @@ def test_every_tier_4_simulation_assumption_names_code_that_cites_it_and_a_test_
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 4 and held[i]["layer"] == "simulation" for i in ids)
     assert held["A4.1"]["tier"] == 4
+
+
+# --- Re-opened at Tier 11c: an instant collision is the limit of a push at sound's speed ----
+
+
+def test_two_steel_balls_of_25_mm_declare_the_instant_collisions_band_of_4_8_micrometres():
+    # Two 25 mm balls of mild steel, one at 1 m/s into the other at rest: each takes a
+    # velocity change of 1 m/s. Sound crosses a diameter at the bar speed 5200 +- 50 m/s (CRC
+    # Handbook, A9.21) in 4.81 us, and every point keeps within dv L / c_s = 4.81 um of the
+    # instant motion (A4.5, A9.14); a ball with no material is flagged rigid by assumption
+    scene = table()
+    first = ball(scene, "Striker", "0", "1", radius="0.0125")
+    second = ball(scene, "Struck", "0.0255", "0", radius="0.0125")
+    scene.set_material(first.id, "mild steel")
+    scene.stop_at_time(decimal("0.002", SECOND))
+    scene.run()
+    (hit,) = scene.collisions()
+    band = hit.crossings[first.id]["band"]
+    assert abs(band.value - 1.0 * 0.025 / 5200.0) < 1e-9
+    assert band.lower <= 0.025 / 5150.0 and band.upper >= 0.025 / 5250.0
+    assert hit.crossings[second.id] == "rigid by assumption: no speed of sound given (A7.21)"
