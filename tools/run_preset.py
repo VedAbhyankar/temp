@@ -132,10 +132,17 @@ def report(scene, label):
             print(
                 f"    the forces' sum: {mN(account['sum'])} mN; the drivers': {mN(account['drivers'])} mN"
             )
+            if account["field_rate_proven"] is not None:
+                proven = account["field_rate_proven"]
+                print(
+                    f"    by the momentum theorem the field's interaction momentum changes at "
+                    f"{mN(proven)} mN, each within {1e3 * max(f.radius for f in proven):.2g} mN, "
+                    "proven (A11.45)"
+                )
             if account["field_rate"] is not None:
                 verdict = "holds" if account["holds"] else "FAILS"
                 print(
-                    f"    the field's interaction momentum changes at {mN(account['field_rate'])} "
+                    f"    by quadrature it changes at {mN(account['field_rate'])} "
                     f"mN, estimated within {1e3 * account['estimate']:.2g} mN: momentum counting "
                     f"the field's {verdict}"
                 )

@@ -235,6 +235,7 @@ def snapshot(scene):
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
+        "driven_charges": len(scene.moving_fields.charges),  # Tier 11c: the Momentum page
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -1648,11 +1649,13 @@ def moving_fields(scene):
     }
 
 
-def momentum_account(scene):
+def momentum_account(scene, quadrature=True):
     """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
-    rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
-    fewer than two driven charges. The rate's quadrature takes seconds: read it at moments."""
+    rate of the field's interaction momentum that pays for the sum (A11.45, A11.53): the
+    momentum theorem's, proven, as `field_rate_proven`, and with `quadrature` the integral's,
+    estimated; None with fewer than two driven charges. The quadrature takes seconds: read it
+    at moments."""
     space = scene.moving_fields
     if len(space.charges) < 2:
         return None
-    return space.momentum_account(scene.time.value)
+    return space.momentum_account(scene.time.value, quadrature=quadrature)

@@ -271,7 +271,7 @@ class FieldSpace:
             found[name] = retarded.force(charge, *field, v)  # A11.53
         return found
 
-    def momentum_account(self, t):
+    def momentum_account(self, t, quadrature=True):
         """The third law's failure and the field that pays for it, at t (A11.45).
 
         The forces' sum; the drivers' forces, its opposite (A11.53); and, in the retarded
@@ -289,7 +289,9 @@ class FieldSpace:
         inside, and the interaction stress falls as 1/R^4, so its flux through a sphere of
         radius R vanishes as R grows. `field_rate` is the quadrature's, a computation of the
         integral that does not use the theorem, its error estimated by refinement and not
-        proven (`estimated` is True): docs/tier_notes/tier11c.md, "The momentum enclosure"."""
+        proven (`estimated` is True): docs/tier_notes/tier11c.md, "The momentum enclosure".
+        `quadrature` False leaves the quadrature out, its seconds of work, and reads the
+        theorem's rate alone (the sandbox's Momentum page, between checks)."""
         forces = self.forces(t)
         total = _zero3()
         for force in forces.values():
@@ -302,6 +304,9 @@ class FieldSpace:
             return row
         # A11.45: the theorem's rate, Heaviside's fields being exact for uniform motion forever
         row["field_rate_proven"] = tuple(-a for a in total)
+        if not quadrature:  # the theorem's rate alone; the check by quadrature is asked for
+            row.update(field_rate=None, estimate=None, holds=None, estimated=None)
+            return row
         rate, estimate = [0.0, 0.0, 0.0], 0.0
         names = sorted(self.charges)
         for i, one in enumerate(names):
@@ -323,7 +328,8 @@ class FieldSpace:
         """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,
         rounding radius and the factor kappa an error may grow by (A11.39; None on a line at
         S = 1; 1.5e8 one float under 1/sqrt 2, where the radius grows wide), Gauss residual
-        and, with an oscillating source, the cells a wavelength and the exact phase error of that wave along an axis (A11.38)."""
+        and, with an oscillating source, the cells a wavelength and the exact phase error of that wave along an axis (A11.38).
+        """
         grid = self.grids[name]
         row = {
             "name": name,

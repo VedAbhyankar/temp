@@ -1447,6 +1447,8 @@ TIER11C_ASSUMPTIONS = (
             "test_an_instantaneous_field_keeps_the_third_law_and_holds_no_momentum",
             "tests/test_tier11c_third_law.py::"
             "test_the_theorems_rate_is_proven_and_the_quadratures_is_labelled_an_estimate",
+            "tests/test_viz_sandbox.py::"
+            "test_the_momentum_page_shows_the_theorems_proven_rate_and_the_quadrature_on_request",
         ],
     ),
     Assumption(

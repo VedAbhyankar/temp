@@ -24,6 +24,7 @@ from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
+from viz.momentum_panel import MomentumPanel
 from viz.readings_panels import ContactsPanel
 
 CONTACTS_TIP = (
@@ -66,6 +67,13 @@ def install(window):
         shown=lambda snapshot: bool(snapshot.get("charged"))
         or (snapshot["axes"] > 1 and any(body.get("mass") is not None for body in snapshot["objects"])),
         read=lambda scene, snapshot, page: page.refresh(scene, snapshot),
+    )  # fmt: skip
+    window.momentum_panel = window.add_readings_page(
+        "momentum", "Momentum", MomentumPanel(),
+        "The driven charges' forces and the field's momentum: the theorem's rate, proven, and "
+        "the quadrature's on request (Tier 11c)",
+        shown=lambda snapshot: snapshot.get("driven_charges", 0) >= 2,
+        read=lambda scene, snapshot, page: page.refresh(scene),
     )  # fmt: skip
     window.charge_action = window.add_overlay(
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,

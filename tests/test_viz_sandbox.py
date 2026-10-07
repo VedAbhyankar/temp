@@ -432,3 +432,20 @@ def test_a_later_tiers_page_and_overlay_join_the_sandbox(window):
     drawn.clear()
     window.plane.grab()
     assert not any(kind == "paint" for kind, _ in drawn)
+
+
+def test_the_momentum_page_shows_the_theorems_proven_rate_and_the_quadrature_on_request(window):
+    # Tier 11c, A11.45: offered with two driven charges; the theorem's rate at every refresh,
+    # the quadrature's, labelled an estimate, once its button is pressed
+    window.load_preset("BALL_DROP")
+    assert window.readings_page.switch.buttons["momentum"].isHidden()
+    window.load_preset("THIRD_LAW_FAILS_AND_THE_FIELD_PAYS")
+    assert not window.readings_page.switch.buttons["momentum"].isHidden()
+    page = window.momentum_panel
+    text = page.text.text()
+    assert "(3.63727, 2.59448, -0.00000) mN" in text and "proven (A11.45)" in text
+    assert "quadrature of" not in text
+    page.check.click()
+    text = page.text.text()
+    assert "By quadrature of the field's E x B it changes at (3.63729, 2.59450" in text
+    assert "estimated within" in text and "agrees with the theorem" in text

@@ -35,7 +35,9 @@ ASSUMPTIONS = (
         "one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 "
         "(A0.43), and momentum then changes at each collision. Since Tier 11c the pushes "
         "between moving charges need not pair, and the field between them holds momentum: "
-        "an isolated system keeps the bodies' momentum plus the field's (A11.44, A11.45).",
+        "an isolated system keeps the bodies' momentum plus the field's (A11.44, A11.45), proven "
+        "by the momentum theorem and checked with the field's share integrated from E and B "
+        "alone, its error estimated.",
         [
             f"{_MOMENTUM}.total_momentum",
             f"{_COLLISIONS}.elastic",
