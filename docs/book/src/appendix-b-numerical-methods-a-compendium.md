@@ -158,7 +158,7 @@ the root written so that two positive numbers are added where the textbook's (�
 
 ## A particle pusher: Boris's step {#sec:boris}
 
-A charge in E and B is kicked by half the electric impulse, turned about B, and kicked again; its place moves with the velocity half a step ahead, as in leapfrog:{{define:Boris step}}
+A charge in E and B is kicked by half the electric impulse, turned about B, and kicked again; its place moves with the velocity half a step ahead, as in leapfrog:{{index:Boris step}}
 
 v⁻ = v + (q E/m)(h/2),  t = (q B/m)(h/2),  s = 2t/(1 + t²),  v′ = v⁻ + v⁻ × t,  v⁺ = v⁻ + v′ × s,  v₁ = v⁺ + (q E/m)(h/2).  {#eq:boris}
 
@@ -171,8 +171,8 @@ The two cross products turn v⁻ through the angle 2 atan(Ω h/2), Ω = q B/m, a
 | Keeps | the speed in a magnetic field: the magnetic force does no work, and the step does none (A11.6) |
 | Declared error | proven: the orbit in a uniform B is a regular polygon on a circle known in closed form, so its errors in phase and radius are closed forms (`boris_orbit`, A11.12) |
 | Code | `lorentz.boris_velocity`, `lorentz.boris_step`, `lorentz.boris_orbit`, `lorentz.boris_phase_error`, `lorentz.boris_radius_factor` (Tier 11a); `charged_world.ChargedWorld.step` |
-| Developed in | {{ref:ch:17}} |
-| History | Boris's paper of 1970 on relativistic plasma simulation, as later bibliographies cite it; the paper is unread here[@boris1970relativistic]{{chronology:boris1970-push}} |
+| Developed in | {{ref:sec:17/cyclotron}} |
+| History | Boris's paper of 1970 on relativistic plasma simulation, as later bibliographies cite it; the paper is unread here[@boris1970]{{chronology:boris1970}} |
 
 ## Error estimation and extrapolation {#sec:estimation}
 

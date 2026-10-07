@@ -65,7 +65,7 @@ All computed by `tools/book_figures/appb.py` as the book is built.
 | The proof published in 1818 in a paper on secular perturbations, "the only article on the agM Gauss published in his lifetime"; two proofs by 23 December 1799 | `cox1984arithmetic` | p. 281 | Read; Cox cites Werke III, pp. 331–355 |
 | Clifford's biquaternions, quaternions with dual-number components, ω² = 0; dated 1873 | `delphenich2012representation`; `clifford1873preliminary` | §1 of Delphenich | Read: arXiv:1205.4440, its reference [11], "Proc. Lond. Math. Soc. 4 (1873)"; Crossref's record of 10.1112/plms/s1-4.1.381 gives 381–395 and the volume's first date, November 1871. Clifford's paper unread |
 | Wengert 1964: Commun. ACM 7(8), 463–464 | `wengert1964simple` | | Crossref |
-| Boris 1970: "Relativistic plasma simulation-optimization of a hybrid code", Proc. Fourth Conf. Num. Sim. Plasmas, 3–67 | `boris1970relativistic` | | Secondary: the citation as printed in later bibliographies found by web search (e.g. the fpakc user manual's bibliography, plasmalab.aero.upm.es); the proceedings unread |
+| Boris 1970: "Relativistic plasma simulation-optimization of a hybrid code", Proc. Fourth Conf. Num. Sim. Plasmas, 3–67 | `boris1970` | | Chapter 17's entry (`docs/book/dossiers/17.md`). Secondary here too: the citation as printed in later bibliographies found by web search (e.g. the fpakc user manual's bibliography, plasmalab.aero.upm.es); the proceedings unread |
 | Courant, Friedrichs and Lewy 1928: Math. Ann. 100, 32–74 | `courant1928partiellen` | | Crossref |
 | Alder and Wainwright 1959: J. Chem. Phys. 31, 459–466 | `alder1959studies` | | Crossref |
 | Krawczyk 1969: Computing 4, 187–201 | `krawczyk1969newton` | | Crossref |
@@ -91,4 +91,4 @@ The entries euler1768-method, stormer1907, verlet1967, gauss1799-agm and gauss18
 loci above. runge1895, richardson1911, courant1928-cfl, alder1959-dynamics, krawczyk1969-test,
 baumgarte1972-stabilization, metropolis1953-montecarlo, wolff1989-cluster, flyvbjerg1989-blocking,
 benettin1980-lyapunov and wengert1964 rest on Crossref's records (year and title). clifford1873-dual rests on
-Delphenich's dating, with Crossref's volume date in its note; boris1970-push on the later bibliographies.
+Delphenich's dating, with Crossref's volume date in its note. The Boris step's work, chronology entry and glossary term are Chapter 17's (`boris1970`), which this appendix cites.

@@ -68,6 +68,72 @@ def report(scene, label):
     for line in gas_readings.report_lines(scene):
         print(line)
     relativity_report(scene)
+    for row in readings.propagation(scene):
+        flag = f"; FLAGGED: {row['reason']}" if row["flagged"] else ""
+        print(
+            f"  at once: {row['interaction']} ({row['assumption']}), crossing ratio "
+            f"{row['crossing_ratio']:.3g}; {row['measure']}{flag}"
+        )
+    fields = readings.moving_fields(scene)
+    if fields is not None:
+        for flag in fields["what_ifs"]:
+            print(f"  what if: {flag}")
+        for grid in fields["grids"]:
+            print(
+                f"  grid {grid['name']}: {grid['cells']} cells of {grid['cell_m']:g} m, "
+                f"S = {grid['courant']:g}, dt = {grid['dt_s']:.6g} s, t = {grid['time_s']:.6g} s "
+                f"({grid['steps']} steps), energy {grid['energy_J']:.6g} J, rounding "
+                f"{grid['rounding_V_per_m']:.2g} V/m, largest {grid['largest_V_per_m']:.6g} V/m, "
+                f"Gauss residual {grid['gauss_residual_V_per_m']:.2g} V/m"
+            )
+            if "cells_per_wavelength" in grid:
+                error = grid.get("phase_error", (float("nan"), 0.0))
+                print(
+                    f"    {grid['cells_per_wavelength']:.4g} cells a wavelength, phase speed "
+                    f"error {100 * error[0]:.4f}% along an axis (exact)"
+                )
+            account = grid.get("energy_account")
+            if account is not None:
+                absorbed = account["absorbed"]
+                drunk = "" if absorbed is None else f", drunk by the edge {absorbed}"
+                verdict = {True: "holds", False: "FAILS", None: "bent by a what if"}
+                print(
+                    f"    Poynting's account: field energy {account['energy']}, at the start "
+                    f"{account['energy_at_start']}, given to the currents "
+                    f"{account['work_on_currents']}{drunk}; remainder "
+                    f"{account['residual']:.2g} within {account['bound']:.2g}: "
+                    f"{verdict[account['holds']]}"
+                )
+        for probe in fields["probes"]:
+            if probe["E_V_per_m"] is None:
+                continue
+            E = ", ".join(f"{x:.6g}" for x in probe["E_V_per_m"])
+            cB = ", ".join(f"{x:.6g}" for x in probe["cB_V_per_m"])
+            print(
+                f"  probe {probe['name']} at {probe['at_m']} m, t = {probe['time_s']:.6g} s: "
+                f"E = ({E}) V/m, c B = ({cB}) V/m, each ± {probe['radius_V_per_m']:.2g}"
+            )
+        account = readings.momentum_account(scene)
+        if account is not None:
+
+            def mN(vector):
+                values = [1e3 * float(getattr(x, "value", x)) for x in vector]
+                shown = [f"{x:.5f}" if abs(x) >= 1e-3 or x == 0.0 else f"{x:.6g}" for x in values]
+                return "(" + ", ".join(shown) + ")"
+
+            print(f"  driven charges, {fields['formulation']} field:")
+            for name, force in account["forces"].items():
+                print(f"    force on {name}: {mN(force)} mN")
+            print(
+                f"    the forces' sum: {mN(account['sum'])} mN; the drivers': {mN(account['drivers'])} mN"
+            )
+            if account["field_rate"] is not None:
+                verdict = "holds" if account["holds"] else "FAILS"
+                print(
+                    f"    the field's interaction momentum changes at {mN(account['field_rate'])} "
+                    f"mN, estimated within {1e3 * account['estimate']:.2g} mN: momentum counting "
+                    f"the field's {verdict}"
+                )
     for event in readings.event_rows(scene):
         print(
             f"  event {event['watch']}: window "

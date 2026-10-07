@@ -148,23 +148,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 
 Works the book cites that have not yet been read at the place cited, with what each is cited for.
 
-- IERS Conventions (2010), IERS Technical Note No. 36, Table 1.1: the Earth's mean angular velocity, 7.292 115 × 10⁻⁵
-  rad/s (Chapter 4, §4.1).
-- R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
-  *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
-  §4.3).
-- A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
-  Radioaktivität und Elektronik* 4 (1907), 411–462, §17: the principle of equivalence (Chapter 4, §4.4).
 - H. Bondi, "Negative Mass in General Relativity", *Reviews of Modern Physics* 29 (1957), 423–428: the runaway pair
-  (Chapter 4, §4.5, uncited).
-- I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
-  Chapter 4's further reading.
-- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
-  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
-- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
-  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
-- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
-  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+  (Chapter 4, §4.5, uncited). Untraced, 2026-10-07: the record is confirmed (Crossref: vol. 29, no. 3, 1 July 1957,
+  pp. 423–428, DOI 10.1103/RevModPhys.29.423), but the text is behind the publisher's paywall (journals.aps.org
+  returned 403; Semantic Scholar lists it closed, with no abstract), and no open copy was found. The one secondary
+  account read, arXiv 1408.2451, states the direction of the runaway the wrong way round against its own equation.
+- C. Iltis, "Leibniz and the Vis Viva Controversy", *Isis* 62 (1971), 21–35: a historian's account of the dispute's
+  resolution (Chapter 5, §5.1, note). Untraced, 2026-10-07: the record is confirmed (Crossref: Carolyn Iltis, *Isis*
+  62, no. 1, April 1971, DOI 10.1086/350705), but journals.uchicago.edu returned 403 and no open copy was found.
 
 ## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
 
@@ -187,6 +178,19 @@ uncertainty.
 | D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
 | D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
 
+## Tier 11c (`docs/plans/tier11c.md`, the register D11c.1 to D11c.12)
+
+Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1 to D11c.5 as search summaries quote them, and
+D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
+on 2026-10-07.
+
+| Id | What is missing | Why it is unread | Where it is needed |
+|---|---|---|---|
+| D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
+| D11c.2 | Fizeau's figure in leagues, and the wheel's rates of the first eclipse, to estimate an uncertainty from their scatter | Gallica scans unreachable | FIZEAUS_WHEEL; the lesson's table, now undecided |
+| D11c.3 | Foucault (1862): whether "about 500 km/s" is a limit of error or a probable error | the same | the lesson's table, read now as a limit |
+| D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
+
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
 
 - D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
@@ -208,7 +212,7 @@ the datasets" marks a figure entered from search summaries, its page to be check
 
 | Register | Figure | Source to read | State |
 |---|---|---|---|
-| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Histoire de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577; the page of the trials and the words on the leak | in the datasets (`INVERSE_SQUARE`), as printed and scatter-estimated |
+| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Mémoires de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577 | traced 2026-10-07 to the scan (Internet Archive `histoiredelacad85hist`, leaves 762–768; Gallica refused the fetch): pp. 573–574 the trials, Coulomb's printed total 576° for 567 + 8½; p. 574 the rest uncertain by 2 or 3°; p. 575 the leak (docs/book/dossiers/17.md). Left: the same page on Gallica |
 | D11a.2, D11a.3 | Cavendish's 1/50 and Maxwell and MacAlister's 1/21600 | J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879), the pages | in the datasets, read from Falconer, arXiv:1608.01520 |
 | D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
 | D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
