@@ -10,14 +10,14 @@ The decimal 0.1 written on a page names the exact fraction 1/10. In base 2 that 
 
 ::: figure fields
 {{svg:inta.float_fields}}
-The tenth in four representations. The decimal 0.1 is the exact fraction 1/10; its binary expansion repeats 0011 without end; the binary64 number nearest it is stored as a sign bit, 11 bits of exponent and 52 of fraction; and those bits stand for 0.1000000000000000055511151231257827021181583404541015625 exactly, 5.55 × 10⁻¹⁸ above 1/10.
+The tenth in four representations. The decimal 0.1 is the exact fraction 1/10; its binary expansion repeats 0011 without end; the binary64 number nearest it is stored as a sign bit, 11 bits of exponent and 52 of fraction; and those bits stand for 0.10000 00000 00000 00555 11151 23125 78270 21181 58340 45410 15625 exactly, 5.55 × 10⁻¹⁸ above 1/10.
 :::
 
 A nonzero binary64 number x is
 
-x = (−1)^σ × 1.f₁f₂…f₅₂ × 2^E,  −1022 ≤ E ≤ 1023,  {#eq:normal}
+x = (−1)^σ × 1.f₁f₂…f₅₂ × 2^E  {#eq:normal}
 
-for a *normal* number, with the sign bit σ, the 52 bits of the fraction f, and the exponent E stored as E + 1023 in 11 bits. The leading 1 of the significand is implied and not stored, so the significand has p = 53 bits for the price of 52. David Goldberg's{{index:Goldberg, David}} survey records that the idea was first published in 1967 and that Knuth{{index:Knuth, Donald E.}} attributes it to Konrad Zuse{{index:Zuse, Konrad}}, whose Z1 of 1938, built of mechanical parts, and Z3 of 1941, built of relays, already worked in binary floating point, the Z1 without storing the leading bit of its normalized mantissas.[@goldberg1991; @rojas2014z1, 2–3, 5] For the tenth, the stored exponent field is 01111111011₂ = 1019, so E = −4, and the significand is 1.1001 1001 … 1001 1010₂: the repeating block, cut after 53 bits and rounded up in its last place, which is why the stored number lies above 1/10.
+for a *normal* number, −1022 ≤ E ≤ 1023, with the sign bit σ, the 52 bits of the fraction f, and the exponent E stored as E + 1023 in 11 bits. The leading 1 of the significand is implied and not stored, so the significand has p = 53 bits for the price of 52. David Goldberg's{{index:Goldberg, David}} survey records that the idea was first published in 1967 and that Knuth{{index:Knuth, Donald E.}} attributes it to Konrad Zuse{{index:Zuse, Konrad}}, whose Z1 of 1938, built of mechanical parts, and Z3 of 1941, built of relays, already worked in binary floating point, the Z1 without storing the leading bit of its normalized mantissas.[@goldberg1991; @rojas2014z1, 2–3, 5] For the tenth, the stored exponent field is 01111111011₂ = 1019, so E = −4, and the significand is 1.1001 1001 … 1001 1010₂: the repeating block, cut after 53 bits and rounded up in its last place, which is why the stored number lies above 1/10.
 
 Between 2^E and 2^{E+1} the numbers are evenly spaced, 2^{E−52} apart; this spacing is ulp(x) for every x in that stretch, and every binary64 number there is a whole multiple of it. Below 2⁻¹⁰²² the exponent field holds 0, the leading bit is 0, and the numbers are *subnormal*: whole multiples of 2⁻¹⁰⁷⁴, the smallest positive number, spaced 2⁻¹⁰⁷⁴ apart down to zero. Every binary64 number x is thus a whole multiple of its *quantum*, 2^{max(E, −1022) − 52}, and the quantum never decreases as |x| grows. {{ref:fig:spacing}} draws the spacing from 1/8 to 8.
 
@@ -46,7 +46,7 @@ In the toy format the two neighbours of 3.9375 are 3.75 = 1.111₂ × 2¹ and 4;
 0.1 + 0.2 in binary64, bit by bit. The columns are the places 2⁻² to 2⁻⁵⁷. The tenth, with exponent −4, is shifted one place to the exponent of 0.2; the exact sum carries into the place 2⁻², and its bits past the 53 that s may keep (shaded) are 1 0 0, exactly half a place. The tie goes to the even neighbour, which is the one above: s = 0.30000000000000004, and s − (0.1 + 0.2) = 2⁻⁵⁵ = 2.78 × 10⁻¹⁷.
 :::
 
-The worked sum shows why the answer is 0.30000000000000004. The stored 0.1 and 0.2 both lie above 1/10 and 2/10; their exact sum, 0.3000000000000000166533453693773481063544750213623046875, is a tie between two binary64 numbers; and ties to even sends it up, to 0.3000000000000000444089209850062616169452667236328125. The stored 0.3 is the neighbour below, 0.299999999999999988897769753748434595763683319091796875. Each of the three is the exact value of 64 bits; the decimals printed for them, 0.30000000000000004 and 0.3, are the shortest decimals that read back to the same bits.
+The worked sum shows why the answer is 0.30000000000000004. The stored 0.1 and 0.2 both lie above 1/10 and 2/10; their exact sum, 0.30000 00000 00000 01665 33453 69377 34810 63544 75021 36230 46875, is a tie between two binary64 numbers; and ties to even sends it up, to 0.30000 00000 00000 04440 89209 85006 26161 69452 66723 63281 25. The stored 0.3 is the neighbour below, 0.29999 99999 99999 98889 77697 53748 43459 57636 83319 09179 6875. Each of the three is the exact value of 64 bits; the decimals printed for them, 0.30000000000000004 and 0.3, are the shortest decimals that read back to the same bits.
 
 ## Multiplication, bit by bit {#sec:multiplication}
 
@@ -67,9 +67,9 @@ Let x be a real number, the exact result of an operation, with 2^E ≤ |x| < 2^{
 
 Writing δ = (fl(x) − x)/x turns the bound into the *standard model* of floating-point arithmetic:
 
-fl(a ∘ b) = (a ∘ b)(1 + δ),  |δ| ≤ u = 2⁻⁵³ ≈ 1.11 × 10⁻¹⁶,  {#eq:standard-model}
+fl(a ∘ b) = (a ∘ b)(1 + δ),  |δ| ≤ u = 2⁻⁵³,  {#eq:standard-model}
 
-for ∘ any of +, −, × and ÷, where u is the *unit roundoff*.{{index:unit roundoff}}[@higham2002accuracy, chap. 2] The proof is the two lines above; the hypotheses are that the exact result lies in the normal range and that no overflow occurs. For 0.1 + 0.2 the exact sum x of the stored operands gives δ = (s − x)/x = 2⁻⁵⁵/x = 9.25 × 10⁻¹⁷, below u = 1.11 × 10⁻¹⁶. For 0.1 × 0.1, δ = −8.33 × 10⁻¹⁹/0.01 = −8.3 × 10⁻¹⁷.
+for ∘ any of +, −, × and ÷, where u ≈ 1.11 × 10⁻¹⁶ is the *unit roundoff*.{{index:unit roundoff}}[@higham2002accuracy, chap. 2] The proof is the two lines above; the hypotheses are that the exact result lies in the normal range and that no overflow occurs. For 0.1 + 0.2 the exact sum x of the stored operands gives δ = (s − x)/x = 2⁻⁵⁵/x = 9.25 × 10⁻¹⁷, below u = 1.11 × 10⁻¹⁶. For 0.1 × 0.1, δ = −8.33 × 10⁻¹⁹/0.01 = −8.3 × 10⁻¹⁷.
 
 Below 2⁻¹⁰²² the relative bound fails: the spacing stays at 2⁻¹⁰⁷⁴ however small x is, so a result near 2⁻¹⁰⁷⁴ can be wrong by half of itself. The absolute bound of {{ref:eq:one-rounding}} still holds, as |fl(x) − x| ≤ 2⁻¹⁰⁷⁵. A sum or difference never rounds in that range: the operands are whole multiples of 2⁻¹⁰⁷⁴, so is their exact sum, and every multiple of 2⁻¹⁰⁷⁴ below 2⁻¹⁰²² is a binary64 number.
 
@@ -95,9 +95,9 @@ The third: the rounding error of a product is a binary64 number, if no underflow
 
 Let |a| ≥ |b| and s = fl(a + b). Two more operations find the rounding error exactly:
 
-z = fl(s − a),  e = fl(b − z),  s + e = a + b.  {#eq:fast-two-sum}
+z = fl(s − a),  e = fl(b − z),  {#eq:fast-two-sum}
 
-T. J. Dekker{{index:Dekker, T. J.}} published the algorithm in 1971 as formula (4.3) with his Theorem (4.7),{{chronology:dekker1971}} and Goldberg{{index:Goldberg, David}} gives it to him and to Knuth's Theorem C.[@dekker1971, 225–230; @goldberg1991] Dekker writes that Ole Møller{{index:Møller, Ole}} (1965), William Kahan{{index:Kahan, William}} (1965), Babuška (1968) and Knuth (1969) had used similar formulas to reduce the error of a sum.[@dekker1971, 224–225] It has come to be called Fast2Sum{{index:TwoSum}}.
+and then s + e = a + b exactly. T. J. Dekker{{index:Dekker, T. J.}} published the algorithm in 1971 as formula (4.3) with his Theorem (4.7),{{chronology:dekker1971}} and Goldberg{{index:Goldberg, David}} gives it to him and to Knuth's Theorem C.[@dekker1971, 225–230; @goldberg1991] Dekker writes that Ole Møller{{index:Møller, Ole}} (1965), William Kahan{{index:Kahan, William}} (1965), Babuška (1968) and Knuth (1969) had used similar formulas to reduce the error of a sum.[@dekker1971, 224–225] It has come to be called Fast2Sum{{index:TwoSum}}.
 
 The proof shows that both subtractions are exact; then z = s − a, e = b − z = (a + b) − s, and e is the whole rounding error. By the symmetry of rounding under a change of sign we may take a > 0.
 
@@ -116,7 +116,11 @@ The precondition matters. Take a = 1 and b = 10¹⁶, the wrong order. Then s = 
 
 Comparing |a| with |b| before every addition costs a branch, which on a pipelined processor can cost more than several additions. Six operations without a branch find the error for any a and b:
 
-s = fl(a + b),  t = fl(s − a),  a′ = fl(s − t),  δ_a = fl(a − a′),  δ_b = fl(b − t),  e = fl(δ_a + δ_b).  {#eq:two-sum}
+s = fl(a + b),  t = fl(s − a),  {#eq:two-sum}
+
+a′ = fl(s − t),  δ_a = fl(a − a′),
+
+δ_b = fl(b − t),  e = fl(δ_a + δ_b).  {#eq:two-sum-error}
 
 This is TwoSum. Dekker reports it as given by Møller in 1965 and by Knuth in 1969 and calls the theorem that it returns the exact error the "Theorem of Møller-Knuth";{{chronology:moller1965}}{{chronology:knuth1969}} Møller's own result is weaker, under weaker assumptions on the addition, and Knuth's, Theorem B of his *Seminumerical Algorithms*, assumes rounding to nearest and excludes overflow and underflow.[@dekker1971, 230; @moller1965; @knuth1997, §4.2.2] Ogita, Rump and Oishi credit the branch-free algorithm of 6 operations to Knuth's book of 1969, and measure Dekker's algorithm with its comparison as up to 50 % slower on the machines of 2005.[@ogita2005accurate, §1]
 
@@ -136,7 +140,7 @@ TwoSum finds exactly what a sum lost, and Dekker's product exactly what a produc
 :::
 
 ::: sim
-`_two_sum` in `engine/tier0_kinematics_scalar/quantity.py` is {{ref:eq:two-sum}} in three lines, `s = a + b`, `t = s - a`, `(a - (s - t)) + (b - t)`, chosen for its lack of a branch. The radius of a sum, |e| + r_a + r_b, uses the exact e it returns (A0.8), so a sum that rounds nothing, 20 m + 2 m, adds nothing to the radius.
+`_two_sum` in `engine/tier0_kinematics_scalar/quantity.py` is {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}} in three lines, `s = a + b`, `t = s - a`, `(a - (s - t)) + (b - t)`, chosen for its lack of a branch. The radius of a sum, |e| + r_a + r_b, uses the exact e it returns (A0.8), so a sum that rounds nothing, 20 m + 2 m, adds nothing to the radius.
 :::
 
 ## TwoProduct: what a product lost {#sec:two-product}
@@ -155,7 +159,9 @@ and since ab − p is a binary64 number, its rounding leaves it alone: e = ab �
 
 Without the instruction, each factor is split into two halves whose products are exact. With C = 2²⁷ + 1,
 
-c = fl(C a),  a_hi = fl(c − fl(c − a)),  a_lo = fl(a − a_hi).  {#eq:split}
+c = fl(C a),  a_hi = fl(c − fl(c − a)),  {#eq:split}
+
+a_lo = fl(a − a_hi).  {#eq:split-low}
 
 The split is the one Dekker publishes, as formula (6.1), naming no one for it, and Goldberg{{index:Goldberg, David}} gives it to him; Dekker writes that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968, with a slightly modified algorithm for the product.[@dekker1971, 225, 234; @goldberg1991, Theorem 6]
 
@@ -167,21 +173,23 @@ For the tenth, c = fl((2²⁷ + 1) × 0.1) prints as 13421772.9 and fl(c − 0.1
 
 The products of the halves have at most 26 + 26 = 52 bits and are exact. The error of p is then accumulated in an order that keeps every partial sum exact:
 
-e = (((a_hi b_hi − p) + a_hi b_lo) + a_lo b_hi) + a_lo b_lo.  {#eq:two-product}
+e = ((a_hi b_hi − p) + a_hi b_lo + a_lo b_hi) + a_lo b_lo,  {#eq:two-product}
 
-Dekker gives this order in his §5 as the algorithm for exact multiplication due to Veltkamp (1968), one multiplication more and one addition fewer than his own.[@dekker1971, 234] The proof, in the scaled form with a and b integers between 2⁵² and 2⁵³, follows the quanta. The product ab lies below 2¹⁰⁶, p is a multiple of 2⁵², and |ab − p| ≤ 2⁵³; the halves satisfy |a_hi| ≤ 2⁵³ and |a_lo| ≤ 2²⁶, and likewise for b. The first partial sum, a_hi b_hi − p, is a multiple of 2⁵² (a_hi b_hi is a multiple of 2⁵⁴), and it equals (ab − p) − (a_hi b_lo + a_lo b_hi + a_lo b_lo), at most 2⁵³ + 2⁸⁰ + 2⁵² in size: fewer than 2²⁹ quanta, exact. Adding a_hi b_lo, a multiple of 2²⁷, leaves (ab − p) − (a_lo b_hi + a_lo b_lo), a multiple of 2²⁷ at most 2⁵³ + 2⁷⁹ + 2⁵² in size: fewer than 2⁵³ quanta, exact. Adding a_lo b_hi leaves (ab − p) − a_lo b_lo = (a_hi b_hi + a_hi b_lo + a_lo b_hi) − p, again a multiple of 2²⁷, at most 2⁵³ + 2⁵² in size: exact. Adding a_lo b_lo leaves ab − p, a binary64 number by the third lemma. Every operation of {{ref:eq:two-product}} is exact, and e = ab − p.
+the sums taken from left to right. Dekker gives this order in his §5 as the algorithm for exact multiplication due to Veltkamp (1968), one multiplication more and one addition fewer than his own.[@dekker1971, 234] The proof, in the scaled form with a and b integers between 2⁵² and 2⁵³, follows the quanta. The product ab lies below 2¹⁰⁶, p is a multiple of 2⁵², and |ab − p| ≤ 2⁵³; the halves satisfy |a_hi| ≤ 2⁵³ and |a_lo| ≤ 2²⁶, and likewise for b. The first partial sum, a_hi b_hi − p, is a multiple of 2⁵² (a_hi b_hi is a multiple of 2⁵⁴), and it equals (ab − p) − (a_hi b_lo + a_lo b_hi + a_lo b_lo), at most 2⁵³ + 2⁸⁰ + 2⁵² in size: fewer than 2²⁹ quanta, exact. Adding a_hi b_lo, a multiple of 2²⁷, leaves (ab − p) − (a_lo b_hi + a_lo b_lo), a multiple of 2²⁷ at most 2⁵³ + 2⁷⁹ + 2⁵² in size: fewer than 2⁵³ quanta, exact. Adding a_lo b_hi leaves (ab − p) − a_lo b_lo = (a_hi b_hi + a_hi b_lo + a_lo b_hi) − p, again a multiple of 2²⁷, at most 2⁵³ + 2⁵² in size: exact. Adding a_lo b_lo leaves ab − p, a binary64 number by the third lemma. Every operation of {{ref:eq:two-product}} is exact, and e = ab − p.
 
 For 0.1 × 0.1 the four partial sums are −7.45 × 10⁻¹¹, −3.73 × 10⁻¹¹, −9.71 × 10⁻¹⁹ and −8.326672684688674 × 10⁻¹⁹: the last equals the fused multiply-add's e, bit for bit. The split pays for its 17 operations with two hypotheses: C a must not overflow, so |a| below about 2⁹⁹⁶, and the low products must not underflow.
 
 ::: sim
-`_two_product` in `quantity.py` is {{ref:eq:split}} and {{ref:eq:two-product}}, with `_SPLITTER = 134217729.0` (2²⁷ + 1). It applies them only to operands between 2⁻⁴⁵⁰ and 2⁴⁵⁰ (`_SAFE_LOW`, `_SAFE_HIGH`), where neither hypothesis can fail; outside that band it returns no error, and the product's rounding is bounded by half an ulp, the bound of {{ref:eq:one-rounding}} (A0.8). The split is used in place of `math.fma` so that the JavaScript port in `docs/guide/quantity.js`, where no fused multiply-add exists, gives the same bits. A quotient or a square root has no short exact error in general; the engine tests whether the quotient times the divisor, or the root squared, gives back the operand exactly by `_two_product`, and otherwise bounds the rounding by half an ulp (A0.8). For 3 ÷ 7 the result 0.42857142857142855 is inexact, and its radius, 2.78 × 10⁻¹⁷, is half its ulp.
+`_two_product` in `quantity.py` is {{ref:eq:split}}, {{ref:eq:split-low}} and {{ref:eq:two-product}}, with `_SPLITTER = 134217729.0` (2²⁷ + 1). It applies them only to operands between 2⁻⁴⁵⁰ and 2⁴⁵⁰ (`_SAFE_LOW`, `_SAFE_HIGH`), where neither hypothesis can fail; outside that band it returns no error, and the product's rounding is bounded by half an ulp, the bound of {{ref:eq:one-rounding}} (A0.8). The split is used in place of `math.fma` so that the JavaScript port in `docs/guide/quantity.js`, where no fused multiply-add exists, gives the same bits. A quotient or a square root has no short exact error in general; the engine tests whether the quotient times the divisor, or the root squared, gives back the operand exactly by `_two_product`, and otherwise bounds the rounding by half an ulp (A0.8). For 3 ÷ 7 the result 0.42857142857142855 is inexact, and its radius, 2.78 × 10⁻¹⁷, is half its ulp.
 :::
 
 ## Long sums {#sec:summation}
 
 A running total t ← fl(t + x) rounds once per addition, each time by at most u times the total so far, so n additions of the same x can drift by up to about u n² x/2. William Kahan{{index:Kahan, William}} proposed in 1965 to carry each addition's error forward and take it from the next term:[@kahan1965remarks; @goldberg1991, Theorem 8]
 
-y = x − c,  t′ = t + y,  c = (t′ − t) − y,  t = t′.  {#eq:kahan}
+y = x − c,  t′ = t + y,  {#eq:kahan}
+
+c = (t′ − t) − y,  t = t′.  {#eq:kahan-carry}
 
 The correction c is Fast2Sum's error with its sign reversed, exact whenever the running total is larger than the term. Goldberg proves that the compensated sum of n numbers x_j has an error of at most (2u + O(n u²)) Σ |x_j|, a bound that does not grow with n until n u is of order 1.[@goldberg1991, Theorem 8]
 
@@ -200,7 +208,9 @@ The scene's clock is the product n × dt (A0.22), and a `Quantity` sum is the pl
 
 An *interval* [x_lo, x_hi] stands for an unknown real known to lie between its endpoints; {{ref:ch:1}} tells its history from Archimedes's bounds to Teruo Sunaga's{{index:Sunaga, Teruo}} algebra of 1958 and Ramon Moore's{{index:Moore, Ramon E.}} *Interval Analysis* of 1966.[@sunaga1958theory; @moore1966interval] The exact operations on intervals are
 
-[a_lo, a_hi] + [b_lo, b_hi] = [a_lo + b_lo, a_hi + b_hi],  [a_lo, a_hi] × [b_lo, b_hi] = [min P, max P],  {#eq:interval-ops}
+[a_lo, a_hi] + [b_lo, b_hi] = [a_lo + b_lo, a_hi + b_hi],  {#eq:interval-ops}
+
+[a_lo, a_hi] × [b_lo, b_hi] = [min P, max P],  {#eq:interval-product}
 
 with P the four products a_lo b_lo, a_lo b_hi, a_hi b_lo and a_hi b_hi. Computed in binary64, the endpoints round. The *inclusion property*, that the computed interval holds every result the operands allow, needs each lower endpoint rounded down and each upper one rounded up. We write ∇(x) for the largest binary64 number at most x and Δ(x) for the smallest at least x.
 
@@ -212,9 +222,11 @@ Rounding to nearest at the endpoints fails the property. Add [1, 1] and [2⁻⁶
 
 The IEEE standard also defines the roundings toward −∞ and +∞, and processors provide them through a mode register; Python's floats and JavaScript's numbers reach only rounding to nearest. TwoSum supplies the directed roundings of a sum from rounding to nearest:
 
-Δ(a + b) = s if e ≤ 0, else the successor of s;  ∇(a + b) = s if e ≥ 0, else the predecessor of s,  {#eq:directed}
+Δ(a + b) = s for e ≤ 0,  s⁺ for e > 0;  {#eq:directed}
 
-with s and e from {{ref:eq:two-sum}}. The proof: s + e = a + b exactly. If e ≤ 0, then s ≥ a + b, and a binary64 number y with a + b ≤ y < s would lie nearer to a + b than s does, against the choice of s; so s is the least binary64 number at or above a + b. If e > 0, then s < a + b, and the successor s⁺ of s lies above a + b, since otherwise s⁺ would lie between s and a + b and be nearer; no binary64 number lies between s and s⁺, so s⁺ is the least at or above a + b. The case of ∇ is the mirror image. The same holds for a product with e from {{ref:eq:two-product}}.
+∇(a + b) = s for e ≥ 0,  s⁻ for e < 0,  {#eq:directed-down}
+
+with s⁺ and s⁻ the binary64 numbers just above and just below s, and s and e from {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}}. The proof: s + e = a + b exactly. If e ≤ 0, then s ≥ a + b, and a binary64 number y with a + b ≤ y < s would lie nearer to a + b than s does, against the choice of s; so s is the least binary64 number at or above a + b. If e > 0, then s < a + b, and s⁺ lies above a + b, since otherwise s⁺ would lie between s and a + b and be nearer; no binary64 number lies between s and s⁺, so s⁺ is the least at or above a + b. The case of ∇ is the mirror image. The same holds for a product with e from {{ref:eq:two-product}}.
 
 A cheaper rule moves every endpoint one step outward, whatever the operation did. It encloses, and it widens intervals that needed no widening: 20 + 2 with that rule is [22 − 3.6 × 10⁻¹⁵, 22 + 3.6 × 10⁻¹⁵], where {{ref:eq:directed}}, seeing e = 0, returns [22, 22]. Through a long computation in which many operations are exact (sums of small integers, products by powers of two), the one-step rule widens at every step and the error-free rule only where something was lost.
 
@@ -274,19 +286,19 @@ The case b ≥ 0: s = 1, z = 0 exactly, e = 2⁻⁶⁰, and s + e = a + b. Excha
 :::
 
 ::: problem two-sum-case derivation
-Follow the proof of {{ref:eq:two-sum}} for a = −0.3 and b = 1, naming each sub-case and checking each claimed exactness in exact fractions.
+Follow the proof of {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}} for a = −0.3 and b = 1, naming each sub-case and checking each claimed exactness in exact fractions.
 ::: shows
 The case |b| > |a| with a < 0 and |a| < b/2; s = 0.7 (as stored), t, a′, δ_a and δ_b each computed and shown exact, and e = (a + b) − s with s + e checked against a + b with `fractions.Fraction`.
 :::
 
 ::: problem split derivation
-Work the split {{ref:eq:split}} on a = 1/3 (as stored): give c, fl(c − a), a_hi and a_lo, count the significant bits of each part, and check a_hi + a_lo = a exactly.
+Work the split {{ref:eq:split}} and {{ref:eq:split-low}} on a = 1/3 (as stored): give c, fl(c − a), a_hi and a_lo, count the significant bits of each part, and check a_hi + a_lo = a exactly.
 ::: shows
 The three operations with their values in hexadecimal, a_hi with at most 26 significant bits and a_lo with at most 26 (with its sign, which may be negative), and their exact sum.
 :::
 
 ::: problem directed-rounding derivation
-Prove the case of ∇ in {{ref:eq:directed}}, and apply both rules to 0.1 + 0.2 to give the tightest interval with binary64 endpoints that holds the exact sum of the stored operands.
+Prove {{ref:eq:directed-down}}, and apply both rules to 0.1 + 0.2 to give the tightest interval with binary64 endpoints that holds the exact sum of the stored operands.
 ::: shows
 The argument mirrored: e ≥ 0 means s ≤ a + b and no binary64 number lies in (s, a + b]; for 0.1 + 0.2, e = −2⁻⁵⁵ < 0, so Δ = s = 0.30000000000000004 and ∇ is its predecessor, s − 2⁻⁵⁴, which is the stored 0.3; the interval is [0.3, 0.30000000000000004], two neighbouring binary64 numbers.
 :::
@@ -310,7 +322,7 @@ e = 1, −2.78 × 10⁻¹⁷ and −8.33 × 10⁻¹⁹, the fused multiply-add's
 :::
 
 ::: problem summation-run computational
-Sum `decimal("0.1", SECOND)` 10⁵ times as a range and 0.1 in plain floats, and compare both with 10⁴ s in exact fractions. Then implement {{ref:eq:kahan}} and compare again.
+Sum `decimal("0.1", SECOND)` 10⁵ times as a range and 0.1 in plain floats, and compare both with 10⁴ s in exact fractions. Then implement {{ref:eq:kahan}} and {{ref:eq:kahan-carry}} and compare again.
 ::: shows
 The plain float's error, 1.9 × 10⁻⁸ s; the range's value equal to the plain float, with a radius of 2.4 × 10⁻⁸ s that holds 10⁴ s; and Kahan's sum exactly on the binary64 number nearest 10⁴ s.
 :::

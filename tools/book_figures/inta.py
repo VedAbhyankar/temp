@@ -89,7 +89,7 @@ def float_fields():
     body.append(text(16, 46, "decimal written:  0.1  =  1/10", ink="ink-2"))
     body.append(text(16, 66, "binary:  0.0 0011 0011 0011 0011 …  (0011 repeating without end)", ink="ink-2"))
     x0, y = 22.0, 116.0
-    spans = ((0, 1, "sign", "truth"), (1, 12, "exponent, 11 bits", "range"), (12, 64, "fraction, 52 bits", "pass"))
+    spans = ((0, 1, "sign", "truth"), (1, 12, "exponent", "range"), (12, 64, "fraction, 52 bits", "pass"))
     word = sign + exponent + fraction
     for start, stop, name, ink in spans:
         left, right = x0 + start * CELL, x0 + stop * CELL
@@ -98,7 +98,7 @@ def float_fields():
         body.append(text(left + 2, y - (32 if start == 0 else 20), name, "start", ink, 10))
     body.append(_row(x0, y, word))
     e = int(exponent, 2)
-    body.append(text(16, y + 32, f"sign 0: positive.   exponent {exponent}₂ = {e}, so E = {e} − 1023 = {e - 1023}.", ink="ink-2"))
+    body.append(text(16, y + 32, f"sign 0: positive.   exponent {exponent}₂ = {e}, so E = {e} − 1023 = −{1023 - e}.", ink="ink-2"))
     body.append(text(16, y + 52, "significand 1.1001 1001 … 1001 1010₂ (the leading 1 implied), rounded up in its last place", ink="ink-2"))
     exact = Fraction(0.1)
     shown = f"{exact.numerator * 10**55 // exact.denominator}"
@@ -142,12 +142,10 @@ def toy_addition():
     ]
     body = [title(16, 22, "Adding in a format of four bits")]
     for k, label in enumerate(["2²", "2¹", "2⁰", "2⁻¹", "2⁻²", "2⁻³", "2⁻⁴"]):
-        body.append(text(x0 + k * CELL * 2.2 + CELL, 44, label, "middle", "ink-3", 9))
+        body.append(text(x0 + k * CELL * 2.6 + CELL, 44, label, "middle", "ink-3", 9))
     body.append(_spaced(x0, 66, [(lab, " ".join(bits), ink) for lab, bits, ink in rows]))
-    body.append(segment(x0, 102, x0 + 7 * CELL * 2.2, 102, "ink-3", 1))
-    body.append(text(16, 160, "Aligned, b’s significand moves two places right. The exact sum needs 6 bits, 1.11111₂ × 2¹;", ink="ink-2", size=10))
-    body.append(text(16, 176, "kept to 4 bits it lies between 1.111₂ × 2¹ = 3.75 and 2² = 4, nearer 4; the error, s − (a + b), is 2⁻⁴.", ink="ink-2", size=10))
-    return svg(560, 188, "Adding 3.25 and 0.6875 in a format of four significand bits", "".join(body))
+    body.append(segment(x0, 113, x0 + 7 * CELL * 2.6, 113, "ink-3", 1))
+    return svg(410, 150, "Adding 3.25 and 0.6875 in a format of four significand bits", "".join(body))
 
 
 def _spaced(x0, y, rows):
@@ -155,7 +153,7 @@ def _spaced(x0, y, rows):
     for k, (label, bits, ink) in enumerate(rows):
         out.append(text(x0 - 10, y + 20 * k, label, "end", "ink-2", 10))
         for j, bit in enumerate(bits.split(" ")):
-            out.append(text(x0 + j * CELL * 2.2 + CELL, y + 20 * k, bit, "middle", ink, 12))
+            out.append(text(x0 + j * CELL * 2.6 + CELL, y + 20 * k, bit, "middle", ink, 12))
     return "".join(out)
 
 
@@ -176,11 +174,9 @@ def toy_product():
     x0 = 190.0
     body = [title(16, 22, "Multiplying in a format of four bits")]
     for k, label in enumerate(["2¹", "2⁰", "2⁻¹", "2⁻²", "2⁻³", "2⁻⁴", "2⁻⁵", "2⁻⁶"]):
-        body.append(text(x0 + k * CELL * 2.2 + CELL, 44, label, "middle", "ink-3", 9))
+        body.append(text(x0 + k * CELL * 2.6 + CELL, 44, label, "middle", "ink-3", 9))
     body.append(_spaced(x0, 66, [(lab, " ".join(bits), ink) for lab, bits, ink in rows]))
-    body.append(text(16, 180, "Four bits times four bits makes up to eight: 1.625 × 1.375 = 2.234375. Kept to four bits,", ink="ink-2", size=10))
-    body.append(text(16, 196, "the product is 2.25; what was cut, 2⁻⁶ in size, has one bit and is a number of the format.", ink="ink-2", size=10))
-    return svg(560, 208, "Multiplying 1.625 by 1.375 in a format of four significand bits", "".join(body))
+    return svg(430, 170, "Multiplying 1.625 by 1.375 in a format of four significand bits", "".join(body))
 
 
 def b64_addition():
@@ -201,13 +197,10 @@ def b64_addition():
     body.append(text(x0 + CELL / 2, 44, "2⁻²", "middle", "ink-3", 9))
     body.append(text(x0 + 52 * CELL + CELL / 2, 44, "2⁻⁵⁴", "middle", "ink-3", 9))
     body.append(_aligned(x0, 66, rows, 53))
-    body.append(segment(x0, 116, x0 + count * CELL, 116, "ink-3", 1))
-    body.append(text(16, 160, "Columns are places of the binary point, 2⁻² at the left. The shaded columns lie past", ink="ink-2", size=10))
-    body.append(text(16, 176, "the 53 bits s may keep. The exact sum has 1 0 0 in them, exactly half a place: a tie,", ink="ink-2", size=10))
-    body.append(text(16, 192, f"and the even neighbour is the one above, so s = {s!r} and s − (0.1 + 0.2) = 2⁻⁵⁵.", ink="ink-2", size=10))
+    body.append(segment(x0, 113, x0 + count * CELL, 113, "ink-3", 1))
     cut = ex - Fraction(math.floor(ex * 2**54), 2**54)
     assert cut == Fraction(1, 2**55) and Fraction(s) - ex == Fraction(1, 2**55)
-    return svg(x0 + count * CELL + 20, 204, "0.1 plus 0.2 in binary64, aligned bit by bit", "".join(body))
+    return svg(x0 + count * CELL + 20, 150, "0.1 plus 0.2 in binary64, aligned bit by bit", "".join(body))
 
 
 # --- TwoSum's error, exactly -----------------------------------------------------------------
@@ -265,7 +258,7 @@ def interval_chain():
     """Each step's range drawn about the exact result: a bar from value − radius to value +
     radius, less the exact value, in units of 10⁻¹⁶; the exact value is the zero line."""
     rows = chain_rows()
-    frame = Frame(150, 30, 360, 170, (-2.6, 2.6), (len(rows) + 0.5, 0.5))
+    frame = Frame(70, 30, 330, 170, (-2.6, 2.6), (len(rows) + 0.5, 0.5))
     body = [frame.axes([(v, f"{v:g}".replace("-", "−")) for v in (-2, -1, 0, 1, 2)], [], "(range − exact value) / 10⁻¹⁶", "")]
     body.append(segment(frame.x(0), frame.top, frame.x(0), frame.top + frame.height, "truth", 1.4, "4 3"))
     marks = []
@@ -275,12 +268,11 @@ def interval_chain():
         marks.append(segment(frame.x(lo), y, frame.x(hi), y, "range", 6, opacity=0.35))
         marks.append(dots(frame, [(off * 1e16, k)], "range", 3.4))
         body.append(text(frame.left - 8, y + 4, label, "end", "ink", 11))
-        body.append(text(frame.left + frame.width + 8, y + 4, f"{value!r} ± {number(radius, 2)}", "start", "ink-2", 9))
         assert holds
     body.append(clipped(frame, "inta-chain", "".join(marks)))
-    body.append(key(160, 262, [("range", "the range, value ± radius", "band"), ("range", "the value held", "dot"),
+    body.append(key(80, 262, [("range", "the range, value ± radius", "band"), ("range", "the value held", "dot"),
                                ("truth", "the exact result", "dash")]))  # fmt: skip
-    return svg(660, 320, "A range carried through four operations, drawn about the exact result", "".join(body))
+    return svg(420, 320, "A range carried through four operations, drawn about the exact result", "".join(body))
 
 
 # --- the spacing of the binary64 numbers, and three ways to sum ------------------------------
