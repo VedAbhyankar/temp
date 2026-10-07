@@ -139,7 +139,7 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 | Frisch and Smith's sea-level count, 408 or 412 an hour, and the summit's height, 1907 m or 1917 m | D. H. Frisch and J. H. Smith, *Am. J. Phys.* 31, 342 (1963) | summaries disagree |
 | Kennedy and Thorndike's arm difference and velocity bound | R. J. Kennedy and E. M. Thorndike, *Phys. Rev.* 42, 400 (1932) | the figures |
 | Ives and Stilwell's measured shifts per voltage | H. E. Ives and G. R. Stilwell, *J. Opt. Soc. Am.* 28, 215 (1938), their table | the table |
-| Fizeau's fringe shift of 1851, 0.23, water at 7.059 m/s in tubes of 1.487 m | H. Fizeau, *Comptes Rendus* 33, 349 (1851) | the paper |
+| Fizeau's fringe shift of 1851, 0.23, water at 7.069 m/s in tubes of 1.487 m | H. Fizeau, *Comptes Rendus* 33, 349 (1851) | read on 2026-10-07 from the scan, pp. 352–353, and in `LIGHT_SPEED` (the water speed is 7.069, an earlier note's 7.059 a misreading); the tube diameter and any spread stay unread |
 | Rogers, McReynolds and Rogers's three β groups | *Phys. Rev.* 57, 379 (1940) | the figures |
 | Cockcroft and Walton's 17 MeV; Rainville and colleagues' 4 × 10⁻⁷ | *Proc. R. Soc. A* 137, 229 (1932); *Nature* 438, 1096 (2005) | the figures |
 | The kind of Michelson and Morley's 1886 "possible error" of ± .02 | *Am. J. Sci.* 31, 377 (1886) | whether it is a probable error, a maximum or another |
@@ -224,7 +224,8 @@ Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p.
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
 (SCHOTT's datasheet), D11d.7 (IAPWS R9-97), D11d.8 (Brewster 1815, the transcription of the
-scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). Left:
+scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). On 2026-10-07 the last
+two rows were closed as below. Left:
 
 - D11d.1: Table V.1's entry at 40° is unclear in the scan (28.0 or 29.0); the text reads 29, and the
   dataset uses the text.
@@ -232,9 +233,21 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
   statements.
 - D11d.7: water's density at 0 °C and 0.1 MPa, to check `water()` against Table 3's 1.334344.
 - D11d.9: Edlén's 1966 paper itself; the dataset uses Birch and Downs's update as NIST prints it.
-- D11d.10: Fizeau and Breguet (1850), the companion experiment; untraced, and no comparison uses it.
-- D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
-  coating preset uses the ideal index alone.
+- D11d.10: Fizeau and Breguet (1850), traced on 2026-10-07 to *C. R.* 30, 562–563: an announcement of the
+  apparatus (water 3 m, air 2.25 m, mirror 12 mm) with no result; their apparatus is in the OPTICS
+  dataset. Foucault's *C. R.* 55, 501 and 792 (1862) and Fizeau's *C. R.* 29, 90 (1849) are in `LIGHT_SPEED`.
+  Foucault's 1850 note prints no ratio of deviations ("sensiblement proportionnelles aux indices"), so no
+  row compares the water delay with a number.
+- D11d.11: magnesium fluoride's index, traced on 2026-10-07 to Dodge, *Appl. Opt.* 23, 1980 (1984), Table I
+  (the constants, from the publisher's abstract page); `mgf2()` holds them. Dodge's stated accuracy and
+  Table II's indices are unread (the full text is behind the publisher), so the formula carries no spread.
+- Snell's own figures: his manuscript is lost, and Huygens's and Vossius's accounts of it carry no table
+  that a search reached; left out, with Ibn Sahl's. Ptolemy's table stands as the refraction table.
+- Fizeau's league of 25 to the degree: his 1849 note does not define it, so his 70948 stays in leagues,
+  unconverted, and no comparison uses it.
+- Michelson and Morley's 1886 "possible error" of ±.02 (see the Tier 13b table above): the wikisource text
+  of the paper repeats "a possible error of ±.02" and says no more of its kind; still unread.
+- Airy (1838), supernumerary bows: no figure traced.
 - Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.
 
 ## Evidence for Tiers 2 to 7 (`simulation/datasets/falling.py`, `collisions.py` and the others named below)

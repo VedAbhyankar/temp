@@ -48,8 +48,8 @@ was fetched and read on the source's own page or table (`simulation/datasets/opt
 | D11d.7 | Water's index, Eq. (1) with Table 1; 1.33335 at 589.3 nm and 20 °C against vacuum, 1.33299 against air (the tabulated 1.3330) | IAPWS R9-97 (1997); density by IAPWS-95, NIST WebBook | 1.5 × 10⁻⁵, Table 2 | the release | RAINBOW_FROM_A_DROP, PTOLEMY_AGAINST_SNELL |
 | D11d.8 | "The index of refraction is the tangent of the angle of polarisation"; seventeen bodies' calculated and observed angles, water 53°11′ and 52°45′ | D. Brewster, *Phil. Trans.* 105, 125 (1815) | σ from the scatter about his calculated angles, 0.51% (16′ for water) | the transcription of the scan | BREWSTER_TWO_WAYS |
 | D11d.9 | Air's index, the modified Edlén equation (A42)–(A49) | Stone and Zimmerman, NIST; Birch and Downs, *Metrologia* 30, 155 (1993), 31, 315 (1994) | 1.9 × 10⁻⁷: Edlén against Ciddor 1.6 × 10⁻⁷, plus 3 × 10⁻⁸ | the NIST page | MIRAGE_ON_A_HOT_ROAD |
-| D11d.10 | Light slower in water: the deviation after 3 m of water larger than after air, nearly in proportion to the indices; deviations observable to 1/30 | L. Foucault, *C. R.* 30, 551 (6 May 1850) | 1/30 of a deviation | pp. 555–557 | LIGHT_SLOWER_IN_WATER |
-| D11d.11 | The index of magnesium fluoride for a quarter-wave coating | untraced | — | left out | ANTI_REFLECTION_COATING (the ideal index alone) |
+| D11d.10 | Light slower in water: the deviation after 3 m of water larger than after air, nearly in proportion to the indices; deviations observable to 1/30 | L. Foucault, *C. R.* 30, 551 (6 May 1850) | 1/30 of a deviation | pp. 555–557 | LIGHT_SLOWER_IN_WATER, whose evidence row sets c over n_air beside Foucault's 298 × 10⁶ m/s of 1862 (`LIGHT_SPEED`; his 500 000 m/s bound as a maximum): 5.93σ, disagrees |
+| D11d.11 | The index of magnesium fluoride for a quarter-wave coating: 1.37771 at 589.3 nm, from Dodge's three-term equation | M. J. Dodge, *Appl. Opt.* 23, 1980 (1984), Table I | accuracy unread, so no spread | the publisher's abstract page | ANTI_REFLECTION_COATING (`mgf2()`) |
 
 ### What each model predicts beside the data
 
