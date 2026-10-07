@@ -15,6 +15,8 @@ _TESTS = "tests/test_tier5_gravitation.py::"
 _ERROR = "tests/test_tier5_world_error.py::"
 _SENSITIVITY = "engine.tier5_gravitation.sensitivity"
 _ENCLOSURE = "engine.tier5_gravitation.enclosure"
+_TIDES = "engine.tier5_gravitation.tides"
+_TIDE_TESTS = "tests/test_tier5_tides.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -370,6 +372,56 @@ ASSUMPTIONS = (
             "_run",
             f"{_ERROR}test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in"
             "_the_rounding",
+        ],
+    ),
+    Assumption(
+        "A5.41",
+        "The tide is the difference of two pulls, its leading term bounded",
+        "A source's tidal acceleration at a point of a planet is its pull there less its pull "
+        "at the planet's centre, each gravity.acceleration's, as vectors. For an offset r from "
+        "the centre and a distance d to the source, r < d, its first term in r / d is "
+        "(k / d^(n + 1)) ((n + 1)(u . r) u - r), with k = G M (1 m)^(n - 2) and u the unit "
+        "vector from the source to the centre: 2 G M r / d^3 outward along the line and "
+        "G M r / d^3 inward across it for the inverse square. What the first term leaves out "
+        "is at most n (n + 1) k r^2 / (2 (d - r)^(n + 2)), Taylor's remainder with the field's "
+        "second derivative along any direction at most n (n + 1) k / rho^(n + 2): for the Moon "
+        "at the Earth's surface 2.92e-8 m/s^2, 2.7 % of the leading 1.10e-6 m/s^2. A point as "
+        "far from the centre as the source is refused.",
+        [
+            f"{_TIDES}._inside",
+            f"{_TIDES}.tidal_acceleration",
+            f"{_TIDES}.leading_term",
+            f"{_TIDES}.remainder_bound",
+        ],
+        [
+            f"{_TIDE_TESTS}test_the_tide_is_two_pulls_apart_and_its_leading_term_agrees_within"
+            "_the_bound",
+            f"{_TIDE_TESTS}test_a_point_as_far_out_as_the_source_is_refused",
+        ],
+    ),
+    Assumption(
+        "A5.42",
+        "The equilibrium tide: the sea stands level on the tidal potential at every moment",
+        "Newton's equilibrium tide takes the sea's surface to lie at every moment where the "
+        "planet's pull and the tide's potential sum to a constant, over a rigid planet wholly "
+        "covered by the sea: g h + phi_tide = const, so the range from high water under the "
+        "source to low water across it is (n + 1) k R^2 / (2 g d^(n + 1)), 0.535 m for the "
+        "Moon and 0.246 m for the Sun. Two sources at an angle psi raise a range "
+        "sqrt(H1^2 + H2^2 + 2 H1 H2 cos 2 psi): 0.781 m aligned (spring) and 0.289 m at right "
+        "angles (neap). The sources lie in the planet's equatorial plane. Left out, each "
+        "named with its limit: the sea's own motion (to stay under the Moon the bulge sweeps "
+        "the equator at 450 m/s, and a long wave in an ocean 4 km deep runs at sqrt(g h), "
+        "198 m/s, so the sea cannot keep up), resonance of basins and shelves (the Bay of Fundy's mouth "
+        "reads 5.59 m, ten times the equilibrium range), the coasts that block the bulge, the "
+        "solid Earth's own tide and the bulge's own pull (Love's numbers, a factor near "
+        "0.69), and tidal friction. A source inside the planet's radius is refused.",
+        [f"{_TIDES}.equilibrium_range", f"{_TIDES}.combined_range"],
+        [
+            f"{_TIDE_TESTS}test_newtons_equilibrium_tide_is_0_535_m_from_the_moon_and_0_246_m"
+            "_from_the_sun",
+            f"{_TIDE_TESTS}test_spring_and_neap_ranges_are_the_sum_and_difference",
+            "tests/test_tier5_tide_presets.py::test_the_bay_of_fundys_mouth_reads_ten_times_the"
+            "_equilibrium_range",
         ],
     ),
 )

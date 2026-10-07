@@ -20,6 +20,9 @@ EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 MOON_GM = Quantity(4.9028001e12, _GM, radius=SIGMAS * 1e5)  # A5.2
 MOON_RADIUS = Quantity(1737400.0, Dimension(length=1))
 PLANETS = {"earth": (EARTH_GM, EARTH_RADIUS), "moon": (MOON_GM, MOON_RADIUS)}
+# The Sun's G M, TDB-compatible, 1e10 m^3/s^2 its standard uncertainty: IERS Conventions
+# (2010), Technical Note 36, Table 1.1. It raises the solar tide (tides.py, A5.2).
+SUN_GM = Quantity(1.32712440041e20, _GM, radius=SIGMAS * 1e10)  # A5.2
 
 _RATE = Dimension(time=-1)  # an angle per second, rad/s: the radian is a ratio of lengths
 SIDEREAL_RATES = {
