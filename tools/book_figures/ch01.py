@@ -21,6 +21,7 @@ from book_figures.ch0_marks import (
     number,
     segment,
     shade,
+    superscript,
     svg,
     text,
     ticks,
@@ -347,3 +348,310 @@ def ia_summation():
                              ("truth", "binary64, 0.1 added n times", "dot"),
                              ("refuse", "Kahan's compensated sum", "dot")]))  # fmt: skip
     return svg(520, 300, "Three sums of tenths and their errors", "".join(body))
+
+
+# --- pictures of numbers: the line, its ticks, the log scale, the binary ruler ---------------------
+#
+# Every position drawn below is worked out as the book is built, in exact fractions or by
+# the engine's own decimal(); the drawings place the numbers and compute nothing else.
+
+G_TEXT = "9.80665"  # the standard acceleration of gravity, m/s², exact by definition (NIST SP 811)
+G_EXACT = Fraction(980665, 100000)
+
+
+def _rule(x0, x1, y, ink="ink-3", width=1.2):
+    return segment(x0, y, x1, y, ink, width)
+
+
+def _tick(x, y, size, ink="ink", width=1.2):
+    return segment(x, y - size, x, y + size, ink, width)
+
+
+def _disc(x, y, ink, filled=True, r=3.4):
+    fill = f"var(--{ink})" if filled else "var(--paper, #fff)"
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" style="fill:{fill};stroke:var(--{ink});stroke-width:1.2"/>'
+
+
+def number_line():
+    """The line from 0 to 3 with the range Sunaga reads in the numeral 1.4, [1.4, 1.5], and
+    a magnified stretch with the range of the rounded numeral 1.414, [1.4135, 1.4145],
+    each holding the square root of 2."""
+    root2 = math.sqrt(2.0)
+    body = []
+    top = Frame(30, 30, 500, 40, (0, 3), (0, 1))
+    y = top.y(0.5)
+    body.append(_rule(top.x(0), top.x(3), y))
+    for k in range(4):
+        body.append(_tick(top.x(k), y, 7))
+        body.append(text(top.x(k), y + 22, str(k), "middle", "ink-2", 11))
+    for k in range(1, 30):
+        if k % 10:
+            body.append(_tick(top.x(k / 10), y, 3, "ink-3", 1))
+    body.append(shade(top, 1.4, 1.5, 0.2, 0.8, "range", 0.25))
+    body.append(segment(top.x(1.4), y - 12, top.x(1.5), y - 12, "range", 2.4))
+    body.append(text(top.x(1.45), y - 18, "the numeral 1.4 read as [1.4, 1.5]", "middle", "range", 10))
+    body.append(segment(top.x(root2), y - 6, top.x(root2), y + 6, "truth", 2))
+    body.append(text(top.x(root2) - 4, y + 22, "√2", "end", "truth", 11))
+    low = Frame(30, 140, 500, 40, (1.4130, 1.4150), (0, 1))
+    y2 = low.y(0.5)
+    body.append(segment(top.x(1.4), y + 8, low.x(1.4130), y2 - 24, "ink-3", 0.8, "3 3"))
+    body.append(segment(top.x(1.5), y + 8, low.x(1.4150), y2 - 24, "ink-3", 0.8, "3 3"))
+    body.append(_rule(low.x(1.4130), low.x(1.4150), y2))
+    for k in range(21):
+        v = 1.4130 + k * 0.0001
+        big = k % 5 == 0
+        body.append(_tick(low.x(v), y2, 6 if big else 3, "ink" if big else "ink-3", 1))
+        if big:
+            body.append(text(low.x(v), y2 + 22, f"{v:.4f}", "middle", "ink-2", 10))
+    body.append(shade(low, 1.4135, 1.4145, 0.2, 0.8, "range", 0.25))
+    body.append(segment(low.x(1.4135), y2 - 12, low.x(1.4145), y2 - 12, "range", 2.4))
+    body.append(text(low.x(1.4140), y2 - 18, "the rounded numeral 1.414 read as [1.4135, 1.4145]", "middle", "range", 10))
+    body.append(segment(low.x(root2), y2 - 6, low.x(root2), y2 + 6, "truth", 2))
+    body.append(text(low.x(root2) + 4, y2 + 36, f"√2 = {root2:.10f}…", "start", "truth", 10))
+    return svg(560, 214, "A range drawn on the number line, and magnified", "".join(body))
+
+
+def fraction_ticks():
+    """The fractions k/q between 0 and 1 for q = 2, 3, 4, 5, 8 and 10, each row a ruler of
+    spacing 1/q, with 1/10 marked on each: filled where it is a tick of the row."""
+    rows = (2, 3, 4, 5, 8, 10)
+    frame = Frame(70, 20, 450, 6 * 30, (0, 1), (0, len(rows)))
+    body = []
+    for i, q in enumerate(rows):
+        y = frame.top + 15 + 30 * i
+        body.append(_rule(frame.x(0), frame.x(1), y))
+        body.append(text(frame.left - 10, y + 4, f"spacing 1/{q}", "end", "ink-2", 10))
+        for k in range(q + 1):
+            body.append(_tick(frame.x(k / q), y, 6 if k in (0, q) else 4, "ink", 1.2))
+        on_a_tick = (Fraction(1, 10) * q).denominator == 1
+        body.append(_disc(frame.x(0.1), y, "truth", on_a_tick))
+    y = frame.top + 15 + 30 * len(rows)
+    for v, words, ink in ((0, "0", "ink-2"), (0.1, "1/10", "truth"), (1, "1", "ink-2")):
+        body.append(text(frame.x(v), y, words, "middle", ink, 10))
+    return svg(560, 224, "Fractions as tick marks: rulers of spacing 1/q", "".join(body))
+
+
+def log_scale():
+    """A logarithmic axis from 10⁻¹² to 10², on which G, 0.1 and g are placed by their
+    common logarithms; the decade from 1 to 10 magnified, with g read at 0.9915 of it."""
+    body = []
+    frame = Frame(40, 30, 480, 40, (1e-12, 1e2), (0, 1), xlog=True)
+    y = frame.y(0.5)
+    body.append(_rule(frame.x(1e-12), frame.x(1e2), y))
+    for k in range(-12, 3):
+        body.append(_tick(frame.x(10.0**k), y, 6 if k % 2 == 0 else 3))
+        if k % 2 == 0:
+            body.append(text(frame.x(10.0**k), y + 22, "10" + superscript(k), "middle", "ink-2", 10))
+    for value, words in ((6.6743e-11, "G = 6.674 × 10⁻¹¹"), (0.1, "0.1"), (9.80665, "g")):
+        body.append(_disc(frame.x(value), y, "truth"))
+        body.append(text(frame.x(value), y - 12, words, "middle", "truth", 10))
+    zoom = Frame(40, 130, 480, 40, (1, 10), (0, 1), xlog=True)
+    y2 = zoom.y(0.5)
+    body.append(segment(frame.x(1), y + 8, zoom.x(1), y2 - 24, "ink-3", 0.8, "3 3"))
+    body.append(segment(frame.x(10), y + 8, zoom.x(10), y2 - 24, "ink-3", 0.8, "3 3"))
+    body.append(_rule(zoom.x(1), zoom.x(10), y2))
+    for k in range(1, 11):
+        body.append(_tick(zoom.x(k), y2, 6))
+        body.append(text(zoom.x(k), y2 + 22, str(k), "middle", "ink-2", 10))
+    for k in range(10, 100):
+        if k % 10:
+            body.append(_tick(zoom.x(k / 10), y2, 2.5, "ink-3", 0.8))
+    g = float(G_EXACT)
+    body.append(_disc(zoom.x(g), y2, "truth"))
+    body.append(text(zoom.x(g), y2 - 12, f"g at log₁₀ 9.80665 = {math.log10(g):.4f} of the decade", "end", "truth", 10))
+    body.append(text(zoom.x(1), y2 + 42, "equal lengths are equal ratios: 1 to 2 is as long as 5 to 10", "start", "ink-2", 10))
+    return svg(560, 226, "A logarithmic scale, and its decade from 1 to 10", "".join(body))
+
+
+def binary_ruler():
+    """The ruler from 0 to 1 whose ticks halve: halves, quarters, eighths, … to 1/64, each
+    level's ticks half as tall as the last; with 1/10 on it and its binary approximations
+    cut after 4, 5, 8 and 23 places, worked exactly."""
+    frame = Frame(30, 30, 500, 120, (0, 1), (0, 1))
+    base = frame.top + 110
+    body = [_rule(frame.x(0), frame.x(1), base, "ink", 1.4)]
+    for level in range(0, 7):
+        height = 90 if level == 0 else 80 / 2**level
+        for k in range(2**level + 1):
+            if level and k % 2 == 0:
+                continue
+            x = frame.x(k / 2**level)
+            body.append(segment(x, base, x, base - height, "ink", 1.2 if level < 3 else 0.9))
+    for v, words in ((0, "0"), (0.25, "0.01₂"), (0.5, "0.1₂ = ½"), (0.75, "0.11₂"), (1, "1")):
+        body.append(text(frame.x(v), base + 16, words, "middle", "ink-2", 10))
+    body.append(segment(frame.x(0.1), base + 4, frame.x(0.1), base - 96, "truth", 1.6, "4 3"))
+    body.append(text(frame.x(0.1) + 4, base - 98, "1/10 falls between ticks at every level", "start", "truth", 10))
+    for i, places in enumerate((4, 5, 8, 23)):
+        cut = Fraction(math.floor(Fraction(1, 10) * 2**places), 2**places)
+        bits = format(cut.numerator, f"0{places}b")
+        words = f"{places} places: 0.{bits}₂ = {cut.numerator}/{cut.denominator} = {float(cut):.10g}"
+        body.append(text(30, base + 40 + 15 * i, words, "start", "ink-2", 10))
+    return svg(560, 248, "The binary ruler: ticks that halve, and one tenth on it", "".join(body))
+
+
+def binades():
+    """The numbers of a toy binary format with three significant bits, from 0 to 4: four to
+    each binade [2^e, 2^(e+1)), the gap doubling from one binade to the next, and the
+    subnormal numbers below 1/4 at the gap of the binade above them, down to 0."""
+    frame = Frame(30, 30, 500, 60, (0, 4), (0, 1))
+    y = frame.y(0.5)
+    body = [_rule(frame.x(0), frame.x(4), y)]
+    marks = [(Fraction(m, 4) * Fraction(2) ** e, "range") for e in range(-2, 2) for m in range(4, 8)]
+    marks += [(Fraction(m, 16), "refuse") for m in range(4)] + [(Fraction(4), "range")]
+    for v, ink in marks:
+        body.append(segment(frame.x(float(v)), y - 9, frame.x(float(v)), y + 9, ink, 1.6))
+    for v, words in ((0, "0"), (0.25, "¼"), (0.5, "½"), (1, "1"), (2, "2"), (4, "4")):
+        body.append(text(frame.x(v), y + 24, words, "middle", "ink-2", 11))
+    for a, b, gap in ((0.5, 1, "⅛"), (1, 2, "¼"), (2, 4, "½")):
+        body.append(text(frame.x((a + b) / 2), y - 16, f"gap {gap}", "middle", "range", 10))
+    body.append(text(frame.x(0.25), y - 16, "gap 1/16", "middle", "ink-2", 10))
+    body.append(key(40, 140, [("range", "normal: 1.b₁b₂₍₂₎ × 2^e, three significant bits"),
+                              ("refuse", "subnormal: 0.b₁b₂₍₂₎ × 2⁻², the last gap carried to 0")]))  # fmt: skip
+    return svg(560, 184, "A toy binary format: a gap that doubles binade by binade", "".join(body))
+
+
+def g_bits():
+    """The 64 bits of the binary64 number nearest 9.80665, read from the machine: the sign,
+    the 11 bits of the exponent (1026, so 2³) and the 52 stored bits of the significand."""
+    import struct
+    from decimal import Decimal
+
+    word = struct.unpack(">Q", struct.pack(">d", float(G_EXACT)))[0]
+    bits = format(word, "064b")
+    cell, left, top = 8.0, 24.0, 40.0
+    body = []
+    for i, b in enumerate(bits):
+        kind = "truth" if i == 0 else ("refuse" if i < 12 else "range")
+        x = left + i * cell
+        body.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{cell - 1:.1f}" height="18" '
+                    f'style="fill:var(--{kind});fill-opacity:{0.6 if b == "1" else 0.1}"/>')  # fmt: skip
+        body.append(text(x + (cell - 1) / 2, top + 13, b, "middle", "ink", 8))
+    body.append(text(left, top - 8, "sign", "start", "truth", 10))
+    body.append(text(left + 1 * cell, top + 34, "exponent 10000000010₂ = 1026, so 2^(1026 − 1023) = 2³", "start", "refuse", 10))
+    body.append(text(left + 12 * cell, top - 8, "the significand's 52 stored bits; its leading 1 is implied", "start", "range", 10))
+    significand = int("1" + bits[12:], 2)
+    body.append(text(left, top + 62, f"value = {significand} × 2⁻⁴⁹", "start", "ink-2", 10))
+    body.append(text(left, top + 78, f"= {Decimal(float(G_EXACT))}", "start", "ink-2", 10))
+    return svg(560, 132, "The 64 bits of the binary64 number nearest 9.80665", "".join(body))
+
+
+def four_ways():
+    """9.80665 m/s² as four objects on one magnified line, in units of 10⁻¹⁶ m/s² from the
+    exact value: the real number, the binary64 numbers either side of it, and the range of
+    decimal("9.80665"), the engine's numbers worked in exact fractions."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED
+
+    q = decimal(G_TEXT, METRE_PER_SECOND_SQUARED)
+    stored = float(G_EXACT)
+    below, above = math.nextafter(stored, 0.0), math.nextafter(stored, 20.0)
+    scale = Fraction(10) ** 16
+    place = lambda v: float((Fraction(v) - G_EXACT) * scale)  # noqa: E731
+    frame = Frame(30, 40, 500, 60, (-26, 16), (0, 1))
+    y = frame.y(0.5)
+    body = [title(30, 20, "9.80665 m/s², magnified: units of 10⁻¹⁶ m/s² from the exact value")]
+    body.append(_rule(frame.x(-26), frame.x(16), y))
+    for value, words in ((below, "binary64 below"), (stored, "fl(9.80665)"), (above, "binary64 above")):
+        x = frame.x(place(value))
+        body.append(segment(x, y - 10, x, y + 10, "ink", 1.6))
+        body.append(text(x, y + 26, words, "middle", "ink-2", 10))
+        body.append(text(x, y + 39, f"{place(value):+.2f}".replace("-", "−"), "middle", "ink-3", 10))
+    r = float(Fraction(q.radius) * scale)
+    low, high = place(q.value) - r, place(q.value) + r
+    body.append(shade(frame, low, high, 0.2, 0.8, "range", 0.2))
+    body.append(segment(frame.x(low), frame.y(0.85), frame.x(high), frame.y(0.85), "range", 2))
+    body.append(text(frame.x(place(q.value)), frame.y(0.85) - 8, f"the quantity: fl(9.80665) ± {r:.2f}", "middle", "range", 10))
+    x0 = frame.x(0)
+    body.append(arrow(x0, y + 60, 0, -56, "truth", 1.6, 6))
+    body.append(text(x0, y + 72, "the real 980665/100000, written 9.80665", "middle", "truth", 10))
+    return svg(560, 190, "Four representations of 9.80665 on one magnified line", "".join(body))
+
+
+def archimedes_bounds():
+    """Left: a circle between an inscribed and a circumscribed regular hexagon, where
+    Archimedes began before doubling the sides four times to 96. Right: the range he proved,
+    3 10/71 to 3 1/7, his two 96-gon ratios 6336 : 2017¼ and 14688 : 4673½, and π inside,
+    each position worked in exact fractions."""
+    body = []
+    cx, cy, rad = 90.0, 96.0, 58.0
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="{rad}" style="fill:none;stroke:var(--truth);stroke-width:1.6"/>')
+    for scale, ink in ((1.0, "range"), (1 / math.cos(math.pi / 6), "refuse")):
+        pts = " ".join(
+            f"{cx + rad * scale * math.cos(math.pi / 3 * k + math.pi / 6):.1f},"
+            f"{cy + rad * scale * math.sin(math.pi / 3 * k + math.pi / 6):.1f}"
+            for k in range(6)
+        )
+        body.append(f'<polygon points="{pts}" style="fill:none;stroke:var(--{ink});stroke-width:1.4"/>')
+    body.append(text(cx, cy + rad + 26, "perimeter ÷ diameter:", "middle", "ink-2", 10))
+    body.append(text(cx, cy + rad + 40, "3 inside, 2√3 = 3.46 outside", "middle", "ink-2", 10))
+    lo, hi = Fraction(223, 71), Fraction(22, 7)
+    inner = Fraction(6336) / Fraction(8069, 4)
+    outer = Fraction(14688) / Fraction(9347, 2)
+    frame = Frame(200, 30, 330, 130, (3.139, 3.144), (0, 4))
+    body.append(frame.axes(ticks(3.139, 3.144, 0.001, digits=3), [], "circumference ÷ diameter"))
+    rows = ((3.3, lo, hi, "3 10/71 to 3 1/7", "range"),
+            (2.0, inner, outer, "the 96-gons' ratios", "refuse"))  # fmt: skip
+    for yv, a, b, words, ink in rows:
+        body.append(segment(frame.x(float(a)), frame.y(yv), frame.x(float(b)), frame.y(yv), ink, 3))
+        body.append(text(frame.x(3.1416), frame.y(yv) - 8, words, "middle", ink, 10))
+    body.append(segment(frame.x(math.pi), frame.y(0), frame.x(math.pi), frame.y(3.8), "truth", 1.4, "4 3"))
+    body.append(text(frame.x(math.pi) + 4, frame.y(0.7), "π = 3.14159…", "start", "truth", 10))
+    return svg(560, 210, "Archimedes's bounds on π, as polygons and as a range", "".join(body))
+
+
+def nested_root_two():
+    """The square root of 2 caught in nested intervals one decimal digit at a time, [1, 2],
+    [1.4, 1.5], [1.41, 1.42], [1.414, 1.415], [1.4142, 1.4143], each drawn at the scale that
+    gives it the same width, with dashed lines from the tenth of it its child occupies."""
+    root2 = Fraction(math.isqrt(2 * 10**40), 10**20)
+    body = []
+    left, width = 130.0, 390.0
+    for k in range(5):
+        y = 24 + 34 * k
+        unit = Fraction(1, 10**k)
+        a = Fraction(math.floor(root2 / unit)) * unit
+        body.append(segment(left, y, left + width, y, "range", 3))
+        body.append(text(left - 8, y + 4, f"[{float(a):.{k}f}, {float(a + unit):.{k}f}]", "end", "range", 10))
+        for j in range(11):
+            x = left + width * j / 10
+            body.append(segment(x, y - 4, x, y + 4, "ink-3", 1))
+        x = left + width * float((root2 - a) / unit)
+        body.append(segment(x, y - 8, x, y + 8, "truth", 2))
+        if k < 4:
+            child = Fraction(math.floor(root2 / (unit / 10))) * (unit / 10)
+            x0 = left + width * float((child - a) / unit)
+            body.append(segment(x0, y + 5, left, y + 30, "ink-3", 0.7, "3 3"))
+            body.append(segment(x0 + width / 10, y + 5, left + width, y + 30, "ink-3", 0.7, "3 3"))
+    body.append(text(left + width, 24 + 34 * 5, f"√2 = {float(root2):.12f}…, inside every one", "end", "truth", 10))
+    return svg(560, 204, "The square root of 2 in nested decimal intervals", "".join(body))
+
+
+def _fall_chains():
+    """The fall time t = √(2h/g) computed one operation at a time with g = decimal("9.80665"):
+    for h = 20 m exact and h = 20 m ± 5 mm, the quantities h, g, 2h, 2h/g and t."""
+    from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND_SQUARED
+    from engine.tier0_kinematics_scalar.quantity import sqrt as root
+
+    g = decimal(G_TEXT, METRE_PER_SECOND_SQUARED)
+    chains = []
+    for h in (Quantity(20.0, METRE, 0.0), Quantity(20.0, METRE, 0.005)):
+        ratio = (2 * h) / g
+        chains.append((h, g, 2 * h, ratio, root(ratio)))
+    return chains
+
+
+def interval_growth():
+    """The radius of each quantity on the way to the fall time, for h exact and for h
+    measured to ± 5 mm, on a logarithmic scale; a zero radius sits on the floor."""
+    chains = _fall_chains()
+    steps = ["h", "g", "2h", "2h/g", "t"]
+    frame = Frame(80, 24, 440, 200, (-0.5, 4.5), (1e-17, 1e-1), ylog=True)
+    body = [frame.axes([(i, s) for i, s in enumerate(steps)], decades(-16, -2, 2), "", "radius, SI units")]
+    floor = 1.2e-17
+    for chain, ink, dx in ((chains[0], "range", -0.13), (chains[1], "refuse", 0.13)):
+        for i, q in enumerate(chain):
+            r = q.radius if q.radius > 0 else floor
+            body.append(segment(frame.x(i + dx), frame.y(floor), frame.x(i + dx), frame.y(r), ink, 9, opacity=0.65))
+            words = number(q.radius, 2) if q.radius > 0 else "0"
+            body.append(text(frame.x(i + dx), frame.y(r) - 5, words, "middle", ink, 9))
+    body.append(key(96, 54, [("range", "h = 20 m exactly"), ("refuse", "h = 20 m ± 5 mm")]))
+    return svg(560, 256, "A range growing through a computation, step by step", "".join(body))
