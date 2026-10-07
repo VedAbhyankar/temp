@@ -118,9 +118,9 @@
 
 <section id="truncation">
   <h2><span class="sec">§8</span>The truncation, estimated</h2>
-  <p>Beside the proven parts the World declares the integrator's truncation, which it estimates <a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>: a shadow run at half the step, and the gap between the two runs times 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) for an integrator of order <var>p</var>, Richardson's estimate.</p>
+  <p>Beside the proven parts the World declares the integrator's truncation, which it estimates <a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>. It carries two shadows from the same start, stepped at half and at a quarter of the step. Richardson's table takes the error's first two powers of the step out of the three runs: <var>h</var><sup><var>p</var></sup> and <var>h</var><sup><var>q</var></sup>, 1 and 2 for either Euler, 2 and 4 for Verlet. Its estimate of the run's error goes on each axis, and the length of its second column, the term a two-run estimate leaves out, goes on every axis as the margin for the rest.</p>
   {{code:engine/tier5_gravitation/integrators.py:World._declared}}
-  <p>An estimate's range may miss the truth. Take G as its middle, exact, so that nothing is seeded, and step the circle at a hundred steps an orbit:</p>
+  <p>Take G as its middle, exact, so that nothing is seeded and the range is the estimate and the rounding alone, and step the circle at a hundred steps an orbit:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> import math
 >>> exact_G, gm = Quantity(G.value, G.dimension), G.value * 1e12
@@ -133,7 +133,15 @@
 >>> circle_y = 10 * math.sin(math.sqrt(gm / 1000) * 100 * h.value)
 >>> print(f"the run is {abs(twin.x[1].value - circle_y):.6f} m from the circle; declared {twin.x[1].radius:.6f} m")
 {{/session}}</code></pre></div></div>
-  <p class="note">The estimate falls 3 × 10⁻⁵ m short, 4 parts in 10⁴: the circle lies outside the range. In §1 the circle lies inside because the inputs' 2.54 cm stand beside the estimate. <code>tests/test_tier5_world_error.py</code> keeps this case as a strict expected failure. A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
+  <p>The hardest case is forward Euler's first step. The pull at the start points along −x, so across the track, on y, one step of <var>h</var> and two of <var>h</var>/2 both reach <var>y</var> = <var>v h</var>. A two-run estimate declares nothing on y, while the circle lies <var>r</var>(θ − sin θ) = 4.13 × 10⁻⁴ m short of the run. The run at <var>h</var>/4 sees it:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> first = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm / 10), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
+>>> euler_world = integrators.World([first], law, "explicit euler")
+>>> euler_world.step(h)
+>>> theta = math.sqrt(gm / 1000) * h.value
+>>> print(f"the run is {abs(first.x[1].value - 10 * math.sin(theta)):.3e} m from the circle on y; declared {first.x[1].radius:.3e} m")
+{{/session}}</code></pre></div></div>
+  <p class="note">The two-run estimate, (<var>a</var> − <var>b</var>) 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) axis by axis, fell 3 × 10⁻⁵ m short of Verlet's miss here, 4 parts in 10⁴, and declared nothing on y at Euler's first step; the table holds both (Tier 5's re-opening 11). It is an estimate: where a step turns the body through about half a radian at its fastest, forward Euler's run leaves the orbit and its range may miss. A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
 </section>
 
 <section id="sources">

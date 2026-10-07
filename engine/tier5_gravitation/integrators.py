@@ -267,7 +267,7 @@ class World:
             T1(h/2) = c + (c - b) / (2^p - 1)
             T2      = T1(h/2) + (T1(h/2) - T1(h)) / (2^q - 1)    D h^q taken out
 
-            error = (a - T2) on each axis + |T1(h) - T2| on every axis + the sensitivity's
+            error = |a - T2| on each axis + |T1(h) - T2| on every axis + the sensitivity's
 
         a - T2 is the run's error to the next power of h; T1(h) - T2 is the D h^q term,
         and its length, on every axis, is the margin for what the table leaves out, whose
