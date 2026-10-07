@@ -150,3 +150,15 @@ The owner asked for the two descriptions of an interaction presented side by sid
 5. History: Newton's forces (Principia, 1687); Lagrange's potential function for gravitation (1773–1777), Laplace's
    equation (1782), Green's "potential function" (1828), Gauss (1840); Hamilton (1834–35); Noether (1918).
 
+## Every historical example a preset; the book illustrated from the simulation
+
+1. Every historical example in the book and the lessons has a preset that shows that example as it was: its
+   apparatus, its numbers, its dates (Galileo's inclined plane and folio 116v, Huygens's pendulum clock, Newton's
+   cannonball and Moon test, Cavendish's balance, Foucault's pendulum, Atwood's machine, Robins's ballistic pendulum,
+   and every other). The audit is `docs/plans/historical_presets.md` (this session): each example, where the text
+   cites it, its preset if one exists, and what a missing one needs; the missing ones are built by tier.
+2. The book carries screenshots of the simulation at chosen moments, each illustrating the point its passage makes
+   (the ball at the top of its arc with its velocity and acceleration vectors drawn; the Euler orbit after one turn
+   beside the true one). Built by a script from the preset at the stated time, rendered headless, stored as local
+   files in the repository, captioned with the preset's name, the time and the numbers the run gives (book session).
+
