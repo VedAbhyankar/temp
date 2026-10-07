@@ -200,10 +200,46 @@ at least (1/m_a + 1/m_b)² (`scene.add_revolute_joint`, A8.14). Bodies held by a
 swung on a 1 m joint from level keeps its length within 1e-6 m over 0.2 s with projection on
 (`tests/test_tier8_constraints.py`).
 
-The ranges a joint's rows carry grow faster than a contact's: a disc swung from level on a 1 m joint declares ±0.0048 m
-at 0.2 s, and at 0.268 s the anchors' ranges can no longer give the joint a direction and the step refuses. The
-tension's direction is uncertain by the place's range over the length, and that uncertainty moves the bob along its
-swing, which widens the place again. Until the joints' ranges are held, the pendulum is shown by its formula.
+## Why the joints' ranges grew
+
+A disc swung from level on a 1 m joint declared ±0.0048 m at 0.2 s, and at 0.268 s its place's range reached 3.9 m,
+the anchors could no longer give the joint a direction, and the step refused. The constraint was kept all along: the
+nominal length stayed within 1e-6 m of 1 m. The estimate widened, and it widened by two faults of bookkeeping.
+
+The solve's velocity after, w' = w + M⁻¹ Jᵀ A⁻¹ (t − J w), moves with the geometry by −M⁻¹ Jᵀ A⁻¹ dJ w' (declared.py,
+`geometric`). For a bob at speed v on a joint of length L whose place is known to a, the line's turn is a / L and the
+term is v a / L, along the joint: the velocity's direction turns with the bob's. That part is real, and it does not
+add up from step to step. The next solve projects the velocity onto the joint's tangent, S = I − P, and a vector along
+the joint goes to zero under S. The ranges are kept per axis, and the carry used Σⱼ |Sᵢⱼ| rⱼ: a radial part r d,
+written per axis as r (|d_x|, |d_y|), comes out of |S| as 2 |d_x d_y| r across the joint. So each step added
+(v / L) a sin 2φ to the velocity's range across the joint, with no factor dt, and the place gained dt times that. The
+two ranges then grew as exp(t √(v sin 2φ / (L dt))): at v = 2 m/s, 45 a second, the run's own 58.
+
+The fix carries that part as the vector it is (A8.8). The solve keeps each joint row's part, u_p = M⁻¹ Jᵀ A⁻¹ eₚ times
+the row's reach, signed, beside the widths it declares; the next solve takes the parts out of each range and carries
+them by S as vectors, |S u_p|, the rest by |S| as before. The proof that this holds every error the box held: the
+error the term makes is σ u_p for some σ in [−1, 1], since |dJ_p w'| is at most the reach; between two solves an error
+is carried unchanged (the step adds widths, and the solve's own changes are nominal), so the error at the next solve is
+a part of width at most r − Σ |u_p| plus Σ σ_p u_p, and S maps it to S(part) + Σ σ_p S u_p. A range narrower than the
+width declared has been set since by an edit or another law, and the parts are dropped (`declared._within`); an edit
+by hand drops them too (`Scene._edit`).
+
+The second fault was the joint's direction. The interval quotient g / |g| counted a reach along the line in each
+component, as large as one across it. The line's turn depends on the reach across it alone: with g = g₀ + D, d₀ = g₀ /
+|g₀| and t₀ at a right angle, g · d₀ ≥ |g₀| − R and |g · t₀| ≤ T, R = Σ |d₀ᵢ| rᵢ and T = Σ |t₀ᵢ| rᵢ. The line turns by
+an angle α with sin α ≤ tan α ≤ s = T / (|g₀| − R), so |dᵢ − d₀ᵢ| ≤ s² |d₀ᵢ| + s |t₀ᵢ| (`joints.direction_range`,
+tested against 25 corner and edge gaps of each of 200 random ranges).
+
+With both, the same disc swings past the bottom ([A pendulum on a joint, released from level](preset:PENDULUM_FROM_LEVEL)): ±0.0018 m at 0.3 s, ±0.021 m at 0.5 s, and its x
+range holds zero from 0.581 s to 0.608 s, the AGM's 0.591652 s inside and the small-angle 0.501256 s outside
+(`tests/test_tier8_constraints.py`). A 5° swing runs to 2.1 s, one period.
+
+What remains is Moore's wrapping effect (R. E. Moore, *Interval Analysis*, Prentice-Hall, 1966). The bob's error lies on
+its tangent and turns with it at ω = v / L; a box per axis around a turning segment grows by about 1 + ω dt a step, so
+the ranges grow as e to the angle swept, about e⁴ a period of the wide swing. The real error of a pendulum oscillates.
+Following it needs the error kept in the joint's frame, as a set of vectors carried by the step's linear map (Lohner's
+method, R. J. Lohner, Karlsruhe, 1987), or estimated from a shadow run at half the step, as Tier 9's springs do
+(A9.6). The choice is the owner's; the long pendulum presets wait for it.
 
 ## Position correction
 
@@ -283,7 +319,7 @@ At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings m
 - Joint motors, angle limits, 3D joints; a direct solver for the complementarity problem; friction that varies with
   speed or with the time at rest (Coulomb's own repose, Dieterich); rolling resistance.
 - The held calculator stretches (A8.19) are switched off: the rest closed form met the passes' residual of 5e-11 m/s.
-- A pendulum preset waits for the joints' ranges to be held past 0.268 s.
+- A pendulum longer than a period waits for the wrapping effect to be answered (see "Why the joints' ranges grew").
 
 ## The trigger to leave
 

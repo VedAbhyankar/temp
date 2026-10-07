@@ -127,6 +127,28 @@ def stack_without_memory(scene):
     _stack(scene, False)
 
 
+def pendulum_from_level(scene):
+    """A 1 kg disc on a 1 m distance joint to a fixed point, released from level (A8.11)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    bob = scene.add_rigid_body(
+        "Bob",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=STILL,
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Disc(decimal("0.05", METRE)),
+    )
+    scene.add_distance_joint(
+        "Rod",
+        bob.id,
+        Vector2(decimal("1", METRE), 0.0 * METRE),
+        anchor_second=Vector2(0.0 * METRE, 0.0 * METRE),
+    )
+    scene.set_position_correction("projection")
+    scene.stop_at_time(decimal("0.62", SECOND))
+
+
 TIER8_PRESETS = [
     Preset(
         "BLOCK_HOLDS_ON_A_SLOPE",
@@ -198,6 +220,17 @@ TIER8_PRESETS = [
         "passes fall short of the weights, and the boxes sink, the limit Tier 7 lived in.",
         stack_without_memory,
         focus="Box 3",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "PENDULUM_FROM_LEVEL",
+        "A pendulum on a joint, released from level",
+        "A 1 kg disc on a 1 m rod to a fixed pin, let go level with the pin: it reaches the "
+        "bottom at a quarter of the AGM's period, 0.5917 s; the small-angle formula's 0.5013 s "
+        "lies outside the run's window.",
+        pendulum_from_level,
+        focus="Bob",
         view="plane",
         tier=8,
     ),

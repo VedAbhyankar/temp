@@ -29,16 +29,29 @@ ESTIMATED = "a constraint solved by passes, its ranges estimated"
 STICK_SLIP = "a sticking point broke loose within the step"
 
 
-def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
-    """The widths to declare on each velocity and the size its change can reach, and the
-    reasons, in words (A8.8)."""
+def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, turned=None):
+    """The widths to declare on each velocity and the size its change can reach, the turned
+    parts it leaves for the next step, and the reasons, in words (A8.8).
+
+    turned: (parts, floor) from the last solve (A8.8): each part a list over the entries, a
+    piece of each velocity's error that is that vector times one number in [-1, 1], carried
+    through the solve as the vector and not component by component; floor, the widths that
+    solve declared, which each range must still hold. Derivation: docs/tier_notes/tier8.md,
+    "Why the joints' ranges grew".
+    """
     size = len(entries)
     radii = [r for _, _, _, r in entries]
+    turned = _within(turned, radii)
+    rest = _rest(radii, turned)
     lag = tier7._lag(rates, entries, dt) if lagged else [0.0] * size
     needed = [j for j in range(size) if radii[j] > 0.0 or lag[j] > 0.0]
     columns = derivative(rows, units, pattern, entries, needed)
     growth = 1.0 + 16.0 * (len(pattern) + 1) * size * ROUNDING  # the floats' own rounding
-    carried = [up(growth * sum(abs(columns[j][i]) * radii[j] for j in needed)) for i in range(size)]
+    carried = [
+        up(growth * (sum(abs(columns[j][i]) * rest[j] for j in needed)
+                     + sum(abs(sum(columns[j][i] * part[j] for j in needed)) for part in turned)))
+        for i in range(size)
+    ]  # fmt: skip
     behind = [
         up(growth * sum(abs(columns[j][i] - (1.0 if i == j else 0.0)) * lag[j] for j in needed))
         for i in range(size)
@@ -46,7 +59,8 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
     residual = unfinished(rows, entries)
     extra = [[] for _ in range(size)]
     reasons = [ESTIMATED]
-    for i, part in enumerate(geometric(rows, bodies, entries, state, rates, dt, lagged)):
+    reach_geometric, parts = geometric(rows, bodies, entries, state, rates, dt, lagged)
+    for i, part in enumerate(reach_geometric):
         extra[i].append(part)
     for row in rows:
         kick = kicks(row, entries)
@@ -60,7 +74,27 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
     widths = [sum_up([carried[i], behind[i], residual[i]] + extra[i]) for i in range(size)]
     changes = tier7._changes(state, bodies, entries)
     reach = [sum_up([bound(changes[i]), widths[i]]) for i in range(size)]
-    return widths, reach, reasons
+    return widths, reach, (parts if not lagged else []), reasons
+
+
+def _within(turned, radii):
+    """The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is
+    carried unchanged and its range only widens, so each range is at least the width the last
+    solve declared. A range narrower than that has been set by an edit or another law since,
+    and the parts are not used."""
+    if not turned:
+        return []
+    parts, floor = turned
+    if len(floor) != len(radii) or any(r < f for r, f in zip(radii, floor)):
+        return []
+    return parts
+
+
+def _rest(radii, turned):
+    """Each range less the turned parts' sizes on it, rounded up: what is carried component by
+    component (A8.8)."""
+    return [up(max(r - sum(abs(part[i]) for part in turned), 0.0)) if turned else r
+            for i, r in enumerate(radii)]  # fmt: skip
 
 
 def derivative(rows, units, pattern, entries, needed):
@@ -206,13 +240,13 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
         rates_wide.append((row, up(rate_reach)))
     active, effective, c, matrix = _system(rows, entries)
     if not active:
-        return [up(p) for p in pushes]
+        return [up(p) for p in pushes], []
     columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
     if columns is None:  # rows that repeat one another (two points and their friction)
         matrix = _regularised(matrix)
         columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
     if columns is None:  # A singular: no row takes any of it back
-        return [up(p) for p in pushes]
+        return [up(p) for p in pushes], []
     found = []
     for i in range(size):
         total = 0.0
@@ -222,15 +256,20 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
         found.append(total)
     reach = {id(row): r for row, r in rates_wide}
     units = _solve_many(matrix, [[1.0 if q is p else 0.0 for q in active] for p in active])
+    turned = []  # each joint row's part: M^-1 J^T A^-1 e_p times its reach, a vector (A8.8)
     if units is not None:  # |M^-1 J^T A^-1| times each acting row's reach
         for p, column in zip(active, units):
             if reach[id(p)] == 0.0:
                 continue
+            shares = [sum(effective[id(row)][i] * x for row, x in zip(active, column))
+                      for i in range(size)]  # fmt: skip
             for i in range(size):
-                share = abs(sum(effective[id(row)][i] * x for row, x in zip(active, column)))
-                found[i] += share * reach[id(p)]
+                found[i] += abs(shares[i]) * reach[id(p)]
+            if p.kind in (JOINT, ROPE):
+                turned.append([share * reach[id(p)] for share in shares])
     growth = 1.0 + 64.0 * (len(active) + size + 1) ** 3 * ROUNDING  # the floats' own rounding
-    return [up(value * growth) for value in found]
+    turned = [[value * (1.0 + 2.0**-45) for value in part] for part in turned]  # within found
+    return [up(value * growth) for value in found], turned
 
 
 def _regularised(matrix):

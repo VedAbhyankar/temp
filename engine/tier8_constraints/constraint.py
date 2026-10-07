@@ -99,23 +99,28 @@ class Solution(Resolution):
         super().__init__()
         self.impulses, self.rows = {}, []
         self.undone = {}  # body index -> (dv_x, dv_y, domega): what the passes left undone (A8.8)
+        self.turned = []  # each a {(body index, axis): part}: a turned part of the errors (A8.8)
+        self.floor = {}  # (body index, axis) -> the width declared, which the parts lie within
 
 
-def solve(bodies, constraints, dt, rates, start, applied=None, settings=None):
+def solve(bodies, constraints, dt, rates, start, applied=None, settings=None, turned=None):
     """Solve every island of constraints by sequential impulses, returning a Solution (A8.4).
 
     rates: (a, alpha) through the step for each body, for a fresh contact's lag (A7.10)
     start: body index -> (v, omega) when the step began, for sticking or sliding (A8.2)
     applied: body index -> (linear, angular) impulse the step already applied, the last
     step's constraint forces times dt (A8.6); removed before the warm start
+    turned: (parts, floor), the last solve's Solution.turned and Solution.floor, where no
+    edit has set a velocity since (A8.8)
     """
     settings = settings or Settings()
     applied = applied or {}
     found = Solution()
     for island in islands(bodies, constraints):
         _solve_island(
-            found, bodies, [constraints[k] for k in island], dt, rates, start, applied, settings
-        )
+            found, bodies, [constraints[k] for k in island], dt, rates, start, applied, settings,
+            turned,
+        )  # fmt: skip
     return found
 
 
@@ -151,7 +156,7 @@ def static(body):
     return isinstance(body, StaticBody)
 
 
-def _solve_island(found, bodies, constraints, dt, rates, start, applied, settings):
+def _solve_island(found, bodies, constraints, dt, rates, start, applied, settings, turned=None):
     """One island: its rows, the warm start, the passes, the declared ranges, the record."""
     moving = sorted(
         {k for c in constraints for k in c.joins() if k is not None and not static(bodies[k])}
@@ -185,7 +190,8 @@ def _solve_island(found, bodies, constraints, dt, rates, start, applied, setting
     if limit:  # Tier 7's contact, the limit of no memory and no friction: its own ranges
         _tier7_ranges(found, bodies, constraints, rows, pattern, moving, state, rates, dt, record)
     else:
-        _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, start, dt, record)
+        _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, start, dt, record,
+                      turned)  # fmt: skip
     record["after"] = _totals(bodies, moving, state)
     record["static"] = any(static(bodies[k]) for c in constraints for k in c.joins()
                            if k is not None)  # fmt: skip
@@ -328,13 +334,18 @@ def _tier7_ranges(found, bodies, constraints, rows, pattern, moving, state, rate
     record["proven"], record["reasons"] = proven, reasons
 
 
-def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, start, dt, record):
+def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, start, dt, record,
+                  turned=None):  # fmt: skip
     """Tier 8's declared ranges: estimated (A8.8)."""
     dofs = tier7_declared.dofs(bodies, moving)
     lagged = any(r.kind == NORMAL and not r.persistent for r in rows)
-    widths, reach, reasons = declared.estimated(
-        bodies, rows, units, pattern, dofs, state, rates, dt, lagged
+    keys = [(k, axis) for k, axis, _, _ in dofs]
+    mine = _turned_here(turned, keys)
+    widths, reach, parts, reasons = declared.estimated(
+        bodies, rows, units, pattern, dofs, state, rates, dt, lagged, mine
     )
+    found.turned += [dict(zip(keys, part)) for part in parts]
+    found.floor.update(zip(keys, widths))
     if lagged:  # A7.10: a fresh contact began within the step
         _record_velocities(found, bodies, moving, dofs, state, widths, reach, dt)
     else:  # A8.8: every row began before the step
@@ -344,6 +355,19 @@ def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, sta
     for k in moving:
         at = [i for i, d in enumerate(dofs) if d[0] == k]
         found.undone[k] = tuple(undone[i] for i in at)
+
+
+def _turned_here(turned, keys):
+    """The last solve's turned parts that touch this island, over its entries, and the widths
+    that solve declared on them (A8.8); None where there are none."""
+    if not turned:
+        return None
+    parts, floor = turned
+    here = set(keys)
+    mine = [[part.get(key, 0.0) for key in keys] for part in parts if here & set(part)]
+    if not mine:
+        return None
+    return mine, [floor.get(key, 0.0) for key in keys]
 
 
 def _impulses(found, rows, moving):

@@ -90,6 +90,7 @@ class Constraints:
     def reset(self):
         """Back to the start: no memory, no forces carried, an empty log."""
         self.carried = {}  # key -> impulses at the end of the last step (A8.6)
+        self.turned = None  # the last solve's turned parts, by object id, and its widths (A8.8)
         self.forces = {}  # object id -> {name: (force, torque)} for the next step (A8.10)
         self.touching = set()  # frozensets of two ids in contact at the last step
         self.start = {}  # object id -> (v, omega) when the step began (A8.2)
@@ -107,7 +108,13 @@ class Constraints:
         """Whether Tier 8's step runs: its solver chosen, and contacts or joints to solve."""
         return self.solver == "tier 8" and (scene.collision_kind == "contact" or self.joints)
 
+    def forget(self, object_id):
+        """A body set by hand: the last solve's turned parts no longer describe its error
+        (A8.8)."""
+        self.turned = None
+
     def removed(self, object_id):
+        self.turned = None
         self.surfaces.removed(object_id)
         self.joints = {
             name: j for name, j in self.joints.items() if object_id not in j.ids()
@@ -190,12 +197,15 @@ def resolve(scene, was):
     start = {index[i]: v for i, v in state.start.items() if i in index}
     applied = _applied(scene, state, index)
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(members) if not o.static}
-    solution = solve(bodies, constraints, scene.step_size, rates, start, applied, state.settings())
+    turned = _turned(state, index)
+    solution = solve(bodies, constraints, scene.step_size, rates, start, applied, state.settings(),
+                     turned)  # fmt: skip
     solution.apply(bodies)  # A7.21: each impulse moves the whole body at once
     moved = _correct(scene, state, members, bodies, constraints)
     records = _log(scene, state, members, solution, before, touching)
     touched = {members[k].id for k in solution.velocities}
     _carry(scene, state, members, constraints, solution)
+    _keep_turned(state, members, solution)
     contact_state.apart = {key for key in apart if not key & touched}  # A7.16
     state.touching = {frozenset((members[c.a].id, members[c.b].id)) for c in constraints
                       if isinstance(c, ContactConstraint)}  # fmt: skip
@@ -232,6 +242,27 @@ def _constraints(scene, state, contact_state, takers, index):
     for constraint in found:
         constraint.carried = state.carried if state.memory else {}
     return found, apart, kept
+
+
+def _turned(state, index):
+    """The last solve's turned parts and widths over this step's body indices (A8.8)."""
+    if state.turned is None:
+        return None
+    parts, floor = state.turned
+    if any(i not in index for part in parts for i, _ in part):
+        return None
+    return (
+        [{(index[i], axis): v for (i, axis), v in part.items()} for part in parts],
+        {(index[i], axis): w for (i, axis), w in floor.items() if i in index},
+    )
+
+
+def _keep_turned(state, members, solution):
+    """The solve's turned parts and widths, by object id, for the next step (A8.8)."""
+    parts = [{(members[k].id, axis): v for (k, axis), v in part.items()}
+             for part in solution.turned]  # fmt: skip
+    floor = {(members[k].id, axis): w for (k, axis), w in solution.floor.items()}
+    state.turned = (parts, floor) if parts else None
 
 
 def _applied(scene, state, index):

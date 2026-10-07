@@ -8,14 +8,18 @@ impulse lies along J^T, and its power is its impulse times its residual (A8.5).
 Derivation: docs/tier_notes/tier8.md, "Joints".
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, IndeterminateError
 from engine.tier0_kinematics_scalar.quantity import Quantity, require
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier6_rotation.body import turned
 from engine.tier7_collision.narrow import length
-from engine.tier7_collision.rounding import nominal
+from engine.tier7_collision.rounding import mul_up, nominal, sum_up, up
 from engine.tier8_constraints.constraint import Constraint
+
+ROUNDING = 2.0**-53
 from engine.tier8_constraints.rows import JOINT, ROPE, Row, apply, arm, coupling, rate
 from engine.tier8_constraints.rows import inverse_effective_mass
 
@@ -103,7 +107,7 @@ class DistanceJoint(Constraint):
     def _wide(self, bodies):
         """The row over every geometry the bodies' ranges allow (A8.8)."""
         gap = self.second.point(bodies, True) - self.first.point(bodies, True)
-        d = (1.0 / length(gap)) * gap
+        d = direction_range(gap)
         r_a, r_b = self.first.offset(bodies, True), self.second.offset(bodies, True)
         probe = Row(self.kind, self.first.body, self.second.body)
         probe.normal = d
@@ -258,6 +262,40 @@ class RevoluteJoint(Constraint):
         """Its power over the step, the sum over its rows of impulse times residual (A8.5)."""
         first, second = self.units[0].rows
         return first.impulse * first.residual + second.impulse * second.residual
+
+
+def direction_range(gap):
+    """d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the
+    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".
+
+    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D
+    has g . d0 >= |g0| - R and |g . t0| = |D . t0| <= T, where R = sum |d0_i| r_i and
+    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with
+    sin a <= tan a <= s = T / (|g0| - R), and |d_i - d0_i| <= (1 - cos a) |d0_i| + sin a |t0_i|
+    <= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the
+    interval quotient g / |g| counted it again in each component, and a place's range along
+    the joint, which the joint keeps, widened the direction as much as one across it.
+    """
+    centre = [c.value for c in gap]
+    size = math.hypot(*centre)
+    reach = [up(max(c.upper - v, v - c.lower, 0.0)) for c, v in zip(gap, centre)]
+    if size == 0.0 or len(centre) != 2:
+        return (1.0 / length(gap)) * gap
+    d0 = [v / size for v in centre]
+    t0 = [-d0[1], d0[0]]
+    along = sum_up([mul_up(abs(a), r) for a, r in zip(d0, reach)])
+    across = sum_up([mul_up(abs(a), r) for a, r in zip(t0, reach)])
+    room = (size - along) * (1.0 - 2.0**-50)  # |g0| - R, rounded down
+    if room <= 0.0:  # A0.11: anchors that may coincide have no line between them
+        raise IndeterminateError(
+            "a distance joint's anchors may coincide: no line between them to pull along"
+        )
+    s = up(up(across / room) * (1.0 + 2.0**-50))
+    if s >= 1.0:  # the line may turn past a right angle: the quotient's own range
+        return (1.0 / length(gap)) * gap
+    radius = [sum_up([mul_up(s, s, abs(a)), mul_up(s, abs(b))]) for a, b in zip(d0, t0)]
+    radius = [sum_up([r, 4.0 * ROUNDING]) for r in radius]  # d0's own rounding, |d0_i| <= 1
+    return Vector(*(Quantity(a, DIMENSIONLESS, r) for a, r in zip(d0, radius)))
 
 
 def block_inverse(bodies, rows):

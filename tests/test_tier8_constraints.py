@@ -111,3 +111,72 @@ def test_a_disc_on_a_distance_joint_keeps_its_length():
     length = (disc.particle.x - pivot).magnitude()
     assert abs(length.value - 1.0) < 1e-6
     assert disc.particle.x[1].value < -0.15  # it fell and swung, about g t^2 / 2 = 0.196 m
+
+
+def _bob_from_level():
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_planet("earth")
+    disc = scene.add_rigid_body("Bob", Vector2(decimal("1", METRE), 0.0 * METRE), ZERO_V,
+                                decimal("1", KILOGRAM), shapes.Disc(decimal("0.05", METRE)))  # fmt: skip
+    pivot = Vector2(0.0 * METRE, 0.0 * METRE)
+    scene.add_distance_joint("Rod", disc.id, disc.particle.x, anchor_second=pivot)
+    scene.set_position_correction("projection")  # A8.7
+    return scene, disc
+
+
+def test_a_disc_swung_from_level_holds_its_ranges_past_0_268_s():
+    """A8.8: the run that refused at 0.268 s, when the joint's turned part of the velocity's
+    error was carried component by component and the line's turn counted a reach along it.
+    It reaches the bottom of its swing with its place known to a few centimetres."""
+    scene, disc = _bob_from_level()
+    scene.stop_at_time(decimal("0.5", SECOND))
+    assert scene.run()
+    assert max(c.radius for c in disc.particle.x) < 0.03
+    length = disc.particle.x.magnitude()
+    assert abs(length.value - 1.0) < 1e-6
+
+
+def test_the_bob_from_level_reaches_the_bottom_at_the_agm_quarter_period():
+    """A8.11: the bottom is reached at T/4 = sqrt(L/g) K(sin 45 deg), 0.591652 s; the
+    small-angle formula's T0/4 = 0.501256 s lies outside the run's window."""
+    scene, disc = _bob_from_level()
+    dt = 0.001
+    window = []
+    for step in range(1, 621):
+        scene.step()
+        x = disc.particle.x[0]
+        if x.lower <= 0.0 <= x.upper:
+            window.append(step * dt)
+    g = 9.82022
+    quarter = math.pi / 2.0 * math.sqrt(1.0 / g) / _agm(1.0, math.cos(math.pi / 4.0))
+    assert abs(quarter - 0.591652) < 1e-6
+    assert window[0] - dt <= quarter <= window[-1] + dt
+    small = math.pi / 2.0 * math.sqrt(1.0 / g)
+    assert small < window[0] - dt
+
+
+def test_a_joints_line_turns_within_its_proven_range():
+    """A8.8: direction_range holds g / |g| for every gap at the corners and edges of the
+    gap's ranges, and a reach along the line widens it far less than one across it."""
+    import random
+
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier8_constraints.joints import direction_range
+
+    rng = random.Random(8)
+    for _ in range(200):
+        g0 = (rng.uniform(-2.0, 2.0), rng.uniform(-2.0, 2.0))
+        if math.hypot(*g0) < 0.5:
+            continue
+        r = (rng.uniform(0.0, 0.05), rng.uniform(0.0, 0.05))
+        gap = Vector2(Quantity(g0[0], METRE, r[0]), Quantity(g0[1], METRE, r[1]))
+        d = direction_range(gap)
+        for sx in (-1.0, -0.5, 0.0, 0.5, 1.0):
+            for sy in (-1.0, -0.5, 0.0, 0.5, 1.0):
+                g = (g0[0] + sx * r[0], g0[1] + sy * r[1])
+                size = math.hypot(*g)
+                for axis in range(2):
+                    assert d[axis].lower <= g[axis] / size <= d[axis].upper
+    along = direction_range(Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE)))
+    across = direction_range(Vector2(Quantity(1.0, METRE), Quantity(0.0, METRE, 0.01)))
+    assert along[1].radius < 1e-12 < across[1].radius
