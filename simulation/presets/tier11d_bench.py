@@ -7,10 +7,12 @@ scene a stop.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from engine.tier1_vectors.vector import Vector2
 from engine.tier11d_optics.guides import HERTZ
 from simulation import wave_bench_readings
 from simulation.datasets import find
 from simulation.datasets.optics import INCH
+from simulation.optics import LIGHT_SPEED
 from simulation.presets.preset import Preset
 
 
@@ -103,6 +105,15 @@ def anti_reflection_coating(scene):
                       m("589.3e-9"), m("400e-9"), m("700e-9"))  # fmt: skip
     scene.add_coating("Coated glass", "Magnesium fluoride", "MgF2", "N-BK7", m("589.3e-9"),
                       m("400e-9"), m("700e-9"))  # fmt: skip
+
+
+def cherenkov_cone(scene):
+    _clock(scene)
+    scene.add_wave_bench("Cherenkov")
+    start = Vector2(m("0"), m("0"))
+    along = Vector2(d("1"), d("0"))
+    scene.add_charge("Cherenkov", "Charge at 0.8 c", start, 0.8 * LIGHT_SPEED * along, d("2"))
+    scene.add_charge("Cherenkov", "Charge at 0.4 c", start, 0.4 * LIGHT_SPEED * along, d("2"))
 
 
 # --- evidence -------------------------------------------------------------------------------
@@ -217,5 +228,15 @@ TIER11D_BENCH_PRESETS = [
         "1.3777, leaves 0.0124.",
         anti_reflection_coating,
         "Coated glass",
+    ),
+    _bench(
+        "CHERENKOV_CONE",
+        "The optical sonic boom: a charge faster than light in its medium",
+        "A charge at 0.8 c through a medium of index 2, where light travels at 0.5 c, leaves "
+        "wavelets that add on a cone: the light leaves its path at acos(1 / n beta) = 51.32 "
+        "degrees, and each wavelet touches the cone. At 0.4 c, under the medium's 0.5 c, the "
+        "wavelets nest and no cone forms.",
+        cherenkov_cone,
+        "Cherenkov",
     ),
 ]
