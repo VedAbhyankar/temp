@@ -129,9 +129,13 @@ ASSUMPTIONS = (
         "A0.33",
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
-        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached.",
+        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time "
+        "at or before now is never reached: run() takes no step and says so.",
         [f"{_SCENE}.run"],
-        [f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so"],
+        [
+            f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so",
+            f"{_TESTS}test_a_stop_at_or_before_now_is_never_reached_and_run_takes_no_step",
+        ],
     ),
     Assumption(
         "A0.34",
@@ -497,7 +501,8 @@ TIER2_ASSUMPTIONS = (
         "The third law may be turned off",
         "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
         "a push set as a pair then acts on its first body alone, its reaction never made, a "
-        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs; "
+        "the bend of A4.3 reaches a collision's and a contact point's. "
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
@@ -1094,11 +1099,15 @@ TIER7_ASSUMPTIONS = (
         "moving bodies' momentum, angular momentum about the origin and kinetic energy before "
         "and after. An island of moving bodies alone must keep its momentum and angular "
         "momentum, and its kinetic energy where every pair has e = 1, or the step fails; a "
-        "static body's push changes the first two legitimately.",
+        "static body's push changes the first two legitimately. Where a scene's universe bends "
+        "A4.3 (A0.43) and two moving bodies touch, no law is promised, and the island's "
+        "momentum must change by (1 - λ) Σ j n, the impulses' imbalance, or the step fails.",
         [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
         [
             f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
-            "_momentum_and_energy"
+            "_momentum_and_energy",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
         ],
     ),
     Assumption(
@@ -1150,6 +1159,25 @@ TIER7_ASSUMPTIONS = (
             f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
             "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
             "_with_no_material_is_flagged",
+        ],
+    ),
+    Assumption(
+        "A7.22",
+        "The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball",
+        "Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. "
+        "The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as "
+        "a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF "
+        "type 3; BALL_LIMITS), with the greatest drag coefficient of Morrison's smooth-sphere "
+        "correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball "
+        "outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a "
+        "lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag "
+        "coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's "
+        "data, spin and wind are not held. A greater drag lowers the bound and the separations "
+        "it gives; the rows' verdicts are statistical and rest on this assumption.",
+        ["simulation.presets.bounce_drag._ball", "simulation.presets.bounce_drag.drag_terms"],
+        [
+            "tests/test_evidence_data.py::test_the_drag_bound_takes_the_largest_lightest_regula"
+            "tion_ball_and_more_drag_lowers_it",
         ],
     ),
 )
@@ -1477,6 +1505,112 @@ TIER11C_ASSUMPTIONS = (
         [
             "tests/test_tier11c_third_law.py::"
             "test_the_preset_reads_the_failure_and_the_field_paying_for_it"
+        ],
+    ),
+)
+
+_OSC = "simulation.oscillation"
+_SPRUNG = "tests/test_tier9_scene.py::"
+
+TIER9_ASSUMPTIONS = (
+    Assumption(
+        "A9.17",
+        "Springs, dashpots and drives are named and change at any moment",
+        "A spring, a dashpot, drag or a drive acts on point bodies with a mass, by name; each is "
+        "added or taken away at any moment, and each change starts a new stretch for the laws "
+        "and for every closed form, from the bodies' state then. The bodies they hold are "
+        "stepped together by Tier 9's world, apart from Tier 5's, which alone steps "
+        "gravitation between bodies: a held body in such a pull is refused.",
+        [f"{_SCENE}._held_body", f"{_SCENE}._springs_changed", f"{_OSC}.Oscillation.step"],
+        [f"{_SPRUNG}test_a_spring_on_a_body_with_a_shape_is_refused_and_says_why"],
+    ),
+    Assumption(
+        "A9.18",
+        "The springs' energy account",
+        "A spring between two bodies is internal: it promises momentum and angular momentum, "
+        "and energy unless a dashpot, drag or a drive acts. The springs' stored energy joins "
+        "the potential energy; the heat the dashpots, drag and meetings make is summed by the "
+        "trapezoid over each step, the drives' work beside it, and the mechanical energy now, "
+        "with that heat added and that work taken away, is checked against the start.",
+        [f"{_SCENE}.potential_energy", f"{_OSC}.Oscillation.step", "simulation.readings._ledger"],
+        [f"{_SPRUNG}test_the_dashpots_heat_balances_the_energy_the_block_lost"],
+    ),
+    Assumption(
+        "A9.19",
+        "A string's energy is read",
+        "A string's energy, the kinetic sum of mu ds u'^2 / 2 and the stretch sum of "
+        "T (Delta u)^2 / (2 ds), is read each step beside its rounding radius, its largest "
+        "slope and, where the step is exact, its gap from d'Alembert's solution.",
+        ["simulation.readings.strings"],
+        [f"{_SPRUNG}test_a_strings_reading_gives_its_energy_and_its_gap_from_dalembert"],
+    ),
+    Assumption(
+        "A9.20",
+        "A body's material gives its speed of sound",
+        "A body with a shape may be given a material, a row of the sound dataset: its bar "
+        "speed c, its crossing time tau = L / c over its longest chord, and after each blow "
+        "the band Delta v tau of the rigid limit (A9.14) in its contacts' records. A point has "
+        "no length to cross and is refused; a body with no material is rigid by assumption, "
+        "and flagged.",
+        [f"{_SCENE}.set_material", "simulation.rigidity.blow", "simulation.readings.rigidity"],
+        [
+            "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
+            "_with_no_material_is_flagged"
+        ],
+    ),
+    Assumption(
+        "A9.21",
+        "A parameter is measured, with its source, or labelled chosen",
+        "A material is a row of the sound dataset, with its source and its uncertainty, or "
+        "it is refused; every spring's reading names where its parameters come from, "
+        '"chosen" or the dataset row.',
+        [f"{_SCENE}.set_material", "simulation.readings.springs"],
+        [f"{_SPRUNG}test_the_springs_reading_gives_stretch_tension_and_energy"],
+    ),
+    Assumption(
+        "A9.22",
+        "A wave's arrival is a watch",
+        "When a push arrives at a body is the moment the body first passes its place now "
+        "moved by a stated displacement, along a stated axis: a position watch, found within "
+        "the window of the step it falls in (A0.27).",
+        [f"{_SCENE}.watch_arrival"],
+        [f"{_SPRUNG}test_a_waves_arrival_is_found_within_the_step_it_falls_in"],
+    ),
+    Assumption(
+        "A9.24",
+        "A harmonic closed form only where the law is linear",
+        "A body's harmonic closed form is made only where its law is linear, so that no "
+        "finite swing is checked against a linear formula: a body on a spring with a cubic "
+        "term has none, its period depending on its swing (A9.23), and a body that swings "
+        "off one line, a pendulum's bob, has none either. Where a preset or a lesson sets a "
+        "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
+        "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
+        "its amplitude correction is not built, since no stretch needs it.",
+        ["simulation.oscillator._line"],
+        [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
+    ),
+    Assumption(
+        "A9.25",
+        "A body on springs alone on a line keeps to the oscillator's closed form",
+        "A body held by springs, dashpots and drives to fixed points along one line carries "
+        "the damped, driven oscillator's closed form (A9.15), begun afresh at every change; "
+        "every step its place and velocity must overlap the closed form's within their "
+        "ranges, or the step fails and says so. Past an anchor the line's law ends, and the "
+        "form with it.",
+        [f"{_OSC}.Oscillation.check", f"{_SCENE}.reading"],
+        [f"{_SPRUNG}test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form"],
+    ),
+    Assumption(
+        "A9.26",
+        "A speed of sound below the speed of light",
+        "A chain's speed of sound, a sqrt(k/m), is surely below the speed of light, "
+        "c = 299792458 m/s exactly, or the chain is refused: in our universe no push crosses "
+        "a body faster than light (special relativity, Tier 13b). A scene may bend it (A0.43) "
+        "to allow any speed, and a push then outruns light.",
+        [f"{_OSC}.add_chain", f"{_OSC}._sound_admit"],
+        [
+            "tests/test_tier9_universes.py::test_a_chain_whose_sound_outruns_light_is_refused"
+            "_in_our_universe_and_runs_in_one_that_bends_a9_26"
         ],
     ),
 )

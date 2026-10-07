@@ -13,7 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
 )
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier2_dynamics.units import NEWTON
 
 
@@ -37,13 +37,13 @@ def power(force, velocity):
     return force.dot(velocity)
 
 
-def kinetic(mass, velocity):
+def kinetic(mass, velocity, signs=POSITIVE):
     """The kinetic energy of a mass moving at `velocity`, in joules (A3.3).
 
     K = ½ m v · v
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
-    return 0.5 * checked_mass(mass) * velocity.dot(velocity)
+    return 0.5 * checked_mass(mass, signs) * velocity.dot(velocity)  # A2.2, as bent
 
 
 def potential(mass, field, position, reference):
@@ -61,7 +61,7 @@ def potential(mass, field, position, reference):
 
 def kinetic_energy(particle):
     """A body's kinetic energy now (A3.3)."""
-    return kinetic(particle.mass, particle.v)
+    return kinetic(particle.mass, particle.v, getattr(particle, "signs", POSITIVE))
 
 
 def gravitational_pe(particle, field, reference):

@@ -398,6 +398,63 @@ Maxwell also heated his air from 51 °F to 185 °F, a ratio of absolute temperat
 
 What the scene leaves out: a viscosity measured in a run, which needs walls that move along themselves; and a diffusion constant measured in a run, which needs a box many free paths wide. Both are given by the theory beside the one measured coefficient.
 
+## A piston and the speed of sound
+
+### The question
+
+In 1687 Newton computed the speed of sound from the weight of air and the push of the barometer, and found 979 feet a second. Gunners timing the flash and the boom of a cannon found about 1142. For 129 years the gap of 17 percent stood. A gas of molecules answers it, and the answer runs through a piston: the work a moving wall does on a gas, and how fast the news of the push crosses it.
+
+### A piston in the gas of discs
+
+A disc that meets a wall moving at u along its normal n leaves as from a moving mirror, v' = v + 2(u − v·n)n. Its kinetic energy changes by ½m(v'² − v²), and that change is the wall's work on it. Booked rebound by rebound, the gas's energy rises by the work, dU = W, the first law with no heat; in [A piston slow and slammed](preset:PISTON_SLOW_AND_SLAMMED) a dense gas took W = 6.715517398 × 10⁻¹⁹ J and gained the same to a rounding bound of 2.6 × 10⁻³⁰ J (A12.94). The wall moves on a path fixed in advance, inside the box, and packs the gas at most to the fluid's end, a packing of 0.69 for discs (A12.94).
+
+### The adiabat of hard bodies
+
+Hard bodies hold no potential energy: two discs either overlap, which is forbidden, or do not touch. So the energy is all kinetic, U = (d/2)NkT, and the partition function splits into the momenta's part, which grows as T^(dN/2), and a configuration integral Q(V) that holds no T. The entropy is then S = (d/2)Nk ln T + k ln Q(V) + constant (A12.95). A slow compression with no heat keeps S, and since dU = −P dV with P = NkTZ/V,
+
+(d/2) d ln T = −Z d ln V.
+
+For points Z = 1, and T V^(2/d) is constant: P V^γ is constant with γ = (d + 2)/d, 2 in a plane and 5/3 in space, the ratio of the heats c_p/c_v of a monatomic ideal gas. For discs, with the packing η ∝ 1/V, the integral is ln(T₁/T₀) = (2/d)[ln(η₁/η₀) + F(η₁) − F(η₀)], F(η) = ∫₀^η (Z − 1)/η' dη'. Henderson's (Z − 1)/η = (2 − 7η/8)/(1 − η)² splits as (9/8)/(1 − η)² + (7/8)/(1 − η), so F = 9/(8(1 − η)) − (7/8) ln(1 − η) − 9/8; for Carnahan and Starling's spheres F = (4η − 3η²)/(1 − η)². In a box of 100 discs the walls thin the gas beside them (A12.35), and the adiabat is integrated by Simpson's rule with that thinning and without it; the two bound the estimate. A compression that ends at T where the adiabat ends at T_ad has produced the entropy ΔS = (d/2)Nk ln(T/T_ad).
+
+The dense gases of the preset are halved in area from a packing of 0.1082 to 0.2248. Points would end at 567.36 K; discs at 745.88 K with the walls' thinning and 775.26 K without. Four slow compressions, at 6 and 20 m/s, end at 748.64 to 772.46 K, inside that band, and their entropy produced, 0.4 to 3.5 k, is zero within the walls' estimate of ± 3.9 k and a scatter of 1.7 k between seeds. A dense gas ends 32 percent hotter than an ideal one: its discs' own size leaves less room, and it pushes back harder.
+
+### Slammed
+
+The piston at 400 m/s moves at 95 percent of the dense gas's sound speed at the start, 423 m/s by the formula below, and drives a front at 937 m/s, which heats the gas it crosses from 273 K to 804 K (A12.96). The gas ends at 1516.46 K, twice the adiabat's temperature, and has produced ΔS = 71.0 ± 3.9 k. Each disc the front crosses is thrown from rest to the piston's speed in a few meetings, and the front returns from the far wall to cross the gas again; those crossings are irreversible. The extra k × 756 K a disc holds is the work done on a gas that had no time to arrange itself.
+
+### Sound: Newton's stiffness and Laplace's
+
+A pulse runs at c with c² = ∂P/∂ρ, the gas's stiffness against squeezing. Newton took the stiffness at a fixed temperature, c_T² = P/ρ. Laplace (1816) took it with no heat in or out, because a squeeze passes too fast for its heat to leave: c² = γP/ρ. For hard discs, differentiating P = nkTZ(η) along the adiabat gives
+
+c² = (kT/m) [d(ηZ)/dη + 2Z²/d],
+
+and c_T² = (kT/m) d(ηZ)/dη. For points these are γkT/m and kT/m. For the channels of [Newton against Laplace](preset:NEWTON_AGAINST_LAPLACE), 264 discs of argon's mass at a packing of 0.0524 and 273.15 K, Z = 1.114, c = 375.46 m/s and c_T = 265.32 m/s.
+
+A piston at u = 100 m/s drives a front faster than c. Across a steady front mass, momentum and energy are kept (Rankine 1870, Hugoniot 1887): ρ₀s = ρ₁(s − u), P₁ = P₀ + ρ₀su, and the energy per mass rises by ½(P₀ + P₁)(1/ρ₀ − 1/ρ₁). With Henderson's Z the front runs at s = 467.93 m/s; with the temperature held in place of the energy, Newton's, at 326.43 m/s. The root is bracketed by [c, c + 4u] and bisected (A12.96). To first order s = c + βu/2, β = 1 + (ρ/c)∂c/∂ρ along the adiabat, (γ + 1)/2 for points.
+
+Twelve channels pushed at once, the far wall's pressure averaged, read the arrival of the step's middle by the impulse balance: a step from p₀ to p₂ at t* inside a window gives ∫(p − p₀)dt = (p₂ − p₀)(t_late − t*). Its standard error comes from leaving out each channel in turn (A12.97). The front ran at 452.7 ± 16.6 m/s: 0.9 σ beyond Laplace's range, agreeing; 7.6 σ beyond Newton's, disagreeing. Less the push's share, s − c = 92.4 m/s, the small pulse's speed is 360 ± 17 m/s, against c = 375.46 m/s.
+
+### Against the air and the argon of the laboratory
+
+Newton's own figures (air 1/870 of water, quicksilver 13⅔ times water, the barometer at 30 inches) give a uniform air H = 356 700 inches high, and his pendulum of two seconds a swing, 39⅕ inches long, gives g = π²L/s², so c_T = √(gH) = π√(HL)/s = 978.96 feet a second, his 979 (A12.98). The 1142 feet he quotes came to him with no uncertainty, so the comparison is undecided. Run with dry air at 0 °C, P/ρ = 101 325 Pa / 1.2929 kg/m³:
+
+| Theory | Prediction | Moll and van Beek, 1823, 332.05 ± 0.33 m/s | Hardy, Telfair and Pielemeier, 1942, 331.44 ± 0.05 m/s |
+|---|---|---|---|
+| Newton, γ = 1 | 279.95 m/s | 158 σ, disagrees | 1030 σ, disagrees |
+| Laplace 1816, γ = 1.4954 | 342.34 m/s | 31 σ, disagrees | 218 σ, disagrees |
+| Laplace, γ = 1.3748 (Gay-Lussac and Welter) | 328.24 m/s | 11.5 σ, disagrees | 64 σ, disagrees |
+| kinetic theory, γ = 7/5 | 331.24 ± 0.34 m/s | 2.5 σ, agrees | agrees |
+
+Moll and van Beek's σ is half the difference of their two nights, one degree of freedom. Laplace's idea was right in 1816 and his heats were wrong; the theory waited for γ = 7/5, which kinetic theory gives a diatomic molecule with five ways of holding energy (Boltzmann, 1876). The range of 0.1 percent on it is an estimate of what it leaves out: dry air's argon raises γ by 0.0015, oxygen's vibration lowers it by some 0.0006, and the gas's departure from ideal moves c² by about 10⁻³ (A12.98). In argon, Moldover's resonator measured 307.82491 ± 0.00023 m/s at 273.16 K and zero pressure; √(5kT/3m) gives 307.8251 m/s, 0.7 σ, and Newton's √(kT/m) misses by 3 × 10⁵ σ. Boltzmann's constant was fixed in 2019 from acoustic resonators of this kind, so the agreement to 1 part per million is partly by construction; γ = 5/3 against γ = 1 is decided outright.
+
+### Newton's universe in a narrow tube
+
+Newton's assumption comes true where the heat of a squeeze can leave in time. [Sound in a narrow tube](preset:SOUND_IN_A_NARROW_TUBE) gives the channels long walls held at 273.15 K (A12.17). Within the 130 ps the front takes, a disc crosses the 8 nm width about three times. The walls draw off 79 to 91 percent of the pistons' work, the books now dU = W + Q within 2.6 × 10⁻³¹ J, and the gases end at 297 to 331 K, against 510 to 543 K in the adiabatic channels. The front's speed, 401.6 ± 43.9 m/s, agrees with both theories at eight seeds: the smaller step leaves the arrival less certain. The heat decides what the speed cannot: the gas behind the push stays within 60 K of its start, the condition of Newton's sound. Kirchhoff (1868) found the same in air: the speed falls toward √(P/ρ) as a tube narrows to the depth √(2D/ω) that heat diffuses in a period, some 0.25 mm at 100 Hz.
+
+### A universe with no meetings has no sound
+
+[Sound where molecules never meet](preset:SOUND_WITHOUT_MEETINGS) bends A12.3. The piston's work still enters the gas, dU = W within 6 × 10⁻³³ J, and the discs it strikes still carry the push to the far wall, each at its own speed. In stretches of 30 ps the far wall's step reads 0.00, 0.00, 0.07, 0.31, 0.64, 0.55, 0.77, 1.13 of its rise; in our universe 0.01, −0.01, −0.03, 0.13, 0.72, 0.81, 1.02, 0.96. Without meetings the push arrives as a ramp spread over the discs' speeds; with them it arrives as a front. Rankine and Hugoniot need local equilibrium, which needs meetings, so they predict nothing for the free gas (A12.97). A speed of sound fixed by P and ρ is a work of the meetings.
+
 ## Fluctuations
 
 ### The question
@@ -549,6 +606,11 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 | A12.91 | Transport in a dilute gas of hard bodies, Chapman and Enskog's first approximation within 3 percent plus 6 times the packing |
 | A12.92 | Fourier's law read between a hot wall and a cold one, interior slabs only, Θ = ⅔ T^(3/2) fitted |
 | A12.93 | The count in part of a box wanders by the compressibility, N p (1 − p) S(0) |
+| A12.94 | A piston: a wall moving on a path fixed in advance, v' = v + 2(u − v·n)n, dU = W booked rebound by rebound |
+| A12.95 | The adiabat of hard bodies: (d/2) d ln T = −Z d ln V, T V^(2/d) fixed for points, the entropy produced (d/2)Nk ln(T/T_ad) |
+| A12.96 | A front driven by a piston crosses by Rankine and Hugoniot; Newton's front holds T |
+| A12.97 | A piston's readings: dU = W + Q, the adiabat read at rest, a front's arrival by the impulse balance and its profile |
+| A12.98 | Newton's and Laplace's sound run from the figures of their time and of ours |
 
 ### Concept to code
 
@@ -580,6 +642,9 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 | Maxwell's viscosity of air | `simulation/datasets/transport.py`: `TRANSPORT` |
 | S(0), the count in part of a box | `engine/tier12_thermodynamics/fluctuations.py`: `structure_factor`, `part_variance`; `gas_readings.half_count` |
 | universes bent: molecules that never meet, free erasure, grains unkicked | `simulation/thermal_bends.py`: A12.3, A12.83, A12.90 |
+| a piston, its work and the adiabat of hard bodies | `engine/tier12_thermodynamics/moving_wall.py`: `MovingWall`; `equations_of_state.py`: `adiabat_temperature`, `adiabat_in_box`, `hard_body_entropy_change`; `Scene.set_gas_piston` |
+| sound and a front driven by a piston | `equations_of_state.py`: `sound_speed`, `shock_speed`, `piston_front`; `simulation/piston_readings.py`: `piston`, `sound` |
+| Newton's and Laplace's sound against measurement | `simulation/datasets/sound_history.py`: `SOUND_HISTORY`; `simulation/datasets/sound.py`: `ARGON_SOUND`; `simulation/presets/tier12_piston.py` |
 | electrons faster than light, the trigger | `gas_readings.faster_than_light`; `tests/test_tier12_hot_electron_gas.py` |
 
 ### Literature
@@ -602,4 +667,5 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 - E. Ising, *Zeitschrift für Physik* 31, 253 (1925); L. Onsager, *Physical Review* 65, 117 (1944); B. Kaufman, *Physical Review* 76, 1232 (1949); C. N. Yang, *Physical Review* 85, 808 (1952); N. Metropolis et al., *Journal of Chemical Physics* 21, 1087 (1953); U. Wolff, *Physical Review Letters* 62, 361 (1989); M. Kardar, *Statistical Physics of Fields* (2007), ch. 1 to 4 and 7 (MIT 8.334).
 - W. Bertozzi, *American Journal of Physics* 32, 551 (1964); F. Jüttner, *Annalen der Physik* 34, 856 (1911): the trigger to Tier 13b.
 - A. Bellemans, Physica 28, 617 (1962): the density near a wall as a cluster expansion; D. Henderson, L. Blum and J. L. Lebowitz, J. Electroanal. Chem. 102, 315 (1979): the contact theorem; N. Clisby and B. M. McCoy, J. Stat. Phys. 122, 15 (2006); J. Kolafa and M. Rottner, Mol. Phys. 104, 3435 (2006); J. Tian, Y. Gui and A. Mulero, arXiv:1606.07180 (2016), their Tables 1 and 2.
+- I. Newton, Principia, 3rd ed. (1726), Book II, Proposition 50, Scholium; P.-S. Laplace, Annales de chimie et de physique 3, 238 (1816); G. Moll and A. van Beek, Phil. Trans. R. Soc. 114 (1824); H. C. Hardy, D. Telfair and W. H. Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942); M. R. Moldover et al., J. Res. NBS 93, 85 (1988); B. S. Finn, Isis 55, 7 (1964): sound from Newton to Laplace. W. J. M. Rankine, Phil. Trans. 160, 277 (1870); H. Hugoniot, J. de l'École polytechnique 57, 3 (1887); G. Kirchhoff, Ann. Phys. 210, 177 (1868); D. Henderson, Mol. Phys. 30, 971 (1975). Feynman, Lectures on Physics I, ch. 47 (sound) and 39 (the kinetic theory of gases).
 - R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955), through its figure as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6 (a secondary source, digitised); MIT 8.333 (Kardar), Lec. 7: the flux through an opening.

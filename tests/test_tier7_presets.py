@@ -34,9 +34,13 @@ from engine.tier5_gravitation.units import EARTH_RADIUS
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 from simulation import presets, readings
 from simulation.presets import tier7
+from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.scene import Scene, ValidationError
 
 TIER7 = [preset for preset in presets.ALL if preset.tier == 7]
+# The alternate universes of Tier 7 write their explainers with ### headings and no emphasis
+# markers; tests/test_universes_presets.py checks their sections and their code.
+OWN = [preset for preset in TIER7 if preset not in UNIVERSE_PRESETS]
 ACCEPTANCE = (
     "BALL_BOUNCES_BACK",
     "BALL_BOUNCES_LOWER",
@@ -113,7 +117,7 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
         assert not (isinstance(node, ast.Attribute) and node.attr == "particle")
 
 
-@pytest.mark.parametrize("preset", TIER7, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", OWN, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]

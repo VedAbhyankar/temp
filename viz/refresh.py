@@ -347,7 +347,8 @@ class Refresh:
             return
         massive = body is not None and "mass" in body
         rates = readings.power(self.scene, body["id"]) if massive else None
-        if snapshot["gravitation"] or (massive and body.get("pulled")):  # Tier 5, 11a: the system's
+        pulled = massive and snapshot["system"] and body.get("pulled")
+        if snapshot["gravitation"] or pulled:  # Tier 5, Tier 9's springs, 11a: the system's
             self.energy_panel.show_system(snapshot["system"], body, rates)
             if self.graph_tabs.currentWidget() is self.energy_graph and self._due("_energy_due"):
                 history = self._read("_energy_due", lambda: readings.system_history(self.scene))
