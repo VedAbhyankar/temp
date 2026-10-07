@@ -1543,10 +1543,18 @@ def clouds(scene):
     return scene.lagrangian_component().cloud_rows()
 
 
+def section(scene, name):
+    """The section view: a Poincare section's points, each (q, p) with the window its crossing
+    lies within and the run's energy then (A10.14)."""
+    return scene.lagrangian_component().section_rows(name)
+
+
 def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""

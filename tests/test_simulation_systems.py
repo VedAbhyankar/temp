@@ -93,3 +93,23 @@ def test_a_pendulum_whose_l_is_t_plus_u_swings_away_from_the_bottom():
         scene.step()
     [row] = readings.lagrangian_systems(scene)
     assert row["what_if"] and row["coordinates"][0]["q"] > math.radians(30.0)
+
+
+def test_a_section_of_a_double_pendulum_gathers_points_each_with_its_window():
+    """A10.14: the section theta_1 = 0, crossed upward, of a double pendulum released from
+    30 and 30 degrees: each crossing a point (theta_2, p_2) at the run's energy, its window
+    under a microsecond at 5 ms steps; a reset clears the points."""
+    scene = scene_with("0.005")
+    scene.add_lagrangian_system("A", "double pendulum", angles(30.0, 30.0))
+    scene.set_system_integrator("A", "rk4")
+    scene.add_section("Cut", "A", 0, 0.0, upward=True)
+    for _ in range(1200):
+        scene.step()
+    cut = readings.section(scene, "Cut")
+    assert cut["coordinate"] == "theta_1" and len(cut["points"]) >= 2
+    energy = cut["points"][0]["energy"]
+    for point in cut["points"]:
+        assert abs(point["q"][0]) < 1e-12 and 0.0 < point["window"] < 1e-6
+        assert abs(point["energy"] - energy) < 1e-6 * abs(energy)
+    scene.reset()
+    assert readings.section(scene, "Cut")["points"] == []

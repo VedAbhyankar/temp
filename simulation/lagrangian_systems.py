@@ -10,7 +10,9 @@ step's Jacobian is checked symplectic (A10.7).
 
 A twin is a second system, a copy of the first, started a set offset away in one
 coordinate (A10.20); their separation is read every step. A phase cloud is a loop of states
-about a system's own, stepped with it, its area read with its estimate (A10.19). The laws a
+about a system's own, stepped with it, its area read with its estimate (A10.19). A section
+is a surface q_i = c of one system's states: every substep that crosses it adds a point
+(q, p) with its window (A10.14). The laws a
 system keeps are read from its Lagrangian's symmetries (A10.18): each promised quantity is
 checked against its start every step.
 
@@ -27,6 +29,7 @@ from engine.tier10_analytical.cloud import PhaseCloud
 from engine.tier10_analytical.coordinates import PhaseState, State
 from engine.tier10_analytical.lagrangian import LagrangianSystem
 from engine.tier10_analytical.linear import SingularMassError
+from engine.tier10_analytical.section import PoincareSection
 
 METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
 SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
@@ -82,6 +85,18 @@ class Record:
         return f"Record({self.name!r}, {self.kind!r}, {self.method}, t = {self.phase.t})"
 
 
+class Section:
+    """A Poincare section of one system: the surface q_[coordinate] = value, crossed in one
+    sense, and the crossings found so far (A10.14)."""
+
+    __slots__ = ("name", "of", "surface", "points")
+
+    def __init__(self, name, of, coordinate, value, upward):
+        self.name, self.of = name, of
+        self.surface = PoincareSection(coordinate, value, upward)
+        self.points = []
+
+
 class Cloud:
     """A loop of states about a system's start, stepped with it (A10.19)."""
 
@@ -110,7 +125,7 @@ class Systems:
     """The scene's systems, twins and clouds, by name."""
 
     def __init__(self):
-        self.records, self.clouds = {}, {}
+        self.records, self.clouds, self.sections = {}, {}, {}
 
     # --- building ------------------------------------------------------------------------
 
@@ -196,8 +211,21 @@ class Systems:
         cloud.loop = PhaseCloud.disc(centre, *cloud.spread, cloud.count, cloud.coordinate)
         cloud.start_area = cloud.loop.area()
 
+    def add_section(self, name, of, coordinate, value=0.0, upward=True):
+        """A10.14: the section q_[coordinate] = value of the system `of`, its crossings read
+        every substep from then on."""
+        record = self.get(of)
+        if name in self.sections:
+            raise ValueError(f"a section named {name!r} is already in the scene")
+        if not 0 <= coordinate < len(record.system.coordinates):
+            raise ValueError(f"{of} has no coordinate {coordinate}")
+        self.sections[name] = Section(name, of, coordinate, float(value), upward)
+        return self.sections[name]
+
     def remove(self, name):
         self.records.pop(name, None)
+        for key in [k for k, c in self.sections.items() if c.of == name or k == name]:
+            del self.sections[key]
         for key in [k for k, c in self.clouds.items() if c.of == name or k == name]:
             del self.clouds[key]
 
@@ -214,6 +242,8 @@ class Systems:
     def reset(self):
         for record in self.records.values():
             record.restart()
+        for section in self.sections.values():
+            section.points = []
         for cloud in self.clouds.values():
             self._cloud_start(cloud)
 
@@ -222,11 +252,14 @@ class Systems:
         span = scene.step_size.value
         for record in self.records.values():
             n, h = _substeps(span, record.dt)
+            cuts = [c for c in self.sections.values() if c.of == record.name]
             try:
                 for _ in range(n):
                     before = record.phase
                     record.phase = _one(record, before, h)
                     record.steps += 1
+                    for cut in cuts:  # A10.14: each crossing with its window
+                        self._cross(record, cut, before)
                     if record.steps % SYMPLECTIC_EVERY == 0:
                         record.symplectic = self._symplectic(record, before, h)
                 if record.twin_of is None:  # A10.10: a shadow at half the substep, twins aside
@@ -244,6 +277,15 @@ class Systems:
             n, h = _substeps(span, record.dt)
             for _ in range(n):
                 cloud.loop = cloud.loop.stepped(lambda phase: _one(record, phase, h))
+
+    @staticmethod
+    def _cross(record, cut, before):
+        system = record.system
+        hit = cut.surface.crossing(system, system.to_state(before), system.to_state(record.phase))
+        if hit is not None:
+            energy = record.hamiltonian(record.phase)
+            cut.points.append({"t": hit.t, "q": hit.q, "p": hit.p, "window": hit.window,
+                               "energy": energy})  # fmt: skip
 
     def _symplectic(self, record, before, h):
         """A10.7: the last step's Jacobian, worked in the proven arithmetic from the state it
@@ -331,6 +373,18 @@ class Systems:
                     "broken_promise": verdict == noether.PROMISED and not kept,
                 })  # fmt: skip
         return rows
+
+    def section_rows(self, name):
+        """A10.14: a section's points, each its time, q and p (floats), its window, and the
+        energy of the run then, for the section view's colours."""
+        if name not in self.sections:
+            raise KeyError(f"no section named {name!r} in the scene")
+        cut = self.sections[name]
+        record = self.records[cut.of]
+        names = record.system.coordinates.names
+        return {"name": name, "system": cut.of, "coordinate": names[cut.surface.coordinate],
+                "value": cut.surface.value, "upward": cut.surface.upward, "names": list(names),
+                "points": list(cut.points)}  # fmt: skip
 
     def twin_rows(self):
         """Each twin and its original: their separation now and its history (A10.20)."""

@@ -139,6 +139,15 @@ ASSUMPTIONS = (
          "_excludes_it_at_n_2_point_1"],  # fmt: skip
     ),
     Assumption(
+        "A10.14",
+        "A section's crossing lies within its window",
+        "A run's crossing of a section is the root of the step's interpolant of order five, "
+        "and its window is the distance to the cubic's root, an estimate labelled so.",
+        [f"{_PKG}.section.PoincareSection.crossing"],
+        ["tests/test_tier10_section.py::test_the_crossing_window_is_the_cubics_distance_from"
+         "_the_quintics_root"],  # fmt: skip
+    ),
+    Assumption(
         "A10.15",
         "Interactions in a Lagrangian act at once",
         "U depends on the coordinates at one moment and on t alone; a delay needs a field's "

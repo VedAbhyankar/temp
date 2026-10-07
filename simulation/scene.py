@@ -2156,6 +2156,12 @@ class Scene(
         half-axes spread_q and spread_p in the plane of its coordinate `coordinate`."""
         return self._lagrangian.add_cloud(name, of, spread_q, spread_p, count, coordinate)
 
+    def add_section(self, name, system, coordinate, value=0.0, upward=True):
+        """A10.14: a Poincare section of `system`, the surface where its coordinate number
+        `coordinate` equals `value` (a plain number in its SI unit), crossed upward (q_dot
+        above zero) or downward. Each crossing from then on is a point (q, p) with its window."""
+        return self._lagrangian.add_section(name, system, coordinate, value, upward)
+
     def remove_lagrangian_system(self, name):
         self._lagrangian.remove(name)
 

@@ -13,6 +13,7 @@ are the ones its preset uses; any parameter may be given in their place.
   bead_on_cycloid   a bead on an upturned cycloid of rolling radius R: its parameter theta
   bead_on_line      a bead on a straight wire from a top point to a bottom one: s
   central_power     a body about a fixed centre pulling F0 (a / r)^n: r, phi
+  thrown_ball       a ball straight up and down: y
   foucault_pendulum a bob on a long rod over a turning planet's ground: x east, z north
   eastward_fall     a body free over a turning planet's ground: x east, y up, z north
   sun_and_jupiter   a small body in the plane of the Sun and Jupiter, in axes turning with
@@ -223,6 +224,23 @@ def central_power(**given):
     return orbit(force, p["mass"], name="a body about a centre")
 
 
+def thrown_ball(**given):
+    """A ball of `mass` at height y above the ground, in the planet's pull (A5.27): y."""
+    p = _merged({"mass": decimal("1", KILOGRAM), **EARTH}, given)
+
+    def places(q, t, params):
+        return [vector(0.0 * q[0], q[0])]
+
+    return LagrangianSystem(
+        Coordinates(("y", METRE)),
+        p,
+        _pulled(places, ("mass",)),
+        places=places,
+        masses=("mass",),
+        name="a ball thrown up",
+    )
+
+
 def foucault_pendulum(**given):
     """Foucault's pendulum as it hung in the Pantheon in 1851: a `mass` bob on a rod of
     `length` from a pivot `length` above the ground at `latitude` (the Pantheon's,
@@ -317,6 +335,7 @@ KINDS = {
     "bead on a cycloid": bead_on_cycloid,
     "bead on a line": bead_on_line,
     "central power": central_power,
+    "thrown ball": thrown_ball,
     "foucault pendulum": foucault_pendulum,
     "eastward fall": eastward_fall,
     "sun and jupiter": sun_and_jupiter,
