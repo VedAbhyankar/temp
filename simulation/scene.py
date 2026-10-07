@@ -113,6 +113,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
@@ -530,6 +531,7 @@ class Scene(
     CountedMixin,
     FluidsMixin,
     OpticsMixin,
+    WaveBenchMixin,
     InductionMixin,
     MovingFieldsMixin,
     DemonMixin,

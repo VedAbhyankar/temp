@@ -18,11 +18,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
-    Quantity,
     require,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import functions
 from engine.tier11d_optics.guides import HERTZ
 from simulation.optics import LIGHT_SPEED, medium
 
@@ -193,7 +190,8 @@ class WaveBenchMixin:
         if half.value < 0.5 * a.value:  # A11.83: the screen shows the whole geometric image
             raise ValueError("the screen must reach the geometric image's edge (A11.83)")
         return self._add_experiment(bench, Experiment(
-            name, "slit", (-half.value, half.value), width=a, wavelength=w, distance=z))  # fmt: skip
+            name, "slit", (-half.value, half.value), width=a, wavelength=w,
+            distance=z))  # fmt: skip
 
     def add_gap(self, bench, name, block, gap, angle, wavelength, gaps, widest):
         """Two blocks of `block` with a gap of `gap` between, s-light at `angle` in the block:
@@ -248,7 +246,7 @@ class WaveBenchMixin:
         return self._add_experiment(bench, Experiment(
             name, "plates", (0.0, highest.value), separation=a, frequencies=read))  # fmt: skip
 
-    def add_charge(self, bench, name, start, velocity, medium_="water", wavelengths=None):
+    def add_charge(self, bench, name, start, velocity, medium_="water"):
         """A charge from `start` moving at constant `velocity` (a vector, m/s) through a medium:
         the wavelets it leaves along its path and the cone they add on (A11.87). Slower than
         the light of the medium, no cone forms; the reading says so."""
