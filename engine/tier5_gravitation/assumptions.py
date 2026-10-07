@@ -16,9 +16,13 @@ _ENCLOSURE = "engine.tier5_gravitation.enclosure"
 ASSUMPTIONS = (
     Assumption(
         "A5.1",
-        "Forces act instantly at a distance (spec A5)",
+        "Gravitation acts instantly at a distance (spec A5)",
         "A body's gravitational pull on another depends on where the other is at the same "
-        "moment, however far apart they are: the force has no speed and no delay.",
+        "moment, however far apart they are: the force has no speed and no delay. Since Tier "
+        "11c this is gravitation's assumption alone: electromagnetic influence travels at c "
+        "(A11.34). Its size in each scene is read as the crossing ratio, light's time across "
+        "the bodies over the time in which they move, beside the post-Newtonian sizes (v/c)^2 "
+        "and G M/(r c^2), labelled estimates (A11.52).",
         [f"{_GRAVITY}.acceleration", "engine.tier5_gravitation.integrators.mutual_gravitation"],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"

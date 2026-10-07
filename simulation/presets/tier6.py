@@ -22,7 +22,7 @@ from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 
-EARTH_SPIN = decimal("7.292115e-5", RADIAN_PER_SECOND)  # IERS Conventions (2010), Table 1.1
+EARTH_SPIN = decimal("7.292115e-5", RADIAN_PER_SECOND)  # IERS Conventions (2010), Table 1.2
 BLUMENAU = decimal("-26.9208", DIMENSIONLESS)  # degrees; Scatena and Cammarosano (2026)
 
 

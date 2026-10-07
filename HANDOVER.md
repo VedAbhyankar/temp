@@ -203,11 +203,15 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Lessons, Tiers 2 to 6 | `wip/lessons-tiers-0-6` | finish and merge |
 | Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
 | QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
-| Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 11 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
+| Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 12 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
 | Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
 | Book | `wip/saved/book-ch17` | Chapter 17; Chapter 12 and Interlude C after Tier 8; Parts V to IX as their tiers land; sources in `docs/sources/TO_READ.md` |
 | Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |
 | End-phase plans | none | `docs/plans/architecture.md`, `language.md`, `platforms.md`, written before the end phase |
+
+Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
+The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
+Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
 Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
 Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus

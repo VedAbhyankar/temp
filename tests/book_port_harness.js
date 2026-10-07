@@ -1,6 +1,6 @@
 /*
- * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js and
- * tier7.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
+ * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js,
+ * tier7.js and tier11a.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
  * and writes each result as JSON, every float as Python's float.hex() would write it.
  * tests/test_book.py makes the cases, works out the engine's own answers in Python,
  * runs this under Deno and compares the two bit for bit:
@@ -10,10 +10,12 @@
 import "../docs/guide/quantity.js";
 import "../docs/book/port/tier1.js";
 import "../docs/book/port/tier7.js";
+import "../docs/book/port/tier11a.js";
 
 const Q = globalThis.PhysicsQuantity;
 const V = globalThis.PhysicsTier1;
 const C = globalThis.PhysicsTier7;
+const M = globalThis.PhysicsTier11a;
 const hex = Q.floatHex;
 
 const dimension = ([length, time, mass = 0]) => new Q.Dimension(length, time, mass);
@@ -113,6 +115,17 @@ function run(c) {
       return figure(C.impulse(quantity(c.u), quantity(c.k), quantity(c.e)));
     case "contact":
       return contact(c);
+    case "atan":
+      return figure(M.atan(quantity(c.a)));
+    case "boris_errors":
+      return [figure(M.borisPhaseError(quantity(c.w))), figure(M.borisRadiusFactor(quantity(c.w)))];
+    case "boris": {
+      // k = (q/m)(dt/2) as a time, E as an acceleration, t = k B: the ampere cancels (port/tier11a.js)
+      let x = vector(c.x);
+      let v = vector(c.v);
+      for (let n = 0; n < c.n; n += 1) [x, v] = M.borisStep(x, v, quantity(c.k), vector(c.e), quantity(c.t), quantity(c.dt));
+      return [arrow(x), arrow(v)];
+    }
     default:
       throw new Error(`no such case: ${c.kind}`);
   }

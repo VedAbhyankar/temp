@@ -141,7 +141,7 @@
 >>> theta = math.sqrt(gm / 1000) * h.value
 >>> print(f"the run is {abs(first.x[1].value - 10 * math.sin(theta)):.3e} m from the circle on y; declared {first.x[1].radius:.3e} m")
 {{/session}}</code></pre></div></div>
-  <p class="note">The two-run estimate, (<var>a</var> − <var>b</var>) 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) axis by axis, fell 3 × 10⁻⁵ m short of Verlet's miss here, 4 parts in 10⁴, and declared nothing on y at Euler's first step; the table holds both (Tier 5's re-opening 11). It is an estimate: once forward Euler's run has left the orbit, its error as large as the orbit, its range may miss, on a coarsely stepped ellipse or on the circle after enough turns (A5.6). A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
+  <p class="note">The two-run estimate, (<var>a</var> − <var>b</var>) 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) axis by axis, fell 3 × 10⁻⁵ m short of Verlet's miss here, 4 parts in 10⁴, and declared nothing on y at Euler's first step; the table holds both (Tier 5's re-opening 12). It is an estimate: once forward Euler's run has left the orbit, its error as large as the orbit, its range may miss, on a coarsely stepped ellipse or on the circle after enough turns (A5.6). A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
 </section>
 
 <section id="sources">
