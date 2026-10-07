@@ -6,6 +6,8 @@ declared 0.1 rad it may lag by; under velocity Verlet it is exact. Every step is
 checked against the turning's own calculator, and a reset brings back the start.
 """
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
@@ -230,3 +232,32 @@ def test_foucaults_sine_law_at_the_observatoire_stands_below_his_one_bound_of_18
     scene.set_fictitious_forces(False)
     _, bob = scene.frame_view()
     assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(4.72199e-6, 1e-5)
+
+
+def test_the_other_frames_axes_through_time_turn_by_the_rides_angle_either_way_round():
+    """A6.13: drawn from the ground the ride's axes stand at theta(t) and its origin at X(t);
+    drawn from the ride the ground's axes stand at -theta(t), and its origin at R^T (0 - X)."""
+    scene, ride, ball = merry_go_round(torque="400")
+    scene.set_force(ride.id, "push", Vector2(decimal("300", NEWTON), decimal("-100", NEWTON)))
+    scene.set_frame(ride.id, turning=True)
+    for _ in range(50):
+        scene.step()
+    last = len(scene.trace(ride.id).time) - 1
+    indices = [0, last // 2, last]
+    ground = readings.frame_axes(scene, indices, from_frame=False)
+    ride_s = readings.frame_axes(scene, indices, from_frame=True)
+    assert [row[0] for row in ground] == readings.sample_times(scene, ride.id, indices)
+    assert ground[0][2] == pytest.approx(0.0) and ground[-1][2] > 0.1  # turning up
+    track = scene.trace(ride.id)
+    for (t, origin, angle), (_, there, minus) in zip(ground, ride_s):
+        assert minus == pytest.approx(-angle)
+        i = readings.sample_times(scene, ride.id, range(last + 1)).index(t)
+        assert origin == pytest.approx((track.column("x", 0)[i], track.column("x", 1)[i]))
+        c, s = math.cos(angle), math.sin(angle)  # R^T (-X) = (c, -s; s, c) applied to -X
+        assert there == pytest.approx(
+            (-(c * origin[0] + s * origin[1]), -(-s * origin[0] + c * origin[1])), abs=1e-9
+        )
+    scene.set_frame(ride.id, turning=False)  # axes parallel to the scene's: no angle
+    flat = readings.frame_axes(scene, indices, from_frame=True)
+    assert {row[2] for row in flat} == {0.0}
+    assert flat[-1][1] == pytest.approx((-ground[-1][1][0], -ground[-1][1][1]))
