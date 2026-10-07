@@ -87,7 +87,7 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
   by hand or a field turned on or off starts a new phase. Under gravitation between bodies there is no closed form:
   the system's momentum, energy and angular momentum are checked instead (A5.9, A5.10).
 - **The World.** Bodies whose force depends on where they are (gravitation, a taxicab potential) are stepped by
-  Tier 5's `World` under the scene's integrator, with an estimate of its error from a run at half the step (A5.6).
+  Tier 5's `World` under the scene's integrator, with an estimate of its error by Richardson's table from runs at half and a quarter of the step (A5.6).
 - **The environment.** The uniform field, a planet's pull and gravitation are fields of the environment, each with
   the set of bodies registered to it, turned on or off at any moment or at a scheduled one, each written as a force
   (the cause) or as a potential φ whose negative gradient is the field, g = −∇φ, F = m g = −∇U. The metric of space
@@ -203,7 +203,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Lessons, Tiers 2 to 6 | `wip/lessons-tiers-0-6` | finish and merge |
 | Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
 | QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
-| Euler's estimate | none | the book's Chapter 8 found the true position outside forward Euler's declared range on the 10 m circle from the first step: a declared limit (A5.6) or a bug; decide with a test |
+| Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 11 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
 | Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
 | Book | `wip/saved/book-ch17` | Chapter 17; Chapter 12 and Interlude C after Tier 8; Parts V to IX as their tiers land; sources in `docs/sources/TO_READ.md` |
 | Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |

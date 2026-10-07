@@ -600,27 +600,44 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="truncation">
   <h2><span class="sec">§8</span>The truncation, estimated</h2>
-  <p>Beside the proven parts the World declares the integrator's truncation, which it estimates <a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>: a shadow run at half the step, and the gap between the two runs times 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) for an integrator of order <var>p</var>, Richardson's estimate.</p>
-  <figure class="code"><figcaption><span class="code-name">World._declared</span><span class="code-where">engine/tier5_gravitation/integrators.py · lines 245–263</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/integrators.py" data-first="245" data-last="263"><span class="ln" data-n="245">    <span class="t-k">def</span> <span class="t-f">_declared</span>(self, x1, v1, xs, vs):</span>
-<span class="ln" data-n="246">        <span class="t-d">"""Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25).</span></span>
-<span class="ln" data-n="247"></span>
-<span class="ln" data-n="248"><span class="t-d">            error = |run - shadow| 2^p / (2^p - 1) + the sensitivity's bound</span></span>
-<span class="ln" data-n="249"></span>
-<span class="ln" data-n="250"><span class="t-d">        p: the integrator's order.</span></span>
-<span class="ln" data-n="251"><span class="t-d">        """</span></span>
-<span class="ln" data-n="252">        factor = <span class="t-n">2</span> ** METHODS[self.method] / (<span class="t-n">2</span> ** METHODS[self.method] - <span class="t-n">1.0</span>)</span>
-<span class="ln" data-n="253">        bound = self.sensitivity.declared()</span>
-<span class="ln" data-n="254">        d, nd = x1[<span class="t-n">0</span>].axes, <span class="t-b">len</span>(x1) * x1[<span class="t-n">0</span>].axes</span>
-<span class="ln" data-n="255">        x_error, v_error = [], []</span>
-<span class="ln" data-n="256">        <span class="t-k">for</span> i, (x, v, x_half, v_half) <span class="t-k">in</span> <span class="t-b">enumerate</span>(<span class="t-b">zip</span>(x1, v1, xs, vs)):</span>
-<span class="ln" data-n="257">            beside_x = Vector(*(Quantity(bound[i * d + k], METRE) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
-<span class="ln" data-n="258">            beside_v = Vector(</span>
-<span class="ln" data-n="259">                *(Quantity(bound[nd + i * d + k], METRE_PER_SECOND) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d))</span>
-<span class="ln" data-n="260">            )</span>
-<span class="ln" data-n="261">            x_error.append((x - x_half).axis_sizes() * factor + beside_x)</span>
-<span class="ln" data-n="262">            v_error.append((v - v_half).axis_sizes() * factor + beside_v)</span>
-<span class="ln" data-n="263">        <span class="t-k">return</span> x_error, v_error</span></code></pre></div></figure>
-  <p>An estimate's range may miss the truth. Take G as its middle, exact, so that nothing is seeded, and step the circle at a hundred steps an orbit:</p>
+  <p>Beside the proven parts the World declares the integrator's truncation, which it estimates <a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>. It carries two shadows from the same start, stepped at half and at a quarter of the step. Richardson's table takes the error's first two powers of the step out of the three runs: <var>h</var><sup><var>p</var></sup> and <var>h</var><sup><var>q</var></sup>, 1 and 2 for either Euler, 2 and 4 for Verlet. Its estimate of the run's error goes on each axis, and the length of its second column, the term a two-run estimate leaves out, goes on every axis as the margin for the rest.</p>
+  <figure class="code"><figcaption><span class="code-name">World._declared</span><span class="code-where">engine/tier5_gravitation/integrators.py · lines 259–294</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/integrators.py" data-first="259" data-last="294"><span class="ln" data-n="259">    <span class="t-k">def</span> <span class="t-f">_declared</span>(self, run, half, quarter):</span>
+<span class="ln" data-n="260">        <span class="t-d">"""Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25).</span></span>
+<span class="ln" data-n="261"></span>
+<span class="ln" data-n="262"><span class="t-d">        run, half, quarter: (places, velocities) stepped at h, h/2 and h/4; a, b and c a</span></span>
+<span class="ln" data-n="263"><span class="t-d">        body's place, or velocity, in each. With (p, q) the integrator's EXPANSION,</span></span>
+<span class="ln" data-n="264"><span class="t-d">        Richardson's table gives</span></span>
+<span class="ln" data-n="265"></span>
+<span class="ln" data-n="266"><span class="t-d">            T1(h)   = b + (b - a) / (2^p - 1)                    C h^p taken out</span></span>
+<span class="ln" data-n="267"><span class="t-d">            T1(h/2) = c + (c - b) / (2^p - 1)</span></span>
+<span class="ln" data-n="268"><span class="t-d">            T2      = T1(h/2) + (T1(h/2) - T1(h)) / (2^q - 1)    D h^q taken out</span></span>
+<span class="ln" data-n="269"></span>
+<span class="ln" data-n="270"><span class="t-d">            error = |a - T2| on each axis + |T1(h) - T2| on every axis + the sensitivity's</span></span>
+<span class="ln" data-n="271"></span>
+<span class="ln" data-n="272"><span class="t-d">        a - T2 is the run's error to the next power of h; T1(h) - T2 is the D h^q term,</span></span>
+<span class="ln" data-n="273"><span class="t-d">        and its length, on every axis, is the margin for what the table leaves out, whose</span></span>
+<span class="ln" data-n="274"><span class="t-d">        direction is unknown. Derivation: docs/tier_notes/tier5.md, "What each step</span></span>
+<span class="ln" data-n="275"><span class="t-d">        leaves out".</span></span>
+<span class="ln" data-n="276"><span class="t-d">        """</span></span>
+<span class="ln" data-n="277">        p, q = EXPANSION[self.method]</span>
+<span class="ln" data-n="278">        low, high = <span class="t-n">1.0</span> / (<span class="t-n">2</span>**p - <span class="t-n">1</span>), <span class="t-n">1.0</span> / (<span class="t-n">2</span>**q - <span class="t-n">1</span>)</span>
+<span class="ln" data-n="279">        bound = self.sensitivity.declared()</span>
+<span class="ln" data-n="280">        d, nd = run[<span class="t-n">0</span>][<span class="t-n">0</span>].axes, <span class="t-b">len</span>(run[<span class="t-n">0</span>]) * run[<span class="t-n">0</span>][<span class="t-n">0</span>].axes</span>
+<span class="ln" data-n="281">        every_axis = Vector(*(Quantity(<span class="t-n">1.0</span>, DIMENSIONLESS) <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
+<span class="ln" data-n="282">        x_error, v_error = [], []</span>
+<span class="ln" data-n="283">        <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-b">len</span>(run[<span class="t-n">0</span>])):</span>
+<span class="ln" data-n="284">            beside_x = Vector(*(Quantity(bound[i * d + k], METRE) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
+<span class="ln" data-n="285">            beside_v = Vector(</span>
+<span class="ln" data-n="286">                *(Quantity(bound[nd + i * d + k], METRE_PER_SECOND) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d))</span>
+<span class="ln" data-n="287">            )</span>
+<span class="ln" data-n="288">            <span class="t-k">for</span> j, (errors, beside) <span class="t-k">in</span> <span class="t-b">enumerate</span>(((x_error, beside_x), (v_error, beside_v))):</span>
+<span class="ln" data-n="289">                a, b, c = run[j][i], half[j][i], quarter[j][i]</span>
+<span class="ln" data-n="290">                first, first_half = b + (b - a) * low, c + (c - b) * low</span>
+<span class="ln" data-n="291">                second = first_half + (first_half - first) * high</span>
+<span class="ln" data-n="292">                margin = (first - second).magnitude()  <span class="t-c"># A5.6: the rest, its direction unknown</span></span>
+<span class="ln" data-n="293">                errors.append((a - second).axis_sizes() + every_axis * margin + beside)</span>
+<span class="ln" data-n="294">        <span class="t-k">return</span> x_error, v_error</span></code></pre></div></figure>
+  <p>Take G as its middle, exact, so that nothing is seeded and the range is the estimate and the rounding alone, and step the circle at a hundred steps an orbit:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
 <span class="in">&gt;&gt;&gt; exact_G, gm = Quantity(G.value, G.dimension), G.value * 1e12</span>
 <span class="in">&gt;&gt;&gt; def pull(masses, places, given=None): return [gravity.acceleration(mass, origin, x, exact_G) for x in places]</span>
@@ -631,8 +648,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; for _ in range(100): exact_world.step(h)</span>
 <span class="in">&gt;&gt;&gt; circle_y = 10 * math.sin(math.sqrt(gm / 1000) * 100 * h.value)</span>
 <span class="in">&gt;&gt;&gt; print(f"the run is {abs(twin.x[1].value - circle_y):.6f} m from the circle; declared {twin.x[1].radius:.6f} m")</span>
-<span class="out">the run is 0.082559 m from the circle; declared 0.082528 m</span></code></pre></div></div>
-  <p class="note">The estimate falls 3 × 10⁻⁵ m short, 4 parts in 10⁴: the circle lies outside the range. In §1 the circle lies inside because the inputs' 2.54 cm stand beside the estimate. <code>tests/test_tier5_world_error.py</code> keeps this case as a strict expected failure. A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
+<span class="out">the run is 0.082559 m from the circle; declared 0.082650 m</span></code></pre></div></div>
+  <p>The hardest case is forward Euler's first step. The pull at the start points along −x, so across the track, on y, one step of <var>h</var> and two of <var>h</var>/2 both reach <var>y</var> = <var>v h</var>. A two-run estimate declares nothing on y, while the circle lies <var>r</var>(θ − sin θ) = 4.13 × 10⁻⁴ m short of the run. The run at <var>h</var>/4 sees it:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; first = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm / 10), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))</span>
+<span class="in">&gt;&gt;&gt; euler_world = integrators.World([first], law, "explicit euler")</span>
+<span class="in">&gt;&gt;&gt; euler_world.step(h)</span>
+<span class="in">&gt;&gt;&gt; theta = math.sqrt(gm / 1000) * h.value</span>
+<span class="in">&gt;&gt;&gt; print(f"the run is {abs(first.x[1].value - 10 * math.sin(theta)):.3e} m from the circle on y; declared {first.x[1].radius:.3e} m")</span>
+<span class="out">the run is 4.133e-04 m from the circle on y; declared 8.265e-04 m</span></code></pre></div></div>
+  <p class="note">The two-run estimate, (<var>a</var> − <var>b</var>) 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) axis by axis, fell 3 × 10⁻⁵ m short of Verlet's miss here, 4 parts in 10⁴, and declared nothing on y at Euler's first step; the table holds both (Tier 5's re-opening 11). It is an estimate: once forward Euler's run has left the orbit, its error as large as the orbit, its range may miss, on a coarsely stepped ellipse or on the circle after enough turns (A5.6). A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
 </section>
 
 <section id="sources">
@@ -641,7 +665,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p><a class="aid" href="correctness.html#assumption-A5.24">A5.24</a>Beside the first order a World carries the second, a column for each pair of inputs, by nested dual numbers. What the two leave out, the remainder, is bounded at each kick by the curvatures' ranges over a box that holds every place the true run can be in, and by the slopes' spread over it, taken from the Hessian by the mean value theorem where that spread leads. The bound is proven where the pull has a slope at every place of the box. Where it has none, at a body's centre or a kink of the metric, the remainder is estimated from the slopes at the nominal places, and the World counts each such step.</p>
   <p><a class="aid" href="correctness.html#assumption-A5.25">A5.25</a>The nominal step is worked in interval arithmetic from its point state, so its radius holds the step's rounding; the sensitivity's own float arithmetic rounds by at most gamma_n of the sizes it adds (Higham). These fresh deviations and the remainder gather in a parallelepiped whose columns turn with the motion and are made orthonormal again each step (Lohner's QR method), its inverse bounded while it stays near orthonormal. After each block of steps its columns are frozen, each times its width, and carried exactly from then on. The bound is proven.</p>
   <p><a class="aid" href="correctness.html#assumption-A5.26">A5.26</a>The scene's law of motion names the numbers its accelerations are made of: every acting field's (G, a planet's G M), the uniform field's g and each named force. It takes from the World a stand-in for any of them, so that the World carries each one's range through the run (A5.23).</p>
-  <p><a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>Under a uniform field a step's truncation is known exactly and declared in the ranges. Under forces that depend on position it is estimated: a shadow run at half the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) for an integrator of order p, is declared as the full-step run's global error. An estimate's range may miss the truth, and on the closed-form circle with every input exact it does, by 4 parts in 10^4 of Verlet's truncation. Beside it the World declares how far the run its inputs' true values make can be from its own, proven (A5.23 to A5.25).</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>Under a uniform field a step's truncation is known exactly and declared in the ranges. Under forces that depend on position it is estimated: shadow runs at half and a quarter of the step are carried beside the full-step run, and Richardson's table takes out the error's first two powers of h, h^p and h^q (1 and 2 for either Euler, 2 and 4 for Verlet, whose expansion is even). The run's error is declared as the table's estimate on each axis, with the second column's length, the term a two-run estimate leaves out, on every axis as the margin for the rest. It holds the closed-form circle and ellipse at every step where the expansion holds, while the run's error is small beside the orbit. It is an estimate: once forward Euler's run has left the orbit, its error as large as the orbit itself, its range may miss, at any step size given time. On an ellipse of eccentricity 0.8 at 200 steps a period (0.47 rad a step at periapsis) it is 91 m from the truth with a range of 74 m after 183 steps; on the 10 m circle at 50 steps a period (0.13 rad a step) it is 35 m from the truth on y with a range of 33 m at the start of the ninth period. Beside it the World declares how far the run its inputs' true values make can be from its own, proven (A5.23 to A5.25).</p>
   <ul>
     <li>E. Hairer, S. P. Nørsett and G. Wanner, <em>Solving Ordinary Differential Equations I</em>, 2nd ed. (Springer, 1993), Section I.14: the variational equation.</li>
     <li>R. J. Lohner, "Enclosing the solutions of ordinary initial and boundary value problems", in E. Kaucher, U. Kulisch and C. Ullrich (eds.), <em>Computer Arithmetic</em> (Teubner, 1987), 255–286: the QR method and the wrapping effect.</li>
