@@ -20,15 +20,17 @@
  * Each operation is the engine's, done in the same order on the same operands, so it gives
  * the same bits. tests/test_book.py holds it to that under Deno.
  *
- * Loads as a classic script after quantity.js, tier1.js and tier7.js, or as a module; it
- * sets globalThis.PhysicsTier11a.
+ * Loads as a classic script after quantity.js and tier1.js, or as a module; it sets
+ * globalThis.PhysicsTier11a, and needs tier7.js loaded before its first step.
  */
 "use strict";
 
 (function (root) {
   const Q = root.PhysicsQuantity;
   const V = root.PhysicsTier1;
-  const C = root.PhysicsTier7;
+  // Tier 7's port is looked up when a step is taken: the book loads the ports in the order of
+  // their names, tier11a.js before tier7.js.
+  const tier7 = () => root.PhysicsTier7;
   const { Quantity, DIMENSIONLESS } = Q;
   const ONE = new Quantity(1.0);
   const SMALL = 1e-18; // a series stops once its next term is below this share of its sum
@@ -86,7 +88,7 @@
 
   /** v × B in a plane: −B_z (z × v), B_z a number across the plane (A11.6, A11.7). */
   function magneticPart(v, field) {
-    return C.perpendicular(v).rmul(field.neg());
+    return tier7().perpendicular(v).rmul(field.neg());
   }
 
   /**
