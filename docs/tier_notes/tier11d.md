@@ -180,3 +180,108 @@ A ray is a point and a unit direction, each with proven ranges. It runs straight
 and the reflected direction is d + (2 cos i) N. Where 1 − η²(1 − cos² i) is surely negative the ray reflects wholly; where its range holds zero the ray is at the critical angle within its ranges, and the trace is refused (A11.59). So is a hit within the ranges of an edge, a graze along a surface, two surfaces met at one place within their ranges, and a ray whose medium does not match the side of the surface it meets. At each partial reflection the ray's power splits by Fresnel's unpolarized share (R_s + R_p)/2; with split on, every reflected share above a thousandth of the starting power is traced as its own path. The same code traces in space, through discs and spheres, since the vectors' axis count is their own.
 
 The optical length Σ n L of each piece is kept with the path. The scene places each ray's front where that length reaches c t (A11.77): light leaves its sources at time zero and runs at c/n. The paths themselves are traced once through the elements as they stand, and an element moved by hand is re-traced at once. That is the idealization of a steady state: it holds while the elements move slowly beside light, which crosses a metre of air in 3.336 ns. The elements are rigid, as Tier 6's bodies are, and their shapes are exact.
+
+## Polarization and Malus's law
+
+### Brewster's angle, why it must be so
+
+The reflected wave is radiated by the electrons of the glass, shaken by the transmitted wave along its E. A dipole radiates nothing along its own axis. For p-light the transmitted E lies in the plane of incidence, across the transmitted ray. When the reflected ray is at right angles to the transmitted one, the electrons swing along the reflected direction itself, and no p-light can leave that way. Fresnel's r_p says the same. It vanishes where n₂ c₁ = n₁ c₂. With Snell's law n₁ s₁ = n₂ s₂ (s for the sines), multiply the two: n₁ n₂ s₁ c₁ = n₁ n₂ s₂ c₂, so sin 2θ₁ = sin 2θ₂. The two angles differ, so 2θ₁ = π − 2θ₂:
+
+    θ₁ + θ₂ = 90°,   and then s₂ = c₁, so   tan θ_B = n₂/n₁.
+
+For N-BK7 at n_d, θ_B = 56.6038°, where R_p falls below 10⁻²⁷ within its range and R_s is 15.53%; for water against air at 589.3 nm, 53.1229° ± 0.0003°. The s-light reflects at every angle. Unpolarized light reflected at θ_B is wholly s-polarized: a sheet of glass at that angle is a polarizer.
+
+[Brewster's angle at water](preset:BREWSTERS_ANGLE) sends unpolarized light into a pool at 40°, 53.12° and 70°, each ray split by Fresnel's weights. At 53.12° the refracted ray runs at 36.880° from the normal, and 53.12° + 36.88° = 90.00°: reflected and refracted stand at right angles. The reflected share is 3.913% of the power, half of R_s = sin²(θ₁ − θ₂) = sin² 16.24° = 7.83%, since half the unpolarized light is p and none of that reflects. At 40° the reflection is 2.450% and at 70°, 13.35%.
+
+### Brewster's table, 1815
+
+Brewster measured the polarizing angle of eighteen bodies and stated the law in his own words: "the index of refraction is the tangent of the angle of polarisation" (D11d.8, Phil. Trans. 105, 125). His table sets an angle calculated from each body's index beside the angle he observed (air, observed "45 or 47", is left out):
+
+| Body | Calculated by tan θ = n | Observed | Observed − calculated |
+|---|---|---|---|
+| water | 53°11′ | 52°45′ | −26′ |
+| fluor spar | 55°9′ | 54°50′ | −19′ |
+| obsidian | 56°6′ | 56°3′ | −3′ |
+| rock crystal | 56°58′ | 57°22′ | +24′ |
+| Iceland spar | 58°51′ | 58°23′ | −28′ |
+| zircon | 63°0′ | 63°8′ | +8′ |
+| diamond | 68°1′ | 68°2′ | +1′ |
+| chromate of lead | 68°3′ | 67°42′ | −21′ |
+
+Over all seventeen bodies the observed angles fall below the calculated by 174′ in sum and rise above by 85′ (`tests/test_tier11d_data.py`). Brewster prints no uncertainty. The scatter of his observed angles about his calculated ones, in logarithmic residuals over seventeen bodies, is 0.51%: 16.2′ at water's 52°45′. That σ is estimated from scatter, labelled so, and measures his instrument and his indices together; it cannot test the tangent law with his own indices, which it was drawn from (DATA.md, rule 3).
+
+Set beside a different prediction, the tangent law with water's modern index against air (IAPWS, 1.33299 ± 1.5 × 10⁻⁵), it gives a verdict. The prediction is 53.1229°, 3187.38′, and his observation 52°45′ = 3165′ ± 16.2′: 1.38σ, agrees (the preset's evidence row). His own calculated 53°11′ is the tangent of his index for water, tan 53°11′ = 1.3359.
+
+### Malus's law, by Jones's vectors
+
+A steady beam's polarization is the pair of phasors (E_x, E_y) across it, Jones's vector (A11.75). An ideal polarizer with its axis at angle α keeps the part along the axis: the projection
+
+    P(α) = [[cos² α, cos α sin α], [cos α sin α, sin² α]].
+
+On light polarized along x, P(θ) leaves (cos² θ, cos θ sin θ), of intensity cos⁴ θ + cos² θ sin² θ = cos² θ. That is Malus's law, I = I₀ cos² θ, which he found in 1808 looking through a crystal at sunlight reflected from the Luxembourg palace's windows. Unpolarized light is an even, incoherent mix of two crossed states, each passing on its own, so one polarizer passes half. Two crossed polarizers pass nothing. Put a third between them at 45°: ½ × cos² 45° × cos² 45° = 1/8, and the engine's product of matrices gives 0.125 within its range (`tests/test_tier11d_polarized_and_guided.py`). A plate that delays one axis by a quarter wave, set at 45° to linear light, gives (1, −i)/√2 up to a phase, circular light, of which every polarizer passes half.
+
+## Light where no ray can go
+
+### Total reflection
+
+From glass into air, sin θ₂ = n₁ sin θ₁/n₂ reaches 1 at the critical angle θ_c = asin(n₂/n₁): 41.2452° for N-BK7 at n_d against vacuum, and 41.2613° ± 2 × 10⁻⁵° against air at 589.3 nm. Past it no transmitted wave can keep in step along the surface: its wavenumber along the surface would exceed its whole wavenumber. Snell's law raises TotalReflection, and a ray reflects wholly (A11.57, A11.59). In complex arithmetic the law keeps going. cos θ₂ = √(1 − sin² θ₂) becomes i q with q = √(sin² θ₂ − 1), the root whose wave dies away from the surface. Then
+
+    r_s = (n₁ c₁ − i n₂ q)/(n₁ c₁ + i n₂ q),
+
+a complex number over its conjugate: |r_s| = 1 exactly, and so for r_p. Every bit reflects. The phases differ: for n = 1.5 at 45°, the engine gives −36.870° for s and −73.740° for p, that is −2 atan(1/3) and −2 atan(¾). Two reflections inside a glass block, at the angle where each shifts s against p by an eighth of a wave, make a quarter-wave difference: Fresnel's rhomb, which turns linear light circular.
+
+### The evanescent wave
+
+Past the critical angle the field beyond the surface varies as e^(i k₂ z cos θ₂) = e^(−κ z), with
+
+    κ = (2π/λ) √(n₁² sin² θ₁ − n₂²).
+
+For n₁ = 1.5 at 45° into air at 500 nm, n₁² sin² θ₁ = 1.125 and the field falls e-fold in 1/κ = 500 nm/(2π × 0.35355) = 225.08 nm. It carries no power across on average: a wave that only dies away has a real admittance of zero.
+
+### Light that tunnels
+
+Bring a second block within that distance and the dying field reaches it and starts a wave again: light crosses a gap where no ray can. For s-light through a gap d of index n₂ between blocks of index n₁, the closed form is the barrier transmission of a particle that tunnels,
+
+    T = 1 / (1 + ((k₁² + κ²)/(2 k₁ κ))² sinh²(κ d)),   k₁ = (2π/λ) n₁ cos θ₁.
+
+The engine reaches the same light by a second road, the gap as a layer of the stack below, and the two agree within their ranges:
+
+| Gap, at 45° and 500 nm, n = 1.5 | T, closed form | T, the layer's matrix |
+|---|---|---|
+| 100 nm | 0.630775 | 0.630775 |
+| 200 nm | 0.260770 | 0.260770 |
+| 500 nm | 0.0170472 | 0.0170472 |
+
+The gap of 500 nm is 2.2 decay lengths, and T falls as e^(−2κd) once κd ≫ 1. This is frustrated total reflection, which Newton saw (Opticks, Book II, Part I, Observation 1) as light passing between two prisms pressed nearly together, over a spot wider than where they touched.
+
+### Light trapped in a glass rod
+
+[Light trapped in a glass rod](preset:OPTICAL_FIBRE) sends rays into the end of an N-BK7 rod 4 mm thick at 20° and 45°, once in air and once in water. In air the 20° ray refracts to 13.036° and meets each wall at 76.96°, the 45° ray to 27.797° and meets the walls at 62.20°; both exceed the critical angle 41.26°, and the readings show 7 and 16 total reflections before each leaves the far end at its starting angle. In water the glass's index against the water is 1.137532 ± 10⁻⁵ and the critical angle 61.534° ± 0.002°. The 20° ray, refracted to 17.498°, meets the walls at 72.50° and is kept, 10 reflections; the 45° ray refracts to 38.434°, meets its first wall at 51.57°, short of 61.53°, and leaves into the water at 63.0° from the wall's normal.
+
+A fibre's core of index n₁ clad in n₂ keeps every ray entering from a medium n₀ within asin(NA/n₀) of the axis, NA = √(n₁² − n₂²) (A11.76): for a core of 1.4475 in a cladding of 1.4440, NA = 0.1006 and the half-angle is 5.774°. Bent, a guide 2a wide keeps every ray along it while its middle's radius R satisfies R ≥ a (n₁ + n₂)/(n₁ − n₂): the ray hugging the inner wall meets the outer at sin i = (R − a)/(R + a), least of all, so five half-widths for glass of 1.5 in air. The waves a round core holds are counted by V = (2π a/λ) NA; below 2.405, the first zero of J₀, it holds one. A core of radius 4.1 μm at 1.55 μm has V = 1.67: one mode.
+
+## Thin films
+
+### Airy's sum
+
+A film of index n₂ and thickness d lies between media n₁ and n₃. Light reflects at its top with r₁₂, and what enters bounces between its faces, gathering a phase δ = (2π/λ) n₂ d cos θ₂ each way across. Each bounce adds a wave, and the reflected field is the sum of a geometric series:
+
+    r = r₁₂ + t₁₂ t₂₁ r₂₃ e^(2iδ) Σ_k (r₂₁ r₂₃ e^(2iδ))^k = r₁₂ + t₁₂ t₂₁ r₂₃ e^(2iδ)/(1 − r₂₁ r₂₃ e^(2iδ)).
+
+Stokes's relations from reversing the rays, r₂₁ = −r₁₂ and t₁₂ t₂₁ = 1 − r₁₂², put it over one denominator:
+
+    r = (r₁₂ + r₂₃ e^(2iδ)) / (1 + r₁₂ r₂₃ e^(2iδ)),
+
+exact for one layer (A11.68). For many layers the engine multiplies each layer's characteristic matrix, [[cos β, −i sin β/Y], [−i Y sin β, cos β]] with β = δ and Y = n cos θ for s-light, which carries the tangential E and H across the layer exactly for one plane wave. For a film of index 1.33 and 300 nm in air at 550 nm, Airy's sum and the matrix give one reflection within their ranges (`tests/test_tier11d_light_at_a_boundary.py`).
+
+### A soap film's black top
+
+A soap film, n = 1.33 in air: the top face flips the reflection (air to water, r₁₂ < 0) and the bottom face does not (r₂₃ > 0). A film far thinner than a wavelength reflects its two waves nearly opposite, and they cancel: at 550 nm a film 5 nm thick reflects 0.048%, the black film at the top of a draining soap bubble. At a quarter wave, d = λ/(4n) = 103 nm, the path difference 2nd = λ/2 and the flip together put the two in step: 7.71%. At a half wave, 206 nm, they cancel again: 0.0011%. Without the half-wave flip the thinnest film would reflect most and the top of the film would shine.
+
+### A coating that cancels the reflection
+
+A layer of index n_c and thickness λ/(4 n_c) on glass n_s in air: at its wavelength δ = π/2, e^(2iδ) = −1, and
+
+    r = (r₁₂ − r₂₃)/(1 − r₁₂ r₂₃),   R = ((n₀ n_s − n_c²)/(n₀ n_s + n_c²))².
+
+It is zero when n_c = √(n₀ n_s): 1.2316 on N-BK7, where the engine's stack gives 7 × 10⁻³¹ at 550 nm, against 4.2165% for the bare glass. Magnesium fluoride, the usual coating, has an index near 1.38 whose source this tier has not traced (D11d.11, left out); at 1.38, a chosen index, a quarter-wave layer leaves 1.284%.
