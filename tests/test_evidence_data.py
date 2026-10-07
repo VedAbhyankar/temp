@@ -7,6 +7,8 @@ that a preset sets each theory's prediction beside it with the verdict the lesso
 
 import math
 
+from engine.tier0_kinematics_scalar.quantity import Dimension
+
 from simulation import presets, readings
 from simulation.datasets import find
 
@@ -107,6 +109,15 @@ def test_the_planets_and_cavendish_as_printed():
     assert density["Maskelyne's Schehallien, as Cavendish reports it"].value.value == 4.5
 
 
+def test_waters_density_range_is_tanakas_formula_over_zero_to_forty_degrees():
+    from simulation.datasets.density import WATER, water_density
+
+    assert abs(water_density(3.983035) - 999.97495) < 1e-6  # the formula's greatest value
+    assert abs(water_density(0.0) - 999.84283) < 1e-4 and abs(water_density(40.0) - 992.21521) < 1e-4
+    assert WATER.lower <= water_density(40.0) and WATER.upper >= water_density(3.983035)
+    assert WATER.upper - WATER.lower < 7.8 and WATER.dimension == Dimension(length=-3, mass=1)
+
+
 def test_the_inverse_square_keeps_keplers_third_law_and_cavendish_agrees_with_todays_g():
     assert [v for _, _, v in _rows("MERCURY_ELLIPSE")] == ["agrees", "disagrees"]
     assert [v for _, _, v in _rows("BALLS_PULL_AS_THEY_FALL")] == ["agrees", "undecided"]
@@ -146,14 +157,17 @@ def test_allens_balls_as_printed_and_the_scenes_restitution_beside_them():
     assert [v for _, _, v in _rows("BALL_BOUNCES_ON_THE_MOON")] == lower
 
 
-def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_inside_the_reliefs_range():
+def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_carried_to_the_site_misses_it():
     gravity = find("LUNAR_GRAVITY")
     site = gravity["Apollo 17 gravimeter, the pull at the lunar module's site"]
     assert "162 694.6" in site.source.where and "+-5 mgal" in site.source.where
     assert abs(site.value.value - 1.626946) < 1e-9 and abs(site.sigma.value - 5e-5) < 1e-12
     second = gravity["Apollo 17 gravimeter, the second value after the third moonwalk"]
     assert abs(second.value.value - 1.627015) < 1e-9 and second.sigma is None
-    assert [v for _, _, v in _rows("CRATE_ON_THE_MOON")] == ["agrees"]
+    radius = gravity["Apollo 17 lunar module site, the distance from the Moon's centre of mass"]
+    assert radius.value.value == 1734773.9 and abs(radius.sigma.value - 1.64012) < 1e-4
+    assert "Table 3" in radius.source.where and "Earth and Space Science" in radius.source.citation
+    assert [v for _, _, v in _rows("CRATE_ON_THE_MOON")] == ["disagrees"]
 
 
 def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
