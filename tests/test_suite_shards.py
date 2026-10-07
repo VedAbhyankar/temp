@@ -68,3 +68,18 @@ def test_the_shards_come_out_close_in_their_seconds():
     seconds = [total for total, _ in tool.shards(8)]
     # longest first, to the shard with least, cannot leave a gap wider than the longest file
     assert max(seconds) - min(seconds) <= biggest
+
+
+def test_every_file_with_slow_tests_is_run_by_the_workflows_slow_job():
+    # the shards run -m "not slow"; a file with a slow mark needs a job that runs -m slow on it
+    text = WORKFLOW.read_text(encoding="utf-8")
+    slow_runs = re.findall(r"pytest[^\n]*?((?:tests/\S+\s+)+)-m slow", text)
+    covered = {name for run in slow_runs for name in re.findall(r"tests/(\S+)", run)}
+    marked = {
+        path.name
+        for path in (ROOT / "tests").glob("test_*.py")
+        if "pytest.mark.slow" in path.read_text(encoding="utf-8")
+        and path.name != "test_suite_shards.py"
+    }
+    assert marked <= covered, f"no job runs the slow tests of {sorted(marked - covered)}"
+    assert '-m "not slow"' in text
