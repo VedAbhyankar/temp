@@ -10,16 +10,28 @@ compression of a dilute gas follows it; a front driven by a piston runs at c + Î
 
 import math
 import random
+import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar import quantity
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier12_thermodynamics import equations_of_state as states
 from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
 from engine.tier12_thermodynamics.moving_wall import MovingWall
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from simulation import piston_readings, presets, readings
+from simulation.data import compare
+from simulation.presets import tier12_piston
+from simulation.scene import Scene
 
 ARGON = decimal("6.6335e-26", KILOGRAM)
 RADIUS = decimal("0.17e-9", METRE)
@@ -147,3 +159,89 @@ def test_a_slow_compression_of_a_dilute_gas_follows_the_adiabat():
     ideal = t0 * reach / (reach - 8e-9)
     assert walls < t1 < 1.02 * plain, (t1, walls, plain)
     assert t1 > 1.005 * ideal  # the discs' room shows: hotter than points
+
+
+def small_piston_scene(thermal):
+    """40 argon-like discs in a 9 nm square, the left wall a piston at 50 m/s for 40 ps."""
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10e-12", SECOND))
+    side = decimal("9e-9", METRE)
+    scene.add_gas("Gas", 40, Vector(side, side), decimal("273.15", KELVIN), ARGON,
+                  decimal("0.34e-9", METRE), seed=3)  # fmt: skip
+    if thermal:
+        scene.set_gas_wall("Gas", "top wall", "thermal", decimal("400", KELVIN))
+    scene.set_gas_piston("Gas", "left wall", [(decimal("40e-12", SECOND),
+                                               decimal("50", METRE_PER_SECOND))])  # fmt: skip
+    return scene
+
+
+def test_the_books_take_in_the_heat_and_the_adiabat_reads_a_gas_at_rest():
+    for thermal in (False, True):
+        scene = small_piston_scene(thermal)
+        scene.step()
+        scene.step()
+        moving = piston_readings.piston(scene, "Gas")
+        assert moving["books"] and not moving["resting"] and moving["adiabatic"] is not thermal
+        assert moving["work"] > 0.0
+        for _ in range(4):
+            scene.step()
+        found = piston_readings.piston(scene, "Gas")
+        assert found["books"] and found["resting"]
+        assert (found["heat"] != 0.0) is thermal
+        assert abs(found["dU"] - found["work"] - found["heat"]) <= found["bound"]
+        lines = "\n".join(piston_readings.report_lines(scene))
+        assert ("adiabat" in lines) is not thermal  # A12.97: no adiabat for a gas taking heat
+
+
+def test_a_step_arrives_by_the_impulse_balance_and_rises_between_its_tenths():
+    end, bins = 1.0, 40
+    width = end / bins
+    trace = [1.0 if (i + 0.5) * width < 0.5 else 3.0 for i in range(bins)]
+    arrival, p0, p2 = piston_readings._arrival(trace, end)
+    assert arrival == pytest.approx(0.5, abs=1e-12) and (p0, p2) == (1.0, 3.0)
+    rise = piston_readings._rise(trace, end, p0, p2, arrival)
+    assert rise["rise"] == pytest.approx(0.0, abs=1e-12)  # a sharp step: one window's edge
+    ramp = [1.0 + 2.0 * min(max(((i + 0.5) * width - 0.4) / 0.2, 0.0), 1.0) for i in range(bins)]
+    arrival, _, _ = piston_readings._arrival(ramp, end)
+    assert arrival == pytest.approx(0.5, abs=1e-12)  # a symmetric front: its middle
+    rise = piston_readings._rise(ramp, end, 1.0, 3.0, arrival)["rise"]
+    assert rise == pytest.approx(0.16, abs=width)  # 0.8 of the ramp's 0.2, to a window
+
+
+def test_newton_from_his_own_figures_finds_his_979_feet_and_laplace_corrects_it():
+    assert round(tier12_piston.newton_from_his_data() / 0.3048) == 979
+    found = {}
+    for theory, prediction, measurement in tier12_piston.sound_evidence(None):
+        found[(theory[:12], measurement.label[:14])] = compare(theory, prediction, measurement)
+    assert found[("Newton 1687,", "sound measured")].verdict == "undecided"
+    assert found[("Newton's iso", "dry air at 0 C")].verdict == "disagrees"
+    assert found[("Laplace 1816", "dry air at 0 C")].verdict == "disagrees"
+    assert found[("Laplace with", "dry air at 0 C")].verdict == "disagrees"
+    assert found[("Kinetic theo", "dry air at 0 C")].verdict == "agrees"
+    assert found[("Laplace's ad", "argon at 273.1")].verdict == "agrees"
+    assert found[("Newton's iso", "argon at 273.1")].verdict == "disagrees"
+
+
+EXPLAINED = [p for p in tier12_piston.TIER12_PISTON_PRESETS if not p.explainer.startswith("draft")]
+HEADINGS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
+
+
+@pytest.mark.parametrize("preset", EXPLAINED, ids=lambda p: p.key)
+def test_each_piston_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+    text = preset.explainer
+    positions = [text.find(h) for h in HEADINGS]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    by_hand = Scene()
+    exec(code, {"scene": by_hand, "Vector": Vector, "KELVIN": KELVIN, "KILOGRAM": KILOGRAM,
+                **{name: getattr(quantity, name) for name in quantity.__all__}})  # fmt: skip
+    built = presets.load(preset)
+
+    def settings(scene):
+        return [(g.name, g.count, g.seed, g.meet, g.wall_settings, g.pistons, tuple(g.size))
+                for g in scene.gases()]  # fmt: skip
+
+    assert by_hand.bends() == built.bends() and settings(by_hand) == settings(built)
+    assert readings.stop_label(by_hand) == readings.stop_label(built)

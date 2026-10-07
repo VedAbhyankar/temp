@@ -369,4 +369,41 @@ ASSUMPTIONS = (
         [f"{_P}a_front_driven_into_points_runs_at_c_plus_three_quarters_of_the_piston",
          f"{_P}the_rankine_hugoniot_front_meets_the_closed_forms_of_points"],  # fmt: skip
     ),
+    Assumption(
+        "A12.97",
+        "A piston's readings: the books with the heat, the adiabat at rest, a front's arrival",
+        "A gas with a piston keeps dU = W + Q, Q the heat its thermal walls gave, within the "
+        "piston's bound and an estimate of 4 units of rounding on each joule of heat. The "
+        "adiabat and the entropy produced are read only once the piston rests and only for a "
+        "gas that takes no heat. A front's arrival at the far wall is read from the wall's "
+        "pressure averaged over seeds: a step from p0 (the mean before a quarter of the run) to "
+        "p2 (after four fifths) at t* gives the impulse balance t* = t_late - integral of "
+        "(p - p0) dt over the window between, divided by (p2 - p0); for a front symmetric about "
+        "its middle, t* is the middle's arrival. Its standard error is the jackknife's over the "
+        "seeds, three at least. The rise is read between a tenth and nine tenths of the step, "
+        "each to a window's width. A prediction's range is a bound, and the verdict counts the "
+        "sigmas beyond it.",
+        ["simulation.piston_readings.piston", "simulation.piston_readings.sound",
+         "simulation.piston_readings._rise", "simulation.piston_readings.report_lines"],  # fmt: skip
+        [f"{_P}the_books_take_in_the_heat_and_the_adiabat_reads_a_gas_at_rest",
+         f"{_P}a_step_arrives_by_the_impulse_balance_and_rises_between_its_tenths"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.98",
+        "Newton's and Laplace's sound, run from the figures of their time and of ours",
+        "Newton's sound is c = sqrt(P/rho) with P/rho = g H, H = h (Hg/water)/(air/water) the "
+        "height of a uniform air, and g = pi^2 L / s^2 from his pendulum of two seconds a "
+        "swing there and back, so c = pi sqrt(H L) per second; his figures are statements. "
+        "Laplace's is sqrt(gamma P/rho), with each time's gamma, and P/rho of dry air at 0 C "
+        "from the standard atmosphere, 101325 Pa exact, over the handbook's density; its "
+        "range, three sigma of the density, half that share in c. Kinetic theory's gamma = 7/5 "
+        "for a diatomic gas leaves out dry air's argon (0.93 percent by number, gamma up by "
+        "0.0015), oxygen's vibration (gamma down by some 0.0006) and the gas's departure from "
+        "ideal (of order 1e-3 in c squared): an estimate of 0.1 percent of c, added to the "
+        "range.",
+        ["simulation.presets.tier12_piston.newton_from_his_data",
+         "simulation.presets.tier12_piston.air_evidence",
+         "simulation.presets.tier12_piston.argon_evidence"],  # fmt: skip
+        [f"{_P}newton_from_his_own_figures_finds_his_979_feet_and_laplace_corrects_it"],
+    ),
 )

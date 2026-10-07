@@ -35,7 +35,8 @@ def temperature(scene, name):
     the mean over its snapshots with a block-averaged standard error, statistical."""
     gas = scene.gas(name)
     engine = gas.engine
-    drift = engine.energy().value / engine.start_energy.value - 1.0
+    work = math.fsum(w.work() for w in engine.bodies)  # A12.94: a piston's work is no drift
+    drift = (engine.energy().value - work) / engine.start_energy.value - 1.0
     if isolated(gas):  # A12.28: the energy is kept, so the temperature is proven
         value = diagnostics.temperature_of_energy(engine.start_energy, gas.count, gas.axes)
         return {"value": value, "error": None, "label": "proven", "drift": drift}

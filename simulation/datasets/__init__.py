@@ -26,7 +26,8 @@ from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.transport import TRANSPORT
-from simulation.datasets.sound import SOUND
+from simulation.datasets.sound import ARGON_SOUND, SOUND
+from simulation.datasets.sound_history import SOUND_HISTORY
 
 DATASETS = (
     GRAVITATION,
@@ -39,6 +40,8 @@ DATASETS = (
     PARTICLES,
     RELATIVITY,
     SOUND,
+    ARGON_SOUND,
+    SOUND_HISTORY,
     OSCILLATORS,
     INVERSE_SQUARE,
     ELECTRON,
