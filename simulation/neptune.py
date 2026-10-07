@@ -28,7 +28,7 @@ FIT_UNTIL = predictions.URANUS_FIT_UNTIL  # 1846 Jan 1.0: the places through 184
 SAMPLE_DAYS = 100
 STEPS = (5.0, 2.5)  # days: h and h/2, for the reported runs
 GRID_STEP = 5.0  # days: the inverse problem's fits, at h
-GRID_AXES_AU = (30.0, 33.0, 36.154, 38.4)
+GRID_AXES_AU = (36.154,)  # Le Verrier's axis; the circles of 30 to 38.4 AU: predictions.py
 GRID_LONGITUDES = tuple(range(0, 360, 30))  # degrees: the first guesses of the planet's place
 GRID_ECCENTRICITIES = (0.0, 0.1)  # first guesses; 0.1 with perihelion opposite the place
 
@@ -300,7 +300,7 @@ def family_member(args):
     varpi0 = math.radians(lon0 + 180.0)
     guess = [0.0] * 6 + [1.0, math.radians(lon0), e0 * math.sin(varpi0), e0 * math.cos(varpi0)]
     try:
-        p, r = damped_least_squares(model, guess, [0.01] * 6 + [0.01, 0.001, 0.001, 0.001])
+        p, r = damped_least_squares(model, guess, [0.01] * 6 + [0.01, 0.001, 0.001, 0.001], iterations=8)
     except (ValueError, ZeroDivisionError, OverflowError):
         return {"axis_au": a_au, "guess_deg": lon0, "guess_e": e0, "failed": True}
     el = unseen(p)
@@ -335,14 +335,27 @@ def drift_deg(a_fit_au, a_true_au, years):
     return 360.0 * (a_true_au**-1.5 - a_fit_au**-1.5) * years
 
 
+def _known(_=None):
+    sky_rows = sky()
+    known, _ = fit_uranus(sky_rows)
+    return {"parameters": known, **report(sky_rows, known)}
+
+
+def _prediction(name):
+    return prediction(name, sky())
+
+
 def compute_neptune(workers=4):
     """Every prediction run as printed, the runs without a planet and with Neptune, and the
     inverse problem's family: the precomputed run's body."""
     sky_rows = sky()
-    known, known_r = fit_uranus(sky_rows)
     grid = [(a, lon, e) for a in GRID_AXES_AU for lon in GRID_LONGITUDES for e in GRID_ECCENTRICITIES]
     with ProcessPoolExecutor(workers) as pool:
+        known = pool.submit(_known)
+        made = {name: pool.submit(_prediction, name) for name in neptune.ELEMENTS}
         family = list(pool.map(family_member, grid))
+        known = known.result()
+        made = {name: job.result() for name, job in made.items()}
     return {
         "seed": {
             "start": "Horizons, 1690 Jan 1.0 TDB: DE441; the inner planets folded into the Sun",
@@ -354,9 +367,33 @@ def compute_neptune(workers=4):
             "integrator": "velocity verlet, binary64 (A5.29); fits by damped Gauss-Newton",
         },
         "galle_jd": galle_jd(),
-        "known_planets": {"parameters": known, **report(sky_rows, known)},
+        "known_planets": known,
         "neptune": report(sky_rows, [0.0] * 6, pullers=("Jupiter", "Saturn", "Neptune")),
-        "predictions": {name: prediction(name, sky_rows) for name in neptune.ELEMENTS},
+        "predictions": made,
         "family": family,
         "conjunction_jd": conjunction_jd(),
     }  # fmt: skip
+
+
+def predicted_state(name, jd):
+    """An author's planet on its printed ellipse at jd: heliocentric (place, velocity) in m and
+    m/s, in the ecliptic of J2000."""
+    a, e, varpi, mean, mass, epoch = printed_elements(name)
+    return ellipse_state(a, e, varpi, mean, sun_gm() * (1 + mass), (jd - epoch) * DAY)
+
+
+def precomputed():
+    """The precomputed run, as tools/long_runs.py neptune wrote it."""
+    return predictions.precomputed("neptune")
+
+
+def best_by_axis(family):
+    """{axis: the fit leaving the least rms}, over the grid's fits that did not fail."""
+    best = {}
+    for fit in family:
+        if fit["failed"]:
+            continue
+        key = str(fit["axis_au"])
+        if key not in best or fit["rms_arcsec"] < best[key]["rms_arcsec"]:
+            best[key] = fit
+    return best
