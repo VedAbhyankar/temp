@@ -20,6 +20,7 @@ A walkthrough takes the reader through one tier in the sandbox, preset by preset
 | 5 | [Gravitation and integrators](tier5.md) | Gravitation between bodies, symplectic Euler and velocity Verlet beside forward Euler, orbits, and the system's energy where no calculator is; 13 presets. |
 | 6 | [Rotation and rigid bodies](tier6.md) | Rigid bodies with a shape, an angle and a spin, turned by torques, with angular momentum and rotational energy; 5 presets. |
 | 7 | [Shapes that touch](tier7.md) | Static bodies, contact mode and restitution, each contact's points, normals and pushes drawn over the plane, the Contacts tab; 9 presets. |
+| 11b | [Induction and circuits](tier11b.md) | Rings whose current is a state, magnets carried into them, Faraday's ring, brakes of copper, the generator and the transformer, circuits of L, R and C, ramped solenoids and the betatron; the Circuits page and the induced-E overlay; the energy law with the field's energy and the heat booked; 10 presets. |
 | 13b | [Bodies near the speed of light](tier13b.md) | Einstein's mechanics chosen before a run, each body's own clock and its watch, flashes of light, collisions that weigh their heat, Newton's model error, a what-if speed of light; 10 presets. |
 
 Each walkthrough ends with a pointer to the next.
