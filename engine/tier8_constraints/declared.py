@@ -391,7 +391,9 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
 
     The constraint's force acts through the step, so the step's error is half its whole change
     of velocity times the step, |v_after - v_start| dt / 2, less what the step declared,
-    |a| dt^2 / 2 on each axis.
+    |a| dt^2 / 2 on each axis. Euler's step widened the place by that bound's upper end
+    (Quantity.widened_by), (|a| + a_r) dt^2 / 2, never below zero: its lower end, |a| - a_r,
+    falls below zero where a's range holds zero, and less a negative amount would add it.
     """
     for k in moving:
         at = [index for index, d in enumerate(entries) if d[0] == k]
@@ -406,14 +408,19 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
         places = []
         for axis in range(2):
             change = bound(v_after[axis] - v0[axis])
-            stated = 0.5 * abs(body.a[axis]).lower * dt.lower * dt.lower
+            stated = _declared(body.a[axis], dt)  # A8.8: what Euler's step widened it by
             places.append(
                 Quantity(_beyond(mul_up(0.5, change, step), stated), v.dimension * dt.dimension)
             )
         change = bound(omega_after - omega0)
-        stated = 0.5 * abs(body.alpha).lower * dt.lower * dt.lower
+        stated = _declared(body.alpha, dt)  # A8.8: what Euler's turn widened it by
         turn = Quantity(_beyond(mul_up(0.5, change, step), stated), (omega * dt).dimension)
         found.widening[k] = (Vector(*places), turn)
+
+
+def _declared(a, dt):
+    """What Euler's step added to a range, 1/2 |a| dt^2 at its upper end (A1.7), rounded down."""
+    return 0.5 * bound(a) * dt.lower * dt.lower * (1.0 - 2.0**-50)
 
 
 def _beyond(needed, stated):
