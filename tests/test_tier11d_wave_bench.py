@@ -171,7 +171,7 @@ def test_a_slit_narrowed_sends_its_power_outside_the_geometric_image():
         scene.add_slit("Bench", f"Slit {width}", m(str(width * 0.5e-6)), m("0.5e-6"), m("50e-6"),
                        m("100e-6"))  # fmt: skip
         found = figures(row(scene, f"Slit {width}"))
-        shares.append(found["share of the slit's power inside the geometric image"]["value"])
+        shares.append(found["share of the slit's power inside the geometric image, error estimated"]["value"])
         number = found["Fresnel number (a/2)^2 / (lambda z)"]["value"]
         assert abs(number - (width / 2.0) ** 2 / 100.0) < 1e-9  # (width/2)^2 / (lambda z)
     assert shares[0] > 0.9 and 0.8 < shares[1] < shares[0] and shares[2] < 0.1
@@ -271,7 +271,7 @@ def test_a_charge_faster_than_light_in_water_leaves_a_cone_the_wavelets_touch():
     scene.add_charge("Bench", "Fast", Vector2(m("0"), m("0")),
                      0.8 * c * Vector2(d("1"), d("0")), d("2"))  # fmt: skip
     found = figures(row(scene, "Fast"))
-    angle = found["cone's half angle, acos(1 / n beta)"]
+    angle = found["light's angle to the path, acos(1 / n beta)"]
     assert abs(angle["value"] - math.degrees(math.acos(1.0 / 1.6))) < 1e-9
     assert angle["value"] == pytest.approx(51.3178, abs=1e-4)
     gap = found["largest gap between a wavelet's radius and its distance to the cone"]

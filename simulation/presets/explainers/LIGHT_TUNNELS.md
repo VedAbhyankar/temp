@@ -1,10 +1,10 @@
 **The question.** Light in glass that meets the air at more than the critical angle is reflected wholly: Snell's law gives no ray in the air, since n sin θ would exceed 1. Bring a second block of glass up to the first, with a gap of air between them. Does any light cross a gap where no ray can go, and how much, as the gap widens?
 
-**The calculator's answer.** Past the critical angle, asin(1/n) = 41.1067° for N-BK7 at 500 nm, the field in the air does not travel. It decays along the normal with the decay constant
+**The calculator's answer.** Past the critical angle, asin(n_air/n) = 41.1067° for N-BK7 in air at 500 nm, the field in the air does not travel. It decays along the normal with the decay constant
 
-  κ = (2π/λ) √(n² sin²θ − 1),
+  κ = (2π/λ) √(n² sin²θ − n_air²),
 
-so the amplitude falls e-fold over 1/κ. At θ = 45° and n = 1.5210 this is 200.96 nm ± 0.0005. A second block a distance d away takes up the decaying field, and for s-light the share crossing is
+so the amplitude falls e-fold over 1/κ. At θ = 45°, n = 1.5214 and n_air = 1.000274 this is 200.96 nm ± 0.0005. A second block a distance d away takes up the decaying field, and for s-light the share crossing is
 
   T = 1 / (1 + ((k₁² + κ²)/(2 k₁ κ))² sinh²(κ d)),
 

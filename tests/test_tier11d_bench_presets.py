@@ -85,7 +85,8 @@ def test_a_quarter_wave_of_the_ideal_index_cancels_and_magnesium_fluoride_leaves
 
 def test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none():
     text = lines("CHERENKOV_CONE")
-    assert "cone's half angle, acos(1 / n beta): 51.31781°" in text
+    assert "light's angle to the path, acos(1 / n beta): 51.31781°" in text
+    assert "cone's half angle at the charge, 90° less the light's angle: 38.68219°" in text
     assert "largest gap between a wavelet's radius and its distance to the cone: 0 m" in text
     assert text.count("no cone: the charge is slower than light in the medium") == 1
 
@@ -102,6 +103,7 @@ def test_a_slit_narrowed_leaves_the_sharp_shadow_and_the_blur_holds_nine_tenths(
     text = lines("SLIT_NARROWED")
     assert "Fresnel number (a/2)^2 / (lambda z): 9 ±" in text
     assert "Fresnel number (a/2)^2 / (lambda z): 1 ±" in text
-    assert "share of the slit's power inside the geometric image: 0.9390296" in text
-    assert "share of the slit's power inside the geometric image: 0.08963623" in text
-    assert "share inside the image widened by the blur: 0.9026213" in text
+    inside = "share of the slit's power inside the geometric image, error estimated"
+    assert f"{inside}: 0.9390296" in text
+    assert f"{inside}: 0.08963623" in text
+    assert "share inside the image widened by the blur, error estimated: 0.9026213" in text

@@ -152,7 +152,7 @@ def _rings_evidence(scene):
 def _young_evidence(scene):
     facts = _facts(scene, "Young's slits", "Two slits")
     read = _fact_quantity(facts, "wavelength read from fringe", METRE, 1e9)
-    return [("Fresnel's wave theory: the wavelength read from the fringes (inches)",
+    return [("Round trip, no test: Young's yellow put in, read back from the fringes (inches)",
              read / INCH, find("OPTICS")["Young's undulation, yellow"])]  # fmt: skip
 
 

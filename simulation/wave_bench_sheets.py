@@ -290,10 +290,12 @@ def slit(bench, experiment):
     ]
     inside = share(half)
     if inside is not None:
-        facts.append(fact("share of the slit's power inside the geometric image", inside))
+        facts.append(fact("share of the slit's power inside the geometric image, error "
+                          "estimated", inside))  # fmt: skip
     widened = share(half + blur.value)
     if widened is not None:
-        facts.append(fact("share inside the image widened by the blur", widened))
+        facts.append(fact("share inside the image widened by the blur, error estimated",
+                          widened))  # fmt: skip
     return Sheet("place on the screen", "um", 1e6, "intensity over the open wave's",
                  [wave, sharp], [], facts)  # fmt: skip
 
@@ -448,7 +450,9 @@ def charge(bench, experiment):
     normal = Vector2(-line[1] / line.magnitude(), line[0] / line.magnitude())
     gaps = [abs(abs((centre - places[-1]).dot(normal)) - reach)
             for centre, reach in zip(places, reaches)]  # fmt: skip
-    facts += [fact("cone's half angle, acos(1 / n beta)", theta * (180.0 / math.pi), "°"),
+    facts += [fact("light's angle to the path, acos(1 / n beta)", theta * (180.0 / math.pi), "°"),
+              fact("cone's half angle at the charge, 90° less the light's angle",
+                   (0.5 * math.pi - theta) * (180.0 / math.pi), "°"),
               fact("largest gap between a wavelet's radius and its distance to the cone",
                    max(gaps, key=lambda q: q.upper), "m")]  # fmt: skip
     return Sheet("x", "m", 1.0, "y", curves, [], facts, equal=True)

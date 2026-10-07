@@ -12,7 +12,7 @@ For n = 2 and β = 0.8 that is cos θ = 0.625 and θ = 51.31781°. For β = 0.4,
 
 *t = 0 s.* The fast charge's plot shows the circles nested to the left, each larger than the next, and two straight lines from the charge's place touching the circles: the cone. The slow charge's plot shows the circles nested with the charge inside every one of them.
 
-*t = 0.002 s.* The scene stops. For the fast charge n β is 1.6 ± 4 × 10⁻¹⁶, the light's speed in the medium 0.5 c, and the cone's angle 51.31781° ± 3 × 10⁻¹³. The largest gap between a wavelet's radius and its distance to the cone's line is 0 ± 4 × 10⁻¹⁵ m: each circle touches the cone, which is Huygens's construction made to agree with the closed form. For the slow charge n β is 0.8, and the reading says "no cone: the charge is slower than light in the medium". No evidence row stands here: the angle is a closed form, with no measurement beside it.
+*t = 0.002 s.* The scene stops. For the fast charge n β is 1.6 ± 4 × 10⁻¹⁶, the light's speed in the medium 0.5 c, the light's angle to the path 51.31781° ± 3 × 10⁻¹³, and the cone's half angle at the charge, its complement α, 38.68219°. The largest gap between a wavelet's radius and its distance to the cone's line is 0 ± 4 × 10⁻¹⁵ m: each circle touches the cone, which is Huygens's construction made to agree with the closed form. For the slow charge n β is 0.8, and the reading says "no cone: the charge is slower than light in the medium". No evidence row stands here: the angle is a closed form, with no measurement beside it.
 
 **What it shows.** The cone is the wave's counterpart of a shock wave. Below c/n the wavelets never add, and the scene draws no cone. The same geometry with sound waves gives the Mach cone, with sin α = 1/Mach number.
 
@@ -34,4 +34,4 @@ scene.add_charge("Cherenkov", "Charge at 0.8 c", start, 0.8 * LIGHT_SPEED * alon
 scene.add_charge("Cherenkov", "Charge at 0.4 c", start, 0.4 * LIGHT_SPEED * along, d("2"))
 ```
 
-**Sources.** J. D. Jackson, *Classical Electrodynamics*, ch. 13 (chapter number to confirm). MIT 8.03 (Lewin), Fall 2004.
+**Sources.** J. D. Jackson, *Classical Electrodynamics*, 3rd ed., section 13.4. MIT 8.03 (Lewin), Fall 2004.
