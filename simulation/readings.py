@@ -979,6 +979,40 @@ def springs(scene):
     return rows
 
 
+def spring_drawing(scene):
+    """A9.17, A9.8: what the views draw of the springs and strings, as plain numbers: each
+    spring and contact spring from end to end, [x, y, z] with z 0 in a plane, and its
+    tension's sign ("pulls", "pushes" or "slack"); each string's nodes in the scene's plane,
+    the displacement u drawn across the string's line, its x and y turned a right angle."""
+    drawn = {"springs": [], "strings": []}
+    for kind, table in (("spring", scene.springs()), ("contact", scene.contact_springs())):
+        for name, record in table.items():
+            here = scene.get_object(record.first).particle.x
+            there = record.anchor
+            if record.second is not None:
+                there = scene.get_object(record.second).particle.x
+            ends = [[c.value for c in v] + [0.0] * (3 - len(v)) for v in (here, there)]
+            length = (there - here).magnitude()
+            if kind == "contact":
+                sign = "pushes" if record.element.push(length).value > 0.0 else "slack"
+            else:
+                tension = record.element.tension(length).value
+                sign = "pulls" if tension > 0.0 else "pushes" if tension < 0.0 else "slack"
+            drawn["springs"].append({"name": name, "kind": kind, "ends": ends, "sign": sign})
+    for name, held in scene._oscillation.strings.items():
+        string, origin, along = held["string"], held["origin"], held["along"]
+        o = [c.value for c in origin] + [0.0] * (3 - len(origin))
+        a = [c.value for c in along] + [0.0] * (3 - len(along))
+        across = [-a[1], a[0], 0.0]
+        step = string.spacing.value
+        points = [
+            [o[k] + a[k] * step * j + across[k] * u for k in range(3)]
+            for j, u in enumerate(string.u)
+        ]
+        drawn["strings"].append({"name": name, "points": points})
+    return drawn
+
+
 def strings(scene):
     """A9.8, A9.11: each string now, by name: its steps, Courant number, rounding radius,
     energy (A9.19), largest slope and whether it lies in the linear domain, the gap from
@@ -1549,6 +1583,8 @@ def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""

@@ -23,6 +23,8 @@ from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
 from viz.readings_panels import ContactsPanel
+from viz.spring_overlay import SpringOverlay
+from viz.springs_panel import SpringsPanel
 
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "
@@ -53,10 +55,51 @@ def install(window):
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
     )
+    window.springs_panel = window.add_readings_page(
+        "springs", "Springs", SpringsPanel(*_spring_calls(window)),
+        "Each spring's stretch, tension and energy, each chain's modes, each string (Tier 9)",
+        shown=lambda snapshot: _has_springs(window.scene),
+        read=lambda scene, snapshot, page: page.refresh(scene),
+    )  # fmt: skip
+    window.spring_overlay = SpringOverlay(lambda: window.scene)
+    window.springs_action = window.add_overlay(
+        window.spring_overlay, "Springs and strings", SPRINGS_TIP, ("plane", "solid")
+    )
     window.contact_overlay = ContactOverlay()
     window.contacts_action = window.add_overlay(
         window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
     )
+
+
+SPRINGS_TIP = (
+    "Each spring as a coil, blue while it pulls, red while it pushes, grey when slack; each "
+    "contact spring dashed; each string through its nodes (Tier 9)"
+)
+
+
+def _has_springs(scene):
+    return bool(scene.springs() or scene.contact_springs() or scene.strings())
+
+
+def _spring_calls(window):
+    """The Springs page's two calls, each made through the window's one place for edits."""
+
+    def add(first, second, stiffness):
+        if first is None or second is None:
+            return
+        name = f"Spring {len(window.scene.springs()) + 1}"
+        window._attempt(
+            "Add spring",
+            lambda: window.scene.add_spring(
+                name, first, inputs.stiffness(stiffness), second_id=second
+            ),
+        )
+
+    def remove(name):
+        if name:
+            window._attempt("Remove spring", lambda: window.scene.remove_spring(name))
+
+    return add, remove
 
 
 GAS_TIP = "Each gas's box and its discs at their true size, coloured by speed (Tier 12)"
