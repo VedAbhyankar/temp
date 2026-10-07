@@ -436,11 +436,11 @@ def history_csv(scene):
     (A1.18), and the calculator's position and velocity at the same moment.
 
     The calculator's cells are blank where a body has no closed form at that moment (A5.9,
-    A9.25). Then a first line, "# calculator cells blank for: ...", names those bodies."""
+    A9.25); the heading row is always the first line, so any CSV reader reads the file."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(history_columns(scene.axes))
     axes = range(scene.axes)
-    blank, rows = [], []
     for obj in scene.objects():
         trace = scene.trace(obj.id)
         for i in range(len(trace.time)):
@@ -452,17 +452,11 @@ def history_csv(scene):
             state = _calculator_or_none(scene, obj.id, moment, phase)  # A5.9, A9.25
             if state is None:
                 row += [""] * (4 * scene.axes)
-                if obj.name not in blank:
-                    blank.append(obj.name)
             else:
                 for value in state:
                     for component in value if isinstance(value, Vector) else (value,):
                         row += [repr(component.value), repr(component.radius)]
-            rows.append(row)
-    if blank:
-        out.write(f"# calculator cells blank for: {', '.join(blank)} (no closed form there)\n")
-    writer.writerow(history_columns(scene.axes))
-    writer.writerows(rows)
+            writer.writerow(row)
     return out.getvalue()
 
 
@@ -656,12 +650,20 @@ def _calculator_or_none(scene, object_id, moment, phase=None):
         return None
 
 
+def _has_closed_form(scene, object_id):
+    """Whether the body has a closed form now or had one over a stretch of the run: a body held
+    by the oscillator keeps each stretch that ended, though its form may end (A9.25)."""
+    if scene.reading(object_id).calculator_x is not None:
+        return True
+    return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
+
+
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
     on the phase in force then. In two or three axes x and v are lists, one
     number per axis. None for a body with no closed form (A5.9)."""
-    if scene.reading(object_id).calculator_x is None:
+    if not _has_closed_form(scene, object_id):
         return []
     first, _ = scene.recorded(object_id, 0)
     span = scene.time - first
@@ -684,8 +686,8 @@ def error_history(scene, object_id):
     """
     trace = scene.trace(object_id)
     rows = []
-    if scene.reading(object_id).calculator_x is None:
-        raise ValueError("a body pulled by gravitation has no closed form to compare with (A5.9)")
+    if not _has_closed_form(scene, object_id):  # A5.9, A9.25
+        raise ValueError("this body has no closed form to compare with (A5.9, A9.25)")
     for i, time in enumerate(trace.time):
         moment, phase = scene.recorded(object_id, i)
         state = _calculator_or_none(scene, object_id, moment, phase)

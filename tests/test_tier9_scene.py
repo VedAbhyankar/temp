@@ -119,7 +119,7 @@ def test_a_moment_before_the_first_closed_form_is_refused():
         scene.calculator_state(block.id, decimal("-1", SECOND))
 
 
-def test_the_history_leaves_the_calculator_blank_for_a_body_with_no_closed_form_and_says_so():
+def test_the_history_leaves_the_calculator_blank_for_a_body_with_no_closed_form():
     scene = Scene(step_size=decimal("1", SECOND))
     scene.set_axes(2)
     zero = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
@@ -130,9 +130,6 @@ def test_the_history_leaves_the_calculator_blank_for_a_body_with_no_closed_form_
                    mass=decimal("6e24", KILOGRAM))  # fmt: skip
     scene.set_gravitation(True)
     scene.step()
-    text = readings.history_csv(scene)
-    first, body = text.split("\n", 1)
-    assert first == "# calculator cells blank for: Star, Planet (no closed form there)"
-    rows = list(csv.DictReader(io.StringIO(body)))
+    rows = list(csv.DictReader(io.StringIO(readings.history_csv(scene))))  # headings first
     assert len(rows) == 4 and {r["calculator_x_m"] for r in rows} == {""}
     assert all(r["x_m"] != "" for r in rows)  # the simulation's own cells stay

@@ -186,6 +186,52 @@ def test_the_blumenau_bob_on_its_spring_has_the_oscillators_calculator_in_every_
         scene.calculator_state(bob.id, decimal("-1", SECOND))
 
 
+def _blumenau_pushed_midway(push):
+    """Blumenau's bob run to 0.25 s, a 1 N push set on it along `push`, then run on to 0.5 s."""
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("FOUCAULT_PENDULUM_AT_BLUMENAU"))
+    bob = next(o for o in scene.objects() if o.name == "Bob")
+    scene.stop_at_time(decimal("0.25", SECOND))
+    assert scene.run()
+    scene.set_force(bob.id, "push", push)
+    scene.stop_at_time(decimal("0.5", SECOND))
+    assert scene.run()  # the A9.25 check finds the run on the new stretch's form
+    return scene, bob
+
+
+def test_a_force_set_on_the_blumenau_bob_during_the_run_begins_a_new_stretch_of_its_form():
+    """A9.25: a force set on a held body changes its balance, so its closed form begins a new
+    stretch from its own state; the moments before read the stretch that held then (A0.32).
+    With the old stretch kept on, the check of A9.25 refused the run two steps after the push."""
+    scene, bob = _blumenau_pushed_midway(Vector2(decimal("1", NEWTON), 0.0 * NEWTON))
+    assert scene.agrees_with_calculator(bob.id)
+    history = readings.error_history(scene, bob.id)
+    assert len(history) == len(scene.trace(bob.id).time)
+    for row in history:
+        assert abs(row["x_error"][0]["value"]) <= row["x_error"][0]["radius"]
+    before = scene.calculator_state(bob.id, decimal("0.1", SECOND))[0][0]
+    after = scene.calculator_state(bob.id, decimal("0.4", SECOND))[0][0]
+    assert before.value != after.value
+
+
+def test_a_sideways_push_ends_the_blumenau_bobs_form_and_the_readings_keep_the_stretch_before():
+    """A9.25: a push off the line ends the closed form; the stretch before the push is kept,
+    so the error history and the samples read it, and the CSV leaves the cells after it blank."""
+    import csv
+    import io
+
+    scene, bob = _blumenau_pushed_midway(Vector2(0.0 * NEWTON, decimal("1", NEWTON)))
+    assert scene.reading(bob.id).calculator_x is None
+    history = readings.error_history(scene, bob.id)
+    assert 0 < len(history) < len(scene.trace(bob.id).time)
+    assert max(row["time"] for row in history) <= 0.25 + 1e-9
+    assert readings.calculator_samples(scene, bob.id, 5)
+    rows = [r for r in csv.DictReader(io.StringIO(readings.history_csv(scene)))
+            if r["name"] == "Bob"]  # fmt: skip
+    assert rows[0]["calculator_x_m"] != "" and rows[-1]["calculator_x_m"] == ""
+
+
 def test_an_edit_made_on_the_drawing_from_a_turning_frame_reaches_the_scene_as_it_was_read():
     """A6.13: x = X + R x', v = V + R (v' + w k x x'), a = A + R (a' - w^2 x' + 2 w k x v' +
     alpha k x x') and F = R F' undo what the drawing reads, for a ride that is itself pushed

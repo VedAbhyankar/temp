@@ -2932,6 +2932,7 @@ class Scene(
         if force is not None:
             self._checked(force, NEWTON, "a force")
         self._put_force(obj, name, force)
+        self._oscillation.forces_changed()  # A9.25: a held body's closed form begins a new stretch
         if self._at_start():
             obj.start_forces = dict(obj.forces)
             self._restart(obj)
