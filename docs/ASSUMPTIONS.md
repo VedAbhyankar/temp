@@ -310,6 +310,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
 | A12.34 | 12 | engine | A hole in the box lets a disc out | - |
+| A12.35 | 12 | engine | An opening narrower than the free path samples the flux | - |
 | A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
 | A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
 | A12.63 | 12 | engine | The Ising lattice | - |
