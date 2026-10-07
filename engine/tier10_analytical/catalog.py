@@ -214,14 +214,14 @@ def bead_on_line(**given):
 
 def central_power(**given):
     """A body of `mass` about a fixed centre pulling `pull` at `scale`, as r^-`exponent`:
-    n other than 2 is a "what if" (A10.16)."""
+    n other than 2 is a "what if" (A10.16); `metric` the universe's (A1.3)."""
     p = _merged(
         {"pull": decimal("1", NEWTON), "scale": decimal("1", METRE),
-         "mass": decimal("1", KILOGRAM), "exponent": 2.0},  # fmt: skip
+         "mass": decimal("1", KILOGRAM), "exponent": 2.0, "metric": "euclidean"},  # fmt: skip
         given,
     )
     force = CentralPower(p["pull"], p["scale"], p["exponent"])
-    return orbit(force, p["mass"], name="a body about a centre")
+    return orbit(force, p["mass"], name="a body about a centre", metric=p["metric"])
 
 
 def thrown_ball(**given):

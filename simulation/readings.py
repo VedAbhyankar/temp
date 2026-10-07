@@ -1117,9 +1117,10 @@ def laws(scene):
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
     the assumptions the scene's universe bends that withdraw the law (A0.43)."""
+    systems = scene.lagrangian_component().law_rows()  # A10.18: the systems' own laws
     system_now = system(scene)
     if system_now is None:
-        return []
+        return systems
     promised, bent = scene.laws(), scene.law_bends()
     observed = {
         "energy": system_now["energy_kept"],
@@ -1150,7 +1151,7 @@ def laws(scene):
                 "bent": bent.get(law, []),
             }
         )
-    return rows
+    return rows + systems
 
 
 def universe(scene):

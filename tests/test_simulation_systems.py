@@ -8,17 +8,26 @@ table, each built by the Scene's public calls and read by simulation.readings.
 - A cloud of pendulum states keeps its area under Verlet within its estimate.
 - Verlet is refused the double pendulum (A10.9); a reset brings every system to its start.
 - With L = T + U (the what-if, A10.1) a pendulum let go near the bottom swings away from it.
+- A section gathers points with windows (A10.14); a turning planet turns Foucault's plane
+  (A5.30); a bent metric takes angular momentum from the laws (A1.3, A10.18).
 """
 
 import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from simulation import readings
 from simulation.scene import Scene
 
 RATE = DIMENSIONLESS / SECOND
+MS = METRE / SECOND
 
 
 def angles(*degrees):
@@ -121,7 +130,6 @@ def test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world(
     one swing of 16.41 s it comes back south of its line, by 3 m times the plane's turn,
     Omega sin phi_a t (1 - 3/8 (a/L)^2) = 9.02e-4 rad, within 2% (the turning point's own
     shift in that step). A body of the World under the turning pull is refused at the step."""
-    from engine.tier0_kinematics_scalar.quantity import METRE
     from engine.tier1_vectors.vector import Vector2
     from engine.tier2_dynamics.units import KILOGRAM
 
@@ -151,3 +159,28 @@ def test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world(
                    v=Vector2(zero, zero), mass=Quantity(1.0, KILOGRAM))  # fmt: skip
     with pytest.raises(ValueError, match="A5.30"):
         world.step()
+
+
+def test_a_bent_metric_takes_angular_momentum_from_the_laws_and_keeps_the_energy():
+    """A10.18 with A1.3 bent: a body about a centre pulling 1 N at 1 m, from r = 1 m at
+    phi = 0.3 rad with 0.8 rad/s across. In our universe the shift of phi is a symmetry of L
+    and p_phi is kept; in Manhattan's the pull's distance r (abs cos phi + abs sin phi)
+    depends on phi, Noether promises nothing for p_phi, the Laws table names A1.3, and the
+    run changes p_phi while the energy function, promised by the shift in time, is kept."""
+    rows = {}
+    for metric in ("euclidean", "manhattan"):
+        scene = scene_with()
+        if metric != "euclidean":
+            scene.bend("A1.3", metric)
+        start = ([Quantity(1.0, METRE), Quantity(0.3)], [0.0 * MS, 0.8 * RATE])
+        scene.add_lagrangian_system("Orbit", "central power", start)
+        scene.set_system_integrator("Orbit", "rk4")
+        for _ in range(300):
+            scene.step()
+        rows[metric] = {r["symmetry"]: r for r in readings.laws(scene)}
+    ours, bent = rows["euclidean"], rows["manhattan"]
+    assert ours["a shift of phi"]["expected"] and ours["a shift of phi"]["verdict"] == "kept"
+    assert not bent["a shift of phi"]["expected"] and bent["a shift of phi"]["bent"] == ["A1.3"]
+    assert bent["a shift of phi"]["verdict"] == "changes, as L allows"
+    assert bent["a shift in time"]["expected"] and bent["a shift in time"]["verdict"] == "kept"
+    assert all(r["at_once"] for r in bent.values())

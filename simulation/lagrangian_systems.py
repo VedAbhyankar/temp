@@ -31,6 +31,7 @@ from engine.tier10_analytical.lagrangian import LagrangianSystem
 from engine.tier10_analytical.linear import SingularMassError
 from engine.tier10_analytical.section import PoincareSection
 
+READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 ON_TURNING_GROUND = ("foucault pendulum", "eastward fall")  # A5.30: their places turn
 METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
 SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
@@ -163,6 +164,19 @@ class Systems:
                 raise ValueError(f"a substep must be a surely positive time, not {dt!r}")
             record.dt = dt.value
         record.restart()
+
+    def universe_changed(self, metric):
+        """A1.3: each system whose pull measures distance rebuilt by the universe's metric,
+        from its start, its sign kept (A10.1)."""
+        for record in self.records.values():
+            if record.kind not in READS_METRIC or record.parameters.get("metric") == metric:
+                continue
+            sign = record.system.sign
+            record.parameters["metric"] = metric  # A1.3: the bent rule, read on this line
+            record.system = catalog.build(record.kind, **record.parameters)
+            record.restart()
+            if sign != 1:
+                self.set_sign(record.name, sign)
 
     def set_sign(self, name, sign):
         """A10.1: L = T - U (1) or the what-if L = T + U (-1), flagged in the laws."""
@@ -387,6 +401,43 @@ class Systems:
                 "value": cut.surface.value, "upward": cut.surface.upward, "names": list(names),
                 "points": list(cut.points)}  # fmt: skip
 
+    def law_rows(self):
+        """A10.18, A10.15: the laws each system keeps, from its Lagrangian's symmetries, as rows
+        of the Laws table: each symmetry's quantity, whether L promises it (exactly, or as
+        evidence at the start), whether the run kept it, and the bent assumptions that took a
+        promise away (A0.43): a symmetry our universe's L has and this one's lacks."""
+        rows = []
+        for record in self.records.values():
+            if record.twin_of is not None:
+                continue
+            ours = _ours(record)
+            for row in (r for r in self.symmetries() if r["system"] == record.name):
+                expected = row["verdict"] in (noether.PROMISED, noether.EVIDENCE)
+                kept = row["kept"]
+                if kept:
+                    verdict = "kept"
+                elif expected:
+                    verdict = "BROKEN"  # A10.18: a promise of L the run did not keep
+                else:
+                    verdict = "changes, as L allows"
+                bent = []
+                if not expected and ours.get(row["symmetry"]) in (noether.PROMISED,
+                                                                  noether.EVIDENCE):  # fmt: skip
+                    bent = ["A1.3"]  # A1.3 bent: our universe's L has this symmetry
+                rows.append({
+                    "law": f"{record.name}: {_quantity_name(row['symmetry'])}",
+                    "system": record.name,
+                    "symmetry": row["symmetry"],
+                    "expected": expected,
+                    "reason": _reason(row, bent),
+                    "kept": kept,
+                    "broken_at": None,
+                    "verdict": verdict,
+                    "bent": bent,
+                    "at_once": True,  # A10.15: U of the coordinates at one moment
+                })  # fmt: skip
+        return rows
+
     def twin_rows(self):
         """Each twin and its original: their separation now and its history (A10.20)."""
         rows = []
@@ -525,6 +576,39 @@ def _symmetry_name(system, symmetry):
     if isinstance(symmetry, noether.Shift):
         return f"a shift of {system.coordinates.names[symmetry.coordinate]}"
     return getattr(symmetry, "name", repr(symmetry))
+
+
+def _ours(record):
+    """The verdicts our universe's L gives each symmetry of the record's system: where the
+    scene bends the metric, a system rebuilt with Euclid's (A1.3, A0.43)."""
+    if record.kind not in READS_METRIC or record.parameters.get("metric", "euclidean") == (
+        "euclidean"
+    ):
+        return {}
+    ours = catalog.build(record.kind, **{**record.parameters, "metric": "euclidean"})
+    q, q_dot = record.start
+    found = noether.promised_quantities(ours, [(q, q_dot, 0.0)])
+    return {_symmetry_name(ours, s): v for s, v in found}
+
+
+def _quantity_name(symmetry):
+    if symmetry == "a shift in time":
+        return "the energy function h, from a shift in time"
+    if symmetry.startswith("a shift of "):
+        return f"the momentum p_{symmetry[len('a shift of '):]}, from {symmetry}"
+    return f"the quantity of {symmetry}"
+
+
+def _reason(row, bent):
+    at_once = "; U acts at once, of the coordinates at one moment (A10.15)"
+    if row["verdict"] == noether.PROMISED:
+        return f"L is unchanged by {row['symmetry']}, exactly by its form (A10.6){at_once}"
+    if row["verdict"] == noether.EVIDENCE:
+        return (f"L's slope along {row['symmetry']} holds zero at the start: evidence there "
+                f"(A10.6){at_once}")  # fmt: skip
+    if bent:
+        return f"L changes along {row['symmetry']} in this universe ({', '.join(bent)} bent)"
+    return f"L changes along {row['symmetry']}: nothing is promised (A10.6)"
 
 
 def phase_state(record):
