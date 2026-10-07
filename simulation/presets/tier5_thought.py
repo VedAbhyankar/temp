@@ -3,11 +3,11 @@
 Newton fires his cannon level from a mountain 100 km high at 3, 6, 7.9 and
 11.2 km/s: the first two fall to the ground, 467 km and 1341 km away, the third
 falls round the Earth for ever, and the fourth leaves it. An asteroid set 60
-degrees ahead of Jupiter on Jupiter's own circle keeps that place, where the
-Sun's and Jupiter's pulls and the turning of the pair balance; one set 90
-degrees ahead does not. A probe passing behind a moving planet leaves faster
-than it came, by the planet's motion: its energy is not its own to keep, the
-system's is. The Moon, pulled twice as hard by the Sun as by the Earth, runs a
+degrees ahead of Jupiter on Jupiter's own circle keeps that place for a Jupiter
+year, where the Sun's and Jupiter's pulls and the turning of the pair balance;
+one set 90 degrees ahead does not. A probe swinging round a moving planet leaves faster
+than it came, by the planet's motion: its energy changes, and the
+system's is kept. The Moon, pulled twice as hard by the Sun as by the Earth, runs a
 path round the Sun that never loops. Each build function calls the Scene's
 public methods and nothing else, written out in full so its explainer can show
 the very same code.
@@ -79,7 +79,7 @@ def trojan_asteroid(scene):
             v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
             mass=decimal(mass, KILOGRAM),
         )
-    scene.stop_at_time(decimal("1123200000", SECOND))
+    scene.stop_at_time(decimal("374400000", SECOND))
 
 
 def gravitational_slingshot(scene):
@@ -139,8 +139,8 @@ TIER5_THOUGHT_PRESETS = [
         "TROJAN_ASTEROID",
         "A Trojan asteroid",
         "An asteroid 60 degrees ahead of Jupiter, at the Lagrange point L4, keeps its place "
-        "for three Jupiter years; one set 90 degrees ahead on the same circle drifts away "
-        "from it.",
+        "for a Jupiter year, at 60.05 degrees; one set 90 degrees ahead on the same circle "
+        "drifts 2 degrees back toward Jupiter and 6 million km outward.",
         trojan_asteroid,
         focus="Trojan at L4",
         view="plane",
@@ -149,9 +149,10 @@ TIER5_THOUGHT_PRESETS = [
     Preset(
         "GRAVITATIONAL_SLINGSHOT",
         "A gravitational slingshot",
-        "A probe at 10 km/s swings behind a Jupiter-like planet moving the other way at "
-        "13 km/s and leaves at 26 km/s: its speed in the planet's frame is the same before "
-        "and after, and the planet pays for the gain.",
+        "A probe at 10 km/s swings round a Jupiter-like planet moving the other way at "
+        "13 km/s and climbs away at 27.2 km/s: far from the planet it came in at 6.0 km/s "
+        "and leaves at 24.8 km/s, while its speed in the planet's frame, 19.03 km/s far "
+        "away, is the same before and after.",
         gravitational_slingshot,
         focus="Probe",
         view="plane",
