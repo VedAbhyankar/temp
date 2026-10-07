@@ -241,7 +241,9 @@ The distance |Δx| + |Δy| changes when the scene is turned (a 10 m rod reads 10
 
 The engine's environment says which laws each field promises from its formulation and the metric (A5.13); the scene checks each law's total at every step against its total when the present stretch began (A5.16), and the Environment panel's Laws table shows "kept", "changes, as the environment allows", or BROKEN in red where a promised law fails: the flag that the run and the environment disagree. Where the potential has a corner (the taxicab distance on an axis) its gradient has no value; the pull is shown as undefined and the step refused (A5.17). A law may also be watched, from the Run menu or the boxes above the Laws table: then a setting under which the environment does not promise it, or the first step that breaks it, pops up a warning at once, and the run pauses at that step (A5.22).
 
-**A universe where gravitation falls as 1/r³.** Under 1/r² a body launched a little below the circular speed swings in and out on an ellipse. In [Inverse-cube gravity: the orbit spirals in](preset:INVERSE_CUBE_SPIRAL) a body launched at 99% of the circular speed 1 m from a 10¹⁰ kg body does not come back out: it spirals in, down to 0.723 m in 6 s, and would reach the centre at 8.68 s, while every conservation law is kept. Under 1/r³ the pull and the turning's need, L²/(m r³), fall alike with r, so once the balance is lost neither wins it back: no orbit near a circle is stable.
+### A universe where gravitation falls as 1/r³
+
+Under 1/r² a body launched a little below the circular speed swings in and out on an ellipse. In [Inverse-cube gravity: the orbit spirals in](preset:INVERSE_CUBE_SPIRAL) a body launched at 99% of the circular speed 1 m from a 10¹⁰ kg body does not come back out: it spirals in, down to 0.723 m in 6 s, and would reach the centre at 8.68 s, while every conservation law is kept. Under 1/r³ the pull and the turning's need, L²/(m r³), fall alike with r, so once the balance is lost neither wins it back: no orbit near a circle is stable.
 
 ## The simulation
 

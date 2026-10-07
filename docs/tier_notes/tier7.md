@@ -176,7 +176,9 @@ For h = 1 m and e = 0.5 the factor is 1 − 0.75 / 6 371 008.9 = 1 − 1.18 × 1
 
 In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627 ± 0.0048 m and 0.0156 ± 0.0061 m: each range holds the 1/r prediction, 0.25, 0.0625 and 0.015625 m less a few hundredths of a micrometre, and the difference between the two predictions is a hundred thousand times smaller than each range. In [A ball bounces back to its height](preset:BALL_BOUNCES_BACK), with e = 1, the tops come at 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m for the centre, each holding 1.1 m; the run creeps up 0.9 mm a bounce, forward Euler's energy drift (Tier 3), declared in the ranges. On the Moon the same ball tops at the same heights, 0.2502, 0.0626 and 0.0156 m, at 1.665, 2.498 and 2.916 s: the times scale by √(9.82022 / 1.62422) = 2.459, and g cancels from the heights ([The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON)).
 
-**A universe whose restitution passes 1.** A contact with e above 1 gives back more speed than it met. In [A ball bounces higher each time](preset:BALL_BOUNCES_HIGHER) a 0.5 kg ball dropped from 1 m onto a floor with e = 1.2 rises to 1.44 m, then 2.07 m: each contact gives it 44% more kinetic energy, e² − 1, from nowhere. The work an impulse does at a point is j times the mean of the closing speeds before and after; with e > 1 that work is positive, so the floor would be a source of energy, which no passive body is.
+### A universe whose restitution passes 1
+
+A contact with e above 1 gives back more speed than it met. In [A ball bounces higher each time](preset:BALL_BOUNCES_HIGHER) a 0.5 kg ball dropped from 1 m onto a floor with e = 1.2 rises to 1.44 m, then 2.07 m: each contact gives it 44% more kinetic energy, e² − 1, from nowhere. The work an impulse does at a point is j times the mean of the closing speeds before and after; with e > 1 that work is positive, so the floor would be a source of energy, which no passive body is.
 
 ## The simulation
 
