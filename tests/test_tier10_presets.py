@@ -58,3 +58,35 @@ def test_the_cycloids_beads_pass_the_bottom_together_and_the_wire_lags():
     assert all(abs(t - expected) < 1e-5 for t in crossings)
     [s] = rows["Wire"]["coordinates"]
     assert s["q"] < math.hypot(1.0, math.pi / 2.0) - 0.5
+
+
+def test_the_trojans_lie_in_two_clouds_beyond_60_degrees_and_the_point_l4_disagrees():
+    """The TROJANS dataset, read from JPL's catalogue: 6697 ahead of Jupiter and 3936 behind,
+    each cloud's mean lead beyond 60 degrees by about 3 degrees, so the point itself, 60, sits
+    22 standard errors from the L4 cloud's mean (LAGRANGE_POINTS' first evidence row)."""
+    from simulation.data import compare
+    from simulation.datasets import find
+
+    trojans = find("TROJANS")
+    ahead = trojans["The L4 cloud's mean lead over Jupiter, degrees"]
+    behind = trojans["The L5 cloud's mean lag behind Jupiter, degrees"]
+    assert abs(ahead.value.value - 63.2663) < 1e-9 and abs(ahead.sigma.value - 0.1486) < 1e-9
+    assert abs(behind.value.value - 62.1909) < 1e-9
+    verdict = compare("L4", quantity.Quantity(60.0), ahead)
+    assert verdict.verdict == "disagrees" and 21.9 < verdict.separation < 22.1
+
+
+def test_the_phase_view_reads_a_system_its_laws_and_its_section_from_the_readings():
+    """The sandbox's phase view (viz/phase_view.py) reads simulation.readings alone: a run of
+    NOETHER_WITH_A_BENT_LAW gives its row, its phase plane, its path in 3D and its laws, the
+    eccentricity vector's row naming A5.3."""
+    from viz import phase_view
+
+    scene = presets.load(presets.find_preset("NOETHER_WITH_A_BENT_LAW"))
+    for _ in range(50):
+        scene.step()
+    shown = phase_view.model(scene)
+    assert shown["row"]["name"] == "Orbit" and len(shown["trajectory"]["q"]) == 51
+    assert len(shown["phase"]["hamiltonian"]) == 25 and shown["sections"] == []
+    laws = {law["symmetry"]: law for law in shown["laws"]}
+    assert laws["the inverse square's hidden symmetry"]["bent"] == ["A5.3"]
