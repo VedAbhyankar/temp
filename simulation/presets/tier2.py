@@ -17,7 +17,7 @@ from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation.units import MOON_GM, MOON_RADIUS
 from simulation.datasets.falling import FALLING
-from simulation.datasets.moon_gravity import LUNAR_GRAVITY
+from simulation.datasets.moon_gravity import FREE_AIR_GRADIENT, LUNAR_GRAVITY
 from simulation.presets.evidence import named, third_law_evidence
 from simulation.presets.preset import Preset
 
@@ -460,31 +460,35 @@ def _falling_evidence(scene):
     ]
 
 
-# The Moon's surface lies between 9.2 km below and 10.8 km above its mean sphere: an estimate,
-# the figures as quoted for the Lunar Orbiter Laser Altimeter's elevations (Smith et al.,
-# Geophys. Res. Lett. 37, L18204, 2010), whose table is unread (docs/sources/TO_READ.md). The
-# pull of a sphere of the mean radius leaves out the relief and the mass anomalies it stands
-# for, so the pull's range holds the pull at both ends of that span.
-RELIEF_BELOW = decimal("9200", METRE)
-RELIEF_ABOVE = decimal("10800", METRE)
+# The scene's pull is that of a sphere of the Moon's mean radius. The gravimeter stood in the
+# Taurus-Littrow valley, 2.6 km below that sphere, where the pull is greater. The report's own
+# free-air gradient, 0.19 mgal/m, carries the pull down to the site's radius; the radius is the
+# lunar module's, read in Haase and others (2019, Table 3) from a terrain model tied to laser
+# altimetry (docs/sources: the paper, section 2.1.1).
+SITE_RADIUS = LUNAR_GRAVITY["Apollo 17 lunar module site, the distance from the Moon's centre of mass"]
 
 
 def moon_pull_range(scene):
-    """The Moon's pull at its surface as the sphere of the scene gives it, the range widened
-    by the relief just named and by the turning left out (A5.27, decisions 9)."""
+    """The Moon's pull at the Apollo 17 site as the sphere of the scene gives it: the pull at
+    the mean radius, carried down by the report's free-air gradient over the depth of the site
+    below the mean sphere. The range holds the radius's 3 sigma, the gradient's rounding
+    (0.19 is the value of 2 g / r to two digits), the gradient's own curvature (the terms of
+    g (1 - x)^-2 beyond 1 + 2 x, g x^2 (3 - 2 x) / (1 - x)^2 for x the depth over the radius,
+    each positive) and the turning left out (A5.27, decisions 9). It holds no mass anomaly
+    and no flattening: the sphere has none (A5.27)."""
     drop = named(scene, "Dropped crate")
     pull = scene.gravity_on(drop.id).magnitude()
-    low = MOON_GM / (MOON_RADIUS + RELIEF_ABOVE) / (MOON_RADIUS + RELIEF_ABOVE)
-    high = MOON_GM / (MOON_RADIUS - RELIEF_BELOW) / (MOON_RADIUS - RELIEF_BELOW)
-    reach = (
-        max(high.upper - pull.value, pull.value - low.lower) + scene.turning_left_out(drop.id).upper
-    )
-    return pull.widened_by(Quantity(reach, pull.dimension))
+    depth = MOON_RADIUS - SITE_RADIUS.range
+    carried = pull + FREE_AIR_GRADIENT * depth
+    share = depth.upper / MOON_RADIUS.lower
+    curvature = pull.upper * share * share * (3 - 2 * share) / ((1 - share) * (1 - share))
+    reach = curvature + scene.turning_left_out(drop.id).upper
+    return carried.widened_by(Quantity(reach, pull.dimension))
 
 
 def _moon_evidence(scene):
     """The Moon's pull from its mass and radius, beside Apollo 17's gravimeter."""
-    theory = "Newton's law, the Moon's G M and mean radius, its relief and turning in the range"
+    theory = "Newton's law, the Moon's G M and mean radius, carried to the site by the free-air gradient"
     return [
         (
             theory,
