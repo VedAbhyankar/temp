@@ -224,28 +224,27 @@ class FieldSpace:
         """(E, B) at x (m) and t (s) from the driven charges, by the formulation chosen:
         Lienard and Wiechert's field from each charge's past, or Coulomb's from its present
         place as if its news arrived at once (A11.48), by the scene's choice (A11.49). Each a
-        3-tuple of quantities."""
-        total_E, total_B = _zero3(), _zero3()
-        for charge, path in self.charges.values():
-            if self.formulation == "instantaneous":
-                E = retarded.coulomb_field(charge, path.position(t), x)
-                B = _zero3()
-            else:
-                E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
-            total_E = tuple(a + b for a, b in zip(total_E, E))
-            total_B = tuple(a + b for a, b in zip(total_B, B))
-        return total_E, total_B
+        3-tuple of quantities.
+
+        Charges at one place superpose: away from it their field is the field of their sum.
+        At a charge's own place the field is undefined, and the reading is refused with a
+        SourcePlaceError naming the charge (A11.43)."""
+        return self._field_from(x, t)
 
     def _field_from(self, x, t, skip=None):
-        """(E, B) at x and t from every driven charge but `skip`, by the formulation (A11.49)."""
+        """(E, B) at x and t from every driven charge but `skip`, by the formulation (A11.49):
+        the sum of each charge's field, refused where x may be a charge's place (A11.43)."""
         total_E, total_B = _zero3(), _zero3()
         for name, (charge, path) in self.charges.items():
             if name == skip:
                 continue  # A11.46: a charge's own field does not act on it
-            if self.formulation == "instantaneous":
-                E, B = retarded.coulomb_field(charge, path.position(t), x), _zero3()
-            else:
-                E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
+            try:
+                if self.formulation == "instantaneous":
+                    E, B = retarded.coulomb_field(charge, path.position(t), x), _zero3()
+                else:
+                    E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
+            except retarded.SourcePlaceError as refused:  # A11.43: R = 0 at the charge's place
+                raise retarded.SourcePlaceError(f"charge {name!r}: {refused}") from None
             total_E = tuple(a + b for a, b in zip(total_E, E))
             total_B = tuple(a + b for a, b in zip(total_B, B))
         return total_E, total_B
@@ -253,11 +252,23 @@ class FieldSpace:
     def forces(self, t):
         """{name: the force on each driven charge from the others' fields at t, N}, a 3-tuple of
         quantities: q (E + v x B), the field retarded or instantaneous by the scene's choice.
-        Its driver pushes back with the opposite force, booked as from outside (A11.53)."""
+        Its driver pushes back with the opposite force, booked as from outside (A11.53).
+
+        Each charge's own field is left out (A11.46). Two charges at one place each sit where
+        the other's field is undefined: the push between two point charges grows as 1 / R^2
+        without bound, and at R = 0 it has no value. The force is refused, naming both
+        charges (A11.43)."""
         found = {}
         for name, (charge, path) in self.charges.items():
             x, v = path.position(t), path.velocity(t)
-            found[name] = retarded.force(charge, *self._field_from(x, t, skip=name), v)  # A11.53
+            try:
+                field = self._field_from(x, t, skip=name)
+            except retarded.SourcePlaceError as refused:  # A11.43: two charges at one place
+                raise retarded.SourcePlaceError(
+                    f"the force on charge {name!r} at {t} s is undefined: it needs the field at "
+                    f"its place, and {refused}"
+                ) from None
+            found[name] = retarded.force(charge, *field, v)  # A11.53
         return found
 
     def momentum_account(self, t):
@@ -297,8 +308,9 @@ class FieldSpace:
 
     def grid_reading(self, name):
         """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,
-        rounding radius, Gauss residual and, with an oscillating source, the cells a
-        wavelength and the exact phase error of that wave along an axis (A11.38)."""
+        rounding radius and the factor kappa an error may grow by (A11.39; None on a line at
+        S = 1; 1.5e8 one float under 1/sqrt 2, where the radius grows wide), Gauss residual
+        and, with an oscillating source, the cells a wavelength and the exact phase error of that wave along an axis (A11.38)."""
         grid = self.grids[name]
         row = {
             "name": name,
@@ -312,6 +324,7 @@ class FieldSpace:
             "speed_m_per_s": grid.speed,
             "energy_J": grid.energy(),
             "rounding_V_per_m": grid.rounding.radius(),
+            "rounding_growth": grid.rounding.kappa,  # A11.39: kappa, wide near the limit
             "largest_V_per_m": grid.largest(),
             "gauss_residual_V_per_m": max(map(abs, grid.divergence())),
             "boundary": grid.boundary,
@@ -333,6 +346,66 @@ class FieldSpace:
                     row["phase_error"] = (error.value, error.radius)
                 break
         return row
+
+    def layers(self, name, arrows=16):
+        """What the sandbox draws of a grid of two axes: for E and for c B (both in V/m), the
+        component across the plane as a map of values at their own nodes, and the components
+        in the plane as arrows on a lattice of at most `arrows` places along an axis, read by
+        the grid's own weights (A11.47). None for a grid of one or three axes."""
+        grid = self.grids[name]
+        if grid.axes != 2:
+            return None
+        held = grid.held()
+        nx, ny = grid.counts[0], grid.counts[1]
+        found = {}
+        for field, axes in zip(("E", "B"), held):
+            values = grid.E if field == "E" else grid.cB
+            layer = {"map": None, "arrows": None, "largest_in_plane": 0.0}
+            if 2 in axes:
+                x0, y0 = grid.place(field, 2, (0, 0, 0))
+                rows = [[values[2][grid.flat((i, j, 0))] for i in range(nx)] for j in range(ny)]
+                layer["map"] = {
+                    "component": "z", "values": rows, "origin": (x0, y0), "cell_m": grid.cell,
+                    "largest": max((abs(v) for row in rows for v in row), default=0.0),
+                }  # fmt: skip
+            if 0 in axes or 1 in axes:
+                every = max(1, math.ceil(max(grid.cells) / arrows))
+                vectors = []
+                for j in range(0, grid.cells[1], every):
+                    for i in range(0, grid.cells[0], every):
+                        at = (
+                            grid.origin[0] + (i + 0.5) * grid.cell,
+                            grid.origin[1] + (j + 0.5) * grid.cell,
+                            0.0,
+                        )
+                        vx = grid.at(field, 0, at) if 0 in axes else 0.0
+                        vy = grid.at(field, 1, at) if 1 in axes else 0.0
+                        vectors.append((at[0], at[1], vx, vy))
+                layer["arrows"] = vectors
+                layer["largest_in_plane"] = max(
+                    (math.hypot(v[2], v[3]) for v in vectors), default=0.0
+                )
+            found[field] = layer
+        shares = [math.fsum(x * x for component in (grid.E if f == "E" else grid.cB) for x in component)
+                  for f in ("E", "B")]  # fmt: skip
+        total = shares[0] + shares[1]
+        return {
+            "name": name,
+            "time_s": grid.time,
+            "steps": grid.steps,
+            "speed_m_per_s": grid.speed,
+            "courant": grid.courant,
+            "cell_m": grid.cell,
+            "polarization": grid.polarization,
+            "boundary": grid.boundary,
+            "origin": grid.origin,
+            "extent": tuple((o, o + n * grid.cell) for o, n in zip(grid.origin, grid.cells)),
+            "largest_V_per_m": grid.largest(),
+            "energy_shares": (shares[0] / total, shares[1] / total) if total > 0.0 else (0.0, 0.0),
+            "what_ifs": self.what_ifs(),
+            "E": found["E"],
+            "B": found["B"],
+        }
 
 
 def _zero3():

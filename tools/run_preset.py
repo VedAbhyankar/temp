@@ -5,6 +5,7 @@
     python tools/run_preset.py KEY --every 100         also print every 100 steps
     python tools/run_preset.py KEY --contacts          also print every contact as it is logged
     python tools/run_preset.py --list                  every preset's key, tier and title
+    python tools/run_preset.py KEY --pypy              the same run under PyPy (env PYPY=path names it)
 
 Every number an explainer, a note or a walkthrough quotes is read this way. Each report
 gives:
@@ -21,6 +22,8 @@ It reads simulation.readings, as the sandbox does, and computes no physics.
 """
 
 import argparse
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -86,6 +89,8 @@ def report(scene, label):
                 f"{grid['rounding_V_per_m']:.2g} V/m, largest {grid['largest_V_per_m']:.6g} V/m, "
                 f"Gauss residual {grid['gauss_residual_V_per_m']:.2g} V/m"
             )
+            if grid.get("rounding_growth") is not None:  # A11.39: wide near the Courant limit
+                print(f"    an error may grow by kappa = {grid['rounding_growth']:.3g}")
             if "cells_per_wavelength" in grid:
                 error = grid.get("phase_error", (float("nan"), 0.0))
                 print(
@@ -255,6 +260,27 @@ def contact_report(row):
         )
 
 
+def run_under_pypy(argv):
+    """Replace this process by the same command under PyPy; exit 2 with a message if it is absent.
+
+    The engine and the simulation are standard-library Python and viz.formatting imports no Qt, so
+    the report is the same text (tools/README.md, "PyPy"). PYPY=path names the interpreter; the
+    default is /home/user/pypy/bin/pypy3, then pypy3 on the PATH.
+    """
+    found = os.environ.get("PYPY") or "/home/user/pypy/bin/pypy3"
+    if not os.access(found, os.X_OK):
+        found = shutil.which("pypy3")
+    if not found:
+        print(
+            "run_preset: PyPy is not installed (set PYPY=/path/to/pypy3, or install pypy3.11; "
+            "see tools/README.md); run without --pypy to use this interpreter.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    rest = [word for word in argv if word != "--pypy"]
+    os.execv(found, [found, os.path.abspath(__file__), *rest])
+
+
 def main(argv=None):
     """Run the preset `argv` names, reporting at the moments it asks for; the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -263,7 +289,16 @@ def main(argv=None):
     parser.add_argument("--every", type=int, default=0, help="report every N steps")
     parser.add_argument("--contacts", action="store_true", help="print each contact")
     parser.add_argument("--list", action="store_true", help="list every preset")
+    parser.add_argument("--pypy", action="store_true", help="run under PyPy (env PYPY=path)")
     arguments = parser.parse_args(argv)
+    if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
+        run_under_pypy(sys.argv[1:] if argv is None else list(argv))
+    if sys.implementation.name == "pypy":
+        print(
+            "run_preset: PyPy's floats are not bit-identical to CPython's (tools/README.md, "
+            '"PyPy"); quote no number from this run in a lesson, a note or the reference file.',
+            file=sys.stderr,
+        )
     if arguments.list or not arguments.key:
         for preset in presets.ALL:
             print(f"{preset.key:34} tier {preset.tier}  {preset.name}")

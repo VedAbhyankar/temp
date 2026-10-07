@@ -35,9 +35,9 @@ Let a and b be binary64 numbers with |a| ≥ |b|, and s = fl(a + b). The roundin
 
 z = fl(s − a),  e = fl(b − z).  {#eq:fast-two-sum}
 
-This is Dekker's{{index:Dekker, T. J.}} *FastTwoSum*.[@dekker1971; @goldberg1991, after Theorem 14] We sketch why both operations are exact for a and b of the same sign, the case that carries the idea. Then s lies between a and 2a, since b is no larger than a, so a ≤ s ≤ 2a and Sterbenz's{{index:Sterbenz, Pat H.}} lemma makes s − a exact: z is the part of b that the sum kept. The remainder b − z is the part it dropped, a number smaller than half a spacing of s, and it is a multiple of the spacing of b, which bounds its bits; it too is a binary64 number, so the second subtraction is exact. Then e = b − z = b − (s − a) = (a + b) − s, the whole rounding error, recovered exactly. The case of opposite signs is proved along the same lines, with Sterbenz's lemma applied where a and b nearly cancel.
+This is Dekker's{{index:Dekker, T. J.}} *FastTwoSum*{{chronology:dekker1971}}{{index:TwoSum}}.[@dekker1971; @goldberg1991, after Theorem 14] We sketch why both operations are exact for a and b of the same sign, the case that carries the idea. Then s lies between a and 2a, since b is no larger than a, so a ≤ s ≤ 2a and Sterbenz's{{index:Sterbenz, Pat H.}} lemma makes s − a exact: z is the part of b that the sum kept. The remainder b − z is the part it dropped, a number smaller than half a spacing of s, and it is a multiple of the spacing of b, which bounds its bits; it too is a binary64 number, so the second subtraction is exact. Then e = b − z = b − (s − a) = (a + b) − s, the whole rounding error, recovered exactly. The case of opposite signs is proved along the same lines, with Sterbenz's lemma applied where a and b nearly cancel.
 
-The engine cannot afford the comparison of |a| with |b|, a branch at every addition, and uses the branch-free form that Knuth{{index:Knuth, Donald E.}} proved in his *Seminumerical Algorithms*, after Møller{{index:Møller, Ole}}:[@knuth1997, §4.2.2, Theorem B; @moller1965]
+The engine cannot afford the comparison of |a| with |b|, a branch at every addition, and uses the branch-free form that Knuth{{index:Knuth, Donald E.}} proved in his *Seminumerical Algorithms*, after Møller{{index:Møller, Ole}}:{{chronology:knuth1969}}{{chronology:moller1965}}[@knuth1997, §4.2.2, Theorem B; @moller1965]
 
 s = fl(a + b),  t = fl(s − a),  e = fl((a − fl(s − t)) + fl(b − t)).  {#eq:two-sum}
 
@@ -52,7 +52,7 @@ TwoSum recovers exactly what a sum lost, and Dekker's product exactly what a pro
 
 ## What a product lost {#sec:two-product}
 
-The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's{{index:Dekker, T. J.}} method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split is the one Dekker publishes, naming no one for it, and Goldberg{{index:Goldberg, David}} gives it to him; Dekker writes that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968, with a slightly modified algorithm for the product.[@dekker1971, 225, 234; @goldberg1991, Theorem 6] The split uses the constant C = 2²⁷ + 1:
+The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's{{index:Dekker, T. J.}} method{{index:TwoProduct}} splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split is the one Dekker publishes, naming no one for it, and Goldberg{{index:Goldberg, David}} gives it to him; Dekker writes that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968, with a slightly modified algorithm for the product.[@dekker1971, 225, 234; @goldberg1991, Theorem 6] The split uses the constant C = 2²⁷ + 1:
 
 c = fl(C a),  a_high = fl(c − fl(c − a)),  a_low = fl(a − a_high).  {#eq:split}
 

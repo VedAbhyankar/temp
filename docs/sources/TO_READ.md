@@ -22,7 +22,7 @@ to be checked; "out" marks one left out.
 | D9.13 | The Millennium Bridge's lateral frequencies, 0.49, 0.77 and 1.05 Hz | "Stabilising the London Millennium Bridge", *Ingenia* (authors and issue to read); P. Dallard et al., *The Structural Engineer* 79(22) (2001) | in the datasets, statements |
 | D9.13 | The spans' modal masses and damping ratios | P. Dallard et al. (2001) | out: the preset's are chosen |
 | — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), as cited by I. Belykh et al., *Nature Communications* 12, 7223 (2021) | in the datasets, a statement |
-| D9.14 | The critical crowd, about 165 walkers | S. H. Strogatz et al., *Nature* 438, 43–44 (2005) | in the datasets, a statement |
+| D9.14 | The critical crowd, about 165 walkers (the plan's register gave 160 to 180 from a later paper's summary: unverified, and left out of the lesson) | S. H. Strogatz et al., *Nature* 438, 43–44 (2005); P. Dallard et al. (2001) for Arup's tests | in the datasets, a statement with no uncertainty printed in the summary; the print is to be read |
 | D9.15 | Speeds of sound in metals; the handbook's edition and page | CRC Handbook of Chemistry and Physics, "Speed of sound in various media" | in the datasets, precision as printed; edition unread |
 | D9.16 | Wong's 331.29 m/s, 200 ppm at most | G. S. K. Wong, *J. Acoust. Soc. Am.* 79(5), 1359–1366 (1986) | in the datasets |
 | — | Hardy, Telfair and Pielemeier's 331.44 ± 0.05 m/s: is the ± a standard uncertainty, a probable error or a bound? | *J. Acoust. Soc. Am.* 13(3), 226–233 (1942) | in the datasets, read as a standard uncertainty until checked |
@@ -180,7 +180,10 @@ uncertainty.
 Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1, D11c.4 and D11c.5 as search summaries quote
 them; D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
 apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
-on 2026-10-07.
+on 2026-10-07. Entered in `GRAVITY_SPEED` (`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in
+Laplace's *Traité* IV (1805), Livre X, no. 22, pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where
+7 × 10⁶ c is the speed that would make up the Moon's whole secular equation and his stated bound is 10⁸ c; D11c.9 in
+Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.org/pdf/1710.05834).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
@@ -214,8 +217,8 @@ the datasets" marks a figure entered from search summaries, its page to be check
 | D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
 | D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
 | D11a.6 | The photon mass below 10⁻¹⁸ eV | D. D. Ryutov, *Plasma Phys. Control. Fusion* 49, B429 (2007); the PDG listing | out: in the lesson as a claim |
-| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | out: in the lesson as a claim |
-| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | out: no figures traced |
+| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | traced 2026-10-07 to the English translation, *Annals of Philosophy* 16 (1820), p. 274 ("about 45°" within three-quarters of an inch; "the angle diminishes proportionally"), dated p. 276, Copenhagen, 21 July 1820 (Internet Archive `annalsofphilosop16phil`; docs/book/dossiers/17.md). Left: the Latin pamphlet |
+| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | partly traced 2026-10-07 through Ampère's *Théorie mathématique* (2nd ed., 1883, of the 1826 text; Internet Archive `thoriemathmatiq00ampgoog`): p. 84 Biot's memoirs of 30 October and 18 December 1820; pp. 84–85 Biot's *Précis*, 2nd ed., vol. 2, pp. 122–123, quoted, the long wire's action "réciproque à la distance"; p. 88 Ampère's two conductors, September 1820. Left: Biot and Savart's note itself (the *Annales* scans carry no volume numbers; Gallica refused), Biot's *Précis*, and Ampère's null figures |
 | D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
 | D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
 | D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
@@ -308,6 +311,17 @@ Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
 - Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
 - Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
 - The dates of Galileo's folios 107v and 116v: no source read gives them, so Appendix C gives none.
+
+## The book, Interlude E (`docs/book/dossiers/inte.md`)
+
+Traced on 2026-10-07; Yee (1966), Courant, Friedrichs and Lewy (1928, the Göttingen scan), Charney, Fjörtoft and von Neumann (1950), Mur (1981, the 2007 reprint, without p. 377) and Johnson's notes (2021) read; these left untraced.
+
+- Berenger, *J. Comput. Phys.* 114, 185–200 (1994): the split-field equations and the reflection measured in the paper; read only in Crossref's record and through Johnson's notes, pp. 3–4.
+- Lam, *Finite Difference Methods for Electromagnetic Scattering Problems*, Interaction Notes 44 (1969), and Taflove and Brodwin, *IEEE Trans. Microwave Theory Tech.* 23, 623–630 (1975): who first printed the correct stability limit for Yee's scheme; read only in Wikipedia's article on the FDTD method.
+- Chew and Weedon, *Microw. Opt. Technol. Lett.* 7, 599–604 (1994): the stretched coordinates; read only in Johnson's reference list.
+- Engquist and Majda, Mur's reference 8 (p. 382 not read): the work, its year and pages, named here only as Mur names it.
+- Taflove and Hagness, *Computational Electrodynamics*, 3rd ed. (2005), ch. 4: the dispersion relation at its page.
+- Mur (1981), p. 377: the introduction, missing from the reprint read.
 
 ## The book, Appendix B (`docs/book/dossiers/appb.md`)
 
