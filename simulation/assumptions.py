@@ -129,9 +129,13 @@ ASSUMPTIONS = (
         "A0.33",
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
-        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached.",
+        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time "
+        "at or before now is never reached: run() takes no step and says so.",
         [f"{_SCENE}.run"],
-        [f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so"],
+        [
+            f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so",
+            f"{_TESTS}test_a_stop_at_or_before_now_is_never_reached_and_run_takes_no_step",
+        ],
     ),
     Assumption(
         "A0.34",
@@ -1409,6 +1413,19 @@ TIER9_ASSUMPTIONS = (
         "the window of the step it falls in (A0.27).",
         [f"{_SCENE}.watch_arrival"],
         [f"{_SPRUNG}test_a_waves_arrival_is_found_within_the_step_it_falls_in"],
+    ),
+    Assumption(
+        "A9.24",
+        "A harmonic closed form only where the law is linear",
+        "A body's harmonic closed form is made only where its law is linear, so that no "
+        "finite swing is checked against a linear formula: a body on a spring with a cubic "
+        "term has none, its period depending on its swing (A9.23), and a body that swings "
+        "off one line, a pendulum's bob, has none either. Where a preset or a lesson sets a "
+        "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
+        "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
+        "its amplitude correction is not built, since no stretch needs it.",
+        ["simulation.oscillator._line"],
+        [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
     ),
     Assumption(
         "A9.25",

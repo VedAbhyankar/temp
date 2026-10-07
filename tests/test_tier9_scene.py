@@ -13,7 +13,7 @@ from registry_checks import missing_tests, numbered, uncited_enforcers
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
+from engine.tier9_oscillation.units import CUBIC_STIFFNESS, DAMPING, PER_SECOND, STIFFNESS
 from engine.tier6_rotation import shapes
 from simulation import readings
 from simulation.assumptions import TIER9_ASSUMPTIONS
@@ -53,6 +53,24 @@ def test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form():
     reading = scene.reading(block.id)
     assert reading.calculator_x is not None
     assert scene.agrees_with_calculator(block.id)
+
+
+def test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form():
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    block = scene.add_body(
+        "Block",
+        x=Vector2(decimal("1.1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_spring("Spring", block.id, decimal("100", STIFFNESS),
+                     anchor=Vector2(0.0 * METRE, 0.0 * METRE), rest_length=decimal("1", METRE),
+                     cubic=decimal("1e4", CUBIC_STIFFNESS))  # fmt: skip
+    scene.stop_at_time(decimal("0.01", SECOND))
+    scene.run()
+    assert scene.reading(block.id).calculator_x is None  # A9.24: no linear form to check
 
 
 def test_the_dashpots_heat_balances_the_energy_the_block_lost():

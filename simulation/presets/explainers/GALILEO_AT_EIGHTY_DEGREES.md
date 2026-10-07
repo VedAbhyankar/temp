@@ -17,9 +17,9 @@ a bracket the engine works with ranges in five or six steps (engine/tier9_oscill
 | θ₀ | T / T₀ | T |
 |---|---|---|
 | 2° | 1.00008 | 2.00518 s |
-| 80° | 1.13749 | 2.28069 s |
+| 80° | 1.13749 | 2.28070 s |
 
-The wide pendulum loses 0.27551 s a swing, and falls a whole swing behind the narrow one after 1 / (1.13749 / 1.00008 − 1) = 7.28 of the narrow one's swings. Galileo's claim fails as stated.
+The wide pendulum loses 0.27552 s a swing, and falls a whole swing behind the narrow one after 1 / (1.13749 / 1.00008 − 1) = 7.28 of the narrow one's swings. Galileo's claim fails as stated.
 
 ### In the scene
 
@@ -33,7 +33,7 @@ At t = 0.57025 ± 0.00025 s. The wide bob crosses below its pivot, a quarter swi
 
 At t = 1.0 s. The cord of the wide pendulum carries 5.7 N as it swings up the far side, and the narrow cord about 17 N, near the bottom. The system's energy is 27.7614 ± 0.0046 J, its start.
 
-At t = 2.85125 ± 0.00025 s. The wide bob's third crossing. Its first and third crossings are a whole period apart: T = 2.85125 − 0.57025 = 2.2810 ± 0.0005 s, and the exact 2.28069 s lies within it. The narrow bob's first and third crossings, at 0.50125 and 2.50675 s, give 2.0055 ± 0.0005 s, holding both the exact 2.00518 s and the harmonic 2.00502 s: at 2° the run's windows cannot tell them apart.
+At t = 2.85125 ± 0.00025 s. The wide bob's third crossing. Its first and third crossings are a whole period apart: T = 2.85125 − 0.57025 = 2.2810 ± 0.0005 s, and the exact 2.28070 s lies within it. The narrow bob's first and third crossings, at 0.50125 and 2.50675 s, give 2.0055 ± 0.0005 s, holding both the exact 2.00518 s and the harmonic 2.00502 s: at 2° the run's windows cannot tell them apart.
 
 At t = 2.9 s. The energy reads 27.7614 ± 0.017 J beside its start, kept.
 

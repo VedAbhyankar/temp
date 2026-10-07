@@ -47,7 +47,7 @@ Load TACOMA_TWIST. A twisting mode at 0.2 Hz, three ways. The deck driven at 1 H
 
 ## 6. A wide swing
 
-Load GALILEO_AT_EIGHTY_DEGREES. Two 1 kg bobs on stiff cords of 1 m, let go at 80° and at 2°. Open the Events tab and run. By hand, with g = 9.82022 m/s²: T₀ = 2π√(1/9.82022) = 2.00502 s, and the arithmetic-geometric mean gives T/T₀ = 1/M(1, cos 40°) = 1.13749 at 80°, a period of 2.28069 s, and 1.00008 at 2°, 2.00518 s. The Events tab lists each crossing of the vertical with its window: the wide bob at 0.57025, 1.71075 and 2.85125 s, each ± 0.00025 s, so its period is 2.2810 ± 0.0005 s; the narrow bob at 0.50125, 1.50375 and 2.50675 s, a period of 2.0055 ± 0.0005 s. The cord of 10⁵ N/m stretches 0.26 mm at the bottom of the wide swing, which can lengthen the period by at most 0.0003 s.
+Load GALILEO_AT_EIGHTY_DEGREES. Two 1 kg bobs on stiff cords of 1 m, let go at 80° and at 2°. Open the Events tab and run. By hand, with g = 9.82022 m/s²: T₀ = 2π√(1/9.82022) = 2.00502 s, and the arithmetic-geometric mean gives T/T₀ = 1/M(1, cos 40°) = 1.13749 at 80°, a period of 2.28070 s, and 1.00008 at 2°, 2.00518 s. The Events tab lists each crossing of the vertical with its window: the wide bob at 0.57025, 1.71075 and 2.85125 s, each ± 0.00025 s, so its period is 2.2810 ± 0.0005 s; the narrow bob at 0.50125, 1.50375 and 2.50675 s, a period of 2.0055 ± 0.0005 s. The cord of 10⁵ N/m stretches 0.26 mm at the bottom of the wide swing, which can lengthen the period by at most 0.0003 s.
 
 ## 7. and 8. A chain and its modes
 

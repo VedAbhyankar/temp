@@ -536,7 +536,7 @@ TIER9_PRESETS = [
         "Galileo's pendulums at 80 and 2 degrees",
         "Two 1 m pendulums let go at 80 and at 2 degrees: Galileo held that they keep time. "
         "The exact period, by the arithmetic-geometric mean, is 2.28070 s at 80 degrees and "
-        "2.00519 s at 2, and the run's crossings give 2.2810 +- 0.0005 s and 2.0055 +- 0.0005 s.",
+        "2.00518 s at 2, and the run's crossings give 2.2810 +- 0.0005 s and 2.0055 +- 0.0005 s.",
         galileo_at_eighty_degrees,
         focus="At 80 degrees",
         view="plane",

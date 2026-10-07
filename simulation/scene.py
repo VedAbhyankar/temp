@@ -3243,9 +3243,15 @@ class Scene(
 
     def run(self, limit=None):
         """Steps until the stop is reached and returns True; or, at `limit` (a
-        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33)."""
+        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33). A stopping
+        time not after now is never reached: run() takes no step and returns False."""
         if limit is not None:
             require(limit, SECOND, "a time limit")
+        stop = self._stop
+        if stop is not None and not isinstance(stop, Watch) and stop.lower <= self._time.upper:
+            logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
+                           stop, self._time)  # fmt: skip
+            return False  # A0.33: a stop at or before now is never reached, so no step is taken
         for _ in range(RUN_STEP_LIMIT):
             self.step()
             if self._stopped:

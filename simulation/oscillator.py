@@ -149,7 +149,7 @@ def _line(scene, component, obj):
     if any(obj.id in (r.first, r.second) for r in component.contacts.values()):
         return None  # A9.12: a contact pushes only while it touches, no linear law
     if any(isinstance(r.element, Spring) and r.element.cubic is not None for r in links):
-        return None  # a cubic spring's period depends on its swing: no linear closed form
+        return None  # A9.24: a cubic spring's period depends on its swing, no linear form
     drives = [d for (i, _), d in component.drives.items() if i == obj.id]
     if len(drives) > 1:
         return None
