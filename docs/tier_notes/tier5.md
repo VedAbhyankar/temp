@@ -245,6 +245,7 @@ Each of these presets sets the figures of its time and of ours beside the law of
 
 - [Kepler's third law, the six planets](preset:KEPLER_THIRD_LAW): the six planets circle the Sun from JPL's elements, and Kepler's 1619 periods (Harmonices mundi, Book V) keep T ∝ a^(3/2) to 0.32%, while JPL's show Jupiter's own mass in the law at 22.8 standard deviations.
 - [The third law of an inverse-cube universe](preset:THIRD_LAW_INVERSE_CUBE): under a pull falling as 1 / r³ two moons' periods grow as the square of their distance, a fourth power law that Kepler's table rejects by hundreds of standard deviations.
+- [Why the turning Earth is flattened](preset:EARTH_FLATTENED): a body skimming the equator reads the centrifugal ratio m = 1/288.9 from its period, and Clairaut's f = (3 J2 + m)/2 gives the measured 1/298.26 where Huygens's Earth, all pull from the centre, gives 1/578 and Newton's uniform Earth 1/231.
 
 ### Every scenario, and the preset that shows it
 

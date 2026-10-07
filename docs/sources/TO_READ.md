@@ -332,3 +332,13 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The original papers read only in Crossref's records: Verlet 1967, Runge 1895, Courant, Friedrichs and Lewy 1928, Alder and Wainwright 1959, Krawczyk 1969, Baumgarte 1972, Metropolis et al. 1953, Wolff 1989, Flyvbjerg and Petersen 1989, Benettin et al. 1980, Wengert 1964.
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
+
+## Tier 5, Newton's world (`docs/plans/scenarios.md`)
+
+Traced on 2026-10-07 by web search and fetch (the Internet Archive, Wikisource, JPL, NASA, IERS). "Out" marks a
+figure left out of every comparison until it is read.
+
+| Figure | Source to read | State |
+|---|---|---|
+| Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
+| Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
