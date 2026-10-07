@@ -148,13 +148,11 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 
 Works the book cites that have not yet been read at the place cited, with what each is cited for.
 
-- R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
-  *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
-  §4.3).
-- A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
-  Radioaktivität und Elektronik* 4 (1907), 411–462, §17: the principle of equivalence (Chapter 4, §4.4).
 - H. Bondi, "Negative Mass in General Relativity", *Reviews of Modern Physics* 29 (1957), 423–428: the runaway pair
-  (Chapter 4, §4.5, uncited).
+  (Chapter 4, §4.5, uncited). Untraced, 2026-10-07: the record is confirmed (Crossref: vol. 29, no. 3, 1 July 1957,
+  pp. 423–428, DOI 10.1103/RevModPhys.29.423), but the text is behind the publisher's paywall (journals.aps.org
+  returned 403; Semantic Scholar lists it closed, with no abstract), and no open copy was found. The one secondary
+  account read, arXiv 1408.2451, states the direction of the runaway the wrong way round against its own equation.
 - I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
   Chapter 4's further reading.
 - G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
