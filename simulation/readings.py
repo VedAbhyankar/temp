@@ -202,7 +202,7 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
-                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2")))  # A2.2,
+                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2"))),  # A2.2
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
