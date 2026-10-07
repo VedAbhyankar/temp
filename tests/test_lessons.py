@@ -210,10 +210,24 @@ def shows_the_presets_scene(window, preset, built=None):
     )
 
 
-def test_every_preset_is_linked_from_its_own_tiers_lesson():
+# Tier 11d's lesson is rung-3 work, written on wip/tier11d; until it is merged, its presets'
+# link check is expected to fail, here and nowhere else. Strict: the mark must go when the
+# lesson arrives.
+LESSON_ON_ITS_OWN_BRANCH = {"11d"}
+
+
+def _link_case(preset):
+    mark = pytest.mark.xfail(
+        strict=True, reason="Tier 11d's lesson is being written on wip/tier11d"
+    )
+    return pytest.param(preset, marks=mark if preset.tier in LESSON_ON_ITS_OWN_BRANCH else ())
+
+
+@pytest.mark.parametrize("preset", [_link_case(p) for p in presets.ALL], ids=lambda p: p.key)
+def test_every_preset_is_linked_from_its_own_tiers_lesson(preset):
     assert NOTES and LINKED
     linked = {tier_of(note): set(links_in(note)) for note in NOTES}
-    assert [p.key for p in presets.ALL if p.key not in linked.get(p.tier, set())] == []
+    assert preset.key in linked.get(preset.tier, set())
 
 
 def listed_presets(window):
