@@ -285,3 +285,13 @@ Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's h
 - Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
 - Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
 - Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.
+
+## The book, Appendix C (`docs/book/dossiers/appc.md`)
+
+Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
+
+- Stigler, *The History of Statistics* (Harvard University Press, 1986), p. 242: Bessel's naming of the probable error in 1815, read only in Verduin's chronology that cites it; and Bessel's own paper that first uses "wahrscheinliche Fehler".
+- Birge, "The Calculation of Errors by the Method of Least Squares", *Phys. Rev.* 40, 207–227 (1932): the ratio as Birge defines it and his wording; read only in Crossref's record and in Bodnar and Eriksson's attribution.
+- Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
+- Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
+- The dates of Galileo's folios 107v and 116v: no source read gives them, so Appendix C gives none.

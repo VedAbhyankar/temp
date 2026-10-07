@@ -66,3 +66,6 @@ the rung was right). Update the starting-rung table above when three or more lin
 | Date | Kind of task | Rung | Verdict | Note |
 | --- | --- | --- | --- | --- |
 | 2026-10-06 | (all work so far) | 3 or 4 (Opus) | merged without a review gate | baseline: about $19 an agent-hour at API prices; defects found later by other agents: a style hit and a reserved word on main (Tier 10), a duplicated assumption id (A0.41), a test pinned to the book's sample (fixed), `cmath` in Tier 11d (caught by its own agent) |
+| 2026-10-07 | QA fixes | 2 | fail | the preview stub hid STACK_WITHOUT_MEMORY's crash; Tacoma's phase misstated; rung 2 right for QA, sent back at 2 with notes |
+| 2026-10-07 | a lesson written inside a QA pass | 2 | fail | thin, no uncertainties, derivations missing: lessons start at rung 3 |
+| 2026-10-07 | A book appendix (Appendix C, data and uncertainty) | 3 | pass, merged (3454a05) | reviewer added the missing conclusion, reworded a Bessel sentence resting on an unread source, and listed the untraced items in TO_READ.md; substance and numbers sound |
