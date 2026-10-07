@@ -242,6 +242,6 @@ UNIVERSE_PRESETS = [
         focus="Turning body",
         view="plane",
         strobe=decimal("0.25", SECOND),
-        tier=1,
+        tier=5,
     ),
 ]

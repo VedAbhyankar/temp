@@ -21,15 +21,15 @@ def _metric(name):
 
 
 def _metric_rule(name):
-    return f"lengths are {METRICS[name].description}"
+    return f"distances between places are {METRICS[name].description}"
 
 
 universe.register_bend(
     "A1.3",
     "The metric of space",
     tier=1,
-    ours="lengths are Euclidean: the square root of the sum of the squares, the same in every "
-    "direction",
+    ours="distances between places are Euclidean: the square root of the sum of the squares, "
+    "the same in every direction",
     parameter="the metric",
     kind="choice",
     choices=tuple(METRICS),
