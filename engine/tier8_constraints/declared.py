@@ -12,6 +12,7 @@ docs/tier_notes/tier8.md, "The ranges a solve carries".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier6_rotation.body import perpendicular
@@ -38,9 +39,17 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
     needed = [j for j in range(size) if radii[j] > 0.0 or lag[j] > 0.0]
     columns = derivative(rows, units, pattern, entries, needed)
     growth = 1.0 + 16.0 * (len(pattern) + 1) * size * ROUNDING  # the floats' own rounding
-    carried = [up(growth * sum(abs(columns[j][i]) * radii[j] for j in needed)) for i in range(size)]
+    carried = [
+        up(growth * compensated_sum(abs(columns[j][i]) * radii[j] for j in needed))
+        for i in range(size)
+    ]
     behind = [
-        up(growth * sum(abs(columns[j][i] - (1.0 if i == j else 0.0)) * lag[j] for j in needed))
+        up(
+            growth
+            * compensated_sum(
+                abs(columns[j][i] - (1.0 if i == j else 0.0)) * lag[j] for j in needed
+            )
+        )
         for i in range(size)
     ]  # A7.10: the solve's change over the lag, where a contact began within the step
     residual = unfinished(rows, entries)
@@ -106,7 +115,7 @@ def _target_slope(row, j, c):
 
 
 def _dot(c, w):
-    return sum(a * b for a, b in zip(c, w))
+    return compensated_sum(a * b for a, b in zip(c, w))
 
 
 def _kick(dw, kick, change):
@@ -145,7 +154,7 @@ def unfinished(rows, entries):
                 found[i] += abs(effective[id(row)][i] * r / row.k.value)
     else:
         found = [
-            abs(sum(effective[id(row)][i] * dz for row, dz in zip(active, solved)))
+            abs(compensated_sum(effective[id(row)][i] * dz for row, dz in zip(active, solved)))
             for i in range(size)
         ]
     growth = 1.0 + 64.0 * (len(active) + 1) ** 3 * ROUNDING  # the floats' own rounding
@@ -217,7 +226,7 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
     for i in range(size):
         total = 0.0
         for j in range(size):  # |(I - P)_ij|, P_ij = sum_p kick_p[i] (A^-1 c_.j)_p
-            p_ij = sum(effective[id(row)][i] * x for row, x in zip(active, columns[j]))
+            p_ij = compensated_sum(effective[id(row)][i] * x for row, x in zip(active, columns[j]))
             total += abs((1.0 if i == j else 0.0) - p_ij) * pushes[j]
         found.append(total)
     reach = {id(row): r for row, r in rates_wide}
@@ -227,7 +236,9 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
             if reach[id(p)] == 0.0:
                 continue
             for i in range(size):
-                share = abs(sum(effective[id(row)][i] * x for row, x in zip(active, column)))
+                share = abs(
+                    compensated_sum(effective[id(row)][i] * x for row, x in zip(active, column))
+                )
                 found[i] += share * reach[id(p)]
     growth = 1.0 + 64.0 * (len(active) + size + 1) ** 3 * ROUNDING  # the floats' own rounding
     return [up(value * growth) for value in found]
@@ -262,7 +273,9 @@ def _solve_many(matrix, rights):
     for m in range(len(rights)):
         x = [0.0] * n
         for r in range(n - 1, -1, -1):
-            x[r] = (rows[r][n + m] - sum(rows[r][k] * x[k] for k in range(r + 1, n))) / rows[r][r]
+            x[r] = (
+                rows[r][n + m] - compensated_sum(rows[r][k] * x[k] for k in range(r + 1, n))
+            ) / rows[r][r]
         found.append(x)
     return found
 

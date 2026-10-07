@@ -18,6 +18,7 @@ The bounds are floats rounded upward (rounding.py), so each stays at or above th
 value it stands for.
 """
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier7_collision.impulse import impulse, inverse_effective_mass, lever_arm, push
@@ -94,12 +95,15 @@ def estimated(points, pattern, entries, bodies, state, rates, dt):
     lag = _lag(rates, entries, dt)
     growth = 1.0 + 16.0 * (len(pattern) + 1) * size * ROUNDING  # the floats' own rounding
     carried = [
-        up(growth * sum(abs(columns[j][i]) * radii[j] for j in range(size))) for i in range(size)
+        up(growth * compensated_sum(abs(columns[j][i]) * radii[j] for j in range(size)))
+        for i in range(size)
     ]
     lagged = [
         up(
             growth
-            * sum(abs(columns[j][i] - (1.0 if i == j else 0.0)) * lag[j] for j in range(size))
+            * compensated_sum(
+                abs(columns[j][i] - (1.0 if i == j else 0.0)) * lag[j] for j in range(size)
+            )
         )
         for i in range(size)
     ]  # the solve's change over the lag, S - I on the change of state
@@ -153,7 +157,7 @@ def derivative(points, pattern, entries):
         dp = [0.0] * len(points)
         for p, clamped in pattern:
             point = points[p]
-            du = sum(c * w for c, w in zip(rows[p], dw))
+            du = compensated_sum(c * w for c, w in zip(rows[p], dw))
             dtarget = -point.e.value * du0[p] if point.u0.value < 0.0 else 0.0
             if clamped:
                 change, dp[p] = -dp[p], 0.0
@@ -178,7 +182,9 @@ def unfinished(points, entries):
     kicks = [[c * im.value for c, (_, _, im, _) in zip(r, entries)] for r in rows]
     active = [m for m, p in enumerate(points) if p.impulse.value > 0.0 or p.residual.value < 0.0]
     residuals = [points[m].after.value - points[m].target.value for m in active]
-    matrix = [[sum(a * b for a, b in zip(rows[p], kicks[q])) for q in active] for p in active]
+    matrix = [
+        [compensated_sum(a * b for a, b in zip(rows[p], kicks[q])) for q in active] for p in active
+    ]
     solved = _solve(matrix, [-r for r in residuals])
     if solved is None:  # each point alone
         found = [0.0] * size
@@ -186,7 +192,10 @@ def unfinished(points, entries):
             for i in range(size):
                 found[i] += abs(kicks[m][i] * r / points[m].k.value)
     else:
-        found = [abs(sum(kicks[m][i] * dz for m, dz in zip(active, solved))) for i in range(size)]
+        found = [
+            abs(compensated_sum(kicks[m][i] * dz for m, dz in zip(active, solved)))
+            for i in range(size)
+        ]
     growth = 1.0 + 64.0 * (len(active) + 1) ** 3 * ROUNDING  # the floats' own rounding
     return [up(value * growth) for value in found]
 
@@ -288,7 +297,7 @@ def line_length(manifold, bodies, i, j):
     """
     radii = [bodies[k].shape.radius.lower if hasattr(bodies[k].shape, "radius") else 0.0
              for k in (i, j)]  # fmt: skip
-    length = sum(radii) + manifold.separation.lower
+    length = compensated_sum(radii) + manifold.separation.lower
     if length <= 0.0:  # A7.10
         raise ValueError("the line of the normal has no length to turn about (A7.10)")
     return length
@@ -375,5 +384,6 @@ def _solve(matrix, right):
                 rows[r][c] -= factor * rows[col][c]
     x = [0.0] * n
     for r in range(n - 1, -1, -1):
-        x[r] = (rows[r][n] - sum(rows[r][c] * x[c] for c in range(r + 1, n))) / rows[r][r]
+        known = compensated_sum(rows[r][c] * x[c] for c in range(r + 1, n))
+        x[r] = (rows[r][n] - known) / rows[r][r]
     return x

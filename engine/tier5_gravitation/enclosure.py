@@ -13,6 +13,7 @@ what the rounding of its own arithmetic could have moved.
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import UNIT_ROUNDOFF
 
 UP = 1.0 + 2.0**-40  # A5.25: a float sum of at most 4096 nonnegative terms, made a bound
@@ -23,7 +24,7 @@ _PARALLEL = 2.0**-26  # a column this much shorter after projection lies in the 
 
 def _dot(a, b):
     """The dot product of two lists of floats."""
-    return sum(x * y for x, y in zip(a, b))
+    return compensated_sum(x * y for x, y in zip(a, b))
 
 
 def _length(column):
@@ -102,7 +103,9 @@ def _strayed(basis):
     """A bound on ||Q^T Q - I||, the largest row sum, for the float basis Q (A5.25)."""
     m, worst = len(basis), 0.0
     for i, q in enumerate(basis):
-        row = sum(abs(_dot(q, p) - (1.0 if i == j else 0.0)) for j, p in enumerate(basis))
+        row = compensated_sum(
+            abs(_dot(q, p) - (1.0 if i == j else 0.0)) for j, p in enumerate(basis)
+        )
         worst = max(worst, row)
     return (worst + m * gamma(m) * 1.01) * UP
 
@@ -115,7 +118,7 @@ def _seen(q, columns, widths, reach, fresh):
     reach: sum_j |c_j| w_j, which bounds the rounding of each q . c_j.
     """
     size = [abs(c) for c in q]
-    turned = sum(abs(_dot(q, column)) * w for column, w in zip(columns, widths))
+    turned = compensated_sum(abs(_dot(q, column)) * w for column, w in zip(columns, widths))
     return (turned + gamma(len(q)) * _dot(size, reach) + _dot(size, fresh)) * UP
 
 
