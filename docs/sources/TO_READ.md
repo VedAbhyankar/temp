@@ -148,8 +148,6 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 
 Works the book cites that have not yet been read at the place cited, with what each is cited for.
 
-- IERS Conventions (2010), IERS Technical Note No. 36, Table 1.1: the Earth's mean angular velocity, 7.292 115 × 10⁻⁵
-  rad/s (Chapter 4, §4.1).
 - R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
   *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
   §4.3).

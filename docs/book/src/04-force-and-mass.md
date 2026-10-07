@@ -32,7 +32,7 @@ The engine states the frame it works in as an assumption, A2.10: positions are g
 
 The ground under a laboratory is an inertial frame to a good approximation, and the approximation can be bounded. The Earth turns once a sidereal day, at ω = 7.292 115 × 10⁻⁵ rad/s, and a point on its equator, at the mean radius R = 6 371 008.8 m the engine uses, moves on a circle with an acceleration ω²R = 0.0339 m/s² toward the axis.[^omega] Set beside the Earth's pull at the surface, 9.82 m/s², that is 0.35 %. For a ball falling 20 m in two seconds the frame's rotation shifts the landing by millimetres; for a pendulum swinging for a day in Paris it turns the plane of the swing round by about 270°. Both effects are those of a frame that is not inertial, and {{ref:sec:elevator}} derives them.
 
-[^omega]: The rate is the conventional mean angular velocity of the Earth's rotation, 7.292 115 × 10⁻⁵ rad/s, of the IERS Conventions (2010), Table 1.1, the table from which the engine takes the Earth's G M; the table itself is listed as unread in `docs/sources/TO_READ.md`. The rate follows also from the sidereal day of about 23 h 56 min 4 s.
+[^omega]: The rate is the nominal mean angular velocity of the Earth's rotation, 7.292 115 × 10⁻⁵ rad/s, one of the parameters of the Geodetic Reference System GRS80 that the IERS Conventions (2010) list in Table 1.2 [@petit2010iers, 19]. Table 1.1, on the page before, is the table from which the engine takes the Earth's G M. The rate follows also from the sidereal day of about 23 h 56 min 4 s.
 
 ## Force and mass, defined together {#sec:second-law}
 
