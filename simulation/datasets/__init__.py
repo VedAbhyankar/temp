@@ -22,6 +22,7 @@ from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
+from simulation.datasets.planets import THIRD_LAW
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.transport import TRANSPORT
@@ -33,6 +34,7 @@ DATASETS = (
     COLLISIONS,
     GALILEO,
     PENDULUMS,
+    THIRD_LAW,
     CHAOS,
     DESCENTS,
     PARTICLES,

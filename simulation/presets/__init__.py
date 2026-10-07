@@ -15,6 +15,7 @@ from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
+from simulation.presets.tier5_newton import TIER5_NEWTON_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
@@ -49,6 +50,7 @@ ALL = (
     + TIER4_PRESETS
     + TIER5_PRESETS
     + TIER5_SURFACE_PRESETS
+    + TIER5_NEWTON_PRESETS
     + TIER6_PRESETS
     + TIER7_PRESETS
     + TIER8_PRESETS

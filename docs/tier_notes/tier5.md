@@ -239,6 +239,13 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 18. [The field turned off mid-flight](preset:FIELD_TURNED_OFF): the laws checked from the moment the environment changed
 19. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON): the uniform field beside the Newton's law it stands in for
 
+### Newton's world: the scenes of Kepler's time and after
+
+Each of these presets sets the figures of its time and of ours beside the law of the universe the scene runs in (`simulation/presets/tier5_newton.py`, the data in `simulation/datasets/planets.py` and `moons.py`, each figure with its source and uncertainty, `docs/DATA.md`).
+
+- [Kepler's third law, the six planets](preset:KEPLER_THIRD_LAW): the six planets circle the Sun from JPL's elements, and Kepler's 1619 periods (Harmonices mundi, Book V) keep T ∝ a^(3/2) to 0.32%, while JPL's show Jupiter's own mass in the law at 22.8 standard deviations.
+- [The third law of an inverse-cube universe](preset:THIRD_LAW_INVERSE_CUBE): under a pull falling as 1 / r³ two moons' periods grow as the square of their distance, a fourth power law that Kepler's table rejects by hundreds of standard deviations.
+
 ### Every scenario, and the preset that shows it
 
 | Scenario | Where it comes from | Preset |
