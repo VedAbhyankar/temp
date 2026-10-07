@@ -102,6 +102,8 @@ def test_a_lone_charge_in_a_magnetic_field_shows_its_circle(window):
     panel = window.charge_panel
     assert not panel.cyclotron.isHidden() and panel.cyclotron.rowCount() == 7
     assert not window.charge_overlay.lines  # one charge's own field draws nothing to read
+    low, high = window.plane.world_bounds()[0]
+    assert high - low < 0.2  # the circle, a centimetre across, is shown whole
 
 
 def rows_of(table):

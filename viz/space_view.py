@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QWidget
 from viz.body_drawing import BODY, BodyDrawing
 from viz.field_drawing import FieldDrawing
 from viz.formatting import nice_ceiling, number, values_of
-from viz.projection import bounds_of, padded
+from viz.projection import LEAST_SPAN, bounds_of, padded
 from viz.space_pointer import PointerHandling
 from viz.vector_arrows import ARROW, VectorArrows
 
@@ -27,6 +27,7 @@ __all__ = ["ARROW", "BODY", "OVERSHOOT", "SpaceView", "dynamics_line", "force_ar
 
 OVERSHOOT = 1.25  # the longest arrow, as a multiple of ARROW
 EDGE = 60  # pixels beyond the view's edges within which lines are still drawn
+TINY = 0.05  # m: a run this small is shown whole, whatever LEAST_SPAN says
 
 
 def force_arrows_of(body):
@@ -206,7 +207,15 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
                 low, high = bounds[watch["axis"]]
                 value = watch["target"]["value"]
                 bounds[watch["axis"]] = (min(low, value), max(high, value))
-        return padded(bounds)
+        return padded(bounds, least=self._least_span(bounds))
+
+    def _least_span(self, bounds):
+        """The least span a fitted view shows. A run whose preview spans under TINY, a proton's
+        circle a centimetre across, is shown whole and fills the view."""
+        largest = max((high - low for low, high in bounds), default=0.0)
+        if self._extents and 0.0 < largest < TINY:
+            return 4.0 * largest
+        return LEAST_SPAN
 
     @staticmethod
     def _quiet(ink, alpha):
