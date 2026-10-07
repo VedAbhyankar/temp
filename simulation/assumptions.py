@@ -1243,7 +1243,8 @@ TIER11A_ASSUMPTIONS = (
         "Energy is promised where the fields are static and every magnetic force is at right "
         "angles to its charge's velocity, so that it does no work (A5.13); a magnetic force with "
         "a share along v (A11.6 bent), or a charge that leaks (A11.1 bent), withholds it, the "
-        "Laws table naming the bend. Momentum and angular momentum are "
+        "Laws table naming the bend; a field induced by a ramped solenoid (Tier 11b, A11.25), "
+        "whose work is paid by what ramps it, withholds it as well. Momentum and angular momentum are "
         "promised where every force is an equal and opposite pair along a line: a fixed source "
         "pushes from outside, and the magnetic forces between moving charges are no such pair "
         "(A11.13), so either withholds them.",
@@ -1254,6 +1255,8 @@ TIER11A_ASSUMPTIONS = (
             f"{_CHARGED}test_two_like_charges_part_keeping_momentum_and_energy",
             "tests/test_tier11a_current_presets.py::test_the_systems_energy_holds_the_charges_"
             "pair_energy_where_only_charges_act",
+            "tests/test_tier11b_scene.py::test_a_ramped_solenoid_pushes_a_charge_round_and_the_"
+            "scene_withholds_energy",
         ],
     ),
     Assumption(

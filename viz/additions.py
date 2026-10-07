@@ -24,6 +24,8 @@ from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
+from viz.induction_overlay import InducedFieldOverlay
+from viz.induction_panel import CircuitsPanel
 from viz.readings_panels import ContactsPanel
 
 CONTACTS_TIP = (
@@ -51,6 +53,16 @@ def install(window):
         shown=lambda snapshot: bool(snapshot.get("gases")),
         read=lambda scene, snapshot, page: page.refresh(scene),
     )  # fmt: skip
+    window.circuits_panel = window.add_readings_page(
+        "circuits", "Circuits", CircuitsPanel(),
+        "Each ring's and coil's current and the voltages round it; the energy account (Tier 11b)",
+        shown=lambda snapshot: bool((snapshot.get("induction") or {}).get("circuits")),
+        read=lambda scene, snapshot, page: page.refresh(scene),
+    )  # fmt: skip
+    window.induced_overlay = InducedFieldOverlay()
+    window.induced_action = window.add_overlay(
+        window.induced_overlay, "Induced E: loops round a changing B", INDUCED_TIP, ("plane",)
+    )
     window.gas_overlay = GasOverlay()
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
@@ -73,6 +85,10 @@ def install(window):
     )  # fmt: skip
 
 
+INDUCED_TIP = (
+    "The electric field a changing B makes round each ramped solenoid, arrows of one length "
+    "shaded by |E| (Tier 11b)"
+)
 GAS_TIP = "Each gas's box and its discs at their true size, coloured by speed (Tier 12)"
 
 

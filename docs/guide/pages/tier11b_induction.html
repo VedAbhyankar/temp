@@ -1,0 +1,131 @@
+<title>A Field With No Source</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 11b · the flux through a ring two ways, the induced field and its curl, a ring's exact step, the copper tube's integral, the betatron's condition</p>
+  <h1>A Field With No Source</h1>
+  <p class="lede">A solenoid whose field rises at 1 T/s pushes a charge 10 cm from its axis with 12.5 mV/m, where B is zero; a magnet 10 cm above a copper ring sends 1.12397 μWb through it, by Gauss's surface and by Stokes's circle alike; a pipe of copper holds a falling magnet to 6.5 cm/s. Tier 11b gets each number from Faraday's law, worked by the engine with proven ranges.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#flux"><span>1</span>The flux through a ring, two ways</a></li>
+    <li><a href="#field"><span>2</span>A field with no source</a></li>
+    <li><a href="#step"><span>3</span>A ring's current, exact over a step</a></li>
+    <li><a href="#tube"><span>4</span>The copper tube's integral</a></li>
+    <li><a href="#betatron"><span>5</span>The betatron's half</a></li>
+    <li><a href="#sources"><span>6</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="flux">
+  <h2><span class="sec">§1</span>The flux through a ring, two ways</h2>
+  <p>The flux through a ring is the integral of <var>B</var> · d<var>A</var> over any surface the ring bounds. For a point magnet of moment <var>p</var> on the ring's axis, a height <var>z</var> from its plane, the field on the axis integrates in closed form:</p>
+  <p class="formula">Φ = μ₀ <var>p a</var>²/(2 (<var>a</var>² + <var>z</var>²)<sup>3/2</sup>).</p>
+  {{code:engine/tier11b_induction/flux.py:dipole_flux_on_axis}}
+  <p>Stokes's theorem turns the surface into the ring itself: the flux is also the integral of the vector potential round the circle, ∮ <var>A</var> · d<var>l</var>, with Tier 11a's <var>A</var> = (μ₀/4π) <var>m</var> × <var>r</var>/<var>r</var>³. The engine sums it by the trapezoid rule, which converges faster than any power of the number of points for a periodic integrand, and widens the sum by its gap to the sum at half the points.</p>
+  {{code:engine/tier11b_induction/flux.py:flux_through_ring}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2, Vector3
+>>> from engine.tier11a_charge.units import AMPERE_METRE_SQUARED, VOLT
+>>> from engine.tier11a_charge.magnetic import PointDipole
+>>> from engine.tier11b_induction import eddy, flux, induced_field
+>>> from engine.tier11b_induction.induced_field import TESLA_PER_SECOND
+>>> from engine.tier11b_induction.ring import Ring
+>>> def m(f): return decimal(f, METRE)
+>>> p = decimal("1", AMPERE_METRE_SQUARED)
+>>> zero = 0.0 * METRE
+>>> flux.dipole_flux_on_axis(p, m("0.05"), m("0.1"))
+>>> magnet = PointDipole(Vector3(zero, zero, m("0.1")), Vector3(0.0 * p, 0.0 * p, p))
+>>> flux.flux_through_ring(Vector3(zero, zero, zero), Vector3(zero, zero, m("1")), m("0.05"), magnet.vector_potential_at)
+>>> flux.slope(lambda z: flux.dipole_flux_on_axis(p, m("0.05"), z), m("0.1"))
+{{/session}}</code></pre></div></div>
+  <p class="note">The two fluxes agree, 1.12397 μWb each. The slope, −26.9753 μWb/m, is computed by dual numbers, exact within its range: a magnet carried at 1 m/s drives 26.9753 μV round the ring <a class="aid" href="correctness.html#assumption-A11.19">A11.19</a>.</p>
+</section>
+
+<section id="field">
+  <h2><span class="sec">§2</span>A field with no source</h2>
+  <p>A long solenoid of radius <var>R</var> whose field inside rises at a steady rate makes an electric field round its axis. Take a circle of radius ρ about the axis: by symmetry <var>E</var> runs along it with one size, so ∮ <var>E</var> · d<var>l</var> = 2π ρ <var>E</var>, and Faraday's law sets that equal to −dΦ/dt through the circle. Inside, Φ = π ρ² <var>B</var>; outside, Φ = π <var>R</var>² <var>B</var>, since <var>B</var> is zero there. So</p>
+  <p class="formula"><var>E</var> = −(ρ/2) d<var>B</var>/dt inside,&emsp;&emsp;<var>E</var> = −(<var>R</var>²/(2ρ)) d<var>B</var>/dt outside.</p>
+  {{code:engine/tier11b_induction/induced_field.py:SolenoidRamp.electric_at}}
+  <div class="chart" style="max-width: 40rem">{{svg:induced_field_profile}}</div>
+  <p>The field outside is the strange one. At 10 cm from the axis of a solenoid 5 cm in radius, rising at 1 T/s, a charge sits where <var>B</var> is zero, and it is pushed round all the same. Its curl, computed by dual numbers, is −d<var>B</var>/dt inside and zero outside, and its work round a circle that encloses the solenoid is the rate of change of the whole flux, π (5 cm)² × 1 T/s = 7.85398 mV:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> coil = induced_field.SolenoidRamp(Vector2(zero, zero), m("0.05"), decimal("1", TESLA_PER_SECOND))
+>>> coil.electric_at(Vector2(m("0.1"), zero))
+>>> induced_field.curl_of_induced_field([coil], Vector2(m("0.02"), m("0.01")))
+>>> induced_field.curl_of_induced_field([coil], Vector2(m("0.1"), m("0.03")))
+>>> induced_field.circulation([coil], Vector2(zero, zero), m("0.1"))
+{{/session}}</code></pre></div></div>
+  <p class="note">A field with a curl does work round a closed loop, so it is the gradient of no potential, and its lines close on themselves with no charge at either end <a class="aid" href="correctness.html#assumption-A11.25">A11.25</a>. The sandbox draws it as arrows round the axis (Show, Induced E).</p>
+</section>
+
+<section id="step">
+  <h2><span class="sec">§3</span>A ring's current, exact over a step</h2>
+  <p>Round a ring, <var>L</var> d<var>I</var>/d<var>t</var> + <var>R I</var> = ℰ. Held at its value at the step's start, ℰ makes the equation linear with constant coefficients, and the step is exact: <var>I</var>(<var>t</var> + <var>h</var>) = <var>I</var> e<sup>−h/τ</sup> + (ℰ/<var>R</var>)(1 − e<sup>−h/τ</sup>), τ = <var>L</var>/<var>R</var>. The EMF's change within the step adds at most max|dℰ/dt| min(<var>h</var>²/(2<var>L</var>), <var>h</var>/<var>R</var>): the first from the kernel at most 1, the second from its integral at most τ.</p>
+  {{code:engine/tier11b_induction/ring.py:Ring.step}}
+  <p>The trigger's ring, 5 cm in radius from wire of 1 mm, under a battery of 1 mV, one step of 10 μs, with the EMF's rate bounded by the trigger's 0.015 V/s:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> ring = Ring(m("0.05"), m("0.001"))
+>>> ring.resistance, ring.inductance, ring.time_constant
+>>> ring.step(decimal("0.00001", SECOND), decimal("0.001", VOLT), decimal("0.015", VOLT / SECOND))
+{{/session}}</code></pre></div></div>
+  <p class="note">0.58 A (1 − e<sup>−10 μs/0.15457 ms</sup>) = 36.34 mA. Its range, 26 μA, holds two parts: 2.8 μA declared for the EMF's change within the step, and the rest carried from the inductance's range, the thin-ring formula's next term, through τ <a class="aid" href="correctness.html#assumption-A11.24">A11.24</a>.</p>
+</section>
+
+<section id="tube">
+  <h2><span class="sec">§4</span>The copper tube's integral</h2>
+  <p>A magnet falls slowly down a tube of radius <var>a</var>, wall <var>w</var> and conductivity σ. Slice the wall into rings of height d<var>z</var>. A ring a height <var>z</var> below the magnet sees the EMF <var>v</var> |Φ′(<var>z</var>)| and has the resistance 2π<var>a</var>/(σ <var>w</var> d<var>z</var>); each ring's <var>L</var>/<var>R</var> is short beside the magnet's passage, so it carries ℰ/<var>R</var>. The heat per second is</p>
+  <p class="formula"><var>P</var> = <var>v</var>² σ <var>w</var>/(2π<var>a</var>) ∫ Φ′(<var>z</var>)² d<var>z</var>,&emsp; Φ′(<var>z</var>)² = (9/4) μ₀² <var>p</var>² <var>a</var>⁴ <var>z</var>²/(<var>a</var>² + <var>z</var>²)⁵.</p>
+  <p>Put <var>z</var> = <var>a</var> tan θ: d<var>z</var> = <var>a</var> sec²θ dθ and <var>a</var>² + <var>z</var>² = <var>a</var>² sec²θ, so the integral over the whole axis is <var>a</var>⁻⁷ ∫ sin²θ cos⁶θ dθ from −π/2 to π/2. With sin²θ cos⁶θ = cos⁶θ − cos⁸θ and Wallis's integrals, 5π/16 − 35π/128 = 5π/128. Then</p>
+  <p class="formula"><var>P</var> = <var>v</var>² σ <var>w</var>/(2π<var>a</var>) × (9/4) μ₀² <var>p</var>² <var>a</var>⁴ × 5π/(128 <var>a</var>⁷) = (45/1024) μ₀² <var>p</var>² σ <var>w v</var>²/<var>a</var>⁴,</p>
+  <p>and the drag <var>P</var>/<var>v</var> is <var>k v</var>. For a wall from <var>a</var>₁ to <var>a</var>₂, the rings in layers, <var>w</var>/<var>a</var>⁴ becomes ∫ d<var>a</var>/<var>a</var>⁴ = (1/3)(<var>a</var>₁⁻³ − <var>a</var>₂⁻³).</p>
+  {{code:engine/tier11b_induction/eddy.py:drag_coefficient_of_wall}}
+  <p>Levin, da Silveira and Rizzato's pipe, 7.85 mm inside and 9.75 mm outside, 1.75 × 10⁻⁸ Ω m, with a magnet of 0.832 A m² (chosen): the closed form for the wall, the thin-wall limit at the mean radius, and the ring stack of 4 layers by 600 slices.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> sigma = 1.0 / decimal("1.75e-8", Dimension(length=3, time=-3, mass=1, current=-2))
+>>> pm = decimal("0.832", AMPERE_METRE_SQUARED)
+>>> eddy.drag_coefficient_of_wall(pm, m("0.00785"), m("0.00975"), sigma)
+>>> eddy.thin_tube_drag_coefficient(pm, m("0.0088"), m("0.0019"), sigma)
+>>> eddy.TubeOfRings(m("0.00785"), m("0.00975"), sigma).drag_coefficient(pm)
+{{/session}}</code></pre></div></div>
+  <p class="note">The ring stack's 0.902 kg/s agrees with the wall's closed form, 0.904 kg/s; the thin-wall limit, 0.870 kg/s, is 4% low at <var>w</var>/<var>a</var> = 0.22. A 6 g magnet under the Earth's pull falls at <var>m g</var>/<var>k</var> = 6.5 cm/s <a class="aid" href="correctness.html#assumption-A11.29">A11.29</a>.</p>
+</section>
+
+<section id="betatron">
+  <h2><span class="sec">§5</span>The betatron's half</h2>
+  <p>A charge <var>q</var> on a circle of radius <var>r</var> in a guide field <var>B</var> has momentum <var>p</var> = <var>q B r</var>. The induced field round the circle pushes it along: d<var>p</var>/d<var>t</var> = <var>q E</var> = <var>q</var> (dΦ/d<var>t</var>)/(2π<var>r</var>). Both hold at every moment when dΦ/d<var>t</var> = 2π<var>r</var>² d<var>B</var>/d<var>t</var>: starting from zero, the field on the orbit is half the mean field inside it, Φ/(π<var>r</var>²). Neither equation names the mass or the form of <var>p</var>, so the condition holds for Kerst's electrons at 0.98 c as for a slow proton.</p>
+  {{code:engine/tier11b_induction/induced_field.py:betatron_ratio}}
+  <p>The BETATRON preset's fields after 0.1 ms: a guide field rising at 100 T/s, filling the orbit of 7.5 cm, and a core of 5 cm rising at 225 T/s:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> t = decimal("0.0001", SECOND)
+>>> guide = 100.0 * t * decimal("1", TESLA_PER_SECOND)
+>>> core = 225.0 * t * decimal("1", TESLA_PER_SECOND)
+>>> inside = 3.141592653589793 * (m("0.05") * m("0.05") * core + m("0.075") * m("0.075") * guide)
+>>> induced_field.betatron_ratio(guide, inside, m("0.075"))
+{{/session}}</code></pre></div></div>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§6</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A11.19">A11.19</a> {{assumption:A11.19}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.24">A11.24</a> {{assumption:A11.24}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.25">A11.25</a> {{assumption:A11.25}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.29">A11.29</a> {{assumption:A11.29}}</p>
+  <ul>
+    <li>MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 16 (Faraday's law, Lenz's law), Lecture 17 (eddy currents, magnetic braking), Lecture 20 (inductance and RL circuits).</li>
+    <li>R. P. Feynman, R. B. Leighton and M. Sands, The Feynman Lectures on Physics, Vol. II, ch. 17 (the laws of induction; the betatron).</li>
+    <li>D. J. Griffiths, Introduction to Electrodynamics, 4th ed., §7.1 and §7.2 (motional EMF, the induced electric field).</li>
+    <li>Y. Levin, F. L. da Silveira and F. B. Rizzato, "Electromagnetic braking: a simple quantitative model", Am. J. Phys. 74, 815 (2006).</li>
+    <li>D. W. Kerst, "Acceleration of electrons by magnetic induction", Phys. Rev. 58, 841 (1940).</li>
+  </ul>
+</section>
+</main>
+</div>

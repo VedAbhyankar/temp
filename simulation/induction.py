@@ -41,6 +41,7 @@ from engine.tier11b_induction import eddy, flux, quasi_static
 from engine.tier11b_induction.induced_field import TESLA_PER_SECOND, SolenoidRamp
 from engine.tier11b_induction.network import ELASTANCE, CoupledCircuits
 from engine.tier11b_induction.ring import COPPER_RESISTIVITY, OHM_METRE, Ring
+from simulation import universe
 
 FORCE = "induction"  # the name of the push each carrier feels (A11.30)
 BALANCE_SHARE = 0.01  # the ledger is read as kept while its gap is below this share (A11.31)
@@ -93,7 +94,8 @@ class Induction:
         self.name = "Induction"
         self.scene = scene
         self.rings, self.magnets, self.solenoids, self.bars, self.tubes = {}, {}, {}, {}, {}
-        self.on, self.lenz_sign, self.ignore_inductance = True, 1, False
+        self.on, self.ignore_inductance = True, False
+        self.lenz_sign = int(scene.rule("A11.21"))  # A11.21: the sign of the scene's universe
         self.tolerance = quasi_static.TOLERANCE
         self.reset_ledger()
 
@@ -127,6 +129,7 @@ class Induction:
         self.pushes = Quantity(0.0, JOULE)  # the work the induction pushes did on bodies
         self.drives = Quantity(0.0, JOULE)  # the work the sources did
         self.start_magnetic = None
+        self.last_step = Quantity(0.0, JOULE)  # the account's rows moved by the last step
         self.time = 0.0 * SECOND
 
     # --- the bodies' states ----------------------------------------------------------------
@@ -232,10 +235,12 @@ class Induction:
         self._gradients = {}
         end = self._external(states, time)
         self._previous = end  # the next step's start: the bodies are where this step left them
+        before = abs(self.heat) + abs(self.pushes) + abs(self.drives)
         self._step_rings(h, start, end)
         self._push(h, states)
         self._brake(h, states)
         self._last, self.time = states, time
+        self.last_step = abs(self.heat) + abs(self.pushes) + abs(self.drives) - before
 
     def _emf(self, name, external, time):
         """The EMF round a ring: -s dPhi_ext/dt plus its drive (A11.20, A11.21)."""
@@ -423,11 +428,14 @@ class Induction:
     def ledger(self):
         """The induction's energy account: what the pushes took from the bodies and the sources
         gave, against the heat and the field's gain (A11.31)."""
-        start = Quantity(0.0, JOULE) if self.start_magnetic is None else self.start_magnetic
-        stored = self.magnetic_energy() - start
+        now = self.magnetic_energy()
+        start = now if self.start_magnetic is None else self.start_magnetic  # before any step
+        stored = now - start
         gap = self.drives - self.pushes - self.heat - stored
-        scale = abs(self.heat) + abs(stored) + abs(self.pushes) + abs(self.drives)
-        kept = abs(gap).value <= BALANCE_SHARE * scale.value + 1e-30
+        # A11.31: the share is of every energy the account moves, the field's own included, so
+        # a circuit that passes its energy between two fields is read against that energy
+        scale = abs(self.heat) + abs(now) + abs(start) + abs(self.pushes) + abs(self.drives)
+        kept = gap.lower <= 0.0 <= gap.upper or abs(gap).value <= BALANCE_SHARE * scale.value
         return {
             "heat": self.heat,
             "field gain": stored,
@@ -437,6 +445,49 @@ class Induction:
             "kept": kept,
             "what if": self.what_ifs(),
         }
+
+    def pushed_bodies(self):
+        """The ids of every body an induction force acts on: the magnets' and rings' carriers,
+        the bars."""
+        found = {magnet["carrier"] for magnet in self.magnets.values()}
+        found |= {r.carrier for r in self.rings.values() if r.carrier is not None}
+        return found | {bar["body"] for bar in self.bars.values()}
+
+    def booked(self):
+        """(whether the scene's energy is promised with this account's rows, the reason): every
+        pushed body has a mass, so the pushes' work is the bodies' own, and no law is bent
+        (A11.31, A11.32)."""
+        bent = self.what_ifs()
+        if bent:  # A11.32: a bent law keeps no account
+            return False, f"{bent[0]}: the induction makes or loses energy"
+        for body in self.pushed_bodies():
+            if self.scene.get_object(body).mass is None:  # A11.31: a carrier's hand does work
+                name = self.scene.get_object(body).name
+                return False, f"{name} is carried at a given velocity, by work from outside"
+        return True, "counting the rings' field energy and Joule heat, less the sources' work"
+
+    def energy_rows(self):
+        """What the bodies' energy gains to be kept: the field's energy, plus the heat, less the
+        sources' work (A11.31)."""
+        return self.magnetic_energy() + self.heat - self.drives
+
+    def lag_allowance(self):
+        """The gap the one step between an EMF and its push leaves in the bodies' energy: the
+        work one step's pushes move, plus the account's share of all it moves (A11.31). The
+        push found at a step's end acts through the next, so the bodies' energy trails the
+        heat by one step's work."""
+        return self.last_step + BALANCE_SHARE * self.energy_scale()
+
+    def energy_scale(self):
+        """The size of the energy the account moves, for the one-step lag's share (A11.31)."""
+        start = self.start_magnetic if self.start_magnetic is not None else 0.0 * self.heat
+        return (
+            abs(self.heat)
+            + abs(self.magnetic_energy())
+            + abs(start)
+            + abs(self.pushes)
+            + abs(self.drives)
+        )
 
     def what_ifs(self):
         """Every bent law the scene runs under, named with its assumption (A11.32)."""
@@ -598,6 +649,8 @@ class InductionMixin:
             raise ValueError("a solenoid needs a scene of two or three axes")
         made = SolenoidRamp(centre, radius, rate, axis=axis, field=field)
         self.induction().solenoids[name] = made
+        self._charges.changing[name] = made  # A11.25: its E and B push the scene's charges
+        self._charges.changed()
         return made
 
     def add_bar_on_rails(self, name, body_id, length, field, resistance, axis=None):
@@ -629,15 +682,9 @@ class InductionMixin:
         system.changed()
 
     def set_lenz_sign(self, sign):
-        """+1 for our universe; -1 reverses Lenz's law, a what if (A11.21, A11.32)."""
-        if sign not in (1, -1):  # A11.21
-            raise ValueError(f"Faraday's law has the sign +1 or -1, not {sign!r}")
-        system = self.induction()
-        system.lenz_sign = sign
-        for record in system.rings.values():
-            if not record.lumped:
-                record.ring.lenz_sign = sign
-        system.changed()
+        """+1 for our universe; -1 reverses Lenz's law: scene.bend("A11.21", sign), a bend
+        flagged as a what if (A0.43, A11.21, A11.32)."""
+        self.bend("A11.21", sign)
 
     def set_inductance_what_if(self, on):
         """Each ring's current follows EMF/R at once, its inductance ignored (A11.32)."""
@@ -704,3 +751,58 @@ def report_lines(scene, name):
             + (", FLAGGED (A11.26)" if flagged else "")
         )
     return lines
+
+
+def _lenz_sign(value):
+    """A11.21's parameter as the scene keeps it, the sign of Faraday's law: "+1" or "-1", from
+    the sign as a number or as the sandbox's choice."""
+    text = value.strip().replace("\u2212", "-") if isinstance(value, str) else value
+    found = {1: "+1", -1: "-1", "+1": "+1", "1": "+1", "-1": "-1"}
+    if isinstance(value, bool) or not isinstance(text, (int, str)) or text not in found:  # A11.21
+        raise ValueError(f"Faraday's law has the sign +1 or -1, not {value!r}")
+    return found[text]
+
+
+def _lenz_rule(value):
+    if value == "+1":
+        return "the induced EMF opposes the change of flux that drives it"
+    return "the induced EMF aids the change of flux that drives it: a ring's current feeds itself"
+
+
+def _lenz_withholds(scene, value):
+    if value == "+1":
+        return {}
+    return {"energy": "Lenz's law reversed: a ring's current feeds itself, from nothing"}
+
+
+def _lenz_changed(scene):
+    """A11.21: the induction reads the scene's sign of Faraday's law on the line of its check."""
+    system, _, _ = scene.induction_account()
+    if system is None:
+        return
+    system.lenz_sign = int(scene.rule("A11.21"))  # A11.21
+    for record in system.rings.values():
+        if not record.lumped:
+            record.ring.lenz_sign = system.lenz_sign
+    system.changed()
+
+
+universe.register_bend(
+    "A11.21",
+    "Lenz's law",
+    tier="11b",
+    ours=_lenz_rule("+1"),
+    parameter="the sign of Faraday's law",
+    kind="choice",
+    choices=("+1", "-1"),
+    ours_value="+1",
+    allowed="+1, ours, or -1",
+    meaning="With the sign reversed a ring's own changing current drives itself: any current "
+    "grows as e^(t/tau), tau = L/R, and its heat and its field's energy come from nothing. A "
+    "brake drives, and a magnet is drawn into a ring.",
+    checked=_lenz_sign,
+    rule=_lenz_rule,
+    when=universe.AT_ANY_MOMENT,
+    withholds=_lenz_withholds,
+    changed=_lenz_changed,
+)

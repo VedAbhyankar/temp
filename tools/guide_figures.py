@@ -1217,3 +1217,40 @@ def boris_errors():
         ("truth", "phase behind a turn: 5.236e-5 and 5.228e-3 rad"),
     ]))  # fmt: skip
     return _svg(560, 300, "Boris's radius and phase errors against Omega dt", "".join(parts))
+
+
+# --- Tier 11b: a field with no source ------------------------------------------------------
+
+
+def induced_field_profile():
+    """|E| round a solenoid of radius 5 cm whose field rises at 1 T/s, against the distance
+    from its axis, each point the engine's SolenoidRamp.electric_at: (rho/2) dB/dt inside,
+    R^2/(2 rho) dB/dt outside, where B is zero (A11.25)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier0_kinematics_scalar.quantity import decimal as _decimal
+    from engine.tier11b_induction.induced_field import TESLA_PER_SECOND, SolenoidRamp
+
+    zero = 0.0 * METRE
+    coil = SolenoidRamp(
+        Vector2(zero, zero), _decimal("0.05", METRE), _decimal("1", TESLA_PER_SECOND)
+    )
+    points = []
+    for k in range(1, 201):
+        rho = 0.2 * k / 200
+        if abs(rho - 0.05) < 1e-9:
+            continue  # on the wall the engine gives the span between the two forms
+        e = coil.electric_at(Vector2(Quantity(rho, METRE), zero))
+        points.append((rho, 1000.0 * math.hypot(e[0].value, e[1].value)))
+    frame = _Frame(78, 24, 470, 230, (0, 0.2), (0, 30))
+    parts = [frame.axes([(r / 100, f"{r} cm") for r in range(0, 21, 5)],
+                        [(v, f"{v}") for v in range(0, 31, 5)],
+                        "distance from the axis", "|E|, mV/m")]  # fmt: skip
+    parts.append(_segment(frame.x(0.05), frame.top, frame.x(0.05), frame.top + frame.height,
+                          "ink-3", 1, "4 3"))  # fmt: skip
+    parts.append(_text(frame.x(0.05) + 6, frame.top + 12, "the solenoid's wall"))
+    parts.append(frame.line(points, "range", 2.0))
+    parts.append(_text(frame.x(0.012), frame.y(5), "inside: (ρ/2) dB/dt", colour="range"))
+    parts.append(_text(frame.x(0.1), frame.y(17), "outside, where B = 0: R²/(2ρ) dB/dt",
+                       colour="range"))  # fmt: skip
+    return _svg(570, 300, "The induced field round a ramped solenoid against the distance",
+                "".join(parts))  # fmt: skip
