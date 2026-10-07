@@ -18,7 +18,16 @@ def test_laplaces_delayed_pull_spreads_a_binary_and_the_carried_pull_keeps_it():
     assert round(first_order, 3) == 0.126
     assert abs(finer - spread) < 1e-3  # the step's share, estimated by halving it
     assert 0.12 < spread - 1.0 < 0.14  # 13.0%: the first order and the growth compounding
-    assert abs(kept - 1.0) < 1e-4  # circular to first order; the drift is second order
+    assert abs(kept - 1.0) < 1e-4  # circular to first and second order
+
+
+def test_the_carried_forward_pulls_drift_is_third_order_16_pi_over_3_v_over_c_cubed():
+    # The carried-forward place lags the true one by R phi^3 / 3, phi = 2 v / c_g, so the
+    # drift is (16 pi / 3)(v / c_g)^3 an orbit, an estimate: doubling c_g divides it by 8
+    fifty, _ = propagation.delayed_binary("carried forward", 50.0, 1.0, 4000)
+    hundred, _ = propagation.delayed_binary("carried forward", 100.0, 1.0, 4000)
+    assert 7.9 < (fifty - 1.0) / (hundred - 1.0) < 8.1  # third order; second would give 4
+    assert abs((hundred - 1.0) * 1e6 - 16.0 * math.pi / 3.0) < 0.05  # 16.78 against 16.76
 
 
 def test_the_instantaneous_field_errs_within_its_bound_at_every_speed():

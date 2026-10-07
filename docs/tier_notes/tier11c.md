@@ -454,7 +454,21 @@ Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (`propaga
 
 The retarded pull spreads the binary by 13.0% in one orbit, the first order's 12.6% compounding as the orbit
 widens. The pull carried forward by the source's velocity, the analog of Heaviside's field, keeps the orbit circular
-to first order: its drift of 1.7 × 10⁻⁵ is of second order in v/c_g. Nature's orbits are stable over billions of
+to first and to second order; its drift is of third order in v/c_g. Put the source at angle 0 on its circle of
+radius R, turning at ω, and let the pull have left it a time τ ago, when it stood at angle −φ, φ = ω τ. Its place
+then, carried on by its velocity then for τ, is R (cos φ + φ sin φ, φ cos φ − sin φ), and its place now is (R, 0).
+The difference has a part R (cos φ + φ sin φ − 1) = R φ²/2 + … along the radius, which points along the line
+between the two masses and does no work on the orbit, and a part R (φ cos φ − sin φ) = −R φ³/3 + … across it: the
+carried-forward place lags the true one by R φ³/3. The retarded pull's lag is R φ, and the spread it makes, 4π
+v/c_g an orbit, grows with the lag, so the carried-forward drift is 4π (v/c_g) (φ²/3) an orbit. For two equal
+masses one apart, R = 1/2, ω = 2v and τ = 1/c_g to leading order, so φ = 2v/c_g and the drift is
+
+  Δr/r = (16π/3)(v/c_g)³,
+
+an estimate from the leading terms, 1.676 × 10⁻⁵ at c_g = 100 v. The runs agree. At 4000 and 8000 steps an orbit
+the drift is 1.3342 and 1.3335 × 10⁻⁴ at c_g = 50 v, 1.6784 and 1.6745 × 10⁻⁵ at 100 v, and 2.1192 and 2.1002 ×
+10⁻⁶ at 200 v: halving the step moves it by at most 0.9%, and each doubling of c_g divides it by 7.96 and 7.97, the 8 of a
+third order. Times (c_g/v)³ the finer runs give 16.67, 16.75 and 16.80, beside 16π/3 = 16.76. Nature's orbits are stable over billions of
 years, and the arrival of GW170817's gravitational waves 1.74 ± 0.05 s before its gamma rays, after 1.3 × 10⁸ years
 of travel, puts the speed of gravity within a few parts in 10¹⁵ of c (D11c.9). General relativity, out of the
 engine's scope, carries the cancellation one order further; Tier 5's instantaneous pull is its first approximation,
@@ -468,8 +482,10 @@ X = (ℓ/c)/T: ℓ the bodies' largest separation and T the least |rᵢⱼ|/|v�
 configuration changes. For one pair X is v_rel/c. A planet held still and a uniform field change nothing, and read
 zero. Past the scene's model tolerance, 10⁻³ unless the scene sets another, the row is flagged with its assumption.
 Beside each, its own measure: for charges the proven bound β²/(1 − β²) on Coulomb's field (A11.48), for gravitation
-the post-Newtonian sizes (v/c)² and G M/(r c²), labelled estimates. The Earth and Sun of
-[BINARY_STARS](preset:BINARY_STARS) read X = 1.41 × 10⁻⁴, (v/c)² = 4.94 × 10⁻⁹ and G M/(r c²) = 1.97 × 10⁻⁸; two
+the post-Newtonian sizes (v/c)² and G M/(r c²), labelled estimates. The two suns of
+[BINARY_STARS](preset:BINARY_STARS), each of 1.989 × 10³⁰ kg, 1 AU apart and each moving at 21 064 m/s, read X =
+1.41 × 10⁻⁴, their relative speed over c; (v/c)² = 4.94 × 10⁻⁹, each sun's speed; and G M/(r c²) = 1.97 × 10⁻⁸, M
+the two suns' mass together; two
 charges 1 m apart, one moving at 0.1 c, read X = 0.1 and are flagged: Coulomb's instantaneous push is outside its
 domain there, and the retarded formulation holds them.
 

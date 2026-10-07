@@ -11,7 +11,8 @@ over the time in which the sources change (A11.48). Three limits are worked here
 - a pull of finite speed c_g toward the source's retarded place makes a binary's separation
   grow by about 4 pi v / c_g of itself each orbit, the aberration Laplace feared (1805); the
   same pull carried forward by the source's retarded velocity, the analog of Heaviside's
-  field, keeps the orbit circular to first order.
+  field, keeps the orbit circular to first and second order, its drift (16 pi / 3)(v / c_g)^3
+  an orbit, third order, estimated.
 
 The binary is a what if: Tier 5's pull keeps instantaneous action, and every reading flags a
 delayed pull (A11.51). Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
