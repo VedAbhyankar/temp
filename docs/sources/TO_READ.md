@@ -177,15 +177,15 @@ uncertainty.
 
 ## Tier 11c (`docs/plans/tier11c.md`, the register D11c.1 to D11c.12)
 
-Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1 to D11c.5 as search summaries quote them, and
-D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
+Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1, D11c.4 and D11c.5 as search summaries quote
+them; D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
+apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
 on 2026-10-07.
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
 | D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
-| D11c.2 | Fizeau's figure in leagues, and the wheel's rates of the first eclipse, to estimate an uncertainty from their scatter | Gallica scans unreachable | FIZEAUS_WHEEL; the lesson's table, now undecided |
-| D11c.3 | Foucault (1862): whether "about 500 km/s" is a limit of error or a probable error | the same | the lesson's table, read now as a limit |
+| D11c.2 | Fizeau's twenty-eight separate observations, to estimate an uncertainty from their scatter; the note of 1849 prints only their mean, 70948 leagues of 25 to the degree, and the rate "vers 12,6 tours par seconde" (read) | not in the note | FIZEAUS_WHEEL; the lesson's table, now undecided |
 | D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
@@ -239,10 +239,18 @@ two rows were closed as below. Left:
   dataset. Foucault's *C. R.* 55, 501 and 792 (1862) and Fizeau's *C. R.* 29, 90 (1849) are in `LIGHT_SPEED`.
   Foucault's 1850 note prints no ratio of deviations ("sensiblement proportionnelles aux indices"), so no
   row compares the water delay with a number.
-  Michelson's measured ratio of the speed in air to the speed in water is unread: his paper "On the velocity of
-  light in carbon disulphide and water" a text search of the Internet Archive's scans of the British Association's Reports
-  for 1884 and 1885 (Aberdeen) on 2026-10-07 finds it in neither; the 1884 Report's p. 654 gives carbon
-  disulphide only, 1 to 1.75, in `LIGHT_SPEED`; LIGHT_SLOWER_IN_WATER has no evidence row until it is found.
+  Michelson's measured ratio of the speed in air to the speed in water is unread. His paper "On the velocity of
+  light in carbon disulphide and water" was sought on 2026-10-07 by a text search of the Internet Archive's scans of
+  the British Association's Reports for 1884 (Montreal) and 1885 (Aberdeen), and found in neither. Until it is read,
+  LIGHT_SLOWER_IN_WATER has no evidence row.
+- Michelson's carbon disulphide, read on 2026-10-07 and left out of every dataset: *Report of the British Association*
+  (Montreal, 1884), p. 654, https://archive.org/details/cihm_05877. A tube 2 feet long, the mirror at about 300 turns
+  a second, a deflection of 1 1/2 mm; "The ratio of the velocity in the liquid to that in air was found to be as one
+  to 1.75. The theoretical value is the refractive index of the liquid, or 1.65". A turning mirror times a pulse, so
+  the 1.75 is a group index, n_g = n − λ dn/dλ. The figure he set beside it is the phase index n, about 1.63 to 1.65.
+  He prints no uncertainty: entered, it is `simulation.data.stated`, its verdict undecided. It waits for a preset on
+  group velocity or on carbon disulphide, with a traced dispersion formula for the liquid from which the engine's
+  `indices.group_index` computes n_g at a stated wavelength; the engine has none yet.
 - D11d.11: magnesium fluoride's index, traced on 2026-10-07 to Dodge, *Appl. Opt.* 23, 1980 (1984), Table I
   (the constants, from the publisher's abstract page); `mgf2()` holds them. Dodge's stated accuracy and
   Table II's indices are unread (the full text is behind the publisher), so the formula carries no spread.
