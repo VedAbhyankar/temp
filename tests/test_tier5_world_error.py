@@ -249,3 +249,54 @@ def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
                          Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
         assert world.sensitivity.inputs == []
         assert vectors_agree(moon.x, circle)
+
+
+def kepler_place(semi_major, eccentricity, turned):
+    """The closed-form place on an ellipse about the origin, periapsis on +x, after the mean
+    anomaly `turned`: Kepler's equation E - e sin E = M by Newton's method, then
+    (a (cos E - e), a sqrt(1 - e^2) sin E), each with 1e-12 m for the float sines."""
+    e, anomaly = eccentricity, turned
+    for _ in range(60):
+        anomaly -= (anomaly - e * math.sin(anomaly) - turned) / (1.0 - e * math.cos(anomaly))
+    x = semi_major * (math.cos(anomaly) - e)
+    y = semi_major * math.sqrt(1.0 - e * e) * math.sin(anomaly)
+    return Vector2(Quantity(x, METRE, 1e-12), Quantity(y, METRE, 1e-12))
+
+
+def steps_outside(method, eccentricity, steps, periods=1):
+    """The steps at which the World's declared place misses the closed-form ellipse.
+
+    A 1 kg body starts at periapsis, 10 (1 - e) m from 1e12 kg, at sqrt(G M (1 + e) / r),
+    and is stepped `steps` times a period, each a period's share: the start's speed, the
+    step and the period all carry G's range. For every G in it, the true body has turned
+    a mean anomaly of 2 pi k / steps after k steps, so the closed form holds for each.
+    """
+    semi_major = decimal("10", METRE)
+    periapsis = semi_major * (1.0 - eccentricity)
+    speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
+    moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                    mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
+    dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
+    missed = []
+    for k in range(1, periods * steps + 1):
+        world.step(dt)
+        truth = kepler_place(semi_major.value, eccentricity, 2.0 * math.pi * k / steps)
+        if not vectors_agree(moon.x, truth):
+            missed.append(k)
+    return missed
+
+
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+def test_every_integrators_declared_place_holds_the_circle_at_every_step(method):
+    # A5.6: on the 10 m circle at 100 steps a period, forward Euler's first step leaves
+    # y = v h for the full step and for two half steps alike, so their gap across the
+    # track is zero while the true place is r (theta - sin theta) = 4.1e-4 m short of it.
+    # The declared place holds the circle at every step, for each integrator.
+    assert steps_outside(method, 0.0, 100) == []
+
+
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+def test_every_integrators_declared_place_holds_the_ellipse_at_every_step(method):
+    # A5.6: an ellipse of eccentricity 0.5, periapsis 5 m, at 400 steps a period.
+    assert steps_outside(method, 0.5, 400) == []
