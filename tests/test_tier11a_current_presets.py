@@ -121,7 +121,7 @@ def test_the_proton_crosses_the_equator_after_a_half_bounce_2_7_percent_above_th
     # Guiding centre at 40 degrees: 36.8415 us mirror to mirror (2 int ds / v_par). The proton
     # starts at its circle's outermost point moving with the curvature drift, 3 (rho/L) v_par^2
     # / v_perp = 2088.5 m/s, so its guiding centre's pitch angle is 36.94 degrees: to first order
-    # the half bounce is 1.598 rho/L = 2.44% longer, and the second order adds about 0.25%.
+    # the half bounce is 1.597 rho/L = 2.44% longer, and the second order adds about 0.25%.
     scene = _load("AURORA")
     [proton] = scene.objects()
     dt = 3e-8
@@ -137,7 +137,7 @@ def test_the_proton_crosses_the_equator_after_a_half_bounce_2_7_percent_above_th
     assert abs(crossing - 37.8449e-6) < 2e-9  # the run's half bounce, read from z unsmoothed
     gap = crossing / 36.8415e-6 - 1.0
     rho_over_l = 0.015251
-    assert 1.598 * rho_over_l < gap < 1.598 * rho_over_l + 0.004  # first order, plus 0.27%
+    assert 1.597 * rho_over_l < gap < 1.597 * rho_over_l + 0.004  # first order, plus 0.27%
 
 
 def test_the_systems_energy_holds_the_charges_pair_energy_where_only_charges_act():
