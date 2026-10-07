@@ -11,6 +11,7 @@ distances themselves enter as statements. Figures are copied as printed.
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from simulation.data import Dataset, Measurement, Source, stated
 
@@ -47,10 +48,10 @@ def power_law(label, xs, ys, source, note):
     us = [math.log(float(x)) for x in xs]
     vs = [math.log(float(y)) for y in ys]
     n = len(us)
-    mu, mv = sum(us) / n, sum(vs) / n
-    sxx = sum((u - mu) ** 2 for u in us)
-    b = sum((u - mu) * (v - mv) for u, v in zip(us, vs)) / sxx
-    residual = sum((v - mv - b * (u - mu)) ** 2 for u, v in zip(us, vs))
+    mu, mv = compensated_sum(us) / n, compensated_sum(vs) / n
+    sxx = compensated_sum((u - mu) ** 2 for u in us)
+    b = compensated_sum((u - mu) * (v - mv) for u, v in zip(us, vs)) / sxx
+    residual = compensated_sum((v - mv - b * (u - mu)) ** 2 for u, v in zip(us, vs))
     sigma = math.sqrt(residual / (n - 2) / sxx)
     return Measurement(label, Quantity(b, DIMENSIONLESS), Quantity(sigma, DIMENSIONLESS),
                        source, note, "scatter about d = c x^b")  # fmt: skip

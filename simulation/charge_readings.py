@@ -8,6 +8,7 @@ are drawing: traced from nominal samples by fixed steps, with no physics claimed
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import METRE, IndeterminateError, Quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier5_gravitation.calculus import sqrt
@@ -80,7 +81,7 @@ def _direction(scene, kind, point):
     if not isinstance(field, Vector):  # a flat scene's B points out of the plane
         return None
     parts = [c.value for c in field]
-    size = math.sqrt(sum(p * p for p in parts))
+    size = math.sqrt(compensated_sum(p * p for p in parts))
     return None if size == 0.0 else [p / size for p in parts]
 
 

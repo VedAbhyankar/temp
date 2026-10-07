@@ -7,6 +7,7 @@ statistical: no measurement proves a range. Conventions: docs/DATA.md.
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, decimal, require
 
 SIGMAS = 3  # a measured range spans three standard uncertainties either side (A0.40)
@@ -99,7 +100,7 @@ def scatter_estimated(labels, values, dimension, model, predictions, fitted, sou
     if len(readings) <= fitted:  # A0.40: no degrees of freedom left, no scatter to read
         raise ValueError(f"{len(readings)} readings leave no scatter after {fitted} fitted")
     residuals = [math.log(r.value / p.value) for r, p in zip(readings, predictions)]
-    share = math.sqrt(sum(r * r for r in residuals) / (len(readings) - fitted))
+    share = math.sqrt(compensated_sum(r * r for r in residuals) / (len(readings) - fitted))
     basis = f"scatter about {model}"
     return [
         Measurement(label, reading, abs(reading) * share, source, note, basis)

@@ -12,6 +12,7 @@ Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
 import logging
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
 from engine.tier11c_fields_that_move import dispersion, retarded
 from engine.tier11c_fields_that_move.field_momentum import (
@@ -419,7 +420,7 @@ def _paint(grid, *call):
     field, component, centre, width, amplitude, swirl = call
 
     def bump(place):
-        r2 = sum((p - c) ** 2 for p, c in zip(place, centre))
+        r2 = compensated_sum((p - c) ** 2 for p, c in zip(place, centre))
         return amplitude * math.exp(-r2 / (2.0 * width * width))
 
     if swirl:

@@ -13,6 +13,7 @@ import math
 import time
 from itertools import zip_longest
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier11a_charge import electrostatics, magnetic
@@ -96,10 +97,10 @@ def _anchors(scene, rows):
     for wire in wires:
         a, b = wire["x"], wire["end"]
         if points:
-            mean = [sum(p[k] for p in points) / len(points) for k in range(len(a))]
+            mean = [compensated_sum(p[k] for p in points) / len(points) for k in range(len(a))]
             span = [e - s for s, e in zip(a, b)]
-            size2 = sum(c * c for c in span)
-            t = sum((m - s) * c for m, s, c in zip(mean, a, span)) / size2
+            size2 = compensated_sum(c * c for c in span)
+            t = compensated_sum((m - s) * c for m, s, c in zip(mean, a, span)) / size2
             t = min(1.0, max(0.0, t))
             points.append([s + t * c for s, c in zip(a, span)])
         else:
@@ -213,7 +214,7 @@ def _uniform_jobs(scene, kind, field, low, high, half, lines, step):
     at right angles to the field in the plane of the view, each drawn both ways."""
     if not isinstance(field, list):
         return []
-    size = math.sqrt(sum(c * c for c in field))
+    size = math.sqrt(compensated_sum(c * c for c in field))
     if size == 0.0:
         return []
     middle = [0.5 * (a + b) for a, b in zip(low, high)]
@@ -237,10 +238,10 @@ def _lines_of_b(scene, rows, low, high, half, lines, budget):
         if row["kind"] == "wire":
             a, b = row["x"], row["end"]
             span = [e - s for s, e in zip(a, b)]
-            length = math.sqrt(sum(c * c for c in span))
+            length = math.sqrt(compensated_sum(c * c for c in span))
             unit = [c / length for c in span]
             mean = [0.5 * (l + h) for l, h in zip(low, high)]
-            t = sum((m - s) * u for m, s, u in zip(mean, a, unit))
+            t = compensated_sum((m - s) * u for m, s, u in zip(mean, a, unit))
             near = [s + t * u for s, u in zip(a, unit)]  # the foot of the middle on the wire
             helper = [1.0, 0.0, 0.0] if abs(unit[0]) < 0.9 else [0.0, 1.0, 0.0]
             side = _unit(_cross(unit, helper))
@@ -271,7 +272,7 @@ def _cross(a, b):
 
 
 def _unit(v):
-    size = math.sqrt(sum(c * c for c in v))
+    size = math.sqrt(compensated_sum(c * c for c in v))
     return [c / size for c in v]
 
 

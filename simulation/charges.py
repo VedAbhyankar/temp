@@ -10,6 +10,7 @@ its new place, its named forces) join the electric kick.
 Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
 """
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -369,7 +370,7 @@ def speed_of(v):
     try:
         return sqrt(v.dot(v))
     except IndeterminateError:  # v . v may be negative within its range: the size is near 0
-        top = sum(max(abs(c.lower), abs(c.upper)) ** 2 for c in v) ** 0.5
+        top = compensated_sum(max(abs(c.lower), abs(c.upper)) ** 2 for c in v) ** 0.5
         return Quantity(0.5 * top, v[0].dimension, 0.5 * top)
 
 
