@@ -197,7 +197,7 @@ def snapshot(scene):
                     for other, reason in scene.undefined_pulls(obj.id).items()
                 },
                 "energy": energy(scene, obj.id),
-                "momentum": figure(momenta.of(obj.mass, reading.v)),
+                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2"))),  # A2.2
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
@@ -606,7 +606,7 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic = energies.kinetic(obj.mass, reading.v)
+    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"))  # A2.2, as bent
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
@@ -661,7 +661,7 @@ def energy_history(scene, object_id):
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic = energies.kinetic(obj.mass, v)
+        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"))  # A2.2, as bent
         potential = scene.field_potential(object_id, x)  # A3.8, A5.27
         mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
@@ -687,6 +687,7 @@ def work_done(scene, object_id):
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
     if scene.pulled(object_id):
         raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
+    signs = scene.rule("A2.2")  # A2.2, as the universe has it
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
         (k for k, phase in enumerate(phases) if phase.cause in RESTARTS), default=0
@@ -712,8 +713,8 @@ def work_done(scene, object_id):
             done = (phase.planet.potential_at(first, metric=metric)
                     - phase.planet.potential_at(last, metric=metric)) * obj.mass  # fmt: skip
             pulled = dynamics.weight(
-                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)
-            )
+                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric), signs
+            )  # A2.2, as the universe has it
             rest = phase.weight - pulled  # a uniform field beside it, constant over the stretch
             done = done + energies.work(rest, displacement)
             by_weight = done if by_weight is None else by_weight + done
@@ -721,8 +722,8 @@ def work_done(scene, object_id):
             done = energies.work(phase.weight, displacement)
             by_weight = done if by_weight is None else by_weight + done
         start = end + 1
-    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]))
-    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]))
+    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]), signs)
+    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]), signs)
     change = after - before
     total = None
     for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
@@ -796,7 +797,7 @@ def _system_energies(scene, masses, positions, velocities):
     scene's metric (A5.10, A5.15)."""
     kinetic = None
     for mass, v in zip(masses, velocities):
-        k = energies.kinetic(mass, v)
+        k = energies.kinetic(mass, v, scene.rule("A2.2"))  # A2.2, as the universe has it
         kinetic = k if kinetic is None else kinetic + k
     if not scene.acting_fields() and not (scene.springs() or scene.contact_springs()):  # A9.18
         return kinetic, None, kinetic
@@ -873,7 +874,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
-    momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
+    momentum_start = momenta.total_momentum(
+        list(zip(masses, start_v)), scene.rule("A2.2")
+    )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),
         "since_reason": since["reason"] if since else None,

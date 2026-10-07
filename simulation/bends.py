@@ -7,6 +7,7 @@ contract: docs/UNIVERSES.md.
 """
 
 from engine.tier1_vectors.metric import METRICS
+from engine.tier2_dynamics import closed_form
 from engine.tier4_momentum import collisions
 from engine.tier5_gravitation import fields
 from engine.tier7_collision import outline
@@ -41,6 +42,82 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
+)
+
+
+# --- Tier 2: the sign of mass (A2.2) --------------------------------------------------------
+
+
+def _signs_rule(signs):
+    if signs == closed_form.POSITIVE:
+        return "every mass is surely positive"
+    return (
+        "a mass may be negative, surely nonzero: the same number resists a push, feels a pull "
+        "and makes one, so a negative mass moves against the force on it"
+    )
+
+
+def _negative(scene):
+    """The bodies whose mass is surely negative (A2.2 bent)."""
+    return [o for o in scene.objects() if o.mass is not None and o.mass.upper < 0.0]
+
+
+def _signs_admits(scene, signs):
+    """Our universe's rule refuses a scene that already holds a negative mass (A2.2)."""
+    held = _negative(scene)
+    if signs == closed_form.POSITIVE and held:  # A2.2: ours takes positive masses alone
+        names = ", ".join(o.name for o in held)
+        raise ValueError(f"the scene holds the negative masses of {names}; remove them first")
+
+
+def negative_mass_reach(scene):
+    """Refuse a step where a negative mass meets code whose own checks keep A2.2 as ours.
+
+    A negative mass moves under pushes, named forces, a planet's weight and mutual
+    gravitation, whose checks read the bend. Collisions and shapes (A4.4, A6.9), springs,
+    charges, joints, frames and relativity keep masses positive, so a scene with them refuses.
+    """
+    if scene.rule("A2.2") == closed_form.POSITIVE:  # A2.2, as the universe has it
+        return
+    held = _negative(scene)
+    if not held:
+        return
+    found = []
+    if any(o.radius is not None or o.shape is not None for o in held):
+        found.append("a radius or a shape, whose collisions and inertia take positive masses")
+    for present, what in (
+        (scene._oscillation.springs, "springs"),
+        (scene._charges.charges, "charges"),
+        (scene._constraints.joints, "joints"),
+        (scene._frame is not None, "a frame riding a body"),
+        (scene._relativity.on, "relativity"),
+    ):
+        if present:
+            found.append(what)
+    if found:  # A2.2: these keep masses positive, so the bend stops short of them
+        raise ValueError(
+            f"this universe takes negative masses ({', '.join(o.name for o in held)}) under "
+            f"pushes, weight and gravitation alone; the scene has {'; '.join(found)} (A2.2)"
+        )
+
+
+universe.register_bend(
+    "A2.2",
+    "The sign of mass",
+    tier=2,
+    ours="every mass is surely positive",
+    parameter="the signs a mass may take",
+    kind="choice",
+    choices=closed_form.SIGNS,
+    ours_value=closed_form.POSITIVE,
+    allowed="positive, or either sign and surely nonzero",
+    meaning="A body's one mass may be negative: it resists a push, feels gravitation's pull and "
+    "pulls others, each with its sign (Bondi 1957). A negative mass accelerates against the "
+    "force on it. A positive and a negative mass of the same size chase each other without "
+    "bound, their momentum and energy kept at zero.",
+    checked=closed_form.checked_signs,
+    rule=_signs_rule,
+    admits=_signs_admits,
 )
 
 

@@ -228,3 +228,79 @@ def test_friction_and_joints_refuse_a_bent_reaction_rather_than_keep_it_as_ours(
         for _ in range(50):
             scene.step()
     assert box is not None
+
+
+def _pair(signs="either", radius=None):
+    """-10¹⁰ kg at the origin and +10¹⁰ kg 1 m along x, at rest, under mutual gravitation."""
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A2.2", signs)
+    still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
+    scene.add_body("Negative mass", x=Vector2(0.0 * METRE, 0.0 * METRE), v=still,
+                   mass=decimal("-1e10", KILOGRAM), radius=radius)  # fmt: skip
+    scene.add_body("Positive mass", x=Vector2(decimal("1", METRE), 0.0 * METRE), v=still,
+                   mass=decimal("1e10", KILOGRAM))  # fmt: skip
+    return scene
+
+
+def test_a_negative_mass_is_refused_in_our_universe_and_zero_in_every_universe():
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier2_dynamics.closed_form import checked_mass
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
+    with pytest.raises(ValueError, match="surely positive") as refused:
+        scene.add_body("Negative", x=Vector2(0.0 * METRE, 0.0 * METRE), v=still,
+                       mass=decimal("-1", KILOGRAM))  # fmt: skip
+    assert readings.assumptions_behind(refused.value) == ["A2.2"]
+    assert checked_mass(decimal("-1", KILOGRAM), "either").value == -1.0  # A2.2 bent
+    with pytest.raises(ValueError, match="surely nonzero"):  # 1/m must exist in every universe
+        checked_mass(Quantity(0.0, KILOGRAM, 0.5), "either")
+    with pytest.raises(ValueError, match="either"):
+        scene.bend("A2.2", "negative")
+
+
+def test_a_negative_and_a_positive_mass_run_away_together_keeping_momentum_and_energy():
+    # a = G |m| / r² = 6.6743e-11 × 1e10 / 1 = 0.66743 m/s² for both, along +x: the negative
+    # mass is pulled after the positive one, which is pushed away (Bondi 1957)
+    scene = _pair()
+    rows = {row["law"]: row for row in readings.laws(scene)}
+    assert all(row["expected"] and row["bent"] == [] for row in rows.values())
+    for _ in range(100):
+        scene.step()
+    v = {o.name: scene.reading(o.id).v for o in scene.objects()}
+    x = {o.name: scene.reading(o.id).x for o in scene.objects()}
+    for name in v:
+        assert v[name][0].lower <= 0.66743 <= v[name][0].upper, (name, v[name])
+    gap = (x["Positive mass"] - x["Negative mass"])[0]
+    assert gap.lower <= 1.0 <= gap.upper and gap.radius < 1e-4  # they keep 1 m apart
+    p = scene.total_momentum()[0]
+    assert p.lower <= 0.0 <= p.upper  # Σ m v = (-m + m) v = 0
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
+
+
+def test_a_negative_mass_is_refused_where_its_code_keeps_masses_positive_and_ours_unbends_none():
+    scene = _pair(radius=decimal("0.1", METRE))  # Tier 4's collisions take positive masses
+    with pytest.raises(ValueError, match="a radius or a shape") as refused:
+        scene.step()
+    assert readings.assumptions_behind(refused.value) == ["A2.2"]
+    scene = _pair()
+    with pytest.raises(ValueError, match="Negative mass"):
+        scene.bend("A2.2", "positive")
+    assert scene.rule("A2.2") == "either"
+
+
+def test_a_negative_mass_on_the_earth_falls_at_g_its_weight_upward_over_a_negative_inertia():
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_planet("earth")
+    scene.bend("A2.2", "either")
+    still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
+    body = scene.add_body("Negative", x=Vector2(0.0 * METRE, decimal("10", METRE)), v=still,
+                          mass=decimal("-1", KILOGRAM))  # fmt: skip
+    assert scene.weight(body.id)[1].value > 0.0  # m g points up for m < 0
+    for _ in range(50):
+        scene.step()
+    v = scene.reading(body.id).v[1]
+    assert v.value == pytest.approx(-4.9101, abs=1e-3)  # g t at 0.5 s, downward (A2.7)
+    assert readings.work_done(scene, body.id)["agrees"]
