@@ -1075,6 +1075,20 @@ class Scene(
         logger.info("set_iterations: %s", count)
 
     @property
+    def set_error_frame(self, kind):
+        """A8.21: how an island of bodies held at their centres by distance joints carries its
+        error: "lohner", in a frame turned by a QR factorisation each step, the default; or
+        "axes", a box per axis, which wraps a turning error. Chosen before a run."""
+        if kind not in holding.FRAMES:  # A8.21
+            raise ValueError(f"an error frame is one of {holding.FRAMES}, not {kind!r}")
+        if not self._at_start():
+            raise ValueError("an error frame is chosen before a run (A8.21)")
+        self._constraints.frame = kind
+
+    def error_frame(self):
+        """"lohner" or "axes": how a joint island's error is carried (A8.21)."""
+        return self._constraints.frame
+
     def position_correction(self):
         """(kind, fraction, slop): how bodies are moved back onto their constraints (A8.7)."""
         state = self._constraints
