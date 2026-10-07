@@ -8,13 +8,25 @@ after it.
 
 ## Order
 
-1. The `{{sim:...}}` block in the build (rung 2, `worker-high`; build code). `tools/build_book.py` and
-   `tools/book_markdown.py` render `::: sim` … `:::` (or `{{sim:…}}` as the notes name it; one form, documented in
-   `docs/book/README.md`) as a closed `<details>` titled "In the simulation", holding the module and function, the
-   assumption ids, the preset and the run's numbers; `{{eval:…}}` works inside it; `book.css` styles it; the list of
-   figures, the indexes and the contents ignore it; `tests/test_book.py` checks that it renders closed and that no
-   main-text paragraph of a reworked document names "the engine", "the tier" or "the code" (a list of reworked
-   documents the test reads, so the check grows as chapters are reworked). Everything below waits for this.
+1. The `::: sim` block in the build (rung 2, `worker-high`; build code; done on `wip/book-sim-block`). The fence
+   `::: sim` … `:::` (the notes write it `{{sim:…}}`; the fence is the one form, documented in `docs/book/README.md`,
+   "In the simulation") renders as a closed `<details class="sim">` titled "In the simulation", holding the module and
+   function, the assumption ids, the preset and the run's numbers; `{{eval:…}}` works inside it; `book.css` styles it
+   and opens it for print; the contents and the glossary's "defined in" ignore it (a heading or a `{{define:}}` in
+   one stops the build; `{{index:}}` is allowed); `tests/test_book.py` checks that it renders closed and that no
+   main-text paragraph of a reworked document names "the engine", "the tier", "the code" or "the simulation's
+   code". Everything below waits for this.
+
+   The list of reworked documents is `docs/book/reworked.txt`: one source per line, `ch03-…` or
+   `appendix-a-the-engines-arithmetic` (the file's name in `docs/book/src/`, without `.md`), `#` for a comment. The
+   builder of a rework adds its document's line in the same commit that finishes the rework, and
+   `tests/test_book.py::test_a_reworked_document_names_the_project_only_in_simulation_blocks` then holds it. The test
+   reads every paragraph, heading, list item, table cell, example, problem, caption and written note outside
+   `::: sim` blocks, code, sessions and quotations (`>`), with `code` spans and words in quotation marks left out,
+   and fails on a match of `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case and
+   across a line break. A line naming a source that
+   does not exist fails too.
+
 2. Chapter 1 and Interlude A rebuilt (rung 3, `builder`, one task each, run side by side), to the notes' list: the
    number line with a range drawn; fractions and spacings as ticks; a logarithmic scale drawn and read; the ruler
    whose ticks halve; one number carried through exact real, written decimal, binary64 float (its bits) and quantity
