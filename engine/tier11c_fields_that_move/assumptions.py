@@ -184,9 +184,37 @@ ASSUMPTIONS = (
         "rest fields by Lorentz's transformation, and a source not slower than light is refused; "
         "a point magnet's B so carried lies within (gamma - 1)(1 + 6 gamma) of the present "
         "dipole's (11a's A11.8).",
-        [f"{_PKG}.retarded.coulomb_field", f"{_PKG}.retarded.heaviside_field",
-         f"{_PKG}.retarded.boosted_floats", f"{_PKG}.retarded.moving_dipole_floats"],
-        [f"{_RETARDED}test_heavisides_field_points_to_where_the_charge_is_now",
-         f"{_RETARDED}test_a_rest_field_carried_by_lorentzs_transformation_is_the_retarded_field"],
+        [
+            f"{_PKG}.retarded.coulomb_field",
+            f"{_PKG}.retarded.heaviside_field",
+            f"{_PKG}.retarded.boosted_floats",
+            f"{_PKG}.retarded.moving_dipole_floats",
+        ],
+        [
+            f"{_RETARDED}test_heavisides_field_points_to_where_the_charge_is_now",
+            f"{_RETARDED}test_a_rest_field_carried_by_lorentzs_transformation_is_the_retarded_field",
+        ],
+    ),
+    Assumption(
+        "A11.82",
+        "A closed box keeps the carriers' energy plus the field's",
+        "Charge carriers on one node of a grid between conducting walls move along their own "
+        "sheet (or line), so their charge stays put, under the field at that node, their own "
+        "field included: a sheet's own field is finite, and it is the sheet's radiation "
+        "reaction, which A11.46 leaves out for point charges. Their motion is Newton's, mu dv/dt "
+        "= q E, solved with Ampere-Maxwell's half-step at the step's midpoint, so the carriers' "
+        "energy mu v^2 / 2 and the field's grid energy, computed apart, have a sum kept exactly "
+        "in exact arithmetic and within a proven bound from rounding. The box needs conducting "
+        "walls on every axis, a node holding E along the carriers' motion, and a positive mass.",
+        [f"{_PKG}.cavity.ChargedSheetInCavity.__init__",
+         f"{_PKG}.cavity.ChargedSheetInCavity.step",
+         f"{_PKG}.cavity.ChargedSheetInCavity.reading"],  # fmt: skip
+        ["tests/test_tier3_energy.py::"
+         "test_electrons_and_their_field_in_a_closed_box_keep_their_summed_energy",
+         "tests/test_tier3_energy.py::"
+         "test_a_push_that_reads_e_and_v_at_different_times_breaks_the_boxs_sum",
+         f"{_POYNTING}test_a_line_of_electrons_in_a_closed_square_keeps_its_summed_energy",
+         f"{_POYNTING}test_a_box_needs_walls_carriers_moving_along_their_sheet_and_a_live_node",
+         f"{_POYNTING}test_the_boxs_exact_ratios_agree_with_pythons_fractions"],  # fmt: skip
     ),
 )

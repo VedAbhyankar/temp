@@ -346,11 +346,53 @@ S Cᵀ E'. The two discrete curls are each other's transposes on a periodic grid
 the discrete dU/dt = −∫ J · E dV with U = (ε₀/2) ds^d W. The grid holds floats, so `EnergyAccount` keeps the sum with
 a proven tolerance from the grid's rounding radius r (A11.39): W's error is at most r(2‖E‖ + r) plus the product of
 r and the c B terms' norms, the work's at most 2 r Σ‖k‖, each with its own rounding. An absorbing edge only drinks
-energy, so there the remainder is what it drank, the energy radiated out of the region (A11.44). In
+energy, so there the remainder is taken as what it drank, the energy radiated out of the region (A11.44): inferred from the theorem, and tested only for its sign. In
 [RADIO_ANTENNA_RADIATES](preset:RADIO_ANTENNA_RADIATES) at 40 ns the driver has given 5.04031 μJ for each metre of the
 wire, the plane holds 2.76541 μJ/m and the edge has drunk 2.27491 μJ/m; the remainder is zero within 1.4 × 10⁻¹²
 J/m. A current left out of the account, or a law switched off, shows at once: the first breaks it, the second
 withdraws the claim.
+
+## A closed box
+
+Poynting's account on its own holds the field to the work its currents take, and a current given in advance takes
+what it is given. To test that energy is kept between matter and field, each must be computed apart: the matter's
+from its own velocity, the field's from E and B, with nothing inferred from the other. A closed box does it.
+
+A sheet of charge carriers, charge q and mass μ per square metre, sits on one node of a line's grid between two
+perfectly conducting walls (on a plane's grid, a line of carriers across the plane). The carriers move along their
+own sheet, so their charge stays where it is and Gauss's law is kept, and a neutral lattice at rest holds the
+opposite charge. Their current kicks E by k = (dt/ε₀) J, and the field at the node pushes them: μ dv/dt = q E. The
+field there is the sheet's own as well as the walls' echoes. A sheet's own field is finite, (η₀ σ/2) v at the sheet,
+and it is the sheet's radiation reaction, which a point charge's infinite self-field forces A11.46 to leave out.
+
+Newton's law and Ampère–Maxwell's half-step are solved together at the step's midpoint:
+
+  v^(n+1) = v^n + (q dt/μ)(Eⁿ + E^(n+1))/2,  E^(n+1) = E* − b v̄,  v̄ = (vⁿ + v^(n+1))/2,
+
+with E* the field after the curl's share and b = q dt/(ε₀ dsᵈ). The two equations are linear in v̄, so v̄ = (vⁿ +
+a(Eⁿ + E*)/2)/(1 + a b/2) with a = q dt/(2μ). Then the carriers' energy changes by μ(v^(n+1) − vⁿ) v̄ = q dt v̄ Ē,
+Ē the mean of Eⁿ and E^(n+1) at the node, and the grid's staggered energy by −(ε₀/2) dsᵈ k (Eⁿ + E^(n+1)) = −q dt v̄
+Ē. The sum is kept exactly in exact arithmetic. This is the energy-conserving push of Markidis and Lapenta (*J.
+Comput. Phys.* 230, 7037, 2011). The explicit push, which takes the kick from vⁿ and moves v by E^(n+1), keeps no such
+sum.
+
+The velocity is held as an exact fraction, and each step rounds twice: the kick to a float, by η, and the grid's
+subtraction E* − k, by ρ, each at most half an ulp of its result. Then v̄ − vⁿ − a Ē = η(1/b + a/2) − a ρ/2, and the
+carriers' energy change departs from the field's loss by 2μ v̄ times that, bounded from the floats' sizes before the
+step's outcome is known. With the grid's own proven rounding bound (A11.39, A11.44) it gives the sum's proven
+range. `cavity.ChargedSheetInCavity` keeps the box; its reading gives each energy now and at the start, the sum's
+change and its bound.
+
+Two hundred trillion electrons per square metre, 2 × 10¹⁴ m⁻² with e exact and m_e = 9.1093837015(28) × 10⁻³¹ kg
+(CODATA 2018), start at 10⁶ m/s between walls 0.297 m apart, on a grid of 38 cells of 2⁻⁷ m at S = 1/2. Their
+radiation reaction alone would slow them by a factor e in 2μ/(η₀ q²) = 0.94 ns, near light's 0.99 ns across the box,
+so the wave they send reaches the walls and returns while they still move. In 1200 steps, 15.6 ns, they give up to
+84% of their 9.11 × 10⁻⁵ J/m² to the field and take it back. The sum changes by −7.6 × 10⁻¹⁹ J/m², within its proven
+bound of 8.8 × 10⁻¹³ J/m², all but 1.8 × 10⁻¹⁷ of it the grid's rounding. The explicit push moves the sum by 7.3 ×
+10⁻⁷ J/m² in 300 steps, seven powers of ten past its bound: the check sees a coupling that does not keep energy.
+The carriers obey Newton's law, so their energy is μ v²/2; at 10⁶ m/s the relativistic (γ − 1) μ c² differs from it
+by 3β²/4, 8 × 10⁻⁶ of itself. The field's energy in joules carries ε₀'s measured share as its range; the sum is the
+model's, with ε₀ at its midpoint in the field and in the push alike.
 
 ## Every force, looked back on
 
@@ -466,7 +508,8 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 
 Each is its own commit, and each is logged in the notes of the tier it re-opens.
 
-- Tier 3, A3.5: the energy account includes the field's and what it radiated (`tier3.md`, re-opening 1).
+- Tier 3, A3.5: the energy account includes the field's and what it radiated, checked in a closed box where each share
+  is computed apart (`tier3.md`, re-opening 1; "A closed box" above).
 - Tier 4, A4.3: an isolated system's momentum includes its field's (`tier4.md`, re-opening 1).
 - Tier 4, A4.5: an instant collision is the limit of a push at the speed of sound (`tier4.md`, re-opening 2).
 - Tier 5, A5.1: instantaneous action is gravitation's assumption (`tier5.md`, re-opening 11).

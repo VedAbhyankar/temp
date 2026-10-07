@@ -3,6 +3,8 @@ exactly up to a proven bound from its rounding (A11.44)."""
 
 import math
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier11c_fields_that_move import units
 from engine.tier11c_fields_that_move.field_momentum import (
@@ -88,3 +90,53 @@ def test_the_scenes_antenna_reads_its_account_with_the_energy_drunk_by_the_edge(
     (grid,) = readings.moving_fields(scene)["grids"]
     account = grid["energy_account"]
     assert account["holds"] and account["absorbed"].lower > 0.0
+
+
+# --- A closed box: carriers and field, their energies computed apart (A11.82) ---------------
+
+
+def test_a_line_of_electrons_in_a_closed_square_keeps_its_summed_energy():
+    # On a plane the carriers are a line across it, 2e14 electrons per square metre times the
+    # 2^-7 m cell per metre of the line, at 1e6 m/s in a square of 16 cells: after 200 steps
+    # the carriers hold 93.4% of their energy and the sum's change is within its bound
+    from engine.tier11c_fields_that_move.cavity import ChargedSheetInCavity
+
+    n, e, m_e, cell = 2e14, 1.602176634e-19, 9.1093837015e-31, 2.0**-7
+    grid = YeeGrid((16, 16), cell, 0.5, boundary="conducting", polarization="across")
+    box = ChargedSheetInCavity(grid, (5, 7), 2, -n * e * cell, n * m_e * cell, 1e6)
+    for _ in range(200):
+        box.step()
+    found = box.reading()
+    assert 0.933 < found["carriers"].value / found["carriers_at_start"].value < 0.935
+    assert found["holds"] and found["bound"] < 1e-15
+
+
+def test_a_box_needs_walls_carriers_moving_along_their_sheet_and_a_live_node():
+    from engine.tier11c_fields_that_move.cavity import ChargedSheetInCavity
+
+    walls = YeeGrid((20,), 0.01, 0.5, boundary="conducting", polarization="in plane")
+    open_line = YeeGrid((20,), 0.01, 0.5, boundary="periodic", polarization="in plane")
+    with pytest.raises(ValueError, match="conducting walls"):
+        ChargedSheetInCavity(open_line, (5,), 1, -1e-5, 1e-16, 1e6)
+    with pytest.raises(ValueError, match="A11.82"):
+        ChargedSheetInCavity(walls, (5,), 0, -1e-5, 1e-16, 1e6)  # across the sheet: it moves
+    with pytest.raises(ValueError, match="A11.41"):
+        ChargedSheetInCavity(walls, (0,), 1, -1e-5, 1e-16, 1e6)  # on the wall, E along it is 0
+    with pytest.raises(ValueError, match="mass"):
+        ChargedSheetInCavity(walls, (5,), 1, -1e-5, 0.0, 1e6)
+
+
+def test_the_boxs_exact_ratios_agree_with_pythons_fractions():
+    from fractions import Fraction
+
+    from engine.tier11c_fields_that_move.exact import Exact
+
+    a, b = Exact.of(0.1), Exact.of(-3.75)
+    fa, fb = Fraction(0.1), Fraction(-3.75)
+    for x, y in ((a + b, fa + fb), (a - b, fa - fb), (a * b, fa * fb), (a / b, fa / fb),
+                 (a**3, fa**3), (abs(b), abs(fb)), (2 * a - 1, 2 * fa - 1)):  # fmt: skip
+        assert (x.num, x.den) == (y.numerator, y.denominator)
+        assert float(x) == float(y)
+    assert b < a and a <= 0.1 and a == 0.1 and Exact(1, 3) != 0.3333333333333333
+    with pytest.raises(TypeError):
+        Exact.of(float("inf"))

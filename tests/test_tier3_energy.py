@@ -163,25 +163,55 @@ def test_a_body_with_a_mass_reports_its_kinetic_energy():
 # --- Re-opened at Tier 11c: the field's energy, and what it radiated (A3.5) -----------------
 
 
-def test_an_antennas_energy_is_kept_counting_the_fields_and_what_it_radiated():
-    # A current at 3 GHz in a 0.6 m square with an absorbing edge, 400 steps: the driver
-    # gives the field energy, some stays and some the edge drinks; the three together change
-    # by nothing, within the ledger's proven range (A3.5, A11.44)
-    import math
-
-    from engine.tier11c_fields_that_move.field_momentum import EnergyAccount
+def test_electrons_and_their_field_in_a_closed_box_keep_their_summed_energy():
+    # A sheet of 2e14 electrons per square metre, e = 1.602176634e-19 C exact and m_e =
+    # 9.1093837015(28)e-31 kg (CODATA 2018), set moving at 1e6 m/s between two perfectly
+    # conducting walls 0.297 m apart. The carriers' energy, mu v^2 / 2 from their velocity,
+    # and the field's, from the grid's E and B, are computed apart. In 1200 steps, 15.6 ns,
+    # the carriers give up to 84% of their 9.11e-5 J/m^2 to the field and take it back;
+    # the sum's change lies within its proven bound of 8.8e-13 J/m^2 (A3.5, A11.82)
+    from engine.tier11c_fields_that_move.cavity import ChargedSheetInCavity
     from engine.tier11c_fields_that_move.yee import YeeGrid
 
-    grid = YeeGrid((60, 60), 0.01, 0.5, boundary="absorbing", polarization="across", layer=8)
-    account = EnergyAccount(grid)
-    for _ in range(400):
-        t = grid.time + 0.5 * grid.dt
-        account.step(grid.current_kicks(2, (0.3, 0.3), math.sin(2.0 * math.pi * 3e9 * t)))
-    found = account.reading()
-    total = found["total_change"]
-    assert found["absorbed"].lower > 0.0 and found["energy"].lower > 0.0
-    assert total.lower <= 0.0 <= total.upper
-    assert total.radius < 1e-3 * found["absorbed"].value  # a range far narrower than the terms
+    n, e, m_e = 2e14, 1.602176634e-19, 9.1093837015e-31
+    grid = YeeGrid((38,), 2.0**-7, 0.5, boundary="conducting", polarization="in plane")
+    box = ChargedSheetInCavity(grid, (12,), 1, -n * e, n * m_e, 1e6)
+    lowest = 1.0
+    for _ in range(1200):
+        box.step()
+        lowest = min(lowest, float(box.kinetic_exact() / box.start))
+    found = box.reading()
+    start = found["carriers_at_start"].value
+    assert 9.10e-5 < start < 9.12e-5 and lowest < 0.17  # the energy moved, most of it
+    assert found["holds"] and found["change"].lower <= 0.0 <= found["change"].upper
+    assert found["bound"] < 1e-12 and found["bound"] < 1e-8 * start
+    total = energy.energy_counting_field(
+        found["carriers"] - found["carriers_at_start"],
+        found["field"] - found["field_at_start"],
+        0.0 * found["field"],  # a closed box radiates nothing out of the region
+    )
+    assert total.lower <= 0.0 <= total.upper  # with eps0's measured share as the field's range
+
+
+def test_a_push_that_reads_e_and_v_at_different_times_breaks_the_boxs_sum():
+    # The same box with the explicit push, v^(n+1) = v^n + (q dt / mu) E^(n+1) and the kick
+    # from v^n: after 300 steps the sum has moved 7.3e-7 J/m^2, past its bound by seven
+    # powers of ten, so the check sees a coupling that does not keep energy (A3.5, A11.82)
+    from engine.tier11c_fields_that_move.cavity import ChargedSheetInCavity
+    from engine.tier11c_fields_that_move.yee import YeeGrid
+
+    class Explicit(ChargedSheetInCavity):
+        def step(self):
+            self.account.step({self.key: float(self.b * self.v)})
+            self.v = self.v + 2 * self.a * self.grid.E[self.key[0]][self.key[1]]
+
+    n, e, m_e = 2e14, 1.602176634e-19, 9.1093837015e-31
+    grid = YeeGrid((38,), 2.0**-7, 0.5, boundary="conducting", polarization="in plane")
+    box = Explicit(grid, (12,), 1, -n * e, n * m_e, 1e6)
+    for _ in range(300):
+        box.step()
+    found = box.reading()
+    assert not found["holds"] and abs(found["change"].value) > 1e6 * found["bound"]
 
 
 def test_energy_radiated_is_never_negative_and_shares_the_ledgers_unit():

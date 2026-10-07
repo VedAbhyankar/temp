@@ -30,7 +30,6 @@ docs/tier_notes/tier11c.md, "Energy and momentum in empty space".
 import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier3_energy.energy import energy_counting_field
 from engine.tier11c_fields_that_move import units
 from engine.tier11c_fields_that_move.grid_rounding import gamma
 from engine.tier11c_fields_that_move.yee import LIGHT, MU0, MU0_SHARE
@@ -259,10 +258,14 @@ class EnergyAccount:
         return W, _up(exact_gap + evaluation)
 
     def step(self, kicks=None):
-        """One whole step of the grid with the current's kicks, counted (A11.44)."""
-        grid, kicks = self.grid, kicks or {}
+        """One whole step of the grid with the current's kicks, counted (A11.44). `kicks` is a
+        dict, or a function of the grid after Faraday's half-step that returns one: a current
+        that depends on the field it drives, as a charge's does (cavity, A11.82)."""
+        grid = self.grid
+        grid.half_step("faraday")
+        kicks = kicks(grid) if callable(kicks) else (kicks or {})
         before = {key: grid.E[key[0]][key[1]] for key in kicks}
-        grid.step(kicks)
+        grid.half_step("ampere", kicks)
         if not (grid.faraday_on and grid.ampere_on):  # A11.44: a what if bends the theorem
             self.bent = True
         products = [kick * (before[key] + grid.E[key[0]][key[1]]) for key, kick in kicks.items()]
@@ -294,13 +297,9 @@ class EnergyAccount:
         absorbing = "absorbing" in grid.boundary
         energy, start = joules(W, scale * W_bound), joules(self.W0, scale * self.W0_bound)
         work = joules(self.work, scale * work_bound)
+        # A11.44: in a layer the energy drunk is inferred from the theorem as the remainder;
+        # it is no independent measurement, so the account there tests only that it is >= 0
         absorbed = joules(-residual, scale * bound) if absorbing else None
-        if absorbed is not None and absorbed.upper < 0.0:  # A3.5: a layer gives nothing back
-            total_change = None  # the account is broken; `holds` says so below
-        else:  # A3.5: the currents' share, the field's change and what the layer drank
-            total_change = energy_counting_field(
-                work, energy - start, absorbed if absorbed is not None else 0.0 * work
-            )
         if self.bent:
             holds = None  # A11.44: Faraday's law or the displacement current switched off
         elif absorbing:
@@ -312,7 +311,6 @@ class EnergyAccount:
             "energy_at_start": start,
             "work_on_currents": work,
             "absorbed": absorbed,
-            "total_change": total_change,
             "residual": scale * residual,
             "bound": _up(scale * bound),
             "holds": holds,

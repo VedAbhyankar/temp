@@ -288,6 +288,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.79 | 11 | simulation | Elements on a table do not overlap | - |
 | A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
 | A11.81 | 11 | engine | Like charges repel | - |
+| A11.82 | 11c | engine | A closed box keeps the carriers' energy plus the field's | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
