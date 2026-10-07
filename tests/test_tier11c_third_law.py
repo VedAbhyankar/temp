@@ -41,3 +41,16 @@ def test_an_instantaneous_field_keeps_the_third_law_and_holds_no_momentum():
     account = readings.momentum_account(scene)
     assert all(f.lower <= 0.0 <= f.upper for f in account["sum"])
     assert account["field_rate"] is None and account["holds"] is None
+    assert account["field_rate_proven"] is None and account["estimated"] is None
+
+
+def test_the_theorems_rate_is_proven_and_the_quadratures_is_labelled_an_estimate():
+    # A11.45: the field's rate by the momentum theorem is minus the forces' sum, its range
+    # the forces' proven one; the quadrature's lies within it and three times its estimate
+    account = readings.momentum_account(_preset_scene())
+    proven, total = account["field_rate_proven"], account["sum"]
+    assert all((p + f).lower <= 0.0 <= (p + f).upper for p, f in zip(proven, total))
+    assert all(p.radius == f.radius for p, f in zip(proven, total))
+    assert account["estimated"] is True
+    for p, rate in zip(proven, account["field_rate"]):
+        assert abs(rate - p.value) <= 3.0 * account["estimate"] + p.radius

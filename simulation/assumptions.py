@@ -1414,15 +1414,20 @@ TIER11C_ASSUMPTIONS = (
         "Momentum is promised counting the field's",
         "Between moving charges the pushes need not be equal and opposite, and the bodies' "
         "momentum alone is not kept; the field's interaction momentum, eps0 times the integral "
-        "of E1 x B2 + E2 x B1, changes at minus the forces' sum, and the account holds when it "
-        "does within three times its quadrature's estimated error and the sum's range. An "
-        "instantaneous field holds no momentum, and its pushes pair exactly.",
+        "of E1 x B2 + E2 x B1, changes at minus the forces' sum. That rate is proven by the "
+        "momentum theorem, Maxwell's equations and the stress's vanishing flux at infinity, "
+        "with the forces' proven range; the quadrature that computes the integral without "
+        "the theorem is an estimate, its error found by refinement and labelled so, and the "
+        "account holds when the two agree within three times that estimate and the sum's "
+        "range. An instantaneous field holds no momentum, and its pushes pair exactly.",
         [f"{_MOVING}.FieldSpace.momentum_account"],
         [
             "tests/test_tier11c_third_law.py::"
             "test_the_preset_reads_the_failure_and_the_field_paying_for_it",
             "tests/test_tier11c_third_law.py::"
             "test_an_instantaneous_field_keeps_the_third_law_and_holds_no_momentum",
+            "tests/test_tier11c_third_law.py::"
+            "test_the_theorems_rate_is_proven_and_the_quadratures_is_labelled_an_estimate",
         ],
     ),
     Assumption(

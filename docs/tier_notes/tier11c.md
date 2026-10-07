@@ -253,8 +253,63 @@ forces' sum cancel within three times the estimate (A11.45); at 1 ns, the charge
 −4.17158) mN and the field's rate (4.10404, 4.17160) mN. The drivers supply the sum from outside (A11.53). In the
 instantaneous formulation the two pushes are Coulomb's from each present place, equal and opposite, and there is no
 field momentum to pay: the strong third law is the instantaneous model's, and its failure is the price of a field
-that travels. A proven enclosure of the integral, boxes with ranges over all space, is left as an estimate: its
-cost was the plan's third risk.
+that travels. Which of these numbers are proven, and which estimated, is the next section's subject.
+
+## The momentum enclosure
+
+The reading carries two rates for the field's momentum, and they have different standing.
+
+The first is proven. Take the force density on charges and currents, ρ E + J × B, and replace ρ and J by Maxwell's
+equations: ρ = ε₀ div E and J = curl B/μ₀ − ε₀ ∂E/∂t. With Faraday's law and div B = 0 the result is
+
+  ρ E + J × B = div T − ε₀ ∂(E × B)/∂t,
+
+T being Maxwell's stress, T_ij = ε₀ (E_i E_j − δ_ij E²/2) + (B_i B_j − δ_ij B²/2)/μ₀ (Jackson, §6.7). Integrate over
+a ball of radius R holding both charges. For two point charges in uniform motion the fields are Heaviside's, which
+satisfy Maxwell's equations exactly; each charge's own field acts on nothing in this model (A11.46), so only the
+cross terms count, and they give
+
+  d/dt P_field(R) = ∮ T_cross · n dA − (F₁ + F₂).
+
+Both fields fall as 1/r² in every direction, so the cross stress falls as 1/R⁴ and its flux through the sphere, at
+most 4π R² times it, as 1/R². The cross term of the momentum density falls as 1/r⁴ too, so the momentum outside R is
+at most of order 1/R and the whole-space integral converges. Near each charge the cross term grows only as 1/r²,
+integrable in three dimensions. As R grows the flux vanishes, and
+
+  d/dt P_field = −(F₁ + F₂)
+
+exactly. The forces come from the retarded field with proven ranges (A11.43), so `field_rate_proven`, minus their
+sum, is a proven range for the field's rate. With the drivers' share booked (A11.53), matter's momentum plus the
+field's is conserved within the forces' range: at t = 0 the forces' sum is (−3.63727, −2.59448) mN with ranges of
+at most 8 × 10⁻⁹ mN, and the field's rate lies in its negative.
+
+The second rate is the quadrature's, `field_rate`. It computes ε₀ ∫ (E₁ × B₂ + E₂ × B₁) dV directly, without the
+theorem, and is the independent check that the theorem's bookkeeping is the field's real momentum. Its error is
+estimated by refinement and labelled so (`estimated` in the reading). A proof of its range is out of reach here,
+for a reason that can be counted. The rate is a centred difference over ±h, with h the time in which each charge
+moves a ten-thousandth of their distance, 6.67 × 10⁻¹³ s at c/2. The interaction momentum is 1.70 × 10⁻¹¹ N s, and
+over 2h it changes by 5.9 × 10⁻¹⁵ N s, 3.5 parts in 10⁴ of itself. To prove the rate to its estimated 2 parts in
+10⁵, each of the two integrals must be enclosed to about 8 parts in 10⁹. The integrand is singular at both
+charges. Gauss and Legendre's error bound needs the integrand's size on an ellipse in the complex plane about each
+interval (Trefethen, *Approximation Theory and Approximation Practice*, Theorem 19.3), and the complex continuation
+of Heaviside's field has its own singularities near each charge, which no code in the engine bounds. Enclosing the
+integral instead in boxes with ranges, the error of each box shrinks with its width; to 8 parts in 10⁹ with
+first-order ranges takes of the order of (10⁸)³ = 10²⁴ boxes, beyond any run. Differentiating under the integral to
+avoid the difference trades it for a gradient of a 1/r² field, a 1/r³ singularity whose integral converges only by
+cancellation over angles, which an enclosure by boxes cannot see.
+
+The grid does not rescue it either. The Yee grid keeps a discrete energy exactly, because its two curls are each
+other's transposes (the section on energy below). Momentum's conservation comes from a different symmetry,
+translation, by Noether's theorem, and the grid is symmetric only under shifts by whole cells: a charge on the grid
+feels its own field (A11.47's self-force, measured and not bounded), so the sum of ε₀ E × B over the cells changes at
+minus the forces' sum only up to that self-force. On the two-axis grid, moreover, the point charges are lines across
+the plane (A11.42), whose fields fall as 1/r: the cross term falls as 1/r², and its integral over the plane, ∫ 2π r
+dr/r², grows as the logarithm of the region's size, so two line charges have no finite interaction momentum per
+metre to enclose.
+
+So the proven statement is the theorem's, and the quadrature stays an estimate, its three-times-estimate agreement
+with the theorem's range read in each run as `holds`: at t = 0 the quadrature's (3.63729, 2.59450) mN against the
+proven (3.63727, 2.59448) mN, a gap of 2 × 10⁻⁵ mN, within three times its 10⁻⁴ mN estimate.
 
 ## Energy in empty space, kept on the grid
 
@@ -382,7 +437,8 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 - The trigger is posed in this tier's words, written while Tiers 11a and 11b were not yet on main; 11b's ring, on main since, is not yet switched to the grid.
 - The absorbing layer is a graded electric loss; its reflection is measured, and a matched layer with magnetic loss
   is open work.
-- The field momentum's integral is estimated by refinement where the plan asked for an enclosure with ranges; the
+- The field momentum's integral is estimated by refinement where the plan asked for an enclosure with ranges, for
+  the reasons counted in "The momentum enclosure"; the field's rate is proven by the momentum theorem instead; the
   look-back's presets (Laplace's three binaries, a push down a rod), Hertz's standing waves, Rømer's Io and Fizeau's
   wheel as presets, free charges on the grid, and the sandbox's field layers are the next commits.
 - The momentum account is kept for charges in uniform motion: an accelerated charge's field does not move rigidly,

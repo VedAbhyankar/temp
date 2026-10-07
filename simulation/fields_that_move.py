@@ -269,7 +269,16 @@ class FieldSpace:
         Momentum is promised counting the field's: the charges' momentum stays fixed, so
         the field's must change at minus the forces' sum, and `holds` says whether it does
         within three times the estimate and the sum's range. None where the account cannot
-        be kept: an instantaneous field holds no momentum and its forces pair exactly."""
+        be kept: an instantaneous field holds no momentum and its forces pair exactly.
+
+        Two readings of the field's rate stand side by side (A11.45). `field_rate_proven` is
+        the momentum theorem's, minus the forces' sum with its proven range: Maxwell's
+        equations, which Heaviside's fields obey exactly, give d/dt of eps0 times the
+        integral of E x B over a sphere as the stress's flux through it less the forces
+        inside, and the interaction stress falls as 1/R^4, so its flux through a sphere of
+        radius R vanishes as R grows. `field_rate` is the quadrature's, a computation of the
+        integral that does not use the theorem, its error estimated by refinement and not
+        proven (`estimated` is True): docs/tier_notes/tier11c.md, "The momentum enclosure"."""
         forces = self.forces(t)
         total = _zero3()
         for force in forces.values():
@@ -277,8 +286,11 @@ class FieldSpace:
         row = {"forces": forces, "sum": total, "drivers": tuple(-a for a in total)}
         uniform = all(isinstance(path, retarded.Uniform) for _, path in self.charges.values())
         if self.formulation != "retarded" or not uniform or len(self.charges) < 2:
-            row.update(field_rate=None, estimate=None, holds=None)
+            row.update(field_rate=None, estimate=None, holds=None, field_rate_proven=None)
+            row["estimated"] = None
             return row
+        # A11.45: the theorem's rate, Heaviside's fields being exact for uniform motion forever
+        row["field_rate_proven"] = tuple(-a for a in total)
         rate, estimate = [0.0, 0.0, 0.0], 0.0
         names = sorted(self.charges)
         for i, one in enumerate(names):
@@ -293,6 +305,7 @@ class FieldSpace:
         gap = max(abs(r + f.value) for r, f in zip(rate, total))
         allowed = 3.0 * estimate + max(f.radius for f in total)
         row.update(field_rate=tuple(rate), estimate=estimate, holds=gap <= allowed)  # A11.45
+        row["estimated"] = True  # A11.38, A11.45: the quadrature's error is not proven
         return row
 
     def grid_reading(self, name):
