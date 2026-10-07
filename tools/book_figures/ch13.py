@@ -71,8 +71,8 @@ def damped_three_ways():
     """x(t) for one spring and mass, ω₀ = 10 rad/s, with dashpots of 4, 20 and 50 kg/s, and the
     under-damped swing's envelope ±0.1 e^(−2t) m."""
     times = [1.5 * k / 300 for k in range(301)]
-    frame = Frame(62, 40, 540, 220, (0, 1.5), (-0.105, 0.075))
-    body = [frame.axes(ticks(0, 1.5, 0.25, digits=2), ticks(-0.1, 0.05, 0.05, digits=2), "t, s", "x, m")]
+    frame = Frame(62, 40, 540, 220, (0, 1.5), (-0.105, 0.105))
+    body = [frame.axes(ticks(0, 1.5, 0.25, digits=2), ticks(-0.1, 0.1, 0.05, digits=2), "t, s", "x, m")]
     body.append(line(frame, [(0, 0), (1.5, 0)], "ink-3", 1.0))
     for _, gamma, ink in DAMPINGS:
         g = decimal(gamma, PER_SECOND)
@@ -157,10 +157,10 @@ def energy_band():
             path.append(((n + 1) * 0.02, (0.5 * w.value**2 + 50.0 * u.value**2) / 0.5))
         body.append(line(frame, [(t, min(e, 1.5)) for t, e in path], ink, 1.6))
         low, high = min(e for _, e in path), max(e for _, e in path)
-        reach = f"{high:.4f}" if high < 2.0 else f"{high:.3g}".replace("e+", " × 10^")
+        reach = f"{high:.4f}" if high < 2.0 else f"{high:.3g}".replace("e+10", " × 10¹⁰")
         entries.append((ink, f"{method}: {low:.4f} to {reach}"))
-    body.append(key(frame.left + 230, frame.top + 150, entries, size=10))
-    return svg(640, 320, "three integrators' energy on one spring and mass", "".join(body))
+    body.append(key(frame.left + 10, frame.top + frame.height + 52, entries, size=10))
+    return svg(640, 380, "three integrators' energy on one spring and mass", "".join(body))
 
 
 def pendulum_period():

@@ -113,27 +113,27 @@ A real oscillator loses its energy. The simplest loss is a force against the vel
 
 m x″ + b x′ + k x = 0,  or  x″ + 2γ x′ + ω₀² x = 0,  γ = b/(2m).  {#eq:damped}
 
-The equation is linear with constant coefficients, so it has solutions e^{λt}; substituting gives λ² + 2γλ + ω₀² = 0, with roots
+The equation is linear with constant coefficients, so it has solutions $e^{λt}$; substituting gives λ² + 2γλ + ω₀² = 0, with roots
 
 λ = −γ ± √(γ² − ω₀²).  {#eq:roots}
 
 The sign under the root sorts the motions into three regimes, set by the {{define:damping ratio}} ζ = γ/ω₀ = b/(2√(k m)).
 
-Below critical, ζ < 1, the roots are complex, −γ ± i ω_d with ω_d = √(ω₀² − γ²), and the real solutions are
+Below critical, ζ < 1, the roots are complex, −γ ± i $ω_d$ with $ω_d$ = √(ω₀² − γ²), and the real solutions are
 
 x = e^{−γt} (x₀ cos ω_d t + ((v₀ + γ x₀)/ω_d) sin ω_d t).  {#eq:under}
 
-The body rings down inside the envelope e^{−γt} at a slightly lower frequency. Above critical, ζ > 1, both roots are real and negative, and the body creeps back as the sum of two decaying exponentials, the slower one, e^{(−γ + √(γ² − ω₀²))t}, setting the pace. At ζ = 1 the roots meet at −γ, and e^{−γt} alone misses one starting condition; the second solution is t e^{−γt}, as substitution shows, and
+The body rings down inside the envelope $e^{−γt}$ at a slightly lower frequency. Above critical, ζ > 1, both roots are real and negative, and the body creeps back as the sum of two decaying exponentials, the slower one, $e^{(−γ + √(γ² − ω₀²))t}$, setting the pace. At ζ = 1 the roots meet at −γ, and $e^{−γt}$ alone misses one starting condition; the second solution is t $e^{−γt}$, as substitution shows, and
 
 x = (x₀ + (v₀ + γ x₀) t) e^{−γt}.  {#eq:critical}
 
 {{define:critical damping}} returns the body to the balance with no overshoot, faster than any heavier damping: the slow root −γ + √(γ² − ω₀²) rises toward zero as γ grows past ω₀, so more damping makes the creep slower. Car suspensions and the needles of meters are damped near ζ = 1 for this reason.
 
-The three formulas are one function of γ² − ω₀², and there is one formula that holds on both sides of critical. Write μ² = γ² − ω₀² and C = cosh μt, S = (sinh μt)/μ: then x = e^{−γt}(x₀ C + (v₀ + γ x₀) S) for every sign of μ², with C and S summed as power series in μ²t², which contain only even powers of μ and need no square root. Below critical they are cos ω_d t and (sin ω_d t)/ω_d; at critical, 1 and t.
+The three formulas are one function of γ² − ω₀², and there is one formula that holds on both sides of critical. Write μ² = γ² − ω₀² and C = cosh μt, S = (sinh μt)/μ: then x = $e^{−γt}$(x₀ C + (v₀ + γ x₀) S) for every sign of μ², with C and S summed as power series in μ²t², which contain only even powers of μ and need no square root. Below critical they are cos $ω_d$ t and (sin $ω_d$ t)/$ω_d$; at critical, 1 and t.
 
 ::: figure damping
 {{svg:ch13.damped_three_ways}}
-One spring and mass, ω₀ = 10 rad/s, let go 0.1 m below its balance under three dashpots: γ = 2 /s rings down inside the dashed envelope ±0.1 e^{−2t} m at ω_d = 9.79796 rad/s; γ = 10 /s, critical, returns with no overshoot; γ = 25 /s creeps back at the slow rate 2.0871 /s. Drawn from the calculator, equations {{num:eq:under}} and {{num:eq:critical}} and the over-damped pair.
+One spring and mass, ω₀ = 10 rad/s, let go 0.1 m below its balance under three dashpots: γ = 2 /s rings down inside the dashed envelope ±$0.1 e^{−2t}$ m at $ω_d$ = 9.79796 rad/s; γ = 10 /s, critical, returns with no overshoot; γ = 25 /s creeps back at the slow rate 2.0871 /s. Drawn from the calculator, equations {{num:eq:under}} and {{num:eq:critical}} and the over-damped pair.
 :::
 
 ::: sim
@@ -148,7 +148,7 @@ A periodic force F₀ cos Ωt added to equation {{num:eq:damped}} gives
 
 x″ + 2γ x′ + ω₀² x = f cos Ωt,  f = F₀/m.  {#eq:driven}
 
-Its solution is the free motion of equation {{num:eq:under}}, which dies away, plus a steady motion at the drive's frequency, x_s = P cos Ωt + Q sin Ωt. Substituting and matching the cosine and sine terms gives two linear equations for P and Q, whose solution is
+Its solution is the free motion of equation {{num:eq:under}}, which dies away, plus a steady motion at the drive's frequency, $x_s = P cos Ωt + Q sin Ωt$. Substituting and matching the cosine and sine terms gives two linear equations for P and Q, whose solution is
 
 P = f (ω₀² − Ω²)/D²,  Q = 2γΩ f/D²,  D² = (ω₀² − Ω²)² + (2γΩ)².  {#eq:steady}
 
@@ -167,9 +167,9 @@ With no damping and the drive exactly in tune, D = 0 and equation {{num:eq:stead
 
 ## Growth without a drive: the two bridges {#sec:bridges}
 
-Resonance needs a rhythm from outside at the structure's frequency. A second kind of growth needs none. Suppose the force on the oscillator depends on its own velocity, F = +c_w v, in step with the motion. It enters equation {{num:eq:damped}} as a damping −c_w: the net damping coefficient is b − c_w, and when it falls below zero the roots of equation {{num:eq:roots}} have a positive real part, σ = (c_w − b)/(2m). Every small motion then grows as e^{σt}, by a fixed factor each period, from whatever start chance gives it. This is {{define:self-excitation}}. The two kinds of growth differ in form: resonance grows in a line, self-excitation by a factor ({{ref:fig:growth}}). The energy for self-excitation still comes from outside, from the walkers' muscles or the wind, but its timing comes from the structure.
+Resonance needs a rhythm from outside at the structure's frequency. A second kind of growth needs none. Suppose the force on the oscillator depends on its own velocity, F = +$c_w$ v, in step with the motion. It enters equation {{num:eq:damped}} as a damping −$c_w$: the net damping coefficient is b − $c_w$, and when it falls below zero the roots of equation {{num:eq:roots}} have a positive real part, σ = ($c_w$ − b)/(2m). Every small motion then grows as $e^{σt}$, by a fixed factor each period, from whatever start chance gives it. This is {{define:self-excitation}}. The two kinds of growth differ in form: resonance grows in a line, self-excitation by a factor ({{ref:fig:growth}}). The energy for self-excitation still comes from outside, from the walkers' muscles or the wind, but its timing comes from the structure.
 
-On the Millennium Bridge, Arup's crowd tests found that the walkers' combined sideways force followed the deck's velocity: the more the deck moved, the harder the crowd pushed it on. Strogatz and colleagues report the result as "the crowd drives the bridge with a force proportional to the bridge's velocity", F ≈ kV, from Dallard and colleagues' tests.[@strogatz2005crowd, 43; @strogatz2005crowd, Supplementary Information, 16–17] Each walker added acts as a small damping below zero, and the bridge's own damping is spent once the crowd passes a critical size N_c; below it a sway dies, above it the sway grows.[@belykh2021bridge, Introduction] In a stepwise test on the north span, its lateral mode at 1.03 Hz, the sway after the critical crowd was passed took about 60 s to reach 20 mm, as Strogatz and colleagues read Dallard's figure.[@strogatz2005crowd, Supplementary Information, 14 and 16] Why the walkers act so is disputed. Strogatz and colleagues model them as falling into step with the deck and with each other; Belykh and colleagues argue that each walker's balance correction alone gives a negative damping on average, and that the crowd's coherence is a consequence of the sway.[@strogatz2005crowd, 43; @belykh2021bridge, abstract] Both accounts agree on the bridge's side: a damping that the crowd drives below zero.
+On the Millennium Bridge, Arup's crowd tests found that the walkers' combined sideways force followed the deck's velocity: the more the deck moved, the harder the crowd pushed it on. Strogatz and colleagues report the result as "the crowd drives the bridge with a force proportional to the bridge's velocity", F ≈ kV, from Dallard and colleagues' tests.[@strogatz2005crowd, 43; @strogatz2005crowd, Supplementary Information, 16–17] Each walker added acts as a small damping below zero, and the bridge's own damping is spent once the crowd passes a critical size $N_c$; below it a sway dies, above it the sway grows.[@belykh2021bridge, Introduction] In a stepwise test on the north span, its lateral mode at 1.03 Hz, the sway after the critical crowd was passed took about 60 s to reach 20 mm, as Strogatz and colleagues read Dallard's figure.[@strogatz2005crowd, Supplementary Information, 14 and 16] Why the walkers act so is disputed. Strogatz and colleagues model them as falling into step with the deck and with each other; Belykh and colleagues argue that each walker's balance correction alone gives a negative damping on average, and that the crowd's coherence is a consequence of the sway.[@strogatz2005crowd, 43; @belykh2021bridge, abstract] Both accounts agree on the bridge's side: a damping that the crowd drives below zero.
 
 ::: figure growth
 {{svg:ch13.two_growths}}
@@ -177,25 +177,25 @@ Two kinds of growth. Left: one mode, ω₀ = 10 rad/s, driven at its own frequen
 :::
 
 ::: example threshold The critical crowd of a model span
-The strategy is to set the net damping to zero. A mode of modal mass M, angular frequency ω₀ and damping ratio ζ has the damping coefficient b = 2ζω₀M. With each walker contributing −c_w, the net is b − N c_w, zero at
+The strategy is to set the net damping to zero. A mode of modal mass M, angular frequency ω₀ and damping ratio ζ has the damping coefficient b = 2ζω₀M. With each walker contributing −$c_w$, the net is b − N $c_w$, zero at
 
-N_c = 2ζω₀M/c_w.
+$N_c = 2ζω₀M/c_w$.
 
-The solution takes a model span: M = 500,000 kg, k = 11,703,400 N/m, so ω₀ = 4.8381 rad/s and f = 0.770001 Hz, the south span's first lateral frequency as Arup reported it; b = 48,381 kg/s, so ζ = 0.0100; and c_w = 300 N s/m. Then N_c = 48,381/300 = 161.27. With 120 walkers σ = (36,000 − 48,381)/(2 × 500,000) = −0.012381 /s, and a sway of 10 mm falls to 10 e^{−0.7429} = 4.757 mm in 60 s; with 200 walkers σ = +0.011619 /s, and it grows to 20.08 mm.
+The solution takes a model span: M = 500,000 kg, k = 11,703,400 N/m, so ω₀ = 4.8381 rad/s and f = 0.770001 Hz, the south span's first lateral frequency as Arup reported it; b = 48,381 kg/s, so ζ = 0.0100; and $c_w$ = 300 N s/m. Then $N_c$ = 48,381/300 = 161.27. With 120 walkers σ = (36,000 − 48,381)/(2 × 500,000) = −0.012381 /s, and a sway of 10 mm falls to $10 e^{−0.7429}$ = 4.757 mm in 60 s; with 200 walkers σ = +0.011619 /s, and it grows to 20.08 mm.
 
-What it signifies: the modal mass and the damping are chosen, and N_c scales with both. The model fixes the kind of growth, exponential above a threshold and decay below it, which is what the bridge showed; the threshold's value rests on figures this book has not read in their source (the dossier's list of untraced figures).
+What it signifies: the modal mass and the damping are chosen, and $N_c$ scales with both. The model fixes the kind of growth, exponential above a threshold and decay below it, which is what the bridge showed; the threshold's value rests on figures this book has not read in their source (the dossier's list of untraced figures).
 :::
 
 ::: sim
 [The Millennium Bridge sways](preset:MILLENNIUM_BRIDGE_CROWD) runs the two crowds for 60 s, stepped by velocity Verlet at 0.01 s, the walkers a dashpot below zero whose source the Scene names, as A9.3 requires. The run ends with the decks at (1.36 ± 0.62) mm and (5.63 ± 2.5) mm moving at −22.1 ± 3 mm/s and −93.2 ± 12 mm/s; the amplitudes √(x² + (v/ω₀)²) are 4.8 ± 0.8 mm and 20.1 ± 3.1 mm, holding the closed form's 4.757 mm and 20.08 mm. The evidence rows set the model's 161.27 beside the critical crowd of 165 the dataset holds and its 0.770001 Hz beside the printed 0.77 Hz; both figures are printed without an uncertainty, so each verdict is undecided (A0.40). {{index:self-excitation}}
 :::
 
-The Tacoma Narrows bridge is the older and more famous case. Opened on 1 July 1940, its slender deck gained the name "Galloping Gertie" for vertical oscillations in moderate winds, which it survived. On 7 November 1940, in a wind of 42 mph, it went into a twisting oscillation at 12 cycles a minute, 0.2 Hz, by Professor F. B. Farquharson's observation, and twisted itself apart.[@billah1991resonance, 119–120] {{experiment:tacoma1940-twist}}{{chronology:tacoma1940-collapse}} The textbook account calls this resonance with the vortices the wind sheds behind the deck. Billah and Scanlan's 1991 paper, written by two engineers who had studied the bridge's aerodynamics, takes that account apart with the record's numbers.[@billah1991resonance, 118] A bluff body sheds vortices at the Strouhal frequency f_s = S U/D, U the wind speed, D the body's depth and S a number near 0.11 for this deck, with D = 8 ft.[@billah1991resonance, 119–120] At U = 42 mph = 18.78 m/s that is f_s = 0.11 × 18.78/2.438 = 0.85 Hz, "close to 1 Hz" in their words, "wholly out of synch" with the 0.2 Hz twist.[@billah1991resonance, 120] A drive at five times a mode's frequency moves it, by equation {{num:eq:steady}} with damping neglected, by 1/(1 − 25) = −1/24 of the static twist.
+The Tacoma Narrows bridge is the older and more famous case. Opened on 1 July 1940, its slender deck gained the name "Galloping Gertie" for vertical oscillations in moderate winds, which it survived. On 7 November 1940, in a wind of 42 mph, it went into a twisting oscillation at 12 cycles a minute, 0.2 Hz, by Professor F. B. Farquharson's observation, and twisted itself apart.[@billah1991resonance, 119–120] {{experiment:tacoma1940-twist}}{{chronology:tacoma1940-collapse}} The textbook account calls this resonance with the vortices the wind sheds behind the deck. Billah and Scanlan's 1991 paper, written by two engineers who had studied the bridge's aerodynamics, takes that account apart with the record's numbers.[@billah1991resonance, 118] A bluff body sheds vortices at the Strouhal frequency $f_s = S U/D$, U the wind speed, D the body's depth and S a number near 0.11 for this deck, with D = 8 ft.[@billah1991resonance, 119–120] At U = 42 mph = 18.78 m/s that is $f_s$ = 0.11 × 18.78/2.438 = 0.85 Hz, "close to 1 Hz" in their words, "wholly out of synch" with the 0.2 Hz twist.[@billah1991resonance, 120] A drive at five times a mode's frequency moves it, by equation {{num:eq:steady}} with damping neglected, by 1/(1 − 25) = −1/24 of the static twist.
 
-What fed the twist was the wind's moment on the twisting deck, which depended on the deck's angle and its angular velocity. Billah and Scanlan write the torsional equation as I[α″ + 2ζ_α ω_α α′ + ω_α² α] = A₁ α′ + A₂ α, with coefficients from wind-tunnel tests of a section model, and the term in α′ "was able to impart a net negative damping characteristic to the system"; the right side holds no function of time, and the equation is homogeneous.[@billah1991resonance, 121] Scanlan and Tomko's measurements showed the coefficient of α′ changing sign as the reduced wind speed rose, and the catastrophic mode was what they named "single-degree-of-freedom torsional flutter".[@billah1991resonance, 121] {{define:flutter}} is self-excitation by the flow of air. A 1/50 scale model of the whole bridge had already shown one torsional mode, at 1.44 Hz, growing without limit as the wind rose; divided by √50, the model's frequency scale, that is 0.20 Hz, the frequency Farquharson timed.[@billah1991resonance, 121] The paper's conclusion for teachers is that "forced resonance and self-excitation are fundamentally different phenomena".[@billah1991resonance, 118] This book takes the same position, for the reasons above: the frequency of the vortices does not match the twist, the equation of the twist has no outside rhythm, and a scaled model reproduced the instability from the deck's own motion.
+What fed the twist was the wind's moment on the twisting deck, which depended on the deck's angle and its angular velocity. Billah and Scanlan write the torsional equation as $I[α″ + 2ζ_α ω_α α′ + ω_α² α] = A₁ α′ + A₂ α$, with coefficients from wind-tunnel tests of a section model, and the term in α′ "was able to impart a net negative damping characteristic to the system"; the right side holds no function of time, and the equation is homogeneous.[@billah1991resonance, 121] Scanlan and Tomko's measurements showed the coefficient of α′ changing sign as the reduced wind speed rose, and the catastrophic mode was what they named "single-degree-of-freedom torsional flutter".[@billah1991resonance, 121] {{define:flutter}} is self-excitation by the flow of air. A 1/50 scale model of the whole bridge had already shown one torsional mode, at 1.44 Hz, growing without limit as the wind rose; divided by √50, the model's frequency scale, that is 0.20 Hz, the frequency Farquharson timed.[@billah1991resonance, 121] The paper's conclusion for teachers is that "forced resonance and self-excitation are fundamentally different phenomena".[@billah1991resonance, 118] This book takes the same position, for the reasons above: the frequency of the vortices does not match the twist, the equation of the twist has no outside rhythm, and a scaled model reproduced the instability from the deck's own motion.
 
 ::: sim
-[Tacoma Narrows twists](preset:TACOMA_TWIST) sets three copies of a 0.2 Hz mode side by side for 40 s, stepped by velocity Verlet at 0.01 s: one driven at 1 Hz, which the closed form holds to 1/24 of its static twist; one fed by a wind dashpot of −50 kg/s against its own 12.566 kg/s, which grows from 10 mm to 21.14 ± 0.03 mm, the closed form's 10 e^{0.018717 × 40} mm; and one damped eight times harder, which dies to 3.64 mm. A9.3 allows a damping below zero only where the Scene names its source, here the wind, and the energy account flags the energy as fed from outside (A9.18). {{index:flutter}}
+[Tacoma Narrows twists](preset:TACOMA_TWIST) sets three copies of a 0.2 Hz mode side by side for 40 s, stepped by velocity Verlet at 0.01 s: one driven at 1 Hz, which the closed form holds to 1/24 of its static twist; one fed by a wind dashpot of −50 kg/s against its own 12.566 kg/s, which grows from 10 mm to 21.14 ± 0.03 mm, the closed form's $10 e^{0.018717 × 40}$ mm; and one damped eight times harder, which dies to 3.64 mm. A9.3 allows a damping below zero only where the Scene names its source, here the wind, and the energy account flags the energy as fed from outside (A9.18). {{index:flutter}}
 :::
 
 ## The oscillator as a test of integrators {#sec:integrators}
@@ -216,7 +216,7 @@ At ω₀h = 0.2 the three predictions are: forward Euler's energy multiplied by 
 
 ::: figure band
 {{svg:ch13.energy_band}}
-The energy of the 1 kg, 100 N/m oscillator over 20 periods at ω₀h = 0.2, as a share of its true 0.5 J: forward Euler (amber, leaving the panel at once) gains 4 % a step; symplectic Euler (blue) stays between 0.9091 and 1.111, equation {{num:eq:shadow}}'s band; velocity Verlet (pink) between 0.99 and 1. All three start from the same state.
+The energy of the 1 kg, 100 N/m oscillator over 20 periods at ω₀h = 0.2, as a share of its true 0.5 J: forward Euler (amber) gains 4 % a step and leaves the panel within 0.2 s; symplectic Euler (blue) stays between 0.9091 and 1.111, equation {{num:eq:shadow}}'s band; velocity Verlet (pink) between 0.99 and 1. All three start from the same state.
 :::
 
 ::: sim
@@ -243,20 +243,20 @@ Gauss found the fast way. For two positive numbers a > b, form the arithmetic an
 
 a_{n+1} = (a_n + b_n)/2,  b_{n+1} = √(a_n b_n).  {#eq:agm}
 
-In a manuscript the editors of his works printed as "De origine proprietatibusque generalibus numerorum mediorum arithmetico-geometricorum", Gauss shows that each b_n is less than a_n, that the upper sequence falls and the lower rises, and that the gap a_n − b_n falls by more than half each step, so that both have one limit: "Hunc limitem vocamus numerum medium arithmetico-geometricum inter a et b, et per M(a, b) designamus", "this limit we call the arithmetic-geometric mean between a and b, and designate it M(a, b)".[@gauss1876werke3, 361–362] {{index:Gauss, Carl Friedrich}}{{index:arithmetic-geometric mean}} The 98th entry of his diary, dated 30 May 1799, reads in Cox's translation: "We have established that the arithmetic-geometric mean between 1 and √2 is π/ϖ to the eleventh decimal place; the demonstration of this fact will surely open an entirely new field of analysis", ϖ being Gauss's name for twice the integral ∫₀¹ dz/√(1 − z⁴), half the length of the lemniscate.[Gauss, Werke X.1, 542, as quoted in @cox1984arithmetic, 280–281] He published the link to the integral in 1818, in a paper on secular perturbations.[@cox1984arithmetic, 281] {{chronology:gauss1799-agm}}{{chronology:gauss1818-agm}}
+In a manuscript the editors of his works printed as "De origine proprietatibusque generalibus numerorum mediorum arithmetico-geometricorum", Gauss shows that each $b_n$ is less than $a_n$, that the upper sequence falls and the lower rises, and that the gap $a_n$ − $b_n$ falls by more than half each step, so that both have one limit: "Hunc limitem vocamus numerum medium arithmetico-geometricum inter a et b, et per M(a, b) designamus", "this limit we call the arithmetic-geometric mean between a and b, and designate it M(a, b)".[@gauss1876werke3, 361–362] {{index:Gauss, Carl Friedrich}}{{index:arithmetic-geometric mean}} The 98th entry of his diary, dated 30 May 1799, reads in Cox's translation: "We have established that the arithmetic-geometric mean between 1 and √2 is π/ϖ to the eleventh decimal place; the demonstration of this fact will surely open an entirely new field of analysis", ϖ being Gauss's name for twice the integral ∫₀¹ dz/√(1 − z⁴), half the length of the lemniscate.[Gauss, Werke X.1, 542, as quoted in @cox1984arithmetic, 280–281] He published the link to the integral in 1818, in a paper on secular perturbations.[@cox1984arithmetic, 281] {{chronology:gauss1799-agm}}{{chronology:gauss1818-agm}}
 
-Gauss's halving, in modern form, is faster than it looks. Since a_{n+1} − b_{n+1} = (√a_n − √b_n)²/2,
+Gauss's halving, in modern form, is faster than it looks. Since $a_{n+1} − b_{n+1} = (√a_n − √b_n)²/2$,
 
 a_{n+1} − b_{n+1} = (a_n − b_n)² / (8 a_{n+1}),  {#eq:quadratic}
 
-the gap is squared each step: the number of correct digits doubles. And M is bracketed throughout, b_n ≤ M ≤ a_n, so the bracket at any step is a proven range for M. The link to equation {{num:eq:elliptic}} is Gauss's: the integral I(a, b) = ∫₀^{π/2} dφ/√(a² cos² φ + b² sin² φ) is unchanged when (a, b) is replaced by ((a + b)/2, √(a b)), under the substitution sin φ = 2a sin ψ/(a + b + (a − b) sin² ψ) (Problem {{num:prob:landen}}). Applied without end, the pair closes on (M, M), where the integral is π/(2M). With K(k) = I(1, √(1 − k²)) and √(1 − sin²(θ₀/2)) = cos(θ₀/2),
+the gap is squared each step: the number of correct digits doubles. And M is bracketed throughout, $b_n ≤ M ≤ a_n$, so the bracket at any step is a proven range for M. The link to equation {{num:eq:elliptic}} is Gauss's: the integral I(a, b) = ∫₀^{π/2} dφ/√(a² cos² φ + b² sin² φ) is unchanged when (a, b) is replaced by ((a + b)/2, √(a b)), under the substitution sin φ = 2a sin ψ/(a + b + (a − b) sin² ψ) (Problem {{num:prob:landen}}). Applied without end, the pair closes on (M, M), where the integral is π/(2M). With K(k) = I(1, √(1 − k²)) and √(1 − sin²(θ₀/2)) = cos(θ₀/2),
 
 T / T₀ = 1 / M(1, cos(θ₀/2)).  {#eq:ratio}
 
 ::: example eighty The period at 80 degrees by hand
 The strategy is equation {{num:eq:ratio}} with the means of equation {{num:eq:agm}}. At θ₀ = 80°, b₀ = cos 40° = 0.766044443119 and a₀ = 1.
 
-| n | a_n | b_n | a_n − b_n |
+| n | $a_n$ | $b_n$ | $a_n − b_n$ |
 |---|---|---|---|
 | 0 | 1.000000000000 | 0.766044443119 | 2.34 × 10⁻¹ |
 | 1 | 0.883022221559 | 0.875239648964 | 7.78 × 10⁻³ |
@@ -277,7 +277,7 @@ A pendulum's period over its small-swing period against the amplitude: the exact
 
 ::: figure period-applet
 {{applet:ch13.period}}
-Gauss's mean computing a pendulum's period. Move the amplitude and watch the gap between a_n and b_n square itself each step until the bracket is below a double's rounding, at most five steps up to 170°; the ratio T/T₀ is shown with its range, beside the series 1 + θ₀²/16, which falls behind past 30°. Every number carries its range.
+Gauss's mean computing a pendulum's period. Move the amplitude and watch the gap between $a_n$ and $b_n$ square itself each step until the two values meet, after five steps at 170°; the ratio T/T₀ is shown with its range, beside the series 1 + θ₀²/16, which falls behind past 30°. Every number carries its range.
 :::
 
 ::: sim
@@ -295,7 +295,7 @@ Every oscillator in this chapter was one body on one line. Join many such bodies
 ::: problem lift-period conceptual
 A block hangs from a spring in a lift. Does its period change when the lift accelerates upward at a constant rate? When the lift falls freely?
 ::: shows
-A constant force, the weight in the lift's frame plus the fictitious force, moves the minimum of ½ k x² − m g_eff x and leaves its curvature k alone; the period 2π√(m/k) is unchanged in both cases, and in free fall the balance is the spring's unstretched length.
+A constant force, the weight in the lift's frame plus the fictitious force, moves the minimum of ½ k x² − m $g_eff$ x and leaves its curvature k alone; the period 2π√(m/k) is unchanged in both cases, and in free fall the balance is the spring's unstretched length.
 :::
 
 ::: problem resonance-not conceptual
@@ -331,7 +331,7 @@ The derivative of γ − √(γ² − ω₀²) with respect to γ is 1 − γ/�
 ::: problem bridge-threshold estimate
 Strogatz and colleagues give the north span's lateral mode as M = 113,000 kg, ω₀ = 6.47 rad/s and ζ = 0.0075. Estimate the critical crowd if each walker contributes −300 N s/m, and compare it with the crowd of 160 they take for the stepwise test on that span. What does the comparison say about the per-walker figure?
 ::: shows
-b = 2ζω₀M = 1.10 × 10⁴ kg/s and N_c ≈ 37 walkers, a quarter of the test's crowd; either the effective negative damping per walker on that span was nearer 70 N s/m, or the figure of −300 N s/m belongs to a different definition of the coefficient, which the source must settle.
+b = 2ζω₀M = 1.10 × 10⁴ kg/s and $N_c$ ≈ 37 walkers, a quarter of the test's crowd; either the effective negative damping per walker on that span was nearer 70 N s/m, or the figure of −300 N s/m belongs to a different definition of the coefficient, which the source must settle.
 :::
 
 ::: problem tacoma-strouhal estimate
@@ -343,7 +343,7 @@ U = f D/S = 0.2 × 2.438/0.11 = 4.4 m/s, about 10 mph, a light wind; the bridge 
 ::: problem damping-run computational
 Load [Damped three ways](preset:DAMPED_THREE_WAYS), run it to 0.5 s, and check the under-damped block's displacement from its balance against equation {{num:eq:under}} by hand.
 ::: shows
-With x₀ = −0.1 m, v₀ = 0, γ = 2 /s and ω_d = 9.79796 rad/s, x(0.5) = e^{−1}(−0.1 cos 4.899 − 0.2/9.798 sin 4.899) = 0.000553 m, so the block is at −0.0976 m beside its balance at −0.0982 m; the run reads −0.0976488 ± 4.5 × 10⁻⁶ m.
+With x₀ = −0.1 m, v₀ = 0, γ = 2 /s and $ω_d$ = 9.79796 rad/s, x(0.5) = $e^{−1}$(−0.1 cos 4.899 − 0.2/9.798 sin 4.899) = 0.000553 m, so the block is at −0.0976 m beside its balance at −0.0982 m; the run reads −0.0976488 ± 4.5 × 10⁻⁶ m.
 :::
 
 ::: problem bridge-run computational

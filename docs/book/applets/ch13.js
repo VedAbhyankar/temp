@@ -45,15 +45,17 @@
         // Gauss's steps, the engine's own arithmetic: a ← (a + b)/2, b ← √(a b)
         let [high, low] = [new Q.Quantity(1.0), cosine];
         const rows = [["n", "a", "b", "gap"]];
-        for (let n = 0; n < 8; n += 1) {
+        for (let n = 0; n < 12; n += 1) {
           rows.push([String(n), kit.short(high.value, 16), kit.short(low.value, 16), (high.value - low.value).toExponential(2)]);
-          if (Math.max(high.upper, low.upper) - Math.min(high.lower, low.lower) <= 4e-16 * Math.max(high.upper, low.upper)) break;
+          // shown until the two values meet; the engine's own loop then stops on the ranges
+          if (high.value === low.value) break;
           [high, low] = [high.add(low).mul(0.5), Q.sqrt(high.mul(low))];
         }
         const ratio = N.pendulumPeriodRatio(theta);
         const period = ratio.mul(T0);
         point = [Number(amplitude.value), ratio.value];
-        steps.replaceChildren(kit.readout(rows.slice(1).map((r) => [`a_${r[0]}, b_${r[0]}`, `${r[1]}, ${r[2]} (gap ${r[3]})`])));
+        const sub = (n) => String(n).replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]);
+        steps.replaceChildren(kit.readout(rows.slice(1).map((r) => [`a${sub(r[0])}, b${sub(r[0])}`, `${r[1]}, ${r[2]} (gap ${r[3]})`])));
         out.replaceChildren(kit.readout([
           ["b₀ = cos(θ₀/2)", kit.range(cosine)],
           ["T / T₀ = 1 / M(1, cos(θ₀/2))", kit.range(ratio)],
