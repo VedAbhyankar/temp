@@ -88,6 +88,46 @@ def rigid_against_deformable(scene):
     scene.stop_at_time(decimal("0.00016", SECOND))
 
 
+def _cradle(scene, row, y, gap, law):
+    """Five 25 mm steel balls `gap` apart in a row at height `y`, the first at 0.5 m/s; `law`
+    "rigid" collides them at once (A4.6), "hertz" through Hertz's contacts (A9.12)."""
+    radius = decimal("0.0125", METRE)
+    pitch = radius * 2.0 + gap
+    early = decimal("0.00001", METRE)  # the striker 0.01 mm short of its gap
+    ids = []
+    for j in range(5):
+        speed = decimal("0.5", METRE_PER_SECOND) if j == 0 else 0.0 * METRE_PER_SECOND
+        ball = scene.add_body(
+            f"{row} {j + 1}",
+            x=Vector2(pitch * float(j) - early * float(j == 0), decimal(y, METRE)),
+            v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+            mass=decimal("0.0642", KILOGRAM),
+            radius=radius if law == "rigid" else None,
+        )
+        ids.append(ball.id)
+    for j in range(4 if law == "hertz" else 0):
+        scene.add_contact_spring(
+            f"{row} contact {j + 1}",
+            ids[j],
+            radius * 2.0,
+            second_id=ids[j + 1],
+            law="hertz",
+            modulus=decimal("1.0989e11", PASCAL),
+            radius=radius * 0.5,
+        )
+
+
+def steel_cradle(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0000005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_collisions("elastic")
+    _cradle(scene, "Rigid", "0.06", decimal("0.0001", METRE), "rigid")
+    _cradle(scene, "Gaps", "0.03", decimal("0.0001", METRE), "hertz")
+    _cradle(scene, "Touching", "0", 0.0 * METRE, "hertz")
+    scene.stop_at_time(decimal("0.0014", SECOND))
+
+
 TIER9_COLLISION_PRESETS = [
     Preset(
         "RIGID_AGAINST_DEFORMABLE",
@@ -98,6 +138,17 @@ TIER9_COLLISION_PRESETS = [
         "rebound: half the energy stays in the long bar as vibration.",
         rigid_against_deformable,
         focus="Hertz ball B",
+        view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "STEEL_CRADLE",
+        "A cradle of steel balls",
+        "Five 25 mm steel balls struck at 0.5 m/s: rigid, or with Hertz's contacts and 0.1 mm "
+        "gaps, the last leaves alone at 0.5 m/s; touching, the blow spreads and the last two "
+        "leave with the first ones drifting back, the real cradle's spread.",
+        steel_cradle,
+        focus="Touching 5",
         view="horizontal",
         tier=9,
     ),
