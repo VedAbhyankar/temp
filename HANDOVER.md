@@ -197,7 +197,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Tier 12 in full | `wip/tier12-full`, `wip/saved/tier12-full-s` | Brownian motion against Perrin; transport; Ising explainers; lesson; guide; trigger to 13b |
 | Tier 13b | `wip/tier13b`, `wip/saved/tier13b-s` | light clock; twins; barn and pole; Bertozzi, Michelson-Morley, the muons with data; refusals of rigid bodies, springs, gravity |
 | Universes | `wip/universes`, `wip/saved/universes-s` | the third-law switch through `scene.bend`; negative mass, four axes, direction-dependent inertia, growing G, Aristotle's universe |
-| Newton's laws | `wip/newton-laws`, `wip/newton-views` | plane views drawn in the frame, drag read back through `simulation.frames.in_scene` (done on `wip/newton-views`); the solid view's frame screenshot; walkthroughs; Foucault's 1851 figure |
+| Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | passed review with fixes; merged (079906f); left: the Tier 6 walkthrough's count of presets (eight) and a section for FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE; an added body at rest in a frame view |
 | Sandbox | `wip/sandbox-redesign`, `wip/saved/sandbox-u` | resolve the saved merge; the Universe section; the turning label; homes for Tiers 9 to 13b |
 | Emphasis markers | `wip/no-emphasis`, `wip/saved/no-emphasis-r` | finish the sweep; the style check that enforces it |
 | Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final`, `wip/saved/lessons-2-6-r` (main merged, one tier6.md conflict resolved) | failed review, back to rung 3: drop the EQUIVALENCE dataset and use FALLING's upper limit (tier2_thought.py:129, book_figures/tier2.py:174-190, tier2.md:123 and 127, the HAMMER_AND_FEATHER explainer, test_tier2_presets.py:791-792); REACTION_WHEEL.md:13 (braking keeps it turning, to 180 degrees); tier5.md:381 ("under 0.4 per mille" does not follow); the Trojan's "some four minutes" (33 s of CPU) |
@@ -212,7 +212,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 
 Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
 
-Wave 2 status (2026-10-07, 10:30 UTC). Every agent stopped on the weekly limit, which resets on 2026-10-11 at 09:00 UTC.
+Wave 2 status (2026-10-07, 19:50 UTC). The limit was lifted at 19:45 UTC and the stopped agents resumed.
 Merged into main after review: the Tier 12 packing check (A12.35, CROWDED_WALLS), the Tier 11d light-speed data
 (Foucault 1862 against c, FOUCAULT_SPEED_OF_LIGHT_1862, a Tier 11c re-opening), the leftovers (walkthrough sentences,
 Part I marks). The coordinator merges a passed branch; the permissions refuse a reviewer's push to main. Left, by
@@ -225,7 +225,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Tier 12 Miller and Kusch | `wip/tier12-miller-kusch`, `wip/saved/tier12-miller-kusch-r` | review stopped; the saved branch renumbers its ids to A12.39, A12.40 (A12.35 is the wall's) |
 | Tier 12 piston and sound | `wip/tier12-piston-sound`, `wip/saved/tier12-piston-sound-s` | piston, adiabat, argon's sound, Newton against Laplace; unfinished, unreviewed |
 | Tier 12 views | `wip/tier12-views` | done (histogram, gauges); to review |
-| Tier 13b batch 1 | `wip/tier13b-batch1`, `wip/saved/tier13b-batch1-s` | failed review on four slips (10 m/(c+v) is 17.875646 ns; 3.846 ± 0.021 ms; the pole's 5.359 m "at that moment"; the twins' 3.985 ly); the saved branch holds main merged, fixes not made |
+| Tier 13b batch 1 | `wip/tier13b-batch1` | the four fixes made; merged |
 | Universes batch 1 | `wip/universes-batch1`, `wip/saved/universes-batch1-r` | review stopped; the saved branch holds the reviewer's fixes (ALPHA-g rows, Tier 7 explainer test); re-review |
 | Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | done; one review stopped before its verdict |
 | Emphasis markers | `wip/no-emphasis-final`, `wip/saved/no-emphasis-final-s` | failed review: five tiers' explainer tests still parse bold labels; the saved branch is a merge of main with 18 files unresolved |
