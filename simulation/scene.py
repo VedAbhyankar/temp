@@ -106,12 +106,14 @@ from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
+from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
 from simulation import universe as universes
@@ -529,6 +531,7 @@ class Scene(
     OpticsMixin,
     InductionMixin,
     DemonMixin,
+    GasesMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -569,6 +572,7 @@ class Scene(
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
+        self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
@@ -2136,6 +2140,49 @@ class Scene(
         """A9.16: [(angular frequency, energy)] of the chain's normal modes now, lowest first."""
         return oscillation.chain_modes(self, name)
 
+    # --- systems in generalized coordinates (Tier 10) -------------------------------------
+
+    def add_lagrangian_system(self, name, kind, start, parameters=None):
+        """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
+        `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
+        one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
+        record = self._lagrangian.add(name, kind, parameters, *start)
+        logger.info("add_lagrangian_system: %s, %s, by %s", name, kind, record.method)
+        return record
+
+    def set_system_start(self, name, q, q_dot):
+        """A10.21: a new start for a system, typed or dragged; its twins move with it."""
+        self._lagrangian.set_start(name, q, q_dot)
+
+    def set_system_integrator(self, name, method, dt=None):
+        """A10.7 to A10.9: "implicit-midpoint", "stormer-verlet" (a separable H alone), "rk4"
+        or "forward-euler"; `dt`, the largest substep, the scene's step if None."""
+        self._lagrangian.set_integrator(name, method, dt)
+
+    def set_lagrangian_sign(self, name, sign):
+        """A10.1: 1 for L = T - U; -1 for the what-if L = T + U, flagged in the laws."""
+        self._lagrangian.set_sign(name, sign)
+
+    def add_twin(self, name, of, coordinate, offset):
+        """A10.20: a copy of the system `of`, started `offset` (a plain number in the
+        coordinate's SI unit) away in `coordinate`; their separation is read every step."""
+        return self._lagrangian.add_twin(name, of, coordinate, offset)
+
+    def add_phase_cloud(self, name, of, spread_q, spread_p, count, coordinate=0):
+        """A10.19: a loop of `count` states about the system `of`'s start, an ellipse of
+        half-axes spread_q and spread_p in the plane of its coordinate `coordinate`."""
+        return self._lagrangian.add_cloud(name, of, spread_q, spread_p, count, coordinate)
+
+    def remove_lagrangian_system(self, name):
+        self._lagrangian.remove(name)
+
+    def lagrangian_systems(self):
+        """The scene's systems in generalized coordinates, by name (A10.17)."""
+        return dict(self._lagrangian.records)
+
+    def lagrangian_component(self):
+        """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
+        return self._lagrangian
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
                    start=None, direction=None, mass_per_length=None):  # fmt: skip
         """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at
@@ -3239,9 +3286,11 @@ class Scene(
         self._contacts.reset()
         self._constraints.reset()
         self._oscillation.reset()
+        self._lagrangian.reset()  # A10.17: each system at its start
         self._charges.reset()
         self._world = None
         self._reset_systems()  # A12.67: each statistical system back to its start
+        self._reset_gases()  # A12.23: each gas rebuilt from its seed
         for obj in self._objects.values():
             x, v, a = obj.start
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
@@ -3306,6 +3355,8 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if not self._lookahead:
+                self._lagrangian.step(self)  # A10.17: each system on the scene's clock
             self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
             self._validate()
@@ -3314,6 +3365,7 @@ class Scene(
             self._apply_due_changes()
             if not self._lookahead:
                 self._advance_systems()  # A12.66: each statistical system to the new time
+                self._advance_gases()  # A12.26: each gas to the new time
             if not self._lookahead:
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
@@ -3324,6 +3376,8 @@ class Scene(
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)
             return noticed
+        except generalized.SystemError as reason:  # A10.3, A10.8, A10.9: a system refuses
+            raise ValidationError(str(reason)) from reason
         except oscillation.OscillationError as reason:  # A9.17, A9.25: the springs refuse
             raise ValidationError(str(reason)) from reason
         except charging.ChargeError as reason:  # A11.15: the charges refuse
@@ -3498,6 +3552,7 @@ class Scene(
     def _lookahead_copy(self):
         """A copy of the scene to run ahead in, without its records or its stop."""
         records = {id(self._traces): {}, id(self._contacts.log): []}  # the memo maps them empty
+        records[id(self._lagrangian)] = generalized.Systems()  # A10.17: systems are not run ahead
         ahead = copy.deepcopy(self, records)
         ahead._lookahead, ahead._stop = True, None
         return self._own_world(ahead)

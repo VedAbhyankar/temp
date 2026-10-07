@@ -38,7 +38,7 @@ def trigger_scene(start="0.15"):
     scene.set_step_size(decimal("0.00002", SECOND))
     magnet = carried_magnet(scene, start, "-1")
     scene.add_ring("Ring", decimal("0", METRE), decimal("0.05", METRE), decimal("0.001", METRE))
-    scene.add_magnet("M", decimal("1", AMPERE_METRE_SQUARED), magnet.id)
+    scene.carry_magnet("M", decimal("1", AMPERE_METRE_SQUARED), magnet.id)
     return scene
 
 

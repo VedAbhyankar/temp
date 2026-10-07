@@ -47,7 +47,7 @@ class Disc:
 
     __slots__ = ("index", "mass", "radius", "m", "r", "x", "v", "t", "count", "collisions",
                  "proven", "lost_at", "lost_by", "cell", "species", "candidates", "sides",
-                 "choices")  # fmt: skip
+                 "choices", "escaped")  # fmt: skip
 
     def __init__(self, mass, radius, x, v, species=""):
         self.mass = checked_mass(mass)  # A2.2, as every body with a mass
@@ -62,6 +62,7 @@ class Disc:
         self.count = self.collisions = 0
         self.proven, self.lost_at, self.lost_by = True, None, None
         self.cell, self.candidates, self.sides, self.choices = None, [], [], []
+        self.escaped = False  # through a hole in the box's wall, out of the gas (A12.34)
 
     def place_at(self, t):
         """Where the disc is at moment t (seconds, a plain number), in its own arithmetic."""
@@ -210,6 +211,8 @@ class HardDiscGas:
 
         cells: after a crossing, the cells newly around the disc; its other choices, made
         when it last changed course, still stand, and only these cells' discs are new."""
+        if disc.escaped:  # A12.34: a disc out of the box has no events
+            return
         if cells is None:
             found = self._planes_and_bodies(disc)
             cells = self.grid.block(disc.cell)
@@ -477,6 +480,9 @@ class HardDiscGas:
             disc.sides[p] = -side
             speed = BINARY64.vector(disc.v)
             plane.passes.append((value, disc.index, side, speed.dot(speed) ** 0.5))
+            if not plane.inner:  # A12.34: out through the box's wall, out of the gas
+                self._escape(disc)
+                return
             self._predict(disc)
             return
         before = BINARY64.vector(disc.v)
@@ -523,6 +529,18 @@ class HardDiscGas:
 
     # --- reading the gas ---------------------------------------------------------------------
 
+    def _escape(self, disc):
+        """The disc leaves the gas through a hole in the box's wall (A12.34): out of its cell,
+        its pending events stale, and none predicted again."""
+        disc.escaped = True
+        disc.count += 1
+        self.grid.members[disc.cell].discard(disc.index)
+
+    def inside(self):
+        """The discs still in the box: every disc that has passed out through a hole in the
+        box's wall is left out (A12.34)."""
+        return [d for d in self.discs if not d.escaped]
+
     def places(self, t=None):
         """Every disc's nominal place at moment t (now by default), as lists of numbers."""
         t = self.now if t is None else t
@@ -531,6 +549,10 @@ class HardDiscGas:
     def velocities(self):
         """Every disc's nominal velocity, as lists of numbers."""
         return [list(BINARY64.vector(d.v)) for d in self.discs]
+
+    def velocities_inside(self):
+        """The nominal velocities of the discs still in the box (A12.34)."""
+        return [list(BINARY64.vector(d.v)) for d in self.inside()]
 
     def energy(self):
         """The gas's kinetic energy, Σ ½ m v·v, a quantity with the rounding of its sum and
