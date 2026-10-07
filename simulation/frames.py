@@ -78,7 +78,9 @@ def drawn(scene):
     found = {}
     for obj in scene.objects():
         reading = scene.reading(obj.id)
-        seen = [moving.seen(mine, its) for mine, its in zip((reading.x, reading.v, reading.a), origin)]
+        seen = [
+            moving.seen(mine, its) for mine, its in zip((reading.x, reading.v, reading.a), origin)
+        ]
         if spin is not None:  # A6.13: read along axes that turn, by the product rule
             seen = list(turning.motion(*seen, *spin))
         angle = getattr(obj.particle, "orientation", None)

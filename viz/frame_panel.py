@@ -74,7 +74,7 @@ class FramePanel(QWidget):
         self.turning.setChecked(bool(frame and frame["turning"]))
         self.turning.setEnabled(snapshot["axes"] == 2)
         self.counted.setChecked(snapshot["fictitious_forces"])
-        self.drawn.setChecked(getattr(self.sandbox, "draw_in_frame", True))
+        self.drawn.setChecked(self.sandbox.draw_in_frame)
         self.drawn.setEnabled(frame is not None)
         rows = [] if frame is None else frame["bodies"]
         if frame is None:

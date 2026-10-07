@@ -25,6 +25,10 @@ CALCULATOR_SAMPLES = 160
 class Refresh:
     """The window's reading of the scene, and the drawing of it everywhere."""
 
+    draw_in_frame = True  # the plane and solid views draw from the chosen frame (A2.20, A6.13)
+    _frame_cache_key = None  # (rider, turning, rider's trace) the cached samples were read from
+    _frame_cache = None  # {body id: (its trace, {sample index: place})}
+
     def refresh(self):
         """Read the scene back and redraw everything."""
         snapshot = readings.snapshot(self.scene)
@@ -117,7 +121,7 @@ class Refresh:
         """Whether the plane or solid view draws the scene from the chosen frame: one is
         chosen in the Frame tab, and drawing in it is asked (draw_in_frame)."""
         chosen = self.scene.frame if snapshot is None else snapshot["frame"]
-        return chosen is not None and getattr(self, "draw_in_frame", True)
+        return chosen is not None and self.draw_in_frame
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
@@ -196,11 +200,17 @@ class Refresh:
         each read once and kept while the frame and the traces stay those it was read
         from; the latest sample, which a start's edit may still replace, is read afresh."""
         frame, scene = self.scene.frame, self.scene
-        key = (frame["rider"], frame["turning"], id(scene.trace(frame["rider"])))
-        if getattr(self, "_frame_cache_key", None) != key:
+        rider_trace = scene.trace(frame["rider"])
+        key = (frame["rider"], frame["turning"], rider_trace)  # the trace object, so a new run is seen
+        if self._frame_cache_key is None or any(
+            a is not b and a != b for a, b in zip(self._frame_cache_key, key)
+        ):
             self._frame_cache_key, self._frame_cache = key, {}
         trace = scene.trace(object_id)
-        kept = self._frame_cache.setdefault((object_id, id(trace)), {})
+        held = self._frame_cache.get(object_id)
+        if held is None or held[0] is not trace:  # a new run has a new trace
+            held = self._frame_cache[object_id] = (trace, {})
+        kept = held[1]
         last = len(trace.time) - 1
         missing = [i for i in indices if i not in kept or i == last]
         for i, point in zip(missing, readings.frame_path(scene, object_id, missing)):

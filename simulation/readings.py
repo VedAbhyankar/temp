@@ -152,6 +152,7 @@ def frame(scene):
         return None
     rows = [
         {
+            "id": row["id"],
             "name": row["name"],
             "holds": row["holds"],
             "fictitious": {name: figure(f) for name, f in row["fictitious"].items()},
@@ -182,8 +183,7 @@ def drawn_in_frame(scene, snapshot):
     if scene.frame is None:
         return snapshot
     seen, chosen = chosen_frames.drawn(scene), snapshot["frame"]
-    massive = [body["id"] for body in snapshot["objects"] if "mass" in body]
-    rows = dict(zip(massive, chosen["bodies"]))  # frame(): one row per body with a mass, in order
+    rows = {row["id"]: row for row in chosen["bodies"]}  # frame(): one row per body with a mass
     along = lambda vector: figure(chosen_frames.along(scene, vector))  # noqa: E731
     objects = []
     for body in snapshot["objects"]:

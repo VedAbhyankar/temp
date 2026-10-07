@@ -34,7 +34,8 @@ KINDS = {  # kind: (colour, pen style, width, what the legend calls it)
     "frame": ("#eb6834", DOT, 2.2, "a force of the frame, counted there"),
 }
 NET_ALPHA = 60  # the net force's band of ink, faint, so the forces it sums read over it
-FORCE_ORDER = ("net", "weight", "pull", "force", "frame")  # drawn in this order: the net force beneath
+# drawn in this order: the net force beneath
+FORCE_ORDER = ("net", "weight", "pull", "force", "frame")
 FORCE_KINDS = set(FORCE_ORDER)
 QUANTITIES = {
     "velocity": "velocity",
