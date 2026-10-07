@@ -9,21 +9,14 @@ import re
 
 import pytest
 
+from tests.explainer_format import SECTIONS, has_moment
+
 from simulation import presets, readings
 from simulation.presets import tier9
 from simulation.scene import Scene
 
 TIER9 = [preset for preset in presets.ALL if preset.tier == 9]
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
-)
+SECTIONS = SECTIONS + ("### Sources",)
 
 
 def test_the_presets_begin_with_the_specs_four_acceptance_scenarios():

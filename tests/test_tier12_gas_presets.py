@@ -8,6 +8,8 @@ import re
 
 import pytest
 
+from tests.explainer_format import SECTIONS, has_moment
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
@@ -17,10 +19,7 @@ from simulation.data import compare
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.scene import Scene
 
-SECTIONS = (
-    "**The question.**", "**The calculator's answer.**", "**In the scene.**", "**Look.**",
-    "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**",
-)  # fmt: skip
+SECTIONS = SECTIONS + ("### Sources",)
 
 
 def settings(scene):
@@ -40,7 +39,7 @@ def test_each_gas_preset_is_built_by_public_calls_and_its_explainer_builds_the_s
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    assert has_moment(text)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     names = {name: getattr(quantity, name) for name in quantity.__all__}

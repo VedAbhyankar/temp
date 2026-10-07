@@ -2,11 +2,11 @@
 
 import pytest
 
+from tests.explainer_format import SECTIONS
+
 from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.scene import Scene
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER11C_PRESETS, ids=lambda p: p.key)

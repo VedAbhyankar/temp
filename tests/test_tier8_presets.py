@@ -13,20 +13,13 @@ import re
 
 import pytest
 
+from tests.explainer_format import SECTIONS
+
 from simulation import presets, readings
 from simulation.presets import tier8
 from simulation.scene import Scene
 
 TIER8 = [preset for preset in presets.ALL if preset.tier == 8]
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-)
 
 
 def test_the_acceptance_scenarios_come_first():

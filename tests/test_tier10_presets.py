@@ -9,13 +9,14 @@ import re
 
 import pytest
 
+from tests.explainer_format import SECTIONS, has_moment
+
 from engine.tier0_kinematics_scalar import quantity
 from simulation import presets, readings
 from simulation.scene import Scene
 
 TIER10 = [preset for preset in presets.ALL if preset.tier == 10]
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**", "**Look.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
+SECTIONS = SECTIONS + ("### Sources",)
 
 
 @pytest.mark.parametrize("preset", TIER10, ids=lambda preset: preset.key)
@@ -32,7 +33,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    assert has_moment(text)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, "math": math,
