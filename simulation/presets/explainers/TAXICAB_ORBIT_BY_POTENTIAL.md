@@ -8,7 +8,7 @@
 
 *t = 0.005.* After the first step the Laws table reads angular momentum *changes, as the environment allows*, from t = 0.005 s: the first step already turned it.
 
-*t = 14 to 50.* The moon does not circle. Weaker here than in Euclidean space (the taxicab distance is the longer), the pull lets it climb to 27.0 m from the planet at about t = 33 s, a long loop with flat sides. Its angular momentum falls to 21.5 kg m²/s near the far end and rises to 35.0 at t = 50 s, as the pull swings either side of the line to the planet.
+*t = 14 to 50.* The moon does not circle. Weaker here than in Euclidean space (the taxicab distance is the longer), the pull lets it climb to 27.0 m from the planet at about t = 33 s, a long loop with flat sides. Its angular momentum falls to 21.5 kg m²/s near the far end, reads 35.0 at t = 50 s and reaches 36.7 at about t = 50.6 s, as the pull swings either side of the line to the planet.
 
 *t = 66.* Back to 10.1 m from the planet, near its start, and out again on a loop turned from the first: the orbit does not close.
 

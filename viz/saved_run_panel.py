@@ -228,4 +228,6 @@ class SavedRunOverlay:
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawEllipse(screen[-1], RING, RING)
             painter.setPen(ink)
-            painter.drawText(screen[-1] + QPointF(RING + 3.0, -RING), f"{name}, saved")
+            painter.drawText(
+                screen[-1] + QPointF(RING + 3.0, RING + 12.0), f"{name}, saved"
+            )  # below its live label
