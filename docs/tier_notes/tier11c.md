@@ -300,8 +300,32 @@ where radiation rules.
 **Gravity, at the speed of light.** Laplace (1805) asked what a pull of finite speed c_g would do to an orbit
 (D11c.8). A pull toward the source's retarded place pulls each star of a binary toward where the other was, a little
 behind it in their turning: the pull gains a part along the motion, and the orbit spreads by about 4π v/c_g of its
-size each turn. Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if
-(`propagation.delayed_binary`, A11.51):
+size each turn, for two equal masses each moving at v.
+
+The spread, derived. Take masses m₁ and m₂, M = m₁ + m₂, on a circle of separation r with relative speed V, so that
+V² = G M/r, and let the pull travel at c_g in the frame of their centre of mass, where they move at m₂V/M and m₁V/M.
+While the news crosses r, in r/c_g, m₂ moves on by m₁V r/(M c_g) across the line, so the pull on m₁, of size
+F = G m₁m₂/r², turns by m₁V/(M c_g) and gains a part F m₁V/(M c_g) along m₁'s motion. Its power on m₁ is that part
+times m₁'s speed m₂V/M, and the power on m₂ is the same, so the orbit's energy E = −G m₁m₂/(2r) grows at
+dE/dt = 2 F m₁m₂V²/(M² c_g). With dE/dt = (G m₁m₂/(2r²)) dr/dt this is dr/dt = 4 m₁m₂V²/(M² c_g), and over one
+period 2π r/V the separation grows by
+
+  Δr/r = 8π m₁m₂ V/(M² c_g),
+
+first order in V/c_g, an estimate. For equal masses, each at v = V/2, it is 4π v/c_g, 12.6% at c_g = 100 v, which the
+run below confirms. For a light body round a heavy one it is 2 m₁/M of 4π V/c_g, since the heavy one barely moves:
+6 × 10⁻⁶ of it for the Earth and the Sun. `readings.propagation` prints this estimate for any two gravitating bodies.
+
+Laplace's own model was another. He took gravitation to be the impulse of a fluid streaming toward the attracting
+body at c_g; seen from a body moving through it at v, the stream is aberrated, as starlight is, and its impulse gains
+a part against the motion, of size F v/c_g. The same balance for a light body gives dr/dt = −2v²/c_g, a shrinking by
+4π v/c_g a turn: the same size as the retarded pull's and the opposite sign. On the Moon it would show as a secular
+equation, and Laplace found (*Traité de mécanique céleste* IV, Livre X, no. 22, pp. 325-326) that it would make up
+the Moon's whole observed secular equation at c_g of about 7 × 10⁶ c, so that c_g is at least that; since he had
+traced that equation almost wholly to the change in the Earth's eccentricity, he wrote that c_g is at least 10⁸ c,
+and that geometers may take it to be infinite.
+
+Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (`propagation.delayed_binary`, A11.51):
 
 | Pull | Separation after one orbit, from 1 | With half the step |
 |---|---|---|
@@ -338,8 +362,9 @@ mass; `readings.propagation` reads the chain's crossing ratio and its bound Δv 
 rigid rod's assumption A7.21 (the notes above use a Δv of 0.1 m/s for their 0.1 m; the preset's centre of mass moves at
 0.001 m/s, so its bound is 0.001 m, the same ratio). [Gravitation as news at light's speed](preset:GRAVITY_AT_LIGHT_SPEED)
 reads the binary's crossing ratio, the retarded pull's 4π v/c, and sets Newton's pull, a pull to the retarded place
-and general relativity's waves beside Laplace's bound and GW170817's limit, both as search summaries give them and
-both papers still to read (`simulation/datasets/gravity_speed.py`). [The far charge hears
+and general relativity's waves beside Laplace's bound of 7 × 10⁶ c, read in his *Traité*, and GW170817's limit,
+read in its paper (`simulation/datasets/gravity_speed.py`); the retarded pull meets Laplace's bound by analogy, his
+model being the fluid's. [The far charge hears
 late](preset:RETARDED_NEWS) reads the electromagnetic force between driven charges in the retarded formulation: nothing
 before 1 m/c = 3.33564 ns, then the pulse of the start's acceleration. The grid's fields are drawn in the sandbox as
 E and c B layers, a colour map and arrows on the plane (the Fields page and the Show menu's "Fields"), as

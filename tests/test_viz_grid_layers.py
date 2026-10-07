@@ -58,6 +58,7 @@ def test_the_window_draws_the_layers_and_clears_them_with_the_scene(window):
     for _ in range(6):
         window.step_once()
     assert window.grid_overlay.reading is not None
+    assert "estimated" in window.grid_page.heading.text()  # the E/B share bar is an estimate
     assert window.grid_overlay.points() == [(0.0, 0.0), (0.6, 0.6)]
     window.plane.grab()  # paints the map, the arrows and the legend without error
     window.grid_page.map_choice.setCurrentIndex(1)  # E across the plane: this grid holds none

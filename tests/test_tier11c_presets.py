@@ -27,4 +27,4 @@ def test_the_gravity_look_back_sets_each_pull_beside_the_two_limits_on_its_speed
         "General relativity's waves, at c": "allowed",
     }
     assert all(row["statistical"] and row["basis"] == "upper limit" for row in rows)
-    assert all("read" in row["where"] for row in rows)  # each says its paper is still to read
+    assert all("read in" in row["where"] for row in rows)  # each read in its own source

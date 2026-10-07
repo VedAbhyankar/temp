@@ -1,12 +1,12 @@
-"""How fast gravitation travels, as it was bounded: Laplace's lower limit of 1805 on a pull
-carried by a finite stream, and the arrival of GW170817's gravitational waves and of its
-gamma rays together (D11c.8, D11c.9), the data Tier 11c sets beside a pull that acts at once
-and one that goes at light's speed.
+"""How fast gravitation travels, as it was bounded: Laplace's lower limit of 1805 on the speed
+of a pull carried by a fluid, and the arrival of GW170817's gravitational waves and of its gamma
+rays together (D11c.8, D11c.9), the data Tier 11c sets beside a pull that acts at once and one
+that goes at light's speed.
 
-Both figures are copied as search summaries print them; neither paper's own text has been
-read, and docs/sources/TO_READ.md lists both. A bound on a speed is an upper limit on a
-ratio: Laplace's, on c / c_g; the gravitational-wave bound, on |c_g - c| / c. Conventions:
-docs/DATA.md.
+Both figures are read in their sources: Laplace's in the scan of his Traité IV, the
+gravitational-wave bound in the published paper (its arXiv copy, 1710.05834). A bound on a
+speed is an upper limit on a ratio: Laplace's, on c / c_g; the gravitational-wave bound, on
+|c_g - c| / c. Conventions: docs/DATA.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
@@ -15,19 +15,24 @@ from simulation.data import Dataset, Source, upper_limit
 ONE = decimal("1", DIMENSIONLESS)
 
 LAPLACE_1805 = Source(
-    "P.-S. Laplace, Traité de mécanique céleste, Vol. IV (1805), Book X, ch. VII",
-    where="the speed of gravity at least 7 million times light's, were gravity carried by a "
-    "stream of finite speed, from the Moon's secular acceleration (as S. Carlip, 'Aberration "
-    "and the speed of gravity', Phys. Lett. A 267, 81 (2000), arXiv gr-qc/9909087, quotes it; "
-    "Laplace's own pages to read)",
+    "P.-S. Laplace, Traité de mécanique céleste, Tome IV (Paris, Courcier, an XIII = 1805), "
+    "Livre X, ch. VII, no. 22, pp. 325-326",
+    where="'on trouve la vitesse du fluide gravifique environ sept millions de fois plus grande "
+    "que celle de la lumière', were the Moon's whole secular equation, 31.424757'',"
+    " due to the fluid's finite speed; since it is due almost wholly to the change in the Earth's "
+    "eccentricity (Livre VI), 'on doit supposer au fluide gravifique, une vitesse au moins cent "
+    "millions de fois plus grande que celle de la lumière' (read in the scan; the preface, "
+    "p. xxvi, and the contents, p. xl, say the same)",
+    url="https://archive.org/details/traitdemcaniquec04lapl",
 )
 GW170817 = Source(
-    "B. P. Abbott et al. (LIGO Scientific Collaboration, Virgo Collaboration, Fermi GBM, "
-    "INTEGRAL and others), 'Gravitational waves and gamma-rays from a binary neutron star "
-    "merger: GW170817 and GRB 170817A', Astrophys. J. Lett. 848, L13 (2017)",
-    where="the gamma rays came 1.74 +- 0.05 s after the waves, and the speed of gravitational "
-    "waves lies within -3e-15 and +7e-16 of c, as search summaries give it (the paper's own "
-    "sentence and its assumptions about the emission delay to read)",
+    "B. P. Abbott et al. (LIGO Scientific Collaboration, Virgo Collaboration, Fermi GBM and "
+    "INTEGRAL), 'Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 "
+    "and GRB 170817A', Astrophys. J. Lett. 848, L13 (2017), section 4.1, eq. (2)",
+    where="-3e-15 <= dv / v_EM <= +7e-16, dv = v_GW - v_EM, from the gamma rays' lag of "
+    "(+1.74 +- 0.05) s over D = 26 Mpc, the lower end of the 90% credible interval of the "
+    "distance; the upper side assumes the two left together, the lower side the gamma rays "
+    "10 s after the waves (read in the paper, arXiv 1710.05834)",
     url="https://doi.org/10.3847/2041-8213/aa920c",
 )
 
@@ -42,18 +47,23 @@ GRAVITY_SPEED = Dataset(
             "",
             DIMENSIONLESS,
             LAPLACE_1805,
-            note="the speed at least 7e6 c, as a ratio below 1/7e6; it limits a pull toward "
-            "the source's retarded place, which Laplace's lunar argument assumed",
+            note="the speed at least 7e6 c, as a ratio below 1/7e6: the bound that asks only that "
+            "the fluid's effect not exceed the whole observed secular equation; Laplace's own "
+            "'au moins cent millions' rests on his lunar theory taking almost all of it. His model "
+            "is the impulse of a fluid streaming toward the attracting body, whose aberration in "
+            "the attracted body's motion brakes it; a pull aimed at the retarded place is another "
+            "model, set beside this bound by analogy (both a pull along the motion of size "
+            "F v / c_g)",
         ),
         upper_limit(
             "GW170817: |c_g - c| / c of gravitational waves",
             "0.000000000000003",
-            "",
+            "D at the lower end of its 90% credible interval; emission 0 to 10 s apart assumed",
             DIMENSIONLESS,
             GW170817,
             note="the larger of the two sides, -3e-15 and +7e-16, read as a bound on the size; "
             "it limits the speed of waves; a steady pull's direction is another matter",
         ),
     ],
-    note="Both figures wait for their papers to be read (docs/sources/TO_READ.md).",
+    note="Both figures read in their sources (docs/sources/TO_READ.md, D11c.8 and D11c.9, closed).",
 )

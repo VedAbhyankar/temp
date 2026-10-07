@@ -98,11 +98,16 @@ def rows(scene):
                 f"post-Newtonian sizes, estimated: (v/c)^2 = {(v / c) ** 2:.3g}, "
                 f"G M/(r c^2) = {potential:.3g}"
             )
-            if len(bodies) > 1 and v > 0.0:
+            if len(bodies) == 2 and all(o.mass is not None for o in bodies):
+                (m1, m2), relative = (o.mass.value for o in bodies), math.dist(
+                    *(_floats(o.particle.v) for o in bodies)
+                )
+                spread = 8.0 * math.pi * m1 * m2 * relative / ((m1 + m2) ** 2 * c)
                 measure += (
-                    f"; a pull toward the source's retarded place, a what if (A11.51), would "
-                    f"widen a circular binary by about 4 pi v/c = {4.0 * math.pi * v / c:.3g} "
-                    f"of its separation an orbit, first order, estimated"
+                    f"; a pull toward the other's retarded place, a what if (A11.51), would "
+                    f"widen a circular orbit by about 8 pi m1 m2 v_rel/((m1 + m2)^2 c) = "
+                    f"{spread:.3g} of its separation an orbit (4 pi v/c for equal masses), "
+                    f"first order, estimated"
                 )
             found.append(_row(scene, f"gravitation ({name})", "A5.1", bodies, measure, True))
         elif info["kind"] in ("planet's pull", "uniform field"):

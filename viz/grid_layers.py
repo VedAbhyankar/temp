@@ -269,8 +269,8 @@ class GridLayersPage(QWidget):
         self.heading.setText(
             "E and c B, both in V/m, on the plane of the grid. Where E changes in time, "
             "Ampère-Maxwell's law makes B round it; where B changes, Faraday's law makes E "
-            "round that: the bar shows the field held as E and as B (plain sums of squares), "
-            "trading as the disturbance spreads at c."
+            "round that: the bar shows the field held as E and as B, estimated (plain sums of "
+            "squares at the nodes), trading as the disturbance spreads at c."
         )
         self.share_bar.show_shares(found["energy_shares"])
         self.numbers.setText(
