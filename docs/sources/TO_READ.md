@@ -137,7 +137,6 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 | Frisch and Smith's sea-level count, 408 or 412 an hour, and the summit's height, 1907 m or 1917 m | D. H. Frisch and J. H. Smith, *Am. J. Phys.* 31, 342 (1963) | summaries disagree |
 | Kennedy and Thorndike's arm difference and velocity bound | R. J. Kennedy and E. M. Thorndike, *Phys. Rev.* 42, 400 (1932) | the figures |
 | Ives and Stilwell's measured shifts per voltage | H. E. Ives and G. R. Stilwell, *J. Opt. Soc. Am.* 28, 215 (1938), their table | the table |
-| Fizeau's fringe shift of 1851, 0.23, water at 7.059 m/s in tubes of 1.487 m | H. Fizeau, *Comptes Rendus* 33, 349 (1851) | the paper |
 | Rogers, McReynolds and Rogers's three β groups | *Phys. Rev.* 57, 379 (1940) | the figures |
 | Cockcroft and Walton's 17 MeV; Rainville and colleagues' 4 × 10⁻⁷ | *Proc. R. Soc. A* 137, 229 (1932); *Nature* 438, 1096 (2005) | the figures |
 | The kind of Michelson and Morley's 1886 "possible error" of ± .02 | *Am. J. Sci.* 31, 377 (1886) | whether it is a probable error, a maximum or another |
@@ -178,15 +177,15 @@ uncertainty.
 
 ## Tier 11c (`docs/plans/tier11c.md`, the register D11c.1 to D11c.12)
 
-Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1 to D11c.5 as search summaries quote them, and
-D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
+Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1, D11c.4 and D11c.5 as search summaries quote
+them; D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
+apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
 on 2026-10-07.
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
 | D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
-| D11c.2 | Fizeau's figure in leagues, and the wheel's rates of the first eclipse, to estimate an uncertainty from their scatter | Gallica scans unreachable | FIZEAUS_WHEEL; the lesson's table, now undecided |
-| D11c.3 | Foucault (1862): whether "about 500 km/s" is a limit of error or a probable error | the same | the lesson's table, read now as a limit |
+| D11c.2 | Fizeau's twenty-eight separate observations, to estimate an uncertainty from their scatter; the note of 1849 prints only their mean, 70948 leagues of 25 to the degree, and the rate "vers 12,6 tours par seconde" (read) | not in the note | FIZEAUS_WHEEL; the lesson's table, now undecided |
 | D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
@@ -226,7 +225,8 @@ Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p.
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
 (SCHOTT's datasheet), D11d.7 (IAPWS R9-97), D11d.8 (Brewster 1815, the transcription of the
-scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). Left:
+scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 30, 551). On 2026-10-07 the last
+two rows were closed as below. Left:
 
 - D11d.1: Table V.1's entry at 40° is unclear in the scan (28.0 or 29.0); the text reads 29, and the
   dataset uses the text.
@@ -234,9 +234,33 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
   statements.
 - D11d.7: water's density at 0 °C and 0.1 MPa, to check `water()` against Table 3's 1.334344.
 - D11d.9: Edlén's 1966 paper itself; the dataset uses Birch and Downs's update as NIST prints it.
-- D11d.10: Fizeau and Breguet (1850), the companion experiment; untraced, and no comparison uses it.
-- D11d.11: magnesium fluoride's index, for the coating: untraced, and left out of the dataset; the
-  coating preset uses the ideal index alone.
+- D11d.10: Fizeau and Breguet (1850), traced on 2026-10-07 to *C. R.* 30, 562–563: an announcement of the
+  apparatus (water 3 m, air 2.25 m, mirror 12 mm) with no result; their apparatus is in the OPTICS
+  dataset. Foucault's *C. R.* 55, 501 and 792 (1862) and Fizeau's *C. R.* 29, 90 (1849) are in `LIGHT_SPEED`.
+  Foucault's 1850 note prints no ratio of deviations ("sensiblement proportionnelles aux indices"), so no
+  row compares the water delay with a number.
+  Michelson's measured ratio of the speed in air to the speed in water is unread. His paper "On the velocity of
+  light in carbon disulphide and water" was sought on 2026-10-07 by a text search of the Internet Archive's scans of
+  the British Association's Reports for 1884 (Montreal) and 1885 (Aberdeen), and found in neither. Until it is read,
+  LIGHT_SLOWER_IN_WATER has no evidence row.
+- Michelson's carbon disulphide, read on 2026-10-07 and left out of every dataset: *Report of the British Association*
+  (Montreal, 1884), p. 654, https://archive.org/details/cihm_05877. A tube 2 feet long, the mirror at about 300 turns
+  a second, a deflection of 1 1/2 mm; "The ratio of the velocity in the liquid to that in air was found to be as one
+  to 1.75. The theoretical value is the refractive index of the liquid, or 1.65". A turning mirror times a pulse, so
+  the 1.75 is a group index, n_g = n − λ dn/dλ. The figure he set beside it is the phase index n, about 1.63 to 1.65.
+  He prints no uncertainty: entered, it is `simulation.data.stated`, its verdict undecided. It waits for a preset on
+  group velocity or on carbon disulphide, with a traced dispersion formula for the liquid from which the engine's
+  `indices.group_index` computes n_g at a stated wavelength; the engine has none yet.
+- D11d.11: magnesium fluoride's index, traced on 2026-10-07 to Dodge, *Appl. Opt.* 23, 1980 (1984), Table I
+  (the constants, from the publisher's abstract page); `mgf2()` holds them. Dodge's stated accuracy and
+  Table II's indices are unread (the full text is behind the publisher), so the formula carries no spread.
+- Snell's own figures: his manuscript is lost, and Huygens's and Vossius's accounts of it carry no table
+  that a search reached; left out, with Ibn Sahl's. Ptolemy's table stands as the refraction table.
+- Fizeau's league of 25 to the degree: his 1849 note does not define it, so his 70948 stays in leagues,
+  unconverted, and no comparison uses it.
+- Michelson and Morley's 1886 "possible error" of ±.02 (see the Tier 13b table above): the wikisource text
+  of the paper repeats "a possible error of ±.02" and says no more of its kind; still unread.
+- Airy (1838), supernumerary bows: no figure traced.
 - Malus's law: no historical measurement of I(θ) traced; the preset shows the law and says so.
 
 ## Evidence for Tiers 2 to 7 (`simulation/datasets/falling.py`, `collisions.py` and the others named below)
