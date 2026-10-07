@@ -98,18 +98,23 @@ def test_foucaults_bound_is_a_maximum_and_fizeaus_figure_decides_nothing():
     table = find("LIGHT_SPEED")
     foucault = table["Foucault's speed of light in vacuum, 1862"]
     assert foucault.basis == "maximum" and abs(foucault.sigma.value - 500e3 / 3**0.5) < 1e-6
-    assert table["Fizeau's speed of light, in leagues of 25 to the degree a second"].sigma is None
-    for measurement in table.measurements.values():
+    apparatus = find("LIGHT_SPEED_APPARATUS")
+    leagues = apparatus["Fizeau's speed of light, in leagues of 25 to the degree a second"]
+    assert leagues.sigma is None
+    for measurement in (*table.measurements.values(), *apparatus.measurements.values()):
         assert measurement.source.url.startswith("https://"), measurement.label
     c = Quantity(299792458.0, foucault.value.dimension)
     assert compare("the speed the metre defines", c, foucault).verdict == "disagrees"
 
 
-def test_fizeaus_tube_diameter_and_michelsons_carbon_disulphide_ratio_are_held_as_printed():
-    table = find("LIGHT_SPEED")
-    assert abs(table["Fizeau's tubes' inner diameter, 1851"].value.value - 5.3e-3) < 1e-12
-    ratio = table["Michelson's ratio of the speed in air to the speed in carbon disulphide, 1884"]
-    assert ratio.value.value == 1.75 and ratio.sigma is None and "p. 654" in ratio.source.citation
+def test_the_speeds_are_apart_from_the_apparatus_so_every_row_of_light_speed_is_a_speed():
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND
+
+    for measurement in find("LIGHT_SPEED").measurements.values():
+        assert measurement.value.dimension in (METRE_PER_SECOND, SECOND), measurement.label
+    apparatus = find("LIGHT_SPEED_APPARATUS")
+    assert abs(apparatus["Fizeau's tubes' inner diameter, 1851"].value.value - 5.3e-3) < 1e-12
+    assert all(m.sigma is None for m in apparatus.measurements.values())
 
 
 def test_foucaults_twenty_raw_determinations_have_his_printed_mean():

@@ -68,68 +68,66 @@ Works the book cites that have not yet been read in full at the place cited, wit
 entry leaves this list when the passage is read and recorded in the chapter's research dossier (`docs/book/dossiers/`).
 
 - IEEE Std 754-2019, *IEEE Standard for Floating-Point Arithmetic*: binary64's format, rounding to nearest ties to
-  even, the default (Chapter 1, §1.2; Interlude A). Behind a paywall at standards.ieee.org.
+  even, the default (Chapter 1, §1.2; Interlude A). Behind a paywall at standards.ieee.org. Tried 2026-10-07: IEEE
+  Xplore's page (doi 10.1109/IEEESTD.2019.8766229) gave the fetch tool no text; the default is stated by Kahan's notes
+  (read) and the list of the five rounding functions by Boldo, Graillat and Muller (read); the standard's own clause
+  is unread.
 - N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed. (SIAM, 2002), chap. 2 (the standard model)
-  and chap. 4 (summation, compensated summation) (Chapter 1, §1.2; Interlude A).
+  and chap. 4 (summation, compensated summation) (Chapter 1, §1.2; Interlude A). Tried 2026-10-07: the author's page
+  gives the edition (xxx+680 pp.) but its table of contents and preface did not load; SIAM's pages sit behind a bot
+  check; a full scan on a university course page was found and not used.
 - R. E. Moore, *Interval Analysis* (Prentice-Hall, 1966): the dependency problem and the inclusion property
-  (Chapter 1, §1.7; Interlude A).
-- E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, "CODATA recommended values of the fundamental physical
-  constants: 2018", *Reviews of Modern Physics* 93, 025010 (2021): G = 6.674 30(15) × 10⁻¹¹ (Chapter 1, §1.5); the
-  value is the one the engine's dataset holds.
-- MIT 8.01, Fall 1999, Walter Lewin, Lecture 1: the apple dropped from 3.000 m and 1.500 m (Chapter 1, §1.4); taken
-  from the Tier 0 notes; the recording (archive.org/details/MIT8.01F99) not yet watched.
+  (Chapter 1, §1.7; Interlude A). Tried 2026-10-07: no open scan on archive.org.
+- MIT 8.01, Fall 1999, Walter Lewin, Lecture 1: the apple dropped from 3.000 m and 1.500 m (Chapter 1, §1.4). The
+  course's own summary of the lecture, read, says it ("He confirms this conclusion by dropping an apple from 3.000 m
+  and 1.500 m with an uncertainty in each of 3 mm. He then shows why his 'prediction' was a cheat"); the recording
+  (archive.org/details/MIT8.01F99, 01.mp4) has no transcript and has not been watched.
 - Stillman Drake, "The Role of Music in Galileo's Experiments", *Scientific American* 232, no. 6 (1975), 98–104,
-  and *Galileo at Work* (University of Chicago Press, 1978), pp. 86–91: the reading of folio 107v, including the
-  first distance, which Drake reads as 33 and the electronic edition transcribes as 32 (Chapter 2).
+  and *Galileo at Work* (University of Chicago Press, 1978), pp. 86–91: the reading of folio 107v. The first distance
+  33 is read in Drake's words as Pisano and Cioci (2018) quote the article (pp. 100–101), and the 60-part ruler and the punto
+  as Vergara Caffarelli (2005) quotes it (p. 101), and in Drake's *Galileo: Pioneer Scientist* (1990), p. 10 (read);
+  the article (paywalled; the standfirst only) and the book (a loan on archive.org) are unread (Chapter 2).
 - Stillman Drake and James MacLachlan, "Galileo's Discovery of the Parabolic Trajectory", *Scientific American* 232,
-  no. 3 (1975), 102–110: the reconstruction of folio 116v's apparatus (Chapter 3).
+  no. 3 (1975), 102–110: the reconstruction of folio 116v's apparatus (Chapter 3). Tried 2026-10-07: no readable page.
 - David K. Hill, "Dissecting Trajectories: Galileo's Early Experiments on Projectile Motion and the Law of Fall",
-  *Isis* 79 (1988), 646–668: folio 116v (Chapter 3).
+  *Isis* 79 (1988), 646–668: folio 116v (Chapter 3). Tried 2026-10-07: Chicago and JSTOR pages answer with a bot check;
+  the electronic edition's bibliography confirms the citation.
 - Ronald H. Naylor, "Galileo's Theory of Projectile Motion", *Isis* 71 (1980), 550–570: folios 107v and 116v
-  (Chapters 2 and 3).
+  (Chapters 2 and 3). Tried 2026-10-07: as for Hill.
 - Thomas B. Settle, "An Experiment in the History of Science", *Science* 133 (1961), 19–23: the inclined plane
-  reproduced (Chapter 2).
-- Vincenzo Viviani, *Racconto istorico della vita di Galileo Galilei* (written 1654, published 1717): the tower of
-  Pisa story (Chapter 2).
-- Lane Cooper, *Aristotle, Galileo, and the Tower of Pisa* (Cornell University Press, 1935) (Chapter 2).
-- Simon Stevin, *De Beghinselen der Weeghconst* (Leiden, 1586): the drop at Delft with Jan Cornets de Groot
-  (Chapter 2).
+  reproduced (Chapter 2). Tried 2026-10-07: science.org (bot check) and secondary pages; what Settle found, and at what
+  precision, is unconfirmed, and the chapter's sentence on it stands unverified.
+- Stevin's report of the two lead balls (Chapter 2, §2.4): the Latin of 1605 is read (*Hypomnemata Mathematica*,
+  Tomus IV, Appendix, pp. 151–152, and Cooper's print of it), and the chapter now dates the report 1605. Still to read:
+  the Dutch *Anhang der Weeghconst* in the *Wisconstige Gedachtenissen* (Leiden, 1605, pp. 170–171, as Cooper gives
+  it), and whether any copy of *De Beghinselen der Weeghconst* of 1586 carries the passage, as Wikipedia and
+  Dijksterhuis's *Principal Works*, vol. 1 (1955), pp. 509 and 511, imply. The Early European Books scan of 1586 on
+  archive.org (ned-kbn-all-00011058-001) ends before any Anhang.
 - Marshall Clagett, *The Science of Mechanics in the Middle Ages* (University of Wisconsin Press, 1959): the Merton
-  mean speed theorem and Oresme's figure (Chapter 2).
-- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), tr. Stillman Drake (University of
-  California Press, 1953), Second Day: the ship's cabin and the stone from the mast, with page numbers (Chapter 3).
-- Pierre Gassendi, *De motu impresso a motore translato* (Paris, 1642): the stone dropped from a moving galley's mast
-  (Chapter 3).
+  mean speed theorem and Oresme's figure (Chapter 2). Tried 2026-10-07: the archive.org copies are loans (401).
 - Eugene F. Krause, *Taxicab Geometry: An Adventure in Non-Euclidean Geometry* (Addison-Wesley, 1975; Dover, 1986)
-  (Chapter 3).
+  (Chapter 3). Tried 2026-10-07: no open scan found by title on archive.org.
 - D. E. Knuth, *The Art of Computer Programming*, vol. 2, *Seminumerical Algorithms*, 3rd ed. (Addison-Wesley, 1997),
-  §4.2.2: TwoSum and its proof (Interlude A).
-- O. Møller, "Quasi double-precision in floating point addition", *BIT* 5 (1965), 37–50 (Interlude A).
-- T. J. Dekker, "A floating-point technique for extending the available precision", *Numerische Mathematik* 18
-  (1971), 224–242 (Interlude A).
-- P. H. Sterbenz, *Floating-Point Computation* (Prentice-Hall, 1974): Sterbenz's lemma (Interlude A).
+  §4.2.2: TwoSum and its proof (Interlude A). The locus is checked at second hand: Dekker (read) cites Knuth 1969,
+  p. 203, Theorem B for the branch-free form (Møller–Knuth), and Goldberg (read) cites Theorem C of §4.2.2 for
+  FastTwoSum; Wikipedia gives p. 236 of the 3rd edition for the first. The volume itself is unread (archive.org
+  copies are loans).
+- O. Møller, "Quasi double-precision in floating point addition", *BIT* 5 (1965), 37–50 (Interlude A). Tried
+  2026-10-07: Springer's page (doi 10.1007/BF01975722) answers with a bot check; Dekker (read) cites p. 42, process A.
 - W. Kahan, "Further remarks on reducing truncation errors", *Communications of the ACM* 8, no. 1 (1965), 40:
-  compensated summation (Interlude A).
+  compensated summation (Interlude A). Tried 2026-10-07: the ACM page (doi 10.1145/363707.363723) answers with a bot
+  check; Dekker and Boldo, Graillat and Muller (read) cite it for compensated summation.
 - A. Neumaier, "Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen", *ZAMM* 54 (1974), 39–51
-  (Interlude A).
-- T. Sunaga, "Theory of an interval algebra and its application to numerical analysis", *RAAG Memoirs* 2 (1958),
-  29–46 (Interlude A).
-- S. M. Rump, "Fast and parallel interval arithmetic", *BIT* 39 (1999), 534–554: midpoint-radius intervals
-  (Interlude A).
-- W. D. Clinger, "How to read floating point numbers accurately", *ACM SIGPLAN Notices* 25, no. 6 (1990), 92–101
-  (Interlude A).
-- S. Boldo, S. Graillat and J.-M. Muller, "On the robustness of the 2Sum and Fast2Sum algorithms", *ACM Transactions
-  on Mathematical Software* 44, no. 1 (2017): the machine-checked proofs (Interlude A).
+  (Interlude A). Unread; Rump's "Ultimately Fast Accurate Summation" (2009, read) describes its algorithm and bound.
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
-  no. 2 (1997), 5–16 (Interlude A).
-- R. Vergara Caffarelli, "How long is Galileo's punctus" (2005), on vergaracaffarelli.it (blocked by this session's
-  network): the length of the punto, and the reading of folio 107v's margin as a rule of 60 punti (Chapter 2).
-- Stillman Drake, *Galileo at Work* (1978): his estimate of the punto, about 0.94 mm, and where he states it
-  (Chapter 2, margin note of §2.1).
+  no. 2 (1997), 5–16 (Interlude A). Unread (IEEE Xplore gave no text); Rojas's paper on the Z1 (arXiv:1406.1886,
+  read) supports the chapter's statement as now corrected.
 - M. Segre, "Galileo, Viviani and the Tower of Pisa", *Studies in History and Philosophy of Science* 20 (1989),
-  435–451: the historians' positions on the tower story (Chapter 2, §2.4).
-- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7), in a translation with
-  Bekker pages.
+  435–451: the historians' positions on the tower story (Chapter 2, §2.4). Unread beyond its bibliographic data and a
+  one-sentence description (PhilArchive); Elsevier's page is behind a redirect.
+- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles (Chapter 2, §2.7). The passage is read in
+  Hardie and Gaye's translation, which has no Bekker numbers; the numbers rest on the secondary literature. Still to
+  read: the Greek text with Bekker lines (Perseus did not answer).
 
 ## Tier 13b, special relativity
 
@@ -177,6 +175,19 @@ uncertainty.
 | D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
 | D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
 
+## Tier 11c (`docs/plans/tier11c.md`, the register D11c.1 to D11c.12)
+
+Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1 to D11c.5 as search summaries quote them, and
+D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
+on 2026-10-07.
+
+| Id | What is missing | Why it is unread | Where it is needed |
+|---|---|---|---|
+| D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
+| D11c.2 | Fizeau's figure in leagues, and the wheel's rates of the first eclipse, to estimate an uncertainty from their scatter | Gallica scans unreachable | FIZEAUS_WHEEL; the lesson's table, now undecided |
+| D11c.3 | Foucault (1862): whether "about 500 km/s" is a limit of error or a probable error | the same | the lesson's table, read now as a limit |
+| D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
+
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
 
 - D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
@@ -198,7 +209,7 @@ the datasets" marks a figure entered from search summaries, its page to be check
 
 | Register | Figure | Source to read | State |
 |---|---|---|---|
-| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Histoire de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577; the page of the trials and the words on the leak | in the datasets (`INVERSE_SQUARE`), as printed and scatter-estimated |
+| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Mémoires de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577 | traced 2026-10-07 to the scan (Internet Archive `histoiredelacad85hist`, leaves 762–768; Gallica refused the fetch): pp. 573–574 the trials, Coulomb's printed total 576° for 567 + 8½; p. 574 the rest uncertain by 2 or 3°; p. 575 the leak (docs/book/dossiers/17.md). Left: the same page on Gallica |
 | D11a.2, D11a.3 | Cavendish's 1/50 and Maxwell and MacAlister's 1/21600 | J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879), the pages | in the datasets, read from Falconer, arXiv:1608.01520 |
 | D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
 | D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
