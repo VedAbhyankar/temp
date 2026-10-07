@@ -10,6 +10,9 @@ over its mass. Each field is written in one of two formulations, the scene's cho
 A field is read at any place as a test body of one kilogram feels it: the potential phi,
 the field g and its curl. Derivation: docs/tier_notes/tier5.md, "The potential, the field
 and the force" and "Force or potential: what the choice changes".
+
+The module holds the Field base class and its three fields (UniformField, PlanetField,
+Gravitation), then the Environment that sums them over the bodies each one holds.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -42,6 +45,9 @@ class Field:
     """A property of the environment acting on the bodies registered to it (A5.12).
 
     formulation: "force" or "potential".
+
+    A subclass fills in the methods below. Each takes the masses and positions of the bodies
+    registered to the field, and the space's metric, so that a distance is the metric's.
     """
 
     kind = "field"
@@ -50,6 +56,7 @@ class Field:
     external = False  # whether it acts from outside the bodies, so that momentum is not kept
 
     def __init__(self, formulation="potential"):
+        """A field written as a law ("force") or as an energy ("potential")."""
         if formulation not in FORMULATIONS:
             raise ValueError(f"a field is formulated as one of {FORMULATIONS}, not {formulation!r}")
         self.formulation = formulation
@@ -123,6 +130,7 @@ class UniformField(Field):
     external = True
 
     def __init__(self, g, formulation="potential"):
+        """g: the acceleration vector, in m/s^2."""
         super().__init__(formulation)
         self.g = g
 
@@ -131,11 +139,13 @@ class UniformField(Field):
         return list(self.g.components)
 
     def given(self, values):
+        """This field with a stand-in for any of g's components `values` names (A5.23)."""
         if not any(id(c) in values for c in self.g.components):
             return self
         return self._with("g", Vector(*(values.get(id(c), c) for c in self.g.components)))
 
     def potential_energy(self, masses, positions, metric):
+        """The sum of -m g . x over the members, in J."""
         origin = Vector.zero(positions[0].axes, METRE)
         total = None
         for m, x in zip(masses, positions):
@@ -144,6 +154,7 @@ class UniformField(Field):
         return total
 
     def forces(self, masses, positions, metric):
+        """m g on each member: the law itself, or -grad U of m g . x, the same vector (A5.4)."""
         if self.formulation == "force":
             return [self.g * m for m in masses]
         origin = Vector.zero(positions[0].axes, METRE)
@@ -153,17 +164,21 @@ class UniformField(Field):
         ]
 
     def potential_at(self, at, masses, positions, metric):
+        """phi = -g . x, in J/kg."""
         return -self.g.dot(at)  # phi = -g . x, zero at the origin
 
     def field_at(self, at, masses, positions, metric):
+        """g, the same at every place: given, or -grad phi."""
         if self.formulation == "force":
             return self.g
         return potential.force_from(lambda place: -self.g.dot(place), at)
 
     def conservative(self, metric):
+        """Always true: the curl of a constant field is zero."""
         return True  # g = -grad(-g . x) in either formulation, in any metric: no curl
 
     def central(self, metric):
+        """Always false."""
         return False  # it pushes every member the same way, from outside
 
 
@@ -182,6 +197,7 @@ class PlanetField(Field):
     approximable = True  # a closed form follows it, its error bounded by variation (A5.28)
 
     def __init__(self, planet, axes, formulation="potential"):
+        """planet: a name in units.PLANETS; axes: 2 or 3, the scene's."""
         super().__init__(formulation)
         if planet not in PLANETS:
             raise ValueError(f"a planet is one of {sorted(PLANETS)}, not {planet!r}")
@@ -201,6 +217,7 @@ class PlanetField(Field):
         return [self.gm]
 
     def given(self, values):
+        """This field with a stand-in for G M, if `values` names it (A5.23)."""
         return self._with("gm", values[id(self.gm)]) if id(self.gm) in values else self
 
     def potential_at(self, at, masses=(), positions=(), metric=EUCLIDEAN):
@@ -217,9 +234,11 @@ class PlanetField(Field):
         return metric.direction(d, potential.sqrt) * (self.gm / (r * r))
 
     def forces(self, masses, positions, metric):
+        """m g at each member's place."""
         return [self.field_at(x, metric=metric) * m for m, x in zip(masses, positions)]
 
     def potential_energy(self, masses, positions, metric):
+        """The sum of m phi over the members, in J."""
         total = None
         for m, x in zip(masses, positions):
             u = self.potential_at(x, metric=metric) * m
@@ -252,6 +271,7 @@ class PlanetField(Field):
         return self.formulation == "potential" or metric.name == "euclidean"
 
     def central(self, metric):
+        """Always false: the planet is no member, so the pull turns the members about the origin."""
         return False  # it pulls toward the planet's centre, from outside the bodies
 
 
@@ -265,6 +285,7 @@ class Gravitation(Field):
     kind = "gravitation"
 
     def __init__(self, formulation="potential", power=INVERSE_SQUARE):
+        """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3)."""
         super().__init__(formulation)
         self.G = G  # CODATA's, with its range (A5.2); a World may seed it (A5.23)
         self.power = checked_power(power)  # A5.3: 2, or the power a universe bends it to
@@ -289,13 +310,16 @@ class Gravitation(Field):
         return [self.G]
 
     def given(self, values):
+        """This field with a stand-in for G, if `values` names it (A5.23)."""
         return self._with("G", values[id(self.G)]) if id(self.G) in values else self
 
     def pair_energy(self, m1, x1, m2, x2, metric):
+        """One pair's potential energy, -G m1 m2 / r for n = 2, in J (A5.4)."""
         r = metric.distance(x1, x2, potential.sqrt)
         return self._per_power(-(self.G * m1 * m2) / r, r)
 
     def potential_energy(self, masses, positions, metric):
+        """The sum of the pair energies over every pair once."""
         total = None
         for i in range(len(positions)):
             for j in range(i + 1, len(positions)):
@@ -313,6 +337,7 @@ class Gravitation(Field):
         return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
 
     def forces(self, masses, positions, metric):
+        """The sum of the pair forces on each member from every other (A2.18)."""
         found = []
         for i, (m, x) in enumerate(zip(masses, positions)):
             total = None
@@ -324,6 +349,7 @@ class Gravitation(Field):
         return found
 
     def potential_at(self, at, masses, positions, metric):
+        """phi = -G M / r summed over the members, in J/kg (n = 2)."""
         total = None
         for m, x in zip(masses, positions):
             r = metric.distance(at, x, potential.sqrt)
@@ -379,6 +405,7 @@ class Environment:
     """
 
     def __init__(self, metric=EUCLIDEAN):
+        """metric: how space measures a distance and a direction (A5.11)."""
         if not isinstance(metric, Metric):
             raise TypeError(f"an environment's space has a Metric, not {metric!r}")
         self.metric = metric
@@ -387,9 +414,11 @@ class Environment:
         self.active = {}  # name -> whether the field is on
 
     def add(self, name, field, members=(), on=True):
+        """Register `field` under `name`, holding the bodies of index `members`."""
         self.fields[name], self.members[name], self.active[name] = field, set(members), on
 
     def remove(self, name):
+        """Drop the field `name`, if it is registered."""
         for registry in (self.fields, self.members, self.active):
             registry.pop(name, None)
 
