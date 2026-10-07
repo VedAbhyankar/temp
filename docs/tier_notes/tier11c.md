@@ -421,7 +421,10 @@ Tier 11c is closed. Each change made to it since is logged here.
    root of a negative number. κ is now (1 + S√d)/√(1 − S²d), its divisor from the exact gap (m² − n² d)/m²
    (`grid_rounding.courant_bounds`), positive for every float below the limit. The check itself moved to
    `yee.checked_courant`, which also takes S as a range: wholly at or below the limit it is accepted, wholly above it
-   or straddling it refused, with the reason (A11.36, A11.39).
+   or straddling it refused, with the reason (A11.36, A11.39). `yee.courant_limit(d)` returned 1/√d rounded to
+   nearest, and in space that float, 0.5773502691896258, lies above 1/√3 and the grid refused it; it now returns the
+   largest float the check accepts, judged the same exact way: 1.0, 0.7071067811865475 and 0.5773502691896257. κ is
+   bounded upward through both of its roundings, and a grid's reading shows it (`rounding_growth`).
 3. Two charges at one place (2026-10-07). Two driven charges at one place stopped the force reading with an
    IndeterminateError from inside the square root: R² = 0, or a range of R² reaching below zero, met
    `calculus.sqrt`. A point charge's field has no value at its own place, so the reading is now refused there by

@@ -9,7 +9,7 @@ import pytest
 
 from engine.tier0_kinematics_scalar.quantity import Quantity, agrees
 from engine.tier11c_fields_that_move import units
-from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid
+from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit
 
 CELL = 1.0 / 128.0  # m: a power of two, so that 1 m is 128 cells exactly
 
@@ -94,6 +94,20 @@ def test_the_largest_float_under_the_courant_limit_is_accepted_on_a_plane_and_in
                 grid.step()
             assert 0.0 < grid.radius() < 1e-2  # kappa near 1e8 here: proven, and wide
     assert YeeGrid((10, 10), 0.01, 0.7071067811865475).courant == 0.7071067811865475
+
+
+def test_courant_limit_returns_the_float_the_grid_accepts_at_its_edge():
+    """courant_limit(d) and the grid's check agree on one, two and three axes: the float it
+    returns is accepted, the next float up refused. In space the float nearest 1/sqrt(3),
+    0.5773502691896258, lies above the limit in exact rationals, so courant_limit(3) is the
+    float below it (A11.36)."""
+    assert Fraction(1.0 / math.sqrt(3.0)) ** 2 * 3 > 1  # the nearest float is past the limit
+    for axes in (1, 2, 3):
+        limit = courant_limit(axes)
+        assert limit == {1: 1.0, **LARGEST}[axes]
+        assert YeeGrid((4,) * axes, 0.01, limit).courant == limit
+        with pytest.raises(CourantError, match="A11.36"):
+            YeeGrid((4,) * axes, 0.01, math.nextafter(limit, 2.0))
 
 
 def test_one_ulp_past_the_courant_limit_is_refused_on_a_plane_and_in_space():

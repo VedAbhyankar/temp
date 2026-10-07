@@ -45,16 +45,13 @@ class CourantError(ValueError):
 
 
 def courant_limit(axes):
-    """The largest stable Courant number on a grid of `axes` axes, 1 / sqrt(d) (A11.36)."""
-    return 1.0 / math.sqrt(axes)
-
-
-def largest_courant(axes):
-    """The largest float S with S^2 d at most 1, judged exactly (A11.36): 1.0 on a line,
-    0.7071067811865475 on a plane, 0.5773502691896257 in space. The float nearest 1/sqrt(3)
-    lies above the limit, so in space the largest is the float below it."""
-    s = courant_limit(axes)
-    while courant_against_limit(s, axes) > 0:
+    """The largest stable Courant number on a grid of `axes` axes that a float can hold: the
+    largest float S with S^2 d at most 1, judged exactly as the grid's check judges it
+    (A11.36). 1.0 on a line, 0.7071067811865475 on a plane (the float nearest 1/sqrt(2),
+    which lies below it), 0.5773502691896257 in space (one below the float nearest
+    1/sqrt(3), 0.5773502691896258, which lies above it and is refused)."""
+    s = 1.0 / math.sqrt(axes)
+    while courant_against_limit(s, axes) > 0:  # A11.36: above the limit, step down
         s = math.nextafter(s, 0.0)
     while courant_against_limit(math.nextafter(s, math.inf), axes) <= 0:
         s = math.nextafter(s, math.inf)
@@ -77,7 +74,7 @@ def checked_courant(courant, axes):
         low, high, value = courant.lower, courant.upper, courant.value
     else:
         low = high = value = float(courant)
-    limit = f"1/sqrt({axes}), whose largest float at or below is {largest_courant(axes)!r}"
+    limit = f"1/sqrt({axes}), whose largest float at or below is {courant_limit(axes)!r}"
     if not (math.isfinite(low) and math.isfinite(high) and low > 0.0):  # A11.36
         raise CourantError(
             f"the Courant number S = {courant!r} on {axes} axes must be surely above 0 and at "

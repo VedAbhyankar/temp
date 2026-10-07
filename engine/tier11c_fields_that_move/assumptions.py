@@ -61,8 +61,9 @@ ASSUMPTIONS = (
         "straddles the limit. Every float at or below the limit is accepted, the largest "
         "included, and the grid's rounding bound is worked out from the exact 1 - S^2 d.",
         [f"{_PKG}.yee.checked_courant", f"{_PKG}.yee.YeeGrid.__init__",
-         f"{_PKG}.grid_rounding.courant_bounds"],  # fmt: skip
+         f"{_PKG}.yee.courant_limit", f"{_PKG}.grid_rounding.courant_bounds"],  # fmt: skip
         [f"{_GRID}test_a_step_past_the_courant_limit_is_refused_on_one_two_and_three_axes",
+         f"{_GRID}test_courant_limit_returns_the_float_the_grid_accepts_at_its_edge",
          f"{_GRID}test_the_largest_float_under_the_courant_limit_is_accepted_on_a_plane_and_in_"
          "space",
          f"{_GRID}test_one_ulp_past_the_courant_limit_is_refused_on_a_plane_and_in_space",
