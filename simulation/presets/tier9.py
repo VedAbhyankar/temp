@@ -8,10 +8,18 @@ function calls the Scene's public methods and nothing else, so its explainer can
 very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, sqrt
+from simulation.datasets import find
 from simulation.presets.preset import Preset
 
 
@@ -224,6 +232,92 @@ def soft_floor(scene):
     scene.stop_at_time(decimal("0.8", SECOND))
 
 
+def plucked_at_a_fifth(scene):
+    scene.set_axes(2)
+    scene.set_integrator("velocity verlet")
+    length, speed = decimal("0.65", METRE), decimal("143", METRE_PER_SECOND)
+    scene.set_step_size(length * (1.0 / 65) / speed)
+    scene.add_string(
+        "String",
+        length,
+        65,
+        speed,
+        ends=("fixed", "fixed"),
+        mass_per_length=decimal("0.005", KILOGRAM / METRE),
+    )
+    scene.pluck("String", decimal("0.13", METRE), decimal("0.13", METRE), decimal("0.003", METRE))
+    scene.stop_at_time(decimal("0.00909", SECOND))
+
+
+def _deck(scene, name, height, mass, stiffness, damping, outside, source, sway):
+    """A structure's mode as a mass on a spring and a dashpot to a fixed point, with a second
+    dashpot, below zero, for what feeds it from outside (A9.3)."""
+    anchor = Vector2(decimal("-1", METRE), decimal(height, METRE))
+    deck = scene.add_body(
+        name,
+        x=Vector2(sway, decimal(height, METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=mass,
+    )
+    scene.add_spring(f"{name} stiffness", deck.id, stiffness, anchor=anchor,
+                     rest_length=decimal("1", METRE))  # fmt: skip
+    scene.add_dashpot(f"{name} damping", deck.id, damping, anchor=anchor)
+    if outside is not None:
+        scene.add_dashpot(f"{name} {source}", deck.id, -outside, anchor=anchor, source=source)
+    return deck
+
+
+def millennium_bridge_crowd(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    mass, stiffness = decimal("500000", KILOGRAM), decimal("11703400", STIFFNESS)
+    damping = decimal("48381", DAMPING)
+    walker = decimal("300", DAMPING)
+    for name, height, crowd in (("120 walkers", "0.5", 120), ("200 walkers", "-0.5", 200)):
+        _deck(scene, name, height, mass, stiffness, damping, walker * float(crowd), "walkers",
+              decimal("0.01", METRE))  # fmt: skip
+    scene.stop_at_time(decimal("60", SECOND))
+
+
+def millennium_evidence(scene):
+    rows = find("OSCILLATORS").measurements
+    mass, stiffness = decimal("500000", KILOGRAM), decimal("11703400", STIFFNESS)
+    omega = sqrt(stiffness / mass)
+    frequency = omega * (1.0 / (2.0 * 3.141592653589793))
+    threshold = decimal("48381", DAMPING) / decimal("300", DAMPING)
+    return [
+        ("the mode's spring and mass", frequency, rows["Millennium Bridge, south span, lateral"]),
+        ("2 zeta omega M / c_w", Quantity(threshold.value, DIMENSIONLESS, threshold.radius),
+         rows["Millennium Bridge, critical crowd"]),
+    ]  # fmt: skip
+
+
+def tacoma_twist(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    mass, stiffness = decimal("1000", KILOGRAM), decimal("1579.14", STIFFNESS)
+    damping, still = decimal("12.566", DAMPING), 0.0 * METRE
+    forced = _deck(scene, "Vortices at 1 Hz", "1", mass, stiffness, damping, None, None, still)
+    scene.set_driving_force(forced.id, "Vortices", Vector2(decimal("100", NEWTON), 0.0 * NEWTON),
+                            decimal("6.283185", PER_SECOND))  # fmt: skip
+    _deck(scene, "Wind in step", "0", mass, stiffness, damping, decimal("50", DAMPING), "wind",
+          decimal("0.01", METRE))  # fmt: skip
+    _deck(scene, "Damped", "-1", mass, stiffness, damping * 8.0, decimal("50", DAMPING), "wind",
+          decimal("0.01", METRE))  # fmt: skip
+    scene.stop_at_time(decimal("40", SECOND))
+
+
+def tacoma_evidence(scene):
+    rows = find("OSCILLATORS").measurements
+    omega = sqrt(decimal("1579.14", STIFFNESS) / decimal("1000", KILOGRAM))
+    frequency = omega * (1.0 / (2.0 * 3.141592653589793))
+    return [
+        ("the twist's spring and mass", frequency, rows["Tacoma Narrows, the twist's frequency"])
+    ]
+
+
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -305,5 +399,38 @@ TIER9_PRESETS = [
         focus="Ball",
         view="vertical",
         tier=9,
+    ),
+    Preset(
+        "PLUCKED_AT_A_FIFTH",
+        "A string plucked at a fifth",
+        "A 0.65 m string plucked at a fifth of its length: its 5th, 10th and 15th harmonics are "
+        "silent, since sin(n pi / 5) = 0 for them, and at r = 1 every node keeps to "
+        "d'Alembert's solution exactly.",
+        plucked_at_a_fifth,
+        focus=None,
+        view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "MILLENNIUM_BRIDGE_CROWD",
+        "The Millennium Bridge sways",
+        "A span's sideways mode at 0.77 Hz with walkers who each feed it like a damping of "
+        "-300 N s/m: 120 walkers and the sway dies, 200 and it grows, the threshold near 161.",
+        millennium_bridge_crowd,
+        focus="200 walkers",
+        view="plane",
+        tier=9,
+        evidence=millennium_evidence,
+    ),
+    Preset(
+        "TACOMA_TWIST",
+        "Tacoma Narrows twists",
+        "A twisting mode at 0.2 Hz: driven at 1 Hz by vortices it barely moves, 1/24 of its "
+        "static twist; fed by a wind in step with its own motion it grows; damped, it dies.",
+        tacoma_twist,
+        focus="Wind in step",
+        view="plane",
+        tier=9,
+        evidence=tacoma_evidence,
     ),
 ]

@@ -192,4 +192,13 @@ ASSUMPTIONS = (
         [f"{_GAS}.reach", f"{_GAS}.volume", f"{_GAS}.wall_size", f"{_GAS}.pressure"],
         [f"{_T}a_gas_reaches_its_box_less_one_radius_on_every_side", _PRESSURE],
     ),
+    Assumption(
+        "A12.34",
+        "A hole in the box lets a disc out",
+        "A disc whose centre reaches a box wall where it is open passes out of the gas: its "
+        "moment and speed are counted, it takes no further part, and the readings of the gas "
+        "read the discs still inside.",
+        [f"{_GAS}._escape", f"{_GAS}._predict", f"{_GAS}.inside"],
+        [f"{_T}a_disc_through_a_hole_in_the_box_leaves_the_gas_counted_with_its_speed"],
+    ),
 )
