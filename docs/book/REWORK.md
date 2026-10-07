@@ -8,13 +8,25 @@ after it.
 
 ## Order
 
-1. The `{{sim:...}}` block in the build (rung 2, `worker-high`; build code). `tools/build_book.py` and
-   `tools/book_markdown.py` render `::: sim` … `:::` (or `{{sim:…}}` as the notes name it; one form, documented in
-   `docs/book/README.md`) as a closed `<details>` titled "In the simulation", holding the module and function, the
-   assumption ids, the preset and the run's numbers; `{{eval:…}}` works inside it; `book.css` styles it; the list of
-   figures, the indexes and the contents ignore it; `tests/test_book.py` checks that it renders closed and that no
-   main-text paragraph of a reworked document names "the engine", "the tier" or "the code" (a list of reworked
-   documents the test reads, so the check grows as chapters are reworked). Everything below waits for this.
+1. The `::: sim` block in the build (rung 2, `worker-high`; build code; done on `wip/book-sim-block`). The fence
+   `::: sim` … `:::` (the notes write it `{{sim:…}}`; the fence is the one form, documented in `docs/book/README.md`,
+   "In the simulation") renders as a closed `<details class="sim">` titled "In the simulation", holding the module and
+   function, the assumption ids, the preset and the run's numbers; `{{eval:…}}` works inside it; `book.css` styles it
+   and opens it for print; the contents and the glossary's "defined in" ignore it (a heading or a `{{define:}}` in
+   one stops the build; `{{index:}}` is allowed); `tests/test_book.py` checks that it renders closed and that no
+   main-text paragraph of a reworked document names "the engine", "the tier", "the code" or "the simulation's
+   code". Everything below waits for this.
+
+   The list of reworked documents is `docs/book/reworked.txt`: one source per line, `ch03-…` or
+   `appendix-a-the-engines-arithmetic` (the file's name in `docs/book/src/`, without `.md`), `#` for a comment. The
+   builder of a rework adds its document's line in the same commit that finishes the rework, and
+   `tests/test_book.py::test_a_reworked_document_names_the_project_only_in_simulation_blocks` then holds it. The test
+   reads every paragraph, heading, list item, table cell, example, problem, caption and written note outside
+   `::: sim` blocks, code, sessions and quotations (`>`), with `code` spans and words in quotation marks left out,
+   and fails on a match of `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case and
+   across a line break. A line naming a source that
+   does not exist fails too.
+
 2. Chapter 1 and Interlude A rebuilt (rung 3, `builder`, one task each, run side by side), to the notes' list: the
    number line with a range drawn; fractions and spacings as ticks; a logarithmic scale drawn and read; the ruler
    whose ticks halve; one number carried through exact real, written decimal, binary64 float (its bits) and quantity
@@ -49,8 +61,71 @@ after it.
    progress on `wip/book-ch22` and `wip/book-ch19-b`, are brought to it before review; Chapter 17's AURORA rewrite on
    `wip/saved/book-ch17-aurora` likewise).
 
+7. Work and energy reworked (the owner's note 6), inside the step-3 tasks for Chapters 4 to 7 and 9, one rung-3 task
+   per chapter: the general law first and its instances after, or the history first and its organised account after,
+   each chapter saying which it follows. Chapter 5 carries work as the line integral ∫ F · dr along a path (a curved
+   path; a force at an angle to the motion); the work–energy theorem derived from Newton's second law for any force;
+   conservative forces by path independence, shown equivalent to F = −∇U and, in a simply connected region, to zero
+   curl; U defined from that work, so that K + U conserved is a theorem with stated conditions; non-conservative
+   forces (friction, drag) and where their work goes. Weight is one instance among springs, gravitation between
+   bodies and the electric force, with Chapter 9's fields and potentials as the general frame (Chapter 5 states what
+   it needs of them; Chapter 9 gives the whole). The history of momentum and of vis viva across Chapters 4 to 6:
+   Descartes's quantity of motion, Huygens, Wallis and Wren (1668), Newton, Leibniz's vis viva and the controversy,
+   's Gravesande's and du Châtelet's experiments, Coriolis's "travail" (1829), Helmholtz (1847), each in its own form
+   mapped to the modern one. The presets that go past weight are the wave 2 session's (its lessons row); the chapters
+   link them as they land.
+8. The calculus with rigour (the owner's note 8), in the chapters where each idea is first used, since a new
+   interlude would reletter Interludes B to E and every label in them: Chapter 2 the derivative as a
+   limit, the definite integral as a limit of sums, the antiderivative, the fundamental theorem joining them, and
+   each passage between definite and indefinite said where the text makes it; Chapter 3 vectors inside derivatives
+   and integrals (componentwise in a fixed basis; a moving basis differentiated, which the curvilinear sections need);
+   Chapter 5 the chain rule dv/dt = v dv/dx and the change of variable it licenses, and the line integral
+   parameterised and worked along two paths with numbers. Each inside that chapter's step-3 task.
+9. Graphics, design and layout (the owner's note 9), run beside the rework because it touches other files
+   (`docs/book/book.css`, the page templates in `tools/build_book.py`, `tools/book_figures/_draw.py`,
+   `docs/book/applets/kit.js`): every page rendered in Chromium at desktop (1280 px) and phone (390 px) widths, each
+   figure, table, display equation and applet checked; the layout defects listed with screenshots, then fixed in
+   tasks of the brief's size (rung 2 for CSS and templates; a figure redrawn inside its chapter's task, or at rung 2
+   where only the drawing changes). A chapter's own figures are improved in its step-3 task.
+10. The book reads as a book; the guide is the implementation-level companion (notes 10 and 11): once Chapter 3
+    introduces vectors, every later document uses the vector terms of `docs/book/STYLE.md` consistently (position,
+    displacement, velocity as vectors; components named as components; the norm as the length); a rung-1 pass per
+    Part checks the terms after its rework merges.
+
+11. The nature of interactions in both views, side by side (the owner's later note), inside the Chapter 4 to 7 and 9
+    rework tasks: force as the cause of change of motion with the usual derivations; and, for conservative forces,
+    F = −∇U, the force along the steepest descent of the potential energy at the body's place, with the
+    equivalences proved (path independence, F = −∇U, zero curl in a simply connected region), a pair potential
+    U(|r₁ − r₂|) giving the third law, and momentum and angular momentum conserved from translation and rotation
+    symmetry, as the bridge to Lagrange, Hamilton and Noether (Parts VI). Stated plainly: a body under −∇U obeys
+    m d²x/dt² = −∇U, second order, and rolls through the bottom of a bowl; gradient descent, dx/dt = −∇U, is first
+    order, the overdamped limit under Stokes drag, close to Aristotle's physics. The limits of the potential view:
+    friction and drag, the magnetic force's velocity-dependent generalised potential, time-dependent potentials,
+    fields that carry energy (spec A5). History: Newton 1687, Lagrange 1773–77, Laplace 1782, Green 1828, Gauss 1840,
+    Hamilton 1834–35, Noether 1918, each traced. Chapter 9 carries the equivalences in full; Chapters 4 to 6 set the
+    two views side by side where each first appears.
+12. Snapshots of the simulation in the book (the owner's later note): `{{snapshot:PRESET@t|caption}}`, built by a
+    script (rung 2, `worker-high`, beside the sim block's build code) that loads the preset, runs it to time t,
+    renders the sandbox headless (`QT_QPA_PLATFORM=offscreen`, the path `tools/screenshot.py sandbox` already takes)
+    and stores the PNG under `docs/book/snapshots/`; the book's build only reads the stored file and the run's
+    numbers (so `tools/build_book.py` needs no Qt), checks that each snapshot file exists and is newer than its
+    preset's module, and captions it with the preset, the time and the run's numbers. Chapters choose their
+    moments in their rework tasks (a ball at the top of its arc with its vectors; the Euler orbit after one turn
+    beside the true one).
+13. Every historical example shown by a preset of that example exactly: the coordinating session's audit
+    (`docs/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
+    the book's session reports to the coordinating session each example the audit misses.
+
+Every task's brief follows `.claude/skills/delegation/SKILL.md`, "The brief: a finish line for every agent": the goal
+as checkable deliverables, done-when, a budget of about 8 commits or 90 minutes, out of scope, and the
+stop-and-report conditions. A chapter whose rework is larger than one budget is split into successive tasks resumed in
+the same agent.
+
 ## Checks every reworked document passes
 
 The style sheet in full, with the new Voice rules; `tools/style.py scan` 0 hits (it now scans for staged framing);
 the main text free of the project's narration; every quotation, date and figure resting on a source in the dossier;
-derivations correct; figures and applets built by the build; `tests/test_book.py` and `tests/test_style.py`.
+derivations correct; the calculus explicit where used (limits, definite and indefinite integrals told apart);
+forward references few, each naming the chapter that carries a result this one uses; vector terms consistent with
+the vector model; figures and applets built by the build and looked at at desktop and phone widths;
+`tests/test_book.py` and `tests/test_style.py`.

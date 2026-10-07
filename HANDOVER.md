@@ -212,7 +212,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 
 Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
 
-Wave 2 status (2026-10-07, 21:10 UTC). The limit was lifted at 19:45 UTC and struck again at about 20:50 UTC; every agent stopped. Each one's latest work is on `wip/saved/<branch>-u` (pushed at the stop); resume each agent by SendMessage, or a fresh agent from that branch.
+Wave 2 status (2026-10-07, 22:20 UTC). The limit struck at about 20:50 and 22:00 UTC; after each, the agents' work was saved to `wip/saved/<branch>-u` or `-v` and the agents resumed. Each one's latest work is on `wip/saved/<branch>-u` (pushed at the stop); resume each agent by SendMessage, or a fresh agent from that branch.
 Merged into main after review: the Tier 12 packing check (A12.35, CROWDED_WALLS), the Tier 11d light-speed data
 (Foucault 1862 against c, FOUCAULT_SPEED_OF_LIGHT_1862, a Tier 11c re-opening), the leftovers (walkthrough sentences,
 Part I marks). The coordinator merges a passed branch; the permissions refuse a reviewer's push to main. Left, by
@@ -223,7 +223,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Tier 11d lesson | `wip/tier11d-lesson`, `wip/saved/tier11d-lesson-r` | review stopped mid-way; the saved branch holds its fixes; left: link FOUCAULT_SPEED_OF_LIGHT_1862, remove main's strict xfail for the 13 presets |
 | Tier 11d Scene | `wip/tier11d-scene`, `wip/saved/tier11d-scene-s` | wave bench, Airy's sum, two descriptions fixed; unfinished, unreviewed |
 | Tier 12 Miller and Kusch | `wip/tier12-miller-kusch` | passed review (ids A12.39, A12.40; both scales from the figure, the oven temperature untested; hand-picked rows labelled); merged |
-| Tier 12 piston and sound | `wip/tier12-piston-sound`, `wip/saved/tier12-piston-sound-s` | piston, adiabat, argon's sound, Newton against Laplace; unfinished, unreviewed |
+| Tier 12 piston and sound | `wip/tier12-piston-sound` | passed review; merged; left: trace Newton's 968 ft/s (1687) against 979 (1713/1726); the measured sound front biased low by about 7 m/s (under 0.5 sigma), unaccounted; Derham 1708 untraced |
 | Tier 12 views | `wip/tier12-views` | passed review (the pressure σ's method shown); merged |
 | Tier 13b batch 1 | `wip/tier13b-batch1` | the four fixes made; merged |
 | Universes batch 1 | `wip/universes-batch1`, `wip/saved/universes-batch1-r` | review stopped; the saved branch holds the reviewer's fixes (ALPHA-g rows, Tier 7 explainer test); re-review |
@@ -236,6 +236,8 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Vector views (new, 2026-10-07) | none | toggles for each vector (position from the origin, displacement, velocity, acceleration, force); a vector view beside a Cartesian-component view of one motion; x-t and y-t graphs beside the x-y path; presets that use them (rung 2) |
 | 3D frame views (new) | none | a 3D view for frame changes where it helps (Tier 3 frames, Tier 6 and 7 turning frames), beside the Newton's laws frame views (rung 2) |
 | The norm of a vector (new) | none | Euclidean, Manhattan or max norm for vector lengths as a live Scene choice, apart from the metric between bodies; registered, cited on its check, bent through `scene.bend` in a logged re-opening; the universe with Euclidean distances and Manhattan lengths run, shown live, explained (a turn changes a speed; kinetic energy depends on direction); every metric control in the sandbox (rung 3) |
+| Tiers 3 to 5, general then specific (new, after lessons 2 to 6 land) | none | owner_notes_2026-10-07.md, "The lessons and presets": work as the line integral of F along a path; the work-energy theorem for any force; conservative forces and potentials; weight one instance among springs, gravitation between bodies, a general potential; the calculus explicit (definite and indefinite integrals, v dv as the chain rule, vectors in integrals); presets past weight: work along a curved path, two paths under a conservative force and under friction, a spring, a general potential, a field with non-zero curl, the line integral from a run with its bound (rung 3) |
+| The nature of interactions (new, with the Tiers 3 to 5 row) | none | owner_notes_2026-10-07.md, "The nature of interactions": interactions as forces and, for conservative ones, as F = -grad U, the equivalences proved, the potential's symmetries giving the third law and the conservation laws (Tier 2 and Tier 5 lessons); a preset: one bowl potential with Newton's ball (oscillating, K + U kept) beside an overdamped ball (dx/dt = -grad U / gamma, gradient descent), the limit derived from a drag term (rung 3) |
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
