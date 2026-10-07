@@ -524,3 +524,26 @@ def test_the_frame_tab_reads_the_scene_from_a_body_and_counts_its_forces(window)
     assert window.scene.fictitious_forces is False
     assert "fail for Elevator, Apple" in panel.heading.text()
     assert {row[-1] for row in panel.rows()} == {"no"}
+
+
+def test_the_plane_is_drawn_from_the_chosen_frame(window):
+    """A2.20, A6.13: the merry-go-round's ball runs straight on the ground and curves on the
+    ride; the elevator's apple floats where it was let go. The view only reads the frame."""
+    window.load_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
+    assert window.run_to_stop()
+    plane = window.plane
+    ball = next(b.id for b in window.scene.objects() if b.name == "Ball")
+    assert plane.drawn_in == {"rider": "Merry-go-round", "turning": True, "counted": True}
+    curved = plane._paths[ball]
+    assert curved[0] == pytest.approx((-2.0, 0.0)) and max(y for _, y in curved) > 0.4
+    assert not plane.has_ground and not plane._watches
+    window.frame_panel.drawn.click()  # the scene's own frame: a straight line
+    assert plane.drawn_in is None and window.draw_in_frame is False
+    assert {round(y, 12) for _, y in plane._paths[ball]} == {0.0}
+    window.frame_panel.drawn.click()
+    window.load_preset("APPLE_IN_A_FALLING_ELEVATOR")
+    assert window.run_to_stop()
+    apple = next(b for b in plane._bodies if b["name"] == "Apple")
+    assert values(apple["x"])[1] == pytest.approx(1.5, abs=1e-5)  # floats, the tide aside
+    assert {kind for kind, _, _ in plane.force_arrows[apple["id"]]} >= {"weight", "frame"}
+    assert {round(y, 4) for _, y in plane._paths[apple["id"]]} == {1.5}

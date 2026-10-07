@@ -66,6 +66,7 @@ from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data
+from simulation import frames as chosen_frames
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.scene import ScheduledForce, Watch
@@ -147,6 +148,55 @@ def frame(scene):
         "counted": scene.fictitious_forces,
         "bodies": rows,
     }
+
+
+def drawn_in_frame(scene, snapshot):
+    """The snapshot as a view draws it from the chosen frame; the snapshot itself while
+    the scene is read in its own (A2.20, A6.13).
+
+    Every body's x, v and a are read there (simulation.frames.drawn), a rigid or static
+    body's angle too; a body with a mass has its forces, pulls and weight read along the
+    frame's axes, the frame's own forces by name ("frame_forces", none unless counted),
+    and as its net force the forces the frame counts, so that m a' = F holds on the
+    drawing exactly when the Frame tab says the laws hold. The calculator's place is the
+    scene's, so none is drawn here. "drawn_in" names the frame, for the view's title.
+    """
+    if scene.frame is None:
+        return snapshot
+    seen, chosen = chosen_frames.drawn(scene), snapshot["frame"]
+    massive = [body["id"] for body in snapshot["objects"] if "mass" in body]
+    rows = dict(zip(massive, chosen["bodies"]))  # frame(): one row per body with a mass, in order
+    along = lambda vector: figure(chosen_frames.along(scene, vector))  # noqa: E731
+    objects = []
+    for body in snapshot["objects"]:
+        found = seen[body["id"]]
+        body = dict(body, calculator_x=None, **{k: figure(found[k]) for k in ("x", "v", "a")})
+        if "mass" in body:
+            row, weight = rows[body["id"]], scene.weight(body["id"])
+            body["forces"] = {n: along(f) for n, f in scene.forces(body["id"]).items()}
+            body["pulls"] = {
+                scene.get_object(other).name: along(pull)
+                for other, pull in scene.pulls(body["id"]).items()
+            }
+            body["weight"] = None if weight is None else along(weight)
+            body["frame_forces"] = dict(row["fictitious"]) if chosen["counted"] else {}
+            body["net_force"] = row["counted"]  # A2.20: what the frame counts
+        if "turning" in body:
+            body["turning"] = dict(body["turning"], orientation=figure(found["angle"]))
+        if "static" in body:
+            body["static"] = dict(body["static"], orientation=figure(found["angle"]))
+        objects.append(body)
+    drawn_in = {key: chosen[key] for key in ("rider", "turning", "counted")}
+    return dict(snapshot, objects=objects, drawn_in=drawn_in)
+
+
+def frame_path(scene, object_id, indices):
+    """A body's recorded places at the samples `indices`, read from the chosen frame as it
+    stood at each (simulation.frames.path), as (x, y[, z]) for drawing."""
+    return [
+        tuple(c["value"] for c in figure(place)["components"])
+        for place in chosen_frames.path(scene, object_id, indices)
+    ]
 
 
 def snapshot(scene):

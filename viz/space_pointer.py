@@ -33,6 +33,10 @@ HINT_SELECTED = (
     "Drag a body to move it, a ring to set its arrow; Alt-drag draws a velocity; "
     "right-click adds or removes a body"
 )
+HINT_FRAMED = (
+    "Drawn from a frame: click a body to select it; to drag one, draw the scene in its own "
+    "frame (the Frame tab)"
+)
 HINT = "Click a body to select it, drag it to move it; right-click adds a body"
 
 
@@ -175,6 +179,11 @@ class PointerHandling:
         if event.button() != Qt.MouseButton.LeftButton:
             return False
         position = event.position()
+        if self.drawn_in is not None:  # a place in the frame is not a place in the scene
+            picked = self._picked(position)
+            if picked is not None:
+                self.object_clicked.emit(picked)
+            return picked is not None
         ring = self._ring_at(position)
         if ring is not None:
             self._begin(ring.object_id, ring.role, ring.name, position, ring.base, ring.values)
@@ -259,6 +268,8 @@ class PointerHandling:
             name = next(b["name"] for b in self._bodies if b["id"] == picked)
             found.append((f"Set {name} at rest", lambda: self.rest_requested.emit(picked)))
             found.append((f"Remove {name}", lambda: self.remove_requested.emit(picked)))
+        if self.drawn_in is not None:  # a place in the frame is not a place in the scene
+            return found
         place = [typed(v, 1.0 / projection.scale) for v in self._world_at(projection, position)]
         where = ", ".join(place)
         found.append((f"Add a body at ({where}) m", lambda: self.add_requested.emit(place, False)))
@@ -342,6 +353,8 @@ class PointerHandling:
         if not self._bodies or not self._pointer_inside:
             return
         text = HINT_SELECTED if self._selected_body() is not None else HINT
+        if self.drawn_in is not None:
+            text = HINT_FRAMED
         room = self._drawn_width() - left - 4
         lines = [text]
         if painter.fontMetrics().horizontalAdvance(text) > room:  # two lines, at its semicolons

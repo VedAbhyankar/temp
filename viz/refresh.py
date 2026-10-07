@@ -14,7 +14,7 @@ from simulation import readings, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
-from viz.graph_view import thinned
+from viz.graph_view import MOST_POINTS, thinned
 from viz.icons import dot
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
@@ -90,7 +90,18 @@ class Refresh:
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )
             return
-        {2: self.plane, 3: self.solid}[snapshot["axes"]].show_state(
+        view = {2: self.plane, 3: self.solid}[snapshot["axes"]]
+        if self.framed(snapshot):  # A2.20, A6.13: drawn as the chosen frame reads it
+            view.show_state(
+                readings.drawn_in_frame(self.scene, snapshot),
+                [],  # a watched place lies in the scene's frame
+                self._paths(framed=True),
+                {},  # the calculator's places are the scene's
+                self._strobe_marks(framed=True),
+                self.selected,
+            )
+            return
+        view.show_state(
             snapshot,
             watch_rows,
             self._paths(),
@@ -99,6 +110,12 @@ class Refresh:
             self.selected,
             self.preview_extents,
         )
+
+    def framed(self, snapshot=None):
+        """Whether the plane or solid view draws the scene from the chosen frame: one is
+        chosen in the Frame tab, and drawing in it is asked (draw_in_frame)."""
+        chosen = self.scene.frame if snapshot is None else snapshot["frame"]
+        return chosen is not None and getattr(self, "draw_in_frame", True)
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
@@ -130,7 +147,9 @@ class Refresh:
         """A trace's recorded positions: one column on a line, one per axis otherwise."""
         return [trace.column("x", axis) for axis in range(self.scene.axes)]
 
-    def _strobe_marks(self):
+    def _strobe_marks(self, framed=False):
+        """Each body's places at every strobe moment: the scene's, or read from the chosen
+        frame as it stood then (readings.frame_path)."""
         if not self.strobe:
             return {}
         marks = {}
@@ -143,19 +162,51 @@ class Refresh:
             while trace.time and k * self.strobe <= trace.time[-1] + 1e-9 and len(found) < 2000:
                 i = bisect_left(trace.time, k * self.strobe - 1e-9)
                 if i < len(trace.time) and abs(trace.time[i] - k * self.strobe) <= step / 2:
-                    found.append(columns[0][i] if line else tuple(c[i] for c in columns))
+                    found.append(i)
                 k += 1
-            marks[body.id] = found
+            if framed:
+                marks[body.id] = self._framed_points(body.id, found)
+            else:
+                marks[body.id] = [columns[0][i] if line else tuple(c[i] for c in columns)
+                                  for i in found]  # fmt: skip
         return marks
 
-    def _paths(self):
-        """Each body's recorded positions, (x, y[, z]), thinned for drawing."""
+    def _paths(self, framed=False):
+        """Each body's recorded positions, (x, y[, z]), thinned for drawing: the scene's, or
+        read from the chosen frame as it stood at each (readings.frame_path)."""
         paths = {}
         for body in self.scene.objects():
             trace = self.scene.trace(body.id)
+            count = len(trace.time)
+            if framed:  # a stride of a power of two: a longer run keeps the samples read
+                stride = 1
+                while count > stride * MOST_POINTS:
+                    stride *= 2
+                kept = sorted({*range(0, count, stride), count - 1} - {-1})
+                paths[body.id] = self._framed_points(body.id, kept)
+                continue
             columns = self._positions(trace)
-            paths[body.id] = [tuple(c[i] for c in columns) for i in thinned(len(trace.time))]
+            paths[body.id] = [tuple(c[i] for c in columns) for i in thinned(count)]
         return paths
+
+    def _framed_points(self, object_id, indices):
+        """A body's samples at `indices` read from the chosen frame (readings.frame_path),
+        each read once and kept while the frame and the traces stay those it was read
+        from; the latest sample, which a start's edit may still replace, is read afresh."""
+        frame, scene = self.scene.frame, self.scene
+        key = (frame["rider"], frame["turning"], id(scene.trace(frame["rider"])))
+        if getattr(self, "_frame_cache_key", None) != key:
+            self._frame_cache_key, self._frame_cache = key, {}
+        trace = scene.trace(object_id)
+        kept = self._frame_cache.setdefault((object_id, id(trace)), {})
+        last = len(trace.time) - 1
+        missing = [i for i in indices if i not in kept or i == last]
+        for i, point in zip(missing, readings.frame_path(scene, object_id, missing)):
+            if i != last:
+                kept[i] = point
+            else:
+                latest = point
+        return [latest if i == last else kept[i] for i in indices]
 
     def _calculator_samples(self):
         """The calculator's (t, x, v) for each body, when its curves are shown."""
@@ -178,7 +229,7 @@ class Refresh:
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:
                 other.show_field_samples(None)
-        if view is self.track or not view.overlay_shown():
+        if view is self.track or not view.overlay_shown() or self.framed():  # the scene's field
             if view is not self.track and view.field_samples is not None:
                 view.show_field_samples(None)
             self._field_key = None

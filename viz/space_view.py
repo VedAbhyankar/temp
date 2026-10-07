@@ -32,14 +32,15 @@ EDGE = 60  # pixels beyond the view's edges within which lines are still drawn
 def force_arrows_of(body):
     """A body's force arrows as the simulation reads them out: [(kind, name,
     figure)], each named force ("force"), then its weight ("weight", when the
-    scene has a field), then the net force ("net"); none for a body without
-    a mass."""
+    scene has a field), each force of the frame it is drawn from ("frame", A2.20),
+    then the net force ("net"); none for a body without a mass."""
     if "mass" not in body:
         return []
     arrows = [("force", name, figure) for name, figure in body["forces"].items()]
     arrows += [("pull", f"pull of {name}", f) for name, f in body.get("pulls", {}).items()]
     if body["weight"] is not None:
         arrows.append(("weight", "weight", body["weight"]))
+    arrows += [("frame", name, f) for name, f in body.get("frame_forces", {}).items()]  # A2.20
     return arrows + [("net", "net force", body["net_force"])]
 
 
@@ -91,6 +92,7 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self._selected = None
         self._speed_reference = 0.0
         self._acceleration_reference = 0.0
+        self.drawn_in = None  # readings.drawn_in_frame's frame, while the view is drawn from it
         self._view = None  # the projection once a person zooms or pans; None: fitted
         self._drag = None
         self._grab = None  # a body or a ring being dragged
@@ -120,9 +122,10 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         extents: {id: [(low, high) per axis]}, where the run previewed to its
         stop goes, so a fitted view shows the whole run from its start."""
         self._bodies = snapshot["objects"]
+        self.drawn_in = snapshot.get("drawn_in")  # the frame the scene is drawn from; None: its own
         # A ground is drawn where something falls toward it: a field, or a body without a
         # mass given an upright acceleration. A table or the ice seen from above has none.
-        self.has_ground = (
+        self.has_ground = self.drawn_in is None and (  # the ground is the scene's y = 0
             snapshot.get("gravity") is not None
             or snapshot.get("planet") is not None
             or any(values_of(body["a"])[1] != 0.0 for body in self._bodies if "mass" not in body)
@@ -241,6 +244,9 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self._field_arrows = []
 
     def _draw_overlays(self, painter, projection):
-        """Each overlay's own drawing, over the bodies."""
+        """Each overlay's own drawing, over the bodies; none from a frame, as each draws
+        the scene's own places."""
+        if self.drawn_in is not None:
+            return
         for overlay in self.overlays:
             overlay.paint(painter, projection, self)

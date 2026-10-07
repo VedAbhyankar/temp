@@ -1,8 +1,8 @@
 """The Frame tab: the scene read from a frame riding one of its bodies (readings.frame).
 
-The panel picks the rider and whether the frame's forces are counted; the scene reads
-every body's motion there and the first law's verdict (A2.20, A6.13). It computes no
-physics.
+The panel picks the rider, whether the frame's forces are counted, and whether the plane
+is drawn from the frame (viz.plane_view); the scene reads every body's motion there and
+the first law's verdict (A2.20, A6.13). It computes no physics.
 """
 
 from PySide6.QtWidgets import (
@@ -35,11 +35,17 @@ class FramePanel(QWidget):
         self.turning.clicked.connect(lambda _: self._chosen())
         self.counted = QCheckBox("count the frame's forces")
         self.counted.clicked.connect(self.sandbox.set_fictitious_forces)
+        self.drawn = QCheckBox("draw the view from it")
+        self.drawn.setChecked(True)
+        self.drawn.setToolTip(
+            "The plane draws every body's place, path and arrows as this frame reads them"
+        )
+        self.drawn.clicked.connect(self._drawn)
         self.heading = QLabel()
         self.heading.setWordWrap(True)
         self.table = _table(self.HEADINGS)
         row = QHBoxLayout()
-        for widget in (QLabel("Frame:"), self.rider, self.turning, self.counted):
+        for widget in (QLabel("Frame:"), self.rider, self.turning, self.counted, self.drawn):
             row.addWidget(widget)
         row.addStretch(1)
         layout = QVBoxLayout(self)
@@ -49,6 +55,11 @@ class FramePanel(QWidget):
 
     def _chosen(self):
         return self.sandbox.set_frame(self.rider.currentData(), self.turning.isChecked())
+
+    def _drawn(self, on):
+        """Draw the plane from the chosen frame, or in the scene's own: a setting of the view."""
+        self.sandbox.draw_in_frame = bool(on)
+        self.sandbox.refresh()
 
     def refresh(self, snapshot):
         frame = snapshot["frame"]
@@ -63,6 +74,8 @@ class FramePanel(QWidget):
         self.turning.setChecked(bool(frame and frame["turning"]))
         self.turning.setEnabled(snapshot["axes"] == 2)
         self.counted.setChecked(snapshot["fictitious_forces"])
+        self.drawn.setChecked(getattr(self.sandbox, "draw_in_frame", True))
+        self.drawn.setEnabled(frame is not None)
         rows = [] if frame is None else frame["bodies"]
         if frame is None:
             self.heading.setText("The scene is read in its own frame, which is inertial (A2.10).")
