@@ -308,3 +308,27 @@ Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
 - Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
 - Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
 - The dates of Galileo's folios 107v and 116v: no source read gives them, so Appendix C gives none.
+
+## The book, Chapter 19 (`docs/book/dossiers/19.md`)
+
+Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
+the Annalen of 1856 (pp. 10, 18-22); Maxwell, "Physical Lines", Part III (pp. 12, 14, 19, 21, 22) and "Dynamical
+Theory", Part VI (p. 499); Hertz, *Electric Waves* (pp. 29, 107, 121, 273); Larmor (1897), p. 512; Poynting (1884),
+pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
+
+- Liénard, *L'Éclairage électrique* 16 (1898), and Wiechert, *Archives néerlandaises* (2) 5 (1900): the field of a
+  charge in any motion, as each wrote it; bibliographic records only.
+- Heaviside, *Phil. Mag.* (5) 27, 324 (1889): the field of a charge in uniform motion, and whether its date is 1888
+  or 1889 as the chapter uses it.
+- Yee, *IEEE Trans. Antennas Propag.* 14, 302 (1966): bibliographic record only.
+- Laplace, *Mécanique céleste*, vol. IV, book X, chap. VII: the bound of 7 × 10⁶ c on the speed of gravity, read only
+  as Carlip reports it.
+- The year and the places of Kohlrausch and Weber's measurement (1855; Marburg and Göttingen, as summaries give
+  them): the chapter says only that it was reported in 1856.
+- J. J. Thomson's drawing of the kink in the field of a stopped charge, which summaries credit to him: unnamed in
+  the chapter until read.
+- Foucault, *C. R. Acad. Sci.* 55 (1862), 501 and 792: whether his "about 500 km/s" is a limit of error or a probable
+  error (D11c.3, already listed under Tier 11c).
+- The compression speed of steel, 5900 m/s (D11c.10): a primary table (Kaye and Laby).
+- Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
+  the further reading as Tier 11c's notes cite them; their sections unread in this session.

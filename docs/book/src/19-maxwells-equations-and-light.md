@@ -20,11 +20,11 @@ Counted by the force between currents, two long parallel wires carrying the curr
 
 F/ℓ = μ₀ I²/(2π r),  {#eq:dynamic-measure}
 
-and a current is a charge per time, I = q/t. In the units of the nineteenth century each law defined its own unit of charge, with no constant: the *electrostatic measure* q_s makes equation {{ref:eq:static-measure}} read F = q_s²/r², and the electrodynamic or electromagnetic measure q_m makes the law of currents read with no constant either. We can see what the two measures of one charge must stand to each other by writing both in SI's terms, q_s = q/√(4π ε₀) and q_m = q √(μ₀/4π). Their {{define:ratio of units|ratio}} is
+and a current is a charge per time, I = q/t. In the units of the nineteenth century each law defined its own unit of charge, with no constant: the *electrostatic measure* q_s makes equation {{num:eq:static-measure}} read F = q_s²/r², and the electrodynamic or electromagnetic measure q_m makes the law of currents read with no constant either. We can see what the two measures of one charge must stand to each other by writing both in SI's terms, q_s = q/√(4π ε₀) and q_m = q √(μ₀/4π). Their {{define:ratio of units|ratio}} is
 
 q_s/q_m = 1/√(μ₀ ε₀).  {#eq:ratio-of-units}
 
-The ratio is a speed. Equation {{ref:eq:static-measure}} makes q_s² a force times a length squared, and the law of currents makes q_m² a force times a time squared, so q_s/q_m is a length over a time, whatever the units. The number of electrostatic units in one electromagnetic unit of charge is a speed set by the two constants of the field, and the bench could measure it with a Leyden jar, a galvanometer and a clock.
+The ratio is a speed. Equation {{num:eq:static-measure}} makes q_s² a force times a length squared, and the law of currents makes q_m² a force times a time squared, so q_s/q_m is a length over a time, whatever the units. The number of electrostatic units in one electromagnetic unit of charge is a speed set by the two constants of the field, and the bench could measure it with a Leyden jar, a galvanometer and a clock.
 
 Kohlrausch and Weber measured it so. They charged the jar and measured its charge E by the push it gave an equal charge, in their mechanical measure: the unit charge was the one that, concentrated at a point, pushes an equal charge 1 millimetre away with a force that gives a milligram the speed of 1 millimetre a second in a second.[@kohlrausch1857, 260] Then they let the jar out through a galvanometer of many turns, whose needle swung through a first angle φ. A steady current of the magnetic unit, flowing for a time τ much shorter than the needle's period, gives the needle the same swing if τ = φ A, with A = 0.020915 s worked out from the coil, the needle and its period.[@weber1856, 19] The table copies their five discharges, as the memoir prints them.[@kohlrausch1857, 260]
 
@@ -41,7 +41,7 @@ The half in E/(2τ) is their picture of a current, equal amounts of positive and
 ::: example bench-verdict The bench's speed and its verdict
 The question is how far Kohlrausch and Weber's ratio lies from the speed of light, in standard uncertainties, and what the verdict covers.
 
-The strategy is to set the engine's 1/√(μ₀ ε₀), equation {{ref:eq:ratio-of-units}}, beside the mean of the five readings with the uncertainty their scatter gives. The engine holds μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² as measured and derives ε₀ = 1/(μ₀ c²) from it (A11.33), so its 1/√(μ₀ ε₀) is c, 299 792 458 m/s, with a range of 0.27 m/s. That range is the price of interval arithmetic: μ₀'s range enters ε₀ and then the product μ₀ ε₀ twice, and the arithmetic cannot know that the two cancel exactly. It is a millionth of a metre per second on the scale of this comparison.
+The strategy is to set the engine's 1/√(μ₀ ε₀), equation {{num:eq:ratio-of-units}}, beside the mean of the five readings with the uncertainty their scatter gives. The engine holds μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² as measured and derives ε₀ = 1/(μ₀ c²) from it (A11.33), so its 1/√(μ₀ ε₀) is c, 299 792 458 m/s, with a range of 0.27 m/s. That range is the price of interval arithmetic: μ₀'s range enters ε₀ and then the product μ₀ ε₀ twice, and the arithmetic cannot know that the two cancel exactly. It is a millionth of a metre per second on the scale of this comparison.
 
 The ratio lies 10 948 km/s above c, 3.65 per cent. With σ = 4379 km/s that is 2.50σ, and simulation.data.compare gives the verdict "agrees": a value the prediction allows lies within 3σ.
 
@@ -72,15 +72,15 @@ with J the current per area. A changing magnetic field makes an electric field b
 
 curl E = −∂B/∂t.  {#eq:faraday}
 
-Ampère's law cannot hold while charges pile up. The divergence of a curl is zero for any field, div curl B = 0, so equation {{ref:eq:ampere}} demands div J = 0 at every place and moment. Charge is conserved: the charge in a volume changes only by what flows through its surface, which written at a point is
+Ampère's law cannot hold while charges pile up. The divergence of a curl is zero for any field, div curl B = 0, so equation {{num:eq:ampere}} demands div J = 0 at every place and moment. Charge is conserved: the charge in a volume changes only by what flows through its surface, which written at a point is
 
 ∂ρ/∂t + div J = 0.  {#eq:continuity}
 
-Where charge accumulates, on a capacitor's plate, ∂ρ/∂t is not zero and neither is div J, and Ampère's law contradicts the conservation of charge. Gauss's law gives the repair. Since ρ = ε₀ div E, equation {{ref:eq:continuity}} reads div (J + ε₀ ∂E/∂t) = 0: the combination J + ε₀ ∂E/∂t has no divergence at any place and moment, whatever the charges do. Putting it in place of J,
+Where charge accumulates, on a capacitor's plate, ∂ρ/∂t is not zero and neither is div J, and Ampère's law contradicts the conservation of charge. Gauss's law gives the repair. Since ρ = ε₀ div E, equation {{num:eq:continuity}} reads div (J + ε₀ ∂E/∂t) = 0: the combination J + ε₀ ∂E/∂t has no divergence at any place and moment, whatever the charges do. Putting it in place of J,
 
 curl B = μ₀ J + μ₀ ε₀ ∂E/∂t,  {#eq:ampere-maxwell}
 
-is the form of Ampère's law consistent with both Gauss's law and the conservation of charge (A11.33). The added term, ε₀ ∂E/∂t, is Maxwell's *displacement current*{{define:displacement current}}.
+is the form of Ampère's law consistent with both Gauss's law and the conservation of charge (A11.33). The added term, ε₀ ∂E/∂t, is Maxwell's {{define:displacement current}}.
 
 Maxwell reached it by another road. In "Physical Lines" the field is a medium of cells, and in an insulator an electromotive force displaces the electricity in each molecule without carrying it from one to the next; the displacement is proportional to the force, and "its variations constitute currents in the positive or negative direction, according as the displacement is increasing or diminishing".[@maxwell1862, 14] He then corrected his earlier equations of the current for it: "a variation of displacement is equivalent to a current, and this current must be taken into account".[@maxwell1862, 19] The road through charge conservation is shorter, and it shows that the term is forced on any theory in which charge is kept and Gauss's law holds while the charges move.
 
@@ -92,10 +92,10 @@ the field of the wire outside the plates, as if the current ran on through the g
 
 ::: figure capacitor
 {{svg:ch19.capacitor}}
-One loop round the wire bounds a surface cut by the wire and a surface through the gap, and Maxwell's current gives both the same circulation. Left: the loop, the flat surface S₁ (green) and the bulging S₂ (amber), and the growing E between the plates. Right: B against the distance from the axis for 1 A into plates of radius 5 cm, from equation {{ref:eq:capacitor-field}} with the engine's μ₀; it rises linearly in the gap to 4.0000 μT at the rim and joins the wire's μ₀ I/(2π r) beyond it.
+One loop round the wire bounds a surface cut by the wire and a surface through the gap, and Maxwell's current gives both the same circulation. Left: the loop, the flat surface S₁ (green) and the bulging S₂ (amber), and the growing E between the plates. Right: B against the distance from the axis for 1 A into plates of radius 5 cm, from equation {{num:eq:capacitor-field}} with the engine's μ₀; it rises linearly in the gap to 4.0000 μT at the rim and joins the wire's μ₀ I/(2π r) beyond it.
 :::
 
-The term is small in a laboratory's circuits, which is why Ampère did not see it. Its consequence is large. Without it, equation {{ref:eq:ampere}} fixes B by the currents at each instant: an equation with no time in it, which makes B follow every change of J at once across all space. [What if Maxwell had not added his current](preset:WITHOUT_DISPLACEMENT_CURRENT) bends the law (A11.33, A0.43): a charge of 1 nC 1 m from a watcher starts to move along y at t = 0, reaching 0.1 c within 1 ns. At 1 ns the watcher of 1 nC is pushed −134.675 pN along y, 2.33564 ns before light could have told it that anything had moved. In our universe the engine's retarded field gives the watcher no push along y at 1 ns or at 3.3 ns, only Coulomb's 8.98755 nN along x from the charge at rest; at 3.4 ns, after the news has arrived at 1 m/c = 3.33564 ns, the push along y is −3.05632 nN.
+The term is small in a laboratory's circuits, which is why Ampère did not see it. Its consequence is large. Without it, equation {{num:eq:ampere}} fixes B by the currents at each instant: an equation with no time in it, which makes B follow every change of J at once across all space. [What if Maxwell had not added his current](preset:WITHOUT_DISPLACEMENT_CURRENT) bends the law (A11.33, A0.43): a charge of 1 nC 1 m from a watcher starts to move along y at t = 0, reaching 0.1 c within 1 ns. At 1 ns the watcher of 1 nC is pushed −134.675 pN along y, 2.33564 ns before light could have told it that anything had moved. In our universe the engine's retarded field gives the watcher no push along y at 1 ns or at 3.3 ns, only Coulomb's 8.98755 nN along x from the charge at rest; at 3.4 ns, after the news has arrived at 1 m/c = 3.33564 ns, the push along y is −3.05632 nN.
 
 ## Two curls make a wave {#sec:wave}
 
@@ -111,15 +111,15 @@ so that
 
 ∂²E/∂t² = (1/(μ₀ ε₀)) ∇²E,  {#eq:wave-equation}
 
-and B obeys the same equation by the same steps begun from Maxwell's law. Equation {{ref:eq:wave-equation}} is the *wave equation*{{define:wave equation}} of {{ref:ch:14}}, whose solutions are disturbances of any shape travelling at the speed
+and B obeys the same equation by the same steps begun from Maxwell's law. Equation {{num:eq:wave-equation}} is the {{define:wave equation}} of {{ref:ch:14}}, whose solutions are disturbances of any shape travelling at the speed
 
 c = 1/√(μ₀ ε₀).  {#eq:speed-of-light}
 
-It is the ratio of units of equation {{ref:eq:ratio-of-units}}. The displacement current made the wave: drop the last term of equation {{ref:eq:vacuum}} and the curl of Faraday's law gives ∇²E = 0, a static equation with no wave in it.
+It is the ratio of units of equation {{num:eq:ratio-of-units}}. The displacement current made the wave: drop the last term of equation {{num:eq:vacuum}} and the curl of Faraday's law gives ∇²E = 0, a static equation with no wave in it.
 
 A plane wave travelling along x, E = (0, E_y, 0) with E_y = f(x − ct), shows the wave's shape. Faraday's law gives ∂B_z/∂t = −∂E_y/∂x = −f′, so B_z = f/c: the magnetic field is at right angles to both E and the direction of travel, and c B = E. Gauss's law, div E = ∂E_x/∂x = 0, forbids a part of E along the direction of travel that varies with x. The wave is transverse, and Maxwell noted that such waves "may have all the properties of polarized light".[@maxwell1865, 499]
 
-Since 2019 the SI fixes c exactly, 299 792 458 m/s, and μ₀ is measured; ε₀ = 1/(μ₀ c²) then follows, and equation {{ref:eq:speed-of-light}} holds by construction. In 1856 both constants were measured on a bench, and their speed came out within 4 per cent of light's. Thread 1 of the book has a lesson here: the most exact number in physics is the one that has been made a definition.
+Since 2019 the SI fixes c exactly, 299 792 458 m/s, and μ₀ is measured; ε₀ = 1/(μ₀ c²) then follows, and equation {{num:eq:speed-of-light}} holds by construction. In 1856 both constants were measured on a bench, and their speed came out within 4 per cent of light's. Thread 1 of the book has a lesson here: the most exact number in physics is the one that has been made a definition.
 
 ### A sheet's field, and the grid
 
@@ -127,16 +127,16 @@ The engine computes these waves on the grid that Kane Yee proposed in 1966, whic
 
 E_y = −K(t − |x|/c)/(2 ε₀ c),  c B_z = ∓E_y,  {#eq:sheet}
 
-the sheet's own current delayed by the light's travel. We can see its size from equation {{ref:eq:ampere-maxwell}} round a thin loop straddling the sheet, of length ℓ along the current's crossing: the circulation 2 B_z ℓ equals μ₀ K ℓ, the displacement current through the thin loop vanishing with its width, so B_z = μ₀ K/2 on each side, and a wave moving away from the sheet has |E_y| = c B_z = μ₀ c K/2 = K/(2 ε₀ c). At K = 1 A/m that is 188.365 V/m, pointing against the current. On a line, with the Courant number S = c dt/ds equal to 1, the grid's step is the exact discrete solution of the wave equation: every wave moves one cell a step, and each node holds equation {{ref:eq:sheet}} to rounding (A11.37).
+the sheet's own current delayed by the light's travel. We can see its size from equation {{num:eq:ampere-maxwell}} round a thin loop straddling the sheet, of length ℓ along the current's crossing: the circulation 2 B_z ℓ equals μ₀ K ℓ, the displacement current through the thin loop vanishing with its width, so B_z = μ₀ K/2 on each side, and a wave moving away from the sheet has |E_y| = c B_z = μ₀ c K/2 = K/(2 ε₀ c). At K = 1 A/m that is 188.365 V/m, pointing against the current. On a line, with the Courant number S = c dt/ds equal to 1, the grid's step is the exact discrete solution of the wave equation: every wave moves one cell a step, and each node holds equation {{num:eq:sheet}} to rounding (A11.37).
 
 [A sheet's field reaches 1 m away at 3.33564 ns](preset:SHEETS_IN_ONE_DIMENSION) places a second sheet 1 m from the first, on a line of 1024 cells of 1/128 m, so that 128 steps of 26.0597 ps make 1 m/c exactly. At 126 steps, 3.28352 ns, the far sheet reads 0 V/m, within the grid's rounding radius of 5.2 × 10⁻⁸ V/m. At 130 steps, 3.38776 ns, it reads −188.365 ± 1.4 × 10⁻⁷ V/m. {{ref:fig:sheet}} draws the line at both moments. The scene's Poynting account, the energy theorem of {{ref:sec:radiation}} kept on the grid, holds at every reading: at 130 steps the field holds 6.35682 × 10⁻⁷ J for each square metre of the sheets' plane, the current has given that much, and the remainder lies within its proven bound.
 
 ::: figure sheet
 {{svg:ch19.sheet_front}}
-A sheet's field arrives 1 m away when light can bring it, and the grid gives the formula's value exactly. E_y along the line from SHEETS_IN_ONE_DIMENSION, the sheet at x = 0 switched on at t = 0 with K = 1 A/m: after 126 steps (dashed) the front stands just short of the far sheet, which reads 0; after 130 steps (blue) it has passed, and the far sheet reads −188.365 V/m, the value of equation {{ref:eq:sheet}}, on every node behind the front.
+A sheet's field arrives 1 m away when light can bring it, and the grid gives the formula's value exactly. E_y along the line from SHEETS_IN_ONE_DIMENSION, the sheet at x = 0 switched on at t = 0 with K = 1 A/m: after 126 steps (dashed) the front stands just short of the far sheet, which reads 0; after 130 steps (blue) it has passed, and the far sheet reads −188.365 V/m, the value of equation {{num:eq:sheet}}, on every node behind the front.
 :::
 
-[What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE) keeps μ₀ as measured and sets ε₀ = 1/(μ₀ c²) with c = 10 m/s (A11.51). A sheet switched on at t = 0 reaches a charge 5 m away at 0.5 s, and equation {{ref:eq:sheet}} gives −μ₀ c K/2 = −6.2832 × 10⁻⁶ V/m there; the run, at S = 0.5, reads −6.22774 × 10⁻⁶ V/m at 1 s, settling behind a front the grid smears over a few cells. In our universe a metre takes light 3.3 ns, far below any time a hand measures, and that is why Coulomb's and Ampère's laws passed for instantaneous for a century.
+[What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE) keeps μ₀ as measured and sets ε₀ = 1/(μ₀ c²) with c = 10 m/s (A11.51). A sheet switched on at t = 0 reaches a charge 5 m away at 0.5 s, and equation {{num:eq:sheet}} gives −μ₀ c K/2 = −6.2832 × 10⁻⁶ V/m there; the run, at S = 0.5, reads −6.22774 × 10⁻⁶ V/m at 1 s, settling behind a front the grid smears over a few cells. In our universe a metre takes light 3.3 ns, far below any time a hand measures, and that is why Coulomb's and Ampère's laws passed for instantaneous for a century.
 
 ### Hertz's waves
 
@@ -144,7 +144,7 @@ Maxwell's equations predicted waves of any length, and Heinrich Hertz made them 
 
 ## The field is the source's past {#sec:retarded}
 
-If a change in the field travels at c, the field here and now depends on each source where it was when the news left it. For a point charge q on the path r(t), the news that reaches the place x at the time t left at the *retarded time*{{define:retarded time}} t_r, the root of
+If a change in the field travels at c, the field here and now depends on each source where it was when the news left it. For a point charge q on the path r(t), the news that reaches the place x at the time t left at the {{define:retarded time}} t_r, the root of
 
 g(t_r) = c (t − t_r) − |x − r(t_r)| = 0.  {#eq:retarded-time}
 
@@ -152,31 +152,31 @@ The root is unique for a charge slower than light. The derivative of g is −c p
 
 The potentials of the moving charge follow from the retarded potentials of a distribution, φ(x, t) = k ∫ ρ(x′, t − |x − x′|/c)/|x − x′| d³x′ and A the same with μ₀/4π and J, which solve Maxwell's equations as Coulomb's integral solves Gauss's law. For a point charge the integral over the moving point brings in a factor: the charge, seen through the retarded time, sweeps through the light cone at the rate 1 − n · β, with n the unit vector from the retarded place to x and β = v/c. The *Liénard–Wiechert potentials*{{index:Liénard–Wiechert field}} are
 
-φ = k q/(κ R),  A = (v/c²) φ,  κ = 1 − n · β,  {#eq:lw-potentials}
+φ = k q/(κ R),  A = v φ/c²,  κ = 1 − n · β,  {#eq:lw-potentials}
 
 with R = |x − r(t_r)| and every quantity of the charge taken at t_r. To differentiate them we need the derivatives of t_r. Differentiating c(t − t_r) = R with respect to t, and dR/dt_r = −n · v,
 
 c(1 − ∂t_r/∂t) = −n · v ∂t_r/∂t,  so  ∂t_r/∂t = 1/κ,  {#eq:retarded-rate}
 
-and in the same way ∇t_r = −n/(c κ). With these, E = −∇φ − ∂A/∂t and B = curl A give, after a page of vector algebra, the *Liénard–Wiechert field*{{define:Liénard–Wiechert field}}
+and in the same way ∇t_r = −n/(c κ). With these, E = −∇φ − ∂A/∂t and B = curl A give, after a page of vector algebra, the {{define:Liénard–Wiechert field}}
 
-E = k q [(n − β)(1 − β²)/(κ³ R²) + n × ((n − β) × β̇)/(κ³ R c)],  B = n × E/c,  {#eq:lienard-wiechert}
+E = k q [(n − β)(1 − β²)/(κ³ R²) + n × ((n − β) × a)/(κ³ R c²)],  B = n × E/c,  {#eq:lienard-wiechert}
 
-with β̇ = a/c. Alfred-Marie Liénard published it in 1898 and Emil Wiechert in 1900.[@lienard1898; @wiechert1900] {{chronology:lienard1898}} The first term falls as 1/R² and holds no acceleration: it is Coulomb's field, squashed by the motion. The second falls as 1/R and is proportional to the acceleration, at right angles to n: radiation.
+with a the acceleration at t_r. Alfred-Marie Liénard published it in 1898 and Emil Wiechert in 1900.[@lienard1898; @wiechert1900] {{chronology:lienard1898}} The first term falls as 1/R² and holds no acceleration: it is Coulomb's field, squashed by the motion. The second falls as 1/R and is proportional to the acceleration, at right angles to n: radiation.
 
 For a charge in uniform motion the first term can be rewritten from the place where the charge is now, since its present place is fixed by its retarded place and its velocity. The result, Heaviside's field of 1889,[@heaviside1889] is
 
-E = k q (1 − β²) R_p/(R_p³ (1 − β² sin² ψ)^(3/2)),  {#eq:heaviside}
+E = k q (1 − β²) R_p/(R_p³ (1 − β² sin² ψ)^{3/2}),  {#eq:heaviside}
 
 with R_p the offset from the present place and ψ its angle to the velocity. The field points away from where the charge is now, though it left the charge earlier: the delay and the velocity's terms cancel each other's aberration exactly. At 0.9 c the field at the side is γ = 2.294 times Coulomb's, and along the line of motion 1 − β² = 0.19 times it.
 
-Equation {{ref:eq:heaviside}} bounds the error of the instantaneous model. The factor multiplying Coulomb's field lies between (1 − β²), along the motion, and γ = 1/√(1 − β²), across it. Its departure from 1 is at most β² below and γ − 1 above, and γ − 1 = β²γ²/(γ + 1) ≤ β²γ² = β²/(1 − β²). So
+Equation {{num:eq:heaviside}} bounds the error of the instantaneous model. The factor multiplying Coulomb's field lies between (1 − β²), along the motion, and γ = 1/√(1 − β²), across it. Its departure from 1 is at most β² below and γ − 1 above, and γ − 1 = β²γ²/(γ + 1) ≤ β²γ² = β²/(1 − β²). So
 
-|E_Coulomb − E_Heaviside| ≤ (β²/(1 − β²)) |E_Coulomb|,  {#eq:instantaneous-bound}
+|E_C − E_H| ≤ (β²/(1 − β²)) |E_C|,  {#eq:instantaneous-bound}
 
-a hundredth at 0.1 c and a third at 0.5 c (A11.48, propagation.instantaneous_field_bound). For accelerated charges the bound fails beyond about c/ω from the source, where the radiation term outgrows the first.
+with E_C Coulomb's field from the present place and E_H Heaviside's: a hundredth at 0.1 c and a third at 0.5 c (A11.48, propagation.instantaneous_field_bound). For accelerated charges the bound fails beyond about c/ω from the source, where the radiation term outgrows the first.
 
-A charge that stops shows the two terms apart. Let a charge of 1 nC move at c/2 along x and slow uniformly to rest between t = 0 and t = 1 ns, from the origin, so that it stops at x = c/2 × 0.5 ns = 7.49 cm. News of the start of the stop leaves the origin at t = 0; news of its end leaves the stopping place at 1 ns. At the time t a sphere of radius c t round the origin bounds the news of the start, and a sphere of radius c(t − 1 ns) round the stopping place bounds the news of the end. Outside the first, the field is Heaviside's from where the charge would be had it kept moving; inside the second, Coulomb's from where it stopped; between them lies the kink, joining the two, and the kink is the radiation term. {{ref:fig:kink}} draws the field from the engine's equation {{ref:eq:lienard-wiechert}}.
+A charge that stops shows the two terms apart. Let a charge of 1 nC move at c/2 along x and slow uniformly to rest between t = 0 and t = 1 ns, from the origin, so that it stops at x = c/2 × 0.5 ns = 7.49 cm. News of the start of the stop leaves the origin at t = 0; news of its end leaves the stopping place at 1 ns. At the time t a sphere of radius c t round the origin bounds the news of the start, and a sphere of radius c(t − 1 ns) round the stopping place bounds the news of the end. Outside the first, the field is Heaviside's from where the charge would be had it kept moving; inside the second, Coulomb's from where it stopped; between them lies the kink, joining the two, and the kink is the radiation term. {{ref:fig:kink}} draws the field from the engine's equation {{num:eq:lienard-wiechert}}.
 
 ::: figure kink
 {{svg:ch19.kink}}
@@ -186,7 +186,7 @@ A charge that stopped has a field that does not yet know it far away and has set
 ::: example kink-probe The field 1 m across the path
 The question is the field at (0, 1) m, a metre across the charge's starting place, at 2, 4 and 5 ns, and which model each value agrees with.
 
-The strategy is to compute equation {{ref:eq:lienard-wiechert}} with the engine and set beside it Heaviside's field from the place the charge would have reached at c/2 and Coulomb's from the place it stopped. News of the start of the stop reaches (0, 1) m at 1 m/c = 3.336 ns; news of its end leaves (0.0749, 0) m at 1 ns and arrives after √(1 + 0.0749²) m/c = 3.345 ns more, at 4.345 ns.
+The strategy is to compute equation {{num:eq:lienard-wiechert}} with the engine and set beside it Heaviside's field from the place the charge would have reached at c/2 and Coulomb's from the place it stopped. News of the start of the stop reaches (0, 1) m at 1 m/c = 3.336 ns; news of its end leaves (0.0749, 0) m at 1 ns and arrives after √(1 + 0.0749²) m/c = 3.345 ns more, at 4.345 ns.
 
 At 2 ns the retarded time is −1.409 ns, before the stop, and the engine gives E = (−2.62543, 8.75750) V/m, each ± 4 × 10⁻⁹ V/m: Heaviside's field from the moving place, to the last figure. At 5 ns the retarded time is 1.655 ns, after the stop, and E = (−0.667964, 8.91235) V/m, Coulomb's field from the stopping place. At 4 ns the retarded time, 0.657 ns, falls inside the stop, and E = (12.4036, 9.33093) V/m: a part of 12.4 V/m along +x, which neither static field holds, larger than the Coulomb field itself at this distance.
 
@@ -202,23 +202,23 @@ The kink of a stopped charge widens as the stop lasts longer and grows as the sp
 
 ## Radiation, and the energy it carries {#sec:radiation}
 
-A field carries energy. Take Maxwell's law, equation {{ref:eq:ampere-maxwell}}, dotted with E, less Faraday's law dotted with B/μ₀. With the identity div (E × B) = B · curl E − E · curl B,
+A field carries energy. Take Maxwell's law, equation {{num:eq:ampere-maxwell}}, dotted with E, less Faraday's law dotted with B/μ₀. With the identity div (E × B) = B · curl E − E · curl B,
 
 ∂u/∂t + div S = −J · E,  u = (ε₀/2)(E² + c² B²),  S = E × B/μ₀,  {#eq:poynting}
 
-which is Poynting's theorem of 1884:[@poynting1884] the energy u in a volume falls by what flows out through its surface, carried by the *Poynting vector*{{define:Poynting vector}} S, and by the work J · E the field does on the currents. The theorem holds on the Yee grid exactly, for the grid's own staggered energy, and the engine keeps the account with a proven bound from the grid's rounding (A11.44). [A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES) drives 1 A at 100 MHz along a line across a plane of 140 × 140 cells with an absorbing edge. At 40 ns its driver has given 5.04031 μJ for each metre of the line, the plane holds 2.76541 μJ/m, and the account assigns the rest, 2.27491 μJ/m, to the edge; the check the engine makes there is that this remainder is surely positive, the grid making no energy of its own (A11.41, A11.44).
+which is Poynting's theorem of 1884:[@poynting1884] the energy u in a volume falls by what flows out through its surface, carried by the {{define:Poynting vector}} S, and by the work J · E the field does on the currents. The theorem holds on the Yee grid exactly, for the grid's own staggered energy, and the engine keeps the account with a proven bound from the grid's rounding (A11.44). [A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES) drives 1 A at 100 MHz along a line across a plane of 140 × 140 cells with an absorbing edge. At 40 ns its driver has given 5.04031 μJ for each metre of the line, the plane holds 2.76541 μJ/m, and the account assigns the rest, 2.27491 μJ/m, to the edge; the check the engine makes there is that this remainder is surely positive, the grid making no energy of its own (A11.41, A11.44).
 
-The 1/R term of equation {{ref:eq:lienard-wiechert}} carries energy away for good. For a slow charge, β ≪ 1 and κ ≈ 1, the far field is E = k q n × (n × a)/(c² R), of size k q a sin θ/(c² R) with θ the angle between a and n, and B = E/c at right angles to it. Its flux is S = E²/(μ₀ c) along n. Through a sphere of radius R the flux is the same at every R, since E² falls as 1/R² and the area grows as R²:
+The 1/R term of equation {{num:eq:lienard-wiechert}} carries energy away for good. For a slow charge, β ≪ 1 and κ ≈ 1, the far field is E = k q n × (n × a)/(c² R), of size k q a sin θ/(c² R) with θ the angle between a and n, and B = E/c at right angles to it. Its flux is S = E²/(μ₀ c) along n. Through a sphere of radius R the flux is the same at every R, since E² falls as 1/R² and the area grows as R²:
 
 P = ∫ (k q a sin θ)²/(μ₀ c⁵ R²) R² dΩ = (k² q² a²/(μ₀ c⁵)) 2π ∫₀^π sin³ θ dθ = (8π/3) k² q² a²/(μ₀ c⁵).
 
-With k = 1/(4π ε₀) and μ₀ = 1/(ε₀ c²), this is the *Larmor formula*{{define:Larmor formula}},
+With k = 1/(4π ε₀) and μ₀ = 1/(ε₀ c²), this is the {{define:Larmor formula}},
 
 P = q² a²/(6π ε₀ c³).  {#eq:larmor}
 
 Joseph Larmor gave it in a paper dated 8 November 1897, in the electromagnetic units of his day, as "⅔ e² c⁻¹ × (acceleration)²", and drew the consequence at once: "In motion with uniform velocity there is no loss; during uniformly accelerated motion the rate of loss is constant."[@larmor1897, 512] {{chronology:larmor1897}}
 
-A dipole p₀ cos ωt, two charges swinging opposite ways, has acceleration −ω² p₀ cos ωt times 1/q, and equation {{ref:eq:larmor}} averaged over a period gives
+A dipole p₀ cos ωt, two charges swinging opposite ways, has acceleration −ω² p₀ cos ωt times 1/q, and equation {{num:eq:larmor}} averaged over a period gives
 
 ⟨P⟩ = p₀² ω⁴/(12π ε₀ c³),  ⟨S⟩ = μ₀ p₀² ω⁴ sin² θ/(32 π² c R²),  {#eq:dipole}
 
@@ -226,13 +226,13 @@ strongest across the dipole and zero along it ({{ref:fig:dipole}}). A dipole of 
 
 ::: figure dipole
 {{svg:ch19.dipole_pattern}}
-An oscillating dipole radiates across its axis and nothing along it. The mean flux in the far zone against the direction, drawn as a polar curve proportional to sin² θ, for a dipole of 1 nC m at 100 MHz, from equation {{ref:eq:dipole}}: 17.329 W in all, 20.685 mW/m² at 10 m broadside, beyond the far zone's c/ω = 0.4771 m.
+An oscillating dipole radiates across its axis and nothing along it. The mean flux in the far zone against the direction, drawn as a polar curve proportional to sin² θ, for a dipole of 1 nC m at 100 MHz, from equation {{num:eq:dipole}}: 17.329 W in all, 20.685 mW/m² at 10 m broadside, beyond the far zone's c/ω = 0.4771 m.
 :::
 
 ::: example cyclotron-radiates The proton and the electron of Chapter 17, radiating
 {{ref:ch:17}} turned a proton at 10⁶ m/s round a field of 1 T and kept its energy to its range, since the engine leaves the radiation reaction out (A11.46). The question is how much it should lose, and how much an electron would.
 
-The strategy is to put the circle's acceleration, a = Ω v with Ω = q B/m, into Larmor's formula and compare the power with the kinetic energy. For the proton Ω = 9.57883 × 10⁷ rad/s and a = 9.57883 × 10¹³ m/s², and equation {{ref:eq:larmor}} gives P = 5.23762 × 10⁻²⁶ W against the kinetic energy 8.36311 × 10⁻¹⁶ J, by the engine's larmor_power. The ratio, 1.59674 × 10¹⁰ s, is about 506 years. For an electron at the same speed in the same field Ω = 1.75882 × 10¹¹ rad/s, P = 1.76584 × 10⁻¹⁹ W and the kinetic energy 4.55469 × 10⁻¹⁹ J: their ratio is 2.57933 s.
+The strategy is to put the circle's acceleration, a = Ω v with Ω = q B/m, into Larmor's formula and compare the power with the kinetic energy. For the proton Ω = 9.57883 × 10⁷ rad/s and a = 9.57883 × 10¹³ m/s², and equation {{num:eq:larmor}} gives P = 5.23762 × 10⁻²⁶ W against the kinetic energy 8.36311 × 10⁻¹⁶ J, by the engine's larmor_power. The ratio, 1.59674 × 10¹⁰ s, is about 506 years. For an electron at the same speed in the same field Ω = 1.75882 × 10¹¹ rad/s, P = 1.76584 × 10⁻¹⁹ W and the kinetic energy 4.55469 × 10⁻¹⁹ J: their ratio is 2.57933 s.
 
 The ratio is the same at every speed. With K = ½ m v² and P = q⁴ B² v²/(6π ε₀ c³ m²),
 
@@ -243,17 +243,17 @@ so dK/dt = −K/(K/P) and the energy falls as e^(−t/τ_K), τ_K = 2.579 s for 
 The result signifies when the engine's omission is safe. The share of its energy a charge radiates per radian of its motion is τ₀ Ω with τ₀ = q²/(6π ε₀ m c³) (A11.46): 3.26907 × 10⁻¹⁹ for the proton and 1.10215 × 10⁻¹² for the electron. Boris's step of {{ref:ch:17}} at Ω dt = 0.01 lags by 5.2 × 10⁻⁵ rad a turn; the reaction left out is smaller than the integrator's own error by many orders of magnitude.
 :::
 
-Larmor's paper closes on the atom. If the accelerations of the ions in a molecule summed to zero, he wrote, "there will be no radiation, or very little, from it, and therefore this steady motion will be permanent".[@larmor1897, 512] An electron circling a nucleus alone has no partner to cancel its acceleration, and by equation {{ref:eq:larmor}} it should radiate its energy away and spiral in. That failure belongs to the Epilogue.
+Larmor's paper closes on the atom. If the accelerations of the ions in a molecule summed to zero, he wrote, "there will be no radiation, or very little, from it, and therefore this steady motion will be permanent".[@larmor1897, 512] An electron circling a nucleus alone has no partner to cancel its acceleration, and by equation {{num:eq:larmor}} it should radiate its energy away and spiral in. That failure belongs to the Epilogue.
 
 ## The field's momentum, and the third law {#sec:momentum}
 
-The steps that gave Poynting's theorem, applied to the force density ρ E + J × B in place of the power density J · E, give a law of the same shape for momentum: the force on the charges in a volume equals the rate at which the field's momentum in it falls plus the flow of momentum through its surface, with the field's *momentum density*{{define:field momentum|momentum density}}
+The steps that gave Poynting's theorem, applied to the force density ρ E + J × B in place of the power density J · E, give a law of the same shape for momentum: the force on the charges in a volume equals the rate at which the field's momentum in it falls plus the flow of momentum through its surface, with the field's {{define:field momentum|momentum density}}
 
 g = ε₀ E × B = S/c².  {#eq:field-momentum}
 
 A field of light carries momentum along its direction of travel, its energy over c, and pushes what absorbs it.
 
-{{ref:ch:17}} found two slow charges whose magnetic forces were neither equal nor opposite, and promised the missing momentum to this chapter. [The third law fails and the field pays](preset:THIRD_LAW_FAILS_AND_THE_FIELD_PAYS) drives two charges of 1 μC at c/2 at right angles: q₂ at the origin moving along y, q₁ at (−1, 0) m moving along x, toward q₂. With F₀ = k q²/(1 m)² = 8.98755 mN, Heaviside's field, equation {{ref:eq:heaviside}}, and B = v × E/c² give the forces. On q₁, q₂ sits across q₂'s motion, ψ = 90°, and pushes with γ F₀ = 10.3779 mN along −x; q₂'s magnetic field there, crossed with q₁'s velocity, adds β² γ F₀ = 2.5945 mN along −y. On q₂, q₁ lies ahead on q₁'s own line of motion, ψ = 0, and pushes with (1 − β²) F₀ = 6.7407 mN along +x, and q₁'s magnetic field is zero on that line. The scene reads the forces from the full retarded fields:
+{{ref:ch:17}} found two slow charges whose magnetic forces were neither equal nor opposite, and promised the missing momentum to this chapter. [The third law fails and the field pays](preset:THIRD_LAW_FAILS_AND_THE_FIELD_PAYS) drives two charges of 1 μC at c/2 at right angles: q₂ at the origin moving along y, q₁ at (−1, 0) m moving along x, toward q₂. With F₀ = k q²/(1 m)² = 8.98755 mN, Heaviside's field, equation {{num:eq:heaviside}}, and B = v × E/c² give the forces. On q₁, q₂ sits across q₂'s motion, ψ = 90°, and pushes with γ F₀ = 10.3779 mN along −x; q₂'s magnetic field there, crossed with q₁'s velocity, adds β² γ F₀ = 2.5945 mN along −y. On q₂, q₁ lies ahead on q₁'s own line of motion, ψ = 0, and pushes with (1 − β²) F₀ = 6.7407 mN along +x, and q₁'s magnetic field is zero on that line. The scene reads the forces from the full retarded fields:
 
 | | On q₁, mN | On q₂, mN |
 |---|---|---|
@@ -276,7 +276,7 @@ Every interaction of the earlier chapters acts at once, and each is the limit of
 
 X = (ℓ/c_signal)/T,  {#eq:crossing-ratio}
 
-the *crossing ratio*{{define:crossing ratio}}, with ℓ the scene's size and T the least time in which a pair's separation changes appreciably, |r_ij|/|v_i − v_j|. For a single pair X is v_rel/c_signal. The engine reads it beside every scene that computes an interaction at once, gravitation (A5.1) and Coulomb's push between charged bodies (A11.8), and flags it past 10⁻³ (A11.52). The two suns 1 au apart of [Binary stars](preset:BINARY_STARS), each moving at 21 064 m/s, read X = 1.41 × 10⁻⁴, with the post-Newtonian sizes (v/c)² = 4.94 × 10⁻⁹ and G M/(r c²) = 1.97 × 10⁻⁸ beside it, estimates of relative size.
+the {{define:crossing ratio}}, with ℓ the scene's size and T the least time in which a pair's separation changes appreciably, |r_ij|/|v_i − v_j|. For a single pair X is v_rel/c_signal. The engine reads it beside every scene that computes an interaction at once, gravitation (A5.1) and Coulomb's push between charged bodies (A11.8), and flags it past 10⁻³ (A11.52). The two suns 1 au apart of [Binary stars](preset:BINARY_STARS), each moving at 21 064 m/s, read X = 1.41 × 10⁻⁴, with the post-Newtonian sizes (v/c)² = 4.94 × 10⁻⁹ and G M/(r c²) = 1.97 × 10⁻⁸ beside it, estimates of relative size.
 
 Contact travels at the speed of sound. The rigid body of {{ref:ch:11}} moves every point at once when it is struck; a real body carries the push as a compression wave, the slinky of {{ref:ch:14}} whose bottom waits for the news. Pushed at one end with a velocity jump Δv, a body's far end waits L/c_s, and the rigid model's places differ from the wave's by at most
 
@@ -284,7 +284,7 @@ Contact travels at the speed of sound. The rigid body of {{ref:ch:11}} moves eve
 
 the distance the near end moves before the push arrives (propagation.rigid_push_bound). For the chain of {{ref:ch:14}}, 5 m long with c_s = 5 m/s, given 0.1 m/s, that is 0.1 m; for a 25 mm ball of steel given 1 m/s, taking the compression speed of 5900 m/s that engineering tables give, a figure still to be traced to a primary table, it is 4.24 μm.
 
-The electric push travels at c. For charges in uniform motion, equation {{ref:eq:instantaneous-bound}} bounds Coulomb's instantaneous field by β²/(1 − β²) of itself, proven: two charges 1 m apart, one at 0.1 c, read X = 0.1 and are flagged, the bound 0.0101.
+The electric push travels at c. For charges in uniform motion, equation {{num:eq:instantaneous-bound}} bounds Coulomb's instantaneous field by β²/(1 − β²) of itself, proven: two charges 1 m apart, one at 0.1 c, read X = 0.1 and are flagged, the bound 0.0101.
 
 Gravitation, in this book's engine, acts at once (A5.1). Laplace asked in 1805 what a pull of finite speed would do to the Moon's motion, and concluded, as Steven Carlip reports him, that the speed of gravity must be at least 7 × 10⁶ times light's.[@carlip2000, 81] {{chronology:laplace1805}} The argument assumes a pull toward the source's retarded place. A pull toward where the other body was pulls each star of a binary a little behind the line between them, so the pull gains a part along the motion and the orbit spreads by about 4π v/c_g of itself each turn. propagation.delayed_binary runs two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (A11.51):
 
@@ -324,21 +324,21 @@ A flat surface through the gap is cut by no current, a surface round a plate by 
 :::
 
 ::: problem retarded-unique conceptual
-Explain why the retarded time of equation {{ref:eq:retarded-time}} is unique for a charge slower than light, and construct a path faster than light whose field at a place has two retarded times.
+Explain why the retarded time of equation {{num:eq:retarded-time}} is unique for a charge slower than light, and construct a path faster than light whose field at a place has two retarded times.
 ::: shows
 dg/dt_r = −c + n · v < 0 when |v| < c, so g falls strictly from positive to −|x − r(t)|; a charge passing a place at 2c is seen at two earlier places, one on its approach and one after, whose light arrives together.
 :::
 
 ::: problem wave-derive derivation
-Derive equation {{ref:eq:wave-equation}} for B from Maxwell's law, and show that a plane wave E_y = f(x − ct) has c B_z = f and no part along x.
+Derive equation {{num:eq:wave-equation}} for B from Maxwell's law, and show that a plane wave E_y = f(x − ct) has c B_z = f and no part along x.
 ::: shows
-curl of equation {{ref:eq:ampere-maxwell}} in vacuum, curl curl B = −∇²B with div B = 0, and Faraday's law; ∂B_z/∂t = −∂E_y/∂x gives B_z = f/c; div E = 0 forbids an E_x varying with x.
+curl of equation {{num:eq:ampere-maxwell}} in vacuum, curl curl B = −∇²B with div B = 0, and Faraday's law; ∂B_z/∂t = −∂E_y/∂x gives B_z = f/c; div E = 0 forbids an E_x varying with x.
 :::
 
 ::: problem bound-derive derivation
-Derive the bound {{ref:eq:instantaneous-bound}} from equation {{ref:eq:heaviside}}, and find the speed at which Coulomb's instantaneous field may err by 1 per cent.
+Derive the bound {{ref:eq:instantaneous-bound}} from equation {{num:eq:heaviside}}, and find the speed at which Coulomb's instantaneous field may err by 1 per cent.
 ::: shows
-The factor (1 − β²)/(1 − β² sin² ψ)^(3/2) runs from 1 − β² at ψ = 0 to γ at 90°; γ − 1 = β²γ²/(γ + 1) ≤ β²γ²; β²/(1 − β²) = 0.01 at β = 0.0995.
+The factor (1 − β²)/(1 − β² sin² ψ)^{3/2} runs from 1 − β² at ψ = 0 to γ at 90°; γ − 1 = β²γ²/(γ + 1) ≤ β²γ²; β²/(1 − β²) = 0.01 at β = 0.0995.
 :::
 
 ::: problem larmor-derive derivation
