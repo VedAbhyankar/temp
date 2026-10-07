@@ -293,8 +293,18 @@ def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_tha
     assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
 
 
-@pytest.mark.slow  # the previews' runs take minutes in all; CI runs them with the file
-@pytest.mark.parametrize("key", LINKED)
+def _shard(keys):
+    """Every n-th key from the i-th, when PREVIEW_SHARD is "i/n" (CI runs the previews in
+    shards side by side); all of them otherwise."""
+    shard = os.environ.get("PREVIEW_SHARD")
+    if not shard:
+        return keys
+    i, n = map(int, shard.split("/"))
+    return keys[i::n]
+
+
+@pytest.mark.slow  # each preview's run takes seconds to minutes; CI runs them in four shards
+@pytest.mark.parametrize("key", _shard(LINKED))
 def test_every_linked_preset_previews_without_error(previewing, key):
     previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
     assert previewing.preset is presets.find_preset(key)
