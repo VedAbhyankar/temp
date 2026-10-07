@@ -196,7 +196,9 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
                 points += found
         for extent in self._extents.values():
             points += [tuple(low for low, _ in extent), tuple(high for _, high in extent)]
-        for overlay in self.overlays:  # an overlay with a region of its own (Tier 12's gases)
+        # an overlay with a region of its own (Tier 12's gases), in the scene's own places, so
+        # none while the view is drawn from a frame, where no overlay is drawn
+        for overlay in self.overlays if self.drawn_in is None else ():
             found = overlay.points() if hasattr(overlay, "points") else []
             points += [tuple(p) + (0.0,) * (self.AXES - len(p)) for p in found]
         bounds = bounds_of(points)
