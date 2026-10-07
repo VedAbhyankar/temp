@@ -36,11 +36,13 @@ def _in_window(times, window):
     return picked
 
 
-def diffusion(times, runs, window):
-    """D = (slope of ⟨Δr²⟩ over the window) / (2 d), every axis of every run (A12.102)."""
+def diffusion(times, runs, window, first=0):
+    """D = (slope of ⟨Δr²⟩ over the window) / (2 d), the axes from `first` on of every run:
+    first = 1 reads a driven run across its force (A12.102)."""
     picked = _in_window(times, window)
-    axes = len(runs[0][0])
-    means = [math.fsum(sum(c * c for c in run[k]) for run in runs) / len(runs) for k in picked]
+    axes = len(runs[0][0]) - first
+    means = [math.fsum(sum(c * c for c in run[k][first:]) for run in runs) / len(runs)
+             for k in picked]  # fmt: skip
     return slope([times[k] for k in picked], means) / (2.0 * axes)
 
 
@@ -61,14 +63,19 @@ def jackknife(values):
 
 
 def relation(times, free, driven, force, window, temperature, boltzmann):
-    """D from the free runs, μ from the driven, and D / (μ k T), each with its jackknife
-    error over the pairs, one pair left out at a time (A12.102): a dict of (value, error)."""
+    """D from the free runs and the driven runs across the force, μ from the driven along it,
+    and D / (μ k T), each with its jackknife error over the pairs, one pair left out at a time
+    (A12.102): a dict of (value, error)."""
     if len(free) != len(driven) or len(free) < LEAST_PAIRS:  # A12.102
         raise ValueError(f"pairs of runs, {LEAST_PAIRS} at least, not {len(free)}, {len(driven)}")
-    k_t = boltzmann * temperature
+    k_t, axes = boltzmann * temperature, len(free[0][0])
 
     def read(f, d):
-        dif, mob = diffusion(times, f, window), mobility(times, d, force, window)
+        # A12.102: D from every axis of the free runs and the driven runs' axes across the force,
+        # which a small force changes only at second order
+        across = diffusion(times, d, window, first=1)
+        dif = (axes * diffusion(times, f, window) + (axes - 1) * across) / (2 * axes - 1)
+        mob = mobility(times, d, force, window)
         return dif, mob, dif / (mob * k_t)
 
     whole = read(free, driven)

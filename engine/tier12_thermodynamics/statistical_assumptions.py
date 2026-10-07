@@ -335,8 +335,10 @@ ASSUMPTIONS = (
     Assumption(
         "A12.102",
         "Einstein's relation read from the slopes of one window",
-        "D is the slope of the mean squared displacement over a window, over 2d; the mobility "
-        "the slope of the mean drift over the same window, over F. In equilibrium and for a "
+        "D is the slope of the mean squared displacement over a window, over 2d, from every "
+        "axis of the free runs and the driven runs' axes across the force (which a small "
+        "force changes at second order); the mobility the slope of the mean drift along the "
+        "force over the same window, over F. In equilibrium and for a "
         "small force both are one integral of the velocity's correlation, so their ratio is "
         "k T at any window; the window is set past the disc's memory, from a third of the "
         "run's duration to its end. Errors by the jackknife over pairs of runs, three at "

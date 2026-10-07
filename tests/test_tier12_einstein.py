@@ -120,3 +120,86 @@ def test_the_relation_reads_d_and_mu_from_walks_made_to_obey_it():
     assert abs(found["diffusion"][0] - d) < 3.0 * found["diffusion"][1]
     with pytest.raises(ValueError):  # A12.102: three pairs at least
         einstein.relation(times, free[:2], driven[:2], force, (10.0, 40.0), temperature, K)
+
+
+def _small(scene, pairs=3, seed=4, stored=None, start="3e-9"):
+    """A small gas for quick runs: 60 light discs in 8 nm by 8 nm, 10 ps sampled."""
+    from engine.tier0_kinematics_scalar.quantity import decimal
+    from engine.tier2_dynamics.units import NEWTON
+    from engine.tier12_thermodynamics.units import KELVIN
+
+    scene.set_axes(2)
+    scene.set_step_size(decimal("12e-12", SECOND))
+    return scene.add_einstein_pairs(
+        "Small", 60, Vector(decimal("8e-9", METRE), decimal("8e-9", METRE)),
+        decimal("273.15", KELVIN), decimal("6.6335e-26", KILOGRAM), decimal("0.34e-9", METRE),
+        decimal("6.6335e-25", KILOGRAM), decimal("1.7e-9", METRE), decimal("6e-12", NEWTON),
+        step=decimal("1e-12", SECOND), settle=decimal("2e-12", SECOND),
+        duration=decimal("10e-12", SECOND),
+        start=Vector(decimal(start, METRE), decimal("4e-9", METRE)), pairs=pairs, seed=seed,
+        stored=stored,
+    )  # fmt: skip
+
+
+def test_a_pair_of_runs_repeats_from_its_seed_and_the_settings_are_checked():
+    """A12.103: a pair repeats bit for bit from its seed; the scene refuses what is not a heavy
+    disc in a plane; a reading needs three pairs and refuses a disc that met a wall."""
+    from simulation import system_readings
+    from simulation.scene import Scene
+
+    scene = Scene()
+    system = _small(scene)
+    first = system.run(0, driven=True)
+    assert system.run(0, driven=True) == first
+    assert system.run(1, driven=True) != first
+    assert len(first[0]) == 11 and first[0][0] == [0.0, 0.0]
+    system.advance_to(Quantity(24e-12, SECOND))
+    assert len(system.free) == 2
+    assert system_readings.einstein_relation(scene, "Small")["ratio"] is None  # A12.102
+    system.hits[0] = 1
+    with pytest.raises(ValueError, match="A12.102"):
+        system_readings.einstein_relation(scene, "Small")
+    with pytest.raises(ValueError, match="A12.103"):  # starts reaching past the wall
+        _small(Scene(), start="0.5e-9")
+    with pytest.raises(ValueError, match="other settings"):  # decision 6
+        _small(Scene(), stored="einstein_relation_seed1")
+    with pytest.raises(ValueError, match="A12.103"):
+        _small(Scene(), pairs=2)
+
+
+def _saved():
+    from simulation.presets import find_preset, load
+
+    return load(find_preset("EINSTEINS_RELATION"))
+
+
+def test_einsteins_relation_holds_in_the_saved_pairs_of_runs():
+    """A12.102: the 120 saved pairs give D / (μ k T) within three standard errors of 1, the
+    heavy disc never at a wall, and the drag within a factor 2 of Epstein's estimate."""
+    from simulation import system_readings
+    from simulation.presets.tier12_einstein import PAIRS
+
+    scene = _saved()
+    system = scene.system("Heavy disc")
+    system.advance_to(Quantity(70e-12 * PAIRS, SECOND))
+    row = system_readings.einstein_relation(scene, "Heavy disc")
+    assert row["pairs"] == PAIRS and row["wall meetings"] == 0
+    value, error = row["ratio"]
+    assert abs(value - 1.0) < 3.0 * error < 0.4
+    assert 0.5 < row["drag over epstein"] < 2.0  # A12.104: an estimate
+    assert row["drag rise"] < 0.02  # A12.104: the force small
+    assert row["predictions"][0]["verdict"] == "agrees"
+
+
+@pytest.mark.slow
+def test_the_saved_pairs_are_the_runs_of_their_seed():
+    """Decision 6: pairs 0 and 119 re-run from the preset's settings and seed match the saved."""
+    scene = _saved()
+    system = scene.system("Heavy disc")
+    for k in (0, 119):
+        free, free_hits = system.run(k, driven=False)
+        driven, driven_hits = system.run(k, driven=True)
+        for mine, saved in ((free, system.stored["free"][k]), (driven, system.stored["driven"][k])):
+            for a, b in zip(mine, saved):
+                assert a == pytest.approx(b, abs=1e-18)
+        assert free_hits + driven_hits == system.stored["hits"][k]
