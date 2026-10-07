@@ -213,6 +213,8 @@ The first order is the shift along the track that the three inputs' ranges allow
 
 #### Where the bound grows
 
+Three orbits at 400 steps each take the first order to 0.076 m along the track and the second to 2.9 × 10⁻⁴ m. The rest reaches 0.012 m on x and 0.034 m on y: 4.7 × 10⁻⁵ m after the first orbit, 1.8 × 10⁻³ m after the second. For two orbits the third order, E, feeds it; in the third the rest feeds itself through X, since a wider box widens the slopes' spread. Before the Hessian, X took the slopes evaluated over the whole box, which overstated the spread up to eightfold, and the rest reached 6.6 m (re-opening 7). The bound stays proven; over more orbits at ranges as wide as G's it grows loose. One body's step costs 3 to 4.5 ms on this machine.
+
 The truncation, estimated. On y after one orbit at 200 steps, the table declares 0.020669 m, and the nominal run is 0.020663 m from the circle; at 100 steps it declares 0.08265 m of a 0.08256 m miss. The two-run estimate gave 0.020661 m and 0.08253 m, 4 parts in 10⁴ short at 100 steps, and with every input exact the circle lay outside the range at both (re-opening 12). The table's own estimate, a − T₂, is short by the O(h⁶) term alone, and its margin, the h⁴ term, covers that. With every input exact the range now holds the circle at every step at 100 and at 200 steps, for each integrator (`tests/test_tier5_world_error.py`). A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.
 
 ### Kepler's laws, from Newton's

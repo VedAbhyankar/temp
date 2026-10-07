@@ -255,7 +255,7 @@ def assumption_rows():
         if not tier:
             continue
         text = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"^\| \*\*(A\d+\.\d+)\*\* \|", text, re.M):
+        for match in re.finditer(r"^\| (A\d+\.\d+) \|", text, re.M):
             rows[match.group(1)] = int(tier.group(1))
     return rows
 
