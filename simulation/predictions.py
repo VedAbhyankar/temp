@@ -16,6 +16,8 @@ import math
 from decimal import Decimal
 from pathlib import Path
 
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity
+from engine.tier1_vectors.vector import Vector
 from engine.tier5_gravitation.long_run import LongRun, closest_approaches, richardson
 from simulation.datasets import horizons
 
@@ -507,3 +509,161 @@ def compute_mercury():
         },
         "rates_arcsec_per_century": rates,
     }
+
+
+# Halley's own orbit of 1682, as the Synopsis prints it (London, 1705, English edition, p. 7,
+# "The Astronomical Elements of the Motions in a Parabolick Orb"): the ascending node in
+# Taurus 21 deg 16' 30"; the inclination 17 deg 56' 0"; the perihelion in Aquarius 2 deg 52'
+# 45"; the perihelion distance 58328 parts of the Earth's mean distance, 100000 (log
+# 9.765877); the perihelion at London, Sept. 4, 7 h 39 m, Julian calendar (Sept. 14
+# Gregorian); 108 deg 23' 45" from the node to the perihelion; retrograde. Longitudes count
+# from the equinox of 1682. He took the period as 76 years (Maskelyne 1786; Rigaud 1835, p. 16).
+HALLEY_NODE_DEG = 30.0 + 21.0 + 16.0 / 60.0 + 30.0 / 3600.0  # Taurus begins at 30 deg
+HALLEY_INCLINATION_DEG = 17.0 + 56.0 / 60.0
+HALLEY_PERIHELION_DEG = 300.0 + 2.0 + 52.0 / 60.0 + 45.0 / 3600.0  # Aquarius begins at 300
+HALLEY_Q_AU = 0.58328
+HALLEY_PERIOD_YEARS = 76.0
+# Sept. 14 (Gregorian), 7 h 39 m London time: JD 2335654.81875. London's apparent solar time
+# differs from mean time by the equation of time, under 5 minutes in mid-September, and UT
+# from TDB by about 10 s in 1682: both under 0.004 days, named and left out (an estimate).
+HALLEY_TP_JD = "2335654.818750000"
+JULIAN_YEAR_DAYS = 365.25
+
+
+def ecliptic_state(q, e, inclination, node, perihelion_arg, gm, since_perihelion):
+    """(place, velocity) in m and m/s of a body on a Kepler ellipse about a mass of `gm`, at
+    `since_perihelion` seconds after perihelion: angles in radians, the frame the ecliptic.
+    Kepler's equation M = E - e sin E solved by Newton's method; then
+    r = a (1 - e cos E), the orbit-plane place a (cos E - e), b sin E, rotated by
+    R3(node) R1(inclination) R3(perihelion_arg)."""
+    a = q / (1.0 - e)
+    n = math.sqrt(gm / a**3)
+    mean = n * since_perihelion
+    big_e = mean
+    for _ in range(50):
+        big_e -= (big_e - e * math.sin(big_e) - mean) / (1.0 - e * math.cos(big_e))
+    b = a * math.sqrt(1.0 - e * e)
+    r = a * (1.0 - e * math.cos(big_e))
+    rate = n * a / r  # dE/dt
+    xo, yo = a * (math.cos(big_e) - e), b * math.sin(big_e)
+    vxo, vyo = -a * math.sin(big_e) * rate, b * math.cos(big_e) * rate
+    co, so = math.cos(node), math.sin(node)
+    ci, si = math.cos(inclination), math.sin(inclination)
+    cw, sw = math.cos(perihelion_arg), math.sin(perihelion_arg)
+
+    def turn(x, y):
+        x1, y1 = cw * x - sw * y, sw * x + cw * y
+        return [co * x1 - so * ci * y1, so * x1 + co * ci * y1, si * y1]
+
+    return turn(xo, yo), turn(vxo, vyo)
+
+
+def halley_1705_elements():
+    """Halley's elements as an ellipse in the ecliptic of J2000: (q, e, i, node, argument of
+    perihelion) in m and radians. The period of 76 years gives a by Kepler's third law,
+    a^3 = G M T^2 / (4 pi^2). His longitudes are carried from the equinox of 1682 to that of
+    J2000 by the general precession, p_A (precession_in_longitude); the slow turn of the
+    ecliptic between, under 0.05 deg, is left out (an estimate). His motion is retrograde, so
+    the inclination is 180 deg less his 17 deg 56', and the argument of perihelion is the node
+    less the perihelion, 108 deg 23' 45", as his table's last column prints."""
+    gm = horizons.gm("Sun").value
+    period = HALLEY_PERIOD_YEARS * JULIAN_YEAR_DAYS * DAY
+    a = (gm * period**2 / (4.0 * math.pi**2)) ** (1.0 / 3.0)
+    q = HALLEY_Q_AU * AU
+    shift = -precession_in_longitude(float(HALLEY_TP_JD))  # from 1682's equinox to J2000's
+    node = math.radians(HALLEY_NODE_DEG + shift)
+    argument = math.radians((HALLEY_NODE_DEG - HALLEY_PERIHELION_DEG) % 360.0)
+    return q, 1.0 - q / a, math.radians(180.0 - HALLEY_INCLINATION_DEG), node, argument
+
+
+def _start_from_elements(pullers, suffix, jd, elements, since_perihelion):
+    """A LongRun at `jd` from DE441's bodies (files b*_<suffix>) and the comet placed by
+    `elements` about the Sun, `since_perihelion` seconds after its perihelion."""
+    names = list(pullers) + ["Halley"]
+    gms, places, velocities = [], [], []
+    for name in pullers:
+        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_{suffix}.txt", jd)
+        gms.append(horizons.gm(name))
+        places.append(x)
+        velocities.append(v)
+    run = LongRun(names[:-1], gms, places, velocities)
+    q, e, inclination, node, argument = elements
+    d, u = ecliptic_state(q, e, inclination, node, argument, run.gms[0], since_perihelion)
+    if tuple(pullers) == ("Sun",):
+        run.x[0], run.v[0] = [0.0] * 3, [0.0] * 3
+    run.names.append("Halley")
+    run.gms.append(0.0)
+    run.x.append([run.x[0][k] + d[k] for k in range(3)])
+    run.v.append([run.v[0][k] + u[k] for k in range(3)])
+    run._a = None
+    return run
+
+
+def halley_1705_return(pullers, h_days):
+    """The Julian days of the comet's perihelia from Halley's own orbit, started at his
+    perihelion of 1682 and run past 1759."""
+    run = _start_from_elements(pullers, "halley1705", HALLEY_TP_JD, halley_1705_elements(), 0.0)
+    start = float(HALLEY_TP_JD)
+    times = closest_approaches(run, "Halley", "Sun", h_days * DAY, HALLEY_DURATION * DAY)
+    return [start + t / DAY for t in times]
+
+
+# The SAO/1682 orbit as Horizons prints it (record 90000026): its epoch 2335640.5 "may be
+# 2335641.0 (hour ambiguous: 12h/0h)".
+SAO_1682 = {"q_au": 0.5826210000000001, "e": 0.967933, "tp": 2335655.7793999999,
+            "node": 55.5669, "w": 109.2214, "i": 162.2649}  # fmt: skip
+
+
+def sao_return_from_epoch(epoch_jd, suffix, h_days):
+    """The SAO orbit's return when its printed elements are taken to hold at `epoch_jd`:
+    the comet placed on that ellipse at that moment, among DE441's planets."""
+    e = SAO_1682["e"]
+    elements = (SAO_1682["q_au"] * AU, e, math.radians(SAO_1682["i"]),
+                math.radians(SAO_1682["node"]), math.radians(SAO_1682["w"]))  # fmt: skip
+    since = (float(epoch_jd) - SAO_1682["tp"]) * DAY
+    pullers = ("Sun",) + horizons.PLANETS
+    run = _start_from_elements(pullers, suffix, epoch_jd, elements, since)
+    times = closest_approaches(run, "Halley", "Sun", h_days * DAY, HALLEY_DURATION * DAY)
+    return [float(epoch_jd) + t / DAY for t in times]
+
+
+def compute_halley_1705():
+    """Halley's own orbit run three ways at h and h/2, and the SAO orbit from either epoch the
+    header allows: the precomputed run's body."""
+    runs = {}
+    for label in ("the Sun alone", "the Sun, Jupiter and Saturn", "every planet"):
+        pullers = HALLEY_SETS[label]
+        coarse, fine = (halley_1705_return(pullers, h) for h in HALLEY_STEPS)
+        runs[label] = {"perihelia_h": coarse, "perihelia_half": fine, "return_jd": fine[-1],
+                       "truncation_days": richardson(coarse[-1], fine[-1])}  # fmt: skip
+    epochs = {}
+    for epoch, suffix in (("2335640.500000000", "1682"), ("2335641.000000000", "1682noon")):
+        epochs[epoch] = sao_return_from_epoch(epoch, suffix, HALLEY_STEPS[1])
+    q, e, inclination, node, argument = halley_1705_elements()
+    return {
+        "seed": {
+            "start": "Halley's elements (Synopsis, 1705, p. 7) at his perihelion, "
+            "1682 Sept. 14 7 h 39 m (JD 2335654.81875); DE441's planets there",
+            "period_years": HALLEY_PERIOD_YEARS,
+            "steps_days": list(HALLEY_STEPS),
+            "integrator": "velocity verlet, binary64 (A5.29)",
+        },
+        "elements_j2000": {"q_m": q, "e": e, "i_deg": math.degrees(inclination),
+                           "node_deg": math.degrees(node),
+                           "argument_deg": math.degrees(argument)},  # fmt: skip
+        "runs": runs,
+        "sao_epochs": epochs,
+    }
+
+
+def halley_1705_state():
+    """The comet at Halley's perihelion of 1682 on his orbit, barycentric, as Vectors of
+    quantities in m and m/s for a scene: the Sun's DE441 state plus the comet's place and
+    velocity about the Sun (ecliptic_state)."""
+    sun_x, sun_v = horizons.state("b10_halley1705.txt", HALLEY_TP_JD)
+    q, e, inclination, node, argument = halley_1705_elements()
+    gm = horizons.gm("Sun").value
+    d, u = ecliptic_state(q, e, inclination, node, argument, gm, 0.0)
+    x = Vector(*(c + Quantity(dk, METRE) for c, dk in zip(sun_x, d)))
+    v = Vector(*(c + Quantity(uk, METRE_PER_SECOND) for c, uk in zip(sun_v, u)))
+    return x, v

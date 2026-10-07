@@ -44,31 +44,29 @@ def halleys_comet_returns(scene):
     scene.set_step_size(decimal("21600", SECOND))  # a quarter of a day
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    epoch = predictions.HALLEY_EPOCH  # 1682 Aug 31.0 TDB
+    when = predictions.HALLEY_TP_JD  # Halley's perihelion, 1682 Sept. 14, 7 h 39 m
     for name in ("Sun", "Jupiter", "Saturn"):
-        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1682.txt", epoch)
+        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_halley1705.txt", when)
         scene.add_body(name, x=x, v=v, mass=mass_of(name))
-    x, v = horizons.state("halley_1682.txt", epoch)
+    x, v = predictions.halley_1705_state()  # on Halley's own elements of 1705
     scene.add_body("Halley's comet", x=x, v=v, mass=decimal("1000", KILOGRAM))
     scene.stop_at_time(decimal("3456000", SECOND))  # 40 days
 
 
 def halley_evidence(scene):
     """Each long run's perihelion of 1759 beside the observed one, as the time after 1759
-    March 1.0 TDB; the range is the run's truncation, estimated (A5.29)."""
+    March 1.0 TDB; the range is the run's truncation, an estimate (A5.29). First the runs from
+    Halley's own orbit of 1705, then those from the orbit fitted later to the observations
+    of 1682 to 1836 (SAO/1682), labelled hindsight."""
     observed = PREDICTIONS["Halley's comet's perihelion of 1759, after 1759 March 1.0 TDB"]
-    runs = predictions.precomputed("halley")["runs"]
     rows = []
-    for label, run in runs.items():
-        after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
-        spread = run["truncation_days"] * horizons.DAY
-        rows.append(
-            (
-                f"Newton's law, {label} (range estimated)",
-                Quantity(after, SECOND, radius=spread),
-                observed,
-            )
-        )
+    for name, orbit in (("halley_1705", "Halley's 1705 orbit"),
+                        ("halley", "the orbit fitted to 1682-1836, hindsight")):  # fmt: skip
+        for label, run in predictions.precomputed(name)["runs"].items():
+            after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
+            spread = run["truncation_days"] * horizons.DAY
+            theory = f"Newton's law, {orbit}, {label} (range estimated)"
+            rows.append((theory, Quantity(after, SECOND, radius=spread), observed))
     return rows
 
 
@@ -192,9 +190,9 @@ PREDICTION_PRESETS = [
     Preset(
         "HALLEYS_COMET_RETURNS",
         "Halley's comet returns",
-        "The comet of 1682 run forward to 1759 from its fitted orbit: under the Sun alone it "
-        "comes back in 1760 February; with Jupiter and Saturn, 1759 March 23.6; with every "
-        "planet, March 10.4, beside the March 13.06 observed.",
+        "Halley's own orbit of 1682 (Synopsis, 1705) run to 1759: under the Sun alone it "
+        "returns 1758 Sep 15.8, his 76 years; with the planets 1757 Sep 14.5, their pull counted "
+        "twice; the orbit fitted later returns Mar 10.4, beside the Mar 13.06 observed.",
         halleys_comet_returns,
         focus="Halley's comet",
         view="solid",

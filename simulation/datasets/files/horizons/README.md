@@ -17,3 +17,5 @@ barycentre), TIME_TYPE='TDB', CSV_FORMAT='YES', OBJ_DATA='YES'.
 
 The planets' states are DE441's (the header of each file names its source). `simulation/datasets/horizons.py` reads
 them.
+| b10, b199, b299, b3, b4, b5, b6, b7, b8 `_halley1705.txt` | the Sun and the planets | JD2335654.81875, JD2335655.81875, 1d (Halley's perihelion of 1682, Sept. 14, 7 h 39 m) |
+| b10, b199, b299, b3, b4, b5, b6, b7, b8 `_1682noon.txt` | the Sun and the planets | JD2335641.0, JD2335642.0, 1d (the SAO/1682 epoch read as 12 h) |
