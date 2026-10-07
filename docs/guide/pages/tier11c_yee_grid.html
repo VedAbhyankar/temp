@@ -66,7 +66,7 @@
   <p class="formula">sin(ω d<var>t</var> / 2) = <var>S</var> σ, &nbsp;&nbsp; σ² = Σ<sub>i</sub> sin²(<var>k</var><sub>i</sub> d<var>s</var> / 2)</p>
   <p>the scheme's exact relation, wave by wave (Taflove and Hagness, chapter 4). For ω to be real the sine must stay at most 1. If <var>S</var> σ exceeds 1, ω d<var>t</var> / 2 = π/2 + i arcosh(<var>S</var> σ): the wave's amplitude grows by e<sup>2 arcosh(<var>S</var> σ)</sup> a step, without bound. The shortest wave on a line, <var>k</var> d<var>s</var> = π, has σ = 1, so <var>S</var> ≤ 1. On <var>d</var> axes the wave along the diagonal of a cell has σ² = <var>d</var>, so</p>
   <p class="formula"><var>S</var> ≤ 1 / √<var>d</var> &nbsp;&nbsp;&nbsp; <a class="aid" href="correctness.html#assumption-A11.36">A11.36</a></p>
-  <p>The engine judges this on the exact value of the float it is given, in integers, and refuses a grid past it. At the limit itself <var>S</var> σ reaches 1 and no wave grows.</p>
+  <p>The engine judges this on the exact value of the float it is given, in integers, and refuses a grid past it. At the limit itself <var>S</var> σ reaches 1 for the diagonal's shortest wave alone: its two roots meet, and that one wave can grow in proportion to the step count, linearly, far slower than any wave past the limit. A smooth field holds almost none of it.</p>
   {{code:engine/tier11c_fields_that_move/yee.py:courant_limit}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> [round(courant_limit(d), 6) for d in (1, 2, 3)]
@@ -87,7 +87,7 @@
 >>> from engine.tier11c_fields_that_move.dispersion import diagonal, phase_error
 >>> [round(100 * phase_error(n, 0.5).value, 4) for n in (10, 20, 40)]
 >>> [round(100 * phase_error(n, 0.5, diagonal(2)).value, 4) for n in (10, 20, 40)]
->>> phase_error(20, 1.0 / math.sqrt(2.0), diagonal(2)).radius < 1e-12
+>>> abs(phase_error(20, 1.0 / math.sqrt(2.0), diagonal(2)).value) < 1e-12
 >>> abs(phase_error(20, 1.0).value) < 1e-12
 {{/session}}</code></pre></div></div>
   <p class="note">The three rows are those of <a href="../tier_notes/tier11c.md">Tier 11c's table</a>: −1.241, −0.309 and −0.077 percent along an axis, and −0.415, −0.103 and −0.026 along a diagonal. The last two lines are the exact cases: a plane's diagonal at its own limit, and a line at <var>S</var> = 1.</p>

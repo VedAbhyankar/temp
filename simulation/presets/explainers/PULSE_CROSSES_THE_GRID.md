@@ -6,17 +6,17 @@
 
 **Look.**
 
-*t = 0.* The largest value on the grid is 1 V/m, at 1 m. Poynting's account reads holds, with nothing given to any current.
+*t = 0.* The largest value on the grid is 1 V/m, at 1 m. Poynting's account reads `holds`, with nothing given to any current.
 
-*1.66782 ns, step 100.* The probe reads E_y = 0.49781 V/m and c B_z = 0.490999 V/m, each ± 2.5 × 10⁻¹¹ V/m: the right-hand half passing. Its height has fallen from 0.5 to 0.4978 V/m, the grid's dispersion at S = 0.5 shaving a pulse 4 cells wide.
+*1.66782 ns, step 100.* The probe reads E_y = 0.49781 V/m and c B_z = 0.490999 V/m, each ± 2.5 × 10⁻¹¹ V/m: the right-hand half passing, but not yet at its peak. A step later it reads 0.498441 V/m, and then 0.491447 V/m. A parabola through the readings of steps 100 to 102 puts the peak at step 100.58, 9.7 ps after light's time, at 0.4991 V/m, 0.18% below 0.5. The half runs slow and a little blunted: at S = 0.5 the grid's waves of few cells to a wavelength run below c (A11.38). The parabola is an estimate; the readings themselves agree to six figures with the line's 200 waves summed, each at its own speed on the grid.
 
 *3.31896 ns, step 199.* The probe reads zero to 10⁻¹⁶ V/m: the two halves are on the far side of the ring. The largest value on the grid is 0.960852 V/m, the halves overlapping where they meet.
 
-*5.00346 ns, step 300.* The probe reads E_y = 0.483893 V/m and c B_z = −0.474622 V/m: the left-hand half, which has gone 1.5 m, passes from the other side. Its c B has the other sign: c B_z = E_y for a wave running right and −E_y for one running left. Its height has fallen to 0.4839 V/m, 3.2% below 0.5, since it has gone three times as far.
+*5.00346 ns, step 300.* The probe reads E_y = 0.483893 V/m and c B_z = −0.474622 V/m: the left-hand half, which has gone 1.5 m, passes from the other side. Its c B has the other sign: c B_z = E_y for a wave running right and −E_y for one running left. The readings rise to 0.492713 V/m at step 302 and fall after; the parabola puts the peak at step 301.64, 27.4 ps late, near three times the first delay for three times the distance, at 0.4932 V/m, 1.4% below 0.5. Over 1.5 m the half has run at about 0.9945 c, 0.55% slow, an estimate from the readings.
 
-**What it shows.** The grid carries a pulse at c, as the explainer of [the sheet](preset:SHEETS_IN_ONE_DIMENSION) shows at S = 1, and at S = 0.5 carries it a little slow and a little blunted: the larger the distance, the larger the loss in height. The field's energy, summed by Poynting's account (3.13265 × 10⁻¹³ J), holds throughout. A wave of E has a wave of c B of its own height beside it, and the sign of c B tells the direction.
+**What it shows.** The grid carries a pulse at c, as the explainer of [the sheet](preset:SHEETS_IN_ONE_DIMENSION) shows at S = 1, and at S = 0.5 carries it a little slow and a little blunted: the larger the distance, the larger the delay and the loss in height. The field's energy, summed by Poynting's account (3.13265 × 10⁻¹³ J), holds throughout. A wave of E has a wave of c B of its own height beside it, and the sign of c B tells the direction.
 
-**Try.** Raise the Courant number to 1 on the same line and the cell to 1 cm: each half moves exactly one cell a step, and the heights stay at 0.5 V/m (A11.37). Narrow the pulse to 2 cells: the peak falls faster at the second pass, a trail of ripples following it, since a narrow pulse holds waves of few cells to a wavelength, the slowest on the grid. Paint the pulse as c B and release it.
+**Try.** Raise the Courant number to 1 on the same line, with the step at 33.3564 ps: each half moves exactly one cell a step, and the heights stay at 0.5 V/m (A11.37). Narrow the pulse to 2 cells: the peak falls faster at the second pass, a trail of ripples following it, since a narrow pulse holds waves of few cells to a wavelength, the slowest on the grid. Paint the pulse as c B and release it.
 
 **Build it yourself.**
 
