@@ -22,7 +22,7 @@ LAPLACE_1805 = Source(
     " due to the fluid's finite speed; since it is due almost wholly to the change in the Earth's "
     "eccentricity (Livre VI), 'on doit supposer au fluide gravifique, une vitesse au moins cent "
     "millions de fois plus grande que celle de la lumière' (read in the scan; the preface, "
-    "p. xxvi, and the contents, p. xl, say the same)",
+    "p. xxvi, and the contents, p. xxxix, say the same)",
     url="https://archive.org/details/traitdemcaniquec04lapl",
 )
 GW170817 = Source(
