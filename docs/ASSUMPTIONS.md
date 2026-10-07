@@ -182,6 +182,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |
