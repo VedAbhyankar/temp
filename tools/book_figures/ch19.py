@@ -91,7 +91,7 @@ def light_rows():
     rows = []
     for year, label, short in (
         (1849, "Fizeau 1849, as Maxwell quoted it", "Fizeau, 1849"),
-        (1862, "Foucault 1862, in air", "Foucault, 1862"),
+        (1862, "Foucault's speed of light in vacuum, 1862", "Foucault, 1862"),
         (1972, "Evenson 1972, the methane laser", "Evenson, 1972"),
     ):
         m = found[label]

@@ -18,7 +18,12 @@ def test_the_dataset_is_registered_with_a_source_for_every_figure():
 def test_evenson_agrees_with_maxwell_and_the_old_figures_without_an_uncertainty_decide_nothing():
     evenson = compare("Maxwell", C, LIGHT_SPEED["Evenson 1972, the methane laser"])
     assert evenson.verdict == "agrees" and abs(evenson.separation - 1.6364) < 1e-4
-    for label in ("Fizeau 1849, in air", "Weber and Kohlrausch: the ratio of the units of charge"):
+    for label in (
+        "Fizeau 1849, as Maxwell quoted it",
+        "Foucault's speed of light in vacuum, 1862, repeated",
+        "The speed of light as received before Foucault, 1862",
+        "Weber and Kohlrausch: the ratio of the units of charge",
+    ):
         assert compare("Maxwell", C, LIGHT_SPEED[label]).verdict == "undecided"
     roemer = LIGHT_SPEED["Rømer: light across the Earth's orbit"]
     assert roemer.value.value == 1320.0
@@ -26,11 +31,13 @@ def test_evenson_agrees_with_maxwell_and_the_old_figures_without_an_uncertainty_
     assert compare("Maxwell", across_the_orbit(C), roemer).verdict == "undecided"
 
 
-def test_foucaults_limit_of_error_puts_him_beyond_five_sigma_of_maxwell_in_air():
-    foucault = LIGHT_SPEED["Foucault 1862, in air"]
+def test_foucaults_bound_puts_his_speed_in_space_beyond_five_sigma_of_maxwell():
+    foucault = LIGHT_SPEED["Foucault's speed of light in vacuum, 1862"]
     assert abs(foucault.sigma.value - 500e3 / 3**0.5) < 1.0  # a maximum, sigma = a / sqrt 3
-    found = compare("Maxwell", in_air(C), foucault)
-    assert found.verdict == "disagrees" and 5.87 < found.least < 5.88
+    found = compare("Maxwell", C, foucault)  # 'dans l'espace', C. R. 55 p. 501: c itself
+    assert found.verdict == "disagrees" and abs(found.separation - 6.209) < 1e-3
+    in_air_reading = compare("Maxwell", in_air(C), foucault)  # the old summary's reading
+    assert in_air_reading.verdict == "disagrees" and 5.87 < in_air_reading.least < 5.88
 
 
 def test_the_sheets_preset_sets_the_scenes_c_beside_every_measurement():

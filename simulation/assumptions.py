@@ -1222,20 +1222,28 @@ TIER11A_ASSUMPTIONS = (
         "16 cells a side keeps each sample's range, a finer one keeps the middles alone, for "
         "drawing, and each sample says which. Field lines and equipotentials are traced from "
         "nominal samples by fixed steps, the midpoint rule along the field and marching squares "
-        "across phi: drawing, with no physics claimed of them.",
+        "across phi: drawing, with no physics claimed of them. The sandbox draws them over the "
+        "view as simulation.charge_drawing returns them, a layer's lines cut short at a time "
+        "budget and said to be, and the viz package paints and computes nothing.",
         [
             "simulation.charge_readings.field_layers",
             "simulation.charge_readings.field_line",
             "simulation.charge_readings.equipotentials",
+            "simulation.charge_drawing.drawing",
         ],
-        [f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus"],
+        [
+            f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus",
+            "tests/test_viz_charges.py::test_the_drawing_in_space_traces_closed_lines_of_b_round_"
+            "a_wire",
+        ],
     ),
     Assumption(
         "A11.17",
         "The laws the charges promise",
         "Energy is promised where the fields are static and every magnetic force is at right "
         "angles to its charge's velocity, so that it does no work (A5.13); a magnetic force with "
-        "a part along v, or a charge that leaks, withholds it. Momentum and angular momentum are "
+        "a share along v (A11.6 bent), or a charge that leaks (A11.1 bent), withholds it, the "
+        "Laws table naming the bend. Momentum and angular momentum are "
         "promised where every force is an equal and opposite pair along a line: a fixed source "
         "pushes from outside, and the magnetic forces between moving charges are no such pair "
         "(A11.13), so either withholds them.",
@@ -1244,23 +1252,34 @@ TIER11A_ASSUMPTIONS = (
             f"{_CHARGED}test_a_proton_across_one_tesla_runs_the_cyclotron_circle_within_borises_"
             "errors",
             f"{_CHARGED}test_two_like_charges_part_keeping_momentum_and_energy",
+            "tests/test_tier11a_current_presets.py::test_the_systems_energy_holds_the_charges_"
+            "pair_energy_where_only_charges_act",
         ],
     ),
     Assumption(
         "A11.18",
-        "A what if is flagged in every reading",
-        "A law bent from ours is a what if, set by a Scene call and named in every reading of the "
-        "charges: Coulomb's exponent 2 + delta, like charges that attract, a magnetic force with "
-        "a part along v, a charge that leaks away, a magnetic pole.",
+        "A what if is a bend, flagged in every reading",
+        "A law bent from ours is a bend of the assumption that states it, chosen with scene.bend "
+        "(A0.43) and named in every reading of the charges: Coulomb's exponent 2 + delta "
+        "(A11.3), like charges that attract (A11.81), a magnetic force with a share along v "
+        "(A11.6), a charge that leaks away (A11.1), a magnetic pole (A11.9). The Scene's "
+        "set_coulomb_exponent, set_like_charges_attract and set_lorentz_what_if are those bends "
+        "by name; set_leak and add_monopole are refused in our universe.",
         [
             f"{_SCENE}.set_coulomb_exponent",
             f"{_SCENE}.set_like_charges_attract",
             f"{_SCENE}.set_lorentz_what_if",
             f"{_SCENE}.set_leak",
+            f"{_SCENE}.add_monopole",
             f"{_CHARGES}.what_ifs",
             "simulation.charges.Monopole",
+            "simulation.charges._law_changed",
         ],
-        [f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged"],
+        [
+            f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged",
+            "tests/test_tier11a_bends.py::test_a_leak_and_a_pole_are_refused_in_our_universe_and_"
+            "allowed_in_one_that_bends_them",
+        ],
     ),
 )
 
