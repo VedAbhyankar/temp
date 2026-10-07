@@ -1,4 +1,4 @@
-# The test suite on every push and pull request, in four groups run side by side.
+# The test suite on every push and pull request, in groups run side by side.
 # Pytest is the only test dependency (the spec's Engineering Conventions), so the suite is split
 # by file into jobs. Qt draws offscreen; Deno runs the guide's JavaScript port test.
 name: tests
@@ -20,7 +20,21 @@ jobs:
           - name: simulation
             files: tests/test_simulation_*.py
           - name: sandbox
-            files: tests/test_viz_*.py tests/test_lessons.py
+            files: tests/test_viz_*.py tests/test_lessons.py -m "not slow"
+          # each linked preset's preview run (about 200 runs, each seconds to minutes), in four
+          # shards of every fourth preset (tests/test_lessons.py, PREVIEW_SHARD)
+          - name: lessons' previews 1 of 4
+            files: tests/test_lessons.py -m slow
+            shard: "0/4"
+          - name: lessons' previews 2 of 4
+            files: tests/test_lessons.py -m slow
+            shard: "1/4"
+          - name: lessons' previews 3 of 4
+            files: tests/test_lessons.py -m slow
+            shard: "2/4"
+          - name: lessons' previews 4 of 4
+            files: tests/test_lessons.py -m slow
+            shard: "3/4"
           - name: docs and architecture
             files: tests/test_guide.py tests/test_style.py tests/test_architecture.py tests/test_assumptions_doc.py
     name: ${{ matrix.group.name }}
@@ -36,5 +50,32 @@ jobs:
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen
+          PYTHONDONTWRITEBYTECODE: "1"
+          PREVIEW_SHARD: ${{ matrix.group.shard }}
+        run: python -m pytest -p no:cacheprovider -q ${{ matrix.group.files }}
+
+  # The headless groups again under PyPy (tools/README.md, "PyPy"): engine/ and simulation/ are standard
+  # library Python and need no Qt, so the job installs pytest alone. Several times faster than CPython.
+  pypy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: engine under PyPy
+            files: tests/test_tier*.py
+          - name: simulation under PyPy
+            files: tests/test_simulation_*.py
+    name: ${{ matrix.group.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "pypy3.11"
+      - name: Packages
+        run: python -m pip install -q "pytest==9.1.1"
+      - name: Tests
+        env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m pytest -p no:cacheprovider -q ${{ matrix.group.files }}

@@ -90,6 +90,11 @@ notes log it in their re-openings.
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
 | A9.1 | 9 | the sign a stiffness may take | positive | positive or either sign | nothing conserved breaks; a body on a spring of stiffness below zero leaves its balance as cosh √(\|k\|/m) t, and no shape built of such springs holds ([NEGATIVE_STIFFNESS](preset:NEGATIVE_STIFFNESS)) |
 | A9.26 | 9 | the speeds of sound allowed | below the speed of light | below the speed of light or any speed | nothing Newton's mechanics keeps breaks; a frame faster than c²/u along the body sees the far end move before the strike ([SOUND_FASTER_THAN_LIGHT](preset:SOUND_FASTER_THAN_LIGHT)) |
+| A11.1 | 11a | charge is kept | on | on or off | off, `set_leak` lets a body's charge fall as exp(-rate t), and energy goes with it |
+| A11.3 | 11a | the excess δ of Coulomb's exponent over 2 | 0 | a plain number within -0.5 and 1 | nothing conserved breaks; a charged shell's field inside is no longer zero ([COULOMB_EXPONENT_BENT](preset:COULOMB_EXPONENT_BENT)) |
+| A11.6 | 11a | the share of the magnetic force along v | 0 | a plain number within -1 and 1, at any moment | the magnetic force does work, and energy is withdrawn ([MAGNETIC_FORCE_DOES_WORK](preset:MAGNETIC_FORCE_DOES_WORK)) |
+| A11.9 | 11a | B's lines close | on | on or off | off, `add_monopole` places a pole; div B is not zero and no vector potential exists ([MONOPOLE_CONE](preset:MONOPOLE_CONE)) |
+| A11.81 | 11a | like charges repel | on | on or off | off, like charges pull together: matter of one sign clumps and no atom holds ([LIKE_CHARGES_ATTRACT](preset:LIKE_CHARGES_ATTRACT)) |
 | A11.33 | 11c | the laws that make a wave | maxwell | maxwell, no displacement current, no faraday or neither | without the displacement current nothing travels and every field acts at once, the far charge feeling a start before light could tell it ([WITHOUT_DISPLACEMENT_CURRENT](preset:WITHOUT_DISPLACEMENT_CURRENT)); without Faraday's law no wave forms; Poynting's theorem, and with it the field's energy, is withdrawn; `scene.set_faraday(on)` and `scene.set_displacement_current(on)` are the same call |
 
 ## The universes run
@@ -103,3 +108,12 @@ Each is a preset in `simulation/presets/universes.py`, its explainer in `simulat
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |
 | NEGATIVE_STIFFNESS | A9.1, either sign | a block on −100 N/m nudged 1 mm runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its energy kept at −5 × 10⁻⁵ J; matter rests only at a minimum of its energy, where the stiffness is positive |
 | SOUND_FASTER_THAN_LIGHT | A9.26, any speed | a rod to the Moon carrying sound at 10 c moves its far end at 0.1235 ± 0.0005 s, before light's 1.28 s; a traveller faster than 0.1 c sees the far end move before the strike, and a reply could arrive before its question |
+| COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
+| LIKE_CHARGES_ATTRACT | A11.81 off | two +1 μC bodies 1 m apart pull together with 8.99 mN; a cloud of one sign would collapse inward |
+| MAGNETIC_FORCE_DOES_WORK | A11.6, a share of 0.01 | the cyclotron's proton gains speed every turn; q v × B is at right angles to v by the cross product, and so does no work |
+| MONOPOLE_CONE | A11.9 off | a proton near a pole of 1000 A m runs on a cone about the pole; Maxwell's equations hold no pole, and none has been found |
+
+Tier 11a's what ifs were Scene calls of their own until the universe contract took them in; `set_coulomb_exponent`,
+`set_like_charges_attract` and `set_lorentz_what_if` remain as those bends by name, and `set_leak` and
+`add_monopole` are refused until A11.1 and A11.9 are bent. The sign of Coulomb's law was part of A11.3 and is now an
+assumption of its own, A11.81, since a scene bends each rule by one parameter.

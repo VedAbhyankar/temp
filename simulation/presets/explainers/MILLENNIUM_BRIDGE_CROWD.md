@@ -25,7 +25,7 @@ At t = 60 s. The 120-walker deck sways within 4.76 mm, e^(−0.01238 × 60) × 1
 
 ### Evidence
 
-The mode's frequency, 0.770001 Hz, beside Arup's 0.77 Hz: undecided, since the figure is printed without an uncertainty (A0.40). The model's threshold, 161.3 walkers, beside the 165 Strogatz et al. report: undecided for the same reason, and the threshold rests on the modal mass and damping, both chosen here.
+The mode's frequency, 0.770001 Hz, beside Arup's 0.77 Hz: undecided, since the figure is printed without an uncertainty (A0.40). The model's threshold, 161.3 walkers, beside the 165 Strogatz et al. report, unverified until their paper is read: undecided for the same reason, and the threshold rests on the modal mass and damping, both chosen here.
 
 ### What it shows
 
