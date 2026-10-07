@@ -175,7 +175,14 @@ def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     fall = moon["Newton's moon test, the Moon's fall in one minute"]
     assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.sigma is None
     foot = 4500 / 13853
-    assert abs(fall.value.value - (15 + 13 / 144) * foot) < 1e-12
+    assert abs(fall.value.value - (15 + 13 / 144 + 4 / 9 / 144) * foot) < 1e-12  # 1 line 4/9
+    assert "1 line 4/9" in fall.source.where and "8 lines 1/2" in fall.source.where
+    surface = moon["Newton's moon test, a body's fall at the Earth's surface in one second"]
+    assert abs(surface.value.value - (15 + 13 / 144 + 7 / 9 / 144) * foot) < 1e-12  # 1 line 7/9
+    pendulum = moon["Newton's moon test, Huygens's seconds pendulum at Paris"]
+    assert abs(pendulum.value.value - (3 + 8.5 / 144) * foot) < 1e-12
+    # Huygens's rule, the fall in a second is pi^2 / 2 of the pendulum, holds to Newton's digits
+    assert abs(math.pi**2 / 2 * pendulum.value.value - surface.value.value) < 1e-5
     assert moon["Newton's moon test, the Moon's distance in the Earth's semi-diameters"].value.value == 60
     rows = _rows("FALL_FROM_THE_MOONS_DISTANCE")
     assert [v for _, _, v in rows] == ["undecided"]
