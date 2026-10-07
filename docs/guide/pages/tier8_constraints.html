@@ -1,0 +1,106 @@
+<title>Joints That Hold</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 8 · friction that grips and lets go, the ranges a joint carries, the force a step carries, the pendulum's exact period</p>
+  <h1>Joints That Hold</h1>
+  <p class="lede">A 1 kg disc on a rigid rod 1 m long is let go level with its pin. It passes the bottom between 0.580 s and 0.609 s, where Gauss's arithmetic-geometric mean puts it at 0.591652 s and the small-angle formula at 0.501256 s. Until Tier 8 found why, the same run refused at 0.268 s, its rod kept to a micrometre and its place's range grown to 3.9 m. This page shows the four hardest parts of Tier 8: when friction holds, why a joint's ranges grew and what holds them, why the force a step carries is known to two steps' remainder, and the period of a wide swing.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#friction"><span>1</span>Friction holds up to a ceiling</a></li>
+    <li><a href="#turn"><span>2</span>The turn of a joint's line</a></li>
+    <li><a href="#turned"><span>3</span>A part of the error that turns with the swing</a></li>
+    <li><a href="#force"><span>4</span>The force a step carries</a></li>
+    <li><a href="#period"><span>5</span>The period of a wide swing</a></li>
+    <li><a href="#sources"><span>6</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="friction">
+  <h2><span class="sec">§1</span>Friction holds up to a ceiling</h2>
+  <p>A block at rest on a slope tilted θ needs <var>m g</var> sin θ of friction along the slope, and the contact can give at most μ<sub>s</sub> <var>N</var> = μ<sub>s</sub> <var>m g</var> cos θ. So it holds while tan θ ≤ μ<sub>s</sub>, and the steepest slope it stays on is atan μ<sub>s</sub>, the angle of slip <a class="aid" href="correctness.html#assumption-A8.1">A8.1</a>. The coefficients are checked as they enter: both at least zero, the kinetic at most the static <a class="aid" href="correctness.html#assumption-A8.3">A8.3</a>.</p>
+  {{code:engine/tier8_constraints/friction.py:checked_friction}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> import math
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier8_constraints.friction import angle_of_slip, checked_friction, PUSHING
+>>> steel = decimal("0.74", DIMENSIONLESS)
+>>> math.degrees(angle_of_slip(steel).value)
+>>> checked_friction(decimal("0.3", DIMENSIONLESS), decimal("0.4", DIMENSIONLESS))
+>>> checked_friction(decimal("0.3", DIMENSIONLESS), decimal("-0.2", DIMENSIONLESS), PUSHING)[1]
+{{/session}}</code></pre></div></div>
+  <p class="note">Mild steel on mild steel, 0.74 at rest (Weber, Manning and White's table; no uncertainty printed), holds a block up to 36.5°: on 30° it rests, on 40° it slides at <var>g</var> (sin 40° − 0.57 cos 40°) = 2.02437 m/s². A kinetic coefficient above the static one is refused in our universe; a universe that bends A8.3 takes a negative one, and its sliding friction pushes.</p>
+</section>
+
+<section id="turn">
+  <h2><span class="sec">§2</span>The turn of a joint's line</h2>
+  <p>A distance joint pulls along the line between its anchors, <var>d</var> = <var>g</var> / |<var>g</var>|. Each anchor's place has a range, so <var>d</var> has one too, and the solve needs it. The interval quotient divides each component of <var>g</var> by the range of |<var>g</var>|, and a reach along the line, which leaves its direction alone, widens <var>d</var> as much as a reach across it. The line's turn depends on the reach across it alone. With <var>g</var>₀ the nominal gap, <var>d</var>₀ its direction and <var>t</var>₀ at a right angle to it, <var>g</var> · <var>d</var>₀ ≥ |<var>g</var>₀| − <var>R</var> and |<var>g</var> · <var>t</var>₀| ≤ <var>T</var>, <var>R</var> and <var>T</var> the reaches along and across. The line turns by an angle α with sin α ≤ tan α ≤ <var>s</var> = <var>T</var> / (|<var>g</var>₀| − <var>R</var>), and each component moves by at most <var>s</var>² |<var>d</var>₀ᵢ| + <var>s</var> |<var>t</var>₀ᵢ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>.</p>
+  {{code:engine/tier8_constraints/joints.py:direction_range}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors.vector import Vector2
+>>> from engine.tier8_constraints.joints import direction_range
+>>> along = Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE))
+>>> across = Vector2(Quantity(1.0, METRE), Quantity(0.0, METRE, 0.01))
+>>> direction_range(along)[1].radius, direction_range(across)[1].radius
+>>> (1.0 / Quantity(1.0, METRE, 0.01)) * along
+{{/session}}</code></pre></div></div>
+  <p class="note">A reach of 1 cm along a 1 m line leaves its direction known to rounding; the interval quotient made it ±0.01 in its first component. A reach of 1 cm across turns the line by at most 0.01 rad, and the bound says so.</p>
+</section>
+
+<section id="turned">
+  <h2><span class="sec">§3</span>A part of the error that turns with the swing</h2>
+  <p>The solve's velocity after, <var>w</var>′ = <var>w</var> + <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ (<var>t</var> − <var>J</var> <var>w</var>), moves with the geometry by −<var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ d<var>J</var> <var>w</var>′. For a bob at speed <var>v</var> on a joint of length <var>L</var> whose place is known to <var>a</var>, that term is <var>v a</var> / <var>L</var>, along the joint: the velocity's direction turns with the bob's place. The next solve projects the velocity onto the joint's tangent, <var>S</var> = <var>I</var> − <var>P</var>, which sends a vector along the joint to zero. The ranges were carried per axis, Σⱼ |<var>S</var>ᵢⱼ| <var>r</var>ⱼ, and a radial part <var>r</var> (|<var>d</var>ₓ|, |<var>d</var>ᵧ|) came out of |<var>S</var>| as 2 |<var>d</var>ₓ <var>d</var>ᵧ| <var>r</var> across the joint. Each step added (<var>v</var> / <var>L</var>) <var>a</var> sin 2φ to the velocity's range with no factor <var>d</var>t, and the two ranges grew as exp(<var>t</var> √(<var>v</var> / (<var>L</var> d<var>t</var>))), 58 a second in the run that refused.</p>
+  <p>The solve now keeps each joint row's part as the signed vector <var>u</var>ₚ = <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ <var>e</var>ₚ times the row's reach, and the next solve carries it as |<var>S u</var>ₚ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. The error that term makes is σ <var>u</var>ₚ for one σ in [−1, 1]; between two solves an error is carried unchanged, the step adding widths alone; so the next solve's error is a rest within <var>r</var> − Σ |<var>u</var>ₚ| plus Σ σₚ <var>u</var>ₚ, and <var>S</var> maps it to <var>S</var>(rest) + Σ σₚ <var>S u</var>ₚ. A range narrower than the width declared has been set since, by an edit or another law, and the parts are dropped:</p>
+  {{code:engine/tier8_constraints/declared.py:_within}}
+  <p class="note">With both fixes the bob swings past the bottom, its place known to ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s. What remains is Moore's wrapping effect: the bob's error lies on its tangent and turns with it at ω = <var>v</var> / <var>L</var>, and a box per axis around a turning segment grows by about 1 + ω d<var>t</var> a step. Following it needs the error kept in the joint's frame (Lohner's method) or a shadow run at half the step; the choice is the owner's.</p>
+</section>
+
+<section id="force">
+  <h2><span class="sec">§4</span>The force a step carries</h2>
+  <p>A constraint's force acts on the body through the next step, <var>F</var>ₙ = <var>P</var>ₙ / d<var>t</var> <a class="aid" href="correctness.html#assumption-A8.10">A8.10</a>. At rest the exact force holds the weight. The solve at step <var>n</var> starts from the velocity the last solve left, off the exact one by <var>e</var>ₙ₋₁, and its impulse takes that back as it holds the weight: <var>P</var>ₙ = −<var>m g</var> d<var>t</var> + <var>m</var> (<var>e</var>ₙ − <var>e</var>ₙ₋₁). So <var>F</var>ₙ is known to <var>m</var> (|<var>e</var>ₙ| + |<var>e</var>ₙ₋₁|) / d<var>t</var>, the passes' remainder of two steps. On a 60° slope with μ<sub>s</sub> = 2 the remainder swings between +1.78e-11 and −1.78e-11 m/s from step to step; declared to one step, the force left the middle of the next step at −5.35e-11 ± 3.57e-11 m/s, and the block's rest, held in one stretch of its calculator <a class="aid" href="correctness.html#assumption-A8.19">A8.19</a>, lay outside.</p>
+  {{code:simulation/constraints.py:_carry}}
+  <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declares ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step.</p>
+</section>
+
+<section id="period">
+  <h2><span class="sec">§5</span>The period of a wide swing</h2>
+  <p>Energy gives a pendulum's swing, θ′² = (2 <var>g</var> / <var>L</var>)(cos θ − cos θ₀), and the period <var>T</var> = 4 √(<var>L</var> / <var>g</var>) <var>K</var>(<var>k</var>), <var>k</var> = sin(θ₀ / 2). Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), <var>M</var> the arithmetic-geometric mean, whose two sequences bracket it from both sides and close quadratically: so <var>T</var> = 2π √(<var>L</var> / <var>g</var>) / <var>M</var>(1, cos(θ₀ / 2)) <a class="aid" href="correctness.html#assumption-A8.11">A8.11</a>.</p>
+  {{code:engine/tier8_constraints/elliptic.py:arithmetic_geometric_mean}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors import angles
+>>> from engine.tier8_constraints.pendulum import simple_period, small_angle_error, small_angle_period
+>>> L, g = decimal("1", METRE), decimal("9.82022", METRE_PER_SECOND_SQUARED)
+>>> simple_period(L, g, angles.degrees(decimal("90", DIMENSIONLESS)))
+>>> small_angle_period(L, g)
+>>> small_angle_error(angles.degrees(decimal("5", DIMENSIONLESS)))
+{{/session}}</code></pre></div></div>
+  <p class="note">At 90° the period is 2.36661 s and the bob reaches the bottom at a quarter of it, 0.591652 s, inside the run's window of 0.580 s to 0.609 s; the small-angle 0.501256 s lies 79 ms before it opens. At 5° the small-angle formula is short by a fraction between <var>k</var>²/4 = 4.75663e-4 and <var>k</var>²/(4(1 − <var>k</var>²)) = 4.76569e-4, 0.95 ms a period.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§6</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A8.1">A8.1</a> {{assumption:A8.1}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.3">A8.3</a> {{assumption:A8.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.8">A8.8</a> {{assumption:A8.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.10">A8.10</a> {{assumption:A8.10}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.11">A8.11</a> {{assumption:A8.11}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.19">A8.19</a> {{assumption:A8.19}}</p>
+  <ul>
+    <li>Erin Catto, "Iterative Dynamics with Temporal Coherence", Game Developers Conference 2005: warm starting and the accumulated impulse.</li>
+    <li>R. E. Moore, <em>Interval Analysis</em> (Prentice-Hall, 1966): the wrapping effect.</li>
+    <li>R. J. Lohner, his method for enclosing the solutions of ordinary differential equations (Karlsruhe, 1987): the error kept in a moving frame.</li>
+    <li>C. A. Coulomb, <em>Théorie des machines simples</em> (1781, printed 1785): friction nearly proportional to the load, static and sliding.</li>
+    <li>R. L. Weber, K. V. Manning and M. W. White, <em>College Physics</em>, 4th ed., as compiled in G. Elert's <em>Physics Factbook</em>: mild steel on mild steel, 0.74 at rest and 0.57 sliding.</li>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 8, "Frictional Forces": static and kinetic friction, the block on the tilted plane.</li>
+  </ul>
+</section>
+</main>
+</div>
