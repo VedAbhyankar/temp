@@ -44,7 +44,7 @@ with z = (q, q̇) and f(z) = (q̇, q̈).
 | Declared error | Richardson's estimate from a shadow run at half the substep, labelled estimated (A10.10) |
 | Code | `integrators.rk4` (Tier 10) |
 | Developed in | {{ref:ch:15}}, {{ref:ch:16}} |
-| History | Runge{{index:Runge, Carl}}'s paper on the numerical solution of differential equations, 1895;[@runge1895numerische]{{chronology:runge1895}} Kutta{{index:Kutta, Wilhelm}}'s paper of 1901 is untraced here |
+| History | Runge{{index:Runge, Carl}}'s paper on the numerical solution of differential equations, 1895;[@runge1895numerische]{{chronology:runge1895}} Kutta{{index:Kutta, Martin Wilhelm}}'s paper of 1901 is untraced here |
 
 The growth follows from the step's polynomial. On x″ = −ω² x the step multiplies the complex amplitude by R(i y) = 1 + i y − y²/2 − i y³/6 + y⁴/24, and
 
