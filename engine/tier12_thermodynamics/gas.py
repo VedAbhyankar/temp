@@ -47,7 +47,7 @@ class Disc:
     """
 
     __slots__ = ("index", "mass", "radius", "m", "r", "x", "v", "t", "count", "collisions",
-                 "proven", "lost_at", "lost_by", "cell", "species", "candidates", "sides",
+                 "proven", "lost_at", "lost_by", "lost_after", "cell", "species", "candidates", "sides",
                  "choices", "escaped")  # fmt: skip
 
     def __init__(self, mass, radius, x, v, species=""):
@@ -62,6 +62,7 @@ class Disc:
         self.index, self.species = None, species
         self.count = self.collisions = 0
         self.proven, self.lost_at, self.lost_by = True, None, None
+        self.lost_after = None  # its meetings with other discs when its proof ended (A12.5)
         self.cell, self.candidates, self.sides, self.choices = None, [], [], []
         self.escaped = False  # through a hole in the box's wall, out of the gas (A12.34)
 
@@ -413,6 +414,7 @@ class HardDiscGas:
         disc.x, disc.v = BINARY64.vector(disc.x), BINARY64.vector(disc.v)
         disc.t = disc.t.value
         disc.proven, disc.lost_at, disc.lost_by = False, self.now, reason
+        disc.lost_after = disc.collisions
         disc.count += 1  # A12.5: the proven choices are stale, the partners' too
         self.lost[reason] += 1
 
