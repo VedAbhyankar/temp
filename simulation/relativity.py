@@ -511,9 +511,9 @@ def body_rows(scene):
 
 
 def light_clock_rows(scene):
-    """Each light clock now: its tick, γ 2L/c, the round trips completed (None while the
-    ranges leave the count undecided), and its flash's place and velocity; a clock its mirrors
-    no longer make is a row with its refusal (A13.28)."""
+    """Each light clock now: its tick, γ 2L0/c, its mirrors' rest length L0, the round trips
+    completed (None while the ranges leave the count undecided), and its flash's place and
+    velocity; a clock its mirrors no longer make is a row with its refusal (A13.28)."""
     rows = []
     for name, mirrors in scene.light_clocks().items():
         try:
@@ -525,8 +525,8 @@ def light_clock_rows(scene):
             ticks = clock.ticks(scene.time)
         except IndeterminateError:
             ticks = None
-        rows.append({"name": name, "length": clock.length, "gamma": clock.gamma,
-                     "tick": clock.tick, "ticks": ticks, "flash": clock.flash(scene.time),
+        rows.append({"name": name, "length": clock.length, "rest_length": clock.proper_length,
+                     "gamma": clock.gamma, "tick": clock.tick, "ticks": ticks, "flash": clock.flash(scene.time),
                      "flash_velocity": clock.flash_velocity(scene.time),
                      "mirrors": mirrors, "refused": None})  # fmt: skip
     return rows
