@@ -2,7 +2,7 @@
 
 **The calculator's answer.** A pole of strength g makes B = (μ₀/4π) g r̂/r². Here g = 1000 A m, so B = 1 T at 1 cm. The force q v × B is at right angles to r̂, so the distance's rate of change obeys d²(r²)/dt² = 2v²: the speed is kept, and the charge moves on a cone with its apex at the pole. The quantity kept is m r × v − (q g μ₀/4π) r̂, the charge's angular momentum plus the field's. No vector potential gives such a B everywhere: div curl A = 0.
 
-**In the scene.** A scene in space with the **Pole** at the origin (`add_monopole`, A11.18). The **Proton** starts at (1, 0, 0) cm moving at 10⁵ m/s along +y. The step is 1.04397 × 10⁻¹⁰ s; the run stops after 1000 steps.
+**In the scene.** A scene in space with the **Pole** at the origin (`add_monopole`, in a universe that bends A11.9). The **Proton** starts at (1, 0, 0) cm moving at 10⁵ m/s along +y. The step is 1.04397 × 10⁻¹⁰ s; the run stops after 1000 steps.
 
 **Look.**
 
@@ -20,6 +20,7 @@
 scene.set_axes(3)
 scene.set_step_size(decimal("1.04397e-10", SECOND))
 scene.set_electrostatics(False)
+scene.bend("A11.9", False)  # B's lines need not close: a pole may exist
 scene.add_monopole("Pole", _place("0", "0", "0"), decimal("1000", AMPERE_METRE))
 proton = scene.add_body("Proton", _place("0.01", "0", "0"), _speed("0", "1e5", "0"),
                         PROTON_MASS)  # fmt: skip
