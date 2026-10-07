@@ -97,7 +97,7 @@ def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_it
     with pytest.raises(ValueError, match="inverse square") as refusal:
         scene.set_planet("earth")
     assert readings.assumptions_behind(refusal.value) == ["A5.3"]
-    for _ in range(500):
+    for _ in range(250):  # 0.5 s at 2 ms
         scene.step()
     light = [obj for obj in scene.objects() if obj.name == "Light body"][0]
     heavy = [obj for obj in scene.objects() if obj.name == "Heavy body"][0]
