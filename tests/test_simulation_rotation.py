@@ -261,3 +261,28 @@ def test_the_other_frames_axes_through_time_turn_by_the_rides_angle_either_way_r
     flat = readings.frame_axes(scene, indices, from_frame=True)
     assert {row[2] for row in flat} == {0.0}
     assert flat[-1][1] == pytest.approx((-ground[-1][1][0], -ground[-1][1][1]))
+
+
+def test_foucaults_plane_on_a_turntable_turns_at_minus_the_spin_and_its_explainer_builds_the_scene():
+    import re
+
+    from engine.tier0_kinematics_scalar import quantity
+    from engine.tier6_rotation import units
+    from simulation import presets
+    from simulation.presets.tier6 import plane_turning
+
+    preset = presets.find_preset("FOUCAULT_PENDULUM_ON_A_TURNTABLE")
+    assert preset.stacked and preset.view == "plane"
+    scene = presets.load(preset)
+    assert scene.run()
+    rate = plane_turning(scene)  # the bearing's turning in the turntable's frame
+    assert rate.value == pytest.approx(-0.3, abs=1e-9) and rate.radius < 0.01
+    _, bob = scene.frame_view()
+    assert bob["holds"] and bob["x"][0].value == pytest.approx(-0.0189871, abs=1e-6)
+    [code] = re.findall(r"```python\n(.*?)```", preset.explainer, re.DOTALL)
+    names = {n: getattr(quantity, n) for n in quantity.__all__}
+    names.update(Vector2=Vector2, shapes=shapes, NEWTON=NEWTON, KILOGRAM=KILOGRAM, METRE=METRE)
+    names.update(RADIAN_PER_SECOND=units.RADIAN_PER_SECOND)
+    by_hand = Scene()
+    exec(code, {"scene": by_hand, **names})
+    assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))

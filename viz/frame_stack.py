@@ -42,7 +42,7 @@ THIS_FRAME, OTHER_FRAME = QColor("#1f5fa8"), QColor("#b03a2e")  # the axes drawn
 DEGREES_PER_PIXEL = 0.5
 RIBBONS = 18  # the other frame's x axis is drawn at about this many moments
 ARROW_SHARE = 0.18  # the longest arrow, as a share of the stack's width
-LEAST_SPAN = 1.0  # m: the plane drawn spans at least this much on each axis
+LEAST_SPAN = 1e-3  # m: the plane drawn spans at least this much on each axis
 ZERO_STEP = 1e-12
 AXIS_REACH = 0.3  # the other frame's axes are drawn this share of the stack's width long
 
