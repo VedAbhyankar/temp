@@ -6,7 +6,7 @@ Two questions sit inside the exchange, and this chapter answers both. The first 
 
 ## Why a position is a vector {#sec:vectors}
 
-A displacement has a size and a direction, and two displacements combine by placing one after the other: 3 m east and then 4 m north leaves a walker 5 m from the start, in a direction between the two. Written with one number per axis, x east and y north,
+A displacement{{index:vector}} has a size and a direction, and two displacements combine by placing one after the other: 3 m east and then 4 m north leaves a walker 5 m from the start, in a direction between the two. Written with one number per axis, x east and y north,
 
 (3, 0) m + (0, 4) m = (3, 4) m,  {#eq:sum}
 
@@ -84,7 +84,7 @@ The measured distances lie above Galileo's predictions at every height, which sa
 
 ## Galileo's ship {#sec:ship}
 
-The independence of the axes rested on a claim this section makes good: that a steadily moving cart, or ship, is as good a place for an experiment as the ground. Galileo stated it in the Second Day of the *Dialogue*: "Shut yourself up with some friend in the main cabin below decks on some large ship, and have with you there some flies, butterflies, and other small flying animals." With a bowl of fish and a bottle dripping into a narrow-mouthed vessel beneath it, the passenger is to watch everything while the ship stands still, and then "have the ship proceed with any speed you like, so long as the motion is uniform and not fluctuating this way and that. You will discover not the least change in all the effects named, nor could you tell from any of them whether the ship was moving or standing still." The reason, Salviati says, is "that the ship's motion is common to all the things contained in it, and to the air also."[@galileo2001dialogue, 216–218] This is the *principle of relativity*, in its first statement.
+The independence of the axes rested on a claim this section makes good: that a steadily moving cart, or ship, is as good a place for an experiment as the ground. Galileo stated it in the Second Day of the *Dialogue*:{{index:Galileo!ship}} "Shut yourself up with some friend in the main cabin below decks on some large ship, and have with you there some flies, butterflies, and other small flying animals." With a bowl of fish and a bottle dripping into a narrow-mouthed vessel beneath it, the passenger is to watch everything while the ship stands still, and then "have the ship proceed with any speed you like, so long as the motion is uniform and not fluctuating this way and that. You will discover not the least change in all the effects named, nor could you tell from any of them whether the ship was moving or standing still." The reason, Salviati says, is "that the ship's motion is common to all the things contained in it, and to the air also."[@galileo2001dialogue, 216–218] This is the *principle of relativity*, in its first statement.
 
 The principle follows from a description of one motion from two places. Let a ship move at a constant velocity u. A place x measured from a mark on the shore is
 
@@ -120,7 +120,7 @@ Kinematics cannot say which frames are the steady ones: every acceleration in th
 
 ## The metric of space, and taxicab space {#sec:metric}
 
-Everything in this chapter so far measured a length by equation {{ref:eq:euclid}}. The choice is a property of space, and the engine makes it a choice of each scene (A1.3): `Scene.set_metric` takes "euclidean", "manhattan" or "chebyshev". The *taxicab* or Manhattan metric measures a displacement by the walk along a grid, |d₁| + |d₂|; the third measures it by its largest component, max(|d₁|, |d₂|). The walk of equation {{ref:eq:sum}} is 5 m by Pythagoras, 7 m by taxicab and 4 m by its largest component.
+Everything in this chapter so far measured a length by equation {{ref:eq:euclid}}. The choice is a property of space, and the engine makes it a choice of each scene (A1.3): `Scene.set_metric` takes "euclidean", "manhattan" or "chebyshev". The *taxicab*{{index:metric!taxicab}} or Manhattan metric measures a displacement by the walk along a grid, |d₁| + |d₂|; the third measures it by its largest component, max(|d₁|, |d₂|). The walk of equation {{ref:eq:sum}} is 5 m by Pythagoras, 7 m by taxicab and 4 m by its largest component.
 
 What changes is visible in the set of places 1 m from the origin ({{ref:fig:metrics}}): a circle under Pythagoras, a square standing on a corner under the taxicab metric, a square under the third. Turn a displacement of 5 m and its Euclidean length stays 5 m in every direction; its taxicab length runs from 5 m along an axis to 7.07 m at 45°, and its largest component from 5 m to 3.54 m. Of the three, only Pythagoras's length is the same in every direction. A space measured by the taxicab metric has preferred directions, its axes, and any law stated with lengths, a force that weakens with distance or a speed limit, reads differently in different directions.[@krause1986taxicab]
 
