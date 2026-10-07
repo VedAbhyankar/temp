@@ -194,19 +194,19 @@ def test_the_books_take_in_the_heat_and_the_adiabat_reads_a_gas_at_rest():
         assert ("adiabat" in lines) is not thermal  # A12.97: no adiabat for a gas taking heat
 
 
-def test_a_step_arrives_by_the_impulse_balance_and_rises_between_its_tenths():
+def test_a_step_arrives_by_the_impulse_balance_and_its_profile_reads_its_shape():
     end, bins = 1.0, 40
     width = end / bins
     trace = [1.0 if (i + 0.5) * width < 0.5 else 3.0 for i in range(bins)]
     arrival, p0, p2 = piston_readings._arrival(trace, end)
     assert arrival == pytest.approx(0.5, abs=1e-12) and (p0, p2) == (1.0, 3.0)
-    rise = piston_readings._rise(trace, end, p0, p2, arrival)
-    assert rise["rise"] == pytest.approx(0.0, abs=1e-12)  # a sharp step: one window's edge
+    profile = piston_readings._profile(trace, end, p0, p2)
+    assert [share for _, share in profile] == [0.0] * 4 + [1.0] * 4
     ramp = [1.0 + 2.0 * min(max(((i + 0.5) * width - 0.4) / 0.2, 0.0), 1.0) for i in range(bins)]
     arrival, _, _ = piston_readings._arrival(ramp, end)
     assert arrival == pytest.approx(0.5, abs=1e-12)  # a symmetric front: its middle
-    rise = piston_readings._rise(ramp, end, 1.0, 3.0, arrival)["rise"]
-    assert rise == pytest.approx(0.16, abs=width)  # 0.8 of the ramp's 0.2, to a window
+    shares = [share for _, share in piston_readings._profile(ramp, end, 1.0, 3.0)]
+    assert shares[3] == pytest.approx(0.2) and shares[4] == pytest.approx(0.8)  # the ramp, averaged
 
 
 def test_newton_from_his_own_figures_finds_his_979_feet_and_laplace_corrects_it():

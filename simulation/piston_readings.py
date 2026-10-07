@@ -85,24 +85,17 @@ def _wall_trace(gas, wall_name, end, bins):
     return [x / (width * size) for x in trace]
 
 
-def _rise(trace, end, p0, p2, arrival):
-    """The front's rise at the far wall, read on either side of its arrival so that the
-    noise before and after does not count: from the window after the last one below a tenth
-    of the step (p0 to p2) before the arrival, to the first window at nine tenths after it,
-    each read to a window's width; their difference, the rise's time (A12.97). None where
-    the trace never passes them."""
-    width = end / len(trace)
-    tenth, nine = p0 + 0.1 * (p2 - p0), p0 + 0.9 * (p2 - p0)
-    centres = [(i + 0.5) * width for i in range(len(trace))]
-    below = [i for i, p in enumerate(trace) if p < tenth and centres[i] < arrival]
-    above = [i for i, p in enumerate(trace) if p >= nine and centres[i] > arrival]
-    if not below or not above:
-        return None
-    marks = [centres[below[-1] + 1] if below[-1] + 1 < len(trace) else None, centres[above[0]]]
-    if None in marks:
-        return None
-    return {"tenth": marks[0], "nine tenths": marks[1], "rise": marks[1] - marks[0],
-            "window": width}  # fmt: skip
+def _profile(trace, end, p0, p2, parts=8):
+    """The step's shape at the far wall: the averaged trace in `parts` equal stretches of the
+    run, each as its share of the step from p0 to p2, (p - p0)/(p2 - p0): 0 before the push
+    arrives, 1 after. Coarse stretches average the noise of the fine windows away (A12.97)."""
+    size = len(trace) // parts
+    found = []
+    for j in range(parts):
+        piece = trace[j * size:(j + 1) * size]
+        middle = (j + 0.5) * size * end / len(trace)
+        found.append((middle, (statistics.mean(piece) - p0) / (p2 - p0)))
+    return found
 
 
 def _arrival(trace, end):
@@ -188,7 +181,7 @@ def sound(scene, names, wall="right wall", bins=48):
         "arrival": arrival, "arrival_error": error, "speed": speed, "speed_error": speed_error,
         "length": length, "p0": p0, "p2": p2, "trace": mean, "end": end, "packing": eta,
         "piston_speed": u, "limits": limits, "predictions": rows, "seeds": len(gases),
-        "rise": _rise(mean, end, p0, p2, arrival), "meet": first.meet,
+        "profile": _profile(mean, end, p0, p2), "meet": first.meet,
         "label": "statistical",
     }  # fmt: skip
 
@@ -222,14 +215,13 @@ def report_lines(scene):
             f"{found['arrival']:.4g} s over {found['length']:.4g} m: {found['speed']:.1f}"
             f"{error} m/s; pressure {found['p0']:.4g} -> {found['p2']:.4g}"
         )
-        rise = found["rise"]
-        if rise:
-            lines.append(
-                f"    the step rises from a tenth at {rise['tenth']:.4g} s to nine tenths at "
-                f"{rise['nine tenths']:.4g} s, in {rise['rise']:.3g} s (windows of "
-                f"{rise['window']:.2g} s); c and c_T, the small push's limits: "
-                f"{found['limits']['adiabatic c']:.2f} and {found['limits']['isothermal c']:.2f} m/s"
-            )
+        shares = ", ".join(f"{share:.2f}" for _, share in found["profile"])
+        step = found["profile"][1][0] - found["profile"][0][0]
+        lines.append(
+            f"    the step's share in stretches of {step:.3g} s: {shares}; c and c_T, the small "
+            f"push's limits: {found['limits']['adiabatic c']:.2f} and "
+            f"{found['limits']['isothermal c']:.2f} m/s"
+        )
         if not found["meet"]:  # A12.97: Rankine and Hugoniot need meetings
             lines.append("    no front predicted: the molecules never meet, so the gas holds "
                          "no local equilibrium for Rankine and Hugoniot (A12.3 bent)")  # fmt: skip

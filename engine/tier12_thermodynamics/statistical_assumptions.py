@@ -380,13 +380,13 @@ ASSUMPTIONS = (
         "p2 (after four fifths) at t* gives the impulse balance t* = t_late - integral of "
         "(p - p0) dt over the window between, divided by (p2 - p0); for a front symmetric about "
         "its middle, t* is the middle's arrival. Its standard error is the jackknife's over the "
-        "seeds, three at least. The rise is read between a tenth and nine tenths of the step, "
-        "each to a window's width. A prediction's range is a bound, and the verdict counts the "
+        "seeds, three at least. The step's shape is read as its share in eight equal stretches "
+        "of the run, coarse enough to average the windows' noise. A prediction's range is a bound, and the verdict counts the "
         "sigmas beyond it.",
         ["simulation.piston_readings.piston", "simulation.piston_readings.sound",
-         "simulation.piston_readings._rise", "simulation.piston_readings.report_lines"],  # fmt: skip
+         "simulation.piston_readings._profile", "simulation.piston_readings.report_lines"],  # fmt: skip
         [f"{_P}the_books_take_in_the_heat_and_the_adiabat_reads_a_gas_at_rest",
-         f"{_P}a_step_arrives_by_the_impulse_balance_and_rises_between_its_tenths"],  # fmt: skip
+         f"{_P}a_step_arrives_by_the_impulse_balance_and_its_profile_reads_its_shape"],  # fmt: skip
     ),
     Assumption(
         "A12.98",
