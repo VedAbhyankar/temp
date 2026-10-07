@@ -54,6 +54,7 @@ from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGIN
 from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
+from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -75,10 +76,12 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
 )
 from simulation.induction_assumptions import TIER11B_SIMULATION
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
+from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data, gas_readings
+from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
@@ -421,6 +424,7 @@ def assumptions_held():
             ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("engine", 12, TIER12_STATISTICAL_ENGINE),
+            ("engine", "11c", TIER11C_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -434,6 +438,7 @@ def assumptions_held():
             ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
             ("simulation", 11, TIER11D_SIMULATION),
+            ("simulation", "11c", TIER11C_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
             ("simulation", 12, TIER12_GAS_SIMULATION),
             ("engine", 13, TIER13B_ENGINE),
@@ -1589,3 +1594,51 @@ def moving_frame(scene, beta):
     """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
     text), its γ and its rapidity (A13.21)."""
     return relativistic.frame_reading(scene, beta)
+
+
+def propagation(scene):
+    """Every interaction the scene computes at once, with its crossing ratio, the share of
+    light's crossing time in the bodies' own time scale, flagged past the model tolerance with
+    the assumption it rests on, and its own measure of what acting at once leaves out (A11.52)."""
+    return propagation_rows.rows(scene)
+
+
+def moving_fields(scene):
+    """Tier 11c's fields as the sandbox shows them: each grid's reading (its Courant number,
+    step, energy, rounding radius, Gauss residual, the phase error of its source's wave),
+    each probe's latest E and c B with their radius, the driven charges and the what ifs in
+    force (A11.51); None for a scene without grids or driven charges."""
+    space = scene.moving_fields
+    if not space.grids and not space.charges:
+        return None
+    probes = []
+    for probe in space.probes.values():
+        last = probe.E[-1] + probe.cB[-1] if probe.E else (0.0,)
+        probes.append(
+            {
+                "name": probe.name,
+                "grid": probe.grid,
+                "at_m": probe.at,
+                "time_s": probe.times[-1] if probe.times else None,
+                "E_V_per_m": probe.E[-1] if probe.E else None,
+                "cB_V_per_m": probe.cB[-1] if probe.cB else None,
+                "radius_V_per_m": space.grids[probe.grid].radius(max(map(abs, last))),
+            }
+        )
+    return {
+        "formulation": space.formulation,
+        "what_ifs": space.what_ifs(),
+        "grids": [space.grid_reading(name) for name in space.grids],
+        "probes": probes,
+        "charges": sorted(space.charges),
+    }
+
+
+def momentum_account(scene):
+    """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
+    rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
+    fewer than two driven charges. The rate's quadrature takes seconds: read it at moments."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    return space.momentum_account(scene.time.value)
