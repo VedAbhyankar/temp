@@ -48,11 +48,15 @@ class ChargeOverlay:
 
     def show_state(self, snapshot):
         scene = self._scene_now()
-        charged = scene.charges() if hasattr(scene, "charges") else {}
+        charged = {row["id"]: row["charge"] for row in readings.charge_rows(scene)}
         if len(charged) < 2:  # one charge's own field is radial: nothing to read from its lines
             self.lines, self.curves, self.region, self._key = [], [], None, None
             return
-        places = {k: [c.value for c in scene.get_object(k).particle.x] for k in charged}
+        places = {
+            body["id"]: [c["value"] for c in body["x"]["components"]]
+            for body in snapshot["objects"]
+            if body["id"] in charged
+        }
         key = (
             scene.axes,
             tuple((k, round(q.value, 18), tuple(places[k])) for k, q in charged.items()),
