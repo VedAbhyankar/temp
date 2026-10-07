@@ -153,12 +153,9 @@ class SandboxWindow(
             view.remove_requested.connect(self.remove_object)
         self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views.addWidget(self.systems_view)
-<<<<<<< HEAD
         self.bent_badge = BentBadge(self.views, self.show_universe)  # A0.41, over the view
-=======
         self.systems_view.optics_dragged.connect(self.drag_optics)
         self.systems_view.optics_what_if.connect(self.optics_what_if)
->>>>>>> origin/main
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()
