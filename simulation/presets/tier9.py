@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
+from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
@@ -372,6 +373,26 @@ def a_million_beads(scene):
     scene.stop_at_time(decimal("0.0004", SECOND))
 
 
+def galileo_at_eighty_degrees(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    for name, across, swing in (("At 80 degrees", "1.5", "80"), ("At 2 degrees", "-1.5", "2")):
+        pivot = Vector2(decimal(across, METRE), decimal("2", METRE))
+        start = decimal(swing, DIMENSIONLESS) - decimal("90", DIMENSIONLESS)
+        bob = scene.add_body(
+            name,
+            x=pivot + polar(decimal("1", METRE), degrees(start)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+        )
+        scene.add_spring(f"{name}, cord", bob.id, decimal("100000", STIFFNESS), anchor=pivot,
+                         rest_length=decimal("1", METRE))  # fmt: skip
+        scene.watch_position(bob.id, pivot[0], axis=0)
+    scene.stop_at_time(decimal("2.9", SECOND))
+
+
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -508,6 +529,17 @@ TIER9_PRESETS = [
         a_million_beads,
         focus="24 beads 24",
         view="horizontal",
+        tier=9,
+    ),
+    Preset(
+        "GALILEO_AT_EIGHTY_DEGREES",
+        "Galileo's pendulums at 80 and 2 degrees",
+        "Two 1 m pendulums let go at 80 and at 2 degrees: Galileo held that they keep time. "
+        "The exact period, by the arithmetic-geometric mean, is 2.28070 s at 80 degrees and "
+        "2.00519 s at 2, and the run's crossings give 2.2810 +- 0.0005 s and 2.0055 +- 0.0005 s.",
+        galileo_at_eighty_degrees,
+        focus="At 80 degrees",
+        view="plane",
         tier=9,
     ),
 ]

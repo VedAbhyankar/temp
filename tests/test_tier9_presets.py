@@ -84,3 +84,23 @@ def test_a_chain_of_beads_rings_below_the_bars_note_by_at_most_x_squared_over_6(
         x = math.pi / (2 * count)
         assert lowest == pytest.approx(count * 5200.0 / math.pi * math.sin(x), rel=1e-12)
         assert 0.0 < 1.0 - lowest / 2600.0 <= x * x / 6.0
+
+
+def test_galileos_wide_pendulum_swings_with_the_agms_period_and_falls_behind():
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from engine.tier1_vectors.angles import cos, degrees
+    from engine.tier9_oscillation.elliptic import period_ratio
+
+    scene = presets.load(presets.find_preset("GALILEO_AT_EIGHTY_DEGREES"))
+    scene.run()
+    crossings = {}
+    for row in readings.event_rows(scene):
+        crossings.setdefault(row["watch"].split(" reaches")[0], []).append(row["window"])
+    g = 9.82022  # the scene's Earth at the bobs, GM / r^2, to six figures
+    for name, swing in (("At 80 degrees", "80"), ("At 2 degrees", "2")):
+        first, _, third = crossings[name][:3]
+        ratio = period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))
+        exact = 2.0 * 3.141592653589793 * (1.0 / g) ** 0.5 * ratio.value
+        # The cord's stretch lengthens the period by at most 0.26 mm / 2 m of itself (0.0003 s).
+        reach = first["radius"] + third["radius"] + 0.0003
+        assert abs(third["value"] - first["value"] - exact) <= reach, name
