@@ -157,3 +157,31 @@ def test_foucaults_plane_turns_at_the_earths_spin_times_sin_latitude_beside_blum
     scene.set_fictitious_forces(False)  # the Coriolis force, across the swing, left out
     _, bob = scene.frame_view()
     assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(-1.13318e-5, 1e-5)
+
+
+def test_foucaults_sine_law_at_the_observatoire_stands_below_his_one_bound_of_1851():
+    import math
+
+    from simulation import presets
+    from simulation.datasets import find
+    from simulation.presets.tier6 import plane_turning
+
+    preset = presets.find_preset("FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE")
+    scene = presets.load(preset)
+    assert scene.run()
+    rate = plane_turning(scene)  # clockwise in the north, -Ω sin λ
+    hourly = 180.0 / math.pi * 3600.0
+    assert rate.value * hourly == pytest.approx(-11.3234, abs=1e-4)
+    assert rate.radius * hourly < 0.02
+    [row] = readings.evidence(scene, preset)
+    assert row["verdict"] == "allowed" and row["basis"] == "upper limit"
+    assert row["separation"] == pytest.approx(0.7549, abs=1e-4)  # 11.3234 over 15 deg/h
+    dataset = find("FOUCAULT_1851")
+    latitude = dataset["The Observatoire's latitude, degrees north"].value
+    assert latitude.value == pytest.approx(48 + 50 / 60 + 11 / 3600, abs=1e-12)
+    for measurement in dataset.measurements.values():
+        assert measurement.source.citation and measurement.source.where and measurement.source.url
+    assert not any("sine" in label for label in dataset.measurements)  # a theory has no row
+    scene.set_fictitious_forces(False)
+    _, bob = scene.frame_view()
+    assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(4.72199e-6, 1e-5)

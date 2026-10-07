@@ -24,6 +24,11 @@ from simulation.presets.preset import Preset
 
 EARTH_SPIN = decimal("7.292115e-5", RADIAN_PER_SECOND)  # IERS Conventions (2010), Table 1.2
 BLUMENAU = decimal("-26.9208", DIMENSIONLESS)  # degrees; Scatena and Cammarosano (2026)
+OBSERVATOIRE = (  # degrees north: 48 deg 50 min 11 sec, the Paris Observatory (datasets/foucault_1851.py)
+    decimal("48", DIMENSIONLESS)
+    + decimal("50", DIMENSIONLESS) / decimal("60", DIMENSIONLESS)
+    + decimal("11", DIMENSIONLESS) / decimal("3600", DIMENSIONLESS)
+)
 
 
 def spinning_wheel(scene):
@@ -150,6 +155,31 @@ def foucault_pendulum_at_blumenau(scene):
     scene.stop_at_time(decimal("0.5", SECOND))
 
 
+def foucault_pendulum_at_the_observatoire(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    vertical_spin = EARTH_SPIN * angles.sin(angles.degrees(OBSERVATOIRE))  # Ω sin λ, north: > 0
+    floor = scene.add_rigid_body(
+        "Floor",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1000", KILOGRAM),
+        shape=shapes.Disc(decimal("1", METRE)),
+        omega=vertical_spin,
+    )
+    bob = scene.add_body(
+        "Bob",
+        x=Vector2(decimal("0.1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5", KILOGRAM),
+    )
+    pull = decimal("4.464", NEWTON / METRE)  # m g / L: 5 kg x 9.8202 m/s^2 / 11 m
+    scene.add_spring("Wire's pull", bob.id, pull, anchor=Vector2(0.0 * METRE, 0.0 * METRE),
+                     rest_length=0.0 * METRE)  # fmt: skip
+    scene.set_frame(floor.id, turning=True)
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
 def plane_turning(scene):
     """The rate the bob's bearing turns in the floor's frame, x' × v' / |x'|², in rad/s."""
     _, bob = scene.frame_view()
@@ -165,6 +195,12 @@ def foucault_evidence(scene):
         ("Newton's laws read on the turning Earth", rate, dataset[f"Blumenau, run {run}"])
         for run in (1, 2, 3, 4)
     ]
+
+
+def foucault_observatoire_evidence(scene):
+    """The bob's bearing turning in the floor's frame beside Foucault's 1851 bound."""
+    limit = find("FOUCAULT_1851")["Foucault's cave: the plane's turning, below a full turn in 24 hours"]
+    return [("Foucault's sine law on the turning Earth", plane_turning(scene), limit)]
 
 
 TIER6_PRESETS = [
@@ -191,6 +227,19 @@ TIER6_PRESETS = [
         view="plane",
         tier=6,
         evidence=foucault_evidence,
+    ),
+    Preset(
+        "FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE",
+        "Foucault's 11 m pendulum at the Paris Observatory",
+        "An 11 m pendulum at 48 deg 50 min 11 sec N, swinging in a plane fixed among the stars, "
+        "read from the floor turning beneath it at the Earth's spin times sin 48.84 deg: its "
+        "plane turns clockwise at 11.34 deg an hour, below the full turn in 24 hours that "
+        "Foucault's 1851 cave showed.",
+        foucault_pendulum_at_the_observatoire,
+        focus="Bob",
+        view="plane",
+        tier=6,
+        evidence=foucault_observatoire_evidence,
     ),
     Preset(
         "SPINNING_WHEEL",
