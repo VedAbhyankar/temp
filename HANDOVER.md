@@ -205,13 +205,38 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
 | Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 12 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
 | Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
-| Book | `wip/saved/book-ch17` | Chapter 17; Chapter 12 and Interlude C after Tier 8; Parts V to IX as their tiers land; sources in `docs/sources/TO_READ.md` |
+| Book | `wip/book-ch19` (written, awaiting review), `wip/book-ch22` (started, nothing written) | On main (2026-10-07): Chapter 17 (updated to completed Tier 11a), Interlude E, Appendices B and C, the Part I to IV sources traced and corrected (untraced items stay in `docs/sources/TO_READ.md`), the index of people. Next: review Chapter 19 (its builder flags `tools/run_preset.py:103` printing the absorbing-edge remainder as a contradiction, `docs/tier_notes/tier11c.md` ~l.300 and l.314, and a doubled "equation equation" in the built Chapter 7 and figures pages); write Chapter 22; update Interlude E when the Tier 11c Courant and layer fixes land; Chapter 21 after Tier 12's gas core; 12 and Interlude C after Tier 8; 13, 14 after 9; 15, 16, Interlude D after 10; 18 after 11b; 20 after 11d; 23, 24 after 13b; link the historical-scenario presets (`docs/plans/scenarios.md`) as they land; epilogue; Appendices D and E. Session session_014Z4Ea87WCGPedjh4JR8MVP |
 | Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |
 | End-phase plans | none | `docs/plans/architecture.md`, `language.md`, `platforms.md`, written before the end phase |
 
 Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
+
+Wave 2 status (2026-10-07, 10:30 UTC). Every agent stopped on the weekly limit, which resets on 2026-10-11 at 09:00 UTC.
+Merged into main after review: the Tier 12 packing check (A12.35, CROWDED_WALLS), the Tier 11d light-speed data
+(Foucault 1862 against c, FOUCAULT_SPEED_OF_LIGHT_1862, a Tier 11c re-opening), the leftovers (walkthrough sentences,
+Part I marks). The coordinator merges a passed branch; the permissions refuse a reviewer's push to main. Left, by
+branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume from it):
+
+| Row | Branch | State |
+| --- | --- | --- |
+| Tier 11d lesson | `wip/tier11d-lesson`, `wip/saved/tier11d-lesson-r` | review stopped mid-way; the saved branch holds its fixes; left: link FOUCAULT_SPEED_OF_LIGHT_1862, remove main's strict xfail for the 13 presets |
+| Tier 11d Scene | `wip/tier11d-scene`, `wip/saved/tier11d-scene-s` | wave bench, Airy's sum, two descriptions fixed; unfinished, unreviewed |
+| Tier 12 Miller and Kusch | `wip/tier12-miller-kusch`, `wip/saved/tier12-miller-kusch-r` | review stopped; the saved branch renumbers its ids to A12.39, A12.40 (A12.35 is the wall's) |
+| Tier 12 piston and sound | `wip/tier12-piston-sound`, `wip/saved/tier12-piston-sound-s` | piston, adiabat, argon's sound, Newton against Laplace; unfinished, unreviewed |
+| Tier 12 views | `wip/tier12-views` | done (histogram, gauges); to review |
+| Tier 13b batch 1 | `wip/tier13b-batch1`, `wip/saved/tier13b-batch1-s` | failed review on four slips (10 m/(c+v) is 17.875646 ns; 3.846 ± 0.021 ms; the pole's 5.359 m "at that moment"; the twins' 3.985 ly); the saved branch holds main merged, fixes not made |
+| Universes batch 1 | `wip/universes-batch1`, `wip/saved/universes-batch1-r` | review stopped; the saved branch holds the reviewer's fixes (ALPHA-g rows, Tier 7 explainer test); re-review |
+| Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | done; one review stopped before its verdict |
+| Emphasis markers | `wip/no-emphasis-final`, `wip/saved/no-emphasis-final-s` | failed review: five tiers' explainer tests still parse bold labels; the saved branch is a merge of main with 18 files unresolved |
+| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | review stopped before its verdict; check test_tier2_notes (A2.18) and the Moon's 655.720 h (from memory) |
+| Evidence rows | `wip/evidence-2`, `wip/saved/evidence-2-s` | failed review; second round three of five fixes in (Apollo 17's site, Tanaka's water, Newton's fractions); left: Kater's σ, drag's bound on the bounces |
+| Readability | `wip/readability-5-7`, `wip/saved/readability-5-7-r` | review stopped; the saved branch corrects five docstring claims |
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
+
+Scenarios (the owner, 2026-10-07). Every tier models its historical, everyday, wacky and other-universe scenarios
+thoroughly, each against the data of its time and of ours, collisions above all (rigid and deformable, elastic and
+inelastic): the catalogue is `docs/plans/scenarios.md`.
 
 Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
 Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus
