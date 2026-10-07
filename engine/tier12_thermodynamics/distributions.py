@@ -6,7 +6,7 @@
   speed has the cumulative I_u(N/2, N(n - 1)/2), u = m V² / 2E, I the regularized
   incomplete beta function; in a plane 1 - (1 - u)^(n - 1).
 - The flux through a pinhole, ∝ v^N e^(-x), and behind a selector whose window grows
-  as v, ∝ v^(N+1) e^(-x): P((N+1)/2, x) and P((N+2)/2, x).
+  as v, ∝ v^(N+1) e^(-x): P((N+1)/2, x) and P((N+2)/2, x), and their densities (A12.39).
 
 The expected counts these give are the inputs of a statistical test, nominal numbers.
 Derivation: docs/tier_notes/tier12.md, "Why Maxwell and Boltzmann".
@@ -88,6 +88,32 @@ def effusion(axes, mass, temperature, boltzmann, selector=False):
     scale = mass / (2.0 * boltzmann * temperature)
     s = 0.5 * (axes + (2 if selector else 1))
     return lambda speed: lower_gamma(s, scale * speed * speed)
+
+
+def effusion_density(axes, mass, temperature, boltzmann, selector=False):
+    """The density of speeds among discs leaving through an opening, per unit speed
+    (A12.39): d/dV of effusion's cumulative, 2 a^s v^(2s-1) e^(-a v²) / Γ(s), with
+    a = m / 2kT and s = (N + 1) / 2, and s + 1/2 behind a selector whose window grows as v;
+    ∝ v^N e^(-x), and ∝ v^(N+1) e^(-x) behind the selector. Plain numbers in SI units;
+    returns a function of v."""
+    a = mass / (2.0 * boltzmann * temperature)
+    s = 0.5 * (axes + (2 if selector else 1))
+    return lambda speed: (
+        2.0 * math.exp(s * math.log(a) + (2.0 * s - 1.0) * math.log(speed) - a * speed * speed
+                       - math.lgamma(s)) if speed > 0.0 else 0.0
+    )  # fmt: skip
+
+
+def knudsen(free_path, opening):
+    """The free path over the opening's width. An opening wider than the free path makes a
+    jet, whose atoms have met each other on the way: the flux of the oven's own atoms
+    needs an opening narrower than the free path, a ratio above 1 (A12.39)."""
+    if opening >= free_path:  # A12.39: effusion needs the opening narrower than the free path
+        raise ValueError(
+            f"an opening of {opening:.3g} m is no narrower than the free path {free_path:.3g} m "
+            "(A12.39)"
+        )
+    return free_path / opening
 
 
 def bin_probabilities(cumulative, edges):
