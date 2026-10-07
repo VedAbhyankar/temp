@@ -39,7 +39,7 @@ def temperature_of_energy(kinetic_energy, count, axes):
     return kinetic_energy * 2.0 / (count * axes * BOLTZMANN)
 
 
-def mean_temperature(samples, axes, masses):
+def mean_temperature(samples, axes, masses, blocks=True):
     """The time average of the kinetic temperature over snapshots of plain velocities,
     with its block-averaged standard error, in kelvins (A12.1, A12.6).
 
@@ -48,7 +48,9 @@ def mean_temperature(samples, axes, masses):
     values = []
     for velocities in samples:
         total = math.fsum(m * sum(c * c for c in v) for m, v in zip(masses, velocities))
-        values.append(total / (len(masses) * axes * k))
+        values.append(total / (len(velocities) * axes * k))  # A12.1: the bodies present
+    if not blocks:
+        return values[0]  # one snapshot: its kinetic temperature, a plain number of kelvins
     centre, error, _ = statistics.block_average(values)
     return statistics.Estimate(centre, error, KELVIN, len(values))
 

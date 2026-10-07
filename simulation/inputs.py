@@ -20,6 +20,7 @@ polar() and spherical(), so a vector typed by its angles is the very vector a
 preset builds from the same numbers.
 """
 
+from engine.tier12_thermodynamics.units import KELVIN
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -66,6 +67,11 @@ def entered(role, text):
     if role not in UNITS:
         raise KeyError(f"no field for {role!r}; the roles are {sorted(UNITS)}")
     return decimal(_cleaned(text), UNITS[role])
+
+
+def temperature(text):
+    """A temperature typed as `text`, in kelvins (A12.11)."""
+    return decimal(_cleaned(text), KELVIN)
 
 
 def restitution(text):

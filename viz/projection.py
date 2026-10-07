@@ -13,7 +13,7 @@ and z points out of the screen, toward the person looking.
 
 import math
 
-SMALLEST_SCALE, LARGEST_SCALE = 1e-13, 1e9  # pixels per metre: from a solar system to a hair
+SMALLEST_SCALE, LARGEST_SCALE = 1e-13, 1e12  # pixels per metre: from a solar system to a molecule
 LEAST_SPAN = 1.0  # m: a fitted view shows at least this much of each axis
 PAD = 0.08  # a fitted view's margin around what it shows, as a fraction of the span
 

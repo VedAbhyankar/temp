@@ -35,6 +35,14 @@ NEWTON_OPTICKS = Source(
     "parts of the first six rings at 1, 3, 5, 7, 9, 11 / 178000 of an inch",
     url="https://www.gutenberg.org/ebooks/33504",
 )
+NEWTON_PRISM = Source(
+    "I. Newton, Opticks, the fourth edition, corrected (London, 1730)",
+    where="Book I, Part I, Proposition II, Experiment 3: a prism of refracting angle 64 "
+    "degrees, the image 18 1/2 feet away, its breadth about 2 1/8 inches, its length about "
+    "10 1/4, its rectilinear sides about 8; the prism set so that the refractions at entry and "
+    "exit were equal",
+    url="https://www.gutenberg.org/ebooks/33504",
+)
 YOUNG_1802 = Source(
     "T. Young, 'The Bakerian Lecture: On the theory of light and colours', read 12 November "
     "1801, Philosophical Transactions of the Royal Society 92, 12-48 (1802)",
@@ -120,6 +128,13 @@ NEWTON_RING_ODD_PARTS = (1, 3, 5, 7, 9, 11)
 NEWTON_RING_UNIT_INCH = "178000"
 NEWTON_DARK_RING = (("first object glass", "88739"), ("second object glass", "88850"))
 INCH = decimal("0.0254", METRE)  # exact, by the international yard and pound agreement, 1959
+# D11d.2: Newton's spectrum, Experiment 3: (label, figure as printed, unit).
+NEWTON_SPECTRUM = (
+    ("refracting angle", "64", "degree"), ("distance to the image", "18.5", "foot"),
+    ("breadth of the image", "2.125", "inch"), ("length of the image", "10.25", "inch"),
+    ("length of the rectilinear sides", "8", "inch"),
+)  # fmt: skip
+FOOT = decimal("0.3048", METRE)  # exact, by the same agreement
 # D11d.3: Young's lengths of an undulation in air, in inches, as printed.
 YOUNG_UNDULATIONS = (
     ("extreme red", "0.0000266"), ("red", "0.0000256"), ("red-orange", "0.0000246"),
@@ -314,6 +329,11 @@ def _statements():
         )
         for glass, figure in NEWTON_DARK_RING
     ]
+    rows += [
+        stated(f"Newton's spectrum, {label}", value, DIMENSIONLESS, NEWTON_PRISM,
+               note=f"in {unit}s as printed; Newton's 'about'")
+        for label, value, unit in NEWTON_SPECTRUM
+    ]  # fmt: skip
     rows += [
         stated(
             f"Young's undulation, {colour}",
