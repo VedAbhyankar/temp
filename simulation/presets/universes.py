@@ -156,7 +156,7 @@ def manhattan_speeds(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    scene.set_norm("manhattan")
+    scene.bend("A1.20", "manhattan")
     scene.add_body(
         "Heavy body",
         x=Vector2(0.0 * METRE, 0.0 * METRE),

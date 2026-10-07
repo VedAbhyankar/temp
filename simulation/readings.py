@@ -240,7 +240,7 @@ def snapshot(scene):
         reading = scene.reading(obj.id)
         telemetry = TELEMETRY.read(obj.particle)
         if scene.universe.is_bent("A1.20") and isinstance(obj.particle.v, Vector):
-            # A1.20 bent: the speed and ½ m |v|² by the universe's norm, not the engine's Euclid
+            # A1.20 bent: the speed and ½ m |v|² by the universe's norm; the engine's are Euclid's
             telemetry["speed"] = norm.length(obj.particle.v)
             if "kinetic energy" in telemetry:
                 telemetry["kinetic energy"] = energies.kinetic(obj.mass, obj.particle.v, norm)

@@ -83,7 +83,8 @@ notes log it in their re-openings.
 
 | Id | Tier | Parameter | Ours | Allowed | What breaks |
 |---|---|---|---|---|---|
-| A1.3 | 1 | the metric | Euclidean | Euclidean, manhattan or chebyshev | a length depends on its direction; turning a scene changes it, and angular momentum or energy is lost (A5.13) |
+| A1.3 | 1 | the metric of distances between places | Euclidean | Euclidean, manhattan or chebyshev | a distance depends on its direction (a vector's length is A1.20's); turning a scene changes it, and angular momentum or energy is lost (A5.13) |
+| A1.20 | 1 | the norm of a vector's length | Euclidean | euclidean, manhattan or chebyshev (the max norm), at any moment | a speed, a force's size and ½ m \|v\|² change as a vector turns while distances keep A1.3's metric; the work F · v dt no longer adds up to the kinetic energy, and energy is withdrawn where a velocity turns ([MANHATTAN_SPEEDS](preset:MANHATTAN_SPEEDS)); `scene.set_norm(name)` is the same call; rigid and static bodies, charges, Einstein's mechanics and the systems refuse it |
 | A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
 | A4.3 | 4 | the reaction λ at a collision | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision, and the energy a collision gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE)) |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
@@ -103,6 +104,7 @@ Each is a preset in `simulation/presets/universes.py`, its explainer in `simulat
 
 | Preset | Bend | What breaks, and why our law is the one it is |
 |---|---|---|
+| MANHATTAN_SPEEDS | A1.20, manhattan | a 1 kg body on a circular orbit keeps its Euclidean speed, 0.817 m/s, yet reads 1.155 m/s heading north-west, and its kinetic energy doubles, 0.334 J to 0.667 J, with no work done; only a norm that comes from an inner product, Euclid's, is unchanged by a rotation and makes ½ m \|v\|² the integral of F · v dt |
 | MOMENTUM_FROM_NOWHERE | A4.3, λ = 0.5 | each collision makes 0.227 kg m/s; the table sees 0.302 J gained, a frame riding at 2 m/s sees 0.151 J lost; energy conserved in every frame by Galilean relativity forces momentum conserved |
 | BALL_BOUNCES_HIGHER | A7.6, e = 1.2 | each contact gives 44% more kinetic energy; the ball escapes the Earth after 43 contacts; e above 1 is a bounce filmed backwards, forbidden by the second law |
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |
