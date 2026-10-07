@@ -11,13 +11,13 @@ spread over a sphere's area. They differ in three ways:
 - k e^2 / (G m_p^2) = 1.2356 x 10^36 between two protons;
 - a moving charge also makes a magnetic field (`magnetic.py`).
 
-The law's exponent may be bent to 2 + delta and its sign turned, alternate universes set
-beside the measured bounds on delta (A11.18).
+The law's exponent may be bent to 2 + delta (A11.3) and its sign turned (A11.81), alternate
+universes a scene chooses with scene.bend, set beside the measured bounds on delta (A0.43).
 
 Derivation: docs/tier_notes/tier11a.md, "Gravitation's twin".
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
 from engine.tier1_vectors.metric import EUCLIDEAN
 from engine.tier1_vectors.vector import Vector
 from engine.tier5_gravitation import potential
@@ -31,13 +31,15 @@ ONE_METRE = Quantity(1.0, METRE)  # the length at which a bent law agrees with C
 class Law:
     """Coulomb's law as a universe holds it: k q1 q2 (r0/r)^delta / r^2, its sign `sign` (A11.3).
 
-    delta: the exponent's excess over 2, zero in our universe (A11.18)
-    sign: +1, like charges repel; -1, like charges attract (A11.18)
+    delta: the exponent's excess over 2, zero in our universe, within LEAST_EXCESS and
+        MOST_EXCESS in another (A11.3)
+    sign: +1, like charges repel; -1, like charges attract (A11.81)
     """
 
     def __init__(self, delta=0.0, sign=1.0, constant=COULOMB_CONSTANT, reference=ONE_METRE):
-        if sign not in (1.0, -1.0):  # A11.18: a universe's law has one of two signs
+        if sign not in (1.0, -1.0):  # A11.81: a universe's law has one of two signs
             raise ValueError(f"Coulomb's law has the sign +1 or -1, not {sign!r}")
+        checked_excess(delta)  # A11.3: the exponent 2 + delta, delta within the bend's range
         self.delta, self.sign, self.k, self.reference = delta, float(sign), constant, reference
 
     @property
@@ -58,6 +60,22 @@ class Law:
             return self.sign * self.k * charge / (distance * distance)
         falloff = functions.power(distance / self.reference, -self.delta)
         return self.sign * self.k * charge * (falloff / (distance * distance))
+
+
+LEAST_EXCESS, MOST_EXCESS = -0.5, 1.0  # delta's range: phi's 1 / (1 + delta) stays finite
+
+
+def checked_excess(delta):
+    """delta as a plain number, refused outside LEAST_EXCESS to MOST_EXCESS (A11.3)."""
+    value = delta.value if isinstance(delta, Quantity) else float(delta)
+    if isinstance(delta, Quantity) and delta.dimension != DIMENSIONLESS:
+        raise ValueError(f"the exponent's excess is a plain number, not {delta}")
+    if not LEAST_EXCESS <= value <= MOST_EXCESS:  # A11.3: within the range a bend allows
+        raise ValueError(
+            f"the exponent's excess delta lies within {LEAST_EXCESS:g} and {MOST_EXCESS:g}, "
+            f"not {value:g}"
+        )
+    return value
 
 
 OURS = Law()

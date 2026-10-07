@@ -47,6 +47,22 @@ def ideal_gas_law(scene):
     scene.stop_at_time(decimal("3e-9", SECOND))
 
 
+def crowded_walls(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10e-12", SECOND))
+    for name, count, side, corner in (
+        ("100 discs", 100, "4.76e-9", "0"), ("400 discs", 400, "9.53e-9", "8e-9"),
+    ):  # fmt: skip  # sides that the discs cover 0.400 of: N pi r^2 / L^2
+        size = Vector(decimal(side, METRE), decimal(side, METRE))
+        scene.add_gas(
+            name, count, size, decimal("273.15", KELVIN), decimal(ARGON, KILOGRAM),
+            decimal(DIAMETER, METRE), seed=1, low=Vector(decimal(corner, METRE), 0.0 * METRE),
+            settle=decimal("20e-12", SECOND),
+        )  # fmt: skip
+        scene.set_gas_snapshots(name, decimal("1e-12", SECOND))  # three meetings a disc apart
+    scene.stop_at_time(decimal("0.3e-9", SECOND))
+
+
 def miller_kusch_beam(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("50e-12", SECOND))
@@ -177,6 +193,17 @@ TIER12_GAS_PRESETS = [
         "Three gases of 100 discs at 273.15 K, packed 0.05, 0.02 and 0.005: Z = P V / N k T "
         "falls toward 1 as the gas thins, along Henderson's Z for hard discs.",
         ideal_gas_law,
+        focus=None,
+        view="plane",
+        tier=12,
+    ),
+    Preset(
+        "CROWDED_WALLS",
+        "Discs crowd the walls of a dense gas",
+        "100 and 400 discs cover 0.400 of their boxes: the walls hold extra discs, the middle "
+        "is thinner than N / V, and the pressure meets Henderson's Z at the middle's density "
+        "(A12.35).",
+        crowded_walls,
         focus=None,
         view="plane",
         tier=12,
