@@ -29,7 +29,9 @@ body to move it, a ring to set its velocity, acceleration or a named force.
 With a frame chosen in the Frame tab (A2.20, A6.13), the plane is drawn from it, as
 readings.drawn_in_frame reads the scene there: every body's place, arrows and path in the
 frame's coordinates, the frame's own forces dotted, and no ground, watched place, field or
-contact, which are the scene's. There a click selects a body, and a drag moves none.
+contact, which are the scene's. A drag there is typed on the drawing and read back into
+the scene (simulation.frames.in_scene); the frame's rider stays at its origin, so a drag of it
+only selects it.
 
 A static body (Tier 7), a floor or a wall, is its shape at its true size, filled
 with its colour (a grey unless chosen) and hatched. With Show > Contacts, each contact's points, normals and pushes
