@@ -322,8 +322,11 @@ def test_a_page_with_a_sim_block_carries_the_script_that_opens_it_and_others_non
 
 # --- the project's narration stays out of a reworked document's main text ---------------------------
 
-PROJECT_NAMED = re.compile(r"\bthe (?:engine|tier|code)s?\b|\bthe simulation[\u2019']s code\b", re.I)
-CODE_SPAN = re.compile(r"(`+).+?\1")
+PROJECT_NAMED = re.compile(
+    r"\bthe\s+(?:engine|tier|code)s?\b|\bthe\s+simulation[\u2019']s\s+code\b", re.I
+)  # \s+: a paragraph's lines are joined by line breaks
+CODE_SPAN = re.compile(r"(`+).+?\1", re.S)
+QUOTED = re.compile(r"\u201c[^\u201d]*\u201d|\"[^\"\n]*\"")  # a quotation inside a paragraph
 
 
 def reworked_documents():
@@ -334,8 +337,8 @@ def reworked_documents():
 
 def main_text(parsed):
     """The strings of the main text in parsed blocks: paragraphs, headings, list items, table
-    cells, the bodies of examples, problems and margin notes, and figure captions; not what
-    is inside a sim block, code, a session, a directive line or a quotation."""
+    cells, the bodies of examples, problems and margin notes, figure captions and written
+    notes; not what is inside a sim block, code, a session, a directive line or a quotation."""
     for block in parsed:
         kind = block[0]
         if kind == "paragraph":
@@ -358,7 +361,9 @@ def main_text(parsed):
             yield from (
                 line for line in block[2] if not re.match(r"\s*\{\{[a-z]+:[^{}]+\}\}\s*$", line)
             )
-        # sim, code, session, directive, quote, rule and footnote blocks are left out
+        elif kind == "footnote":
+            yield block[2]
+        # sim, code, session, directive, quote and rule blocks are left out
 
 
 def project_named(text):
@@ -366,7 +371,7 @@ def project_named(text):
     markdown = load("book_markdown")
     found = []
     for words in main_text(markdown.blocks(text.splitlines())):
-        match = PROJECT_NAMED.search(CODE_SPAN.sub("", words))
+        match = PROJECT_NAMED.search(QUOTED.sub("", CODE_SPAN.sub("", words)))
         if match:
             found.append(f"{match.group(0)!r} in: {words[:90]}")
     return found
@@ -381,10 +386,13 @@ def test_the_check_reads_the_main_text_and_leaves_sim_blocks_code_and_quotations
         "::: sim\nThe engine, the tier and the code, and the simulation's code.\n:::\n\n"
         "- A list names The Tiers.\n\n"
         "::: margin\nSee the code.\n:::\n\n"
-        "A line says THE SIMULATION\u2019S CODE.\n"
+        "A line says THE SIMULATION\u2019S CODE.\n\n"
+        "Babbage wrote \u201cthe engine\u201d and \"the code\" in quotation marks, then the\nengine.\n\n"
+        "[^n]: A note on the tier.\n"
     )
     assert [said.split(" in: ")[0] for said in project_named(text)] == [
-        "'The engine'", "'The Tiers'", "'the code'", "'THE SIMULATION’S CODE'"
+        "'The engine'", "'The Tiers'", "'the code'", "'THE SIMULATION’S CODE'", "'the\\nengine'",
+        "'the tier'",
     ]  # fmt: skip
     assert project_named("The ball falls.\n\n::: sim\nThe engine's tier.\n:::\n") == []
 

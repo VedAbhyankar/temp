@@ -223,7 +223,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Tier 11d lesson | `wip/tier11d-lesson`, `wip/saved/tier11d-lesson-r` | review stopped mid-way; the saved branch holds its fixes; left: link FOUCAULT_SPEED_OF_LIGHT_1862, remove main's strict xfail for the 13 presets |
 | Tier 11d Scene | `wip/tier11d-scene`, `wip/saved/tier11d-scene-s` | wave bench, Airy's sum, two descriptions fixed; unfinished, unreviewed |
 | Tier 12 Miller and Kusch | `wip/tier12-miller-kusch` | passed review (ids A12.39, A12.40; both scales from the figure, the oven temperature untested; hand-picked rows labelled); merged |
-| Tier 12 piston and sound | `wip/tier12-piston-sound`, `wip/saved/tier12-piston-sound-s` | piston, adiabat, argon's sound, Newton against Laplace; unfinished, unreviewed |
+| Tier 12 piston and sound | `wip/tier12-piston-sound` | passed review; merged; left: trace Newton's 968 ft/s (1687) against 979 (1713/1726); the measured sound front biased low by about 7 m/s (under 0.5 sigma), unaccounted; Derham 1708 untraced |
 | Tier 12 views | `wip/tier12-views` | passed review (the pressure σ's method shown); merged |
 | Tier 13b batch 1 | `wip/tier13b-batch1` | the four fixes made; merged |
 | Universes batch 1 | `wip/universes-batch1`, `wip/saved/universes-batch1-r` | review stopped; the saved branch holds the reviewer's fixes (ALPHA-g rows, Tier 7 explainer test); re-review |

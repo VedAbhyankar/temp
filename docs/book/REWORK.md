@@ -21,9 +21,10 @@ after it.
    `appendix-a-the-engines-arithmetic` (the file's name in `docs/book/src/`, without `.md`), `#` for a comment. The
    builder of a rework adds its document's line in the same commit that finishes the rework, and
    `tests/test_book.py::test_a_reworked_document_names_the_project_only_in_simulation_blocks` then holds it. The test
-   reads every paragraph, heading, list item, table cell, example, problem and caption outside `::: sim` blocks,
-   code, sessions and quotations (`>`), with `code` spans left out, and fails on a match of
-   `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case. A line naming a source that
+   reads every paragraph, heading, list item, table cell, example, problem, caption and written note outside
+   `::: sim` blocks, code, sessions and quotations (`>`), with `code` spans and words in quotation marks left out,
+   and fails on a match of `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case and
+   across a line break. A line naming a source that
    does not exist fails too.
 
 2. Chapter 1 and Interlude A rebuilt (rung 3, `builder`, one task each, run side by side), to the notes' list: the
