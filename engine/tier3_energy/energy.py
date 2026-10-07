@@ -91,7 +91,7 @@ def energy_counting_field(bodies, field, radiated):
     c^2 B^2) / 2 in each cubic metre, and carries it away at the rate of Poynting's vector:
     the bodies' energy alone is then not kept, this sum is. Each term may be a change since
     a start, and then an isolated system's sum is zero. `radiated` is energy that has left
-    the region and never comes back, so it is refused where it is surely negative."""
+    the region for good, so it is refused where it is surely negative."""
     for name, term in (("the field's", field), ("the radiated", radiated)):
         if term.dimension != bodies.dimension:  # A3.5: one ledger, one unit
             raise DimensionError(
