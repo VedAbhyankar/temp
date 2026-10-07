@@ -16,14 +16,15 @@ from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics import equations_of_state as states
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from simulation import piston_readings
 
 
 def isolated(gas):
     """Whether the gas exchanges no energy: every wall keeps the speed, every meeting elastic."""
     engine = gas.engine
-    return engine.restitution is None and all(
+    return engine.restitution is None and not engine.bodies and all(
         p.kind != "thermal" and not p.holes for p in engine.planes
-    )
+    )  # A12.94: a moving wall does work on the gas
 
 
 def temperature(scene, name):
@@ -34,7 +35,8 @@ def temperature(scene, name):
     the mean over its snapshots with a block-averaged standard error, statistical."""
     gas = scene.gas(name)
     engine = gas.engine
-    drift = engine.energy().value / engine.start_energy.value - 1.0
+    work = math.fsum(w.work() for w in engine.bodies)  # A12.94: a piston's work is no drift
+    drift = (engine.energy().value - work) / engine.start_energy.value - 1.0
     if isolated(gas):  # A12.28: the energy is kept, so the temperature is proven
         value = diagnostics.temperature_of_energy(engine.start_energy, gas.count, gas.axes)
         return {"value": value, "error": None, "label": "proven", "drift": drift}
@@ -61,6 +63,8 @@ def pressure(scene, name):
     start, end = gas.settle, engine.now
     if end <= start or any(p.holes for p in engine.planes):  # A12.34: a leaking gas has no
         return None  # steady count, so no one pressure
+    if engine.bodies:  # A12.94: a piston changes the volume; piston_readings reads it
+        return None
     walls = {p.name: engine.pressure(p.name, start, end) for p in engine.planes}
     mean = statistics.mean([w.value for w in walls.values()])
     error = math.sqrt(math.fsum(w.error**2 for w in walls.values())) / len(walls)
@@ -268,8 +272,10 @@ def drawing(scene):
             place = gas.place(index)
             speed = math.sqrt(sum(c * c for c in velocity))
             discs.append((place[0], place[1], engine.discs[index].r, speed))
+        pistons = [(w.axis, gas.low[w.axis] + w.place(engine.now)) for w in engine.bodies]
         found.append({"name": gas.name, "low": list(gas.low), "size": list(gas.size),
-                      "discs": discs, "top_speed": max((d[3] for d in discs), default=0.0)})  # fmt: skip
+                      "discs": discs, "top_speed": max((d[3] for d in discs), default=0.0),
+                      "pistons": pistons})  # fmt: skip
     return found
 
 
@@ -335,7 +341,7 @@ def report_lines(scene):
 
             hot, cold, reference = walls
             lines.extend(transport_readings.conduction_lines(scene, gas.name, hot, cold, reference))
-    return lines
+    return lines + piston_readings.report_lines(scene)
 
 
 def half_count(scene, name):
