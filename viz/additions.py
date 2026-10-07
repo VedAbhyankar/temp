@@ -10,7 +10,8 @@ object with show_state(snapshot) and paint(painter, projection, view) (viz.space
 over the bodies, with its switch in the Show menu.
 
 Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
-contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
+contacts drawn over the plane (viz.contact_overlay). A preset's saved run (decision 6) has its
+page and its overlay (viz.saved_run_panel). Its choices, contact mode and restitution,
 are in the Environment's Contacts section (viz.environment_panel). The Frame page
 (viz.frame_panel, A2.20, A6.13) is offered once a body has a mass in a plane or in space.
 """
@@ -25,6 +26,7 @@ from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
 from viz.readings_panels import ContactsPanel
+from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
 
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "
@@ -67,10 +69,33 @@ def install(window):
         or (snapshot["axes"] > 1 and any(body.get("mass") is not None for body in snapshot["objects"])),
         read=lambda scene, snapshot, page: page.refresh(scene, snapshot),
     )  # fmt: skip
+    window.saved_run_panel = window.add_readings_page(
+        "saved", "Saved run", SavedRunPanel(changed=lambda: _redraw(window)),
+        "The preset's full run, computed once and saved, played (decision 6)",
+        shown=lambda snapshot: window.saved_run_panel.found is not None,
+        read=lambda scene, snapshot, page: None,
+    )  # fmt: skip
+    window.saved_run_overlay = SavedRunOverlay(window.saved_run_panel)
+    window.saved_run_action = window.add_overlay(
+        window.saved_run_overlay, "Saved run: each body's saved path and place", SAVED_TIP,
+        ("plane",),
+    )  # fmt: skip
     window.charge_action = window.add_overlay(
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
         ("plane", "solid"),
     )  # fmt: skip
+
+
+SAVED_TIP = (
+    "A preset's full run, saved (decision 6 of docs/plans/decisions.md): each body's path to the "
+    "frame the Saved run page shows, dotted, and a ring where it is then"
+)
+
+
+def _redraw(window):
+    """The plane drawn again, for the saved run's frame shown."""
+    if hasattr(window, "plane"):
+        window.plane.update()
 
 
 GAS_TIP = "Each gas's box and its discs at their true size, coloured by speed (Tier 12)"

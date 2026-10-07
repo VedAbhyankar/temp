@@ -21,7 +21,9 @@ class Preset:
     sizes to run the scene at side by side; tier, the tier it belongs to;
     evidence, a function of the scene, run or not, giving the measurements the
     preset sets beside its theories, (theory, prediction, Measurement) each
-    (simulation.data, A0.40), or None.
+    (simulation.data, A0.40), or None; saved, its full run where that takes
+    longer than a preset may (decision 6 of docs/plans/decisions.md), a
+    simulation.presets.saved_runs.SavedRun, played from its file, or None.
     """
 
     __slots__ = (
@@ -36,6 +38,7 @@ class Preset:
         "compare",
         "tier",
         "evidence",
+        "saved",
     )
 
     def __init__(
@@ -51,6 +54,7 @@ class Preset:
         compare=(),
         tier=0,
         evidence=None,
+        saved=None,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
@@ -58,6 +62,7 @@ class Preset:
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
+        self.saved = saved
 
     def __repr__(self):
         return f"Preset({self.key!r})"

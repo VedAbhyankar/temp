@@ -22,6 +22,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from simulation.presets.preset import Preset
+from simulation.presets.saved_runs import SavedRun
 
 
 def verlet_energy_kept(scene):
@@ -385,6 +386,14 @@ def field_turned_off(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+# The three orbits' full runs, 73 s, three turns of the Euclidean circle, take eight to thirteen
+# minutes with the World's estimate at every step: saved, played from their files (decision 6),
+# their readings kept every 0.1 s and at the moments the explainers, the notes and the book quote.
+ORBIT_RUN = SavedRun(
+    "73",
+    moments=("0.005", "2", "6.6", "12.16", "14", "14.5", "16", "24.32", "33", "48.64", "50", "66"),
+)
+
 TIER5_PRESETS = [
     Preset(
         "VERLET_ENERGY_KEPT",
@@ -525,6 +534,7 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "TAXICAB_ORBIT_BY_POTENTIAL",
@@ -535,6 +545,7 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "TAXICAB_ORBIT_BY_FORCE",
@@ -545,6 +556,7 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "FIELD_WITH_MEMBERS",

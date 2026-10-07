@@ -6,6 +6,8 @@
     python tools/run_preset.py KEY --contacts          also print every contact as it is logged
     python tools/run_preset.py --list                  every preset's key, tier and title
     python tools/run_preset.py KEY --pypy              the same run under PyPy (env PYPY=path names it)
+    python tools/run_preset.py KEY --saved             print the preset's saved run (decision 6)
+    python tools/run_preset.py KEY --record            run the saved run again and save it
 
 Every number an explainer, a note or a walkthrough quotes is read this way. Each report
 gives:
@@ -31,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from simulation import gas_readings, presets, readings, system_readings  # noqa: E402
+from simulation.presets import saved_runs  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -147,6 +150,32 @@ def report(scene, label):
         print(line)
     frame_report(snapshot["frame"])
     lagrangian_report(scene)
+
+
+def saved_report(preset):
+    """Print a preset's saved run (simulation.presets.saved_runs): its origin, then its readings
+    at each moment it kept, in the words report() uses; the exit code."""
+    found = saved_runs.load(preset.key)
+    if found is None:
+        print(f"{preset.key} has no saved run", file=sys.stderr)
+        return 1
+    print(saved_runs.provenance(found))
+    for moment in found["moments"]:
+        print(f"--- {moment['label']}: t = {figure_text(moment['time'], 8)}")
+        for body in moment["bodies"]:
+            print(f"  {body['name']}: x = {figure_text(body['x'])}, v = {figure_text(body['v'])}")
+        system = moment["system"]
+        for key in ("momentum", "mechanical", "angular_momentum"):
+            if system.get(key) is not None:
+                print(
+                    f"  system {key}: {figure_text(system[key])} "
+                    f"(start {figure_text(system[f'{key}_start'])})"
+                )
+        for law in moment["laws"]:
+            broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
+            print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
+    print(f"stopped {found['stopped']}, after {found['steps']} steps")
+    return 0
 
 
 def lagrangian_report(scene):
@@ -288,6 +317,8 @@ def main(argv=None):
     parser.add_argument("--contacts", action="store_true", help="print each contact")
     parser.add_argument("--list", action="store_true", help="list every preset")
     parser.add_argument("--pypy", action="store_true", help="run under PyPy (env PYPY=path)")
+    parser.add_argument("--saved", action="store_true", help="print the preset's saved run")
+    parser.add_argument("--record", action="store_true", help="run its saved run and save it")
     arguments = parser.parse_args(argv)
     if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
         run_under_pypy(sys.argv[1:] if argv is None else list(argv))
@@ -302,6 +333,13 @@ def main(argv=None):
             print(f"{preset.key:34} tier {preset.tier}  {preset.name}")
         return 0
     preset = presets.find_preset(arguments.key)
+    if arguments.record:
+        found = saved_runs.record(preset)
+        saved_runs.write(found)
+        print(saved_runs.provenance(found))
+        return 0
+    if arguments.saved:
+        return saved_report(preset)
     scene = presets.load(preset)
     report(scene, "start")
     pending, steps = sorted(arguments.at), 0

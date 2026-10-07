@@ -441,6 +441,7 @@ class SandboxWindow(
         watches are watched in it too (A5.22)."""
         self.pause()
         self.scene, self.preset = scene, preset
+        self.saved_run_panel.show_run(preset)  # decision 6: a long run, saved, played there
         for law in self.law_checks:
             scene.set_law_check(law, True)
         self._warned = set()
