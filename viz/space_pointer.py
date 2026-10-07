@@ -34,8 +34,8 @@ HINT_SELECTED = (
     "right-click adds or removes a body"
 )
 HINT_FRAMED = (
-    "Drawn from a frame: click a body to select it; to drag one, draw the scene in its own "
-    "frame (the Frame tab)"
+    "Drawn from a frame: drag a body or a ring as usual, and the scene takes it as the frame "
+    "reads it; the frame's rider stays at its origin"
 )
 HINT = "Click a body to select it, drag it to move it; right-click adds a body"
 
@@ -121,7 +121,7 @@ class PointerHandling:
         found = []
         if self.equal_arrows:
             return found
-        if self.show_velocity:
+        if self.show_velocity and not self._at_origin(body["id"], "velocity"):
             found.append(("velocity", "", values_of(body["v"])))
         if self.show_acceleration and "mass" not in body:
             found.append(("acceleration", "", values_of(body["a"])))
@@ -179,13 +179,11 @@ class PointerHandling:
         if event.button() != Qt.MouseButton.LeftButton:
             return False
         position = event.position()
-        if self.drawn_in is not None:  # a place in the frame is not a place in the scene
-            picked = self._picked(position)
-            if picked is not None:
-                self.object_clicked.emit(picked)
-            return picked is not None
         ring = self._ring_at(position)
         if ring is not None:
+            if self._at_origin(ring.object_id, ring.role):
+                self.object_clicked.emit(ring.object_id)
+                return True
             self._begin(ring.object_id, ring.role, ring.name, position, ring.base, ring.values)
             return True
         picked = self._picked(position)
@@ -194,11 +192,22 @@ class PointerHandling:
         body = next(b for b in self._bodies if b["id"] == picked)
         base = self._screen_points()[picked]
         self.object_clicked.emit(picked)
+        if self._at_origin(picked, "position"):
+            return True
         if event.modifiers() & Qt.KeyboardModifier.AltModifier:
             self._begin(picked, "velocity", "", position, base, values_of(body["v"]))
         else:
             self._begin(picked, "position", "", position, base, values_of(body["x"]))
         return True
+
+    def _at_origin(self, object_id, role):
+        """Whether `role` of this body is fixed by the frame drawn: its rider stands at the
+        origin with no velocity there, whatever the scene does with it (A2.20)."""
+        return (
+            self.drawn_in is not None
+            and object_id == self.drawn_in["origin"]
+            and role in ("position", "velocity")
+        )
 
     def _begin(self, object_id, role, name, press, base, values):
         projection = self.projection()
@@ -266,15 +275,21 @@ class PointerHandling:
         picked = self._picked(position)
         if picked is not None:
             name = next(b["name"] for b in self._bodies if b["id"] == picked)
-            found.append((f"Set {name} at rest", lambda: self.rest_requested.emit(picked)))
+            if self.drawn_in is None:
+                found.append((f"Set {name} at rest", lambda: self.rest_requested.emit(picked)))
+            elif not self._at_origin(picked, "velocity"):  # A2.20: at rest as the frame reads it
+                found.append(
+                    (f"Set {name} at rest in this frame", lambda: self.rest_requested.emit(picked))
+                )
             found.append((f"Remove {name}", lambda: self.remove_requested.emit(picked)))
-        if self.drawn_in is not None:  # a place in the frame is not a place in the scene
-            return found
         place = [typed(v, 1.0 / projection.scale) for v in self._world_at(projection, position)]
         where = ", ".join(place)
-        found.append((f"Add a body at ({where}) m", lambda: self.add_requested.emit(place, False)))
+        in_frame = "" if self.drawn_in is None else " of the frame, at rest in the scene"
         found.append(
-            (f"Add a body with a mass of 1 kg at ({where}) m",
+            (f"Add a body at ({where}) m{in_frame}", lambda: self.add_requested.emit(place, False))
+        )
+        found.append(
+            (f"Add a body with a mass of 1 kg at ({where}) m{in_frame}",
              lambda: self.add_requested.emit(place, True))
         )  # fmt: skip
         return found

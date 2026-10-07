@@ -121,7 +121,7 @@ class Refresh:
         """Whether the plane or solid view draws the scene from the chosen frame: one is
         chosen in the Frame tab, and drawing in it is asked (draw_in_frame)."""
         chosen = self.scene.frame if snapshot is None else snapshot["frame"]
-        return chosen is not None and self.draw_in_frame
+        return chosen is not None and self.draw_in_frame and self.scene.axes > 1
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
@@ -201,7 +201,11 @@ class Refresh:
         from; the latest sample, which a start's edit may still replace, is read afresh."""
         frame, scene = self.scene.frame, self.scene
         rider_trace = scene.trace(frame["rider"])
-        key = (frame["rider"], frame["turning"], rider_trace)  # the trace object, so a new run is seen
+        key = (
+            frame["rider"],
+            frame["turning"],
+            rider_trace,
+        )  # the trace object, so a new run is seen
         if self._frame_cache_key is None or any(
             a is not b and a != b for a, b in zip(self._frame_cache_key, key)
         ):

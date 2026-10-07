@@ -178,7 +178,8 @@ def drawn_in_frame(scene, snapshot):
     frame's axes, the frame's own forces by name ("frame_forces", none unless counted),
     and as its net force the forces the frame counts, so that m a' = F holds on the
     drawing exactly when the Frame tab says the laws hold. The calculator's place is the
-    scene's, so none is drawn here. "drawn_in" names the frame, for the view's title.
+    scene's, so none is drawn here. "drawn_in" names the frame, for the view's title, and the id
+    of its rider ("origin"), which stands at x' = 0 and keeps v' = 0 whatever is dragged.
     """
     if scene.frame is None:
         return snapshot
@@ -205,6 +206,7 @@ def drawn_in_frame(scene, snapshot):
             body["static"] = dict(body["static"], orientation=figure(found["angle"]))
         objects.append(body)
     drawn_in = {key: chosen[key] for key in ("rider", "turning", "counted")}
+    drawn_in["origin"] = scene.frame["rider"]  # the id of the body at the frame's origin
     return dict(snapshot, objects=objects, drawn_in=drawn_in)
 
 
@@ -1597,6 +1599,8 @@ def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
