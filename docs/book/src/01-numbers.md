@@ -2,9 +2,9 @@
 
 On 25 February 1991 a Patriot missile battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} in Saudi Arabia, failed to track an incoming Iraqi Scud{{index:Patriot missile}} and did not fire at it. The missile struck a barracks and killed twenty-eight American soldiers. A year later the United States General Accounting Office traced the failure to a number that every computation in the battery had trusted: the time since the system was switched on. The battery had been running for about a hundred hours, and its clock was a third of a second wrong.[@gao1992patriot, 1, 9, 15]
 
-Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other. This chapter asks what a number computed by a machine must carry so that whoever uses it knows how far to trust it, and it builds the engine's answer: a number that holds, beside its value, a proven bound on its error. Everything that follows in the book rests on that answer. The engine that runs beside the book computes with such numbers and nothing else, and every figure is drawn from them.
+Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other. This chapter asks what a number must carry so that whoever uses it knows how far to trust it. The answer is a number that holds, beside its value, a proven bound on its error: a *range*. Every computed number in this book is of that kind.
 
-The chapter proceeds from the machine to the physics. It first reconstructs the Patriot's arithmetic ({{ref:sec:patriot}}), then describes the finite set of numbers a computer holds and how it rounds to them ({{ref:sec:binary64}}). It defines the *range* of a number, an interval proven to hold the exact value, and derives how ranges pass through arithmetic ({{ref:sec:ranges}}). It then adds the dimension a physical number carries ({{ref:sec:dimensions}}), separates the measured numbers, whose uncertainty is statistical, from the computed ones, whose ranges are proven ({{ref:sec:measured}}), and closes on a motion carried by the arithmetic and on what a range cannot know ({{ref:sec:at-work}} and {{ref:sec:dependency}}).
+The chapter follows the logic of the subject and tells its history where the history carries the argument. It reconstructs the Patriot's arithmetic ({{ref:sec:patriot}}), then draws numbers as points and stretches of a line, with their ticks and scales ({{ref:sec:line}}), and in base two ({{ref:sec:base-two}}). It carries one number, the standard acceleration of gravity, through four representations before any of them is used ({{ref:sec:four}}), and justifies the binary format the book computes in ({{ref:sec:binary64}}). It then traces ranges from Eudoxus to Dedekind ({{ref:sec:reals}}), turns them into an arithmetic ({{ref:sec:ranges}}), and adds the scalar's place beside vectors, dimensions, and the measured numbers whose uncertainty is statistical ({{ref:sec:scalars}} to {{ref:sec:measured}}). It closes on what a range cannot know ({{ref:sec:dependency}}).
 
 ## A clock that ran slow {#sec:patriot}
 
@@ -20,65 +20,221 @@ In one hour the clock counts 36 000 tenths, and equation {{num:eq:patriot}} give
 
 ::: figure patriot
 {{svg:ch01.patriot_clock}}
-The time lost by the Patriot's clock grew in proportion to the hours it had run, exactly as the chopped tenth predicts. The blue dots are the inaccuracies printed in Appendix II of the GAO's report, each labelled with the shift of the radar's range gate the report gives for it, from 7 m after one hour to 687 m after a hundred. The pink line is the loss of equation {{num:eq:patriot}}, n tenths times 0.1 × 2⁻²⁰ s, worked in exact fractions. In the shaded stretch, past about 20 hours, the shift exceeds half the gate and, by the report, the battery no longer tracks a Scud; the battery at Dhahran had run for about 100 hours.
+The time lost by the Patriot's clock grew in proportion to the hours it had run, as the chopped tenth predicts. The blue dots are the inaccuracies printed in Appendix II of the GAO's report, each labelled with the shift of the radar's range gate the report gives for it, from 7 m after one hour to 687 m after a hundred. The pink line is the loss of equation {{num:eq:patriot}}, n tenths times 0.1 × 2⁻²⁰ s, worked in exact fractions. In the shaded stretch, past about 20 hours, the shift exceeds half the gate and, by the report, the battery no longer tracks a Scud; the battery at Dhahran had run for about 100 hours.
 :::
 
 A third of a second appears small. A Scud flew at about Mach 5, 3750 miles an hour by the report's figure, and the radar looked for it where its last detected position and its velocity said it would next be.[@gao1992patriot, 5–6] The report gives the shift of that predicted place, the range gate, as 687 m after 100 hours. Analysis of data from Israeli batteries had shown a shift of 20 % after 8 hours, and the Patriot Project Office stated that the system does not track a Scud when the shift reaches 50 %: past about 20 hours of continuous running, the radar looked in the wrong place.[@gao1992patriot, 7–8]
 
-One further fact explains why so small an error mattered at all. Tracking depends on the time between two radar pulses, a difference of two clock readings, and a clock that runs slow by a steady fraction, here 2⁻²⁰, makes every interval short by that same fraction: about a microsecond in a second, which is harmless. Skeel{{index:Skeel, Robert}} found what had made the error count. The software had been patched to convert the clock more accurately, and the patch reached some of the places in the program that needed it and missed others. One pulse's time was converted the old way and the other's the new way, and, in Skeel's words, "the error no longer cancelled".[@skeel1992patriot] The difference of two readings carried the whole error of one of them.
+Tracking depends on the time between two radar pulses, a difference of two clock readings, and a clock that runs slow by a steady fraction, here 2⁻²⁰, makes every interval short by that same fraction: about a microsecond in a second, which is harmless. Skeel{{index:Skeel, Robert}} found what had made the error count. The software had been patched to convert the clock more accurately, and the patch reached some of the places in the program that needed it and missed others. One pulse's time was converted the old way and the other's the new way, and, in Skeel's words, "the error no longer cancelled".[@skeel1992patriot] The difference of two readings carried the whole error of one of them.
 
-Every number in that computer was held as though it were exact. None carried a statement of how far it might lie from the truth, so no part of the program could notice that the error in a difference had grown to the size of the target. Nothing in the arithmetic was mysterious: the error was 2⁻²⁰ of the time, and it could have been known in advance. The engine of this book computes that bound at every operation and writes it into the number.
+Every number in that computer was held as though it were exact, and none carried a statement of how far it might lie from the truth. The error was 2⁻²⁰ of the time, and it could have been known in advance. The rest of this chapter builds the arithmetic that knows it.
 
-## The numbers a computer holds {#sec:binary64}
+## The number line, its ticks and its scales {#sec:line}
 
-A computer holds a finite set of numbers. The engine uses IEEE 754 binary64,{{index:binary64}} the format of Python's `float` and of almost every scientific program written since the standard was adopted in 1985{{chronology:ieee754-1985}}.[@ieee754-2019] A binary64 number is a sign, an integer significand m and an exponent e,
+A real number is drawn as a point on a line. Choose a point for 0 and a point for 1; every other number then has its place, at a distance from 0 in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. A measured or computed number is seldom known as a point. What is known is a stretch of the line that holds it: a closed interval [a, b], all the reals x with a ≤ x ≤ b. This book calls such a stretch, proven to hold the number it stands for, a {{define:range}}, and writes it either by its ends or by its midpoint v = (a + b)/2 and its half-width r = (b − a)/2, the {{define:radius}}:
 
-x = ± m × 2^{e−52},  2⁵² ≤ m < 2⁵³,  {#eq:binary64}
+[a, b] = [v − r, v + r].  {#eq:range}
 
-for the normal numbers, with e from −1022 to 1023. Below 2⁻¹⁰²² the significand may be smaller and the spacing stays at 2⁻¹⁰⁷⁴: these are the *subnormal* numbers. Every binary64 number is therefore a fraction whose denominator is a power of two, and a fraction in lowest terms whose denominator has any other prime factor has no binary64 form at all. Neither 1/10 = 1/(2 × 5) nor 1/3 nor 9.8 can be held.
+{{ref:fig:line}} draws one. The numeral 1.4, read as the stretch of every number whose decimal expansion begins 1.4, is the interval [1.4, 1.5], with midpoint 1.45 and radius 0.05; the square root of 2, 1.41421…, lies inside it. Magnified a thousand times, the rounded numeral 1.414 reads as [1.4135, 1.4145], every number that rounds to it, with radius 0.0005; √2 lies inside that too. The two readings of a written decimal differ: a truncated numeral claims the stretch to its right, a rounded one the stretch centred on it. A number on a page carries one reading or the other, and the page seldom says which.
 
-Between 2^k and 2^{k+1} the binary64 numbers are evenly spaced, 2^{k−52} apart. That spacing is the *unit in the last place*,{{index:ulp}} ulp(x), of a number x in that stretch: 2.2 × 10⁻¹⁶ at 1, 1.4 × 10⁻¹⁷ at 0.1, and 5.8 × 10⁻¹¹ at 360 000. Relative to their size the numbers are equally dense everywhere; in absolute terms they thin out as they grow. A result that is not itself a binary64 number is rounded to the nearest one, and a tie goes to the one whose last bit is even. The rounded result fl(x) lies at most half a spacing from x, and relative to x that bound reads
+::: figure line
+{{svg:ch01.number_line}}
+A range is a stretch of the number line proven to hold the number it stands for. Top: the line from 0 to 3, ticked in tenths, with the numeral 1.4 read as [1.4, 1.5] (blue), radius 0.05, and √2 = 1.41421… inside it (pink). Bottom: the stretch from 1.4130 to 1.4150, magnified a thousand times, with the rounded numeral 1.414 read as [1.4135, 1.4145], radius 0.0005, and √2 still inside. The two readings are Sunaga's of 1958 ({{ref:sec:ranges}}).
+:::
 
-fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³ ≈ 1.11 × 10⁻¹⁶,  {#eq:standard-model}
+The tick marks of a ruler are fractions. A ruler divided into q equal parts carries the fractions k/q, and its spacing is 1/q; a finer ruler has a larger q. A fraction p/q in lowest terms lies on a tick of the ruler of spacing 1/Q exactly when q divides Q. {{ref:fig:ticks}} draws the rulers for q = 2, 3, 4, 5, 8 and 10 between 0 and 1 and marks 1/10 on each. It sits on a tick of the ruler of tenths, since 10 divides 10, and on no tick of the others: on the ruler of fifths it lies halfway between 0 and 1/5, on the ruler of eighths between 0 and 1/8, at 0.8 of the spacing. Every number that is not on a ruler's tick lies between two adjacent ticks, so a ruler of spacing 1/q gives every number a range of width 1/q: its two neighbouring ticks.
 
-for every x in the normal range. The number u is the *unit roundoff*.{{index:unit roundoff}} Equation {{num:eq:standard-model}}, the standard model of floating-point arithmetic, is the whole of what the hardware promises about one operation: it forms the exact sum, difference, product, quotient or square root of two binary64 numbers and rounds it once.[@higham2002accuracy, chap. 2] {{ref:ch:IA}} proves the bound and builds on it.
+::: figure ticks
+{{svg:ch01.fraction_ticks}}
+Fractions are the ticks of rulers, and a ruler's spacing sets how closely it can bracket a number. Each row is a ruler from 0 to 1 divided into q equal parts, q = 2, 3, 4, 5, 8 and 10 from top to bottom. The pink circle is 1/10: filled where it falls on a tick (the ruler of tenths only, since q = 10 is the one row whose q is a multiple of 10), hollow where it falls between two ticks, which then form its range.
+:::
 
-The number stored for 0.1 is 3602879701896397/2⁵⁵, which in decimal is 0.1000000000000000055511151231257827021181583404541015625, larger than a tenth by 5.55 × 10⁻¹⁸ ({{ref:fig:tenth}}). Rounding is as small as equation {{num:eq:standard-model}} says, and it does not go away. Adding 0.1 to 0.2 gives 0.30000000000000004; adding 0.1 to a running total ten times gives 0.9999999999999999. Neither result is a fault of the hardware. Each addition rounds once, and the roundings accumulate.
+The numbers of physics span many powers of ten. The Newtonian constant of gravitation is 6.674 × 10⁻¹¹ in SI units, a tenth of a second is 10⁻¹ s, and the standard acceleration of gravity is 9.80665 m/s². On a line drawn to the scale of the largest, the smallest two would sit on its first point. A *logarithmic scale* places each positive number x at the distance log₁₀ x from the point for 1, so that equal lengths stand for equal ratios: 1 to 2 is as long as 5 to 10, and every factor of ten, a *decade*, has the same length. {{ref:fig:log}} draws one from 10⁻¹² to 10², with the three numbers on it.
+
+::: figure log
+{{svg:ch01.log_scale}}
+On a logarithmic scale a number's place is its common logarithm, so equal lengths are equal ratios. Top: the decades from 10⁻¹² to 10², with G = 6.674 × 10⁻¹¹ (in m³ kg⁻¹ s⁻²), 0.1 and g = 9.80665 placed by their logarithms, −10.18, −1 and 0.9915. Bottom: the decade from 1 to 10 magnified, its ticks crowding toward 10; g sits at 0.9915 of the decade's length.
+:::
+
+::: example log-read Reading a logarithmic scale
+A number sits at 0.9915 of the way across the decade from 1 to 10 of {{ref:fig:log}}. The task is to read it, and to say how precisely a reading can be made.
+
+The strategy is to undo the logarithm. A place p of the way across the decade from 10ᵏ to 10ᵏ⁺¹ stands for 10ᵏ⁺ᵖ. Here k = 0 and p = 0.9915, so the number is $10^{0.9915}$ = 9.806. A reading off a printed scale is good to about a tenth of a millimetre, a fixed length, and on a decade 100 mm long that is 0.001 of the decade, which stands for a factor $10^{0.001}$ = 1.0023. The reading is then 9.806 with a relative uncertainty of about 0.23 %, the range [9.78, 9.83] in round figures, which holds g = 9.80665.
+
+What this signifies is that a logarithmic scale gives every number the same relative precision. A fixed length on it is a fixed ratio, so the scale reads 10⁻¹¹ and 10 to the same number of significant figures. The binary numbers of {{ref:sec:base-two}} have the same property: their relative spacing is nearly constant, while their absolute spacing grows with their size.
+:::
+
+## Base two {#sec:base-two}
+
+A computer counts in base two. Its ruler is the one whose ticks halve ({{ref:fig:ruler}}): the half, then the quarters between, then the eighths, each level of ticks drawn half as tall as the one before. A number written with k binary places after the point, $0.b_1 b_2 … b_k$ in base two, is a tick of the ruler of spacing 2⁻ᵏ, and its value is the sum of the places that hold a 1, $b_1/2 + b_2/4 + … + b_k/2^k$. The fractions on these rulers are those whose denominator, in lowest terms, is a power of two: 3/8 = 0.011₂ is one, and 1/10 = 1/(2 × 5) is not on any of them, since no power of two is divisible by 5.
+
+::: figure ruler
+{{svg:ch01.binary_ruler}}
+The binary ruler halves its spacing at each level, and 1/10 falls between two ticks at every level. The ticks from 0 to 1 are drawn to 1/64, each level half as tall as the last; 1/10 is the dashed pink line. Below, 1/10 cut after 4, 5, 8 and 23 binary places, worked in exact fractions: each cut is the tick just below 1/10 on the ruler of that level. The 23-place cut, 838860/2²³ = 0.0999999046, is the Patriot's register.
+:::
+
+The expansion of 1/10 in {{ref:eq:tenth-binary}} is found by doubling. Double 1/10 to get 2/10: less than 1, so the first binary place is 0. Double again, 4/10, place 0; again, 8/10, place 0; again, 16/10, place 1, and 6/10 carries on. From 6/10 the doublings give 12/10 (1, leaving 2/10), 4/10 (0), 8/10 (0), 16/10 (1, leaving 6/10), and the pattern 0011 repeats forever. Cutting it after k places gives the tick just below 1/10 on the ruler of spacing 2⁻ᵏ, and 1/10 lies within one spacing above it: a range of width 2⁻ᵏ at every level.
+
+A binary *floating-point* number moves the binary point. It is written
+
+x = ± (1.b₁b₂…b_{p−1})₂ × 2ᵉ,  {#eq:float-form}
+
+a *significand* of p significant bits, the first of them 1, times a power of two with an integer *exponent* e. The numbers with the same exponent fill one *binade*, the stretch from 2ᵉ to 2ᵉ⁺¹, and they are evenly spaced in it, $2^{e−p+1}$ apart, since the last of the p bits counts that much. From one binade to the next the spacing doubles. {{ref:fig:binades}} draws a toy format with p = 3, four numbers to a binade: from 1 to 2 they are 1, 1.25, 1.5 and 1.75, a quarter apart; from 2 to 4, half apart. Relative to their size the spacing is nearly constant, between $2^{−p}$ and $2^{−p+1}$, which is the logarithmic scale's equal relative precision drawn in binary.
+
+Below the smallest binade the format has a choice. If the leading bit must be 1, the numbers stop at the smallest normal number, 1/4 in the toy format, and a gap opens between it and 0 four times as wide as the spacing just above it. The alternative fills the gap: with the exponent held at its least value and the leading bit allowed to be 0, the numbers (0.b₁b₂)₂ × 2⁻² continue down to 0 at the spacing of the binade above them. These are the *subnormal* numbers,{{index:subnormal numbers}} drawn in amber.
+
+::: figure binades
+{{svg:ch01.binades}}
+A binary floating-point format packs the same count of numbers into every binade, so its spacing doubles from one binade to the next. The toy format here has three significant bits: between ¼ and 4 each binade holds four numbers (blue), spaced 1/16, ⅛, ¼ and ½ apart; below ¼ the subnormal numbers (amber) carry the spacing 1/16 down to 0. Binary64 has the same pattern with 2⁵² numbers in each binade.
+:::
+
+## One number in four forms {#sec:four}
+
+One number runs through the whole book: the standard acceleration of gravity, 9.80665 m/s², fixed by convention, exact by definition, and the conversion factor between the kilogram-force and the newton.[@nist2008sp811, 53 n23] It appears in four forms that must be told apart before any of them is used.
+
+The *exact real number* is the ratio 980665/100000, which in lowest terms is 196133/20000. It is a point of the number line. Its denominator, 20000 = 2⁵ × 5⁴, holds the prime 5.
+
+The *written decimal* is the string of digits 9.80665: a name for that real number in base ten, with five places after the point. It is exact as written, because the decimal ruler of spacing 10⁻⁵ has a tick at it. The same number has other names, 9.806650 and 196133/20000; the string is the name, and the real is what it names.
+
+The *binary64 float* is the number of the computer's format nearest to it. Since 196133/20000 has the factor 5 in its denominator, no binary fraction equals it, and the format holds the tick just below it,
+
+fl(9.80665) = 5520653160719109 × 2⁻⁴⁹,  {#eq:g-float}
+
+which in decimal, its digits grouped in threes, is 9.806 649 999 999 999 423 039 298 562 798 649 072 647 094 726 562 5, below the real by 5.77 × 10⁻¹⁶. {{ref:fig:bits}} draws its 64 bits as the machine holds them: one bit for the sign, eleven for the exponent and fifty-two for the significand.
+
+::: figure bits
+{{svg:ch01.g_bits}}
+The binary64 number nearest 9.80665, bit by bit, read from the machine. The first bit is the sign, 0 for positive (pink). The next eleven hold the exponent with a bias of 1023: 10000000010₂ = 1026, so the power of two is 2³ (amber), and 9.80665 lies in the binade from 8 to 16. The last fifty-two are the significand's bits after its leading 1, which the format implies and does not store (blue). Together they give 5520653160719109 × 2⁻⁴⁹, the exact decimal written beneath.
+:::
+
+The *quantity* is a range with a unit. It holds the float as its midpoint, a radius large enough to reach the real number, and the unit metre per second squared:
+
+g = 9.80665 ± 8.9 × 10⁻¹⁶ m/s²,  {#eq:g-quantity}
+
+the stretch from 9.8066499999999985 to 9.8066500000000003 m/s². The real number lies inside it, 5.77 × 10⁻¹⁶ m/s² above the midpoint and within the radius of 8.88 × 10⁻¹⁶ m/s². {{ref:fig:four}} draws the four on one line, magnified ten million billion times.
+
+::: figure four
+{{svg:ch01.four_ways}}
+The exact real, its binary64 neighbours, and the quantity that holds the real, on one magnified line. Positions are in units of 10⁻¹⁶ m/s² from the real number 980665/100000, which the written decimal 9.80665 names (pink arrow). The binary64 number below it, fl(9.80665), lies 5.77 below; the next one above lies 12.0 above, the spacing there being 17.8. The blue bar is the quantity, fl(9.80665) ± 8.88, half the spacing, which reaches across the real number.
+:::
+
+Two words fix these relations, each on this number. The *unit in the last place*{{index:ulp}} of a float x, ulp(x), is the spacing of the format in x's binade. For binary64, with p = 53, a number between 2ᵉ and 2ᵉ⁺¹ has
+
+ulp(x) = 2^{e−52}.  {#eq:ulp}
+
+The number 9.80665 lies between 2³ and 2⁴, so ulp(9.80665) = 2⁻⁴⁹ = 1.78 × 10⁻¹⁵: the neighbours of the stored value are 1.78 × 10⁻¹⁵ below and above it. The *rounded value* fl(x) of a real number x is the float nearest to it. fl(9.80665) is equation {{num:eq:g-float}}, and its distance from the real, 5.77 × 10⁻¹⁶, is 0.32 ulp, within the half ulp that rounding to nearest allows. Relative to x the half ulp is at most 2⁻⁵³, which gives the *standard model* of rounding,
+
+fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³,  {#eq:standard-model}
+
+for every x in the normal range; u ≈ 1.11 × 10⁻¹⁶ is the *unit roundoff*.{{index:unit roundoff}} For g the relative error is δ = −5.77 × 10⁻¹⁶/9.80665 = −5.88 × 10⁻¹⁷, about half of u. The radius of the quantity, equation {{num:eq:g-quantity}}, is half an ulp: the largest gap rounding can have left.
+
+The four forms answer four questions. The real number is what the definition fixes. The decimal is how the definition is written. The float is what the machine stores and computes with. The quantity is what the machine knows about the real number after storing it: a stretch that holds it, with its unit.
+
+::: sim
+`decimal("9.80665", METRE_PER_SECOND_SQUARED)` in `engine/tier0_kinematics_scalar/quantity.py` parses the string exactly, rounds it once to the nearest binary64 number and sets the radius to half an ulp there, 8.881784197001252 × 10⁻¹⁶ m/s², when the string has no exact binary form (A0.10); a decimal with an exact binary form, such as 0.5, gets radius zero. Each value is held in the SI unit of its dimension (A0.5, A0.6). The figure functions `ch01.four_ways` and `ch01.g_bits` in `tools/book_figures/ch01.py` read these numbers from the module as the book is built.
+:::
+
+## Why IEEE 754 binary64 {#sec:binary64}
+
+"Floating-point numbers in binary" leaves four things open: how many bits the significand and the exponent get, how a result between two floats is rounded, what happens below the smallest normal number, and whether two machines computing the same operation must agree. Before 1985 each line of computers answered these in its own way. Kahan{{index:Kahan, William}} recalled the arithmetic of the 1960s and 1970s in an interview of 1998: some machines had numbers that behaved as non-zero in a comparison and as zero in a multiplication, and "on another computer, multiplying a number by 1.0 could lop off its last four bits".[@severance1998kahan] The IEEE standard for binary floating-point arithmetic, IEEE 754,{{index:IEEE 754}} fixes all four. This book computes in its format of 64 bits, the *binary64* format,{{index:binary64}} for the reasons below, each worked on a number.
+
+The widths. Binary64 gives the exponent 11 bits and the significand 53 significant bits, 52 of them stored; Kahan's table of the formats lists the same widths for the format he calls Double.[@kahan1997status, 2] Its normal numbers run from 2.2 × 10⁻³⁰⁸ to 1.8 × 10³⁰⁸, its unit roundoff is 1.11 × 10⁻¹⁶, and it carries 15 to 17 significant decimal digits.[@kahan1997status, 4] The 32-bit format has a significand of 24 bits, and in it 9.80665 rounds to 9.8066501617431640625, too large by 1.6 × 10⁻⁷ m/s². A body falling for 10 s under that g lands ½ × 1.6 × 10⁻⁷ × 10² = 8.1 × 10⁻⁶ m away from where the exact g puts it; in binary64 the same displacement is ½ × 5.8 × 10⁻¹⁶ × 10² = 2.9 × 10⁻¹⁴ m. The book's computations carry their errors in ranges, and 53 bits keep the ranges of rounding narrow beside every other error a computation makes.
+
+Rounding to nearest, ties to even. Every operation the standard covers, the sum, difference, product, quotient and square root among them, "must be Correctly Rounded": the result is the exact result rounded once.[@kahan1997status, 3] By default it is rounded to the nearest float, and a result exactly halfway between two floats goes to the one whose last bit is 0. At 2⁵³ = 9007199254740992 the spacing of binary64 is 2. The sum 2⁵³ + 1 lies halfway between 2⁵³ and 2⁵³ + 2, and it rounds to 2⁵³, whose significand ends in 0; 2⁵³ + 3 lies halfway between 2⁵³ + 2 and 2⁵³ + 4 and rounds up, to 2⁵³ + 4. Ties therefore go down as often as up. Kahan gives the reason: "Besides its lack of statistical bias, this choice has a subtle advantage; it prevents prolonged drift during slowly convergent iterations".[@kahan1997status, 3] The Patriot's register showed the drift that chopping produces, every conversion erring in the same direction ({{ref:sec:patriot}}).
+
+Subnormal numbers. Below 2⁻¹⁰²² binary64 continues with subnormal numbers, spaced 2⁻¹⁰⁷⁴ apart, down to the smallest positive number, 4.9 × 10⁻³²⁴.[@kahan1997status, 4] Take x = 3 × 10⁻³⁰⁸ and y = 2.5 × 10⁻³⁰⁸, two different normal numbers. Their difference, 5.000000000000004 × 10⁻³⁰⁹, is smaller than the least normal number and is held as a subnormal. A format that flushed it to zero would report x − y = 0 while x ≠ y, and a program that tests x − y before dividing by it would divide by zero. Kahan describes the gain: gradual underflow "got rid of the anomalous possibility that predicates X==Y and X-Y == 0.0 might disagree for finite (tiny) operands".[@severance1998kahan]
+
+The same result on every conforming machine. Since each operation is the exact result rounded by one fixed rule, the sum of the binary64 numbers nearest 0.1 and 0.2 is 0.30000000000000004441…, the float written 0x1.3333333333334p−2 in hexadecimal, on every machine that conforms. A computation written as a fixed sequence of binary64 operations therefore gives the same bits wherever it runs, and a figure in this book can be recomputed by any reader to the last digit. The guarantee covers the operations as performed: a compiler that keeps intermediate results in a wider format, or reorders a sum, changes the sequence, and with it the result.[@kahan1997status, 4]
+
+The standard has a history of its own. In 1976 Intel began to design a floating-point coprocessor, the i8087, and John Palmer, who managed the effort, recruited Kahan as a consultant to design its arithmetic. Meetings convened under the aegis of the IEEE to bring order to the arithmetics of the new microprocessors; the second, in November 1977, drew Kahan, and with his student Jerome Coonen and the visiting professor Harold Stone he wrote a draft, called "K-C-S", which the working group p754 adopted as its basis.[@severance1998kahan] The standard was approved in 1985{{chronology:ieee754-1985}} as IEEE Std 754-1985, though by Kahan's account it had become "a de facto standard" a year before.[@severance1998kahan; @kahan1997status, 1] Kahan received the ACM's Turing Award in 1989.[@severance1998kahan] The revision of 2008 renamed the formats: the 64-bit format, called double in 1985, became binary64, beside binary32 and binary128.[@wg14n1778, v, 6] IEEE Std 754-2019, a minor revision of the 2008 edition, was approved on 13 June 2019.[@ieee754-2019page]
+
+Rounding is small, and it does not go away. The binary64 number stored for 0.1 is 3602879701896397/2⁵⁵, larger than a tenth by 5.55 × 10⁻¹⁸ ({{ref:fig:tenth}}). Adding 0.1 to 0.2 gives 0.30000000000000004; adding 0.1 to a running total ten times gives 0.9999999999999999. Each addition rounds once, and the roundings accumulate.
 
 ::: figure tenth
 {{svg:ch01.near_one_tenth}}
-The exact tenth lies between two binary64 numbers, and the range the engine gives the decimal 0.1 reaches across to hold it. The positions are drawn in units of 10⁻¹⁸ from 1/10: the number stored for 0.1 lies 5.55 above the tenth and the next number below it 8.33 under it, the spacing there being 13.88. The blue bar is the engine's range for `decimal("0.1")`, the stored value ± 6.94, half the spacing.
+The exact tenth lies between two binary64 numbers, and the range of the decimal 0.1 reaches across to hold it. The positions are in units of 10⁻¹⁸ from 1/10: the number stored for 0.1 lies 5.55 above the tenth and the next number below it 8.33 under it, the spacing there being 13.88. The blue bar is the range given to the decimal 0.1, the stored value ± 6.94, half the spacing.
 :::
 
 How fast they accumulate is a short calculation. A clock that adds its step to a running total, t ← t + dt, rounds at every step, and each rounding is at most u times the total so far. After k steps of a tenth of a second the total is close to k/10, so the k-th addition is off by at most u × k/10 seconds. We add these bounds over n steps:
 
 |Σ error| ≤ u (1 + 2 + … + n)/10 = u n(n + 1)/20.  {#eq:sum-bound}
 
-The bound grows as the square of the number of steps. At n = 3.6 × 10⁶, a hundred hours of tenths, it is 7 × 10⁻⁵ s; the loop run in binary64 is off by 1.2 × 10⁻⁵ s, smaller than the bound because roundings of opposite sign partly cancel. A clock that computes t = n × dt rounds once, however large n is. The engine's scene keeps its clock that way, the time after n steps of a run being the product n × dt worked out afresh at each step (A0.22). {{ref:fig:clocks}} sets the three clocks side by side: the Patriot's register, the running sum, and the engine's product, whose value lands on the exact count of tenths at every checkpoint and whose range, ± 4.5 × 10⁻¹¹ s after a hundred hours, bounds how far it could have strayed.
+The bound grows as the square of the number of steps. At n = 3.6 × 10⁶, a hundred hours of tenths, it is 7 × 10⁻⁵ s; the loop run in binary64 is off by 1.2 × 10⁻⁵ s, smaller than the bound because roundings of opposite sign partly cancel. A clock that computes t = n × dt rounds once, however large n is. {{ref:fig:clocks}} sets three clocks side by side: the Patriot's register, the running sum, and the product n × dt carried as a range, whose value lands on the exact count of tenths at every checkpoint and whose radius, ± 4.5 × 10⁻¹¹ s after a hundred hours, bounds how far it could have strayed.
 
 ::: figure clocks
 {{svg:ch01.three_clocks}}
-Three clocks counting tenths of a second accumulate their errors at three different rates. The errors are drawn on logarithmic scales, each worked against the exact count n/10 in fractions. The amber line is the Patriot's register, n × 0.1 × (1 − 2⁻²⁰), which loses 9.5 × 10⁻⁸ s at every tick, in proportion to n. The pink line is binary64 with 0.1 added to a running total n times; its error grows faster than n, as equation {{num:eq:sum-bound}} allows, and reaches 1.2 × 10⁻⁵ s at 3.6 million tenths. The blue band is the range of the engine's clock, n × decimal("0.1"): its value is exact at every checkpoint, and its declared radius grows as n times the radius of 0.1, to ± 4.5 × 10⁻¹¹ s at 3.6 million.
+Three clocks counting tenths of a second accumulate their errors at three different rates. The errors are drawn on logarithmic scales, each worked against the exact count n/10 in fractions. The amber line is the Patriot's register, n × 0.1 × (1 − 2⁻²⁰), which loses 9.5 × 10⁻⁸ s at every tick, in proportion to n. The pink line is binary64 with 0.1 added to a running total n times; its error grows faster than n, as equation {{num:eq:sum-bound}} allows, and reaches 1.2 × 10⁻⁵ s at 3.6 million tenths. The blue band is the range of the product n × 0.1, with 0.1 held as the quantity of {{ref:fig:tenth}}: its value is exact at every checkpoint, and its radius grows as n times the radius of 0.1, to ± 4.5 × 10⁻¹¹ s at 3.6 million.
 :::
 
-The Patriot's register differs from binary64 in a second way, and the figure shows its effect. The register chopped, discarding every bit past its last place, so every conversion erred in one direction and the errors added without cancellation. Binary64 rounds to the nearest number, so its roundings fall on either side and partly cancel. A world in which every computer chopped would be one in which every long sum drifted at the full rate of its worst case. The IEEE standard makes rounding to nearest, ties to even, the default; William Kahan{{index:Kahan, William}} remarks in his lecture notes on the standard that rounding toward zero "resembles the way many old machines now long gone used to round".[@kahan1997status, 18]
+::: sim
+The scene's clock is the product n × dt, worked out afresh at each step (A0.22), so it rounds once at any n. `ch01.three_clocks` in `tools/book_figures/ch01.py` runs the three clocks to 3.6 × 10⁶ tenths and compares each with n/10 in `fractions.Fraction`; the range drawn is `n * decimal("0.1", SECOND)`.
+:::
 
-{{ref:fig:clock-applet}} runs such a clock in the browser on the engine's own arithmetic. With a step of 0.125 s or 1/64 s, both binary fractions, the running sum keeps perfect time for a million steps, since every partial sum is itself a binary64 number. With 0.1 s or 0.01 s it drifts at once.
+{{ref:fig:clock-applet}} runs such a clock in the browser on the same arithmetic. With a step of 0.125 s or 1/64 s, both binary fractions, the running sum keeps perfect time for a million steps, since every partial sum is itself a binary64 number. With 0.1 s or 0.01 s it drifts at once.
 
 ::: figure clock-applet
 {{applet:ch01.clock}}
-A clock stepping by dt keeps exact time only when dt is a binary fraction; choose the step and the number of steps, and compare the clocks. The readout gives the exact time, the running binary64 sum with its error, the engine's product n × dt with its range, and whether that range holds the exact time, compared in exact rationals. The chart draws how the errors grow with the number of steps: pink for the sum, the blue band for the engine's range, and blue dots for the engine's error, which sit on the floor of the chart when they are zero.
+A clock stepping by dt keeps exact time only when dt is a binary fraction; choose the step and the number of steps, and compare the clocks. The readout gives the exact time, the running binary64 sum with its error, the product n × dt with its range, and whether that range holds the exact time, compared in exact rationals. The chart draws how the errors grow with the number of steps: pink for the sum, the blue band for the product's range, and blue dots for the product's error, which sit on the floor of the chart when they are zero.
 :::
 
-## A range, and how it passes through arithmetic {#sec:ranges}
+## Ranges from Eudoxus to Dedekind {#sec:reals}
 
-The engine's answer to the Patriot's clock is a number that carries its own error bound. A `Quantity` holds a binary64 value v, a dimension and a radius{{index:radius}} r ≥ 0, and it stands for every real number in the interval
+A range that brackets a number is older than the real numbers. The Greek geometers met lengths that no fraction measures, the diagonal of a square against its side, and they handled such a magnitude by the fractions above it and below it. The modern construction of the real numbers, finished in 1872, makes that bracketing the definition of the number itself. This section follows the idea in historical order.
 
-[v − r, v + r],  {#eq:range}
+Book V of Euclid's *Elements* defines when two ratios of magnitudes are the same. An anonymous scholium to the book, perhaps by Proclus, reports that "some say" it is "the discovery of Eudoxus, the teacher of Plato".{{index:Eudoxus}}[@euclid1908elements, 112] In Heath's translation, Definition 5 reads:
 
-which the book calls its *range*.{{index:range}} The engine's promise, assumption A0.8, is that the exact value a quantity stands for lies in its range after every operation, every rounding counted. A quantity typed as a whole number or a binary fraction, 20 m or 0.5 s, has radius zero. A decimal that binary cannot hold enters through `decimal("0.1", SECOND)`, with half the spacing at 0.1 as its radius, 6.94 × 10⁻¹⁸ s, which covers the gap of 5.55 × 10⁻¹⁸ s to the exact tenth (A0.10).
+> Magnitudes are said to be in the same ratio, the first to the second and the third to the fourth, when, if any equimultiples whatever be taken of the first and third, and any equimultiples whatever of the second and fourth, the former equimultiples alike exceed, are alike equal to, or alike fall short of, the latter equimultiples respectively taken in corresponding order.[@euclid1908elements, V Def. 5, 114]
 
-Each operation must then give its result a range that holds every exact result its operands allow. We begin with a sum. Let the operands stand for $v_a + α$ and $v_b + β$, where $|α| ≤ r_a$ and $|β| ≤ r_b$. The machine computes $s = fl(v_a + v_b)$, and a short sequence of further additions, Knuth's{{index:Knuth, Donald E.}} TwoSum, recovers the exact rounding error $e = (v_a + v_b) − s$ as a binary64 number ({{ref:ch:IA}} proves that it does). The exact result is then
+In modern notation, with a, b, c and d the four magnitudes and m and n any positive whole numbers, the ratios a : b and c : d are the same when
+
+m a > n b ⇔ m c > n d,  {#eq:eudoxus}
+
+and likewise with = and with < in place of >. Read on the number line, m a > n b says that the ratio a/b exceeds the fraction n/m. The definition therefore compares a ratio with every fraction at once: two ratios are the same when every fraction falls on the same side of both. Each fraction n/m is a tick, and a ratio is fixed by which ticks lie below it and which above. The mapping keeps the comparison with all fractions and the whole numbers it is stated in. It reinterprets what is compared: Euclid compares magnitudes of one kind, two lengths or two areas, and nowhere calls a ratio a number. What the modern form adds is the ratio as a point of a line of numbers, a real number a/b on which arithmetic can be done. Heath, in his note on the definition, sets it beside Dedekind's theory below and finds "an exact correspondence, almost coincidence".[@euclid1908elements, 124]
+
+Archimedes{{index:Archimedes}} applied the bracketing to the circle, in Proposition 3 of *Measurement of a Circle*. In Heath's translation:
+
+> The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.[@archimedes-circle, Prop. 3, 93]
+
+{{chronology:archimedes-circle}}He drew regular polygons of 96 sides outside and inside a circle, starting from the hexagon and doubling the number of sides four times ({{ref:fig:archimedes}}). The circle's circumference lies between the two perimeters, and he bounded each perimeter by a ratio of whole numbers, worked by hand at every doubling: the inscribed 96-gon's perimeter exceeds the diameter in the ratio 6336 : 2017¼, and the circumscribed one's falls short of the ratio 14688 : 4673½.[@archimedes-circle, 95–98] Each square root along the way is replaced by a fraction on the safe side. He starts from 265/153 < √3 < 1351/780, with no word on how he found them,[@archimedes-circle, 93–95] and uses the lower bound where the circumscribed polygon needs a quantity too small and the upper one where the inscribed polygon needs a quantity too large, so that every rounding widens the bracket. The table maps the statement to its modern form.
+
+| In Archimedes's proposition | In modern form | What changes |
+|---|---|---|
+| the ratio of the circumference to the diameter | the number π = C/d | carried over as a ratio; reinterpreted as a real number |
+| less than 3 1/7 | π < 22/7 = 3.142857… | the upper end of a range |
+| greater than 3 10/71 | π > 223/71 = 3.140845… | the lower end of a range |
+| polygons of 96 sides outside and inside | 96 sin(π/96) < π < 96 tan(π/96) | the method, now written with sines |
+| 265/153 and 1351/780 for √3, each on its safe side | rounding outward | carried over unchanged |
+| two statements, "less than" and "greater than" | one range [223/71, 22/7], midpoint 3.141851, radius 0.001006 | added: the range as one object |
+
+The range has width 1/497 = 0.002012 and holds π = 3.141593. The proposition is a computation with a proven error bound, more than two thousand years before the standard model.
+
+::: figure archimedes
+{{svg:ch01.archimedes_bounds}}
+Archimedes's bound on π is a range, proven by polygons. Left: a circle between an inscribed hexagon (blue), whose perimeter is 3 diameters, and a circumscribed one (amber), 2√3 = 3.46 diameters; Archimedes doubled the sides four times, to 96. Right: the range he proved, from 3 10/71 = 3.140845 to 3 1/7 = 3.142857 (blue), the ratios his 96-gons gave, 6336 : 2017¼ = 3.140910 and 14688 : 4673½ = 3.142827 (amber), and π = 3.141593 (pink, dashed) inside both. The positions are worked in exact fractions.
+:::
+
+Richard Dedekind{{index:Dedekind, Richard}} made the bracketing a definition. Lecturing on the calculus at the Polytechnic in Zürich in the autumn of 1858, he found that he could prove the theorem that a quantity which grows without exceeding a bound approaches a limit only by appeal to geometric intuition, and he resolved to find "a purely arithmetic and perfectly rigorous foundation for the principles of infinitesimal analysis". He succeeded, by his own date, on 24 November 1858, and published the result in 1872 as *Stetigkeit und irrationale Zahlen*, its preface dated 20 March 1872.[@dedekind1901essays, 1–3]{{chronology:dedekind-1872}} A *cut* is any division of the rational numbers into two classes A₁ and A₂ such that every number of A₁ is less than every number of A₂. Every rational number produces a cut, and Dedekind showed that some cuts are produced by none. For a positive integer D that is no square, put into A₂ every positive rational whose square exceeds D, and into A₁ every other rational. No rational has the square D, and neither class has an extreme member: for any positive x in A₁, the number
+
+y = x(x² + 3D)/(3x² + D)  {#eq:dedekind}
+
+is larger than x and still has its square below D.[@dedekind1901essays, 13–15] With D = 2 and x = 7/5 = 1.4, whose square 1.96 is below 2, equation {{num:eq:dedekind}} gives y = 1393/985 = 1.4142132, whose square falls short of 2 by 1.03 × 10⁻⁶; applied again it gives a fraction within 10⁻¹⁹ of √2 from below. Dedekind's step is then a definition: "Whenever, then, we have to do with a cut (A₁, A₂) produced by no rational number, we create a new, an irrational number α, which we regard as completely defined by this cut".[@dedekind1901essays, 15] The real number √2 is the cut: the set of fractions below it and the set above. Every range of rationals [a, b] with a in A₁ and b in A₂ holds it, and the cut is what all of them share.
+
+Two other constructions appeared in the same year. Georg Cantor{{index:Cantor, Georg}} built a real number from a sequence of rationals a₁, a₂, … whose terms come closer together than any positive rational ε from some index on, $|a_{n+m} − a_n| < ε$ for every m: of such a sequence he wrote "Die Reihe (1) hat eine bestimmte Grenze b" ("the sequence (1) has a definite limit b"), the words to mean no more than that property, with a sign b attached to it.[@cantor1872ausdehnung, 123–124] Such sequences are now called Cauchy sequences.{{chronology:cantor-1872}} Charles Méray{{index:Méray, Charles}} had published an arithmetic theory of the irrational numbers on the same plan three years before, in 1869, the earliest rigorous one in print; it was not recognised at the time, and Cantor's is the work that shaped the subject.[@oconnor-meray] Eduard Heine{{index:Heine, Eduard}}{{chronology:heine-1872}} published a full account of numbers built this way in the same year, and his preface says who did what. The principles of Karl Weierstrass{{index:Weierstrass, Karl}} had spread through his lectures and copied lecture notes and had not been published by Weierstrass in an authentic form; Heine's paper set out mainly ideas he had received by word of mouth from others, Weierstrass above all; and he took from Cantor the idea of introducing the general numbers by these sequences, which he found a fortunate development of the original manner, in which the numbers are determined by the multiples of certain magnitudes contained in them, infinitely many (our translation).[@heine1872elemente, 172–173] Dedekind, reading Heine's and Cantor's papers as he finished his own, judged that Cantor's axiom agreed with what he called the essence of continuity.[@dedekind1901essays, 3] In 1888 he set his own theory beside "the two theories, different from it and from each other, which have been proposed by Weierstrass and G. Cantor, and which likewise are perfectly rigorous".[@dedekind1901essays, 36]
+
+Nested intervals came into the argument through Cantor in 1874.{{chronology:cantor-1874}} To prove that any given sequence of real numbers misses some number in every interval, he took the first two terms of the sequence inside an interval (α … β), then the first two inside the interval they bound, and so on, producing intervals each of which encloses all those that follow it (in our translation); the lower ends increase and the upper ends decrease, each toward a limit, and a number between the limits lies in every interval and is no term of the sequence.[@cantor1874eigenschaft, 260–261] The principle he used, that a sequence of closed intervals each inside the one before has a point in all of them, is the property of the real line the decimal expansions of {{ref:fig:nested}} rest on: √2 lies in [1, 2], in [1.4, 1.5], in [1.41, 1.42], and in every interval of the sequence, and it is the one number that does.
+
+::: figure nested
+{{svg:ch01.nested_root_two}}
+The square root of 2 is the one point in a sequence of nested intervals, one decimal digit to each. Each row is an interval drawn at the scale that gives it the same width: [1, 2], [1.4, 1.5], [1.41, 1.42], [1.414, 1.415] and [1.4142, 1.4143], each a tenth of the one above, the dashed lines marking which tenth. The pink mark, √2 = 1.414213562373…, lies inside every one.
+:::
+
+Peter Gustav Lejeune Dirichlet{{index:Dirichlet, P. G. Lejeune}} built none of these constructions, and his part in the story is the one Dedekind recorded. In the preface of *Was sind und was sollen die Zahlen?* (1888), Dedekind wrote that from his point of view it is self-evident "that every theorem of algebra and higher analysis, no matter how remote, can be expressed as a theorem about natural numbers, — a declaration I have heard repeatedly from the lips of Dirichlet", adding that to carry the reduction out in every proof would be a "wearisome circumlocution", "just as far from Dirichlet's thought".[@dedekind1901essays, 35] Dirichlet stated the programme, as Dedekind reports it; Dedekind, Cantor, Heine and Weierstrass carried it out for the real numbers.
+
+## Interval arithmetic {#sec:ranges}
+
+The idea of computing with intervals proven to hold the true result has two independent beginnings. Teruo Sunaga{{index:Sunaga, Teruo}}{{chronology:sunaga-1958}}, in a paper received in February 1958, began from the computation of √2: "the figure 1 here denotes the interval [1, 2] which contains all the real numbers from 1 to 2. Similarly, the numeral 1.4 denotes the interval [1.4, 1.5], 1.41 denotes [1.41, 1.42], etc."[@sunaga1958theory, 29–30] From this he drew the conclusion that "the concept of an interval is more fundamental than that of a real number", and that a rounded numeral such as 1.414 "should be regarded as denoting the interval [1.4135, 1.4145]", the two readings of {{ref:fig:line}}. He carried the idea into physics: it is better to describe a physical quantity by an interval and say "A body exists in interval X when time is in interval T", in place of a point at an instant.[@sunaga1958theory, 30] Ramon Moore{{index:Moore, Ramon E.}}, by his own later account as E. R. Hansen reports it, conceived interval arithmetic in the spring of 1958; he described its implementation on a computer in a Lockheed report of January 1959, wrote his doctoral dissertation on it at Stanford in 1962, and published *Interval Analysis* in 1966{{chronology:moore-1966}}, the book with which, in Hansen's words, interval analysis "is often said to have begun".[@hansen2001moore; @moore1966interval] Sunaga's intervals and Moore's carry two endpoints. The ranges of this book carry a midpoint and a radius, the form of equation {{num:eq:range}}; the two forms hold the same sets of numbers.
+
+The rule that every operation must keep is the *inclusion property*:{{index:inclusion property}} if each operand's range holds the exact value it stands for, the result's range holds the exact result. Each operation must therefore give its result a range that holds every exact result its operands allow, its own rounding included. We begin with a sum. Let the operands stand for $v_a + α$ and $v_b + β$, where $|α| ≤ r_a$ and $|β| ≤ r_b$. The machine computes $s = fl(v_a + v_b)$, and a short sequence of further additions, Knuth's{{index:Knuth, Donald E.}} TwoSum, recovers the exact rounding error $e = (v_a + v_b) − s$ as a binary64 number ({{ref:ch:IA}} proves that it does). The exact result is then
 
 (v_a + α) + (v_b + β) = s + e + α + β,  {#eq:sum-spread}
 
@@ -96,49 +252,76 @@ r_{ab} = |e| + |v_a| r_b + |v_b| r_a + r_a r_b.  {#eq:product-radius}
 
 {{ref:fig:rectangle}} draws equation {{num:eq:product-radius}} as an area. A quotient and a square root follow the same pattern, the operation's own rounding first and the spread of the operands after it:
 
-r_{a÷b} = ρ + (|v_b| r_a + |v_a| r_b)/(|v_b|(|v_b| − r_b)),  r_{√a} = ρ + r_a/√v_a,  {#eq:quotient-root}
+r_{a÷b} = ρ + (|v_b| r_a + |v_a| r_b)/(|v_b|(|v_b| − r_b)),  {#eq:quotient}
 
-where ρ is zero when the result is exact and half an ulp of the result when it is not. The quotient's rule holds only when $|v_b| > r_b$; a divisor whose range reaches zero leaves the quotient unbounded, and the engine refuses it (A0.11).
+r_{√a} = ρ + r_a/√v_a,  {#eq:quotient-root}
 
-The radius formulas are themselves evaluated in binary64, and rounding could make a computed radius smaller than the exact bound it stands for. The engine therefore multiplies every radius by 1 + 2⁻⁵⁰, adds 2⁻¹⁰⁷² for terms too small for that factor to cover, and moves the result one binary64 step up. {{ref:ch:IA}} proves that this covers every rounding a radius formula can suffer.
+where ρ is zero when the result is exact and half an ulp of the result when it is not. The quotient's rule holds only when $|v_b| > r_b$; a divisor whose range reaches zero leaves the quotient unbounded, and it is refused.
+
+The radius formulas are themselves evaluated in binary64, and rounding could make a computed radius smaller than the exact bound it stands for. Every radius is therefore multiplied by 1 + 2⁻⁵⁰, increased by 2⁻¹⁰⁷² for terms too small for that factor to cover, and moved one binary64 step up. This is *outward rounding*,{{index:outward rounding}} Archimedes's choice of 265/153 and 1351/780 made at every operation: every rounding of a bound moves it away from the number it bounds, so the range can only widen. {{ref:ch:IA}} proves that these margins cover every rounding a radius formula can suffer.
 
 ::: figure rectangle
 {{svg:ch01.product_rectangle}}
-The radius of a product is the area of three strips around the product of the values. The operands are a = 3 ± 0.4 and b = 2 ± 0.3. The largest exact product their ranges allow, 3.4 × 2.3 = 7.82, exceeds ab = 6 by the strips |b| r_a = 0.8, |a| r_b = 0.9 and r_a r_b = 0.12, the terms of equation {{num:eq:product-radius}}. The engine's product prints the same 1.82, raised in its last digits by the upward rounding of the radius.
+The radius of a product is the area of three strips around the product of the values. The operands are a = 3 ± 0.4 and b = 2 ± 0.3. The largest exact product their ranges allow, 3.4 × 2.3 = 7.82, exceeds ab = 6 by the strips |b| r_a = 0.8, |a| r_b = 0.9 and r_a r_b = 0.12, the terms of equation {{num:eq:product-radius}}. The computed product prints the same 1.82, raised in its last digits by the upward rounding of the radius.
 :::
 
-::: example fall-time The time to fall 20 m
-A ball falls from rest through h = 20 m under a constant acceleration g = 9.8 m/s². {{ref:ch:2}} derives that the fall takes t = √(2h/g). The question here is how far rounding can have moved the computed value from the exact consequence of these inputs.
+::: sim
+`Quantity.__add__`, `__mul__`, `__truediv__` and `sqrt` in `engine/tier0_kinematics_scalar/quantity.py` apply equations {{num:eq:sum-radius}} to {{num:eq:quotient-root}}, with `_two_sum` and `_two_product` for the exact errors and `_up` for the outward rounding of every radius (A0.8). A divisor whose range reaches zero raises `IndeterminateError` (A0.11).
+:::
 
-The strategy is to enter each number as what it is and let the engine carry the ranges. The height of 20 m is exact. The acceleration of 9.8 m/s² is a decimal that binary cannot hold: the binary64 number nearest 9.8 exceeds it by 7.1 × 10⁻¹⁶, and `decimal("9.8", METRE_PER_SECOND_SQUARED)` gives it the radius 8.9 × 10⁻¹⁶ m/s², half the spacing there. The product 2h = 40 m is exact. The quotient 40/9.8 = 4.0816… s² is rounded once and spreads the range of g by equation {{num:eq:quotient-root}}, and the square root spreads it again. The engine prints
+::: example fall-time A range through a computation
+A ball falls from rest through h = 20 m under the standard acceleration g = 9.80665 m/s². {{ref:ch:2}} derives that the fall takes t = √(2h/g). The question here is how the range of t is built, operation by operation, and how it changes when h is measured.
 
-t = 2.0203050891044216 ± 6.2 × 10⁻¹⁶ s,  {#eq:fall-time}
+The strategy is to enter each number as what it is and to follow the radius through the four operations, h and g, then 2h, then 2h/g, then its square root ({{ref:fig:growth}}). Take first h = 20 m exactly. The quantity g has the radius 8.9 × 10⁻¹⁶ m/s² of equation {{num:eq:g-quantity}}. The product 2h = 40 m is exact, radius 0. The quotient 40/9.80665 = 4.078864851911713 s² rounds once and spreads the range of g by equation {{num:eq:quotient}}, to a radius of 8.1 × 10⁻¹⁶ s². The square root keeps the relative radius, since equation {{num:eq:quotient-root}} divides the radius by √v_a, and adds its own rounding:
 
-the range running from 2.0203050891044207 s to 2.0203050891044225 s.
+t = 2.0196199771025523 ± 6.2 × 10⁻¹⁶ s,  {#eq:fall-time}
 
-The computation is good to fifteen significant figures, and the range certifies it. Every one of those figures is a statement about the computation and none is a statement about a falling ball: a ball dropped in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. The range bounds how far rounding has moved the computed number from the exact consequence of its inputs. How well the inputs themselves are known is the separate question of {{ref:sec:measured}}.
+good to fifteen significant figures. Now let h be measured, 20 m ± 5 mm. Then 2h = 40 m ± 0.01 m, the quotient carries a radius of 1.0 × 10⁻³ s², and the fall time is 2.0196 ± 0.00050 s. Rounding now contributes one part in 10¹² of the radius; the measurement contributes the rest.
+
+What this signifies is that a range answers for every source of error put into it and for nothing else. With exact inputs it bounds the rounding, and fifteen figures of a fall time say nothing about a falling ball: a ball timed in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. With a measured input it carries the measurement through: 0.025 % of h gives 0.025 % of t. The exact spread of a square root is about half its argument's relative spread; the rule r_a/√v_a keeps the full relative spread, which also covers the steeper side of the root below v_a. How well the inputs are known is the question of {{ref:sec:measured}}.
+:::
+
+::: figure growth
+{{svg:ch01.interval_growth}}
+A range grows, or stays put, as it passes through a computation. The bars are the radii of the five quantities on the way to the fall time t = √(2h/g), on a logarithmic scale, with g = 9.80665 m/s² ± 8.9 × 10⁻¹⁶ held as a quantity. Blue: h = 20 m exactly, so that 2h has radius 0 (on the floor), 2h/g 8.1 × 10⁻¹⁶ s² and t 6.2 × 10⁻¹⁶ s. Amber: h = 20 m ± 5 mm, so that 2h has radius 0.01 m, 2h/g 1.0 × 10⁻³ s² and t 5.0 × 10⁻⁴ s. An interactive version that steps the computation one operation at a time will take this figure's place.
+:::
+
+::: sim
+`ch01._fall_chains` in `tools/book_figures/ch01.py` builds both chains with `Quantity`, `decimal` and `sqrt`; the numbers in the example are its values. The preset [Ball dropped from 20 m](preset:BALL_DROP) lets a ball fall under −9.8 m/s², stepped every millisecond, beside the calculator's closed-form motion. At 1 s the sandbox reads 15.1049 ± 0.0049 m for the simulation and 15.1 ± 1.7 × 10⁻¹⁵ m for the calculator (`python tools/run_preset.py BALL_DROP --at 1 2 2.02`): the calculator's radius is rounding alone, and the simulation's is the stepping method's declared error, which {{ref:ch:2}} derives. The ranges overlap, so the step is validated (A0.29); the landing window, 2.020 to 2.022 s, holds the calculator's 2.0203050891 s.
 :::
 
 Two quantities {{define:agrees|agree}} when their ranges overlap, that is, when
 
 |v_a − v_b| ≤ r_a + r_b,  {#eq:agree}
 
-and agreement is the engine's one test of equality (A0.9). A comparison of two quantities with `==` raises an error, because the question has no proven answer: two overlapping ranges may stand for equal numbers or for numbers that differ by less than the overlap. Agreement is therefore one-sided. Disjoint ranges prove that the numbers they stand for differ; overlapping ranges show only that the computation found no difference at its precision. A run of the simulation is validated in exactly this sense: its ranges overlap the calculator's at every step (A0.29), and a run whose ranges separate has broken an error bound, which stops it.
+and agreement is the one test of equality between quantities. A comparison of two ranges by equality has no proven answer: two overlapping ranges may stand for equal numbers or for numbers that differ by less than the overlap. Agreement is therefore one-sided. Disjoint ranges prove that the numbers they stand for differ; overlapping ranges show only that the computation found no difference at its precision.
 
-The sum met in {{ref:sec:binary64}} shows the two tests apart. In binary64 the comparison 0.1 + 0.2 == 0.3 is false: the sum is 0.30000000000000004 and the stored 0.3 is 0.299999999999999988898. In the engine, `decimal("0.1") + decimal("0.2")` is 0.30000000000000004 ± 4.9 × 10⁻¹⁷ and `decimal("0.3")` is 0.3 ± 2.8 × 10⁻¹⁷; the ranges overlap, so the two agree, and both hold the exact 3/10, as they must. {{ref:fig:agree}} repeats the comparison for any three decimals.
+The sum 0.1 + 0.2 shows the two tests apart. In binary64 the comparison 0.1 + 0.2 == 0.3 is false: the sum is 0.30000000000000004 and the stored 0.3 is 0.299999999999999988898. As quantities, the decimal 0.1 plus the decimal 0.2 is 0.30000000000000004 ± 4.9 × 10⁻¹⁷ and the decimal 0.3 is 0.3 ± 2.8 × 10⁻¹⁷; the ranges overlap, so the two agree, and both hold the exact 3/10. {{ref:fig:agree}} repeats the comparison for any three decimals.
 
 ::: figure agree
 {{applet:ch01.agree}}
-Binary64's == and the engine's agreement give different verdicts on the same sums; type three decimals a, b and c and compare them. The readout sets the floating-point test a + b == c beside the engine's agreement of decimal(a) + decimal(b) with decimal(c), and checks in exact rationals that the sum's range holds the exact sum of the two decimals as written.
+Binary64's == and the agreement of ranges give different verdicts on the same sums; type three decimals a, b and c and compare them. The readout sets the floating-point test a + b == c beside the agreement of the quantity a + b with the quantity c, and checks in exact rationals that the sum's range holds the exact sum of the two decimals as written.
 :::
+
+::: sim
+`agrees(a, b)` in `engine/tier0_kinematics_scalar/quantity.py` is equation {{num:eq:agree}}, and `==` between two quantities raises an error (A0.9). A run is validated in the sense of the overlap: its ranges overlap the calculator's at every step (A0.29), and a run whose ranges separate has broken an error bound, which stops it.
+:::
+
+## Scalars, and where they meet vectors {#sec:scalars}
+
+A quantity of this chapter is a *scalar*: one number with its range and its unit, such as a time, a mass or the magnitude of an acceleration. {{ref:ch:3}} builds a vector from such scalars, one for each component along the axes of a frame. Multiplying a vector by a scalar multiplies every component by the same scalar, and each component's range follows equation {{num:eq:product-radius}}: the scalar's radius spreads into each component in proportion to that component's size, and the components' radii spread back through the scalar's value. The length of a vector, the square root of the sum of its squared components, is again a scalar with a range. The four forms of {{ref:sec:four}} hold for every component: a component is a real number, written as a decimal, stored as a float, and known as a quantity.
 
 ## Dimensions {#sec:dimensions}
 
-A number in physics is a number of something. The engine gives every quantity a *dimension*, a product of powers of the base dimensions,
+A number in physics is a number of something. Every quantity has a *dimension*, a product of powers of the base dimensions,
 
 [q] = L^a T^b M^c I^d Θ^e,  {#eq:dimension}
 
-with whole exponents: length L, time T and mass M for the mechanics of the first parts of the book, electric current I, which the engine added when its tier on fields opened (A0.41), and temperature Θ, added with its tier on many bodies (A0.42). It holds every value in the SI unit of its dimension: metres, seconds, kilograms, amperes, kelvins and their products (A0.5, A0.6). Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused with a `DimensionError`, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument, since its series adds powers of the argument, x − x³/3! + …, which would otherwise add a length to a length cubed.
+with whole exponents: length L, time T and mass M for mechanics, electric current I, and temperature Θ. Every value is held in the SI unit of its dimension: metres, seconds, kilograms, amperes, kelvins and their products. Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument, since its series adds powers of the argument, x − x³/3! + …, which would otherwise add a length to a length cubed.
+
+::: sim
+`Dimension` in `engine/tier0_kinematics_scalar/quantity.py` holds the five exponents; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42).
+:::
 
 The rules are a tool in their own right. Suppose that the time t a body takes to fall from rest through a height h depends on h and on the acceleration g of falling bodies, and on nothing else. Then t = C h^α g^β for some dimensionless number C and exponents α and β, and the dimensions of the two sides must match:
 
@@ -157,15 +340,15 @@ A dimension check catches one kind of error and only that kind. On 23 September 
 The Mars Climate Orbiter's first closest approach to Mars fell, estimate by estimate, below the altitude the craft could survive. The altitudes are those of the Mishap Investigation Board's Phase I report. The last trajectory correction aimed for 226 km; orbit determination in the following week gave 150 to 170 km, and an hour before orbit insertion 110 km. The lowest altitude the craft could survive was 80 km (dashed). Navigation estimates made afterwards, with the small forces read in newton seconds, gave 57 km.
 :::
 
-A pound-force second and a newton second are both impulses, of dimension M L T⁻¹, and a check of dimensions passes either. What the check cannot see is a unit. The engine closes that door by having one unit for each dimension and no other (A0.6). A value in pound-force seconds can enter it only through a conversion written in the code, 1 lbf = 0.45359237 kg × 9.80665 m/s², both factors exact by definition,[@nist2008sp811, 53 nn22–23] and the engine's own product of the two decimals is 4.4482216152605 N with a radius of 10⁻¹⁵ N. A conversion that has not been written is a number that cannot be typed.
+A pound-force second and a newton second are both impulses, of dimension M L T⁻¹, and a check of dimensions passes either. What the check cannot see is a unit. One unit for each dimension, and no other, closes that door: a value in pound-force seconds can then enter a computation only through a conversion written out, 1 lbf = 0.45359237 kg × 9.80665 m/s², both factors exact by definition,[@nist2008sp811, 53 nn22–23] whose product as quantities is 4.4482216152605 N with a radius of 10⁻¹⁵ N. The second factor is the g of {{ref:sec:four}}.
 
 ## Measured numbers {#sec:measured}
 
-Three kinds of number enter a physical computation, and the engine keeps them apart.
+Three kinds of number enter a physical computation, and they must be kept apart.
 
-A *definition* is exact by agreement. The standard acceleration of gravity is the conventional value 9.80665 m/s²;[@nist2008sp811, 53 n23] the speed of light has been exact since 1983, and the Planck constant, which now defines the kilogram, since 20 May 2019.[@bipm2019si, 119, 128, 148] A definition enters the engine through `decimal`, whose radius covers only the gap to binary.
+A *definition* is exact by agreement. The standard acceleration of gravity is the conventional value 9.80665 m/s²;[@nist2008sp811, 53 n23] the speed of light has been exact since 1983, and the Planck constant, which now defines the kilogram, since 20 May 2019.[@bipm2019si, 119, 128, 148] A definition enters as a decimal, and its radius covers only the gap to binary.
 
-A *computed* number is the engine's own, and its range is proven, by {{ref:sec:binary64}} and {{ref:sec:ranges}}.
+A *computed* number has a proven range, by {{ref:sec:binary64}} and {{ref:sec:ranges}}.
 
 A *measured* number is a statement about a distribution. A length measured many times gives results that scatter, and a careful experimenter reports a best estimate and a *standard uncertainty*{{index:standard uncertainty}} σ, the standard deviation of the distribution from which the estimate is drawn, by the conventions of the *Guide to the Expression of Uncertainty in Measurement*{{chronology:gum1993}}.[@jcgm2008gum, §2.3.1] The Newtonian constant of gravitation, as CODATA recommended it in 2018, is
 
@@ -173,38 +356,36 @@ G = 6.674 30(15) × 10⁻¹¹ m³ kg⁻¹ s⁻²,  {#eq:G}
 
 where the digits in parentheses give σ in the last two places, 0.000 15 × 10⁻¹¹.[@tiesinga2021codata] No interval is proven to hold the true value of G. A measurement says that values far from 6.674 30 × 10⁻¹¹ are improbable, and how improbable, if the experiment's errors are understood; it cannot exclude them.
 
-The engine therefore gives a measured figure a range of 3σ either side for use in a scene, and compares a theory's prediction with a measurement statistically (A0.40). The separation of a prediction P from a measured value m is counted in standard uncertainties, z = |P − m|/σ, and since a prediction is itself a range the engine takes the least z that the range allows. The verdict is that the two *agree* when the least separation is at most 3σ, *disagree* when it exceeds 5σ, and stand *in tension* between ({{ref:fig:verdicts}}). For a normal distribution a deviation beyond 3σ in either direction has a probability of 0.27 %, and one beyond 5σ in a given direction about 3 in 10⁷, the threshold physics asks before it announces a discovery. Each verdict is labelled statistical, since a measurement proves no range.
+A measured figure therefore enters a computation with a range of 3σ either side, and a theory's prediction is compared with a measurement statistically. The separation of a prediction P from a measured value m is counted in standard uncertainties, z = |P − m|/σ, and since a prediction is itself a range, the least z that the range allows is taken. The two *agree* when the least separation is at most 3σ, *disagree* when it exceeds 5σ, and stand *in tension* between ({{ref:fig:verdicts}}). For a normal distribution a deviation beyond 3σ in either direction has a probability of 0.27 %, and one beyond 5σ in a given direction about 3 in 10⁷, the threshold physics asks before it announces a discovery. Each verdict is labelled statistical, since a measurement proves no range.
 
 ::: figure verdicts
 {{svg:ch01.verdicts}}
-A prediction is judged by how many standard uncertainties its proven range lies from a measurement. The axis counts σ, with the measured value at zero; each blue bar is a prediction's proven range, labelled with the verdict `simulation.data.compare` returns for it and the least separation the range allows (A0.40). The figure illustrates the rule and holds no measured figure.
+A prediction is judged by how many standard uncertainties its proven range lies from a measurement. The axis counts σ, with the measured value at zero; each blue bar is a prediction's proven range, labelled with its verdict and the least separation the range allows. The figure illustrates the rule and holds no measured figure.
 :::
 
-A figure printed without any uncertainty is the hardest case. Its printed digits are a habit of writing and no measure of its precision: Boyle's table of 1662, read as though each figure were good to half a unit in its last digit, disagrees with Boyle's own law at 7 to 8σ (`docs/DATA.md`). The engine therefore holds such a figure with its σ unknown, and its comparisons are *undecided* until a σ is found: from the source's own statement of its precision, from the scatter of repeated readings, or from the scatter of a table about a model, which cannot then test that model. `quoted("2.02", SECOND)`, which reads a figure as good to half a unit of its last digit, 2.015 to 2.025 s, is kept for a figure whose source says that its digits are its precision. {{ref:ch:2}} meets the difficulty at once, in Galileo's{{index:Galilei, Galileo}} own measurements, which carry no stated uncertainty.
+A figure printed without any uncertainty is the hardest case. Its printed digits are a habit of writing and no measure of its precision: Boyle's table of 1662, read as though each figure were good to half a unit in its last digit, disagrees with Boyle's own law at 7 to 8σ. Such a figure is held with its σ unknown, and its comparisons are *undecided* until a σ is found: from the source's own statement of its precision, from the scatter of repeated readings, or from the scatter of a table about a model, which cannot then test that model.
 
-## A motion carried by the arithmetic {#sec:at-work}
-
-Before the book turns from arithmetic to physics, the arithmetic can be seen carrying a motion. [Ball dropped from 20 m](preset:BALL_DROP) lets a ball fall from rest under an acceleration of −9.8 m/s², stepped every millisecond. Beside the simulated ball the scene keeps the *calculator*, the closed-form motion of the ball, and checks the two against each other at every step. At 1 s the sandbox reads
-
-x = 15.1049 ± 0.0049 m (simulation),  x = 15.1 ± 1.7 × 10⁻¹⁵ m (calculator).  {#eq:drop-one-second}
-
-The calculator's radius is rounding alone, a few units in the fifteenth figure. The simulation's is larger by twelve orders of magnitude, and rounding is a negligible part of it: it is the error the stepping method declares it has left out, 0.0049 m after a thousand steps, which {{ref:ch:2}} derives. The two ranges overlap, so the step is validated. The ball is noticed below the ground at the end of the step at 2.021 s, and the window the scene proves for the landing, 2.020 to 2.022 s, holds the calculator's moment of 2.0203050891 s: the landing is validated as well.
-
-A range thus carries two errors of very different sizes in one bound: the rounding of the arithmetic, which this chapter has treated, and the truncation of the method, which is the subject of the next.
+::: sim
+`simulation.data.measured` holds a measured figure with its σ and its source, and `simulation.data.compare` returns the verdict and the least separation in σ (A0.40); `ch01.verdicts` draws three of its verdicts. `quoted("2.02", SECOND)` reads a figure as good to half a unit of its last digit, 2.015 to 2.025 s, for a source that says its digits are its precision. Boyle's 7 to 8σ is worked in `docs/DATA.md`.
+:::
 
 ## What a range cannot know {#sec:dependency}
 
 A range holds the exact value, and that is the whole of its promise. It does not promise to be narrow, and it does not record where it came from.
 
-Take x = 2 ± 0.1 m. The engine knows that x − x is exactly zero: one number, less itself, is zero whatever its range (A0.20). Now form y = x × 1, which has the same value and the same range, and compute y − x. The engine sees two quantities, each anywhere within its range, and returns 0 ± 0.2 m. The range holds the truth, and it is as wide as it would be had x and y been measured independently, because nothing in a range records that y was made from x. This is the *dependency problem* of interval arithmetic, the price of an arithmetic that works one operation at a time.[@moore1966interval] The same effect turns (0.1 + 0.2) − 0.2 into 0.10000000000000003 ± 6.2 × 10⁻¹⁷, a range nine times as wide as that of the 0.1 it began from.
+Take x = 2 ± 0.1 m. One number less itself is zero whatever its range, so x − x is exactly 0 m. Now form y = x × 1, which has the same value and the same range, and compute y − x. Arithmetic one operation at a time sees two quantities, each anywhere within its range, and returns 0 ± 0.2 m. The range holds the truth, and it is as wide as it would be had x and y been measured independently, because nothing in a range records that y was made from x. This is the *dependency problem* of interval arithmetic,{{index:dependency problem}} the price of an arithmetic that works one operation at a time.[@moore1966interval] The same effect turns (0.1 + 0.2) − 0.2 into 0.10000000000000003 ± 6.2 × 10⁻¹⁷, a range nine times as wide as that of the 0.1 it began from.
 
-A range can also hold the truth and be too wide to use. The engine sums the sine's series term by term ({{ref:ch:3}}); at an angle of 8 rad the terms climb to several hundred before they cancel to a sine below 1, every rounding along the way is counted, and the range comes out some two thousand times as wide as near zero. A range is as good as the computation that made it, and {{ref:ch:IA}} shows how the engine keeps its ranges tight where it can.
+A range can also hold the truth and be too wide to use. Summing the sine's series term by term at an angle of 8 rad, the terms climb to several hundred before they cancel to a sine below 1; every rounding along the way is counted, and the range comes out some two thousand times as wide as near zero. A range is as good as the computation that made it.
+
+::: sim
+`Quantity.__sub__` returns exactly zero for a quantity less itself (A0.20) and treats every other pair as independent. The sine's series and its ranges at 8 rad are worked in `docs/guide/tier1_sines_and_metrics.html`, sections 3 and 5.
+:::
 
 ## What the arithmetic establishes {#sec:conclusion}
 
-The chapter set out to say what a computed number must carry, and the answer is now in place. A computer holds a finite set of binary fractions and rounds every result to the nearest of them, with a relative error of at most 2⁻⁵³ in each operation. A number can carry a range, value ± radius, and the radius formulas of equations {{num:eq:sum-radius}} to {{num:eq:quotient-root}}, rounded upward, keep the exact value inside the range through every operation. Dimensions keep metres from seconds, and one unit per dimension keeps pounds from newtons. Measured numbers stand apart: their uncertainty is statistical, and a prediction is judged against them in standard uncertainties. The Patriot's clock, recomputed this way, would have carried a range of 4.5 × 10⁻¹¹ s after a hundred hours, holding the exact time; and its difference of two readings, converted two different ways, would have carried its whole error in its radius.
+A computer holds a finite set of binary fractions, evenly spaced within each binade and doubling in spacing from one binade to the next, and rounds every result to the nearest of them, with a relative error of at most 2⁻⁵³ in each operation of binary64. A number can carry a range, value ± radius, and the radius formulas of equations {{num:eq:sum-radius}} to {{num:eq:quotient-root}}, rounded outward, keep the exact value inside the range through every operation. The idea is Archimedes's bracket of π and Eudoxus's comparison with every fraction, made the definition of a real number by Dedekind and Cantor in 1872 and an arithmetic by Sunaga and Moore from 1958. Dimensions keep metres from seconds, and one unit per dimension keeps pounds from newtons. Measured numbers stand apart: their uncertainty is statistical, and a prediction is judged against them in standard uncertainties. The Patriot's clock, computed as a product with ranges, would have carried a radius of 4.5 × 10⁻¹¹ s after a hundred hours, holding the exact time.
 
-None of this says anything yet about motion. {{ref:ch:2}} opens on a page of Galileo's{{index:Galilei, Galileo}} working notes, eight distances measured four hundred years ago without a single digit of stated error, and asks two questions of them: what law a falling body obeys, and how a computer that can only take steps can follow a motion that changes at every instant, with a proof of how far its steps have strayed.
+None of this yet says anything about motion. {{ref:ch:2}} opens on a page of Galileo's{{index:Galilei, Galileo}} working notes, eight distances measured four hundred years ago without a single digit of stated error, and asks what law a falling body obeys, and how a computation that can only take steps can follow a motion that changes at every instant, with a proof of how far its steps have strayed.
 
 ## Problems
 
@@ -214,6 +395,12 @@ A running sum of 0.125 s steps keeps exact time for a million steps, and a runni
 That a fraction in lowest terms is a binary64 number (within range and precision) exactly when its denominator is a power of two; that 0.125 = 1/8 is one, so every partial sum k/8 below 2⁵⁰ is itself exact and no addition rounds; and that 1/10 has the factor 5 in its denominator, so its stored value is already off and every addition can round.
 :::
 
+::: problem four-forms conceptual
+Carry 0.1 s through the four forms of {{ref:sec:four}}: name the exact real, the written decimal, the binary64 float and the quantity, and say which of them the Patriot's register held.
+::: shows
+The real 1/10; the string 0.1; fl(0.1) = 3602879701896397/2⁵⁵, 5.55 × 10⁻¹⁸ above 1/10; the quantity fl(0.1) ± 6.94 × 10⁻¹⁸ s, half an ulp; and that the register held a fifth object, the 23-place cut 0.1 × (1 − 2⁻²⁰), below the real by 9.54 × 10⁻⁸, with no range at all.
+:::
+
 ::: problem overlap conceptual
 Two ranges overlap. Does it follow that the numbers they stand for are equal? Two ranges are disjoint. Does it follow that the numbers differ?
 ::: shows
@@ -221,15 +408,45 @@ The asymmetry of the agreement condition, equation {{num:eq:agree}}: disjoint ra
 :::
 
 ::: problem units conceptual
-The Mars Climate Orbiter's impulses had the right dimension and the wrong unit. Give another pair of units of one dimension that could be confused in the same way, and state what in the engine prevents the confusion.
+The Mars Climate Orbiter's impulses had the right dimension and the wrong unit. Give another pair of units of one dimension that could be confused in the same way, and state the rule of units that prevents the confusion.
 ::: shows
-Any two units of one dimension (feet and metres, hours and seconds, electronvolts and joules), and the engine's rule of one unit per dimension (A0.6), under which a value in another unit can enter only through a conversion written in the code.
+Any two units of one dimension (feet and metres, hours and seconds, electronvolts and joules), and the rule of one unit per dimension, under which a value in another unit can enter only through a conversion written out.
 :::
 
 ::: problem cancel conceptual
 Explain why the Patriot's clock error was harmless while both pulse times were converted the same way, and why it mattered once they were converted differently.
 ::: shows
 That both readings lost the same fraction 2⁻²⁰ of their value, so their difference was short by 2⁻²⁰ of itself, about a microsecond in a second; and that with one reading chopped and the other converted accurately, the difference carried the whole loss of the chopped reading, 0.34 s after 100 hours.
+:::
+
+::: problem dirichlet conceptual
+Say what Dedekind, Cantor, Heine, Weierstrass and Dirichlet each contributed to the arithmetic of the real numbers, by the sources of {{ref:sec:reals}}.
+::: shows
+Dedekind's cuts (found 1858, published 1872); Cantor's sequences of rationals whose terms draw together (1872) and his nested intervals (1874); Heine's account of 1872 built on Cantor's sequences and on Weierstrass's lectures; Weierstrass's own theory, spread through lectures and notes and unpublished by him; and Dirichlet's remark, reported by Dedekind, that every theorem of analysis can be expressed as one about natural numbers, with no construction of his own.
+:::
+
+::: problem ulp-tenth derivation
+Find ulp(0.1) in binary64 from equation {{num:eq:ulp}}, and show that fl(0.1) lies within half an ulp of 1/10. Then find ulp(0.1) and fl(0.1) in the toy format of {{ref:fig:binades}}.
+::: shows
+That 0.1 lies between 2⁻⁴ and 2⁻³, so ulp(0.1) = 2⁻⁵⁶ = 1.39 × 10⁻¹⁷, and |fl(0.1) − 1/10| = 5.55 × 10⁻¹⁸ < 6.94 × 10⁻¹⁸; and that in the toy format 0.1 lies below ¼ among the subnormal numbers, spaced 1/16, so fl(0.1) = 1/8 by rounding to nearest, an error of 0.025, 0.4 of the spacing.
+:::
+
+::: problem ties derivation
+Round 2⁵³ + 1, 2⁵³ + 3, 2⁵³ + 5 and 2⁵³ + 7 to binary64 by the rule of ties to even, and show that the four roundings sum to zero. What would they sum to if every tie were rounded up?
+::: shows
+That the spacing at 2⁵³ is 2, so each lies halfway between two floats; 2⁵³ + 1 goes down to 2⁵³ (−1), 2⁵³ + 3 up to 2⁵³ + 4 (+1), 2⁵³ + 5 down to 2⁵³ + 4 (−1), 2⁵³ + 7 up to 2⁵³ + 8 (+1), each to the float whose significand is even; the sum 0; and +4 with every tie rounded up.
+:::
+
+::: problem archimedes-root derivation
+Show that 265/153 < √3 < 1351/780, the bounds Archimedes used without explanation, by squaring, and find how far each lies from √3. Then show that the range [223/71, 22/7] has the midpoint 3.141851 and the radius 0.001006, and that it holds π.
+::: shows
+265² = 70225 < 3 × 153² = 70227 and 1351² = 1825201 > 3 × 780² = 1825200; the distances 2.5 × 10⁻⁵ and 4.9 × 10⁻⁷; the midpoint (223/71 + 22/7)/2 = 3123/994 and the radius 1/994, with |π − 3123/994| = 2.6 × 10⁻⁴ < 1/994.
+:::
+
+::: problem dedekind-map derivation
+Show that Dedekind's map, equation {{num:eq:dedekind}}, satisfies y − x = 2x(D − x²)/(3x² + D) and D − y² = (D − x²)³/(3x² + D)², so that for x > 0 with x² < D the number y is larger than x and still below √D. Apply it to D = 3 from x = 17/10.
+::: shows
+The two identities expanded; their signs for x² < D; and y = 17(289 + 900)/(10(867 + 300)) = 20213/11670 = 1.7320480…, whose square falls short of 3 by about 9.8 × 10⁻⁶.
 :::
 
 ::: problem difference-radius derivation
@@ -250,10 +467,16 @@ Show that the bound of equation {{num:eq:sum-bound}} on a summed clock is u n(n 
 The arithmetic series summed exactly; half an ulp of n/10 bounded by u n/10; and the ratio (n + 1)/2.
 :::
 
-::: problem drift-estimate estimate
-A simulation steps a clock by 0.01 s with t ← t + dt in binary64. Estimate from equation {{num:eq:sum-bound}} after how many steps its accumulated rounding could reach 1 ms, and how long a run that is; then compare with the clock of {{ref:fig:clock-applet}}.
+::: problem log-estimate estimate
+On a logarithmic scale with decades 50 mm long, how far apart are the marks for the Earth's mean radius, 6.371 × 10⁶ m, and the Moon's mean distance, 3.844 × 10⁸ m? Read the distance back as a ratio.
 ::: shows
-A step count of order 10⁶ from u n²/200 = 10⁻³ s (n ≈ 4 × 10⁶, about eleven hours of simulated time), and the observation that the applet's error is smaller, because roundings of opposite sign cancel.
+log₁₀(3.844 × 10⁸/6.371 × 10⁶) = log₁₀ 60.34 = 1.781 decades, 89 mm; and $10^{1.781}$ = 60.4, the Moon at about sixty Earth radii.
+:::
+
+::: problem drift-estimate estimate
+A computation steps a clock by 0.01 s with t ← t + dt in binary64. Estimate from equation {{num:eq:sum-bound}} after how many steps its accumulated rounding could reach 1 ms, and how long a run that is; then compare with the clock of {{ref:fig:clock-applet}}.
+::: shows
+A step count of order 10⁷ from u n²/200 = 10⁻³ s (n ≈ 4 × 10⁷, about 4.2 × 10⁵ s, nearly five days of simulated time), and the observation that the applet's error is smaller, because roundings of opposite sign cancel.
 :::
 
 ::: problem closing-speed estimate
@@ -263,30 +486,31 @@ A closing speed of 687/0.3433 = 2.0 km/s, set beside 3750 miles an hour = 1.68 k
 :::
 
 ::: problem drop-ranges computational
-Load [Ball dropped from 20 m](preset:BALL_DROP) in the sandbox and read the ball's position and its radius at 1 s and 2 s. Then evaluate `sqrt(2 * decimal("20", METRE) / decimal("9.8", METRE_PER_SECOND_SQUARED))` in Python, and explain why the calculator's radius is so much smaller than the simulation's.
+Load [Ball dropped from 20 m](preset:BALL_DROP) in the sandbox and read the ball's position and its radius at 1 s and 2 s. Then evaluate `sqrt(2 * decimal("20", METRE) / decimal("9.80665", METRE_PER_SECOND_SQUARED))` in Python, and explain why the closed-form radius is so much smaller than the simulation's.
 ::: shows
-The simulation's radii, 0.0049 m at 1 s and 0.0098 m at 2 s, which are the declared truncation of the stepping method; the calculator's radii, of order 10⁻¹⁵ m, which are rounding alone; and the fall time of equation {{num:eq:fall-time}} reproduced with its range.
+The simulation's radii, 0.0049 m at 1 s and 0.0098 m at 2 s, which are the declared truncation of the stepping method; the closed-form radii, of order 10⁻¹⁵ m, which are rounding alone; and the fall time of equation {{num:eq:fall-time}} reproduced with its range.
 :::
 
 ::: problem dependency computational
 In Python, with `x = Quantity(2.0, METRE, 0.1)`, evaluate `x - x`, `x * 1.0 - x` and `(x + x) - 2 * x`, and account for each radius.
 ::: shows
-Zero exactly for the first (A0.20, one number less itself), 0.2 m for the second (two ranges of 0.1 m laid end to end), and 0.4 m for the third (two ranges of 0.2 m), each a true range that forgets where its operands came from.
+Zero exactly for the first (one number less itself), 0.2 m for the second (two ranges of 0.1 m laid end to end), and 0.4 m for the third (two ranges of 0.2 m), each a true range that forgets where its operands came from.
 :::
 
 ::: problem summed-decimals computational
 Add `decimal("0.1", SECOND)` to a running total 10⁵ times, and compare the result's radius with that of `100000 * decimal("0.1", SECOND)`. Which is wider, by roughly how much, and why do both hold the exact 10⁴ s?
 ::: shows
-The sum's radius, of order 10⁻¹⁰ s, against the product's, about 7 × 10⁻¹³ s; the explanation that every addition in the loop adds its own rounding, by equation {{num:eq:sum-radius}}, on a growing total while the product rounds once; and that both are proven ranges, so both hold 10⁴ s.
+The sum's radius, of order 10⁻⁸ s, against the product's, about 1.2 × 10⁻¹² s (7 × 10⁻¹³ s from the radius of 0.1 and the rest from the product's own rounding); the explanation that every addition in the loop adds its own rounding, by equation {{num:eq:sum-radius}}, on a growing total while the product rounds once; and that both are proven ranges, so both hold 10⁴ s.
 :::
 
 ## Further reading
 
 - U.S. General Accounting Office, *Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia* (1992), and Robert Skeel's short analysis of it in *SIAM News* (1992): the clock, the range gate and the patch that broke the cancellation.
+- Euclid, *Elements*, Book V, in Heath's translation with his notes (1908), and Archimedes, *Measurement of a Circle*, in Heath's edition (1897): ratios by comparison with every fraction, and π bracketed by polygons, with every square root rounded on the safe side.
+- Richard Dedekind, *Continuity and Irrational Numbers* (1872), in Beman's translation (1901): the cut, with its proof that √D produces no rational cut, in twenty pages.
+- Teruo Sunaga, "Theory of an Interval Algebra and Its Application to Numerical Analysis" (1958), and Ramon E. Moore, *Interval Analysis* (1966): arithmetic on intervals, the inclusion property and the dependency problem.
+- William Kahan, *Lecture Notes on the Status of IEEE Standard 754* (1997), and Charles Severance's interview with him (1998): what the standard fixes and why, from its principal architect.
+- David Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic" (1991), and Nicholas J. Higham, *Accuracy and Stability of Numerical Algorithms* (2nd ed., 2002), Chapters 2 and 4: rounding, the standard model and the error of summation, with proofs.
 - Mars Climate Orbiter Mishap Investigation Board, *Phase I Report* (1999): how a unit, with its dimension correct, lost a spacecraft.
 - MIT 8.01, *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin, Lecture 1, "Units, Dimensions, and Scaling Arguments": dimensional analysis of a fall, with the apple dropped from two heights.
-- David Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic" (1991): binary representation, rounding and the error of sums, with proofs.
-- Nicholas J. Higham, *Accuracy and Stability of Numerical Algorithms* (2nd ed., 2002), Chapters 2 and 4: the standard model and the error of summation.
 - JCGM 100:2008, the *Guide to the Expression of Uncertainty in Measurement*: standard uncertainty and its propagation.
-- Ramon E. Moore, *Interval Analysis* (1966): arithmetic on intervals, the idea behind the engine's ranges, and the dependency problem.
-- The engine's own account of its arithmetic: Tier 0's notes, `docs/tier_notes/tier0.md`, the guide to dimensions and error ranges, `docs/guide/correctness.html`, and {{ref:ch:IA}}.

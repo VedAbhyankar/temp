@@ -243,7 +243,9 @@ def snapshot(scene):
             # A1.20 bent: the speed and ½ m |v|² by the universe's norm; the engine's are Euclid's
             telemetry["speed"] = norm.length(obj.particle.v)
             if "kinetic energy" in telemetry:
-                telemetry["kinetic energy"] = energies.kinetic(obj.mass, obj.particle.v, norm)
+                telemetry["kinetic energy"] = energies.kinetic(
+                    obj.mass, obj.particle.v, scene.rule("A2.2"), norm
+                )
         body = {}
         if obj.mass is not None:
             weight = scene.weight(obj.id)
@@ -262,7 +264,9 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
-                "momentum": figure(momenta.of(obj.mass, reading.v), norm),
+                "momentum": figure(
+                    momenta.of(obj.mass, reading.v, scene.rule("A2.2")), norm
+                ),  # A2.2; A1.20: its length by the universe's norm
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
@@ -727,7 +731,7 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic = energies.kinetic(obj.mass, reading.v, scene.norm)  # A1.20, as bent
+    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.20
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
@@ -782,7 +786,7 @@ def energy_history(scene, object_id):
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic = energies.kinetic(obj.mass, v, scene.norm)  # A1.20, as bent
+        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.20
         potential = scene.field_potential(object_id, x)  # A3.8, A5.27
         mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
@@ -808,6 +812,7 @@ def work_done(scene, object_id):
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
     if scene.pulled(object_id):
         raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
+    signs = scene.rule("A2.2")  # A2.2, as the universe has it
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
         (k for k, phase in enumerate(phases) if phase.cause in RESTARTS), default=0
@@ -833,8 +838,8 @@ def work_done(scene, object_id):
             done = (phase.planet.potential_at(first, metric=metric)
                     - phase.planet.potential_at(last, metric=metric)) * obj.mass  # fmt: skip
             pulled = dynamics.weight(
-                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)
-            )
+                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric), signs
+            )  # A2.2, as the universe has it
             rest = phase.weight - pulled  # a uniform field beside it, constant over the stretch
             done = done + energies.work(rest, displacement)
             by_weight = done if by_weight is None else by_weight + done
@@ -844,7 +849,7 @@ def work_done(scene, object_id):
         start = end + 1
     norm = scene.norm  # A1.20: K by the universe's norm, so a bent norm parts K from the work
     first, last = (_recorded(trace, "v", METRE_PER_SECOND, i) for i in (samples[0], samples[-1]))
-    before, after = energies.kinetic(obj.mass, first, norm), energies.kinetic(obj.mass, last, norm)
+    before, after = (energies.kinetic(obj.mass, w, signs, norm) for w in (first, last))
     change = after - before
     total = None
     for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
@@ -918,7 +923,7 @@ def _system_energies(scene, masses, positions, velocities):
     scene's metric (A5.10, A5.15)."""
     kinetic = None
     for mass, v in zip(masses, velocities):
-        k = energies.kinetic(mass, v, scene.norm)  # A1.20, as bent
+        k = energies.kinetic(mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.20, as bent
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
@@ -995,7 +1000,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
-    momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
+    momentum_start = momenta.total_momentum(
+        list(zip(masses, start_v)), scene.rule("A2.2")
+    )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),
         "since_reason": since["reason"] if since else None,
@@ -1617,7 +1624,8 @@ def evidence(scene, preset):
     which is statistical. "basis" says where sigma comes from: "stated", "probable",
     "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
     verdict "undecided"), or "upper limit" (the measured figure a bound, the separation
-    |prediction| over it, the verdict "allowed" or "excluded"). [] for a preset with no
+    |prediction| over it, the verdict "allowed" or "excluded"; "confidence" is the text its source
+    states for it, "" where it states none, and None for any other basis). [] for a preset with no
     evidence.
     """
     if getattr(preset, "evidence", None) is None:
@@ -1636,6 +1644,7 @@ def evidence(scene, preset):
                 "measured": figure(measurement.value),
                 "sigma": None if measurement.sigma is None else figure(measurement.sigma),
                 "basis": measurement.basis,
+                "confidence": getattr(measurement, "confidence", None),  # upper limits only
                 "separation": found.separation,
                 "least": found.least,
                 "verdict": found.verdict,
@@ -1811,6 +1820,20 @@ def grid_layers(scene, name=None, arrows=16):
     space = scene.moving_fields
     names = [n for n, g in space.grids.items() if g.axes == 2 and (name is None or n == name)]
     return space.layers(names[0], arrows) if names else None
+
+
+def retarded_distances(scene):
+    """[{source, at, t_r_s, R_m}] at the scene's time: for each ordered pair of driven charges,
+    when the news now reaching `at` left `source`, and the distance from the source's place
+    then, the R the retarded field falls with (A11.43); each a quantity with its proven range.
+    None in the instantaneous formulation or with fewer than two driven charges."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    rows = space.retarded_distances(scene.time.value)
+    if rows is None:
+        return None
+    return [{"source": s, "at": a, "t_r_s": tr, "R_m": R} for s, a, tr, R in rows]
 
 
 def momentum_account(scene):

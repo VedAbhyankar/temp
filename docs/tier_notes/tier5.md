@@ -232,6 +232,8 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 
 **A universe whose vector lengths are Manhattan's.** Distances stay Euclid's (A1.3), and every vector's length is read by the Manhattan norm, |vx| + |vy| (A1.20 bent). In [Speeds by the Manhattan norm](preset:MANHATTAN_SPEEDS) a 1 kg body circles a 10¹⁰ kg body 1 m away at a steady Euclidean speed of 0.81696 m/s. Its speed reads 0.81696 m/s heading north and 1.15536 m/s heading north-west, an eighth of a turn later, and its kinetic energy ½ m |v|² doubles from 0.33371 J to 0.66743 J with no work done, since the pull is at right angles to the velocity. The Laws table withdraws energy and keeps momentum and angular momentum. Only a norm that comes from the dot product makes ½ m |v|² change by F · v dt, and only Euclid's is unchanged by a rotation (Tier 1's notes, re-opening 9).
 
+**A universe whose masses may be negative.** Bend A2.2, Tier 2's rule that a mass is surely positive, so that one mass of either sign resists a push, feels a pull and makes one (Bondi 1957). In [A negative mass chases a positive one](preset:NEGATIVE_MASS_RUNAWAY) a body of −10¹⁰ kg and one of +10¹⁰ kg start at rest 1 m apart. The positive mass is pushed away, G |m| / r² = 0.66743 m/s², and the negative mass, its inertia negative, moves against the push on it at the same rate, toward the positive one. The two keep 1 m apart and reach 6.6743 m/s by 10 s, while momentum, Σ m v = 0, and energy, the kinetic part ½ m₋ v² + ½ m₊ v² = 0, are kept. The negative mass falls toward a positive one at exactly the pull there, as every mass does, so ALPHA-g's antihydrogen, (0.75 ± 0.21) g, cannot tell it from ours; it excludes antigravity, a negative gravitational mass with positive inertia, at 8.5σ.
+
 ## The simulation
 
 **The integrator** is the scene's choice before a run (A5.7): `set_integrator("explicit euler")`, the default, `"symplectic euler"` or `"velocity verlet"`; in the sandbox, the scene toolbar's *Forward Euler*, *Symplectic Euler* or *Velocity Verlet*. Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and named forces alone, the calculator still follows each body in closed form, and every step is checked as before: a ball falling 100 s under Verlet passes every check.
@@ -282,6 +284,7 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 | Gravitation between ordinary bodies on the Earth's real pull | A5.3 with A5.27 | `BALLS_PULL_AS_THEY_FALL` |
 | A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
 | The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
+| A negative and a positive mass of 10¹⁰ kg, 1 m apart, run away together at 0.667 m/s², momentum and energy kept | an alternate universe: A2.2 bent; Bondi 1957 | `NEGATIVE_MASS_RUNAWAY` |
 
 ## Assumptions
 
