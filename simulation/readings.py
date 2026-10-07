@@ -1661,6 +1661,21 @@ def moving_fields(scene):
     }
 
 
+def grid_names(scene):
+    """The names of the scene's grids of two axes, the ones grid_layers draws."""
+    return [n for n, g in scene.moving_fields.grids.items() if g.axes == 2]
+
+
+def grid_layers(scene, name=None, arrows=16):
+    """The first grid of two axes (or `name`), drawn as layers: E and c B in V/m, each with
+    the component across the plane as a map and the components in it as arrows, and the shares
+    of the field held as E and as B (plain sums of squares, an estimate of the exchange
+    outside the discrete energy of A11.39). None where the scene has no such grid. Only read."""
+    space = scene.moving_fields
+    names = [n for n, g in space.grids.items() if g.axes == 2 and (name is None or n == name)]
+    return space.layers(names[0], arrows) if names else None
+
+
 def momentum_account(scene):
     """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
     rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with

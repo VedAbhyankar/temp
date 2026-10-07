@@ -67,7 +67,7 @@ v₁ = v + a(x) h,  x₁ = x + v₁ h.  {#eq:symplectic-euler}
 | Order and truncation | 1: a local error of ½ a h² on the place; on an oscillation, after whole periods, the error falls as h² |
 | Stability | growth exactly 1 for ω h ≤ 2; beyond, one eigenvalue exceeds 1 and the run explodes |
 | Keeps | phase-space area exactly; a modified energy, so the energy swings within each turn and returns; the total momentum of pairs |
-| Declared error | as forward Euler: ½ \|a\| h² proven under a uniform field, Richardson's estimate with the factor 2 elsewhere (A5.6); the factor plus one gap in Tier 9 (A9.6) |
+| Declared error | as forward Euler: ½ \|a\| h² proven under a uniform field, Richardson's table to its second column elsewhere in Tier 5's World (A5.6); the factor 2 plus one gap in Tier 9 (A9.6) |
 | Code | `World._advance`, `"symplectic euler"` (Tier 5); `SpringWorld.advance` and `linear.scheme` (Tier 9) |
 | Developed in | {{ref:sec:8/symplectic}}, {{ref:sec:IB/stability}}, {{ref:ch:ID}} |
 | History | Hairer{{index:Hairer, Ernst}}, Lubich{{index:Lubich, Christian}} and Wanner{{index:Wanner, Gerhard}} present it as the composition from which Störmer–Verlet is built[@hairer2003geometric, §1.4] |
@@ -85,7 +85,7 @@ In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h
 | Order and truncation | 2: a local error of −⅙ ȧ h³ on the place, a global error of order h²; exact under a constant acceleration |
 | Stability | growth exactly 1 for ω h ≤ 2 (A9.7); the same matrix trace and determinant as symplectic Euler |
 | Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{ref:eq:shadow}}; the total momentum of pairs |
-| Declared error | zero under a uniform field, proven; elsewhere \|run − shadow\| × 4/3 from a shadow at half the step (A5.6, A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
+| Declared error | zero under a uniform field, proven; elsewhere Richardson's table to its second column in Tier 5's World (A5.6), \|run − shadow\| × 4/3 from a shadow at half the step in Tier 6 (A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
 | Code | `World._advance`, `"velocity verlet"` (Tier 5); `Tumbling._verlet` (Tier 6, the angle stepped beside the place); `SpringWorld.advance` (Tier 9); `integrators.stormer_verlet` (Tier 10); `graded.verlet_ray` (Tier 11d, a ray in τ with ds = n dτ); `magnet_and_ring.AxialRun.step` (Tier 11b) |
 | Developed in | {{ref:sec:8/symplectic}}, {{ref:sec:10/stepping}}, {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
 | History | Störmer{{index:Störmer, Carl}}, 1907, for charged particles in the Earth's magnetic field; Verlet{{index:Verlet, Loup}}, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton{{index:Newton, Isaac}}'s *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
@@ -200,11 +200,11 @@ A run at the step h and a shadow run at h/2, from the same start, differ by abou
 
 x_h − x ≈ (x_h − x_{h/2}) 2ᵖ/(2ᵖ − 1),  {#eq:richardson}
 
-the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}).
+the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when the error has an expansion in powers of h, its leading term dominates and p is the order it follows; it overstates the error safely when the error falls faster, and falls short when a higher-order term dominates, as forward Euler's first step on a circle does ({{ref:sec:IB/extrapolation}}). Tier 5's World therefore carries a second shadow at h/4 and takes the table to its second column, with that column's length as the margin on every axis ({{ref:sec:8/richardson}}).
 
 | Where | Shadow | Factor | Label |
 |---|---|---|---|
-| Tier 5's World, a pull that depends on place | half step | 2ᵖ/(2ᵖ − 1), plus the sensitivity's bound | estimated (A5.6) |
+| Tier 5's World, a pull that depends on place | half and quarter step | Richardson's table to its second column, that column's length on every axis as the margin, plus the sensitivity's bound | estimated (A5.6) |
 | Tier 6's tumbling body | half step | 4/3 on place, velocity, angle and spin | estimated (A6.8) |
 | Tier 9's spring systems | half step | 2ᵖ/(2ᵖ − 1) + 1, a margin for the terms after the leading one | estimated (A9.6) |
 | Tier 10's systems in a scene | half substep | Richardson's | estimated (A10.10) |
