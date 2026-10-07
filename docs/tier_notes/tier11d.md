@@ -4,7 +4,7 @@ A plane wave of light falls straight onto a slab of glass of index 1.5. Four par
 
 The question is old. In the second century Ptolemy set a disc marked in degrees upright in a basin, half under water, and read where a sight line through the water met the rim for incidences of 10° to 80°. His table (D11d.1) is the first measurement of refraction that survives, and this tier sets it beside the law that took fifteen centuries to find. The modern figure for the slab is N-BK7, the commonest optical glass: its catalogue index n_d = 1.51680 at 587.6 nm (D11d.6) gives a reflection of 4.2165% at normal incidence, computed below, and `tests/test_tier11d_light_at_a_boundary.py::test_a_plane_wave_meets_glass_and_four_percent_reflects` passes on it.
 
-This tier adds light in matter. Every law is a closed form in complex arithmetic with proven ranges, and rays are earned as the short-wavelength limit of the wave: traced exactly through glass, water and air whose indices come from measured formulas. Eleven measurements from Ptolemy to Michelson stand beside the predictions.
+This tier adds light in matter. Every law is a closed form in complex arithmetic with proven ranges, and rays are earned as the short-wavelength limit of the wave: traced exactly through glass, water and air whose indices come from measured formulas. The measurements of its history, from Ptolemy to Foucault and Michelson, stand beside the predictions, each with its source and its uncertainty.
 
 ## Why light slows in glass
 
@@ -57,6 +57,12 @@ The two theories of light disagreed on one plain fact. Newton's corpuscles are p
 Foucault sent light from a turning mirror along two paths, one through a tube of water at most 3 m long, and compared the deviations of the two returned images (D11d.10, Comptes rendus 30, 551). The image whose light had crossed the water was deviated more: the water's light took longer. He states the deviations "nearly in proportion to the indices" and that a deviation over his 4 m path was observable to a thirtieth of its size. The deviation grows with the light's time on the path. If the water filled 3 m of a 4 m path (an estimate of the arrangement; the memoir gives the two lengths separately), the wave theory puts the water image's deviation at (3 n + 1)/4 = 1.25 times the air image's and the corpuscles at (3/n + 1)/4 = 0.81 times: on opposite sides, each more than five times his resolution of a thirtieth from equality. The sign is decided. The size he gives in words alone, with no figure and no uncertainty, so a comparison of sizes is undecided.
 
 [Foucault's water: light slower than in air](preset:LIGHT_SLOWER_IN_WATER) sends two rays 3 m: one through water, one through air beside it. Their fronts stand where each path's optical length Σ n L reaches c t (A11.77). At the stop, 15 ns, the air ray's path has optical length 3.898788 m and the water ray's 4.898018 m: the water's front falls behind by (1.333349 − 1.000272) × 3 m / c = 3.333 ns, the readings' 16.338 ns against 13.005 ns. Newton's corpuscles would have put it about 2.50 ns ahead.
+
+### Light's speed in space: Foucault, 1862
+
+Twelve years later Foucault turned the same mirror on light's speed itself, "la vitesse absolue de la lumière dans l'espace" (C. R. 55, 501, 1862; the LIGHT_SPEED dataset). His line was folded to 20 m, and the returned image's displacement gave the time of the round trip. He gave "en nombre rond, 298 millions" of metres a second, against the 308 million "suivant les données reçues", and bounded the corrections it might need at 500 000 m/s. Read as a maximum, that bound gives σ = 500 000/√3 = 288 675 m/s (DATA.md). His figure is a speed in vacuum, so the prediction beside it is the exact c that defines the metre, 299 792 458 m/s: the gap is 1 792 458 m/s, 0.598% of c, and 6.21σ: it disagrees. His figure lay 4.6 times nearer c than the 308 million it replaced, and his bound was too small.
+
+[Foucault's turning mirror: the speed of light in space](preset:FOUCAULT_SPEED_OF_LIGHT_1862) runs a ray of 589.3 nm out 20 m of air to a mirror and back. Its front stands at x = 11.988 m at 40 ns, has turned at the mirror by 80 ns and stands at 16.023 m, and at 130 ns is 1.038 m short of home. The round trip takes 40 m × 1.000272/c = 133.46 ns, 0.04 ns more than in space. At Foucault's speed the same trip would take 134.23 ns. The evidence row sets c beside his 2.98 × 10⁸ ± 2.89 × 10⁵ m/s: 6.21σ, disagrees.
 
 ## Angles from sines
 
@@ -601,6 +607,7 @@ An optical table is a system the Scene holds by name, in a plane of two axes, in
 | [Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL) | the sine law against Ptolemy's eight pairs: agrees to 70°, disagrees at 80° |
 | [A universe of negative index](preset:NEGATIVE_INDEX_UNIVERSE) | a slab of index −1 images a point perfectly; N-BK7 beside it spreads the rays |
 | [Foucault's water: light slower than in air](preset:LIGHT_SLOWER_IN_WATER) | the water's front 3.333 ns behind the air's after 3 m |
+| [Foucault's turning mirror: the speed of light in space](preset:FOUCAULT_SPEED_OF_LIGHT_1862) | a round trip of 40 m in 133.46 ns; Foucault's 298 million m/s 6.21σ below the exact c |
 | [Michelson's arms on a moving Earth](preset:MICHELSON_ON_A_MOVING_EARTH) | the still ether's 0.4 fringe excluded by the bound of 0.02: Tier 13b's trigger |
 
 ### Read from the runs
@@ -611,6 +618,7 @@ Every figure is read with `python tools/run_preset.py KEY --at …`, which print
 |---|---|---|---|
 | LIGHT_SLOWER_IN_WATER | 5 ns | air front at x = −0.20145 m, water front at −0.52583 m | 1.49896 m/1.000272 from −1.7 m; 0.2 m of air, then (1.49896 − 0.20005) m/1.333349 |
 | LIGHT_SLOWER_IN_WATER | 15 ns | travel times 13.005 ns and 16.338 ns | 3 m × (1.333349 − 1.000272)/c = 3.333 ns apart |
+| FOUCAULT_SPEED_OF_LIGHT_1862 | 40, 80, 130 ns | front at x = 11.988 m, 16.023 m (returning), 1.0376 m | 40 m × 1.000272/c = 133.46 ns for the round trip |
 | PTOLEMY_AGAINST_SNELL | 0.5 ns | refracted at 7.4852° … 47.6291° | asin(sin i/1.33299) |
 | BREWSTERS_ANGLE | 0.6 ns | at 53.12°: refracted 36.8754°, reflected 3.913% | θ₁ + θ₂ = 90°; sin²(16.245°)/2 = 3.91% |
 | OPTICAL_FIBRE | 1.4 ns | in water the 45° ray refracts out at its first wall | wall at 51.57°, critical angle 61.53° |
@@ -674,6 +682,7 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 | Newton's spectrum, 10¼ by 2⅛ inches at 18½ feet (Opticks; D11d.2) | "about"; none printed | the spread of an unknown glass | undecided |
 | Young's undulations, 15 colours (Phil. Trans. 92, 12, 1802; D11d.3) | none printed | colour names have no defined wavelength | undecided; the table stands as history |
 | Arago's spot behind a 2 mm disc (Fresnel's Œuvres, vol. 1, p. 369; D11d.4) | an observation | bright, I/I₀ = 0.999999 at 1 m; rays: dark | the wave theory's sign; no figure to compare |
+| Foucault's speed of light in space, 298 × 10⁶ m/s (C. R. 55, 501, 1862; LIGHT_SPEED) | his bound on the corrections, 500 000 m/s, read as a maximum: σ = 288 675 m/s | the exact c, 299 792 458 m/s | disagrees, 6.21σ |
 | Foucault's water (C. R. 30, 551, 1850; D11d.10) | a thirtieth of a deviation, his resolution | waves: slower by c/n; corpuscles: faster | the sign decided for the wave theory; the size undecided |
 | N-BK7's catalogue indices (SCHOTT 2022; D11d.6) | a melt's tolerance unstated | Sellmeier's formula reproduces all twenty within 1.5 × 10⁻⁵ | no verdict: the formula is fitted to them |
 | Water's index (IAPWS R9-97; D11d.7), air's (modified Edlén; D11d.9) | 1.5 × 10⁻⁵ and 1.9 × 10⁻⁷, carried as ranges | used as inputs | none: they are the inputs |
@@ -722,4 +731,4 @@ The spec names no sub-tier 11d. Its Tier 11 section gives MIT 8.02 Spring 2002 (
 - L. Susskind and A. Friedman, The Theoretical Minimum: Special Relativity and Classical Field Theory (Stanford lectures), for Maxwell's waves and the frame question Michelson's null opens.
 - R. P. Feynman, R. B. Leighton and M. Sands, The Feynman Lectures on Physics, Vol. I: ch. 26 (the principle of least time), 27 (geometrical optics), 29 (interference), 30 (diffraction), 31 (the origin of the refractive index), 32 (light scattering), 33 (polarization); Vol. II: ch. 24 (waveguides), 32 (the refractive index of dense materials), 33 (reflection from surfaces). R. P. Feynman, QED (1985), ch. 2.
 - D. J. Griffiths, Introduction to Electrodynamics, 4th ed. (2017), ch. 9. J. D. Jackson, Classical Electrodynamics, 3rd ed. (1999), ch. 7 (Fresnel's equations), 8 (waveguides), 10 (scattering and diffraction). M. Born and E. Wolf, Principles of Optics, 7th ed. (1999), ch. 1 (the characteristic matrix), 3 (geometrical optics), 8 (diffraction). NIST DLMF, §7.12 (Fresnel's integrals).
-- The history and its data: Ptolemy, Optics, Book V, tr. A. M. Smith, Trans. Am. Phil. Soc. 86(2) (1996); R. Descartes, Les Météores (1637), Discourse VIII, Adam and Tannery vol. 6; I. Newton, Opticks, 4th ed. (1730); T. Young, Phil. Trans. 92, 12 (1802); D. Brewster, Phil. Trans. 105, 125 (1815); A. Fresnel, Mémoire couronné (1819), Œuvres vol. 1 (1866), with Arago's report, Ann. chim. phys. 11, 5 (1819); G. B. Airy, Trans. Camb. Phil. Soc. 6, 379 (1838); L. Foucault, C. R. 30, 551 (1850); A. A. Michelson and E. W. Morley, Am. J. Sci. 31, 377 (1886) and 34, 333 (1887); V. G. Veselago, Sov. Phys. Usp. 10, 509 (1968); SCHOTT, Optical Glass Datasheet Collection (2022); IAPWS R9-97 (1997); J. A. Stone and J. H. Zimmerman, NIST, the modified Edlén equation.
+- The history and its data: Ptolemy, Optics, Book V, tr. A. M. Smith, Trans. Am. Phil. Soc. 86(2) (1996); R. Descartes, Les Météores (1637), Discourse VIII, Adam and Tannery vol. 6; I. Newton, Opticks, 4th ed. (1730); T. Young, Phil. Trans. 92, 12 (1802); D. Brewster, Phil. Trans. 105, 125 (1815); A. Fresnel, Mémoire couronné (1819), Œuvres vol. 1 (1866), with Arago's report, Ann. chim. phys. 11, 5 (1819); G. B. Airy, Trans. Camb. Phil. Soc. 6, 379 (1838); L. Foucault, C. R. 30, 551 (1850) and C. R. 55, 501 and 792 (1862); A. A. Michelson and E. W. Morley, Am. J. Sci. 31, 377 (1886) and 34, 333 (1887); V. G. Veselago, Sov. Phys. Usp. 10, 509 (1968); SCHOTT, Optical Glass Datasheet Collection (2022); IAPWS R9-97 (1997); J. A. Stone and J. H. Zimmerman, NIST, the modified Edlén equation.
