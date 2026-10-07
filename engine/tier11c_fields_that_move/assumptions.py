@@ -56,10 +56,19 @@ ASSUMPTIONS = (
         "A11.36",
         "The Courant condition",
         "The Courant number S = c dt / ds is surely at most 1 / sqrt(d) on d axes, judged on "
-        "the exact value of the float given; a longer step lets some wave grow without bound "
-        "and is refused.",
-        [f"{_PKG}.yee.YeeGrid.__init__"],
-        [f"{_GRID}test_a_step_past_the_courant_limit_is_refused_on_one_two_and_three_axes"],
+        "the exact value of the float given, or on the whole range of a quantity given; a "
+        "longer step lets some wave grow without bound and is refused, and so is a range that "
+        "straddles the limit. Every float at or below the limit is accepted, the largest "
+        "included, and the grid's rounding bound is worked out from the exact 1 - S^2 d.",
+        [f"{_PKG}.yee.checked_courant", f"{_PKG}.yee.YeeGrid.__init__",
+         f"{_PKG}.yee.courant_limit", f"{_PKG}.grid_rounding.courant_bounds"],  # fmt: skip
+        [f"{_GRID}test_a_step_past_the_courant_limit_is_refused_on_one_two_and_three_axes",
+         f"{_GRID}test_courant_limit_returns_the_float_the_grid_accepts_at_its_edge",
+         f"{_GRID}test_the_largest_float_under_the_courant_limit_is_accepted_on_a_plane_and_in_"
+         "space",
+         f"{_GRID}test_one_ulp_past_the_courant_limit_is_refused_on_a_plane_and_in_space",
+         f"{_GRID}test_a_courant_number_with_a_range_is_accepted_only_when_wholly_under_the_"
+         "limit"],  # fmt: skip
     ),
     Assumption(
         "A11.37",
@@ -122,11 +131,19 @@ ASSUMPTIONS = (
         "The field of a point charge at x and t is Lienard and Wiechert's, from the charge's "
         "place, velocity and acceleration at the retarded time t_r, the root of c (t - t_r) = "
         "|x - r(t_r)|. Below c the root is unique; it is bracketed by bisection and each end's "
-        "sign proven with ranges. A charge whose speed may reach c is refused.",
+        "sign proven with ranges. A charge whose speed may reach c is refused. The charge is a "
+        "point: its field is undefined at its own place, where R = 0, and a reading there, or "
+        "where the range of R^2 reaches 0, is refused; charges at one place superpose, their "
+        "field elsewhere that of their sum, and the force between them is refused.",
         [f"{_PKG}.retarded.retarded_time", f"{_PKG}.retarded.Path.check",
-         f"{_PKG}.retarded.lienard_wiechert"],  # fmt: skip
+         f"{_PKG}.retarded.lienard_wiechert", f"{_PKG}.retarded._apart",
+         f"{_PKG}.retarded.heaviside_field",
+         "simulation.fields_that_move.FieldSpace._field_from",
+         "simulation.fields_that_move.FieldSpace.forces"],  # fmt: skip
         [f"{_RETARDED}test_the_retarded_time_is_proven_and_unique_below_light",
-         f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it"],  # fmt: skip
+         f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it",
+         f"{_RETARDED}test_two_charges_at_one_place_give_the_field_of_their_sum",
+         f"{_RETARDED}test_a_field_asked_at_a_charges_own_place_is_refused"],  # fmt: skip
     ),
     Assumption(
         "A11.44",
