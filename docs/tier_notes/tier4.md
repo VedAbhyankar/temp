@@ -56,6 +56,8 @@ Every formula is the engine's arithmetic on quantities with ranges, so every vel
 
 **The centre of mass moves steadily.** The total momentum over the total mass is the velocity of the centre of mass. In an isolated system it never changes: seen from a frame moving with it, two equal gliders approach at ±2 m/s and leave at ∓2 m/s, each bouncing straight back.
 
+**A universe where collisions break momentum.** Momentum is kept because the two pushes of a collision are a pair, equal and opposite. Bend that, and the sum moves: in [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE) the cue ball takes back half the impulse it gives, and the pair gains 0.227 kg m/s at each collision. Its energy gain is no longer one number either: 0.302 J seen from the table and −0.151 J seen riding with the cue ball. In our universe the kinetic energy a collision gains or loses is the same in every frame moving steadily, because momentum is kept; here it differs from frame to frame.
+
 ## The simulation
 
 **Bodies with a radius.** A body with a mass may be given a radius, a length, chosen before a run (A4.8): in code `add_body(..., radius=)` or `set_radius`, in the sandbox the Inspector's **Radius** field, blank for a point. The views draw it at its true size.
@@ -150,6 +152,12 @@ Each figure was read from a run of its preset.
 | Balls thrown at each other on the Earth, dt = 0.1 ms | at 0.9832 s, after, (0 ± 0.00017, −4.6552 ± 0.029) and (10 ± 0.0005, −4.6552 ± 0.086) m/s; both land at 1.3257 s, the system's momentum (2.000001 ± 0.0002, −6.41493 ± 0.034) kg m/s | (0, −4.6552) and (10, −4.6552) m/s; 1.32559 s; (2, 4 − 7.856 × 1.32559) = (2, −6.414) kg m/s |
 
 The last row's wider ranges come from Euler's declared error on the positions under the field, about 0.5 mm, which leaves the line of centres uncertain by a few thousandths of a radian; the ranges still hold the exact answer.
+
+### Measured data
+
+Three presets set Tier 4's collisions beside Newton's pendulums (`simulation/datasets/collisions.py`; A0.40). Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet, read each body's motion from the chord of its arc, and found the changes of motion equal and opposite "without an error of 3 inches" (Principia, 1729, the Scholium after the Laws). Read as a share of the least descent, it bounds |Δp₁ + Δp₂| / |Δp₁| below 3/96 = 1/32, with no stated confidence. [The stop shot](preset:STOP_SHOT), [gliders that exchange speeds](preset:GLIDERS_EXCHANGE) and [gliders that stick](preset:GLIDERS_STICK) each give an imbalance of 10⁻¹² or less after their collision, and 0 before it: allowed.
+
+The same Scholium gives the ratio of the speed two balls part with to the one they met with: "about 5 to 9" for wool, "almost the same" for steel, "about 15 to 16" for glass. Tier 4's two collision laws give 1 (hard bodies, the rule of Huygens and Wren, 1669 and 1668) and 0 (bodies that stick), each read from the run after the collision; each preset sets its law beside the nearer of Newton's ratios, glass or wool. Both of Newton's ratios lie between the two laws, so neither law describes a real ball, and Tier 7's coefficient of restitution takes their place. The verdicts are undecided: Newton printed his ratios as "about", with no account of their precision (docs/sources/TO_READ.md).
 
 ## Deliberately left out
 

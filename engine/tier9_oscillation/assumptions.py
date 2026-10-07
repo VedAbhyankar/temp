@@ -1,7 +1,7 @@
 """Every assumption Tier 9's engine adds, with where it is enforced and checked.
 
-The assumptions of Tiers 0 to 7 still hold. A9.8 to A9.11 come with the string; A9.17 to
-A9.22, A9.24 and A9.25 are the simulation's.
+The assumptions of Tiers 0 to 7 still hold. A9.17 to A9.22, A9.24 and A9.25 are the
+simulation's.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -13,6 +13,7 @@ _LINEAR = "tests/test_tier9_linear.py::"
 _CHAIN = "tests/test_tier9_chain.py::"
 _CONTACTS = "tests/test_tier9_contacts.py::"
 _RIGID = "tests/test_tier9_rigid_limit.py::"
+_STRING = "tests/test_tier9_string.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -106,6 +107,53 @@ ASSUMPTIONS = (
         "angular frequency; a chain's is 2 sqrt(k/m). A step at or past the limit is refused.",
         [f"{_PKG}.linear.checked_step", f"{_PKG}.chain.highest_frequency"],
         [f"{_LINEAR}test_a_step_past_the_stable_limit_is_refused"],
+    ),
+    Assumption(
+        "A9.8",
+        "The string is a field with a state of its own",
+        "A string's displacements are held at N + 1 nodes as floats with one rounding radius "
+        "for them all, stepped by leapfrog on the scene's clock. Every operation's rounding is "
+        "found exactly; an error made at step m reaches step n at most (n - m) times its size "
+        "in each mode, so the radius is sqrt(2 (N + 1)) times the sum of (n - m) e_m. A pluck "
+        "is drawn on a grid of 2^-40 m.",
+        [f"{_PKG}.string.String.pluck", f"{_PKG}.string.String.step"],
+        [
+            f"{_STRING}test_over_a_hundred_thousand_steps_the_rounding_radius_stays_zero",
+            f"{_STRING}test_below_r_1_the_radius_grows_from_each_steps_rounding_and_the_energy"
+            "_is_kept",
+        ],
+    ),
+    Assumption(
+        "A9.9",
+        "The Courant number is at most 1",
+        "A string steps at r = c dt / ds at most 1, beyond which the leapfrog grows without "
+        "bound; at r = 1 the step is d'Alembert's solution on the nodes, exactly.",
+        [f"{_PKG}.string.String.__init__"],
+        [
+            f"{_STRING}test_at_r_1_the_string_is_dalemberts_solution_on_the_nodes_exactly",
+            f"{_STRING}test_a_courant_number_above_1_or_an_end_that_does_not_exist_is_refused",
+        ],
+    ),
+    Assumption(
+        "A9.10",
+        "A string's ends are fixed, free or joined",
+        "Each end of a string is fixed (u = 0) or free (du/ds = 0, by a mirrored node), or both "
+        "are joined in a ring; past an end the shape continues as its image, upside down at a "
+        "fixed end and upright at a free one.",
+        [
+            f"{_PKG}.string.String.__init__",
+            f"{_PKG}.string.String._neighbours",
+            f"{_PKG}.string.String._extended",
+        ],
+        [f"{_STRING}test_a_courant_number_above_1_or_an_end_that_does_not_exist_is_refused"],
+    ),
+    Assumption(
+        "A9.11",
+        "Small slopes",
+        "A string's tension is constant while its slopes are small; past |du/ds| = 0.1 the "
+        "linear wave equation is flagged.",
+        [f"{_PKG}.string.String.largest_slope", f"{_PKG}.string.String.small_slopes"],
+        [f"{_STRING}test_plucked_at_a_fifth_the_5th_10th_and_15th_harmonics_are_silent"],
     ),
     Assumption(
         "A9.12",

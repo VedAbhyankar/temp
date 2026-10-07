@@ -46,6 +46,7 @@ from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
 from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
 from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
 from engine.tier11d_optics.assumptions import ASSUMPTIONS as TIER11D_ENGINE
@@ -54,6 +55,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
+from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -63,6 +65,7 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
 from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
 from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
     charge_rows,
@@ -77,7 +80,7 @@ from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
-from simulation import data
+from simulation import data, gas_readings
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
@@ -227,6 +230,7 @@ def snapshot(scene):
         "gravity": None if scene.gravity is None else figure(scene.gravity),
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
+        "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -412,6 +416,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 10, TIER10_ENGINE),
             ("engine", 11, TIER11A_ENGINE),
             ("engine", 9, TIER9_ENGINE),
             ("engine", 11, TIER11B_ENGINE),
@@ -428,11 +433,13 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 10, TIER10_SIMULATION),
             ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
             ("simulation", 11, TIER11D_SIMULATION),
             ("simulation", "11c", TIER11C_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
+            ("simulation", 12, TIER12_GAS_SIMULATION),
             ("engine", 13, TIER13B_ENGINE),
             ("simulation", 13, TIER13B_SIMULATION),
         )
@@ -974,6 +981,31 @@ def springs(scene):
     return rows
 
 
+def strings(scene):
+    """A9.8, A9.11: each string now, by name: its steps, Courant number, rounding radius,
+    energy (A9.19), largest slope and whether it lies in the linear domain, the gap from
+    d'Alembert's solution where the step is exact, and its first fifteen sine modes."""
+    rows = []
+    for name, held in scene._oscillation.strings.items():
+        string = held["string"]
+        exact = string.calculator()
+        gap = None if exact is None else max(abs(a - b) for a, b in zip(string.u, exact))
+        rows.append(
+            {
+                "name": name,
+                "steps": string.steps,
+                "courant": string.courant,
+                "radius": string.radius,
+                "energy": string.energy(held["density"]),
+                "largest_slope": string.largest_slope(),
+                "small_slopes": string.small_slopes(),  # A9.11
+                "gap_from_dalembert": gap,
+                "modes": string.modes(15),
+            }
+        )
+    return rows
+
+
 def system_history(scene, nominal=True, most=2000):
     """The system's energies at its recorded steps, for a graph (A5.10): rows of
     {"time", "kinetic", "potential", "mechanical"}, at most `most` of them,
@@ -1088,7 +1120,7 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.41)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
     system_now = system(scene)
     if system_now is None:
         return []
@@ -1126,7 +1158,7 @@ def laws(scene):
 
 
 def universe(scene):
-    """A0.41: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
+    """A0.43: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
     rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
     range, what a bend means ("meaning"), "when" it is chosen, its "value" here and ours
     ("ours_value") in words, whether it is "bent", and this universe's "rule"."""
@@ -1489,6 +1521,36 @@ def rigidity(scene):
     return rows
 
 
+# --- systems in generalized coordinates (Tier 10) -----------------------------------------
+
+
+def lagrangian_systems(scene):
+    """The Systems panel: each system's coordinates, velocities and momenta with Richardson's
+    estimate (A10.10), H against its start, and the last symplectic check (A10.7)."""
+    return scene.lagrangian_component().rows()
+
+
+def symmetries(scene):
+    """The Noether table: each symmetry of each system's L, promised, evidence or broken
+    (A10.6), its quantity at the start and now, and whether a promise was broken (A10.18)."""
+    return scene.lagrangian_component().symmetries()
+
+
+def twins(scene):
+    """The twins' graph: each twin's separation from its original, now and step by step
+    (A10.20)."""
+    return scene.lagrangian_component().twin_rows()
+
+
+def clouds(scene):
+    """Each phase cloud's area with its estimate, beside its start (A10.19)."""
+    return scene.lagrangian_component().cloud_rows()
+
+
+def phase(scene, name, coordinate=0):
+    """The phase view of one system: its path in (q, p), H on a grid for the contours, and
+    its clouds."""
+    return scene.lagrangian_component().phase(name, coordinate)
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""

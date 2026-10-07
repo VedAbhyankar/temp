@@ -6,9 +6,11 @@ the gas's temperature. A lattice of spins shows its spins, up dark and down ligh
 averages. Every number is read from simulation.system_readings; the view computes no physics.
 """
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QMenu, QWidget
+
+from viz import optics_view
 
 from viz.formatting import number
 
@@ -16,12 +18,17 @@ MARGIN = 46
 
 
 class SystemsView(QWidget):
-    """Panels side by side, one per system, from the readings' plain rows."""
+    """Panels side by side, one per system, from the readings' plain rows. On an optical
+    table a ray's source or an element is dragged, and a right click offers the what-ifs."""
+
+    optics_dragged = Signal(str, str, str, float, float)  # table, "ray"/"element", name, x, y
+    optics_what_if = Signal(str, str, bool)  # table, what-if, on
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMinimumSize(360, 300)
         self._rows = []
+        self._dragging = None  # (table, kind, name, the point grabbed, its place at the grab)
 
     def overlay_shown(self):
         """A system's panel carries no field overlay."""
@@ -50,11 +57,64 @@ class SystemsView(QWidget):
                 self._engine(painter, box, row, ink)
             elif row["kind"] == "spin lattice":
                 self._lattice(painter, box, row, ink)
+            elif row["kind"] == "optical table":
+                optics_view.paint_table(painter, box, row, ink)
             elif row["kind"] == "fluid":
                 self._fluid(painter, box, row, ink)
             else:
                 self._counted(painter, box, row, ink)
         painter.end()
+
+    # --- an optical table: drags and what-ifs ------------------------------------------
+
+    def _panel(self, point):
+        if not self._rows:
+            return None, None
+        width = self.width() / len(self._rows)
+        k = min(int(point.x() // width), len(self._rows) - 1)
+        return self._rows[k], QRectF(k * width, 0, width, self.height())
+
+    def mousePressEvent(self, event):
+        row, box = self._panel(event.position())
+        if row is None or row["kind"] != "optical table" or row.get("road"):
+            return
+        near = [(abs(p.x() - event.position().x()) + abs(p.y() - event.position().y()), kind,
+                 name) for kind, name, p in optics_view.handles(row, box)]  # fmt: skip
+        if near and min(near)[0] < 14:
+            _, kind, name = min(near)
+            grabbed = optics_view.table_point(row, box, event.position())
+            items = row["rays"] if kind == "ray" else row["elements"]
+            at = next(item for item in items if item["name"] == name)
+            place = at["start"] if kind == "ray" else at["centre"]
+            self._dragging = (row["name"], kind, name, grabbed, place, box)
+
+    def mouseMoveEvent(self, event):
+        if self._dragging is None:
+            return
+        table, kind, name, grabbed, place, box = self._dragging
+        row = next(r for r in self._rows if r["name"] == table)
+        x, y = optics_view.table_point(row, box, event.position())
+        self.optics_dragged.emit(table, kind, name, place[0] + x - grabbed[0],
+                                 place[1] + y - grabbed[1])  # fmt: skip
+
+    def mouseReleaseEvent(self, event):
+        self._dragging = None
+
+    def contextMenuEvent(self, event):
+        row, _ = self._panel(event.pos())
+        if row is None or row["kind"] != "optical table":
+            return
+        menu = QMenu(self)
+        for what, label in (("colourless", "What if light had no colours"),
+                            ("negative index", "What if an index could be negative")):  # fmt: skip
+            action = menu.addAction(label)
+            action.setCheckable(True)
+            action.setChecked(what in row["what ifs"])
+            action.setToolTip("Bend this law on the table; the readings flag it")
+            action.triggered.connect(
+                lambda on, w=what, t=row["name"]: self.optics_what_if.emit(t, w, on)
+            )
+        menu.exec(event.globalPos())
 
     # --- a heat engine -------------------------------------------------------------------
 
@@ -144,7 +204,8 @@ class SystemsView(QWidget):
                        box.bottom() - upper.bottom() - 72)  # fmt: skip
         quiet = QColor(ink)
         quiet.setAlpha(110)
-        for area, key, label in ((upper, "state", "macrostate"), (lower, "log count", "ln W")):
+        labels = row.get("labels", ("macrostate", "ln W"))
+        for area, key, label in ((upper, "state", labels[0]), (lower, "log count", labels[1])):
             values = history[key]
             extra = [p for p in history["prediction"] if p is not None] if key == "state" else []
             low, high = min(values + extra), max(values + extra)
