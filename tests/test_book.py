@@ -478,6 +478,45 @@ def charge_cases(rng):
     return cases
 
 
+def field_cases(rng):
+    # Tier 11c: the retarded time, Lienard and Wiechert's field, Heaviside's and Coulomb's
+    c = 299792458.0
+
+    def place(size):
+        return [rng.uniform(-size, size) for _ in range(3)]
+
+    def velocity(top):
+        u = [rng.gauss(0.0, 1.0) for _ in range(3)]
+        size = math.sqrt(sum(x * x for x in u))
+        speed = rng.uniform(0.0, top) * c
+        return [speed * x / size for x in u]
+
+    cases = []
+    for _ in range(70):
+        kind = rng.choice(["rest", "uniform", "stopping", "starting"])
+        moving = {"kind": kind, "place": place(1.0), "v": velocity(0.95),
+                  "duration": rng.uniform(1e-10, 3e-9), "t0": rng.uniform(-1e-9, 1e-9)}  # fmt: skip
+        cases.append({"kind": "lienard_wiechert", "q": rng.uniform(-1e-6, 1e-6), "path": moving,
+                      "x": place(3.0), "t": rng.uniform(-2e-9, 8e-9)})  # fmt: skip
+    for beta in (0.5, 0.9):  # the stopping charge of Chapter 19, across its kink
+        for t in (2e-9, 3.5e-9, 4e-9, 5e-9):
+            stop = {"kind": "stopping", "place": [0.0, 0.0, 0.0], "v": [beta * c, 0.0, 0.0],
+                    "duration": 1e-9}  # fmt: skip
+            cases.append({"kind": "lienard_wiechert", "q": 1e-9, "path": stop, "x": [0.0, 1.0, 0.0],
+                          "t": t})  # fmt: skip
+    light = {"kind": "uniform", "place": [0.0, 0.0, 0.0], "v": [c, 0.0, 0.0], "t0": 0.0}
+    cases.append({"kind": "lienard_wiechert", "q": 1e-9, "path": light, "x": [1.0, 1.0, 0.0], "t": 1e-9})
+    for _ in range(30):
+        cases.append({"kind": "heaviside", "q": rng.uniform(-1e-6, 1e-6), "present": place(1.0),
+                      "v": velocity(0.95), "x": place(3.0)})  # fmt: skip
+        cases.append({"kind": "coulomb", "q": rng.uniform(-1e-6, 1e-6), "present": place(1.0),
+                      "x": place(3.0)})  # fmt: skip
+    for _ in range(30):
+        cases.append({"kind": "fsum", "values": [rng.uniform(-1, 1) * 10.0 ** rng.randint(-20, 20)
+                                                 for _ in range(rng.randint(1, 6))]})  # fmt: skip
+    return cases
+
+
 def charge_inputs(case):
     """The engine's charge, mass, E and B of a Boris case, and its k = (q/m)(dt/2) and t = k B,
     as the port receives them: k as a time, E as an acceleration (docs/book/port/tier11a.js)."""
@@ -498,7 +537,8 @@ def charge_inputs(case):
 def book_port_cases():
     rng = random.Random(20261006)
     cases = vector_cases(rng) + motion_cases(rng) + angle_cases(rng) + contact_cases(rng)
-    return cases + [charge_inputs(c)[0] if c["kind"] == "boris" else c for c in charge_cases(rng)]
+    cases += [charge_inputs(c)[0] if c["kind"] == "boris" else c for c in charge_cases(rng)]
+    return cases + field_cases(rng)
 
 
 def port_quantity(s):
@@ -648,6 +688,27 @@ def engine_charge_answer(case):
     return [port_arrow(x), port_arrow(v)]
 
 
+def engine_field_answer(case):
+    from engine.tier11c_fields_that_move import retarded
+
+    if case["kind"] == "fsum":
+        return math.fsum(case["values"]).hex()
+    if case["kind"] == "heaviside":
+        found = retarded.heaviside_field(case["q"], case["present"], case["v"], case["x"])
+        return [port_figure(e) for e in found]
+    if case["kind"] == "coulomb":
+        return [port_figure(e) for e in retarded.coulomb_field(case["q"], case["present"], case["x"])]
+    p = case["path"]
+    kinds = {"rest": lambda: retarded.Rest(p["place"]),
+             "uniform": lambda: retarded.Uniform(p["place"], p["v"], p["t0"]),
+             "stopping": lambda: retarded.Stopping(p["place"], p["v"], p["duration"]),
+             "starting": lambda: retarded.Starting(p["place"], p["v"], p["duration"])}  # fmt: skip
+    path = kinds[p["kind"]]()
+    E, B = retarded.lienard_wiechert(case["q"], path, case["x"], case["t"])
+    tr = retarded.retarded_time(path, case["x"], case["t"])
+    return [[port_figure(e) for e in E], [port_figure(b) for b in B], port_figure(tr)]
+
+
 def engine_port_answer(case):
     from engine.tier6_rotation import shapes
     from engine.tier7_collision import impulse
@@ -673,6 +734,8 @@ def engine_port_answer(case):
         return engine_contact_answer(case)
     if kind in ("atan", "boris_errors", "boris"):
         return engine_charge_answer(case)
+    if kind in ("lienard_wiechert", "heaviside", "coulomb", "fsum"):
+        return engine_field_answer(case)
     raise ValueError(kind)
 
 
@@ -685,8 +748,9 @@ def engine_port_result(case):
 
 @pytest.mark.skipif(DENO is None, reason="Deno runs the book's JavaScript; it is not installed")
 def test_the_ports_of_later_tiers_give_the_engines_answers_bit_for_bit():
-    # Tier 1's vectors, steps, calculator and sines, Tier 7's impulse at a point, and Tier
-    # 11a's arctangent and Boris step, as the applets run them in the browser
+    # Tier 1's vectors, steps, calculator and sines, Tier 7's impulse at a point, Tier 11a's
+    # arctangent and Boris step, and Tier 11c's retarded field, as the applets run them in the
+    # browser
     # (docs/book/port/), against the engine's own.
     cases = book_port_cases()
     expected = [engine_port_result(case) for case in cases]
