@@ -387,6 +387,7 @@ def _row_record(scene, members, row):
         "impulse": row.impulse, "force": row.impulse / scene.step_size, "residual": row.residual,
         "power": row.impulse * row.residual / scene.step_size, "state": row.state,
         "mu": row.mu, "partner": None if row.partner is None else row.partner.impulse,
+        "name": row.key[0] if row.kind in ("joint", "rope") and row.key else None,
     }  # fmt: skip
 
 

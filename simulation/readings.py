@@ -15,6 +15,7 @@ is one body's motion seen from another.
 """
 
 import csv
+import math
 import io
 import linecache
 import re
@@ -233,6 +234,8 @@ def snapshot(scene):
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
         "contacts_now": contact_rows(scene, at=scene.time),
+        "constraints": constraints(scene),  # Tier 8: each joint now
+        "friction": friction(scene) if scene.solver == "tier 8" else {"points": [], "pairs": []},
         "contact_count": len(scene.contacts()),
         "total_momentum": _figure_or_none(scene.total_momentum()),
         "integrator": scene.integrator,
@@ -1436,6 +1439,114 @@ def _contact_row(scene, contact):
     }
 
 
+def _last_islands(scene):
+    """The islands Tier 8's solver solved at the latest step it ran (A8.8)."""
+    log = scene.constraint_log()
+    if not log:
+        return []
+    latest = log[-1].time.value
+    found = []
+    for island in reversed(log):
+        if island.time.value != latest:
+            break
+        found.append(island)
+    return list(reversed(found))
+
+
+def constraints(scene):
+    """Each joint now, as plain data (A8.4, A8.5, A8.10, A8.15): its name and kind, its bodies,
+    its anchors in the scene, its length and violation, and at the latest step its force on
+    the first body, its power and the bound A8.5 sets on that power, |P| |r| / dt."""
+    names = {obj.id: obj.name for obj in scene.objects()}
+    rows = {}
+    for island in _last_islands(scene):
+        for row in island.rows:
+            if row["name"] is not None:
+                rows.setdefault(row["name"], []).append(row)
+    found = []
+    for name, joint in scene.joints().items():
+        first = scene.get_object(joint.first_id).particle
+        p_a = first.point(joint.local_first)
+        if joint.second_id is None:
+            p_b = joint.local_second
+        else:
+            p_b = scene.get_object(joint.second_id).particle.point(joint.local_second)
+        gap = (p_b - p_a).magnitude()
+        mine = rows.get(name, [])
+        power = None
+        bound = None
+        for row in mine:
+            part = row["power"]
+            power = part if power is None else power + part
+            size = abs(row["impulse"].value) * abs(row["residual"].value) / scene.step_size.value
+            bound = size if bound is None else bound + size
+        force = scene.constraint_forces(joint.first_id).get(f"joint {name}")
+        found.append({
+            "name": name, "kind": joint.kind,
+            "bodies": [names[joint.first_id], "a fixed point" if joint.second_id is None
+                       else names[joint.second_id]],
+            "anchors": [figure(p_a), figure(p_b)],
+            "length": None if joint.length is None else figure(joint.length),
+            "violation": None if joint.length is None else figure(gap - joint.length),
+            "gap": figure(gap),
+            "force": None if force is None else figure(force[0]),
+            "power": None if power is None else figure(power),
+            "power_bound": bound,
+            "solved": bool(mine),
+        })  # fmt: skip
+    return found
+
+
+def friction(scene):
+    """Each contact point with friction at the latest step, as plain data (A8.1, A8.2, A8.12):
+    where it is, its normal and tangent, its normal force and friction force, the ceiling
+    mu_s N, the friction cone's half-angle atan mu_s, and its state, "sticks", "slides" or
+    "undecided"; and each pair's totals, the split between its points one solution of many
+    (A8.12)."""
+    names = {obj.id: obj.name for obj in scene.objects()}
+    state = scene.constraint_state()
+    dt = scene.step_size
+    points, pairs = [], {}
+    for island in _last_islands(scene):
+        for row in island.rows:
+            if row["kind"] != "friction" or row["partner"] is None:
+                continue
+            a, b = row["ids"]
+            pair = state.surfaces.pair(a, b)
+            static = None if pair is None else pair.static.value
+            normal = row["partner"] / dt
+            ceiling = None if static is None else static * normal
+            half = None if static is None else math.degrees(math.atan(static.value))
+            reading = row["state"] if row["state"] in ("sticks", "slides") else "undecided"
+            points.append({
+                "bodies": [names.get(a, a), names.get(b, b)],
+                "position": figure(row["position"]),
+                "tangent": figure(row["direction"]),
+                "normal_force": figure(normal),
+                "friction_force": figure(row["force"]),
+                "ceiling": None if ceiling is None else figure(ceiling),
+                "cone_degrees": half,
+                "state": reading,
+            })  # fmt: skip
+            key = (names.get(a, a), names.get(b, b))
+            total = pairs.setdefault(key, {"normal": None, "friction": None, "points": 0})
+            total["normal"] = normal if total["normal"] is None else total["normal"] + normal
+            f = row["force"]
+            total["friction"] = f if total["friction"] is None else total["friction"] + f
+            total["points"] += 1
+    totals = [
+        {
+            "bodies": list(key),
+            "normal_force": figure(t["normal"]),
+            "friction_force": figure(t["friction"]),
+            "points": t["points"],
+            "split": "one solution of many (A8.12)" if t["points"] > 1 else "determined",
+        }
+        for key, t in pairs.items()
+    ]
+    return {"points": points, "pairs": totals}
+
+
 def pair_restitution_rows(scene):
     """Each pair with its own restitution (A7.14): {"ids", "bodies", "e"}."""
     return [
@@ -1547,6 +1658,8 @@ def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""

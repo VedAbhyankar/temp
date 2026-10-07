@@ -258,6 +258,19 @@ Following it needs the error kept in the joint's frame, as a set of vectors carr
 method, R. J. Lohner, Karlsruhe, 1987), or estimated from a shadow run at half the step, as Tier 9's springs do
 (A9.6). The choice is the owner's; the long pendulum presets wait for it.
 
+## What the sandbox shows
+
+The Constraints page (Readings) lists each joint with its kind, bodies, length, violation and force, and its power
+beside the bound A8.5 sets on it, |P| |r| / dt: the pendulum from level at 0.05 s reads its power 0 within that bound
+and its violation below 1e-6 m. Beneath it each contact point with friction: its normal force, its friction force, its
+ceiling μ_s N, its cone's half-angle atan μ_s, and its state. The steel block on 30° steel reads two points sticking,
+their friction 4.91011 N together, the weight's pull along the slope, and the split between the two points marked one
+solution of many (A8.12): the rigid model fixes the sum and leaves the split open.
+
+The Show menu's Constraints overlay draws each joint as a line between its anchors, a fixed anchor ringed, and each
+friction point as a dot, green while it sticks, orange while it slides, grey where the ranges leave it open, with its
+cone about the normal. Both read `readings.constraints` and `readings.friction` alone, as the snapshot carries them.
+
 ## Position correction
 
 A velocity constraint keeps rates, and places drift: a joint's length grows by the step's error each step. A position

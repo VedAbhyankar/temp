@@ -200,3 +200,27 @@ def test_a_held_block_keeps_one_stretch_of_its_calculator_at_rest_and_sliding():
         phases = scene.get_object(block.id).phases
         assert phases[-1].cause == kind
         assert phases[-1].t0.value < 0.01 and len(phases) < 8
+
+
+def test_the_readings_give_each_joint_and_each_friction_point():
+    """A8.2, A8.5, A8.12: readings.constraints gives the joint's force and its power within
+    its bound; readings.friction each point's state, its ceiling and cone, and the pair's
+    totals, its split between two points one solution of many."""
+    from simulation import readings
+
+    scene, block, _ = _block_on_a_slope("30", "0.74", "0.57")
+    for _ in range(5):
+        scene.step()
+    friction = readings.friction(scene)
+    assert {p["state"] for p in friction["points"]} == {"sticks"}
+    assert abs(friction["points"][0]["cone_degrees"] - math.degrees(math.atan(0.74))) < 1e-9
+    [pair] = friction["pairs"]
+    assert pair["split"] == "one solution of many (A8.12)"
+    assert abs(pair["friction_force"]["value"] - 4.91011) < 1e-4  # m g sin 30, held
+    scene, disc = _bob_from_level()
+    for _ in range(50):
+        scene.step()
+    [joint] = readings.constraints(scene)
+    assert joint["name"] == "Rod" and joint["solved"]
+    assert abs(joint["power"]["value"]) <= joint["power_bound"] + 1e-15
+    assert abs(joint["violation"]["value"]) < 1e-6
