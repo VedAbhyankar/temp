@@ -70,14 +70,15 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 | Tier | Subject | State |
 |---|---|---|
-| 0 | Scalar kinematics, quantities with dimensions and proven ranges | Closed. 15 presets. |
-| 1 | Vectors, angles with proven series ranges, the metric of space | Closed; re-opened for the dot product, the flat cross product, the metric, and vector notation (`Vector.zero`, `nominal`, `radii`, `axis_sizes`). 18 presets. |
-| 2 | Newtonian dynamics, forces and mass | Closed. 16 presets. |
+| 0 | Scalar kinematics, quantities with dimensions and proven ranges | Closed. 18 presets. |
+| 1 | Vectors, angles with proven series ranges, the metric of space | Closed; re-opened for the dot product, the flat cross product, the metric, and vector notation (`Vector.zero`, `nominal`, `radii`, `axis_sizes`), and for angles reduced by whole turns (`angles.reduced`, Tier 9's spring phase). 21 presets. |
+| 2 | Newtonian dynamics, forces and mass | Closed. 18 presets. |
 | 3 | Work and energy | Closed. 17 presets. |
 | 4 | Momentum and closed-form collisions | Closed. 18 presets. |
-| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 19 presets plus `UNIFORM_FIELD_FROM_NEWTON`. |
+| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 18 presets plus `UNIFORM_FIELD_FROM_NEWTON`. |
 | 6 | Rotation and rigid bodies in a plane | Closed. 5 presets. |
-| 7 | Collision detection and impulse-based resolution | Closed (2026-10-06): static bodies, contact mode and restitution in the Scene; the four acceptance presets and four inventive ones; Tier 8's stack trigger (strict xfail); the rigid body as the infinite-sound-speed limit (A7.21); lesson, walkthrough, guide page `tier7_contacts.html`, contacts in the sandbox. Open: a sandbox control for a pair's own restitution; an applet on the guide page; sources to verify (flagged in the notes). |
+| 7 | Collision detection and impulse-based resolution | Closed (2026-10-06): static bodies, contact mode and restitution in the Scene; 12 presets: the four acceptance ones, the stack, four inventive ones and three cases of the impulse along a normal (a wall, a rod, a corner); Tier 8's stack trigger (strict xfail); the rigid body as the infinite-sound-speed limit (A7.21); lesson, walkthrough, guide page `tier7_contacts.html`, contacts in the sandbox. Open: a sandbox control for a pair's own restitution; an applet on the guide page; sources to verify (flagged in the notes). |
+| 9, 10, 11a, 11b, 11d, 13b | Oscillation; analytical mechanics; charge; induction; optics; special relativity | Being built on their own branches and merged as they go: engine packages (`engine/tier9_oscillation`, `tier10_analytical`, `tier11a_charge`, `tier11d_optics`, `tier13b_relativity`) and their tests on main, Tier 11b's measured data alone; no lessons in `docs/tier_notes/` or presets yet. Plans in `docs/plans/`. |
 
 ## 5. Ideas a newcomer must hold
 
@@ -145,93 +146,80 @@ tier.
 
 ## 8. Open work and known issues
 
-Updated 2026-10-06, 20:40 UTC (cloud session). `main` is the integration branch the owner pulls to try the project;
-the session's working branch `claude/gallant-bardeen-orf5fm` follows it. Work in progress lives on pushed `wip/`
-branches; a commit whose message says "work in progress" is unreviewed and untested.
+Updated 2026-10-07, 07:30 UTC. `main` is the integration branch the owner pulls to try the project. Every agent was
+stopped at 00:30 UTC on 2026-10-07 by the account's weekly limit, which resets on 2026-10-11 at 09:00 UTC. Work
+in progress lives on pushed `wip/` branches; a commit whose message says "work in progress" is unreviewed and
+untested. Uncommitted work found in stopped agents' worktrees was committed unreviewed to `wip/saved/<name>`; two of
+those commits hold unresolved merge conflicts (`wip/saved/sandbox-u`, one file; `wip/saved/tier11c-r`, four files).
 
 The goal (the owner, 2026-10-06). Every tier through 13b built in code, rich, and the book complete; then Tier 14
-(quantum mechanics), the restructuring into a mathematics engine, a physics engine and a simulation and UI engine,
-the scene language with its compiler and parameter search, and the platforms (browser, server, container).
-`docs/plans/next_session.md` holds the prompt to open a new session with, the estimate, and the ideas. The lessons
-are per-tier documents (`docs/tier_notes/tierN.md`); the book is a separately authored book (`docs/book/STYLE.md`,
-on the owner's UniverseBuilder style sheet kept verbatim in `docs/reference/`; `docs/book/OUTLINE.md`). Every plan
-decision is taken (`docs/plans/decisions.md`).
+(quantum mechanics); at the end, on the finished project, the restructuring into three engines, the scene language
+with its compiler and parameter search, and the platforms. `docs/plans/next_session.md` holds the prompt for the next
+coordinating session, the estimate, and the ideas.
 
-Integration. Each agent works on its own `wip/` branch, pushes after every commit, and merges each finished step
-into `main` itself (fetch main, merge, re-run the tests it touched plus `tests/test_architecture.py` and
-`tests/test_style.py`, push to main; retry if main moved). `main` must always run. A tier's Scene support lives in
-its own module, held by the Scene as a component (the pattern of `simulation/contacts.py`). An agent stopped by a
-limit leaves a commit marked "work in progress" on its branch and is relaunched from it.
+Delegation (the owner, 2026-10-07). The coordinating, reviewing and orchestrating agent is Opus at high effort.
+Sub-agents default to Sonnet at medium effort and climb a ladder (Sonnet high, Opus medium, Opus high) by kind of
+task and on a failed review; nothing reaches `main` before an Opus `reviewer` passes it. The ladder, the starting rung
+by kind of task, the review gate and the record of outcomes are in `.claude/skills/delegation/SKILL.md`; the agent
+types in `.claude/agents/`; `.claude/settings.json` sets Sonnet as the default sub-agent model.
 
-An end-to-end check after every merge (the owner, 2026-10-06). When an agent's work lands on `main`, a QA agent
-checks `main` end to end and fixes what it finds: the full suite; every preset run by `tools/run_preset.py`; the
-sandbox drawn offscreen (`tools/screenshot.py sandbox KEY`) with presets from every tier; the guide and the book
-built; README, HANDOVER and the lessons against the code. It fixes what is broken and makes the upgrades it judges
-worth making, each its own commit to `main`. One QA pass at a time; merges that land together share one pass.
+Integration. A sub-agent works on its own `wip/` branch in its own worktree and pushes it; the reviewer merges a
+passed branch into `main` (fetch main, merge, re-run the touched tests plus `tests/test_architecture.py` and
+`tests/test_style.py`, push; retry if main moved). `main` must always run. A tier's Scene support lives in its own
+module, held by the Scene as a component (the pattern of `simulation/contacts.py`). One QA pass on main per
+milestone.
 
 Rich, with alternate universes (the owner, 2026-10-06). Every tier carries many scenarios and cases, and alternate
-universes: an enforced assumption becomes a Scene switch (`scene.bend`, `docs/UNIVERSES.md`), the check on its line
-applies the bent rule, the Laws table and the Assumptions panel flag it, and presets show each universe (collisions
-above all: restitution above 1, negative mass, momentum broken). Relaxing an assumption, for a tier or a universe,
-changes the code that enforces it, in a logged re-opening. Statistical mechanics, thermodynamics, electromagnetism
-and optics are covered exhaustively, with 2D and 3D scenes.
+universes through `scene.bend` (`docs/UNIVERSES.md`); relaxing an assumption changes the code that enforces it, in a
+logged re-opening. Statistical mechanics, thermodynamics, electromagnetism and optics are covered exhaustively, with
+2D and 3D scenes.
 
-Workstreams running (2026-10-06, 20:40 UTC), one agent each. The Session column is the claim: a session takes a row
-by writing its id there and pushing to `main` before its agent starts, and takes no row a live session holds
-(`docs/plans/next_session.md`, "Using it").
+What is on main (2026-10-07). Tiers 0 to 7 complete; Newton's laws explicit (the third law checked and switchable,
+accelerating and turning frames, Foucault's plane); the Earth's presets on its real pull with the turning's bound;
+alternate universes (`scene.bend`, three universes); the redesigned sandbox; Tier 8's triggers and friction; Tier 9's
+springs, chain and falling slinky; Tier 10's engine, Scene support and six presets; Tier 11a's engine, Scene support,
+lesson and fourteen presets; Tier 11b's engine and Scene support; Tier 11d's ray optics; Tier 12's gas core,
+cycles, entropy, van der Waals and Szilard; Tier 13b's engine, Scene, ten presets and lesson; the book's build and
+Parts I to III and Chapters 10 and 11.
 
-| Workstream | Branch | Session |
+Work left, by branch (resume each from its branch; the report lines are the agents' own):
+
+| Workstream | Branch | Left |
 | --- | --- | --- |
-| Tier 8, constraints and friction | `wip/tier8` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 9, oscillation and waves | `wip/tier9` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 10, analytical mechanics | `wip/tier10` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 11a, charges, static fields, the Lorentz force | `wip/tier11a` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 11b, induction and circuits | `wip/tier11b` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 11c, Maxwell's equations on a Yee grid | `wip/tier11c` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 11d, optics (rays first, waves on 11c's grid) | `wip/tier11d` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 12, the gas's engine core | `wip/tier12` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 12 in full (cycles, entropy, phases, transport, on the core) | `wip/tier12-full` | `session_01VY74ta6zghaePx228pSmQu` |
-| Tier 13b, special relativity | `wip/tier13b` | `session_01VY74ta6zghaePx228pSmQu` |
-| Alternate universes (`scene.bend`) | `wip/universes` | `session_01VY74ta6zghaePx228pSmQu` |
-| Newton's laws made explicit (the third law checked and bendable; non-inertial frames) | `wip/newton-laws` | `session_01VY74ta6zghaePx228pSmQu` |
-| The lessons of Tiers 2 to 6 | `wip/lessons-tiers-0-6` | `session_01VY74ta6zghaePx228pSmQu` |
-| The Earth's presets on its real pull | `wip/earth-presets-2` | `session_01VY74ta6zghaePx228pSmQu` |
-| The sandbox redesign | `wip/sandbox-redesign` | `session_01VY74ta6zghaePx228pSmQu` |
-| Emphasis markers removed, the rule enforced | `wip/no-emphasis` | `session_01VY74ta6zghaePx228pSmQu` |
-| The book's build and apparatus | `wip/book` | `session_01VY74ta6zghaePx228pSmQu` |
-| The book, Part I (Chapters 1 to 3) | `wip/book-part1` | `session_01VY74ta6zghaePx228pSmQu` |
-| The book, Part II (Chapters 4 to 6) | `wip/book-part2` | `session_01VY74ta6zghaePx228pSmQu` |
-| The QA pass on main | `wip/qa` | `session_01VY74ta6zghaePx228pSmQu` |
-| The plans for the three engines, the scene language, the platforms | `wip/architecture-plan` | `session_01G7LmZVMQ358iQK7NFRUzch` |
+| Tier 8 | `wip/tier8` | joint ranges refuse at 0.268 s (find the root cause); held stretches (A8.19); readings and panels; universe presets; the assumptions test; guide page; a lesson note on the Q2 range limit (raised from 1e-5 to 4e-5 m) |
+| Tier 9 | `wip/tier9` | contact springs; the string; the A9 registry; A6.13 and A6.14; the pendulum by the AGM; resonance against data; panels; presets; lesson, walkthrough, guide; trigger to 10 |
+| Tier 10 | `wip/tier10` | plan steps 15 to 17, 19, 22, 23, 25, 26, 30; panels; presets; lesson, walkthrough, guide |
+| Tier 11a | `wip/tier11a` | A0.41 is registered twice (renumber one); panels; seven presets; what-ifs onto `scene.bend`; walkthrough, guide |
+| Tier 11b | `wip/tier11b` | the lesson, then register its eight presets; more presets; panels; walkthrough, guide; Tier 3 and 5 re-openings |
+| Tier 11c | `wip/tier11c`, `wip/saved/tier11c-r` | resolve the saved merge; the plan's remaining commits |
+| Tier 11d | `wip/tier11d`, `wip/saved/tier11d-s` | trace the OPTICS dataset; Scene support; presets; lesson; grid optics once 11c lands |
+| Tier 12 core | `wip/tier12` | Miller and Kusch traced; piston; sound; Einstein's relation; histogram and gauge views |
+| Tier 12 in full | `wip/tier12-full`, `wip/saved/tier12-full-s` | Brownian motion against Perrin; transport; Ising explainers; lesson; guide; trigger to 13b |
+| Tier 13b | `wip/tier13b`, `wip/saved/tier13b-s` | light clock; twins; barn and pole; Bertozzi, Michelson-Morley, the muons with data; refusals of rigid bodies, springs, gravity |
+| Universes | `wip/universes`, `wip/saved/universes-s` | the third-law switch through `scene.bend`; negative mass, four axes, direction-dependent inertia, growing G, Aristotle's universe |
+| Newton's laws | `wip/newton-laws`, `wip/saved/newton-s` | plane views drawn in the frame; walkthroughs; Foucault's 1851 figure |
+| Sandbox | `wip/sandbox-redesign`, `wip/saved/sandbox-u` | resolve the saved merge; the Universe section; the turning label; homes for Tiers 9 to 13b |
+| Emphasis markers | `wip/no-emphasis`, `wip/saved/no-emphasis-r` | finish the sweep; the style check that enforces it |
+| Lessons, Tiers 2 to 6 | `wip/lessons-tiers-0-6` | finish and merge |
+| Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
+| QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
+| Euler's estimate | none | the book's Chapter 8 found the true position outside forward Euler's declared range on the 10 m circle from the first step: a declared limit (A5.6) or a bug; decide with a test |
+| Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
+| Book | `wip/saved/book-ch17` | Chapter 17; Chapter 12 and Interlude C after Tier 8; Parts V to IX as their tiers land; sources in `docs/sources/TO_READ.md` |
+| Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |
+| End-phase plans | none | `docs/plans/architecture.md`, `language.md`, `platforms.md`, written before the end phase |
 
-Next, as prerequisites land on main: the book's Parts III to IX as their tiers land; readability of Tiers 5 and 7,
-`scene.py` and `readings.py`; Tier 14a once 11c's grid is on main; the restructuring once 13b's code is on main.
+Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
+The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
+Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
-Decided by the owner (2026-10-06). Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40; G
-and the planets' G M brought to it, Tier 5 re-opening 6). The Tier 11 split (static fields, induction, Maxwell's
-equations on a grid, optics), relaxing the spec's A5. Real, historical data in every trigger. Every other plan
-question decided by the coordinating session (`docs/plans/decisions.md`).
+Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
+Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus
+5.5 throughout, Fable not used. Every other plan question decided by the coordinating session
+(`docs/plans/decisions.md`).
 
-Plans. One per tier, each in Tier 8's form (trigger and data register, physics and why, methods and their declared
-error, engine additions, assumptions, re-openings, older models as limits, presets, a book chapter, commits, risks,
-decisions): `docs/plans/tier8.md`, `tier9.md`, `tier10.md`, `tier11.md` (an index of `tier11a.md` to `tier11d.md`),
-`tier12.md`, `tier13b.md`, the overview `tiers_8_to_13.md`, and `beyond_tier_13.md` (quantum mechanics, general
-relativity). Figures marked "verify" or "to read" stay out of the datasets until traced (`docs/sources/TO_READ.md`).
-
-Upgrades proposed (not yet built; `docs/plans/next_session.md` ranks more).
-- Explainers computed from runs. An explainer's numbers written as placeholders, `{{run:KEY t=10 x.y}}`, filled by
-  a build script from `tools/run_preset.py` and checked by a test, as the guide's `{{session}}` is. A change to the
-  physics would then regenerate every explainer, notes table and walkthrough at once.
-- Theories side by side. A scene run under several theories at once, each prediction a band drawn over the
-  measured data with its error bars: the trigger to the next tier seen as the moment a band leaves the data.
-- Real orbits under simulated ones. JPL Horizons ephemerides saved as datasets and drawn beneath a run.
-- Speed. The suite takes 34 minutes. A profile of SPINNING_BATON (3.7 s) puts the time in `Quantity.__mul__`'s
-  bookkeeping and in making results (`_make`, `_set`'s three `object.__setattr__` calls, `isinstance` checks), with
-  Dekker's TwoProduct at 0.09 s: `math.fma` would gain under 3 %, setting the slots through their descriptors and a
-  leaner `_make` more. A Tier 0 re-opening.
-- A scene fuzzer. Random scenes built from the Scene's public calls, run, and checked for the invariants.
-- The contact's moment within a step, found by root-finding (conservative advancement), removing most of the lag
-  Tier 7 declares.
+Plans. One per tier in `docs/plans/` (`tier8.md` to `tier13b.md`, `tier11a.md` to `tier11d.md`), the overview
+`tiers_8_to_13.md`, and `beyond_tier_13.md` (quantum mechanics, general relativity).
 
 Continuous integration. `.github/workflows/tests.yml` runs the suite on every push in four groups side by side.
 

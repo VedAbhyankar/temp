@@ -391,6 +391,7 @@ class Induction:
         along = velocity if axis is None else velocity.dot(axis) * axis
         sign = float(self.lenz_sign)  # A11.21: reversed, the brake drives
         force = (-sign * coefficient) * along if self.on else 0.0 * coefficient * along
+        force = _newtons(force)  # A11.30: at its nominal value
         speed2 = along * along if not isinstance(along, Vector) else along.dot(along)
         if self.on:
             self.heat = self.heat + h * coefficient * speed2  # A11.27: R I^2, either sign of Lenz
@@ -476,10 +477,15 @@ class Induction:
         return size, shortest, ratio, quasi_static.flagged(ratio, self.tolerance)
 
 
-def _on_axis(offset, axis):
-    """Whether the offset lies on the axis exactly, its part across the axis zero."""
+ON_AXIS = 1e-12  # across the axis by at most this share of the length: on it (A11.30)
+
+
+def _on_axis(offset, axis, scale=None):
+    """Whether the offset lies on the axis: its part across it below ON_AXIS of the offset (or
+    of `scale`). The axial formula's error there is of order (rho/a)^2, below 1e-24 (A11.30)."""
     across = offset - offset.dot(axis) * axis
-    return all(c.value == 0.0 and c.radius == 0.0 for c in across)
+    size = offset.magnitude() if scale is None else scale
+    return across.magnitude().upper <= ON_AXIS * size.upper
 
 
 def _or(value, default):
@@ -497,14 +503,17 @@ def _speed(velocity):
 
 
 def _newtons(force):
-    """A push in newtons: the flux's gradient times a current is in Wb A/m = N."""
+    """A push in newtons at its nominal value (A11.30): a push that follows the bodies' own
+    velocities and currents, carried with its range through the coupling, would widen by
+    (1 + k h / m) a step from the wrapping effect alone. The push's error is the one-step lag,
+    estimated by the ledger's gap and by a run at half the step."""
     if isinstance(force, Vector):
-        return Vector(*(Quantity(c.value, NEWTON, radius=c.radius) for c in force))
-    return Quantity(force.value, NEWTON, radius=force.radius)
+        return Vector(*(Quantity(c.value, NEWTON) for c in force))
+    return Quantity(force.value, NEWTON)
 
 
 def _unit(axis):
-    return None if axis is None else axis * (1.0 / axis.magnitude().value)
+    return None if axis is None else axis * (1.0 / axis.magnitude())  # a unit vector, unitless
 
 
 class InductionMixin:
@@ -572,7 +581,7 @@ class InductionMixin:
         record.angular_frequency = angular_frequency
         record.drive = lambda t: amplitude * sin(angular_frequency * t)
 
-    def add_magnet(self, name, moment, carried_by):
+    def carry_magnet(self, name, moment, carried_by):
         """A point magnet carried by a body: on a line its moment along the line, in a plane
         m_z across it, in space a vector (A11.11, A11.30)."""
         system = self.induction()
@@ -649,3 +658,49 @@ class InductionMixin:
 def _drag_units(coefficient):
     """(B l)^2 / R in kg/s: a newton per metre per second."""
     return Quantity(coefficient.value, NEWTON / (METRE / SECOND), radius=coefficient.radius)
+
+
+def rows(scene):
+    """Each ring's and coil's current, EMF, flux and field energy, with ranges (A11.31)."""
+    found = []
+    for name, record in scene.induction().rings.items():
+        ring = record.ring
+        row = {
+            "name": name,
+            "current": ring.current,
+            "emf": record.emf,
+            "flux": record.flux,
+            "magnetic energy": 0.5 * record.inductance * ring.current * ring.current,
+        }
+        if record.charge is not None:
+            row["charge"] = record.charge
+        found.append(row)
+    return found
+
+
+def report_lines(scene, name):
+    """The induction in words, for tools/run_preset.py: each ring, the ledger, the ratio."""
+    system = scene.induction()
+    lines = []
+    for row in rows(scene):
+        text = f"  ring {row['name']}: I = {row['current']}, EMF = {row['emf']}, "
+        text += f"flux = {row['flux']}, (1/2) L I^2 = {row['magnetic energy']}"
+        if "charge" in row:
+            text += f", q = {row['charge']}"
+        lines.append(text)
+    ledger = system.ledger()
+    lines.append(
+        f"  induction ledger: heat {ledger['heat']}, field gain {ledger['field gain']}, work "
+        f"by pushes {ledger['work by pushes']}, by sources {ledger['work by sources']}; gap "
+        f"{ledger['gap']}, {'kept' if ledger['kept'] else 'BROKEN'}"
+    )
+    for what in ledger["what if"]:
+        lines.append(f"  what if: {what}")
+    found = system.quasi_static()
+    if found is not None:
+        size, shortest, ratio, flagged = found
+        lines.append(
+            f"  quasi-static ratio: l = {size}, T = {shortest}, l/(c T) = {ratio}"
+            + (", FLAGGED (A11.26)" if flagged else "")
+        )
+    return lines

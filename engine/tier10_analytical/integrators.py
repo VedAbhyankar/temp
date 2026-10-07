@@ -68,7 +68,9 @@ def rk4(system, state, dt):
 
 def separable_mass(system, q, t):
     """M, checked constant with no term linear in the velocities, for Stormer-Verlet (A10.9):
-    each dM/dq_k and each b_i must agree with zero at q; NotSeparableError otherwise."""
+    each dM/dq_k and each b_i must agree with zero at q, and T at rest with zero (a hoop
+    turned by a motor has T0 = 1/2 m Omega^2 R^2 sin^2 theta, a force U leaves out);
+    NotSeparableError otherwise."""
     mass, offset = system.mass_and_offset(q, t)
     for b in offset:
         if _surely_nonzero(b):  # A10.9: a term linear in q_dot makes H unseparable
@@ -77,6 +79,12 @@ def separable_mass(system, q, t):
                 "and Stormer-Verlet does not apply (A10.9)"
             )
     proven = is_proven(q)
+    rest = system._zero_velocities(q, proven)
+    if _surely_nonzero(system.kinetic_energy(q, rest, t)):  # A10.9: forces would miss T0
+        raise NotSeparableError(
+            f"{system.name} has kinetic energy at rest, its places moving with t: the step's "
+            "forces, -dU/dq, would miss dT0/dq, and Stormer-Verlet does not apply (A10.9)"
+        )
     for k in range(len(q)):
         tag = new_tag(proven)
         qs = list(q)
