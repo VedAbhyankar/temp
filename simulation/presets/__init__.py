@@ -36,6 +36,7 @@ from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
+from simulation.presets.tier12_piston import TIER12_PISTON_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
@@ -61,6 +62,7 @@ ALL = (
     + TIER11D_PRESETS
     + TIER10_PRESETS
     + TIER12_GAS_PRESETS
+    + TIER12_PISTON_PRESETS
     + TIER12_ENGINE_PRESETS
     + TIER12_COUNTING_PRESETS
     + TIER12_FLUID_PRESETS
