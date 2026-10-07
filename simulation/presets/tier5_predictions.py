@@ -6,15 +6,26 @@ behind each prediction are the long runs of simulation/predictions.py, precomput
 seeds (decision 6), and the preset's evidence sets them beside what the sky did.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Dimension,
+    Quantity,
+    decimal,
+)
+from engine.tier1_vectors.angles import PI
+from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import G
+from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import predictions
-from simulation.datasets import horizons
+from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, PREDICTIONS
 from simulation.presets.preset import Preset
 
 DAY = decimal("86400", SECOND)
+WATER = decimal("1000", Dimension(mass=1, length=-3))  # kg/m^3: water, the unit of 1798
 
 
 def mass_of(name):
@@ -89,6 +100,40 @@ def neptune_evidence(scene):
     return rows
 
 
+def cavendish_weighs_the_earth(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Leaden weight",
+        x=Vector2(cavendish.DISTANCE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=cavendish.WEIGHT,
+    )
+    scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("120", SECOND))
+
+
+def mean_density():
+    """The Earth's mean density by Newton's law from today's figures, water 1:
+    rho = 3 G M / (4 pi G a^2 b), the GRS80 ellipsoid's volume (A5.2)."""
+    volume = 4.0 / 3.0 * PI * cavendish.EQUATOR * cavendish.EQUATOR * cavendish.POLE
+    return EARTH_GM / G / volume / WATER
+
+
+def cavendish_evidence(scene):
+    """The modern Earth's mean density beside Cavendish's means."""
+    rho = mean_density()
+    theory = "Newton's law with today's G M, G and ellipsoid"
+    return [(theory, rho, m) for m in cavendish.CAVENDISH.measurements.values()]
+
+
 PREDICTION_PRESETS = [
     Preset(
         "HALLEYS_COMET_RETURNS",
@@ -115,5 +160,18 @@ PREDICTION_PRESETS = [
         strobe=None,
         tier=5,
         evidence=neptune_evidence,
+    ),
+    Preset(
+        "CAVENDISH_WEIGHS_THE_EARTH",
+        "Cavendish weighs the Earth",
+        "A 1 kg ball 8.85 inches from Cavendish's 158 kg leaden weight is drawn toward it at "
+        "2.09e-7 m/s^2; set beside the Earth's pull that weighs the Earth: 5.513 times water "
+        "today, against the 5.48 Cavendish found in 1798.",
+        cavendish_weighs_the_earth,
+        focus="Ball",
+        view="plane",
+        strobe=None,
+        tier=5,
+        evidence=cavendish_evidence,
     ),
 ]

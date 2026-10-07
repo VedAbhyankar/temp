@@ -11,7 +11,7 @@ from engine.tier1_vectors import vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import G
 from simulation import predictions, presets, readings
-from simulation.datasets import horizons
+from simulation.datasets import cavendish, horizons
 from simulation.presets.tier5_predictions import PREDICTION_PRESETS
 from simulation.scene import Scene
 
@@ -28,7 +28,7 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     namespace = {"scene": by_hand, "horizons": horizons, "G": G, "KILOGRAM": KILOGRAM,
-                 "Vector3": vector.Vector3, **{n: getattr(quantity, n) for n in quantity.__all__}}  # fmt: skip
+                 "Vector3": vector.Vector3, "Vector2": vector.Vector2, "cavendish": cavendish, **{n: getattr(quantity, n) for n in quantity.__all__}}  # fmt: skip
     exec(code, namespace)
     assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
 
@@ -96,3 +96,16 @@ def test_the_run_with_neptune_comes_back_from_its_seed():
     )["half"]["residuals"]
     flat = [c for row in again for c in row]
     assert flat == pytest.approx([c for row in stored for c in row], abs=1e-6)
+
+
+def test_cavendish_ball_is_drawn_at_g_m_over_d_squared_and_the_earth_agrees_with_him():
+    preset = presets.find_preset("CAVENDISH_WEIGHS_THE_EARTH")
+    scene = presets.load(preset)
+    scene.run()
+    ball = next(o for o in scene.objects() if o.name == "Ball")
+    pull = (G * cavendish.WEIGHT / (cavendish.DISTANCE * cavendish.DISTANCE)).value
+    moved = scene.reading(ball.id).x[0].value
+    assert 1.0 < moved / (0.5 * pull * 120.0**2) < 1.01  # the gap closes: the pull grows
+    rows = readings.evidence(scene, preset)
+    assert [row["verdict"] for row in rows] == ["agrees", "agrees", "undecided"]
+    assert abs(rows[0]["prediction"]["value"] - 5.5134) < 1e-3

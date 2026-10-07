@@ -5,6 +5,7 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
+from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -54,6 +55,7 @@ DATASETS = (
     BROWNIAN,
     TRANSPORT,
     PREDICTIONS,
+    CAVENDISH,
 )
 
 
