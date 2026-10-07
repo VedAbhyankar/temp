@@ -20,7 +20,11 @@ Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
 import math
 
 from engine.tier5_gravitation.units import G
-from engine.tier11c_fields_that_move.propagation import crossing_ratio, instantaneous_field_bound
+from engine.tier11c_fields_that_move.propagation import (
+    crossing_ratio,
+    instantaneous_field_bound,
+    rigid_push_bound,
+)
 
 
 def _floats(vector):
@@ -46,8 +50,9 @@ def _scales(bodies):
     return size, time_scale
 
 
-def _row(scene, interaction, assumption, bodies, measure, kept):
-    c = scene.speed_of_light.value
+def _row(scene, interaction, assumption, bodies, measure, kept, speed=None, carrier="light"):
+    """One row of the table. `speed` is the carrier's, light's c unless a chain's sound."""
+    c = scene.speed_of_light.value if speed is None else speed
     size, time_scale = _scales(bodies) if len(bodies) > 1 else (0.0, math.inf)
     ratio = 0.0 if math.isinf(time_scale) else crossing_ratio(size, c, time_scale)
     tolerance = scene.model_tolerance.value
@@ -62,7 +67,7 @@ def _row(scene, interaction, assumption, bodies, measure, kept):
         "crossing_ratio": ratio,
         "flagged": flagged,
         "reason": (
-            f"light crosses {size:.4g} m in {size / c:.4g} s, {ratio:.3g} of the "
+            f"{carrier} crosses {size:.4g} m in {size / c:.4g} s, {ratio:.3g} of the "
             f"{time_scale:.4g} s in which the bodies move: past the tolerance {tolerance:g}, "
             f"{assumption} fails (A11.52)"
             if flagged
@@ -93,6 +98,12 @@ def rows(scene):
                 f"post-Newtonian sizes, estimated: (v/c)^2 = {(v / c) ** 2:.3g}, "
                 f"G M/(r c^2) = {potential:.3g}"
             )
+            if len(bodies) > 1 and v > 0.0:
+                measure += (
+                    f"; a pull toward the source's retarded place, a what if (A11.51), would "
+                    f"widen a circular binary by about 4 pi v/c = {4.0 * math.pi * v / c:.3g} "
+                    f"of its separation an orbit, first order, estimated"
+                )
             found.append(_row(scene, f"gravitation ({name})", "A5.1", bodies, measure, True))
         elif info["kind"] in ("planet's pull", "uniform field"):
             found.append(
@@ -110,6 +121,8 @@ def rows(scene):
                     "shows nowhere",
                 }
             )
+    found += _chain_rows(scene, objects)
+    found += _driven_rows(scene)
     charged = [objects[i] for i in scene.charges() if i in objects]
     if len(charged) > 1 and scene.electrostatics:
         beta = min(_fastest(charged) / c, 1.0 - 2.0**-52)
@@ -121,3 +134,90 @@ def rows(scene):
             _row(scene, "Coulomb's push between charges", "A11.8", charged, measure, False)
         )
     return found
+
+
+def _chain_rows(scene, objects):
+    """Contact, looked back on: a push down Tier 9's chain crosses it at the speed of sound
+    c_s = a sqrt(k/m), after a delay; a rigid body is the limit of c_s infinite (A7.21). Its own
+    measure is the farthest the far end can stray from a rigid body's, dv L / c_s, for the
+    velocity jump dv the push gives (the bound of tier11c.propagation.rigid_push_bound)."""
+    found = []
+    for name, chain in scene.chains().items():
+        if chain.get("spacing") is None:  # a slinky's stiffness is its own: no uniform c_s
+            continue
+        bodies = [objects[i] for i in chain["ids"] if i in objects]
+        speed = chain["spacing"].value * math.sqrt(
+            chain["stiffness"].value / chain["mass"].value
+        )  # A9.14: the continuum's wave speed, the chain's at long wavelengths
+        mass = sum(o.mass.value for o in bodies)
+        drift = [  # the chain's centre of mass moves as a rigid body of its mass would
+            sum(o.mass.value * c for o, c in zip(bodies, column)) / mass
+            for column in zip(*(_floats(o.particle.v) for o in bodies))
+        ]
+        jump = math.hypot(*drift)
+        length = (len(bodies) - 1) * chain["spacing"].value
+        measure = (
+            f"sound at c_s = {speed:.4g} m/s, a rigid body's limit of infinite speed (A7.21); "
+            f"the centre of mass moves at {jump:.3g} m/s, and the far end can stray from a "
+            f"rigid body's moving so by at most dv L / c_s = "
+            f"{rigid_push_bound(jump, length, speed):.3g} m"
+        )
+        found.append(
+            _row(scene, f"contact along the chain ({name})", "A7.21", bodies, measure, False,
+                 speed=speed, carrier="sound")  # fmt: skip
+        )
+    return found
+
+
+def _driven_rows(scene):
+    """The electromagnetic force between driven charges (A11.49): in the retarded or grid
+    formulation it is carried at c and no assumption of action at once is made; in the
+    instantaneous one it acts at once, and its ratio at the scene's time is tested."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return []
+    now = scene.time.value
+    places = [
+        [float(getattr(x, "value", x)) for x in p.position(now)] for _, p in space.charges.values()
+    ]
+    speeds = [
+        [float(getattr(x, "value", x)) for x in p.velocity(now)] for _, p in space.charges.values()
+    ]
+    size, time_scale = 0.0, math.inf
+    for i in range(len(places)):
+        for j in range(i + 1, len(places)):
+            r, v = math.dist(places[i], places[j]), math.dist(speeds[i], speeds[j])
+            size = max(size, r)
+            if v > 0.0 and r > 0.0:
+                time_scale = min(time_scale, r / v)
+    c = space.speed
+    ratio = 0.0 if math.isinf(time_scale) else crossing_ratio(size, c, time_scale)
+    at_once = space.formulation == "instantaneous"
+    flagged = at_once and ratio > scene.model_tolerance.value  # A11.52
+    return [
+        {
+            "interaction": f"electromagnetic force between driven charges ({space.formulation})",
+            "assumption": "A11.49",
+            "kept": at_once,
+            "speed_m_per_s": c,
+            "size_m": size,
+            "time_scale_s": time_scale,
+            "crossing_ratio": ratio,
+            "flagged": flagged,
+            "reason": (
+                f"light crosses {size:.4g} m in {size / c:.4g} s, {ratio:.3g} of the "
+                f"{time_scale:.4g} s in which the charges move: past the tolerance "
+                f"{scene.model_tolerance.value:g}, acting at once fails (A11.52)"
+                if flagged
+                else ""
+            ),
+            "measure": (
+                "the field read at the present place, as if news arrived at once: outside its "
+                "domain wherever the ratio is not small (A11.48)"
+                if at_once
+                else f"each force read from the other's place a light-travel time earlier "
+                f"(Lienard and Wiechert); light crosses the largest separation, {size:.6g} m, "
+                f"in {size / c:.6g} s"
+            ),
+        }
+    ]
