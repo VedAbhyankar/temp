@@ -130,11 +130,19 @@ ASSUMPTIONS = (
         "The field of a point charge at x and t is Lienard and Wiechert's, from the charge's "
         "place, velocity and acceleration at the retarded time t_r, the root of c (t - t_r) = "
         "|x - r(t_r)|. Below c the root is unique; it is bracketed by bisection and each end's "
-        "sign proven with ranges. A charge whose speed may reach c is refused.",
+        "sign proven with ranges. A charge whose speed may reach c is refused. The charge is a "
+        "point: its field is undefined at its own place, where R = 0, and a reading there, or "
+        "where the range of R^2 reaches 0, is refused; charges at one place superpose, their "
+        "field elsewhere that of their sum, and the force between them is refused.",
         [f"{_PKG}.retarded.retarded_time", f"{_PKG}.retarded.Path.check",
-         f"{_PKG}.retarded.lienard_wiechert"],  # fmt: skip
+         f"{_PKG}.retarded.lienard_wiechert", f"{_PKG}.retarded._apart",
+         f"{_PKG}.retarded.heaviside_field",
+         "simulation.fields_that_move.FieldSpace._field_from",
+         "simulation.fields_that_move.FieldSpace.forces"],  # fmt: skip
         [f"{_RETARDED}test_the_retarded_time_is_proven_and_unique_below_light",
-         f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it"],  # fmt: skip
+         f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it",
+         f"{_RETARDED}test_two_charges_at_one_place_give_the_field_of_their_sum",
+         f"{_RETARDED}test_a_field_asked_at_a_charges_own_place_is_refused"],  # fmt: skip
     ),
     Assumption(
         "A11.44",

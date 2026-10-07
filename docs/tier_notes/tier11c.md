@@ -196,6 +196,14 @@ with n the unit vector from the retarded place, R the distance, β = v/c, β̇ =
 falls as 1/R², Coulomb's field squashed by the motion. The second falls as 1/R and is proportional to the
 acceleration: radiation.
 
+The charge is a point, so its field has no value where R = 0: the first term grows as 1/R² without bound as the
+reading nears the charge. R = c (t − t_r) vanishes exactly when the reading is at the charge's place at t, so the
+engine checks that place first and refuses a reading there, or one whose range of R² reaches zero, citing A11.43.
+Two charges at one place, 1 nC and 2 nC, give elsewhere the field of one 3 nC charge, each term of the sum defined.
+The push between them is undefined: each sits where the other's field has no value. Two charges whose paths cross at
+the origin at t = 0, one at 0.6 c along x and one at 0.8 c along y, have their forces refused at t = 0 and read a
+nanosecond later, 0.30 m apart.
+
 A charge at rest at the origin that starts moving at t = 0 sets a test charge 1 m away nothing new to feel until
 1 m / c: the test `test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it` finds the field at 1 ns,
 3.3 ns and just before 3.33564 ns equal, within its ranges, to the field of the charge still at rest. Half a
@@ -372,7 +380,7 @@ laws passed for instantaneous for a century.
 | A11.39 | The grid's rounding, bounded through its energy | `GridRounding` |
 | A11.41 | Boundaries: periodic, conducting or absorbing | `YeeGrid.live` |
 | A11.42 | A flat grid holds one polarization | `YeeGrid.__init__` |
-| A11.43 | The retarded time, unique below c, bracketed and proven | `retarded.retarded_time` |
+| A11.43 | The retarded time, unique below c, bracketed and proven; a point charge's field undefined at its own place | `retarded.retarded_time`, `retarded._apart` |
 | A11.44 | The field's energy and momentum; Poynting's theorem kept on the grid within a proven bound | `field_momentum.EnergyAccount` |
 | A11.45 | Momentum promised counting the field's: its rate pays the forces' sum | `FieldSpace.momentum_account` |
 | A11.46 | No radiation reaction; its share τ₀ ω shown | `radiation.radiation_reaction_fraction` |
@@ -412,6 +420,13 @@ Tier 11c is closed. Each change made to it since is logged here.
    (`grid_rounding.courant_bounds`), positive for every float below the limit. The check itself moved to
    `yee.checked_courant`, which also takes S as a range: wholly at or below the limit it is accepted, wholly above it
    or straddling it refused, with the reason (A11.36, A11.39).
+3. Two charges at one place (2026-10-07). Two driven charges at one place stopped the force reading with an
+   IndeterminateError from inside the square root: R² = 0, or a range of R² reaching below zero, met
+   `calculus.sqrt`. A point charge's field has no value at its own place, so the reading is now refused there by
+   `retarded._apart` with a `SourcePlaceError` citing A11.43, checked first at the charge's present place, where
+   R = c (t − t_r) vanishes, and again on the retarded R². `heaviside_field` and so `coulomb_field` refuse the same way.
+   `FieldSpace.field_at` names the charge, and `FieldSpace.forces` names both: the push between two charges at one
+   place is undefined. Away from them the readings superpose as before, the field of their sum.
 
 ### The triggers to leave
 
