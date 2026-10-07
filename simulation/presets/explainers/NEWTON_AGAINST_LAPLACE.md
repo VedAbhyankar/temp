@@ -20,7 +20,7 @@ Twelve channels 60 nm long and 8 nm wide, each of 264 discs of argon's mass, 0.3
 
 ### Look
 
-At t = 0.24 ns. The far wall's pressure, averaged, steps from 0.00230 N/m to 0.00727 N/m. The step's middle arrives at 0.1318 ns: the front ran at 452.7 ± 16.6 m/s.
+At t = 0.24 ns. The far wall's pressure, averaged, steps from 0.00230 N/m to 0.00727 N/m. The step's middle arrives at 0.1318 ns: the front ran at 452.7 ± 16.6 m/s. In eight stretches of 30 ps the step's share reads 0.01, −0.01, −0.03, 0.13, 0.72, 0.81, 1.02, 0.96: flat until 90 ps, then most of the step within one stretch.
 
 | Theory | Front's speed | Run against it |
 |---|---|---|

@@ -63,7 +63,7 @@ class MovingWall:
 
     def check_in(self, gas):
         """A12.94: the face stays inside the box, on the gas's side of every disc at the start,
-        and never packs the gas past the fluid's end."""
+        and packs the gas at most to the fluid's end."""
         if any(d.proven for d in gas.discs):  # A12.94: times in binary64 (A12.27)
             raise ValueError("a moving wall moves a gas run in binary64 (A12.27, A12.94)")
         low, high = gas.low[self.axis], gas.high[self.axis]
