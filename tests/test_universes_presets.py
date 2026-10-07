@@ -6,6 +6,8 @@ riding with the cue ball. A ball bounces higher (A7.6 bent, e = 1.2): it leaves 
 1.2 times the speed it met it with. Each explainer has its sections and no emphasis markers.
 """
 
+import re
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
@@ -43,6 +45,17 @@ def test_every_universe_preset_bends_an_assumption_and_its_explainer_has_its_sec
         assert "**" not in preset.explainer, preset.key
         body = preset.explainer.split("```python")[1].split("```")[0]
         assert "scene.bend(" in body
+
+
+@pytest.mark.parametrize("preset", UNIVERSE_PRESETS, ids=lambda preset: preset.key)
+def test_every_universe_explainers_code_builds_the_same_scene_as_its_preset(preset):
+    from simulation.presets import universes
+    from simulation.scene import Scene
+
+    [code] = re.findall(r"```python\n(.*?)```", preset.explainer, re.DOTALL)
+    by_hand = Scene()
+    exec(code, {**vars(universes), "scene": by_hand})
+    assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset)), preset.key
 
 
 def test_collisions_that_break_momentum_make_it_and_their_energy_depends_on_the_frame():
