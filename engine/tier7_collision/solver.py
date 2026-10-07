@@ -28,6 +28,7 @@ from engine.tier7_collision.impulse import (
     inverse_inertia,
     inverse_mass,
     lever_arm,
+    square,
 )
 from engine.tier7_collision.narrow import TOUCHING
 from engine.tier7_collision.rounding import mul_up, nominal, sum_up
@@ -45,7 +46,8 @@ class Point:
     a, b: the bodies' indices. manifold, index: the point's place. e: the restitution.
     within: the range e may take (A7.6).
     reaction: λ, the impulse body a takes as a multiple of b's, a plain number: 1 in our
-    universe, and 1 at a static body, which takes no impulse (A4.3).
+    universe, and 1 at a static body, which takes no impulse (A4.3). k_a: a's own part of k,
+    1/m_a + (r_a x n)^2 / I_a, between two moving bodies; None where one is static.
     normal, r_a, r_b, rn_a, rn_b, k: the nominal geometry.
     u0, target: the closing speed before, and its target.
     impulse: the total impulse. after: the closing speed after.
@@ -53,7 +55,7 @@ class Point:
     """
 
     __slots__ = (
-        "a", "b", "manifold", "index", "e", "within", "reaction", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
+        "a", "b", "manifold", "index", "e", "within", "reaction", "k_a", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
         "u0", "target", "impulse", "after", "residual",
     )  # fmt: skip
 
@@ -226,6 +228,11 @@ def _points(bodies, manifolds, state, within=OURS, bent="", reaction=PAIR):
             point.k = inverse_effective_mass(
                 bodies[i], bodies[j], point.rn_a, point.rn_b, point.reaction
             )  # A4.3: a's share λ times
+            point.k_a = (
+                None
+                if static
+                else (inverse_mass(bodies[i]) + inverse_inertia(bodies[i]) * square(point.rn_a))
+            )  # A4.3: a's part, for λ's range
             point.u0 = closing_speed(state, point)
             approaching = point.u0.value < 0.0  # A7.6: a separating point gets no impulse
             point.target = -nominal(e) * point.u0 if approaching else 0.0 * point.u0.dimension

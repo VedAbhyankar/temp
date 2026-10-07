@@ -87,7 +87,7 @@ universe.register_bend(
     allowed="on or off",
     meaning="Off, a push set as a pair acts on its first body alone and its reaction is never "
     "made. The two bodies' total momentum changes by the push's impulse. Collisions, contacts "
-    "and gravitation keep their pairs; A4.3 bends a collision's.",
+    "and gravitation keep their pairs; A4.3 bends a collision's and a contact point's.",
     checked=_switch,
     rule=_third_law_rule,
     withholds=_third_law_withholds,

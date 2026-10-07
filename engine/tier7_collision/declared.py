@@ -220,17 +220,38 @@ def _kick_row(point, entries):
 
 
 def reaction_spread(points, entries, reaction):
-    """For each velocity, the width an uncertain reaction λ adds: body a's change, the
-    point's impulse times λ, over λ's radius (A4.3). Zero where λ is exact."""
+    """For each velocity, the width an uncertain reaction λ adds (A4.3). Zero where λ is exact.
+
+    Between two moving bodies, with K_a = 1/m_a + (r_a x n)^2 / I_a and K_b the same for b,
+    one point's impulse is j = (1 + e) max(-u, 0) / (K_b + λ K_a), so for each λ' in λ's range
+
+        j' = j K / (K_b + λ' K_a),   b's share j',   a's share λ' j'
+
+    b's share falls as λ' grows and a's rises (its derivative is K_b j K / (K_b + λ' K_a)^2,
+    positive), so each share's range reaches farthest at λ's ends: the width is the larger of
+    the two differences there. A point with a static body keeps λ = 1 (k_a None) and adds none.
+    """
     found = [0.0] * len(entries)
     if reaction.radius == 0.0:
         return found
     for point in points:
-        for i, (k, axis, im, _) in enumerate(entries):
-            if k == point.a and point.reaction != 1.0:  # a static body's pair keeps λ = 1
-                arm = point.rn_a if axis == 2 else point.normal[axis]
-                part = mul_up(bound(point.impulse), bound(im), bound(arm), reaction.radius)
-                found[i] = sum_up([found[i], part])
+        if point.k_a is None:  # A4.3: a static body's pair keeps λ = 1
+            continue
+        j, k, k_a = point.impulse.value, point.k.value, point.k_a.value
+        k_b = k - point.reaction * k_a
+        ends = [j * k / (k_b + end * k_a) for end in (reaction.lower, reaction.upper)]
+        width_b = max(abs(end - j) for end in ends)
+        width_a = max(abs(end * j_end - point.reaction * j)
+                      for end, j_end in zip((reaction.lower, reaction.upper), ends))  # fmt: skip
+        for i, (body, axis, im, _) in enumerate(entries):
+            for which, width, arm in (
+                (point.a, width_a, point.rn_a),
+                (point.b, width_b, point.rn_b),
+            ):
+                if body == which:
+                    lever = arm if axis == 2 else point.normal[axis]
+                    part = mul_up(up(width), bound(im), bound(lever), 1.0 + 8.0 * 2.0**-52)
+                    found[i] = sum_up([found[i], part])
     return found
 
 

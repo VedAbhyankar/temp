@@ -183,3 +183,48 @@ def test_a4_3_bent_reaches_tier_7s_contact_points_between_moving_shapes_and_not_
         floor.step()
     [hit] = floor.contacts()[:1]
     assert hit.reaction is None and all(p.reaction.value == 1.0 for p in hit.points)
+
+
+def _discs_with_reaction(reaction):
+    """Two 0.17 kg discs in contact mode, the cue at 2 m/s on the object at rest, λ = reaction."""
+    scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)
+    scene.set_collisions("contact")
+    scene.bend("A4.3", reaction)
+    speed = METRE / SECOND
+    for name, x, v in (("Cue", "-0.5", "2"), ("Object", "0", "0")):
+        scene.add_rigid_body(name, x=Vector2(decimal(x, METRE), 0.0 * METRE),
+                             v=Vector2(decimal(v, speed), 0.0 * speed),
+                             mass=decimal("0.17", KILOGRAM),
+                             shape=shapes.Disc(decimal("0.0285", METRE)))  # fmt: skip
+    scene.stop_at_time(decimal("0.5", SECOND))
+    assert scene.run()
+    return {o.name: scene.reading(o.id).v[0] for o in scene.objects()}
+
+
+def test_an_uncertain_reaction_widens_both_discs_velocities_to_the_ends_of_its_range():
+    # j' = 4 m/s m / (1 + λ'): the object leaves at 4 / (1 + λ'), the cue at 2 - 4 λ' / (1 + λ')
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    v = _discs_with_reaction(Quantity(0.5, DIMENSIONLESS, 0.1))
+    for name, at in (("Object", lambda r: 4 / (1 + r)), ("Cue", lambda r: 2 - 4 * r / (1 + r))):
+        for end in (0.4, 0.6):  # A4.3: each end of λ's range lies within the declared range
+            assert v[name].lower <= at(end) <= v[name].upper, (name, end, v[name])
+        assert v[name].upper - v[name].lower < 0.5  # and the range stays tight
+
+
+def test_friction_and_joints_refuse_a_bent_reaction_rather_than_keep_it_as_ours():
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_collisions("contact")
+    scene.bend("A4.3", plain("0.5"))
+    scene.set_planet("earth")
+    scene.add_static_body("Floor", x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+                          shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)))  # fmt: skip
+    box = scene.add_rigid_body("Box", x=Vector2(0.0 * METRE, decimal("0.1", METRE)),
+                               v=Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND),
+                               mass=decimal("1", KILOGRAM),
+                               shape=shapes.Box(decimal("0.2", METRE), decimal("0.2", METRE)))  # fmt: skip
+    scene.set_solver("tier 8")  # Tier 8 solves its rows as pairs
+    with pytest.raises(Exception, match="A4.3"):
+        for _ in range(50):
+            scene.step()
+    assert box is not None
