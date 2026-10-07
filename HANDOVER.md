@@ -221,7 +221,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Row | Branch | State |
 | --- | --- | --- |
 | Tier 11d lesson | `wip/tier11d-lesson`, `wip/saved/tier11d-lesson-r` | review stopped mid-way; the saved branch holds its fixes; left: link FOUCAULT_SPEED_OF_LIGHT_1862, remove main's strict xfail for the 13 presets |
-| Tier 11d Scene | `wip/tier11d-scene`, `wip/saved/tier11d-scene-s` | wave bench, Airy's sum, two descriptions fixed; unfinished, unreviewed |
+| Tier 11d Scene | `wip/tier11d-scene` | passed review; merged: the wave bench, eleven presets (Newton's rings, Young, Poisson's spot, the narrowed slit, tunnelling, the waveguide, soap film, coating, Cherenkov, the lifeguard), A11.82 to A11.87; left for the grid: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES, FARADAY_CAGE, BREWSTER_TWO_WAYS; the lesson to link the new presets |
 | Tier 12 Miller and Kusch | `wip/tier12-miller-kusch` | passed review (ids A12.39, A12.40; both scales from the figure, the oven temperature untested; hand-picked rows labelled); merged |
 | Tier 12 piston and sound | `wip/tier12-piston-sound` | passed review; merged; left: trace Newton's 968 ft/s (1687) against 979 (1713/1726); the measured sound front biased low by about 7 m/s (under 0.5 sigma), unaccounted; Derham 1708 untraced |
 | Tier 12 views | `wip/tier12-views` | passed review (the pressure σ's method shown); merged |
