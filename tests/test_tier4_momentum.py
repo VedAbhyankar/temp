@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     SECOND,
     DimensionError,
+    Quantity,
     agrees,
     decimal,
 )
@@ -133,24 +134,38 @@ def test_a_body_with_a_mass_reports_its_momentum():
 # --- Re-opened at Tier 11c: an isolated system's momentum includes its field's (A4.3) -------
 
 
-def _millinewtons(x, y):
-    return decimal("0.001", NEWTON / NEWTON) * Vector2(decimal(x, NEWTON), decimal(y, NEWTON))
-
-
 def test_two_charges_at_half_light_keep_their_momentum_only_with_the_fields():
     # THIRD_LAW_FAILS_AND_THE_FIELD_PAYS at t = 0: two 1 uC charges at c/2, at right angles,
-    # 1 m apart, feel (-10.37793, -2.59448) mN and (6.74066, 0) mN from the retarded field.
-    # Over 1 ps each body's momentum changes by its impulse, m dv = F dt (A4.2); the field's
-    # interaction momentum changes at minus the forces' sum (A11.45). The changes are summed:
-    # Tier 4's m v is the slow body's momentum, and at c/2 the bodies' own is gamma m v
-    one, two = _millinewtons("-10.37793", "-2.59448"), _millinewtons("6.74066", "0")
+    # 1 m apart. The bodies' share and the field's are computed apart. Each body's momentum
+    # changes by its impulse over 1 ps, m dv = F dt (A4.2), F from the retarded field with
+    # its proven range: (-10.37793, -2.59448) mN and (6.74066, 0) mN. The field's interaction
+    # momentum, eps0 times the integral of E1 x B2 + E2 x B1, is integrated over all space by
+    # quadrature, its rate (3.63729, 2.59450) mN found from the fields alone, its error
+    # estimated by refinement at 1e-4 mN and not proven (A11.45). The sum of the two shares
+    # agrees with zero within the forces' range and three times that estimate. Tier 4's m v
+    # is the slow body's momentum; at c/2 a body's own is gamma m v, so changes are summed
+    from engine.tier11c_fields_that_move import retarded
+    from engine.tier11c_fields_that_move.field_momentum import interaction_momentum_rate
+
+    v, q = 0.5 * retarded.LIGHT, 1e-6
+    one = ((-1.0, 0.0, 0.0), (v, 0.0, 0.0))
+    two = ((0.0, 0.0, 0.0), (0.0, v, 0.0))
+    forces = []
+    for (here, velocity), (there, its) in ((one, two), (two, one)):
+        field = retarded.lienard_wiechert(q, retarded.Uniform(there, its), here, 0.0)
+        F = retarded.force(q, *field, velocity)
+        forces.append(Vector2(*(Quantity(f.value, NEWTON, f.radius) for f in F[:2])))
     ps = decimal("0.000000000001", SECOND)
     kg = decimal("1", KILOGRAM)
-    changes = [(kg, (1.0 / kg) * momentum.impulse(force, ps)) for force in (one, two)]
-    field = -momentum.impulse(one + two, ps)
+    changes = [(kg, (1.0 / kg) * momentum.impulse(force, ps)) for force in forces]
+    rate, estimate = interaction_momentum_rate((q, *one), (q, *two))
+    field = Vector2(
+        *(Quantity(r * ps.value, NEWTON_SECOND, 3.0 * estimate * ps.value) for r in rate[:2])
+    )  # the quadrature's share: its range three times the estimate, an estimate itself
     bodies_alone = momentum.total_momentum(changes)
     assert not vectors_agree(bodies_alone, momentum.zero(2))  # the pushes do not pair
     assert vectors_agree(momentum.total_momentum(changes, field), momentum.zero(2))  # A4.3
+    assert estimate < 2e-7 and abs(rate[0] - 3.63729e-3) < 1e-8  # N: a part in 10^4 of it
 
 
 def test_a_fields_momentum_is_a_momentum_in_the_bodies_own_space():
