@@ -238,8 +238,9 @@ at 700 nm. In [a dipole radiates at 100 MHz](preset:DIPOLE_RADIATES) the push on
 
 On a plane the antenna is a line of current, and its wave falls as 1/√r ([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)).
 For 1 A at 100 MHz the field 2 m away is μ₀ ω I/4 times the Hankel function's size at k r = 4.1917, 76.67 V/m; the
-grid's run reads an amplitude of 73.2 V/m over its last period, 4.5% low, an estimate's gap from a source a cell wide
-and an absorbing edge 1.5 m beyond the probe.
+grid's run reads an amplitude of 78.81 V/m over its last period, 2.8% high, an estimate's gap from a source a cell
+wide and a wave 40 ns after an abrupt switch-on; the absorbing edge 1.5 m beyond the probe returns 0.7599% of a pulse
+of the wave's width. With the electric loss alone the edge returned 32.71% and the probe read 73.2 V/m, 4.5% low.
 
 Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and c = 2 × 0.06125 m × 2.447285 GHz.
 
@@ -294,12 +295,91 @@ S Cᵀ E'. The two discrete curls are each other's transposes on a periodic grid
 
 the discrete dU/dt = −∫ J · E dV with U = (ε₀/2) ds^d W. The grid holds floats, so `EnergyAccount` keeps the sum with
 a proven tolerance from the grid's rounding radius r (A11.39): W's error is at most r(2‖E‖ + r) plus the product of
-r and the c B terms' norms, the work's at most 2 r Σ‖k‖, each with its own rounding. An absorbing edge only drinks
-energy, so there the remainder is what it drank, the energy radiated out of the region (A11.44). In
-[RADIO_ANTENNA_RADIATES](preset:RADIO_ANTENNA_RADIATES) at 40 ns the driver has given 5.04031 μJ for each metre of the
-wire, the plane holds 2.76541 μJ/m and the edge has drunk 2.27491 μJ/m; the remainder is zero within 1.4 × 10⁻¹²
-J/m. A current left out of the account, or a law switched off, shows at once: the first breaks it, the second
+r and the c B terms' norms, the work's at most 2 r Σ‖k‖, each with its own rounding. An absorbing edge drinks
+energy and counts what it drank, the energy radiated out of the region, so the account closes there too (A11.44;
+"The layer's reflection, measured"). In [RADIO_ANTENNA_RADIATES](preset:RADIO_ANTENNA_RADIATES) at 40 ns the driver
+has given 4.57644 μJ for each metre of the wire, the plane holds 1.73320 μJ/m and the edge has drunk 2.84324 μJ/m; the
+remainder is 5 × 10⁻²¹ J/m, within 3.2 × 10⁻¹¹ J/m. A current left out of the account, or a law switched off, shows at once: the first breaks it, the second
 withdraws the claim.
+
+## The layer's reflection, measured
+
+An absorbing edge stands in for space that goes on. A wave that reaches it should leave, and whatever it sends back is
+an error of the model, so the layer's reflection is measured and declared (A11.41).
+
+**Why a lossy edge reflects.** A medium with an electric conductivity σ_e and a magnetic conductivity σ_m has, for a
+wave e^(iωt), the constants ε₀ (1 + σ_e/(iωε₀)) and μ₀ (1 + σ_m/(iωμ₀)), and the impedance
+
+  η = √(μ₀ (1 + σ_m/(iωμ₀)) / (ε₀ (1 + σ_e/(iωε₀)))).
+
+With σ_m/μ₀ = σ_e/ε₀ the two brackets are equal and η = η₀ = √(μ₀/ε₀) at every frequency: a wave arriving square on
+meets no change of impedance and does not reflect, and inside it decays as e^(−σ_e x/(ε₀ c)) (J.-P. Berenger, *J.
+Comput. Phys.* 114, 185 (1994); Taflove and Hagness, ch. 7). With σ_m = 0, the layer Tier 11c first built, η falls
+toward zero as ω falls, since σ_e/(ωε₀) grows: the slow part of a wave meets a short circuit and comes back whole,
+with its sign turned. A Gaussian pulse has a slow part (the integral of its E is not zero), so the electric loss alone
+returned a third of it.
+
+**On the grid.** The damping α = loss (depth/layer)³ enters each half-step in its trapezoidal form,
+(F′ − F) + α (F′ + F) = ΔF, ΔF the curl's addition, so F′ = ((1 − α)/(1 + α)) F + ΔF/(1 + α); α is σ dt/(2ε₀) on E
+and σ_m dt/(2μ₀) on c B. The matched layer gives c B the same profile, read at c B's own places
+(`YeeGrid._absorbing_layer`, `matched=True`, the default).
+
+**The energy still only falls.** Write u for E, v for c B, Faraday's half-step as v′ = v − S C u and Ampère–Maxwell's
+as u′ = u + S Cᵀ v, with the losses α on u and β on v. Take the E equation (u′ − u) + α(u′ + u) = S Cᵀ v against
+u′ + u, and the next B equation (v″ − v) + β(v″ + v) = −S C u′ against v″ + v:
+
+  |u′|² − |u|² + (u′ + u)·α(u′ + u) = S v·C(u′ + u),
+  |v″|² − |v|² + (v″ + v)·β(v″ + v) = −S (v″ + v)·C u′.
+
+Their sum is S (v·C u − v″·C u′) less the two loss terms. So H = |u|² + |v|² + S v·C u, read at the pair (Eⁿ,
+c B^(n+½)), falls by (u′ + u)·α(u′ + u) + (v″ + v)·β(v″ + v) each step, whatever α ≥ 0 and β ≥ 0 are. Without loss,
+with v = v₋ − S C u, H is the staggered energy W = |Eⁿ|² + c B^(n−½)·c B^(n+½) of the sections above. H lies within
+(1 ∓ S√d) of the plain energy, as W does, so the rounding's carrying factor κ of A11.39 holds in the matched layer.
+
+**The account closes on both sides.** The layer counts what it takes, α (F′ + F)² at each of its places and
+half-steps (`yee.Drunk`). Poynting's account then reads W − W₀ + work + drunk = 0 in exact arithmetic, and the floats
+hold it within a bound from the rounding radius r: each F′ + F is within 2r + u|F′ + F| of its exact value, so the
+count is within 4r Σ α|F′ + F| + 8r² Σ α plus its own rounding (A11.44). Before, the account held in a layer whenever
+its remainder lay below the bound, a one-sided test that the drink, inferred from the remainder, always passed.
+
+**The measurement.** `layer_reflection.measure_reflection` releases a Gaussian pulse from rest at the middle of a test
+grid whose axes all end in the layer, and the same pulse on a reference grid with vacuum in place of the layer and
+conducting walls M cells beyond it. Both grids step the same equations at the same places, so their difference is the
+field the layer adds, zero in the interior until something has come back. A value reaches at most one cell further
+along each axis a whole step, and the walls lie far enough out, 2 (layer + M) cells beyond the painted pulse and back,
+that they reach no interior place within the run. The energy flowing back is read through the interior's faces. Write
+the interior's share of H for the difference field; the two half-step equations hold at each interior place, which is
+free of loss, and the terms of interior places cancel in pairs, leaving
+
+  ΔH_interior = S Σ C_ji v″_j (u′_i + u″_i) (+1 where E_i is inside, −1 where c B_j is),
+
+summed over the pairs the curl joins across a face. The reading sums each face's inflow over the steps where it flows
+in, over the pulse's energy at the start. On a line the interior is 4 layer + 16 width cells wide, so nothing that has
+come back can cross it and leave before the run ends, and the reading is the whole return. On a plane a face may see
+returned energy enter and leave in one step and counts the net; the reading is an estimate, and the interior's width
+shows its spread. Each value of the difference is within the two grids' rounding radii, carried through every product
+to a range on the share. The face sum matches the interior's change of H step by step to 7 × 10⁻¹⁷ of the pulse's
+energy.
+
+| Layer (12 cells, loss 0.5, S = 0.5) | Pulse | Electric loss alone | Matched |
+|---|---|---|---|
+| a line | 4 cells | 35.32% | 2.213 × 10⁻¹⁰ |
+| a line | 7.952 cells | 56.08% | 2.48 × 10⁻¹⁰ |
+| a plane, E across | 3 cells | 6.70% | 0.3385% (0.30% to 0.34% as the interior grows from 24 to 72 cells) |
+| a plane, E in it | 3 cells | 1.265% | 0.0518% |
+| a plane, E across | 8 cells | 32.90% | 0.7640% |
+| a plane, E across | 7.952 cells, the antenna's | 32.71% | 0.7599% |
+
+The ranges from rounding are 10⁻⁸ of the share or narrower. On a plane the matched layer still reflects a little: its
+loss is the same along every axis, so a wave entering at an angle refracts at its face, and only Berenger's split
+fields, or the stretched coordinates of the convolutional layer (J. A. Roden and S. D. Gedney, *Microw. Opt. Technol.
+Lett.* 27, 334 (2000)), remove that. Neither keeps the energy falling, which the rounding's proof needs, and the matched
+layer meets the target of 1% for every preset's pulse; a reading above 1% is shown failing
+(`readings.layer_reflection`, `run_preset.py --layer`).
+
+The book's `inte.layer_return` read the same quantity for the electric loss alone: at steps 550 to 750 its layers hold
+under 3 × 10⁻⁵ of the energy at the start, so the interior's share, 35.20% by the plain sum of squares, is the
+reflection; by the energy the scheme keeps it is 35.32%, the measurement's figure.
 
 ## Every force, looked back on
 
@@ -424,7 +504,7 @@ laws passed for instantaneous for a century.
 | A11.37 | A line at S = 1 is exact on its nodes | `GridRounding.radius` |
 | A11.38 | What the dispersion relation proves; refinement elsewhere | `dispersion`, `refinement` |
 | A11.39 | The grid's rounding, bounded through its energy | `GridRounding` |
-| A11.41 | Boundaries: periodic, conducting or absorbing | `YeeGrid.live` |
+| A11.41 | Boundaries: periodic, conducting or absorbing, the layer matched and its reflection measured | `YeeGrid.live`, `_absorbing_layer`, `layer_reflection.within_target` |
 | A11.42 | A flat grid holds one polarization | `YeeGrid.__init__` |
 | A11.43 | The retarded time, unique below c, bracketed and proven; a point charge's field undefined at its own place | `retarded.retarded_time`, `retarded._apart` |
 | A11.44 | The field's energy and momentum; Poynting's theorem kept on the grid within a proven bound | `field_momentum.EnergyAccount` |
@@ -442,8 +522,10 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 - One `YeeGrid` class for one, two and three axes, where the plan named `YeeLine` and `YeePlane`: the stencil is the
   same curl on each, and two classes would repeat it.
 - The trigger is posed in this tier's words, written while Tiers 11a and 11b were not yet on main; 11b's ring, on main since, is not yet switched to the grid.
-- The absorbing layer is a graded electric loss; its reflection is measured, and a matched layer with magnetic loss
-  is open work.
+- The absorbing layer is matched, electric and magnetic loss alike, where the plan named the convolutional layer:
+  that layer reflects less at an angle, but its energy does not fall step by step, and the rounding's proof rests on
+  that fall. Its reflection, 0.76% for the antenna's wave, is measured with a pulse; in space it is measured on a plane,
+  an estimate.
 - The field momentum's integral is estimated by refinement where the plan asked for an enclosure with ranges; the
   look-back's presets (Laplace's three binaries, a push down a rod), Hertz's standing waves, Rømer's Io and Fizeau's
   wheel as presets, free charges on the grid, and the sandbox's field layers are the next commits.
@@ -476,6 +558,16 @@ Tier 11c is closed. Each change made to it since is logged here.
    R = c (t − t_r) vanishes, and again on the retarded R². `heaviside_field` and so `coulomb_field` refuse the same way.
    `FieldSpace.field_at` names the charge, and `FieldSpace.forces` names both: the push between two charges at one
    place is undefined. Away from them the readings superpose as before, the field of their sum.
+4. The absorbing layer, matched and measured (2026-10-07). A11.41 said the layer's reflection was measured and
+   declared, and no code measured it; the book's `inte.layer_return` found a third of a short pulse's energy coming
+   back. The layer was a graded electric loss alone, whose impedance falls to a short circuit for a wave's slow part.
+   c B now takes the same graded loss, matched (`YeeGrid(matched=True)`, `grading`), and
+   `layer_reflection.measure_reflection` measures what returns: on a line 35.32% before and 2.213 × 10⁻¹⁰ after, on a
+   plane for the antenna's wave 32.71% before and 0.7599% after. The energy H falls with both losses, so A11.39's proof
+   stands; Poynting's account counts the layer's drink and closes on both sides, where it held before on one side only,
+   and `run_preset.py` prints its verdict from that comparison. The Scene's `add_field_grid` takes `loss` and
+   `matched_layer`; `readings.layer_reflection` reads each layer and shows one above 1% failing. The antenna's
+   explainer is re-read: 78.81 V/m at 2 m, 2.8% high, and 4.57644 μJ/m given.
 
 ### The triggers to leave
 
@@ -496,6 +588,7 @@ Tier 11c is closed. Each change made to it since is logged here.
 | Larmor, the dipole, radiation reaction | `engine/tier11c_fields_that_move/radiation.py` |
 | Crossing ratios, the rigid push's bound, Laplace's delayed pull | `engine/tier11c_fields_that_move/propagation.py` |
 | Maxwell under Galileo | `engine/tier11c_fields_that_move/galilean.py` |
+| The layer's reflection, measured | `engine/tier11c_fields_that_move/layer_reflection.py` |
 | The scene's grids, sources, probes, what ifs | `simulation/fields_that_move.py` |
 
 ### Literature
