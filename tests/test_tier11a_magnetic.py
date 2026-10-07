@@ -164,5 +164,5 @@ def test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_r
     ]
     found = loop.field_at(ranged)
     assert all(agrees(found[2], end[2]) for end in at_ends)
-    assert found[2].radius < 1e-3 * abs(found[2].value)  # a tight range, not a refusal
+    assert found[2].radius < 1e-3 * abs(found[2].value)  # a tight range
     assert agrees(found[2], loop.field_at(nominal)[2])
