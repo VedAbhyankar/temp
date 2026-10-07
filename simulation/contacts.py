@@ -430,7 +430,8 @@ def _crossings(scene, record):
         if material is None:  # A7.21: no speed of sound, so the infinite one is assumed
             found[object_id] = rigidity.RIGID
             continue
-        change = record.velocities_after[object_id][0] - record.velocities_before[object_id][0]
+        (v0, w0), (v1, w1) = record.velocities_before[object_id], record.velocities_after[object_id]
         obj = scene.get_object(object_id)
-        found[object_id] = rigidity.blow(obj, material, change, scene.step_size)
+        # A7.5: the impulse at a point changes velocity and spin at once; the band takes both
+        found[object_id] = rigidity.blow(obj, material, v1 - v0, scene.step_size, w1 - w0)
     return found

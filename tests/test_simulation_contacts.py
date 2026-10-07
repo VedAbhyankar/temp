@@ -284,3 +284,31 @@ def test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step():
     far_after = (v1[0].value - w1.value * r_y, v1[1].value + w1.value * r_x)
     assert far_before[0] == 0.0 and far_after[0] > 2.0  # sideways at once, 0.45 m away
     assert abs(far_after[0] + w1.value * r_y) < 1e-12 and w1.upper < 0.0
+
+
+def test_a_steel_box_struck_at_its_corner_declares_a_band_counting_its_new_spin():
+    # Re-opened at Tier 11c (A7.5): the box of A7.21's test, of mild steel. The blow sets it
+    # turning, and its far corner's velocity changes by more than its centre's; the band
+    # takes the largest change of any point's velocity, |dv| + |d omega| L, with L the box's
+    # diagonal, 0.4472 m, crossed by sound at the bar speed 5200 m/s in 86.0 us (A9.14)
+    scene, _ = floor_scene(dt="0.0002")
+    tilt = decimal("0.5235987755982988", DIMENSIONLESS)  # 30 degrees
+    box = scene.add_rigid_body("Box", place("0", "0.2"), velocity("0", "-2"),
+                               decimal("2", KILOGRAM),
+                               shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+                               orientation=tilt)  # fmt: skip
+    scene.set_material(box.id, "mild steel")
+    while not scene.contacts():
+        scene.step()
+    [strike] = scene.contacts()
+    (v0, w0), (v1, w1) = strike.velocities_before[box.id], strike.velocities_after[box.id]
+    crossing = strike.crossings[box.id]
+    tau = crossing["crossing"].value
+    assert abs(tau - 0.2**0.5 / 5200.0) < 1e-9
+    centre = (v1 - v0).magnitude().value
+    r_x, r_y = 0.123205, 0.186603  # the highest corner's offset from the centre
+    corner = ((v1[0].value - w1.value * r_y - v0[0].value + w0.value * r_y) ** 2
+              + (v1[1].value + w1.value * r_x - v0[1].value - w0.value * r_x) ** 2) ** 0.5  # fmt: skip
+    assert corner > centre  # the spin moves the far corner more than the centre
+    assert crossing["band"].lower >= corner * tau  # the band holds the far corner's change
+    assert crossing["band"].value > centre * tau

@@ -54,16 +54,24 @@ def crossing(obj, material):
     return rigid_limit.crossing_time(length, bar_speed(material))
 
 
-def blow(obj, material, velocity_change, dt):
+def blow(obj, material, velocity_change, dt, spin_change=None):
     """A9.14, A9.20: what the rigid model leaves out of a blow that changed the body's
-    velocity by `velocity_change` (a vector): {"material", "crossing", "band", "per_step",
-    "rigid_within_step", "estimated"}. The band Delta v tau bounds how far any point strays
-    from the rigid motion, proven for a uniform bar and estimated for other shapes."""
+    velocity by `velocity_change` (a vector) and its spin by `spin_change` (rad/s, or None):
+    {"material", "crossing", "band", "per_step", "rigid_within_step", "estimated"}. The band
+    Delta v tau bounds how far any point strays from the rigid motion, proven for a uniform
+    bar and estimated for other shapes; Delta v is the largest change of any point's
+    velocity, at most |dv| + |d omega| L, since every point of the body lies within its
+    longest chord L of the centre of mass (A7.5)."""
     tau = crossing(obj, material)
+    speed = velocity_change.magnitude()
+    if spin_change is not None:  # A7.5: a point's velocity changes by dv + d omega x r, |r| <= L
+        turn = spin_change.magnitude() if hasattr(spin_change, "axes") else abs(spin_change)
+        length = longest(obj.shape) if obj.shape is not None else obj.radius * 2.0
+        speed = speed + turn * length
     return {
         "material": material,
         "crossing": tau,
-        "band": rigid_limit.blow_bound(velocity_change.magnitude(), tau),
+        "band": rigid_limit.blow_bound(speed, tau),
         "per_step": tau / dt,
         "rigid_within_step": rigid_limit.rigid_within_step(tau, dt),
         "estimated": True,  # A9.14: proven for a uniform bar; a disc, a box, a dumbbell are not

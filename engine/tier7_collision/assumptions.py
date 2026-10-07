@@ -91,18 +91,25 @@ ASSUMPTIONS = (
         "the closing speed by j K, K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b: "
         "j = -(1 + e) u / K turns u into -e u. The impulses on the two bodies are equal and "
         "opposite and act at one point, so the momentum and the angular momentum of the pair are "
-        "kept.",
+        "kept. The impulse moves the whole body at once: the limit of Tier 9's chain, in which "
+        "the push crosses at the speed of sound c_s and every point stays within dv L / c_s of "
+        "the rigid motion, dv the largest change of a point's velocity, |dv| + |d omega| L "
+        "(A9.14); the band is declared in each contact's record where the scene states the "
+        "body's material (A7.21).",
         [
             f"{_PKG}.impulse.impulse",
             f"{_PKG}.impulse.inverse_effective_mass",
             f"{_PKG}.impulse.lever_arm",
             f"{_PKG}.solver.closing_speed",
             f"{_PKG}.solver.apply_impulse",
+            "simulation.rigidity.blow",
         ],  # fmt: skip
         [
             f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it",
             f"{_TESTS}test_a_box_falling_on_its_corner_starts_to_turn_and_one_falling_flat_does_not",
             f"{_TESTS}test_two_discs_meeting_off_centre_keep_momentum_angular_momentum_and_energy",
+            "tests/test_simulation_contacts.py::"
+            "test_a_steel_box_struck_at_its_corner_declares_a_band_counting_its_new_spin",
         ],
     ),
     Assumption(
