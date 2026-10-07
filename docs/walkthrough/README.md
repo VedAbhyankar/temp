@@ -20,7 +20,9 @@ A walkthrough takes the reader through one tier in the sandbox, preset by preset
 | 5 | [Gravitation and integrators](tier5.md) | Gravitation between bodies, symplectic Euler and velocity Verlet beside forward Euler, orbits, and the system's energy where no calculator is; 13 presets. |
 | 6 | [Rotation and rigid bodies](tier6.md) | Rigid bodies with a shape, an angle and a spin, turned by torques, with angular momentum and rotational energy; 5 presets. |
 | 7 | [Shapes that touch](tier7.md) | Static bodies, contact mode and restitution, each contact's points, normals and pushes drawn over the plane, the Contacts tab; 9 presets. |
+| 10 | [One function for every motion](tier10.md) | Systems in generalized coordinates from L, the phase view (the system, its phase portrait, Poincaré's section, its path in 3D), twins, sections, the Laws table from Noether's symmetries, a turning Earth, Lagrange's points; 11 presets. |
 | 11a | [Charge, static fields and the Lorentz force](tier11a.md) | Bodies with a charge, sources of E and B (point charges, shells, wires, loops, magnets, uniform fields), the Charges page, the lines of E and B and the equipotentials drawn over the view, Boris's step; 21 presets. |
+| 11c | [Fields that move](tier11c.md) | Maxwell's equations on a Yee grid: sheets, a lesson mode of half-steps, pulses, wakes, antennas, a dipole and a cavity, retarded fields of driven charges, the third law with the field's momentum, and two what ifs; 10 presets. |
 | 13b | [Bodies near the speed of light](tier13b.md) | Einstein's mechanics chosen before a run, each body's own clock and its watch, flashes of light, collisions that weigh their heat, Newton's model error, a what-if speed of light; 10 presets. |
 
 Each walkthrough ends with a pointer to the next.

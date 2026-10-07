@@ -48,7 +48,7 @@ min" is corrected to three degrees).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
-| D10.1 | Foucault's memoir, *C. R. Acad. Sci.* 32, 135-138 (1851): the Panthéon pendulum's wire, bob and rate as he printed them | publishers' and Gallica scans unreachable from this environment | FOUCAULT_PANTHEON's evidence; until then a historical statement in the lesson |
+| D10.1 | Foucault's memoir, *C. R. Acad. Sci.* 32, 135-138 (1851): read on 2026-10-07 in the proofread transcription of the volume's scan (fr.wikisource.org). It prints the sine law, the cave pendulum (2 m, 5 kg), the Méridienne's 11 m wire and one bound, the plane's trace turning less than a full turn in 24 hours. It prints no rate in degrees an hour, no latitude and no Panthéon pendulum (the Panthéon's was hung on 31 March 1851; no volume-32 issue read gives its rate). The 11 deg 18 min an hour and the 48 deg 50 min of the brief are in no text read | the Internet Archive's file for the issue of 3 February answered with an error; the Panthéon's own account not found in volume 32 (issues of January to June searched for "pendule" and "Panthéon") | FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE's evidence (the bound, in the datasets); the Panthéon's wire, bob and rate stay out |
 | D10.3 | Kamerlingh Onnes's thesis (Groningen, 1879): the measured rates | no scan reached | FOUCAULT_BY_LATITUDE |
 | D10.5 | Salva, Benavides, Perez and Cuscueta, *Rev. Sci. Instrum.* 81, 115102 (2010), doi 10.1063/1.3494611: the abstract (PubMed 21133496) gives 9.89 deg/h as the turning expected at Bariloche and the precision, 0.5 and 0.2 deg/h, with no measured rate | the full text is behind the publisher | FOUCAULT_BY_LATITUDE |
 | D10.6 | Salva and Salva, *Am. J. Phys.* 93(4) (2025), arXiv 2502.12230: the 480.3 cm pendulum's measured rates | arXiv's main site blocked; the export mirror not yet tried for this paper | AIRYS_OVAL |
@@ -61,6 +61,9 @@ min" is corrected to three degrees).
 | D10.25 | D. Bernoulli (1733): the double pendulum's and the hanging chain's modes | untraced | the lesson's story |
 | D10.26 | Hénon and Heiles, *Astron. J.* 69, 73 (1964): the energies of their sections | ADS | HENON_HEILES, which runs at the classic 1/12, 1/8 and 1/6, labelled |
 | Crane | H. R. Crane, *Am. J. Phys.* 63, 33 (1995): 10.2 +- 0.2 deg/h at 42.28 deg N, as Scatena and Cammarosano quote it | the primary text unread; the kind of uncertainty unknown | FOUCAULT_BY_LATITUDE |
+| Boccherini | B. Boccherini and S. Straulino, *Physics Education* 57 (2022), doi 10.1088/1361-6552/ac7932 (the accepted manuscript, flore.unifi.it): the plane's turning m in degrees an hour is read from the linear fit of its Fig. 4 and is printed nowhere in the text; the text prints the latitude worked from it, (43.8 +- 0.1) deg, for 43.82 deg N, the period (7.84 +- 0.01) s and the 15.30 m wire | the slope is in a figure | a modern row at 43.8 deg N; the latitude is a result worked from the rate, so it enters no row |
+| Lacsny | B. Lacsny et al., *Eur. J. Phys.* 35, 065023 (2014): a measured rate | publisher | a modern row |
+| Observatoire | The Paris Observatory's latitude, 48° 50′ 11″ N, in a primary source: the Connaissance des temps (Bureau des longitudes), which prints the Observatoire's astronomical latitude, with its precision | the value is copied from French Wikipedia, a secondary source | FOUCAULT_1851's latitude row and FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE |
 
 ## The book, Part I (Chapters 1 to 3, Interlude A)
 
@@ -347,3 +350,25 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The original papers read only in Crossref's records: Verlet 1967, Runge 1895, Courant, Friedrichs and Lewy 1928, Alder and Wainwright 1959, Krawczyk 1969, Baumgarte 1972, Metropolis et al. 1953, Wolff 1989, Flyvbjerg and Petersen 1989, Benettin et al. 1980, Wengert 1964.
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
+
+## The book, Chapter 19 (`docs/book/dossiers/19.md`)
+
+Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
+the Annalen of 1856 (pp. 10, 18-22); Maxwell, "Physical Lines", Part III (pp. 12, 14, 19, 21, 22) and "Dynamical
+Theory", Part VI (p. 499); Hertz, *Electric Waves* (pp. 29, 107, 121, 273); Larmor (1897), p. 512; Poynting (1884),
+pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
+
+- Liénard, *L'Éclairage électrique* 16 (1898), and Wiechert, *Archives néerlandaises* (2) 5 (1900): the field of a
+  charge in any motion, as each wrote it; bibliographic records only.
+- Heaviside, *Phil. Mag.* (5) 27, 324 (1889): the field of a charge in uniform motion, and whether its date is 1888
+  or 1889 as the chapter uses it.
+- Laplace, *Mécanique céleste*, vol. IV, book X, chap. VII: the bound of 7 × 10⁶ c on the speed of gravity, read only
+  as Carlip reports it.
+- Yee, *IEEE Trans. Antennas Propag.* 14, 302 (1966): cited from Interlude E's entry, unread here.
+- The year and the places of Kohlrausch and Weber's measurement (1855; Marburg and Göttingen, as summaries give
+  them): the chapter says only that it was reported in 1856.
+- J. J. Thomson's drawing of the kink in the field of a stopped charge, which summaries credit to him: unnamed in
+  the chapter until read.
+- The compression speed of steel, 5900 m/s (D11c.10): a primary table (Kaye and Laby).
+- Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
+  the further reading as Tier 11c's notes cite them; their sections unread in this session.

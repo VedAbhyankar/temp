@@ -28,10 +28,10 @@ least where the two terms are equal, at h* = √(2 u |φ| r³ / (G M)) ≈ 1.5 �
 
 ::: figure quotient
 {{svg:ch08.difference_quotient}}
-The error of the difference quotient (equation {{ref:eq:quotient}}) for the slope of φ = −G M / r at 10 m, against the step h, on log scales. The black dots are the errors against the exact G M / r²; the dashed pink line is the truncation bound G M h / r³; the blue line is the radius of the range the engine's arithmetic gives the quotient, which bounds the rounding. For large h the error follows the truncation bound; for small h it lies under the blue line, and it is least, 1.3 × 10⁻⁸ m/s², near h = 10⁻⁷ m.
+The error of the difference quotient (equation {{num:eq:quotient}}) for the slope of φ = −G M / r at 10 m, against the step h, on log scales. The black dots are the errors against the exact G M / r²; the dashed pink line is the truncation bound G M h / r³; the blue line is the radius of the range the engine's arithmetic gives the quotient, which bounds the rounding. For large h the error follows the truncation bound; for small h it lies under the blue line, and it is least, 1.3 × 10⁻⁸ m/s², near h = 10⁻⁷ m.
 :::
 
-The engine computes the quotient's rounding without estimating it. Worked in its arithmetic, each evaluation of φ carries a range that holds every rounding, and the quotient's range is wider in proportion to 1/h: its radius is the blue line of {{ref:fig:quotient}}, always above the error once the step is small enough for rounding to dominate. The truncation it cannot see; a range for the slope must add equation {{ref:eq:quotient-truncation}} by hand. That is the general shape of what follows. Rounding the engine proves by interval arithmetic; truncation has to be bounded from the mathematics, or estimated. {{ref:ch:9}} avoids both for slopes, with dual numbers, which carry the derivative exactly and leave only rounding.
+The engine computes the quotient's rounding without estimating it. Worked in its arithmetic, each evaluation of φ carries a range that holds every rounding, and the quotient's range is wider in proportion to 1/h: its radius is the blue line of {{ref:fig:quotient}}, always above the error once the step is small enough for rounding to dominate. The truncation it cannot see; a range for the slope must add equation {{num:eq:quotient-truncation}} by hand. That is the general shape of what follows. Rounding the engine proves by interval arithmetic; truncation has to be bounded from the mathematics, or estimated. {{ref:ch:9}} avoids both for slopes, with dual numbers, which carry the derivative exactly and leave only rounding.
 
 ::: figure quotient-applet
 {{applet:ch08.quotient}}
@@ -44,7 +44,7 @@ An integrator's truncation is found the same way, from Taylor's theorem. Let x(t
 
 x(t + h) = x + v h + ½ a h² + ⅙ ȧ h³ + O(h⁴),  v(t + h) = v + a h + ½ ȧ h² + O(h³).  {#eq:exact-step}
 
-The *local error*{{define:local error}} of a method is the difference between its step and equation {{ref:eq:exact-step}} from the same start. Forward Euler's step, x + v h and v + a h, misses ½ a h² on the place and ½ ȧ h² on the velocity: a local error of order h². Symplectic Euler's place, x + (v + a h) h = x + v h + a h², overshoots by ½ a h², and its local error is also of order h². Velocity Verlet's place, x + v h + ½ a h², is right through h²; its velocity, v + ½ (a + a(x₁)) h, uses a(x₁) = a + ȧ h + O(h²), so it equals v + a h + ½ ȧ h² + O(h³), right through h² as well. Verlet's local error is of order h³.
+The {{define:local error}} of a method is the difference between its step and equation {{num:eq:exact-step}} from the same start. Forward Euler's step, x + v h and v + a h, misses ½ a h² on the place and ½ ȧ h² on the velocity: a local error of order h². Symplectic Euler's place, x + (v + a h) h = x + v h + a h², overshoots by ½ a h², and its local error is also of order h². Velocity Verlet's place, x + v h + ½ a h², is right through h²; its velocity, v + ½ (a + a(x₁)) h, uses a(x₁) = a + ȧ h + O(h²), so it equals v + a h + ½ ȧ h² + O(h³), right through h² as well. Verlet's local error is of order h³.
 
 A method whose local error is of order h^{p+1} has *order* p. Under a constant acceleration ȧ = 0, and Verlet's step is exact; the Euler methods' place errs by exactly ½ a h² per step, the truncation the engine declares in that case and proves (A5.6).
 
@@ -58,9 +58,9 @@ and since e₀ = 0, summing the geometric series,
 
 |e_N| ≤ τ ((1 + L h)^N − 1) / (L h) ≤ (τ / (L h)) (e^{L t} − 1).  {#eq:global-bound}
 
-With τ of order h^{p+1}, the *global error*{{define:global error}} after a fixed time is of order hᵖ: one power of h is lost to the number of steps, t/h. That is why a method of local order h³ is called second order, and why halving Verlet's step quarters its error after one period ({{ref:fig:8/halving}}).
+With τ of order h^{p+1}, the {{define:global error}} after a fixed time is of order hᵖ: one power of h is lost to the number of steps, t/h. That is why a method of local order h³ is called second order, and why halving Verlet's step quarters its error after one period ({{ref:fig:8/halving}}).
 
-The factor e^{L t} is the price of the bound's generality. It allows every error to grow at the fastest rate the equations permit, and in an orbit L is of the order of ω, so the bound grows by e^{2π} ≈ 535 a turn. Tier 5's World meets the same growth in its proven part, where it appears as the wrapping effect, and tames it by following the error in a frame that turns with the motion (`docs/tier_notes/tier5.md`, "The rest, carried").[@hairer1993solving, sec. I.14] The errors of a symplectic method in an orbit grow far more slowly than equation {{ref:eq:global-bound}} allows, the energy's not at all; the bound is true and loose.
+The factor e^{L t} is the price of the bound's generality. It allows every error to grow at the fastest rate the equations permit, and in an orbit L is of the order of ω, so the bound grows by e^{2π} ≈ 535 a turn. Tier 5's World meets the same growth in its proven part, where it appears as the wrapping effect, and tames it by following the error in a frame that turns with the motion (`docs/tier_notes/tier5.md`, "The rest, carried").[@hairer1993solving, sec. I.14] The errors of a symplectic method in an orbit grow far more slowly than equation {{num:eq:global-bound}} allows, the energy's not at all; the bound is true and loose.
 
 ## Richardson's estimate, and when it holds {#sec:extrapolation}
 
@@ -72,7 +72,7 @@ and the improved value
 
 x ≈ x_{h/2} + (x_{h/2} − x_h) / (2ᵖ − 1),  {#eq:extrapolated}
 
-whose error is of order h^{p+1}. Richardson called the second the deferred approach to the limit: the limit h → 0 is approached by computing at two finite steps and extrapolating.[@richardson1927deferred] The engine declares the first, taken one column further with a third run ({{ref:ch:8}}, equation {{ref:eq:8/richardson-table}}); it keeps its answer at the run, because a value moved by an estimate would no longer be the run the ranges were built about.
+whose error is of order h^{p+1}. Richardson called the second the deferred approach to the limit: the limit h → 0 is approached by computing at two finite steps and extrapolating.[@richardson1927deferred] The engine declares the first, taken one column further with a third run ({{ref:ch:8}}, equation {{num:eq:8/richardson-table}}); it keeps its answer at the run, because a value moved by an estimate would no longer be the run the ranges were built about.
 
 The estimate rests on three conditions. The error must have an expansion in powers of h, which holds where the motion is smooth over the step. The leading term must dominate, which holds once h is small enough. And p must be the exponent the error in fact follows. Each can fail, and {{ref:ch:8}} met two failures.
 
@@ -80,7 +80,7 @@ When the error falls as h^q with q ≠ p, the true error is (x_h − x_{h/2}) 2^
 
 (2ᵖ / (2ᵖ − 1)) / (2^q / (2^q − 1)).  {#eq:wrong-order}
 
-Symplectic Euler is of order 1, so equation {{ref:eq:richardson-again}} takes the factor 2; on a circle, after whole periods, its error falls as h², for which the factor is 4/3, and the estimate overstates the miss by 2 / (4/3) = 1.5, as the applet of {{ref:fig:8/integrators-applet}} shows. An overestimate is safe. Forward Euler's first step on a circle errs across the track by r θ³/6, θ = ω h, a term of third order that the two runs at h and h/2 do not separate: both reach the same place across the track. The two-run estimate falls short there, and the World's range built from it failed to hold the circle from the first step. An underestimate is a failure of the range. A third run, at h/4, takes the second term of the expansion out as well, and its size, the error of the two-run estimate, serves as the margin for what is left ({{ref:fig:8/declared}}). The engine labels the truncation as estimated wherever it rests on Richardson's extrapolation (A5.6).
+Symplectic Euler is of order 1, so equation {{num:eq:richardson-again}} takes the factor 2; on a circle, after whole periods, its error falls as h², for which the factor is 4/3, and the estimate overstates the miss by 2 / (4/3) = 1.5, as the applet of {{ref:fig:8/integrators-applet}} shows. An overestimate is safe. Forward Euler's first step on a circle errs across the track by r θ³/6, θ = ω h, a term of third order that the two runs at h and h/2 do not separate: both reach the same place across the track. The two-run estimate falls short there, and the World's range built from it failed to hold the circle from the first step. An underestimate is a failure of the range. A third run, at h/4, takes the second term of the expansion out as well, and its size, the error of the two-run estimate, serves as the margin for what is left ({{ref:fig:8/declared}}). The engine labels the truncation as estimated wherever it rests on Richardson's extrapolation (A5.6).
 
 ## Stability {#sec:stability}
 
@@ -98,7 +98,7 @@ Below that limit an oscillation neither grows nor decays; above it one eigenvalu
 
 ::: figure stability
 {{svg:ch08.stability}}
-The factor by which one step multiplies the size of an oscillation x″ = −ω² x, against ω h. Forward Euler's, √(1 + ω² h²), exceeds 1 for every step. Symplectic Euler's and Verlet's is exactly 1 up to ω h = 2, the stability limit of equation {{ref:eq:stability-limit}}, and grows rapidly beyond it.
+The factor by which one step multiplies the size of an oscillation x″ = −ω² x, against ω h. Forward Euler's, √(1 + ω² h²), exceeds 1 for every step. Symplectic Euler's and Verlet's is exactly 1 up to ω h = 2, the stability limit of equation {{num:eq:stability-limit}}, and grows rapidly beyond it.
 :::
 
 ## How each error enters a range {#sec:declared}
@@ -111,10 +111,10 @@ The engine's declared error is the sum of what it proves and what it estimates, 
 | a measured input (G, a planet's G M) | three standard uncertainties | the inputs' derivatives, carried by dual numbers, with the second order and a bound on the rest (A5.23 to A5.25) | proven |
 | the World's own float sums | γ_n s, γ_n = n u / (1 − n u) | added to the rest[@higham2002accuracy, lemma 3.1] | proven |
 | truncation, uniform field | ½ a h² a step for either Euler, 0 for Verlet | added at each step (A5.6) | proven |
-| truncation, a pull that depends on place | C hᵖ + D h^q | Richardson's table from runs at h, h/2 and h/4, equation {{ref:eq:8/richardson-table}} (A5.6) | estimated |
+| truncation, a pull that depends on place | C hᵖ + D h^q | Richardson's table from runs at h, h/2 and h/4, equation {{num:eq:8/richardson-table}} (A5.6) | estimated |
 | a uniform field standing in for a planet's | g h²/R | added to the closed form's range (A5.21, {{ref:ch:7}}) | proven |
 
-Every entry but one is proven. The estimated truncation is the declared error's weak part. {{ref:ch:8}} showed the two-run estimate fail for forward Euler, and the table's second column hold the closed form while the run's error is small beside the orbit; once forward Euler's run has left the orbit, on a coarsely stepped ellipse or on the circle after enough turns, its range can miss. The repair is known: each step's local error is the remainder of the Taylor expansion of equation {{ref:eq:exact-step}}, and the World already carries a box that holds every place the true run can reach; bounding the third derivative of the motion over that box would bound the truncation of each step, and equation {{ref:eq:error-recurrence}}, worked with the step's Jacobian in place of 1 + L h, would carry it. Interval methods for differential equations do this, at a cost, in the mean value form of Moore and in Lohner's method.[@moore2009introduction, sec. 6.4] It is the open step of Tier 5.
+Every entry but one is proven. The estimated truncation is the declared error's weak part. {{ref:ch:8}} showed the two-run estimate fail for forward Euler, and the table's second column hold the closed form while the run's error is small beside the orbit; once forward Euler's run has left the orbit, on a coarsely stepped ellipse or on the circle after enough turns, its range can miss. The repair is known: each step's local error is the remainder of the Taylor expansion of equation {{num:eq:exact-step}}, and the World already carries a box that holds every place the true run can reach; bounding the third derivative of the motion over that box would bound the truncation of each step, and equation {{num:eq:error-recurrence}}, worked with the step's Jacobian in place of 1 + L h, would carry it. Interval methods for differential equations do this, at a cost, in the mean value form of Moore and in Lohner's method.[@moore2009introduction, sec. 6.4] It is the open step of Tier 5.
 
 ## Conclusion {-}
 
@@ -129,7 +129,7 @@ That at h = 10⁻¹⁶ m, r + h rounds to r (the spacing of binary64 at 10 is 1.
 :::
 
 ::: problem central-quotient derivation
-Show that the central quotient (φ(r + h) − φ(r − h)) / (2h) has truncation of order h², and find the step that minimizes its total error and the least error, in the form of equation {{ref:eq:quotient-total}}.
+Show that the central quotient (φ(r + h) − φ(r − h)) / (2h) has truncation of order h², and find the step that minimizes its total error and the least error, in the form of equation {{num:eq:quotient-total}}.
 ::: shows
 The odd terms of the Taylor series cancelling, truncation h² |φ‴| / 6; total h² |φ‴| / 6 + u |φ| / h; the least at h of order u^{1/3}, near 10⁻⁵ m here, with an error of order u^{2/3}, about two-thirds of the digits.
 :::
@@ -141,7 +141,7 @@ x₁ = x + v h + ½ a h² against x + v h + ½ a h² + ⅙ ȧ h³, a local error
 :::
 
 ::: problem geometric derivation
-Derive equation {{ref:eq:global-bound}} from equation {{ref:eq:error-recurrence}}, and show that the inequality (1 + L h)^N ≤ e^{L N h} holds for every L h ≥ 0.
+Derive equation {{num:eq:global-bound}} from equation {{num:eq:error-recurrence}}, and show that the inequality (1 + L h)^N ≤ e^{L N h} holds for every L h ≥ 0.
 ::: shows
 The sum τ Σ_{k=0}^{N−1} (1 + L h)^k as a geometric series, and ln(1 + y) ≤ y for y ≥ 0.
 :::
@@ -149,7 +149,7 @@ The sum τ Σ_{k=0}^{N−1} (1 + L h)^k as a geometric series, and ln(1 + y) ≤
 ::: problem wrong-order estimate
 A method of order 2 is applied to a problem whose error in fact falls as h⁴ after whole periods. By what factor does Richardson's estimate with p = 2 misstate the error? And one of order 1 whose error falls as h³?
 ::: shows
-From equation {{ref:eq:wrong-order}}, (4/3)/(16/15) = 1.25, an overestimate; and 2/(8/7) = 1.75.
+From equation {{num:eq:wrong-order}}, (4/3)/(16/15) = 1.25, an overestimate; and 2/(8/7) = 1.75.
 :::
 
 ::: problem stiff estimate
@@ -159,13 +159,13 @@ A mass of 0.1 kg on a spring of stiffness 10⁴ N/m is stepped by velocity Verle
 :::
 
 ::: problem quotient-range computational
-In Python, with the engine's `Quantity`, form the difference quotient of equation {{ref:eq:quotient}} at h = 10⁻³, 10⁻⁷ and 10⁻¹¹ m, and widen each range by the bound of equation {{ref:eq:quotient-truncation}}. Confirm that each widened range holds 0.66743 m/s², and say which part of the widened radius dominates at each step.
+In Python, with the engine's `Quantity`, form the difference quotient of equation {{num:eq:quotient}} at h = 10⁻³, 10⁻⁷ and 10⁻¹¹ m, and widen each range by the bound of equation {{num:eq:quotient-truncation}}. Confirm that each widened range holds 0.66743 m/s², and say which part of the widened radius dominates at each step.
 ::: shows
 The three quotients with their radii; the truncation dominating at 10⁻³ m, the two comparable near 10⁻⁷ m, and the rounding radius dominating at 10⁻¹¹ m; each widened range holding the exact slope.
 :::
 
 ::: problem euler-stability computational
-In the applet of {{ref:fig:8/integrators-applet}}, run forward Euler for 10 periods at 400 steps a period and read the energy change. Predict it from equation {{ref:eq:euler-growth}}, treating the orbit's departures as an oscillation at the orbital frequency, and compare.
+In the applet of {{ref:fig:8/integrators-applet}}, run forward Euler for 10 periods at 400 steps a period and read the energy change. Predict it from equation {{num:eq:euler-growth}}, treating the orbit's departures as an oscillation at the orbital frequency, and compare.
 ::: shows
 A growth of the oscillation's size by about e^{π ω h} a period, with ω h = 2π/400, a factor of about 1.05 a period and 1.6 over ten, so an energy change of order tens of per cent; the applet's 48 %, of that order, the estimate being rough because the orbit's frequency falls as it widens.
 :::

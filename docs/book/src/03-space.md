@@ -18,7 +18,7 @@ A vector's length is Pythagoras's. For a displacement d = (d₁, d₂, …, d_N)
 
 |d| = √(d₁² + d₂² + … + d_N²),  {#eq:euclid}
 
-5 m for the walk of equation {{ref:eq:sum}}. The length is a choice about space as well, the *Euclidean metric* of flat space, and {{ref:sec:metric}} varies it (A1.3). One detail of the length's range follows from {{ref:ch:1}}. A component whose range reaches across zero has a square whose range does too, and the sum of the squares could then reach below zero, where no length lies. The engine cuts the range at zero, so a length's range runs from exactly 0 to a proven upper bound.
+5 m for the walk of equation {{num:eq:sum}}. The length is a choice about space as well, the *Euclidean metric* of flat space, and {{ref:sec:metric}} varies it (A1.3). One detail of the length's range follows from {{ref:ch:1}}. A component whose range reaches across zero has a square whose range does too, and the sum of the squares could then reach below zero, where no length lies. The engine cuts the range at zero, so a length's range runs from exactly 0 to a proven upper bound.
 
 ## The two motions do not disturb each other {#sec:independence}
 
@@ -67,20 +67,20 @@ A launch at any speed and angle, worked by the port of the engine's vectors and 
 
 Folio 116v of the same manuscript as {{ref:ch:2}}'s folio 107v records the experiment by which Galileo{{index:Galilei, Galileo!folio 116v}} tested the semi-parabola. A ball rolled down an inclined plane from a chosen height above a table, was turned to the horizontal by a short level shelf at the foot of the plane, left the table's edge moving horizontally, and fell to the floor. Galileo recorded the height of release above the table and the distance from the table's foot at which the ball landed.[@dickey1995galileo, §2.1; @drake1975parabolic; @hill1988dissecting] The distances, as Drake{{index:Drake, Stillman}} read them and as Dickey{{index:Dickey, David A.}} and Arnold{{index:Arnold, J. Tim}} reprint them, are 800, 1172, 1328, 1340 and 1500 punti for heights of 300, 600, 800, 828 and 1000 punti.[@dickey1995galileo, Table 1b]
 
-The theory of the experiment combines {{ref:ch:2}} with the independence of the axes. Equation {{ref:eq:2/speed-place}} gives the speed at the foot of the plane: v² is in proportion to the height fallen, so v ∝ √h, and a ball that rolls keeps the proportion, since rolling takes a fixed fraction of the speed. The fall from the table's edge to the floor takes the same time for every throw, since it starts with no vertical velocity from the same height. The distance along the floor is the horizontal speed times that time:
+The theory of the experiment combines {{ref:ch:2}} with the independence of the axes. Equation {{num:eq:2/speed-place}} gives the speed at the foot of the plane: v² is in proportion to the height fallen, so v ∝ √h, and a ball that rolls keeps the proportion, since rolling takes a fixed fraction of the speed. The fall from the table's edge to the floor takes the same time for every throw, since it starts with no vertical velocity from the same height. The distance along the floor is the horizontal speed times that time:
 
 d = k √h.  {#eq:root-law}
 
 Galileo's{{index:Galilei, Galileo!folio 116v}} own arithmetic in the margin of the folio works this prediction from the first throw. He computes 800 √(600/300) as √(1600 × 800) = 1131, and in the same way 1306 for 800 punti, 1329 for 828 and 1460 for 1000.[@galileo-ms72, fol. 116v, C01, C06–C08] The measured distances exceed his predictions by 41, 22, 11 and 40 punti, between 0.8 % and 3.6 %.
 
-The engine's test of the table follows {{ref:ch:2}}'s. No uncertainty is stated, so σ is read from the scatter about equation {{ref:eq:root-law}}: fitted in logarithms, k = 46.99 punti per square-root punto, and the readings scatter about it by 1.4 %. By that measure the rival guess that the distance grows in proportion to the height, as it would if the speed at the foot grew in proportion to the height fallen, disagrees at four of the five readings, by 7.6σ to 22σ, and is in tension at the fifth. Fitting the power, d = c h^b, gives b = 0.515 ± 0.015, 1.0σ from ½ ({{ref:fig:folio116}}).
+The engine's test of the table follows {{ref:ch:2}}'s. No uncertainty is stated, so σ is read from the scatter about equation {{num:eq:root-law}}: fitted in logarithms, k = 46.99 punti per square-root punto, and the readings scatter about it by 1.4 %. By that measure the rival guess that the distance grows in proportion to the height, as it would if the speed at the foot grew in proportion to the height fallen, disagrees at four of the five readings, by 7.6σ to 22σ, and is in tension at the fifth. Fitting the power, d = c h^b, gives b = 0.515 ± 0.015, 1.0σ from ½ ({{ref:fig:folio116}}).
 
 ::: figure folio116
 {{svg:ch03.folio_116v}}
 The distances of Galileo's horizontal projections on folio 116v grow as the square root of the height from which the ball was released. The blue dots are the measured distances, the amber rings Galileo's own predictions from the first throw, 800 √(h/300) punti, with the excess of each measurement marked; the pink curve is 46.99 √h punti fitted to all five, about which the readings scatter by 1.4 %; the dashed line is a distance in proportion to the height, fitted the same way.
 :::
 
-The measured distances lie above Galileo's{{index:Galilei, Galileo!folio 116v}} predictions at every height, which says that the first throw, the anchor of his arithmetic, fell short of the line through the others; the fitted curve passes 14 punti above it. The folio does not say why. Drake{{index:Drake, Stillman}} and Hill{{index:Hill, David K.}} read the wording and the numbers of the folio differently, and the reader who wants the reconstruction of the apparatus, the height of the table and the role of the shelf should go to their papers.[@drake1975parabolic; @hill1988dissecting] What the numbers establish without the reconstruction is the law of equation {{ref:eq:root-law}}, at the precision of their own scatter.
+The measured distances lie above Galileo's{{index:Galilei, Galileo!folio 116v}} predictions at every height, which says that the first throw, the anchor of his arithmetic, fell short of the line through the others; the fitted curve passes 14 punti above it. The folio does not say why. Drake{{index:Drake, Stillman}} and Hill{{index:Hill, David K.}} read the wording and the numbers of the folio differently, and the reader who wants the reconstruction of the apparatus, the height of the table and the role of the shelf should go to their papers.[@drake1975parabolic; @hill1988dissecting] What the numbers establish without the reconstruction is the law of equation {{num:eq:root-law}}, at the precision of their own scatter.
 
 ## Galileo's ship {#sec:ship}
 
@@ -94,7 +94,7 @@ measured from a mark on the deck, the two frames keeping one clock. Differentiat
 
 v′ = v − u,  a′ = a.  {#eq:velocity-addition}
 
-Velocities add as vectors, and accelerations are the same in both frames, as are the separations of bodies, x₁ − x₂ = x₁′ − x₂′. A law of motion that speaks of accelerations and of the relative places of bodies reads the same on deck and ashore, and no experiment can tell the two apart. Equation {{ref:eq:galilean}} is the *Galilean transformation*; the single clock in it is the assumption of absolute time, every event having one moment for every observer (A0.22), which {{ref:part:IX}} replaces.
+Velocities add as vectors, and accelerations are the same in both frames, as are the separations of bodies, x₁ − x₂ = x₁′ − x₂′. A law of motion that speaks of accelerations and of the relative places of bodies reads the same on deck and ashore, and no experiment can tell the two apart. Equation {{num:eq:galilean}} is the *Galilean transformation*; the single clock in it is the assumption of absolute time, every event having one moment for every observer (A0.22), which {{ref:part:IX}} replaces.
 
 The stone from the mast shares the ship's velocity at the moment it is let go. Over the shore it moves at u along and falls as any body falls, so it lands at the foot of the mast, which has moved on by the same distance ({{ref:fig:mast}}). Simplicio's stone, which loses the ship's velocity on release, would land behind the mast by u times the time of the fall: from a 20 m mast at 5 m/s, 5 × 2.0203 = 10.1 m. A sailor could then measure the ship's speed with a stone and a tape, and one frame, the one in which stones fall at the foot of the mast, would be singled out from all others.
 
@@ -114,13 +114,13 @@ Velocities add without limit only far below the speed of light. {{ref:part:IX}} 
 
 ## The edge of relativity: an accelerating train {#sec:accelerating}
 
-Galileo's{{index:Galilei, Galileo}} condition, "so long as the motion is uniform", marks the principle's edge. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) tosses a ball straight up beside two trains moving at 10 m/s, one steady and one speeding up at 2 m/s². The ball comes back to hand height at 1 s, 10 m along: in the steady passenger's hand, and 1 m behind the speeding one, whose sandbox reads the ball at (−1.001 ± 0.001, 0 ± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of (−2, −9.8) m/s², as if pushed backwards by something that is not there. By equation {{ref:eq:velocity-addition}} differentiated once more, a frame with an acceleration A sees every body with a′ = a − A; the steady frames are the ones in which accelerations agree, and an experiment inside a frame can tell whether the frame accelerates.
+Galileo's{{index:Galilei, Galileo}} condition, "so long as the motion is uniform", marks the principle's edge. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) tosses a ball straight up beside two trains moving at 10 m/s, one steady and one speeding up at 2 m/s². The ball comes back to hand height at 1 s, 10 m along: in the steady passenger's hand, and 1 m behind the speeding one, whose sandbox reads the ball at (−1.001 ± 0.001, 0 ± 0.0049) m. Seen from the speeding train the ball moved with an acceleration of (−2, −9.8) m/s², as if pushed backwards by something that is not there. By equation {{num:eq:velocity-addition}} differentiated once more, a frame with an acceleration A sees every body with a′ = a − A; the steady frames are the ones in which accelerations agree, and an experiment inside a frame can tell whether the frame accelerates.
 
 Kinematics cannot say which frames are the steady ones: every acceleration in this chapter is given, and nothing causes it. {{ref:ch:4}} answers with Newton's first law, which defines the *inertial frames* as those in which a body left alone moves in a straight line at a steady speed.
 
 ## The metric of space, and taxicab space {#sec:metric}
 
-Everything in this chapter so far measured a length by equation {{ref:eq:euclid}}. The choice is a property of space, and the engine makes it a choice of each scene (A1.3): `Scene.set_metric` takes "euclidean", "manhattan" or "chebyshev". The *taxicab* or Manhattan metric measures a displacement by the walk along a grid, |d₁| + |d₂|; the third measures it by its largest component, max(|d₁|, |d₂|). The walk of equation {{ref:eq:sum}} is 5 m by Pythagoras, 7 m by taxicab and 4 m by its largest component.
+Everything in this chapter so far measured a length by equation {{num:eq:euclid}}. The choice is a property of space, and the engine makes it a choice of each scene (A1.3): `Scene.set_metric` takes "euclidean", "manhattan" or "chebyshev". The *taxicab* or Manhattan metric measures a displacement by the walk along a grid, |d₁| + |d₂|; the third measures it by its largest component, max(|d₁|, |d₂|). The walk of equation {{num:eq:sum}} is 5 m by Pythagoras, 7 m by taxicab and 4 m by its largest component.
 
 What changes is visible in the set of places 1 m from the origin ({{ref:fig:metrics}}): a circle under Pythagoras, a square standing on a corner under the taxicab metric, a square under the third. Turn a displacement of 5 m and its Euclidean length stays 5 m in every direction; its taxicab length runs from 5 m along an axis to 7.07 m at 45°, and its largest component from 5 m to 3.54 m. Of the three, only Pythagoras's length is the same in every direction. A space measured by the taxicab metric has preferred directions, its axes, and any law stated with lengths, a force that weakens with distance or a speed limit, reads differently in different directions.[@krause1986taxicab]
 
@@ -129,7 +129,7 @@ What changes is visible in the set of places 1 m from the origin ({{ref:fig:metr
 Only the Euclidean length of a displacement stays the same when the displacement is turned. Left: the places 1 m from the origin under the Euclidean metric (blue circle), the taxicab metric (pink diamond) and the largest-component metric (amber square). Right: the length of a displacement of 5 m, by Pythagoras, turned through 0° to 90°, under each metric: 5 m throughout, 5 to 7.07 m, and 5 to 3.54 m, the engine's `Metric.length` of the turned vector at every 2°.
 :::
 
-The kinematics of this chapter survives any of the three. Equation {{ref:eq:vector-position}} is a statement about each axis separately, and the projectile's time of flight and range along the x axis use no length at all. What the metric changes is every statement about a size: the speed |v| of a launch at (14.14, 14.14) m/s is 20 m/s by Pythagoras and 28.28 m/s by taxicab, and the claim that the range is greatest at 45° for a given speed holds only when speed is measured as Pythagoras measures it. The difference matters once forces depend on distance. {{ref:ch:7}} runs a moon round a planet in taxicab space. With the force taken from a potential, [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL) keeps the energy, and the moon's angular momentum swings from 21.5 to 35.0 kg m²/s; with the force taken as a law along the line, [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) keeps the angular momentum and loses the energy. Preferred directions cost one conservation law or the other, and the connection between the sameness of space in every direction and that conservation law is one of the threads of the book, stated whole in {{ref:part:VI}}.
+The kinematics of this chapter survives any of the three. Equation {{num:eq:vector-position}} is a statement about each axis separately, and the projectile's time of flight and range along the x axis use no length at all. What the metric changes is every statement about a size: the speed |v| of a launch at (14.14, 14.14) m/s is 20 m/s by Pythagoras and 28.28 m/s by taxicab, and the claim that the range is greatest at 45° for a given speed holds only when speed is measured as Pythagoras measures it. The difference matters once forces depend on distance. {{ref:ch:7}} runs a moon round a planet in taxicab space. With the force taken from a potential, [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL) keeps the energy, and the moon's angular momentum swings from 21.5 to 35.0 kg m²/s; with the force taken as a law along the line, [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) keeps the angular momentum and loses the energy. Preferred directions cost one conservation law or the other, and the connection between the sameness of space in every direction and that conservation law is one of the threads of the book, stated whole in {{ref:part:VI}}.
 
 ## What space establishes {#sec:space-conclusion}
 
@@ -152,7 +152,7 @@ That on the open deck the air does not share the ship's velocity, so bodies carr
 :::
 
 ::: problem range-derive derivation
-Derive equation {{ref:eq:range}} and equation {{ref:eq:parabola}} from equation {{ref:eq:vector-position}}, and show that the top of the path comes at T/2, at a height v² sin² θ / (2g).
+Derive equation {{num:eq:range}} and equation {{num:eq:parabola}} from equation {{num:eq:vector-position}}, and show that the top of the path comes at T/2, at a height v² sin² θ / (2g).
 ::: shows
 The height's quadratic and its second root T; R = v cos θ T with 2 sin θ cos θ = sin 2θ; t eliminated; and the vertical velocity zero at v sin θ / g, with the height there.
 :::
@@ -164,7 +164,7 @@ x_n = v_x t_n exactly, y_n = v_y t_n − ½ g t_n (t_n − dt) from {{ref:ch:2}}
 :::
 
 ::: problem root-law derivation
-Derive equation {{ref:eq:root-law}} for folio 116v from equation {{ref:eq:2/speed-place}} and the independence of the axes, and show that a ball that rolls obeys it with a different k.
+Derive equation {{num:eq:root-law}} for folio 116v from equation {{num:eq:2/speed-place}} and the independence of the axes, and show that a ball that rolls obeys it with a different k.
 ::: shows
 v² = 2 a L at the foot of the plane with L in proportion to h, so v ∝ √h; a fall time fixed by the table's height; d = v t; and rolling as a fixed fraction of the speed, absorbed into k.
 :::
@@ -184,13 +184,13 @@ A fall time of about √(2 × 50/9.8) = 3.2 s and a lag of about 340 × 3.2 ≈ 
 ::: problem rain-estimate estimate
 Rain falls straight down at 8 m/s. At what angle from the vertical does it appear to fall to a passenger in a car at 6 m/s, and at what speed?
 ::: shows
-The relative velocity (−6, −8) m/s by equation {{ref:eq:velocity-addition}}, 10 m/s at 37° from the vertical, as [Rain seen from a moving car](preset:RAIN_AND_CAR) shows.
+The relative velocity (−6, −8) m/s by equation {{num:eq:velocity-addition}}, 10 m/s at 37° from the vertical, as [Rain seen from a moving car](preset:RAIN_AND_CAR) shows.
 :::
 
 ::: problem complementary-run computational
 Load [Angles that land together](preset:COMPLEMENTARY_ANGLES) and read each landing. Check that 15° and 75° land at ranges that agree, and explain why their landings are noticed at different moments.
 ::: shows
-Ranges of 20.408 m each, agreeing within their radii; times of flight 1.056 s and 3.943 s from equation {{ref:eq:range}}, since the steeper launch rises higher.
+Ranges of 20.408 m each, agreeing within their radii; times of flight 1.056 s and 3.943 s from equation {{num:eq:range}}, since the steeper launch rises higher.
 :::
 
 ::: problem folio116-fit computational
