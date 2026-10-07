@@ -1483,6 +1483,7 @@ def relativity(scene):
         "frame": scene.inertial_frame(),
         "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
         "system": relativistic.system_row(scene) if scene.relativistic else None,
+        "light_clocks": relativistic.light_clock_rows(scene) if scene.relativistic else [],
     }
 
 
@@ -1495,6 +1496,18 @@ def spacetime(scene, frame=None):
     """Each world line, light's included, in the chosen frame, for the spacetime diagram;
     nominal values (A13.23)."""
     return relativistic.world_lines(scene, frame)
+
+
+def simultaneous_reading(scene, observer_id, other_id, t):
+    """What a body at rest reads on its clock at the event the observer's momentary rest frame
+    calls simultaneous with the observer's own at the moment t (A13.21)."""
+    return relativistic.simultaneous_reading(scene, observer_id, other_id, t)
+
+
+def signals(scene, sender_id, receiver_id, every):
+    """Flashes sent each `every` of the sender's own clock, and when each reached the receiver,
+    by the scene's clock and by the receiver's (A13.1, A13.20)."""
+    return relativistic.signals(scene, sender_id, receiver_id, every)
 
 
 def moving_frame(scene, beta):

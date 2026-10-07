@@ -289,6 +289,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
 | A13.25 | 13 | simulation | A what-if speed of light | - |
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
+| A13.28 | 13 | engine | A light clock's mirrors lie across its motion | - |
 <<<<<<< HEAD
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |

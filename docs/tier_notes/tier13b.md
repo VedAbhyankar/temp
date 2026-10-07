@@ -45,6 +45,15 @@ The moving clock's tick lasts γ = 1/√(1 − β²) times longer, β = v/c. Eve
 runs at the same rate, or the clocks' disagreement would tell the frame's speed, against the
 first postulate. A body's own clock, its proper time τ, advances by dτ = dt/γ (A13.10).
 
+The mirrors stay L apart in the ground's frame. A boost along v changes the part of a
+displacement along v and leaves the part across it as it was (the Lorentz transformation
+below), so a clock whose mirrors lie across its motion keeps its length; the engine's
+`LightClock` refuses one whose mirrors lean along it (A13.28). [Two light clocks, one
+moving](preset:LIGHT_CLOCK) runs a 1 m clock at rest beside one at 0.6 c: 6.67128 ns a tick
+against 8.33910 ns. In 55 ns the first ticks 8 times and the second 6, and the moving
+clock's sixth tick, at 50.0346 ns, is the event at which its own mirror's clock has aged six
+ticks of the resting clock, 40.0277 ns.
+
 [Muons at γ = 29.33 live 29 times longer](preset:MUONS_AT_GAMMA_29): a muon's clock reaches its
 mean life at rest, 2.1969803 μs (MuLan, 2013), when the lab's reads 64.4374 μs. Bailey and
 colleagues measured 64.419 ± 0.058 μs for positive muons in the CERN storage ring in 1977,
@@ -70,6 +79,39 @@ train's frame, after 0.500346 μs. On the ground the rear runs toward the light 
 away from it: the rear is lit at 0.250173 μs and the front at 1.000692 μs. Two events that one
 frame calls simultaneous are 0.750519 μs apart in another. The Lorentz transformation below
 gives these numbers, and `tests/test_tier13b_spacetime.py` checks them.
+
+## The twins
+
+A twin flies 4 light-years out at 0.8 c and back while the other waits. The two are in
+different situations: the traveller turns round, and an accelerometer on board shows it; the
+home twin's reads zero throughout. A clock's proper time is the length of its world line,
+∫ dt/γ (A13.10), and of two world lines between the same two events the straight one is the
+longest. In [The twins](preset:TWIN_PARADOX) the turnaround lasts 0.1 year of the home frame at
+a steady proper acceleration α. Along the motion dp/dt = m α, so the proper velocity u = γ v
+falls at the steady rate α, from +4c/3 to −4c/3 in T = (8/3) c/α, and the clock on board
+advances by
+
+    ∫ dt/γ = ∫ du/(α √(1 + u²/c²)) = 2 (c/α) asinh(4/3) = 0.75 T ln 3 = 0.0823959 year.
+
+With 5.94 years of coasting on board, the traveller ages 6.02240 years against the home twin's
+10; an instant turnaround is the limit T → 0, 6 years.
+
+The traveller's account of the home clock uses the line of simultaneity of the traveller's
+momentary rest frame. From c t′ = γ (c t − (v/c) · x), the home clock at x_h is read at
+
+    t_h = t − v · (x − x_h)/c²
+
+(`readings.simultaneous_reading`, A13.21). Coasting out, it reaches 1.782 years when the
+traveller's clock reads 2.97: the home clock runs slow by 0.6, as the home clock says of the
+traveller's. During the turnaround v reverses, and the line of simultaneity swings across the
+home world line from 1.782 to 8.218 years. Coasting back adds another 1.782. The sum, 10 years,
+is the home clock's own reading at the meeting.
+
+Signals need no line of simultaneity. A flash sent each year of the sender's own clock arrives
+every 3 years while the twins separate, the Doppler factor √((1 + β)/(1 − β)) = 3, and three
+times a year while they close. The traveller's six reach home at 3, 6, 8.97, 9.33, 9.66 and
+9.99 years; home's first nine reach the traveller by its 5.69th year, and the tenth leaves at
+the meeting. Counting birthdays, both twins agree on both ages.
 
 ## The Lorentz transformation and the interval
 

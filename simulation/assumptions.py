@@ -1172,9 +1172,11 @@ TIER13B_ASSUMPTIONS = (
     Assumption(
         "A13.21",
         "An event is read in any inertial frame",
-        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation.",
-        [f"{_SCENE}.events", f"{_REL}.Relativity.event"],
-        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame"],
+        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation; a "
+        "body at rest is read on an observer's line of simultaneity, refused when it moves.",
+        [f"{_SCENE}.events", f"{_REL}.Relativity.event", f"{_REL}.simultaneous_reading"],
+        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame",
+         "tests/test_tier13b_twins.py::test_each_twin_reads_the_other_and_a_moving_clock_is_refused"],
     ),  # fmt: skip
     Assumption(
         "A13.22",

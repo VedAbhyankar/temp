@@ -99,7 +99,7 @@ from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.41)
 from engine.tier13b_relativity import dynamics as dynamics_light
-from engine.tier13b_relativity import lorentz
+from engine.tier13b_relativity import light_clock, lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.counted import CountedMixin
@@ -2133,6 +2133,27 @@ class Scene(
         self._relativity.adopt(obj, self)
         self._restart(obj)
         return obj
+
+    def add_light_clock(self, name, at, across, velocity):
+        """A light clock: two mirrors, the first at `at` and the second at at + across, both
+        moving at `velocity`, with a flash between them; each mirror is a body of the scene,
+        and the clock ticks once a round trip, every γ 2L/c (A13.1, A13.28)."""
+        if not self._relativity.on:  # A13.28: light between the mirrors runs at c
+            raise ValueError("a light clock belongs to a relativistic scene: set_relativity")
+        if name in self._relativity.light_clocks:
+            raise ValueError(f"a light clock named {name!r} exists")
+        clock = light_clock.LightClock(at, across, velocity, self._relativity.c)  # A13.28
+        still = Vector.zero(self._axes, METRE_PER_SECOND_SQUARED)
+        mirrors = tuple(
+            self.add_object(f"{name}: {which} mirror", place, velocity, still).id
+            for which, place in (("first", at), ("second", at + across))
+        )
+        self._relativity.light_clocks[name] = (clock, mirrors)
+        return clock
+
+    def light_clocks(self):
+        """Each light clock by name: (the clock, its two mirrors' ids)."""
+        return dict(self._relativity.light_clocks)
 
     def add_event(self, name, t, place):
         """A named point of spacetime, (t, place), read in any frame (A13.21)."""
