@@ -458,9 +458,47 @@ def contact_cases(rng):
     return cases
 
 
+def charge_cases(rng):
+    # Tier 11a: atan with its range, Boris's closed-form errors, and Boris steps in a plane
+    cases = [{"kind": "atan", "a": drawn(rng, (0, 0, 0), rng.choice([0.3, 1.0, 5.0, 300.0]))}
+             for _ in range(80)]  # fmt: skip
+    cases.append({"kind": "atan", "a": spec(1.0, (1, 0, 0))})  # a tangent is a number (A11.10)
+    for w in (0.001, 0.01, 0.1, 0.3, 0.8, 1.0, 2.0, 2.5):
+        cases.append({"kind": "boris_errors", "w": spec(w, (0, 0, 0))})
+    for _ in range(30):
+        cases.append({
+            "kind": "boris",
+            "q": rng.choice([1.602176634e-19, -1.602176634e-19, rng.uniform(-1e-6, 1e-6)]),
+            "m": rng.choice([1.67262192595e-27, 9.1093837139e-31, rng.uniform(1e-3, 1.0)]),
+            "dt": spec(10.0 ** rng.uniform(-11, -2), (0, 1, 0)),
+            "E": [rng.uniform(-1e3, 1e3), rng.uniform(-1e3, 1e3)], "B": rng.uniform(-2.0, 2.0),
+            "x": arrow_spec(rng, 2, (1, 0, 0), 0.1), "v": arrow_spec(rng, 2, (1, -1, 0), 1e6),
+            "n": rng.randint(1, 60),
+        })  # fmt: skip
+    return cases
+
+
+def charge_inputs(case):
+    """The engine's charge, mass, E and B of a Boris case, and its k = (q/m)(dt/2) and t = k B,
+    as the port receives them: k as a time, E as an acceleration (docs/book/port/tier11a.js)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from engine.tier1_vectors.vector import Vector
+    from engine.tier11a_charge.units import COULOMB, TESLA, VOLT_PER_METRE
+
+    charge, mass = Quantity(case["q"], COULOMB), port_quantity(spec(case["m"], (0, 0, 1)))
+    electric = Vector(*(Quantity(e, VOLT_PER_METRE) for e in case["E"]))
+    magnetic = Quantity(case["B"], TESLA)
+    k = charge / mass * (0.5 * port_quantity(case["dt"]))
+    t = k * magnetic
+    case = dict(case, k=spec(k.value, (0, 1, 0), k.radius), t=spec(t.value, (0, 0, 0), t.radius))
+    case["e"] = [spec(e.value, (1, -2, 0), e.radius) for e in electric]
+    return case, charge, mass, electric, magnetic
+
+
 def book_port_cases():
     rng = random.Random(20261006)
-    return vector_cases(rng) + motion_cases(rng) + angle_cases(rng) + contact_cases(rng)
+    cases = vector_cases(rng) + motion_cases(rng) + angle_cases(rng) + contact_cases(rng)
+    return cases + [charge_inputs(c)[0] if c["kind"] == "boris" else c for c in charge_cases(rng)]
 
 
 def port_quantity(s):
@@ -595,6 +633,21 @@ def engine_contact_answer(case):
     return out
 
 
+def engine_charge_answer(case):
+    from engine.tier11a_charge import functions, lorentz
+
+    if case["kind"] == "atan":
+        return port_figure(functions.atan(port_quantity(case["a"])))
+    if case["kind"] == "boris_errors":
+        w = port_quantity(case["w"])
+        return [port_figure(lorentz.boris_phase_error(w)), port_figure(lorentz.boris_radius_factor(w))]
+    _, charge, mass, electric, magnetic = charge_inputs(case)
+    x, v, dt = port_vector(case["x"]), port_vector(case["v"]), port_quantity(case["dt"])
+    for _ in range(case["n"]):
+        x, v = lorentz.boris_step(x, v, charge, mass, lambda at: electric, lambda at: magnetic, dt)
+    return [port_arrow(x), port_arrow(v)]
+
+
 def engine_port_answer(case):
     from engine.tier6_rotation import shapes
     from engine.tier7_collision import impulse
@@ -618,6 +671,8 @@ def engine_port_answer(case):
         return port_figure(impulse.impulse(u, k, e))
     if kind == "contact":
         return engine_contact_answer(case)
+    if kind in ("atan", "boris_errors", "boris"):
+        return engine_charge_answer(case)
     raise ValueError(kind)
 
 
@@ -630,8 +685,9 @@ def engine_port_result(case):
 
 @pytest.mark.skipif(DENO is None, reason="Deno runs the book's JavaScript; it is not installed")
 def test_the_ports_of_later_tiers_give_the_engines_answers_bit_for_bit():
-    # Tier 1's vectors, steps, calculator and sines, and Tier 7's impulse at a point, as
-    # the applets run them in the browser (docs/book/port/), against the engine's own.
+    # Tier 1's vectors, steps, calculator and sines, Tier 7's impulse at a point, and Tier
+    # 11a's arctangent and Boris step, as the applets run them in the browser
+    # (docs/book/port/), against the engine's own.
     cases = book_port_cases()
     expected = [engine_port_result(case) for case in cases]
     run = subprocess.run(
