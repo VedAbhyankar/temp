@@ -338,6 +338,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
 | A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
 | A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
+| A12.85 | 12 | engine | Stokes's drag on a slow sphere | - |
+| A12.86 | 12 | engine | Einstein's relation: the kicks and the drag are one | - |
+| A12.87 | 12 | engine | The walk is the law's limit | - |
+| A12.88 | 12 | engine | Perrin's atmosphere | - |
+| A12.89 | 12 | simulation | Brownian grains on the scene's clock | - |
+| A12.90 | 12 | simulation | The liquid kicks its grains (bendable) | - |
+| A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
+| A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
+| A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |

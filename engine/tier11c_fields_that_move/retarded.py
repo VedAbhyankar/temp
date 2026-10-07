@@ -62,6 +62,22 @@ def _three(a):
     return tuple(a) + (0.0,) * (3 - len(a))
 
 
+class SourcePlaceError(ValueError):
+    """A field asked for at its point charge's own place, where R = 0 and it is undefined
+    (A11.43)."""
+
+
+def _apart(distance_squared, x, when):
+    """Refuse a reading whose distance from the charge may be zero (A11.43). A point charge's
+    field grows as 1 / R^2 without bound as R falls to 0, and at R = 0 it has no value; a
+    range of R^2 that reaches 0 cannot tell the reading from that place."""
+    if not distance_squared.lower > 0.0:  # A11.43: the field at the charge's own place
+        raise SourcePlaceError(
+            f"a point charge's field is undefined at its own place: the reading at {x} m {when} "
+            f"may lie where the charge is, R^2 = {distance_squared} m^2 (A11.43)"
+        )
+
+
 class Path:
     """A charge's motion: position(t), velocity(t), acceleration(t), each a 3-tuple, in
     either arithmetic; `fastest` bounds its speed, surely below c (A11.43)."""
@@ -240,16 +256,26 @@ def lienard_wiechert(q, path, x, t, c=LIGHT, k=None):
     """(E, B) of a point charge q (C) moving on `path`, at x (m) and t (s), from its retarded
     place, velocity and acceleration (A11.43): E in V/m and B in T, each a 3-tuple of
     quantities with proven ranges for the path as given. k: Coulomb's constant as a
-    quantity, k = 1/(4 pi eps0); our universe's by default."""
+    quantity, k = 1/(4 pi eps0); our universe's by default. At the charge's own place, where
+    R = 0, the field is undefined and the reading is refused with a SourcePlaceError (A11.43):
+    the present place is checked first, since R = c (t - t_r) vanishes exactly when x is
+    where the charge is at t."""
     if k is None:
         k = Quantity(K_RANGE[0], radius=K_RANGE[1])
+    place = tuple(Quantity(float(v)) for v in _three(x))
+    now = _sub(place, path.position(Quantity(t)))
+    _apart(
+        _dot(now, now), x, f"at {t} s"
+    )  # A11.43: R = 0 exactly where x is the charge's present place
     tr = retarded_time(path, x, t, c)
-    x = tuple(Quantity(float(v)) for v in _three(x))
+    x = place
     r = path.position(tr)
     v = path.velocity(tr)
     a = path.acceleration(tr)
     d = _sub(x, r)
-    R = numbers.sqrt(_dot(d, d))
+    R2 = _dot(d, d)
+    _apart(R2, x, f"at {t} s")  # A11.43
+    R = numbers.sqrt(R2)
     n = _scale(1.0 / R, d)
     beta = _scale(1.0 / c, v)
     accel = _scale(1.0 / c, a)
@@ -275,6 +301,7 @@ def heaviside_field(q, present, velocity, x, c=LIGHT, k=None):
     beta = tuple(Quantity(float(u) / c) for u in _three(velocity))
     b2 = _dot(beta, beta)
     R2 = _dot(d, d)
+    _apart(R2, x, "now")  # A11.43, A11.48: undefined at the charge's own place
     cross = _cross(d, beta)
     sin2_b2 = _dot(cross, cross) / R2  # beta^2 sin^2 psi
     squash = 1.0 - sin2_b2
