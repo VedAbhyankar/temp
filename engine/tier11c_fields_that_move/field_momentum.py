@@ -205,7 +205,7 @@ class EnergyAccount:
     W is the staggered energy sum (V/m)^2 and `work` the sum of k . (E^(n+1) + E^n) over the
     steps taken through the account; in exact arithmetic W - W0 + work + drunk = 0, where
     `drunk` is what an absorbing layer's losses took, the sum of alpha (F' + F)^2 over its
-    places and half-steps (YeeGrid.drunk), zero on a periodic grid or between walls. The
+    places and half-steps (YeeGrid.absorbed), zero on a periodic grid or between walls. The
     floats differ from exact arithmetic by the grid's rounding radius r on the 2-norm of the
     state (A11.39), so each W, each k . E and the drunk sum is in error by a bound worked from
     r; the account holds when its remainder lies within their sum, on either side."""
@@ -220,7 +220,7 @@ class EnergyAccount:
         self.work_rounding = 0.0  # each product's own rounding, summed
         self.steps = 0
         self.bent = False  # a what if switched a law off: the theorem no longer applies
-        self.drunk0 = grid.drunk.value  # what the layer took before the account began
+        self.drunk0 = grid.absorbed.value  # what the layer took before the account began
 
     def _delta(self):
         """The rounding radius as a bound on the 2-norm of the state's error (A11.39): the
@@ -284,8 +284,8 @@ class EnergyAccount:
         delta = self._delta()
         work_bound = _up(_up(2.0 * delta * self.kicks_norm) + self.work_rounding)
         bound = _up(W_bound + self.W0_bound + work_bound)
-        drunk = grid.drunk.value - self.drunk0
-        drunk_bound = _up(2.0 * grid.drunk.bound(grid.rounding.radius()))
+        drunk = grid.absorbed.value - self.drunk0
+        drunk_bound = _up(2.0 * grid.absorbed.bound(grid.rounding.radius()))
         bound = _up(bound + drunk_bound)
         sizes = abs(W) + abs(self.W0) + abs(self.work) + abs(drunk)
         bound = _up(bound + 5.0 * gamma(1) * sizes)

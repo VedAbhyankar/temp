@@ -118,7 +118,7 @@ ASSUMPTIONS = (
         "that its impedance is free space's. Measured by sending a Gaussian pulse at it and "
         "counting the energy that flows back into the interior: the default layer (12 cells, "
         "loss 0.5, S = 0.5) returns 2.213e-10 of a 4-cell pulse's energy on a line; on a "
-        "plane, E across it, 0.3385% of a 3-cell pulse's (an estimate: 0.30% to 0.34% as the "
+        "plane, E across it, estimates, 0.3385% of a 3-cell pulse's (0.30% to 0.34% as the "
         "interior grows from 24 to 72 cells) and 0.7640% of an 8-cell pulse's; each to within "
         "1e-8 of the share from rounding. A layer returning more than 1% is shown failing. The "
         "electric loss alone, the layer before, returned 35.32% on a line and 32.90% on a "
@@ -173,7 +173,7 @@ ASSUMPTIONS = (
         "what it drank, alpha (F' + F)^2 a place and a half-step, so that the account closes "
         "on both sides; with Faraday's law or the "
         "displacement current switched off the theorem is not claimed.",
-        [f"{_PKG}.field_momentum.EnergyAccount.__init__", f"{_PKG}.yee.Drunk",
+        [f"{_PKG}.field_momentum.EnergyAccount.__init__", f"{_PKG}.yee.Absorbed",
          f"{_PKG}.field_momentum.EnergyAccount.step",
          f"{_PKG}.field_momentum.EnergyAccount.reading"],  # fmt: skip
         [f"{_POYNTING}test_an_antenna_between_walls_gives_the_field_exactly_the_work_its_driver_does",

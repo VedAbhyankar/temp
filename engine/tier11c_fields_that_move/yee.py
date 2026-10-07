@@ -261,7 +261,7 @@ class YeeGrid:
             law: math.fsum(entry[4] for entry in self._layer[field])
             for law, field in (("ampere", "E"), ("faraday", "B"))
         }
-        self.drunk = Drunk()
+        self.absorbed = Absorbed()
 
     def _absorbing_layer(self, e_axes, b_axes):
         """{"E": [...], "B": [...]}: (component, index, a, b) for each place in an absorbing
@@ -363,7 +363,7 @@ class YeeGrid:
             drunk.append(alpha * both * both)  # A11.39: the loss's fall of the energy
             sizes.append(alpha * abs(both))
         if drunk:
-            self.drunk.append(math.fsum(drunk), math.fsum(sizes), self.alphas[law], drunk)
+            self.absorbed.append(math.fsum(drunk), math.fsum(sizes), self.alphas[law], drunk)
         self.rounding.injected(written, largest, tuple(kicks.values()), self.layered)
         self.last = law
 
@@ -590,7 +590,7 @@ class YeeGrid:
         return found
 
 
-class Drunk:
+class Absorbed:
     """The energy an absorbing layer has taken, (V/m)^2 summed as the discrete energy is:
     the sum over the half-steps and the layer's places of alpha (F' + F)^2, F and F' a value
     before and after the half-step, and alpha its damping (A11.39, A11.41). The discrete

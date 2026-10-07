@@ -369,9 +369,9 @@ class FieldSpace:
         """The share of a pulse's energy the grid's absorbing layer returns, measured with
         the grid's own layer, Courant number and polarization and a pulse of its own width
         (A11.41); None without an absorbing edge. In space the layer is measured on a plane,
-        in each polarization, the larger kept, an estimate: a run in space costs thousands of
-        times more. Takes seconds to minutes
-        the first time, then is kept."""
+        in each polarization, the larger kept: a run in space costs thousands of times more. On
+        a plane or in space the reading is an estimate (a face's net inflow is counted). Takes
+        seconds to minutes the first time, then is kept."""
         grid = self.grids[name]
         if "absorbing" not in grid.boundary:
             return None
@@ -387,7 +387,7 @@ class FieldSpace:
             found,
             target=layer_reflection.TARGET,
             holds=layer_reflection.within_target(found),  # A11.41: the reflection as measured
-            estimate=grid.axes == 3,
+            estimate=grid.axes >= 2,  # on a plane the method counts each face's net inflow
         )
 
     def layers(self, name, arrows=16):

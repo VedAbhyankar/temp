@@ -169,7 +169,7 @@ def layer_report(scene):
         print(
             f"  layer of grid {row['grid']}: returns {100 * low:.6g}% to {100 * high:.6g}% of a "
             f"pulse {row['width']:.4g} cells wide ({row['steps']} steps, interior "
-            f"{row['interior']} cells{', on a plane, an estimate' if row['estimate'] else ''}); "
+            f"{row['interior']} cells{', an estimate' if row['estimate'] else ''}); "
             f"{verdict} the target of {100 * row['target']:.3g}%"
         )
 

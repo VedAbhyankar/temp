@@ -238,9 +238,11 @@ at 700 nm. In [a dipole radiates at 100 MHz](preset:DIPOLE_RADIATES) the push on
 
 On a plane the antenna is a line of current, and its wave falls as 1/√r ([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)).
 For 1 A at 100 MHz the field 2 m away is μ₀ ω I/4 times the Hankel function's size at k r = 4.1917, 76.67 V/m; the
-grid's run reads an amplitude of 78.81 V/m over its last period, 2.8% high, an estimate's gap from a source a cell
-wide and a wave 40 ns after an abrupt switch-on; the absorbing edge 1.5 m beyond the probe returns 0.7599% of a pulse
-of the wave's width. With the electric loss alone the edge returned 32.71% and the probe read 73.2 V/m, 4.5% low.
+grid's run reads an amplitude of 78.81 V/m over its last period, 2.8% high, an estimate's gap. Its parts, also
+estimates: on a grid of 260 × 260 cells, whose edge sends nothing back to the probe by 40 ns, the same period reads
+81.76 V/m, the wave 40 ns after an abrupt switch-on not yet steady; the absorbing edge 1.5 m beyond the probe, which
+returns 0.76% of a pulse of the wave's width (an estimate on a plane), lowers it by 2.95 V/m, and a layer twice as
+deep reads 78.34 V/m. With the electric loss alone the edge returned 32.71% and the probe read 73.2 V/m, 4.5% low.
 
 Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and c = 2 × 0.06125 m × 2.447285 GHz.
 
@@ -337,7 +339,7 @@ with v = v₋ − S C u, H is the staggered energy W = |Eⁿ|² + c B^(n−½)·
 (1 ∓ S√d) of the plain energy, as W does, so the rounding's carrying factor κ of A11.39 holds in the matched layer.
 
 **The account closes on both sides.** The layer counts what it takes, α (F′ + F)² at each of its places and
-half-steps (`yee.Drunk`). Poynting's account then reads W − W₀ + work + drunk = 0 in exact arithmetic, and the floats
+half-steps (`yee.Absorbed`). Poynting's account then reads W − W₀ + work + drunk = 0 in exact arithmetic, and the floats
 hold it within a bound from the rounding radius r: each F′ + F is within 2r + u|F′ + F| of its exact value, so the
 count is within 4r Σ α|F′ + F| + 8r² Σ α plus its own rounding (A11.44). Before, the account held in a layer whenever
 its remainder lay below the bound, a one-sided test that the drink, inferred from the remainder, always passed.
@@ -370,11 +372,12 @@ energy.
 | a plane, E across | 8 cells | 32.90% | 0.7640% |
 | a plane, E across | 7.952 cells, the antenna's | 32.71% | 0.7599% |
 
-The ranges from rounding are 10⁻⁸ of the share or narrower. On a plane the matched layer still reflects a little: its
+The ranges from rounding are 10⁻⁸ of the share or narrower. The rows on a plane are estimates: the method counts a
+face's net inflow, and the 3-cell row moves by a tenth as the interior grows. On a plane the matched layer still reflects a little: its
 loss is the same along every axis, so a wave entering at an angle refracts at its face, and only Berenger's split
 fields, or the stretched coordinates of the convolutional layer (J. A. Roden and S. D. Gedney, *Microw. Opt. Technol.
-Lett.* 27, 334 (2000)), remove that. Neither keeps the energy falling, which the rounding's proof needs, and the matched
-layer meets the target of 1% for every preset's pulse; a reading above 1% is shown failing
+Lett.* 27, 334 (2000)), remove that. For neither is a discrete energy known to fall step by step, which the rounding's
+proof needs, and the matched layer meets the target of 1% for every preset's pulse, on a plane an estimate; a reading above 1% is shown failing
 (`readings.layer_reflection`, `run_preset.py --layer`).
 
 The book's `inte.layer_return` read the same quantity for the electric loss alone: at steps 550 to 750 its layers hold
@@ -523,9 +526,9 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
   same curl on each, and two classes would repeat it.
 - The trigger is posed in this tier's words, written while Tiers 11a and 11b were not yet on main; 11b's ring, on main since, is not yet switched to the grid.
 - The absorbing layer is matched, electric and magnetic loss alike, where the plan named the convolutional layer:
-  that layer reflects less at an angle, but its energy does not fall step by step, and the rounding's proof rests on
-  that fall. Its reflection, 0.76% for the antenna's wave, is measured with a pulse; in space it is measured on a plane,
-  an estimate.
+  that layer reflects less at an angle, but no discrete energy of it is known to fall step by step, and the rounding's
+  proof rests on that fall. Its reflection, 0.76% for the antenna's wave, is measured with a pulse, on a plane an estimate; in space it is
+  measured on a plane, an estimate again.
 - The field momentum's integral is estimated by refinement where the plan asked for an enclosure with ranges; the
   look-back's presets (Laplace's three binaries, a push down a rod), Hertz's standing waves, Rømer's Io and Fizeau's
   wheel as presets, free charges on the grid, and the sandbox's field layers are the next commits.
@@ -563,11 +566,12 @@ Tier 11c is closed. Each change made to it since is logged here.
    back. The layer was a graded electric loss alone, whose impedance falls to a short circuit for a wave's slow part.
    c B now takes the same graded loss, matched (`YeeGrid(matched=True)`, `grading`), and
    `layer_reflection.measure_reflection` measures what returns: on a line 35.32% before and 2.213 × 10⁻¹⁰ after, on a
-   plane for the antenna's wave 32.71% before and 0.7599% after. The energy H falls with both losses, so A11.39's proof
+   plane for the antenna's wave 32.71% before and 0.7599% after, estimates. The energy H falls with both losses, so A11.39's proof
    stands; Poynting's account counts the layer's drink and closes on both sides, where it held before on one side only,
    and `run_preset.py` prints its verdict from that comparison. The Scene's `add_field_grid` takes `loss` and
    `matched_layer`; `readings.layer_reflection` reads each layer and shows one above 1% failing. The antenna's
-   explainer is re-read: 78.81 V/m at 2 m, 2.8% high, and 4.57644 μJ/m given.
+   explainer is re-read: 78.81 V/m at 2 m, 2.8% high, and 4.57644 μJ/m given; a grid of 260 × 260 cells with no
+   return by 40 ns reads 81.76 V/m, so the layer's return lowers the reading by 2.95 V/m (review, 2026-10-07).
 
 ### The triggers to leave
 
