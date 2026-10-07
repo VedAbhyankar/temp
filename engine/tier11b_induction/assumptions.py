@@ -131,9 +131,15 @@ ASSUMPTIONS = (
         "Every field is the field of the sources' present state, as if it reached every place "
         "at once; this holds while l/(c T) is small, l the scene's size and T the shortest time "
         "over which a source changes. The ratio is read and flagged above the tolerance, a "
-        "part in a thousand unless the scene sets another; 11c relaxes it.",
-        [f"{_QUASI}.quasi_static_ratio", f"{_QUASI}.flagged"],
-        [f"{_BRAKES}test_the_triggers_quasi_static_ratio_is_3_3e_9"],
+        "part in a thousand unless the scene sets another; 11c relaxes it. Re-opened there: "
+        "the field's relative error is at most epsilon^2 / (1 - epsilon^2) for a source in "
+        "uniform motion, epsilon then v/c (A11.48), and of leading term epsilon^2, estimated, "
+        "for one that oscillates; a ratio not surely below 1 is refused.",
+        [f"{_QUASI}.quasi_static_ratio", f"{_QUASI}.flagged", f"{_QUASI}.field_error_bound"],
+        [
+            f"{_BRAKES}test_the_triggers_quasi_static_ratio_is_3_3e_9",
+            f"{_BRAKES}test_a_magnet_passing_at_v_has_ratio_v_over_c_and_11as_bound",
+        ],
     ),
     Assumption(
         "A11.27",

@@ -388,6 +388,32 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 - The momentum account is kept for charges in uniform motion: an accelerated charge's field does not move rigidly,
   and its radiation carries momentum away, a flux through a far sphere still to be counted.
 
+### Re-openings this tier made
+
+Each is its own commit, and each is logged in the notes of the tier it re-opens.
+
+- Tier 3, A3.5: the energy account includes the field's and what it radiated (`tier3.md`, re-opening 1).
+- Tier 4, A4.3: an isolated system's momentum includes its field's (`tier4.md`, re-opening 1).
+- Tier 4, A4.5: an instant collision is the limit of a push at the speed of sound (`tier4.md`, re-opening 2).
+- Tier 5, A5.1: instantaneous action is gravitation's assumption (`tier5.md`, re-opening 11).
+- Tier 7, A7.5: a rigid contact is the limit of a chain, its band counting the spin (`tier7.md`, re-opening 2).
+- Tier 11a, A11.8: the instantaneous field's error, bounded (`tier11a.md`, re-opening 1).
+- Tier 11b, A11.26: the quasi-static field's error, bounded. Tier 11b's lesson, `tier11b.md`, is on `wip/tier11b`
+  and not yet on main, so its entry stands here, to be moved there when it merges:
+
+  **The quasi-static field's error, bounded by 11c (2026-10-07).** A11.26 read the ratio ε = ℓ/(c T) and flagged it
+  past a tolerance, without saying how large an error a given ε makes. For a source moving uniformly across the
+  scene, T = ℓ/|v|, so ε = |v|/c = β exactly, and the present field errs by at most β²/(1 − β²) (A11.48, proven in
+  Tier 11a's re-opening). For a source that oscillates, T = 1/ω, the retarded dipole field expanded in r/c has no
+  term of first order: p(t − r/c)/r³ + ṗ(t − r/c)/(c r²) = p(t)/r³ − p̈(t)/(2 c² r) + …, the two first-order terms
+  cancelling. The error's leading term is therefore ε² there as well, estimated and not bounded. The plan's
+  table called the bound's leading term "its ratio ℓ/(c T)"; it is the ratio's square. `quasi_static.field_error_bound(ε)`
+  gives ε²/(1 − ε²), and the check on A11.26's line refuses a ratio not surely below 1, where light is slower than
+  the source's change and no quasi-static limit exists. A magnet dropped 0.1 m in the Earth's pull passes a ring at
+  1.40047 m/s: ε = 4.6715 × 10⁻⁹ and the bound 2.18 × 10⁻¹⁷, equal to Tier 11a's β²/(1 − β²) at that speed
+  (`tests/test_tier11b_brakes_and_machines.py`). Ref: Jackson, *Classical Electrodynamics*, 3rd ed., §9.2 (the
+  near zone's expansion); Feynman, *Lectures* Vol. II, §21-4.
+
 ### The triggers to leave
 
 - **To 11d.** A plane wave at normal incidence on glass of refractive index 1.5 should reflect (n − 1)²/(n + 1)² = 4%

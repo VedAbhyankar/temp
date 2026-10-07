@@ -97,3 +97,25 @@ def test_a_perfect_ring_pushes_a_magnet_at_most_7_877_mn_at_1_89_cm():
     assert abs(push.value - 7.877e-3) < 0.001e-3
     with pytest.raises(ValueError, match="keeps no flux"):
         field_energy.perfect_ring_push(MAGNET, Ring(m(0.05), m(0.001)), z)
+
+
+def test_a_magnet_passing_at_v_has_ratio_v_over_c_and_11as_bound():
+    # Re-opened at Tier 11c (A11.26, A11.48): a magnet dropped 0.1 m in the Earth's pull,
+    # 9.80665 m/s^2, passes a ring at sqrt(2 g h) = 1.40047 m/s; across the 0.1 m scene its
+    # time scale is l / v, so epsilon = v / c = 4.6715e-9 exactly, and the field's error
+    # bound epsilon^2 / (1 - epsilon^2) = 2.18e-17 is 11a's beta^2 / (1 - beta^2)
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
+    from engine.tier1_vectors.vector import Vector3
+    from engine.tier11a_charge import magnetic
+
+    v = Quantity((2.0 * 9.80665 * 0.1) ** 0.5, METRE_PER_SECOND)
+    ratio = quasi_static.quasi_static_ratio(m(0.1), quasi_static.time_scale_of_passage(m(0.1), v))
+    assert abs(ratio.value - v.value / 299792458.0) < 1e-22
+    bound = quasi_static.field_error_bound(ratio)
+    zero = 0.0 * v
+    same = magnetic.present_field_bound(Vector3(v, zero, zero))
+    assert abs(bound.value - same.value) <= 1e-12 * same.value
+    assert 2.18e-17 < bound.value < 2.19e-17
+    fast = quasi_static.quasi_static_ratio(m(1.0), Quantity(1e-9, SECOND))  # 3.34: no limit
+    with pytest.raises(ValueError, match="surely below 1"):
+        quasi_static.field_error_bound(fast)
