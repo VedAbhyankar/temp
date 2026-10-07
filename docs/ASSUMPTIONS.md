@@ -214,7 +214,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.15 | 11 | simulation | Charges and sources are named and changed at any moment | - |
 | A11.16 | 11 | simulation | The field layers are readings, and field lines are drawing | - |
 | A11.17 | 11 | simulation | The laws the charges promise | - |
-| A11.18 | 11 | simulation | A what if is flagged in every reading | - |
+| A11.18 | 11 | simulation | A what if is a bend, flagged in every reading | - |
 | A11.19 | 11 | engine | Flux through a ring | - |
 | A11.20 | 11 | engine | Faraday's law | - |
 | A11.21 | 11 | engine | Lenz's law | - |
@@ -249,6 +249,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.78 | 11 | simulation | A medium is a dataset's or a typed index labelled chosen | - |
 | A11.79 | 11 | simulation | Elements on a table do not overlap | - |
 | A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
+| A11.81 | 11 | engine | Like charges repel | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |

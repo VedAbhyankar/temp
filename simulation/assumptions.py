@@ -1179,7 +1179,8 @@ TIER11A_ASSUMPTIONS = (
         "The laws the charges promise",
         "Energy is promised where the fields are static and every magnetic force is at right "
         "angles to its charge's velocity, so that it does no work (A5.13); a magnetic force with "
-        "a part along v, or a charge that leaks, withholds it. Momentum and angular momentum are "
+        "a share along v (A11.6 bent), or a charge that leaks (A11.1 bent), withholds it, the "
+        "Laws table naming the bend. Momentum and angular momentum are "
         "promised where every force is an equal and opposite pair along a line: a fixed source "
         "pushes from outside, and the magnetic forces between moving charges are no such pair "
         "(A11.13), so either withholds them.",
@@ -1192,19 +1193,28 @@ TIER11A_ASSUMPTIONS = (
     ),
     Assumption(
         "A11.18",
-        "A what if is flagged in every reading",
-        "A law bent from ours is a what if, set by a Scene call and named in every reading of the "
-        "charges: Coulomb's exponent 2 + delta, like charges that attract, a magnetic force with "
-        "a part along v, a charge that leaks away, a magnetic pole.",
+        "A what if is a bend, flagged in every reading",
+        "A law bent from ours is a bend of the assumption that states it, chosen with scene.bend "
+        "(A0.43) and named in every reading of the charges: Coulomb's exponent 2 + delta "
+        "(A11.3), like charges that attract (A11.81), a magnetic force with a share along v "
+        "(A11.6), a charge that leaks away (A11.1), a magnetic pole (A11.9). The Scene's "
+        "set_coulomb_exponent, set_like_charges_attract and set_lorentz_what_if are those bends "
+        "by name; set_leak and add_monopole are refused in our universe.",
         [
             f"{_SCENE}.set_coulomb_exponent",
             f"{_SCENE}.set_like_charges_attract",
             f"{_SCENE}.set_lorentz_what_if",
             f"{_SCENE}.set_leak",
+            f"{_SCENE}.add_monopole",
             f"{_CHARGES}.what_ifs",
             "simulation.charges.Monopole",
+            "simulation.charges._law_changed",
         ],
-        [f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged"],
+        [
+            f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged",
+            "tests/test_tier11a_bends.py::test_a_leak_and_a_pole_are_refused_in_our_universe_and_"
+            "allowed_in_one_that_bends_them",
+        ],
     ),
 )
 

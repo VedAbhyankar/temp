@@ -87,6 +87,11 @@ notes log it in their re-openings.
 | A4.3 | 4 | the reaction λ at a collision | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision, and the energy a collision gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE)) |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
+| A11.1 | 11a | charge is kept | on | on or off | off, `set_leak` lets a body's charge fall as exp(-rate t), and energy goes with it |
+| A11.3 | 11a | the excess δ of Coulomb's exponent over 2 | 0 | a plain number within -0.5 and 1 | nothing conserved breaks; a charged shell's field inside is no longer zero ([COULOMB_EXPONENT_BENT](preset:COULOMB_EXPONENT_BENT)) |
+| A11.6 | 11a | the share of the magnetic force along v | 0 | a plain number within -1 and 1, at any moment | the magnetic force does work, and energy is withdrawn ([MAGNETIC_FORCE_DOES_WORK](preset:MAGNETIC_FORCE_DOES_WORK)) |
+| A11.9 | 11a | B's lines close | on | on or off | off, `add_monopole` places a pole; div B is not zero and no vector potential exists ([MONOPOLE_CONE](preset:MONOPOLE_CONE)) |
+| A11.81 | 11a | like charges repel | on | on or off | off, like charges pull together: matter of one sign clumps and no atom holds ([LIKE_CHARGES_ATTRACT](preset:LIKE_CHARGES_ATTRACT)) |
 
 ## The universes run
 
@@ -97,3 +102,12 @@ Each is a preset in `simulation/presets/universes.py`, its explainer in `simulat
 | MOMENTUM_FROM_NOWHERE | A4.3, λ = 0.5 | each collision makes 0.227 kg m/s; the table sees 0.302 J gained, a frame riding at 2 m/s sees 0.151 J lost; energy conserved in every frame by Galilean relativity forces momentum conserved |
 | BALL_BOUNCES_HIGHER | A7.6, e = 1.2 | each contact gives 44% more kinetic energy; the ball escapes the Earth after 43 contacts; e above 1 is a bounce filmed backwards, forbidden by the second law |
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |
+| COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
+| LIKE_CHARGES_ATTRACT | A11.81 off | two +1 μC bodies 1 m apart pull together with 8.99 mN; a cloud of one sign would collapse inward |
+| MAGNETIC_FORCE_DOES_WORK | A11.6, a share of 0.01 | the cyclotron's proton gains speed every turn; q v × B is at right angles to v by the cross product, and so does no work |
+| MONOPOLE_CONE | A11.9 off | a proton near a pole of 1000 A m runs on a cone about the pole; Maxwell's equations hold no pole, and none has been found |
+
+Tier 11a's what ifs were Scene calls of their own until the universe contract took them in; `set_coulomb_exponent`,
+`set_like_charges_attract` and `set_lorentz_what_if` remain as those bends by name, and `set_leak` and
+`add_monopole` are refused until A11.1 and A11.9 are bent. The sign of Coulomb's law was part of A11.3 and is now an
+assumption of its own, A11.81, since a scene bends each rule by one parameter.

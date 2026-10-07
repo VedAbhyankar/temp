@@ -1496,7 +1496,12 @@ class Scene(
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts or self._charges.charges:
+            if (
+                self.acting_fields()
+                or self._oscillation.springs
+                or self._oscillation.contacts
+                or self._charges.charges
+            ):
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
@@ -1866,7 +1871,12 @@ class Scene(
         return self._source(name, made, self._charges.magnetic)
 
     def add_monopole(self, name, at, strength):
-        """A11.18: a magnetic pole, in a universe with poles; ours has none (A11.9)."""
+        """A11.18: a magnetic pole, in a universe that bends A11.9; ours has none."""
+        if self.rule("A11.9"):  # A11.9, as the universe has it: B's lines close
+            raise ValueError(
+                "B's lines close in this universe, so it holds no magnetic pole: bend A11.9 "
+                "first (A11.9)"
+            )
         made = charging.Monopole(self._checked(at, METRE, "a place"), strength)
         return self._source(name, made, self._charges.magnetic)
 
@@ -1882,32 +1892,24 @@ class Scene(
         return found
 
     def set_coulomb_exponent(self, exponent):
-        """A11.18: Coulomb's law as 1/r^exponent, a "what if" flagged in every reading."""
-        delta = float(exponent) - 2.0
-        self._charges.law = coulomb.Law(delta, self._charges.law.sign)
-        self._bent()
+        """A11.18: Coulomb's law as 1/r^exponent, the bend of A11.3 to delta = exponent - 2."""
+        self.bend("A11.3", Quantity(float(exponent) - 2.0, DIMENSIONLESS))
 
     def set_like_charges_attract(self, on):
-        """A11.18: a universe where like charges pull together, flagged in every reading."""
-        self._charges.law = coulomb.Law(self._charges.law.delta, -1.0 if on else 1.0)
-        self._bent()
-
-    def _bent(self):
-        """Every fixed charge and shell takes the new law (A11.18)."""
-        for found in self._charges.electric.values():
-            if hasattr(found, "law"):
-                found.law = self._charges.law
-        self._fields_changed()
-        logger.info("Coulomb's law: %s", self._charges.what_ifs())
+        """A11.18: a universe where like charges pull together, the bend of A11.81."""
+        repel = not bool(on)
+        self.bend("A11.81", repel)
 
     def set_lorentz_what_if(self, fraction):
-        """A11.18: a magnetic force with `fraction` of its size along v: it does work."""
-        self._charges.along = float(fraction)
-        self._fields_changed()
+        """A11.18: a magnetic force with `fraction` of its size along v, the bend of A11.6."""
+        self.bend("A11.6", Quantity(float(fraction), DIMENSIONLESS))
 
     def set_leak(self, object_id, rate):
-        """A11.18: a charge that leaks away as exp(-rate t), rate in 1/s; 0 stops it."""
+        """A11.18: a charge that leaks away as exp(-rate t), rate in 1/s, where A11.1 is bent;
+        0 stops it."""
         require(rate, DIMENSIONLESS / SECOND, "a leak's rate")
+        if rate.value != 0.0 and self.rule("A11.1"):  # A11.1, as the universe has it
+            raise ValueError("no step changes a charge in this universe: bend A11.1 first (A11.1)")
         if not self._charges.holds(object_id):
             raise ValueError("only a charged body leaks charge")
         if rate.value == 0.0:

@@ -149,11 +149,11 @@ def millikan_evidence(scene):
 SHELL_RADIUS = decimal("0.1", M)
 
 
-def _shell_scene(scene, exponent):
+def _shell_scene(scene, excess):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
-    if exponent is not None:
-        scene.set_coulomb_exponent(exponent)
+    if excess is not None:  # Coulomb's exponent 2 + delta, a bend of A11.3
+        scene.bend("A11.3", decimal(excess, DIMENSIONLESS))
     scene.add_shell("Shell, +1 μC", _place("0", "0"), SHELL_RADIUS, decimal("1e-6", COULOMB))
     probe = scene.add_body("Test charge, +1 nC", _place("0.05", "0"), _speed("0", "0"),
                            decimal("0.001", KILOGRAM))  # fmt: skip
@@ -166,7 +166,7 @@ def cavendishs_shell(scene):
 
 
 def coulomb_exponent_bent(scene):
-    _shell_scene(scene, 2.0 + 1.0 / 50.0)
+    _shell_scene(scene, "0.02")
 
 
 def _bounds(prediction, label):
@@ -191,13 +191,13 @@ def bent_evidence(scene):
 
 def like_charges_attract(scene):
     like_and_unlike(scene)
-    scene.set_like_charges_attract(True)
+    scene.bend("A11.81", False)  # like charges no longer repel
     scene.stop_at_time(decimal("6", SECOND))
 
 
 def magnetic_force_does_work(scene):
     cyclotron_orbit(scene)
-    scene.set_lorentz_what_if(0.01)
+    scene.bend("A11.6", decimal("0.01", DIMENSIONLESS))  # 1% of the force along v
     scene.stop_at_time(decimal("1.3133e-7", SECOND))  # two turns
 
 
@@ -205,6 +205,7 @@ def monopole_cone(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("1.04397e-10", SECOND))
     scene.set_electrostatics(False)
+    scene.bend("A11.9", False)  # B's lines need not close: a pole may exist
     scene.add_monopole("Pole", _place("0", "0", "0"), decimal("1000", AMPERE_METRE))
     proton = scene.add_body("Proton", _place("0.01", "0", "0"), _speed("0", "1e5", "0"),
                             PROTON_MASS)  # fmt: skip
