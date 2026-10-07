@@ -1,0 +1,115 @@
+<title>A Push Takes Time</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 9 · Hooke's law, the exact period, a chain's modes, the slinky and the rigid limit</p>
+  <h1>A Push Takes Time</h1>
+  <p class="lede">A metre of mild steel pushed at one end with 1000 N: its far end stays still for 192.31 µs, the time sound takes to cross it at 5200 m/s, and after that every point keeps within 24.65 µm of a rigid bar pushed the same way. A slinky let go at its top keeps its bottom still for T₀/√48, on the Earth and on the Moon alike. Tier 9 builds bodies from masses and springs and proves how far a rigid body is from them. This page shows each part, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#hooke"><span>1</span>Hooke's law, the bottom of every potential</a></li>
+    <li><a href="#period"><span>2</span>The exact period, by the arithmetic-geometric mean</a></li>
+    <li><a href="#chain"><span>3</span>A chain's modes and the speed of sound</a></li>
+    <li><a href="#slinky"><span>4</span>The slinky's wait</a></li>
+    <li><a href="#rigid"><span>5</span>The rigid body as a limit, with its band</a></li>
+    <li><a href="#sources"><span>6</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="hooke">
+  <h2><span class="sec">§1</span>Hooke's law, the bottom of every potential</h2>
+  <p>Near a minimum <var>x</var>₀ of any smooth potential, Taylor's theorem gives <var>U</var>(<var>x</var>) = <var>U</var>(<var>x</var>₀) + ½ <var>U</var>″(<var>x</var>₀) δ² with an error at most max|<var>U</var>‴| |δ|³ / 6, so the force is −<var>k</var> δ with <var>k</var> = <var>U</var>″(<var>x</var>₀), its error at most ½ max|<var>U</var>‴| δ². A spring's tension is that law along the line between its ends <a class="aid" href="correctness.html#assumption-A9.1">A9.1</a>:</p>
+  {{code:engine/tier9_oscillation/spring.py:Spring.tension}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier9_oscillation.units import STIFFNESS, CUBIC_STIFFNESS, LIGHT
+>>> from engine.tier9_oscillation.spring import Spring
+>>> soft = Spring(decimal("100", STIFFNESS), decimal("1", METRE), decimal("10000", CUBIC_STIFFNESS))
+>>> soft.tension(decimal("1.001", METRE))
+>>> soft.tension(decimal("1.1", METRE))
+>>> Spring(decimal("-100", STIFFNESS), decimal("1", METRE))
+{{/session}}</code></pre></div></div>
+  <p class="note">At 1 mm the cubic term adds 10⁻⁵ N to Hooke's 0.1 N, a part in 10⁴; at 10 cm it adds 10 N to 10 N, and Hooke's law is no guide. A stiffness below zero is refused in our universe: its balance would be a maximum of the energy, and a body would leave it as cosh √(|<var>k</var>|/<var>m</var>) <var>t</var>.</p>
+</section>
+
+<section id="period">
+  <h2><span class="sec">§2</span>The exact period, by the arithmetic-geometric mean</h2>
+  <p>A pendulum swinging to θ₀ has the period <var>T</var> = (2<var>T</var>₀/π) <var>K</var>(sin(θ₀/2)), <var>K</var> the complete elliptic integral of the first kind. Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), with <var>M</var> the arithmetic-geometric mean: halve the sum and take the root of the product, again and again. Every geometric mean is below <var>M</var> and every arithmetic mean above it, and their gap squares each step, so the last bracket is the range <a class="aid" href="correctness.html#assumption-A9.23">A9.23</a>:</p>
+  <p class="formula"><var>T</var> / <var>T</var>₀ = 1 / <var>M</var>(1, cos(θ₀/2))</p>
+  {{code:engine/tier9_oscillation/elliptic.py:arithmetic_geometric_mean}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors.angles import cos, degrees
+>>> from engine.tier9_oscillation.elliptic import period_ratio
+>>> def ratio(swing): return period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))
+>>> ratio("2"), ratio("30"), ratio("80")
+{{/session}}</code></pre></div></div>
+  <p class="note">At 2° a pendulum is 8 parts in 10⁵ slower than its small-swing period; at 80° it is 13.7% slower, and a 1 m pendulum on the scene's Earth swings in 2.28069 s against 2.00502 s. GALILEO_AT_EIGHTY_DEGREES times both from the run's crossings: 2.2810 ± 0.0005 s and 2.0055 ± 0.0005 s.</p>
+</section>
+
+<section id="chain">
+  <h2><span class="sec">§3</span>A chain's modes and the speed of sound</h2>
+  <p>Masses <var>m</var>, <var>a</var> apart, on springs <var>k</var>: Newton's second law on mass <var>j</var> is <var>m</var> ü<sub><var>j</var></sub> = <var>k</var> (<var>u</var><sub><var>j</var>+1</sub> − 2<var>u</var><sub><var>j</var></sub> + <var>u</var><sub><var>j</var>−1</sub>). A wave cos(<var>q</var> <var>j</var> <var>a</var> − ω<var>t</var>) solves it when ω = 2 √(<var>k</var>/<var>m</var>) |sin(<var>q</var><var>a</var>/2)|; long waves travel at <var>v</var> = <var>a</var> √(<var>k</var>/<var>m</var>), and a pulse's group speed falls short of it by at most (<var>q</var><var>a</var>)²/8. With ends, standing waves are the normal modes, each a closed form in Tier 1's sines <a class="aid" href="correctness.html#assumption-A9.16">A9.16</a>:</p>
+  {{code:engine/tier9_oscillation/chain.py:normal_modes}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier2_dynamics.units import KILOGRAM
+>>> from engine.tier9_oscillation import chain
+>>> c, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)
+>>> def lowest(n): bead = decimal("1", KILOGRAM) * (1.0 / n); a = bar * (1.0 / n); return chain.normal_modes(n, bead, bead * (c / a) * (c / a), "free")[1][0] * (1.0 / (2.0 * 3.141592653589793))
+>>> lowest(6), lowest(24)
+{{/session}}</code></pre></div></div>
+  <p class="note">A 1 m steel bar rings at <var>c</var>/(2<var>L</var>) = 2600 Hz. As 6 beads it rings at 2570.40 Hz, as 24 at 2598.14 Hz: the shortfall is at most (π/(2<var>N</var>))²/6, which for a million beads is 4.11 × 10⁻¹³. A_MILLION_BEADS reads the same figures from the scene's modes.</p>
+</section>
+
+<section id="slinky">
+  <h2><span class="sec">§4</span>The slinky's wait</h2>
+  <p>A hung slinky carries at each point the weight below it. Let go at the top, the turns collapse onto one another, and below the front each turn still hangs in balance. The lump at the front carries the whole weight's impulse, <var>M</var> <var>g</var> <var>t</var>; for an ideal slinky that gives the front's place (1 − ξ) ξ dξ = −(<var>k</var>/<var>M</var>) <var>t</var> d<var>t</var> in the mass fraction ξ below it, and the front reaches the bottom at √(<var>M</var>/(3<var>k</var>)). The pull <var>g</var> has cancelled.</p>
+  {{code:engine/tier9_oscillation/closed_form.py:slinky_collapse_time}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier9_oscillation import closed_form
+>>> slinky_mass, period = decimal("0.0487", KILOGRAM), decimal("1.77", SECOND)
+>>> closed_form.slinky_collapse_time(slinky_mass, slinky_mass * 16.0 / (period * period))
+{{/session}}</code></pre></div></div>
+  <p class="note">Cross and Wheatland's plastic slinky, 48.7 g with a hanging period of 1.77 s, so <var>k</var> = 16 <var>M</var>/<var>T</var>₀² and the wait is <var>T</var>₀/√48 = 0.2555 s on any planet. They filmed 0.27 ± 0.01 s on the Earth: 1.45 standard uncertainties apart, in agreement. SLINKY_ON_THE_MOON runs it on the Moon, its watch firing at 0.25525 ± 0.00025 s.</p>
+</section>
+
+<section id="rigid">
+  <h2><span class="sec">§5</span>The rigid body as a limit, with its band</h2>
+  <p>A uniform bar of length <var>L</var> and sound speed <var>c</var> takes τ = <var>L</var>/<var>c</var> to pass a push across. Pushed steadily from rest, write its displacement as the rigid ½ <var>a</var> <var>t</var>², a quasi-static profile φ with φ″ = <var>a</var>/<var>c</var>² and mean zero, so max|φ| = <var>a</var><var>L</var>²/(3<var>c</var>²), and a wave <var>w</var> that starts at −φ. By d'Alembert's formula <var>w</var> stays within the range of its start, so every point keeps within 2 max|φ| = (2/3) <var>a</var> τ² of the rigid motion. After a blow that gives the bar Δ<var>v</var>, the velocity pulse's running integral keeps every point within Δ<var>v</var> τ <a class="aid" href="correctness.html#assumption-A9.14">A9.14</a>:</p>
+  {{code:engine/tier9_oscillation/rigid_limit.py:steady_push_bound}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier9_oscillation import rigid_limit
+>>> tau = rigid_limit.crossing_time(decimal("1", METRE), decimal("5200", METRE_PER_SECOND))
+>>> tau
+>>> rigid_limit.steady_push_bound(decimal("1000", METRE_PER_SECOND_SQUARED), tau)
+>>> rigid_limit.rigid_within_step(tau, decimal("0.001", SECOND))
+>>> LIGHT * 1.0
+{{/session}}</code></pre></div></div>
+  <p class="note">The band shrinks as τ², so the rigid body is the limit <var>c</var> → ∞. A steel body shorter than (√3/2) <var>c</var> <var>dt</var> = 4.5 m at <var>dt</var> = 1 ms is rigid within forward Euler's own truncation. The limit stops at the speed of light: no speed of sound reaches <var>c</var> (A9.26), and SOUND_FASTER_THAN_LIGHT shows the universe in which one does, whose far ends move before their pushes in a frame moving faster than <var>c</var>²/<var>u</var>.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§6</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A9.1">A9.1</a> {{assumption:A9.1}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A9.14">A9.14</a> {{assumption:A9.14}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A9.16">A9.16</a> {{assumption:A9.16}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A9.23">A9.23</a> {{assumption:A9.23}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A9.26">A9.26</a> {{assumption:A9.26}}</p>
+  <ul>
+    <li>MIT 8.01 Physics I: Classical Mechanics, Fall 1999, Walter Lewin, Lecture 10: Hooke's law, springs, pendulums, simple harmonic motion.</li>
+    <li>MIT 8.03 Physics III: Vibrations and Waves, Fall 2004, Walter Lewin: coupled oscillators, normal modes, waves on a chain.</li>
+    <li>L. Brillouin, Wave Propagation in Periodic Structures (McGraw-Hill, 1946), chapter 1.</li>
+    <li>R. C. Cross and M. S. Wheatland, "Modeling a falling slinky", American Journal of Physics 80, 1051 (2012): Tables I and III, section IV C.</li>
+    <li>D. R. Lide (ed.), CRC Handbook of Chemistry and Physics, "Speed of sound in various media": mild steel's bar speed, 5200 m/s.</li>
+    <li>S. Drake, "New light on a Galilean claim about pendulums", Isis 66, 92 (1975).</li>
+  </ul>
+</section>
+</main>
+</div>
