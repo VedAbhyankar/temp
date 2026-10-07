@@ -116,7 +116,7 @@ t = 2.0203050891044216 ± 6.2 × 10⁻¹⁶ s,  {#eq:fall-time}
 
 the range running from 2.0203050891044207 s to 2.0203050891044225 s.
 
-The computation is good to fifteen significant figures, and the range certifies it. Every one of those figures is a statement about the computation and none is a statement about a falling ball: a ball dropped in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. The range answers exactly one question, how far rounding has moved the computed number from the exact consequence of its inputs. How well the inputs themselves are known is the separate question of {{ref:sec:measured}}.
+The computation is good to fifteen significant figures, and the range certifies it. Every one of those figures is a statement about the computation and none is a statement about a falling ball: a ball dropped in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. The range bounds how far rounding has moved the computed number from the exact consequence of its inputs. How well the inputs themselves are known is the separate question of {{ref:sec:measured}}.
 :::
 
 Two quantities {{define:agrees|agree}} when their ranges overlap, that is, when

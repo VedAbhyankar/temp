@@ -1204,9 +1204,10 @@ def laws(scene):
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
     the assumptions the scene's universe bends that withdraw the law (A0.43)."""
+    systems = scene.lagrangian_component().law_rows()  # A10.18: the systems' own laws
     system_now = system(scene)
     if system_now is None:
-        return []
+        return systems
     promised, bent = scene.laws(), scene.law_bends()
     observed = {
         "energy": system_now["energy_kept"],
@@ -1237,7 +1238,7 @@ def laws(scene):
                 "bent": bent.get(law, []),
             }
         )
-    return rows
+    return rows + systems
 
 
 def universe(scene):
@@ -1628,6 +1629,18 @@ def twins(scene):
 def clouds(scene):
     """Each phase cloud's area with its estimate, beside its start (A10.19)."""
     return scene.lagrangian_component().cloud_rows()
+
+
+def trajectory(scene, name):
+    """One system's run, step by step: its coordinates, momenta and H, for the 3D phase view
+    (A10.17)."""
+    return scene.lagrangian_component().trajectory(name)
+
+
+def section(scene, name):
+    """The section view: a Poincare section's points, each (q, p) with the window its crossing
+    lies within and the run's energy then (A10.14)."""
+    return scene.lagrangian_component().section_rows(name)
 
 
 def phase(scene, name, coordinate=0):

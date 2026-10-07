@@ -939,12 +939,13 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice. The planet does not turn. Its turning, at its "
-        "sidereal rate Omega, 7.292115e-5 rad/s for the Earth (IERS 2010) and 2.6617e-6 rad/s "
-        "for the Moon, would add to a body's acceleration at most Omega^2 r, the centrifugal "
-        "pull at its distance r from the centre, 0.0339 m/s^2 at the Earth's ground, and "
-        "2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s of its speed. That bound is "
-        "named beside every run on a planet and kept out of the ranges, which are the model's.",
+        "sphere is a model, exact by choice. The planet does not turn unless A5.30 turns it. "
+        "Still, its turning, at its sidereal rate Omega, 7.292115e-5 rad/s for the Earth "
+        "(IERS 2010) and 2.6617e-6 rad/s for the Moon, would add to a body's acceleration at "
+        "most Omega^2 r, the centrifugal pull at its distance r from the centre, 0.0339 m/s^2 "
+        "at the Earth's ground, and 2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s "
+        "of its speed. That bound is named beside every run on a still planet and kept out of "
+        "the ranges, which are the model's.",
         [
             "engine.tier5_gravitation.fields.PlanetField",
             "engine.tier5_gravitation.fields.PlanetField.potential_at",
@@ -987,6 +988,24 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "_strays_from_one_place",
             f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
             "_within_its_bound",
+        ],
+    ),
+    Assumption(
+        "A5.30",
+        "A planet may turn, when the scene says so",
+        "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
+        "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude, the plumb line's, "
+        "as a place is stated (A10.12). The scene's frame "
+        "stays inertial (A2.10): the turning reaches the systems named in the ground's turning "
+        "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
+        "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "
+        "of the World under a turning planet's pull is refused at the step, since its step holds "
+        "neither term; on a still planet every ground preset names the turning's largest effects "
+        "as its limit (A5.27).",
+        [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
+        [
+            "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
+            "refuses_a_body_of_the_world",
         ],
     ),
 )

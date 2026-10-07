@@ -1,0 +1,131 @@
+<title>One Function, Every Motion</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 10 · the action, the Euler–Lagrange equations by dual numbers, turning coordinates, Poincaré's sections, Noether's verdicts and Lagrange's points</p>
+  <h1>One Function, Every Motion</h1>
+  <p class="lede">Tier 10 replaces every force with one function, L = T − U, and finds the motion as the path along which the action ∫ L dt is stationary. This page measures the action of wiggled paths, takes the equations of motion from L by dual numbers, turns the coordinates with the Earth, cuts a chaotic run with Poincaré's section, lets Noether's theorem sort the laws a system keeps, and proves where Lagrange's points lie. Each part is shown on its own.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#action"><span>1</span>The action of a path, measured</a></li>
+    <li><a href="#duals"><span>2</span>The equations from L, by dual numbers</a></li>
+    <li><a href="#turning"><span>3</span>Coordinates that turn with the Earth</a></li>
+    <li><a href="#section"><span>4</span>Poincaré's section and its window</a></li>
+    <li><a href="#noether"><span>5</span>Noether's verdicts, and a bent law</a></li>
+    <li><a href="#lagrange"><span>6</span>Lagrange's points, proven</a></li>
+    <li><a href="#sources"><span>7</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="action">
+  <h2><span class="sec">§1</span>The action of a path, measured</h2>
+  <p>Take a true path <var>q</var>(<var>t</var>) and add a wiggle that vanishes at both ends, η(<var>t</var>) = ε sin(π<var>t</var>/τ). To second order the action changes by</p>
+  <p class="formula"><var>S</var>(ε) − <var>S</var>(0) = ½ ∫ (<var>M</var> η̇² − <var>K</var> η²) d<var>t</var></p>
+  <p>with <var>M</var> the mass and <var>K</var> the curvature of <var>U</var>; the first-order term is zero because the path is true. For a ball in a pull, <var>K</var> = 0 and the change is <var>m</var>π²ε²/(4τ): a minimum. For a pendulum, <var>K</var> = <var>m g ℓ</var> and the change is (<var>m ℓ</var>²ε²τ/4)(π²/τ² − ω²), negative once τ passes half a period. The engine integrates <var>L</var> along a path by Simpson's rule and estimates the rule's error by Richardson's:</p>
+  {{code:engine/tier10_analytical/action.py:action}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> import math
+>>> from engine.tier10_analytical import catalog, integrators
+>>> from engine.tier10_analytical.action import action, wiggled
+>>> from engine.tier10_analytical.coordinates import State
+>>> pendulum = catalog.pendulum()
+>>> times = [k * 1.5 / 200 for k in range(201)]
+>>> rest = lambda t: ([0.0], [0.0])
+>>> still, _ = action(pendulum, times, rest)
+>>> moved, estimate = action(pendulum, times, wiggled(rest, 0, 0.01, 0.0, 1.5))
+>>> moved - still, estimate
+>>> 1e-4 * 1.5 / 4 * (math.pi ** 2 / 1.5 ** 2 - 3.986004418e14 * 6371008.8 / 6371007.8 ** 3)
+{{/session}}</code></pre></div></div>
+  <p class="note">Over 1.5 s, past half the pendulum's period of 2.005 s, the wiggled path has less action than the true one: the true path is a saddle of <var>S</var>. The principle is one of stationary action; "least" holds for short spans only (Jacobi). The formula's ω² holds the pull's slant across the swing, <var>G M R</var>/(ℓ(<var>R</var> − ℓ)³); the quartic term of the cosine, 2.3 × 10⁻⁹ J s, is the rest of the difference.</p>
+</section>
+
+<section id="duals">
+  <h2><span class="sec">§2</span>The equations from L, by dual numbers</h2>
+  <p>The Euler–Lagrange equations, d/d<var>t</var> ∂<var>L</var>/∂<var>q̇</var> = ∂<var>L</var>/∂<var>q</var>, need derivatives of <var>L</var>. A dual number <var>a</var> + <var>b</var>ε with ε² = 0 carries its slope <var>b</var> exactly through every operation, so one evaluation of the places at a seeded state gives every velocity: <var>x</var>(<var>q</var> + <var>s q̇</var>, <var>t</var> + <var>s</var>) has slope ẋ in <var>s</var> <a class="aid" href="correctness.html#assumption-A10.2">A10.2</a>.</p>
+  {{code:engine/tier10_analytical/lagrangian.py:LagrangianSystem._motion}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> double = catalog.double_pendulum()
+>>> double.accelerations([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)
+>>> double.energy_function([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)
+{{/session}}</code></pre></div></div>
+  <p class="note">No rod's pull is ever written: the rods are in the coordinates. The energy function at rest is <var>U</var>, 14.73 J above the pivot's zero.</p>
+</section>
+
+<section id="turning">
+  <h2><span class="sec">§3</span>Coordinates that turn with the Earth</h2>
+  <p>The scene's frame is inertial <a class="aid" href="correctness.html#assumption-A2.10">A2.10</a>. A system may name its places in the ground's axes, east, up and north, and the engine reads them into the stars' frame before it writes <var>T</var> <a class="aid" href="correctness.html#assumption-A10.12">A10.12</a>. The Coriolis and centrifugal terms then come out of <var>L</var>.</p>
+  {{code:engine/tier10_analytical/frames.py:on_turning_planet}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> foucault = catalog.foucault_pendulum()
+>>> foucault.momenta([3.0, 0.0], [0.0, 0.0], 0.0)
+>>> omega, phi = 7.292115e-5, 0.8525270170876542
+>>> math.degrees(omega * math.sin(phi)) * 3600
+{{/session}}</code></pre></div></div>
+  <p class="note">The latitude is the plumb line's, as a place is stated: the Panthéon's 48.8462° N. The sphere's origin stands at the geocentric 48.748068°, where its plumb line, tilted 0.098132° toward the equator, points there: tan φ = (1 − Ω²<var>R</var>³/<var>G M</var>) tan φ<sub>plumb</sub>. At rest on the ground the bob's momentum conjugate to its east coordinate is 8577.3 kg m/s: ∂<var>L</var>/∂<var>ẋ</var> holds the ground's own motion, 306.33 m/s at the Panthéon. The sine law at the stated latitude gives 11.3251° an hour; the run gives 11.3166°, Airy's ellipse taking 0.0752% (<code>tests/test_tier10_frames.py</code>).</p>
+</section>
+
+<section id="section">
+  <h2><span class="sec">§4</span>Poincaré's section and its window</h2>
+  <p>A run is cut where <var>q</var><sub>1</sub> = 0, crossed upward. The crossing lies inside a step; the engine finds it on the step's interpolant of order five, which matches <var>q</var>, <var>q̇</var> and <var>q̈</var> at both ends, and gives as its window the distance to the cubic's root <a class="aid" href="correctness.html#assumption-A10.14">A10.14</a>.</p>
+  {{code:engine/tier10_analytical/section.py:PoincareSection.crossing}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier10_analytical.section import PoincareSection
+>>> cut = PoincareSection(0, 0.0, upward=False)
+>>> before = State([math.pi / 6], [0.0], 0.0)
+>>> hit = None
+>>> while hit is None: after = integrators.rk4(pendulum, before, 0.05); hit = cut.crossing(pendulum, before, after); before = after
+>>> hit
+{{/session}}</code></pre></div></div>
+  <p class="note">The pendulum from 30° passes the bottom a quarter period after release, and the window says how far the crossing could move were the interpolant one order better. On the double pendulum's section a regular motion's marks fall on a closed curve and a chaotic one's scatter (<a href="../../simulation/presets/explainers/DOUBLE_PENDULUM_SECTIONS.md">the explainer</a>).</p>
+</section>
+
+<section id="noether">
+  <h2><span class="sec">§5</span>Noether's verdicts, and a bent law</h2>
+  <p>A symmetry of <var>L</var> keeps a quantity. The engine decides each symmetry by the slope of <var>L</var> along it, one dual seed, in the proven arithmetic: exactly zero is a promise, a range holding zero is evidence, a range excluding zero breaks it <a class="aid" href="correctness.html#assumption-A10.6">A10.6</a>.</p>
+  {{code:engine/tier10_analytical/noether.py:verdict}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier10_analytical import noether
+>>> start = [([1.0, 0.0], [0.0, 1.01], 0.0)]
+>>> [(type(s).__name__, v) for s, v in noether.promised_quantities(catalog.central_power(exponent=3.0), start)]
+{{/session}}</code></pre></div></div>
+  <p class="note">Under a pull as <var>r</var>⁻³ the shift in time and the shift of φ still leave <var>L</var> unchanged, so the energy and <var>p</var><sub>φ</sub> are promised; the inverse square's hidden symmetry is gone, and the eccentricity vector, which Noether's table of point symmetries does not list, wanders. In a scene the bend is <code>scene.bend("A5.3", 3)</code>, and the Laws table names A5.3 on the row it withdrew.</p>
+</section>
+
+<section id="lagrange">
+  <h2><span class="sec">§6</span>Lagrange's points, proven</h2>
+  <p>In axes turning with the Sun and Jupiter, a body held still feels <var>U</var><sub>eff</sub> = <var>U</var> − ½<var>m</var>Ω²|<var>y</var>|². Its stationary points are found by Newton's method and proven by Krawczyk's test: the image of a box under the Krawczyk operator lying inside the box proves one zero there <a class="aid" href="correctness.html#assumption-A10.8">A10.8</a>.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier10_analytical import modes
+>>> sun = catalog.sun_and_jupiter()
+>>> a, mu = sun.parameters["distance"].value, sun.parameters["share"].value
+>>> point = modes.equilibrium(sun, [(0.5 - mu) * a, math.sqrt(3) / 2 * a])
+>>> point
+>>> math.degrees(math.atan2(point[1].value, point[0].value + mu * a))
+{{/session}}</code></pre></div></div>
+  <p class="note">L4 lies at the corner of the equilateral triangle, 60° ahead of Jupiter, proven within a metre at 7.8 × 10¹¹ m. JPL's 6697 numbered Trojans ahead of Jupiter have a mean lead of 63.266° ± 0.149°: a cloud of lopsided tadpoles, whose mean lies beyond the point they swing about.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§7</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A10.2">A10.2</a> {{assumption:A10.2}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A10.6">A10.6</a> {{assumption:A10.6}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A10.8">A10.8</a> {{assumption:A10.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A10.12">A10.12</a> {{assumption:A10.12}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A10.14">A10.14</a> {{assumption:A10.14}}</p>
+  <ul>
+    <li>MIT 8.223 <em>Classical Mechanics II</em>, IAP 2017 (Matthew Evans), Lectures 2 and 3: the principle of least action and the Lagrangian.</li>
+    <li>MIT 8.09 <em>Classical Mechanics III</em>, Fall 2014: Chapter 1, analytical mechanics; Chapter 7, chaos and Poincaré sections; lecture 7, rotating frames.</li>
+    <li>L. Susskind, <em>Classical Mechanics</em>, Stanford, Fall 2011, Lectures 3 and 4: least action, symmetry and conservation laws.</li>
+    <li>L. D. Landau and E. M. Lifshitz, <em>Mechanics</em>, §§2–9 and §39; C. D. Murray and S. F. Dermott, <em>Solar System Dynamics</em>, ch. 3.</li>
+  </ul>
+</section>
+</main>
+</div>
