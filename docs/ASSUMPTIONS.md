@@ -197,7 +197,16 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
+| A9.17 | 9 | simulation | Springs, dashpots and drives are named and change at any moment | - |
+| A9.18 | 9 | simulation | The springs' energy account | - |
+| A9.19 | 9 | simulation | A string's energy is read | - |
+| A9.20 | 9 | simulation | A body's material gives its speed of sound | - |
+| A9.21 | 9 | simulation | A parameter is measured, with its source, or labelled chosen | - |
+| A9.22 | 9 | simulation | A wave's arrival is a watch | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
+| A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
+| A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
