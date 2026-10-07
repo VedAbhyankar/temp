@@ -197,7 +197,16 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
+| A9.17 | 9 | simulation | Springs, dashpots and drives are named and change at any moment | - |
+| A9.18 | 9 | simulation | The springs' energy account | - |
+| A9.19 | 9 | simulation | A string's energy is read | - |
+| A9.20 | 9 | simulation | A body's material gives its speed of sound | - |
+| A9.21 | 9 | simulation | A parameter is measured, with its source, or labelled chosen | - |
+| A9.22 | 9 | simulation | A wave's arrival is a watch | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
+| A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
+| A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
@@ -315,6 +324,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.33 | 12 | engine | The box the centres reach | - |
 | A12.34 | 12 | engine | A hole in the box lets a disc out | - |
 | A12.35 | 12 | engine | Discs crowd the walls of a dense gas | - |
+| A12.39 | 12 | engine | An opening narrower than the free path samples the flux | - |
+| A12.40 | 12 | simulation | A figure of arbitrary scale is set beside a theory in its own units | - |
 | A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
 | A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
 | A12.63 | 12 | engine | The Ising lattice | - |
@@ -348,6 +359,11 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
 | A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
 | A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
+| A12.94 | 12 | engine | A piston: a wall that moves along its normal on a path known in advance | - |
+| A12.95 | 12 | engine | The adiabat of hard bodies | - |
+| A12.96 | 12 | engine | A front driven by a piston is steady, and crosses by Rankine and Hugoniot | - |
+| A12.97 | 12 | engine | A piston's readings: the books with the heat, the adiabat at rest, a front's arrival | - |
+| A12.98 | 12 | engine | Newton's and Laplace's sound, run from the figures of their time and of ours | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
