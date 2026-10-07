@@ -1,0 +1,507 @@
+"""Tier 11c in a scene: fields that move. Yee grids stepped on the scene's clock, painted
+disturbances, sources, probes, and charges whose fields come from their own past.
+
+The scene's clock is the master: after each of its steps every grid takes as many of its
+own steps as fit, each far shorter than the scene's, so that E and c B are read at the
+scene's time to within one grid step (A11.49). A grid is rebuilt from the calls that made
+it when the scene goes back to its start (A0.24). Every what if (light slowed, Faraday's
+law or the displacement current switched off) is flagged in every reading (A11.51).
+Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
+"""
+
+import logging
+import math
+
+from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
+from engine.tier11c_fields_that_move import dispersion, retarded
+from engine.tier11c_fields_that_move.field_momentum import (
+    EnergyAccount,
+    interaction_momentum_rate,
+)
+from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
+from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
+from simulation import universe as universes
+
+logger = logging.getLogger("simulation.scene")
+
+FORMULATIONS = ("grid", "retarded", "instantaneous")
+SOURCE_KINDS = ("oscillating", "pulse", "switched")
+FIELDS = ("E", "B")
+
+
+class Source:
+    """A current on a grid: a sheet on a line, a line across a plane, an element in space.
+
+    kind "oscillating": strength amplitude sin(omega t + phase); "pulse": amplitude
+    e^(-((t - delay)/width)^2); "switched": amplitude from t = 0 on."""
+
+    def __init__(self, name, grid, kind, at, component, amplitude, angular_frequency=0.0,
+                 phase=0.0, width=0.0, delay=0.0):  # fmt: skip
+        if kind not in SOURCE_KINDS:
+            raise ValueError(f"a source is one of {SOURCE_KINDS}, not {kind!r}")
+        self.name, self.grid, self.kind, self.at = name, grid, kind, tuple(at)
+        self.component, self.amplitude = component, float(amplitude)
+        self.omega, self.phase = float(angular_frequency), float(phase)
+        self.width, self.delay = float(width), float(delay)
+
+    def strength(self, t):
+        """The current at time t (s), in A/m, A or A m by the grid's axes."""
+        if self.kind == "oscillating":
+            return self.amplitude * math.sin(self.omega * t + self.phase)
+        if self.kind == "pulse":
+            return self.amplitude * math.exp(-(((t - self.delay) / self.width) ** 2))
+        return self.amplitude if t >= 0.0 else 0.0
+
+
+class Probe:
+    """A place on a grid whose E and c B are recorded after each grid step."""
+
+    def __init__(self, name, grid, at):
+        self.name, self.grid, self.at = name, grid, tuple(at)
+        self.times, self.E, self.cB = [], [], []
+
+
+class FieldSpace:
+    """The scene's moving fields: its grids, sources, probes and driven charges."""
+
+    def __init__(self):
+        self.grids = {}  # name -> YeeGrid
+        self.accounts = {}  # name -> EnergyAccount, Poynting's theorem kept since it began
+        self.recipes = {}  # name -> (the grid's arguments, [paint calls]): rebuilt on reset
+        self.sources = []
+        self.probes = {}
+        self.charges = {}  # name -> (charge in C, retarded.Path)
+        self.formulation = "grid"
+        self.speed = LIGHT
+        self.faraday = True
+        self.displacement = True
+
+    # --- what ifs ------------------------------------------------------------------------
+
+    def what_ifs(self):
+        """Each law bent in this scene, in words; empty in our universe (A11.51)."""
+        found = []
+        if self.speed != LIGHT:
+            found.append(f"light slowed to {self.speed:g} m/s (A11.51)")
+        if not self.faraday:
+            found.append("Faraday's law switched off (A11.51)")
+        if not self.displacement:
+            found.append("no displacement current: B fixed by the currents at once (A11.51)")
+        return found
+
+    def set_speed(self, speed):
+        if not speed > 0.0:  # A11.51
+            raise ValueError(f"light's speed must be positive, not {speed!r} (A11.51)")
+        self.speed = float(speed)
+        self.rebuild()
+
+    def set_laws(self, rule):
+        """Maxwell's equations as the scene's universe has them (A11.33, bent by A0.43): one of
+        MAXWELL_RULES. Without Faraday's law E never makes B; without eps0 dE/dt, Ampere's law
+        fixes B by the currents at each instant, nothing travels, and the fields are the
+        instantaneous formulation's (A11.51)."""
+        self.faraday = rule in ("maxwell", "no displacement current")  # A11.33, as bent
+        self.displacement = rule in ("maxwell", "no faraday")  # A11.33, as bent
+        for grid in self.grids.values():
+            grid.faraday_on = self.faraday
+        if not self.displacement:
+            self.formulation = "instantaneous"
+
+    def set_formulation(self, kind):
+        if kind not in FORMULATIONS:
+            raise ValueError(f"a formulation is one of {FORMULATIONS}, not {kind!r}")
+        if kind != "instantaneous" and not self.displacement:  # A11.33 bent, A11.51
+            raise ValueError(
+                "without the displacement current nothing travels: only the instantaneous "
+                "formulation holds (A11.33 bent, A11.51)"
+            )
+        self.formulation = kind  # A11.49
+
+    # --- grids ---------------------------------------------------------------------------
+
+    def add_grid(self, name, **arguments):
+        if name in self.grids:
+            raise ValueError(f"a grid named {name!r} exists already")
+        self.recipes[name] = (dict(arguments), [])
+        self.grids[name] = self._built(name)
+        return self.grids[name]
+
+    def _built(self, name):
+        arguments, paints = self.recipes[name]
+        grid = YeeGrid(speed=self.speed, **arguments)
+        grid.faraday_on = self.faraday
+        for paint in paints:
+            _paint(grid, *paint)
+        self.accounts[name] = EnergyAccount(grid)  # A11.44: counted from the painted field
+        return grid
+
+    def paint(self, name, field, component, centre, width, amplitude, swirl=False):
+        """Paint a Gaussian bump of a component, or a swirl of E or c B round a bump of the
+        potential along `component` (A11.50)."""
+        if field not in FIELDS:
+            raise ValueError(f"a field is one of {FIELDS}, not {field!r}")
+        grid = self.grids[name]
+        if field == "E" and not swirl and int(component) < grid.axes:  # A11.50
+            raise ValueError(
+                "a bump of E along an axis of the grid has a divergence, a charge nobody "
+                "placed: paint E as a swirl, or across the grid (A11.50)"
+            )
+        call = (field, int(component), tuple(centre), float(width), float(amplitude), swirl)
+        _paint(self.grids[name], *call)
+        self.recipes[name][1].append(call)
+        self.accounts[name] = EnergyAccount(grid)  # A11.44: the paint is the field's start
+
+    def release(self, name):
+        """Set c B half a step back so that the painted E starts from rest (A11.38)."""
+        self.grids[name].start_at_rest()
+        self.recipes[name][1].append(("rest",))
+        self.accounts[name] = EnergyAccount(self.grids[name])  # A11.44
+
+    def add_source(self, source):
+        if source.grid not in self.grids:
+            raise ValueError(f"no grid named {source.grid!r}")
+        self.sources.append(source)
+
+    def add_probe(self, probe):
+        if probe.grid not in self.grids:
+            raise ValueError(f"no grid named {probe.grid!r}")
+        self.probes[probe.name] = probe
+
+    def add_charge(self, name, charge, path):
+        path.check(self.speed)  # A11.43
+        self.charges[name] = (float(charge), path)
+
+    def rebuild(self):
+        """Every grid made again from its calls, its probes cleared (A0.24)."""
+        for name in self.grids:
+            self.grids[name] = self._built(name)
+        for probe in self.probes.values():
+            probe.times, probe.E, probe.cB = [], [], []
+
+    # --- stepping ------------------------------------------------------------------------
+
+    def _kicks(self, name, grid):
+        kicks = {}
+        t = grid.time + 0.5 * grid.dt  # the current at the half step between two E's
+        for source in self.sources:
+            if source.grid == name:
+                grid.current_kicks(source.component, source.at, source.strength(t), kicks)
+        return kicks
+
+    def step_grid(self, name):
+        grid = self.grids[name]
+        if self.accounts.get(name) is None:  # A11.44: counted again after a lesson's half-step
+            self.accounts[name] = EnergyAccount(grid)
+        self.accounts[name].step(self._kicks(name, grid))
+        for probe in self.probes.values():
+            if probe.grid == name:
+                probe.times.append(grid.time)
+                probe.E.append(tuple(grid.at("E", a, probe.at) for a in range(3)))
+                probe.cB.append(tuple(grid.at("B", a, probe.at) for a in range(3)))
+
+    def half_step(self, name, law):
+        """One half-step of one law, the lesson mode's button (A11.35)."""
+        grid = self.grids[name]
+        grid.half_step(law, self._kicks(name, grid) if law == "ampere" else None)
+        self.accounts[name] = None  # A11.44: a lone half-step leaves W undefined; begun again
+
+    def advance(self, time):
+        """Step every grid while a whole step of it fits before the scene's `time` (s): the
+        grid's field is read within one of its steps of the scene's clock (A11.49)."""
+        if self.formulation != "grid" or not self.displacement:
+            return
+        for name, grid in self.grids.items():
+            if grid.last == "faraday":  # a lesson-mode half-step: complete the step first
+                grid.half_step("ampere", self._kicks(name, grid))
+            if self.accounts.get(name) is None and grid.last != "faraday":
+                self.accounts[name] = EnergyAccount(grid)  # A11.44
+            while grid.time + grid.dt <= time * (1.0 + 1e-12):
+                self.step_grid(name)
+
+    # --- reading -------------------------------------------------------------------------
+
+    def field_at(self, x, t):
+        """(E, B) at x (m) and t (s) from the driven charges, by the formulation chosen:
+        Lienard and Wiechert's field from each charge's past, or Coulomb's from its present
+        place as if its news arrived at once (A11.48), by the scene's choice (A11.49). Each a
+        3-tuple of quantities."""
+        total_E, total_B = _zero3(), _zero3()
+        for charge, path in self.charges.values():
+            if self.formulation == "instantaneous":
+                E = retarded.coulomb_field(charge, path.position(t), x)
+                B = _zero3()
+            else:
+                E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
+            total_E = tuple(a + b for a, b in zip(total_E, E))
+            total_B = tuple(a + b for a, b in zip(total_B, B))
+        return total_E, total_B
+
+    def _field_from(self, x, t, skip=None):
+        """(E, B) at x and t from every driven charge but `skip`, by the formulation (A11.49)."""
+        total_E, total_B = _zero3(), _zero3()
+        for name, (charge, path) in self.charges.items():
+            if name == skip:
+                continue  # A11.46: a charge's own field does not act on it
+            if self.formulation == "instantaneous":
+                E, B = retarded.coulomb_field(charge, path.position(t), x), _zero3()
+            else:
+                E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
+            total_E = tuple(a + b for a, b in zip(total_E, E))
+            total_B = tuple(a + b for a, b in zip(total_B, B))
+        return total_E, total_B
+
+    def forces(self, t):
+        """{name: the force on each driven charge from the others' fields at t, N}, a 3-tuple of
+        quantities: q (E + v x B), the field retarded or instantaneous by the scene's choice.
+        Its driver pushes back with the opposite force, booked as from outside (A11.53)."""
+        found = {}
+        for name, (charge, path) in self.charges.items():
+            x, v = path.position(t), path.velocity(t)
+            found[name] = retarded.force(charge, *self._field_from(x, t, skip=name), v)  # A11.53
+        return found
+
+    def momentum_account(self, t):
+        """The third law's failure and the field that pays for it, at t (A11.45).
+
+        The forces' sum; the drivers' forces, its opposite (A11.53); and, in the retarded
+        formulation with every charge in uniform motion, the rate at which the field's
+        interaction momentum changes, pair by pair, with its quadrature's estimated error.
+        Momentum is promised counting the field's: the charges' momentum stays fixed, so
+        the field's must change at minus the forces' sum, and `holds` says whether it does
+        within three times the estimate and the sum's range. None where the account cannot
+        be kept: an instantaneous field holds no momentum and its forces pair exactly."""
+        forces = self.forces(t)
+        total = _zero3()
+        for force in forces.values():
+            total = tuple(a + b for a, b in zip(total, force))
+        row = {"forces": forces, "sum": total, "drivers": tuple(-a for a in total)}
+        uniform = all(isinstance(path, retarded.Uniform) for _, path in self.charges.values())
+        if self.formulation != "retarded" or not uniform or len(self.charges) < 2:
+            row.update(field_rate=None, estimate=None, holds=None)
+            return row
+        rate, estimate = [0.0, 0.0, 0.0], 0.0
+        names = sorted(self.charges)
+        for i, one in enumerate(names):
+            for two in names[i + 1 :]:
+                pair = []
+                for name in (one, two):
+                    charge, path = self.charges[name]
+                    pair.append((charge, path.position(t), path.velocity(t)))
+                found, error = interaction_momentum_rate(*pair, c=self.speed)
+                rate = [a + b for a, b in zip(rate, found)]
+                estimate += error
+        gap = max(abs(r + f.value) for r, f in zip(rate, total))
+        allowed = 3.0 * estimate + max(f.radius for f in total)
+        row.update(field_rate=tuple(rate), estimate=estimate, holds=gap <= allowed)  # A11.45
+        return row
+
+    def grid_reading(self, name):
+        """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,
+        rounding radius, Gauss residual and, with an oscillating source, the cells a
+        wavelength and the exact phase error of that wave along an axis (A11.38)."""
+        grid = self.grids[name]
+        row = {
+            "name": name,
+            "axes": grid.axes,
+            "cells": grid.cells,
+            "cell_m": grid.cell,
+            "courant": grid.courant,
+            "dt_s": grid.dt,
+            "time_s": grid.time,
+            "steps": grid.steps,
+            "speed_m_per_s": grid.speed,
+            "energy_J": grid.energy(),
+            "rounding_V_per_m": grid.rounding.radius(),
+            "largest_V_per_m": grid.largest(),
+            "gauss_residual_V_per_m": max(map(abs, grid.divergence())),
+            "boundary": grid.boundary,
+            "polarization": grid.polarization,
+            "what_ifs": self.what_ifs(),
+        }
+        account = self.accounts.get(name)
+        if account is not None:  # A11.44: Poynting's theorem, kept on the grid
+            row["energy_account"] = account.reading()
+        for source in self.sources:
+            if source.grid == name and source.kind == "oscillating" and source.omega > 0.0:
+                wavelength = 2.0 * math.pi * grid.speed / source.omega
+                cells = wavelength / grid.cell
+                row["cells_per_wavelength"] = cells
+                if cells > 2.0:
+                    error = dispersion.phase_error(
+                        cells, grid.courant, (1.0,) + (0.0,) * (grid.axes - 1)
+                    )
+                    row["phase_error"] = (error.value, error.radius)
+                break
+        return row
+
+
+def _zero3():
+    return (Quantity(0.0),) * 3
+
+
+def _paint(grid, *call):
+    if call[0] == "rest":
+        grid.start_at_rest()
+        return
+    field, component, centre, width, amplitude, swirl = call
+
+    def bump(place):
+        r2 = sum((p - c) ** 2 for p, c in zip(place, centre))
+        return amplitude * math.exp(-r2 / (2.0 * width * width))
+
+    if swirl:
+        grid.paint_swirl(field, component, bump)  # A11.50: a swirl keeps Gauss's law
+    else:
+        grid.paint(field, component, bump)
+
+
+def _metres(x):
+    """A length as a float in metres: a quantity of length, or a float taken as metres."""
+    return require(x, METRE, "a length").value if isinstance(x, Quantity) else float(x)
+
+
+class MovingFieldsMixin:
+    """The Scene's calls for Tier 11c's fields: grids, paint, sources, probes, driven
+    charges and the what ifs. The Scene keeps the FieldSpace in self._em."""
+
+    @property
+    def moving_fields(self):
+        """The scene's grids, sources, probes and driven charges (Tier 11c), made on first use."""
+        if self._em is None:
+            self._em = FieldSpace()
+        return self._em
+
+    def add_field_grid(self, name, cells, cell, courant=0.5, boundary="periodic",
+                       polarization="in plane", origin=None, layer=12):  # fmt: skip
+        """A Yee grid named `name`: `cells` along each axis (one to three), each `cell` metres
+        wide, at Courant number S (A11.35, A11.36), its edges periodic, conducting or
+        absorbing (A11.41), holding one polarization on a line or a plane (A11.42)."""
+        require(cell, METRE, "a grid's cell")
+        corner = None if origin is None else tuple(_metres(x) for x in origin)
+        grid = self.moving_fields.add_grid(
+            name, cells=tuple(cells), cell=cell.value, courant=courant, boundary=boundary,
+            polarization=polarization, origin=corner, layer=layer,
+        )  # fmt: skip
+        logger.info("add_field_grid: %s %s", name, grid.cells)
+        return grid.cells
+
+    def paint_field(self, name, field, component, centre, width, amplitude, swirl=False):
+        """A Gaussian bump of one component on grid `name`, E in V/m or c B in V/m; E along
+        the grid's own axes only as a swirl, so that Gauss's law holds (A11.50)."""
+        self.moving_fields.paint(
+            name, field, component, tuple(_metres(x) for x in centre), _metres(width),
+            require(amplitude, VOLT_PER_METRE, "a field's size").value, swirl,
+        )  # fmt: skip
+        logger.info("paint_field: %s %s%s", name, field, component)
+
+    def release_field(self, name):
+        """Start grid `name`'s painted E from rest (A11.38)."""
+        self.moving_fields.release(name)
+
+    def add_field_source(self, name, grid, kind, at, component, amplitude,
+                         angular_frequency=None, phase=0.0, width=None, delay=None):  # fmt: skip
+        """A current on grid `grid`: kind "oscillating", "pulse" or "switched", along
+        `component`, of `amplitude` (A/m on a line, A on a plane, A m in space)."""
+        source = Source(
+            name, grid, kind, tuple(_metres(x) for x in at), component, amplitude.value,
+            angular_frequency=0.0 if angular_frequency is None else angular_frequency.value,
+            phase=phase, width=0.0 if width is None else width.value,
+            delay=0.0 if delay is None else delay.value,
+        )  # fmt: skip
+        self.moving_fields.add_source(source)
+        logger.info("add_field_source: %s on %s", name, grid)
+
+    def add_probe(self, name, grid, at):
+        """A probe on grid `grid` at `at`, recording E and c B after each grid step."""
+        self.moving_fields.add_probe(Probe(name, grid, tuple(_metres(x) for x in at)))
+
+    def step_half(self, grid, law):
+        """One half-step of Faraday's law or of Ampere-Maxwell's on grid `grid` (A11.35)."""
+        self.moving_fields.half_step(grid, law)
+
+    def add_driven_charge(self, name, charge, path):
+        """A point charge (C) whose motion is given by `path` (A11.53): its driver supplies
+        whatever its field's push would change."""
+        self.moving_fields.add_charge(name, require(charge, COULOMB, "a charge").value, path)
+
+    def set_field_formulation(self, kind):
+        """The electromagnetic field as "grid", "retarded" or "instantaneous" (A11.49)."""
+        self.moving_fields.set_formulation(kind)
+
+    def set_faraday(self, on):
+        """A what if: Faraday's law switched off, or back on; the bend of A11.33 (A0.43)."""
+        displacement = self.moving_fields.displacement
+        self.bend("A11.33", _maxwell_rule(bool(on), displacement))
+
+    def set_displacement_current(self, on):
+        """A what if: Ampere's law without eps0 dE/dt, so nothing travels; the bend of A11.33
+        (A0.43)."""
+        self.bend("A11.33", _maxwell_rule(self.moving_fields.faraday, bool(on)))
+
+
+# --- the bend of A11.33: Maxwell's equations, each of the two laws that make a wave kept or not
+
+MAXWELL_RULES = ("maxwell", "no displacement current", "no faraday", "neither")
+
+
+def _maxwell_rule(faraday, displacement):
+    """The rule with Faraday's law and the displacement current each kept or not."""
+    return {
+        (True, True): "maxwell",
+        (True, False): "no displacement current",
+        (False, True): "no faraday",
+        (False, False): "neither",
+    }[(faraday, displacement)]
+
+
+def _maxwell_checked(rule):
+    if rule not in MAXWELL_RULES:  # A0.43: only these four universes are offered
+        raise ValueError(f"Maxwell's equations are one of {MAXWELL_RULES}, not {rule!r}")
+    return rule
+
+
+def _maxwell_words(rule):
+    return {
+        "maxwell": "Faraday's law and Ampere-Maxwell's, the displacement current kept: a "
+        "change of the field travels at c",
+        "no displacement current": "Ampere's law without eps0 dE/dt: B is fixed by the currents "
+        "at each instant, nothing travels, and every field acts at once",
+        "no faraday": "Faraday's law switched off: the curl of E no longer moves B, so B keeps "
+        "what it held and no wave forms",
+        "neither": "neither law that makes a wave: the fields are the charges' and currents' "
+        "at each instant",
+    }[rule]
+
+
+def _maxwell_withholds(scene, rule):
+    """Energy, where a grid or a driven charge holds a field: Poynting's theorem needs both
+    laws (A11.44), and without the displacement current charge itself need not be conserved."""
+    if rule == "maxwell" or (not scene.moving_fields.grids and not scene.moving_fields.charges):
+        return {}
+    return {"energy": f"the field's energy is not kept: {_maxwell_words(rule)}"}
+
+
+def _maxwell_changed(scene):
+    scene.moving_fields.set_laws(scene.rule("A11.33"))  # A11.33, as the universe has it
+
+
+universes.register_bend(
+    "A11.33",
+    "Maxwell's equations",
+    tier="11c",
+    ours=_maxwell_words("maxwell"),
+    parameter="the laws that make a wave",
+    kind="choice",
+    choices=MAXWELL_RULES,
+    ours_value="maxwell",
+    allowed="maxwell, no displacement current, no faraday or neither",
+    meaning="Without the displacement current Ampere's law fixes B by the currents at each "
+    "instant, as before Maxwell, and nothing travels: the far charge feels a switch at once. "
+    "Without Faraday's law the curl of E no longer moves B, and the two curls no longer pass a change "
+    "back and forth, so no wave forms.",
+    checked=_maxwell_checked,
+    rule=_maxwell_words,
+    when=universes.AT_ANY_MOMENT,
+    withholds=_maxwell_withholds,
+    changed=_maxwell_changed,
+)

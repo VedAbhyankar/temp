@@ -23,7 +23,7 @@ The engine begins by admitting the first error. A decimal meant exactly enters t
 The gap is 5.55 × 10⁻¹⁸ s, and the radius, half the spacing of doubles near 0.1, is 6.94 × 10⁻¹⁸ s: the range holds the tenth.
 
 ::: margin
-The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp [@dekker1971].
+The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth{{index:Knuth, Donald E.}} in 1969. T. J. Dekker{{index:Dekker, T. J.}} gave the exact error of a product in 1971, from a splitting of each factor, and wrote that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968 [@dekker1971, 225].
 :::
 
 ## The rounding error of a sum, exactly {#sec:two-sum}
@@ -32,11 +32,11 @@ Here is the fact that makes the proof possible. When two doubles a and b are add
 
 s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 
-This is Knuth's TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2]. The engine's version is three lines:
+This is Knuth's{{index:Knuth, Donald E.}} TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2]. The engine's version is three lines:
 
 {{code:quantity:_two_sum}}
 
-For a product, Dekker's TwoProduct{{index:TwoProduct}}{{chronology:dekker1971}} splits each factor into two halves of 26 and 27 bits, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
+For a product, Dekker's{{index:Dekker, T. J.}} TwoProduct{{index:TwoProduct}}{{chronology:dekker1971}} splits each factor into two halves of 26 and 27 bits, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
 
 ## Ranges that carry their operands' doubt {#sec:radius-rules}
 
