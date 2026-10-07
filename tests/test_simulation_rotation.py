@@ -182,7 +182,7 @@ def test_the_blumenau_bob_on_its_spring_has_the_oscillators_calculator_in_every_
     assert abs(last["value"]) <= last["radius"]  # the run agrees with the closed form
     rows = list(csv.DictReader(io.StringIO(readings.history_csv(scene))))
     assert {row["name"] for row in rows} == {"Floor", "Bob"}
-    with pytest.raises(ValueError, match="began after"):  # before the stretch the form covers
+    with pytest.raises(ValueError, match="began by this moment"):  # before the first stretch
         scene.calculator_state(bob.id, decimal("-1", SECOND))
 
 

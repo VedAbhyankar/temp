@@ -3847,7 +3847,7 @@ class Scene(
         gravitation has none (A5.9). A body held by the oscillator has its closed form, on
         the stretch that holds `time` (A9.25)."""
         if self._oscillation.holds(object_id):  # A9.25: the oscillator's closed form
-            return self._oscillator_form(object_id, time)
+            return self._oscillator_form(object_id, time, phase)
         if not self._calculated(self._objects[object_id]):
             raise ValueError("a body pulled by gravitation has no closed-form motion")
         phases = self._objects[object_id].phases
@@ -3855,14 +3855,12 @@ class Scene(
             phase = max((i for i, p in enumerate(phases) if p.t0.value <= time.value), default=0)
         return phases[phase].state(time)
 
-    def _oscillator_form(self, object_id, time):
-        """The held body's (x, v) at `time` from the oscillator's closed form (A9.25)."""
-        found = self._oscillation.calculators.get(object_id)
-        if found is None:
-            raise ValueError("a body held by springs without a closed form has no calculator")
-        if time.value < found.t0.value:  # A9.25: a change of force began this stretch later
-            raise ValueError("the closed form began after this moment: a force changed since")
-        return found.state(time)
+    def _oscillator_form(self, object_id, time, phase=None):
+        """The held body's (x, v) at `time` from the stretch of the oscillator's closed form
+        that held then (A9.25); `phase`, of a recorded sample, settles a moment of change."""
+        phases = self._objects[object_id].phases
+        began = None if phase is None else phases[phase].t0
+        return self._oscillation.form_at(object_id, time, began).state(time)
 
     def agrees_with_calculator(self, object_id):
         """Whether the body's ranges overlap the calculator's now (A0.29); None for
