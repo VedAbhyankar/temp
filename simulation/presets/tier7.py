@@ -363,6 +363,30 @@ def newtons_pendulums(scene):
     scene.stop_at_time(decimal("0.01", SECOND))
 
 
+def three_restitutions(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    for row, e, y in (("Elastic", "1", "0.3"), ("Inelastic", "0.5", "0"),
+                      ("Perfectly inelastic", "0", "-0.3")):  # fmt: skip
+        a = scene.add_rigid_body(
+            f"{row} A",
+            x=Vector2(decimal("-0.102", METRE), decimal(y, METRE)),
+            v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.05", METRE)),
+        )
+        b = scene.add_rigid_body(
+            f"{row} B",
+            x=Vector2(0.0 * METRE, decimal(y, METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("2", KILOGRAM),
+            shape=shapes.Disc(decimal("0.05", METRE)),
+        )
+        scene.set_pair_restitution(a.id, b.id, decimal(e, DIMENSIONLESS))
+    scene.stop_at_time(decimal("0.0015", SECOND))
+
+
 def newtons_pendulums_evidence(scene):
     """Each pair's changes of motion beside Newton's 3 inches in 8 feet, and the wool and glass
     pairs' parting ratios beside his 'about 5 to 9' and 'about 15 to 16' (A0.40)."""
@@ -528,5 +552,17 @@ TIER7_PRESETS = [
         view="plane",
         tier=7,
         evidence=newtons_pendulums_evidence,
+    ),
+    Preset(
+        "THREE_RESTITUTIONS",
+        "Elastic, inelastic, perfectly inelastic",
+        "A 1 kg disc at 2 m/s strikes a 2 kg disc at rest three times over: at e = 1 it "
+        "comes back at 2/3 m/s and no energy is lost; at e = 0.5 it stops and 1 J of its 2 J "
+        "is lost; at e = 0 the two go on together at 2/3 m/s, and 4/3 J is lost, the most "
+        "the momentum allows.",
+        three_restitutions,
+        focus="Inelastic B",
+        view="plane",
+        tier=7,
     ),
 ]

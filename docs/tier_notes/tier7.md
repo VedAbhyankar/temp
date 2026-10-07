@@ -160,6 +160,7 @@ Every choice is a Scene call and a sandbox control:
 | Two perpendicular walls reverse the whole velocity, the path out 9 cm beside the path in | a case: the corner reflector | `CORNER_SENDS_IT_BACK` |
 | Restitution above 1 makes each bounce higher, energy from nowhere | an alternate universe: e = 1.2 | `BALL_BOUNCES_HIGHER` |
 | Newton's ten-foot pendulums meet after a fall through a chord of 8 feet: wool parts at 5/9, glass at 15/16, hard balls at 1, each pair's changes of motion equal and opposite; the chord measures the speed, v = c √(g/L) | the history: the Principia's Scholium to the laws | [Newton's pendulum collisions](preset:NEWTONS_PENDULUMS) |
+| A 1 kg disc at 2 m/s strikes a 2 kg disc at rest at e = 1, 0.5 and 0: ΔK = ½ μ (1 − e²) u², 0, 1 and 4/3 J; the centre of mass keeps its 2/3 J; the sticking pair's lasting contact widens its ranges, Tier 8's | a case: the three kinds of collision, and where the energy goes | [Elastic, inelastic, perfectly inelastic](preset:THREE_RESTITUTIONS) |
 | A push at one corner moves the far corner in the same step | the rigid body (A7.21) | `tests/test_simulation_contacts.py` |
 
 ## Assumptions
