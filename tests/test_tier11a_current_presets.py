@@ -115,3 +115,24 @@ def test_a_proton_in_a_dipoles_field_gyrates_and_climbs_toward_its_mirror():
     place = proton.particle.x
     assert 0.25 < place[2].value < 0.3558  # climbing, below the calculator's mirror, z = 0.3558 m
     assert abs(proton.particle.v.magnitude().value / 5e4 - 1.0) < 1e-7  # B does no work
+
+
+def test_the_systems_energy_holds_the_charges_pair_energy_where_only_charges_act():
+    # A9.18's early return once gave kinetic energy alone where no field or spring acted, so a
+    # scene of charges alone dropped k q1 q2 / r and read its energy as broken (A11.3).
+    from engine.tier11a_charge.units import COULOMB_CONSTANT
+
+    scene = _load("LIKE_AND_UNLIKE")
+    pair = COULOMB_CONSTANT.value * 1e-6 * 1e-6 / 1.0  # two 1 uC charges 1 m apart: 8.98755 mJ
+    for _ in range(20):
+        scene.step()
+    found = readings.system(scene)
+    assert found["potential"] is not None
+    start = found["mechanical_start"]
+    assert abs(start["value"] - pair) <= start["radius"] + 1e-12 * pair
+    assert found["energy_kept"] is True
+    saddle = _load("EARNSHAWS_SADDLE")
+    for _ in range(20):
+        saddle.step()
+    found = readings.system(saddle)
+    assert found["potential"] is not None and found["energy_kept"] is True

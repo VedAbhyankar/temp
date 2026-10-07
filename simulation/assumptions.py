@@ -1252,6 +1252,8 @@ TIER11A_ASSUMPTIONS = (
             f"{_CHARGED}test_a_proton_across_one_tesla_runs_the_cyclotron_circle_within_borises_"
             "errors",
             f"{_CHARGED}test_two_like_charges_part_keeping_momentum_and_energy",
+            "tests/test_tier11a_current_presets.py::test_the_systems_energy_holds_the_charges_"
+            "pair_energy_where_only_charges_act",
         ],
     ),
     Assumption(
