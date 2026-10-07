@@ -30,6 +30,7 @@ the engine on main at the branch point (origin/main 60cb5b2), in the module docs
 | Equations | `engine/tier11a_charge/closed_form.py` `pith_ball_angle`; `engine/tier12_thermodynamics/van_der_waals.py`, `statistics.critical_value`; `engine/tier10_analytical/modes.py`, `linear.py`; `network.check_positive_definite`, `solve`; `engine/tier7_collision/declared.py` `_solve`; `engine/tier8_constraints/declared.py` `_solve_many` |
 | Contact | `engine/tier7_collision/solver.py` (`ITERATIONS = 10`), `impulse.py`, `declared.py`; `engine/tier8_constraints/constraint.py`, `correction.py` |
 | Statistics | `engine/tier12_thermodynamics/ising.py`, `statistics.py`, `montecarlo.py`; `engine/tier10_analytical/chaos.py` |
+| Yee grid, retarded time (added in review; Tier 11c reached main after the branch point) | `engine/tier11c_fields_that_move/yee.py`, `dispersion.py`, `refinement.py`, `grid_rounding.py`, `retarded.py`; A11.35 to A11.39, A11.42, A11.43 in its `assumptions.py` |
 
 ## The engine's numbers (Figures B.1 to B.3)
 
@@ -84,6 +85,7 @@ All computed by `tools/book_figures/appb.py` as the book is built.
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method and ε-inflation (the docstring of `krawczyk.inflated_krawczyk` names S. M. Rump, 1983, unread here; the text names no author).
 - The pages of Richardson's 1911 and 1927 papers where the extrapolation is set out.
 - Boris's proceedings, and Clifford's paper itself.
+- The history of the Yee scheme.
 
 ## Chronology
 

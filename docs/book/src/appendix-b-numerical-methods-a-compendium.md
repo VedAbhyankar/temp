@@ -2,7 +2,7 @@
 
 In 1768 Leonhard Euler set out how to follow a differential equation dy/dx = V when no formula solves it: hold V at its value at the start of a small interval, move y along that slope to the interval's end, and repeat from there.[@euler1768institutiones, §650]{{chronology:euler1768-method}} Two paragraphs later he named the price. Smaller intervals give more accurate values, "yet meanwhile the errors in the individual points are joined together, and even if they are much smaller, on account of the multitude of these they add up."[@euler1768institutiones, §652][^bruce] Every method in this appendix is an answer to that sentence: how large the joined errors grow, what a method keeps exactly while they grow, and how the engine bounds what it leaves out.
 
-The appendix is a reference. It gathers every numerical method the engine on main uses, by family, each in one short layout: the scheme as equations; its order, with the local truncation per step and the global error over a run; its stability; what it conserves and what it fails to; the engine's declared error, the way its truncation enters a range; the module and function that hold it, by the code's own names; the chapter or interlude that develops it; and a line of history, each date read in the source cited. A table at the end ({{ref:sec:table}}) sets the methods side by side. The derivations are in the chapters and in {{ref:ch:IB}}; here they are stated and pointed to. Methods of later tiers are added as their tiers land: the grid of Tier 11c, with its Yee scheme and Courant condition, is the next.
+The appendix is a reference. It gathers every numerical method the engine on main uses, by family, each in one short layout: the scheme as equations; its order, with the local truncation per step and the global error over a run; its stability; what it conserves and what it fails to; the engine's declared error, the way its truncation enters a range; the module and function that hold it, by the code's own names; the chapter or interlude that develops it; and a line of history, each date read in the source cited. A table at the end ({{ref:sec:table}}) sets the methods side by side. The derivations are in the chapters and in {{ref:ch:IB}}; here they are stated and pointed to. Methods of later tiers are added as their tiers land.
 
 Three numbers recur. A method of *order* p has a local error of order h^{p+1} per step and a global error of order hᵖ after a fixed time ({{ref:sec:IB/local}}, {{ref:sec:IB/global}}). Its *growth per step* on the oscillation x″ = −ω² x is the largest size of the eigenvalues of the matrix one step applies to (x, v); above 1, every oscillation grows ({{ref:sec:IB/stability}}). And its *declared error* is the truncation the engine adds to a range, proven where the mathematics bounds it and estimated, with the label, where it does not ({{ref:sec:IB/declared}}).
 
@@ -132,6 +132,24 @@ u_j^{n+1} = u_j^n + (u_j^n − u_j^{n−1}) + r² ((u_{j+1}^n − u_j^n) + (u_{j
 | Developed in | {{ref:ch:14}}, {{ref:ch:IE}} |
 | History | the condition named after Courant, Friedrichs and Lewy's paper of 1928[@courant1928partiellen]{{chronology:courant1928-cfl}} |
 
+### Maxwell's equations on a Yee grid
+
+Tier 11c holds E on the edges of each cell and c B on its faces, half a step apart in time, and steps them by alternating half-steps, the leapfrog of the string carried to two fields, with the Courant number S = c h / Δs:{{index:Yee scheme}}
+
+c B ← c B − S ∇ × E,  E ← E + S ∇ × (c B) − (h/ε₀) J,  {#eq:yee}
+
+each curl taken across one cell (A11.35). A plane wave e^{i(k · x − ω t)} on the grid obeys sin(ω h/2) = S σ, σ = √(Σᵢ sin²(kᵢ Δs/2)), the scheme's exact relation, mode by mode.
+
+| | The Yee scheme |
+|---|---|
+| Order and truncation | 2 in h and in Δs at a fixed S; on a line at S = 1 in vacuum the step is d'Alembert's solution on the nodes, exactly (A11.37) |
+| Stability | S at most 1/√d on d axes, judged exactly on the float given, refused beyond (A11.36) |
+| Keeps | a discrete energy, in vacuum and between conducting walls, which an electric loss only lowers; Gauss's law for a field painted from a potential (A11.39, A11.42) |
+| Declared error | each plane wave's phase error exactly, from the relation above; a proven bound only for a Gaussian released from rest on a periodic grid in vacuum; elsewhere estimated by refinement, half the cell and half the step, the gap times 4/3, with the order the runs show checked (A11.38); the rounding bounded through the discrete energy (A11.39) |
+| Code | `yee.YeeGrid.half_step`, `YeeGrid.__init__`, `yee.courant_limit`; `dispersion.phase_error`, `dispersion.pulse_error_bound`; `refinement.estimate`, `refinement.observed_order`; `grid_rounding.GridRounding` (Tier 11c) |
+| Developed in | {{ref:ch:19}} |
+| History | untraced here |
+
 ## Steps exact for a held force {#sec:exact}
 
 Where the force or the source can be held through a step, some laws have a closed form for the step, and the truncation shrinks to what the hold leaves out.
@@ -193,6 +211,7 @@ the factor 2 for either Euler method and 4/3 for Verlet. The estimate holds when
 | Tier 10's phase cloud, a loop's area | every other point | (I_N − I_{N/2})/3, the trapezoid rule of order 2 | estimated (A10.19) |
 | Tier 11b's circuits, Tier 11d's graded rays | half step | the gap | estimated (A5.6, A11.61) |
 | Tier 11b's flux round a ring, Tier 11d's diffraction | half the points; twice the panels | the gap | estimated (A11.19, A11.70) |
+| Tier 11c's grid | half the cell and half the step, S kept | 4/3, a third run checking the order | estimated (A11.38) |
 
 Code: `World._declared` (Tier 5), `Tumbling.step` (Tier 6), `stepping.richardson` (Tier 9), `PhaseCloud` (Tier 10). Developed in {{ref:sec:8/richardson}} and {{ref:sec:IB/extrapolation}}. Richardson's paper of 1911 on finite differences and the paper of 1927 with J. Arthur Gaunt, "The Deferred Approach to the Limit", are the sources;[@richardson1911approximate; @richardson1927deferred]{{chronology:richardson1911}} both are unread here, and the pages where the extrapolation is set out are untraced.
 
@@ -295,7 +314,7 @@ Developed in {{ref:ch:16}}, {{ref:ch:18}} and {{ref:ch:20}}. The histories of th
 
 ### Bisection with ranges
 
-A function that rises strictly on [low, high], evaluated in the engine's arithmetic, keeps its root in the bracket at each halving while the ranges at the midpoint decide the sign; when they overlap the target, the bracket is as narrow as the arithmetic allows, and it is the proven range. Code: `closed_form.pith_ball_angle` (Tier 11a), `van_der_waals` (Tier 12, the liquid and vapour roots), `statistics.critical_value` (Tier 12); the normal modes' roots are proven the same way, by opposite signs of det(K − λ M) at a narrow bracket's ends (`modes._proven_root`, Tier 10).
+A function that rises strictly on [low, high], evaluated in the engine's arithmetic, keeps its root in the bracket at each halving while the ranges at the midpoint decide the sign; when they overlap the target, the bracket is as narrow as the arithmetic allows, and it is the proven range. Code: `closed_form.pith_ball_angle` (Tier 11a), `van_der_waals` (Tier 12, the liquid and vapour roots), `statistics.critical_value` (Tier 12); the normal modes' roots are proven the same way, by opposite signs of det(K − λ M) at a narrow bracket's ends (`modes._proven_root`, Tier 10). The retarded time of a field from a moving charge, the root of c (t − t_r) = |x − r(t_r)|, unique below the speed of light, is found by bisection in floats and then bracketed with each end's sign proven by ranges (`retarded.retarded_time`, Tier 11c, A11.43).
 
 ### Newton's method and Krawczyk's test
 
@@ -367,6 +386,7 @@ The cost counts evaluations of the force or the field a step; "solve" marks an e
 | velocity Verlet | 2 | 1 (the end's force is the next start's) | area, reversal, H̃ on a linear system | 1 to ω h = 2 | proven uniform; estimated; band proven |
 | implicit midpoint | 2 | solve, Newton | area for any H, quadratic invariants | 1 at every step | estimated; equation proven |
 | leapfrog on a grid | 2 | 1 per node | each mode's energy | 1 to r = 1 | rounding only at r = 1 |
+| Yee scheme | 2 | 1 per cell | a discrete energy | 1 to S = 1/√d | phase exact per wave; a pulse proven; estimated |
 | ring's exact step | exact for a held EMF | 1 exponential | the flux of a perfect ring | below 1 | proven |
 | constant-force hyperbola | exact for a held force | closed form | the held force's exact motion | — | rounding |
 | event-driven flight | exact | one root per pair | energy and momentum at each meeting | — | proven until undecided |
@@ -377,7 +397,7 @@ The cost counts evaluations of the force or the field a step; "solve" marks an e
 
 ## Conclusion {-}
 
-Euler's sentence of 1768 holds for every method here: the errors of the steps join and add. The engine's methods answer it in three ways. Some make the step exact for what they hold, the exponential of a ring, the hyperbola of a constant force, the straight flight of a gas between collisions, so that the truncation is what the hold leaves out and can be bounded. Some keep a structure exactly while the errors join, the area of symplectic Euler, Verlet and the implicit midpoint rule, the speed of Boris's turn, the momentum of sequential impulses, so that the errors cannot drift where the structure forbids it. And the rest bound or estimate the joined error: Richardson's estimate from a shadow at half the step, labelled estimated; the proven bound of a linear oscillator; the bracket of the arithmetic-geometric mean. Dual numbers and the series with bounded tails supply the slopes and the functions every method needs, with no truncation of their own. The appendix grows as the tiers do: the grid of Tier 11c and its Courant condition are the next entries.
+Euler's sentence of 1768 holds for every method here: the errors of the steps join and add. The engine's methods answer it in three ways. Some make the step exact for what they hold, the exponential of a ring, the hyperbola of a constant force, the straight flight of a gas between collisions, so that the truncation is what the hold leaves out and can be bounded. Some keep a structure exactly while the errors join, the area of symplectic Euler, Verlet and the implicit midpoint rule, the speed of Boris's turn, the momentum of sequential impulses, so that the errors cannot drift where the structure forbids it. And the rest bound or estimate the joined error: Richardson's estimate from a shadow at half the step, labelled estimated; the proven bound of a linear oscillator; the bracket of the arithmetic-geometric mean. Dual numbers and the series with bounded tails supply the slopes and the functions every method needs, with no truncation of their own. The appendix grows as the tiers do.
 
 ## Problems
 
@@ -414,7 +434,7 @@ The first gap 1 − cos 45° = 0.29; then 1.3 × 10⁻², 2.4 × 10⁻⁵, 8 × 
 ::: problem orders computational
 In Python, import `book_figures.appb` (with `tools` on the path) and compute `miss(method, n)` for each method at n = 64 and 128. Read off each method's order, and explain why the implicit midpoint rule's miss is close to twice Verlet's.
 ::: shows
-Ratios near 2, 4, 4, 16 and 4 for forward Euler, symplectic Euler, Verlet, Runge–Kutta and the implicit midpoint; both second-order methods err in the phase of the turn, Verlet's by about (ω h)²/24 of a radian a step and the midpoint rule's by about (ω h)²/12, twice as much, since 2 atan(ω h/2) for the midpoint rule and 2 asin(ω h/2) for Verlet straddle ω h.
+Ratios near 2, 4, 4, 16 and 4 for forward Euler, symplectic Euler, Verlet, Runge–Kutta and the implicit midpoint; both second-order methods err in the phase of the turn, Verlet's by about (ω h)³/24 of a radian a step and the midpoint rule's by about (ω h)³/12, twice as much, since 2 atan(ω h/2) for the midpoint rule and 2 asin(ω h/2) for Verlet straddle ω h.
 :::
 
 ::: problem sine-reduction computational
