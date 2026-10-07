@@ -254,6 +254,19 @@ pre.listing { background: var(--code-bg); border-radius: 6px; padding: 0.7rem 0.
 details.shows { margin: 0.2rem 0 0.8rem; font-size: 0.95rem; }
 details.shows summary { cursor: pointer; font-family: var(--font-display); font-size: 0.85rem; color: var(--ink-2); }
 details.shows[open] summary { margin-bottom: 0.5rem; }
+/* "In the simulation": how a passage is implemented, set apart quietly and closed until opened */
+details.sim { max-width: var(--measure); margin: 0.3rem 0 1.4rem; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule); background: var(--sheet); color: var(--ink); font-size: 0.9rem; line-height: 1.5; }
+details.sim > summary { list-style: none; cursor: pointer; padding: 0.35rem 0.7rem; font-family: var(--font-display); font-size: 0.78rem; font-variant: small-caps; letter-spacing: 0.08em; color: var(--ink-2); }
+details.sim > summary::-webkit-details-marker { display: none; }
+details.sim > summary::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--ink-3); }
+details.sim[open] > summary::before { content: "\25BE"; }
+details.sim > summary:hover { color: var(--ink); }
+details.sim > :not(summary) { margin-left: 0.7rem; margin-right: 0.7rem; }
+details.sim > summary + * { margin-top: 0.1rem; }
+details.sim > :last-child { margin-bottom: 0.7rem; }
+details.sim p, details.sim ul, details.sim ol { margin: 0 0 0.55rem; }
+details.sim pre, details.sim .session, details.sim figure.code { font-size: 0.8rem; max-width: none; }
+details.sim .aside-row { display: block; }
 .ref.planned { color: var(--ink-2); border-bottom: 1px dotted var(--ink-3); }
 
 /* the contents page */
@@ -316,6 +329,9 @@ nav.turn .next { margin-left: auto; text-align: right; }
   a { color: inherit; text-decoration: none; }
   .marginnote { float: right; clear: right; width: 32%; margin: 0.2rem 0 0.6rem 0.8rem; font-size: 8.5pt; border-left: 0; border-top: 1px solid #999; padding: 0.3rem 0 0; }
   .preset-card { border-left-color: var(--ink-3); }
+  details.sim { background: none; border-color: #999; font-size: 9pt; }
+  details.sim::details-content { content-visibility: visible; display: block; }
+  details.sim > summary::before { content: none; }
   .table-scroll, .equation, .session, figure.code { overflow: visible; }
   section.part { break-before: page; }
 }

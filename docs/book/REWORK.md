@@ -8,13 +8,24 @@ after it.
 
 ## Order
 
-1. The `{{sim:...}}` block in the build (rung 2, `worker-high`; build code). `tools/build_book.py` and
-   `tools/book_markdown.py` render `::: sim` … `:::` (or `{{sim:…}}` as the notes name it; one form, documented in
-   `docs/book/README.md`) as a closed `<details>` titled "In the simulation", holding the module and function, the
-   assumption ids, the preset and the run's numbers; `{{eval:…}}` works inside it; `book.css` styles it; the list of
-   figures, the indexes and the contents ignore it; `tests/test_book.py` checks that it renders closed and that no
-   main-text paragraph of a reworked document names "the engine", "the tier" or "the code" (a list of reworked
-   documents the test reads, so the check grows as chapters are reworked). Everything below waits for this.
+1. The `::: sim` block in the build (rung 2, `worker-high`; build code; done on `wip/book-sim-block`). The fence
+   `::: sim` … `:::` (the notes write it `{{sim:…}}`; the fence is the one form, documented in `docs/book/README.md`,
+   "In the simulation") renders as a closed `<details class="sim">` titled "In the simulation", holding the module and
+   function, the assumption ids, the preset and the run's numbers; `{{eval:…}}` works inside it; `book.css` styles it
+   and opens it for print; the contents and the glossary's "defined in" ignore it (a heading or a `{{define:}}` in
+   one stops the build; `{{index:}}` is allowed); `tests/test_book.py` checks that it renders closed and that no
+   main-text paragraph of a reworked document names "the engine", "the tier", "the code" or "the simulation's
+   code". Everything below waits for this.
+
+   The list of reworked documents is `docs/book/reworked.txt`: one source per line, `ch03-…` or
+   `appendix-a-the-engines-arithmetic` (the file's name in `docs/book/src/`, without `.md`), `#` for a comment. The
+   builder of a rework adds its document's line in the same commit that finishes the rework, and
+   `tests/test_book.py::test_a_reworked_document_names_the_project_only_in_simulation_blocks` then holds it. The test
+   reads every paragraph, heading, list item, table cell, example, problem and caption outside `::: sim` blocks,
+   code, sessions and quotations (`>`), with `code` spans left out, and fails on a match of
+   `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case. A line naming a source that
+   does not exist fails too.
+
 2. Chapter 1 and Interlude A rebuilt (rung 3, `builder`, one task each, run side by side), to the notes' list: the
    number line with a range drawn; fractions and spacings as ticks; a logarithmic scale drawn and read; the ruler
    whose ticks halve; one number carried through exact real, written decimal, binary64 float (its bits) and quantity
@@ -34,6 +45,15 @@ after it.
    pointer to Part IX); the kinematic equations in vector form mapped from their components; 1D, 2D and 3D; the x-t
    graph against the x-y path and its hidden time parameter; frames drawn, in 3D where perspective helps; the
    Euclidean norm from Pythagoras and rotation invariance, and what the Manhattan and max norms do (the wacky world).
+4b. Circular and curvilinear motion (the owner's note 5), as sections of Chapter 3 after the vectors and before
+   Part II's forces: the general acceleration a = (dv/dt) T + (v²/ρ) N with the tangent, the normal and the radius of
+   curvature; the polar components; uniform circular motion as the special case; Huygens's v²/r (De vi centrifuga,
+   written 1659, published 1703) and his evolutes (Horologium oscillatorium, 1673) shown in his own form and mapped
+   term by term to the modern one. Sections of Chapter 3 and not a chapter of their own: a new chapter would renumber
+   Chapters 4 to 24 with every figure, equation and cross-reference label in the written chapters, for no gain in the
+   argument, since Part I is the kinematics and Chapter 3 is its chapter of space. Written from the Tier 1 lesson once
+   `wip/tier1-curvilinear` lands (the coordinating session tells the book's session), inside the Chapter 3 rework task
+   or as its own rung-3 task if Chapter 3's rework has merged by then.
 5. The guide (`docs/guide/pages/`) as the companion the "In the simulation" blocks point to (rung 2 per page, after
    the chapter it serves): granular, code-level, keeping the physics, mathematics and history context each page needs.
 6. New chapters are written in the new form from the start (Chapter 22 and Chapter 19's look-back passages, in

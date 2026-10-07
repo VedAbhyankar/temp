@@ -215,6 +215,7 @@ class Plain:
             "notes_at_foot": lambda: True,
             "citation": lambda raw: f"<cite {raw}>",
             "margin": lambda body: f"<margin>{len(body)}</margin>",
+            "sim": lambda body: f"<sim>{len(body)}</sim>",
             "example": lambda rest, body: f"<example {rest}>{len(body)}</example>",
             "problem": lambda rest, body, shows: f"<problem {rest}>{len(body)}/{len(shows)}</problem>",
         }[name]
@@ -260,6 +261,139 @@ def test_margin_notes_examples_and_problems_are_fenced_blocks():
     assert "<margin>1</margin>" in made
     assert "<example drop When does it land?>2</example>" in made
     assert "<problem odd derivation>1/2</problem>" in made
+
+
+def test_an_in_the_simulation_block_is_a_closed_details_with_its_summary(build):
+    markdown = load("book_markdown")
+    assert "<sim>2</sim>" in markdown.render("::: sim\nA `code` line.\n\n- a list\n:::\n", Plain())
+    document = build.Document("4", {}, apparatus=build.Apparatus())
+    made = markdown.render(
+        "A paragraph.\n\n::: sim\nThe module `quantity`, A0.7 and {{index:range}} for $a + b$.\n\n"
+        "- one\n- two\n:::\n\nAfter.\n",
+        document,
+    )
+    assert re.search(
+        r'<details class="sim"><summary>In the simulation</summary><p>The module <code>quantity</code>.*'
+        r"</ul></details>",
+        made,
+        re.S,
+    )
+    assert "<details class=\"sim\" open" not in made and 'class="ixm"' in made
+    assert document.places[0][:2] == ("index", "range")  # an index mark inside is gathered
+    # what the build gathers from the main text it does not gather from a block
+    for text, said in (
+        ("::: sim\n## A heading\n:::\n", "enter the contents"),
+        ("::: sim\nA {{define:range}} here.\n:::\n", "defined in the main text"),
+    ):
+        with pytest.raises(ValueError, match=said):
+            markdown.render(text, build.Document("4", {}, apparatus=build.Apparatus()))
+    assert document.headings == [] and not any(p[0] == "define" for p in document.places)
+
+
+def test_fences_do_not_nest_and_a_sim_block_inside_one_stops_the_build(build):
+    markdown = load("book_markdown")
+    for text in (
+        "::: margin\nA note.\n::: sim\nHow.\n:::\n:::\n",
+        "::: example a Title\nWork.\n::: sim\nHow.\n:::\n:::\n",
+        "::: sim\nHow.\n::: sim\nAgain.\n:::\n:::\n",
+        "::: sim\nHow.\n::: margin\nA note.\n:::\n:::\n",
+    ):
+        with pytest.raises(ValueError, match="fences do not nest"):
+            markdown.render(text, Plain())
+    with pytest.raises(ValueError, match="takes no words"):
+        markdown.render("::: sim Some title\nHow.\n:::\n", Plain())
+
+
+def test_an_in_the_simulation_block_is_styled_and_opens_for_print():
+    css = (BOOK / "book.css").read_text(encoding="utf-8")
+    assert "details.sim" in css
+    print_rules = css[css.index("@media print") :]
+    assert "details.sim::details-content" in print_rules and "content-visibility: visible" in css
+
+
+def test_a_page_with_a_sim_block_carries_the_script_that_opens_it_and_others_none(built, build):
+    sample = built[build.BOOK / "appendix-a-the-engines-arithmetic.html"]
+    assert '<details class="sim"><summary>In the simulation</summary>' in sample
+    assert "beforeprint" in sample and "details.sim" in sample
+    for path, page in built.items():
+        if path.suffix == ".html" and 'class="sim"' not in page:
+            assert "beforeprint" not in page, path.name
+
+
+# --- the project's narration stays out of a reworked document's main text ---------------------------
+
+PROJECT_NAMED = re.compile(r"\bthe (?:engine|tier|code)s?\b|\bthe simulation[\u2019']s code\b", re.I)
+CODE_SPAN = re.compile(r"(`+).+?\1")
+
+
+def reworked_documents():
+    """The sources of docs/book/src/ named in docs/book/reworked.txt (docs/book/REWORK.md)."""
+    lines = (BOOK / "reworked.txt").read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#")]
+
+
+def main_text(parsed):
+    """The strings of the main text in parsed blocks: paragraphs, headings, list items, table
+    cells, the bodies of examples, problems and margin notes, and figure captions; not what
+    is inside a sim block, code, a session, a directive line or a quotation."""
+    for block in parsed:
+        kind = block[0]
+        if kind == "paragraph":
+            yield block[1]
+        elif kind == "heading":
+            yield block[2]
+        elif kind == "list":
+            for item in block[3]:
+                yield from main_text(item)
+        elif kind == "table":
+            yield from block[1]
+            for row in block[2]:
+                yield from row
+        elif kind in ("example", "margin"):
+            yield from main_text(block[2])
+        elif kind == "problem":
+            yield from main_text(block[2])
+            yield from main_text(block[3])
+        elif kind == "figure":
+            yield from (
+                line for line in block[2] if not re.match(r"\s*\{\{[a-z]+:[^{}]+\}\}\s*$", line)
+            )
+        # sim, code, session, directive, quote, rule and footnote blocks are left out
+
+
+def project_named(text):
+    """The words of the main text that name the project, one string per offending paragraph."""
+    markdown = load("book_markdown")
+    found = []
+    for words in main_text(markdown.blocks(text.splitlines())):
+        match = PROJECT_NAMED.search(CODE_SPAN.sub("", words))
+        if match:
+            found.append(f"{match.group(0)!r} in: {words[:90]}")
+    return found
+
+
+def test_the_check_reads_the_main_text_and_leaves_sim_blocks_code_and_quotations():
+    text = (
+        "## The engine's heading\n\n"
+        "Plain physics, a `the engine` code span and the engineer.\n\n"
+        "> The Engine of 1948 in a quotation.\n\n"
+        "```\nthe code of the tier\n```\n\n"
+        "::: sim\nThe engine, the tier and the code, and the simulation's code.\n:::\n\n"
+        "- A list names The Tiers.\n\n"
+        "::: margin\nSee the code.\n:::\n\n"
+        "A line says THE SIMULATION\u2019S CODE.\n"
+    )
+    assert [said.split(" in: ")[0] for said in project_named(text)] == [
+        "'The engine'", "'The Tiers'", "'the code'", "'THE SIMULATION’S CODE'"
+    ]  # fmt: skip
+    assert project_named("The ball falls.\n\n::: sim\nThe engine's tier.\n:::\n") == []
+
+
+@pytest.mark.parametrize("name", reworked_documents())
+def test_a_reworked_document_names_the_project_only_in_simulation_blocks(name):
+    source = BOOK / "src" / f"{name}.md"
+    assert source.exists(), f"docs/book/reworked.txt names {name}, which is no source"
+    assert project_named(source.read_text(encoding="utf-8")) == []
 
 
 def test_a_chapter_numbers_its_sections_examples_and_problems(build):
