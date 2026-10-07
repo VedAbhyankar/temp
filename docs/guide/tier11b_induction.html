@@ -547,7 +547,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">(Quantity(0.0017241379310344827, kg m^2/s^3 A^2, radius=1.2238993439416826e-18), Quantity(2.6649907737819544e-07, kg m^2/s^2 A^2, radius=1.7571479032972396e-10), Quantity(0.00015456946487935337, s, radius=1.0191457839136355e-07))</span>
 <span class="in">&gt;&gt;&gt; ring.step(decimal("0.00001", SECOND), decimal("0.001", VOLT), decimal("0.015", VOLT / SECOND))</span>
 <span class="out">Quantity(0.036335530588927245, A, radius=2.6023437349627056e-05)</span></code></pre></div></div>
-  <p class="note">0.58 A (1 − e<sup>−10 μs/0.15457 ms</sup>) = 36.34 mA, its range 2.8 μA: the declared error of the EMF's change <a class="aid" href="correctness.html#assumption-A11.24">A11.24</a>.</p>
+  <p class="note">0.58 A (1 − e<sup>−10 μs/0.15457 ms</sup>) = 36.34 mA. Its range, 26 μA, holds two parts: 2.8 μA declared for the EMF's change within the step, and the rest carried from the inductance's range, the thin-ring formula's next term, through τ <a class="aid" href="correctness.html#assumption-A11.24">A11.24</a>.</p>
 </section>
 
 <section id="tube">
