@@ -20,6 +20,7 @@ A walkthrough takes the reader through one tier in the sandbox, preset by preset
 | 5 | [Gravitation and integrators](tier5.md) | Gravitation between bodies, symplectic Euler and velocity Verlet beside forward Euler, orbits, and the system's energy where no calculator is; 13 presets. |
 | 6 | [Rotation and rigid bodies](tier6.md) | Rigid bodies with a shape, an angle and a spin, turned by torques, with angular momentum and rotational energy; 5 presets. |
 | 7 | [Shapes that touch](tier7.md) | Static bodies, contact mode and restitution, each contact's points, normals and pushes drawn over the plane, the Contacts tab; 9 presets. |
+| 9 | [Springs, swings and a push that takes time](tier9.md) | Springs, dashpots, drives and contact springs, chains with their normal modes, slinkies, strings, a body's material and the rigid limit's band; the Springs page and the coils drawn in the plane and in space; two bent universes; 16 presets. |
 | 13b | [Bodies near the speed of light](tier13b.md) | Einstein's mechanics chosen before a run, each body's own clock and its watch, flashes of light, collisions that weigh their heat, Newton's model error, a what-if speed of light; 10 presets. |
 
 Each walkthrough ends with a pointer to the next.
