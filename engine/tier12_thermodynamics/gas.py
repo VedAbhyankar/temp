@@ -631,7 +631,7 @@ class HardDiscGas:
 
     def add_moving_wall(self, wall):
         """A wall that moves on a path known in advance (moving_wall.MovingWall), from now:
-        checked against the gas, then every disc chooses again (A12.36)."""
+        checked against the gas, then every disc chooses again (A12.94)."""
         wall.check_in(self)
         self.bodies.append(wall)
         for d in self.discs:

@@ -101,7 +101,7 @@ def reach_z(axes, eta, diameter, sides):
     return (1.0 - share) * z_of(axes, eta * (1.0 - share))
 
 
-# The adiabat of hard bodies (A12.37). Their energy is all kinetic, E = (d/2) N k T, and the
+# The adiabat of hard bodies (A12.95). Their energy is all kinetic, E = (d/2) N k T, and the
 # partition function splits into a part from the momenta, ∝ T^(dN/2), and a configuration
 # integral that does not hold T, as the bodies' potential is 0 or ∞. So the entropy is
 #     S = (d/2) N k ln T + k ln Q(V) + constant,
@@ -116,7 +116,7 @@ def reach_z(axes, eta, diameter, sides):
 
 def excess_integral(axes, eta):
     """F(η) = ∫₀^η (Z - 1)/η' dη', in closed form for Henderson's discs and Carnahan and
-    Starling's spheres (A12.19, A12.37)."""
+    Starling's spheres (A12.19, A12.95)."""
     if axes == 2:
         return 9.0 / (8.0 * (1.0 - eta)) - 7.0 / 8.0 * math.log(1.0 - eta) - 9.0 / 8.0
     if axes == 3:
@@ -126,7 +126,7 @@ def excess_integral(axes, eta):
 
 def adiabat_temperature(axes, temperature, eta0, eta1, ideal=False):
     """The temperature after a compression with no heat from packing η₀ to η₁, the gas with no
-    walls (A12.37): T₁ = T₀ (η₁/η₀)^(2/d) exp((2/d)(F(η₁) - F(η₀))); ideal: Z = 1, F = 0."""
+    walls (A12.95): T₁ = T₀ (η₁/η₀)^(2/d) exp((2/d)(F(η₁) - F(η₀))); ideal: Z = 1, F = 0."""
     gain = 0.0 if ideal else excess_integral(axes, eta1) - excess_integral(axes, eta0)
     return temperature * math.exp(2.0 / axes * (math.log(eta1 / eta0) + gain))
 
@@ -134,7 +134,7 @@ def adiabat_temperature(axes, temperature, eta0, eta1, ideal=False):
 def adiabat_in_box(axes, temperature, count, diameter, sides, axis, length, steps=2000):
     """The adiabat of a gas in a box whose side `axis` moves from sides[axis] to `length`,
     every side a reach of the centres (A12.33), the walls' excess allowed for to first order
-    (A12.35, A12.37): ln(T₁/T₀) = -(2/d) ∫ (1 - s) Z(η (1 - s)) d ln V, by Simpson's rule in
+    (A12.35, A12.95): ln(T₁/T₀) = -(2/d) ∫ (1 - s) Z(η (1 - s)) d ln V, by Simpson's rule in
     ln V over `steps` (even) intervals. Returns (T₁ with the walls' excess, T₁ without it):
     the walls' share is an estimate, and the gap between the two is the range it carries."""
     one = math.pi * diameter**2 / 4.0 if axes == 2 else math.pi * diameter**3 / 6.0
@@ -159,13 +159,13 @@ def adiabat_in_box(axes, temperature, count, diameter, sides, axis, length, step
 
 def hard_body_entropy_change(axes, count, t_found, t_adiabat):
     """ΔS/k produced by a compression that ends at t_found where the adiabat to the same volume
-    ends at t_adiabat: (d/2) N ln(T/T_ad), as S = (d/2) N k ln T + k ln Q(V) (A12.37)."""
+    ends at t_adiabat: (d/2) N ln(T/T_ad), as S = (d/2) N k ln T + k ln Q(V) (A12.95)."""
     return 0.5 * axes * count * math.log(t_found / t_adiabat)
 
 
 def shock_speed(axes, eta, temperature, mass, boltzmann, piston_speed):
     """The speed of the front a piston drives at `piston_speed` into the gas at rest, to first
-    order in it (A12.38): s = c + β u / 2, the mean of the characteristic speeds ahead, c, and
+    order in it (A12.96): s = c + β u / 2, the mean of the characteristic speeds ahead, c, and
     behind, u + c + (β - 1) u, with β = 1 + (ρ/c)(∂c/∂ρ) along the adiabat, here a central
     difference of step 10⁻⁴ in ln ρ. For Z = 1, β = (γ + 1)/2: 3/2 in a plane, 4/3 in space."""
     step = 1e-4
@@ -177,3 +177,52 @@ def shock_speed(axes, eta, temperature, mass, boltzmann, piston_speed):
         speeds.append(sound_speed(axes, packed, warmed, mass, boltzmann))
     beta = 1.0 + (speeds[0] - speeds[1]) / (2.0 * step * c)
     return c + 0.5 * beta * piston_speed, beta
+
+
+def piston_front(axes, eta, temperature, mass, boltzmann, piston_speed, isothermal=False):
+    """The speed s of the steady front a piston at speed u drives into hard bodies at rest, from
+    the Rankine and Hugoniot conditions, exact for a steady front (A12.96). Across it, with
+    ρ = n m and e = (d/2) k T / m the energy per mass (all kinetic, A12.95):
+
+        mass:      ρ₀ s = ρ₁ (s - u), so η₁ = η₀ s / (s - u);
+        momentum:  P₁ = P₀ + ρ₀ s u;
+        energy:    e₁ - e₀ = ½ (P₀ + P₁)(1/ρ₀ - 1/ρ₁);
+        state:     P₁ = n₁ k T₁ Z(η₁).
+
+    isothermal: the energy condition replaced by T₁ = T₀, Newton's air, heat crossing at once.
+    The root of the state's residual in s is bracketed by [c, c + 4u] (c the adiabatic or
+    isothermal speed, the front's u → 0 limit) and bisected to a share 10⁻¹³ of s. Returns
+    (s, η₁, T₁)."""
+    k_t = boltzmann * temperature
+    n0 = eta / (math.pi / 4.0 if axes == 2 else math.pi / 6.0)  # n σ^d; σ cancels below
+    p0 = n0 * k_t * z_of(axes, eta)  # P σ^d
+
+    def residual(s):
+        eta1 = eta * s / (s - piston_speed)
+        p1 = p0 + n0 * mass * s * piston_speed
+        n1 = n0 * s / (s - piston_speed)
+        if isothermal:
+            t1 = temperature
+        else:  # (d/2) k (T₁ - T₀) = ½ (P₀ + P₁)(1/n₀ - 1/n₁), per body
+            t1 = temperature + (p0 + p1) * (1.0 / n0 - 1.0 / n1) / (axes * boltzmann)
+        return p1 - n1 * boltzmann * t1 * z_of(axes, eta1), eta1, t1
+
+    if isothermal:
+        step = 1e-6
+        slope = ((eta + step) * z_of(axes, eta + step) - (eta - step) * z_of(axes, eta - step))
+        low = math.sqrt(k_t / mass * slope / (2.0 * step))
+    else:
+        low = sound_speed(axes, eta, temperature, mass, boltzmann)
+    low = max(low, piston_speed) * (1.0 + 1e-12)
+    high = low + 4.0 * piston_speed
+    if residual(low)[0] >= 0.0 or residual(high)[0] <= 0.0:  # A12.96: a bracket, proven
+        raise ValueError("the front's speed is not bracketed by [c, c + 4u] (A12.96)")
+    while high - low > 1e-13 * high:
+        middle = 0.5 * (low + high)
+        if residual(middle)[0] < 0.0:
+            low = middle
+        else:
+            high = middle
+    s = 0.5 * (low + high)
+    _, eta1, t1 = residual(s)
+    return s, eta1, t1

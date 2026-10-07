@@ -20,6 +20,7 @@ from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier12_thermodynamics import diagnostics, walls
 from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from engine.tier12_thermodynamics.moving_wall import MovingWall
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 STARTS = ("maxwellian", "one speed")
@@ -42,6 +43,7 @@ class SceneGas:
         self.settle, self.origin = settle, origin
         self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
         self.holes = []  # (wall name, low, high): openings in the box's walls (A12.34)
+        self.pistons = []  # (wall name, [(duration s, inward speed m/s)]): moving walls (A12.94)
         self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
         self.middles = []  # the centres per unit area in the box's middle, at each snapshot
         self.engine = None
@@ -78,6 +80,8 @@ class SceneGas:
             discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
             uniform=stream,
         )  # fmt: skip
+        for wall, stretches in self.pistons:  # A12.94: a box wall made a piston
+            self.engine.add_moving_wall(piston_of(self.engine, wall, stretches))
         self.snapshots, self.middles = [], []
 
     def advance_to(self, time):
@@ -109,6 +113,18 @@ class SceneGas:
             lo + x
             for lo, x in zip(self.low, self.engine.discs[index].nominal_place(self.engine.now))
         ]
+
+
+def piston_of(engine, wall, stretches):
+    """The moving wall that replaces the box wall `wall`: its face starts where the wall stands
+    and moves inward at each stretch's speed (outward if negative); the box wall is lifted
+    behind it, since the face stays inside the box (A12.94)."""
+    plane = engine.plane(wall)
+    low = engine.planes.index(plane) % 2 == 0  # walls.box names each axis's low wall first
+    facing = 1 if low else -1
+    plane.lifted, plane.lifted_at = True, engine.now
+    path = [(duration, facing * speed) for duration, speed in stretches]
+    return MovingWall(plane.name, plane.axis, plane.at, path, facing)
 
 
 def _vector(numbers, dimension):
@@ -247,6 +263,22 @@ class GasesMixin:
             raise ValueError("a hole spans the wall's other axes, each from low to high (A12.34)")
         gas.holes.append((plane.name, lows, highs))
         plane.holes.append((lows, highs))
+
+    def set_gas_piston(self, name, wall, stretches):
+        """Make the box wall `wall` of the gas a piston: from the start its face moves inward
+        through `stretches`, [(duration, speed)] as quantities, a negative speed outward, and
+        rests after the last (A12.94). It does work on the gas, booked hit by hit. Made before
+        a run; the gas runs in binary64 (A12.27)."""
+        gas = self.gas(name)
+        path = []
+        for duration, speed in stretches:
+            seconds = require(duration, SECOND, "a stretch's duration").value
+            path.append((seconds, require(speed, METRE_PER_SECOND, "a piston's speed").value))
+        if gas.arithmetic != "binary64":  # A12.94: a moving wall's times are binary64's
+            raise ValueError("a piston moves a gas run in binary64 (A12.27, A12.94)")
+        gas.engine.plane(wall)  # KeyError for a wall the box does not have
+        gas.pistons.append((wall, path))
+        gas.build()
 
     def set_gas_arithmetic(self, name, arithmetic):
         """Run the gas on in binary64 from now, or rebuild it in ranges at a reset (A12.27)."""

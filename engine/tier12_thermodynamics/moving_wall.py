@@ -10,7 +10,7 @@ division. The disc rebounds as from a mirror moving at the wall's speed u,
 
 the other parts of its velocity kept. Its kinetic energy changes by ½ m (v_n'² - v_n²): the
 work the wall does on the gas, booked rebound by rebound beside the impulse m |v_n' - v_n|
-the wall receives, so the first law dU = W can be read off the books (A12.36).
+the wall receives, so the first law dU = W can be read off the books (A12.94).
 
 The times are taken in binary64, so the wall moves only discs that run in binary64 (A12.27).
 Derivation: docs/tier_notes/tier12.md, "A piston in the gas of discs".
@@ -21,7 +21,7 @@ import math
 from engine.tier12_thermodynamics.arithmetic import BINARY64, Floats
 
 EPSILON = 2.0**-52
-# Below the packing where the fluid ends (A12.36): hard discs turn hexatic from 0.700 (E. P.
+# Below the packing where the fluid ends (A12.94): hard discs turn hexatic from 0.700 (E. P.
 # Bernard and W. Krauth, Phys. Rev. Lett. 107, 155704, 2011), hard spheres freeze from 0.494
 # (W. G. Hoover and F. H. Ree, J. Chem. Phys. 49, 3609, 1968).
 FREEZING_PACKING = {2: 0.69, 3: 0.49}
@@ -33,10 +33,10 @@ class MovingWall:
     above the face (the wall at the box's low end), -1 if below. Plain numbers."""
 
     def __init__(self, name, axis, start, stretches, facing):
-        if facing not in (1, -1):  # A12.36: the gas lies on one side of the face
-            raise ValueError(f"a wall faces +1 or -1, not {facing!r} (A12.36)")
+        if facing not in (1, -1):  # A12.94: the gas lies on one side of the face
+            raise ValueError(f"a wall faces +1 or -1, not {facing!r} (A12.94)")
         if any(d <= 0.0 or not math.isfinite(d) or not math.isfinite(u) for d, u in stretches):
-            raise ValueError("each stretch is a positive duration at a finite speed (A12.36)")
+            raise ValueError("each stretch is a positive duration at a finite speed (A12.94)")
         self.name, self.axis, self.start, self.facing = name, axis, float(start), facing
         self.stretches = [(float(d), float(u)) for d, u in stretches]
         self.times, self.places = [0.0], [self.start]  # the broken line's corners
@@ -44,7 +44,7 @@ class MovingWall:
             self.places.append(self.places[-1] + speed * duration)
             self.times.append(self.times[-1] + duration)
         self.hit_times, self.impulses, self.works = [], [], []
-        self.rounding = 0.0  # the bound on the books' rounding, J (A12.36)
+        self.rounding = 0.0  # the bound on the books' rounding, J (A12.94)
         self._speeds = {}  # disc index -> the wall's speed at its last predicted meeting
 
     def place(self, t):
@@ -62,14 +62,14 @@ class MovingWall:
         return 0.0
 
     def check_in(self, gas):
-        """A12.36: the face stays inside the box, on the gas's side of every disc at the start,
+        """A12.94: the face stays inside the box, on the gas's side of every disc at the start,
         and never packs the gas past the fluid's end."""
-        if any(d.proven for d in gas.discs):  # A12.36: times in binary64 (A12.27)
-            raise ValueError("a moving wall moves a gas run in binary64 (A12.27, A12.36)")
+        if any(d.proven for d in gas.discs):  # A12.94: times in binary64 (A12.27)
+            raise ValueError("a moving wall moves a gas run in binary64 (A12.27, A12.94)")
         low, high = gas.low[self.axis], gas.high[self.axis]
-        if any(not low <= x <= high for x in self.places):  # A12.36: inside the box
-            raise ValueError(f"the wall {self.name!r} leaves the box (A12.36)")
-        for disc in gas.discs:  # A12.36: every disc starts on the gas's side, clear of the face
+        if any(not low <= x <= high for x in self.places):  # A12.94: inside the box
+            raise ValueError(f"the wall {self.name!r} leaves the box (A12.94)")
+        for disc in gas.discs:  # A12.94: every disc starts on the gas's side, clear of the face
             x = BINARY64.number(disc.nominal_place(gas.now)[self.axis])
             if self.facing * (x - self.place(gas.now)) < disc.r:
                 raise ValueError(f"disc {disc.index} stands behind the wall {self.name!r}")
@@ -80,12 +80,12 @@ class MovingWall:
         sides[self.axis] = nearest
         one = math.pi * r * r if gas.axes == 2 else 4.0 / 3.0 * math.pi * r**3
         packing = len(gas.discs) * one / math.prod(sides) if nearest > 0.0 else math.inf
-        if packing > FREEZING_PACKING[gas.axes]:  # A12.36: the equation of state is a fluid's
+        if packing > FREEZING_PACKING[gas.axes]:  # A12.94: the equation of state is a fluid's
             raise ValueError(f"the wall packs the gas to {packing:.3f}, past the fluid's end "
-                             f"{FREEZING_PACKING[gas.axes]} (A12.36)")  # fmt: skip
+                             f"{FREEZING_PACKING[gas.axes]} (A12.94)")  # fmt: skip
 
     def time(self, gas, disc):
-        """(moment, moment, True) when the disc next meets the face, or None (A12.36)."""
+        """(moment, moment, True) when the disc next meets the face, or None (A12.94)."""
         k = self.axis
         t0 = max(BINARY64.number(disc.t), 0.0)
         x0 = disc.nominal_place(t0)[k]
@@ -111,7 +111,7 @@ class MovingWall:
 
     def hit(self, gas, disc, moment):
         """The disc rebounds from the face moving at u: v_n' = 2u - v_n; the work and the
-        impulse booked (A12.36)."""
+        impulse booked (A12.94)."""
         u = self._speeds.pop(disc.index, self.speed(moment))
         normal = Floats([1.0 if j == self.axis else 0.0 for j in range(gas.axes)])
         x = disc.x + disc.v * (moment - disc.t)
@@ -132,7 +132,7 @@ class MovingWall:
         """The first law's books since the wall was added at `start_energy` (J): (dU, W, the
         bound). dU and W agree within the bound: the rebounds' rounding, proven, and the
         meetings' rounding, an estimate of 16 units of rounding on the energy of each meeting's
-        pair, taken as 2 E / N (A12.36). Every other wall of the gas keeps the speed."""
+        pair, taken as 2 E / N (A12.94). Every other wall of the gas keeps the speed."""
         energy = BINARY64.number(gas.energy().value)
         change = energy - start_energy
         meetings = 16.0 * EPSILON * 2.0 * max(energy, start_energy) / len(gas.discs)

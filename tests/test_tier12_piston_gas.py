@@ -56,7 +56,7 @@ def test_the_work_a_moving_wall_does_is_the_gas_change_of_energy(axes):
     assert len(wall.hit_times) > 10 and work > 0.0
     assert abs(change - work) <= bound, (change, work, bound)
     assert wall.place(40e-12) == pytest.approx(1e-9)
-    for disc in gas.discs:  # A12.36: no disc passes the face
+    for disc in gas.discs:  # A12.94: no disc passes the face
         assert disc.nominal_place(gas.now)[0] - disc.r >= wall.place(gas.now) - 1e-18
 
 
@@ -114,6 +114,22 @@ def test_a_front_driven_into_points_runs_at_c_plus_three_quarters_of_the_piston(
     assert beta3 == pytest.approx(4 / 3, rel=1e-6)
     _, dense = states.shock_speed(2, 0.2, 273.15, m, K, 30.0)
     assert dense > 1.5
+
+
+def test_the_rankine_hugoniot_front_meets_the_closed_forms_of_points():
+    m, t = ARGON.value, 273.15
+    c_t = math.sqrt(K * t / m)
+    for u in (1.0, 100.0):
+        adiabatic, eta1, t1 = states.piston_front(2, 1e-12, t, m, K, u)
+        # points, gamma = 2: s = (gamma + 1) u / 4 + sqrt(((gamma + 1) u / 4)^2 + c^2)
+        closed = 0.75 * u + math.sqrt((0.75 * u) ** 2 + 2.0 * c_t**2)
+        assert adiabatic == pytest.approx(closed, rel=1e-9)
+        assert eta1 / 1e-12 == pytest.approx(adiabatic / (adiabatic - u), rel=1e-9)
+        isothermal, _, same = states.piston_front(2, 1e-12, t, m, K, u, isothermal=True)
+        assert isothermal == pytest.approx(0.5 * u + math.sqrt(0.25 * u * u + c_t**2), rel=1e-9)
+        assert same == t and t1 > t
+    small, _, _ = states.piston_front(2, 0.05, t, m, K, 1.0)
+    assert small == pytest.approx(states.shock_speed(2, 0.05, t, m, K, 1.0)[0], rel=1e-5)
 
 
 def test_a_slow_compression_of_a_dilute_gas_follows_the_adiabat():
