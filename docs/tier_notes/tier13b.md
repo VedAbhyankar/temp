@@ -448,3 +448,9 @@ expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets,
   Trägheit eines Körpers von seinem Energieinhalt abhängig?", Ann. Phys. 18, 639 (1905).
 - H. P. Robertson, "Postulate versus observation in the special theory of relativity", Rev.
   Mod. Phys. 21, 378 (1949).
+
+### Re-openings
+
+Tier 13b is closed. Each change made to it since is logged here.
+
+1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier's simulation now goes through Tier 0's `compensated_sum`: the component along the motion in `simulation/relativity.py` (1 call). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

@@ -25,6 +25,8 @@ Derivation: docs/tier_notes/tier10.md, "The action of a path".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
+
 
 def action(system, times, path):
     """S along a path by Simpson's rule, and its error estimate (A10.10): path(t) gives
@@ -58,5 +60,7 @@ def wiggled(path, coordinate, size, start, end):
 
 
 def _simpson(values, h):
-    inner = sum((4.0 if k % 2 else 2.0) * v for k, v in enumerate(values[1:-1], start=1))
+    inner = compensated_sum(
+        (4.0 if k % 2 else 2.0) * v for k, v in enumerate(values[1:-1], start=1)
+    )
     return h / 3.0 * (values[0] + inner + values[-1])

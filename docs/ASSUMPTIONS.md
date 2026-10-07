@@ -55,6 +55,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
+| A0.44 | 0 | engine | A sum of floats is CPython 3.13's, on every interpreter | - |
+| A0.45 | 0 | engine | A fused product is rounded once, or refused | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |

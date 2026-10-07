@@ -478,30 +478,30 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="chain">
   <h2><span class="sec">§3</span>A chain's modes and the speed of sound</h2>
   <p>Masses <var>m</var>, <var>a</var> apart, on springs <var>k</var>: Newton's second law on mass <var>j</var> is <var>m</var> ü<sub><var>j</var></sub> = <var>k</var> (<var>u</var><sub><var>j</var>+1</sub> − 2<var>u</var><sub><var>j</var></sub> + <var>u</var><sub><var>j</var>−1</sub>). A wave cos(<var>q</var> <var>j</var> <var>a</var> − ω<var>t</var>) solves it when ω = 2 √(<var>k</var>/<var>m</var>) |sin(<var>q</var><var>a</var>/2)|; long waves travel at <var>v</var> = <var>a</var> √(<var>k</var>/<var>m</var>), and a pulse's group speed falls short of it by at most (<var>q</var><var>a</var>)²/8. With ends, standing waves are the normal modes, each a closed form in Tier 1's sines <a class="aid" href="correctness.html#assumption-A9.16">A9.16</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">normal_modes</span><span class="code-where">engine/tier9_oscillation/chain.py · lines 42–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/chain.py" data-first="42" data-last="65"><span class="ln" data-n="42"><span class="t-k">def</span> <span class="t-f">normal_modes</span>(count, mass, stiffness, ends):</span>
-<span class="ln" data-n="43">    <span class="t-d">"""[(w_n, [s_(n 1), ..., s_(n N)])]: each normal mode's angular frequency and shape, from</span></span>
-<span class="ln" data-n="44"><span class="t-d">    the lowest, for a chain of `count` masses with `ends` "fixed", "free" or "fixed-free"</span></span>
-<span class="ln" data-n="45"><span class="t-d">    (fixed at the first mass's side, free at the last's) (A9.16)."""</span></span>
-<span class="ln" data-n="46">    <span class="t-k">if</span> ends <span class="t-k">not</span> <span class="t-k">in</span> ENDS:</span>
-<span class="ln" data-n="47">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a chain's ends are one of {', '.join(ENDS)}, not {ends!r} (A9.16)"</span>)</span>
-<span class="ln" data-n="48">    <span class="t-k">if</span> count &lt; <span class="t-n">1</span>:</span>
-<span class="ln" data-n="49">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"a chain has at least one mass"</span>)</span>
-<span class="ln" data-n="50">    top, n_count = highest_frequency(mass, stiffness), count</span>
-<span class="ln" data-n="51">    modes = []</span>
-<span class="ln" data-n="52">    <span class="t-k">for</span> n <span class="t-k">in</span> <span class="t-b">range</span>(n_count):</span>
-<span class="ln" data-n="53">        <span class="t-k">if</span> ends == <span class="t-s">"fixed"</span>:  <span class="t-c"># A9.16: u_0 = u_(N+1) = 0</span></span>
-<span class="ln" data-n="54">            k = n + <span class="t-n">1</span></span>
-<span class="ln" data-n="55">            omega = top * sin(_turn(k, <span class="t-n">2</span> * (count + <span class="t-n">1</span>)))</span>
-<span class="ln" data-n="56">            shape = [sin(_turn(k * j, count + <span class="t-n">1</span>)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
-<span class="ln" data-n="57">        <span class="t-k">elif</span> ends == <span class="t-s">"free"</span>:  <span class="t-c"># A9.16: no spring beyond either end; n = 0 is the whole chain</span></span>
-<span class="ln" data-n="58">            omega = top * sin(_turn(n, <span class="t-n">2</span> * count))</span>
-<span class="ln" data-n="59">            shape = [cos(_turn(n * (<span class="t-n">2</span> * j - <span class="t-n">1</span>), <span class="t-n">2</span> * count)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
-<span class="ln" data-n="60">        <span class="t-k">else</span>:  <span class="t-c"># A9.16: u_0 = 0, and the last mass has no spring beyond it</span></span>
-<span class="ln" data-n="61">            k = <span class="t-n">2</span> * n + <span class="t-n">1</span></span>
-<span class="ln" data-n="62">            omega = top * sin(_turn(k, <span class="t-n">2</span> * (<span class="t-n">2</span> * count + <span class="t-n">1</span>)))</span>
-<span class="ln" data-n="63">            shape = [sin(_turn(k * j, <span class="t-n">2</span> * count + <span class="t-n">1</span>)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
-<span class="ln" data-n="64">        modes.append((omega, shape))</span>
-<span class="ln" data-n="65">    <span class="t-k">return</span> modes</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">normal_modes</span><span class="code-where">engine/tier9_oscillation/chain.py · lines 43–66</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/chain.py" data-first="43" data-last="66"><span class="ln" data-n="43"><span class="t-k">def</span> <span class="t-f">normal_modes</span>(count, mass, stiffness, ends):</span>
+<span class="ln" data-n="44">    <span class="t-d">"""[(w_n, [s_(n 1), ..., s_(n N)])]: each normal mode's angular frequency and shape, from</span></span>
+<span class="ln" data-n="45"><span class="t-d">    the lowest, for a chain of `count` masses with `ends` "fixed", "free" or "fixed-free"</span></span>
+<span class="ln" data-n="46"><span class="t-d">    (fixed at the first mass's side, free at the last's) (A9.16)."""</span></span>
+<span class="ln" data-n="47">    <span class="t-k">if</span> ends <span class="t-k">not</span> <span class="t-k">in</span> ENDS:</span>
+<span class="ln" data-n="48">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a chain's ends are one of {', '.join(ENDS)}, not {ends!r} (A9.16)"</span>)</span>
+<span class="ln" data-n="49">    <span class="t-k">if</span> count &lt; <span class="t-n">1</span>:</span>
+<span class="ln" data-n="50">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"a chain has at least one mass"</span>)</span>
+<span class="ln" data-n="51">    top, n_count = highest_frequency(mass, stiffness), count</span>
+<span class="ln" data-n="52">    modes = []</span>
+<span class="ln" data-n="53">    <span class="t-k">for</span> n <span class="t-k">in</span> <span class="t-b">range</span>(n_count):</span>
+<span class="ln" data-n="54">        <span class="t-k">if</span> ends == <span class="t-s">"fixed"</span>:  <span class="t-c"># A9.16: u_0 = u_(N+1) = 0</span></span>
+<span class="ln" data-n="55">            k = n + <span class="t-n">1</span></span>
+<span class="ln" data-n="56">            omega = top * sin(_turn(k, <span class="t-n">2</span> * (count + <span class="t-n">1</span>)))</span>
+<span class="ln" data-n="57">            shape = [sin(_turn(k * j, count + <span class="t-n">1</span>)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
+<span class="ln" data-n="58">        <span class="t-k">elif</span> ends == <span class="t-s">"free"</span>:  <span class="t-c"># A9.16: no spring beyond either end; n = 0 is the whole chain</span></span>
+<span class="ln" data-n="59">            omega = top * sin(_turn(n, <span class="t-n">2</span> * count))</span>
+<span class="ln" data-n="60">            shape = [cos(_turn(n * (<span class="t-n">2</span> * j - <span class="t-n">1</span>), <span class="t-n">2</span> * count)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
+<span class="ln" data-n="61">        <span class="t-k">else</span>:  <span class="t-c"># A9.16: u_0 = 0, and the last mass has no spring beyond it</span></span>
+<span class="ln" data-n="62">            k = <span class="t-n">2</span> * n + <span class="t-n">1</span></span>
+<span class="ln" data-n="63">            omega = top * sin(_turn(k, <span class="t-n">2</span> * (<span class="t-n">2</span> * count + <span class="t-n">1</span>)))</span>
+<span class="ln" data-n="64">            shape = [sin(_turn(k * j, <span class="t-n">2</span> * count + <span class="t-n">1</span>)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
+<span class="ln" data-n="65">        modes.append((omega, shape))</span>
+<span class="ln" data-n="66">    <span class="t-k">return</span> modes</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from engine.tier9_oscillation import chain</span>
 <span class="in">&gt;&gt;&gt; c, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)</span>

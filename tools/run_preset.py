@@ -394,7 +394,7 @@ def main(argv=None):
         run_under_pypy(sys.argv[1:] if argv is None else list(argv))
     if sys.implementation.name == "pypy":
         print(
-            "run_preset: PyPy's floats are not bit-identical to CPython's (tools/README.md, "
+            "run_preset: PyPy's x ** 2 can differ from CPython's in the last place (tools/README.md, "
             '"PyPy"); quote no number from this run in a lesson, a note or the reference file.',
             file=sys.stderr,
         )

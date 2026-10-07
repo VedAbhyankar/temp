@@ -10,6 +10,7 @@ how well three trials share one scale; it cannot test the law.
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from simulation.data import Dataset, Source, measured, scatter_estimated, stated, upper_limit
 
@@ -58,7 +59,9 @@ def _balance(theta_degrees):
 def _fitted():
     """The scale fitted to all three trials, the mean of ln(torsion / shape)."""
     shapes = [_balance(t) for t in SEPARATIONS]
-    scale = math.exp(sum(math.log(float(t) / s) for t, s in zip(TORSIONS, shapes)) / 3.0)
+    scale = math.exp(
+        compensated_sum(math.log(float(t) / s) for t, s in zip(TORSIONS, shapes)) / 3.0
+    )
     return [Quantity(scale * s, DIMENSIONLESS) for s in shapes]
 
 

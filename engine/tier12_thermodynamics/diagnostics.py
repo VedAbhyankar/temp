@@ -10,6 +10,7 @@ momentum delivered".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier3_energy import energy
 from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN, pressure_unit
@@ -47,7 +48,7 @@ def mean_temperature(samples, axes, masses, blocks=True):
     k = BOLTZMANN.value
     values = []
     for velocities in samples:
-        total = math.fsum(m * sum(c * c for c in v) for m, v in zip(masses, velocities))
+        total = math.fsum(m * compensated_sum(c * c for c in v) for m, v in zip(masses, velocities))
         values.append(total / (len(velocities) * axes * k))  # A12.1: the bodies present
     if not blocks:
         return values[0]  # one snapshot: its kinetic temperature, a plain number of kelvins

@@ -25,6 +25,7 @@ Derivation: docs/tier_notes/tier10.md, "Equilibria and normal modes".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
 from engine.tier0_kinematics_scalar.quantity import sqrt as root
 from engine.tier10_analytical import linear
@@ -158,8 +159,11 @@ def _float_roots(k, m):
     if n > 3:
         raise ValueError("normal modes are found for one, two or three coordinates")
     inverse = linear.inverse(m)
-    a = [[sum(inverse[i][r] * k[r][j] for r in range(n)) for j in range(n)] for i in range(n)]
-    bound = 1.01 * max(sum(abs(e) for e in row) for row in a) + 1e-300
+    a = [
+        [compensated_sum(inverse[i][r] * k[r][j] for r in range(n)) for j in range(n)]
+        for i in range(n)
+    ]
+    bound = 1.01 * max(compensated_sum(abs(e) for e in row) for row in a) + 1e-300
     grid = [-bound + 2.0 * bound * s / SCAN for s in range(SCAN + 1)]
     values = [characteristic(k, m, x) for x in grid]
     roots = []

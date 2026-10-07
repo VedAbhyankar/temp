@@ -10,6 +10,8 @@ Derivation: docs/tier_notes/tier12.md, "The gas laws as limits".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
+
 
 def packing_fraction(count, radius, size, axes):
     """η, the share of the box the discs (or spheres) cover: N π r² / A, N (4/3) π r³ / V."""
@@ -90,7 +92,12 @@ def wall_excess_share(axes, eta, diameter, sides):
         raise ValueError(f"the wall excess is given for two or three axes, not {axes}")
     one = math.pi * diameter**2 / 4.0 if axes == 2 else math.pi * diameter**3 / 6.0
     density = eta / one
-    return EXCESS_MOMENT[axes] * density * diameter ** (axes + 1) * sum(2.0 / s for s in sides)
+    return (
+        EXCESS_MOMENT[axes]
+        * density
+        * diameter ** (axes + 1)
+        * compensated_sum(2.0 / s for s in sides)
+    )
 
 
 def reach_z(axes, eta, diameter, sides):

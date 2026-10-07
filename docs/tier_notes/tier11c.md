@@ -476,6 +476,7 @@ Tier 11c is closed. Each change made to it since is logged here.
    R = c (t − t_r) vanishes, and again on the retarded R². `heaviside_field` and so `coulomb_field` refuse the same way.
    `FieldSpace.field_at` names the charge, and `FieldSpace.forces` names both: the push between two charges at one
    place is undefined. Away from them the readings superpose as before, the field of their sum.
+4. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier's simulation now goes through Tier 0's `compensated_sum`: a painted source's squared distance in `simulation/fields_that_move.py` (1 call) and the masses and centre of mass in `simulation/propagation.py` (3). The grid's flat index in `yee.py`, a sum of ints, keeps the builtin. On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).
 
 ### The triggers to leave
 

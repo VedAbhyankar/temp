@@ -15,6 +15,7 @@ import functools
 import math
 from bisect import bisect_right
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE_PER_SECOND,
@@ -566,7 +567,7 @@ def world_lines(scene, frame=None):
             place = [trace.column("x", i)[k] for i in range(trace.axes)]
             ct = c * t
             if w is not None:
-                along = sum(a * b for a, b in zip(w, place))
+                along = compensated_sum(a * b for a, b in zip(w, place))
                 place = [p + (along / (g + 1.0)) * wi - ct * wi for p, wi in zip(place, w)]
                 ct = g * ct - along
             points.append((ct, *place))

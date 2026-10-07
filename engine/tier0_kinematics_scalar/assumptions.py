@@ -31,6 +31,8 @@ _MOTION = "tests/test_tier0_ball_drop.py::"
 _ARITHMETIC = "tests/test_tier0_units_and_margins.py::"
 _REGISTRY = "tests/test_tier0_assumptions.py::"
 _LAYERS = "tests/test_architecture.py::"
+_PORTABLE = f"{_ENGINE}.portable"
+_SAME_BITS = "tests/test_tier0_one_result_on_every_interpreter.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -303,5 +305,37 @@ ASSUMPTIONS = (
         "the constant exactly).",
         [f"{_QUANTITY}.Dimension.__init__"],
         [f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules"],
+    ),
+    Assumption(
+        "A0.44",
+        "A sum of floats is CPython 3.13's, on every interpreter",
+        "Every sum of floats in the engine and the simulation is compensated_sum, the builtin "
+        "sum of CPython 3.13 (Neumaier's compensation for floats, exact C arithmetic for ints "
+        "of 64 bits, plain addition past them), written out step for step, so CPython and PyPy "
+        "give the same bits. The builtin itself is used where it gives the written-out sum's "
+        "bits on every probe, as CPython does from 3.12; the written-out sum elsewhere. The "
+        "word sizes are a 64-bit Linux or macOS build's.",
+        [_PORTABLE, f"{_PORTABLE}._neumaier_sum", f"{_PORTABLE}._builtin_is_neumaiers"],
+        [
+            f"{_SAME_BITS}test_summing_floats_gives_cpythons_builtin_sum_bit_for_bit",
+            f"{_SAME_BITS}test_the_same_sums_give_the_same_bits_on_this_interpreter",
+            f"{_SAME_BITS}test_the_builtin_is_used_where_it_is_the_same_sum",
+        ],
+    ),
+    Assumption(
+        "A0.45",
+        "A fused product is rounded once, or refused",
+        "fma(a, b, c) is a * b + c rounded once to the nearest binary64, ties to even: "
+        "math.fma where the interpreter has it (Python 3.13 on), elsewhere Dekker's exact "
+        "product summed with c by math.fsum, proven for factors between 2**-450 and 2**450 "
+        "(or zero) and any c, with IEEE 754's rules for infinities and NaNs. A nonzero factor "
+        "outside that range is refused.",
+        [_PORTABLE, f"{_PORTABLE}._fma_fallback"],
+        [
+            f"{_SAME_BITS}test_the_fallback_rounds_a_times_b_plus_c_once_on_every_interpreter",
+            f"{_SAME_BITS}test_the_fallback_is_math_fma_bit_for_bit",
+            f"{_SAME_BITS}test_infinities_and_nans_follow_ieee_as_math_fma_does",
+            f"{_SAME_BITS}test_a_factor_outside_the_proven_range_is_refused",
+        ],
     ),
 )

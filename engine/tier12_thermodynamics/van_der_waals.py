@@ -15,6 +15,8 @@ Derivation: docs/tier_notes/tier12.md, "Liquid and vapour".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
+
 TOLERANCE = 1e-13  # a bracket is narrowed to this share of its value
 CRITICAL_RATIO = 3.0 / 8.0  # P_c V_c / (N k T_c) for every van der Waals gas
 
@@ -57,8 +59,8 @@ def spinodal(t):
     def slope(v):
         return 4.0 * t * v**3 - (3.0 * v - 1.0) ** 2
 
-    first = sum(_bisect(slope, 1.0 / 3.0 + 1e-15, 1.0)) / 2.0
-    second = sum(_bisect(slope, 1.0, 1e6)) / 2.0
+    first = compensated_sum(_bisect(slope, 1.0 / 3.0 + 1e-15, 1.0)) / 2.0
+    second = compensated_sum(_bisect(slope, 1.0, 1e6)) / 2.0
     return first, second
 
 
@@ -68,8 +70,10 @@ def _outer_roots(t, p, spinodal_points):
     def gap(v):
         return pressure(t, v) - p
 
-    liquid = sum(_bisect(gap, 1.0 / 3.0 + 1e-12, first)) / 2.0
-    vapour = sum(_bisect(gap, second, 8.0 * t / (3.0 * p) + 1.0)) / 2.0  # p(v) < 8t/(3v - 1) there
+    liquid = compensated_sum(_bisect(gap, 1.0 / 3.0 + 1e-12, first)) / 2.0
+    vapour = (
+        compensated_sum(_bisect(gap, second, 8.0 * t / (3.0 * p) + 1.0)) / 2.0
+    )  # p(v) < 8t/(3v - 1) there
     return liquid, vapour
 
 
@@ -84,7 +88,7 @@ def coexistence(t):
         liquid, vapour = _outer_roots(t, p, points)
         return _work(t, vapour) - _work(t, liquid) - p * (vapour - liquid)
 
-    p = sum(_bisect(areas, low * (1 + 1e-12), high * (1 - 1e-12))) / 2.0
+    p = compensated_sum(_bisect(areas, low * (1 + 1e-12), high * (1 - 1e-12))) / 2.0
     liquid, vapour = _outer_roots(t, p, points)
     return p, liquid, vapour
 

@@ -17,6 +17,7 @@ floats made safe by a margin (UP, gamma).
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier5_gravitation.enclosure import UP, Enclosure, gamma, scales_for, sizes
 from engine.tier5_gravitation.slopes import curvature, hessian, slopes
@@ -43,7 +44,7 @@ def significant(number):
 
 def _dot(a, b):
     """The dot product of two lists of floats."""
-    return sum(x * y for x, y in zip(a, b))
+    return compensated_sum(x * y for x, y in zip(a, b))
 
 
 def _mv(matrix, vector):
@@ -53,7 +54,7 @@ def _mv(matrix, vector):
 
 def _add(*vectors):
     """The sum of lists of floats, entry by entry."""
-    return [sum(parts) for parts in zip(*vectors)]
+    return [compensated_sum(parts) for parts in zip(*vectors)]
 
 
 def _flat(vectors):

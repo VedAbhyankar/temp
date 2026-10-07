@@ -322,3 +322,9 @@ step, where a real slinky's bottom waits about 0.3 s for the news of the release
   *The Friction and Lubrication of Solids* (1950); I. M. Hutchings, "A note on Guillaume Amontons and the laws of
   friction", Proc. IMechE Part J (2021).
 - C. F. Gauss, the arithmetic-geometric mean and its link to the elliptic integral (1799).
+
+## Re-openings
+
+Tier 8 is closed. Each change made to it since is logged here.
+
+1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the carried and lagged bounds, the dot product, the residual shares and the back substitution of `declared.py` (7 calls). The count of normal rows in `constraint.py`, `sum(1 for …)`, is an int on every interpreter and keeps the builtin. On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

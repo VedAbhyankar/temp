@@ -274,3 +274,9 @@ Thomson's tables of 1897, Geiger and Marsden's Table II, the geomagnetic field a
 - D. J. Griffiths, *Introduction to Electrodynamics*, 4th ed. (2017), ch. 2, 3 and 5; J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (1999), ch. 1, 5 (§5.5, the loop by elliptic integrals) and 12 (the Lagrangian of a charge).
 - J. P. Boris, Proc. 4th Conf. Numerical Simulation of Plasmas (1970); H. Qin et al., *Phys. Plasmas* 20, 084503 (2013).
 - C.-A. Coulomb (1785); J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879); I. Falconer, arXiv:1608.01520; S. J. Plimpton and W. E. Lawton, *Phys. Rev.* 50, 1066 (1936); E. R. Williams, J. E. Faller and H. A. Hill, *Phys. Rev. Lett.* 26, 721 (1971); R. A. Millikan, *Phys. Rev.* 2, 109 (1913); S. Earnshaw, *Trans. Camb. Phil. Soc.* 7, 97 (1842).
+
+### Re-openings
+
+Tier 11a is closed. Each change made to it since is logged here.
+
+1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier's simulation now goes through Tier 0's `compensated_sum`: the field lines' and equipotentials' tracing in `simulation/charge_drawing.py` (7 calls), the layer's length in `simulation/charge_readings.py` (1), a velocity's size in `simulation/charges.py` (1) and the scale of Coulomb's trials in `simulation/datasets/electrostatics.py` (1). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

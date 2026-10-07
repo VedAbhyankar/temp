@@ -11,6 +11,7 @@ grain, which then keeps the velocity it was drawn with at T and flies straight.
 import math
 import random
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, decimal, require, sqrt
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
@@ -97,7 +98,7 @@ class BrownianSystem:
         self.places = [place + move for place, move in zip(self.places, moves)]
         self.steps.append([[c.value for c in move.components] for move in moves])
         self.ticks += 1
-        squares = [sum(c.value**2 for c in p.components) for p in self.places]
+        squares = [compensated_sum(c.value**2 for c in p.components) for p in self.places]
         self.axis_total += math.fsum(c * c for step in self.steps[-1] for c in step)
         self.record["tick"].append(self.ticks)
         self.record["mean square"].append(math.fsum(squares) / self.count)

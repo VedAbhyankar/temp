@@ -206,3 +206,9 @@ The spec takes derivatives of L by finite differences; the engine takes them by 
 - Turning coordinates and the Earth: L. Foucault, *Comptes rendus* 32, 135 (1851); G. B. Airy, *Mem. R. Astron. Soc.* 20, 121 (1851); MIT 8.09, Fall 2014, lecture 7, rotating frames; Landau and Lifshitz, §39.
 - Sections and the three bodies: H. Poincaré, *Les méthodes nouvelles de la mécanique céleste* (1892–1899); M. Hénon and C. Heiles, *Astron. J.* 69, 73 (1964); C. D. Murray and S. F. Dermott, *Solar System Dynamics* (1999), ch. 3; V. Szebehely, *Theory of Orbits* (1967), ch. 4.
 - History: J.-L. Lagrange, *Mécanique analytique* (1788), and "Essai sur le problème des trois corps" (1772); W. R. Hamilton, *Phil. Trans. R. Soc.* (1834, 1835); J. Bertrand, *C. R. Acad. Sci.* 77, 849 (1873); C. Huygens, *Horologium Oscillatorium* (1673); J. Bernoulli, *Acta Eruditorum* (1696).
+
+## Re-openings
+
+Tier 10 is closed. Each change made to it since is logged here.
+
+1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the Lyapunov estimate's mean, windows and spread and the scaled distance of `chaos.py` (5 calls), the cloud's gap in `cloud.py` (1), the modes' matrix product and bound in `modes.py` (2) and Simpson's inner sum in `action.py` (1); and in the simulation the tadpole's mean lead in `simulation/presets/tier10.py` (1) and the Trojans' mean and spread in `simulation/datasets/trojans.py` (2). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

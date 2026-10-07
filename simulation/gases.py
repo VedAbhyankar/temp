@@ -14,6 +14,7 @@ Derivation: docs/tier_notes/tier12.md, "A gas stepped from collision to collisio
 import math
 import random
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, require
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
@@ -63,7 +64,9 @@ class SceneGas:
         draws = random.Random(f"{self.seed} velocities")  # A12.23: a stream apart from the places'
         velocities = [_velocity(self, draws) for _ in places]
         if self.start == "maxwellian":  # A12.23: the drawn spread scaled to the temperature asked
-            total = math.fsum(sum(c * c for c in v) for v in velocities) * self.mass.value
+            total = (
+                math.fsum(compensated_sum(c * c for c in v) for v in velocities) * self.mass.value
+            )
             wanted = self.axes * self.count * BOLTZMANN.value * self.temperature.value
             scale = math.sqrt(wanted / total)
             velocities = [[scale * c for c in v] for v in velocities]
@@ -160,7 +163,11 @@ def _placed(count, size, radius, seed):
                 grid.get(tuple(k + d for k, d in zip(key, offset)), ())
                 for offset in _offsets(len(size))
             )
-            if all(sum((a - b) ** 2 for a, b in zip(x, p)) >= cell * cell for g in near for p in g):
+            if all(
+                compensated_sum((a - b) ** 2 for a, b in zip(x, p)) >= cell * cell
+                for g in near
+                for p in g
+            ):
                 grid.setdefault(key, []).append(x)
                 places.append(x)
                 break
@@ -191,7 +198,7 @@ def _velocity(gas, draws):
     if gas.start == "maxwellian":
         return [math.sqrt(k_t / m) * p for p in parts]
     speed = math.sqrt(gas.axes * k_t / m)
-    length = math.sqrt(sum(p * p for p in parts))
+    length = math.sqrt(compensated_sum(p * p for p in parts))
     return [speed * p / length for p in parts]
 
 

@@ -14,6 +14,7 @@ show the very same code.
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -183,7 +184,7 @@ def lagrange_evidence(scene):
     trojans = find("TROJANS")
     point = _lead(readings.trajectory(scene, "At L4"))[-1]
     tadpole = _lead(readings.trajectory(scene, "Tadpole, from 80 degrees"))
-    mean = sum(tadpole) / len(tadpole)
+    mean = compensated_sum(tadpole) / len(tadpole)
     cloud = trojans["The L4 cloud's mean lead over Jupiter, degrees"]
     counts = trojans["Numbered Trojans in the L4 cloud, over those in the L5 cloud"]
     return [

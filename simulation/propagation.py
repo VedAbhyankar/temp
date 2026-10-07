@@ -19,6 +19,7 @@ Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier5_gravitation.units import G
 from engine.tier11c_fields_that_move.propagation import (
     crossing_ratio,
@@ -92,7 +93,7 @@ def rows(scene):
         if info["kind"] == "gravitation":
             v = _fastest(bodies)
             size, _ = _scales(bodies)
-            mass = sum(o.mass.value for o in bodies if o.mass is not None)
+            mass = compensated_sum(o.mass.value for o in bodies if o.mass is not None)
             potential = G.value * mass / (size * c * c) if size > 0.0 else 0.0
             measure = (
                 f"post-Newtonian sizes, estimated: (v/c)^2 = {(v / c) ** 2:.3g}, "
@@ -154,9 +155,9 @@ def _chain_rows(scene, objects):
         speed = chain["spacing"].value * math.sqrt(
             chain["stiffness"].value / chain["mass"].value
         )  # A9.14: the continuum's wave speed, the chain's at long wavelengths
-        mass = sum(o.mass.value for o in bodies)
+        mass = compensated_sum(o.mass.value for o in bodies)
         drift = [  # the chain's centre of mass moves as a rigid body of its mass would
-            sum(o.mass.value * c for o, c in zip(bodies, column)) / mass
+            compensated_sum(o.mass.value * c for o, c in zip(bodies, column)) / mass
             for column in zip(*(_floats(o.particle.v) for o in bodies))
         ]
         jump = math.hypot(*drift)
