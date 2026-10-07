@@ -158,9 +158,7 @@ def _heliocentric(name, filename_suffix, jd):
 def uranus_sky():
     """[(JD, longitude, latitude)]: Uranus's heliocentric direction from DE441, every 100 days."""
     sky = []
-    for (jd, _, _, _), (_, _, _, _) in zip(
-        horizons.rows("b7_1781_1847.txt"), horizons.rows("b10_1781_1847.txt")
-    ):
+    for jd, _, _, _ in horizons.rows("b7_1781_1847.txt"):
         d, _ = _heliocentric("Uranus", "1781_1847", jd)
         sky.append((float(jd), *ecliptic_direction(d)))
     return sky
@@ -202,11 +200,12 @@ INNER = ("Mercury", "Venus", "Earth and Moon", "Mars")
 
 def _fold_inner_planets(run):
     """The Sun becomes the Sun and the four inner planets as one body at their centre of
-    mass, with their G M summed. Seen from Uranus, 19 AU out, they are 1.5 AU across at most:
-    what they pull beyond a point mass falls as (1.5 / 19)^2 of their 6 parts in a million,
-    and the runs show it (preset UNSEEN_PLANET_FOUND's explainer): the residuals with every
-    planet stepped and with the inner four folded differ by under a hundredth of the
-    residuals compared."""
+    mass, with their G M summed. Seen from Uranus, 19 AU out, they span 1.5 AU at most, and
+    what they pull beyond a point mass falls as (1.5 / 19)^2 of their 6 parts in a million.
+    Checked by runs (2026-10-07): with Neptune, every planet stepped at half a day keeps
+    Uranus within 0.01 arcseconds of DE441 to 1847; folded, at 2.5 days, within 0.05 rms,
+    the step's own share. Left out entirely, the inner planets' mass moves Uranus by 49
+    arcseconds over the 66 years."""
     total = run.gms[0]
     x = [run.gms[0] * c for c in run.x[0]]
     v = [run.gms[0] * c for c in run.v[0]]
@@ -403,3 +402,12 @@ def compute_uranus():
         "neptune": neptune,
         "precession_1847_deg": precession_in_longitude(float(URANUS_END)),
     }
+
+
+def neptune_longitude(suffix):
+    """DE441's Neptune, heliocentric: (JD, longitude in the ecliptic of J2000 and from the mean
+    equinox of the date, in degrees) for the files b8_<suffix>, b10_<suffix>, first row."""
+    jd = horizons.rows(f"b8_{suffix}.txt")[0][0]
+    d, _ = _heliocentric("Neptune", suffix, jd)
+    lon = math.degrees(ecliptic_direction(d)[0])
+    return float(jd), lon, lon + precession_in_longitude(float(jd))

@@ -63,3 +63,36 @@ def test_the_precomputed_halley_runs_come_back_from_their_seed():
         pullers = predictions.HALLEY_SETS[label]
         again = predictions.halley_return(pullers, predictions.HALLEY_STEPS[1])
         assert again == pytest.approx(stored[label]["perihelia_half"], abs=1e-6)
+
+
+def test_uranus_strays_from_bouvards_fit_and_a_ninth_planet_closes_the_residuals():
+    run = predictions.precomputed("uranus")
+    bouvard = run["bouvard"]["half"]["residuals"]
+    by_1845 = [lon for jd, lon, _ in bouvard if 2394932.5 <= jd < 2395295.5]  # 1845
+    assert all(abs(lon) > 150 for lon in by_1845)  # arcseconds, beyond two minutes of arc
+    assert run["known_planets"]["rms_arcsec"] > 4.0
+    neptune = run["neptune"]["half"]["residuals"]
+    assert predictions.rms(predictions._flat(neptune)) < 0.1
+    assert run["unseen_planet"]["30.0"]["rms_arcsec"] < 0.6
+
+
+def test_the_reduction_to_the_equinox_of_date_meets_galles_place_within_six_arcminutes():
+    _, _, of_date = predictions.neptune_longitude("galle")
+    assert abs(of_date - (326 + 52 / 60)) < 6 / 60
+
+
+def test_the_neptune_evidence_sets_every_place_beside_galles():
+    rows = readings.evidence(Scene(), presets.find_preset("UNSEEN_PLANET_FOUND"))
+    assert len(rows) == 7 and {row["verdict"] for row in rows} == {"undecided"}
+    thirty = rows[0]["prediction"]["value"]
+    assert abs(thirty - 327.4) < 1.3
+
+
+@pytest.mark.slow
+def test_the_run_with_neptune_comes_back_from_its_seed():
+    stored = predictions.precomputed("uranus")["neptune"]["half"]["residuals"]
+    again = predictions._uranus_report(
+        predictions.uranus_sky(), [0.0] * 6, pullers=("Jupiter", "Saturn", "Neptune")
+    )["half"]["residuals"]
+    flat = [c for row in again for c in row]
+    assert flat == pytest.approx([c for row in stored for c in row], abs=1e-6)
