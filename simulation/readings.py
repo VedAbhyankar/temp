@@ -1545,7 +1545,8 @@ def evidence(scene, preset):
     which is statistical. "basis" says where sigma comes from: "stated", "probable",
     "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
     verdict "undecided"), or "upper limit" (the measured figure a bound, the separation
-    |prediction| over it, the verdict "allowed" or "excluded"). [] for a preset with no
+    |prediction| over it, the verdict "allowed" or "excluded"; "confidence" is the text its source
+    states for it, "" where it states none, and None for any other basis). [] for a preset with no
     evidence.
     """
     if getattr(preset, "evidence", None) is None:
@@ -1564,6 +1565,7 @@ def evidence(scene, preset):
                 "measured": figure(measurement.value),
                 "sigma": None if measurement.sigma is None else figure(measurement.sigma),
                 "basis": measurement.basis,
+                "confidence": getattr(measurement, "confidence", None),  # upper limits only
                 "separation": found.separation,
                 "least": found.least,
                 "verdict": found.verdict,

@@ -416,6 +416,14 @@ def main(argv=None):
         signals_report(scene, arguments.signals)
     simultaneous_report(scene, arguments.simultaneous)
     for row in readings.evidence(scene, presets.find_preset(arguments.key)):
+        if row["basis"] == "upper limit":  # A0.40: a bound has no standard uncertainty, so no sigma
+            stated = row["confidence"] or "no confidence stated"
+            print(
+                f"  evidence: {row['theory']}: {row['prediction']['value']:.6g} against "
+                f"{row['label']}: upper limit {row['measured']['value']:.6g} ({stated}): "
+                f"{row['separation']:.4g} of the limit, {row['verdict']}"
+            )
+            continue
         sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
         apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
         print(
