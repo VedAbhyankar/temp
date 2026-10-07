@@ -104,7 +104,7 @@ from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
 from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
-from engine.tier13b_relativity import lorentz
+from engine.tier13b_relativity import light_clock, lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.brownian import BrownianMixin
@@ -834,6 +834,12 @@ class Scene(
         turning at `omega` (rad/s; zero if None). Only in a plane (A6.9)."""
         if self._axes != 2:
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
+        if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
+            raise relativity.RelativityError(
+                "a rigid body moves its far side in the step its near side is pushed: a signal "
+                "through it faster than light, which in some frame arrives before it is sent; "
+                "a relativistic scene builds a long body from separate pieces (A13.14)"
+            )
         obj = self.add_body(name, x, v, mass, color=color)
         obj.particle = RigidBody(x, v, mass, shape, orientation, omega)
         obj.shape = shape
@@ -2518,6 +2524,46 @@ class Scene(
         self._relativity.adopt(obj, self)
         self._restart(obj)
         return obj
+
+    def add_light_clock(self, name, at, across, velocity):
+        """A light clock: two mirrors, the first at `at` and the second at at + across, both
+        moving at `velocity`, with a flash between them; each mirror is a body of the scene,
+        and the clock ticks once a round trip, every γ 2L/c (A13.1, A13.28)."""
+        if not self._relativity.on:  # A13.28: light between the mirrors runs at c
+            raise ValueError("a light clock belongs to a relativistic scene: set_relativity")
+        if name in self._relativity.light_clocks:
+            raise ValueError(f"a light clock named {name!r} exists")
+        light_clock.LightClock(at, across, velocity, self._relativity.c)  # A13.28, before any body
+        still = Vector.zero(self._axes, METRE_PER_SECOND_SQUARED)
+        mirrors = tuple(
+            self.add_object(f"{name}: {which} mirror", place, velocity, still).id
+            for which, place in (("first", at), ("second", at + across))
+        )
+        self._relativity.light_clocks[name] = mirrors
+        return self.light_clock(name)
+
+    def light_clock(self, name):
+        """The light clock its two mirrors make now, built from their starts and the scene's c,
+        so a mirror dragged or a speed of light changed is followed; refused (ValueError) when
+        a mirror is gone, the two move apart, or either is pushed (A13.28)."""
+        mirrors = self._relativity.light_clocks[name]
+        if any(i not in self._objects for i in mirrors):  # A13.28: two mirrors
+            raise ValueError(f"the light clock {name!r} has lost a mirror (A13.28)")
+        first, second = (self._objects[i] for i in mirrors)
+        (x1, v1, _), (x2, v2, _) = first.start, second.start
+        if not agrees(v1, v2):  # A13.28: the mirrors move together, so L stays L
+            raise ValueError(f"the light clock {name!r}: its mirrors move apart (A13.28)")
+        for obj in (first, second):
+            pushed = (obj.start[2], *(p.a for p in obj.phases))
+            if any(a is not None and any(q.value for q in a.components) for a in pushed):
+                raise ValueError(  # A13.28: a clock carried at one velocity
+                    f"the light clock {name!r}: {obj.name} is pushed; the clock is inertial (A13.28)"
+                )
+        return light_clock.LightClock(x1, x2 - x1, v1, self._relativity.c)  # A13.28
+
+    def light_clocks(self):
+        """Each light clock by name: its two mirrors' ids."""
+        return dict(self._relativity.light_clocks)
 
     def add_event(self, name, t, place):
         """A named point of spacetime, (t, place), read in any frame (A13.21)."""

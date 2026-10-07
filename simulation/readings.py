@@ -82,6 +82,7 @@ from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data, gas_readings
+from simulation import frames as chosen_frames
 from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
@@ -155,6 +156,7 @@ def frame(scene):
         return None
     rows = [
         {
+            "id": row["id"],
             "name": row["name"],
             "holds": row["holds"],
             "fictitious": {name: figure(f) for name, f in row["fictitious"].items()},
@@ -169,6 +171,56 @@ def frame(scene):
         "counted": scene.fictitious_forces,
         "bodies": rows,
     }
+
+
+def drawn_in_frame(scene, snapshot):
+    """The snapshot as a view draws it from the chosen frame; the snapshot itself while
+    the scene is read in its own (A2.20, A6.13).
+
+    Every body's x, v and a are read there (simulation.frames.drawn), a rigid or static
+    body's angle too; a body with a mass has its forces, pulls and weight read along the
+    frame's axes, the frame's own forces by name ("frame_forces", none unless counted),
+    and as its net force the forces the frame counts, so that m a' = F holds on the
+    drawing exactly when the Frame tab says the laws hold. The calculator's place is the
+    scene's, so none is drawn here. "drawn_in" names the frame, for the view's title, and the id
+    of its rider ("origin"), which stands at x' = 0 and keeps v' = 0 whatever is dragged.
+    """
+    if scene.frame is None:
+        return snapshot
+    seen, chosen = chosen_frames.drawn(scene), snapshot["frame"]
+    rows = {row["id"]: row for row in chosen["bodies"]}  # frame(): one row per body with a mass
+    along = lambda vector: figure(chosen_frames.along(scene, vector))  # noqa: E731
+    objects = []
+    for body in snapshot["objects"]:
+        found = seen[body["id"]]
+        body = dict(body, calculator_x=None, **{k: figure(found[k]) for k in ("x", "v", "a")})
+        if "mass" in body:
+            row, weight = rows[body["id"]], scene.weight(body["id"])
+            body["forces"] = {n: along(f) for n, f in scene.forces(body["id"]).items()}
+            body["pulls"] = {
+                scene.get_object(other).name: along(pull)
+                for other, pull in scene.pulls(body["id"]).items()
+            }
+            body["weight"] = None if weight is None else along(weight)
+            body["frame_forces"] = dict(row["fictitious"]) if chosen["counted"] else {}
+            body["net_force"] = row["counted"]  # A2.20: what the frame counts
+        if "turning" in body:
+            body["turning"] = dict(body["turning"], orientation=figure(found["angle"]))
+        if "static" in body:
+            body["static"] = dict(body["static"], orientation=figure(found["angle"]))
+        objects.append(body)
+    drawn_in = {key: chosen[key] for key in ("rider", "turning", "counted")}
+    drawn_in["origin"] = scene.frame["rider"]  # the id of the body at the frame's origin
+    return dict(snapshot, objects=objects, drawn_in=drawn_in)
+
+
+def frame_path(scene, object_id, indices):
+    """A body's recorded places at the samples `indices`, read from the chosen frame as it
+    stood at each (simulation.frames.path), as (x, y[, z]) for drawing."""
+    return [
+        tuple(c["value"] for c in figure(place)["components"])
+        for place in chosen_frames.path(scene, object_id, indices)
+    ]
 
 
 def snapshot(scene):
@@ -1593,6 +1645,7 @@ def relativity(scene):
         "frame": scene.inertial_frame(),
         "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
         "system": relativistic.system_row(scene) if scene.relativistic else None,
+        "light_clocks": relativistic.light_clock_rows(scene) if scene.relativistic else [],
     }
 
 
@@ -1605,6 +1658,18 @@ def spacetime(scene, frame=None):
     """Each world line, light's included, in the chosen frame, for the spacetime diagram;
     nominal values (A13.23)."""
     return relativistic.world_lines(scene, frame)
+
+
+def simultaneous_reading(scene, observer_id, other_id, t):
+    """What a body at rest reads on its clock at the event the observer's momentary rest frame
+    calls simultaneous with the observer's own at the moment t (A13.21)."""
+    return relativistic.simultaneous_reading(scene, observer_id, other_id, t)
+
+
+def signals(scene, sender_id, receiver_id, every):
+    """Flashes sent each `every` of the sender's own clock, and when each reached the receiver,
+    by the scene's clock and by the receiver's (A13.1, A13.20)."""
+    return relativistic.signals(scene, sender_id, receiver_id, every)
 
 
 def moving_frame(scene, beta):

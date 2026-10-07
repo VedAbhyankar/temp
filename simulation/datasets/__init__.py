@@ -17,6 +17,7 @@ from simulation.datasets.galileo import GALILEO
 from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
+from simulation.datasets.foucault_1851 import FOUCAULT_1851
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
@@ -35,6 +36,7 @@ DATASETS = (
     COLLISIONS,
     GALILEO,
     PENDULUMS,
+    FOUCAULT_1851,
     CHAOS,
     DESCENTS,
     PARTICLES,
