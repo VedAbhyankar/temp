@@ -62,3 +62,15 @@ def test_the_light_clock_preset_ticks_eight_times_at_rest_and_six_moving_in_fift
     (watch,) = scene.watches()
     moment = scene.calculator_moments(watch)[0][0]
     assert moment.lower <= 6 * 2.5 / 299792458 <= moment.upper  # the sixth tick, 50.0346 ns
+
+
+def test_the_scenes_clock_follows_its_mirrors_and_light_and_is_refused_when_they_part():
+    scene = presets.load(presets.find_preset("LIGHT_CLOCK"))
+    scene.set_speed_of_light(decimal("4e8", METRE_PER_SECOND))  # a what-if universe (A13.25)
+    assert abs(scene.light_clock("At rest").tick.value - 5e-9) < 1e-23
+    second = scene.light_clocks()["At 0.6 c"][1]
+    scene.set_velocity(second, Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND))
+    with pytest.raises(ValueError, match="A13.28"):
+        scene.light_clock("At 0.6 c")
+    rows = {r["name"]: r for r in readings.relativity(scene)["light_clocks"]}
+    assert "move apart" in rows["At 0.6 c"]["refused"] and rows["At rest"]["refused"] is None

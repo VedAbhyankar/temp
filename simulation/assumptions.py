@@ -1274,9 +1274,11 @@ TIER13B_ASSUMPTIONS = (
         "No rigid body in a relativistic scene yet",
         "A rigid body moves its far side in the step it is pushed, faster than light; a "
         "relativistic scene refuses it until its contraction, lag and rim speed are declared.",
-        [f"{_REL}.Relativity.refusals"],
-        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
-    ),
+        [f"{_REL}.Relativity.refusals", f"{_SCENE}.add_rigid_body"],
+        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull",
+         "tests/test_tier13b_barn_and_pole.py::test_a_rigid_pole_is_refused_and_its_rear_cannot"
+         "_learn_of_the_stop_before_light_could_tell_it"],
+    ),  # fmt: skip
     Assumption(
         "A13.15",
         "No force at a distance in a relativistic scene yet",

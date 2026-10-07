@@ -230,6 +230,10 @@ def barn_and_pole(scene):
     inside = barn / v[0]  # the front reaches the far door as the rear reaches the near one
     scene.add_event("Near door shuts", inside, Vector2(ZERO, ZERO))
     scene.add_event("Far door shuts", inside, Vector2(barn, ZERO))
+    # A13.14: had the far door stayed shut, the front stops there; the earliest the rear can
+    # hear of it is by light run back along the pole, meeting the rear after barn/(c + v).
+    heard = barn / (C + v[0])
+    scene.add_event("Rear first hears", inside + heard, Vector2(heard * v[0], ZERO))
     scene.watch_position(rear.id, ZERO, axis=0)
     scene.watch_position(front.id, barn, axis=0)
     scene.stop_at_time(decimal("60e-9", SECOND))
