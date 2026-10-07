@@ -350,6 +350,7 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | Velocities that add to zero: a shot straight up for the ground | [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) |
 | Relative velocity | An accelerating frame: a toss that lands behind | [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) |
 | Relative position | Level along an axis is not meeting; the closest approach when the relative velocity lies along an axis | [Ships passing](preset:PASSING_SHIPS) |
+| Directed velocity | A vector's length by a norm: Euclid's in ours, Manhattan's in a universe that bends A1.20, where a turning velocity changes its speed | [Speeds by the Manhattan norm](preset:MANHATTAN_SPEEDS) |
 | The method | A smaller step: Euler's error and the window shrink | [Ball launched at 45 degrees](preset:LAUNCH_45) (its Compare) |
 
 What no preset can show yet, and why, is under *Deliberately left out*.
