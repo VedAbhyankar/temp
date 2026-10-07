@@ -370,3 +370,19 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - The compression speed of steel, 5900 m/s (D11c.10): a primary table (Kaye and Laby).
 - Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
   the further reading as Tier 11c's notes cite them; their sections unread in this session.
+
+## Tier 5, the tides (`simulation/datasets/tides.py`, `docs/tier_notes/tier5.md`, "The tides")
+
+Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) and NOAA's datums and harmonic constants
+(files beside the dataset). Still to read:
+
+| Figure | Source to read | State |
+|---|---|---|
+| Burntcoat Head, Minas Basin: a mean spring range near 14.5 m, an extreme of 16.3 m | the Canadian Hydrographic Service's record; C. T. O'Reilly, R. Solvason and C. Solomon, "Where are the world's largest tides?", Bedford Institute of Oceanography (2005), cited by name only | out; named in the lesson as secondary |
+| The Moon's mean distance, 384 400 km, the presets' input | J. G. Williams and D. H. Boggs on lunar laser ranging, or the JPL ephemeris's semi-major axis | in the presets as an input, labelled |
+| The Sun's tide in Newton's Prop. 36, Cor., "one Paris foot and 11 1/30 inches", and the Moon's in Prop. 37, Cor. 1, "8 feet and 7 5/22 inches" | the 1726 Latin and a clean print of Motte; the Internet Archive's OCR garbles both fractions | out |
+| Love's numbers, the factor 1 + k₂ − h₂ near 0.69 that reduces the ocean's tide relative to the ground | IERS Conventions (2010), chapter 6 | named in A5.42 as a limit, untraced |
+| Laplace's dynamic theory of the tides (1775–1776) | P.-S. Laplace, "Recherches sur plusieurs points du système du monde", *Mém. Acad. R. Sci. Paris* (1775, publ. 1778); D. E. Cartwright, *Tides: A Scientific History* (1999), the chapter on Laplace | named in the lesson, untraced |
+| The Bay of Fundy and Gulf of Maine's period near the semidiurnal forcing | C. Garrett, "Tidal resonance in the Bay of Fundy and Gulf of Maine", *Nature* 238, 441–443 (1972) | named in the lesson, untraced |
+| An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
+
