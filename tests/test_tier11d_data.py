@@ -103,3 +103,12 @@ def test_foucaults_bound_is_a_maximum_and_fizeaus_figure_decides_nothing():
         assert measurement.source.url.startswith("https://"), measurement.label
     c = Quantity(299792458.0, foucault.value.dimension)
     assert compare("the speed the metre defines", c, foucault).verdict == "disagrees"
+
+
+def test_dodges_magnesium_fluoride_gives_1_3777_at_the_sodium_d_line_and_refuses_the_far_ultraviolet():
+    from simulation.datasets.optics import mgf2
+
+    n = mgf2()(nm(589.3))
+    assert abs(n.value - 1.3777) < 1e-4 and n.radius < 1e-12
+    with pytest.raises(ValueError):
+        mgf2()(nm(190.0))
