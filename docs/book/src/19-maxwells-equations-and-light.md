@@ -20,7 +20,7 @@ Counted by the force between currents, two long parallel wires carrying the curr
 
 F/ℓ = μ₀ I²/(2π r),  {#eq:dynamic-measure}
 
-and a current is a charge per time, I = q/t. In the units of the nineteenth century each law defined its own unit of charge, with no constant: the *electrostatic measure* q_s makes equation {{num:eq:static-measure}} read F = q_s²/r², and the electrodynamic or electromagnetic measure q_m makes the law of currents read with no constant either. We can see what the two measures of one charge must stand to each other by writing both in SI's terms, q_s = q/√(4π ε₀) and q_m = q √(μ₀/4π). Their {{define:ratio of units|ratio}} is
+and a current is a charge per time, I = q/t. In the units of the nineteenth century each law defined its own unit of charge, with no constant: the *electrostatic measure* q_s makes equation {{num:eq:static-measure}} read F = q_s²/r², and the electrodynamic or electromagnetic measure q_m makes the law of currents read F/ℓ = 2 I_m²/r, with no constant of the field. We can see what the two measures of one charge must stand to each other by writing both in SI's terms, q_s = q/√(4π ε₀) and q_m = q √(μ₀/4π). Their {{define:ratio of units|ratio}} is
 
 q_s/q_m = 1/√(μ₀ ε₀).  {#eq:ratio-of-units}
 
@@ -41,11 +41,11 @@ The half in E/(2τ) is their picture of a current, equal amounts of positive and
 ::: example bench-verdict The bench's speed and its verdict
 The question is how far Kohlrausch and Weber's ratio lies from the speed of light, in standard uncertainties, and what the verdict covers.
 
-The strategy is to set the engine's 1/√(μ₀ ε₀), equation {{num:eq:ratio-of-units}}, beside the mean of the five readings with the uncertainty their scatter gives. The engine holds μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² as measured and derives ε₀ = 1/(μ₀ c²) from it (A11.33), so its 1/√(μ₀ ε₀) is c, 299 792 458 m/s, with a range of 0.27 m/s. That range is the price of interval arithmetic: μ₀'s range enters ε₀ and then the product μ₀ ε₀ twice, and the arithmetic cannot know that the two cancel exactly. It is a millionth of a metre per second on the scale of this comparison.
+The strategy is to set the engine's 1/√(μ₀ ε₀), equation {{num:eq:ratio-of-units}}, beside the mean of the five readings with the uncertainty their scatter gives. The engine holds μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² as measured and derives ε₀ = 1/(μ₀ c²) from it (A11.33), so its 1/√(μ₀ ε₀) is c, 299 792 458 m/s, with a range of 0.27 m/s. That range is the price of interval arithmetic: μ₀'s range enters ε₀ and then the product μ₀ ε₀ twice, and the arithmetic cannot know that the two cancel exactly. It is 6 × 10⁻⁸ of the σ of this comparison.
 
 The ratio lies 10 948 km/s above c, 3.65 per cent. With σ = 4379 km/s that is 2.50σ, and simulation.data.compare gives the verdict "agrees": a value the prediction allows lies within 3σ.
 
-The verdict covers the scatter of the five discharges and nothing else. A systematic error common to all five, in the capacity of the jar or the constant A of the galvanometer, moves the mean without widening the scatter, and the memoir states no bound on one. The sandbox's evidence rows for [the sheet's preset](preset:SHEETS_IN_ONE_DIMENSION) hold the ratio as a statement with no uncertainty and draw no verdict from it; the five readings, read from the memoir for this chapter, give the uncertainty those rows lack.
+The verdict covers the scatter of the five discharges and nothing else. A systematic error common to all five, in the measure of the charge E or in the galvanometer's constant A, moves the mean without widening the scatter, and the memoir states no bound on one. The sandbox's evidence rows for [the sheet's preset](preset:SHEETS_IN_ONE_DIMENSION) hold the ratio as a statement with no uncertainty and draw no verdict from it; the five readings, read from the memoir for this chapter, give the uncertainty those rows lack.
 :::
 
 Weber had the number and read it as a speed at which two charges cease to act; it was his law's constant, larger than light's by √2, and the memoir says so with a figure. Maxwell had a theory in which the field is a medium with elasticity and inertia, and in it the ratio is the speed of a wave. In 1865, in "A Dynamical Theory of the Electromagnetic Field", he set it beside three speeds of light: Fizeau's 314 858 000 m/s, Foucault's "more accurate" 298 000 000 m/s, and 308 000 000 m/s from the aberration of starlight and the size of the Earth's orbit.[@maxwell1865, 499] {{chronology:maxwell1865-dynamical}} "The agreement of the results seems to show that light and magnetism are affections of the same substance, and that light is an electromagnetic disturbance propagated through the field according to electromagnetic laws."[@maxwell1865, 499] He noted that the value of the ratio came from "the only set of experiments we as yet possess", in which "the only use made of light in the experiment was to see the instruments".[@maxwell1865, 499]
@@ -95,7 +95,7 @@ the field of the wire outside the plates, as if the current ran on through the g
 One loop round the wire bounds a surface cut by the wire and a surface through the gap, and Maxwell's current gives both the same circulation. Left: the loop, the flat surface S₁ (green) and the bulging S₂ (amber), and the growing E between the plates. Right: B against the distance from the axis for 1 A into plates of radius 5 cm, from equation {{num:eq:capacitor-field}} with the engine's μ₀; it rises linearly in the gap to 4.0000 μT at the rim and joins the wire's μ₀ I/(2π r) beyond it.
 :::
 
-The term is small in a laboratory's circuits, which is why Ampère did not see it. Its consequence is large. Without it, equation {{num:eq:ampere}} fixes B by the currents at each instant: an equation with no time in it, which makes B follow every change of J at once across all space. [What if Maxwell had not added his current](preset:WITHOUT_DISPLACEMENT_CURRENT) bends the law (A11.33, A0.43): a charge of 1 nC 1 m from a watcher starts to move along y at t = 0, reaching 0.1 c within 1 ns. At 1 ns the watcher of 1 nC is pushed −134.675 pN along y, 2.33564 ns before light could have told it that anything had moved. In our universe the engine's retarded field gives the watcher no push along y at 1 ns or at 3.3 ns, only Coulomb's 8.98755 nN along x from the charge at rest; at 3.4 ns, after the news has arrived at 1 m/c = 3.33564 ns, the push along y is −3.05632 nN.
+The term is small at the slow changes of a laboratory's steady circuits. Its consequence is large. Without it, equation {{num:eq:ampere}} fixes B by the currents at each instant: an equation with no time in it, which makes B follow every change of J at once across all space. [What if Maxwell had not added his current](preset:WITHOUT_DISPLACEMENT_CURRENT) bends the law (A11.33, A0.43): a charge of 1 nC 1 m from a watcher starts to move along y at t = 0, reaching 0.1 c within 1 ns. At 1 ns the watcher of 1 nC is pushed −134.675 pN along y, 2.33564 ns before light could have told it that anything had moved. In our universe the engine's retarded field gives the watcher no push along y at 1 ns or at 3.3 ns, only Coulomb's 8.98755 nN along x from the charge at rest; at 3.4 ns, after the news has arrived at 1 m/c = 3.33564 ns, the push along y is −3.05632 nN.
 
 ## Two curls make a wave {#sec:wave}
 
@@ -119,7 +119,7 @@ It is the ratio of units of equation {{num:eq:ratio-of-units}}. The displacement
 
 A plane wave travelling along x, E = (0, E_y, 0) with E_y = f(x − ct), shows the wave's shape. Faraday's law gives ∂B_z/∂t = −∂E_y/∂x = −f′, so B_z = f/c: the magnetic field is at right angles to both E and the direction of travel, and c B = E. Gauss's law, div E = ∂E_x/∂x = 0, forbids a part of E along the direction of travel that varies with x. The wave is transverse, and Maxwell noted that such waves "may have all the properties of polarized light".[@maxwell1865, 499]
 
-Since 2019 the SI fixes c exactly, 299 792 458 m/s, and μ₀ is measured; ε₀ = 1/(μ₀ c²) then follows, and equation {{num:eq:speed-of-light}} holds by construction. In 1856 both constants were measured on a bench, and their speed came out within 4 per cent of light's. Thread 1 of the book has a lesson here: the most exact number in physics is the one that has been made a definition.
+The SI has fixed c at exactly 299 792 458 m/s since 1983, and since 2019 μ₀ is measured; ε₀ = 1/(μ₀ c²) then follows, and equation {{num:eq:speed-of-light}} holds by construction. In 1856 both constants were measured on a bench, and their speed came out within 4 per cent of light's. Thread 1 of the book meets a limit here: a number made a definition has no uncertainty left to measure, and the measurement passes to the constants that depend on it, μ₀ and ε₀.
 
 ### A sheet's field, and the grid
 
@@ -127,7 +127,7 @@ The engine computes these waves on the grid that Kane Yee proposed in 1966, whic
 
 E_y = −K(t − |x|/c)/(2 ε₀ c),  c B_z = ∓E_y,  {#eq:sheet}
 
-the sheet's own current delayed by the light's travel. We can see its size from equation {{num:eq:ampere-maxwell}} round a thin loop straddling the sheet, of length ℓ along the current's crossing: the circulation 2 B_z ℓ equals μ₀ K ℓ, the displacement current through the thin loop vanishing with its width, so B_z = μ₀ K/2 on each side, and a wave moving away from the sheet has |E_y| = c B_z = μ₀ c K/2 = K/(2 ε₀ c). At K = 1 A/m that is 188.365 V/m, pointing against the current. On a line, with the Courant number S = c dt/ds equal to 1, the grid's step is the exact discrete solution of the wave equation: every wave moves one cell a step, and each node holds equation {{num:eq:sheet}} to rounding (A11.37).
+the sheet's own current delayed by the light's travel. We can see its size from equation {{num:eq:ampere-maxwell}} round a thin rectangular loop that straddles the sheet, its two long sides of length ℓ parallel to the sheet and at right angles to the current: the circulation 2 B_z ℓ equals μ₀ K ℓ, the displacement current through the thin loop vanishing with its width, so B_z = μ₀ K/2 on each side, and a wave moving away from the sheet has |E_y| = c B_z = μ₀ c K/2 = K/(2 ε₀ c). At K = 1 A/m that is 188.365 V/m, pointing against the current. On a line, with the Courant number S = c dt/ds equal to 1, the grid's step is the exact discrete solution of the wave equation: every wave moves one cell a step, and each node holds equation {{num:eq:sheet}} to rounding (A11.37).
 
 [A sheet's field reaches 1 m away at 3.33564 ns](preset:SHEETS_IN_ONE_DIMENSION) places a second sheet 1 m from the first, on a line of 1024 cells of 1/128 m, so that 128 steps of 26.0597 ps make 1 m/c exactly. At 126 steps, 3.28352 ns, the far sheet reads 0 V/m, within the grid's rounding radius of 5.2 × 10⁻⁸ V/m. At 130 steps, 3.38776 ns, it reads −188.365 ± 1.4 × 10⁻⁷ V/m. {{ref:fig:sheet}} draws the line at both moments. The scene's Poynting account, the energy theorem of {{ref:sec:radiation}} kept on the grid, holds at every reading: at 130 steps the field holds 6.35682 × 10⁻⁷ J for each square metre of the sheets' plane, the current has given that much, and the remainder lies within its proven bound.
 
@@ -140,7 +140,7 @@ A sheet's field arrives 1 m away when light can bring it, and the grid gives the
 
 ### Hertz's waves
 
-Maxwell's equations predicted waves of any length, and Heinrich Hertz made them with a spark gap and a wire. In 1887 he described oscillations in an open wire circuit whose period, "estimated, it is true, only by the aid of theory", was "of the order of a hundred-millionth of a second";[@hertz1893, 29] in a note to the Berlin Academy of 2 February 1888 he set the waves along a wire beside the action through the air of the same oscillator, and from the places where the two interfered worked out a half wavelength in air of 4.5 m and a speed in air of 320 000 km/s.[@hertz1893, 121] {{experiment:hertz1888-speed}}{{chronology:hertz1888-waves}} He bounded it himself: "This result only holds good as far as the order of magnitude is concerned; still the actual value can scarcely be greater than half as much again, and can scarcely be less than two-thirds of the value stated."[@hertz1893, 121] In a note to the collected edition he recomputed his oscillator's period and found 280 000 km/s, "approximately the velocity of light".[@hertz1893, 273] Hertz's bound, from 213 000 to 480 000 km/s, holds c; it is an order of magnitude with stated limits, and it establishes that the action travels, at a speed near light's, which no earlier measurement had touched.
+Maxwell's equations predicted waves of any length, and Heinrich Hertz made them with a spark gap and a wire. In 1887 he described oscillations in an open wire circuit whose period, "estimated, it is true, only by the aid of theory", was "of the order of a hundred-millionth of a second";[@hertz1893, 29] in a note to the Berlin Academy of 2 February 1888 he set the waves along a wire beside the action through the air of the same oscillator, and from the places where the two interfered worked out a half wavelength in air of 4.5 m and a speed in air of 320 000 km/s.[@hertz1893, 121] {{experiment:hertz1888-speed}}{{chronology:hertz1888-waves}} He bounded it himself: "This result only holds good as far as the order of magnitude is concerned; still the actual value can scarcely be greater than half as much again, and can scarcely be less than two-thirds of the value stated."[@hertz1893, 121] In a note to the collected edition he recomputed his oscillator's period and found 280 000 km/s, "approximately the velocity of light".[@hertz1893, 273] Hertz's bound, from 213 000 to 480 000 km/s, holds c; it is an order of magnitude with stated limits, and it establishes that the electric action itself travels, at a speed near light's, a speed no earlier measurement had touched.
 
 ## The field is the source's past {#sec:retarded}
 
@@ -206,7 +206,7 @@ A field carries energy. Take Maxwell's law, equation {{num:eq:ampere-maxwell}}, 
 
 ∂u/∂t + div S = −J · E,  u = (ε₀/2)(E² + c² B²),  S = E × B/μ₀,  {#eq:poynting}
 
-which is Poynting's theorem of 1884:[@poynting1884] the energy u in a volume falls by what flows out through its surface, carried by the {{define:Poynting vector}} S, and by the work J · E the field does on the currents. The theorem holds on the Yee grid exactly, for the grid's own staggered energy, and the engine keeps the account with a proven bound from the grid's rounding (A11.44). [A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES) drives 1 A at 100 MHz along a line across a plane of 140 × 140 cells with an absorbing edge. At 40 ns its driver has given 5.04031 μJ for each metre of the line, the plane holds 2.76541 μJ/m, and the account assigns the rest, 2.27491 μJ/m, to the edge; the check the engine makes there is that this remainder is surely positive, the grid making no energy of its own (A11.41, A11.44).
+which is Poynting's theorem of 1884:[@poynting1884] the energy u in a volume falls by what flows out through its surface, carried by the {{define:Poynting vector}} S, and by the work J · E the field does on the currents. The theorem holds on the Yee grid exactly, for the grid's own staggered energy, and the engine keeps the account with a proven bound from the grid's rounding (A11.44). [A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES) drives 1 A at 100 MHz along a line across a plane of 140 × 140 cells with an absorbing edge. At 40 ns its driver has given 5.04031 μJ for each metre of the line, the plane holds 2.76541 μJ/m, and the account assigns the rest, 2.27491 μJ/m, to the edge; the check the engine makes there is one-sided: the edge's share may not fall below zero by more than the bound on the grid's rounding, since an absorbing layer only drinks energy and the grid makes none of its own (A11.41, A11.44).
 
 The 1/R term of equation {{num:eq:lienard-wiechert}} carries energy away for good. For a slow charge, β ≪ 1 and κ ≈ 1, the far field is E = k q n × (n × a)/(c² R), of size k q a sin θ/(c² R) with θ the angle between a and n, and B = E/c at right angles to it. Its flux is S = E²/(μ₀ c) along n. Through a sphere of radius R the flux is the same at every R, since E² falls as 1/R² and the area grows as R²:
 
@@ -218,7 +218,7 @@ P = q² a²/(6π ε₀ c³).  {#eq:larmor}
 
 Joseph Larmor gave it in a paper dated 8 November 1897, in the electromagnetic units of his day, as "⅔ e² c⁻¹ × (acceleration)²", and drew the consequence at once: "In motion with uniform velocity there is no loss; during uniformly accelerated motion the rate of loss is constant."[@larmor1897, 512] {{chronology:larmor1897}}
 
-A dipole p₀ cos ωt, two charges swinging opposite ways, has acceleration −ω² p₀ cos ωt times 1/q, and equation {{num:eq:larmor}} averaged over a period gives
+A dipole p₀ cos ωt, two charges swinging opposite ways, radiates by equation {{num:eq:larmor}} with q a replaced by the second derivative of its moment, −ω² p₀ cos ωt; averaged over a period, cos² ωt gives ½, and
 
 ⟨P⟩ = p₀² ω⁴/(12π ε₀ c³),  ⟨S⟩ = μ₀ p₀² ω⁴ sin² θ/(32 π² c R²),  {#eq:dipole}
 
@@ -240,7 +240,7 @@ K/P = 3π ε₀ m³ c³/(q⁴ B²),
 
 so dK/dt = −K/(K/P) and the energy falls as e^(−t/τ_K), τ_K = 2.579 s for the electron in 1 T: it spirals in, losing a factor e of its energy every 2.6 seconds. The proton, 1836 times heavier, has τ_K larger by 1836³.
 
-The result signifies when the engine's omission is safe. The share of its energy a charge radiates per radian of its motion is τ₀ Ω with τ₀ = q²/(6π ε₀ m c³) (A11.46): 3.26907 × 10⁻¹⁹ for the proton and 1.10215 × 10⁻¹² for the electron. Boris's step of {{ref:ch:17}} at Ω dt = 0.01 lags by 5.2 × 10⁻⁵ rad a turn; the reaction left out is smaller than the integrator's own error by many orders of magnitude.
+The result signifies when the engine's omission is safe. The share of its energy a charge radiates per radian of its motion is τ₀ Ω with τ₀ = q²/(6π ε₀ m c³) (A11.46): 3.26907 × 10⁻¹⁹ for the proton and 1.10215 × 10⁻¹² for the electron. A turn is 2π radians, so the proton's share left out a turn is 2.05 × 10⁻¹⁸, and the electron's 6.93 × 10⁻¹²; Boris's step of {{ref:ch:17}} at Ω dt = 0.01 lags by 5.2 × 10⁻⁵ rad a turn, and the reaction left out lies far below the integrator's own error.
 :::
 
 Larmor's paper closes on the atom. If the accelerations of the ions in a molecule summed to zero, he wrote, "there will be no radiation, or very little, from it, and therefore this steady motion will be permanent".[@larmor1897, 512] An electron circling a nucleus alone has no partner to cancel its acceleration, and by equation {{num:eq:larmor}} it should radiate its energy away and spiral in. That failure belongs to the Epilogue.
@@ -253,7 +253,7 @@ g = ε₀ E × B = S/c².  {#eq:field-momentum}
 
 A field of light carries momentum along its direction of travel, its energy over c, and pushes what absorbs it.
 
-{{ref:ch:17}} found two slow charges whose magnetic forces were neither equal nor opposite, and promised the missing momentum to this chapter. [The third law fails and the field pays](preset:THIRD_LAW_FAILS_AND_THE_FIELD_PAYS) drives two charges of 1 μC at c/2 at right angles: q₂ at the origin moving along y, q₁ at (−1, 0) m moving along x, toward q₂. With F₀ = k q²/(1 m)² = 8.98755 mN, Heaviside's field, equation {{num:eq:heaviside}}, and B = v × E/c² give the forces. On q₁, q₂ sits across q₂'s motion, ψ = 90°, and pushes with γ F₀ = 10.3779 mN along −x; q₂'s magnetic field there, crossed with q₁'s velocity, adds β² γ F₀ = 2.5945 mN along −y. On q₂, q₁ lies ahead on q₁'s own line of motion, ψ = 0, and pushes with (1 − β²) F₀ = 6.7407 mN along +x, and q₁'s magnetic field is zero on that line. The scene reads the forces from the full retarded fields:
+{{ref:ch:17}} found two slow charges whose magnetic forces were neither equal nor opposite, and promised the missing momentum to this chapter. [The third law fails and the field pays](preset:THIRD_LAW_FAILS_AND_THE_FIELD_PAYS) drives two charges of 1 μC at c/2 at right angles: q₂ at the origin moving along y, q₁ at (−1, 0) m moving along x, toward q₂. With F₀ = k q²/(1 m)² = 8.98755 mN, Heaviside's field, equation {{num:eq:heaviside}}, and B = v × E/c² give the forces. At q₁, which lies across q₂'s motion (ψ = 90°), q₂ pushes with γ F₀ = 10.3779 mN along −x, and q₂'s magnetic field there, crossed with q₁'s velocity, adds β² γ F₀ = 2.5945 mN along −y. At q₂, which lies ahead on q₁'s line of motion (ψ = 0), q₁ pushes with (1 − β²) F₀ = 6.7407 mN along +x, and q₁'s magnetic field is zero on that line. The scene reads the forces from the full retarded fields:
 
 | | On q₁, mN | On q₂, mN |
 |---|---|---|
@@ -284,9 +284,9 @@ Contact travels at the speed of sound. The rigid body of {{ref:ch:11}} moves eve
 
 the distance the near end moves before the push arrives (propagation.rigid_push_bound). For the chain of {{ref:ch:14}}, 5 m long with c_s = 5 m/s, given 0.1 m/s, that is 0.1 m; for a 25 mm ball of steel given 1 m/s, taking the compression speed of 5900 m/s that engineering tables give, a figure still to be traced to a primary table, it is 4.24 μm.
 
-The electric push travels at c. For charges in uniform motion, equation {{num:eq:instantaneous-bound}} bounds Coulomb's instantaneous field by β²/(1 − β²) of itself, proven: two charges 1 m apart, one at 0.1 c, read X = 0.1 and are flagged, the bound 0.0101.
+The electric push travels at c. For charges in uniform motion, equation {{num:eq:instantaneous-bound}} bounds Coulomb's instantaneous field by β²/(1 − β²) of itself, proven: a pair at a relative speed of 0.1 c has X = 0.1, a hundred times the tolerance, and the bound 0.0101.
 
-Gravitation, in this book's engine, acts at once (A5.1). Laplace asked in 1805 what a pull of finite speed would do to the Moon's motion, and concluded, as Steven Carlip reports him, that the speed of gravity must be at least 7 × 10⁶ times light's.[@carlip2000, 81] {{chronology:laplace1805}} The argument assumes a pull toward the source's retarded place. A pull toward where the other body was pulls each star of a binary a little behind the line between them, so the pull gains a part along the motion and the orbit spreads by about 4π v/c_g of itself each turn. propagation.delayed_binary runs two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (A11.51):
+Gravitation, in this book's engine, acts at once (A5.1). Laplace asked in 1805 what a pull of finite speed would do to the Moon's motion, and concluded, as Steven Carlip reports him, that the speed of gravity must be at least 7 × 10⁶ times light's.[@carlip2000, 1] {{chronology:laplace1805}} The argument assumes a pull toward the source's retarded place. A pull toward where the other body was pulls each star of a binary a little behind the line between them, so the pull gains a part along the motion and the orbit spreads by about 4π v/c_g of itself each turn. propagation.delayed_binary runs two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (A11.51):
 
 | Pull | Separation after one orbit, from 1, 4000 steps | With 8000 steps |
 |---|---|---|
@@ -294,7 +294,7 @@ Gravitation, in this book's engine, acts at once (A5.1). Laplace asked in 1805 w
 | toward the retarded place | 1.130197 | 1.130197 |
 | toward the retarded place carried on by the retarded velocity | 1.0000168 | 1.0000167 |
 
-The retarded pull spreads the binary by 13.0 per cent in one orbit, the first order's 4π/100 = 12.6 per cent compounding as the orbit widens ({{ref:fig:look-back}}). The pull carried forward by the source's velocity, gravity's analogue of Heaviside's field, keeps the orbit circular to first order, its drift of 1.7 × 10⁻⁵ of second order in v/c_g. Laplace's bound rests on the first kind of pull. The electromagnetic field shows the second: a field that travels at c and yet points, for uniform motion, from the present place. General relativity, outside the engine's scope, carries the cancellation one order further. In 2017 the gravitational waves of a pair of merging neutron stars, GW170817, and the gamma rays of the burst GRB 170817A arrived (1.74 ± 0.05) s apart, which bounds the difference between the speed of gravity and the speed of light between −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ of c.[@abbott2017gw170817] {{experiment:gw170817-delay}}{{chronology:gw170817}}
+The retarded pull spreads the binary by 13.0 per cent in one orbit, the first order's 4π/100 = 12.6 per cent compounding as the orbit widens ({{ref:fig:look-back}}). The pull carried forward by the source's velocity, gravity's analogue of Heaviside's field, keeps the orbit circular: its drift of 1.7 × 10⁻⁵ falls by about eight each time c_g doubles (1.34 × 10⁻⁴ at 50 v, 2.19 × 10⁻⁶ at 200 v, with 2000 steps an orbit), as the cube of v/c_g. Laplace's bound rests on the first kind of pull. The electromagnetic field shows the second: a field that travels at c and yet points, for uniform motion, from the present place. In general relativity, outside the engine's scope, the cancellation is almost exact, as Carlip shows.[@carlip2000, 1] In 2017 the gravitational waves of a pair of merging neutron stars, GW170817, and the gamma rays of the burst GRB 170817A arrived (1.74 ± 0.05) s apart, which bounds the difference between the speed of gravity and the speed of light between −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ of c.[@abbott2017gw170817] {{experiment:gw170817-delay}}{{chronology:gw170817}}
 
 ::: figure look-back
 {{svg:ch19.look_back}}
@@ -348,7 +348,7 @@ Derive Larmor's formula {{ref:eq:larmor}} from the far field E = k q n × (n × 
 :::
 
 ::: problem weber-estimate estimate
-From Kohlrausch and Weber's table, recompute E/(2τ) for each discharge, their mean and the standard uncertainty of the mean. If the capacity of their jar had been overestimated by 3 per cent in all five discharges, how would the verdict against c change?
+From Kohlrausch and Weber's table, recompute E/(2τ) for each discharge, their mean and the standard uncertainty of the mean. If their measure of the charge E had been 3 per cent too large in all five discharges, how would the verdict against c change?
 ::: shows
 36 060 000/(2 × 0.0001194) = 1.510 × 10¹¹ mm/s and so on; mean 155 370 × 10⁶, s = 4895 × 10⁶, σ = 2189 × 10⁶ mm/s; a common 3 per cent moves the mean to 301 690 km/s and σ to 4251 km/s, 0.45σ from c, and shows that the scatter cannot see a systematic error.
 :::
@@ -362,13 +362,13 @@ Bounds 213 333 and 480 000 km/s, mean 346 667 km/s, σ = (480 000 − 213 333)/�
 ::: problem kink-run computational
 Compute with retarded.lienard_wiechert the field of the stopping charge of {{ref:ex:kink-probe}} at (0, 1) m every 0.1 ns from 3 to 5 ns, and plot E_x. Find the times at which the kink arrives and leaves, and compare them with 3.336 ns and 4.345 ns.
 ::: shows
-E_x equal to Heaviside's −3.4 V/m-scale value until 3.336 ns, a peak of order 15 V/m within the shell, Coulomb's −0.668 V/m after 4.345 ns; the edges at the two light times to the step's resolution.
+E_x follows Heaviside's field, −3.26 to −3.36 V/m, until 3.336 ns, jumps to about +11.5 V/m and grows to about +13.9 V/m across the shell, and sits at Coulomb's −0.668 V/m after 4.345 ns; the jumps fall at the two light times to the step's resolution.
 :::
 
 ::: problem binary-run computational
 Run propagation.delayed_binary for the retarded pull at c_g = 50 v, 100 v and 200 v, one orbit each, and show that the spread after one orbit falls nearly as 1/c_g. Run the pull carried forward at the same speeds and find the power of c_g by which its drift falls.
 ::: shows
-Separations near 1 + 4π v/c_g to first order, the excess compounding at 50 v; the carried-forward drift falls by about four for each doubling of c_g, second order.
+With 2000 steps an orbit the retarded separations are 1.2688, 1.1302 and 1.0639, the excess halving with each doubling of c_g as 4π v/c_g predicts, compounding most at 50 v; the carried-forward drifts, 1.34 × 10⁻⁴, 1.69 × 10⁻⁵ and 2.19 × 10⁻⁶, fall by about eight for each doubling, as (v/c_g)³.
 :::
 
 ## Further reading
