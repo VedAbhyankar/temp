@@ -17,6 +17,8 @@ class Preset:
     Hints for the sandbox, which change nothing in the scene: focus, the body
     the explainer follows; view, the way the scene is drawn: a line
     "vertical" or "horizontal", two axes as a "plane", three as a "solid";
+    stacked, whether a plane is drawn in three axes at first, x, y and time up, the stack of
+    its places through time that shows a change of frame as a shear or a twist;
     strobe, the time between strobe marks, or None; compare, step
     sizes to run the scene at side by side; tier, the tier it belongs to;
     evidence, a function of the scene, run or not, giving the measurements the
@@ -36,6 +38,7 @@ class Preset:
         "compare",
         "tier",
         "evidence",
+        "stacked",
     )
 
     def __init__(
@@ -51,6 +54,7 @@ class Preset:
         compare=(),
         tier=0,
         evidence=None,
+        stacked=False,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
@@ -58,6 +62,7 @@ class Preset:
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
+        self.stacked = stacked
 
     def __repr__(self):
         return f"Preset({self.key!r})"

@@ -21,12 +21,14 @@ from viz import phase_view
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 CALCULATOR_SAMPLES = 160
+STACK_AXES = 120  # the most moments at which the stacked view reads the other frame's axes
 
 
 class Refresh:
     """The window's reading of the scene, and the drawing of it everywhere."""
 
     draw_in_frame = True  # the plane and solid views draw from the chosen frame (A2.20, A6.13)
+    stack_mode = False  # a scene of two axes is drawn stacked through time (viz.frame_stack)
     _frame_cache_key = None  # (rider, turning, rider's trace) the cached samples were read from
     _frame_cache = None  # {body id: (its trace, {sample index: place})}
 
@@ -98,6 +100,13 @@ class Refresh:
             )
             return
         view = {2: self.plane, 3: self.solid}[snapshot["axes"]]
+        if snapshot["axes"] == 2 and self.stack_mode:  # a change of frame in three axes
+            framed = self.framed(snapshot)
+            self.stack.show_state(
+                readings.drawn_in_frame(self.scene, snapshot) if framed else snapshot,
+                self._stack_readings(framed),
+            )
+            return
         if self.framed(snapshot):  # A2.20, A6.13: drawn as the chosen frame reads it
             view.show_state(
                 readings.drawn_in_frame(self.scene, snapshot),
@@ -118,6 +127,13 @@ class Refresh:
             self.preview_extents,
         )
 
+    def set_stack_mode(self, on):
+        """Draw a scene of two axes stacked through time, x', y' and t, or as the plane: a
+        setting of the view, the scene unchanged."""
+        self.stack_mode = bool(on)
+        self.stack.fit()
+        self.refresh()
+
     def framed(self, snapshot=None):
         """Whether the plane or solid view draws the scene from the chosen frame: one is
         chosen in the Frame tab, and drawing in it is asked (draw_in_frame)."""
@@ -126,7 +142,9 @@ class Refresh:
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
-        view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        view = {1: self.track, 2: self.stack if self.stack_mode else self.plane, 3: self.solid}[
+            axes
+        ]
         if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
             view = self.systems_view
             self.systems_view.show_state(system_readings.view_rows(self.scene))
@@ -228,6 +246,30 @@ class Refresh:
             else:
                 latest = point
         return [latest if i == last else kept[i] for i in indices]
+
+    def _stack_readings(self, framed):
+        """What the stacked view draws besides the snapshot: each body's (x, y, t) from the frame
+        it is drawn from, the other frame's axes at the rider's samples, and the run's length
+        (readings.sample_times, readings.frame_axes)."""
+        paths = {}
+        for body in self.scene.objects():
+            count = len(self.scene.trace(body.id).time)
+            kept = list(thinned(count))
+            if framed:
+                places = self._framed_points(body.id, kept)
+            else:
+                columns = self._positions(self.scene.trace(body.id))
+                places = [tuple(c[i] for c in columns) for i in kept]
+            times = readings.sample_times(self.scene, body.id, kept)
+            paths[body.id] = [(x, y, t) for (x, y), t in zip(places, times)]
+        axes = []
+        if self.scene.frame is not None:
+            count = len(self.scene.trace(self.scene.frame["rider"]).time)
+            stride = max(1, -(-count // STACK_AXES))
+            kept = sorted({*range(0, count, stride), count - 1} - {-1})
+            axes = readings.frame_axes(self.scene, kept, framed)
+        stops = self.horizon
+        return {"paths": paths, "axes": axes, "from_frame": framed, "horizon": stops}
 
     def _calculator_samples(self):
         """The calculator's (t, x, v) for each body, when its curves are shown."""
