@@ -301,4 +301,18 @@ ASSUMPTIONS = (
          "simulation.transport_readings.conduction", "simulation.gases.SceneGas.build"],  # fmt: skip
         ["tests/test_tier12_transport.py::test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold"],
     ),
+    Assumption(
+        "A12.93",
+        "The count in part of a box wanders by the compressibility",
+        "N molecules of a fluid in equilibrium put N p (1 - p) S(0) of variance on the count "
+        "in a part of share p, S(0) = 1 / d(eta Z)/d eta from Henderson's discs or Carnahan "
+        "and Starling's spheres; a part many molecules wide, the formula's model error held "
+        "at 3 percent; a packing from 0 to 0.5. The run's variance is read from snapshots "
+        "after the settling time, 40 at least, its error by the jackknife over 20 blocks, in "
+        "a gas with no hole and no wall set apart.",
+        [f"{_PKG}.fluctuations.structure_factor", f"{_PKG}.fluctuations.part_variance",
+         "simulation.gas_readings.half_count"],  # fmt: skip
+        ["tests/test_tier12_transport.py::test_the_count_in_half_a_box_wanders_by_the_"
+         "compressibility"],  # fmt: skip
+    ),
 )

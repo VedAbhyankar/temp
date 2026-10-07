@@ -14,6 +14,7 @@ from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier12_thermodynamics import diagnostics, distributions, fluctuations, montecarlo
 from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics import equations_of_state as states
+from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 
@@ -187,6 +188,13 @@ def report_lines(scene):
         for key, row in (histogram or {"tests": {}})["tests"].items():
             lines.append(f"    speeds against {key}: chi-squared {row['chi_squared']:.2f} at "
                          f"{row['degrees']} degrees, tail {row['tail']:.3g}: {row['verdict']}")  # fmt: skip
+        light = faster_than_light(scene, gas.name)
+        if light:
+            lines.append(
+                f"    faster than light: {light['faster']} of {light['count']} discs, beside "
+                f"Maxwell and Boltzmann's {light['expected']:.1f} ± {light['spread']:.1f}; the "
+                f"fastest at {light['fastest']:.3f} c"
+            )
         half = half_count(scene, gas.name)
         if half:
             lines.append(
@@ -233,6 +241,29 @@ def half_count(scene, name):
         "verdict": statistics.verdict_of_separation(gap / found.error),
         "binomial verdict": _verdict(found.mean, found.error, 0.25 * gas.count),
     }  # fmt: skip
+
+
+def faster_than_light(scene, name):
+    """The discs that move faster than light, c = 299 792 458 m/s, beside the share Maxwell and
+    Boltzmann give them, e^(-m c^2 / 2kT) in a plane, with its binomial spread. Tier 12's
+    molecules obey Newton's mechanics, in which no speed is a limit: this reading is Tier
+    13b's trigger. None while the fastest disc is below a tenth of c."""
+    gas = scene.gas(name)
+    c = SPEED_OF_LIGHT.value
+    speeds = [math.sqrt(sum(x * x for x in v)) for v in gas.engine.velocities_inside()]
+    if not speeds or max(speeds) < 0.1 * c:
+        return None
+    rest = gas.mass.value * c * c / (BOLTZMANN.value * gas.temperature.value)
+    if gas.axes == 2:
+        share = math.exp(-0.5 * rest)
+    else:  # in space: erfc(sqrt(x)) + 2 sqrt(x / pi) e^(-x), x = m c^2 / 2kT
+        x = 0.5 * rest
+        share = math.erfc(math.sqrt(x)) + 2.0 * math.sqrt(x / math.pi) * math.exp(-x)
+    count = len(speeds)
+    found = sum(1 for v in speeds if v > c)
+    spread = math.sqrt(count * share * (1.0 - share))
+    return {"faster": found, "count": count, "expected": count * share, "spread": spread,
+            "fastest": max(speeds) / c}  # fmt: skip
 
 
 def heat_walls(gas):

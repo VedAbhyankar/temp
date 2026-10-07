@@ -10,9 +10,9 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import transport
+from engine.tier12_thermodynamics import fluctuations, transport
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
-from simulation import data, transport_readings
+from simulation import data, gas_readings, transport_readings
 from simulation.datasets.transport import TRANSPORT, pressure_ratio
 from simulation.presets.tier12_transport import _maxwell_evidence
 from simulation.scene import Scene
@@ -58,6 +58,29 @@ def test_the_free_path_cancels_the_density_in_the_viscosity():
     assert change.value.value == pytest.approx(-0.012) and change.sigma.value == pytest.approx(
         0.008
     )
+
+
+def test_the_count_in_half_a_box_wanders_by_the_compressibility():
+    # By hand at eta = 0.25 in a plane: d(eta Z)/d eta = (1 + 3 eta^2/8)/(1 - eta)^2
+    # + 2 (eta + eta^3/8)/(1 - eta)^3 = 1.819444 + 1.194444 = 3.013889, S(0) = 0.331797.
+    assert fluctuations.structure_factor(2, 0.25) == pytest.approx(0.331797, rel=1e-6)
+    assert fluctuations.structure_factor(3, 0.0) == pytest.approx(1.0, rel=1e-9)
+    assert fluctuations.part_variance(400, 0.5, 2, 0.0) == pytest.approx(100.0, rel=1e-9)
+    with pytest.raises(ValueError):
+        fluctuations.structure_factor(2, 0.6)  # A12.93: past freezing
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("20e-12", SECOND))
+    side = decimal("42.6e-9", METRE)
+    scene.add_gas("g", 400, Vector(side, side), decimal("273.15", KELVIN),
+                  decimal("6.6335e-26", KILOGRAM), decimal("0.34e-9", METRE), seed=4,
+                  settle=decimal("0.1e-9", SECOND))  # fmt: skip
+    scene.set_gas_snapshots("g", decimal("20e-12", SECOND))
+    for _ in range(50):
+        scene.step()
+    row = gas_readings.half_count(scene, "g")
+    assert row["snapshots"] == 44 and 150 < row["mean"] < 250  # every 20 ps after the settling
+    assert row["predicted"] == pytest.approx(100 * row["structure factor"], rel=1e-12)
 
 
 def test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold():

@@ -24,6 +24,8 @@ from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
 from simulation.presets.tier12_brownian import TIER12_BROWNIAN_PRESETS
 from simulation.presets.tier12_transport import TIER12_TRANSPORT_PRESETS
+from simulation.presets.tier12_fluctuations import TIER12_FLUCTUATION_PRESETS
+from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
@@ -62,6 +64,8 @@ ALL = (
     + TIER12_BROWNIAN_PRESETS
     + TIER12_BENT_PRESETS
     + TIER12_TRANSPORT_PRESETS
+    + TIER12_FLUCTUATION_PRESETS
+    + TIER12_TRIGGER_PRESETS
     + UNIVERSE_PRESETS
     + TIER13B_PRESETS
 )

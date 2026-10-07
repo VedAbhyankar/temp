@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier11a_charge.units import ELECTRON_MASS
 from engine.tier12_thermodynamics import brownian
 from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN, GAS_CONSTANT, KELVIN
 from engine.tier12_thermodynamics.units import PASCAL_SECOND
@@ -24,6 +25,8 @@ from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
 from simulation.presets.tier12_brownian import TIER12_BROWNIAN_PRESETS
 from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
 from simulation.presets.tier12_transport import TIER12_TRANSPORT_PRESETS
+from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
+from simulation.presets.tier12_fluctuations import TIER12_FLUCTUATION_PRESETS
 from simulation.scene import Scene
 
 K = BOLTZMANN.value
@@ -143,12 +146,12 @@ SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene
             "**Sources.**")  # fmt: skip
 
 
-EXPLAINED = (
-    TIER12_BROWNIAN_PRESETS
-    + TIER12_BENT_PRESETS
-    + TIER12_TRANSPORT_PRESETS
-    + [p for p in TIER12_ISING_PRESETS if not p.explainer.startswith("stub")]
-)
+EXPLAINED = [
+    p
+    for p in TIER12_BROWNIAN_PRESETS + TIER12_BENT_PRESETS + TIER12_TRANSPORT_PRESETS
+    + TIER12_ISING_PRESETS + TIER12_TRIGGER_PRESETS + TIER12_FLUCTUATION_PRESETS
+    if not p.explainer.startswith("stub")
+]  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", EXPLAINED, ids=lambda p: p.key)
@@ -159,8 +162,8 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
     assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
-    names = {"KELVIN": KELVIN, "PASCAL_SECOND": PASCAL_SECOND, "KILOGRAM": KILOGRAM,
-             "Vector": Vector, "INTERVAL": decimal("30", SECOND)}  # fmt: skip
+    names = {"KELVIN": KELVIN, "ELECTRON_MASS": ELECTRON_MASS, "PASCAL_SECOND": PASCAL_SECOND,
+             "KILOGRAM": KILOGRAM, "Vector": Vector, "INTERVAL": decimal("30", SECOND)}  # fmt: skip
     exec(code, {"scene": by_hand, **names,
                 **{name: getattr(quantity, name) for name in quantity.__all__}})  # fmt: skip
     built = presets.load(preset)
