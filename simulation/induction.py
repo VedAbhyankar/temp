@@ -423,11 +423,14 @@ class Induction:
     def ledger(self):
         """The induction's energy account: what the pushes took from the bodies and the sources
         gave, against the heat and the field's gain (A11.31)."""
-        start = Quantity(0.0, JOULE) if self.start_magnetic is None else self.start_magnetic
-        stored = self.magnetic_energy() - start
+        now = self.magnetic_energy()
+        start = now if self.start_magnetic is None else self.start_magnetic  # before any step
+        stored = now - start
         gap = self.drives - self.pushes - self.heat - stored
-        scale = abs(self.heat) + abs(stored) + abs(self.pushes) + abs(self.drives)
-        kept = abs(gap).value <= BALANCE_SHARE * scale.value + 1e-30
+        # A11.31: the share is of every energy the account moves, the field's own included, so
+        # a circuit that passes its energy between two fields is read against that energy
+        scale = abs(self.heat) + abs(now) + abs(start) + abs(self.pushes) + abs(self.drives)
+        kept = gap.lower <= 0.0 <= gap.upper or abs(gap).value <= BALANCE_SHARE * scale.value
         return {
             "heat": self.heat,
             "field gain": stored,

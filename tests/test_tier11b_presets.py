@@ -54,3 +54,16 @@ def test_the_rlc_circuit_at_resonance_runs_to_one_tenth_of_an_ampere_per_volt():
     record = scene.induction().rings["Circuit"]
     assert abs(record.ring.current.value / record.emf.value - 0.1) < 1e-3
     assert scene.induction().ledger()["kept"]
+
+
+def test_the_lc_circuit_passes_its_energy_to_the_coil_and_back_with_its_account_kept():
+    scene = presets.load(presets.find_preset("LC_SLOSH"))
+    assert scene.induction().ledger()["kept"]  # A11.31: before any step the account is empty
+    record = scene.induction().rings["Circuit"]
+    while scene.time.value < 0.00005 - 1e-12:  # a quarter period, to the step's grid
+        scene.step()
+    coil = 0.5 * 0.001 * record.ring.current.value**2
+    assert abs(coil - 0.5e-6) < 1e-10 and abs(record.charge.value) < 0.011e-6
+    scene.run()
+    assert abs(record.charge.value - 0.996593e-6) < 1e-11
+    assert scene.induction().ledger()["kept"]  # A11.31: the field's own energy sets the share

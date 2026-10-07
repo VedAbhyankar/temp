@@ -16,7 +16,15 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
-from engine.tier11a_charge.units import AMPERE_METRE_SQUARED, FARAD, HENRY, OHM, TESLA, VOLT
+from engine.tier11a_charge.units import (
+    AMPERE_METRE_SQUARED,
+    COULOMB,
+    FARAD,
+    HENRY,
+    OHM,
+    TESLA,
+    VOLT,
+)
 from engine.tier11b_induction.ring import OHM_METRE
 from simulation.datasets.induction import INDUCTION
 from simulation.presets.preset import Preset
@@ -145,6 +153,19 @@ def rlc_resonance(scene):
     scene.stop_at_time(decimal("0.002", SECOND))
 
 
+def lc_slosh(scene):
+    scene.set_step_size(decimal("0.0000005", SECOND))
+    # 1 uF charged to 1 V holds 1 uC
+    scene.add_coil(
+        "Circuit",
+        decimal("0.001", HENRY),
+        decimal("0", OHM),
+        decimal("0.000001", FARAD),
+        charge=decimal("0.000001", COULOMB),
+    )
+    scene.stop_at_time(decimal("0.0004", SECOND))
+
+
 def _pipe_evidence(scene):
     """The thin-wall and ring-stack predictions of the time of passage beside Levin's 22.9 s;
     the magnet's moment is chosen, so the verdict is undecided (A0.40)."""
@@ -230,6 +251,15 @@ TIER11B_PRESETS = [
         "A circuit driven at its resonance",
         "1 mH, 10 Ohm and 1 uF driven by 1 V at 31 623 rad/s: the current builds to 0.1 A",
         rlc_resonance,
+        focus=None,
+        view="systems",
+        tier="11b",
+    ),
+    Preset(
+        "LC_SLOSH",
+        "Energy sloshing between a coil and a capacitor",
+        "1 mH and 1 uF charged to 1 V: the energy passes between the two fields at 5.03292 kHz",
+        lc_slosh,
         focus=None,
         view="systems",
         tier="11b",

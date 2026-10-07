@@ -215,6 +215,8 @@ A coil, a resistor and a capacitor in one loop obey Kirchhoff's loop law with th
 
 This is Tier 9's damped oscillator with L for the mass, R for the damping and 1/C for the stiffness (A11.28). Every result of Tier 9 carries over: the natural frequency 1/√(LC), the quality factor Q = (1/R)√(L/C), the decay time 2L/R, the resonance where the drive's frequency meets the natural one. Energy passes between the capacitor's electric field, ½ q²/C, and the coil's magnetic field, ½ L I².
 
+[Energy sloshing between a coil and a capacitor](preset:LC_SLOSH) joins a 1 μF capacitor charged to 1 V to a 1 mH coil with no resistance. The charge swings as q₀ cos ωt, q₀ = 1 μC, at ω = 31 622.8 rad/s, 5.03292 kHz, and the current's amplitude is ω q₀ = 31.623 mA. A quarter period on, at 50 μs, the run reads I = −31.6211 mA and the coil's field holding 0.499947 μJ of the capacitor's 0.5 μJ; a whole period on, q = 0.999954 μC, back where it began, with no heat booked. At 0.4 ms the current differs from the calculator's by 3 μA, the phase of about 10⁻⁴ rad the implicit midpoint rule gathers over 800 steps.
+
 [A circuit driven at its resonance](preset:RLC_RESONANCE) takes 1 mH, 10 Ω and 1 μF, driven by 1 V at 1/√(LC) = 31 623 rad/s. The coil's and the capacitor's reactances cancel, ωL = 1/(ωC) = 31.623 Ω, so the steady current is ℰ/R = 0.1 A in phase with the drive. The envelope builds as 1 − e^(−t R/(2L)), 2L/R = 0.2 ms, and Q = 3.1623. The run reads I = 40.19 mA at 2 ms with the drive at 402.0 mV, I/ℰ = 0.09997 per ohm, and a stored energy of 5.0 μJ, ½ L I₀² for I₀ = 0.1 A. The source has given 89.42 μJ and the resistor has made 84.41 μJ of heat.
 
 ### Why a circuit may be drawn as lumped elements
