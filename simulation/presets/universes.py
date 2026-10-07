@@ -205,6 +205,6 @@ UNIVERSE_PRESETS = [
         focus="Positive mass",
         view="plane",
         strobe=decimal("1", SECOND),
-        tier=2,
+        tier=5,  # A2.2 is bent, but the chase needs gravitation between bodies, Tier 5's
     ),
 ]
