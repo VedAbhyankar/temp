@@ -433,11 +433,14 @@ HISTORY_COLUMNS = history_columns(1)
 def history_csv(scene):
     """The whole run as CSV text: a row per body per recorded step, the unit
     in every column heading, each value beside its error range, axis by axis
-    (A1.18), and the calculator's position and velocity at the same moment."""
+    (A1.18), and the calculator's position and velocity at the same moment.
+
+    The calculator's cells are blank where a body has no closed form at that moment (A5.9,
+    A9.25). Then a first line, "# calculator cells blank for: ...", names those bodies."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(history_columns(scene.axes))
     axes = range(scene.axes)
+    blank, rows = [], []
     for obj in scene.objects():
         trace = scene.trace(obj.id)
         for i in range(len(trace.time)):
@@ -446,10 +449,20 @@ def history_csv(scene):
             for role in ("x", "v", "a"):
                 for axis in axes:
                     row += [repr(trace.column(role, axis)[i]), repr(trace.radii(role, axis)[i])]
-            for value in scene.calculator_state(obj.id, moment, phase):
-                for component in value if isinstance(value, Vector) else (value,):
-                    row += [repr(component.value), repr(component.radius)]
-            writer.writerow(row)
+            state = _calculator_or_none(scene, obj.id, moment, phase)  # A5.9, A9.25
+            if state is None:
+                row += [""] * (4 * scene.axes)
+                if obj.name not in blank:
+                    blank.append(obj.name)
+            else:
+                for value in state:
+                    for component in value if isinstance(value, Vector) else (value,):
+                        row += [repr(component.value), repr(component.radius)]
+            rows.append(row)
+    if blank:
+        out.write(f"# calculator cells blank for: {', '.join(blank)} (no closed form there)\n")
+    writer.writerow(history_columns(scene.axes))
+    writer.writerows(rows)
     return out.getvalue()
 
 
@@ -634,6 +647,15 @@ def schedule_rows(scene, object_id=None):
     return rows
 
 
+def _calculator_or_none(scene, object_id, moment, phase=None):
+    """The calculator's (x, v) at `moment`, or None for a body pulled by gravitation (A5.9) and
+    where no stretch of a body held by the oscillator covers it (A9.25)."""
+    try:
+        return scene.calculator_state(object_id, moment, phase)
+    except ValueError:
+        return None
+
+
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
@@ -646,8 +668,9 @@ def calculator_samples(scene, object_id, count=200):
     samples = []
     for k in range(count):
         moment = first + span * (k / (count - 1)) if count > 1 else first
-        x, v = scene.calculator_state(object_id, moment)
-        samples.append((moment.value, _values(x), _values(v)))
+        state = _calculator_or_none(scene, object_id, moment)
+        if state is not None:  # a moment no stretch of a held body's closed form covers is left out
+            samples.append((moment.value, _values(state[0]), _values(state[1])))
     return samples
 
 
@@ -665,7 +688,10 @@ def error_history(scene, object_id):
         raise ValueError("a body pulled by gravitation has no closed form to compare with (A5.9)")
     for i, time in enumerate(trace.time):
         moment, phase = scene.recorded(object_id, i)
-        x_calc, v_calc = scene.calculator_state(object_id, moment, phase)
+        state = _calculator_or_none(scene, object_id, moment, phase)
+        if state is None:  # no stretch of a held body's closed form covers this moment
+            continue
+        x_calc, v_calc = state
         errors = {}
         for role, dimension, calculated in (
             ("x", METRE, x_calc),
