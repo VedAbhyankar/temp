@@ -22,6 +22,7 @@ from book_figures.ch0_marks import (
     decades,
     dots,
     key,
+    number,
     line,
     segment,
     svg,
@@ -29,7 +30,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier11c_fields_that_move import dispersion
+from engine.tier11c_fields_that_move import dispersion, refinement
 from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit
 
 CELLS = 200  # the periodic line's cells
@@ -130,6 +131,82 @@ def pulse_error(courant, steps):
     return error, bound
 
 
+@functools.lru_cache(maxsize=None)
+def refined_line(scale):
+    """E_y on a YeeGrid line of 200 × scale cells of 1/scale after light has run 150 coarse
+    cells each way at S = 0.5, the pulse painted and released from rest (V/m)."""
+    grid = YeeGrid((CELLS * scale,), 1.0 / scale, 0.5)
+    grid.paint("E", 1, lambda place: gaussian(place[0]))
+    grid.start_at_rest()
+    for _ in range(300 * scale):
+        grid.step()
+    return tuple(grid.E[1][: CELLS * scale])
+
+
+def refined(scale, at):
+    """E_y read at x = `at` coarse cells on the refined line, and nature's value there, V/m."""
+    return refined_line(scale)[at * scale], exact_line(float(at), 150.0)
+
+
+def refinement_rows(at=150):
+    """[(scale, value, its error against nature)] for the runs at 1, 2 and 4 times the coarse
+    line's cells, read at x = `at`, with the engine's refinement estimate of the coarse run's
+    error and the order the three runs show."""
+    rows = [(scale, *refined(scale, at)) for scale in (1, 2, 4)]
+    values = [value for _, value, _ in rows]
+    estimate = refinement.estimate(values[0], values[1])
+    order = refinement.observed_order(*values)
+    return [(s, v, v - truth) for s, v, truth in rows], estimate, order
+
+
+@functools.lru_cache(maxsize=None)
+def radius_after(courant, steps):
+    """The rounding radius YeeGrid declares (V/m) for the pulse on the line after `steps` steps."""
+    grid = YeeGrid((CELLS,), 1.0, courant)
+    grid.paint("E", 1, lambda place: gaussian(place[0]))
+    grid.start_at_rest()
+    for _ in range(steps):
+        grid.step()
+    return grid.radius()
+
+
+@functools.lru_cache(maxsize=None)
+def bump_divergence():
+    """A bump of E_x, e^(−r²/8) V/m, painted on a plane of 32 × 32 cells: the largest |δ · E| at
+    the start, and the largest change of δ · E at any node over 100 steps at S = 0.5, V/m."""
+    grid = YeeGrid((32, 32), 1.0, 0.5, polarization="in plane")
+    grid.paint("E", 0, lambda p: math.exp(-((p[0] - 16) ** 2 + (p[1] - 16) ** 2) / 8.0))
+    start = grid.divergence()
+    for _ in range(100):
+        grid.step()
+    end = grid.divergence()
+    return max(map(abs, start)), max(abs(a - b) for a, b in zip(start, end))
+
+
+def interior_energy(grid):
+    """The sum of E_y² and c B_z² over the places inside a line's absorbing layers, (V/m)²."""
+    total = 0.0
+    for field, axis, array in (("E", 1, grid.E[1]), ("B", 2, grid.cB[2])):
+        for index in range(grid.size):
+            if grid.inside(grid.place(field, axis, grid.unflat(index))):
+                total += array[index] ** 2
+    return total
+
+
+@functools.lru_cache(maxsize=None)
+def layer_return(layer=12, loss=0.5):
+    """The share of the pulse's energy back inside a line of 400 cells with absorbing ends,
+    `layer` cells of graded electric loss up to `loss`, after 600 steps at S = 0.5: the pulse has
+    met the layers and what they return has come back in, and none has met them again."""
+    grid = YeeGrid((400,), 1.0, 0.5, boundary="absorbing", layer=layer, loss=loss)
+    grid.paint("E", 1, lambda place: gaussian(place[0] - 100.0))
+    grid.start_at_rest()
+    start = interior_energy(grid)
+    for _ in range(600):
+        grid.step()
+    return interior_energy(grid) / start
+
+
 # --- Figure: the Yee cell and the leapfrog -------------------------------------------------------
 
 
@@ -192,9 +269,9 @@ def _leapfrog(left, top):
             body.append(f'<rect x="{x - 4.5:.1f}" y="{y - 4.5:.1f}" width="9" height="9" '
                         f'style="fill:{B_INK};stroke:var(--paper, #fff);stroke-width:1"/>')  # fmt: skip
     for n, words in ((0, "n"), (1, "n + 1")):
-        body.append(text(frame.left - 8, frame.y(n) + 4, words, "end", "ink-2", 10))
+        body.append(text(frame.left - 14, frame.y(n) + 4, words, "end", "ink-2", 10))
     for n, words in ((-0.5, "n − ½"), (0.5, "n + ½")):
-        body.append(text(frame.left - 8, frame.y(n) + 4, words, "end", "ink-2", 10))
+        body.append(text(frame.left - 14, frame.y(n) + 4, words, "end", "ink-2", 10))
     for i, words in ((-1, "i − 1"), (0, "i"), (1, "i + 1")):
         body.append(text(frame.x(i), frame.top + frame.height + 16, words, "middle", "ink-2", 10))
 
