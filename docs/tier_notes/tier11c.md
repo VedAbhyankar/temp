@@ -123,6 +123,8 @@ the scheme's exact relation, wave by wave (Taflove and Hagness, ch. 4). For ever
 at most 1, and σ² reaches d on the d-axis grid's shortest diagonal wave: S ≤ 1/√d (A11.36). The scene judges the
 condition on the exact value of the float S, in integers, and refuses a step past it.
 
+[The Yee grid and its step](../guide/tier11c_yee_grid.html), a guide page, derives this relation and works the scheme in code. In [a pulse crosses the grid at c](preset:PULSE_CROSSES_THE_GRID) a pulse of E released on a ring of 200 cells splits into two halves of 0.5 V/m that pass a probe 0.5 m away at 1.66782 ns and 1.5 m round at 5.00346 ns, the grid's dispersion at S = 0.5 shaving the second to 0.4839 V/m.
+
 **Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
 computes it as a proven range:
 
@@ -214,12 +216,14 @@ strongest across the dipole and zero along it. A dipole of 1 nC m at 100 MHz rad
 flux is 20.685 mW/m². Two driven charges ±0.1 μC swinging ±5 mm at 100 MHz make that dipole, and the Poynting flux of
 their Liénard–Wiechert fields, averaged over 16 moments of a period at 10 m, agrees with 20.685 mW/m² within 2%. The
 ω⁴ is why the sky is blue: air's molecules, driven by sunlight, radiate (700/450)⁴ = 5.855 times more at 450 nm than
-at 700 nm.
+at 700 nm. In [a dipole radiates at 100 MHz](preset:DIPOLE_RADIATES) the push on a 1 nC watcher at 10 m broadside has amplitude 3.9431 nN, a flux of 20.64 mW/m², 0.23% below the far-zone formula.
 
 On a plane the antenna is a line of current, and its wave falls as 1/√r ([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)).
 For 1 A at 100 MHz the field 2 m away is μ₀ ω I/4 times the Hankel function's size at k r = 4.1917, 76.67 V/m; the
 grid's run reads an amplitude of 73.2 V/m over its last period, 4.5% low, an estimate's gap from a source a cell wide
 and an absorbing edge 1.5 m beyond the probe.
+
+Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and c = 2 × 0.06125 m × 2.447285 GHz.
 
 **Radiation reaction is left out, with its size.** An accelerated charge radiates energy its own field should take
 from it. The engine does not take it (A11.46). The share lost per radian of a motion at angular frequency ω is τ₀ ω,
