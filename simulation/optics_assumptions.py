@@ -25,8 +25,9 @@ TIER11D_SCENE_ASSUMPTIONS = (
     Assumption(
         "A11.78",
         "A medium is a dataset's or a typed index labelled chosen",
-        "Air, water and N-BK7 take their indices from the OPTICS dataset's formulas with their "
-        "ranges (the modified Edlen equation, IAPWS R9-97, SCHOTT's Sellmeier constants); a "
+        "Air, water, N-BK7 and magnesium fluoride take their indices from the OPTICS dataset's "
+        "formulas with their ranges (the modified Edlen equation, IAPWS R9-97, SCHOTT's "
+        "Sellmeier constants, Dodge's equation); a "
         "typed index is labelled chosen. Two what-ifs bend the laws, each flagged in the "
         "readings: a negative index (A11.71), and indices held at 589.3 nm, light without "
         "colours.",

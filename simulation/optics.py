@@ -29,7 +29,7 @@ from simulation.datasets import optics as data
 
 LIGHT_SPEED = decimal("299792458", METRE / SECOND)  # exact, by the SI's definition of the metre
 SODIUM_D = decimal("589.3e-9", METRE)  # the wavelength a medium's index is read at
-MEDIA = ("vacuum", "air", "water", "N-BK7")
+MEDIA = ("vacuum", "air", "water", "N-BK7", "MgF2")
 WHAT_IFS = ("negative index", "colourless")
 
 
@@ -55,7 +55,8 @@ def medium(spec):
     if isinstance(spec, Quantity):
         require(spec, DIMENSIONLESS, "an index")
         return Medium(f"chosen, n = {spec.value:g}", spec, "chosen")
-    makers = {"vacuum": lambda: 1.0, "air": data.air, "water": data.water, "N-BK7": data.n_bk7}
+    makers = {"vacuum": lambda: 1.0, "air": data.air, "water": data.water, "N-BK7": data.n_bk7,
+              "MgF2": data.mgf2}
     if spec not in makers:  # A11.78: a medium is a dataset's, or typed and labelled chosen
         raise ValueError(f"a medium is one of {MEDIA} or a typed index, not {spec!r} (A11.78)")
     return Medium(spec, makers[spec](), "dataset")

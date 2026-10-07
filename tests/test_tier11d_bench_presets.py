@@ -63,6 +63,26 @@ def test_plates_pass_a_wave_above_their_cutoff_and_stop_it_below():
     assert "at 2 GHz the wave travels along the plates at: 0.6620257 c" in text
 
 
+def test_a_soap_film_reflects_nothing_at_its_top_and_most_at_a_quarter_wave():
+    text = lines("SOAP_FILM_COLOURS")
+    assert "quarter-wave thickness lambda / 4n, 550.0 nm: 103.0207 nm" in text
+    assert "reflectance at a quarter wave, 550.0 nm: 0.07878147" in text
+    assert "reflectance at zero thickness, 550.0 nm: 1.8" in text
+    scene = presets.load(presets.find_preset("SOAP_FILM_COLOURS"))
+    scene.set_bench_what_if("Soap film", "no half-wave flip")
+    flipped = "\n".join(system_readings.report_lines(scene))
+    assert "reflectance at zero thickness, 550.0 nm: 0.07878147" in flipped
+    assert "what ifs: no half-wave flip" in flipped
+
+
+def test_a_quarter_wave_of_the_ideal_index_cancels_and_magnesium_fluoride_leaves_a_little():
+    text = lines("ANTI_REFLECTION_COATING")
+    assert "coated glass reflects at 589.3 nm: 9.926318e-09" in text
+    assert "coating's index at 589.3 nm: 1.377712" in text
+    assert "coated glass reflects at 589.3 nm: 0.0124421" in text
+    assert "bare glass reflects at 589.3 nm: 0.04210164" in text
+
+
 def test_a_slit_narrowed_leaves_the_sharp_shadow_and_the_blur_holds_nine_tenths():
     text = lines("SLIT_NARROWED")
     assert "Fresnel number (a/2)^2 / (lambda z): 9 ±" in text

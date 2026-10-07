@@ -69,8 +69,9 @@ def slit_narrowed(scene):
     _clock(scene)
     scene.add_wave_bench("Slit narrowed")
     for width in ("60", "20", "3"):
-        scene.add_slit("Slit narrowed", f"Slit of {width} wavelengths", m(f"{float(width) * 0.5e-6}"),
-                       m("0.5e-6"), m("50e-6"), m("100e-6"))  # fmt: skip
+        scene.add_slit("Slit narrowed", f"Slit of {width} wavelengths",
+                       m(f"{float(width) * 0.5e-6}"), m("0.5e-6"), m("50e-6"),
+                       m("100e-6"))  # fmt: skip
 
 
 def light_tunnels(scene):
@@ -88,6 +89,22 @@ def waveguide_cutoff(scene):
                      (hz("1e9"), hz("2e9"), hz("2.5e9")), hz("3.5e9"))  # fmt: skip
 
 
+def soap_film_colours(scene):
+    _clock(scene)
+    scene.add_wave_bench("Soap film")
+    scene.add_film_wedge("Soap film", "Water film in air", "water",
+                         (m("450e-9"), m("550e-9"), m("650e-9")), m("300e-9"))  # fmt: skip
+
+
+def anti_reflection_coating(scene):
+    _clock(scene)
+    scene.add_wave_bench("Coated glass")
+    scene.add_coating("Coated glass", "Ideal coating, n = 1.2316", d("1.2316"), "N-BK7",
+                      m("589.3e-9"), m("400e-9"), m("700e-9"))  # fmt: skip
+    scene.add_coating("Coated glass", "Magnesium fluoride", "MgF2", "N-BK7", m("589.3e-9"),
+                      m("400e-9"), m("700e-9"))  # fmt: skip
+
+
 # --- evidence -------------------------------------------------------------------------------
 
 
@@ -99,7 +116,7 @@ def _rings_evidence(scene):
         found = _fact_quantity(facts, f"bright ring {ring} gap")
         rows.append((f"Airy's sum with the half-wave flip: bright ring {ring}'s air gap, in "
                      "1/178000 inch", found,
-                     table[f"Newton's ring {2 * ring - 1}, air's thickness in inches"]))  # fmt: skip
+                     table[f"Newton's ring {2 * ring - 1}, air's thickness in inches"]))
     return rows
 
 
@@ -179,5 +196,26 @@ TIER11D_BENCH_PRESETS = [
         "2 GHz it travels along the plates at 0.662 c.",
         waveguide_cutoff,
         "Plates",
+    ),
+    _bench(
+        "SOAP_FILM_COLOURS",
+        "A soap film: bands by thickness, a black top",
+        "A film of water in air reflects light of 550 nm most where it is 103.02 nm thick, a "
+        "quarter wave, and 450 and 650 nm most at 83.98 and 122.03 nm: thickness sorts the "
+        "colours into bands. A film far thinner than a quarter wave reflects nothing, "
+        "zero within 2e-14 at zero thickness, so a film thinning toward its top goes black. "
+        "The what-if without the half-wave flip makes the top reflect 0.0788.",
+        soap_film_colours,
+        "Soap film",
+    ),
+    _bench(
+        "ANTI_REFLECTION_COATING",
+        "A quarter-wave coating on glass",
+        "A layer a quarter wave thick on N-BK7 cancels the reflection at its wavelength when its "
+        "index is the square root of the glass's, 1.2316. The ideal layer reflects 1e-8 of "
+        "589.3 nm light against the bare glass's 0.0421; magnesium fluoride, whose index is "
+        "1.3777, leaves 0.0124.",
+        anti_reflection_coating,
+        "Coated glass",
     ),
 ]
