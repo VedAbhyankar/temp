@@ -154,3 +154,14 @@ def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_inside_the_relief
     second = gravity["Apollo 17 gravimeter, the second value after the third moonwalk"]
     assert abs(second.value.value - 1.627015) < 1e-9 and second.sigma is None
     assert [v for _, _, v in _rows("CRATE_ON_THE_MOON")] == ["agrees"]
+
+
+def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
+    moon = find("NEWTON_MOON")
+    fall = moon["Newton's moon test, the Moon's fall in one minute"]
+    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.sigma is None
+    foot = 4500 / 13853
+    assert abs(fall.value.value - (15 + 13 / 144) * foot) < 1e-12
+    assert moon["Newton's moon test, the Moon's distance in the Earth's semi-diameters"].value.value == 60
+    rows = _rows("FALL_FROM_THE_MOONS_DISTANCE")
+    assert [v for _, _, v in rows] == ["undecided"]

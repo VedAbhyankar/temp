@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     decimal,
 )
 from engine.tier1_vectors.angles import PI
@@ -25,7 +26,9 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
 from simulation.datasets.density import DENSITY, WATER
+from simulation.datasets.moon_test import NEWTON_MOON
 from simulation.datasets.planets import ORBITS
+from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
 
 
@@ -390,7 +393,6 @@ def field_turned_off(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
-
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
 
 
@@ -422,6 +424,38 @@ def _cavendish_evidence(scene):
     return [
         (theory, earth_density(), DENSITY["Cavendish, the Earth's density over water's"]),
         (theory, earth_density(), DENSITY["Maskelyne's Schehallien, as Cavendish reports it"]),
+    ]
+
+
+MINUTE = decimal("60", SECOND)
+
+
+def moon_fall_in_a_minute(scene):
+    """How far the probe at the Moon's distance falls in its first minute, from rest: the
+    pull G M / r0^2 of the Earth body acting for 60 s, half a t^2 of it. The pull grows as the
+    probe falls, so the fall is at least half a0 t^2 and at most that with the pull at
+    r0 - s, below it by 3 s / r0 of itself (s / r0 under a tenth), the range between."""
+    earth, probe = named(scene, "Earth"), named(scene, "Probe")
+    trace_earth, trace_probe = scene.trace(earth.id), scene.trace(probe.id)
+    gap = Quantity(
+        trace_probe.column("x", 0)[0] - trace_earth.column("x", 0)[0],
+        METRE,
+        radius=trace_probe.radii("x", 0)[0] + trace_earth.radii("x", 0)[0],
+    )
+    pull = G * earth.mass / gap / gap
+    least = pull * MINUTE * MINUTE / decimal("2", DIMENSIONLESS)
+    return least.widened_by(Quantity(3.0 * least.value * least.value / gap.value, METRE))
+
+
+def _moon_test_evidence(scene):
+    """The fall Newton's law gives the Moon in a minute, beside the one Newton printed."""
+    theory = "Newton's law, the Earth's pull at 384 400 km acting for 60 s"
+    return [
+        (
+            theory,
+            moon_fall_in_a_minute(scene),
+            NEWTON_MOON["Newton's moon test, the Moon's fall in one minute"],
+        )
     ]
 
 
@@ -536,6 +570,7 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        evidence=_moon_test_evidence,
     ),
     Preset(
         "BALLS_PULL_AS_THEY_FALL",

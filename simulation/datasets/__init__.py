@@ -20,6 +20,7 @@ from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.moon_gravity import LUNAR_GRAVITY
+from simulation.datasets.moon_test import NEWTON_MOON
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
@@ -38,6 +39,7 @@ DATASETS = (
     DENSITY,
     KATER,
     LUNAR_GRAVITY,
+    NEWTON_MOON,
     BOUNCES,
     PENDULUMS,
     CHAOS,

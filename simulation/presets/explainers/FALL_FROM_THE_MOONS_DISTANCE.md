@@ -14,6 +14,8 @@
 
 **Try.** Stop the scene instead when the probe reaches 6371 km, the Earth's surface: the energy check fails by half, a fixed step's failure near the surface.
 
+Measured. The Evidence panel sets the probe's first minute beside Newton's moon test. In Book III, Proposition IV of the Principia Newton took the Moon's distance as 60 semi-diameters of the Earth, its revolution among the stars as 27 days 7 hours 43 minutes, and the Earth's circumference as 123 249 600 Paris feet, and found that the Moon, let go, would fall "nearly 15 1/12 Paris feet" in one minute, "or more accurately 15 feet, 1 inch, and 1 line" and a fraction of a line, the same as a stone falls at the Earth's surface in a second, which Huygens's seconds pendulum gave him (Motte's translation, 1729). Taking the Paris foot as 4500/13853 m, the figure printed is 4.90192 m. Newton prints no uncertainty, so the row reads undecided. The scene's probe, at rest 384 400 km out, falls under the Earth's pull G M/r² for 60 s: between 4.85514 m and 4.85580 m, from a nominal 4.85547 m, the pull growing as it falls and G's range counted in. It is 0.95 percent below Newton's figure, and the scene's distance is the reason: Newton's 60 semi-diameters come to 382 319 km by his own circumference, and at that distance the same law, with today's G and this Earth's mass, gives 4.90848 m, 0.14 percent above his. The test is the agreement of two falls to a line; the scene shows the first of them.
+
 **Build it yourself.**
 
 ```python
