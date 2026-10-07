@@ -80,7 +80,16 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   gives the edition (xxx+680 pp.) but its table of contents and preface did not load; SIAM's pages sit behind a bot
   check; a full scan on a university course page was found and not used.
 - R. E. Moore, *Interval Analysis* (Prentice-Hall, 1966): the dependency problem and the inclusion property
-  (Chapter 1, §1.7; Interlude A). Tried 2026-10-07: no open scan on archive.org.
+  (Chapter 1, §1.7 and §1.11; Interlude A). Tried 2026-10-07: no open scan on archive.org. Its date and its place
+  as the usual start of interval analysis are read in E. R. Hansen's bibliography (reliable-computing.org).
+- R. E. Moore, "The dawning", *Reliable Computing* 5 (1999), 423–424: Moore's own account of conceiving interval
+  arithmetic in the spring of 1958, which Chapter 1 (§1.7) gives as Hansen reports it.
+- C. Méray, "Remarques sur la nature des quantités définies par la condition de servir de limites à des variables
+  données" (1869): Chapter 1 (§1.6) gives its date and place through MacTutor.
+- The scans of *Mathematische Annalen* 5 (1872; Cantor, pp. 123–132) and of the *Journal für die reine und
+  angewandte Mathematik* 74 (1872; Heine, pp. 172–188) and 77 (1874; Cantor, pp. 258–262): read on 2026-10-07 as
+  OCR text (Chapter 1, §1.6); the URLs of the scans were not recorded and are to be recorded in
+  `docs/book/dossiers/01.md` when the pages are next opened.
 - MIT 8.01, Fall 1999, Walter Lewin, Lecture 1: the apple dropped from 3.000 m and 1.500 m (Chapter 1, §1.4). The
   course's own summary of the lecture, read, says it ("He confirms this conclusion by dropping an apple from 3.000 m
   and 1.500 m with an uncertainty in each of 3 mm. He then shows why his 'prediction' was a cheat"); the recording
