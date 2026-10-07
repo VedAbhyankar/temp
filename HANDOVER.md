@@ -239,6 +239,13 @@ Scenarios (the owner, 2026-10-07). Every tier models its historical, everyday, w
 thoroughly, each against the data of its time and of ours, collisions above all (rigid and deformable, elastic and
 inelastic): the catalogue is `docs/plans/scenarios.md`.
 
+The owner's notes (2026-10-07), read from the `main` they last pulled: the book as a physics book with collapsed "In
+the simulation" blocks, Chapter 1 and Interlude A rebuilt around pictures and worked numbers, method choices
+justified, history mapped to modern form, vectors and representations made rigorous (book session); vector toggles,
+vector and Cartesian views, x-t beside x-y, a 3D frame view, the norm of a vector as a Scene choice with its wacky
+world (wave 2 session); the time spent checking and representing quantities, measured (speed session). Rows and
+details: `docs/plans/owner_notes_2026-10-07.md`.
+
 Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
 Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus
 5.5 throughout, Fable not used. Every other plan question decided by the coordinating session
