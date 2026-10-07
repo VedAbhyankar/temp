@@ -782,14 +782,15 @@ def test_the_mass_ratio_is_the_inverse_ratio_of_the_velocities_whatever_the_spri
     assert "spring" in force_pairs(loaded("WEIGHED_WITHOUT_WEIGHT"))
 
 
-def test_newtons_eotvos_ratio_for_the_hammer_and_the_feather_agrees_with_microscope():
+def test_newtons_eotvos_ratio_for_the_hammer_and_the_feather_meets_both_tests():
     preset = presets.find_preset("HAMMER_AND_FEATHER")
     scene = loaded(preset.key)
     for name, newtons in (("Hammer", "2.14396"), ("Feather", "0.0487265"), ("Elephant", "9745.3")):
         assert agrees(-scene.weight(bodies(scene)[name].id)[1], quoted(newtons, NEWTON)), name
     pendulums, row = readings.evidence(scene, preset)
-    assert pendulums["label"] == "eta(gold, wood)" and pendulums["verdict"] == "agrees"
-    assert pendulums["sigma"]["value"] == 1e-3 and pendulums["separation"] < 1e-12
+    assert pendulums["label"] == "Newton's pendulums, eta" and pendulums["verdict"] == "allowed"
+    assert pendulums["sigma"] is None and pendulums["basis"] == "upper limit"
+    assert pendulums["measured"]["value"] == 1e-3 and pendulums["separation"] < 1e-12
     assert row["verdict"] == "agrees" and row["statistical"]
     assert abs(row["prediction"]["value"]) <= row["prediction"]["radius"] < 1e-15
     assert abs(row["sigma"]["value"] - 2.7459e-15) < 1e-19 and 0.59 < row["separation"] < 0.6

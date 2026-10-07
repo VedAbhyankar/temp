@@ -1,6 +1,6 @@
 """Chapter 2's figures, each drawn from numbers the engine works out as the chapter is
 built: runs of the chapter's thought-experiment presets, with their ranges, and the
-measurements of the EQUIVALENCE dataset beside the engine's prediction.
+measurements of the FALLING dataset beside the engine's prediction.
 
 Derivations: docs/tier_notes/tier2.md.
 """
@@ -173,8 +173,8 @@ def _power(value):
 
 def equal_falls():
     """The largest size of the Eötvös ratio each test allows, on a log scale: Newton's
-    pendulums (three of his standard uncertainties, 0.003), MICROSCOPE (its measured
-    value and three standard uncertainties either side), from the EQUIVALENCE dataset;
+    pendulums (his bound, a thousandth, printed with no confidence), MICROSCOPE (its
+    measured value and three standard uncertainties either side), from the FALLING dataset;
     and the engine's eta for the hammer and the feather, the range of its rounding."""
     from simulation.datasets import find
     from simulation.presets import find_preset, load
@@ -182,13 +182,12 @@ def equal_falls():
     preset = find_preset("HAMMER_AND_FEATHER")
     scene = load(preset)
     (_, predicted, _), _ = preset.evidence(scene)
-    tests = find("EQUIVALENCE")
-    rows = []
-    for year, key, words in ((1687, "eta(gold, wood)", "Newton's pendulums, gold and wood"),
-                             (2022, "eta(Ti, Pt)", "MICROSCOPE, titanium and platinum")):  # fmt: skip
-        measured = tests[key]
-        reach = measured.range
-        rows.append((f"{year}", words, max(abs(reach.lower), abs(reach.upper)), "range"))
+    tests = find("FALLING")
+    bound = tests["Newton's pendulums, eta"].value
+    rows = [("1687", "Newton's pendulums, gold and wood: his bound", bound.value, "range")]
+    reach = tests["MICROSCOPE, eta(Ti, Pt)"].range
+    rows.append(("2022", "MICROSCOPE, titanium and platinum",
+                 max(abs(reach.lower), abs(reach.upper)), "range"))  # fmt: skip
     rows.append(("engine", "η of the hammer and the feather, its rounding",
                  max(abs(predicted.lower), abs(predicted.upper)), "truth"))  # fmt: skip
     frame = Frame(60, 20, 560, 190, (1e-17, 1e-1), (0.4, 3.7), xlog=True)

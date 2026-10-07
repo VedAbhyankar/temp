@@ -15,7 +15,6 @@ from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
 from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
-from simulation.datasets.equivalence import EQUIVALENCE
 from simulation.datasets.falling import FALLING
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
@@ -31,7 +30,6 @@ from simulation.datasets.sound import SOUND
 
 DATASETS = (
     GRAVITATION,
-    EQUIVALENCE,
     FALLING,
     COLLISIONS,
     GALILEO,
