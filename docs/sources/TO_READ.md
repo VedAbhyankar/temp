@@ -251,53 +251,31 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
 
 ## The book, Part III (Chapters 7 to 9, Interlude B)
 
-Sources the chapters cite whose passage was not read when they were written (`docs/book/dossiers/07.md` to `09.md`, `intb.md`).
+Sources the chapters cite whose passage was not read when they were written (`docs/book/dossiers/07.md` to `09.md`, `intb.md`). On 2026-10-07 the rest were traced and removed from this list (Westfall, the Principia's propositions, Cavendish's table, Newton's letter to Bentley, CODATA's section on G, Kepler's title pages, Richardson 1911, Bruns, Poincaré's memoir, Moore's title, Chenciner and Montgomery's figure, Maskelyne, Hutton, Siskind and Pearlmutter); what remains was tried and not reached.
 
 | Chapter | What is missing | Source to read |
 |---|---|---|
-| 7 | Westfall's argument on the Moon test's precision, at its pages | R. S. Westfall, "Newton and the Fudge Factor", *Science* 179, 751–758 (1973) |
-| 7 | Book I, Props. 1, 59, 70, 71 and Book III, Props. 6–7, in the edition cited | Newton, *Principia*, 3rd ed., in Bruce's translation (book1s2 to s12; book3s1 holds Book III's Props. 1–20) |
-| 7 | Cavendish's table of 29 results and his mean 5.48, at the page; Michell's apparatus, p. 469 | H. Cavendish, *Phil. Trans.* 88, 469–526 (1798); royalsocietypublishing.org refused the request |
-| 7 | Stigler's account of the 4.88 read as 5.88 | S. M. Stigler, *Ann. Statist.* 5, 1055–1098 (1977) |
-| 7 | The date of Newton's letter to Bentley | H. W. Turnbull (ed.), *The Correspondence of Isaac Newton*, vol. 3 (1961), letter 406 |
-| 7 | CODATA's statement of the disagreement among determinations of G | Tiesinga et al., *Rev. Mod. Phys.* 93, 025010 (2021), the section on G |
-| 7 | Kepler's dates of publication | Kepler, *Astronomia nova* (1609) and *Harmonices mundi* (1619), title pages |
-| 8 | Richardson's 1911 paper and the 1927 paper with Gaunt, at the pages on the extrapolation | L. F. Richardson, *Phil. Trans. A* 210, 307–357 (1911); Richardson and Gaunt, *Phil. Trans. A* 226, 299–361 (1927) |
-| 8 | Bruns's theorem on the integrals of the three-body problem | H. Bruns, *Acta Math.* 11, 25–96 (1887) |
-| 8 | Poincaré's prize memoir and its history | H. Poincaré, *Acta Math.* 13 (1890); J. Barrow-Green, *Poincaré and the Three Body Problem* (1997) |
-| 8 | Moore's discovery of the figure eight; the title of his paper | C. Moore, *Phys. Rev. Lett.* 70, 3675 (1993) |
-| 8 | Simó's initial conditions as Chenciner and Montgomery print them | A. Chenciner and R. Montgomery, *Ann. Math.* 152, 881–901 (2000) |
-| 9 | Maskelyne's 11.6″ and his 1′18″ for Newton's mountain, and Hutton's 4500 kg/m³, in the printed papers | N. Maskelyne, *Phil. Trans.* 65, 495–499 and 500–542 (1775); C. Hutton, *Phil. Trans.* 68, 689–788 (1778); read here through Smallwood (2018) |
-| 9 | Siskind and Pearlmutter's example of perturbation confusion | J. M. Siskind and B. A. Pearlmutter, IFL 2005 |
+| 7 | Stigler's account of the 4.88 read as 5.88 (the arithmetic of Cavendish's p. 521 and the HistData documentation agree with it) | S. M. Stigler, *Ann. Statist.* 5, 1055–1098 (1977), "Do Robust Estimators Work with Real Data?"; Project Euclid answered with an access check, the PDF is paid |
+| 7, 8, Interlude B | Richardson and Gaunt's 1927 paper at the pages on the extrapolation; only its abstract was read (Semantic Scholar) | L. F. Richardson and J. A. Gaunt, *Phil. Trans. A* 226, 299–361 (1927); royalsocietypublishing.org answered 403, archive.org holds no copy, Crossref and Semantic Scholar give the metadata and abstract |
+| 8 | Barrow-Green's account of the prize, the error in the first memoir and its correction (Poincaré's own Introduction, p. 5, confirms the rework) | J. Barrow-Green, *Poincaré and the Three Body Problem* (1997); no open copy found |
+| 9 | Hutton's revision of 1821 to 4950 kg/m³ (read here only through Smallwood 2018) | The 1821 work of Hutton's that Smallwood (2018, p. 2) cites for it; not identified or found |
 
 ## The book, Chapter 10 (`docs/book/dossiers/10.md`)
 
-Traced on 2026-10-06 by web search; each source's host was out of reach, so each figure rests on a search summary.
+Traced on 2026-10-07 by fetching the sources themselves where they are open (Euler Archive, the Internet Archive, HAL, OpenAlex abstracts, Crossref); what remains was out of reach.
 
-- Hudson and Ostro, *Science* 270, 84–86 (1995): Toutatis's periods, 5.41 and 7.35 days, and its dimensions, 4.60 × 2.40 × 1.92 km, with their uncertainties.
-- Bracewell and Garriott, *Nature* 182, 760–762 (1958): the account of Explorer 1's tumble, its timing after launch.
-- Euler, E292, *Mémoires de l'Académie des sciences de Berlin* 14 (1765): the volume's pages, 154–193, from memory; the place of the equations in it.
-- Euler, *Theoria motus* (1765): the chapters on the moment of inertia and the principal axes.
-- Segner, *Specimen theoriae turbinum* (1755): the proof of three free axes.
-- Poinsot, *Théorie nouvelle de la rotation des corps* (1834).
-- Archimedes, *On the Equilibrium of Planes*, I.6–7, Heath's page.
-- Lagrange, "Recherches sur la libration de la lune" (1764): the volume and pages of the *Œuvres*, 6: 5–61, from memory.
-- Williams and Boggs (2008), 16th International Workshop on Laser Ranging: γ = (227.7 ± 0.7) × 10⁻⁶ as printed, and whether its ± is a standard uncertainty.
-- Rambaux and Williams, *Celest. Mech. Dyn. Astron.* 109, 85–100 (2011): the free libration's period, 1056.13 days, and its uncertainty.
-- Williams et al., *J. Geophys. Res. Planets* 119, 1546 (2014): the Moon's mean moment of inertia, 0.392728 ± 0.000012, and the kind of its ±.
-- NASA's Moon Fact Sheet: the eccentricity, 0.0549.
+- Hudson and Ostro, *Science* 270, 84–86 (1995): the uncertainties of the periods (5.41 and 7.35 days) and of the dimensions (4.60 × 2.40 × 1.92 km). The abstract, read through OpenAlex, gives the values and calls 7.35 days "average for long-axis precession", but no uncertainties; science.org answered 403.
+- Bracewell and Garriott, *Nature* 182, 760–762 (20 September 1958): the account of Explorer 1's tumble and its timing after launch. Nature's page gives only the bibliographic data and the references (Munro and White, *Nature* 181, 104 (1958), among them); the PDF is paid. Wikipedia's account of Bracewell (the first explanation, 1958–59, of the spin instability by the Poinsot motion of a non-rigid body with internal friction) and Efroimsky's review (arXiv astro-ph/9911072) agree with the chapter's statement of the cause.
+- Euler, E292, *Mémoires de l'Académie des sciences de Berlin* 14 (1765), pp. 154–193: the place of the equations in it (the Euler Archive confirms the pages, written 1751, and that it shows every body to have a set of three principal axes; the PDF answered 403).
+- Segner, *Specimen theoriae turbinum* (1755): the proof of three free axes. No scan found; Youschkevitch's Dictionary of Scientific Biography entry gives the title, Halle, 1755, and that Segner introduced the three principal axes.
 
 ## The book, Chapter 11 (`docs/book/dossiers/11.md`)
 
-Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's host was out of reach.
+Traced on 2026-10-07 by fetching the sources themselves where they are open (the ITF's technical booklet through the fetch tool, the Internet Archive for Crelle's *Journal*, Stanford for Boyd and Vandenberghe, Cornell's course page for Gottschalk, Lin and Manocha); what remains was out of reach.
 
-- International Tennis Federation, *Rules of Tennis*, Rule 3 and Appendix I: the rebound window, 53 to 58 inches from 100, in the current edition, and the conditions of the test.
-- Bridges, Hatzes and Lin, *Nature* 309, 333–335 (1984): the coefficients of restitution of ice against speed, with their scatter.
-- Johnson, *Contact Mechanics* (1985), §11.1: Hertz's duration of impact, the constant 2.87, as printed.
-- Hertz, *J. reine angew. Math.* 92, 156–171 (1882).
-- Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
-- Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
-- Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.
+- Bridges, Hatzes and Lin, *Nature* 309, 333–335 (1984): the coefficients of restitution of ice against speed, with their scatter. Only the abstract (preliminary results; the coefficient of ice particles at the impact speeds of Saturn's rings) was read; Heißelmann et al. (arXiv 1106.4760) give the range 1.5 × 10⁻⁴ to 2 × 10⁻² m/s and an exponential fall of e with speed. "Close to 1 at the lowest speeds" is unchecked.
+- Johnson, *Contact Mechanics* (1985), §11.1: Hertz's duration of impact, the constant 2.87, as printed. The book was not found open. The constant checks against Hertz's own 1882 factor (2 × 1.4716 = 2.9432, with the maximum approach (15/16)^{2/5} of the Hertz theory, 2.9432 × (15/16)^{2/5} = 2.868).
+- Herrmann and Seitz, *Am. J. Phys.* 50, 977–981 (1982): the drift of the end balls, with numbers. Only the abstract was read (a chain of masspoints and springs with the force exponent 1.5; the first collision sequence is not completely free of dispersion, and that creates the conditions for none afterward).
 
 ## The book, Appendix C (`docs/book/dossiers/appc.md`)
 
