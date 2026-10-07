@@ -35,11 +35,11 @@ The long runs. The run with the Sun alone is the integrator's own error: its per
 
 Each figure is arcseconds a century; each truncation is |r_h − r_(h/2)| / 3 (A5.29). The planets one at a time sum to 530.20, the seven together to 530.12: they pull one another, and that changes their pull on Mercury by a twelfth of an arcsecond.
 
-The evidence. Newton's law gives the general precession and the planets: 5025.645 + 530.12 = 5555.77 arcseconds a century, its range Clemence's precession at three standard uncertainties and the run's truncation. Beside the observed 5599.74 ± 0.41 it lies 107 σ away: it disagrees. The difference, 43.97 arcseconds a century, is what Newton's law leaves unexplained.
+The evidence. Take the equinox's motion out of the observations: 5599.74 ± 0.41 less 5025.645 ± 0.50 leaves 574.095 arcseconds a century, its standard uncertainty the two combined in quadrature, √(0.41² + 0.50²) = 0.65. Newton's law gives the planets' 530.12, its range the long runs' truncation, an estimate (A5.29). The two lie 68 σ apart: they disagree. The difference, 43.97 arcseconds a century, is what Newton's law leaves unexplained.
 
 ### What it shows
 
-Newton's law accounts for 92 % of what the equinox does not: the planets' pull turns Mercury's perihelion 530 arcseconds a century, Venus over half of it, Jupiter most of the rest. The run reproduces Clemence's planet-by-planet figures to within 1.6 arcseconds for Venus and a fraction of one for the others, with masses known now far better than his and in a fixed frame where his moved; the totals differ by 1.4. What neither can remove is the 43 or 44 arcseconds a century left over, a hundred times the observations' uncertainty.
+Newton's law accounts for 92 % of what the equinox does not: the planets' pull turns Mercury's perihelion 530 arcseconds a century, Venus over half of it, Jupiter most of the rest. The run reproduces Clemence's planet-by-planet figures to within 1.6 arcseconds for Venus and a fraction of one for the others, with masses known now far better than his and in a fixed frame where his moved; the totals differ by 1.4. What neither can remove is the 43 or 44 arcseconds a century left over, 68 times the uncertainty of the observations and the precession together.
 
 Le Verrier found the excess in 1859 and, having found Neptune from Uranus's strays, sought another planet inside Mercury's orbit; none was there. The remainder is a failure of Newton's law itself, small and stubborn, and it is the trigger to leave this tier for gravitation as geometry, Tier 15b: general relativity's 43.03 arcseconds a century (Clemence's figure) closes it.
 

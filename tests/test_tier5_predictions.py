@@ -107,7 +107,8 @@ def test_cavendish_ball_is_drawn_at_g_m_over_d_squared_and_the_earth_agrees_with
     moved = scene.reading(ball.id).x[0].value
     assert 1.0 < moved / (0.5 * pull * 120.0**2) < 1.01  # the gap closes: the pull grows
     rows = readings.evidence(scene, preset)
-    assert [row["verdict"] for row in rows] == ["agrees", "agrees", "undecided"]
+    assert [row["verdict"] for row in rows] == ["agrees", "agrees", "agrees", "undecided"]
+    assert abs(rows[1]["measured"]["value"] - 5.482) < 1e-3  # his averaging: 4.88 read as 5.88
     assert abs(rows[0]["prediction"]["value"] - 5.5134) < 1e-3
 
 
@@ -121,7 +122,8 @@ def test_the_planets_turn_mercurys_perihelion_as_clemence_found_and_43_are_left(
     assert abs(venus - 277.856) < 2.0
     rows = readings.evidence(Scene(), presets.find_preset("MERCURYS_PERIHELION"))
     assert [row["verdict"] for row in rows] == ["disagrees"]
-    assert 43.0 < 5599.74 - rows[0]["prediction"]["value"] < 45.0
+    assert 43.0 < 574.095 - rows[0]["prediction"]["value"] < 45.0
+    assert 67.0 < rows[0]["separation"] < 69.0  # 0.41 and 0.50 in quadrature
 
 
 @pytest.mark.slow

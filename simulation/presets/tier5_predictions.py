@@ -14,12 +14,14 @@ from engine.tier0_kinematics_scalar.quantity import (
     Dimension,
     Quantity,
     decimal,
+    sqrt,
 )
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import predictions
+from simulation.data import Measurement
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.preset import Preset
@@ -146,19 +148,29 @@ def mercurys_perihelion(scene):
 
 
 def mercury_evidence(scene):
-    """Newton's law, the general precession and the planets' pull, beside the observed advance:
-    the planets' share from the long runs at h/2, its range their truncation, estimated
-    (A5.29), and Clemence's precession at three standard uncertainties (A0.40)."""
+    """The planets' pull on Mercury's perihelion beside what the observations leave once the
+    equinox's motion is taken out: the observed advance less the general precession, two
+    measurements whose standard uncertainties combine in quadrature, sqrt(0.41^2 + 0.50^2)
+    = 0.65 (JCGM 100:2008, 5.1.2; A0.40). The planets' share is the long runs' at h/2, its
+    range their truncation, an estimate (A5.29)."""
     rates = predictions.precomputed("mercury")["rates_arcsec_per_century"]
     alone, every = rates["the Sun alone"], rates["every planet"]
     coarse, fine = every[0] - alone[0], every[1] - alone[1]
-    planets = Quantity(fine, DIMENSIONLESS, radius=abs(coarse - fine) / 3)
+    planets = Quantity(fine, DIMENSIONLESS, radius=abs(coarse - fine) / 3)  # A5.29: estimate
+    observed = MERCURY["Mercury's perihelion's observed advance, arcseconds a century"]
     precession = MERCURY[
         "The general precession of the equinoxes in Mercury's longitude, arcseconds a century"
     ]
-    newton = planets + precession.range
-    observed = MERCURY["Mercury's perihelion's observed advance, arcseconds a century"]
-    return [("Newton's law: the general precession and every planet's pull", newton, observed)]
+    left = Measurement(
+        "Mercury's observed advance less the general precession, arcseconds a century",
+        observed.value - precession.value,
+        sqrt(observed.sigma * observed.sigma + precession.sigma * precession.sigma),
+        observed.source,
+        "5599.74 +- 0.41 less 5025.645 +- 0.50, the two sigmas in quadrature",
+        "stated",
+    )
+    theory = "Newton's law: every planet's pull, the long runs (range estimated)"
+    return [(theory, planets, left)]
 
 
 PREDICTION_PRESETS = [
@@ -206,7 +218,7 @@ PREDICTION_PRESETS = [
         "Mercury's perihelion, the first hint",
         "The planets turn Mercury's perihelion 530.1 arcseconds a century in Newton's law, "
         "Clemence 531.5; with the equinox's 5025.6 that leaves 44 of the observed 5599.7 "
-        "unexplained, beyond a hundred standard uncertainties: the trigger to Tier 15b.",
+        "unexplained, 68 standard uncertainties out: the trigger to Tier 15b.",
         mercurys_perihelion,
         focus="Mercury",
         view="solid",
