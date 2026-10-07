@@ -24,6 +24,10 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.planets import THIRD_LAW
 from simulation.datasets.relativity import RELATIVITY
+from simulation.datasets.roemer import ROEMER
+from simulation.datasets.tycho import TYCHO_MARS
+from simulation.datasets.moons import GALILEAN_MOONS
+from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import SOUND
@@ -35,6 +39,10 @@ DATASETS = (
     GALILEO,
     PENDULUMS,
     THIRD_LAW,
+    ROEMER,
+    TYCHO_MARS,
+    GALILEAN_MOONS,
+    EARTH_SHAPE,
     CHAOS,
     DESCENTS,
     PARTICLES,

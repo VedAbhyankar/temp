@@ -10,6 +10,7 @@ scene's universe and sets each law's prediction beside the measured figures (A0.
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
+    between,
     Quantity,
     METRE,
     METRE_PER_SECOND,
@@ -21,6 +22,7 @@ from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.fields import INVERSE_SQUARE
+from engine.tier5_gravitation.units import EARTH_GM, SIDEREAL_RATES
 from simulation.datasets.planets import (
     ASTRONOMICAL_UNIT,
     GM_SUN,
@@ -31,13 +33,15 @@ from simulation.datasets.planets import (
     kepler_distance,
     kepler_period,
 )
-from engine.tier5_gravitation.units import EARTH_GM, SIDEREAL_RATES
 from simulation.datasets.earth_shape import (
     EARTH_SHAPE,
     HUYGENS_RATIO,
     NEWTON_RATIO,
     ratio_flattening,
 )
+from simulation.datasets.light_speed import C
+from simulation.datasets.roemer import ROEMER
+from simulation.datasets.tycho import NUMERALS, OPPOSITIONS, TYCHO_MARS, predicted
 from simulation.datasets.moons import (
     GALILEAN_MOONS,
     MOONS,
@@ -182,6 +186,72 @@ def earth_shape_evidence(scene):
     return rows
 
 
+AUGUST = decimal("2678400", SECOND)  # 31 days: the run starts on 1 August 1676
+ROEMER_RATE = decimal("660", SECOND)  # Romer's 22 minutes for 2 au: 660 s for each au
+
+
+def _separations(scene, first, second):
+    """The distance between two bodies at each recorded sample, as quantities, with the
+    samples' times."""
+    one, other = scene.trace(first.id), scene.trace(second.id)
+    places = []
+    for i, t in enumerate(one.time):
+        parts = [
+            Quantity(other.column("x", k)[i] - one.column("x", k)[i], METRE,
+                     radius=one.radii("x", k)[i] + other.radii("x", k)[i])
+            for k in range(one.axes)
+        ]  # fmt: skip
+        places.append((t, Vector2(*parts).magnitude()))
+    return places
+
+
+def roemer_evidence(scene):
+    """The light time the run gives beside Romer's figures (A0.40). The 9 November emersion
+    came late by (D_now - D_August) / c, D the Earth-Jupiter distance and D_August any of
+    August's, unnamed in the report; Romer's own rate, 22 minutes for 2 au, gives
+    (D_now - D_August) x 660 s/au. Across the orbit, 2 au / c beside his 22 minutes."""
+    earth = next(o for o in scene.objects() if o.name == "Earth")
+    jupiter = next(o for o in scene.objects() if o.name == "Jupiter")
+    late = ROEMER["Romer 1676: the emersion of 9 November late by"]
+    rows = [
+        (
+            "Light at c: 2 au / c",
+            TWO * ASTRONOMICAL_UNIT / C,
+            ROEMER["Romer 1676: light across the Earth's orbit"],
+        )
+    ]
+    samples = _separations(scene, earth, jupiter)
+    august = [d for t, d in samples if t <= AUGUST.value]
+    if len(samples) < 2 or samples[-1][0] <= AUGUST.value:  # the run has not left August
+        return rows
+    low = min(august, key=lambda d: d.lower)
+    high = max(august, key=lambda d: d.upper)
+    gain = samples[-1][1] - between(low, high)
+    rows.append(("Light at c: (D_now - D_August) / c", gain / C, late))
+    rows.append(
+        ("Romer's rate, 22 minutes for 2 au: (D_now - D_August) x 660 s/au",
+         gain / ASTRONOMICAL_UNIT * ROEMER_RATE, late)
+    )  # fmt: skip
+    return rows
+
+
+def tycho_evidence(scene):
+    """The circles of Kepler's predecessors beside Tycho's twelve oppositions (A0.40): the
+    circle with an equant, its eccentricity bisected, and the eccentric circle uniform about
+    its centre, each with the ellipse's own mean motion, perihelion and e from JPL's mean
+    elements. The sigma is the places' scatter about the ellipse, so the ellipse itself is
+    not set beside them (DATA.md rule 3)."""
+    rows = []
+    for theory, model in (
+        ("Ptolemy's equant, the eccentricity bisected (JPL's e, M, perihelion)", "equant"),
+        ("The eccentric circle, uniform about its centre (JPL's e, M, perihelion)", "eccentric"),
+    ):
+        for numeral, row in zip(NUMERALS, OPPOSITIONS):
+            label = f"Tycho's opposition {numeral}, {row[0]}"
+            rows.append((theory, predicted(row, model), TYCHO_MARS[label]))
+    return rows
+
+
 def _still():
     return Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
 
@@ -300,7 +370,7 @@ def galilean_moons(scene):
         v=Vector2(decimal("8203.152", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
         mass=decimal("1075.9e20", KILOGRAM),
     )
-    scene.stop_at_time(decimal("1442700", SECOND))
+    scene.stop_at_time(decimal("618300", SECOND))
 
 
 def skimming_the_equator(scene):
@@ -324,7 +394,70 @@ def skimming_the_equator(scene):
     scene.stop_at_time(decimal("5070", SECOND))
 
 
+def roemer_light_time(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("21600", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Sun",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(decimal("-11.3126", METRE_PER_SECOND), decimal("-5.72635", METRE_PER_SECOND)),
+        mass=decimal("1.988410e30", KILOGRAM),
+        radius=decimal("695700000", METRE),
+    )
+    scene.add_body(
+        "Earth",
+        x=Vector2(decimal("1.0513687e11", METRE), decimal("-1.0939165e11", METRE)),
+        v=Vector2(decimal("20975.07", METRE_PER_SECOND), decimal("20532.91", METRE_PER_SECOND)),
+        mass=decimal("6.045630e24", KILOGRAM),
+    )
+    scene.add_body(
+        "Jupiter",
+        x=Vector2(decimal("3.1362759e11", METRE), decimal("-7.0307446e11", METRE)),
+        v=Vector2(decimal("11781.42", METRE_PER_SECOND), decimal("5932.099", METRE_PER_SECOND)),
+        mass=decimal("1.898520e27", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("8661600", SECOND))
+
+
+def mars_ellipse_and_equant(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("43200", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Sun",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(
+            decimal("0.00713707", METRE_PER_SECOND), decimal("-0.00302236", METRE_PER_SECOND)
+        ),
+        mass=decimal("1.988410e30", KILOGRAM),
+        radius=decimal("695700000", METRE),
+    )
+    scene.add_body(
+        "Mars",
+        x=Vector2(decimal("6.9331851e10", METRE), decimal("2.1825878e11", METRE)),
+        v=Vector2(decimal("-22115.66", METRE_PER_SECOND), decimal("9365.412", METRE_PER_SECOND)),
+        mass=decimal("6.416910e23", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("59356800", SECOND))
+
+
 TIER5_NEWTON_PRESETS = [
+    Preset(
+        "MARS_ELLIPSE_AND_EQUANT",
+        "Kepler's Mars: the ellipse against the equant",
+        "Mars from Tycho's opposition of November 1580 runs one Martian year on Newton's "
+        "ellipse. Ptolemy's circle with an equant matches every one of Tycho's twelve "
+        "oppositions within their 3.2-arcminute scatter, and misses the ellipse by 9 "
+        "arcminutes at the octants, between them: Kepler's 8 minutes.",
+        mars_ellipse_and_equant,
+        focus="Mars",
+        view="plane",
+        tier=5,
+        evidence=tycho_evidence,
+    ),
     Preset(
         "KEPLER_THIRD_LAW",
         "Kepler's third law, the six planets",
@@ -376,5 +509,18 @@ TIER5_NEWTON_PRESETS = [
         view="plane",
         tier=5,
         evidence=earth_shape_evidence,
+    ),
+    Preset(
+        "ROEMER_LIGHT_TIME",
+        "Rømer times light by Io's eclipses",
+        "From 1 August to 9 November 1676 the Earth draws away from Jupiter by over an "
+        "astronomical unit, and Io's eclipses, seen by light that must cross that distance, "
+        "fall behind: about 10 minutes, as Romer predicted and saw. His 22 minutes across the "
+        "Earth's orbit is 16.6 today.",
+        roemer_light_time,
+        focus="Earth",
+        view="plane",
+        tier=5,
+        evidence=roemer_evidence,
     ),
 ]
