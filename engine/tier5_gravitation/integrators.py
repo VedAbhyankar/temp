@@ -50,7 +50,7 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 # "When the estimate fails"), and a half leaves room for most of that.
 REMAINDER_SHARE = 0.5
 
-# A5.6: a third column under 2^-40 of a place's length is the runs' rounding, not a remainder
+# A5.6: a third column under 2^-40 of a place's length is the runs' rounding alone
 # (the share below which a range rides in the rounding, A5.23).
 ROUNDING_SHARE = 2.0**-40
 
@@ -369,7 +369,7 @@ class World:
             second = [first[k + 1] + (first[k + 1] - first[k]) * mid for k in (0, 1)]
             third = second[1] + (second[1] - second[0]) * high
             remainder = (second[0] - third).magnitude().value
-            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: rounding, not E h^r
+            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: the runs' rounding alone
                 continue
             margin = (first[0] - second[0]).magnitude().value
             worst = max(worst, remainder / margin if margin > 0.0 else float("inf"))
