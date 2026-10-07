@@ -203,3 +203,29 @@ def test_the_saved_pairs_are_the_runs_of_their_seed():
             for a, b in zip(mine, saved):
                 assert a == pytest.approx(b, abs=1e-18)
         assert free_hits + driven_hits == system.stored["hits"][k]
+
+
+def test_the_explainer_has_its_sections_and_its_code_builds_the_presets_scene():
+    import re
+
+    from engine.tier0_kinematics_scalar import quantity
+    from engine.tier2_dynamics.units import NEWTON
+    from engine.tier12_thermodynamics.units import KELVIN
+    from simulation.presets import find_preset
+    from simulation.scene import Scene
+
+    text = find_preset("EINSTEINS_RELATION").explainer
+    sections = ("### The question", "### The calculator's answer", "### In the scene",
+                "### Look", "### What it shows", "### Try", "### Build it yourself",
+                "### Sources")  # fmt: skip
+    positions = [text.find(s) for s in sections]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions)
+    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    by_hand = Scene()
+    names = {"KELVIN": KELVIN, "KILOGRAM": KILOGRAM, "NEWTON": NEWTON, "Vector": Vector}
+    exec(code, {"scene": by_hand, **names,
+                **{name: getattr(quantity, name) for name in quantity.__all__}})  # fmt: skip
+    mine, theirs = by_hand.system("Heavy disc"), _saved().system("Heavy disc")
+    for key in ("light", "heavy", "size", "temperature", "force", "step", "settle",
+                "duration", "start", "pairs", "seed"):  # fmt: skip
+        assert getattr(mine, key) == getattr(theirs, key), key

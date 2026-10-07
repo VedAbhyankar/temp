@@ -634,6 +634,16 @@ class HardDiscGas:
         for d in self.discs:
             self._predict(d)
 
+    def lift(self, name):
+        """Take a wall away now: discs fly through where it stood."""
+        plane = self.plane(name)
+        plane.lifted, plane.lifted_at = True, self.now
+        for d in self.discs:
+            d.count += 1
+        self.heap.clear()
+        for d in self.discs:
+            self._predict(d)
+
     def push(self, disc, impulse):
         """Give one disc an impulse J now: its velocity changes by J / m at once, its place
         is kept, and it chooses its next event again. A train of such impulses, J = F Δ at
@@ -653,16 +663,6 @@ class HardDiscGas:
         disc.v, disc.t = disc.v + change, now
         disc.count += 1  # its pending events stale; its partners' choose again (A12.101)
         self._predict(disc)
-
-    def lift(self, name):
-        """Take a wall away now: discs fly through where it stood."""
-        plane = self.plane(name)
-        plane.lifted, plane.lifted_at = True, self.now
-        for d in self.discs:
-            d.count += 1
-        self.heap.clear()
-        for d in self.discs:
-            self._predict(d)
 
 
 def _bent_outcome(m1, x1, v1, m2, x2, v2, e):
