@@ -145,6 +145,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
+| A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -196,7 +197,16 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
+| A9.17 | 9 | simulation | Springs, dashpots and drives are named and change at any moment | - |
+| A9.18 | 9 | simulation | The springs' energy account | - |
+| A9.19 | 9 | simulation | A string's energy is read | - |
+| A9.20 | 9 | simulation | A body's material gives its speed of sound | - |
+| A9.21 | 9 | simulation | A parameter is measured, with its source, or labelled chosen | - |
+| A9.22 | 9 | simulation | A wave's arrival is a watch | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
+| A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
+| A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
@@ -208,7 +218,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A10.9 | 10 | engine | Stormer-Verlet only for a separable H | - |
 | A10.10 | 10 | engine | Truncation is estimated, and proven for a linear system | - |
 | A10.11 | 10 | engine | Twins and the horizon are read from runs | - |
+| A10.12 | 10 | engine | Turning coordinates are a choice of coordinates | - |
 | A10.13 | 10 | engine | A bracket that holds zero is evidence at the state | - |
+| A10.14 | 10 | engine | A section's crossing lies within its window | - |
 | A10.15 | 10 | engine | Interactions in a Lagrangian act at once | - |
 | A10.16 | 10 | engine | A pull as r^-n with n other than 2 is a what-if | - |
 | A10.17 | 10 | simulation | A system lives in a scene by name, on the scene's clock | - |
@@ -288,6 +300,12 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.79 | 11 | simulation | Elements on a table do not overlap | - |
 | A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
 | A11.81 | 11 | engine | Like charges repel | - |
+| A11.82 | 11 | simulation | A wave bench's patterns are steady, monochromatic and one wavelength at a time | - |
+| A11.83 | 11 | simulation | Each pattern is built only in the regime its closed form holds in | - |
+| A11.84 | 11 | simulation | A film is a pair of parallel faces at normal incidence; the flip can be switched off | - |
+| A11.85 | 11 | simulation | A probe reads the closed form; a fringe is found by golden-section search | - |
+| A11.86 | 11 | simulation | A path of least time crosses a straight boundary at two typed speeds | - |
+| A11.87 | 11 | simulation | A charge moves at a constant speed on a straight line through a uniform medium | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -312,6 +330,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.33 | 12 | engine | The box the centres reach | - |
 | A12.34 | 12 | engine | A hole in the box lets a disc out | - |
 | A12.35 | 12 | engine | Discs crowd the walls of a dense gas | - |
+| A12.39 | 12 | engine | An opening narrower than the free path samples the flux | - |
+| A12.40 | 12 | simulation | A figure of arbitrary scale is set beside a theory in its own units | - |
 | A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
 | A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
 | A12.63 | 12 | engine | The Ising lattice | - |
@@ -345,6 +365,11 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
 | A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
 | A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
+| A12.94 | 12 | engine | A piston: a wall that moves along its normal on a path known in advance | - |
+| A12.95 | 12 | engine | The adiabat of hard bodies | - |
+| A12.96 | 12 | engine | A front driven by a piston is steady, and crosses by Rankine and Hugoniot | - |
+| A12.97 | 12 | engine | A piston's readings: the books with the heat, the adiabat at rest, a front's arrival | - |
+| A12.98 | 12 | engine | Newton's and Laplace's sound, run from the figures of their time and of ours | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
@@ -367,3 +392,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
 | A13.25 | 13 | simulation | A what-if speed of light | - |
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
+| A13.28 | 13 | engine | A light clock's mirrors lie across its motion | - |

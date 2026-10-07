@@ -1,9 +1,7 @@
-"""Springs drawn over the plane (Tier 9): a coil from each spring's body to its other end.
-
-A spring stretched past its rest length is drawn in red, one compressed in blue, and a spring
-at rest in the ink, each as a zigzag of fixed width so that a long spring and a short one read as
-springs. A spring to a wall is drawn to the wall's place. Drawing only: the ends and the stretch
-are the simulation's, from readings.springs. Its switch is in the Show menu.
+"""Springs and strings drawn over the plane and in space: each spring a coil from end to end,
+blue while it pulls, red while it pushes, grey when slack; each contact spring a dashed coil;
+each string a line through its nodes. Drawing only: every place is the simulation's, from
+readings.spring_drawing. In the solid view each end is drawn at its own z (A9.17, A9.8).
 """
 
 import math
@@ -11,65 +9,67 @@ import math
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPen, QPolygonF
 
-from viz.paper import ACCENT, BAD
+from simulation import readings
 from viz.projection import SolidProjection
 
-WIDTH = 4.0  # pixels each side of the spring's line
-PITCH = 7.0  # pixels along it between two turns
-TOO_SHORT = 3.0  # pixels: a closer spring is left out
-
-
-def _screen(projection, place):
-    if isinstance(projection, SolidProjection):
-        z = place[2] if len(place) > 2 else 0.0
-        return QPointF(*projection.to_screen(place[0], place[1], z)[:2])
-    return QPointF(*projection.to_screen(place[0], place[1]))
-
-
-def zigzag(a, b):
-    """The points of a coil from a to b: PITCH pixels between turns, WIDTH to each side."""
-    dx, dy = b.x() - a.x(), b.y() - a.y()
-    length = math.hypot(dx, dy)
-    if length < TOO_SHORT:
-        return []
-    ux, uy = dx / length, dy / length
-    turns = max(int(length / PITCH), 2)
-    points = [a]
-    for k in range(1, turns):
-        along, side = length * k / turns, WIDTH if k % 2 else -WIDTH
-        points.append(QPointF(a.x() + ux * along - uy * side, a.y() + uy * along + ux * side))
-    return points + [b]
+COILS = 8  # zigzags a spring is drawn with
+WIDTH = 5.0  # pixels: half the coil's width
+PULLS, PUSHES, SLACK = QColor(33, 102, 172), QColor(178, 24, 43), QColor(130, 130, 130)
+STRING = QColor(60, 60, 60)
 
 
 class SpringOverlay:
-    """The springs of the scene, over the plane and the solid view."""
+    """The springs and strings of the scene, as viz.space_view's overlays are: read with each
+    snapshot from readings.spring_drawing of the scene `source()` gives, painted after the
+    bodies."""
 
-    def __init__(self, springs_now):
-        self._springs_now = springs_now  # a call: the snapshot's springs (readings.springs)
-        self.joined = []
+    def __init__(self, source):
+        self.source = source
+        self.drawn = {"springs": [], "strings": []}
 
     def show_state(self, snapshot):
-        places = {
-            body["id"]: [c["value"] for c in body["x"]["components"]]
-            for body in snapshot["objects"]
-        }
-        self.joined = []
-        for row in self._springs_now(snapshot):
-            there = row["anchor"] if row["anchor"] is not None else places.get(row["second"])
-            if row["first"] in places and there is not None:
-                self.joined.append((places[row["first"]], there, row["stretch"]["value"]))
+        self.drawn = readings.spring_drawing(self.source())
 
     def points(self):
-        """The far end of every spring, so that a view fits a wall the springs are fixed to."""
-        return [tuple(second) for _, second, _ in self.joined]
+        """Every spring's ends and string's nodes, for fitting the view."""
+        found = [tuple(end[:2]) for spring in self.drawn["springs"] for end in spring["ends"]]
+        return found + [tuple(p[:2]) for string in self.drawn["strings"] for p in string["points"]]
 
     def paint(self, painter, projection, view):
-        ink = view.palette().text().color()
-        for first, second, stretch in self.joined:
-            coil = zigzag(_screen(projection, first), _screen(projection, second))
-            if not coil:
-                continue
-            colour = QColor(ink) if stretch == 0.0 else QColor(BAD if stretch > 0 else ACCENT)
-            painter.setPen(QPen(colour, 1.4))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawPolyline(QPolygonF(coil))
+        draw(painter, lambda point: _screen(projection, point), self.drawn)
+
+
+def _screen(projection, point):
+    """The pixel of a point [x, y, z] in the plane view or the solid view."""
+    if isinstance(projection, SolidProjection):
+        return QPointF(*projection.to_screen(point[0], point[1], point[2])[:2])
+    return QPointF(*projection.to_screen(point[0], point[1]))
+
+
+def coil(start, end, coils=COILS, width=WIDTH):
+    """The zigzag from `start` to `end` (QPointF), its points; a straight line when the two
+    ends are within a pixel of each other."""
+    dx, dy = end.x() - start.x(), end.y() - start.y()
+    length = math.hypot(dx, dy)
+    if length < 1.0:
+        return [start, end]
+    side = QPointF(-dy / length * width, dx / length * width)
+    points = [start]
+    for k in range(1, 2 * coils):
+        share = k / (2 * coils)
+        middle = QPointF(start.x() + dx * share, start.y() + dy * share)
+        points.append(middle + side if k % 2 else middle - side)
+    return points + [end]
+
+
+def draw(painter, to_screen, drawn):
+    """Each spring's coil in the colour of its tension's sign, and each string's line."""
+    colours = {"pulls": PULLS, "pushes": PUSHES, "slack": SLACK}
+    for spring in drawn["springs"]:
+        start, end = (to_screen(point) for point in spring["ends"])
+        style = Qt.PenStyle.DashLine if spring["kind"] == "contact" else Qt.PenStyle.SolidLine
+        painter.setPen(QPen(colours[spring["sign"]], 1.6, style))
+        painter.drawPolyline(QPolygonF(coil(start, end)))
+    painter.setPen(QPen(STRING, 1.8))
+    for string in drawn["strings"]:
+        painter.drawPolyline(QPolygonF([to_screen(point) for point in string["points"]]))

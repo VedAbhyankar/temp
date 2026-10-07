@@ -44,7 +44,6 @@ from viz.environment_panel import EnvironmentPanel
 from viz.turning_note import TurningNote, turning_line
 from viz.universe_panel import BentBadge, UniversePanel, bent_text
 from viz.error_view import ErrorGraph
-from viz.mechanism_view import MechanismView
 from viz.events_panel import EventsPanel, WatchesPanel, events_page
 from viz.evidence_panel import EvidencePanel
 from viz.formatting import figure_text, number
@@ -62,6 +61,7 @@ from viz.refresh import Refresh
 from viz.run_bar import RunBar
 from viz.scene_calls import SceneCalls
 from viz.solid_view import TURNED, SolidView
+from viz.phase_view import PhaseView
 from viz.systems_view import SystemsView
 from viz.tiers import tier_title
 from viz.top_bar import TopBar, menu_button
@@ -156,14 +156,14 @@ class SandboxWindow(
             view.remove_requested.connect(self.remove_object)
         self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views.addWidget(self.systems_view)
-        self.mechanism_view = (
-            MechanismView()
-        )  # a scene's systems in generalized coordinates (Tier 10)
-        self.views.addWidget(self.mechanism_view)
         self.bent_badge = BentBadge(self.views, self.show_universe)  # A0.41, over the view
         self.turning_note = TurningNote(self.views, lambda: self._raise_panel("Environment"))
         self.systems_view.optics_dragged.connect(self.drag_optics)
         self.systems_view.optics_what_if.connect(self.optics_what_if)
+        self.systems_view.bench_probed.connect(self.probe_bench)
+        self.systems_view.bench_what_if.connect(self.bench_what_if)
+        self.phase_view = PhaseView()  # systems in generalized coordinates (Tier 10)
+        self.views.addWidget(self.phase_view)
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()
@@ -550,7 +550,9 @@ class SandboxWindow(
             view.fit()
 
     def _add_here(self, place, with_mass):
-        """A right click's "Add a body at ...": the place typed as the view read it."""
+        """A right click's "Add a body at ...": the place typed as the view read it, in the
+        frame it is drawn from while one is (place_drawn)."""
+        place = self.place_drawn(place)
         if with_mass:
             return self.add_body(x=place)
         return self.add_object(x=place)

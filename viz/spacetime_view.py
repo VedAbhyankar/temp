@@ -69,6 +69,10 @@ class SpacetimeCanvas(QWidget):
             for a, b in zip(points, points[1:]):
                 painter.drawLine(at(a[0], a[1]), at(b[0], b[1]))
             self._ticks(painter, line, at, colour)
+            if line.get("event") and points:  # a named event: a dot where the frame puts it
+                painter.setBrush(colour)
+                painter.drawEllipse(at(points[0][0], points[0][1]), 4, 4)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
             if points:
                 painter.setPen(INK)
                 painter.drawText(at(points[-1][0], points[-1][1]) + QPointF(4, -4), line["name"])

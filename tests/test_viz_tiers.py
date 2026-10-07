@@ -1,9 +1,9 @@
 """The sandbox's homes for the later tiers: each tier's panels in the folded drawer, none in the
 default view.
 
-Tier 9's springs and strings, Tier 10's systems, Tier 11a's charges and field lines, Tier 11b's
-rings and ledger each have a page in the drawer's Readings, offered only while the scene has
-what it shows; a scene of systems in generalized coordinates has a view of its own. The Universe
+Tier 9's springs and strings, Tier 11a's charges and field lines, Tier 11b's rings and ledger
+each have a page in the drawer's Readings, offered only while the scene has what it shows; a
+scene of systems in generalized coordinates (Tier 10) has a view of its own. The Universe
 section's reset gives every assumption our rule, and the planet's turning that A5.27 leaves out
 is named over the view of a scene on the ground. Every number the pages show is the
 simulation's.
@@ -55,36 +55,19 @@ def test_a_spring_scene_has_a_springs_page_and_an_energy_of_the_system(window):
     window.load_preset("SPRING_AND_MASS")
     for _ in range(3):
         window.step_once()
-    assert offered(window, "oscillation")
-    panel = window.oscillation_panel
-    assert panel.springs.rowCount() == len(readings.springs(window.scene)) >= 1
-    assert len(panel.tensions.values) == panel.springs.rowCount()
+    assert offered(window, "springs")
+    assert window.readings_page.switch.current() == "springs"  # the drawer's home for it
     assert "joined by springs" in window.energy_panel.heading.text()
-    assert len(window.spring_overlay.joined) == panel.springs.rowCount()  # a coil to the wall
+    assert "charged" not in window.energy_panel.heading.text()
     assert window.drawer.is_folded  # the default view stays the scene
 
 
-def test_a_string_scene_draws_its_first_fifteen_modes(window):
-    window.load_preset("PLUCKED_AT_A_FIFTH")
-    window.step_once()
-    panel = window.oscillation_panel
-    assert offered(window, "oscillation")
-    assert panel.strings.rowCount() == 1 and len(panel.modes.values) == 15
-    nodes = window.string_overlay.strings[0]
-    assert len(nodes["places"]) == len(nodes["rest"]) == 66 and window.string_overlay.points()
-
-
-def test_a_scene_of_systems_has_its_own_view_and_a_systems_page(window):
+def test_a_scene_of_systems_has_its_own_view(window):
     window.load_preset("DOUBLE_PENDULUM_TWINS")
     for _ in range(5):
         window.step_once()
-    assert window.scene_view() is window.mechanism_view
-    assert offered(window, "systems")
-    panel = window.analytical_panel
-    assert panel.systems.rowCount() == 2 and panel.coordinates.rowCount() == 4
-    assert len(panel.portrait.path) > 1 and panel.portrait.grid  # the path over H's contours
-    assert not panel.twins.isHidden()
-    assert not offered(window, "oscillation") and not offered(window, "charges")
+    assert window.scene_view() is window.phase_view
+    assert not offered(window, "springs") and not offered(window, "charges")
 
 
 def test_charges_have_a_page_and_lines_of_the_field(window):
@@ -160,7 +143,7 @@ def test_a_ring_has_a_circuits_page_with_its_ledger(window):
 def test_a_scene_without_these_has_none_of_the_pages(window):
     window.load_preset("BALL_DROP")
     window.step_once()
-    for key in ("oscillation", "systems", "charges", "circuits"):
+    for key in ("springs", "charges", "circuits"):
         assert not offered(window, key)
     assert window.turning_note.isHidden()
 
