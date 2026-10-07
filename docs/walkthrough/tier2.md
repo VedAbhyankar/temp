@@ -1,6 +1,6 @@
 # Tier 2 in the sandbox: forces and masses
 
-Tier 1 ended with a 20 kg shopping cart and a 1000 kg car pushed by the same 200 N for 2 s. The sandbox ran their motions once it was told the two accelerations, 10 and 0.2 m/s², and had no word for the push that caused them or for the heaviness that made them differ. Tier 2 gives a body a mass and lets named forces act on it: its acceleration is the net force over its mass, a = F/m, read out of its forces. This walkthrough takes the sixteen Tier 2 presets in an order where each builds on the last: one push on two masses, the second law at one mass, forces that add, the first law, the field and the weight it gives, pushes beside the weight, a force for one step, forces that change on schedule, and last the third law's pairs. It then builds a scene by hand and ends with what Tier 2 cannot do. At every moment that matters it sets the number worked by hand beside the number the sandbox prints. The physics is argued in `docs/tier_notes/tier2.md`; each preset's explainer gives its own moments in more detail.
+Tier 1 ended with a 20 kg shopping cart and a 1000 kg car pushed by the same 200 N for 2 s. The sandbox ran their motions once it was told the two accelerations, 10 and 0.2 m/s², and had no word for the push that caused them or for the heaviness that made them differ. Tier 2 gives a body a mass and lets named forces act on it: its acceleration is the net force over its mass, a = F/m, read out of its forces. This walkthrough takes the nineteen Tier 2 presets in an order where each builds on the last: one push on two masses, the second law at one mass, forces that add, the first law, the field and the weight it gives, pushes beside the weight, a force for one step, forces that change on schedule, the third law's pairs and what a push does with the law switched off, and a frame that accelerates. It then builds a scene by hand and ends with what Tier 2 cannot do. At every moment that matters it sets the number worked by hand beside the number the sandbox prints. The physics is argued in `docs/tier_notes/tier2.md`; each preset's explainer gives its own moments in more detail.
 
 **Terms.** The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there; Tier 1 added *a vector*, *a component* and *relative motion* (`docs/walkthrough/tier1.md`). Tier 2 adds these. *A body with a mass* is moved by forces: its acceleration is the net force over its mass. Tiers 0 and 1's bodies, whose acceleration is given directly, are *bodies without a mass*. *A named force* is a force under a name of its own, push, wind or thrust, a vector of newtons (1 N = 1 kg m/s²). *The net force* is the vector sum of a body's named forces and its weight. *The field* g is the pull the scene stands in: the planet's real pull, G M / r² toward its centre (A5.27), or a uniform field typed as an idealisation; each body with a mass weighs m g in it, g where the body is. *A pair* is a force on one body and its equal and opposite on another, set, scheduled and ended together.
 
@@ -17,8 +17,10 @@ Tier 1 ended with a 20 kg shopping cart and a 1000 kg car pushed by the same 200
 7. A force for one step: [A cannon's push](preset:CANNON_PUSH)
 8. Forces that change on schedule: [A model rocket's thrust](preset:MODEL_ROCKET), [A drone hovers, climbs, and climbs on](preset:HOVER), [A spacecraft docks](preset:DOCKING)
 9. The third law: [Skaters push apart](preset:SKATERS_PUSH_APART), [Skaters pull on a rope](preset:PULLED_TOGETHER)
-10. A scene built by hand, and forces under the pointer
-11. The limit: two billiard balls
+10. The third law switched off: [Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW), [A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF)
+11. A frame that accelerates: [An apple in a falling elevator](preset:APPLE_IN_A_FALLING_ELEVATOR)
+12. A scene built by hand, and forces under the pointer
+13. The limit: two billiard balls
 
 ## 1. One push, a cart and a car: [One push, a cart and a car](preset:CART_AND_CAR)
 
@@ -170,7 +172,33 @@ all `validated`. Over the top's window the rocket is at y `77.258991 to 77.31973
 
 *t = 4.715.* `Stopped when Light skater meets Heavy skater along x; the clock reads 4.715 ± 7.5e-16 s.` The window, `4.714 to 4.716 s`, holds the calculator's `4.71404521 ± 2.4e-15 s`; over it the light skater is at `6.6637103 to 6.6721969 m` and the heavy one at `6.6639016 to 6.6681448 m`, moving at `2.8284 to 2.8296 m/s` and `-1.4148 to -1.4142 m/s`. Their momenta read `(141.45 ± 1.2e-11, 0)` and `(-141.45 ± 1.2e-11, 0) kg m/s`: equal and opposite all the way. The meeting point divides the 10 m in the inverse ratio of the masses.
 
-## 10. A scene built by hand, and forces under the pointer
+## 10. The third law switched off: [Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW), [A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF)
+
+Section 9's pushes came as pairs, and every step checked each pair's sum against zero (A2.18). The two presets here ask what a push does without its reaction. The third law is a promise the author makes in a scene, and a scene may break it before a run (A2.19). Neither scene sets a planet or a field, so no ground and no turning of one enters; the carts and skaters move as on level ice that holds their weight.
+
+**Where the switch is.** Open the Environment panel and its **Third law** section. Its box, `A push between two bodies acts on both`, is unticked in both presets; the Universe panel lists the same switch as the bend of A2.19, off. The box is chosen before a run; ticked, a push set between two bodies is made as a pair, as in section 9.
+
+**[Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW).** Load it. The skaters of section 9, 50 kg at the origin and 100 kg at (1, 0) m, and the same 200 N push for 0.5 s, stepped every 1 ms. Select the heavy skater: its Forces table lists `push` `(200, 0) N`, scheduled `0.5 s` `push ends`. Select the light skater: it lists no `push`. With the law off the push acts on its first body alone, the heavy one, and the reaction is never made. Open the Environment's **Laws**: the momentum row reads `changes, as the environment allows` with the reason `the third law is off: a push between two bodies acts on the first alone, so the two bodies' total momentum changes by its impulse (A2.19 bent)`, and the energy row reads `changes, as the environment allows`, with the reason `a push between two bodies does work on both`. Angular momentum stays `kept`: the push lies along x and the bodies lie on the x axis, so there is no torque about the origin.
+
+By hand a = 200/100 = 2 m/s² for the heavy skater and 0 for the light one.
+
+*t = 0.25.* `Heavy skater reaches v_x = 0.5 m/s` is noticed, `0.25 ± 0.00025 s`, `validated`. The heavy skater is at `(1.06244 ± 6.3e-5, 0) m` against the calculator's `(1.0625 ± 2.3e-17, 0) m`, by hand 1 + ½ × 2 × 0.0625 = 1.0625 m, moving at `(0.5 ± 6.4e-16, 0) m/s`. The light skater is at `(0, 0) m`, at rest. The system's momentum reads `(50 ± 6.6e-14, 0) kg m/s`, kept `False`, against its start of `(0, 0) kg m/s`, and the mechanical energy `12.5 ± 3.3e-14 J`, which is ½ × 100 × 0.5².
+
+*t = 0.5.* The push ends. The heavy skater is at `(1.24987 ± 0.00013, 0) m` at `(1 ± 5.6e-14, 0) m/s`, the light skater still at the origin. The momentum reads `(100 ± 5.6e-12, 0) kg m/s`, the push's impulse, 200 N × 0.5 s, and the energy `50 ± 5.6e-12 J`, ½ × 100 × 1². Section 9's skaters leave with equal and opposite momenta of magnitude 100 kg m/s. Here one skater carries all of it, and the pair has gained 100 kg m/s from nothing outside it.
+
+*t = 2.* `Stopped at t = 2 s.` The heavy skater is at `(2.74987 ± 0.00013, 0) m` against 2.75 m, still at 1 m/s, the light skater at the origin, the momentum still `(100 ± 5.6e-12, 0) kg m/s`: with no force the gain stays, and nothing returns it.
+
+The Evidence table sets the run beside Newton's pendulums (the Scholium after the Laws), which bound the imbalance |Δp₁ + Δp₂| / |Δp₁| below 1/32 = 0.03125. This run gives 1, and the table reads `Pushes without the third law: 1 against Newton's pendulums, the changes of motion unequal by 0.03125 (upper limit): 32.00 sigma, excluded`. Section 9's push gives 0 and is allowed.
+
+**[A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF).** Load it. A `Rear cart` of 50 kg at the origin and a `Front cart` of 50 kg at (1, 0) m, stepped every 1 ms. The rear cart pushes the front one forward with 100 N, `rear pushes front`, and the front cart pushes the rear one forward with 100 N, `front pushes rear`. With the third law on, the second push would be the first's reaction and would point backward. With it off, each of two pushes acts on its first body alone, and both point forward. Select either cart: its Forces table lists one push, `(100, 0) N`. By hand a = 100/50 = 2 m/s² for each.
+
+*t = 0.5.* Both carts move at `(1 ± 1.3e-15, 0) m/s`, the rear at `(0.2495 ± 0.0005, 0) m` and the front at `(1.2495 ± 0.0005, 0) m`, the gap between them still 1 m. By hand the rear is at ½ × 2 × 0.25 = 0.25 m and the front at 1.25 m. The system's momentum reads `(100 ± 1.3e-13, 0) kg m/s` and its mechanical energy `50 ± 1.3e-13 J`, against a start of zero, `kept False`.
+
+*t = 1.* `Rear cart reaches v_x = 2 m/s` is noticed, window `1 ± 0.001 s`, `validated`. The carts are at `(0.999 ± 0.001, 0) m` and `(1.999 ± 0.001, 0) m`. The momentum reads `(200 ± 2.7e-13, 0) kg m/s` and the energy `200 ± 5.2e-13 J`. `Front cart reaches x = 2 m` is noticed a step later, `1.0005 ± 0.0015 s`, window 0.999 to 1.002 s: by hand 1 + t² = 2 at t = 1 s.
+
+*t = 2.* `Stopped at t = 2 s.` The carts are at `(3.998 ± 0.002, 0) m` and `(4.998 ± 0.002, 0) m`, against 4 m and 5 m, at `(4 ± 2.2e-13, 0) m/s`. The momentum reads `(400 ± 2.2e-11, 0) kg m/s` and the energy `800 ± 8.9e-11 J`. By hand the pair gains 2 × 50 × 2 = 200 kg m/s every second, the sum of the two impulses 100 N × 1 s, and 800 J at 2 s, 2 × ½ × 50 × 4². The pair pushes itself along from rest with nothing outside it, a pair of carts that no real pair of carts is. The Evidence table reads `Pushes without the third law: 2 against Newton's pendulums, the changes of motion unequal by 0.03125 (upper limit): 64.00 sigma, excluded`: the imbalance is 2 here because both pushes point the same way, |Δp₁ + Δp₂| = 2 |Δp₁|.
+
+## 12. A scene built by hand, and forces under the pointer
 
 **A body with a mass.** File > **New scene** > **A plane, 2 axes**; type `0.001` as the step. In two or three axes the Objects panel has a box below **Add body**, `A body with a mass, moved by forces`: type the name `Ball`, the mass `2`, the position `0` and `20`, keep the velocity at zero and the shape at a point, and press **Add body with mass**. The list reads `Ball · 2 kg`, the title `Physics engine sandbox: Tier 2, Newtonian dynamics`. A body with a mass on a line is refused: `Adding a body with a mass refused: a body with a mass needs a scene of two or three axes`.
 
@@ -184,7 +212,7 @@ Add the watch `Ball reaches y = 0 m` and stop at it. Step to 1 s: the ball is at
 
 **The pointer.** The selected body carries a ring at the tip of each named force's arrow; drag it and the force follows the pointer, typed to the decimal place one pixel spans, as **Set force** would set it. Drag the wind's ring until it reads 2 N: `wind` `(2, 0) N` `2 N`. A force of a pair is set as the pair. A body with a mass has no acceleration ring: its acceleration is read from its forces. Right-click empty plane: `Add a body at (13.9, 20) m` adds a body without a mass, and `Add a body with a mass of 1 kg at (13.9, 20) m` one with.
 
-## 11. The limit: two billiard balls
+## 13. The limit: two billiard balls
 
 A 0.17 kg ball rolls at 2 m/s across a frictionless table at an identical ball 1 m away. On a real table the first stops dead at the contact and the second leaves at 2 m/s. Build it: **New scene** > **A plane, 2 axes**, step `0.001`; add `Cue ball`, 0.17 kg at (0, 0) moving at (2, 0) m/s, and `Object ball`, 0.17 kg at (1, 0); add the watch **meets** `Object ball` along `x`; set the stop to `1` s and run. The status bar: `Stopped at t = 1 s; the clock reads 1 ± 1.3e-16 s.` The watch answered, `Cue ball meets Object ball along x`, `0.5 ± 6.5e-17 s`, window `0.499 to 0.501 s`, calculator `0.5 s`, `validated`: the centres coincided at 0.5 s. Nothing happened there. At 1 s the cue ball is at `(2 ± 2.4e-15, 0) m`, still moving at `(2, 0) m/s`, and the object ball at `(1, 0) m`, at rest. The balls passed through each other: a particle has no size, every force comes from outside (A2.9), and nothing in Tier 2 says what happens where two bodies touch.
 
