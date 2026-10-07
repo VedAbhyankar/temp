@@ -6,7 +6,7 @@ registries, and example results the engine works out as the page is built. Its
 instruments run in the reader's browser, on a JavaScript port of the engine's
 arithmetic, docs/guide/quantity.js.
 
-These tests keep all of that honest. The page on disk is exactly what a fresh
+These tests keep all of that honest. The page on disk is the page a fresh
 build makes, so it is never stale. Every piece of code it shows is its source
 file's own text, at the lines the page names. Every instrument is on the page.
 And the port gives the engine's answers bit for bit: thousands of seeded cases
