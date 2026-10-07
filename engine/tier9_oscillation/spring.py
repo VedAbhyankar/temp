@@ -15,21 +15,29 @@ from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, between, re
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier9_oscillation.units import CUBIC_STIFFNESS, DAMPING, STIFFNESS
 
+OURS = "positive"  # A9.1 in our universe: a spring pulls back toward its rest length
+SIGNS = (OURS, "either sign")  # A9.1 bent (A0.43): a stiffness below zero pushes away from it
+
 
 class Spring:
     """Hooke's law between two ends: a stiffness, a rest length, a cubic term (A9.1, A9.2).
 
-    stiffness: k in N/m, surely positive; rest_length: l_0 in m, at least zero;
+    stiffness: k in N/m, surely positive (surely nonzero, of either sign, where a scene's
+    universe bends A9.1 and passes signs="either sign"); rest_length: l_0 in m, at least zero;
     cubic: c in N/m^3, or None for none. A spring of zero rest length and no cubic term
     pulls with k times the separation itself, the same law in every direction."""
 
     __slots__ = ("stiffness", "rest_length", "cubic")
 
-    def __init__(self, stiffness, rest_length, cubic=None):
+    def __init__(self, stiffness, rest_length, cubic=None, signs=OURS):
         require(stiffness, STIFFNESS, "a stiffness")
         require(rest_length, METRE, "a rest length")
-        if stiffness.lower <= 0.0:  # A9.1: a spring pulls back toward its rest length
+        if signs not in SIGNS:
+            raise ValueError(f"a stiffness's signs are one of {SIGNS}, not {signs!r}")
+        if signs == OURS and stiffness.lower <= 0.0:  # A9.1: a spring pulls back toward rest
             raise ValueError(f"a spring's stiffness is surely positive, not {stiffness} (A9.1)")
+        if stiffness.lower <= 0.0 <= stiffness.upper:  # A9.1, bent or not: surely not zero
+            raise ValueError(f"a spring's stiffness is surely not zero, not {stiffness} (A9.1)")
         if rest_length.lower < 0.0:  # A9.1: a length is never negative
             raise ValueError(f"a rest length is at least zero, not {rest_length} (A9.1)")
         if cubic is not None:
