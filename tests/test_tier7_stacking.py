@@ -15,11 +15,14 @@ within a hundredth of a millimetre for a second. It failed with Tier 7's
 vocabulary, a scene having no warm starting to turn on. Tier 8 passes it: the top
 box sinks 4.7 micrometres in the first step, the step's pull acting before any
 contact force has been found, and then rests, each step starting from the impulses
-of the step before. The range it declares, 3.8e-5 m after a second, comes from the
+of the step before. The range it declares, 4.12e-5 m after a second, comes from the
 first ten steps, while the passes started from zero have not yet converged and the
-force each step carries is known only to what they left undone (A7.7, A8.8, A8.10),
-and then stays. The range asked, 1e-5 m, was set before this was measured; it is kept
-for the nominal height, and the range is held to 4e-5 m (Tier 8's plan, decision Q2).
+force each step carries is known only to what they left undone, in its own step and
+in the step before, whose residual its impulse also took back (A7.7, A8.8, A8.10), and
+then stays. The range asked, 1e-5 m, was set before this was measured; it is kept for
+the nominal height, and the range is held to 4.2e-5 m (Tier 8's plan, decision Q2). It
+read 3.8e-5 m and was held to 4e-5 m while the force was declared to its own step's
+residual alone, a range the held stretches (A8.19) showed too narrow.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -53,4 +56,4 @@ def test_three_stacked_boxes_rest_for_a_second_within_a_hundredth_of_a_millimetr
     scene.stop_at_time(decimal("1", SECOND))
     assert scene.run()
     top = boxes[2].particle
-    assert abs(top.x[1].value - 0.5) < 1e-5 and top.x[1].radius < 4e-5
+    assert abs(top.x[1].value - 0.5) < 1e-5 and top.x[1].radius < 4.2e-5
