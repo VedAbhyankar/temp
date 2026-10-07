@@ -18,6 +18,7 @@ from book_figures.ch0_marks import (
     arrow,
     bar,
     clipped,
+    colour,
     decades,
     dots,
     key,
@@ -400,3 +401,110 @@ def millikan_verdict():
     body.append(text(frame.left, frame.top + frame.height + 54,
                      f"{found.separation:.3f} σ apart: {found.verdict} (3σ band blue, 5σ amber)", "start", "ink-2", 10))
     return svg(640, 170, "Millikan's e beside the SI's exact value", "".join(body))
+
+
+# --- the contested experiment, as an argument map ----------------------------------------------
+
+
+def _box(x, y, width, lines, ink):
+    """A box of short lines of words, its border in `ink`: drawing, with no numbers worked."""
+    height = 16 * len(lines) + 12
+    out = [f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" '
+           f'style="fill:var(--paper, #fff);stroke:{colour(ink)};stroke-width:1.4"/>']  # fmt: skip
+    for k, words in enumerate(lines):
+        out.append(text(x + 8, y + 19 + 16 * k, words, "start", "ink", 10.5, "600" if k == 0 else None))
+    return "".join(out), height
+
+
+def coulomb_exponents():
+    """The exponent n of a force 1/r^n that each pair of Coulomb's trials implies, through the
+    chord between the balls and the arm cos(θ/2): n = ln[(cos(b/2)/cos(a/2)) T_a/T_b] /
+    ln[sin(b/2)/sin(a/2)], the torsions T as the sums of his printed readings (D11a.1)."""
+    rows = coulomb_rows()
+    out = []
+    for (a, ta, *_), (b, tb, *_) in ((rows[0], rows[1]), (rows[1], rows[2])):
+        half_a, half_b = math.radians(a) / 2.0, math.radians(b) / 2.0
+        out.append(math.log(math.cos(half_b) / math.cos(half_a) * ta / tb)
+                   / math.log(math.sin(half_b) / math.sin(half_a)))  # fmt: skip
+    return out
+
+
+def contested_map():
+    """The dispute over Coulomb's three trials: the claim, the objection from a replica, the
+    reply from another replica, and what three trials can decide."""
+    n12, n23 = coulomb_exponents()
+    body = []
+    claim, h1 = _box(20, 14, 290, [
+        "Coulomb, 1785: the inverse square",
+        "three trials, 36°, 18°, 8½° apart;",
+        "torsions 36°, 144°, 575½° (printed 576°)",
+        f"implied n = {n12:.3f} and {n23:.3f}"], "truth")  # fmt: skip
+    body.append(claim)
+    objection, h2 = _box(330, 14, 290, [
+        "Heering, 1992: not by measurement",
+        "a replica wanders 2 to 3°, and agrees",
+        "only inside a Faraday cage; 567° is past",
+        "the 300° the memoir allows a wire"], "refuse")  # fmt: skip
+    body.append(objection)
+    reply, h3 = _box(330, 30 + max(h1, h2), 290, [
+        "Martínez, 2006: obtainable",
+        "silver wire, bare polished pith: mean n of",
+        "18 runs 2.055; the pair 567°, 8½° recurs;",
+        "the 300° limit is the thicker wire's"], "pass")  # fmt: skip
+    body.append(reply)
+    status, h4 = _box(20, 30 + max(h1, h2), 290, [
+        "What three trials can decide",
+        "no σ printed; the trials' own scatter",
+        "is 7%: they fix n near 2, not to 1%.",
+        "The null test of the shell does (§17.3)"], "range")  # fmt: skip
+    body.append(status)
+    mid = 14 + h1 / 2
+    body.append(arrow(312, mid, 14, 0, "refuse", 1.6, 6))
+    body.append(arrow(475, 14 + h2 + 2, 0, 12, "pass", 1.6, 6))
+    body.append(arrow(328, 30 + max(h1, h2) + h3 / 2, -14, 0, "range", 1.6, 6))
+    body.append(text(318, mid - 6, "objects", "middle", "refuse", 9))
+    body.append(text(482, 14 + h2 + 12, "replies", "start", "pass", 9))
+    height = 30 + max(h1, h2) + max(h3, h4) + 14
+    return svg(640, height, "The dispute over Coulomb's three trials, as an argument map", "".join(body))
+
+
+# --- opposite curves -------------------------------------------------------------------------
+
+
+def opposite_run():
+    """OPPOSITE_CURVES run at its own step (Ω dt = 0.01, 315 steps): the two protons' places in
+    centimetres, and their places at the end with ranges, from the scene's traces."""
+    scene = presets.load(presets.find_preset("OPPOSITE_CURVES"))
+    scene.run()
+    paths, ends = [], []
+    for body in [o for o in scene.objects() if o.mass is not None]:
+        trace = scene.trace(body.id)
+        xs, ys = trace.column("x", 0), trace.column("x", 1)
+        paths.append([(100 * xs[i], 100 * ys[i]) for i in range(0, len(xs), 5)] + [(100 * xs[-1], 100 * ys[-1])])
+        ends.append((body.name, scene.reading(body.id).x))
+    return paths, ends, scene.time
+
+
+def opposite_curves():
+    """Two protons leave the origin at ±10⁶ m/s across 1 T and bend to opposite sides."""
+    paths, ends, _ = opposite_run()
+    frame = Frame(150, 20, 220, 300, (-1.6, 1.6), (-2.3, 2.3))
+    body = [frame.axes(ticks(-1.5, 1.5, 0.5, digits=1), ticks(-2, 2, 1), "x, cm", "y, cm")]
+    marks = []
+    for gx in (-1.2, -0.4, 0.4, 1.2):
+        for gy in (-1.8, -0.9, 0.0, 0.9, 1.8):
+            marks.append(f'<circle cx="{frame.x(gx):.1f}" cy="{frame.y(gy):.1f}" r="2.2" '
+                         f'style="fill:none;stroke:{colour("ink-3")}"/>')  # fmt: skip
+            marks.append(f'<circle cx="{frame.x(gx):.1f}" cy="{frame.y(gy):.1f}" r="0.7" '
+                         f'style="fill:{colour("ink-3")}"/>')  # fmt: skip
+    for path, ink in zip(paths, ("range", "truth")):
+        marks.append(line(frame, path, ink, 2.0))
+    body.append(clipped(frame, "ch17-opposite", "".join(marks)))
+    body.append(arrow(frame.x(0), frame.y(0), 34, 0, "range", 2.0, 6))
+    body.append(arrow(frame.x(0), frame.y(0), -34, 0, "truth", 2.0, 6))
+    for k, ((name, place), ink) in enumerate(zip(ends, ("range", "truth"))):
+        body.append(text(400, 60 + 60 * k, name + ", after half a turn:", "start", ink, 10))
+        body.append(text(400, 74 + 60 * k, f"y = {100 * place[1].value:+.4f} cm", "start", ink, 10))
+        body.append(text(400, 88 + 60 * k, f"   ± {number(100 * place[1].radius, 2)} cm", "start", ink, 10))
+    body.append(text(400, 200, "B = 1 T out of the page (⊙)", "start", "ink-2", 10))
+    return svg(640, 360, "Two protons from one place bend to opposite sides across one tesla", "".join(body))
