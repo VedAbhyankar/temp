@@ -169,7 +169,7 @@ Suppose instead that the two masses differed, that gravity pulled on something o
 
 The first law defines the inertial frames, the frames in which free bodies move straight and evenly, and asserts that such frames exist. In them the ratio of two masses is measured by what the bodies do to each other, with no force assumed, and force is then mass times acceleration, a definition that gains content from the laws of force: the spring, gravitation, contact. Forces add as vectors. Weight is one such force, and it is proportional to the inertial mass of every body yet tested, to 3 parts in 10¹⁵; the engine builds that equality in, and the experiments of three centuries justify it. A frame that accelerates can keep the laws in their form at the price of fictitious forces, proportional to mass and without reaction, and because weight is proportional to the same mass, a falling frame cancels a uniform field.
 
-The second law says how a force changes a velocity from instant to instant. It does not yet say what a force accomplishes over a distance, or what a moving body carries that lets it climb a hill or break a wall. {{ref:ch:5}} takes up that question, with the quantity whose conservation Leibniz{{index:Leibniz, Gottfried Wilhelm}} set against Descartes{{index:Descartes}}.
+The second law says how a force changes a velocity from instant to instant. It does not yet say what a force accomplishes over a distance, or what a moving body carries that lets it climb a hill or break a wall. {{ref:ch:5}} takes up that question, with the quantity whose conservation Leibniz{{index:Leibniz, Gottfried Wilhelm}} set against Descartes{{index:Descartes, René}}.
 
 ## Problems
 

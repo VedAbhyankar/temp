@@ -200,7 +200,7 @@ the *cyclotron frequency*{{define:cyclotron frequency}} Ω and its period T. The
 
 [A proton turned by one tesla](preset:CYCLOTRON_ORBIT) runs a proton at 10⁶ m/s across 1 T: r = 1.04397 cm, Ω = 9.57883 × 10⁷ rad/s and T = 65.5945 ns. {{ref:ex:cyclotron}} works the run.
 
-The scene cannot be stepped by velocity Verlet. Verlet's second half-kick needs the force at the new place and the new velocity, and the magnetic force at the new velocity is unknown until the new velocity is. In 1970 Jay Boris{{index:Boris, Jay}} split the step into a half kick by E, a pure turn by B and a second half kick by E (A11.12).[@boris1970] {{chronology:boris1970}} With t = (q B/m)(dt/2), a vector along B,
+The scene cannot be stepped by velocity Verlet. Verlet's second half-kick needs the force at the new place and the new velocity, and the magnetic force at the new velocity is unknown until the new velocity is. In 1970 Jay Boris{{index:Boris, Jay P.}} split the step into a half kick by E, a pure turn by B and a second half kick by E (A11.12).[@boris1970] {{chronology:boris1970}} With t = (q B/m)(dt/2), a vector along B,
 
 v⁻ = v_(n−½) + (q E/m)(dt/2),  v′ = v⁻ + v⁻ × t,  v⁺ = v⁻ + v′ × 2t/(1 + t²),  v_(n+½) = v⁺ + (q E/m)(dt/2),  {#eq:boris}
 
