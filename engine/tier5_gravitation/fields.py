@@ -214,7 +214,7 @@ class PlanetField(Field):
             return potential.force_from(lambda place: self.potential_at(place, metric=metric), at)
         d = self.centre - at
         r = metric.length(d, potential.sqrt)
-        return metric.direction(d, potential.sqrt) * (self.gm / (r * r))
+        return d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
 
     def forces(self, masses, positions, metric):
         return [self.field_at(x, metric=metric) * m for m, x in zip(masses, positions)]
@@ -245,7 +245,7 @@ class PlanetField(Field):
             return self.field_at(at, metric=metric)
         d = self.centre - at
         r = metric.length(d)
-        return metric.direction(d) * (self.gm / (r * r))
+        return d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
 
     def conservative(self, metric):
         """True in the potential formulation, and for the force law in Euclidean space (A5.13)."""
@@ -309,7 +309,7 @@ class Gravitation(Field):
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
             pull = self._beyond(self.G * m1 * m2 / (r * r), r)  # A5.3, as the field's power
-            return metric.direction(d, potential.sqrt) * pull
+            return d * (1.0 / r) * pull  # metric.direction(d), its length r measured once
         return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
 
     def forces(self, masses, positions, metric):
@@ -341,7 +341,7 @@ class Gravitation(Field):
         for m, x in zip(masses, positions):
             d = x - at
             r = metric.length(d, potential.sqrt)
-            pull = metric.direction(d, potential.sqrt) * self._beyond(self.G * m / (r * r), r)
+            pull = d * (1.0 / r) * self._beyond(self.G * m / (r * r), r)  # metric.direction(d)
             total = pull if total is None else total + pull
         return total if total is not None else _still(at)
 
