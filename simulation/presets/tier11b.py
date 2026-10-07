@@ -16,6 +16,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from engine.tier11a_charge.units import ELEMENTARY_CHARGE, PROTON_MASS
 from engine.tier11a_charge.units import (
     AMPERE_METRE_SQUARED,
     COULOMB,
@@ -25,6 +26,7 @@ from engine.tier11a_charge.units import (
     TESLA,
     VOLT,
 )
+from engine.tier11b_induction.induced_field import TESLA_PER_SECOND
 from engine.tier11b_induction.ring import OHM_METRE
 from simulation.datasets.induction import INDUCTION
 from simulation.presets.preset import Preset
@@ -166,6 +168,26 @@ def lc_slosh(scene):
     scene.stop_at_time(decimal("0.0004", SECOND))
 
 
+def betatron(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.00000002", SECOND))
+    centre = Vector2(0.0 * METRE, 0.0 * METRE)
+    proton = scene.add_body(
+        "Proton",
+        Vector2(decimal("0.075", METRE), 0.0 * METRE),
+        Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        PROTON_MASS,
+    )
+    scene.set_charge(proton.id, ELEMENTARY_CHARGE)
+    # the guide field fills the orbit; the core's flux is the other half of the orbit's flux
+    scene.ramp_solenoid(
+        "Guide field", centre, decimal("0.2", METRE), decimal("100", TESLA_PER_SECOND)
+    )
+    # (0.075 m / 0.05 m)^2 x 100 T/s: the betatron condition
+    scene.ramp_solenoid("Core", centre, decimal("0.05", METRE), decimal("225", TESLA_PER_SECOND))
+    scene.stop_at_time(decimal("0.0002", SECOND))
+
+
 def _pipe_evidence(scene):
     """The thin-wall and ring-stack predictions of the time of passage beside Levin's 22.9 s;
     the magnet's moment is chosen, so the verdict is undecided (A0.40)."""
@@ -262,6 +284,16 @@ TIER11B_PRESETS = [
         lc_slosh,
         focus=None,
         view="systems",
+        tier="11b",
+    ),
+    Preset(
+        "BETATRON",
+        "The betatron: a proton pushed round by a field with no source",
+        "A field rising at 100 T/s round a core rising at 225 T/s speeds a proton up on a circle "
+        "of Kerst's 7.5 cm, its radius kept by the betatron condition",
+        betatron,
+        focus="Proton",
+        view="plane",
         tier="11b",
     ),
 ]

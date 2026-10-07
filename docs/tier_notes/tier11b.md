@@ -205,6 +205,28 @@ A ring of area A spun at ω about a diameter in a field B threads a flux B A cos
 
 [A ring spun in a field](preset:SPINNING_RING_GENERATOR) spins the trigger's ring 50 times a second in 0.01 T. The EMF's amplitude is B π a² ω = 24.674 mV, the impedance 1.7262 mΩ, the current's amplitude 14.294 A and its lag 2.78°. At 25 ms the EMF peaks and the run reads 14.275 ± 0.005 A, the calculator's I₀ cos 2.78° = 14.277 A. After two whole turns at 40 ms the heat is 7.0456 mJ, a mean 0.17614 W, beside the source's 7.0467 mJ.
 
+### The betatron
+
+The induced field round a rising flux pushes a charge round a circle with no electrode anywhere. D. W. Kerst built the first machine to use it in 1940 and accelerated electrons "to an energy of 2.3 Mev by means of the electric field accompanying a changing magnetic field", on stable circular orbits in a tube 7.5 cm in radius (Phys. Rev. 58, 841 (1940); the abstract's words and the radius from search summaries, D11b.9).
+
+Two conditions keep a charge q on a circle of radius r while it gains speed. The guide field B_g on the orbit bends it: p = q B_g r. The induced field round the orbit pushes it along: dp/dt = q E, with E = (1/(2π r)) dΦ/dt by Faraday's law. Both hold together when
+
+    dΦ/dt = 2π r² dB_g/dt,
+
+that is, when the field on the orbit is half the mean field inside it. A field uniform inside the orbit fails the condition by a factor of two, and the charge spirals in; the extra flux must come from a core. Neither condition mentions the mass or the form of p, so the betatron condition holds at any speed.
+
+[The betatron](preset:BETATRON) builds it with two ramped solenoids: a guide field 0.2 m in radius rising at 100 T/s, and a core 5 cm in radius rising at (7.5/5)² × 100 = 225 T/s. On the orbit each gives 3.75 V/m. A proton starts at rest 7.5 cm from the axis, and its speed grows as (e/m) Ḃ_g r t:
+
+| t | Distance from the axis | Speed, run | Speed, calculator | Kinetic energy | Turns |
+|---|---|---|---|---|---|
+| 0.05 ms | 0.0750006 m | 35 920 m/s | 35 920.6 m/s | 6.735 eV | 1.91 |
+| 0.1 ms | 0.0750023 m | 71 840 m/s | 71 841.2 m/s | 26.94 eV | 7.62 |
+| 0.2 ms | 0.075009 ± 0.0009 m | 143 673 m/s | 143 682 m/s | 107.76 eV | 30.49 |
+
+The orbit keeps its radius to within the run's ranges while the proton's energy grows sixteenfold. Energy, momentum and angular momentum are withheld in this scene: the induced field's work is paid by whatever ramps the solenoids (A11.17).
+
+Kerst's 2.3 MeV electrons on a 7.5 cm orbit need p = e B r with p c = √(T² + 2 T m c²) = 2.7642 MeV, a guide field of 0.12294 T at the orbit. Newton's p = √(2 m T) gives 1.5331 MeV/c, a field of 0.06819 T, and a speed of 3.000 c. The field Kerst used decides between the two; it is unread, so the comparison stands with no verdict. Relativity's speed for his electrons, 0.98333 c, is Tier 13b's.
+
 ## Circuits as lumped elements
 
 ### The circuit is Tier 9's oscillator
@@ -289,6 +311,7 @@ Each is stated in full in `engine/tier11b_induction/assumptions.py` and `simulat
 | Faraday's ring, 1831: a pulse at make, an opposite pulse at break, none while steady | two pulses of equal and opposite charge, M ΔI₁/R | the pattern agrees; no figure printed, so no σ |
 | Weber and Kohlrausch's ratio, 3.1074 × 10⁸ m/s | c = 299 792 458 m/s | 3.65% high; their uncertainty unread, no verdict |
 | Levin, da Silveira and Rizzato's 22.9 s through 1.7 m of pipe | 26.0 s, the ring stack with a chosen moment of 0.832 A m² | undecided: no stated uncertainty, and the moment chosen |
+| Kerst's 2.3 MeV electrons on an orbit of 7.5 cm | a guide field of 0.12294 T (p from relativity) or 0.06819 T (Newton's p) | no verdict: his field unread |
 
 ### Left out
 
@@ -299,6 +322,8 @@ The presets the plan names and this tier has not built yet: MAGNET_AND_CONDUCTOR
 1. The copper tube's data are Levin, da Silveira and Rizzato's (2006), whose figures were found; MacLatchy's (1993) wait to be read. The preset is MAGNET_DOWN_A_COPPER_PIPE.
 2. The quasi-static ratio of the trigger reads 6.67 × 10⁻⁹ with the magnet's time taken as the ring's radius over its speed, 0.05 s, and the scene's size as the ring's diameter; the plan's 3.3 × 10⁻⁹ took 0.1 s.
 3. The transformer, the driven circuit and the generator are presets beside the plan's list.
+4. The plan re-opens Tier 5's `Field` and `Environment.forces` so that a field may read the clock. The charges' Boris step sums its fields in `simulation/charges.py`, apart from Tier 5's Environment, so the clock entered there, a re-opening of Tier 11a's simulation (commit `tier11a: a charge's sources may read the clock`).
+5. BETATRON accelerates a proton on Kerst's orbit radius with chosen ramps; his electrons are relativistic, and the comparison is set as two predictions of his unread field.
 
 ### The trigger to leave
 

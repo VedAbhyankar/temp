@@ -124,3 +124,23 @@ def test_the_lc_coil_sloshes_at_5_03292_khz():
     scene.run()
     assert abs(record.charge.value - 1e-6) < 1e-9
     assert agrees(scene.induction().magnetic_energy(), start.widened_by(1e-12 * start))
+
+
+def test_a_ramped_solenoid_pushes_a_charge_round_and_the_scene_withholds_energy():
+    """BETATRON's first 5 us: the induced E speeds the proton to (e/m) dB/dt t r along its
+    circle, the guide field holds it at r (the betatron condition), and energy, momentum and
+    angular momentum are withheld (A11.17, A11.25)."""
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("BETATRON"))
+    for _ in range(250):  # 5 us at 20 ns
+        scene.step()
+    proton = scene.objects()[0]
+    x, v = proton.particle.x, proton.particle.v
+    radius = (x[0].value ** 2 + x[1].value ** 2) ** 0.5
+    speed = (v[0].value ** 2 + v[1].value ** 2) ** 0.5
+    expected = 1.602176634e-19 / 1.67262192369e-27 * 100.0 * 5e-6 * 0.075
+    assert abs(radius - 0.075) < 1e-7 and abs(speed / expected - 1.0) < 1e-3
+    laws = scene.laws()
+    assert not laws["energy"][0] and "induced field" in laws["energy"][1]
+    assert not laws["momentum"][0] and not laws["angular momentum"][0]

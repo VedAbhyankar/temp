@@ -97,6 +97,11 @@ INDUCTION = Dataset(
             "betatron, electrons' kinetic energy", decimal("2.3", DIMENSIONLESS) * MEGAELECTRONVOLT,
             None, KERST_1940, "the first induction accelerator's electrons", "unknown",
         ),
+        Measurement(
+            "betatron, radius of the orbit's tube", decimal("0.075", METRE), None, KERST_1940,
+            "the circular tube's radius, 7.5 cm, from search summaries of the paper's account; "
+            "the orbit's own radius and the guide field at it to read", "unknown",
+        ),
     ],
     note="Faraday's ring, MacLatchy, Backman and Bogan's pipe (Am. J. Phys. 61, 1096 (1993)) "
     "and the disc, Lenz's, Henry's and Thomson's reports: docs/sources/TO_READ.md, Tier 11b.",
