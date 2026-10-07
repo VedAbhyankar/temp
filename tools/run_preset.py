@@ -65,6 +65,7 @@ def report(scene, label):
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
+    relativity_report(scene)
     fields = readings.moving_fields(scene)
     if fields is not None:
         for flag in fields["what_ifs"]:
@@ -120,6 +121,36 @@ def frame_report(frame):
         )
 
 
+def relativity_report(scene):
+    """Each body's clock, β and γ in a relativistic scene; Newton's model error in another."""
+    found = readings.relativity(scene)
+    for row in found["bodies"]:
+        if row["flash"]:
+            print(f"  {row['name']}: a flash, energy {figure_text(readings.figure(row['energy']))}")
+            continue
+        extra = ""
+        if row.get("rest_mass") is not None:
+            extra = f", rest mass {figure_text(readings.figure(row['rest_mass']))}"
+        if "survival" in row:
+            extra += f", surviving share {figure_text(readings.figure(row['survival']))}"
+        print(
+            f"  {row['name']}: beta {figure_text(readings.figure(row['beta']))}, "
+            f"gamma {figure_text(readings.figure(row['gamma']))}, own clock "
+            f"{figure_text(readings.figure(row['proper_time']))}, behind the scene's by "
+            f"{figure_text(readings.figure(row['lag']))}{extra}"
+        )
+    if found["system"] and found["system"]["rest_mass"] is not None:
+        print(f"  system rest mass {figure_text(readings.figure(found['system']['rest_mass']))}")
+    for row in readings.newtonian_domain(scene):
+        if row["flagged"] is not None:
+            moment, u = row["flagged"]
+            print(
+                f"  {row['name']} left Newton's domain at t = {figure_text(readings.figure(moment))}"
+                f", v = {figure_text(readings.figure(u))}; model error now "
+                f"{figure_text(readings.figure(row['error']))} (A13.13)"
+            )
+
+
 def contact_report(row):
     """A contact as the Contacts panel shows it (readings.contact_rows)."""
     proven = "proven" if row["proven"] else f"estimated ({'; '.join(row['reasons'])})"
@@ -157,7 +188,8 @@ def main(argv=None):
         for preset in presets.ALL:
             print(f"{preset.key:34} tier {preset.tier}  {preset.name}")
         return 0
-    scene = presets.load(presets.find_preset(arguments.key))
+    preset = presets.find_preset(arguments.key)
+    scene = presets.load(preset)
     report(scene, "start")
     pending, steps = sorted(arguments.at), 0
     while not scene.stopped and steps < 2_000_000:
