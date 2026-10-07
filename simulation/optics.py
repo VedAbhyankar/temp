@@ -29,7 +29,7 @@ from simulation.datasets import optics as data
 
 LIGHT_SPEED = decimal("299792458", METRE / SECOND)  # exact, by the SI's definition of the metre
 SODIUM_D = decimal("589.3e-9", METRE)  # the wavelength a medium's index is read at
-MEDIA = ("vacuum", "air", "water", "N-BK7")
+MEDIA = ("vacuum", "air", "water", "N-BK7", "MgF2")
 WHAT_IFS = ("negative index", "colourless")
 
 
@@ -55,7 +55,8 @@ def medium(spec):
     if isinstance(spec, Quantity):
         require(spec, DIMENSIONLESS, "an index")
         return Medium(f"chosen, n = {spec.value:g}", spec, "chosen")
-    makers = {"vacuum": lambda: 1.0, "air": data.air, "water": data.water, "N-BK7": data.n_bk7}
+    makers = {"vacuum": lambda: 1.0, "air": data.air, "water": data.water, "N-BK7": data.n_bk7,
+              "MgF2": data.mgf2}
     if spec not in makers:  # A11.78: a medium is a dataset's, or typed and labelled chosen
         raise ValueError(f"a medium is one of {MEDIA} or a typed index, not {spec!r} (A11.78)")
     return Medium(spec, makers[spec](), "dataset")
@@ -80,6 +81,7 @@ class OpticalTable:
         self.name, self.axes, self.ambient, self.size = name, axes, ambient, size
         self.elements, self.rays, self.what_ifs = {}, {}, set()
         self.road = None  # a layer of air over a hot road, traced by strata (A11.80)
+        self.fermat = {}  # paths of least time across a boundary, by name (A11.86)
         self.origin, self.now, self._paths = 0.0, 0.0, None
 
     def begin(self, time):
@@ -321,6 +323,40 @@ class OpticsMixin:
         table.changed()
         return table.road
 
+    def add_fermat_path(self, table, name, start, end, point, along, first_speed,
+                        second_speed):  # fmt: skip
+        """The path of least time from `start` to `end` across the straight boundary through
+        `point` along `along`, travelled at `first_speed` on start's side and `second_speed`
+        on end's (A11.86). The speeds are typed, labelled chosen: a lifeguard's on sand and in
+        water. The path bends at the boundary by Snell's law, with the speeds for the indices."""
+        found = self.optical_table(table)
+        if name in found.fermat:
+            raise ValueError(f"the table already holds a path named {name!r}")
+        for speed in (first_speed, second_speed):
+            require(speed, METRE / SECOND, "a speed")
+            if speed.lower <= 0.0:  # A11.86: a path is travelled at a surely positive speed
+                raise ValueError(f"a speed must be surely positive, not {speed!r} (A11.86)")
+        record = {"start": start, "end": end, "point": point, "along": along,
+                  "speeds": (first_speed, second_speed)}  # fmt: skip
+        least_time_crossing(record)  # A11.86: the ends lie on opposite sides of the boundary
+        found.fermat[name] = record
+        found.changed()
+        return record
+
+    def move_fermat_point(self, table, name, which, at):
+        """Move a Fermat path's "start" or "end" to `at` (A11.86 checked again)."""
+        found = self.optical_table(table)
+        record = found.fermat[name]
+        if which not in ("start", "end"):  # A11.86: a path has two ends
+            raise ValueError(f"a path has a start and an end, not {which!r}")
+        old, record[which] = record[which], at
+        try:
+            least_time_crossing(record)
+        except Exception:
+            record[which] = old
+            raise
+        found.changed()
+
     def move_element(self, table, name, centre):
         """Move an element to a new centre (A11.79 checked again)."""
         found = self.optical_table(table)
@@ -381,6 +417,21 @@ class OpticsMixin:
         found = self.optical_table(table)
         found.rays[name]["wavelengths"] = tuple(wavelengths)
         found.changed()
+
+
+def least_time_crossing(record):
+    """Where the path of least time crosses its boundary, and its time (A11.86): the engine's
+    bisection on the stationary optical length, with slowness 1/speed for the index."""
+    along = (1.0 / record["along"].magnitude()) * record["along"]
+    side = Vector2(-along[1], along[0])
+    d1 = (record["start"] - record["point"]).dot(side)
+    d2 = (record["end"] - record["point"]).dot(side)
+    if not (d1.upper < 0.0 < d2.lower or d2.upper < 0.0 < d1.lower):  # A11.86: opposite sides
+        raise ValueError("a path of least time across a boundary starts and ends on opposite "
+                         "sides of it (A11.86)")  # fmt: skip
+    slow_first, slow_second = (1.0 / s for s in record["speeds"])
+    return rays.fermat_crossing(record["start"], record["end"], record["point"],
+                                record["along"], slow_first, slow_second)  # fmt: skip
 
 
 def _starts(start, direction, width, count):
