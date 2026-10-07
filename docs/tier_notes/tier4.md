@@ -115,6 +115,7 @@ Every formula is the engine's arithmetic on quantities with ranges, so every vel
 | An internal push keeps the total momentum zero | A4.3 | `GLIDERS_PUSHED_APART` |
 | Touching bodies that are parting do not collide | A4.5 | `GLIDERS_PUSHED_APART` |
 | A collision in a field: kept in the collision, changed by the field between | A4.2, A4.3 | `THROWN_AT_EACH_OTHER` |
+| The 1668 rules of Huygens and Wren: equal bodies exchange, on the shore and on a boat; speeds inverse to the bodies rebound reversed; a body at rest three times the striker's mass is moved, against Descartes; momentum and vis viva Σ m v² kept, Descartes's Σ m \|v\| changed | the history: the Royal Society's papers of 1668 and 1669 | [Huygens and Wren's hard bodies](preset:HUYGENS_AND_WREN) |
 
 ## Assumptions
 
@@ -155,7 +156,7 @@ The last row's wider ranges come from Euler's declared error on the positions un
 
 ### Measured data
 
-Three presets set Tier 4's collisions beside Newton's pendulums (`simulation/datasets/collisions.py`; A0.40). Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet, read each body's motion from the chord of its arc, and found the changes of motion equal and opposite "without an error of 3 inches" (Principia, 1729, the Scholium after the Laws). Read as a share of the least descent, it bounds |Δp₁ + Δp₂| / |Δp₁| below 3/96 = 1/32, with no stated confidence. [The stop shot](preset:STOP_SHOT), [gliders that exchange speeds](preset:GLIDERS_EXCHANGE) and [gliders that stick](preset:GLIDERS_STICK) each give an imbalance of 10⁻¹² or less after their collision, and 0 before it: allowed.
+Three presets set Tier 4's collisions beside Newton's pendulums (`simulation/datasets/collisions.py`; A0.40). Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet, read each body's motion from the chord of its arc, and found the changes of motion equal and opposite "without an error of 3 inches" (Principia, 1729, the Scholium after the Laws). Read as a share of the least descent, it bounds |Δp₁ + Δp₂| / |Δp₁| below 3/96 = 1/32, with no stated confidence. [The stop shot](preset:STOP_SHOT), [gliders that exchange speeds](preset:GLIDERS_EXCHANGE) and [gliders that stick](preset:GLIDERS_STICK) each give an imbalance of 10⁻¹² or less after their collision, and 0 before it: allowed. [Huygens and Wren's hard bodies](preset:HUYGENS_AND_WREN) gives the same for each of its four pairs, 2 × 10⁻¹² or less.
 
 The same Scholium gives the ratio of the speed two balls part with to the one they met with: "about 5 to 9" for wool, "almost the same" for steel, "about 15 to 16" for glass. Tier 4's two collision laws give 1 (hard bodies, the rule of Huygens and Wren, 1669 and 1668) and 0 (bodies that stick), each read from the run after the collision; each preset sets its law beside the nearer of Newton's ratios, glass or wool. Both of Newton's ratios lie between the two laws, so neither law describes a real ball, and Tier 7's coefficient of restitution takes their place. The verdicts are undecided: Newton printed his ratios as "about", with no account of their precision (docs/sources/TO_READ.md).
 

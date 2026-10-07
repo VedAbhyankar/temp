@@ -343,4 +343,4 @@ search summary, and each stays out of the datasets and out of every comparison u
 | --- | --- | --- | --- |
 | Newton's pendulums | Steel "nearly the same" ratio as wool; cork "something less" | I. Newton, *Principia* (Motte, 1729), the Scholium after Corollary VI: the wording | out: named in the explainer |
 | Newton's pendulums | How Newton corrected his arcs for the air's resistance, the precision of his chords | the same Scholium | out |
-
+| Huygens and Wren | The pages of Wren's "Lex naturae de collisione corporum" and Huygens's rules in *Phil. Trans.* 3 and 4 (1669); Wallis's paper; whether Wren showed his rules to the Society with pendulums, and any figures he gave | *Phil. Trans. R. Soc.* 3 (1668) and 4 (1669), the pages; C. Huygens, *De motu corporum ex percussione* (1703), Propositions VIII and XI | out: rules, with no measured figure |
