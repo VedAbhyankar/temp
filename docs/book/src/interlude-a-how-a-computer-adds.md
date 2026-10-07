@@ -41,7 +41,7 @@ The engine cannot afford the comparison of |a| with |b|, a branch at every addit
 
 s = fl(a + b),  t = fl(s − a),  e = fl((a − fl(s − t)) + fl(b − t)).  {#eq:two-sum}
 
-Its proof runs through the cases of {{ref:eq:fast-two-sum}} with the roles of a and b exchanged where needed; the algorithm has since been shown to return a close estimate of the error under the directed roundings as well, and to be almost immune to overflow where the addition itself does not overflow.[@boldo2017robustness] The engine's `_two_sum` is equation {{ref:eq:two-sum}} line for line, and {{ref:ch:1}}'s radius of a sum, |e| + r_a + r_b, uses the exact e it returns.
+Its proof runs through the cases of {{ref:eq:fast-two-sum}} with the roles of a and b exchanged where needed; the algorithm has since been shown to return a close estimate of the error under the directed roundings as well, and to be almost immune to overflow where the addition itself does not overflow.[@boldo2017robustness] The engine's `_two_sum` is equation {{num:eq:two-sum}} line for line, and {{ref:ch:1}}'s radius of a sum, |e| + r_a + r_b, uses the exact e it returns.
 
 The opening example works out as follows. With a = 10¹⁶ and b = 1, s = 10¹⁶, t = s − a = 0, s − t = 10¹⁶, a − (s − t) = 0 and b − t = 1, so e = 1: the 1 the sum dropped. For 0.1 + 0.2, s = 0.30000000000000004 and e = −2.78 × 10⁻¹⁷, and s + e is the exact sum of the two stored numbers. {{ref:fig:two-sum}} does the same for any two numbers and checks the identity s + e = a + b in exact rationals.
 
@@ -60,7 +60,7 @@ The high part keeps the leading 26 bits of a and the low part the rest, and a_hi
 
 e = ((a_high b_high − p) + a_high b_low + a_low b_high) + a_low b_low,  {#eq:two-product}
 
-each of whose operations, in this order, is exact. The engine's `_two_product` is equation {{ref:eq:two-product}}. The split multiplies a by 2²⁷ + 1 and could overflow for a beyond about 2⁹⁹⁶, and the error's smallest parts could underflow for operands near 2⁻¹⁰²²; the engine applies Dekker's{{index:Dekker, T. J.}} product only for operands between 2⁻⁴⁵⁰ and 2⁴⁵⁰, and outside that band it bounds the product's rounding by half an ulp, the bound of equation {{ref:eq:one-rounding}}. For 0.1 × 0.1, p = 0.010000000000000002 and e = −8.3 × 10⁻¹⁹.
+each of whose operations, in this order, is exact. The engine's `_two_product` is equation {{num:eq:two-product}}. The split multiplies a by 2²⁷ + 1 and could overflow for a beyond about 2⁹⁹⁶, and the error's smallest parts could underflow for operands near 2⁻¹⁰²²; the engine applies Dekker's{{index:Dekker, T. J.}} product only for operands between 2⁻⁴⁵⁰ and 2⁴⁵⁰, and outside that band it bounds the product's rounding by half an ulp, the bound of equation {{num:eq:one-rounding}}. For 0.1 × 0.1, p = 0.010000000000000002 and e = −8.3 × 10⁻¹⁹.
 
 A quotient and a square root have no such short exact error in general. The engine tests whether either is exact, the quotient times the divisor, or the root squared, giving back the operand exactly by Dekker's{{index:Dekker, T. J.}} product, and otherwise bounds the rounding by half an ulp of the result (A0.8). For 3 ÷ 7 the result 0.42857142857142855 is not exact, and its radius, 2.78 × 10⁻¹⁷, is half its ulp.
 
@@ -68,7 +68,7 @@ A quotient and a square root have no such short exact error in general. The engi
 
 The radius formulas of {{ref:ch:1}}, such as |e| + |v_a| r_b + |v_b| r_a + r_a r_b for a product, are themselves evaluated in binary64, and each of their operations rounds. The computed radius can then fall below the exact value of the formula, and a range built on it could miss the truth. The engine covers this in three moves, written in `_up`: it multiplies the computed radius by 1 + 2⁻⁵⁰, adds 2⁻¹⁰⁷², and moves the result to the next binary64 number up.
 
-The proof takes the three moves in turn. A radius formula of the engine has at most seven operations on nonnegative terms, and by equation {{ref:eq:standard-model}} each multiplies its exact result by a factor 1 + δ with |δ| ≤ u. The computed radius r̂ is therefore at least r (1 − u)⁷, where r is the formula's exact value, and
+The proof takes the three moves in turn. A radius formula of the engine has at most seven operations on nonnegative terms, and by equation {{num:eq:standard-model}} each multiplies its exact result by a factor 1 + δ with |δ| ≤ u. The computed radius r̂ is therefore at least r (1 − u)⁷, where r is the formula's exact value, and
 
 r ≤ r̂ (1 − u)⁻⁷ < r̂ (1 + 8u) = r̂ (1 + 2⁻⁵⁰),  {#eq:growth}
 
@@ -118,15 +118,15 @@ For example x = 1 and y = 2⁻⁶⁰, whose difference, sixty ones after the bin
 :::
 
 ::: problem fast-two-sum derivation
-Carry the proof of equation {{ref:eq:fast-two-sum}} through for a = 1 and b = 2⁻⁶⁰, listing s, z and e, and verify s + e = a + b.
+Carry the proof of equation {{num:eq:fast-two-sum}} through for a = 1 and b = 2⁻⁶⁰, listing s, z and e, and verify s + e = a + b.
 ::: shows
 s = 1, z = 0, e = 2⁻⁶⁰; the sum dropped the whole of b, and TwoSum recovers it.
 :::
 
 ::: problem split derivation
-Show that the split of equation {{ref:eq:split}} with C = 2²⁷ + 1 gives a_high + a_low = a exactly for a = 0.1, and count the bits of each part.
+Show that the split of equation {{num:eq:split}} with C = 2²⁷ + 1 gives a_high + a_low = a exactly for a = 0.1, and count the bits of each part.
 ::: shows
-The three operations of equation {{ref:eq:split}} worked on the significand of 0.1, a high part of at most 26 bits and a low part of at most 26 bits (with its sign), and their exact sum.
+The three operations of equation {{num:eq:split}} worked on the significand of 0.1, a high part of at most 26 bits and a low part of at most 26 bits (with its sign), and their exact sum.
 :::
 
 ::: problem growth-margin derivation
@@ -148,7 +148,7 @@ e = 1, −2.78 × 10⁻¹⁷ and −8.3 × 10⁻¹⁹, and Fraction(s) + Fractio
 :::
 
 ::: problem summation-run computational
-Sum `decimal("0.1", SECOND)` 10⁵ times in the engine and 0.1 in plain floats, and compare both with 10⁴ s in exact fractions. Then implement equation {{ref:eq:kahan}} and compare again.
+Sum `decimal("0.1", SECOND)` 10⁵ times in the engine and 0.1 in plain floats, and compare both with 10⁴ s in exact fractions. Then implement equation {{num:eq:kahan}} and compare again.
 ::: shows
 The plain float's error, 1.9 × 10⁻⁸ s; the engine's value equal to the plain float, with a radius of 2.4 × 10⁻⁸ s that holds 10⁴ s; and Kahan's sum exactly on 10⁴ s.
 :::
