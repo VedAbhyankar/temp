@@ -23,6 +23,7 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
+from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import SOUND
 
 DATASETS = (
@@ -47,6 +48,7 @@ DATASETS = (
     ENGINES,
     CARBON_DIOXIDE,
     BROWNIAN,
+    TRANSPORT,
 )
 
 

@@ -11,7 +11,8 @@ momentum delivered".
 import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier12_thermodynamics import diagnostics, distributions, statistics
+from engine.tier12_thermodynamics import diagnostics, distributions, fluctuations, montecarlo
+from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics import equations_of_state as states
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
@@ -186,4 +187,61 @@ def report_lines(scene):
         for key, row in (histogram or {"tests": {}})["tests"].items():
             lines.append(f"    speeds against {key}: chi-squared {row['chi_squared']:.2f} at "
                          f"{row['degrees']} degrees, tail {row['tail']:.3g}: {row['verdict']}")  # fmt: skip
+        half = half_count(scene, gas.name)
+        if half:
+            lines.append(
+                f"    discs in the left half: mean {half['mean']:.2f}, variance "
+                f"{half['variance']:.3f} ± {half['error']:.2g} over {half['snapshots']} snapshots; "
+                f"N p (1 - p) S(0) = {half['predicted']:.3f} ± {half['radius']:.2g} (S(0) = "
+                f"{half['structure factor']:.4f}): {half['verdict']}; independent points "
+                f"{half['binomial']:.1f}: {half['binomial verdict']}"
+            )
+        walls = heat_walls(gas)
+        if walls:
+            from simulation import transport_readings  # it reads system_readings, which reads us
+
+            hot, cold, reference = walls
+            lines.extend(transport_readings.conduction_lines(scene, gas.name, hot, cold, reference))
     return lines
+
+
+def half_count(scene, name):
+    """The count of discs whose centres lie in the left half of the box, snapshot by snapshot
+    after the settling time: its mean and variance, the variance's standard error by the
+    jackknife over 20 blocks (A12.62), beside N p (1 - p) S(0) with its model range, and the
+    binomial N/4 of independent points (A12.93). None for a gas leaking or read too seldom."""
+    gas = scene.gas(name)
+    if any(p.holes for p in gas.engine.planes) or gas.wall_settings:  # A12.93: equilibrium only
+        return None
+    middle = 0.5 * gas.size[0]
+    counts = [sum(1 for x in xs if x < middle) for t, xs in gas.columns
+              if t - gas.origin >= gas.settle]  # fmt: skip
+    if len(counts) < 40:  # A12.93: 20 blocks of two snapshots at least
+        return None
+    squares = [c * c for c in counts]
+    found = montecarlo.jackknife([counts, squares], lambda m1, m2: m2 - m1 * m1)
+    eta = states.packing_fraction(gas.count, 0.5 * gas.diameter.value, gas.engine.volume(),
+                                  gas.axes)  # fmt: skip
+    predicted = fluctuations.part_variance(gas.count, 0.5, gas.axes, eta)
+    radius = fluctuations.MODEL_ERROR * predicted  # A12.93: the formula's model range
+    gap = max(abs(found.mean - predicted) - radius, 0.0)
+    return {
+        "mean": statistics.mean(counts), "variance": found.mean, "error": found.error,
+        "predicted": predicted, "radius": radius, "binomial": 0.25 * gas.count,
+        "structure factor": fluctuations.structure_factor(gas.axes, eta), "packing": eta,
+        "snapshots": len(counts),
+        "verdict": statistics.verdict_of_separation(gap / found.error),
+        "binomial verdict": _verdict(found.mean, found.error, 0.25 * gas.count),
+    }  # fmt: skip
+
+
+def heat_walls(gas):
+    """(hot wall, cold wall, their mean kelvin) when the gas's left and right walls are thermal
+    at two temperatures, heat crossing it along the first axis (A12.92); None otherwise."""
+    left, right = (gas.wall_settings.get(w) for w in ("left wall", "right wall"))
+    if not (left and right and left[0] == right[0] == "thermal" and left[1] != right[1]):
+        return None
+    (hot, t_hot), (cold, t_cold) = sorted(
+        (("left wall", left[1]), ("right wall", right[1])), key=lambda w: -w[1]
+    )
+    return hot, cold, 0.5 * (t_hot + t_cold)

@@ -125,6 +125,7 @@ class HardDiscGas:
         self.events = self.pair_events = 0
         self.virial = 0.0  # Σ σ |J| over the meetings: the discs' own push (A12.2)
         self.heat = 0.0  # energy given to the gas by thermal walls, J
+        self.wall_heat = {plane.name: 0.0 for plane in self.planes}  # J given by each wall
         self.hits = {plane.name: ([], [], []) for plane in self.planes}  # times, J, places
         self.bodies = []  # obstacles that move on a path, each with time() and hit()
         self.lost = {reason: 0 for reason in LOST_REASONS}
@@ -495,7 +496,9 @@ class HardDiscGas:
         times.append(value)
         impulses.append(kick)
         places.append(across[0] if len(across) == 1 else tuple(across))
-        self.heat += 0.5 * disc.m * (after.dot(after) - before.dot(before))
+        given = 0.5 * disc.m * (after.dot(after) - before.dot(before))
+        self.heat += given
+        self.wall_heat[plane.name] += given  # A12.92: the heat each wall gives, apart
         disc.count += 1
         if self.recorder is not None:
             self.recorder("wall", (disc.index, plane.name, value, kick))

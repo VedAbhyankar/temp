@@ -22,6 +22,8 @@ from simulation import presets, readings, system_readings
 from simulation.datasets.brownian import RINGS_1916
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
 from simulation.presets.tier12_brownian import TIER12_BROWNIAN_PRESETS
+from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
+from simulation.presets.tier12_transport import TIER12_TRANSPORT_PRESETS
 from simulation.scene import Scene
 
 K = BOLTZMANN.value
@@ -141,8 +143,15 @@ SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene
             "**Sources.**")  # fmt: skip
 
 
-@pytest.mark.parametrize("preset", TIER12_BROWNIAN_PRESETS + TIER12_BENT_PRESETS,
-                         ids=lambda p: p.key)  # fmt: skip
+EXPLAINED = (
+    TIER12_BROWNIAN_PRESETS
+    + TIER12_BENT_PRESETS
+    + TIER12_TRANSPORT_PRESETS
+    + [p for p in TIER12_ISING_PRESETS if not p.explainer.startswith("stub")]
+)
+
+
+@pytest.mark.parametrize("preset", EXPLAINED, ids=lambda p: p.key)
 def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
@@ -158,7 +167,8 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
 
     def settings(scene):
         held = [(s.name, s.kind, s.seed) for s in scene.systems()]
-        return held + [(g.name, g.count, g.seed, g.meet) for g in scene.gases()]
+        gases = [(g.name, g.count, g.seed, g.meet, g.wall_settings) for g in scene.gases()]
+        return held + gases
 
     assert by_hand.bends() == built.bends() and by_hand.axes == built.axes
     assert settings(built) == settings(by_hand)

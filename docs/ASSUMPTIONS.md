@@ -321,6 +321,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.88 | 12 | engine | Perrin's atmosphere | - |
 | A12.89 | 12 | simulation | Brownian grains on the scene's clock | - |
 | A12.90 | 12 | simulation | The liquid kicks its grains (bendable) | - |
+| A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
+| A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |

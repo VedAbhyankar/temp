@@ -271,4 +271,34 @@ ASSUMPTIONS = (
         [f"{_WALK}.scale_height"],
         [f"{_WALK_TESTS}test_perrins_atmosphere_has_boltzmanns_scale_height"],
     ),
+    Assumption(
+        "A12.91",
+        "Transport in a dilute gas of hard bodies",
+        "A gas of hard discs or spheres of diameter sigma carries momentum, energy and its "
+        "own molecules by Chapman and Enskog's first approximation: eta, kappa and D as "
+        "closed forms in d = 2 or 3 axes, eta and kappa free of the density, D in proportion "
+        "to 1/n. Its model error is held at 3 percent for the first approximation plus 6 phi "
+        "for Enskog's correction at packing phi, and a packing above 0.02 is refused.",
+        [f"{_PKG}.transport._geometry", f"{_PKG}.transport._checked",
+         f"{_PKG}.transport.self_diffusion", f"{_PKG}.transport.model_error"],  # fmt: skip
+        [
+            "tests/test_tier12_transport.py::test_the_coefficients_are_chapman_and_cowlings_"
+            "in_space_and_gasss_in_a_plane",
+            "tests/test_tier12_transport.py::test_the_free_path_cancels_the_density_in_the_"
+            "viscosity",
+        ],
+    ),
+    Assumption(
+        "A12.92",
+        "Fourier's law read between a hot wall and a cold one",
+        "Two opposite walls of a gas are thermal at two temperatures, the others specular. "
+        "Each wall's heat is booked hit by hit; the flux is the mean of the hot wall's heat "
+        "given and the cold wall's taken, per second per unit of wall, between snapshots "
+        "after the settling time. The temperature is read in ten slabs; only slabs two free "
+        "paths or more from either wall, at least three, enter the gradient, which is fitted "
+        "to Theta = 2/3 T^(3/2), linear across the gas for kappa = c sqrt T.",
+        [f"{_PKG}.gas.HardDiscGas._at_plane", f"{_PKG}.transport.line_fit",
+         "simulation.transport_readings.conduction", "simulation.gases.SceneGas.build"],  # fmt: skip
+        ["tests/test_tier12_transport.py::test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold"],
+    ),
 )
