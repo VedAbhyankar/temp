@@ -206,4 +206,20 @@ ASSUMPTIONS = (
         [f"{_GAS}._escape", f"{_GAS}._predict", f"{_GAS}.inside"],
         [f"{_T}a_disc_through_a_hole_in_the_box_leaves_the_gas_counted_with_its_speed"],
     ),
+    Assumption(
+        "A12.35",
+        "Discs crowd the walls of a dense gas",
+        "A hard wall holds a surface excess of discs, so the middle of a box is thinner than "
+        "N / V on the box the centres reach: by a share s = c_d ρ σ^(d+1) Σ 2/L' to first order "
+        "(c_2 = 2/3, c_3 = π/4), an estimate: 5.4 % at η 0.430 with 400 discs, where a run "
+        "counts 4.2 ± 0.3 %. Z on the reach is "
+        "set beside (1 - s) Z(η (1 - s)), the shift's whole size joined to its range; the "
+        "equation of state is tested at the density counted in the box's middle, four "
+        "diameters in from each wall.",
+        [f"{_PKG}.equations_of_state.wall_excess_share", f"{_DIAG}.middle_density"],
+        [
+            f"{_T}a_crowded_box_thins_its_middle_and_the_middle_reads_hendersons_z",
+            f"{_T}the_walls_excess_is_the_first_moment_of_a_half_disc_or_half_ball",
+        ],
+    ),
 )

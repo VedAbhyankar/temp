@@ -23,7 +23,7 @@ The engine begins by admitting the first error. A decimal meant exactly enters t
 The gap is 5.55 × 10⁻¹⁸ s, and the radius, half the spacing of doubles near 0.1, is 6.94 × 10⁻¹⁸ s: the range holds the tenth.
 
 ::: margin
-The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp [@dekker1971].
+The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor, and wrote that G. W. Veltkamp had developed a similar technique in 1968 [@dekker1971, 225].
 :::
 
 ## The rounding error of a sum, exactly {#sec:two-sum}

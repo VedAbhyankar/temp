@@ -115,6 +115,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
@@ -532,6 +533,7 @@ class Scene(
     FluidsMixin,
     OpticsMixin,
     InductionMixin,
+    MovingFieldsMixin,
     DemonMixin,
     BrownianMixin,
     GasesMixin,
@@ -581,6 +583,7 @@ class Scene(
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
         self._fictitious = True  # A2.20: whether the frame's forces are counted there
+        self._em = None  # Tier 11c: the moving fields, made by the first call that needs them
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1502,7 +1505,12 @@ class Scene(
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts or self._charges.charges:
+            if (
+                self.acting_fields()
+                or self._oscillation.springs
+                or self._oscillation.contacts
+                or self._charges.charges
+            ):
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
@@ -1810,6 +1818,11 @@ class Scene(
     def charges(self):
         """A11.1: {object id: charge} for every charged body."""
         return dict(self._charges.charges)
+
+    @property
+    def electrostatics(self):
+        """A11.3: whether the charged bodies push one another by Coulomb's law."""
+        return self._charges.interacting
 
     def set_electrostatics(self, on):
         """A11.3, A11.15: whether the charged bodies push one another by Coulomb's law."""
@@ -2169,6 +2182,7 @@ class Scene(
     def lagrangian_component(self):
         """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
         return self._lagrangian
+
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
                    start=None, direction=None, mass_per_length=None):  # fmt: skip
         """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at
@@ -2340,10 +2354,13 @@ class Scene(
         return self._relativity.c
 
     def set_speed_of_light(self, c):
-        """A "what if" universe with light at c, chosen before a run; flagged (A13.25)."""
+        """A "what if" universe with light at c, chosen before a run; flagged (A13.25). One c
+        for the clocks and the fields: Tier 11c's grids and retarded fields travel at it, mu0
+        kept and eps0 = 1 / (mu0 c^2), flagged in their readings too (A11.51)."""
         if not self._at_start():  # A13.25
             raise ValueError("the speed of light is chosen before a run")
         self._relativity.c = relativity.checked_speed_of_light(c)
+        self.moving_fields.set_speed(self._relativity.c.value)  # A11.51: the fields' c is it
         if self._relativity.on:
             for obj in self._objects.values():
                 self._relativity.adopt(obj, self)
@@ -3276,6 +3293,8 @@ class Scene(
         self._charges.reset()
         self._world = None
         self._reset_systems()  # A12.67: each statistical system back to its start
+        if self._em is not None:  # A0.24: each grid as its calls made it
+            self._em.rebuild()
         self._reset_gases()  # A12.23: each gas rebuilt from its seed
         for obj in self._objects.values():
             x, v, a = obj.start
@@ -3341,6 +3360,8 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if self._em is not None:  # A11.49: the grids catch up with the scene's clock
+                self._em.advance(self._time.value)
             if not self._lookahead:
                 self._lagrangian.step(self)  # A10.17: each system on the scene's clock
             self._bound_planet_model(planet_bodies, was, world)

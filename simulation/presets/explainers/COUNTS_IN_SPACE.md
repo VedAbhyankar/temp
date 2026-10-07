@@ -12,7 +12,7 @@
 
 *t = 1.5 ns.* 65 counts: variance 56.3 ± 7.8, agrees with 64.66 ± 4.7; independent points' 100 disagrees.
 
-*t = 3 ns.* 140 counts: mean 200.64, variance 56.1 ± 4.3, agrees; 100 lies 10 standard errors away. The pressure reads Z = 1.2492 ± 0.0013, between Carnahan and Starling's 1.2275 at the whole cube's packing and 1.2836 at the reachable cube's: in a box this small the bulk's packing is itself uncertain at the tenth.
+*t = 3 ns.* 140 counts: mean 200.64, variance 56.1 ± 4.3, agrees; 100 lies 10 standard errors away. The pressure reads Z = 1.2492 ± 0.0013, between Carnahan and Starling's 1.2275 at the whole cube's packing and 1.2836 at the reachable cube's: in a box this small the bulk's packing is itself uncertain at the tenth. The walls' excess taken out to first order (A12.35) gives 1.2259, below the run: in a cube 16 diameters wide the first order overshoots, and the reading carries the shift, 0.058, as its own uncertainty.
 
 **What it shows.** The fluctuation law is one law in every number of axes; only the equation of state changes. Spheres at a packing of 0.05 already cut the count's wandering by a third: each sphere excludes eight times its own volume from the centres of the others, and in space that room is larger, for the same packing, than in a plane.
 
