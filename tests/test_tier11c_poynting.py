@@ -92,7 +92,7 @@ def test_the_scenes_antenna_reads_its_account_with_the_energy_drunk_by_the_edge(
     assert account["holds"] and account["absorbed"].lower > 0.0
 
 
-# --- A closed box: carriers and field, their energies computed apart (A11.82) ---------------
+# --- A closed box: carriers and field, their energies computed apart (A11.88) ---------------
 
 
 def test_a_line_of_electrons_in_a_closed_square_keeps_its_summed_energy():
@@ -118,7 +118,7 @@ def test_a_box_needs_walls_carriers_moving_along_their_sheet_and_a_live_node():
     open_line = YeeGrid((20,), 0.01, 0.5, boundary="periodic", polarization="in plane")
     with pytest.raises(ValueError, match="conducting walls"):
         ChargedSheetInCavity(open_line, (5,), 1, -1e-5, 1e-16, 1e6)
-    with pytest.raises(ValueError, match="A11.82"):
+    with pytest.raises(ValueError, match="A11.88"):
         ChargedSheetInCavity(walls, (5,), 0, -1e-5, 1e-16, 1e6)  # across the sheet: it moves
     with pytest.raises(ValueError, match="A11.41"):
         ChargedSheetInCavity(walls, (0,), 1, -1e-5, 1e-16, 1e6)  # on the wall, E along it is 0

@@ -1,5 +1,5 @@
 """A closed box: a sheet of charge carriers and the field between perfectly conducting walls,
-each holding energy, the two computed apart and their sum kept within a proven range (A11.82).
+each holding energy, the two computed apart and their sum kept within a proven range (A11.88).
 
 The carriers, a charge q and a mass mu per square metre of a sheet on a line's grid (per metre
 of a line across a plane's), sit on one node of E's component along which they move. They move
@@ -46,7 +46,7 @@ def _up(x):
 
 
 class ChargedSheetInCavity:
-    """Charge carriers on one node of a grid between conducting walls, and the field (A11.82).
+    """Charge carriers on one node of a grid between conducting walls, and the field (A11.88).
 
     grid: a YeeGrid of one or two axes, every boundary "conducting", after a whole step
     node: the node's index along each axis; component: the axis the carriers move along, one
@@ -55,19 +55,19 @@ class ChargedSheetInCavity:
     velocity: the carriers' starting velocity, m/s"""
 
     def __init__(self, grid, node, component, charge, mass, velocity):
-        if any(side != "conducting" for side in grid.boundary):  # A11.82: a closed box
+        if any(side != "conducting" for side in grid.boundary):  # A11.88: a closed box
             raise ValueError(
                 f"a closed box has conducting walls on every axis; this grid has {grid.boundary}"
             )
-        if not component >= grid.axes or component not in grid.held()[0]:  # A11.82
+        if not component >= grid.axes or component not in grid.held()[0]:  # A11.88
             raise ValueError(
                 f"the carriers move along their own sheet, an axis across the grid's {grid.axes} "
-                f"that its E holds; axis {component} is refused (A11.82)"
+                f"that its E holds; axis {component} is refused (A11.88)"
             )
         index3 = tuple(node) + (0,) * (3 - len(node))
-        if len(node) != grid.axes or not grid.live("E", component, index3):  # A11.41, A11.82
+        if len(node) != grid.axes or not grid.live("E", component, index3):  # A11.41, A11.88
             raise ValueError(f"the node {node} holds no E along axis {component} (A11.41)")
-        if not mass > 0.0:  # A11.82: carriers with a mass
+        if not mass > 0.0:  # A11.88: carriers with a mass
             raise ValueError(f"the carriers' mass must be positive, not {mass!r}")
         self.grid, self.component, self.key = grid, component, (component, grid.flat(index3))
         self.charge, self.mass = float(charge), float(mass)
@@ -86,7 +86,7 @@ class ChargedSheetInCavity:
         return Exact.of(self.mass) * self.v * self.v / 2
 
     def _kicks(self, grid):
-        """After Faraday's half-step: the midpoint solve, the kick rounded once (A11.82)."""
+        """After Faraday's half-step: the midpoint solve, the kick rounded once (A11.88)."""
         comp, index = self.key
         E_now = grid.E[comp][index]
         E_star = E_now + grid.pending_curl("ampere")[comp][index]  # the grid's own sum, bit for bit
@@ -97,7 +97,7 @@ class ChargedSheetInCavity:
         return {self.key: kick}
 
     def step(self):
-        """One whole step of the box: the field and the carriers together (A11.44, A11.82)."""
+        """One whole step of the box: the field and the carriers together (A11.44, A11.88)."""
         self.account.step(self._kicks)
         E_now, kick = self._pending
         E_next = self.grid.E[self.key[0]][self.key[1]]
@@ -108,7 +108,7 @@ class ChargedSheetInCavity:
         self.matter_bound += 2 * Exact.of(self.mass) * abs(vbar) * delta
 
     def reading(self):
-        """The box's energy, the carriers' and the field's computed apart (A11.82): each now
+        """The box's energy, the carriers' and the field's computed apart (A11.88): each now
         and at the start, their sum's change, and the proven bound on its size from rounding;
         `holds` when the change lies within it. The field's energy in joules carries eps0's
         measured share as its range; the sum is the model's, with eps0 at its midpoint."""
@@ -127,7 +127,7 @@ class ChargedSheetInCavity:
             "field_at_start": found["energy_at_start"],
             "change": Quantity(float(change), dimension, _up(bound + abs(change) * 2**-52)),
             "bound": _up(bound),
-            "holds": None if found["holds"] is None else abs(change) <= bound,  # A11.82
+            "holds": None if found["holds"] is None else abs(change) <= bound,  # A11.88
             "eps0_share": MU0_SHARE,
             "velocity": float(self.v),
             "steps": found["steps"],

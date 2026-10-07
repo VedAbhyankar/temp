@@ -33,7 +33,10 @@ ASSUMPTIONS = (
         "collision, and every pair of equal and opposite forces, only moves momentum between "
         "them. A collision's reaction, the impulse the first body takes as a multiple of the "
         "one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 "
-        "(A0.43), and momentum then changes at each collision. Since Tier 11c the pushes "
+        "(A0.43), and momentum then changes at each collision, and at each contact point "
+        "between two moving shapes, where Tier 7's solver gives body a λ times the impulse it "
+        "gives b. A static body takes no impulse, so its contacts keep λ = 1. Tier 8's friction "
+        "and joints solve their rows as pairs and refuse a bent λ. Since Tier 11c the pushes "
         "between moving charges need not pair, and the field between them holds momentum: "
         "an isolated system keeps the bodies' momentum plus the field's (A11.44, A11.45), proven "
         "by the momentum theorem and checked with the field's share integrated from E and B "
@@ -43,6 +46,12 @@ ASSUMPTIONS = (
             f"{_COLLISIONS}.elastic",
             f"{_COLLISIONS}.stuck",
             f"{_COLLISIONS}.checked_reaction",
+            "engine.tier7_collision.solver.apply_impulse",
+            "engine.tier7_collision.impulse.inverse_effective_mass",
+            "engine.tier7_collision.declared.row",
+            "engine.tier7_collision.declared.reaction_spread",
+            "simulation.contacts._checked",
+            "simulation.scene.Scene._refuse_bent_reaction",
         ],
         [
             f"{_TESTS}test_equal_masses_in_one_dimension_exchange_velocities_and_keep_momentum"
@@ -51,6 +60,12 @@ ASSUMPTIONS = (
             "_energy_down_9_to_6_J",
             f"{_TESTS}test_two_charges_at_half_light_keep_their_momentum_only_with_the_fields",
             f"{_TESTS}test_a_fields_momentum_is_a_momentum_in_the_bodies_own_space",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
+            "tests/test_simulation_universe.py::test_an_uncertain_reaction_widens_both_discs"
+            "_velocities_to_the_ends_of_its_range",
+            "tests/test_simulation_universe.py::test_friction_and_joints_refuse_a_bent_reaction"
+            "_rather_than_keep_it_as_ours",
         ],
     ),
     Assumption(

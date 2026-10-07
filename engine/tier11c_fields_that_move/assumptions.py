@@ -196,7 +196,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A11.82",
+        "A11.88",
         "A closed box keeps the carriers' energy plus the field's",
         "Charge carriers on one node of a grid between conducting walls move along their own "
         "sheet (or line), so their charge stays put, under the field at that node, their own "

@@ -570,10 +570,10 @@ Each is its own commit, and each is logged in the notes of the tier it re-opens.
 
 - Tier 3, A3.5: the energy account includes the field's and what it radiated, checked in a closed box where each share
   is computed apart (`tier3.md`, re-opening 1; "A closed box" above).
-- Tier 4, A4.3: an isolated system's momentum includes its field's (`tier4.md`, re-opening 1).
-- Tier 4, A4.5: an instant collision is the limit of a push at the speed of sound (`tier4.md`, re-opening 2).
+- Tier 4, A4.3: an isolated system's momentum includes its field's (`tier4.md`, re-opening 3).
+- Tier 4, A4.5: an instant collision is the limit of a push at the speed of sound (`tier4.md`, re-opening 4).
 - Tier 5, A5.1: instantaneous action is gravitation's assumption (`tier5.md`, re-opening 11).
-- Tier 7, A7.5: a rigid contact is the limit of a chain, its band counting the spin (`tier7.md`, re-opening 2).
+- Tier 7, A7.5: a rigid contact is the limit of a chain, its band counting the spin (`tier7.md`, re-opening 3).
 - Tier 11a, A11.8: the instantaneous field's error, bounded (`tier11a.md`, re-opening 1).
 - Tier 11b, A11.26: the quasi-static field's error, bounded. Tier 11b's lesson, `tier11b.md`, is on `wip/tier11b`
   and not yet on main, so its entry stands here, to be moved there when it merges:

@@ -501,7 +501,8 @@ TIER2_ASSUMPTIONS = (
         "The third law may be turned off",
         "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
         "a push set as a pair then acts on its first body alone, its reaction never made, a "
-        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs; "
+        "the bend of A4.3 reaches a collision's and a contact point's. "
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
@@ -1098,11 +1099,15 @@ TIER7_ASSUMPTIONS = (
         "moving bodies' momentum, angular momentum about the origin and kinetic energy before "
         "and after. An island of moving bodies alone must keep its momentum and angular "
         "momentum, and its kinetic energy where every pair has e = 1, or the step fails; a "
-        "static body's push changes the first two legitimately.",
+        "static body's push changes the first two legitimately. Where a scene's universe bends "
+        "A4.3 (A0.43) and two moving bodies touch, no law is promised, and the island's "
+        "momentum must change by (1 - λ) Σ j n, the impulses' imbalance, or the step fails.",
         [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
         [
             f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
-            "_momentum_and_energy"
+            "_momentum_and_energy",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
         ],
     ),
     Assumption(
@@ -1154,6 +1159,25 @@ TIER7_ASSUMPTIONS = (
             f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
             "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
             "_with_no_material_is_flagged",
+        ],
+    ),
+    Assumption(
+        "A7.22",
+        "The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball",
+        "Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. "
+        "The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as "
+        "a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF "
+        "type 3; BALL_LIMITS), with the greatest drag coefficient of Morrison's smooth-sphere "
+        "correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball "
+        "outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a "
+        "lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag "
+        "coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's "
+        "data, spin and wind are not held. A greater drag lowers the bound and the separations "
+        "it gives; the rows' verdicts are statistical and rest on this assumption.",
+        ["simulation.presets.bounce_drag._ball", "simulation.presets.bounce_drag.drag_terms"],
+        [
+            "tests/test_evidence_data.py::test_the_drag_bound_takes_the_largest_lightest_regula"
+            "tion_ball_and_more_drag_lowers_it",
         ],
     ),
 )

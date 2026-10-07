@@ -1,4 +1,4 @@
-"""Exact rational numbers, a ratio of two integers, for a state that must not round (A11.82).
+"""Exact rational numbers, a ratio of two integers, for a state that must not round (A11.88).
 
 The closed box holds its carriers' velocity exactly, so that the one rounding of each step is
 the float kick the grid takes, and the rounding's bound can be proven from that float alone.

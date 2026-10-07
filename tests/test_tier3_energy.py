@@ -169,7 +169,7 @@ def test_electrons_and_their_field_in_a_closed_box_keep_their_summed_energy():
     # conducting walls 0.297 m apart. The carriers' energy, mu v^2 / 2 from their velocity,
     # and the field's, from the grid's E and B, are computed apart. In 1200 steps, 15.6 ns,
     # the carriers give up to 84% of their 9.11e-5 J/m^2 to the field and take it back;
-    # the sum's change lies within its proven bound of 8.8e-13 J/m^2 (A3.5, A11.82)
+    # the sum's change lies within its proven bound of 8.8e-13 J/m^2 (A3.5, A11.88)
     from engine.tier11c_fields_that_move.cavity import ChargedSheetInCavity
     from engine.tier11c_fields_that_move.yee import YeeGrid
 
@@ -196,7 +196,7 @@ def test_electrons_and_their_field_in_a_closed_box_keep_their_summed_energy():
 def test_a_push_that_reads_e_and_v_at_different_times_breaks_the_boxs_sum():
     # The same box with the explicit push, v^(n+1) = v^n + (q dt / mu) E^(n+1) and the kick
     # from v^n: after 300 steps the sum has moved 7.3e-7 J/m^2, past its bound by seven
-    # powers of ten, so the check sees a coupling that does not keep energy (A3.5, A11.82)
+    # powers of ten, so the check sees a coupling that does not keep energy (A3.5, A11.88)
     from engine.tier11c_fields_that_move.cavity import ChargedSheetInCavity
     from engine.tier11c_fields_that_move.yee import YeeGrid
 

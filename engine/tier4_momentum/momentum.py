@@ -12,29 +12,30 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier4_momentum.units import NEWTON_SECOND
 
 
-def of(mass, velocity):
+def of(mass, velocity, signs=POSITIVE):
     """The momentum of a mass moving at `velocity`, in kg m/s (A4.1).
 
     p = m v
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
-    return velocity * checked_mass(mass)
+    return velocity * checked_mass(mass, signs)  # A2.2, as the universe has it
 
 
 def momentum(particle):
     """A body's momentum now (A4.1)."""
-    return of(particle.mass, particle.v)
+    return of(particle.mass, particle.v, getattr(particle, "signs", POSITIVE))
 
 
-def total_momentum(bodies, field=None):
+def total_momentum(bodies, field=None, signs=POSITIVE):
     """The total momentum, Σ m v + P_field, of `bodies`, an iterable of (mass, velocity)
-    pairs, and of the field between them, `field`, a momentum vector or None (A4.3).
+    pairs, each mass checked against `signs`, the universe's (A2.2), and of the field between
+    them, `field`, a momentum vector or None (A4.3).
 
     Every collision and every pair of equal and opposite forces keeps Σ m v. Since Tier 11c
     the pushes between moving charges need not pair: the field between them holds momentum,
@@ -47,7 +48,7 @@ def total_momentum(bodies, field=None):
         raise ValueError("a total momentum needs at least one body")
     total = None
     for mass, velocity in bodies:
-        p = of(mass, velocity)
+        p = of(mass, velocity, signs)
         total = p if total is None else total + p
     if field is None:
         return total

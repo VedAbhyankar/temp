@@ -260,7 +260,7 @@ class EnergyAccount:
     def step(self, kicks=None):
         """One whole step of the grid with the current's kicks, counted (A11.44). `kicks` is a
         dict, or a function of the grid after Faraday's half-step that returns one: a current
-        that depends on the field it drives, as a charge's does (cavity, A11.82)."""
+        that depends on the field it drives, as a charge's does (cavity, A11.88)."""
         grid = self.grid
         grid.half_step("faraday")
         kicks = kicks(grid) if callable(kicks) else (kicks or {})

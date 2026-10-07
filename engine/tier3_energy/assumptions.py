@@ -68,7 +68,7 @@ ASSUMPTIONS = (
         "is the bodies' energy, plus the field's, plus what the field has radiated out of the "
         "region, one unit for all three, the radiated part never negative (A11.44). The sum is "
         "checked in a closed box, where the carriers' energy and the field's are computed apart "
-        "and their sum is kept within a proven bound (A11.82).",
+        "and their sum is kept within a proven bound (A11.88).",
         [f"{_ENERGY}.total_mechanical_energy", f"{_ENERGY}.energy_counting_field", _ENERGY],
         [
             f"{_TESTS}test_electrons_and_their_field_in_a_closed_box_keep_their_summed_energy",

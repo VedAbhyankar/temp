@@ -80,7 +80,16 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   gives the edition (xxx+680 pp.) but its table of contents and preface did not load; SIAM's pages sit behind a bot
   check; a full scan on a university course page was found and not used.
 - R. E. Moore, *Interval Analysis* (Prentice-Hall, 1966): the dependency problem and the inclusion property
-  (Chapter 1, §1.7; Interlude A). Tried 2026-10-07: no open scan on archive.org.
+  (Chapter 1, §1.7 and §1.11; Interlude A). Tried 2026-10-07: no open scan on archive.org. Its date and its place
+  as the usual start of interval analysis are read in E. R. Hansen's bibliography (reliable-computing.org).
+- R. E. Moore, "The dawning", *Reliable Computing* 5 (1999), 423–424: Moore's own account of conceiving interval
+  arithmetic in the spring of 1958, which Chapter 1 (§1.7) gives as Hansen reports it.
+- C. Méray, "Remarques sur la nature des quantités définies par la condition de servir de limites à des variables
+  données" (1869): Chapter 1 (§1.6) gives its date and place through MacTutor.
+- The scans of *Mathematische Annalen* 5 (1872; Cantor, pp. 123–132) and of the *Journal für die reine und
+  angewandte Mathematik* 74 (1872; Heine, pp. 172–188) and 77 (1874; Cantor, pp. 258–262): read on 2026-10-07 as
+  OCR text (Chapter 1, §1.6); the URLs of the scans were not recorded and are to be recorded in
+  `docs/book/dossiers/01.md` when the pages are next opened.
 - MIT 8.01, Fall 1999, Walter Lewin, Lecture 1: the apple dropped from 3.000 m and 1.500 m (Chapter 1, §1.4). The
   course's own summary of the lecture, read, says it ("He confirms this conclusion by dropping an apple from 3.000 m
   and 1.500 m with an uncertainty in each of 3 mm. He then shows why his 'prediction' was a cheat"); the recording
@@ -186,7 +195,7 @@ apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.
 on 2026-10-07. Entered in `GRAVITY_SPEED` (`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in
 Laplace's *Traité* IV (1805), Livre X, no. 22, pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where
 7 × 10⁶ c is the speed that would make up the Moon's whole secular equation and his stated bound is 10⁸ c; D11c.9 in
-Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.org/pdf/1710.05834).
+Abbott et al. (2017), section 4.1, eq. (1), p. 6, from its arXiv copy (export.arxiv.org/pdf/1710.05834).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
@@ -207,6 +216,7 @@ Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.or
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
+- Wave bench (`simulation/wave_bench.py`), figures its presets lack: NEWTONS_RINGS, the wavelength of Newton's light and the radius of his lens; YOUNGS_DOUBLE_SLIT, the separation and the screen distance of Young's own slits (the Bakerian Lecture of 1802 and his *Course of Lectures*, 1807); POISSONS_SPOT, Arago's wavelength, disc distance and the observed brightness of the spot (Fresnel, *Œuvres* vol. 1, Note I, and Arago's report of 1819); LIGHT_TUNNELS, Newton's two-prism observation of light crossing a gap in the *Opticks* and a modern measured share against gap width; SOAP_FILM_COLOURS, the index of a soap solution and a measured reflection spectrum of a draining film; ANTI_REFLECTION_COATING, a measured reflectance of a magnesium fluoride layer on crown glass and Dodge's accuracy; CHERENKOV_CONE, Cherenkov's angle measured in a liquid (1930s) and the Frank and Tamm intensity; WAVEGUIDE_CUTOFF, a measured cutoff of parallel plates; LIFEGUARD_FERMAT, none (a thought experiment).
 
 ## Tier 11a (`docs/plans/tier11a.md`, the register D11a.1 to D11a.15)
 
@@ -275,7 +285,19 @@ two rows were closed as below. Left:
 |---|---|---|
 | Eötvös, Pekár and Fekete's limits, about 5 × 10⁻⁹ | *Ann. Phys.* 68, 11 (1922), the tables | out: read only through Will (2014) and Király's slides |
 | Newton's "3 inches": whether the error is in the chords or in the arcs, and of which descent | the Latin of the Scholium, 3rd ed. (1726) | in the datasets as 3 inches in 8 feet, the reading named in the note |
+| Tanaka and others' table of water's density from 0 to 40 °C and its stated uncertainty (parts per million) | M. Tanaka et al., *Metrologia* 38, 301-309 (2001), doi 10.1088/0026-1394/38/4/3 | the formula's coefficients are in the datasets as an implementation prints them (the chempy package); the paper itself is unread; the uncertainty is far below the range's width |
+| The radius at the traverse gravimeter's base reading: the descent stage's is used | Haase et al., *Earth and Space Science* 6, 59-95 (2019), Table 3 and section 2.1.1 | read; the descent stage's radius is used, the 1.64 m σ combines the paper's two figures; the rover's parking row is 2.2 m lower, 0.4 mgal |
+| Kater's 39.13929 in (Tier 9's D9.7) and the inch of Shuckburgh's scale in terms of today's | *Phil. Trans.* 108 (1818), the later pages and Kater's 1819 paper; the Imperial Standard Yard's relation to Bird's yard | out: the 1818 paper's conclusion reads 39.13860, 39.13717 and 39.13842 in; the scales' spread bounds the unit in the evidence row |
+| Newton's Paris foot (the Chatelet's standard, Picard's measure of the degree) against the 1799 royal foot, 4500/13853 m | Débarbat on the definitive metre; Picard, *Mesure de la Terre* (1671) | the row's verdict is undecided and the foot's difference is not counted |
+| Wren's pendulum trials (Rooke's, 1660s) and the rules of Wallis, Wren and Huygens on collision | *Phil. Trans.* 3, no. 43 (1669), pp. 864 to 868, and no. 46 (Huygens, "A Summary Account of the Laws of Motion") | out: the rules are stated, and the Principia says only that Wren confirmed them "by the experiment of pendulums"; no measured figure traced, so no row beside GLIDERS_EXCHANGE or NEWTONS_CRADLE |
+| Atwood's machine: the weights, the distances and the times of his trials | G. Atwood, *A Treatise on the Rectilinear Motion and Rotation of Bodies* (1784) | out: no preset has a pulley (Tier 2 to 7), so no row has a place to stand; to read when a pulley preset exists |
+| Galileo's inclined plane with the water clock: the measured weights of water | S. Drake, *Galileo at Work* (1978); T. B. Settle, *Science* 133, 19 (1961) | out: folio 107v's distances are in the datasets (GALILEO); the water weights are unread |
+| Kepler's own periods and mean distances, Harmonices Mundi (1619), Book V, Chapter 3 | the printed table | out: the planets enter from NASA's fact sheets |
+| Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
+| Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
+| The mass, size and make of Allen and Allen's basketball and tennis ball, and the room's air (temperature, pressure) | M. Allen and B. Allen, arXiv:2202.03034v2, section VII names none; the first author's IB Internal Assessment (their reference [1]) | out: the drag bound takes the largest, lightest ball the rules allow (`ball_limits.py`: FIBA 2026, ITF 2026, both read) and assumes regulation balls |
+| A measured drag coefficient of a basketball and of a tennis ball over Reynolds numbers 10⁴ to 10⁵, seams and felt included, and the scatter of Schlichting's data about Morrison's correlation | a wind-tunnel or free-fall study of the balls; Morrison (2013) states no scatter in the page read | out: the bound uses the smooth sphere's correlation (`bounce_drag.py`) |
 
 ## The book, Part III (Chapters 7 to 9, Interlude B)
 
@@ -370,3 +392,15 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - The compression speed of steel, 5900 m/s (D11c.10): a primary table (Kaye and Laby).
 - Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
   the further reading as Tier 11c's notes cite them; their sections unread in this session.
+
+## The book, Chapter 22 (`docs/book/dossiers/22.md`)
+
+- J. Loschmidt, Wiener Berichte 73 (1876) 128–142 (the second Abtheilung; the Internet Archive's `sitzungsberichte73kais` is the first): the reversal passage of p. 139, quoted in Uffink's translation.
+- L. Boltzmann, Wiener Berichte 75 (1877) 62–100 and 76 (1877) 373–435, and Nature 51 (1895) 413: quoted through Uffink's SEP entry.
+- E. Zermelo, Annalen der Physik 57 (1896) 485: read through Uffink.
+- R. Clausius, Annalen der Physik 125 (1865) 353–400: read in Hirst's translation of 1867.
+- J. C. Maxwell, *Theory of Heat*, first edition (London, 1871): the 1872 New York printing read; the first edition's date is untraced.
+- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German unread. R. Landauer, IBM J. Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
+- P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
+- A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
+- L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
