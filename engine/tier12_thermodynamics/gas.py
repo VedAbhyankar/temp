@@ -24,6 +24,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier4_momentum import collisions
+from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier12_thermodynamics import diagnostics, walls
 from engine.tier12_thermodynamics.arithmetic import BINARY64, RANGES, Floats
 from engine.tier12_thermodynamics.cells import CellGrid
@@ -632,6 +633,26 @@ class HardDiscGas:
         self.heap.clear()
         for d in self.discs:
             self._predict(d)
+
+    def push(self, disc, impulse):
+        """Give one disc an impulse J now: its velocity changes by J / m at once, its place
+        is kept, and it chooses its next event again. A train of such impulses, J = F Δ at
+        the middle of each step Δ, is a steady force F on the disc (A12.101)."""
+        checked_vector(impulse, NEWTON_SECOND, "an impulse")
+        if impulse.axes != self.axes:  # A12.101: an impulse on the gas's own axes
+            raise ValueError(f"an impulse in {impulse.axes} axes on a gas in {self.axes}")
+        if disc.escaped:  # A12.34, A12.101: a disc out of the box is pushed no more
+            raise ValueError(f"disc {disc.index} has left the gas through a hole (A12.101)")
+        if disc.proven:
+            now = Quantity(self.now, SECOND)
+            change = (1.0 / disc.mass) * impulse  # A12.101: Δv = J / m, with its ranges
+        else:
+            now = self.now
+            change = (1.0 / disc.m) * BINARY64.vector(impulse)  # A12.101: Δv = J / m
+        disc.x = disc.x + disc.v * (now - disc.t)
+        disc.v, disc.t = disc.v + change, now
+        disc.count += 1  # its pending events stale; its partners' choose again (A12.101)
+        self._predict(disc)
 
     def lift(self, name):
         """Take a wall away now: discs fly through where it stood."""
