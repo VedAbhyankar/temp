@@ -234,6 +234,10 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
+Scenarios (the owner, 2026-10-07). Every tier models its historical, everyday, wacky and other-universe scenarios
+thoroughly, each against the data of its time and of ours, collisions above all (rigid and deformable, elastic and
+inelastic): the catalogue is `docs/plans/scenarios.md`.
+
 Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
 Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus
 5.5 throughout, Fable not used. Every other plan question decided by the coordinating session
