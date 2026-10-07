@@ -103,7 +103,7 @@ def test_a_lone_charge_in_a_magnetic_field_shows_its_circle(window):
     window.step_once()
     assert offered(window, "charges") and len(window.charge_panel.rows()) == 1
     drawing = window.charge_overlay.drawing
-    assert drawing["B marks"] and not drawing["E lines"]  # one charge's own field draws no lines
+    assert drawing["B marks"] and drawing["B lines"] == []  # B across a flat scene: marks only
     low, high = window.plane.world_bounds()[0]
     assert high - low < 0.2  # the circle, a centimetre across, is shown whole
 
@@ -113,6 +113,20 @@ def rows_of(table):
         [table.item(r, c).text() for c in range(table.columnCount())]
         for r in range(table.rowCount())
     ]
+
+
+def test_the_drawer_goes_home_to_charges_only_for_a_scene_that_holds_charges(window):
+    window.load_preset("LIKE_AND_UNLIKE")
+    assert window.readings_page.switch.current() == "charges"
+    assert "charged, pushing and pulling" in window.energy_panel.heading.text()
+    assert "joined by springs" not in window.energy_panel.heading.text()
+    window.new_scene(2)
+    window.add_body("Ball", "1", ["0", "0"], ["1", "0"])
+    assert offered(window, "charges")  # a massive body in a plane is offered the page
+    window.readings_page._chosen("frame")
+    window.readings_page.switch.set_current("frame")
+    window.show_home()
+    assert window.readings_page.switch.current() == "frame"
 
 
 def induction_scene():
