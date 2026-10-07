@@ -257,6 +257,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.41 | 11c | engine | Boundaries: periodic, conducting or absorbing | - |
 | A11.42 | 11c | engine | A flat grid holds one polarization | - |
 | A11.43 | 11c | engine | A retarded field from the charge's own past | - |
+| A11.44 | 11c | engine | The field holds energy and momentum | - |
 | A11.46 | 11c | engine | No radiation reaction | - |
 | A11.48 | 11c | engine | The instantaneous field is a limit | - |
 | A11.49 | 11c | simulation | The field's formulation, chosen at any moment | - |

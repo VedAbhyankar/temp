@@ -14,6 +14,8 @@
 
 **What it shows.** A current that changes makes fields that leave it at c and do not come back: the energy is radiated. The antenna's field 2 m away lags its current by the 6.67 ns light needs to cross the gap.
 
+**Where the energy went.** Poynting's theorem is kept on the grid as an account (A11.44). At 40 ns the antenna's driver has given the field **5.04031 μJ** for each metre of the wire (the field did −5.04031 μJ/m of work on the current); the field in the plane holds **2.76541 μJ/m**; the absorbing edge has drunk **2.27491 μJ/m**, each ± 1.4 × 10⁻¹² J/m. The remainder, 5.04031 − 2.76541 − 2.27491, is zero within the proven bound of 1.4 × 10⁻¹² J/m from the grid's rounding. What the edge drank left the region at c: it is the energy radiated. In steady state a line current radiates μ₀ ω I² / 8 = 98.70 W for each metre (the far field's ⟨S⟩ round a circle, 2π r times μ₀ ω² I² / (16 π k r c), k c = ω); the run is still filling its plane, so the edge's share is below 98.70 W/m times the 28.4 ns since the wave first reached its inner edge, 3.48 m out (11.6 ns).
+
 **Try.** Double the frequency: the wavelength halves and the amplitude at 2 m changes as the Hankel function says, the cells a wavelength halving to 25 and the phase error growing fourfold. Make the layer conducting: the wave comes back from the walls and a standing pattern forms, as in Hertz's room.
 
 **Build it yourself.**

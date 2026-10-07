@@ -86,6 +86,18 @@ def report(scene, label):
                     f"    {grid['cells_per_wavelength']:.4g} cells a wavelength, phase speed "
                     f"error {100 * error[0]:.4f}% along an axis (exact)"
                 )
+            account = grid.get("energy_account")
+            if account is not None:
+                absorbed = account["absorbed"]
+                drunk = "" if absorbed is None else f", drunk by the edge {absorbed}"
+                verdict = {True: "holds", False: "FAILS", None: "bent by a what if"}
+                print(
+                    f"    Poynting's account: field energy {account['energy']}, at the start "
+                    f"{account['energy_at_start']}, given to the currents "
+                    f"{account['work_on_currents']}{drunk}; remainder "
+                    f"{account['residual']:.2g} within {account['bound']:.2g}: "
+                    f"{verdict[account['holds']]}"
+                )
         for probe in fields["probes"]:
             if probe["E_V_per_m"] is None:
                 continue

@@ -8,6 +8,7 @@ _PKG = "engine.tier11c_fields_that_move"
 _GRID = "tests/test_tier11c_fields_that_move.py::"
 _RETARDED = "tests/test_tier11c_retarded.py::"
 _DISPERSION = "tests/test_tier11c_dispersion.py::"
+_POYNTING = "tests/test_tier11c_poynting.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -106,6 +107,22 @@ ASSUMPTIONS = (
          f"{_PKG}.retarded.lienard_wiechert"],  # fmt: skip
         [f"{_RETARDED}test_the_retarded_time_is_proven_and_unique_below_light",
          f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it"],  # fmt: skip
+    ),
+    Assumption(
+        "A11.44",
+        "The field holds energy and momentum",
+        "The field holds the energy density u = (eps0 / 2)(E^2 + c^2 B^2), carried at the rate "
+        "S = E x B / mu0, and the momentum density g = eps0 E x B = S / c^2. Poynting's theorem, "
+        "dU/dt = -integral of J . E less the flux out, is kept on the grid as an account of the "
+        "staggered energy, exact in exact arithmetic and held within a proven bound from the "
+        "grid's rounding; an absorbing edge only drinks energy; with Faraday's law or the "
+        "displacement current switched off the theorem is not claimed.",
+        [f"{_PKG}.field_momentum.EnergyAccount.__init__",
+         f"{_PKG}.field_momentum.EnergyAccount.step",
+         f"{_PKG}.field_momentum.EnergyAccount.reading"],  # fmt: skip
+        [f"{_POYNTING}test_an_antenna_between_walls_gives_the_field_exactly_the_work_its_driver_does",
+         f"{_POYNTING}test_an_absorbing_edge_drinks_what_the_antenna_radiates",
+         f"{_POYNTING}test_a_current_left_out_of_the_account_breaks_it"],  # fmt: skip
     ),
     Assumption(
         "A11.46",

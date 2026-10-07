@@ -14,6 +14,7 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
 from engine.tier11c_fields_that_move import dispersion, retarded
+from engine.tier11c_fields_that_move.field_momentum import EnergyAccount
 from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
 
@@ -61,6 +62,7 @@ class FieldSpace:
 
     def __init__(self):
         self.grids = {}  # name -> YeeGrid
+        self.accounts = {}  # name -> EnergyAccount, Poynting's theorem kept since it began
         self.recipes = {}  # name -> (the grid's arguments, [paint calls]): rebuilt on reset
         self.sources = []
         self.probes = {}
@@ -126,6 +128,7 @@ class FieldSpace:
         grid.faraday_on = self.faraday
         for paint in paints:
             _paint(grid, *paint)
+        self.accounts[name] = EnergyAccount(grid)  # A11.44: counted from the painted field
         return grid
 
     def paint(self, name, field, component, centre, width, amplitude, swirl=False):
@@ -142,11 +145,13 @@ class FieldSpace:
         call = (field, int(component), tuple(centre), float(width), float(amplitude), swirl)
         _paint(self.grids[name], *call)
         self.recipes[name][1].append(call)
+        self.accounts[name] = EnergyAccount(grid)  # A11.44: the paint is the field's start
 
     def release(self, name):
         """Set c B half a step back so that the painted E starts from rest (A11.38)."""
         self.grids[name].start_at_rest()
         self.recipes[name][1].append(("rest",))
+        self.accounts[name] = EnergyAccount(self.grids[name])  # A11.44
 
     def add_source(self, source):
         if source.grid not in self.grids:
@@ -181,7 +186,9 @@ class FieldSpace:
 
     def step_grid(self, name):
         grid = self.grids[name]
-        grid.step(self._kicks(name, grid))
+        if self.accounts.get(name) is None:  # A11.44: counted again after a lesson's half-step
+            self.accounts[name] = EnergyAccount(grid)
+        self.accounts[name].step(self._kicks(name, grid))
         for probe in self.probes.values():
             if probe.grid == name:
                 probe.times.append(grid.time)
@@ -192,6 +199,7 @@ class FieldSpace:
         """One half-step of one law, the lesson mode's button (A11.35)."""
         grid = self.grids[name]
         grid.half_step(law, self._kicks(name, grid) if law == "ampere" else None)
+        self.accounts[name] = None  # A11.44: a lone half-step leaves W undefined; begun again
 
     def advance(self, time):
         """Step every grid while a whole step of it fits before the scene's `time` (s): the
@@ -201,6 +209,8 @@ class FieldSpace:
         for name, grid in self.grids.items():
             if grid.last == "faraday":  # a lesson-mode half-step: complete the step first
                 grid.half_step("ampere", self._kicks(name, grid))
+            if self.accounts.get(name) is None and grid.last != "faraday":
+                self.accounts[name] = EnergyAccount(grid)  # A11.44
             while grid.time + grid.dt <= time * (1.0 + 1e-12):
                 self.step_grid(name)
 
@@ -245,6 +255,9 @@ class FieldSpace:
             "polarization": grid.polarization,
             "what_ifs": self.what_ifs(),
         }
+        account = self.accounts.get(name)
+        if account is not None:  # A11.44: Poynting's theorem, kept on the grid
+            row["energy_account"] = account.reading()
         for source in self.sources:
             if source.grid == name and source.kind == "oscillating" and source.omega > 0.0:
                 wavelength = 2.0 * math.pi * grid.speed / source.omega
