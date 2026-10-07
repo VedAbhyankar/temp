@@ -153,12 +153,9 @@ Works the book cites that have not yet been read at the place cited, with what e
   pp. 423–428, DOI 10.1103/RevModPhys.29.423), but the text is behind the publisher's paywall (journals.aps.org
   returned 403; Semantic Scholar lists it closed, with no abstract), and no open copy was found. The one secondary
   account read, arXiv 1408.2451, states the direction of the runaway the wrong way round against its own equation.
-- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
-  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
-- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
-  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
-- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
-  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+- C. Iltis, "Leibniz and the Vis Viva Controversy", *Isis* 62 (1971), 21–35: a historian's account of the dispute's
+  resolution (Chapter 5, §5.1, note). Untraced, 2026-10-07: the record is confirmed (Crossref: Carolyn Iltis, *Isis*
+  62, no. 1, April 1971, DOI 10.1086/350705), but journals.uchicago.edu returned 403 and no open copy was found.
 
 ## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
 
