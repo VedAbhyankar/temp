@@ -87,7 +87,8 @@ class DragTerms:
 
 
 def _ball(ball):
-    """(diameter, mass) of the largest, lightest regulation ball, in metres and kilograms."""
+    """(diameter, mass) of the largest, lightest regulation ball, in metres and kilograms: the
+    paper names neither, and the balls are taken to be regulation balls (A7.22)."""
     if ball == "basketball":
         diameter = BALL_LIMITS[ball_limits.BASKETBALL_CIRCUMFERENCE].value.upper / PI.lower
         return diameter, BALL_LIMITS[ball_limits.BASKETBALL_MASS].value.lower
@@ -96,8 +97,9 @@ def _ball(ball):
 
 
 def drag_terms(ball, pull):
-    """The drag's terms for "basketball" or "tennis", for the Earth's pull `pull` (a range)."""
-    diameter, mass = _ball(ball)
+    """The drag's terms for "basketball" or "tennis", for the Earth's pull `pull` (a range):
+    a smooth sphere's drag, Morrison's correlation, for the ball's limits (A7.22)."""
+    diameter, mass = _ball(ball)  # A7.22: the largest, lightest regulation ball, smooth
     density = SOUND[AIR_DENSITY].range.upper
     air = TRANSPORT[AIR_VISCOSITY].range
     viscosities = (air.lower, air.upper * (1.0 + MAXWELL_SLOPE * ROOM_CELSIUS))

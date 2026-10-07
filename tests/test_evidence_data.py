@@ -252,3 +252,21 @@ def test_the_balls_limits_as_the_rulebooks_print_them():
     assert "7.00-7.30 cm" in tennis.source.where and abs(tennis.value.value - 0.0730) < 1e-12
     assert abs(limits["ITF tennis ball, the least mass"].value.value - 0.056) < 1e-12
     assert basketball.sigma is None and tennis.sigma is None
+
+
+def test_the_drag_bound_takes_the_largest_lightest_regulation_ball_and_more_drag_lowers_it():
+    # A7.22: each ball is a smooth sphere at its rules' greatest size and least mass; a greater
+    # drag (a smaller or heavier ball would give less, seams or felt more) lowers the bound.
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from simulation.presets import bounce_drag
+    from simulation.presets.tier5_surface import surface_pull_range
+
+    diameter, mass = bounce_drag._ball("basketball")
+    assert abs(diameter * math.pi - 0.770) < 1e-9 and abs(mass - 0.580) < 1e-12
+    diameter, mass = bounce_drag._ball("tennis")
+    assert abs(diameter - 0.0730) < 1e-12 and abs(mass - 0.056) < 1e-12
+    terms = bounce_drag.drag_terms("basketball", surface_pull_range())
+    one = decimal("1", DIMENSIONLESS)
+    least = bounce_drag.rebound_range(one, terms).lower
+    more = bounce_drag.DragTerms("basketball", terms.kappa * 1.4, terms.excess_over_g, 0, 0, 0, 0)
+    assert bounce_drag.rebound_range(one, more).lower < least < 1.0
