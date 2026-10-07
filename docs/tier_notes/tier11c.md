@@ -164,8 +164,10 @@ plain energy, so an error's size grows at most by κ = √((1 + S√d)/(1 − S�
 1 + 2S√d across a lone half-step. Multiplying inside the root by 1 + S√d gives κ = (1 + S√d)/√(1 − S²d), and
 1 − S²d = (m² − n² d)/m² is a ratio of whole numbers, exact in sign: the engine bounds κ from it. Near the limit κ is
 large: at S = 0.5 on a plane it is 2.41, and at 0.7071067811865475 it is 1.5 × 10⁸, so a step one float under the
-limit carries a rounding bound sixty million times wider than one at S = 0.5. On a line at S = 1, where W no longer bounds every wave, the count of the d'Alembert
-solution takes over: a unit error spreads to values no larger than itself, and a value gathers the errors of at most
+limit carries a rounding bound sixty million times wider than one at S = 0.5; a grid's reading shows κ beside its
+radius (`rounding_growth`), so a run near the limit shows how wide its range has become. On a line at S = 1, where
+W no longer bounds every wave, the count of the d'Alembert solution takes over: a unit error spreads to values no
+larger than itself, and a value gathers the errors of at most
 2(2m + 3) places after m steps. One radius, summed over every half-step, holds every value (A11.39). μ₀'s three
 standard uncertainties scale every field a source makes; a field made by sources alone carries them as a share of its
 value (A11.33).

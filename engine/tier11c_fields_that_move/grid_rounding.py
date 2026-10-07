@@ -9,8 +9,8 @@ add. Two ways of carrying are proven, by the Courant number S on d axes:
   in vacuum and between walls, and only lost in an absorbing layer of electric
   loss; it lies within (1 -+ S sqrt d) times the plain energy 1/2 (|E|^2 + |c B|^2). An
   error's plain norm therefore grows by at most kappa = sqrt((1 + S sqrt d)/(1 - S sqrt d))
-  = (1 + S sqrt d)/sqrt(1 - S^2 d) over any number of whole steps, and by at most 1 + 2 S sqrt(d) across a lone half-step
-  (the norm of the identity plus S times a discrete curl of norm at most 2 sqrt(d)).
+  = (1 + S sqrt d)/sqrt(1 - S^2 d) over any number of whole steps, and by at most
+  1 + 2 S sqrt(d) across a lone half-step (the norm of the identity plus S times a discrete curl of norm at most 2 sqrt(d)).
 - S sqrt(d) = 1, which only a line at S = 1 reaches exactly. The scheme is then the discrete
   d'Alembert solution: a unit error in one value spreads to values of size at most 1, and a
   value after m whole steps gathers the errors of at most 2 (2 m + 3) places.
@@ -86,7 +86,7 @@ class GridRounding:
         self.kappa = (
             None
             if self.at_limit
-            else math.nextafter((1.0 + root) / math.nextafter(math.sqrt(gap), 0.0), math.inf)
+            else _up((1.0 + root) / math.nextafter(math.sqrt(gap), 0.0))  # two roundings, up
         )
         self.norms = 0.0  # S sqrt(d) < 1: the sum of each half-step's error, its 2-norm
         self.each = 0.0  # S sqrt(d) = 1: the sum of each half-step's error, its largest value

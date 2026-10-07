@@ -308,8 +308,9 @@ class FieldSpace:
 
     def grid_reading(self, name):
         """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,
-        rounding radius, Gauss residual and, with an oscillating source, the cells a
-        wavelength and the exact phase error of that wave along an axis (A11.38)."""
+        rounding radius and the factor kappa an error may grow by (A11.39; None on a line at
+        S = 1; 1.5e8 one float under 1/sqrt 2, where the radius grows wide), Gauss residual
+        and, with an oscillating source, the cells a wavelength and the exact phase error of that wave along an axis (A11.38)."""
         grid = self.grids[name]
         row = {
             "name": name,
@@ -323,6 +324,7 @@ class FieldSpace:
             "speed_m_per_s": grid.speed,
             "energy_J": grid.energy(),
             "rounding_V_per_m": grid.rounding.radius(),
+            "rounding_growth": grid.rounding.kappa,  # A11.39: kappa, wide near the limit
             "largest_V_per_m": grid.largest(),
             "gauss_residual_V_per_m": max(map(abs, grid.divergence())),
             "boundary": grid.boundary,
