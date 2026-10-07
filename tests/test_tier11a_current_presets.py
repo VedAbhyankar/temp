@@ -87,3 +87,31 @@ def test_the_bottles_mirror_ratio_is_four_and_a_trapped_proton_keeps_mu_and_its_
             scene.step()
     assert max(mu) / min(mu) - 1.0 < 3e-4
     assert abs(math.sqrt(speed2) - 1e5) < 1.0  # B does no work
+
+
+def test_a_proton_in_a_twisted_field_keeps_its_speed_and_the_force_does_no_work():
+    scene = _load("MAGNETIC_FORCE_DOES_NO_WORK")
+    [proton] = scene.objects()
+    _, magnetic_force, power = scene.charge_forces(proton.id)
+    for found, wanted in zip(magnetic_force, (-1.92261e-17, 4.80653e-17, -3.20435e-17)):
+        assert agrees(found, Quantity(wanted, found.dimension, 1e-22))
+    assert agrees(power, 0.0 * power)
+    start = proton.particle.v.magnitude().value
+    for _ in range(100):
+        scene.step()
+    assert abs(proton.particle.v.magnitude().value / start - 1.0) < 1e-12  # the nominal run
+    assert agrees(
+        proton.particle.v.magnitude(), Quantity(start, proton.particle.v.magnitude().dimension)
+    )
+
+
+def test_a_proton_in_a_dipoles_field_gyrates_and_climbs_toward_its_mirror():
+    scene = _load("AURORA")
+    [proton] = scene.objects()
+    equator = scene.magnetic_field_at(_at(1.0, 0.0, 0.0))
+    assert abs(equator[2].value + 0.022) < 1e-6 and abs(equator[0].value) < 1e-12  # B0 = 0.022 T
+    for _ in range(300):  # 9 microseconds, half way to the mirror in time
+        scene.step()
+    place = proton.particle.x
+    assert 0.25 < place[2].value < 0.3558  # climbing, below the calculator's mirror, z = 0.3558 m
+    assert abs(proton.particle.v.magnitude().value / 5e4 - 1.0) < 1e-7  # B does no work

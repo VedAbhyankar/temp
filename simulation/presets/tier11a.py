@@ -19,6 +19,7 @@ from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
 from engine.tier11a_charge.units import (
     AMPERE,
     AMPERE_METRE,
+    AMPERE_METRE_SQUARED,
     ATOMIC_MASS_UNIT,
     COULOMB,
     ELECTRON_MASS,
@@ -304,6 +305,30 @@ def third_law_fails(scene):
     scene.stop_at_time(decimal("1e-7", SECOND))  # 10 steps
 
 
+def aurora(scene):
+    scene.set_axes(3)
+    scene.set_step_size(decimal("3e-8", SECOND))  # Omega dt = 0.063 at the equator
+    moment = decimal("2.2e5", AMPERE_METRE_SQUARED)
+    scene.add_magnet("Dipole, 2.2e5 A m²", _place("0", "0", "0"),
+                     Vector3(0.0 * moment, 0.0 * moment, moment))  # fmt: skip
+    proton = scene.add_body("Proton", _place("1.015251", "0", "0"),
+                            _speed("0", "32139.38", "38302.22"), PROTON_MASS)  # fmt: skip
+    scene.set_charge(proton.id, ELEMENTARY_CHARGE)
+    scene.stop_at_time(decimal("7.4e-5", SECOND))  # 2467 steps, one bounce
+
+
+def magnetic_force_does_no_work(scene):
+    scene.set_axes(3)
+    scene.set_step_size(decimal("5e-8", SECOND))  # Omega dt = 0.05 to 0.07
+    scene.add_wire("Wire, 2000 A", _place("0", "0", "-100"), _place("0", "0", "100"),
+                   decimal("2000", AMPERE), decimal("0.001", M))  # fmt: skip
+    scene.add_uniform_magnetic_field("B, 10 mT along x", _field("0.01", "0", "0"))
+    proton = scene.add_body("Proton", _place("0.1", "0", "0"), _speed("0", "20000", "30000"),
+                            PROTON_MASS)  # fmt: skip
+    scene.set_charge(proton.id, ELEMENTARY_CHARGE)
+    scene.stop_at_time(decimal("5e-5", SECOND))  # 1000 steps
+
+
 def _preset(key, name, description, build, focus, view="plane", evidence=None):
     return Preset(key, name, description, build, focus=focus, view=view, tier="11a",
                   evidence=evidence)  # fmt: skip
@@ -376,6 +401,14 @@ TIER11A_PRESETS = [
             "One charge feels a sideways magnetic force of 10⁻⁷ N and the other none: the "
             "bodies' momentum is not promised, and the Laws table says so (A11.13).",
             third_law_fails, "q1, approaching along x", "solid"),
+    _preset("AURORA", "A proton in a dipole's field: gyration, bounce and drift",
+            "A proton at 5 × 10⁴ m/s and 40° to the field of a dipole of 2.2 × 10⁵ A m² circles "
+            "its lines, bounces between mirrors at ±26° and drifts east: the radiation belt.",
+            aurora, "Proton", "solid"),
+    _preset("MAGNETIC_FORCE_DOES_NO_WORK", "A twisted field turns a proton and keeps its speed",
+            "A proton in a field of 10 mT along x and a wire's circles round z is turned every "
+            "which way: its nominal speed stays 36055.5128 m/s to 10⁻¹⁴, for q v × B does no work.",
+            magnetic_force_does_no_work, "Proton", "solid"),
     _preset("EARNSHAWS_SADDLE", "No stable trap of charges",
             "A probe at the centre of four fixed like charges returns when moved in their plane "
             "and leaves when moved across it: Earnshaw's saddle.", earnshaws_saddle,
