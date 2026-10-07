@@ -52,7 +52,7 @@ The comparison {{ref:sec:1/measured}} called for is complete: a proven predictio
 
 ## Equal increments of speed in equal times {#sec:uniform-acceleration}
 
-Galileo{{index:Galilei, Galileo!inclined plane experiment}} published the law in 1638, in the Third Day of his *Two New Sciences*, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] In modern terms the definition concerns two rates. A body on a line has a position x(t). Its *velocity* v is the rate at which the position changes, and its *acceleration* a the rate at which the velocity changes:
+Galileo{{index:Galilei, Galileo!inclined plane experiment}} published the law in 1638, in the Third Day of his *Two New Sciences*{{index:Galilei, Galileo!Two New Sciences}}, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] In modern terms the definition concerns two rates. A body on a line has a position x(t). Its *velocity* v is the rate at which the position changes, and its *acceleration* a the rate at which the velocity changes:
 
 v = dx/dt,  a = dv/dt.  {#eq:rates}
 
@@ -113,7 +113,7 @@ t = 2.020305089104421 ± 9.2 × 10⁻¹⁶ s,  v = −19.79899 m/s.  {#eq:landin
 
 ## Forward Euler and the error it declares {#sec:euler}
 
-A simulation cannot evaluate equation {{ref:eq:position}} for a motion whose acceleration it does not know in advance; it must build the motion from the rates, a step at a time. The simplest rule, which the engine uses at this tier, is *forward Euler*{{index:Euler, Leonhard!forward Euler method}}: over a step of length dt, move the body at the velocity it has at the start of the step, then change the velocity at the acceleration it has:
+A simulation cannot evaluate equation {{ref:eq:position}} for a motion whose acceleration it does not know in advance; it must build the motion from the rates, a step at a time. The simplest rule, which the engine uses at this tier, is *forward Euler*{{index:Euler, Leonhard!forward Euler method}}{{index:forward Euler}}: over a step of length dt, move the body at the velocity it has at the start of the step, then change the velocity at the acceleration it has:
 
 x ← x + v dt,  v ← v + a dt.  {#eq:euler}
 
@@ -167,7 +167,7 @@ The landing is noticed at the end of the step that contains t*, and its proven w
 
 ## Zeno's race and the limit of the steps {#sec:zeno}
 
-Equation {{ref:eq:euler-lag}} says that the simulated motion approaches the true one as dt approaches zero, and the definition of velocity in equation {{ref:eq:rates}} is itself such a limit. The oldest objection to both is Zeno's{{index:Zeno of Elea}}. Aristotle{{index:Aristotle}} reports it without a tortoise: in a race the quickest runner can never overtake the slowest, since the pursuer must first reach the point the pursued started from, so that the slower always holds a lead.[@aristotle-physics, 6.9, 239b14–29] The tortoise and the factor of ten belong to the usual retelling, and are not in Aristotle's words. Take Achilles, ten times as fast as a tortoise given a head start: he must first reach the place the tortoise started from; by then it has moved on, and he must reach its new place, and so without end. Infinitely many tasks, the argument runs, cannot be completed, so he never draws level.
+Equation {{ref:eq:euler-lag}} says that the simulated motion approaches the true one as dt approaches zero, and the definition of velocity in equation {{ref:eq:rates}} is itself such a limit. The oldest objection to both is Zeno's{{index:Zeno of Elea}}{{index:Zeno's paradox}}. Aristotle{{index:Aristotle}} reports it without a tortoise: in a race the quickest runner can never overtake the slowest, since the pursuer must first reach the point the pursued started from, so that the slower always holds a lead.[@aristotle-physics, 6.9, 239b14–29] The tortoise and the factor of ten belong to the usual retelling, and are not in Aristotle's words. Take Achilles, ten times as fast as a tortoise given a head start: he must first reach the place the tortoise started from; by then it has moved on, and he must reach its new place, and so without end. Infinitely many tasks, the argument runs, cannot be completed, so he never draws level.
 
 The argument fails on one fact: infinitely many steps can take a finite time. In [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), Achilles runs at 10 m/s and the tortoise at 1 m/s with 100 m of start. Achilles reaches the tortoise's successive places at 10, 11, 11.1 and 11.11 s, each stage a tenth as long as the last, and the stages sum to the geometric series
 
