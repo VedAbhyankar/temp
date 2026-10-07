@@ -284,3 +284,16 @@ Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
 - Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
 - Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
 - The dates of Galileo's folios 107v and 116v: no source read gives them, so Appendix C gives none.
+
+## The book, Appendix B (`docs/book/dossiers/appb.md`)
+
+Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich and Wanner's Acta Numerica article
+(in the preprint) and Cox on the arithmetic-geometric mean read; these left untraced.
+
+- W. Kutta, "Beitrag zur näherungsweisen Integration totaler Differentialgleichungen", *Z. Math. Phys.* 46 (1901): the date and the method, unread.
+- J. P. Boris, "Relativistic plasma simulation-optimization of a hybrid code", *Proc. Fourth Conf. Num. Sim. Plasmas* (1970), 3–67: read only as later bibliographies cite it.
+- W. K. Clifford, "Preliminary Sketch of Biquaternions", *Proc. London Math. Soc.* 4, 381–395: the paper, and its date (1873 in Delphenich, November 1871 as the volume's first date in Crossref).
+- L. F. Richardson (1911) and Richardson and Gaunt (1927): the pages where the extrapolation is set out (as Chapter 8's entry).
+- The original papers read only in Crossref's records: Verlet 1967, Runge 1895, Courant, Friedrichs and Lewy 1928, Alder and Wainwright 1959, Krawczyk 1969, Baumgarte 1972, Metropolis et al. 1953, Wolff 1989, Flyvbjerg and Petersen 1989, Benettin et al. 1980, Wengert 1964.
+- The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
+- Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
