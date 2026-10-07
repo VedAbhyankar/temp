@@ -98,6 +98,49 @@ def along(scene, vector):
     return turning.seen(vector, scene.get_object(scene.frame["rider"]).particle.orientation)
 
 
+def in_scene(scene, object_id, role, vector):
+    """A vector read in the frame's drawing, as the scene itself holds it: the inverse of
+    `drawn` and `along`, for an edit made on the drawing (a drag) to reach the scene's body.
+
+    role "position": x = X + R x'
+    role "velocity": v = V + R (v' + ω k × x')
+    role "acceleration": a = A + R (a' - ω² x' + 2 ω k × v' + α k × x')
+    role "force": F = R F'
+    X, V, A are the rider's now, R turns the scene's axes by θ (A6.13), ω and α are the
+    rider's spin and angular acceleration, and x', v' are the body's own place and
+    velocity in the frame now. While the axes stay parallel to the scene's (A2.20), R is
+    the identity and ω = α = 0, so x = X + x', v = V + v', a = A + a'. A body's velocity
+    and acceleration at a new place are read from where it stands, so a drag of its
+    place leaves its velocity in the scene as it was.
+    """
+    rider = scene.get_object(scene.frame["rider"])
+    origin = _state(scene, rider)[:3]
+    spin = _spin(rider) if scene.frame.get("turning") else None
+    if role == "force":
+        return _unturned(vector, spin)
+    if role == "position":
+        return origin[0] + _unturned(vector, spin)
+    place, velocity = (drawn(scene)[object_id][key] for key in ("x", "v"))
+    if spin is None:
+        return origin[1 if role == "velocity" else 2] + vector
+    theta, omega, alpha = spin
+    if role == "velocity":  # x = X + R x', differentiated once
+        return origin[1] + _unturned(vector + omega * turning.perpendicular(place), spin)
+    if role == "acceleration":  # twice; the terms are those of turning.forces, per unit mass
+        inward = vector - (omega * omega) * place
+        inward = inward + (2.0 * omega) * turning.perpendicular(velocity)
+        inward = inward + alpha * turning.perpendicular(place)
+        return origin[2] + _unturned(inward, spin)
+    raise ValueError(
+        f"a frame's drawing is edited as a position, velocity, acceleration or force, not {role!r}"
+    )
+
+
+def _unturned(vector, spin):
+    """R u for a vector u read along the axes of the frame: Rᵀ with θ negated (A6.13)."""
+    return vector if spin is None else turning.seen(vector, -spin[0])
+
+
 def path(scene, object_id, indices):
     """The body's recorded places at the samples `indices`, read from the frame as it stood
     then: x'(t) = Rᵀ(θ(t)) (x(t) - X(t)) (A2.20, A6.13). X(t) is the rider's sample at
