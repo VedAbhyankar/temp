@@ -194,10 +194,16 @@ def convergence():
         )
     ]
     marks = []
-    for method in TIER9 + TIER10:
+    # Symplectic Euler's miss equals Verlet's after whole periods, so it is drawn last, thinner
+    # and dashed, with small dots, to show the green line over Verlet's.
+    for method in sorted(TIER9 + TIER10, key=lambda m: m == "symplectic euler"):
         pts = [(n, miss(method, n)) for n in COUNTS]
-        marks.append(line(frame, pts, INKS[method], 1.8))
-        marks.append(dots(frame, pts, INKS[method], 2.8))
+        if method == "symplectic euler":
+            marks.append(line(frame, pts, INKS[method], 1.2, "5 4"))
+            marks.append(dots(frame, pts, INKS[method], 1.6))
+        else:
+            marks.append(line(frame, pts, INKS[method], 1.8))
+            marks.append(dots(frame, pts, INKS[method], 2.8))
     body.append(clipped(frame, "appb-convergence", "".join(marks)))
     body.append(key(92, 322, [
         (INKS[m], f"{NAMES[m]}: slope −{slope(m):.2f}") for m in TIER9 + TIER10
