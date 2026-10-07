@@ -16,6 +16,8 @@
 
 **Try.** Set the restitution to 0.5 before running ([Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER)). Set the contact mode off: the ball falls through the floor, as every body did before Tier 7. Halve the step to 0.1 ms: the creep halves, the first top reading 1.10044 ± 0.0022 m, and so does each range.
 
+Measured. The Evidence panel sets this floor's e = 1 beside real balls. Martin and Bruce Allen dropped a basketball from 2.05 m (the top of a door), filmed it with a phone, and read the rebound height from the frames; the coefficient of restitution is ε = √(rebound height / release height), and they give each figure's estimated uncertainty (arXiv:2202.03034v2, Tables I and II), read here as a standard uncertainty. The basketball's best figure, at 27.7 psi, is 0.869 ± 0.018, and the tennis ball's, warmed to 353 K, 0.813 ± 0.004. An elastic floor, e = 1, stands 7.3σ from the first and 46.8σ from the second: it disagrees with both. A real ball loses some of its energy at every bounce, to heat and sound, and the loss shrinks as the ball gets stiffer without reaching zero. e = 1 is the limit a floor of Tier 7 can be set to, and no ball in these tables reached it.
+
 **Build it yourself.**
 
 ```python

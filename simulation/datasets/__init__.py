@@ -3,6 +3,7 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.bounces import BOUNCES
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
@@ -35,6 +36,7 @@ DATASETS = (
     ORBITS,
     DENSITY,
     KATER,
+    BOUNCES,
     PENDULUMS,
     CHAOS,
     DESCENTS,

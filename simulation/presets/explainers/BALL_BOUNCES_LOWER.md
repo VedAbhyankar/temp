@@ -18,6 +18,8 @@
 
 **Try.** Set e = 0.8 before running: the first top comes at 0.81 s, 0.64 m up, e² of the drop.
 
+Measured. The Evidence panel sets this floor's e = 0.5 beside real balls. Martin and Bruce Allen dropped a basketball from 2.05 m (the top of a door), filmed it with a phone, and read the rebound height from the frames; the coefficient of restitution is ε = √(rebound height / release height), and they give each figure's estimated uncertainty (arXiv:2202.03034v2, Tables I and II), read here as a standard uncertainty. The basketball's e rises with its pressure, 0.407 ± 0.009 at 14.7 psi and 0.582 ± 0.012 at 15.7 psi, so e = 0.5 lies between them, 10.3σ above the first and 6.8σ below the second: it disagrees with both. The tennis ball's e rises with its temperature, 0.447 ± 0.023 at 251 K and 0.621 ± 0.014 at 274 K: e = 0.5 stands 2.3σ above the first and agrees with it, and 8.6σ below the second. A tennis ball cooled to about 251 K bounces as this preset's ball does, to a quarter of its height each time. The coefficient belongs to the ball and to its state; the scene takes it as a number chosen before the run (A7.14).
+
 **Build it yourself.**
 
 ```python

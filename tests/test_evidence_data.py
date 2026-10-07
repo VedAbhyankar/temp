@@ -128,3 +128,19 @@ def test_katers_twelve_sets_as_printed_and_the_seconds_pendulum_inside_the_spher
     assert len(READINGS) == 12 and abs(mean - 39.13829) < 1e-4
     assert kater["Kater's seconds pendulum, London, General Roy's scale"].sigma is None
     assert [v for _, _, v in _rows("UNIFORM_FIELD_FROM_NEWTON")] == ["agrees"]
+
+
+def test_allens_balls_as_printed_and_the_scenes_restitution_beside_them():
+    from simulation.datasets.bounces import BASKETBALL, TENNIS
+
+    bounces = find("BOUNCES")
+    assert len(BASKETBALL) == 15 and len(TENNIS) == 7 and len(bounces.measurements) == 22
+    best = bounces["Basketball at 27.7 psi, restitution"]
+    assert best.value.value == 0.869 and best.sigma.value == 0.018
+    assert "Table I" in best.source.where and "2.05 m" in best.source.where
+    cold = bounces["Tennis ball at 251 K, restitution"]
+    assert cold.value.value == 0.447 and cold.sigma.value == 0.023
+    assert [v for _, _, v in _rows("BALL_BOUNCES_BACK")] == ["disagrees", "disagrees"]
+    lower = [v for _, _, v in _rows("BALL_BOUNCES_LOWER")]
+    assert lower == ["disagrees", "disagrees", "agrees", "disagrees"]
+    assert [v for _, _, v in _rows("BALL_BOUNCES_ON_THE_MOON")] == lower

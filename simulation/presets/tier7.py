@@ -19,6 +19,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from simulation.datasets.bounces import BOUNCES, basketball, tennis
 from simulation.datasets.galileo import GALILEO
 from simulation.presets.preset import Preset
 
@@ -331,7 +332,6 @@ def corner_sends_it_back(scene):
     scene.stop_at_time(decimal("1.6", SECOND))
 
 
-
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
 
 
@@ -346,6 +346,21 @@ def _slope_evidence(scene):
     ]
 
 
+def _bounce_evidence(*labels):
+    """The scene's coefficient of restitution beside real balls dropped on a floor: each bounce
+    keeps e of the speed and e^2 of the height, which a ball's own bounce reads as the square
+    root of its rebound height over its release height (Allen and Allen, 2024)."""
+
+    def evidence(scene):
+        e = scene.restitution
+        theory = (
+            f"The scene's floor, e = {e.value:g}: each bounce keeps {e.value**2:g} of its height"
+        )
+        return [(theory, e, BOUNCES[label]) for label in labels]
+
+    return evidence
+
+
 TIER7_PRESETS = [
     Preset(
         "BALL_BOUNCES_BACK",
@@ -356,6 +371,7 @@ TIER7_PRESETS = [
         focus="Ball",
         view="plane",
         tier=7,
+        evidence=_bounce_evidence(basketball("27.7"), tennis("353")),
     ),
     Preset(
         "BALL_BOUNCES_LOWER",
@@ -366,6 +382,9 @@ TIER7_PRESETS = [
         focus="Ball",
         view="plane",
         tier=7,
+        evidence=_bounce_evidence(
+            basketball("14.7"), basketball("15.7"), tennis("251"), tennis("274")
+        ),
     ),
     Preset(
         "BOX_LANDS_ON_A_CORNER",
@@ -440,6 +459,9 @@ TIER7_PRESETS = [
         focus="Ball",
         view="plane",
         tier=7,
+        evidence=_bounce_evidence(
+            basketball("14.7"), basketball("15.7"), tennis("251"), tennis("274")
+        ),
     ),
     Preset(
         "BLOCK_ON_A_FRICTIONLESS_SLOPE",

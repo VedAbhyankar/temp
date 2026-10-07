@@ -16,6 +16,8 @@
 
 **Try.** Set e = 0.8 before running: the first top comes in the window 1.998 ± 0.001 s, which holds T (1 + e) = 1.1097 × 1.8 = 1.9975 s, its lowest point 0.6406 ± 0.0037 m up, e² of 1 m, as on the Earth at 0.8125 s.
 
+Measured. The Evidence panel sets the ball's e = 0.5, the same on the Moon as on the Earth, beside real balls dropped on the Earth. Martin and Bruce Allen dropped a basketball from 2.05 m (the top of a door), filmed it with a phone, and read the rebound height from the frames; the coefficient of restitution is ε = √(rebound height / release height), and they give each figure's estimated uncertainty (arXiv:2202.03034v2, Tables I and II), read here as a standard uncertainty. The basketball's e is 0.407 ± 0.009 at 14.7 psi and 0.582 ± 0.012 at 15.7 psi, 10.3σ and 6.8σ from 0.5: disagrees with both. The tennis ball's is 0.447 ± 0.023 at 251 K, 2.3σ from 0.5, which agrees, and 0.621 ± 0.014 at 274 K, 8.6σ away. The measurements were made on the Earth; the preset takes the coefficient to be the ball's own and the same where the pull differs, which the heights of this scene show and no measurement on the Moon tests.
+
 **Build it yourself.**
 
 ```python
