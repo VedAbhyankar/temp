@@ -28,7 +28,9 @@ from engine.tier3_energy import energy
 from engine.tier5_gravitation import gravity, sensitivity
 from engine.tier5_gravitation.units import G
 
-METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}  # name: order
+# name: order p, the power of dt in which the error at a fixed time shrinks (halving dt cuts
+# it 2^p times; one step's own error goes as dt^(p + 1))
+METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}
 
 # The first two powers of h in each integrator's global error, x_h - x = C h^p + D h^q + ...
 # (Hairer, Norsett and Wanner, Solving ODEs I, II.8): q = p + 1 for either Euler; velocity
@@ -47,6 +49,7 @@ class Law:
     """
 
     def __init__(self, accelerations, potential_energy, uniform, parameters=None):
+        """The functions and the flag the class describes, held as attributes."""
         self.accelerations, self.potential_energy, self.uniform = (
             accelerations,
             potential_energy,
@@ -56,7 +59,7 @@ class Law:
 
 
 def uniform_field(field):
-    """A uniform acceleration field: every body's acceleration g, wherever it is (A5.21).
+    """The Law of a uniform acceleration field `field`: every body's acceleration g (A5.21).
 
     U = -m g . x,   zero at the origin
     """
@@ -74,7 +77,11 @@ def uniform_field(field):
 
 
 def fixed_masses(sources):
-    """Masses that pull and stay fixed: [(mass, position)]."""
+    """The Law of fixed masses that pull the bodies and are pulled by none: [(mass, position)].
+
+    a = sum over the sources of -G M d / |d|^3, d = x - the source's place (A5.3). The bodies
+    pull no one, so the sources feel no reaction.
+    """
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
@@ -97,8 +104,12 @@ def fixed_masses(sources):
 
 
 def mutual_gravitation():
-    """The bodies pull one another, each pair equal and opposite (A5.3), each from
-    where the others are at that moment (A5.1)."""
+    """The Law of bodies that pull one another, each pair equal and opposite (A5.3).
+
+    The acceleration of body i is the sum over the others of -G m_j d / |d|^3, d = x_i - x_j,
+    each taken from where the others are at that moment (A5.1). The potential energy sums -G m_i m_j / r over
+    every pair once.
+    """
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
@@ -137,9 +148,14 @@ def stand_in(value, given):
 
 
 class World:
-    """Bodies stepped together under one law by one integrator (A5.5)."""
+    """Bodies stepped together under one law by one integrator (A5.5).
+
+    bodies: each with a mass, a place x and a velocity v, all with ranges.
+    law: a Law. method: a name in METHODS.
+    """
 
     def __init__(self, bodies, law, method):
+        """A World of `bodies` under `law`, begun at the bodies as they are."""
         if method not in METHODS:
             raise ValueError(f"an integrator is one of {sorted(METHODS)}, not {method!r}")
         self.bodies, self.law, self.method = list(bodies), law, method
@@ -157,9 +173,11 @@ class World:
         self.sensitivity = sensitivity.Sensitivity(starts)
 
     def masses(self):
+        """The bodies' masses, in their order."""
         return [b.mass for b in self.bodies]
 
     def accelerations(self):
+        """The accelerations at the bodies' places, ranges included."""
         return self.law.accelerations(self.masses(), [b.x for b in self.bodies])
 
     def applied_accelerations(self):
@@ -296,6 +314,11 @@ class World:
     def _advance(self, x, v, dt, given=None, a=None):
         """(places, velocities, accelerations) after one step of the integrator (A5.5).
 
+            explicit Euler:    x' = x + v dt,                  v' = v + a dt
+            symplectic Euler:  v' = v + a dt,                  x' = x + v' dt
+            velocity Verlet:   x' = x + v dt + a dt^2 / 2,     v' = v + (a + a') dt / 2
+
+        a' is the acceleration at the new places.
         given: stand-ins for numbers (A5.23).
         a: the accelerations at x, where they are known.
         accelerations: {0: at x} and, for velocity Verlet, {1: at the new places}.
@@ -323,6 +346,7 @@ class World:
 
 
 def _sum(terms):
+    """The sum of `terms`, begun from the first so that no bare zero joins a quantity."""
     total = None
     for term in terms:
         total = term if total is None else total + term

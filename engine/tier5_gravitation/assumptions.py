@@ -1,7 +1,10 @@
 """Every assumption Tier 5's engine adds, with where it is enforced and checked.
 
-A5.1 is the spec's foundational A5, which first holds here. The assumptions of Tiers 0
-to 4 still hold.
+Each Assumption holds its id, a title, its statement, the code that enforces it (dotted
+names) and the tests that check it. A5.1 is the spec's foundational A5, which first holds
+here. The assumptions of Tiers 0 to 4 still hold. A5.11 to A5.13 describe the environment
+and its fields, A5.18 to A5.20 the dual-number calculus and the plane, A5.21 the planet's
+surface, and A5.23 to A5.25 the World's declared error.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption

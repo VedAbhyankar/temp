@@ -121,7 +121,12 @@ formula.
 
 the scheme's exact relation, wave by wave (Taflove and Hagness, ch. 4). For every k to give a real ω, S σ must stay
 at most 1, and σ² reaches d on the d-axis grid's shortest diagonal wave: S ≤ 1/√d (A11.36). The scene judges the
-condition on the exact value of the float S, in integers, and refuses a step past it.
+condition on the exact value of the float S, in integers, and refuses a step past it. The float S = n/m satisfies it
+when n² d ≤ m², a comparison of whole numbers with no rounding in it, so every float at or below the limit is
+accepted: 0.7071067811865475 on a plane, and 0.5773502691896257 in space, where the float nearest 1/√3 lies above the
+limit and is refused. A Courant number worked out as a range, c dt / ds from measured values, is accepted when its
+whole range lies at or below the limit; a range that reaches across the limit is refused, since the true S may be
+past it.
 
 **Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
 computes it as a proven range:
@@ -156,8 +161,13 @@ away shows the order 2.24 from runs of 40, 80 and 160 cells a metre (A11.38).
 reads, per value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy
 W = ½ (|Eⁿ|² + c Bⁿ⁻½ · c Bⁿ⁺½) is kept exactly in vacuum and between walls, and lies within (1 ∓ S√d) times the
 plain energy, so an error's size grows at most by κ = √((1 + S√d)/(1 − S√d)) over any number of steps, and by
-1 + 2S√d across a lone half-step. On a line at S = 1, where W no longer bounds every wave, the count of the d'Alembert
-solution takes over: a unit error spreads to values no larger than itself, and a value gathers the errors of at most
+1 + 2S√d across a lone half-step. Multiplying inside the root by 1 + S√d gives κ = (1 + S√d)/√(1 − S²d), and
+1 − S²d = (m² − n² d)/m² is a ratio of whole numbers, exact in sign: the engine bounds κ from it. Near the limit κ is
+large: at S = 0.5 on a plane it is 2.41, and at 0.7071067811865475 it is 1.5 × 10⁸, so a step one float under the
+limit carries a rounding bound sixty million times wider than one at S = 0.5; a grid's reading shows κ beside its
+radius (`rounding_growth`), so a run near the limit shows how wide its range has become. On a line at S = 1, where
+W no longer bounds every wave, the count of the d'Alembert solution takes over: a unit error spreads to values no
+larger than itself, and a value gathers the errors of at most
 2(2m + 3) places after m steps. One radius, summed over every half-step, holds every value (A11.39). μ₀'s three
 standard uncertainties scale every field a source makes; a field made by sources alone carries them as a share of its
 value (A11.33).
@@ -187,6 +197,14 @@ Wiechert (1900) give the field:
 with n the unit vector from the retarded place, R the distance, β = v/c, β̇ = a/c and κ = 1 − n·β. The first term
 falls as 1/R², Coulomb's field squashed by the motion. The second falls as 1/R and is proportional to the
 acceleration: radiation.
+
+The charge is a point, so its field has no value where R = 0: the first term grows as 1/R² without bound as the
+reading nears the charge. R = c (t − t_r) vanishes exactly when the reading is at the charge's place at t, so the
+engine checks that place first and refuses a reading there, or one whose range of R² reaches zero, citing A11.43.
+Two charges at one place, 1 nC and 2 nC, give elsewhere the field of one 3 nC charge, each term of the sum defined.
+The push between them is undefined: each sits where the other's field has no value. Two charges whose paths cross at
+the origin at t = 0, one at 0.6 c along x and one at 0.8 c along y, have their forces refused at t = 0 and read a
+nanosecond later, 0.30 m apart.
 
 A charge at rest at the origin that starts moving at t = 0 sets a test charge 1 m away nothing new to feel until
 1 m / c: the test `test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it` finds the field at 1 ns,
@@ -364,7 +382,7 @@ laws passed for instantaneous for a century.
 | A11.39 | The grid's rounding, bounded through its energy | `GridRounding` |
 | A11.41 | Boundaries: periodic, conducting or absorbing | `YeeGrid.live` |
 | A11.42 | A flat grid holds one polarization | `YeeGrid.__init__` |
-| A11.43 | The retarded time, unique below c, bracketed and proven | `retarded.retarded_time` |
+| A11.43 | The retarded time, unique below c, bracketed and proven; a point charge's field undefined at its own place | `retarded.retarded_time`, `retarded._apart` |
 | A11.44 | The field's energy and momentum; Poynting's theorem kept on the grid within a proven bound | `field_momentum.EnergyAccount` |
 | A11.45 | Momentum promised counting the field's: its rate pays the forces' sum | `FieldSpace.momentum_account` |
 | A11.46 | No radiation reaction; its share τ₀ ω shown | `radiation.radiation_reaction_fraction` |
@@ -396,6 +414,24 @@ Tier 11c is closed. Each change made to it since is logged here.
    place of the summaries' figures, and speeds alone; the apparatus is `LIGHT_SPEED_APPARATUS`. Foucault 1862 is a speed
    in space and meets c (6.21σ, was 6.04σ against c / n); the sheets' preset lost its c / n branch, which no row used.
    Made in the merge of main into the Tier 11d data branch (cc9a9d1), where the two datasets met.
+
+2. The largest float under the Courant limit (2026-10-07). `YeeGrid((10, 10), 0.01, 0.7071067811865475)` stopped
+   with a math domain error. The check of A11.36 accepted the float, which lies below 1/√2 by the exact comparison
+   n² d ≤ m², but `GridRounding` then formed 1 − S√d in floats from S√d rounded up, 1.0000000000000002, and took the
+   root of a negative number. κ is now (1 + S√d)/√(1 − S²d), its divisor from the exact gap (m² − n² d)/m²
+   (`grid_rounding.courant_bounds`), positive for every float below the limit. The check itself moved to
+   `yee.checked_courant`, which also takes S as a range: wholly at or below the limit it is accepted, wholly above it
+   or straddling it refused, with the reason (A11.36, A11.39). `yee.courant_limit(d)` returned 1/√d rounded to
+   nearest, and in space that float, 0.5773502691896258, lies above 1/√3 and the grid refused it; it now returns the
+   largest float the check accepts, judged the same exact way: 1.0, 0.7071067811865475 and 0.5773502691896257. κ is
+   bounded upward through both of its roundings, and a grid's reading shows it (`rounding_growth`).
+3. Two charges at one place (2026-10-07). Two driven charges at one place stopped the force reading with an
+   IndeterminateError from inside the square root: R² = 0, or a range of R² reaching below zero, met
+   `calculus.sqrt`. A point charge's field has no value at its own place, so the reading is now refused there by
+   `retarded._apart` with a `SourcePlaceError` citing A11.43, checked first at the charge's present place, where
+   R = c (t − t_r) vanishes, and again on the retarded R². `heaviside_field` and so `coulomb_field` refuse the same way.
+   `FieldSpace.field_at` names the charge, and `FieldSpace.forces` names both: the push between two charges at one
+   place is undefined. Away from them the readings superpose as before, the field of their sum.
 
 ### The triggers to leave
 
