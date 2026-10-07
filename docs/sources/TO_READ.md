@@ -382,4 +382,3 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
-- The age of the universe, 1.38 × 10¹⁰ years, used for "three thousand ages of the universe" in Section 22.3: a standard figure to cite (Planck 2018).
