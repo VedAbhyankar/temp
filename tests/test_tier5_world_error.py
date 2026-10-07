@@ -216,16 +216,14 @@ def test_where_the_pull_has_no_slope_in_the_box_the_remainder_is_counted_an_esti
     assert world.sensitivity.estimated == 0  # the circle's box keeps clear of the mass
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="A5.6: the half-step comparison estimates Verlet's truncation on the circle 4 parts "
-    "in 10^4 short; a proven truncation is the open step",
-)
-def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
-    # G taken as its middle, exact; the speed and the step exact floats. Nothing is
-    # seeded, and the declared range is the truncation's estimate and the rounding. At
-    # 100 steps an orbit the estimate is 0.08253 m on y where the run is 0.08256 m from
-    # the circle; at 200 steps 0.020661 m of 0.020663 m. The circle lies outside.
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+def test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every_step(method):
+    # A5.6: G taken as its middle, exact; the speed and the step exact floats. Nothing is
+    # seeded, and the declared range is the truncation's estimate and the rounding. The
+    # half-step comparison alone fell short: for Verlet at 100 steps an orbit it gave
+    # 0.08253 m on y where the run is 0.08256 m from the circle, and for forward Euler 0
+    # on y at the first step where the run is 4.1e-4 m from it. Richardson's table to
+    # its second column, with that column as the margin, holds the circle at every step.
     constant = Quantity(G.value, G.dimension)
 
     def accelerations(masses, positions, given=None):
@@ -240,15 +238,15 @@ def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
             v=Vector2(0.0 * MS, Quantity(speed, MS, math.ulp(speed))),
             mass=decimal("1", KILOGRAM),
         )
-        world = integrators.World([moon], law, "velocity verlet")
+        world = integrators.World([moon], law, method)
         h = Quantity(period / steps, SECOND)
-        for _ in range(steps):
+        for k in range(1, steps + 1):
             world.step(h)
-        turned = math.sqrt(gm / 1000.0) * steps * h.value
-        circle = Vector2(Quantity(10.0 * math.cos(turned), METRE, 1e-12),
-                         Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
+            turned = math.sqrt(gm / 1000.0) * k * h.value
+            circle = Vector2(Quantity(10.0 * math.cos(turned), METRE, 1e-12),
+                             Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
+            assert vectors_agree(moon.x, circle), (steps, k)
         assert world.sensitivity.inputs == []
-        assert vectors_agree(moon.x, circle)
 
 
 def kepler_place(semi_major, eccentricity, turned):
