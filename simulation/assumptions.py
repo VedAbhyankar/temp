@@ -1393,6 +1393,23 @@ TIER11C_ASSUMPTIONS = (
         ],
     ),
     Assumption(
+        "A11.52",
+        "Every interaction acting at once declares its crossing ratio",
+        "Each interaction the scene computes at once, gravitation (A5.1) and Coulomb's push "
+        "between charges (A11.8), reads its crossing ratio, light's time across the bodies' "
+        "largest separation over the least time in which a pair's separation changes; a "
+        "source held still reads zero. Past the scene's model tolerance the row is flagged "
+        "with the assumption it rests on. Beside it, the bound on Coulomb's field (A11.48) or "
+        "gravitation's post-Newtonian sizes, labelled estimates.",
+        ["simulation.propagation._row"],
+        [
+            "tests/test_tier11c_propagation.py::"
+            "test_a_charge_at_a_tenth_of_light_flags_coulombs_instantaneous_push",
+            "tests/test_tier11c_propagation.py::"
+            "test_the_earth_and_sun_cross_in_a_ten_thousandth_of_their_time_and_keep_a5_1",
+        ],
+    ),
+    Assumption(
         "A11.45",
         "Momentum is promised counting the field's",
         "Between moving charges the pushes need not be equal and opposite, and the bodies' "

@@ -68,6 +68,12 @@ def report(scene, label):
     for line in gas_readings.report_lines(scene):
         print(line)
     relativity_report(scene)
+    for row in readings.propagation(scene):
+        flag = f"; FLAGGED: {row['reason']}" if row["flagged"] else ""
+        print(
+            f"  at once: {row['interaction']} ({row['assumption']}), crossing ratio "
+            f"{row['crossing_ratio']:.3g}; {row['measure']}{flag}"
+        )
     fields = readings.moving_fields(scene)
     if fields is not None:
         for flag in fields["what_ifs"]:

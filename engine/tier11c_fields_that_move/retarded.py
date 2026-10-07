@@ -203,7 +203,7 @@ def _value(x):
 
 def _g(path, x, t, tr, c):
     d = _sub(x, path.position(tr))
-    return c * (t - tr) - numbers.sqrt(_dot(d, d))
+    return c * (t - tr) - numbers.sqrt(_dot(d, d))  # A11.34: news leaves at c, no sooner
 
 
 def retarded_time(path, x, t, c=LIGHT):

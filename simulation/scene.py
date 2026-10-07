@@ -1816,6 +1816,11 @@ class Scene(
         """A11.1: {object id: charge} for every charged body."""
         return dict(self._charges.charges)
 
+    @property
+    def electrostatics(self):
+        """A11.3: whether the charged bodies push one another by Coulomb's law."""
+        return self._charges.interacting
+
     def set_electrostatics(self, on):
         """A11.3, A11.15: whether the charged bodies push one another by Coulomb's law."""
         self._charges.interacting = bool(on)

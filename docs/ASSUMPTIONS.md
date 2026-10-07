@@ -249,6 +249,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.31 | 11 | simulation | The induction's energy account | - |
 | A11.32 | 11 | simulation | What ifs are flagged | - |
 | A11.33 | 11c | engine | Maxwell's equations with the displacement current | - |
+| A11.34 | 11c | engine | Electromagnetic influence travels at c | - |
 | A11.35 | 11c | engine | E and B on staggered places and times | - |
 | A11.36 | 11c | engine | The Courant condition | - |
 | A11.37 | 11c | engine | A line at S = 1 is exact on its nodes | - |
@@ -264,6 +265,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.49 | 11c | simulation | The field's formulation, chosen at any moment | - |
 | A11.50 | 11c | simulation | A painted disturbance keeps Gauss's law | - |
 | A11.51 | 11c | simulation | A what if is flagged in every reading | - |
+| A11.52 | 11c | simulation | Every interaction acting at once declares its crossing ratio | - |
 | A11.53 | 11c | simulation | A driven charge's driver is outside | - |
 | A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
 | A11.58 | 11 | engine | Complex numbers carry a range on each part | - |

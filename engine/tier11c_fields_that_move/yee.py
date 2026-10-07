@@ -97,7 +97,7 @@ class YeeGrid:
         self.polarization = polarization
         self.origin = tuple(float(x) for x in origin) if origin is not None else (0.0,) * self.axes
         self.speed = float(speed)
-        self.dt = courant * self.cell / self.speed  # s, a float: the grid's own step
+        self.dt = courant * self.cell / self.speed  # s, a float: one cell in S / c (A11.34)
         self.eps0 = 1.0 / (MU0 * self.speed * self.speed)  # F/m, mu0's midpoint (A11.33)
         self._layout()
         self.E = [[0.0] * (self.size + 1) for _ in range(3)]  # the last entry: always zero

@@ -30,6 +30,19 @@ ASSUMPTIONS = (
          "the_start_at_once"],  # fmt: skip
     ),
     Assumption(
+        "A11.34",
+        "Electromagnetic influence travels at c",
+        "A change of a charge or a current is felt elsewhere only when light could have carried "
+        "it there: the retarded field reads the source where it was a light-time ago, and the "
+        "grid moves a change one cell in no less than ds / c. A5.1's instantaneous action is "
+        "relaxed for electromagnetism and kept for gravitation, where its size is read as a "
+        "crossing ratio (A11.52).",
+        ["engine.tier11c_fields_that_move.retarded._g",
+         "engine.tier11c_fields_that_move.yee.YeeGrid.__init__"],  # fmt: skip
+        [f"{_GRID}test_a_sheet_one_metre_away_feels_nothing_before_light_could_reach_it",
+         f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it"],  # fmt: skip
+    ),
+    Assumption(
         "A11.35",
         "E and B on staggered places and times",
         "On the Yee grid E sits on the edges of each cell and B on its faces, B half a step "

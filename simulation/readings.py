@@ -81,6 +81,7 @@ from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data, gas_readings
+from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
@@ -1580,6 +1581,13 @@ def moving_frame(scene, beta):
     """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
     text), its γ and its rapidity (A13.21)."""
     return relativistic.frame_reading(scene, beta)
+
+
+def propagation(scene):
+    """Every interaction the scene computes at once, with its crossing ratio, the share of
+    light's crossing time in the bodies' own time scale, flagged past the model tolerance with
+    the assumption it rests on, and its own measure of what acting at once leaves out (A11.52)."""
+    return propagation_rows.rows(scene)
 
 
 def moving_fields(scene):

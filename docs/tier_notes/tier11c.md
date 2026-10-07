@@ -237,8 +237,47 @@ toward q₂. Their exact fields give the forces on them:
 
 The sum, (−3.6373, −2.5945) mN, is surely not zero: the third law in its strong form fails. The drivers hold the
 velocities, so the charges' momentum is fixed; the forces' sum flows out of the field, whose momentum ε₀ ∫ E × B dV
-changes at +(3.6373, 2.5945) mN, and the total is kept. The enclosure of that integral with proven ranges is the
-tier's open work.
+changes at +(3.6373, 2.5945) mN, and the total is kept.
+
+The integral is worked over all space (`field_momentum.interaction_momentum_rate`). The product E₁ × B₂ is singular
+as 1/r² at both charges, so a partition of unity, w₁ = r₂²/(r₁² + r₂²) and w₂ = 1 − w₁, gives each charge the part of
+space near it, and about each the integral is taken in spherical coordinates with the pole toward the other charge.
+There r² cancels the singularity, the kink at the other charge falls on the pole and on the edge of a radial panel,
+and r = d s/(1 − s) maps all of space onto s in [0, 1], where a product falling as 1/r⁴ stays bounded. Both fields
+move rigidly, so the cross term depends on the separation alone and its rate is a centred difference in time, the
+nodes riding with the charges. Gauss and Legendre's rule with 16 radial nodes a panel and 24 by 24 on the sphere
+gives (3.63729, 2.59450) mN; the coarser 12, 16, 16 differs by 0.0001 mN, which is the error estimated by refinement
+(A11.38's way). With 24, 32, 32 the rate moves by about 0.00002 mN. The account in the preset
+[THIRD_LAW_FAILS_AND_THE_FIELD_PAYS](preset:THIRD_LAW_FAILS_AND_THE_FIELD_PAYS) holds when the field's rate and the
+forces' sum cancel within three times the estimate (A11.45); at 1 ns, the charges closer, the sum is (−4.10402,
+−4.17158) mN and the field's rate (4.10404, 4.17160) mN. The drivers supply the sum from outside (A11.53). In the
+instantaneous formulation the two pushes are Coulomb's from each present place, equal and opposite, and there is no
+field momentum to pay: the strong third law is the instantaneous model's, and its failure is the price of a field
+that travels. A proven enclosure of the integral, boxes with ranges over all space, is left as an estimate: its
+cost was the plan's third risk.
+
+## Energy in empty space, kept on the grid
+
+Poynting's theorem follows from the two curl laws: E · (Ampère–Maxwell) − B · (Faraday)/μ₀, with div(E × B) =
+B · curl E − E · curl B, gives
+
+  ∂u/∂t + div S = −J · E,  u = (ε₀/2)(E² + c² B²),  S = E × B/μ₀,
+
+and the same steps with the force density ρ E + J × B give the field's momentum density g = ε₀ E × B = S/c² (Jackson,
+§6.7). On the Yee grid the theorem holds exactly, for the staggered energy W = |Eⁿ|² + cB^(n−½) · cB^(n+½). Write the
+Ampère–Maxwell half-step as E' = E + S C cB − k, with k = (dt/ε₀) J the current's kick, and Faraday's as cB'' = cB −
+S Cᵀ E'. The two discrete curls are each other's transposes on a periodic grid and between walls, so
+
+  W' − W = (E' − E) · (E' + E) + cB · (cB'' − cB⁻) = (S C cB − k) · (E' + E) − S cB · Cᵀ(E' + E) = −k · (E' + E),
+
+the discrete dU/dt = −∫ J · E dV with U = (ε₀/2) ds^d W. The grid holds floats, so `EnergyAccount` keeps the sum with
+a proven tolerance from the grid's rounding radius r (A11.39): W's error is at most r(2‖E‖ + r) plus the product of
+r and the c B terms' norms, the work's at most 2 r Σ‖k‖, each with its own rounding. An absorbing edge only drinks
+energy, so there the remainder is what it drank, the energy radiated out of the region (A11.44). In
+[RADIO_ANTENNA_RADIATES](preset:RADIO_ANTENNA_RADIATES) at 40 ns the driver has given 5.04031 μJ for each metre of the
+wire, the plane holds 2.76541 μJ/m and the edge has drunk 2.27491 μJ/m; the remainder is zero within 1.4 × 10⁻¹²
+J/m. A current left out of the account, or a law switched off, shows at once: the first breaks it, the second
+withdraws the claim.
 
 ## Every force, looked back on
 
@@ -278,6 +317,30 @@ of travel, puts the speed of gravity within a few parts in 10¹⁵ of c (D11c.9)
 engine's scope, carries the cancellation one order further; Tier 5's instantaneous pull is its first approximation,
 its error of relative size (v/c)², 9.87 × 10⁻⁹ for the Earth's orbit, an estimate.
 
+### The table in every scene
+
+`readings.propagation(scene)` puts the look-back beside every scene (A11.52). For each interaction computed at once,
+gravitation between bodies (A5.1) and Coulomb's push between charged bodies (A11.8), it reads the crossing ratio
+X = (ℓ/c)/T: ℓ the bodies' largest separation and T the least |rᵢⱼ|/|vᵢ − vⱼ| over their pairs, the time in which the
+configuration changes. For one pair X is v_rel/c. A planet held still and a uniform field change nothing, and read
+zero. Past the scene's model tolerance, 10⁻³ unless the scene sets another, the row is flagged with its assumption.
+Beside each, its own measure: for charges the proven bound β²/(1 − β²) on Coulomb's field (A11.48), for gravitation
+the post-Newtonian sizes (v/c)² and G M/(r c²), labelled estimates. The Earth and Sun of
+[BINARY_STARS](preset:BINARY_STARS) read X = 1.41 × 10⁻⁴, (v/c)² = 4.94 × 10⁻⁹ and G M/(r c²) = 1.97 × 10⁻⁸; two
+charges 1 m apart, one moving at 0.1 c, read X = 0.1 and are flagged: Coulomb's instantaneous push is outside its
+domain there, and the retarded formulation holds them.
+
+## Without Maxwell's current
+
+The displacement current is the term that makes influence travel, and a scene may remove it: `scene.bend("A11.33",
+"no displacement current")` (A0.43). Ampère's law then fixes B by the currents at each instant, only the instantaneous
+formulation holds, and a retarded or grid field is refused with the bend named. In
+[WITHOUT_DISPLACEMENT_CURRENT](preset:WITHOUT_DISPLACEMENT_CURRENT) a charge 1 m from a watcher starts to move at
+t = 0, speeding up to 0.1 c within 1 ns. At 1 ns the watcher is pushed −134.675 pN along y, 2.33564 ns before light
+could have told it; in our universe its push has no y part until the news arrives at 3.33564 ns, and at 3.4 ns it is
+−3.05632 nN, the start's radiation arriving ahead of the near field's slow change. The bend can also switch Faraday's
+law off, or both laws; each withdraws the energy law, since Poynting's theorem needs both curls.
+
 ## What light at 10 m/s would do
 
 ([What if light crawled at 10 m/s](preset:SLOW_LIGHT_UNIVERSE).) Keep μ₀ as measured and make ε₀ = 1/(μ₀ c²) with
@@ -292,7 +355,8 @@ laws passed for instantaneous for a century.
 
 | Id | Statement | Enforced at |
 |---|---|---|
-| A11.33 | Maxwell's equations with the displacement current; a current's kick (dt/ε₀) J, μ₀ measured | `YeeGrid.half_step`, `current_kicks` |
+| A11.33 | Maxwell's equations with the displacement current; a current's kick (dt/ε₀) J, μ₀ measured; bendable (A0.43) | `YeeGrid.half_step`, `current_kicks`, `FieldSpace.set_laws` |
+| A11.34 | Electromagnetic influence travels at c; A5.1 is gravitation's alone | `retarded._g`, `YeeGrid.__init__` |
 | A11.35 | E and B on staggered places and times, stepped by alternating half-steps | `YeeGrid.half_step` |
 | A11.36 | The Courant condition S ≤ 1/√d, judged exactly | `YeeGrid.__init__` |
 | A11.37 | A line at S = 1 is exact on its nodes | `GridRounding.radius` |
@@ -301,11 +365,15 @@ laws passed for instantaneous for a century.
 | A11.41 | Boundaries: periodic, conducting or absorbing | `YeeGrid.live` |
 | A11.42 | A flat grid holds one polarization | `YeeGrid.__init__` |
 | A11.43 | The retarded time, unique below c, bracketed and proven | `retarded.retarded_time` |
+| A11.44 | The field's energy and momentum; Poynting's theorem kept on the grid within a proven bound | `field_momentum.EnergyAccount` |
+| A11.45 | Momentum promised counting the field's: its rate pays the forces' sum | `FieldSpace.momentum_account` |
 | A11.46 | No radiation reaction; its share τ₀ ω shown | `radiation.radiation_reaction_fraction` |
 | A11.48 | The instantaneous field as a limit | `retarded.coulomb_field` |
 | A11.49 to A11.51 | The scene's formulation, painting that keeps Gauss's law, the what ifs flagged | `simulation/fields_that_move.py` |
+| A11.52 | Every interaction acting at once declares its crossing ratio | `simulation.propagation` |
+| A11.53 | A driven charge's driver is outside, its push booked | `FieldSpace.forces` |
 
-A11.40, A11.44, A11.45, A11.47, A11.52 and A11.53 (deposition, the field's momentum in the laws, charges on the grid, the look-back's table, driven charges' booking) belong to the work still open.
+A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on the grid) belong to the work still open.
 
 ### Left out, and departures from the plan
 
@@ -314,9 +382,11 @@ A11.40, A11.44, A11.45, A11.47, A11.52 and A11.53 (deposition, the field's momen
 - The trigger is posed in this tier's words: Tiers 11a and 11b are not on main, so 11b's ring is not there to switch.
 - The absorbing layer is a graded electric loss; its reflection is measured, and a matched layer with magnetic loss
   is open work.
-- The field momentum's enclosure, the look-back's presets (Laplace's three binaries, a push down a rod) and its table
-  in the readings, Hertz's standing waves, Rømer's Io and Fizeau's wheel as presets, and the sandbox's field layers
-  are the next commits.
+- The field momentum's integral is estimated by refinement where the plan asked for an enclosure with ranges; the
+  look-back's presets (Laplace's three binaries, a push down a rod), Hertz's standing waves, Rømer's Io and Fizeau's
+  wheel as presets, free charges on the grid, and the sandbox's field layers are the next commits.
+- The momentum account is kept for charges in uniform motion: an accelerated charge's field does not move rigidly,
+  and its radiation carries momentum away, a flux through a far sphere still to be counted.
 
 ### The triggers to leave
 
