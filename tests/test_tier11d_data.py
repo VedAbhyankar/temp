@@ -90,3 +90,16 @@ def test_water_against_air_is_the_tabulated_1_3330_and_each_formula_keeps_its_ra
     with pytest.raises(ValueError):
         water("50")
     assert abs(air("20")(nm(633.0)).value - 1.000271) < 2e-6
+
+
+def test_foucaults_bound_is_a_maximum_and_fizeaus_figure_decides_nothing():
+    from simulation.data import compare
+
+    table = find("LIGHT_SPEED")
+    foucault = table["Foucault's speed of light in air, 1862"]
+    assert foucault.basis == "maximum" and abs(foucault.sigma.value - 500e3 / 3**0.5) < 1e-6
+    assert table["Fizeau's speed of light, in leagues of 25 to the degree a second"].sigma is None
+    for measurement in table.measurements.values():
+        assert measurement.source.url.startswith("https://"), measurement.label
+    c = Quantity(299792458.0, foucault.value.dimension)
+    assert compare("the speed the metre defines", c, foucault).verdict == "disagrees"
