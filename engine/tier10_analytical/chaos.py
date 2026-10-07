@@ -27,6 +27,7 @@ G. Benettin, L. Galgani, A. Giorgilli and J.-M. Strelcyn, Meccanica 15, 9-20 and
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier10_analytical.coordinates import PhaseState
 
 
@@ -37,11 +38,13 @@ class LyapunovEstimate:
         if len(logs) < windows or windows < 1:
             raise ValueError(f"{len(logs)} renormalizations cannot fill {windows} windows")
         self.logs, self.tau = list(logs), tau
-        self.value = sum(logs) / (len(logs) * tau)
+        self.value = compensated_sum(logs) / (len(logs) * tau)
         size = len(logs) // windows
-        self.windows = [sum(logs[w * size : (w + 1) * size]) / (size * tau) for w in range(windows)]
-        mean = sum(self.windows) / windows
-        spread = sum((x - mean) ** 2 for x in self.windows) / max(windows - 1, 1)
+        self.windows = [
+            compensated_sum(logs[w * size : (w + 1) * size]) / (size * tau) for w in range(windows)
+        ]
+        mean = compensated_sum(self.windows) / windows
+        spread = compensated_sum((x - mean) ** 2 for x in self.windows) / max(windows - 1, 1)
         self.spread = math.sqrt(spread)  # the windows' standard deviation
         self.running = []  # (t, the estimate from 0 to t)
         total = 0.0
@@ -57,7 +60,7 @@ def separation(a, b, scales=None):
     """|delta z| between two phase states, each component over its scale (1 by default)."""
     za, zb = a.flat(), b.flat()
     scales = scales or [1.0] * len(za)
-    return math.sqrt(sum(((x - y) / s) ** 2 for x, y, s in zip(za, zb, scales)))
+    return math.sqrt(compensated_sum(((x - y) / s) ** 2 for x, y, s in zip(za, zb, scales)))
 
 
 def offset(phase, component, delta):

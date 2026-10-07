@@ -10,6 +10,7 @@ momentum delivered".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier12_thermodynamics import diagnostics, distributions, fluctuations, montecarlo
 from engine.tier12_thermodynamics import statistics
@@ -120,7 +121,7 @@ def speeds(scene, name, bins=21):
     """The snapshots' speeds against the shell of fixed energy (an isolated gas) and against
     Maxwell and Boltzmann at the gas's temperature, by the chi-squared test (A12.8, A12.9)."""
     gas = scene.gas(name)
-    found = [math.sqrt(sum(c * c for c in v)) for _, vs in gas.snapshots for v in vs]
+    found = [math.sqrt(compensated_sum(c * c for c in v)) for _, vs in gas.snapshots for v in vs]
     if len(found) < 5 * bins:  # A12.8: five expected in every bin
         return None
     engine, m = gas.engine, gas.mass.value
@@ -186,7 +187,7 @@ def drawing(scene):
         discs = []
         for index, velocity in enumerate(engine.velocities()):
             place = gas.place(index)
-            speed = math.sqrt(sum(c * c for c in velocity))
+            speed = math.sqrt(compensated_sum(c * c for c in velocity))
             discs.append((place[0], place[1], engine.discs[index].r, speed))
         found.append({"name": gas.name, "low": list(gas.low), "size": list(gas.size),
                       "discs": discs, "top_speed": max((d[3] for d in discs), default=0.0)})  # fmt: skip
@@ -299,7 +300,7 @@ def faster_than_light(scene, name):
     13b's trigger. None while the fastest disc is below a tenth of c."""
     gas = scene.gas(name)
     c = SPEED_OF_LIGHT.value
-    speeds = [math.sqrt(sum(x * x for x in v)) for v in gas.engine.velocities_inside()]
+    speeds = [math.sqrt(compensated_sum(x * x for x in v)) for v in gas.engine.velocities_inside()]
     if not speeds or max(speeds) < 0.1 * c:
         return None
     rest = gas.mass.value * c * c / (BOLTZMANN.value * gas.temperature.value)

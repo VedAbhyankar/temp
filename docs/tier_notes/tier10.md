@@ -153,3 +153,9 @@ The spec takes derivatives of L by finite differences; the engine takes them by 
 - H. Goldstein, C. Poole and J. Safko, *Classical Mechanics*, 3rd ed., ch. 2, 3, 8 and 9.
 - E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, 2nd ed. (2006), ch. I, VI and IX. R. Krawczyk (1969); R. E. Moore, R. B. Kearfott and M. J. Cloud (2009), ch. 8. G. Benettin, L. Galgani, A. Giorgilli and J.-M. Strelcyn, *Meccanica* 15, 9 (1980).
 - History: J.-L. Lagrange, *Mécanique analytique* (1788); W. R. Hamilton, *Phil. Trans. R. Soc.* (1834, 1835); J. Bertrand, *C. R. Acad. Sci.* 77, 849 (1873); C. Huygens, *Horologium Oscillatorium* (1673); J. Bernoulli, *Acta Eruditorum* (1696).
+
+## Re-openings
+
+Tier 10 is closed. Each change made to it since is logged here.
+
+1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the Lyapunov estimate's mean, windows and spread and the scaled distance of `chaos.py` (5 calls), the cloud's gap in `cloud.py` (1) and the modes' matrix product and bound in `modes.py` (2). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

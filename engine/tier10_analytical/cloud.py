@@ -24,6 +24,7 @@ Derivation: docs/tier_notes/tier10.md, "Phase space, and Liouville's theorem".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier10_analytical.coordinates import PhaseState
 
 
@@ -81,6 +82,6 @@ class PhaseCloud:
         worst = 0.0
         for k, a in enumerate(self.points):
             b = self.points[(k + 1) % len(self.points)]
-            gap = math.sqrt(sum((x - y) ** 2 for x, y in zip(a.flat(), b.flat())))
+            gap = math.sqrt(compensated_sum((x - y) ** 2 for x, y in zip(a.flat(), b.flat())))
             worst = max(worst, gap)
         return worst

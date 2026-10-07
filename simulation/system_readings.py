@@ -9,6 +9,7 @@ since a lattice's exact energy is the same at every frame of a stretch.
 import functools
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import brownian as walk
 from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo, statistics
@@ -311,7 +312,7 @@ def _engine_lines(scene, name):
     )
     if row["finished"]:
         turns = row["finished"]
-        power = sum(turn["work"] for turn in turns) / (len(turns) * row["turn time"])
+        power = compensated_sum(turn["work"] for turn in turns) / (len(turns) * row["turn time"])
         lines.append(f"    mean power {power:.4g} W over {len(turns)} turns")
     if row["average"] is not None:
         lines.append(f"    mean efficiency {row['average'][0]:.5g} ± {row['average'][1]:.2g}")

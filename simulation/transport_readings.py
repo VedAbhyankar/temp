@@ -16,6 +16,7 @@ show them.
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier12_thermodynamics import kinetic, montecarlo, statistics, transport
 from engine.tier12_thermodynamics.units import BOLTZMANN
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
@@ -70,7 +71,7 @@ def conduction(scene, name, hot, cold, reference):
         for _, velocities, places in taken:
             inside = [v for v, x in zip(velocities, places) if low <= x < high]
             if inside:
-                energy = math.fsum(sum(c * c for c in v) for v in inside)
+                energy = math.fsum(compensated_sum(c * c for c in v) for v in inside)
                 values.append(mass * energy / (gas.axes * len(inside) * k))
         if len(values) < 8:
             continue

@@ -16,6 +16,7 @@ Derivation: docs/tier_notes/tier12.md, "Pressure is momentum delivered".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
 
 KINDS = ("specular", "thermal", "speed-keeping")
@@ -101,7 +102,7 @@ def speed_kept_velocity(speed, axis, inward, axes, uniform):
     for _ in range(axes):
         spread = math.sqrt(-2.0 * math.log(1.0 - uniform()))
         parts.append(spread * math.cos(2.0 * math.pi * uniform()))
-    size = math.sqrt(sum(p * p for p in parts)) or 1.0
+    size = math.sqrt(compensated_sum(p * p for p in parts)) or 1.0
     parts = [speed * p / size for p in parts]
     parts[axis] = inward * abs(parts[axis])
     return parts
