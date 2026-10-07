@@ -50,7 +50,7 @@ def test_the_quoted_readings_are_the_saved_runs():
     assert moon(end["TAXICAB_ORBIT_BY_FORCE"]) == pytest.approx([-69.6, -24.9], abs=0.05)
     potential = end["TAXICAB_ORBIT_BY_POTENTIAL"]["system"]["mechanical"]
     assert potential["value"] == pytest.approx(-1.4298, abs=5e-5)
-    assert potential["radius"] == pytest.approx(0.77, abs=0.005)
+    assert potential["radius"] == pytest.approx(0.99, abs=0.005)
 
 
 def test_a_saved_run_names_whether_the_code_now_made_it():

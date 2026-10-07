@@ -153,17 +153,17 @@ The three presets build the same scene and differ in one line each. A 1 kg moon 
 
 *t = 0.005.* After one step the Laws row for angular momentum reads `changes, as the environment allows` and its *kept* column `no, from t = 0.005 ± 4.3e-19 s`. The angular momentum is `25.8381 ± 2e-6 kg m^2/s` against 25.83464 at the start: the force points along (−1, −1), 8° off the line to the planet, and has a torque about it.
 
-*t = 33.* The moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.042) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.49 kg m^2/s`. The energy reads `-1.43317 ± 0.022 J`: *kept*.
+*t = 33.* The moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.18) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.71 kg m^2/s`. The energy reads `-1.43317 ± 0.032 J`: *kept*.
 
-*t = 50.* Coming back in, the angular momentum is `35.0413 ± 2.1 kg m^2/s`, and its largest, about 36.7, comes at t = 50.6 s. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
+*t = 50.* Coming back in, the angular momentum is `35.0413 ± 3 kg m^2/s`, and its largest, about 36.7, comes at t = 50.6 s. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
 
-*t = 73.* Energy `-1.42976 ± 0.77 J`, *kept*. The moon's ranges have grown to 0.95 m along and 1.1 m up: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
+*t = 73.* Energy `-1.42976 ± 0.99 J`, *kept*. The moon's ranges have grown to 0.95 m along and 1.7 m up: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
 
 **Taxicab, the force law.** Switch the formulation to *a force*, or open the third preset.
 
 *t = 2.* The angular momentum reads `25.8346 ± 0.00032 kg m^2/s`, as at the start, and the energy `-2.3521 ± 0.00046 J`, against `-1.43021` at the start. The energy row reads `changes, as the environment allows`, from t = 0.005 s.
 
-*t = 73.* The moon is at `(-69.611 ± 0.017, -24.917 ± 0.0084) m`, 73.9 m out and still climbing. Angular momentum `25.8346 ± 0.025 kg m^2/s`, *kept*; energy `-0.48126 ± 0.00041 J`.
+*t = 73.* The moon is at `(-69.611 ± 0.017, -24.917 ± 0.0085) m`, 73.9 m out and still climbing. Angular momentum `25.8346 ± 0.025 kg m^2/s`, *kept*; energy `-0.48126 ± 0.00041 J`.
 
 The laws trade places. A potential guarantees energy: the force is a gradient, and the work round any loop is zero. A pull along the line to the planet guarantees angular momentum: it has no torque. In Euclidean space one law does both, because Euclidean space looks the same turned any way (Noether: each symmetry keeps a quantity). Taxicab space does not, and each formulation keeps one law and loses the other. In code: `scene.set_metric("manhattan")`, `scene.set_formulation("gravitation", "potential")`, and `readings.laws(scene)`.
 
