@@ -32,7 +32,7 @@ import math
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier11c_fields_that_move import units
 from engine.tier11c_fields_that_move.grid_rounding import gamma
-from engine.tier11c_fields_that_move.yee import MU0_SHARE
+from engine.tier11c_fields_that_move.yee import LIGHT, MU0, MU0_SHARE
 
 
 def _cross(a, b):
@@ -65,19 +65,136 @@ def momentum_density(E, B, eps0=units.EPSILON0):
     return tuple(eps0 * s for s in _cross(E, B))
 
 
-def interaction_momentum(fields_one, fields_two, places_and_volumes, eps0=units.EPSILON0):
+def interaction_momentum(fields_one, fields_two, nodes, eps0):
     """The cross term of the field's momentum between two sources, eps0 sum of (E1 x B2 +
-    E2 x B1) dV, in N s, over (place, volume) pairs: fields_one(x) and fields_two(x) give each
-    source's (E, B) at x as float 3-tuples. Each source's own term moves with it unchanged
-    when it moves uniformly, so this term alone changes as two such charges pass (A11.44)."""
+    E2 x B1) w over quadrature nodes (place, weight w in m^3), in N s: fields_one(x) and
+    fields_two(x) give each source's (E, B) at x as float 3-tuples. Each source's own term
+    moves with it unchanged when it moves uniformly, so this term alone changes as two such
+    charges pass (A11.44)."""
     total = [0.0, 0.0, 0.0]
-    for x, volume in places_and_volumes:
+    for x, w in nodes:
         E1, B1 = fields_one(x)
         E2, B2 = fields_two(x)
         a, b = _cross(E1, B2), _cross(E2, B1)
         for i in range(3):
-            total[i] += (a[i] + b[i]) * volume
+            total[i] += (a[i] + b[i]) * w
     return tuple(eps0 * t for t in total)
+
+
+def gauss_legendre(n):
+    """Gauss and Legendre's n nodes and weights on [-1, 1], each node by Newton's method on
+    the Legendre polynomial P_n, its first guess cos(pi (i - 1/4) / (n + 1/2))."""
+    nodes, weights = [], []
+    for i in range(1, n + 1):
+        x = math.cos(math.pi * (i - 0.25) / (n + 0.5))
+        for _ in range(100):
+            p0, p1 = 1.0, x
+            for k in range(2, n + 1):
+                p0, p1 = p1, ((2 * k - 1) * x * p1 - (k - 1) * p0) / k
+            slope = n * (x * p1 - p0) / (x * x - 1.0)
+            step = p1 / slope
+            x -= step
+            if abs(step) < 1e-16:
+                break
+        nodes.append(x)
+        weights.append(2.0 / ((1.0 - x * x) * slope * slope))
+    return nodes, weights
+
+
+def two_centre_nodes(one, two, order=(16, 24, 24)):
+    """Quadrature nodes (place, weight in m^3) over all space for a field product singular as
+    1/r^2 at two places, one and two (m), d apart.
+
+    A partition of unity w_1 = r_2^2 / (r_1^2 + r_2^2), w_2 = 1 - w_1, gives each centre the
+    part of space near it: about each, spherical coordinates with the pole toward the other
+    centre, so the product times r^2 is bounded and its kink at the other centre falls on the
+    pole and on a panel's edge. Radially r = d s / (1 - s), s in [0, 1/2] and [1/2, 1], so a
+    product falling as 1/r^4 gives a bounded integrand to s = 1; Gauss-Legendre in s and in
+    cos(theta), the midpoint rule in phi. order = (radial nodes a panel, theta, phi)."""
+    radial, polar, turns = order
+    s_nodes, s_weights = gauss_legendre(radial)
+    t_nodes, t_weights = gauss_legendre(polar)
+    found = []
+    for centre, other in ((one, two), (two, one)):
+        axis = tuple(o - c for o, c in zip(other, centre))
+        d = math.sqrt(math.fsum(a * a for a in axis))
+        e3 = tuple(a / d for a in axis)
+        guess = (0.0, 0.0, 1.0) if abs(e3[2]) < 0.9 else (1.0, 0.0, 0.0)
+        e1 = _cross(guess, e3)
+        size = math.sqrt(math.fsum(a * a for a in e1))
+        e1 = tuple(a / size for a in e1)
+        e2 = _cross(e3, e1)
+        for low, high in ((0.0, 0.5), (0.5, 1.0)):
+            for s0, ws in zip(s_nodes, s_weights):
+                s = low + (high - low) * 0.5 * (s0 + 1.0)
+                r = d * s / (1.0 - s)
+                radial_weight = ws * 0.5 * (high - low) * d / (1.0 - s) ** 2 * r * r
+                for ct, wt in zip(t_nodes, t_weights):
+                    st = math.sqrt(1.0 - ct * ct)
+                    for j in range(turns):
+                        phi = 2.0 * math.pi * (j + 0.5) / turns
+                        a, b = st * math.cos(phi), st * math.sin(phi)
+                        x = tuple(centre[i] + r * (a * e1[i] + b * e2[i] + ct * e3[i])
+                                  for i in range(3))  # fmt: skip
+                        near = math.fsum((x[i] - centre[i]) ** 2 for i in range(3))
+                        far = math.fsum((x[i] - other[i]) ** 2 for i in range(3))
+                        share = far / (near + far)
+                        found.append((x, radial_weight * wt * (2.0 * math.pi / turns) * share))
+    return found
+
+
+def heaviside_floats(q, place, velocity, x, c, k):
+    """(E, B) of a charge q (C) moving uniformly at `velocity` (m/s), now at `place` (m), at
+    x (m), in floats: Heaviside's field (retarded.heaviside_field, A11.48) and B = v x E / c^2,
+    for the quadrature's thousands of places."""
+    d = tuple(a - b for a, b in zip(x, place))
+    beta = tuple(u / c for u in velocity)
+    R2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]
+    across = _cross(d, beta)
+    squash = 1.0 - (across[0] ** 2 + across[1] ** 2 + across[2] ** 2) / R2
+    b2 = beta[0] ** 2 + beta[1] ** 2 + beta[2] ** 2
+    f = k * q * (1.0 - b2) / (R2 * math.sqrt(R2) * squash * math.sqrt(squash))
+    E = (f * d[0], f * d[1], f * d[2])
+    B = tuple(a / (c * c) for a in _cross(velocity, E))
+    return E, B
+
+
+def interaction_momentum_rate(one, two, c=LIGHT, order=(16, 24, 24), coarse=(12, 16, 16)):
+    """d/dt of the field's interaction momentum between two charges in uniform motion, N:
+    one, two = (q in C, place now in m, velocity in m/s). Both fields move rigidly, so the
+    term depends on their separation alone and its rate is a centred difference over a
+    step h in which each moves a ten-thousandth of their distance; the nodes ride with the
+    charges, so the quadrature's error nearly cancels in the difference.
+
+    Returns (rate, estimate): the rate on `order`, and the size of its change from `coarse`,
+    the quadrature's error estimated by refinement, not proven (A11.38, A11.44). Momentum's
+    conservation asks rate = -(F1 + F2): the field takes what the third law's failure leaves."""
+    eps0 = 1.0 / (MU0 * c * c)
+    k = 1.0 / (4.0 * math.pi * eps0)
+    (q1, r1, v1), (q2, r2, v2) = one, two
+    gap = math.sqrt(math.fsum((a - b) ** 2 for a, b in zip(r1, r2)))
+    fastest = max(math.sqrt(math.fsum(u * u for u in v)) for v in (v1, v2))
+    h = 1e-4 * gap / fastest if fastest > 0.0 else 0.0
+    if h == 0.0:
+        return (0.0, 0.0, 0.0), 0.0
+
+    def at(t, n):
+        p1 = tuple(a + t * u for a, u in zip(r1, v1))
+        p2 = tuple(a + t * u for a, u in zip(r2, v2))
+        return interaction_momentum(
+            lambda x: heaviside_floats(q1, p1, v1, x, c, k),
+            lambda x: heaviside_floats(q2, p2, v2, x, c, k),
+            two_centre_nodes(p1, p2, n),
+            eps0,
+        )
+
+    def rate(n):
+        before, after = at(-h, n), at(h, n)
+        return tuple((b - a) / (2.0 * h) for a, b in zip(before, after))
+
+    found, rough = rate(order), rate(coarse)
+    estimate = math.sqrt(math.fsum((a - b) ** 2 for a, b in zip(found, rough)))
+    return found, estimate
 
 
 class EnergyAccount:

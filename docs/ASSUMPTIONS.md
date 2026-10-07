@@ -258,11 +258,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.42 | 11c | engine | A flat grid holds one polarization | - |
 | A11.43 | 11c | engine | A retarded field from the charge's own past | - |
 | A11.44 | 11c | engine | The field holds energy and momentum | - |
+| A11.45 | 11c | simulation | Momentum is promised counting the field's | - |
 | A11.46 | 11c | engine | No radiation reaction | - |
 | A11.48 | 11c | engine | The instantaneous field is a limit | - |
 | A11.49 | 11c | simulation | The field's formulation, chosen at any moment | - |
 | A11.50 | 11c | simulation | A painted disturbance keeps Gauss's law | - |
 | A11.51 | 11c | simulation | A what if is flagged in every reading | - |
+| A11.53 | 11c | simulation | A driven charge's driver is outside | - |
 | A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
 | A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
 | A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |

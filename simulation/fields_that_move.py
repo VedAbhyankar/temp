@@ -14,7 +14,10 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
 from engine.tier11c_fields_that_move import dispersion, retarded
-from engine.tier11c_fields_that_move.field_momentum import EnergyAccount
+from engine.tier11c_fields_that_move.field_momentum import (
+    EnergyAccount,
+    interaction_momentum_rate,
+)
 from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
 
@@ -231,6 +234,65 @@ class FieldSpace:
             total_E = tuple(a + b for a, b in zip(total_E, E))
             total_B = tuple(a + b for a, b in zip(total_B, B))
         return total_E, total_B
+
+    def _field_from(self, x, t, skip=None):
+        """(E, B) at x and t from every driven charge but `skip`, by the formulation (A11.49)."""
+        total_E, total_B = _zero3(), _zero3()
+        for name, (charge, path) in self.charges.items():
+            if name == skip:
+                continue  # A11.46: a charge's own field does not act on it
+            if self.formulation == "instantaneous":
+                E, B = retarded.coulomb_field(charge, path.position(t), x), _zero3()
+            else:
+                E, B = retarded.lienard_wiechert(charge, path, x, t, c=self.speed)
+            total_E = tuple(a + b for a, b in zip(total_E, E))
+            total_B = tuple(a + b for a, b in zip(total_B, B))
+        return total_E, total_B
+
+    def forces(self, t):
+        """{name: the force on each driven charge from the others' fields at t, N}, a 3-tuple of
+        quantities: q (E + v x B), the field retarded or instantaneous by the scene's choice.
+        Its driver pushes back with the opposite force, booked as from outside (A11.53)."""
+        found = {}
+        for name, (charge, path) in self.charges.items():
+            x, v = path.position(t), path.velocity(t)
+            found[name] = retarded.force(charge, *self._field_from(x, t, skip=name), v)  # A11.53
+        return found
+
+    def momentum_account(self, t):
+        """The third law's failure and the field that pays for it, at t (A11.45).
+
+        The forces' sum; the drivers' forces, its opposite (A11.53); and, in the retarded
+        formulation with every charge in uniform motion, the rate at which the field's
+        interaction momentum changes, pair by pair, with its quadrature's estimated error.
+        Momentum is promised counting the field's: the charges' momentum stays fixed, so
+        the field's must change at minus the forces' sum, and `holds` says whether it does
+        within three times the estimate and the sum's range. None where the account cannot
+        be kept: an instantaneous field holds no momentum and its forces pair exactly."""
+        forces = self.forces(t)
+        total = _zero3()
+        for force in forces.values():
+            total = tuple(a + b for a, b in zip(total, force))
+        row = {"forces": forces, "sum": total, "drivers": tuple(-a for a in total)}
+        uniform = all(isinstance(path, retarded.Uniform) for _, path in self.charges.values())
+        if self.formulation != "retarded" or not uniform or len(self.charges) < 2:
+            row.update(field_rate=None, estimate=None, holds=None)
+            return row
+        rate, estimate = [0.0, 0.0, 0.0], 0.0
+        names = sorted(self.charges)
+        for i, one in enumerate(names):
+            for two in names[i + 1 :]:
+                pair = []
+                for name in (one, two):
+                    charge, path = self.charges[name]
+                    pair.append((charge, path.position(t), path.velocity(t)))
+                found, error = interaction_momentum_rate(*pair, c=self.speed)
+                rate = [a + b for a, b in zip(rate, found)]
+                estimate += error
+        gap = max(abs(r + f.value) for r, f in zip(rate, total))
+        allowed = 3.0 * estimate + max(f.radius for f in total)
+        row.update(field_rate=tuple(rate), estimate=estimate, holds=gap <= allowed)  # A11.45
+        return row
 
     def grid_reading(self, name):
         """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,

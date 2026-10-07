@@ -107,6 +107,29 @@ def report(scene, label):
                 f"  probe {probe['name']} at {probe['at_m']} m, t = {probe['time_s']:.6g} s: "
                 f"E = ({E}) V/m, c B = ({cB}) V/m, each ± {probe['radius_V_per_m']:.2g}"
             )
+        account = readings.momentum_account(scene)
+        if account is not None:
+
+            def mN(vector):
+                return (
+                    "("
+                    + ", ".join(f"{1e3 * float(getattr(x, 'value', x)):.5f}" for x in vector)
+                    + ")"
+                )
+
+            print(f"  driven charges, {fields['formulation']} field:")
+            for name, force in account["forces"].items():
+                print(f"    force on {name}: {mN(force)} mN")
+            print(
+                f"    the forces' sum: {mN(account['sum'])} mN; the drivers': {mN(account['drivers'])} mN"
+            )
+            if account["field_rate"] is not None:
+                verdict = "holds" if account["holds"] else "FAILS"
+                print(
+                    f"    the field's interaction momentum changes at {mN(account['field_rate'])} "
+                    f"mN, estimated within {1e3 * account['estimate']:.2g} mN: momentum counting "
+                    f"the field's {verdict}"
+                )
     for event in readings.event_rows(scene):
         print(
             f"  event {event['watch']}: window "

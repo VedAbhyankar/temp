@@ -17,7 +17,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.vector import Vector
-from engine.tier11c_fields_that_move.units import AMPERE, VOLT_PER_METRE
+from engine.tier11c_fields_that_move.retarded import LIGHT, Uniform
+from engine.tier11c_fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
 from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit, in_air
 from simulation.presets.preset import Preset
 
@@ -126,6 +127,34 @@ def slow_light_universe(scene):
     scene.stop_at_time(decimal("1", SECOND))
 
 
+def third_law_fails_and_the_field_pays(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0000000001", SECOND))
+    scene.set_field_formulation("retarded")
+    half_c = 0.5 * LIGHT  # m/s
+    scene.add_driven_charge(
+        "one", decimal("0.000001", COULOMB), Uniform((-1.0, 0.0, 0.0), (half_c, 0.0, 0.0))
+    )
+    scene.add_driven_charge(
+        "two", decimal("0.000001", COULOMB), Uniform((0.0, 0.0, 0.0), (0.0, half_c, 0.0))
+    )
+    v = decimal("149896229", METRE_PER_SECOND)  # c / 2, exactly
+    zero_v, zero_a = decimal("0", METRE_PER_SECOND), decimal("0", METRE_PER_SECOND_SQUARED)
+    scene.add_object(
+        "Charge one",
+        x=Vector(decimal("-1", METRE), decimal("0", METRE)),
+        v=Vector(v, zero_v),
+        a=Vector(zero_a, zero_a),
+    )
+    scene.add_object(
+        "Charge two",
+        x=Vector(decimal("0", METRE), decimal("0", METRE)),
+        v=Vector(zero_v, v),
+        a=Vector(zero_a, zero_a),
+    )
+    scene.stop_at_time(decimal("0.000000001", SECOND))
+
+
 TIER11C_PRESETS = [
     Preset(
         "SHEETS_IN_ONE_DIMENSION",
@@ -176,6 +205,16 @@ TIER11C_PRESETS = [
         slow_light_universe,
         focus="Charge 5 m away",
         view="horizontal",
+        tier=TIER,
+    ),
+    Preset(
+        "THIRD_LAW_FAILS_AND_THE_FIELD_PAYS",
+        "The third law fails and the field pays",
+        "Two 1 uC charges driven at c/2 at right angles, 1 m apart: the forces on them do not "
+        "cancel, and the field's momentum changes at exactly minus their sum.",
+        third_law_fails_and_the_field_pays,
+        focus="Charge two",
+        view="plane",
         tier=TIER,
     ),
 ]

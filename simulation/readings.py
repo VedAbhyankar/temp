@@ -1551,6 +1551,8 @@ def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
@@ -1609,3 +1611,13 @@ def moving_fields(scene):
         "probes": probes,
         "charges": sorted(space.charges),
     }
+
+
+def momentum_account(scene):
+    """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
+    rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
+    fewer than two driven charges. The rate's quadrature takes seconds: read it at moments."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    return space.momentum_account(scene.time.value)
