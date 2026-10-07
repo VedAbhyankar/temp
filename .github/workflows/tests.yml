@@ -1,6 +1,9 @@
-# The test suite on every push and pull request, in four groups run side by side.
+# The test suite on every push and pull request, in eight shards run side by side.
 # Pytest is the only test dependency (the spec's Engineering Conventions), so the suite is split
-# by file into jobs. Qt draws offscreen; Deno runs the guide's JavaScript port test.
+# by file into jobs: tools/test_parallel.py deals the files of tests/ out by their measured seconds
+# (tools/test_durations.json), so a file is in exactly one shard whether or not it is listed, and
+# tests/test_suite_shards.py fails if this matrix and the count below disagree.
+# Qt draws offscreen; Deno runs the guide's JavaScript port test.
 name: tests
 
 on:
@@ -14,16 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group:
-          - name: engine
-            files: tests/test_tier*.py
-          - name: simulation
-            files: tests/test_simulation_*.py
-          - name: sandbox
-            files: tests/test_viz_*.py tests/test_lessons.py
-          - name: docs and architecture
-            files: tests/test_guide.py tests/test_style.py tests/test_architecture.py tests/test_assumptions_doc.py
-    name: ${{ matrix.group.name }}
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    name: shard ${{ matrix.shard }} of 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,4 +32,4 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m pytest -p no:cacheprovider -q ${{ matrix.group.files }}
+        run: python tools/test_parallel.py --shard ${{ matrix.shard }}/8
