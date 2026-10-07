@@ -29,6 +29,7 @@ from engine.tier11c_fields_that_move import units
 
 LIGHT = units.C.value
 K_RANGE = units.COULOMB_CONSTANT.value, units.COULOMB_CONSTANT.radius
+MU0_OVER_4PI = units.MU0.value / (4.0 * math.pi)  # N/A^2, the midpoint, for float fields
 
 
 def _sub(a, b):
@@ -313,6 +314,57 @@ def coulomb_field(q, place, x, k=None):
     """E (V/m) of a charge q at `place`, as if its news arrived at once: the instantaneous
     model the retarded field replaces (A11.48)."""
     return heaviside_field(q, place, (0.0, 0.0, 0.0), x, k=k)
+
+
+def boosted_floats(rest_fields, velocity, d, c=LIGHT):
+    """(E, B) in floats at d (m) from where a source is now, the source moving uniformly at
+    `velocity` (m/s), from its fields in its own frame: rest_fields(r) gives (E', B') at r
+    from it there (A11.48).
+
+    Maxwell's equations hold in every inertial frame, so a source in uniform motion carries
+    its rest fields by Lorentz's transformation. With e the unit along v, the place d from
+    the present place, both read at one time in the lab, lies at r = d + (gamma - 1)(d . e) e
+    from the source in its own frame, lengths along the motion being gamma times longer
+    there; the lab's fields are
+
+        E = E'_par + gamma (E'_perp - v x B'),   B = B'_par + gamma (B'_perp + v x E' / c^2)
+
+    (Jackson, Classical Electrodynamics, 3rd ed., section 11.10). Coulomb's field so carried
+    is Heaviside's; a magnet's, with E' = 0, gives B = L B0(D r) and E = -v x B exactly."""
+    v = tuple(float(u) for u in _three(velocity))
+    v2 = _dot(v, v)
+    if not v2 < c * c:  # A11.48: a source surely slower than light has a rest frame
+        raise ValueError(f"a source at {velocity!r} m/s is not slower than light (A11.48)")
+    if v2 == 0.0:
+        return rest_fields(tuple(d))
+    speed = math.sqrt(v2)
+    e = _scale(1.0 / speed, v)
+    gamma = 1.0 / math.sqrt(1.0 - v2 / (c * c))
+    along = _dot(d, e)
+    E0, B0 = rest_fields(_add(d, _scale((gamma - 1.0) * along, e)))
+    E_par, B_par = _scale(_dot(E0, e), e), _scale(_dot(B0, e), e)
+    E = _add(E_par, _scale(gamma, _sub(_sub(E0, E_par), _cross(v, B0))))
+    B = _add(B_par, _scale(gamma, _add(_sub(B0, B_par), _scale(1.0 / (c * c), _cross(v, E0)))))
+    return E, B
+
+
+def dipole_rest_floats(moment, r, mu0_over_4pi=MU0_OVER_4PI):
+    """(E, B) of a point magnet of moment m (A m^2) at rest, at r (m) from it, in floats: no
+    E, and B = (mu0 / 4 pi)(3 (m . r) r / r^5 - m / r^3), 11a's PointDipole."""
+    r2 = _dot(r, r)
+    if r2 == 0.0:  # A11.43: a point source's field is undefined at its own place
+        raise SourcePlaceError("a point magnet's field is undefined at its own place")
+    r3 = r2 * math.sqrt(r2)
+    B = _sub(_scale(3.0 * _dot(moment, r) / (r2 * r3), r), _scale(1.0 / r3, moment))
+    return (0.0, 0.0, 0.0), _scale(mu0_over_4pi, B)
+
+
+def moving_dipole_floats(moment, present, velocity, x, c=LIGHT):
+    """(E, B) in floats at x (m) of a point magnet of rest moment m (A m^2), now at `present`
+    (m) and moving uniformly at `velocity` (m/s): its rest field carried by boosted_floats
+    (A11.48), the exact field the present dipole's is compared with (11a's A11.8)."""
+    d = _sub(_three(x), _three(present))
+    return boosted_floats(lambda r: dipole_rest_floats(_three(moment), r), velocity, d, c)
 
 
 def force(q, E, B, v=(0.0, 0.0, 0.0)):

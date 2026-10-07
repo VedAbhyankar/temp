@@ -475,18 +475,36 @@ Each is its own commit, and each is logged in the notes of the tier it re-opens.
 - Tier 11b, A11.26: the quasi-static field's error, bounded. Tier 11b's lesson, `tier11b.md`, is on `wip/tier11b`
   and not yet on main, so its entry stands here, to be moved there when it merges:
 
-  **The quasi-static field's error, bounded by 11c (2026-10-07).** A11.26 read the ratio ε = ℓ/(c T) and flagged it
-  past a tolerance, without saying how large an error a given ε makes. For a source moving uniformly across the
-  scene, T = ℓ/|v|, so ε = |v|/c = β exactly, and the present field errs by at most β²/(1 − β²) (A11.48, proven in
-  Tier 11a's re-opening). For a source that oscillates, T = 1/ω, the retarded dipole field expanded in r/c has no
-  term of first order: p(t − r/c)/r³ + ṗ(t − r/c)/(c r²) = p(t)/r³ − p̈(t)/(2 c² r) + …, the two first-order terms
-  cancelling. The error's leading term is therefore ε² there as well, estimated and not bounded. The plan's
-  table called the bound's leading term "its ratio ℓ/(c T)"; it is the ratio's square. `quasi_static.field_error_bound(ε)`
-  gives ε²/(1 − ε²), and the check on A11.26's line refuses a ratio not surely below 1, where light is slower than
-  the source's change and no quasi-static limit exists. A magnet dropped 0.1 m in the Earth's pull passes a ring at
-  1.40047 m/s: ε = 4.6715 × 10⁻⁹ and the bound 2.18 × 10⁻¹⁷, equal to Tier 11a's β²/(1 − β²) at that speed
-  (`tests/test_tier11b_brakes_and_machines.py`). Ref: Jackson, *Classical Electrodynamics*, 3rd ed., §9.2 (the
-  near zone's expansion); Feynman, *Lectures* Vol. II, §21-4.
+  **The quasi-static field's error, bounded by 11c (2026-10-07; its bound corrected the same day).** A11.26 read the
+  ratio ε = ℓ/(c T) and flagged it past a tolerance, without saying how large an error a given ε makes. For a source
+  moving uniformly across the scene, T = ℓ/|v|, so ε = |v|/c = β exactly, and the exact field is the source's rest
+  field carried by Lorentz's transformation (`retarded.boosted_floats`, A11.48). The first statement of this
+  re-opening gave one bound, β²/(1 − β²), for every source; that bound is proven for a point charge alone. The magnet
+  that 11b drops through its ring is a point dipole, and on its axis, moving along its moment, its present field errs
+  by exactly 1 − γ⁻³, near 1.5 β²: at β = 0.1 that is 0.014962, above the charge's 0.010101. The bound is now the
+  source's own, each proven in Tier 11a's re-opening: β²/(1 − β²) for a point charge, (γ − 1)(1 + 6γ), near 3.5 β²,
+  for a point magnet at every place, and 1 − γ⁻³ for a ring's field on its axis while it moves along it. For a ring
+  off its axis the error is estimated, of order ε²: four places of a 5 cm ring at c/10 give at most 1.10 β². For a
+  source that changes in place, T = 1/ω, the retarded dipole field expanded in r/c has no term of first order:
+  p(t − r/c)/r³ + ṗ(t − r/c)/(c r²) = p(t)/r³ − p̈(t)/(2 c² r) + …, the two first-order terms cancelling. The error's
+  leading term is therefore ε² there as well, estimated. The plan's table called the bound's leading term "its ratio
+  ℓ/(c T)"; it is the ratio's square, times a factor set by the source.
+
+  `quasi_static.field_error(ε, source)` returns the size with `proven` beside it, True for the three proven kinds and
+  False for a ring off its axis and a changing source, so a reader of the result sees which it is. The check on
+  A11.26's line refuses a ratio not surely below 1, where light is slower than the source's change and no
+  quasi-static limit exists, and refuses a source of no named kind, for which no bound is proven. A magnet dropped
+  0.1 m in the Earth's pull passes a ring at 1.40047 m/s: ε = 4.6715 × 10⁻⁹, and B's error is at most 7.64 × 10⁻¹⁷,
+  proven (`tests/test_tier11b_brakes_and_machines.py`).
+
+  Each bound is on B. The magnet's E needs a word of its own. Its exact E is −v × B, while 11b's carried magnet has E
+  = (v · ∇)A = −v × B₀ + ∇(v · A). The extra gradient is minus the field of the electric dipole p = v × m/c² that a moving
+  magnet carries, which 11b leaves out: v · A is exactly that dipole's potential, since (μ₀/4π)(v × m) · r/r³ = p ·
+  r/(4π ε₀ r³). At a place this share is as large as E itself: for a 1 A m² magnet at 1 m/s it is of E's size at two
+  places tested. Its curl is zero, so its work round every closed loop is zero, and every EMF, ring current and push
+  in 11b is unchanged: round a 5 cm ring its work vanishes to a part in 10¹². Ref: Jackson, *Classical
+  Electrodynamics*, 3rd ed., §9.2 (the near zone's expansion) and §11.10 (the fields' transformation); Feynman,
+  *Lectures* Vol. II, §21-4 and §26-3.
 
 ### Re-openings
 

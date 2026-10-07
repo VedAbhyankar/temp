@@ -56,6 +56,32 @@ def test_heavisides_field_points_to_where_the_charge_is_now():
     assert round(gamma, 3) == 2.294 and round(1.0 - 0.81, 2) == 0.19
 
 
+def test_a_rest_field_carried_by_lorentzs_transformation_is_the_retarded_field():
+    # Coulomb's field carried at 0.9 c is Lienard and Wiechert's from the charge's past, at
+    # four places; a magnet's carried field has E = -v x B exactly (A11.48)
+    q, v = 1e-6, 0.9 * C
+    path = retarded.Uniform((0.0, 0.0, 0.0), (v, 0.0, 0.0))
+    k = retarded.K_RANGE[0]
+
+    def coulomb(r):
+        r2 = sum(x * x for x in r)
+        return tuple(k * q * x / (r2 * math.sqrt(r2)) for x in r), (0.0, 0.0, 0.0)
+
+    for place in ((0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (0.3, -0.4, 1.2), (-2.0, 0.5, 0.1)):
+        E, B = retarded.lienard_wiechert(q, path, place, 0.0)
+        E2, B2 = retarded.boosted_floats(coulomb, (v, 0.0, 0.0), place)
+        for exact, carried in ((E, E2), (B, B2)):
+            size = math.sqrt(sum(a.value**2 for a in exact))
+            for a, b in zip(exact, carried):
+                assert abs(a.value - b) <= a.radius + 1e-12 * size
+    E, B = retarded.moving_dipole_floats((0.3, 0.0, 1.0), (0.0, 0.0, 0.0), (v, 0.0, 0.0),
+                                         (0.2, 0.5, -0.3))  # fmt: skip
+    v_cross_B = (0.0, -v * B[2], v * B[1])
+    assert all(abs(e + w) <= 1e-12 * max(map(abs, E)) for e, w in zip(E, v_cross_B))
+    with pytest.raises(ValueError, match="A11.48"):  # no rest frame at light's speed
+        retarded.boosted_floats(coulomb, (C, 0.0, 0.0), (0.0, 1.0, 0.0))
+
+
 def test_the_third_law_fails_between_two_moving_charges():
     q, v = 1e-6, 0.5 * C
     one = retarded.Uniform((-1.0, 0.0, 0.0), (v, 0.0, 0.0))

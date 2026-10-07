@@ -177,21 +177,81 @@ class PointDipole:
         return (MU0_OVER_4PI / d3) * self.moment.cross(r)
 
 
+def _beta_squared(velocity):
+    """beta^2 = v . v / c^2 for a source surely slower than light; refused otherwise (A11.8)."""
+    beta2 = velocity.dot(velocity) / (SPEED_OF_LIGHT * SPEED_OF_LIGHT)
+    if beta2.upper >= 1.0:  # A11.8: a source surely slower than light has a present field
+        raise ValueError(f"a source at {velocity!r} is not surely slower than light (A11.8)")
+    return beta2
+
+
 def present_field_bound(velocity):
-    """beta^2 / (1 - beta^2), beta = |v| / c: the largest relative error of a field computed
-    from a source's present place, Coulomb's E and the slow charge's B, for a source in
-    uniform motion at `velocity` (A11.8).
+    """beta^2 / (1 - beta^2), beta = |v| / c: the largest relative error of the field a point
+    charge sends from its present place, Coulomb's E and the slow charge's B, while it moves
+    uniformly at `velocity` (A11.8). Proven for a point charge; a magnet's bound is
+    present_dipole_bound, and a loop of current's is ring_axis_bound on its axis.
 
     Re-opened at Tier 11c, which proves it (A11.48): the exact field of a charge in uniform
     motion, Heaviside's, points from where the charge is now, as Coulomb's does, and is
     (1 - beta^2) / (1 - beta^2 sin^2 psi)^(3/2) times it, between 1 - beta^2 along the motion
     and gamma = 1 / sqrt(1 - beta^2) across it. Both departures, beta^2 and gamma - 1, are at
     most beta^2 / (1 - beta^2). Its B is v x E / c^2, so the slow charge's B errs by the same
-    factor. A source that accelerates adds a share of relative size a r / c^2, which this leaves out."""
-    beta2 = velocity.dot(velocity) / (SPEED_OF_LIGHT * SPEED_OF_LIGHT)
-    if beta2.upper >= 1.0:  # A11.8: a source surely slower than light has a present field
-        raise ValueError(f"a source at {velocity!r} is not surely slower than light (A11.8)")
+    factor. A charge that accelerates adds a share of relative size a r / c^2, which this
+    leaves out."""
+    beta2 = _beta_squared(velocity)  # A11.8: refused at or above c
     return beta2 / (1.0 - beta2)
+
+
+def present_dipole_bound(velocity):
+    """(gamma - 1)(1 + 6 gamma): the largest relative error of a point magnet's present field,
+    PointDipole's B, while the magnet moves uniformly at `velocity` (A11.8). Proven at every
+    place and for every direction of the moment; near 3.5 beta^2 at small beta.
+
+    Re-opened at Tier 11c, which proves it (A11.48). In the magnet's own frame its field is
+    the static dipole's, B0, with no E. The fields of a source in uniform motion are its rest
+    fields carried by Lorentz's transformation, the way Heaviside's field is Coulomb's carried:
+    at r from where the magnet is now, B(r) = L B0(D r), D stretching r's part along v by
+    gamma and L stretching B's part across v by gamma. Then
+
+        B(r) - B0(r) = L [B0(D r) - B0(r)] + (L - 1) B0(r).
+
+    The second term is at most (gamma - 1) |B0(r)|. For the first, the segment from r to D r
+    runs along v by (gamma - 1) z, z = r's part along v, and comes no nearer the magnet than
+    |r|. Along it the derivative of B0 along e, the unit along v, is (mu0 / 4 pi)(3 |m| / x^4)
+    T e at x from the magnet, n = x / |x|, T = m n + n m +
+    (m . n)(1 - 5 n n) for a unit moment, whose eigenvalues are m . n and (-b +- sqrt(5 b^2 +
+    4)) / 2, b = m . n, none larger than 2 in size. So |B0(D r) - B0(r)| <= 6 (gamma - 1)
+    (mu0 / 4 pi) |m| / r^3, and L adds at most gamma. Since |3 (m . n) n - m|^2 = |m|^2 +
+    3 (m . n)^2, |B0(r)| >= (mu0 / 4 pi) |m| / r^3, and the sum is at most (gamma - 1)(1 +
+    6 gamma) |B0(r)|. On the axis of a magnet moving along its moment the error is exactly
+    1 - gamma^-3, near 1.5 beta^2, above the point charge's beta^2 / (1 - beta^2).
+
+    gamma - 1 is worked as beta^2 / (s (1 + s)), s = sqrt(1 - beta^2), so that a slow
+    magnet's bound keeps its digits. The magnet's E, exactly -v x B, is 11b's induced field
+    and is not bounded here."""
+    beta2 = _beta_squared(velocity)  # A11.8: refused at or above c
+    s = sqrt(1.0 - beta2)
+    excess = beta2 / (s * (1.0 + s))  # gamma - 1
+    return excess * (
+        7.0 + 6.0 * excess
+    )  # (gamma - 1)(1 + 6 gamma), 1 + 6 gamma = 7 + 6 (gamma - 1)
+
+
+def ring_axis_bound(velocity):
+    """1 - gamma^-3: the largest relative error of a loop's present field at places on its
+    axis, while the loop moves uniformly along that axis at `velocity` (A11.8). Proven there;
+    off the axis a loop's error is estimated, of order beta^2.
+
+    On the axis B is along it, so Lorentz's transformation leaves it as it is and B(z) =
+    B0(gamma z), z from the loop's centre now: (mu0 I a^2 / 2)(a^2 + gamma^2 z^2)^(-3/2).
+    Its ratio to B0(z), ((a^2 + z^2) / (a^2 + gamma^2 z^2))^(3/2), lies between gamma^-3 and
+    1, so the error is at most 1 - gamma^-3 = 1 - s^3 = beta^2 (1 + s + s^2) / (1 + s), s =
+    sqrt(1 - beta^2). Off the axis the field of a loop has no floor beside the wire, so no
+    relative bound follows from its derivative, as the magnet's does: the error is estimated
+    there, of order beta^2."""
+    beta2 = _beta_squared(velocity)  # A11.8: refused at or above c
+    s = sqrt(1.0 - beta2)
+    return beta2 * (1.0 + s + s * s) / (1.0 + s)
 
 
 class SlowCharge:

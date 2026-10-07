@@ -180,8 +180,13 @@ ASSUMPTIONS = (
         "Coulomb's field from a charge's present place is the retarded field's limit as c grows "
         "without bound. For a charge in uniform motion it errs by at most beta^2 / (1 - beta^2) "
         "of the field, Heaviside's field lying between 1 - beta^2 and gamma times Coulomb's; "
-        "with acceleration the error is estimated.",
-        [f"{_PKG}.retarded.coulomb_field", f"{_PKG}.retarded.heaviside_field"],
-        [f"{_RETARDED}test_heavisides_field_points_to_where_the_charge_is_now"],
+        "with acceleration the error is estimated. Any source in uniform motion carries its "
+        "rest fields by Lorentz's transformation, and a source not slower than light is refused; "
+        "a point magnet's B so carried lies within (gamma - 1)(1 + 6 gamma) of the present "
+        "dipole's (11a's A11.8).",
+        [f"{_PKG}.retarded.coulomb_field", f"{_PKG}.retarded.heaviside_field",
+         f"{_PKG}.retarded.boosted_floats", f"{_PKG}.retarded.moving_dipole_floats"],
+        [f"{_RETARDED}test_heavisides_field_points_to_where_the_charge_is_now",
+         f"{_RETARDED}test_a_rest_field_carried_by_lorentzs_transformation_is_the_retarded_field"],
     ),
 )

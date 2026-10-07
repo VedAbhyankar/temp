@@ -187,6 +187,88 @@ def test_the_present_field_at_half_light_lies_within_its_bound_of_heavisides():
         assert gap <= slow.bound.value * size
 
 
+def _gap_and_size(present, exact):
+    import math
+
+    size = math.sqrt(sum(b * b for b in present))
+    return math.sqrt(sum((b - e) ** 2 for b, e in zip(present, exact))) / size
+
+
+def test_a_magnet_at_a_tenth_of_light_errs_past_a_charges_bound_and_within_its_own():
+    # A 1 A m^2 magnet at c/10 along its moment. Its exact field is its rest field carried by
+    # Lorentz's transformation (11c's retarded.moving_dipole_floats). Ahead of it, on its
+    # axis, the present field is gamma^3 = 1.01519 times the exact one: an error of 1 -
+    # gamma^-3 = 0.014962, past a point charge's bound beta^2 / (1 - beta^2) = 0.010101 and
+    # within the magnet's proven (gamma - 1)(1 + 6 gamma) = 0.035417 (A11.8). Across the
+    # moment and the motion, at 24 places and 7 directions of the moment, every error lies
+    # within that bound too
+    import math
+
+    from engine.tier11c_fields_that_move.retarded import moving_dipole_floats
+
+    c = 299792458.0
+    v = 0.1 * c
+    gamma = 1.0 / math.sqrt(1.0 - 0.01)
+    bound = magnetic.present_dipole_bound(_speed(v, 0.0, 0.0))
+    assert abs(bound.value - (gamma - 1.0) * (1.0 + 6.0 * gamma)) < 1e-15
+    assert 0.035416 < bound.lower and bound.upper < 0.035418
+    charge = magnetic.present_field_bound(_speed(v, 0.0, 0.0))
+    one = Quantity(1.0, AMPERE_METRE_SQUARED)
+    worst = 0.0
+    for moment in ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0.6, 0.0, -0.8),
+                   (0.3, 0.5, 0.8124)):  # fmt: skip
+        m = Vector3(*(x * one for x in moment))
+        magnet = magnetic.PointDipole(_m(0.0, 0.0, 0.0), m)
+        for place in [(1.0, 0.0, 0.0), (-2.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 0.5)] + [
+            (math.cos(t), math.sin(t) * math.cos(p), math.sin(t) * math.sin(p))
+            for t in (0.2, 0.7, 1.3, 2.1, 2.9) for p in (0.0, 1.9, 4.0, 5.5)
+        ]:  # fmt: skip
+            present = [b.value for b in magnet.field_at(_m(*place))]
+            _, exact = moving_dipole_floats(moment, (0.0, 0.0, 0.0), (v, 0.0, 0.0), place, c)
+            error = _gap_and_size(present, exact)
+            worst = max(worst, error)
+            assert error <= bound.upper
+    axis = magnetic.PointDipole(_m(0.0, 0.0, 0.0), Vector3(one, 0.0 * one, 0.0 * one))
+    present = [b.value for b in axis.field_at(_m(1.0, 0.0, 0.0))]
+    _, exact = moving_dipole_floats((1.0, 0.0, 0.0), (0.0, 0.0, 0.0), (v, 0.0, 0.0), (1, 0, 0), c)
+    error = _gap_and_size(present, exact)
+    assert abs(error - (1.0 - gamma**-3)) < 1e-12
+    assert charge.upper < error < bound.lower  # the charge's bound fails a magnet; its own holds
+    assert (
+        0.0149 < worst <= 0.0150
+    )  # the largest error found, 1.5 beta^2: the bound is 2.4 times it
+
+
+def test_a_ring_moving_along_its_axis_errs_there_within_1_minus_gamma_to_the_minus_3():
+    # A 5 cm ring of 1 A at c/10 along its axis: on the axis its exact field is the rest
+    # field at gamma z, so the present field errs by at most 1 - gamma^-3 = 0.014962, proven
+    # (A11.8). Off the axis the error is estimated: at four places 1 cm and more from the
+    # wire it is at most 1.10 beta^2, of order beta^2
+    import math
+
+    from engine.tier11c_fields_that_move.retarded import boosted_floats
+
+    c, a = 299792458.0, 0.05
+    v = 0.1 * c
+    ring = magnetic.Loop(_m(0.0, 0.0, 0.0), Quantity(a, METRE), ONE_AMPERE, _m(1.0, 0.0, 0.0))
+    bound = magnetic.ring_axis_bound(_speed(v, 0.0, 0.0))
+    assert abs(bound.value - (1.0 - (1.0 - 0.01) ** 1.5)) < 1e-15
+
+    def rest(r):
+        return (0.0, 0.0, 0.0), tuple(b.value for b in ring.field_at(_m(*r)))
+
+    for z in (0.0, 0.02, 0.05, 0.2, 1.0):
+        present = [b.value for b in ring.field_at(_m(z, 0.0, 0.0))]
+        _, exact = boosted_floats(rest, (v, 0.0, 0.0), (z, 0.0, 0.0), c)
+        assert _gap_and_size(present, exact) <= bound.upper
+    estimate = 0.0
+    for place in ((0.03, 0.03, 0.0), (0.05, 0.0, 0.07), (-0.1, 0.02, 0.02), (0.2, 0.1, 0.0)):
+        present = [b.value for b in ring.field_at(_m(*place))]
+        _, exact = boosted_floats(rest, (v, 0.0, 0.0), place, c)
+        estimate = max(estimate, _gap_and_size(present, exact) / 0.01)
+    assert 1.10 < estimate < 1.11  # of order beta^2: an estimate from four places
+
+
 def test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_range():
     # Re-opened for the magnetic bottle: a charge's place carries the range of the steps so far
     # (1e-7 m after a few), and the AGM, whose c never fell below its stop, refused it.

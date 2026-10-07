@@ -132,13 +132,18 @@ ASSUMPTIONS = (
         "at once; this holds while l/(c T) is small, l the scene's size and T the shortest time "
         "over which a source changes. The ratio is read and flagged above the tolerance, a "
         "part in a thousand unless the scene sets another; 11c relaxes it. Re-opened there: "
-        "the field's relative error is at most epsilon^2 / (1 - epsilon^2) for a source in "
-        "uniform motion, epsilon then v/c (A11.48), and of leading term epsilon^2, estimated, "
-        "for one that oscillates; a ratio not surely below 1 is refused.",
-        [f"{_QUASI}.quasi_static_ratio", f"{_QUASI}.flagged", f"{_QUASI}.field_error_bound"],
+        "for a source in uniform motion epsilon is v/c and B's relative error is proven within "
+        "a bound of the source's kind (A11.48): epsilon^2 / (1 - epsilon^2) for a point charge, "
+        "(gamma - 1)(1 + 6 gamma) for a point magnet, 1 - gamma^-3 for a ring on its axis. For "
+        "a ring off its axis, and for a source that changes in place, the error is estimated, "
+        "of order epsilon^2, and labelled so. A carried magnet's E leaves out its electric "
+        "dipole v x m / c^2, whose work round every closed loop is zero. A ratio not surely "
+        "below 1, or a source of no named kind, is refused.",
+        [f"{_QUASI}.quasi_static_ratio", f"{_QUASI}.flagged", f"{_QUASI}.field_error"],
         [
             f"{_BRAKES}test_the_triggers_quasi_static_ratio_is_3_3e_9",
-            f"{_BRAKES}test_a_magnet_passing_at_v_has_ratio_v_over_c_and_11as_bound",
+            f"{_BRAKES}test_a_magnet_passing_at_v_has_ratio_v_over_c_and_a_bound_proven_for_its_kind",
+            f"{_BRAKES}test_a_carried_magnets_e_leaves_out_its_electric_dipole_and_no_emf_changes",
         ],
     ),
     Assumption(

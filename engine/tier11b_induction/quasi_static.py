@@ -5,7 +5,8 @@ which a source changes, the field has caught up with its source everywhere in th
     epsilon = l / (c T)
 
 The ratio is read in every run and flagged above the scene's tolerance (A11.26); 11c bounds
-the error it measures, epsilon^2 / (1 - epsilon^2) for a source in uniform motion.
+the error it measures: proven for a point charge, a point magnet and a loop on its axis in
+uniform motion, estimated of order epsilon^2 for a loop elsewhere and for a changing source.
 
 Derivation: docs/tier_notes/tier11b.md, "What the model leaves out".
 """
@@ -17,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     require,
 )
+from engine.tier5_gravitation.calculus import sqrt
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 
 TOLERANCE = decimal("1e-3", DIMENSIONLESS)  # the scene's default: a part in a thousand
@@ -31,20 +33,53 @@ def quasi_static_ratio(size, time_scale):
     return size / (SPEED_OF_LIGHT * time_scale)
 
 
-def field_error_bound(ratio):
-    """epsilon^2 / (1 - epsilon^2): the relative error of the quasi-static field, the present
-    state's, at quasi-static ratio epsilon = l / (c T) (A11.26).
+SOURCES = ("charge", "magnet", "ring on its axis", "ring", "changing")
 
-    Re-opened at Tier 11c, which bounds it (A11.48). For a source moving uniformly across
-    the scene, T = l / |v| and epsilon = |v| / c = beta exactly, and the present field errs by
-    at most beta^2 / (1 - beta^2), proven (11a's magnetic.present_field_bound). For a source
-    that oscillates, T = 1 / omega, the retarded field expanded in r / c has no term of first
-    order: p(t - r/c) / r^3 + p'(t - r/c) / (c r^2) = p(t) / r^3 - p''(t) / (2 c^2 r) + ...,
-    the two first-order terms cancelling, so the error's leading term is epsilon^2 there too,
-    estimated and not bounded. A ratio not surely below 1 has no quasi-static limit."""
+
+def field_error(ratio, source):
+    """The relative error of the quasi-static field, the present state's, at quasi-static
+    ratio epsilon = l / (c T), for a `source` of SOURCES (A11.26): {"size", "proven",
+    "source", "field"}. "proven" says whether `size` is a proven bound or an estimate of the
+    error's order.
+
+    Re-opened at Tier 11c (A11.48). For a source moving uniformly across the scene, T = l / |v|
+    and epsilon = |v| / c = beta exactly, and the exact field is the rest field carried by
+    Lorentz's transformation (11c's retarded.boosted_floats):
+
+    - "charge": a point charge's E and B, proven within beta^2 / (1 - beta^2) (11a's
+      magnetic.present_field_bound);
+    - "magnet": a point magnet's B, proven within (gamma - 1)(1 + 6 gamma), near 3.5 beta^2
+      (magnetic.present_dipole_bound). On the axis of a magnet moving along its moment the
+      error is exactly 1 - gamma^-3, near 1.5 beta^2, above the point charge's bound;
+    - "ring on its axis": a loop's B at places on its axis, the loop moving along it, proven
+      within 1 - gamma^-3 (magnetic.ring_axis_bound);
+    - "ring": a loop's B off its axis, estimated of order epsilon^2: beside the wire its field
+      has no floor from which a relative bound would follow;
+    - "changing": a source that changes in place at the rate 1 / T, as a ring whose current
+      changes. The retarded field expanded in r / c has no term of first order: p(t - r/c) /
+      r^3 + p'(t - r/c) / (c r^2) = p(t) / r^3 - p''(t) / (2 c^2 r) + ..., the two first-order
+      terms cancelling, so the error is of order epsilon^2, estimated.
+
+    Each bound is on B ("field"). A carried magnet's E, 11b's (v . grad) A, leaves out the
+    electric dipole v x m / c^2 a moving magnet carries: its field, of the size of E itself,
+    has no curl, so its work round every closed loop is zero and no EMF, current or push
+    changes. A ratio not surely below 1 has no quasi-static limit."""
     if ratio.upper >= 1.0:  # A11.26: light slower than the source's change: no limit
         raise ValueError(f"a quasi-static ratio surely below 1 has a limit, not {ratio!r}")
-    return ratio * ratio / (1.0 - ratio * ratio)
+    if source not in SOURCES:  # A11.26: a bound is proven for a named kind of source alone
+        raise ValueError(f"a source is one of {SOURCES}, not {source!r}")
+    beta2 = ratio * ratio
+    s = sqrt(1.0 - beta2)
+    if source == "charge":  # A11.26, A11.48: Heaviside's field, proven
+        size, proven = beta2 / (1.0 - beta2), True
+    elif source == "magnet":  # A11.26, A11.48: the carried dipole, proven at every place
+        excess = beta2 / (s * (1.0 + s))  # gamma - 1
+        size, proven = excess * (7.0 + 6.0 * excess), True
+    elif source == "ring on its axis":  # A11.26: the carried loop on its axis, proven
+        size, proven = beta2 * (1.0 + s + s * s) / (1.0 + s), True
+    else:  # A11.26: a ring off its axis, or a changing source: the order, estimated
+        size, proven = beta2, False
+    return {"size": size, "proven": proven, "source": source, "field": "B"}
 
 
 def flagged(ratio, tolerance=TOLERANCE):
