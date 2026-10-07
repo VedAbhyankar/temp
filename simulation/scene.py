@@ -106,6 +106,7 @@ from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
+from simulation.brownian import BrownianMixin
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
 from simulation.engines import EnginesMixin
@@ -529,6 +530,7 @@ class Scene(
     OpticsMixin,
     InductionMixin,
     DemonMixin,
+    BrownianMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 

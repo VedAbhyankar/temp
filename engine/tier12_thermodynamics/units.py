@@ -7,6 +7,7 @@ N_A entities, held here as a pure number, so R = N_A k is in J/K for each mole.
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
+    SECOND,
     Dimension,
     Quantity,
     decimal,
@@ -29,3 +30,5 @@ NEWTON_PER_METRE = NEWTON / METRE  # a pressure in a plane: a force per length o
 def pressure_unit(axes):
     """A pressure's unit with `axes` axes: N/m in a plane, N/m^2 in space (A12.2)."""
     return NEWTON / METRE ** (axes - 1)
+PASCAL_SECOND = PASCAL * SECOND  # a viscosity: a stress per rate of shear
+KILOGRAM_PER_CUBIC_METRE = KILOGRAM / METRE**3  # a density

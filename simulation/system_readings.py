@@ -10,9 +10,10 @@ import functools
 import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
+from engine.tier12_thermodynamics import brownian as walk
+from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo, statistics
 from engine.tier12_thermodynamics import van_der_waals as vdw
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
 from simulation import data, demon, fluids, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
@@ -358,6 +359,8 @@ def view_rows(scene):
             rows.append(fluid(scene, system.name))
         elif system.kind == "szilard engine":
             rows.append(szilard(scene, system.name))
+        elif system.kind == "brownian grains":
+            rows.append(grains(scene, system.name))
     return rows
 
 
@@ -633,8 +636,112 @@ def _szilard_lines(scene, name):
     return lines
 
 
+# --- Brownian grains ---------------------------------------------------------------------
+
+MICRON_SQUARED = 1e-12
+
+
+def grains(scene, name):
+    """Brownian grains now: the mean square of a displacement's projection on an axis with its
+    standard error, beside Einstein's 2 D t; the displacements' lengths counted in rings and
+    set beside the Gaussian law by chi-squared; and N_A read back from the run (A12.86,
+    A12.87, A12.89)."""
+    system = scene.system(name)
+    record = system.record
+    predicted = walk.mean_square(system.axes, system.diffusion, system.interval.value)
+    history = {
+        "tick": record["tick"],
+        "state": [v / MICRON_SQUARED for v in record["mean square"]],
+        "log count": [(v or 0.0) / 1e23 for v in record["avogadro"]],
+        "prediction": [predicted * k / MICRON_SQUARED for k in record["tick"]],
+    }
+    row = {
+        "name": name,
+        "kind": system.kind,
+        "axes": system.axes,
+        "count": system.count,
+        "kicks": system.kicks,
+        "seed": system.seed,
+        "ticks": system.ticks,
+        "state now": history["state"][-1],
+        "labels": ("mean square displacement from the start / um^2", "N_A from the run / 1e23"),
+        "history": history,
+        "diffusion": system.diffusion,
+        "memory": system.memory,
+        "departure": system.departure,
+        "spread": system.spread,
+        "averages": {},
+        "predictions": [],
+        "rings": None,
+    }
+    squares = system.axis_squares()
+    if len(squares) < MINIMUM_SAMPLES:
+        return row
+    where = f"seed {system.seed}, {len(squares)} projections over {system.ticks} intervals"
+    mean = math.fsum(squares) / len(squares)
+    error = statistics.standard_error(squares)
+    unit = MICRON_SQUARED
+    row["averages"]["axis mean square"] = (mean / unit, error / unit)
+    estimate = montecarlo.Estimate(mean / unit, error / unit, 0.5, len(squares))
+    einstein = system.spread * system.spread / Quantity(unit, system.spread.dimension**2)
+    row["predictions"].append(
+        verdict_row("Einstein: <x^2> = 2 D t", einstein, estimate, "axis mean square", where)
+    )
+    count = AVOGADRO.value * einstein.value * unit / mean  # N_A t (2 D t)/<x^2>, the run's
+    spread = count * error / mean
+    row["averages"]["avogadro"] = (count / 1e23, spread / 1e23)
+    found = montecarlo.Estimate(count / 1e23, spread / 1e23, 0.5, len(squares))
+    row["predictions"].append(
+        verdict_row("N_A, the SI's exact count", AVOGADRO / 1e23, found, "avogadro", where)
+    )
+    row["rings"] = ring_test(system.displacements(), system.axes, system.spread.value)
+    return row
+
+
+def ring_test(displacements, axes, spread, rings=9):
+    """The displacements' lengths counted in rings a quarter of the root mean square wide,
+    the last open, against the Gaussian law of spread `spread` an axis: Pearson's chi-squared,
+    nothing fitted (A12.8, A12.87)."""
+    width = 0.25 * math.sqrt(axes) * spread
+    edges = [k * width for k in range(rings)] + [math.inf]
+    lengths = [math.sqrt(math.fsum(c * c for c in d)) for d in displacements]
+    observed = statistics.histogram(lengths, edges)
+    expected = [len(lengths) * p for p in walk.ring_shares(axes, edges, spread)]
+    chi, degrees, tail = walk.shape_test(observed, expected)
+    return {"edges": edges, "observed": observed, "expected": expected, "chi squared": chi,
+            "degrees": degrees, "tail": tail, "verdict": statistics.verdict(tail)}  # fmt: skip
+
+
+def _grain_lines(scene, name):
+    row = grains(scene, name)
+    system = scene.system(name)
+    lines = [
+        f"  {name}: {row['count']} grains in {row['axes']} axes, interval "
+        f"{system.interval.value:g} s, {row['ticks']} intervals, seed {row['seed']}, "
+        f"{'kicked' if row['kicks'] else 'no kicks'}; D = {row['diffusion']:.6g} m^2/s, "
+        f"memory {row['memory']:.3g} s, the walk's departure {row['departure']:.2g}; "
+        f"mean square from the start {row['state now']:.6g} um^2"
+    ]
+    for key, (mean, error) in row["averages"].items():
+        lines.append(f"    {key}: {mean:.6g} ± {error:.2g}")
+    for p in row["predictions"]:
+        lines.append(
+            f"    {p['theory']}: {p['prediction']:.7g} ± {p['prediction radius']:.1g} against "
+            f"{p['measured']:.6g} ± {p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
+        )
+    rings = row["rings"]
+    if rings:
+        lines.append(
+            f"    rings: observed {rings['observed']}, expected "
+            f"{[round(e, 1) for e in rings['expected']]}; chi-squared {rings['chi squared']:.3f}"
+            f" on {rings['degrees']} degrees, tail {rings['tail']:.3g}: {rings['verdict']}"
+        )
+    return lines
+
+
 REPORTERS = {
     "szilard engine": _szilard_lines,
+    "brownian grains": _grain_lines,
     "fluid": _fluid_lines,
     "spin lattice": _spin_lines,
     "heat engine": _engine_lines,
