@@ -121,7 +121,14 @@ formula.
 
 the scheme's exact relation, wave by wave (Taflove and Hagness, ch. 4). For every k to give a real ω, S σ must stay
 at most 1, and σ² reaches d on the d-axis grid's shortest diagonal wave: S ≤ 1/√d (A11.36). The scene judges the
-condition on the exact value of the float S, in integers, and refuses a step past it.
+condition on the exact value of the float S, in integers, and refuses a step past it. The float S = n/m satisfies it
+when n² d ≤ m², a comparison of whole numbers with no rounding in it, so every float at or below the limit is
+accepted: 0.7071067811865475 on a plane, and 0.5773502691896257 in space, where the float nearest 1/√3 lies above the
+limit and is refused. A Courant number worked out as a range, c dt / ds from measured values, is accepted when its
+whole range lies at or below the limit; a range that reaches across the limit is refused, since the true S may be
+past it.
+
+[The Yee grid and its step](../guide/tier11c_yee_grid.html), a guide page, derives this relation and works the scheme in code. In [a pulse crosses the grid at c](preset:PULSE_CROSSES_THE_GRID) a pulse of E released on a ring of 200 cells splits into two halves of 0.5 V/m that pass a probe 0.5 m away at 1.66782 ns and 1.5 m round at 5.00346 ns, light's times; the grid's dispersion at S = 0.5 makes the second peak 27.4 ps late, at about 0.9945 c, and 1.4% low (estimates from the probe's readings).
 
 **Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
 computes it as a proven range:
@@ -156,8 +163,13 @@ away shows the order 2.24 from runs of 40, 80 and 160 cells a metre (A11.38).
 reads, per value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy
 W = ½ (|Eⁿ|² + c Bⁿ⁻½ · c Bⁿ⁺½) is kept exactly in vacuum and between walls, and lies within (1 ∓ S√d) times the
 plain energy, so an error's size grows at most by κ = √((1 + S√d)/(1 − S√d)) over any number of steps, and by
-1 + 2S√d across a lone half-step. On a line at S = 1, where W no longer bounds every wave, the count of the d'Alembert
-solution takes over: a unit error spreads to values no larger than itself, and a value gathers the errors of at most
+1 + 2S√d across a lone half-step. Multiplying inside the root by 1 + S√d gives κ = (1 + S√d)/√(1 − S²d), and
+1 − S²d = (m² − n² d)/m² is a ratio of whole numbers, exact in sign: the engine bounds κ from it. Near the limit κ is
+large: at S = 0.5 on a plane it is 2.41, and at 0.7071067811865475 it is 1.5 × 10⁸, so a step one float under the
+limit carries a rounding bound sixty million times wider than one at S = 0.5; a grid's reading shows κ beside its
+radius (`rounding_growth`), so a run near the limit shows how wide its range has become. On a line at S = 1, where
+W no longer bounds every wave, the count of the d'Alembert solution takes over: a unit error spreads to values no
+larger than itself, and a value gathers the errors of at most
 2(2m + 3) places after m steps. One radius, summed over every half-step, holds every value (A11.39). μ₀'s three
 standard uncertainties scale every field a source makes; a field made by sources alone carries them as a share of its
 value (A11.33).
@@ -188,6 +200,14 @@ with n the unit vector from the retarded place, R the distance, β = v/c, β̇ =
 falls as 1/R², Coulomb's field squashed by the motion. The second falls as 1/R and is proportional to the
 acceleration: radiation.
 
+The charge is a point, so its field has no value where R = 0: the first term grows as 1/R² without bound as the
+reading nears the charge. R = c (t − t_r) vanishes exactly when the reading is at the charge's place at t, so the
+engine checks that place first and refuses a reading there, or one whose range of R² reaches zero, citing A11.43.
+Two charges at one place, 1 nC and 2 nC, give elsewhere the field of one 3 nC charge, each term of the sum defined.
+The push between them is undefined: each sits where the other's field has no value. Two charges whose paths cross at
+the origin at t = 0, one at 0.6 c along x and one at 0.8 c along y, have their forces refused at t = 0 and read a
+nanosecond later, 0.30 m apart.
+
 A charge at rest at the origin that starts moving at t = 0 sets a test charge 1 m away nothing new to feel until
 1 m / c: the test `test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it` finds the field at 1 ns,
 3.3 ns and just before 3.33564 ns equal, within its ranges, to the field of the charge still at rest. Half a
@@ -214,12 +234,14 @@ strongest across the dipole and zero along it. A dipole of 1 nC m at 100 MHz rad
 flux is 20.685 mW/m². Two driven charges ±0.1 μC swinging ±5 mm at 100 MHz make that dipole, and the Poynting flux of
 their Liénard–Wiechert fields, averaged over 16 moments of a period at 10 m, agrees with 20.685 mW/m² within 2%. The
 ω⁴ is why the sky is blue: air's molecules, driven by sunlight, radiate (700/450)⁴ = 5.855 times more at 450 nm than
-at 700 nm.
+at 700 nm. In [a dipole radiates at 100 MHz](preset:DIPOLE_RADIATES) the push on a 1 nC watcher at 10 m broadside has amplitude 3.9431 nN, 0.12% below the far zone's 3.948 nN: the near field's share at ωR / c = 20.96, 3.9434 nN by the full dipole field.
 
 On a plane the antenna is a line of current, and its wave falls as 1/√r ([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)).
 For 1 A at 100 MHz the field 2 m away is μ₀ ω I/4 times the Hankel function's size at k r = 4.1917, 76.67 V/m; the
 grid's run reads an amplitude of 73.2 V/m over its last period, 4.5% low, an estimate's gap from a source a cell wide
 and an absorbing edge 1.5 m beyond the probe.
+
+Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and c = 2 × 0.06125 m × 2.447285 GHz.
 
 **Radiation reaction is left out, with its size.** An accelerated charge radiates energy its own field should take
 from it. The engine does not take it (A11.46). The share lost per radian of a motion at angular frequency ω is τ₀ ω,
@@ -300,8 +322,32 @@ where radiation rules.
 **Gravity, at the speed of light.** Laplace (1805) asked what a pull of finite speed c_g would do to an orbit
 (D11c.8). A pull toward the source's retarded place pulls each star of a binary toward where the other was, a little
 behind it in their turning: the pull gains a part along the motion, and the orbit spreads by about 4π v/c_g of its
-size each turn. Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if
-(`propagation.delayed_binary`, A11.51):
+size each turn, for two equal masses each moving at v.
+
+The spread, derived. Take masses m₁ and m₂, M = m₁ + m₂, on a circle of separation r with relative speed V, so that
+V² = G M/r, and let the pull travel at c_g in the frame of their centre of mass, where they move at m₂V/M and m₁V/M.
+While the news crosses r, in r/c_g, m₂ moves on by m₁V r/(M c_g) across the line, so the pull on m₁, of size
+F = G m₁m₂/r², turns by m₁V/(M c_g) and gains a part F m₁V/(M c_g) along m₁'s motion. Its power on m₁ is that part
+times m₁'s speed m₂V/M, and the power on m₂ is the same, so the orbit's energy E = −G m₁m₂/(2r) grows at
+dE/dt = 2 F m₁m₂V²/(M² c_g). With dE/dt = (G m₁m₂/(2r²)) dr/dt this is dr/dt = 4 m₁m₂V²/(M² c_g), and over one
+period 2π r/V the separation grows by
+
+  Δr/r = 8π m₁m₂ V/(M² c_g),
+
+first order in V/c_g, an estimate. For equal masses, each at v = V/2, it is 4π v/c_g, 12.6% at c_g = 100 v, which the
+run below confirms. For a light body round a heavy one it is 2 m₁/M of 4π V/c_g, since the heavy one barely moves:
+6 × 10⁻⁶ of it for the Earth and the Sun. `readings.propagation` prints this estimate for any two gravitating bodies.
+
+Laplace's own model was another. He took gravitation to be the impulse of a fluid streaming toward the attracting
+body at c_g; seen from a body moving through it at v, the stream is aberrated, as starlight is, and its impulse gains
+a part against the motion, of size F v/c_g. The same balance for a light body gives dr/dt = −2v²/c_g, a shrinking by
+4π v/c_g a turn: the same size as the retarded pull's and the opposite sign. On the Moon it would show as a secular
+equation, and Laplace found (*Traité de mécanique céleste* IV, Livre X, no. 22, pp. 325-326) that it would make up
+the Moon's whole observed secular equation at c_g of about 7 × 10⁶ c, so that c_g is at least that; since he had
+traced that equation almost wholly to the change in the Earth's eccentricity, he wrote that c_g is at least 10⁸ c,
+and that geometers may take it to be infinite.
+
+Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (`propagation.delayed_binary`, A11.51):
 
 | Pull | Separation after one orbit, from 1 | With half the step |
 |---|---|---|
@@ -329,6 +375,22 @@ the post-Newtonian sizes (v/c)² and G M/(r c²), labelled estimates. The Earth 
 [BINARY_STARS](preset:BINARY_STARS) read X = 1.41 × 10⁻⁴, (v/c)² = 4.94 × 10⁻⁹ and G M/(r c²) = 1.97 × 10⁻⁸; two
 charges 1 m apart, one moving at 0.1 c, read X = 0.1 and are flagged: Coulomb's instantaneous push is outside its
 domain there, and the retarded formulation holds them.
+
+### The look-back, run
+
+Three presets run the three limits beside the models that act at once. [A push down a long rod takes
+time](preset:PUSH_A_LONG_ROD) strikes a chain of fifty masses over 5 m at c_s = 5 m/s beside a rigid rod of the same
+mass; `readings.propagation` reads the chain's crossing ratio and its bound Δv L/c_s on the far ends, and flags the
+rigid rod's assumption A7.21 (the notes above use a Δv of 0.1 m/s for their 0.1 m; the preset's centre of mass moves at
+0.001 m/s, so its bound is 0.001 m, the same ratio). [Gravitation as news at light's speed](preset:GRAVITY_AT_LIGHT_SPEED)
+reads the binary's crossing ratio, the retarded pull's 4π v/c, and sets Newton's pull, a pull to the retarded place
+and general relativity's waves beside Laplace's bound of 7 × 10⁶ c, read in his *Traité*, and GW170817's limit,
+read in its paper (`simulation/datasets/gravity_speed.py`); the retarded pull meets Laplace's bound by analogy, his
+model being the fluid's. [The far charge hears
+late](preset:RETARDED_NEWS) reads the electromagnetic force between driven charges in the retarded formulation: nothing
+before 1 m/c = 3.33564 ns, then the pulse of the start's acceleration. The grid's fields are drawn in the sandbox as
+E and c B layers, a colour map and arrows on the plane (the Fields page and the Show menu's "Fields"), as
+[PAINT_B_WATCH_E](preset:PAINT_B_WATCH_E) plays: the share of the field held as E and as B trades as the rings spread.
 
 ## Without Maxwell's current
 
@@ -364,7 +426,7 @@ laws passed for instantaneous for a century.
 | A11.39 | The grid's rounding, bounded through its energy | `GridRounding` |
 | A11.41 | Boundaries: periodic, conducting or absorbing | `YeeGrid.live` |
 | A11.42 | A flat grid holds one polarization | `YeeGrid.__init__` |
-| A11.43 | The retarded time, unique below c, bracketed and proven | `retarded.retarded_time` |
+| A11.43 | The retarded time, unique below c, bracketed and proven; a point charge's field undefined at its own place | `retarded.retarded_time`, `retarded._apart` |
 | A11.44 | The field's energy and momentum; Poynting's theorem kept on the grid within a proven bound | `field_momentum.EnergyAccount` |
 | A11.45 | Momentum promised counting the field's: its rate pays the forces' sum | `FieldSpace.momentum_account` |
 | A11.46 | No radiation reaction; its share τ₀ ω shown | `radiation.radiation_reaction_fraction` |
@@ -396,6 +458,24 @@ Tier 11c is closed. Each change made to it since is logged here.
    place of the summaries' figures, and speeds alone; the apparatus is `LIGHT_SPEED_APPARATUS`. Foucault 1862 is a speed
    in space and meets c (6.21σ, was 6.04σ against c / n); the sheets' preset lost its c / n branch, which no row used.
    Made in the merge of main into the Tier 11d data branch (cc9a9d1), where the two datasets met.
+
+2. The largest float under the Courant limit (2026-10-07). `YeeGrid((10, 10), 0.01, 0.7071067811865475)` stopped
+   with a math domain error. The check of A11.36 accepted the float, which lies below 1/√2 by the exact comparison
+   n² d ≤ m², but `GridRounding` then formed 1 − S√d in floats from S√d rounded up, 1.0000000000000002, and took the
+   root of a negative number. κ is now (1 + S√d)/√(1 − S²d), its divisor from the exact gap (m² − n² d)/m²
+   (`grid_rounding.courant_bounds`), positive for every float below the limit. The check itself moved to
+   `yee.checked_courant`, which also takes S as a range: wholly at or below the limit it is accepted, wholly above it
+   or straddling it refused, with the reason (A11.36, A11.39). `yee.courant_limit(d)` returned 1/√d rounded to
+   nearest, and in space that float, 0.5773502691896258, lies above 1/√3 and the grid refused it; it now returns the
+   largest float the check accepts, judged the same exact way: 1.0, 0.7071067811865475 and 0.5773502691896257. κ is
+   bounded upward through both of its roundings, and a grid's reading shows it (`rounding_growth`).
+3. Two charges at one place (2026-10-07). Two driven charges at one place stopped the force reading with an
+   IndeterminateError from inside the square root: R² = 0, or a range of R² reaching below zero, met
+   `calculus.sqrt`. A point charge's field has no value at its own place, so the reading is now refused there by
+   `retarded._apart` with a `SourcePlaceError` citing A11.43, checked first at the charge's present place, where
+   R = c (t − t_r) vanishes, and again on the retarded R². `heaviside_field` and so `coulomb_field` refuse the same way.
+   `FieldSpace.field_at` names the charge, and `FieldSpace.forces` names both: the push between two charges at one
+   place is undefined. Away from them the readings superpose as before, the field of their sum.
 
 ### The triggers to leave
 

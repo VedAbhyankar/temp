@@ -14,11 +14,14 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
+from simulation.datasets.foucault_1851 import FOUCAULT_1851
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
+from simulation.datasets.miller_kusch import MILLER_KUSCH
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
@@ -26,6 +29,7 @@ from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.predictions import MERCURY, PREDICTIONS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
+from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import SOUND
 
@@ -35,6 +39,7 @@ DATASETS = (
     COLLISIONS,
     GALILEO,
     PENDULUMS,
+    FOUCAULT_1851,
     CHAOS,
     DESCENTS,
     PARTICLES,
@@ -46,12 +51,15 @@ DATASETS = (
     INDUCTION,
     LIGHT_SPEED,
     LIGHT_SPEED_APPARATUS,
+    GRAVITY_SPEED,
     OPTICS,
     FRICTION,
     THERMAL,
+    MILLER_KUSCH,
     ISING,
     ENGINES,
     CARBON_DIOXIDE,
+    TROJANS,
     BROWNIAN,
     TRANSPORT,
     PREDICTIONS,

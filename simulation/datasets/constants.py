@@ -1,4 +1,5 @@
-"""Measured constants of gravitation that the engine's Tier 5 uses (engine/tier5_gravitation/units.py)."""
+"""Measured constants of gravitation that the engine's Tier 5 uses (engine/tier5_gravitation/units.py),
+and the Earth's flattening, which Tier 10's sphere leaves out."""
 
 from engine.tier0_kinematics_scalar.quantity import Dimension
 from simulation.data import Dataset, Source, measured
@@ -15,10 +16,16 @@ IERS_2010 = Source(
     where="Table 1.1, the geocentric gravitational constant GM, TCG-compatible",
     url="https://www.iers.org/IERS/EN/Publications/TechnicalNotes/tn36.html",
 )
+IERS_2010_FIGURE = Source(
+    "G. Petit and B. Luzum (eds.), IERS Conventions (2010), IERS Technical Note No. 36, "
+    "Frankfurt am Main: Verlag des Bundesamts fuer Kartographie und Geodaesie (2010)",
+    where="Table 1.1, the flattening factor of the Earth, 1/f = 298.25642 +/- 0.00001",
+    url="https://www.iers.org/IERS/EN/Publications/TechnicalNotes/tn36.html",
+)
 
 GRAVITATION = Dataset(
     "GRAVITATION",
-    "Newton's constant and the Earth's GM",
+    "Newton's constant, the Earth's GM and its flattening",
     CODATA_2018,
     [
         measured(
@@ -32,6 +39,16 @@ GRAVITATION = Dataset(
             IERS_2010,
             note="Measured from satellites' orbits; G alone is known to 22 parts per million.",
         ),
+        measured(
+            "Earth's inverse flattening, 1/f",
+            "298.25642",
+            "0.00001",
+            Dimension(),
+            IERS_2010_FIGURE,
+            note="The figure the engine's sphere leaves out: tan phi = (1 - f)^2 tan phi_plumb "
+            "gives the ellipsoid's geocentric latitude, 0.190778 degrees below the plumb line's "
+            "at the Pantheon (A10.12).",
+        ),
     ],
-    note="Both uncertainties are standard uncertainties, one standard deviation.",
+    note="Each uncertainty is a standard uncertainty, one standard deviation.",
 )

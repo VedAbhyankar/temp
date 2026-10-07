@@ -12,8 +12,10 @@ from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SEC
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
+from engine.tier2_dynamics.units import NEWTON
 from engine.tier6_rotation.units import NEWTON_METRE
 from registry_checks import missing_tests, uncited_enforcers
+from simulation import frames as chosen_frames
 from simulation import readings
 from simulation.assumptions import TIER6_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
@@ -157,3 +159,74 @@ def test_foucaults_plane_turns_at_the_earths_spin_times_sin_latitude_beside_blum
     scene.set_fictitious_forces(False)  # the Coriolis force, across the swing, left out
     _, bob = scene.frame_view()
     assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(-1.13318e-5, 1e-5)
+
+
+def test_an_edit_made_on_the_drawing_from_a_turning_frame_reaches_the_scene_as_it_was_read():
+    """A6.13: x = X + R x', v = V + R (v' + w k x x'), a = A + R (a' - w^2 x' + 2 w k x v' +
+    alpha k x x') and F = R F' undo what the drawing reads, for a ride that is itself pushed
+    and driven, so that X, V, A, theta, w and alpha are all unlike zero."""
+    scene, ride, ball = merry_go_round(torque="400")
+    scene.set_force(ride.id, "push", Vector2(decimal("300", NEWTON), decimal("-100", NEWTON)))
+    scene.set_force(ball.id, "wind", Vector2(decimal("0.4", NEWTON), decimal("0.3", NEWTON)))
+    scene.set_frame(ride.id, turning=True)
+    for _ in range(60):
+        scene.step()
+    seen = chosen_frames.drawn(scene)[ball.id]
+    reading = scene.reading(ball.id)
+    for role, drawn, held in (("position", "x", reading.x), ("velocity", "v", reading.v),
+                              ("acceleration", "a", reading.a)):  # fmt: skip
+        back = chosen_frames.in_scene(scene, ball.id, role, seen[drawn])
+        for found, was in zip(back, held):
+            assert found.value == pytest.approx(was.value, abs=1e-9)
+            assert found.lower <= was.value <= found.upper  # within the ranges the reading carries
+    wind = scene.forces(ball.id)["wind"]
+    back = chosen_frames.in_scene(scene, ball.id, "force", chosen_frames.along(scene, wind))
+    assert [part.value for part in back] == pytest.approx([part.value for part in wind], abs=1e-12)
+    assert abs(seen["x"][0].value - reading.x[0].value) > 0.1  # the drawing is not the scene
+    with pytest.raises(ValueError, match="position, velocity, acceleration or force"):
+        chosen_frames.in_scene(scene, ball.id, "mass", seen["x"])
+
+
+def test_a_path_drawn_from_the_frame_ends_where_the_body_is_drawn_now():
+    scene, ride, ball = merry_go_round(torque="400")
+    scene.set_frame(ride.id, turning=True)
+    for _ in range(50):
+        scene.step()
+    last = len(scene.trace(ball.id).time) - 1
+    places = chosen_frames.path(scene, ball.id, [0, last // 2, last])
+    here = chosen_frames.drawn(scene)[ball.id]["x"]
+    assert [p.value for p in places[0]] == pytest.approx(
+        [-2.0, 0.0]
+    )  # the ride starts at theta = 0
+    for drawn_now, then in zip(here, places[-1]):  # the calculator's angle and the simulated one
+        assert max(drawn_now.lower, then.lower) <= min(
+            drawn_now.upper, then.upper
+        )  # agree in range
+
+
+def test_foucaults_sine_law_at_the_observatoire_stands_below_his_one_bound_of_1851():
+    import math
+
+    from simulation import presets
+    from simulation.datasets import find
+    from simulation.presets.tier6 import plane_turning
+
+    preset = presets.find_preset("FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE")
+    scene = presets.load(preset)
+    assert scene.run()
+    rate = plane_turning(scene)  # clockwise in the north, -Ω sin λ
+    hourly = 180.0 / math.pi * 3600.0
+    assert rate.value * hourly == pytest.approx(-11.3234, abs=1e-4)
+    assert rate.radius * hourly < 0.02
+    [row] = readings.evidence(scene, preset)
+    assert row["verdict"] == "allowed" and row["basis"] == "upper limit"
+    assert row["separation"] == pytest.approx(0.7549, abs=1e-4)  # 11.3234 over 15 deg/h
+    dataset = find("FOUCAULT_1851")
+    latitude = dataset["The Observatoire's latitude, degrees north"].value
+    assert latitude.value == pytest.approx(48 + 50 / 60 + 11 / 3600, abs=1e-12)
+    for measurement in dataset.measurements.values():
+        assert measurement.source.citation and measurement.source.where and measurement.source.url
+    assert not any("sine" in label for label in dataset.measurements)  # a theory has no row
+    scene.set_fictitious_forces(False)
+    _, bob = scene.frame_view()
+    assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(4.72199e-6, 1e-5)

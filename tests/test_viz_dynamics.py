@@ -524,3 +524,144 @@ def test_the_frame_tab_reads_the_scene_from_a_body_and_counts_its_forces(window)
     assert window.scene.fictitious_forces is False
     assert "fail for Elevator, Apple" in panel.heading.text()
     assert {row[-1] for row in panel.rows()} == {"no"}
+
+
+def test_the_plane_is_drawn_from_the_chosen_frame(window):
+    """A2.20, A6.13: the merry-go-round's ball runs straight on the ground and curves on the
+    ride; the elevator's apple floats where it was let go. The view only reads the frame."""
+    window.load_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
+    assert window.run_to_stop()
+    plane = window.plane
+    ball = next(b.id for b in window.scene.objects() if b.name == "Ball")
+    assert plane.drawn_in == {
+        "rider": "Merry-go-round",
+        "turning": True,
+        "counted": True,
+        "origin": window.scene.frame["rider"],
+    }
+    curved = plane._paths[ball]
+    assert curved[0] == pytest.approx((-2.0, 0.0)) and max(y for _, y in curved) > 0.4
+    assert not plane.has_ground and not plane._watches
+    window.frame_panel.drawn.click()  # the scene's own frame: a straight line
+    assert plane.drawn_in is None and window.draw_in_frame is False
+    assert {round(y, 12) for _, y in plane._paths[ball]} == {0.0}
+    window.frame_panel.drawn.click()
+    window.load_preset("APPLE_IN_A_FALLING_ELEVATOR")
+    assert window.run_to_stop()
+    apple = next(b for b in plane._bodies if b["name"] == "Apple")
+    assert values(apple["x"])[1] == pytest.approx(1.5, abs=1e-5)  # floats, the tide aside
+    assert {kind for kind, _, _ in plane.force_arrows[apple["id"]]} >= {"weight", "frame"}
+    assert {round(y, 4) for _, y in plane._paths[apple["id"]]} == {1.5}
+
+
+def plain(vector):
+    """A vector of the scene's, as its values."""
+    return [part.value for part in vector]
+
+
+def drag_in(view, start, end):
+    """A press at `start`, a move and a release at `end`, in view pixels."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    start, end = start.toPoint(), end.toPoint()
+    QTest.mousePress(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseMove(view, QPoint((start.x() + end.x()) // 2, (start.y() + end.y()) // 2))
+    QTest.mouseMove(view, end)
+    QTest.mouseRelease(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end)
+    QtWidgets.QApplication.processEvents()
+
+
+def turned_ride(window, steps=50):
+    """The merry-go-round preset, stepped until its axes stand at a quarter radian or more."""
+    window.load_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
+    for _ in range(steps):
+        window.step_once()
+    QtWidgets.QApplication.processEvents()
+    ball = next(b.id for b in window.scene.objects() if b.name == "Ball")
+    return window.plane, ball, window.scene.frame["rider"]
+
+
+def drawn_place(plane, object_id):
+    body = next(b for b in plane._bodies if b["id"] == object_id)
+    return values(body["x"])
+
+
+def test_a_body_dragged_in_a_turning_frame_lands_where_the_frame_draws_it(window):
+    """A6.13: the drag is read back through simulation.frames.in_scene, so the ball drawn
+    under the pointer stands, in the scene, at X + R x' for the axes' angle then."""
+    from PySide6.QtCore import QPointF
+
+    plane, ball, ride = turned_ride(window)
+    scale = plane.projection().scale
+    before = drawn_place(plane, ball)
+    start = plane._screen_points()[ball]
+    drag_in(plane, start, start + QPointF(60, -40))
+    after = drawn_place(plane, ball)
+    assert after[0] == pytest.approx(before[0] + 60 / scale, abs=2 / scale)
+    assert after[1] == pytest.approx(before[1] + 40 / scale, abs=2 / scale)
+    theta = window.scene.reading(ride).x  # the ride sits at the origin; its angle is the spin's
+    angle = float(window.scene.get_object(ride).particle.orientation.value)
+    assert angle > 0.4
+    placed = plain(window.scene.reading(ball).x)
+    import math
+
+    turned = (
+        math.cos(angle) * after[0] - math.sin(angle) * after[1],
+        math.sin(angle) * after[0] + math.cos(angle) * after[1],
+    )  # R x', read here to check the scene's own place
+    assert placed == pytest.approx(turned, abs=1e-6)
+    assert plain(theta) == [0.0, 0.0]  # the rider stays at the scene's origin
+
+
+def test_the_rider_of_a_frame_is_selected_by_a_click_and_moved_by_no_drag(window):
+    from PySide6.QtCore import QPointF
+
+    plane, ball, ride = turned_ride(window)
+    start = plane._screen_points()[ride]
+    drag_in(plane, start, start + QPointF(50, 50))
+    assert window.selected == ride
+    assert plain(window.scene.reading(ride).x) == [0.0, 0.0]
+    assert plain(window.scene.reading(ride).v) == [0.0, 0.0]
+    assert not [r for r in plane._rings if r.object_id == ride and r.role == "velocity"]
+
+
+def test_the_velocity_ring_in_a_turning_frame_sets_the_velocity_the_frame_reads(window):
+    from simulation import frames as chosen_frames
+
+    plane, ball, ride = turned_ride(window)
+    window.select(ball)
+    QtWidgets.QApplication.processEvents()
+    from viz.vector_arrows import ARROW
+
+    [ring] = [r for r in plane._rings if r.object_id == ball and r.role == "velocity"]
+    per_unit = ARROW / plane.speed_reference
+    from PySide6.QtCore import QPointF
+
+    drag_in(plane, ring.spot, ring.base + QPointF(0, -1 * per_unit))  # v' = (0, 1) m/s
+    seen = chosen_frames.drawn(window.scene)[ball]["v"]
+    assert plain(seen) == pytest.approx([0.0, 1.0], abs=2 / per_unit)
+    assert plain(window.scene.reading(ball).v) != pytest.approx([0.0, 1.0], abs=0.1)
+
+
+def test_set_at_rest_and_add_a_body_follow_the_frame_the_plane_is_drawn_from(window):
+    from simulation import frames as chosen_frames
+
+    plane, ball, ride = turned_ride(window)
+    window.set_at_rest(ball)
+    seen = chosen_frames.drawn(window.scene)[ball]["v"]
+    assert plain(seen) == pytest.approx([0.0, 0.0], abs=1e-9)  # at rest as the frame reads it
+    assert plain(window.scene.reading(ball).v) != [
+        0.0,
+        0.0,
+    ]  # the scene's body moves with the ride
+    window._add_here(["1", "0.5"], True)  # a body at x' = (1, 0.5) m of the frame
+    added = window.selected
+    assert added not in (ball, ride)
+    assert plain(chosen_frames.drawn(window.scene)[added]["x"]) == pytest.approx(
+        [1.0, 0.5], abs=1e-9
+    )
+    assert plain(window.scene.reading(added).v) == [0.0, 0.0]  # at rest in the scene
+    window.frame_panel.drawn.click()  # drawn in the scene's own frame: the plain edit again
+    window.set_at_rest(ball)
+    assert plain(window.scene.reading(ball).v) == [0.0, 0.0]

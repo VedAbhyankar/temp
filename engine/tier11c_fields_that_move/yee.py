@@ -15,6 +15,7 @@ docs/tier_notes/tier11c.md, "Two curls that make a wave".
 
 import math
 
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, require
 from engine.tier11c_fields_that_move import units
 from engine.tier11c_fields_that_move.grid_rounding import UNIT_ROUNDOFF as UNIT
 from engine.tier11c_fields_that_move.grid_rounding import (
@@ -44,8 +45,53 @@ class CourantError(ValueError):
 
 
 def courant_limit(axes):
-    """The largest stable Courant number on a grid of `axes` axes, 1 / sqrt(d) (A11.36)."""
-    return 1.0 / math.sqrt(axes)
+    """The largest stable Courant number on a grid of `axes` axes that a float can hold: the
+    largest float S with S^2 d at most 1, judged exactly as the grid's check judges it
+    (A11.36). 1.0 on a line, 0.7071067811865475 on a plane (the float nearest 1/sqrt(2),
+    which lies below it), 0.5773502691896257 in space (one below the float nearest
+    1/sqrt(3), 0.5773502691896258, which lies above it and is refused)."""
+    s = 1.0 / math.sqrt(axes)
+    while courant_against_limit(s, axes) > 0:  # A11.36: above the limit, step down
+        s = math.nextafter(s, 0.0)
+    while courant_against_limit(math.nextafter(s, math.inf), axes) <= 0:
+        s = math.nextafter(s, math.inf)
+    return s
+
+
+def checked_courant(courant, axes):
+    """The float S = c dt / ds a grid of `axes` axes steps with, once proven to lie in (0,
+    1/sqrt(d)]; a CourantError otherwise (A11.36).
+
+    courant: a float, judged on its exact value n / m by comparing n^2 d with m^2 in
+    integers, so that every float at or below the limit is accepted, the largest below it
+    included; or a dimensionless Quantity, such as c dt / ds worked out from measured
+    values, judged on its whole range [lower, upper]. A range wholly at or below the limit
+    is accepted and the grid steps with its value. A range wholly above it is refused. A
+    range that straddles the limit is refused too: some values it allows would let a wave
+    grow, and the grid cannot tell which value is true."""
+    if isinstance(courant, Quantity):
+        require(courant, DIMENSIONLESS, "a Courant number S = c dt / ds")
+        low, high, value = courant.lower, courant.upper, courant.value
+    else:
+        low = high = value = float(courant)
+    limit = f"1/sqrt({axes}), whose largest float at or below is {courant_limit(axes)!r}"
+    if not (math.isfinite(low) and math.isfinite(high) and low > 0.0):  # A11.36
+        raise CourantError(
+            f"the Courant number S = {courant!r} on {axes} axes must be surely above 0 and at "
+            f"most {limit} (A11.36)"
+        )
+    if courant_against_limit(low, axes) > 0:  # A11.36: surely past the limit
+        raise CourantError(
+            f"the Courant number S = {courant!r} on {axes} axes is past {limit}: some wave "
+            "grows without bound (A11.36)"
+        )
+    if courant_against_limit(high, axes) > 0:  # A11.36: the range straddles the limit
+        raise CourantError(
+            f"the Courant number S = {courant!r} on {axes} axes reaches from {low!r} to "
+            f"{high!r}, across {limit}: it may be past the limit, where some wave grows "
+            "without bound, so it is refused; narrow its range or shorten the step (A11.36)"
+        )
+    return value
 
 
 class YeeGrid:
@@ -53,7 +99,8 @@ class YeeGrid:
 
     cells: the number of cells along each axis, one to three of them
     cell: the cell's side ds, in metres (a float: the grid holds floats, A11.39)
-    courant: S = c dt / ds, at most 1 / sqrt(d) (A11.36)
+    courant: S = c dt / ds, at most 1 / sqrt(d) (A11.36); a float, or a dimensionless
+    Quantity whose whole range must lie at or below the limit (checked_courant)
     boundary: "periodic", "conducting" or "absorbing", for every axis or one per axis (A11.41)
     layer: the absorbing layer's thickness in cells; loss: its largest damping per half-step
     polarization: "in plane", "across" or "both" on a grid of one or two axes (A11.42)
@@ -66,13 +113,8 @@ class YeeGrid:
         cells = tuple(int(n) for n in cells)
         if not 1 <= len(cells) <= 3 or min(cells) < 2:
             raise ValueError(f"a grid has one to three axes of at least two cells, not {cells}")
+        courant = checked_courant(courant, len(cells))  # A11.36, proven on the exact float
         self.cells, self.axes, self.cell, self.courant = cells, len(cells), float(cell), courant
-        if not courant > 0.0 or courant_against_limit(courant, self.axes) > 0:  # A11.36
-            raise CourantError(
-                f"the Courant number S = {courant} on {self.axes} axes must lie in (0, "
-                f"1/sqrt({self.axes})] = (0, {courant_limit(self.axes):.6g}]: past it some "
-                "wave grows without bound (A11.36)"
-            )
         if not speed > 0.0:  # A11.51: a what if may slow light but not stop it
             raise ValueError(f"light's speed must be positive, not {speed!r} (A11.51)")
         sides = (boundary,) * self.axes if isinstance(boundary, str) else tuple(boundary)

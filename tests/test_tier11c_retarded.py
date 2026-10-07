@@ -5,10 +5,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, agrees, decimal
 from engine.tier1_vectors.angles import PI
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier11c_fields_that_move import radiation, retarded, units
+from simulation.fields_that_move import FieldSpace
 
 C = retarded.LIGHT
 
@@ -65,6 +66,52 @@ def test_the_third_law_fails_between_two_moving_charges():
     assert in_mN == [-10.3779, -2.5945, 6.7407, 0.0]
     total = [a + b for a, b in zip(F1, F2)]
     assert total[0].upper < 0.0 and total[1].upper < 0.0  # the sum is surely not zero
+
+
+def test_two_charges_at_one_place_give_the_field_of_their_sum():
+    """Point charges of 1 nC and 2 nC at one place, at rest or moving together at 0.6 c, read
+    1 m and 0.5 m away: their field agrees with that of one charge of 3 nC, in the retarded
+    and the instantaneous formulation (A11.43, A11.48)."""
+    v = (0.6 * C, 0.0, 0.0)
+    for make in (lambda: retarded.Rest((0.0, 0.0, 0.0)), lambda: retarded.Uniform((0, 0, 0), v)):
+        for formulation in ("retarded", "instantaneous"):
+            pair, one = FieldSpace(), FieldSpace()
+            for space in (pair, one):
+                space.set_formulation(formulation)
+            pair.add_charge("a", 1e-9, make())
+            pair.add_charge("b", 2e-9, make())
+            one.add_charge("sum", 3e-9, make())
+            for x in ((1.0, 0.0, 0.0), (0.3, 0.4, 0.0)):
+                for both, single in zip(pair.field_at(x, 0.0), one.field_at(x, 0.0)):
+                    assert all(agrees(a, b) for a, b in zip(both, single))
+                    assert all(a.radius < 1e-6 * (abs(b.value) + 1.0) for a, b in zip(both, single))
+
+
+def test_a_field_asked_at_a_charges_own_place_is_refused():
+    """At R = 0 a point charge's field is undefined: a reading there is refused, naming the
+    charge and A11.43, in place of an error from inside the arithmetic. Two charges whose
+    paths cross at t = 0 push each other there without bound, and the force is refused; a
+    nanosecond later they are 0.30 m apart and it is read (A11.43, A11.46)."""
+    q, origin = 1e-9, (0.0, 0.0, 0.0)
+    one = retarded.Uniform(origin, (0.6 * C, 0.0, 0.0))
+    two = retarded.Uniform(origin, (0.0, 0.8 * C, 0.0))
+    with pytest.raises(retarded.SourcePlaceError, match=r"own place.*\(A11.43\)"):
+        retarded.lienard_wiechert(q, one, origin, 0.0)
+    with pytest.raises(retarded.SourcePlaceError, match="A11.43"):
+        retarded.lienard_wiechert(q, retarded.Rest((0.5, 0.0, 0.0)), (0.5, 0.0, 0.0), 1e-9)
+    with pytest.raises(retarded.SourcePlaceError, match="A11.43"):
+        retarded.coulomb_field(q, origin, origin)
+    for formulation in ("retarded", "instantaneous"):
+        space = FieldSpace()
+        space.set_formulation(formulation)
+        space.add_charge("one", q, one)
+        space.add_charge("two", q, two)
+        with pytest.raises(retarded.SourcePlaceError, match=r"charge 'one'.*\(A11.43\)"):
+            space.field_at(origin, 0.0)
+        with pytest.raises(retarded.SourcePlaceError, match=r"force on charge.*\(A11.43\)"):
+            space.forces(0.0)
+        forces = space.forces(1e-9)
+        assert all(math.isfinite(f.value) and f.radius < 1e-12 for f in forces["one"])
 
 
 def test_a_dipole_radiates_seventeen_watts_across_and_none_along():
