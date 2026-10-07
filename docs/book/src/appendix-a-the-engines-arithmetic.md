@@ -32,9 +32,13 @@ Here is the fact that makes the proof possible. When two doubles a and b are add
 
 s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 
-This is Knuth's{{index:Knuth, Donald E.}} TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2]. The engine's version is three lines:
+This is Knuth's{{index:Knuth, Donald E.}} TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2].
+
+::: sim
+The engine's version is `_two_sum` in `engine/tier0_kinematics_scalar/quantity.py`, three lines:
 
 {{code:quantity:_two_sum}}
+:::
 
 For a product, Dekker's{{index:Dekker, T. J.}} TwoProduct{{index:TwoProduct}}{{chronology:dekker1971}} splits each factor into two halves of 26 and 27 bits, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
 

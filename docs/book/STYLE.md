@@ -37,7 +37,7 @@ job and ends when the job is done.
 A physics book. The book teaches physics, its mathematics and its history; the simulation is one of its instruments,
 the way a laboratory is. The main text never narrates the project: no "the engine", "the project", "the tier", "the
 code" in the body. Where a passage is implemented in the simulation, the implementation goes in a collapsed block
-beside the passage ({{sim:...}}, rendered as a closed `<details>` titled "In the simulation"): the module and
+beside the passage (a `::: sim` … `:::` block, rendered as a closed `<details>` titled "In the simulation"; `docs/book/README.md`): the module and
 function, the assumption ids it enforces, the preset that shows it, and the numbers a run gives. A reader who never
 opens one reads a complete physics book.
 
