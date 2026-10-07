@@ -56,10 +56,18 @@ ASSUMPTIONS = (
         "A11.36",
         "The Courant condition",
         "The Courant number S = c dt / ds is surely at most 1 / sqrt(d) on d axes, judged on "
-        "the exact value of the float given; a longer step lets some wave grow without bound "
-        "and is refused.",
-        [f"{_PKG}.yee.YeeGrid.__init__"],
-        [f"{_GRID}test_a_step_past_the_courant_limit_is_refused_on_one_two_and_three_axes"],
+        "the exact value of the float given, or on the whole range of a quantity given; a "
+        "longer step lets some wave grow without bound and is refused, and so is a range that "
+        "straddles the limit. Every float at or below the limit is accepted, the largest "
+        "included, and the grid's rounding bound is worked out from the exact 1 - S^2 d.",
+        [f"{_PKG}.yee.checked_courant", f"{_PKG}.yee.YeeGrid.__init__",
+         f"{_PKG}.grid_rounding.courant_bounds"],  # fmt: skip
+        [f"{_GRID}test_a_step_past_the_courant_limit_is_refused_on_one_two_and_three_axes",
+         f"{_GRID}test_the_largest_float_under_the_courant_limit_is_accepted_on_a_plane_and_in_"
+         "space",
+         f"{_GRID}test_one_ulp_past_the_courant_limit_is_refused_on_a_plane_and_in_space",
+         f"{_GRID}test_a_courant_number_with_a_range_is_accepted_only_when_wholly_under_the_"
+         "limit"],  # fmt: skip
     ),
     Assumption(
         "A11.37",

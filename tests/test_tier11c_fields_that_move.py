@@ -71,6 +71,54 @@ def test_a_step_past_the_courant_limit_is_refused_on_one_two_and_three_axes():
         YeeGrid((8, 8), 0.01, 1.0 / math.sqrt(2.0) + 1e-16)
 
 
+LARGEST = {2: 0.7071067811865475, 3: 0.5773502691896257}  # the largest floats S with S^2 d <= 1
+
+
+def test_the_largest_float_under_the_courant_limit_is_accepted_on_a_plane_and_in_space():
+    """The float nearest 1/sqrt(2) lies below the limit and the float nearest 1/sqrt(3) above
+    it; each grid takes the largest float at or below, and its rounding bound stays finite and
+    proven: kappa at least (1 + S sqrt d)/sqrt(1 - S^2 d), checked in exact rationals (A11.36,
+    A11.39)."""
+    for axes, largest in LARGEST.items():
+        S = Fraction(largest)
+        assert S * S * axes < 1 < Fraction(math.nextafter(largest, 2.0)) ** 2 * axes
+        for courant in (largest, math.nextafter(largest, 0.0)):
+            grid = YeeGrid((4,) * axes, 0.01, courant)
+            assert grid.courant == courant and not grid.rounding.at_limit
+            S, kappa = Fraction(courant), Fraction(grid.rounding.kappa)
+            gap = 1 - S * S * axes  # exact, positive
+            excess = kappa * kappa * gap - 1 - S * S * axes  # kappa^2 g - (1 + r^2) >= 2 r
+            assert excess >= 0 and excess * excess >= 4 * S * S * axes
+            grid.paint("E", 0, lambda place: 1.0 if place[1] < 0.02 else 0.0)
+            for _ in range(10):
+                grid.step()
+            assert 0.0 < grid.radius() < 1e-2  # kappa near 1e8 here: proven, and wide
+    assert YeeGrid((10, 10), 0.01, 0.7071067811865475).courant == 0.7071067811865475
+
+
+def test_one_ulp_past_the_courant_limit_is_refused_on_a_plane_and_in_space():
+    for axes, largest in LARGEST.items():
+        with pytest.raises(CourantError, match=r"past 1/sqrt\(%d\).*\(A11.36\)" % axes):
+            YeeGrid((4,) * axes, 0.01, math.nextafter(largest, 2.0))
+    with pytest.raises(CourantError, match="A11.36"):
+        YeeGrid((4, 4, 4), 0.01, 1.0 / math.sqrt(3.0))  # the nearest float lies above
+
+
+def test_a_courant_number_with_a_range_is_accepted_only_when_wholly_under_the_limit():
+    """S = c dt / ds as a Quantity: a range at or below the limit is accepted and the grid
+    steps with its value; one wholly above is refused; one that straddles the limit is
+    refused, since the true S may be past it (A11.36)."""
+    for axes, largest in LARGEST.items():
+        under = Quantity(largest - 4e-16, radius=2e-16)
+        assert YeeGrid((4,) * axes, 0.01, under).courant == under.value
+        with pytest.raises(CourantError, match=r"past 1/sqrt.*\(A11.36\)"):
+            YeeGrid((4,) * axes, 0.01, Quantity(largest + 4e-16, radius=2e-16))
+        with pytest.raises(CourantError, match=r"across 1/sqrt.*refused.*\(A11.36\)"):
+            YeeGrid((4,) * axes, 0.01, Quantity(largest, radius=1e-15))
+    with pytest.raises(CourantError, match="surely above 0"):
+        YeeGrid((4, 4), 0.01, Quantity(1e-17, radius=1e-16))
+
+
 def exact_line(cells, courant, painted_E, painted_B, steps):
     """The line's scheme in exact rational arithmetic: E_y at nodes, c B_z at half nodes."""
     S = Fraction(courant)

@@ -121,7 +121,12 @@ formula.
 
 the scheme's exact relation, wave by wave (Taflove and Hagness, ch. 4). For every k to give a real ω, S σ must stay
 at most 1, and σ² reaches d on the d-axis grid's shortest diagonal wave: S ≤ 1/√d (A11.36). The scene judges the
-condition on the exact value of the float S, in integers, and refuses a step past it.
+condition on the exact value of the float S, in integers, and refuses a step past it. The float S = n/m satisfies it
+when n² d ≤ m², a comparison of whole numbers with no rounding in it, so every float at or below the limit is
+accepted: 0.7071067811865475 on a plane, and 0.5773502691896257 in space, where the float nearest 1/√3 lies above the
+limit and is refused. A Courant number worked out as a range, c dt / ds from measured values, is accepted when its
+whole range lies at or below the limit; a range that reaches across the limit is refused, since the true S may be
+past it.
 
 **Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
 computes it as a proven range:
@@ -156,7 +161,10 @@ away shows the order 2.24 from runs of 40, 80 and 160 cells a metre (A11.38).
 reads, per value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy
 W = ½ (|Eⁿ|² + c Bⁿ⁻½ · c Bⁿ⁺½) is kept exactly in vacuum and between walls, and lies within (1 ∓ S√d) times the
 plain energy, so an error's size grows at most by κ = √((1 + S√d)/(1 − S√d)) over any number of steps, and by
-1 + 2S√d across a lone half-step. On a line at S = 1, where W no longer bounds every wave, the count of the d'Alembert
+1 + 2S√d across a lone half-step. Multiplying inside the root by 1 + S√d gives κ = (1 + S√d)/√(1 − S²d), and
+1 − S²d = (m² − n² d)/m² is a ratio of whole numbers, exact in sign: the engine bounds κ from it. Near the limit κ is
+large: at S = 0.5 on a plane it is 2.41, and at 0.7071067811865475 it is 1.5 × 10⁸, so a step one float under the
+limit carries a rounding bound sixty million times wider than one at S = 0.5. On a line at S = 1, where W no longer bounds every wave, the count of the d'Alembert
 solution takes over: a unit error spreads to values no larger than itself, and a value gathers the errors of at most
 2(2m + 3) places after m steps. One radius, summed over every half-step, holds every value (A11.39). μ₀'s three
 standard uncertainties scale every field a source makes; a field made by sources alone carries them as a share of its
@@ -396,6 +404,14 @@ Tier 11c is closed. Each change made to it since is logged here.
    place of the summaries' figures, and speeds alone; the apparatus is `LIGHT_SPEED_APPARATUS`. Foucault 1862 is a speed
    in space and meets c (6.21σ, was 6.04σ against c / n); the sheets' preset lost its c / n branch, which no row used.
    Made in the merge of main into the Tier 11d data branch (cc9a9d1), where the two datasets met.
+
+2. The largest float under the Courant limit (2026-10-07). `YeeGrid((10, 10), 0.01, 0.7071067811865475)` stopped
+   with a math domain error. The check of A11.36 accepted the float, which lies below 1/√2 by the exact comparison
+   n² d ≤ m², but `GridRounding` then formed 1 − S√d in floats from S√d rounded up, 1.0000000000000002, and took the
+   root of a negative number. κ is now (1 + S√d)/√(1 − S²d), its divisor from the exact gap (m² − n² d)/m²
+   (`grid_rounding.courant_bounds`), positive for every float below the limit. The check itself moved to
+   `yee.checked_courant`, which also takes S as a range: wholly at or below the limit it is accepted, wholly above it
+   or straddling it refused, with the reason (A11.36, A11.39).
 
 ### The triggers to leave
 
