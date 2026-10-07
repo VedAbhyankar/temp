@@ -22,6 +22,7 @@ window is given an empty book.
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
 
+import functools
 import os
 import re
 import subprocess
@@ -56,21 +57,29 @@ NOTES = sorted(
 )
 
 
+@functools.cache
+def text_of(note):
+    """A note's text, read once for every test."""
+    return note.read_text(encoding="utf-8")
+
+
 def links_in(note):
-    return PRESET_LINK.findall(note.read_text(encoding="utf-8"))
+    return PRESET_LINK.findall(text_of(note))
 
 
-LINKED = sorted({key for note in NOTES for key in links_in(note)})
+# by lesson, so that consecutive clicks keep the lesson shown and the window does not
+# render its text again
+LINKED = list(dict.fromkeys(key for note in NOTES for key in sorted(set(links_in(note)))))
 
 
 def first_heading(note):
-    lines = note.read_text(encoding="utf-8").splitlines()
+    lines = text_of(note).splitlines()
     return next(line for line in lines if line.startswith("#")).lstrip("#").strip()
 
 
 def sections(note):
     """The notes' second-level headings, as written."""
-    lines = note.read_text(encoding="utf-8").splitlines()
+    lines = text_of(note).splitlines()
     return [line[3:].strip() for line in lines if line.startswith("## ")]
 
 
@@ -79,18 +88,67 @@ def app():
     return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
 
-@pytest.fixture
-def window(app, tmp_path, monkeypatch):
+def open_window(app):
     import viz.lessons
 
-    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no book built
     lessons = viz.lessons.LessonsWindow()
     lessons.resize(1600, 980)
     lessons.show()
     app.processEvents()
-    yield lessons
+    return lessons
+
+
+def close_window(lessons):
     lessons.pause()
     lessons.close()
+
+
+@pytest.fixture(scope="module")
+def shared(app, tmp_path_factory):
+    """One lessons window, built once for the tests that only read and click it, with no
+    book built."""
+    import viz.lessons
+
+    patch = pytest.MonkeyPatch()
+    patch.setattr(viz.lessons, "BOOK", tmp_path_factory.mktemp("no_book"))
+    lessons = open_window(app)
+
+    def no_preview():
+        # The window runs each scene it loads to its stop once to size the graphs' time axis
+        # (viz.app._preview): minutes for the gravitating presets. The tests of this window
+        # load every preset a lesson links, and each preset's run is checked by
+        # tools/run_preset.py and its own tier's tests.
+        lessons.horizon, lessons.preview_extents = 1.0, {}
+
+    lessons._preview = no_preview
+    yield lessons
+    close_window(lessons)
+    patch.undo()
+
+
+@pytest.fixture
+def window(shared, app):
+    """The shared window as a test finds a new one: on the first lesson and its first
+    preset, scrolled to the top."""
+    shared.contents.setCurrentItem(shared.contents.topLevelItem(0))
+    shared.load_preset(FIRST_PRESET.key)
+    shared.lesson_text.verticalScrollBar().setValue(0)
+    app.processEvents()
+    return shared
+
+
+@pytest.fixture
+def fresh_window(app, tmp_path, monkeypatch):
+    """A window of its own, for the test of how a window opens."""
+    import viz.lessons
+
+    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no book built
+    lessons = open_window(app)
+    yield lessons
+    close_window(lessons)
+
+
+FIRST_PRESET = [p for p in presets.ALL if p.tier == tier_of(NOTES[0])][0]
 
 
 def click_link(browser, key):
@@ -128,23 +186,15 @@ def click_item(view, item):
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=place)
 
 
-def shows_the_presets_scene(window, preset):
+def shows_the_presets_scene(window, preset, built=None):
     """The scene shown is the preset's, as presets.load builds it, at its start."""
-    built = presets.load(preset)
+    built = built if built is not None else presets.load(preset)
     return (
         window.preset is preset
         and readings.snapshot(window.scene) == readings.snapshot(built)
         and [row["label"] for row in readings.watch_rows(window.scene)]
         == [row["label"] for row in readings.watch_rows(built)]
     )
-
-
-@pytest.mark.parametrize("key", LINKED)
-def test_every_preset_a_lesson_links_to_exists_and_builds(key):
-    scene = presets.load(presets.find_preset(key))
-    assert (
-        scene.objects() or scene.systems() or scene.lagrangian_systems() or scene.gases()
-    ) and scene.stop is not None
 
 
 def test_every_preset_is_linked_from_its_own_tiers_lesson():
@@ -157,7 +207,8 @@ def listed_presets(window):
     return [window.lesson_presets.item(r).text() for r in range(window.lesson_presets.count())]
 
 
-def test_the_window_opens_with_a_lesson_for_each_tier_note_its_sections_beneath(window):
+def test_the_window_opens_with_a_lesson_for_each_tier_note_its_sections_beneath(fresh_window):
+    window = fresh_window
     tree = window.contents
     assert tree.topLevelItemCount() == len(NOTES)
     for index, note in enumerate(NOTES):
@@ -185,15 +236,29 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
 
 
 @pytest.mark.parametrize("key", LINKED)
-def test_clicking_a_preset_link_loads_that_very_scene_beside_the_lesson(window, key):
-    preset = presets.find_preset(key)
+def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_that_very_scene(
+    shared, key
+):
+    # One run per preset: the preset is built once, for the comparison, and it is the scene
+    # the link's click must load beside the lesson. Each click opens its own lesson, so the
+    # shared window needs no reset.
+    window = shared
+    preset = presets.find_preset(key)  # exists
     window.open_lesson(preset.tier)  # the lesson whose notes link it
     lesson = window.lesson_text.toPlainText()
     before = window.scene
 
     scrolled = click_link(window.lesson_text, key)
 
-    assert window.scene is not before and shows_the_presets_scene(window, preset)
+    built = presets.load(preset)
+    assert (
+        built.objects()
+        or built.systems()
+        or built.lagrangian_systems()
+        or built.gases()
+        or built.strings()
+    ) and built.stop is not None  # builds a scene with something in it and a stop
+    assert window.scene is not before and shows_the_presets_scene(window, preset, built)
     assert window.lesson_presets.currentItem().text() == preset.name
     assert window.explainer.browser.toPlainText().startswith(preset.name)
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
