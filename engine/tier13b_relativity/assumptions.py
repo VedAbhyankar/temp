@@ -115,4 +115,18 @@ ASSUMPTIONS = (Assumption(
         [f"{_PKG}.dynamics.Flash.__init__", f"{_PKG}.dynamics.Flash.step"],
         [f"{_DYNAMICS}test_a_flash_moves_at_c_and_a_body_cannot_be_set_moving_at_c"],
     ),
+    Assumption(
+        "A13.28",
+        "A light clock's mirrors lie across its motion",
+        "Two mirrors held L apart across the clock's velocity, moving together and unpushed, keep "
+        "that distance in every frame moving along it; the flash between them runs at c, so the "
+        "clock ticks every γ 2L/c.",
+        [f"{_PKG}.light_clock.LightClock.__init__"],
+        [
+            "tests/test_tier13b_light_clock.py::test_a_clock_whose_mirrors_lie_along_its_motion"
+            "_is_refused_and_an_undecided_count_raises",
+            "tests/test_tier13b_light_clock.py::test_the_scenes_clock_follows_its_mirrors_and"
+            "_light_and_is_refused_when_they_part",
+        ],
+    ),
 )
