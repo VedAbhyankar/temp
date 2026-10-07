@@ -291,6 +291,12 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
     if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
         run_under_pypy(sys.argv[1:] if argv is None else list(argv))
+    if sys.implementation.name == "pypy":
+        print(
+            "run_preset: PyPy's floats are not bit-identical to CPython's (tools/README.md, "
+            '"PyPy"); quote no number from this run in a lesson, a note or the reference file.',
+            file=sys.stderr,
+        )
     if arguments.list or not arguments.key:
         for preset in presets.ALL:
             print(f"{preset.key:34} tier {preset.tier}  {preset.name}")
