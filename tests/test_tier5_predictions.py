@@ -131,3 +131,12 @@ def test_the_venus_run_comes_back_from_its_seed():
     stored = predictions.precomputed("mercury")["rates_arcsec_per_century"]["Venus"]
     again = predictions.perihelion_rate(("Venus",), predictions.MERCURY_STEPS[0])
     assert again == pytest.approx(stored[0], abs=1e-6)
+
+
+def test_the_float_run_lies_inside_the_worlds_range_on_the_mercury_window():
+    # A5.29: the LongRun and the World step the same law; the float run's Mercury must lie
+    # inside the World's declared range, and the two nominal runs within a millimetre.
+    from simulation.presets.tier5_predictions import long_run_beside_the_world
+
+    apart, world_range, inside = long_run_beside_the_world()
+    assert inside and apart < 1e-3 and apart < world_range

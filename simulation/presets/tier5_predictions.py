@@ -6,6 +6,8 @@ behind each prediction are the long runs of simulation/predictions.py, precomput
 seeds (decision 6), and the preset's evidence sets them beside what the sky did.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -25,6 +27,7 @@ from simulation.data import Measurement
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.preset import Preset
+from simulation.scene import Scene
 
 DAY = decimal("86400", SECOND)
 WATER = decimal("1000", Dimension(mass=1, length=-3))  # kg/m^3: water, the unit of 1798
@@ -59,7 +62,13 @@ def halley_evidence(scene):
     for label, run in runs.items():
         after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
         spread = run["truncation_days"] * horizons.DAY
-        rows.append((f"Newton's law, {label}", Quantity(after, SECOND, radius=spread), observed))
+        rows.append(
+            (
+                f"Newton's law, {label} (range estimated)",
+                Quantity(after, SECOND, radius=spread),
+                observed,
+            )
+        )
     return rows
 
 
@@ -89,7 +98,13 @@ def neptune_evidence(scene):
         coarse, fine = fit["h"]["longitude_j2000_deg"], fit["half"]["longitude_j2000_deg"]
         spread = max(abs(coarse - fine) / 3, 1e-9)
         place = Quantity(fine + shift, DIMENSIONLESS, radius=spread)
-        rows.append((f"Newton's law, an unseen planet on a circle of {radius} AU", place, carried))
+        rows.append(
+            (
+                f"Newton's law, an unseen planet on a circle of {radius} AU (range estimated)",
+                place,
+                carried,
+            )
+        )
     le_verrier = PREDICTIONS[
         "Le Verrier's true heliocentric longitude of the planet, 1 January 1847, in degrees"
     ]
@@ -227,3 +242,21 @@ PREDICTION_PRESETS = [
         evidence=mercury_evidence,
     ),
 ]
+
+
+def long_run_beside_the_world():
+    """A5.29's check: the Mercury window stepped by a World (the preset's scene) and by a
+    LongRun from the same states at the same step, Mercury's places compared at the end.
+    Returns (distance between the two runs' Mercury in m, the World's declared range on
+    Mercury's place, the largest of its axes, in m, whether the float run lies inside)."""
+    scene = Scene()
+    mercurys_perihelion(scene)
+    scene.run()
+    names = [obj.name for obj in scene.objects()]
+    run = predictions.mercury_start([n for n in names if n not in ("Sun", "Mercury")])
+    run.run(43200.0, 7603200.0)
+    world = scene.reading(next(o for o in scene.objects() if o.name == "Mercury").id).x
+    floats = run.x[run.index("Mercury")]
+    apart = math.sqrt(sum((w.value - f) ** 2 for w, f in zip(world, floats)))
+    inside = all(w.lower <= f <= w.upper for w, f in zip(world, floats))  # A5.29: the check
+    return apart, max(w.radius for w in world), inside
