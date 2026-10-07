@@ -192,7 +192,7 @@ def b64_addition():
         ("exact sum", bits_of(ex, top, count), "truth"),
         ("s = fl(0.1 + 0.2)", bits_of(Fraction(s), top, count), "range"),
     ]
-    x0 = 150.0
+    x0 = 190.0
     body = [title(16, 22, "0.1 + 0.2 in binary64, aligned")]
     body.append(text(x0 + CELL / 2, 44, "2⁻²", "middle", "ink-3", 9))
     body.append(text(x0 + 52 * CELL + CELL / 2, 44, "2⁻⁵⁴", "middle", "ink-3", 9))
@@ -258,8 +258,8 @@ def interval_chain():
     """Each step's range drawn about the exact result: a bar from value − radius to value +
     radius, less the exact value, in units of 10⁻¹⁶; the exact value is the zero line."""
     rows = chain_rows()
-    frame = Frame(70, 30, 330, 170, (-2.6, 2.6), (len(rows) + 0.5, 0.5))
-    body = [frame.axes([(v, f"{v:g}".replace("-", "−")) for v in (-2, -1, 0, 1, 2)], [], "(range − exact value) / 10⁻¹⁶", "")]
+    frame = Frame(70, 30, 330, 170, (-1.6, 3.6), (len(rows) + 0.5, 0.5))
+    body = [frame.axes([(v, f"{v:g}".replace("-", "−")) for v in (-1, 0, 1, 2, 3)], [], "(range − exact value) / 10⁻¹⁶", "")]
     body.append(segment(frame.x(0), frame.top, frame.x(0), frame.top + frame.height, "truth", 1.4, "4 3"))
     marks = []
     for k, (label, value, radius, off, holds) in enumerate(rows, start=1):
@@ -293,8 +293,8 @@ def spacing():
     u = 2.0**-53
     body.append(line(frame, [(0.1, 2 * u * 0.1), (10.0, 2 * u * 10.0)], "truth", 1.4, "5 4"))
     body.append(line(frame, [(0.1, u * 0.1), (10.0, u * 10.0)], "truth", 1.4, "2 3"))
-    body.append(text(frame.x(1.0) + 6, frame.y(math.ulp(1.0)) - 6, "ulp(1) = 2⁻⁵² = 2.2 × 10⁻¹⁶", "start", "range", 10))
-    body.append(key(90, 46, [("range", "ulp(x), the spacing"), ("truth", "2u|x|", "dash"), ("truth", "u|x|, u = 2⁻⁵³")]))
+    body.append(text(frame.x(1.0) - 6, frame.y(math.ulp(1.0)) - 6, "ulp(1) = 2⁻⁵² = 2.2 × 10⁻¹⁶", "end", "range", 10))
+    body.append(key(90, 46, [("range", "ulp(x), the spacing"), ("truth", "2u|x|", "dash"), ("truth", "u|x|, u = 2⁻⁵³", "dotted")]))
     return svg(520, 290, "The spacing of binary64 numbers against their size", "".join(body))
 
 
@@ -327,8 +327,8 @@ def summation():
     """The error of three sums of n tenths against n on logarithmic scales: plain binary64,
     Kahan's compensated sum, and the radius of the range."""
     rows = summation_rows()
-    frame = Frame(76, 26, 420, 230, (5, 2e5), (1e-18, 1e-9), xlog=True, ylog=True)
-    body = [frame.axes(decades(1, 5), decades(-18, -9, 3), "tenths added, n", "error, or radius")]
+    frame = Frame(76, 26, 420, 230, (5, 2e5), (1e-18, 1e-6), xlog=True, ylog=True)
+    body = [frame.axes(decades(1, 5), decades(-18, -6, 3), "tenths added, n", "error, or radius")]
     marks = [
         line(frame, [(r[0], r[3]) for r in rows], "range", 2.0),
         line(frame, [(r[0], r[1]) for r in rows if r[1] > 0], "truth", 2.0),
@@ -337,9 +337,7 @@ def summation():
     ]
     body.append(clipped(frame, "inta-summation", "".join(marks)))
     last = rows[-1]
-    body.append(text(frame.x(1e5) - 4, frame.y(last[3]) - 8, "± " + number(last[3], 2), "end", "range", 10))
-    body.append(text(frame.x(1e5) - 4, frame.y(last[1]) + 15, number(last[1], 2), "end", "truth", 10))
-    body.append(key(90, 46, [("range", "the range's radius, a proven bound"),
-                             ("truth", "binary64, 0.1 added n times", "dot"),
+    body.append(key(90, 46, [("range", f"the range's radius, a proven bound ({number(last[3], 2)} at 10⁵)"),
+                             ("truth", f"binary64, 0.1 added n times ({number(last[1], 2)})", "dot"),
                              ("refuse", "Kahan's compensated sum", "dot")]))  # fmt: skip
     return svg(520, 300, "Three sums of tenths and their errors", "".join(body))
