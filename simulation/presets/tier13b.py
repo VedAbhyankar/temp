@@ -95,7 +95,8 @@ def flight_time_windows(speeds):
     1.5 to 15 MeV, so its speed lay between v(1.5) and v(15): between 8.4/v(15) and 8.4/v(1.5).
     Speed grows with energy under both theories, so each window holds the run's time."""
     coasting = [PATH / v for v in speeds[:3]]
-    run_d = between(PATH / speeds[3], LINAC_FIRST_SECTION / speeds[2] + (PATH - LINAC_FIRST_SECTION) / speeds[3])
+    rest_of_path = PATH - LINAC_FIRST_SECTION
+    run_d = between(PATH / speeds[3], LINAC_FIRST_SECTION / speeds[2] + rest_of_path / speeds[3])
     run_e = between(PATH / speeds[4], PATH / speeds[2])
     return coasting + [run_d, run_e]
 
@@ -115,7 +116,8 @@ def bertozzi_evidence(scene):
         rows.append(("Newton: 8.4 m / v, v = √(2K/m)", his, measured))
     for run in BERTOZZI_CALORIMETER_RUNS_MEV:
         heat = RELATIVITY[f"Bertozzi calorimetric energy per electron in MeV, {run} MeV setting"]
-        rows.append(("e V: the field's work, whatever the speed", decimal(run, DIMENSIONLESS), heat))
+        work = decimal(run, DIMENSIONLESS)  # e V in MeV, the setting's
+        rows.append(("e V: the field's work, whatever the speed", work, heat))
         timed = RELATIVITY[f"Bertozzi flight time at {run} MeV"].range  # A0.40: 3σ either side
         v = PATH / timed
         rows.append(("Newton: ½ m v^2 at the timed speed", 0.5 * ELECTRON_MASS * v * v / MEV, heat))
@@ -163,6 +165,52 @@ def michelson_morley_evidence(scene):
         ("Galileo's ether: 4 D (γ^2 - γ)", galileo, bound),
         ("Lorentz's transformation: no shift", 0.0 * galileo, bound),
     ]
+
+
+# --- Michelson and Morley's interferometer ----------------------------------------------------
+
+ARM = RELATIVITY["light path in each arm"].value  # D, "about eleven meters"
+WAVELENGTHS = decimal("2e7", DIMENSIONLESS)  # "or 2 x 10^7 wave-lengths of yellow light"
+ETHER_WIND = decimal("1e-4", DIMENSIONLESS)  # their v/V, the Earth's orbital speed over light's
+
+
+def michelson_and_morley(scene):
+    """The interferometer in the frame where light runs at c both ways, the ether's frame of
+    1887: the apparatus moves through it at 10^-4 c. Each arm is a light clock (A13.28). The
+    arm across is 11 m; one arm along is 11 m/γ in this frame, its rest length 11 m (Lorentz
+    and FitzGerald's contraction, Einstein's transformation); the other along is 11 m in this
+    frame, the rigid arm the ether theory of 1887 assumed."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("1e-9", SECOND))
+    scene.set_relativity(True)
+    wind = Vector2(ETHER_WIND * C, 0.0 * METRE_PER_SECOND)
+    gamma = lorentz.gamma_of_speed(ETHER_WIND * C)
+    scene.add_light_clock("Arm across", Vector2(ZERO, ZERO), Vector2(ZERO, ARM), wind)
+    scene.add_light_clock("Arm along, contracted", Vector2(ZERO, decimal("15", METRE)),
+                          Vector2(ARM / gamma, ZERO), wind)  # fmt: skip
+    scene.add_light_clock("Arm along, rigid", Vector2(ZERO, decimal("20", METRE)),
+                          Vector2(ARM, ZERO), wind)  # fmt: skip
+    scene.stop_at_time(decimal("250e-9", SECOND))
+
+
+def fringe_shift(scene, along):
+    """Turning the interferometer through a right angle swaps the arms, so the fringes move by
+    twice the path difference between them, in wavelengths: 2 c (T_along - T_across)/λ with
+    λ = D/(2 x 10^7)."""
+    across = scene.light_clock("Arm across").tick
+    return 2.0 * C * (scene.light_clock(along).tick - across) * WAVELENGTHS / ARM
+
+
+def interferometer_evidence(scene):
+    rows = []
+    for label in ("fringe shift on turning through a right angle",
+                  "fringe shift on turning through a right angle, probably"):  # fmt: skip
+        bound = RELATIVITY[label]
+        rigid = fringe_shift(scene, "Arm along, rigid")
+        rows.append(("The ether of 1887, rigid arms: 2 c ΔT/λ", rigid, bound))
+        rows.append(("Lorentz and Einstein, the arm contracted: 2 c ΔT/λ",
+                     fringe_shift(scene, "Arm along, contracted"), bound))  # fmt: skip
+    return rows
 
 
 # --- muons ------------------------------------------------------------------------------------
@@ -366,6 +414,16 @@ TIER13B_PRESETS = [
         galileos_universe,
         "Electron",
         michelson_morley_evidence,
+    ),
+    _preset(
+        "MICHELSON_AND_MORLEY",
+        "Michelson and Morley's interferometer",
+        "Two arms of 11 m moving at 10⁻⁴ c through the frame where light runs at c both ways: "
+        "rigid, the arms differ by 0.4 fringe on turning; contracted, by none. Michelson and "
+        "Morley saw under 0.02 in 1887.",
+        michelson_and_morley,
+        "Arm along, contracted: first mirror",
+        interferometer_evidence,
     ),
     _preset(
         "MUONS_AT_GAMMA_29",

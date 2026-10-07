@@ -84,5 +84,15 @@ def test_bertozzis_calorimeter_reads_one_point_six_and_four_point_eight_mev():
     from simulation.datasets import relativity as r
 
     charge = float(r.BERTOZZI_COUNTS) * float(r.BERTOZZI_COULOMBS_PER_COUNT)
-    volts = [float(d) * float(r.BERTOZZI_JOULES_PER_DIVISION) / charge for d in r.BERTOZZI_DEFLECTIONS]
+    joules = float(r.BERTOZZI_JOULES_PER_DIVISION)
+    volts = [float(d) * joules / charge for d in r.BERTOZZI_DEFLECTIONS]
     assert [round(v / 1e6, 1) for v in volts] == [1.6, 4.8]  # as printed, p. 555
+
+
+def test_michelson_and_morleys_rigid_arm_moves_point_four_fringe_and_the_contracted_none():
+    scene = run("MICHELSON_AND_MORLEY")
+    rows = readings.evidence(scene, presets.find_preset("MICHELSON_AND_MORLEY"))
+    assert [r["verdict"] for r in rows] == ["excluded", "allowed"] * 2
+    assert abs(rows[0]["prediction"]["value"] - 0.4) < 1e-6
+    rigid = scene.light_clock("Arm along, rigid").proper_length
+    assert abs(rigid.value - 11.000000055) < 1e-9  # γ × 11 m, longer by 55 nm at rest

@@ -91,6 +91,40 @@ tall in that frame. A length along the motion is shorter by γ; a length across 
 Frisch and Smith measured a dilation factor of 8.8 ± 0.8, 1.8σ from γ, with the muons' slowing
 in the air bringing their own prediction to 8.4 ± 2.
 
+## Michelson and Morley
+
+In 1887 Michelson and Morley set out to measure the Earth's speed through the ether, the medium
+in which light was held to run at c. Their interferometer split light into two arms at right
+angles, each folded into a path of D = 11 m, "or 2 × 10⁷ wave-lengths of yellow light". In the
+ether's frame an arm across the motion returns its flash after γ 2D/c and an arm along it after
+D/(c − v) + D/(c + v) = γ² 2D/c. The paths differ by 2D(γ² − γ) ≈ D β², and turning the
+instrument through 90° swaps the arms, so the fringes move by
+
+    shift = 4 (D/λ)(γ² − γ) ≈ 2 (D/λ) β² = 2 × 2 × 10⁷ × (10⁻⁴)² = 0.40 fringe,
+
+their "displacement to be expected", with β = 10⁻⁴ the Earth's orbital speed over light's. They
+saw "certainly less than the twentieth part of this, and probably less than the fortieth part".
+
+[Michelson and Morley's interferometer](preset:MICHELSON_AND_MORLEY) builds the arms as light
+clocks moving at 10⁻⁴ c (A13.28). The general light clock, mirrors d apart in the scene's frame,
+returns its flash after t1 + t2, where |d + v t1| = c t1 and |−d + v t2| = c t2:
+
+    t1 + t2 = 2√Δ/(c² − v²),   Δ = (d · v)² + (c² − v²) d · d.
+
+Across the motion this is γ 2D/c; along it, with the arm contracted to D/γ, √Δ = c D/γ and the
+round trip is γ 2D/c again. Every orientation ticks every γ 2L0/c, L0 the rest length, since the
+start and the return are two events on the first mirror's world line. The scene's arm across
+ticks every 73.384101 ns, the contracted arm along every 73.384101 ns, and the rigid arm the
+ether theory assumed, 11 m in the ether's frame, every 73.384102 ns: 0.366920 fs later. The
+Evidence panel sets the rigid arm's 0.40000 fringe beside the bound 0.02 (excluded, at 20 times
+it) and the contracted arm's zero, within ±1.3 × 10⁻⁷ fringe (allowed).
+
+The rigid arm's rest length is γ × 11 m = 11.000000055 m: 55 nm longer, a tenth of a
+wavelength. The ether theory of 1887 kept Galileo's transformation and lengths that no motion
+changes, and its prediction failed by a factor of twenty at least. FitzGerald (1889) and Lorentz
+(1892) proposed the contraction to keep the ether; Einstein (1905) derived it from the two
+postulates, and the ether's frame became one frame among all the others.
+
 ## Simultaneity depends on the frame
 
 A flash at the middle of a train 300 m long, moving at 0.6 c, reaches both ends at once in the
@@ -287,7 +321,7 @@ clock's height in the Earth's potential, which special relativity does not hold.
 
 | Measurement | Galileo | Einstein | Measured | Verdict |
 |---|---|---|---|---|
-| Michelson and Morley, fringe shift on turning | 0.40 | 0 | below 0.02 (D13.2) | Galileo excluded, Einstein allowed |
+| Michelson and Morley, fringe shift on turning | 0.40 (the rigid arm) | 0 ± 1.3 × 10⁻⁷ (the contracted arm) | below 0.02, probably below 0.01 (D13.2) | the ether of 1887 excluded, Einstein allowed |
 | Muons in the CERN ring, mean life | 2.19698 μs | 64.4374 μs | 64.419 ± 0.058 μs (μ⁺), 64.368 ± 0.029 μs (μ⁻) | Einstein agrees (0.3σ, 2.4σ); Newton disagrees |
 | Mount Washington, dilation factor | 1 | 10.2185 | 8.8 ± 0.8 | Einstein agrees (1.8σ); Newton disagrees (9.7σ) |
 | Bertozzi, flight times over 8.4 m | 20.0 to 3.7 ns | 32.47 to 28.03 ns | 32.3 to 28.0 ± 0.40 ns | Einstein agrees (0.08σ to 2.54σ); Newton disagrees (30σ to 53σ) |
