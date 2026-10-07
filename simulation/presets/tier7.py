@@ -16,9 +16,13 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector2
+from engine.tier0_kinematics_scalar.quantity import sqrt
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
 from engine.tier6_rotation import shapes
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from simulation.datasets.collisions import COLLISIONS
+from simulation.presets.evidence import imbalance, parting_ratio
 from simulation.presets.preset import Preset
 
 
@@ -330,6 +334,50 @@ def corner_sends_it_back(scene):
     scene.stop_at_time(decimal("1.6", SECOND))
 
 
+def newtons_pendulums(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    length = decimal("10", DIMENSIONLESS) * decimal("0.3048", METRE)  # ten feet
+    chord = decimal("8", DIMENSIONLESS) * decimal("0.3048", METRE)  # A's descent, 8 feet
+    g = EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)
+    speed = chord * sqrt(g / length)  # v = c sqrt(g / L), at the lowest point
+    for row, e, y in (("Wool", ("5", "9"), "0.3"), ("Glass", ("15", "16"), "0"),
+                      ("Hard", ("1", "1"), "-0.3")):  # fmt: skip
+        a = scene.add_rigid_body(
+            f"{row} A",
+            x=Vector2(decimal("-0.101", METRE), decimal(y, METRE)),
+            v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.05", METRE)),
+        )
+        b = scene.add_rigid_body(
+            f"{row} B",
+            x=Vector2(0.0 * METRE, decimal(y, METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.05", METRE)),
+        )
+        ratio = decimal(e[0], DIMENSIONLESS) / decimal(e[1], DIMENSIONLESS)
+        scene.set_pair_restitution(a.id, b.id, ratio)
+    scene.stop_at_time(decimal("0.01", SECOND))
+
+
+def newtons_pendulums_evidence(scene):
+    """Each pair's changes of motion beside Newton's 3 inches in 8 feet, and the wool and glass
+    pairs' parting ratios beside his 'about 5 to 9' and 'about 15 to 16' (A0.40)."""
+    bound = COLLISIONS["Newton's pendulums, the changes of motion unequal by"]
+    rows = []
+    for row in ("Wool", "Glass", "Hard"):
+        found = imbalance(scene, f"{row} A", f"{row} B")
+        if found is not None:
+            rows.append((f"Newton's third law at a contact, {row.lower()}", found, bound))
+    for row, label in (("Wool", "Wool, restitution"), ("Glass", "Glass, restitution")):
+        ratio = parting_ratio(scene, f"{row} A", f"{row} B")
+        rows.append((f"The law of restitution, {row.lower()}", ratio, COLLISIONS[label]))
+    return rows
+
+
 TIER7_PRESETS = [
     Preset(
         "BALL_BOUNCES_BACK",
@@ -467,5 +515,18 @@ TIER7_PRESETS = [
         focus="Ball",
         view="plane",
         tier=7,
+    ),
+    Preset(
+        "NEWTONS_PENDULUMS",
+        "Newton's pendulum collisions",
+        "Newton's ten-foot pendulums meet at the bottom of the swing after a fall through a "
+        "chord of 8 feet: balls of wool part at 5/9 of the speed they met with, glass at "
+        "15/16, hard balls at all of it, and each pair's changes of motion are equal and "
+        "opposite.",
+        newtons_pendulums,
+        focus="Wool B",
+        view="plane",
+        tier=7,
+        evidence=newtons_pendulums_evidence,
     ),
 ]

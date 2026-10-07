@@ -332,3 +332,15 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The original papers read only in Crossref's records: Verlet 1967, Runge 1895, Courant, Friedrichs and Lewy 1928, Alder and Wainwright 1959, Krawczyk 1969, Baumgarte 1972, Metropolis et al. 1953, Wolff 1989, Flyvbjerg and Petersen 1989, Benettin et al. 1980, Wengert 1964.
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
+
+## Collisions (`docs/plans/scenarios.md`, the collisions table)
+
+Traced on 2026-10-07. The session's network reached a web search and no source page: every fetch of Wikisource,
+Gutenberg, archive.org, arXiv and the publishers was refused by the proxy. Each figure below was seen only in a
+search summary, and each stays out of the datasets and out of every comparison until read in print.
+
+| Scenario | Figure | Source to read | State |
+| --- | --- | --- | --- |
+| Newton's pendulums | Steel "nearly the same" ratio as wool; cork "something less" | I. Newton, *Principia* (Motte, 1729), the Scholium after Corollary VI: the wording | out: named in the explainer |
+| Newton's pendulums | How Newton corrected his arcs for the air's resistance, the precision of his chords | the same Scholium | out |
+
