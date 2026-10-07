@@ -128,3 +128,36 @@ def test_a_body_with_a_mass_reports_its_momentum():
     assert vectors_agree(
         readings["momentum"], Vector2(decimal("60", NEWTON_SECOND), 0.0 * NEWTON_SECOND)
     )
+
+
+# --- Re-opened at Tier 11c: an isolated system's momentum includes its field's (A4.3) -------
+
+
+def _millinewtons(x, y):
+    return decimal("0.001", NEWTON / NEWTON) * Vector2(decimal(x, NEWTON), decimal(y, NEWTON))
+
+
+def test_two_charges_at_half_light_keep_their_momentum_only_with_the_fields():
+    # THIRD_LAW_FAILS_AND_THE_FIELD_PAYS at t = 0: two 1 uC charges at c/2, at right angles,
+    # 1 m apart, feel (-10.37793, -2.59448) mN and (6.74066, 0) mN from the retarded field.
+    # Over 1 ps each body's momentum changes by its impulse, m dv = F dt (A4.2); the field's
+    # interaction momentum changes at minus the forces' sum (A11.45). The changes are summed:
+    # Tier 4's m v is the slow body's momentum, and at c/2 the bodies' own is gamma m v
+    one, two = _millinewtons("-10.37793", "-2.59448"), _millinewtons("6.74066", "0")
+    ps = decimal("0.000000000001", SECOND)
+    kg = decimal("1", KILOGRAM)
+    changes = [(kg, (1.0 / kg) * momentum.impulse(force, ps)) for force in (one, two)]
+    field = -momentum.impulse(one + two, ps)
+    bodies_alone = momentum.total_momentum(changes)
+    assert not vectors_agree(bodies_alone, momentum.zero(2))  # the pushes do not pair
+    assert vectors_agree(momentum.total_momentum(changes, field), momentum.zero(2))  # A4.3
+
+
+def test_a_fields_momentum_is_a_momentum_in_the_bodies_own_space():
+    kg = decimal("1", KILOGRAM)
+    with pytest.raises(DimensionError):
+        momentum.total_momentum([(kg, moving("1"))], moving("1"))  # a velocity is no momentum
+    flat = Vector2(decimal("1", NEWTON_SECOND), decimal("0", NEWTON_SECOND))
+    with pytest.raises(ValueError):
+        momentum.total_momentum([(kg, moving("1"))], momentum.zero(3))
+    assert momentum.total_momentum([(kg, moving("1"))], flat).components[0].value == 2.0

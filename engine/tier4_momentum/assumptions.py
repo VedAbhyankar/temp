@@ -28,12 +28,14 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A4.3",
-        "An isolated system keeps its momentum",
+        "An isolated system keeps its momentum, its field's included",
         "With no force from outside, the total momentum of the bodies never changes: a "
         "collision, and every pair of equal and opposite forces, only moves momentum between "
         "them. A collision's reaction, the impulse the first body takes as a multiple of the "
         "one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 "
-        "(A0.43), and momentum then changes at each collision.",
+        "(A0.43), and momentum then changes at each collision. Since Tier 11c the pushes "
+        "between moving charges need not pair, and the field between them holds momentum: "
+        "an isolated system keeps the bodies' momentum plus the field's (A11.44, A11.45).",
         [
             f"{_MOMENTUM}.total_momentum",
             f"{_COLLISIONS}.elastic",
@@ -45,6 +47,8 @@ ASSUMPTIONS = (
             "_and_energy",
             f"{_TESTS}test_a_2kg_body_at_3m_per_s_sticking_to_1kg_at_rest_moves_on_at_2_its"
             "_energy_down_9_to_6_J",
+            f"{_TESTS}test_two_charges_at_half_light_keep_their_momentum_only_with_the_fields",
+            f"{_TESTS}test_a_fields_momentum_is_a_momentum_in_the_bodies_own_space",
         ],
     ),
     Assumption(

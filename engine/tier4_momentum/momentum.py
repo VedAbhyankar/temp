@@ -32,10 +32,15 @@ def momentum(particle):
     return of(particle.mass, particle.v)
 
 
-def total_momentum(bodies):
-    """The total momentum, Σ m v, of `bodies`, an iterable of (mass, velocity) pairs.
+def total_momentum(bodies, field=None):
+    """The total momentum, Σ m v + P_field, of `bodies`, an iterable of (mass, velocity)
+    pairs, and of the field between them, `field`, a momentum vector or None (A4.3).
 
-    Every collision and every pair of equal and opposite forces keeps it (A4.3).
+    Every collision and every pair of equal and opposite forces keeps Σ m v. Since Tier 11c
+    the pushes between moving charges need not pair: the field between them holds momentum,
+    eps0 times the integral of E x B, and what it gives the bodies it loses, so an isolated
+    system keeps the sum with the field's share counted. None is the field of bodies that act
+    on each other at once, which holds no momentum.
     """
     bodies = list(bodies)
     if not bodies:
@@ -44,7 +49,12 @@ def total_momentum(bodies):
     for mass, velocity in bodies:
         p = of(mass, velocity)
         total = p if total is None else total + p
-    return total
+    if field is None:
+        return total
+    checked_vector(field, NEWTON_SECOND, "a field's momentum")  # A4.3: the field's share
+    if field.axes != total.axes:  # A4.3: one space for the bodies and the field
+        raise ValueError(f"the field's momentum has {field.axes} axes, the bodies' {total.axes}")
+    return total + field
 
 
 def impulse(force, duration):

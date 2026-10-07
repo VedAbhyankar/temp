@@ -107,7 +107,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A3.11 | 3 | simulation | A velocity set by hand is no work | S3.4 |
 | A4.1 | 4 | engine | Momentum is mass times velocity | T4.1 |
 | A4.2 | 4 | engine | An impulse is the change of momentum | T4.2 |
-| A4.3 | 4 | engine | An isolated system keeps its momentum | T4.3 |
+| A4.3 | 4 | engine | An isolated system keeps its momentum, its field's included | T4.3 |
 | A4.4 | 4 | engine | A radius says only whether two bodies touch | T4.4 |
 | A4.5 | 4 | engine | A collision is instant, along the line of centres | T4.5 |
 | A4.6 | 4 | engine | An elastic collision keeps kinetic energy | T4.6 |
