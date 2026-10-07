@@ -22,6 +22,7 @@ from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.miller_kusch import MILLER_KUSCH
+from simulation.datasets.neptune import NEPTUNE
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
@@ -65,6 +66,7 @@ DATASETS = (
     PREDICTIONS,
     CAVENDISH,
     MERCURY,
+    NEPTUNE,
 )
 
 
