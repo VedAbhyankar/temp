@@ -12,7 +12,7 @@ For the dense gases, halved from a packing of 0.1082 to 0.2248 at 273.15 K, the 
 
 ### In the scene
 
-Six gases of 100 discs of argon's mass, 0.34 nm across, at 273.15 K. The dilute one fills a square 30 nm a side; the five dense ones a square 9.5 nm a side. Each box's left wall is a piston that moves in by half the box and then rests: the dilute gas at 20 m/s, the dense gases at 6 m/s and at 20 m/s, each twice with different seeds, and once at 400 m/s, faster than the dense gas's sound at the start, c = 423 m/s by the formula of [Newton against Laplace](preset:NEWTON_AGAINST_LAPLACE); the dilute gas's is 344 m/s. The run stops at 0.84 ns, after the slowest stroke has ended at 0.79 ns.
+Six gases of 100 discs of argon's mass, 0.34 nm across, at 273.15 K. The dilute one fills a square 30 nm a side; the five dense ones a square 9.5 nm a side. Each box's left wall is a piston that moves in by half the box and then rests: the dilute gas at 20 m/s, the dense gases at 6 m/s and at 20 m/s, each twice with different seeds, and once at 400 m/s, 95 percent of the dense gas's sound speed at the start, c = 423 m/s by the formula of [Newton against Laplace](preset:NEWTON_AGAINST_LAPLACE); the dilute gas's is 344 m/s. The run stops at 0.84 ns, after the slowest stroke has ended at 0.79 ns.
 
 ### Look
 
@@ -33,7 +33,7 @@ Each ± is the walls' estimate alone. The two seeds of each slow speed differ by
 
 The first law holds rebound by rebound, to 10⁻³⁰ J in 10⁻¹⁸ J. The four slow compressions of the dense gas end between the two bounds of the adiabat of discs and far from the adiabat of points, 567 K: a dense gas ends 32 percent hotter than an ideal one, because the discs' own size leaves less room, and the gas pushes back harder. Their entropy produced is zero within the walls' estimate and the scatter of the seeds.
 
-The piston at 400 m/s ends at 1516 K, twice the adiabat's temperature, and produces 71 k of entropy. A piston faster than the gas's sound outruns the discs' news of it: a front of compressed gas runs ahead of the piston, and each disc it crosses is thrown from rest to the speed behind it in a few collisions. That sudden crossing is irreversible; the extra 1.0 × 10⁻²⁰ J each disc holds, k × 756 K, is the work the piston did on a gas that had no time to arrange itself.
+The piston at 400 m/s ends at 1516 K, twice the adiabat's temperature, and produces 71 k of entropy. A piston that fast drives a front ahead of it, at 937 m/s, 2.2 times c, by Rankine and Hugoniot's conditions (A12.96); the gas it crosses is thrown in a few meetings from rest to the piston's speed and from 273 K to 804 K. That sudden crossing is irreversible: the front returns from the far wall and crosses the gas again, and the extra 1.0 × 10⁻²⁰ J each disc holds at the end, k × 756 K, is the work the piston did on a gas that had no time to arrange itself.
 
 The dilute gas, its discs crossing some 18 nm between meetings at the start in a box 30 nm wide, ends 19 K above its adiabat, ΔS/k = 3.3 ± 1.7 when the scatter of the dense pairs is borrowed: it lies at 1.9 times that scatter, so this one run does not decide whether a piston at 6 percent of the sound speed already produces entropy in so rarefied a gas.
 

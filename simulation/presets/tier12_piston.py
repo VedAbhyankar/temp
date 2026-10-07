@@ -176,7 +176,7 @@ TIER12_PISTON_PRESETS = [
         "A piston slow and slammed",
         "Six gases of 100 argon-like discs halved in area by a piston at 6, 20 and 400 m/s: "
         "the work equals the gain of energy rebound by rebound; slow, the gas follows the "
-        "adiabat of hard discs; slammed faster than sound, it ends hotter, and the entropy it "
+        "adiabat of hard discs; slammed at nearly the speed of sound, it ends hotter, and the entropy it "
         "made is counted.",
         piston_slow_and_fast,
         focus=None,
