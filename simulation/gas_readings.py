@@ -11,8 +11,10 @@ momentum delivered".
 import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier12_thermodynamics import diagnostics, distributions, statistics
+from engine.tier12_thermodynamics import diagnostics, distributions, fluctuations, montecarlo
+from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics import equations_of_state as states
+from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 
@@ -47,7 +49,13 @@ def temperature(scene, name):
 
 def pressure(scene, name):
     """The walls' pressure from the settling time to now, Z = P V / (N k T), and both set
-    beside the equation of state's Z and the ideal gas's 1 (A12.2, A12.19, A12.33)."""
+    beside the equation of state's Z and the ideal gas's 1 (A12.2, A12.19, A12.33, A12.35).
+
+    The walls hold extra discs against them (A12.35), so N / V on the box the centres reach
+    overstates the middle's density. Two comparisons are given. Always: Z on the reach beside
+    (1 - s) Z(η (1 - s)), with s the walls' share to first order and s's whole effect on Z
+    joined to the standard error as the estimate's own uncertainty. With snapshots: the
+    middle's density, block-averaged, and P / (ρ k T) beside the equation of state there."""
     gas = scene.gas(name)
     engine = gas.engine
     start, end = gas.settle, engine.now
@@ -59,17 +67,47 @@ def pressure(scene, name):
     kelvin = temperature(scene, name)["value"].value
     volume = engine.volume()
     per = gas.count * BOLTZMANN.value * kelvin / volume  # N k T / V
-    eta = states.packing_fraction(gas.count, 0.5 * gas.diameter.value, volume, gas.axes)
+    sigma = gas.diameter.value
+    eta = states.packing_fraction(gas.count, 0.5 * sigma, volume, gas.axes)
     z, z_error = mean / per, error / per
-    predicted = states.z_of(gas.axes, eta)
+    low, high = engine.reach()
+    sides = [hi - lo for lo, hi in zip(low, high)]
+    share = states.wall_excess_share(gas.axes, eta, sigma, sides)
+    unshifted = states.z_of(gas.axes, eta)
+    predicted = states.reach_z(gas.axes, eta, sigma, sides)  # A12.35: the walls' excess
+    widened = math.hypot(z_error, unshifted - predicted)  # A12.35: the shift, an estimate
     virial = diagnostics.virial_pressure(gas.count, kelvin, gas.axes, volume, engine.virial, end)
     return {
         "walls": walls, "mean": mean, "error": error, "window": (start, end),
         "packing": eta, "z": z, "z_error": z_error, "z_predicted": predicted,
+        "z_unshifted": unshifted, "excess_share": share, "z_range": widened,
         "model": "Henderson" if gas.axes == 2 else "Carnahan and Starling",
-        "verdict": _verdict(z, z_error, predicted), "ideal_verdict": _verdict(z, z_error, 1.0),
+        "verdict": _verdict(z, widened, predicted), "ideal_verdict": _verdict(z, z_error, 1.0),
+        "middle": _middle(gas, mean, error, kelvin),
         "virial_z": virial / per, "label": "statistical",
     }  # fmt: skip
+
+
+def _middle(gas, mean, error, kelvin):
+    """The middle's packing, and P / (ρ k T) beside the equation of state at it, with the
+    walls' and the density's standard errors joined; None with too few snapshots (A12.6,
+    A12.35). mean, error: the walls' pressure and its standard error."""
+    found = [m for m in gas.middles if m is not None]
+    if len(found) < statistics.MIN_BLOCKS:  # A12.6: a block average needs its blocks
+        return None
+    density, density_error, _ = statistics.block_average(found)
+    sigma = gas.diameter.value
+    one = math.pi * sigma**2 / 4.0 if gas.axes == 2 else math.pi * sigma**3 / 6.0
+    eta = density * one
+    k_t = BOLTZMANN.value * kelvin
+    model = states.z_of(gas.axes, eta)
+    slope = (states.z_of(gas.axes, eta + 1e-6) - states.z_of(gas.axes, eta - 1e-6)) / 2e-6
+    # P - ρ k T Z(η) moves with ρ by k T (Z + η Z'): the density's error enters through it
+    spread = math.hypot(error, k_t * (model + eta * slope) * density_error)
+    z, z_error = mean / (density * k_t), spread / (density * k_t)
+    return {"packing": eta, "packing_error": density_error * one, "z": z, "z_error": z_error,
+            "z_predicted": model, "verdict": _verdict(z, z_error, model),
+            "snapshots": len(found)}  # fmt: skip
 
 
 def _verdict(found, error, prediction):
@@ -171,9 +209,18 @@ def report_lines(scene):
             lines.append(
                 f"    pressure {found['mean']:.5g} ± {found['error']:.2g}; Z = {found['z']:.4f} ± "
                 f"{found['z_error']:.4f} at packing {found['packing']:.4f}; {found['model']} "
-                f"{found['z_predicted']:.4f}: {found['verdict']}; ideal 1: {found['ideal_verdict']}; "
-                f"virial Z {found['virial_z']:.4f}"
+                f"{found['z_unshifted']:.4f}, with the walls' excess {found['z_predicted']:.4f} "
+                f"(range ± {found['z_range']:.4f}): {found['verdict']}; ideal 1: "
+                f"{found['ideal_verdict']}; virial Z {found['virial_z']:.4f}"
             )
+            middle = found["middle"]
+            if middle:
+                lines.append(
+                    f"    the middle: packing {middle['packing']:.4f} ± "
+                    f"{middle['packing_error']:.4f}, P/(ρkT) = {middle['z']:.4f} ± "
+                    f"{middle['z_error']:.4f}; {found['model']} {middle['z_predicted']:.4f}: "
+                    f"{middle['verdict']}"
+                )
         beam = effusion(scene, gas.name)
         if beam:
             lines.append(f"    {beam['passed']} discs out through holes; the flux's peak "
@@ -186,4 +233,95 @@ def report_lines(scene):
         for key, row in (histogram or {"tests": {}})["tests"].items():
             lines.append(f"    speeds against {key}: chi-squared {row['chi_squared']:.2f} at "
                          f"{row['degrees']} degrees, tail {row['tail']:.3g}: {row['verdict']}")  # fmt: skip
+        light = faster_than_light(scene, gas.name)
+        if light:
+            lines.append(
+                f"    faster than light: {light['faster']} of {light['count']} discs, beside "
+                f"Maxwell and Boltzmann's {light['expected']:.1f} ± {light['spread']:.1f}; the "
+                f"fastest at {light['fastest']:.3f} c"
+            )
+        half = half_count(scene, gas.name)
+        if half:
+            lines.append(
+                f"    discs in the left half: mean {half['mean']:.2f}, variance "
+                f"{half['variance']:.3f} ± {half['error']:.2g} over {half['snapshots']} snapshots; "
+                f"N p (1 - p) S(0) = {half['predicted']:.3f} ± {half['radius']:.2g} (S(0) = "
+                f"{half['structure factor']:.4f}): {half['verdict']}; independent points "
+                f"{half['binomial']:.1f}: {half['binomial verdict']}"
+            )
+        walls = heat_walls(gas)
+        if walls:
+            from simulation import transport_readings  # it reads system_readings, which reads us
+
+            hot, cold, reference = walls
+            lines.extend(transport_readings.conduction_lines(scene, gas.name, hot, cold, reference))
     return lines
+
+
+def half_count(scene, name):
+    """The count of discs whose centres lie in the left half of the box, snapshot by snapshot
+    after the settling time: its mean and variance, the variance's standard error by the
+    jackknife over 20 blocks (A12.62), beside N p (1 - p) S(0) with its model range, and the
+    binomial N/4 of independent points (A12.93). None for a gas leaking or read too seldom."""
+    gas = scene.gas(name)
+    if any(p.holes for p in gas.engine.planes) or gas.wall_settings:  # A12.93: equilibrium only
+        return None
+    middle = 0.5 * gas.size[0]
+    counts = [sum(1 for x in xs if x < middle) for t, xs in gas.columns
+              if t - gas.origin >= gas.settle]  # fmt: skip
+    if len(counts) < 40:  # A12.93: 20 blocks of two snapshots at least
+        return None
+    squares = [c * c for c in counts]
+    found = montecarlo.jackknife([counts, squares], lambda m1, m2: m2 - m1 * m1)
+    # A12.93: the bulk's packing lies between the whole box's and the box the centres reach
+    radius_of_one = 0.5 * gas.diameter.value
+    whole = states.packing_fraction(gas.count, radius_of_one, math.prod(gas.size), gas.axes)
+    reach = states.packing_fraction(gas.count, radius_of_one, gas.engine.volume(), gas.axes)
+    ends = [fluctuations.part_variance(gas.count, 0.5, gas.axes, e) for e in (whole, reach)]
+    predicted = 0.5 * (ends[0] + ends[1])
+    radius = 0.5 * abs(ends[0] - ends[1]) + fluctuations.MODEL_ERROR * max(ends)  # A12.93
+    eta = 0.5 * (whole + reach)
+    gap = max(abs(found.mean - predicted) - radius, 0.0)
+    return {
+        "mean": statistics.mean(counts), "variance": found.mean, "error": found.error,
+        "predicted": predicted, "radius": radius, "binomial": 0.25 * gas.count,
+        "structure factor": fluctuations.structure_factor(gas.axes, eta), "packing": eta,
+        "snapshots": len(counts),
+        "verdict": statistics.verdict_of_separation(gap / found.error),
+        "binomial verdict": _verdict(found.mean, found.error, 0.25 * gas.count),
+    }  # fmt: skip
+
+
+def faster_than_light(scene, name):
+    """The discs that move faster than light, c = 299 792 458 m/s, beside the share Maxwell and
+    Boltzmann give them, e^(-m c^2 / 2kT) in a plane, with its binomial spread. Tier 12's
+    molecules obey Newton's mechanics, in which no speed is a limit: this reading is Tier
+    13b's trigger. None while the fastest disc is below a tenth of c."""
+    gas = scene.gas(name)
+    c = SPEED_OF_LIGHT.value
+    speeds = [math.sqrt(sum(x * x for x in v)) for v in gas.engine.velocities_inside()]
+    if not speeds or max(speeds) < 0.1 * c:
+        return None
+    rest = gas.mass.value * c * c / (BOLTZMANN.value * gas.temperature.value)
+    if gas.axes == 2:
+        share = math.exp(-0.5 * rest)
+    else:  # in space: erfc(sqrt(x)) + 2 sqrt(x / pi) e^(-x), x = m c^2 / 2kT
+        x = 0.5 * rest
+        share = math.erfc(math.sqrt(x)) + 2.0 * math.sqrt(x / math.pi) * math.exp(-x)
+    count = len(speeds)
+    found = sum(1 for v in speeds if v > c)
+    spread = math.sqrt(count * share * (1.0 - share))
+    return {"faster": found, "count": count, "expected": count * share, "spread": spread,
+            "fastest": max(speeds) / c}  # fmt: skip
+
+
+def heat_walls(gas):
+    """(hot wall, cold wall, their mean kelvin) when the gas's left and right walls are thermal
+    at two temperatures, heat crossing it along the first axis (A12.92); None otherwise."""
+    left, right = (gas.wall_settings.get(w) for w in ("left wall", "right wall"))
+    if not (left and right and left[0] == right[0] == "thermal" and left[1] != right[1]):
+        return None
+    (hot, t_hot), (cold, t_cold) = sorted(
+        (("left wall", left[1]), ("right wall", right[1])), key=lambda w: -w[1]
+    )
+    return hot, cold, 0.5 * (t_hot + t_cold)

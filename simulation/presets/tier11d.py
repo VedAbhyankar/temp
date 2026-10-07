@@ -159,6 +159,20 @@ def foucault(scene):
     scene.add_ray("Foucault's tube", "Through the air", at("-1.7", "0.1"), heading("0"))
 
 
+def foucault_line(scene):
+    _clock(scene, "1e-9", "1.5e-7")
+    scene.add_optical_table("Foucault's line", size=m("22"))
+    scene.add_mirror(
+        "Foucault's line",
+        "Far mirror",
+        at("20", "0"),
+        Vector2(decimal("-1", DIMENSIONLESS), decimal("0", DIMENSIONLESS)),
+        m("0.05"),
+    )
+    scene.add_ray("Foucault's line", "Out and back", at("0", "0"), heading("0"),
+                  colours("589.3e-9"))  # fmt: skip
+
+
 def michelson(scene):
     _clock(scene, "1e-9", "8e-8")
     scene.add_optical_table("Michelson's arms", size=m("12"))
@@ -234,6 +248,13 @@ def _michelson_evidence(scene):
                                             wavelength, light)  # fmt: skip
     limit = find("RELATIVITY")["fringe shift on turning through a right angle"]
     return [("a still ether, the Earth at v/c = 1e-4 (fringes)", shift, limit)]
+
+
+def _foucault_speed_evidence(scene):
+    from simulation.optics import LIGHT_SPEED
+
+    return [("light's speed in vacuum, the exact c that defines the metre",
+             LIGHT_SPEED, find("LIGHT_SPEED")["Foucault's speed of light in vacuum, 1862"])]  # fmt: skip
 
 
 # --- the presets ----------------------------------------------------------------------------
@@ -349,6 +370,17 @@ TIER11D_PRESETS = [
         "Foucault confirmed in 1850. Newton's corpuscles needed light faster in water.",
         foucault,
         "Foucault's tube",
+    ),
+    _optics(
+        "FOUCAULT_SPEED_OF_LIGHT_1862",
+        "Foucault's turning mirror: the speed of light in space",
+        "A pulse leaves a slit, crosses 20 m of air to a mirror and returns: 40 m in 133.5 ns. "
+        "Foucault's turning mirror measured that time by the angle it turned meanwhile and "
+        "gave the speed of light in space as 298 million m/s, 0.60 percent below the exact "
+        "299 792 458 m/s, with corrections he bounded at 500 000 m/s.",
+        foucault_line,
+        "Foucault's line",
+        _foucault_speed_evidence,
     ),
     _optics(
         "MICHELSON_ON_A_MOVING_EARTH",

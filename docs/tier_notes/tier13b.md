@@ -127,11 +127,11 @@ is right about its own simultaneity, and the paradox is the assumption that both
 If the far door stays shut, the front stops there at 38.516664 ns. The rear can hear of it no
 sooner than by light run back along the pole, which meets the rear, still running at v, after
 
-    10 m/(c + v) = 17.874560 ns,
+    10 m/(c + v) = 17.875646 ns,
 
 at 56.39231 ns and 4.6410162 m: the preset's third event, "Rear first hears". Until then the rear
 runs on as if nothing had happened, so the pole, 10 m long in the barn's frame, is squeezed to
-10 m − 4.6410162 m = 5.3589838 m at the least before any force can reach its rear. In the
+10 m − 4.6410162 m = 5.3589838 m at the moment the rear can first hear that the front has stopped, and shorter after. In the
 pole's frame the same event comes at 85.971151 ns, 20 m/c after the far door shut, and after
 the near door. The event lies on the light cone of the far door's shutting, and their order is
 "undecided": their interval is zero within its range. A rigid pole would stop its rear in the

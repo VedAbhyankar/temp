@@ -11,6 +11,7 @@ Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     IndeterminateError,
     Quantity,
@@ -31,6 +32,7 @@ from engine.tier11a_charge.units import (
     TESLA,
     TESLA_METRE,
 )
+from simulation import universe
 
 ORDER = 2  # Boris is second order: the shadow's difference times 4/3 estimates the error (A5.6)
 FAST = 0.01  # a charge's beta past which the Newtonian bound is flagged (A11.14)
@@ -75,8 +77,8 @@ class Charges:
         self.law = coulomb.OURS
         self.interacting = True  # the charges push one another by Coulomb's law (A11.3)
         self.between = False  # the charges' slow-speed magnetic fields on one another (A11.13)
-        self.along = 0.0  # the "what if" share of a magnetic force along v (A11.18)
-        self.leaks = {}  # object id -> rate, 1/s (A11.18)
+        self.along = 0.0  # the share of a magnetic force along v: A11.6's bend, 0 in ours
+        self.leaks = {}  # object id -> rate, 1/s, where A11.1 is bent (A11.18)
         self.main = self.shadow = None
         self.order = []
         self.log = []  # (time, object id, electric force, magnetic force, magnetic power)
@@ -216,7 +218,7 @@ class Charges:
             e = self.electric_at(scene, x, skip=k, places=places)
             b = self.magnetic_at(scene, x, skip=k, places=places, velocities=velocities)
             other = self._other_force(scene, obj, x)
-            if self.along:  # A11.18: a magnetic force with a part along v, a "what if"
+            if self.along:  # A11.6, as the universe has it: a share of the force along v
                 v = velocities[k]
                 size = speed_of(lorentz.magnetic_part(v, b))
                 speed = speed_of(v)
@@ -309,7 +311,7 @@ class Charges:
         del self.log[: max(0, len(self.log) - 4 * len(bodies))]
 
     def _leak(self, dt):
-        """A11.18: each leaking charge keeps exp(-rate dt) of itself a step."""
+        """A11.1 bent: each leaking charge keeps exp(-rate dt) of itself a step."""
         for k, rate in self.leaks.items():
             self.charges[k] = self.charges[k] * functions.exp(-rate * dt)
             self.main = self.shadow = None
@@ -343,11 +345,7 @@ class Charges:
         """{law: reason} for each law the charges' forces do not promise (A11.13, A11.17)."""
         if not self.charges:
             return {}
-        found = {}
-        if self.along:  # A11.17: a magnetic force with a part along v does work
-            found["energy"] = "the magnetic force has a part along v (a what if), and does work"
-        elif self.leaks:
-            found["energy"] = "charge leaks away, and the electric energy with it"
+        found = {}  # A11.6's and A11.1's bends withhold energy themselves, named (A0.43)
         outside = list(self.electric) + list(self.magnetic)
         if outside:  # A11.17: a fixed source pushes from outside the bodies
             found["momentum"] = f"the source {outside[0]!r} pushes from outside the bodies"
@@ -385,3 +383,192 @@ def _nominal(table):
 
 def _nominal_state(state):
     return (_nominal(state[0]), _nominal(state[1]))
+
+
+# --- the bends of Tier 11a's assumptions (A0.43, docs/UNIVERSES.md) ------------------------
+
+
+def _law_changed(scene):
+    """A11.18: Coulomb's law as the universe has it, for the charges and every fixed source (A11.3,
+    A11.81)."""
+    law = coulomb.Law(
+        scene.rule("A11.3").value,  # A11.3, as the universe has it: the exponent 2 + delta
+        1.0 if scene.rule("A11.81") else -1.0,  # A11.81, as the universe has it: the sign
+    )
+    scene._charges.law = law
+    for found in scene._charges.electric.values():
+        if hasattr(found, "law"):
+            found.law = law
+    scene._charges.changed()
+    scene._fields_changed()
+
+
+def _excess(value):
+    return Quantity(coulomb.checked_excess(value), DIMENSIONLESS)
+
+
+def _excess_rule(delta):
+    return (
+        f"two charges push or pull with k q1 q2 (1 m / r)^{delta.value:g} / r², falling as "
+        f"1 / r^{2.0 + delta.value:g}: Coulomb's at 1 m, and a charged shell's field inside is "
+        "no longer zero"
+    )
+
+
+universe.register_bend(
+    "A11.3",
+    "The exponent of Coulomb's law",
+    tier="11a",
+    ours="two charges push or pull with k q1 q2 / r², the inverse square",
+    parameter="the excess delta over 2",
+    kind="number",
+    ours_value=Quantity(0.0, DIMENSIONLESS),
+    allowed="a plain number within -0.5 and 1",
+    meaning="The force between two charges falls as 1 / r^(2 + delta), equal to Coulomb's at "
+    "1 m. The force stays central, so energy, momentum and angular momentum are kept; but the "
+    "field inside a charged shell is no longer zero, which Cavendish's null test of 1773 and "
+    "every one since have looked for, bounding |delta| ever closer to zero (INVERSE_SQUARE).",
+    checked=_excess,
+    rule=_excess_rule,
+    changed=_law_changed,
+)
+
+
+def _switch(value):
+    if not isinstance(value, bool):
+        raise ValueError(f"the switch is True (ours) or False, not {value!r}")
+    return value
+
+
+def _sign_rule(repel):
+    if repel:
+        return "like charges push apart and unlike pull together"
+    return "like charges pull together and unlike push apart"
+
+
+universe.register_bend(
+    "A11.81",
+    "Like charges repel",
+    tier="11a",
+    ours="like charges push apart and unlike pull together",
+    parameter="like charges repel",
+    kind="switch",
+    ours_value=True,
+    allowed="on (ours) or off",
+    meaning="Off, two charges of one sign pull together and two of opposite signs push apart. "
+    "Energy and momentum are kept, yet matter of one sign clumps, and an atom's electrons are "
+    "pushed from its nucleus: no atom holds together.",
+    checked=_switch,
+    rule=_sign_rule,
+    changed=_law_changed,
+)
+
+
+def _share(value):
+    if isinstance(value, Quantity):
+        if value.dimension != DIMENSIONLESS:
+            raise ValueError(f"the share is a plain number, not {value}")
+        number = value.value
+    else:
+        number = float(value)
+    if not -1.0 <= number <= 1.0:  # A11.6: the share a bend allows
+        raise ValueError(f"the share lies within -1 and 1, not {number:g}")
+    return Quantity(number, DIMENSIONLESS)
+
+
+def _share_rule(share):
+    return f"the magnetic force has {share.value:g} of its size along v, and does work"
+
+
+def _share_withholds(scene, share):
+    """Energy, where a charge moves in a magnetic field (A11.6 bent)."""
+    if not scene._charges.charges or not scene._charges.magnetic:
+        return {}
+    return {"energy": _share_rule(share)}
+
+
+def _share_changed(scene):
+    scene._charges.along = scene.rule("A11.6").value  # A11.6, as the universe has it
+    scene._charges.changed()
+    scene._fields_changed()
+
+
+universe.register_bend(
+    "A11.6",
+    "The magnetic force at right angles to v",
+    tier="11a",
+    ours="the magnetic force q v × B is at right angles to v, and does no work",
+    parameter="the share of the magnetic force along v",
+    kind="number",
+    ours_value=Quantity(0.0, DIMENSIONLESS),
+    allowed="a plain number within -1 and 1",
+    meaning="The magnetic force gains a part along v of the given share of its size. It does "
+    "work: a charge circling in a uniform B speeds up every turn, or slows, with energy from "
+    "nowhere. Our B does no work because q v × B is at right angles to v by the cross product.",
+    checked=_share,
+    rule=_share_rule,
+    when=universe.AT_ANY_MOMENT,
+    withholds=_share_withholds,
+    changed=_share_changed,
+)
+
+
+def _leaks_admitted(scene, kept):
+    """Our universe again only once no charge leaks (A11.1)."""
+    if kept and scene._charges.leaks:  # A11.1: a leaking charge breaks our rule
+        raise ValueError("a charge still leaks: set its leak to 0 first (A11.1)")
+
+
+def _leaks_withhold(scene, kept):
+    if not scene._charges.leaks:
+        return {}
+    return {"energy": "charge leaks away, and the electric energy with it"}
+
+
+universe.register_bend(
+    "A11.1",
+    "No step changes a charge",
+    tier="11a",
+    ours="no step changes a body's charge: charge is conserved",
+    parameter="charge is kept",
+    kind="switch",
+    ours_value=True,
+    allowed="on (ours) or off",
+    meaning="Off, a body's charge may leak away as exp(-rate t), a rate set for each body. The "
+    "charge leaves no trace, so the electric energy goes with it; in our universe the total "
+    "charge is the same at every moment, to every measurement made.",
+    checked=_switch,
+    rule=lambda kept: "charge is kept" if kept else "a body's charge may leak away",
+    admits=_leaks_admitted,
+    withholds=_leaks_withhold,
+)
+
+
+def _poles_admitted(scene, closed):
+    """Our universe again only once no pole is held (A11.9)."""
+    if closed and any(isinstance(s, Monopole) for s in scene._charges.magnetic.values()):
+        raise ValueError("the scene holds a magnetic pole: remove it first (A11.9)")
+
+
+def _poles_rule(closed):
+    if closed:
+        return "B's lines close"
+    return "a magnetic pole may exist: B's lines may begin and end"
+
+
+universe.register_bend(
+    "A11.9",
+    "B's lines close",
+    tier="11a",
+    ours="B's lines close: div B = 0, and there is no magnetic pole",
+    parameter="B's lines close",
+    kind="switch",
+    ours_value=True,
+    allowed="on (ours) or off",
+    meaning="Off, a scene may hold a magnetic pole, whose B points away from it as 1 / r², "
+    "like a charge's E. div B is no longer zero, no vector potential A exists, and a charge "
+    "near the pole runs on a cone. Every search for a pole to date has found none.",
+    checked=_switch,
+    rule=_poles_rule,
+    admits=_poles_admitted,
+)

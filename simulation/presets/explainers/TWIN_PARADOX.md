@@ -1,4 +1,4 @@
-**The question.** One twin stays home; the other flies to a star 4 light-years away at 0.8 c and comes back. Each sees the other's clock run slow while they coast apart. When they meet again, whose clock reads less, and how does each twin account for the other's?
+**The question.** One twin stays home; the other flies out at 0.8 c, meaning to turn at a star 4 light-years away, and comes back. Each sees the other's clock run slow while they coast apart. When they meet again, whose clock reads less, and how does each twin account for the other's?
 
 **The calculator's answer.** At 0.8 c, γ = 5/3. The home twin waits 10 years; each coasting year of the traveller is 0.6 of a year on board. The turnaround here lasts T = 0.1 year of the home frame, at a steady proper acceleration α = (8/3) c/T = 253.3 m/s² that carries the proper velocity u = γ v from +4c/3 to −4c/3; u falls at the steady rate α, so T = 2(4c/3)/α. Its proper time is 2(c/α) asinh(4/3) = 0.75 T ln 3 = 0.0823959 year. The traveller coasts 2 × 4.95 years of the home frame, 5.94 years on board, and ages 6.02240 years in all; with an instant turnaround the figure falls to 6.
 
@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 4.95 years.* The traveller's first coasting leg ends 0.8 c × 4.95 years = 3.96 light-years out, its clock at 2.97 years. The farthest point, 3.98500 light-years (3.7701 × 10¹⁶ m), comes at t = 5 years, where the Relativity readings give its β as 0 within its range and its clock 3.01120 years.
+*t = 4.95 years.* The traveller's first coasting leg ends 0.8 c × 4.95 years = 3.96 light-years out, its clock at 2.97 years. The farthest point, 3.98500 light-years (3.7701 × 10¹⁶ m), comes at t = 5 years, where the Relativity readings give its β as 0 within its range and its clock 3.01120 years. The 4 light-years of the question is 0.8 c × 5 years, the distance a coast without braking would cover; the 0.05 year of braking before the turn costs 0.015 light-years, so the run turns at 3.985.
 
 *t = 4.99 years.* The watch's event, validated; the calculator's moment is 4.98863 years, inside the turnaround.
 

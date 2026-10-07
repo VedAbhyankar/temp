@@ -102,10 +102,12 @@ from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
+from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import light_clock, lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
+from simulation.brownian import BrownianMixin
 from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
@@ -113,6 +115,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
@@ -530,7 +533,9 @@ class Scene(
     FluidsMixin,
     OpticsMixin,
     InductionMixin,
+    MovingFieldsMixin,
     DemonMixin,
+    BrownianMixin,
     GasesMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
@@ -578,6 +583,7 @@ class Scene(
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
         self._fictitious = True  # A2.20: whether the frame's forces are counted there
+        self._em = None  # Tier 11c: the moving fields, made by the first call that needs them
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -1819,6 +1825,11 @@ class Scene(
         """A11.1: {object id: charge} for every charged body."""
         return dict(self._charges.charges)
 
+    @property
+    def electrostatics(self):
+        """A11.3: whether the charged bodies push one another by Coulomb's law."""
+        return self._charges.interacting
+
     def set_electrostatics(self, on):
         """A11.3, A11.15: whether the charged bodies push one another by Coulomb's law."""
         self._charges.interacting = bool(on)
@@ -1828,6 +1839,16 @@ class Scene(
         """A11.13, A11.15: whether each moving charge's slow-speed field acts on the others."""
         self._charges.between = bool(on)
         self._fields_changed()
+
+    @property
+    def electrostatics(self):
+        """A11.3: whether the charged bodies push one another by Coulomb's law now."""
+        return self._charges.interacting
+
+    @property
+    def magnetism_between_charges(self):
+        """A11.13: whether each moving charge's slow-speed field acts on the others now."""
+        return self._charges.between
 
     def _source(self, name, made, table):
         self._charges.add_source(name, made, table)  # A11.15: named, at any moment
@@ -1882,7 +1903,12 @@ class Scene(
         return self._source(name, made, self._charges.magnetic)
 
     def add_monopole(self, name, at, strength):
-        """A11.18: a magnetic pole, in a universe with poles; ours has none (A11.9)."""
+        """A11.18: a magnetic pole, in a universe that bends A11.9; ours has none."""
+        if self.rule("A11.9"):  # A11.9, as the universe has it: B's lines close
+            raise ValueError(
+                "B's lines close in this universe, so it holds no magnetic pole: bend A11.9 "
+                "first (A11.9)"
+            )
         made = charging.Monopole(self._checked(at, METRE, "a place"), strength)
         return self._source(name, made, self._charges.magnetic)
 
@@ -1898,32 +1924,24 @@ class Scene(
         return found
 
     def set_coulomb_exponent(self, exponent):
-        """A11.18: Coulomb's law as 1/r^exponent, a "what if" flagged in every reading."""
-        delta = float(exponent) - 2.0
-        self._charges.law = coulomb.Law(delta, self._charges.law.sign)
-        self._bent()
+        """A11.18: Coulomb's law as 1/r^exponent, the bend of A11.3 to delta = exponent - 2."""
+        self.bend("A11.3", Quantity(float(exponent) - 2.0, DIMENSIONLESS))
 
     def set_like_charges_attract(self, on):
-        """A11.18: a universe where like charges pull together, flagged in every reading."""
-        self._charges.law = coulomb.Law(self._charges.law.delta, -1.0 if on else 1.0)
-        self._bent()
-
-    def _bent(self):
-        """Every fixed charge and shell takes the new law (A11.18)."""
-        for found in self._charges.electric.values():
-            if hasattr(found, "law"):
-                found.law = self._charges.law
-        self._fields_changed()
-        logger.info("Coulomb's law: %s", self._charges.what_ifs())
+        """A11.18: a universe where like charges pull together, the bend of A11.81."""
+        repel = not bool(on)
+        self.bend("A11.81", repel)
 
     def set_lorentz_what_if(self, fraction):
-        """A11.18: a magnetic force with `fraction` of its size along v: it does work."""
-        self._charges.along = float(fraction)
-        self._fields_changed()
+        """A11.18: a magnetic force with `fraction` of its size along v, the bend of A11.6."""
+        self.bend("A11.6", Quantity(float(fraction), DIMENSIONLESS))
 
     def set_leak(self, object_id, rate):
-        """A11.18: a charge that leaks away as exp(-rate t), rate in 1/s; 0 stops it."""
+        """A11.18: a charge that leaks away as exp(-rate t), rate in 1/s, where A11.1 is bent;
+        0 stops it."""
         require(rate, DIMENSIONLESS / SECOND, "a leak's rate")
+        if rate.value != 0.0 and self.rule("A11.1"):  # A11.1, as the universe has it
+            raise ValueError("no step changes a charge in this universe: bend A11.1 first (A11.1)")
         if not self._charges.holds(object_id):
             raise ValueError("only a charged body leaks charge")
         if rate.value == 0.0:
@@ -2349,10 +2367,13 @@ class Scene(
         return self._relativity.c
 
     def set_speed_of_light(self, c):
-        """A "what if" universe with light at c, chosen before a run; flagged (A13.25)."""
+        """A "what if" universe with light at c, chosen before a run; flagged (A13.25). One c
+        for the clocks and the fields: Tier 11c's grids and retarded fields travel at it, mu0
+        kept and eps0 = 1 / (mu0 c^2), flagged in their readings too (A11.51)."""
         if not self._at_start():  # A13.25
             raise ValueError("the speed of light is chosen before a run")
         self._relativity.c = relativity.checked_speed_of_light(c)
+        self.moving_fields.set_speed(self._relativity.c.value)  # A11.51: the fields' c is it
         if self._relativity.on:
             for obj in self._objects.values():
                 self._relativity.adopt(obj, self)
@@ -3325,6 +3346,8 @@ class Scene(
         self._charges.reset()
         self._world = None
         self._reset_systems()  # A12.67: each statistical system back to its start
+        if self._em is not None:  # A0.24: each grid as its calls made it
+            self._em.rebuild()
         self._reset_gases()  # A12.23: each gas rebuilt from its seed
         for obj in self._objects.values():
             x, v, a = obj.start
@@ -3390,6 +3413,8 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if self._em is not None:  # A11.49: the grids catch up with the scene's clock
+                self._em.advance(self._time.value)
             if not self._lookahead:
                 self._lagrangian.step(self)  # A10.17: each system on the scene's clock
             self._bound_planet_model(planet_bodies, was, world)

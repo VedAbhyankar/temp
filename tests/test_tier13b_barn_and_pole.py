@@ -39,6 +39,6 @@ def test_a_rigid_pole_is_refused_and_its_rear_cannot_learn_of_the_stop_before_li
     seen = scene.events()
     (t_stop, x_stop), (t_heard, x_heard) = seen["Far door shuts"], seen["Rear first hears"]
     beta = 0.8660254037844386
-    assert abs((t_heard - t_stop).value - 10 / (299792458 * (1 + beta))) < 1e-17  # 17.8746 ns
+    assert abs((t_heard - t_stop).value - 10 / (299792458 * (1 + beta))) < 1e-17  # 17.8756 ns
     assert abs(x_heard[0].value - 10 * beta / (1 + beta)) < 1e-9  # 4.64102 m: the rear runs on
     assert scene.order("Far door shuts", "Rear first hears")[1] == "undecided"  # on light's cone
