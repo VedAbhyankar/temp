@@ -48,7 +48,7 @@ first postulate. A body's own clock, its proper time τ, advances by dτ = dt/γ
 The mirrors stay L apart in the ground's frame. A boost along v changes the part of a
 displacement along v and leaves the part across it as it was (the Lorentz transformation
 below), so a clock whose mirrors lie across its motion keeps its length; the engine's
-`LightClock` refuses one whose mirrors lean along it (A13.28). [Two light clocks, one
+`LightClock` takes mirrors at any angle to the motion (A13.28). [Two light clocks, one
 moving](preset:LIGHT_CLOCK) runs a 1 m clock at rest beside one at 0.6 c: 6.67128 ns a tick
 against 8.33910 ns. In 55 ns the first ticks 8 times and the second 6, and the moving
 clock's sixth tick, at 50.0346 ns, is the event at which its own mirror's clock has aged six
@@ -62,16 +62,17 @@ each time it is read. Drag a mirror, or choose another c (A13.25), and the clock
 the two mirrors different velocities, or push one, and the clock is refused, its row in
 `readings.relativity` naming A13.28, since two mirrors that part are no clock.
 
-A clock whose mirrors lie along its motion keeps time at the same rate, and the refusal is the
-code's limit, not nature's. In the ground's frame its length is L₀/γ, by the contraction derived
+A clock whose mirrors lie along its motion keeps time at the same rate. In the ground's frame
+its length is L₀/γ, by the contraction derived
 below; the pulse runs out at c against mirrors receding at v and back toward mirrors
 approaching, so a tick lasts
 
     (L₀/γ)/(c − v) + (L₀/γ)/(c + v) = (L₀/γ) 2c/(c² − v²) = γ (2L₀/c),
 
-the same γ. The engine's `LightClock` takes the length as given in the scene's frame, and that
-length is the rest length only across the motion; a clock along it would need its rest length
-declared, so it waits (A13.28).
+the same γ. The engine's `LightClock` takes the mirrors' displacement as given in the scene's
+frame, at any angle to the motion, and reads their rest length L₀ from it; an arm along the
+motion built at its rest length in the scene's frame is the rigid arm of the ether theory, and
+lags (see Michelson and Morley below, A13.28).
 
 [Muons at γ = 29.33 live 29 times longer](preset:MUONS_AT_GAMMA_29): a muon's clock reaches its
 mean life at rest, 2.1969803 μs (MuLan, 2013), when the lab's reads 64.4374 μs. Bailey and
@@ -287,7 +288,7 @@ speed v = u/√(1 + u²/c²) stays below c at every u. That is why
 1 MeV over the metre, so γ = 2.95695 and v = 0.941079 c, at 4.74318 ns.
 [Bertozzi's electrons never pass c](preset:ELECTRONS_AT_THE_ULTIMATE_SPEED) runs his five energies
 and reads each flight over 8.4 m. Bertozzi printed the flight times in his Table I, and their
-error on p. 553: "an absolute error of less than 7 × 10⁻¹⁰ sec". A bound a error stays within
+error on p. 553: "an absolute error of less than 7 × 10⁻¹⁰ sec". A bound the error stays within
 is read as a rectangular distribution, σ = a/√3 = 0.404 ns (DATA.md).
 
 | K | Newton, (v/c)² | Einstein, (v/c)² | Einstein's time | Newton's time | Bertozzi's time |
@@ -314,6 +315,77 @@ speed, 0.235 and 0.249 MeV, disagrees by 8.5σ and 9.5σ: the electrons carry si
 energy his formula gives their speed. The work of an electric field on an electron does not
 depend on its speed, the assumption every energy in the table rests on, and the calorimeter
 confirms it directly.
+
+## A constant force
+
+Under a constant force F a body's proper acceleration α = F/m is constant, and its motion has a
+closed form (`closed_form.ConstantForce`). With u∥ and u⊥ the proper velocity's parts along and
+across α, and W = γ c = √(c² + u⊥ · u⊥ + u∥²):
+
+    u(t) = u₀ + α t,
+    x(t) = x₀ + (c t (u∥ + u∥₀)/((W + W₀) α)) α + τ(t) u⊥,
+    τ(t) = (c/α) asinh(D),   D = α t (W₀ − u∥₀ (u∥ + u∥₀)/(W + W₀))/(c² + u⊥ · u⊥).
+
+Along the force the path is a hyperbola in spacetime; across it a catenary, since the proper
+velocity across the force stays fixed while γ grows, so the sideways speed falls. An electron
+entering a field of 1 MV/m at 0.9 c across it slows sideways to 0.5 c once it has gained
+0.937850 MeV, with no sideways force. The forms are arranged so that no two nearly equal numbers
+are subtracted, and each step of the simulation moves a body along this closed form for the
+force held through the step, so the step adds rounding alone (A13.7).
+
+[A year at one g](preset:ONE_G_FOR_A_YEAR): a ship whose accelerometer reads 9.82022 m/s² for
+a year of the Earth's reaches 0.718733 c and 0.423960 light-years, and its crew ages 0.875495
+years. Newton reads the proper velocity u = α t = 1.03372 c as the speed.
+
+## Mass is the energy of a body at rest
+
+[Two balls that stick weigh 2.5 kg](preset:HEAVIER_WHEN_STUCK): two balls of 1 kg meeting
+head-on at 0.6 c have a total 4-momentum (2.5 kg c, 0). It is kept (A13.9), so the pair is at
+rest with energy 2.5 c² J and rest mass M = √((E/c)² − |p|²)/c = 2.5 kg (A13.8). The kinetic
+energy 0.5 c² J = 4.49378 × 10¹⁶ J is now heat in the pair, and heat weighs. Tier 4's sticking
+collision gives 2 kg and loses the energy; here the system's energy, rest energy included,
+reads 2.24689 × 10¹⁷ J before and after. The spec's assumption A9, that mass is kept apart
+from energy, is relaxed here.
+
+[A fast ball sticks to one at rest](preset:FAST_BALL_STICKS_TO_ONE_AT_REST) makes the composite
+2.12132 kg at c/3, with γ M v = 0.75 kg c before and after; Newton's m v reads 0.6 kg c before
+and 0.707 after.
+
+A body that sends out two equal flashes of light, 0.05 c² J each, in opposite directions stays
+at rest and its rest mass falls from 1 kg to 0.9 kg (`collisions.emit`): Einstein's 1905
+argument for E = m c².
+
+## No rigid bodies: a push travels at most at c
+
+Tier 7's rigid body moves its far side in the same step the near side is pushed. A rigid body is
+the limit of an elastic one whose speed of sound is infinite, and no signal outruns light: a
+rod 1 light-second long, pushed at one end, cannot move its far end within the second. A steel
+rod's push travels at its bar speed of sound, 5200 m/s for mild steel with a standard
+uncertainty of 29 m/s (the CRC Handbook's printed figure, read as a bound of 50 m/s; the SOUND
+dataset), about 57 700 times slower than light. In a
+relativistic scene the engine refuses a rigid body until its contraction, its lag and its rim
+speed are declared (A13.14). The same holds for every force that acts at once across a
+distance, a massless spring along its length (A13.15) and Newton's gravitation (A13.16):
+gravity travels at c, as GW170817 and the light of its merger showed in 2017 (they arrived
+1.74 ± 0.05 s apart after 130 million years).
+
+## Newton as the slow limit
+
+Newton's velocity after an impulse J on a mass m is J/m: relativity's proper velocity u. The two
+mechanics agree on the momentum and differ on the speed by the share
+
+    |u|/|v| − 1 = γ − 1 = (u · u/c²)/(√(1 + u · u/c²) + 1),
+
+exact at every speed (`limits.speed_error`, A13.13). It passes 10⁻³ at u = 0.044733 c. Newton's
+momentum m v leaves out 1 − 1/γ of γ m v; his kinetic energy ½ m v² leaves out
+(2γ + 1)(γ − 1)/(2γ²) of (γ − 1) m c², 0.28 at 0.6 c; his one clock runs ahead of a moving one
+by γ − 1. A Newtonian scene's readings declare each body's model error from its recorded
+velocities and the moment it passed the scene's model tolerance, 10⁻³ unless the scene sets
+another (A13.19). In [Galileo's universe](preset:GALILEOS_UNIVERSE) the electron is flagged at
+0.08 ns, at 0.0469 c, the first step past the tolerance.
+
+At everyday speeds the bound is far below every printed digit: a car at 30 m/s has
+γ − 1 = 5.0 × 10⁻¹⁵.
 
 ## The GPS clocks
 

@@ -75,6 +75,7 @@ class RelativisticPhase:
 
     def proper_time(self, t):
         """The body's clock at t: tau0 and what the stretch adds (A13.10, A13.20); light's stays."""
+        # A13.29: the rate from the speed alone, the height's part declared by gravity_left_out
         return self.tau0 if self._light else self.tau0 + self._motion.proper_time(t - self.t0)
 
 

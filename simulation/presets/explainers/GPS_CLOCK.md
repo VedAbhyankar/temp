@@ -20,7 +20,7 @@ The Evidence panel sets three predictions beside NTS-2's rate, measured over abo
 
 ### What it shows
 
-Special relativity gives a GPS clock's loss to its speed, 7.2 μs a day, and the loss is real: without it the height's 45.8 μs would leave the clocks 7.2 μs a day fast of the ground. The larger part of the rate comes from gravity, and a clock in orbit runs fast. Each microsecond of clock error is 300 m of range at the speed of light, so a day's 38.6 μs left uncorrected would put a receiver kilometres off. That gain is Tier 14's trigger.
+Special relativity gives a GPS clock's loss to its speed, 7.2 μs a day, and the loss is real: without it the clocks would gain the height's whole 45.8 μs a day, where they are set for 38.6 μs. The larger part of the rate comes from gravity, and a clock in orbit runs fast. Each microsecond of clock error is 300 m of range at the speed of light, so a day's 38.6 μs left uncorrected would put a receiver kilometres off. That gain is the trigger of a later tier, general relativity's (Tier 15), outside this spec.
 
 ### Try
 

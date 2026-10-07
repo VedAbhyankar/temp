@@ -537,7 +537,7 @@ TIER13B_PRESETS = [
         "GPS_CLOCK",
         "A GPS clock loses 7.2 μs a day to its speed",
         "A clock at a GPS satellite's 3874 m/s falls 7.21 μs a day behind one at rest; the "
-        "satellites' clocks gain 38 μs a day, the rest from gravity, Tier 14's.",
+        "satellites' clocks gain 38 μs a day, the rest from gravity, Tier 15's.",
         gps_clock,
         "Satellite clock",
         gps_evidence,

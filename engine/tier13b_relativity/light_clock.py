@@ -124,6 +124,7 @@ class LightClock:
         if outward:
             return self.velocity + (1.0 / self.out) * self.across
         return self.velocity - (1.0 / self.back) * self.across
+
     def ticks(self, t):
         """The round trips completed by t; IndeterminateError where t's range or the tick's
         leaves the count undecided."""
