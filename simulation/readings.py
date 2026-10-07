@@ -660,6 +660,24 @@ def _has_closed_form(scene, object_id):
     return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
 
 
+def closed_form_gap(scene, object_id):
+    """Why the body has no closed form now: None while it has one, else (reason, ended) with
+    reason one of "ended" (a held body's form ended, A9.25), "held" (a body held by the
+    oscillator that never had one, A9.25), "charge" (stepped by Boris, A11.12) or "gravitation"
+    (a force that depends on where the bodies are, A5.9). `ended` is the time the last stretch
+    ended, in seconds, for "ended" and None otherwise."""
+    if scene.reading(object_id).calculator_x is not None:
+        return None
+    if scene._oscillation.holds(object_id):  # A9.25
+        stretches = scene._oscillation.past.get(object_id)
+        if stretches:
+            return "ended", stretches[-1][1].value
+        return "held", None
+    if scene._charges.holds(object_id):  # A11.12
+        return "charge", None
+    return "gravitation", None  # A5.9
+
+
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each

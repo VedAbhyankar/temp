@@ -78,3 +78,49 @@ def test_compare_gives_each_runs_error_at_its_end_in_proportion_to_the_step(wind
     assert len(rows) == 4 and [round(e["error"], 9) for e in errors] == [-1.0, -0.5, -0.1, -0.01]
     assert [row[4] for row in rows] == ["100×", "50×", "10×", "1×"]
     assert all(abs(e["error"]) <= e["declared"] for e in errors)
+
+
+def _pushed_bob(push_y):
+    """Blumenau's bob run to 0.25 s, a 1 N push set on it (along x, or along y off its line)."""
+    from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+    from engine.tier1_vectors.vector import Vector2
+    from engine.tier2_dynamics.units import NEWTON
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("FOUCAULT_PENDULUM_AT_BLUMENAU"))
+    bob = next(o for o in scene.objects() if o.name == "Bob")
+    scene.stop_at_time(decimal("0.25", SECOND))
+    assert scene.run()
+    along = Vector2(0.0 * NEWTON, decimal("1", NEWTON))
+    push = along if push_y else Vector2(decimal("1", NEWTON), 0.0 * NEWTON)
+    scene.set_force(bob.id, "push", push)
+    scene.stop_at_time(decimal("0.5", SECOND))
+    assert scene.run()
+    return scene, bob
+
+
+def test_the_error_tab_names_the_time_a_held_bodys_form_ended_off_its_line(window, app):
+    """A9.25: a push off the line ends the closed form; the stretch before is drawn, and the
+    tab says when the form ended."""
+    scene, bob = _pushed_bob(push_y=True)
+    window.open_scene(scene)
+    window.select(bob.id)
+    window.graph_tabs.setCurrentWidget(window.error_graph)
+    window.refresh()
+    app.processEvents()
+    assert readings.closed_form_gap(scene, bob.id) == ("ended", pytest.approx(0.25, abs=1e-9))
+    assert window.error_graph.series("x")  # the stretch before the push is drawn
+    assert "closed form ended at t = 0.25 s" in window.error_graph._footnote
+    assert "off its line" in window.error_graph._footnote
+    assert "gravitation" not in window.error_graph._footnote
+    window.error_graph.grab()
+
+
+def test_a_held_body_that_stays_on_its_line_has_no_reason_given(window, app):
+    scene, bob = _pushed_bob(push_y=False)
+    window.open_scene(scene)
+    window.select(bob.id)
+    window.graph_tabs.setCurrentWidget(window.error_graph)
+    window.refresh()
+    assert readings.closed_form_gap(scene, bob.id) is None
+    assert window.error_graph._footnote is None

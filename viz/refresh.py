@@ -23,6 +23,13 @@ FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as 
 CALCULATOR_SAMPLES = 160
 
 
+ERROR_REASONS = {
+    "gravitation": "is pulled by the others' gravitation",
+    "held": "is held by springs, dashpots, drag or a drive, and its motion has no closed form (A9.25)",
+    "charge": "is a charge, stepped by the Boris rule",
+}
+
+
 class Refresh:
     """The window's reading of the scene, and the drawing of it everywhere."""
 
@@ -401,12 +408,23 @@ class Refresh:
         if body is None:
             self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
             return
-        if body["calculator_x"] is None:  # A5.9
-            note = (
-                f"{body['name']} is pulled by the others' gravitation, and has no closed-form "
-                "motion to measure an error from. The Readings give the system's momentum and "
-                "energy, which are what is checked."
+        gap = readings.closed_form_gap(self.scene, body["id"])
+        footnote = None
+        if gap is not None and gap[0] == "ended":  # the stretches before it are drawn
+            footnote = (
+                f"{body['name']}'s closed form ended at t = {gap[1]:.4g} s, when a push took it "
+                "off its line (A9.25); the error is drawn for the stretches before."
             )
+        elif gap is not None:
+            note = (
+                f"{body['name']} {ERROR_REASONS[gap[0]]}, and has no closed-form motion to "
+                "measure an error from."
+            )
+            if gap[0] == "gravitation":
+                note += (
+                    " The Readings give the system's momentum and energy, which are what is "
+                    "checked."
+                )
             self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
             return
         if not self._due("_error_due"):
@@ -414,4 +432,6 @@ class Refresh:
         axis = self.graph_axis
         labels = ("x", "v") if self.scene.axes == 1 else (AXIS_NAMES[axis], f"v_{AXIS_NAMES[axis]}")
         history = self._read("_error_due", lambda: readings.error_history(self.scene, body["id"]))
-        self.error_graph.show_state(history, body_label(body), axis, labels, now, horizon)
+        self.error_graph.show_state(
+            history, body_label(body), axis, labels, now, horizon, footnote=footnote
+        )
