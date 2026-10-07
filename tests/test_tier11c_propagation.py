@@ -68,3 +68,22 @@ def test_driven_charges_in_the_retarded_formulation_make_no_assumption_of_action
     scene.set_field_formulation("instantaneous")
     (row,) = readings.propagation(scene)
     assert row["kept"] and row["flagged"] and "acting at once fails (A11.52)" in row["reason"]
+
+
+def test_the_retarded_pull_spreads_two_equal_stars_by_4_pi_v_over_c_and_a_planet_far_less():
+    scene = Scene()
+    find_preset("GRAVITY_AT_LIGHT_SPEED").build(scene)
+    (row,) = readings.propagation(scene)
+    assert "= 0.000883 of its separation an orbit" in row["measure"]  # 4 pi 21064 m/s / c
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_gravitation(True)
+    for name, x, v, m in (("Sun", "0", "0", "1.989e30"), ("Earth", "1.496e11", "29780", "5.972e24")):
+        scene.add_body(
+            name,
+            x=Vector(decimal(x, METRE), decimal("0", METRE)),
+            v=Vector(decimal("0", METRE_PER_SECOND), decimal(v, METRE_PER_SECOND)),
+            mass=decimal(m, KILOGRAM),
+        )
+    (row,) = readings.propagation(scene)
+    assert "= 7.5e-09 of its separation" in row["measure"]  # 8 pi m1 m2 V / (M^2 c), not 4 pi v / c

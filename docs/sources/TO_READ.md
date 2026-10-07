@@ -180,14 +180,15 @@ uncertainty.
 Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1, D11c.4 and D11c.5 as search summaries quote
 them; D11c.2 and D11c.3 from Fizeau's and Foucault's own pages, read on 2026-10-07 (Fizeau's figure in leagues and his
 apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
-on 2026-10-07.
+on 2026-10-07. Entered in `GRAVITY_SPEED` (`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in
+Laplace's *Traité* IV (1805), Livre X, no. 22, pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where
+7 × 10⁶ c is the speed that would make up the Moon's whole secular equation and his stated bound is 10⁸ c; D11c.9 in
+Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.org/pdf/1710.05834).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
 | D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
 | D11c.2 | Fizeau's twenty-eight separate observations, to estimate an uncertainty from their scatter; the note of 1849 prints only their mean, 70948 leagues of 25 to the degree, and the rate "vers 12,6 tours par seconde" (read) | not in the note | FIZEAUS_WHEEL; the lesson's table, now undecided |
-| D11c.8 | Laplace's *Traité* IV (1805), Book X, ch. VII: the bound of 7 million times light's speed in his own words, and what it assumes | untraced; read through Carlip's paper (arXiv blocked) | GRAVITY_AT_LIGHT_SPEED, entered in `GRAVITY_SPEED` as an upper limit on c / c_g |
-| D11c.9 | Abbott et al. (2017), *Astrophys. J. Lett.* 848, L13: the sentence giving the bound (−3 × 10⁻¹⁵, +7 × 10⁻¹⁶) and the assumed emission delay | arXiv blocked | GRAVITY_AT_LIGHT_SPEED, entered in `GRAVITY_SPEED` as an upper limit on \|c_g − c\| / c |
 | D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
