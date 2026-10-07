@@ -45,6 +45,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import has_moment, sections_in_order, WITH_SOURCES
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -163,16 +164,6 @@ EXPECTED_POSITIONS = {
     ("DRONE_CLIMB", "Drone reaches y = 0 m"): at("~22.576", "0", "~30.101"),
 }
 
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
-)
 
 
 def run(preset):
@@ -1106,11 +1097,8 @@ def schedule(scene):
 @pytest.mark.parametrize("preset", TIER3, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
-    ), f"{preset.key} has no moment-by-moment paragraph"
+    assert sections_in_order(text, WITH_SOURCES), preset.key
+    assert has_moment(text), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 
     built_by_hand = Scene()

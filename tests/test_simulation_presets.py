@@ -25,6 +25,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import has_moment, sections_in_order
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -113,15 +114,6 @@ EXPECTED_POSITIONS = {
     ),
 }
 
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-)
 
 
 def run(preset):
@@ -222,11 +214,8 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER0, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
-    ), f"{preset.key} has no moment-by-moment paragraph"
+    assert sections_in_order(text), preset.key
+    assert has_moment(text), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 
     built_by_hand = Scene()

@@ -11,6 +11,8 @@ import re
 
 import pytest
 
+from tests.explainer_format import WITH_SOURCES, has_moment, sections_in_order
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector
@@ -141,9 +143,6 @@ def test_a_gas_whose_molecules_never_meet_keeps_one_speed():
     assert gas.pair_events == 0 and gas.events > 0 and len(speeds) == 1
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**",
-            "**Sources.**")  # fmt: skip
 
 
 EXPLAINED = [
@@ -157,9 +156,8 @@ EXPLAINED = [
 @pytest.mark.parametrize("preset", EXPLAINED, ids=lambda p: p.key)
 def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    assert sections_in_order(text, WITH_SOURCES), preset.key
+    assert has_moment(text)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     names = {"KELVIN": KELVIN, "ELECTRON_MASS": ELECTRON_MASS, "PASCAL_SECOND": PASCAL_SECOND,

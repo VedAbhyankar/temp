@@ -15,6 +15,7 @@ The explainer's code builds the very same scene.
 
 import re
 
+from tests.explainer_format import has_moment, sections_in_order, WITH_SOURCES
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -33,16 +34,6 @@ from simulation.scene import Scene
 PRESET = presets.find_preset("UNIFORM_FIELD_FROM_NEWTON")
 EARTH_MASS, EARTH_RADIUS = decimal("5.972e24", KILOGRAM), decimal("6371000", METRE)
 RADIAL_LANDING = 9.990465  # sqrt(r0^3 / 2GM) [sqrt(x(1 - x)) + arcsin sqrt(1 - x)], x = R / r0
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
-)
 
 
 def bodies(scene):
@@ -108,9 +99,8 @@ def test_a_field_from_the_pull_at_the_ground_alone_leaves_newtons_ball_above_its
 
 def test_the_explainer_has_its_sections_and_its_code_builds_the_same_scene():
     text = PRESET.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions)
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    assert sections_in_order(text, WITH_SOURCES)
+    assert has_moment(text)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     built_by_hand = Scene()
     namespace = {

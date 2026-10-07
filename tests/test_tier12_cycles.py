@@ -14,6 +14,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import NO_LOOK, sections_in_order
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -160,15 +161,12 @@ def test_a_carnot_engine_of_molecules_agrees_with_its_quasi_static_cycle():
     assert verdicts["the quasi-static Carnot cycle"] == "agrees"
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_ENGINE_PRESETS, ids=lambda p: p.key)
 def test_each_engine_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert sections_in_order(text, NO_LOOK), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, "KELVIN": KELVIN,

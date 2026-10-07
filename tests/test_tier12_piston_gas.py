@@ -14,6 +14,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import sections_in_order, WITH_SOURCES
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -224,15 +225,12 @@ def test_newton_from_his_own_figures_finds_his_979_feet_and_laplace_corrects_it(
 
 
 EXPLAINED = [p for p in tier12_piston.TIER12_PISTON_PRESETS if not p.explainer.startswith("draft")]
-HEADINGS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
-            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", EXPLAINED, ids=lambda p: p.key)
 def test_each_piston_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(h) for h in HEADINGS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert sections_in_order(text, WITH_SOURCES), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, "Vector": Vector, "KELVIN": KELVIN, "KILOGRAM": KILOGRAM,

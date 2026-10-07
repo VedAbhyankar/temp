@@ -6,13 +6,11 @@ import inspect
 
 import pytest
 
+from tests.explainer_format import sections_in_order, WITH_SOURCES
 from engine.tier13b_relativity.spacetime import C
 from simulation import presets, readings
 from simulation.presets.tier13b import TIER13B_PRESETS
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**",
-            "**Sources.**")  # fmt: skip
 
 
 def run(key):
@@ -27,8 +25,7 @@ def test_each_preset_is_built_by_public_calls_and_explained_in_its_sections(pres
     for node in ast.walk(tree):
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
             assert not (node.value.id == "scene" and node.attr.startswith("_")), preset.key
-    positions = [preset.explainer.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert sections_in_order(preset.explainer, WITH_SOURCES), preset.key
 
 
 @pytest.mark.parametrize("preset", TIER13B_PRESETS, ids=lambda preset: preset.key)

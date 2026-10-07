@@ -12,6 +12,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import NO_LOOK, sections_in_order
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
 from engine.tier12_thermodynamics import van_der_waals as vdw
@@ -71,15 +72,12 @@ def test_carbon_dioxide_disagrees_with_van_der_waalss_critical_density():
     assert verdicts == {"van der Waals: Z_c = 3/8": "disagrees", "Dieterici: Z_c = 2/e^2": "disagrees"}
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_FLUID_PRESETS, ids=lambda p: p.key)
 def test_each_fluid_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert sections_in_order(text, NO_LOOK), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, **{name: getattr(quantity, name) for name in quantity.__all__}})

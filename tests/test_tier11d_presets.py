@@ -7,13 +7,13 @@ import re
 
 import pytest
 
+from tests.explainer_format import SECTIONS, has_moment
+
 from engine.tier0_kinematics_scalar import quantity
 from simulation import presets, readings, system_readings
 from simulation.presets.tier11d import TIER11D_PRESETS
 from simulation.scene import Scene
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**")  # fmt: skip
 
 
 def run(preset):
@@ -32,7 +32,7 @@ def test_each_preset_runs_to_its_stop_and_its_explainer_builds_the_same_tables(p
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE), preset.key
+    assert has_moment(text), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, **{n: getattr(quantity, n) for n in quantity.__all__}})

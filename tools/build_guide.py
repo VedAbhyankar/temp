@@ -363,7 +363,7 @@ def assumptions_table():
             rows.append(
                 f'<tr id="assumption-{html.escape(identity)}" data-search="{html.escape(words)}">'
                 f'<th scope="row"><span class="aid">{html.escape(identity)}</span></th>'
-                f"<td><strong>{html.escape(title)}</strong><p>{html.escape(statement)}</p></td>"
+                f"<td><p>{html.escape(title)}</p><p>{html.escape(statement)}</p></td>"
                 f'<td><ul class="names">{_dotted_list(assumption["enforced_by"])}</ul></td>'
                 f'<td><ul class="names">{_dotted_list(tests)}</ul></td></tr>'
             )

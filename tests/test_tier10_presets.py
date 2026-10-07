@@ -9,13 +9,13 @@ import re
 
 import pytest
 
+from tests.explainer_format import WITH_SOURCES, has_moment, sections_in_order
+
 from engine.tier0_kinematics_scalar import quantity
 from simulation import presets, readings
 from simulation.scene import Scene
 
 TIER10 = [preset for preset in presets.ALL if preset.tier == 10]
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**", "**Look.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER10, ids=lambda preset: preset.key)
@@ -30,12 +30,8 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER10, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    # each section a bold label or, after the emphasis sweep, a "### " heading
-    headings = [f"### {section[2:-3]}\n" for section in SECTIONS]
-    positions = [max(text.find(bold), text.find(heading))
-                 for bold, heading in zip(SECTIONS, headings)]  # fmt: skip
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^(\*t|At t) = [0-9.]+", text, re.MULTILINE)
+    assert sections_in_order(text, WITH_SOURCES), preset.key
+    assert has_moment(text)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, "math": math,

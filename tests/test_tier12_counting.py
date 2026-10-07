@@ -13,6 +13,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import NO_LOOK, sections_in_order
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
 from engine.tier12_thermodynamics import counting
@@ -91,15 +92,12 @@ def test_counted_systems_tick_on_the_clock_and_repeat_from_their_seed():
         scene.add_urns("Bad", 10.5, 1)
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_COUNTING_PRESETS, ids=lambda p: p.key)
 def test_each_counting_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+    assert sections_in_order(text, NO_LOOK), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, **{name: getattr(quantity, name) for name in quantity.__all__}})

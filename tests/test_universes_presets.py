@@ -8,20 +8,11 @@ riding with the cue ball. A ball bounces higher (A7.6 bent, e = 1.2): it leaves 
 
 import pytest
 
+from tests.explainer_format import sections_in_order, WITH_SOURCES
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
 from simulation import presets, readings
 from simulation.presets.universes import UNIVERSE_PRESETS
 
-SECTIONS = (
-    "### The question",
-    "### The calculator's answer",
-    "### In the scene",
-    "### Look",
-    "### What it shows",
-    "### Try",
-    "### Build it yourself",
-    "### Sources",
-)
 
 
 def kinetic(scene, names):
@@ -38,8 +29,7 @@ def test_every_universe_preset_bends_an_assumption_and_its_explainer_has_its_sec
     for preset in UNIVERSE_PRESETS:
         scene = presets.load(preset)
         assert scene.bends(), preset.key
-        for section in SECTIONS:
-            assert section in preset.explainer, (preset.key, section)
+        assert sections_in_order(preset.explainer, WITH_SOURCES), preset.key
         assert "**" not in preset.explainer, preset.key
         body = preset.explainer.split("```python")[1].split("```")[0]
         assert "scene.bend(" in body

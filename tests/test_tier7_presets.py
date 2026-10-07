@@ -22,6 +22,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import has_moment, sections_in_order, WITH_SOURCES
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -43,16 +44,6 @@ ACCEPTANCE = (
     "BOX_LANDS_ON_A_CORNER",
     "DISCS_MEET_OFF_CENTRE",
     "THREE_BOX_STACK",
-)
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
 )
 RADIUS = 0.1  # the ball's, m: its centre is 0.1 m above its lowest point
 
@@ -116,9 +107,8 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER7, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE), preset.key
+    assert sections_in_order(text, WITH_SOURCES), preset.key
+    assert has_moment(text), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {**vars(tier7), "scene": by_hand})

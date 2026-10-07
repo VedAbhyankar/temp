@@ -38,6 +38,7 @@ import re
 
 import pytest
 
+from tests.explainer_format import has_moment, sections_in_order, WITH_SOURCES
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -149,16 +150,6 @@ EXPECTED_EVENTS = {
     "HOVER": [("Drone reaches v_y = 2.5 m/s", s("3"), at("0", "11.25"))],
 }
 
-SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
-)
 
 
 @functools.cache
@@ -750,11 +741,8 @@ def scheduled(scene):
 @pytest.mark.parametrize("preset", TIER2, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
-    ), f"{preset.key} has no moment-by-moment paragraph"
+    assert sections_in_order(text, WITH_SOURCES), preset.key
+    assert has_moment(text), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 
     built_by_hand = Scene()
@@ -784,7 +772,7 @@ def test_tier_2s_explainers_cite_only_the_verified_sources():
         "The spec's",
     )
     for preset in TIER2:
-        sources = preset.explainer.split("**Sources.**", 1)[1]
+        sources = preset.explainer.split("### Sources", 1)[1]
         assert any(name in sources for name in allowed), preset.key
         for lecture in re.findall(r"Lecture (\d+)", sources):
             assert lecture in ("4", "6", "7"), (preset.key, lecture)
