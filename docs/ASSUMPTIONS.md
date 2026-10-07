@@ -53,8 +53,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
 | A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
-| A0.41 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
+| A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -187,12 +187,35 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.5 | 9 | engine | exp and log with proven ranges | - |
 | A9.6 | 9 | engine | A linear oscillator's truncation is proven; any other spring run's is estimated | - |
 | A9.7 | 9 | engine | A step past the stable limit is refused | - |
+| A9.8 | 9 | engine | The string is a field with a state of its own | - |
+| A9.9 | 9 | engine | The Courant number is at most 1 | - |
+| A9.10 | 9 | engine | A string's ends are fixed, free or joined | - |
+| A9.11 | 9 | engine | Small slopes | - |
 | A9.12 | 9 | engine | A contact spring pushes and cannot pull | - |
 | A9.13 | 9 | engine | Masses that meet stick | - |
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
+| A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
+| A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
+| A10.4 | 10 | engine | L is quadratic in the velocities; constraints are holonomic | - |
+| A10.5 | 10 | engine | H is the Legendre transform of L | - |
+| A10.6 | 10 | engine | A symmetry is promised by L's form | - |
+| A10.7 | 10 | engine | A symplectic step is checked | - |
+| A10.8 | 10 | engine | An implicit step is proven by Krawczyk's test | - |
+| A10.9 | 10 | engine | Stormer-Verlet only for a separable H | - |
+| A10.10 | 10 | engine | Truncation is estimated, and proven for a linear system | - |
+| A10.11 | 10 | engine | Twins and the horizon are read from runs | - |
+| A10.13 | 10 | engine | A bracket that holds zero is evidence at the state | - |
+| A10.15 | 10 | engine | Interactions in a Lagrangian act at once | - |
+| A10.16 | 10 | engine | A pull as r^-n with n other than 2 is a what-if | - |
+| A10.17 | 10 | simulation | A system lives in a scene by name, on the scene's clock | - |
+| A10.18 | 10 | simulation | A system's laws come from its Lagrangian's symmetries | - |
+| A10.19 | 10 | simulation | A cloud of states is stepped together and its area read with its estimate | - |
+| A10.20 | 10 | simulation | A twin starts a set offset away, and the pair's separation is read every step | - |
+| A10.21 | 10 | simulation | A system's start is typed or dragged, and the run begins again from it | - |
 | A11.1 | 11 | engine | Charge is a property of a body | - |
 | A11.2 | 11 | engine | The constants of electromagnetism are written once | - |
 | A11.3 | 11 | engine | Coulomb's law | - |
@@ -259,10 +282,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.17 | 12 | engine | A thermal wall re-emits at its temperature | - |
 | A12.18 | 12 | engine | The engine draws nothing at random | - |
 | A12.19 | 12 | engine | Equations of state and kinetic formulas are estimates | - |
+| A12.23 | 12 | simulation | A gas starts from its seed | - |
+| A12.26 | 12 | simulation | A gas keeps the scene's clock | - |
 | A12.27 | 12 | engine | Binary64 past the horizon of proof | - |
+| A12.28 | 12 | simulation | Readings say proven or statistical | - |
+| A12.30 | 12 | simulation | A gas fills a plane or space | - |
 | A12.31 | 12 | engine | A wall that keeps the speed (a universe bent) | - |
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
+| A12.34 | 12 | engine | A hole in the box lets a disc out | - |
 | A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
 | A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
 | A12.63 | 12 | engine | The Ising lattice | - |
