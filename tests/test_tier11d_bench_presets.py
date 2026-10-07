@@ -37,3 +37,21 @@ def test_youngs_fringes_give_back_his_wavelength_to_the_slits_width():
     [row] = readings.evidence(run("YOUNGS_DOUBLE_SLIT"), preset)
     assert row["verdict"] == "undecided"
     assert pytest.approx(2.26806e-5, rel=1e-4) == float(row["prediction"]["value"])
+
+
+def test_a_disc_has_a_bright_spot_where_rays_have_a_shadow():
+    text = lines("POISSONS_SPOT")
+    assert "on the axis behind the disc, Fresnel's integral: 1 ± 3e-05" in text
+    assert "on the axis, closed form z^2 / (z^2 + a^2): 0.999999" in text
+    assert "on the axis, the ray model: 0 ± 0" in text
+    assert "at the shadow's edge, Fresnel's integral: 0.2983594" in text
+    assert presets.find_preset("POISSONS_SPOT").evidence is None
+
+
+def test_a_slit_narrowed_leaves_the_sharp_shadow_and_the_blur_holds_nine_tenths():
+    text = lines("SLIT_NARROWED")
+    assert "Fresnel number (a/2)^2 / (lambda z): 9 ±" in text
+    assert "Fresnel number (a/2)^2 / (lambda z): 1 ±" in text
+    assert "share of the slit's power inside the geometric image: 0.9390296" in text
+    assert "share of the slit's power inside the geometric image: 0.08963623" in text
+    assert "share inside the image widened by the blur: 0.9026213" in text

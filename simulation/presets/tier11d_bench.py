@@ -50,6 +50,20 @@ def youngs_double_slit(scene):
                           (m("576.58e-9"),), m("1"), m("15e-3"))  # fmt: skip
 
 
+def poissons_spot(scene):
+    _clock(scene)
+    scene.add_wave_bench("Arago's disc")
+    scene.add_disc("Arago's disc", "Disc of 2 mm", m("1e-3"), m("589.3e-9"), m("1"), m("1.5e-3"))
+
+
+def slit_narrowed(scene):
+    _clock(scene)
+    scene.add_wave_bench("Slit narrowed")
+    for width in ("60", "20", "3"):
+        scene.add_slit("Slit narrowed", f"Slit of {width} wavelengths", m(f"{float(width) * 0.5e-6}"),
+                       m("0.5e-6"), m("50e-6"), m("100e-6"))  # fmt: skip
+
+
 # --- evidence -------------------------------------------------------------------------------
 
 
@@ -101,5 +115,26 @@ TIER11D_BENCH_PRESETS = [
         youngs_double_slit,
         "Young's slits",
         _young_evidence,
+    ),
+    _bench(
+        "POISSONS_SPOT",
+        "Poisson's refutation: the bright spot in a shadow",
+        "Fresnel's wave theory, applied by Poisson in 1818 to a round screen, put a bright spot "
+        "at the centre of its shadow, which he took for an absurdity. Arago made the screen, "
+        "2 mm across, and saw it. Behind a disc of 1 mm radius lit by 589.3 nm light the "
+        "centre of the shadow 1 m away holds the open wave's intensity, 0.999999; the ray "
+        "model gives zero.",
+        poissons_spot,
+        "Arago's disc",
+    ),
+    _bench(
+        "SLIT_NARROWED",
+        "A slit narrowed to a few wavelengths",
+        "Light through a slit of 60, then 20, then 3 wavelengths, 100 wavelengths behind it. "
+        "The ray model's sharp shadow holds the light while the Fresnel number is large and "
+        "loses it near 1: the share of the power inside the geometric image falls from 0.94 "
+        "to 0.87 to 0.09, and the blur the rays declare, lambda z / a, brings it to 0.90 or more.",
+        slit_narrowed,
+        "Slit narrowed",
     ),
 ]
