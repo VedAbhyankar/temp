@@ -1,0 +1,477 @@
+"""Systems in generalized coordinates in a scene: Tier 10's support, a component the Scene holds.
+
+A system lives in the scene by name (A10.17): a catalogue entry built with its parameters,
+drawn by the places of its masses, and stepped on the scene's one clock by its own
+integrator, in as many equal substeps as keep each at or under its chosen dt. Its state is
+held in Hamilton's form, (q, p), in floats; every reading is worked in the proven
+arithmetic from that state. Beside the run a shadow run at half the substep gives
+Richardson's estimate of the truncation (A10.10), and every SYMPLECTIC_EVERY steps the
+step's Jacobian is checked symplectic (A10.7).
+
+A twin is a second system, a copy of the first, started a set offset away in one
+coordinate (A10.20); their separation is read every step. A phase cloud is a loop of states
+about a system's own, stepped with it, its area read with its estimate (A10.19). The laws a
+system keeps are read from its Lagrangian's symmetries (A10.18): each promised quantity is
+checked against its start every step.
+
+The statistical systems of Tier 12 are the Scene's other kind of system (simulation.systems).
+
+Derivation: docs/tier_notes/tier10.md, "The simulation".
+"""
+
+import math
+
+from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
+from engine.tier10_analytical import catalog, central, chaos, integrators, krawczyk, noether
+from engine.tier10_analytical.cloud import PhaseCloud
+from engine.tier10_analytical.coordinates import PhaseState, State
+from engine.tier10_analytical.lagrangian import LagrangianSystem
+from engine.tier10_analytical.linear import SingularMassError
+
+METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
+SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
+KEPT_SHARE = 1e-9  # a kept quantity's drift from rounding, as a share of its scale (A10.18)
+
+
+class SystemError(ValueError):
+    """A system's step the scene cannot take; the scene raises it as a ValidationError."""
+
+
+class Record:
+    """A system as the scene holds it: its kind and parameters, its engine system, its start
+    (q, q_dot) in floats, its integrator and its largest substep, its state now (q, p), its
+    shadow at half the substep, and what each step logged."""
+
+    __slots__ = (
+        "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow",
+        "history", "twin_of", "offset", "symplectic", "kept_start", "promises", "steps", "mass",
+    )  # fmt: skip
+
+    def __init__(self, name, kind, parameters, system, start):
+        self.name, self.kind, self.parameters, self.system = name, kind, parameters, system
+        self.start = start
+        self.method, self.dt = default_method(system), None
+        self.twin_of, self.offset = None, None
+        self.restart()
+
+    def restart(self):
+        """Back to the start: the state, the shadow and the logs (A0.24)."""
+        q, q_dot = self.start
+        self.phase = self.system.to_phase(State(q, q_dot, 0.0))
+        self.shadow = self.phase
+        self.mass = None
+        if self.method == "stormer-verlet":  # A10.9: M checked constant once, then kept
+            self.mass = integrators.separable_mass(self.system, list(q), 0.0)
+        self.history = [(0.0, self.phase, self.hamiltonian(self.phase))]
+        self.symplectic, self.steps = None, 0
+        self.promises = noether.promised_quantities(self.system, [(q, q_dot, 0.0)])
+        self.kept_start = self.kept_now()
+
+    def hamiltonian(self, phase):
+        return self.system.hamiltonian(phase.q, phase.p, phase.t)
+
+    def kept_now(self, phase=None):
+        """Noether's quantity for each symmetry, at the state now (or `phase`), in floats."""
+        state = self.system.to_state(phase or self.phase)
+        return [
+            noether.kept_quantity(self.system, symmetry, state.q, state.q_dot, state.t)
+            for symmetry, _ in self.promises
+        ]
+
+    def __repr__(self):
+        return f"Record({self.name!r}, {self.kind!r}, {self.method}, t = {self.phase.t})"
+
+
+class Cloud:
+    """A loop of states about a system's start, stepped with it (A10.19)."""
+
+    __slots__ = ("name", "of", "spread", "count", "coordinate", "loop", "start_area")
+
+    def __init__(self, name, of, spread, count, coordinate):
+        self.name, self.of, self.spread = name, of, spread
+        self.count, self.coordinate = count, coordinate
+        self.loop, self.start_area = None, None
+
+
+def default_method(system):
+    """Stormer-Verlet where H is separable with a constant mass matrix (A10.9); else the
+    implicit midpoint rule, symplectic for any H. Checked at a state of unequal coordinates,
+    where a mass matrix that moves with q shows its slope."""
+    try:
+        integrators.separable_mass(
+            system, [0.3 - 0.9 * k for k in range(len(system.coordinates))], 0.3
+        )
+    except (integrators.NotSeparableError, ValueError):
+        return "implicit-midpoint"
+    return "stormer-verlet"
+
+
+class Systems:
+    """The scene's systems, twins and clouds, by name."""
+
+    def __init__(self):
+        self.records, self.clouds = {}, {}
+
+    # --- building ------------------------------------------------------------------------
+
+    def add(self, name, kind, parameters, q, q_dot):
+        """A10.17: a catalogue system named `name`, started at (q, q_dot)."""
+        if name in self.records:
+            raise ValueError(f"a system named {name!r} is already in the scene")
+        system = catalog.build(kind, **dict(parameters or {}))
+        start = _start(system, q, q_dot)
+        self.records[name] = Record(name, kind, dict(parameters or {}), system, start)
+        return self.records[name]
+
+    def set_start(self, name, q, q_dot):
+        """A10.21: a new start, typed or dragged; the run begins again from it."""
+        record = self.get(name)
+        record.start = _start(record.system, q, q_dot)
+        record.restart()
+        for twin in self.twins_of(name):
+            self._twin_start(twin, record)
+
+    def set_integrator(self, name, method, dt=None):
+        """A10.7 to A10.9: the system's integrator and its largest substep."""
+        if method not in METHODS:
+            raise ValueError(f"an integrator is one of {', '.join(METHODS)}, not {method!r}")
+        record = self.get(name)
+        if method == "stormer-verlet":  # A10.9: Verlet only where H is separable
+            try:
+                integrators.separable_mass(record.system, list(record.phase.q), record.phase.t)
+            except integrators.NotSeparableError as reason:
+                raise ValueError(f"{name}: {reason}") from reason
+        record.method = method
+        if dt is not None:
+            if dt.lower <= 0.0:  # A0.35: a step is surely positive
+                raise ValueError(f"a substep must be a surely positive time, not {dt!r}")
+            record.dt = dt.value
+        record.restart()
+
+    def set_sign(self, name, sign):
+        """A10.1: L = T - U (1) or the what-if L = T + U (-1), flagged in the laws."""
+        record = self.get(name)
+        old = record.system
+        record.system = LagrangianSystem(
+            old.coordinates, old.parameters, old.potential, places=old.places_of,
+            masses=old.masses, turns=old.turns_of, inertias=old.inertias, kinetic=old.kinetic,
+            sign=sign, name=old.name,
+        )  # fmt: skip
+        record.restart()
+
+    def add_twin(self, name, of, coordinate, offset):
+        """A10.20: a copy of `of`, started `offset` away in its coordinate `coordinate`."""
+        original = self.get(of)
+        names = original.system.coordinates.names
+        if coordinate not in names:
+            raise ValueError(f"{of} has the coordinates {names}, not {coordinate!r}")
+        twin = self.add(name, original.kind, original.parameters, *original.start)
+        twin.twin_of, twin.offset = of, (names.index(coordinate), float(offset))
+        twin.method, twin.dt = original.method, original.dt
+        self._twin_start(twin, original)
+        return twin
+
+    def _twin_start(self, twin, original):
+        index, delta = twin.offset
+        q = list(original.start[0])
+        q[index] += delta
+        twin.start = (q, list(original.start[1]))
+        twin.method, twin.dt = original.method, original.dt
+        twin.restart()
+
+    def add_cloud(self, name, of, spread_q, spread_p, count, coordinate=0):
+        """A10.19: a loop of `count` states about the system `of`'s start."""
+        self.get(of)
+        if name in self.clouds:
+            raise ValueError(f"a cloud named {name!r} is already in the scene")
+        cloud = Cloud(name, of, (float(spread_q), float(spread_p)), count, coordinate)
+        self.clouds[name] = cloud
+        self._cloud_start(cloud)
+        return cloud
+
+    def _cloud_start(self, cloud):
+        record = self.records[cloud.of]
+        q, q_dot = record.start
+        centre = record.system.to_phase(State(q, q_dot, 0.0))
+        cloud.loop = PhaseCloud.disc(centre, *cloud.spread, cloud.count, cloud.coordinate)
+        cloud.start_area = cloud.loop.area()
+
+    def remove(self, name):
+        self.records.pop(name, None)
+        for key in [k for k, c in self.clouds.items() if c.of == name or k == name]:
+            del self.clouds[key]
+
+    def get(self, name):
+        if name not in self.records:
+            raise KeyError(f"no system named {name!r} in the scene")
+        return self.records[name]
+
+    def twins_of(self, name):
+        return [r for r in self.records.values() if r.twin_of == name]
+
+    # --- running -------------------------------------------------------------------------
+
+    def reset(self):
+        for record in self.records.values():
+            record.restart()
+        for cloud in self.clouds.values():
+            self._cloud_start(cloud)
+
+    def step(self, scene):
+        """Every system to the scene's time, in equal substeps (A10.17)."""
+        span = scene.step_size.value
+        for record in self.records.values():
+            n, h = _substeps(span, record.dt)
+            try:
+                for _ in range(n):
+                    before = record.phase
+                    record.phase = _one(record, before, h)
+                    record.steps += 1
+                    if record.steps % SYMPLECTIC_EVERY == 0:
+                        record.symplectic = self._symplectic(record, before, h)
+                if record.twin_of is None:  # A10.10: a shadow at half the substep, twins aside
+                    for _ in range(2 * n):
+                        record.shadow = _one(record, record.shadow, 0.5 * h)
+            except (
+                integrators.UnsolvedStepError,
+                SingularMassError,
+                integrators.NotSeparableError,
+            ) as why:
+                raise SystemError(f"{record.name} at t = {record.phase.t:.6g} s: {why}") from why
+            record.history.append((record.phase.t, record.phase, record.hamiltonian(record.phase)))
+        for cloud in self.clouds.values():
+            record = self.records[cloud.of]
+            n, h = _substeps(span, record.dt)
+            for _ in range(n):
+                cloud.loop = cloud.loop.stepped(lambda phase: _one(record, phase, h))
+
+    def _symplectic(self, record, before, h):
+        """A10.7: the last step's Jacobian, worked in the proven arithmetic from the state it
+        started at, and whether every entry of its defect agrees with zero. Verlet's step is
+        seeded by duals; the implicit midpoint rule's is first proven by Krawczyk's test
+        (A10.8), its Jacobian the Cayley transform at the proven midpoint."""
+        if record.method in ("rk4", "forward-euler"):
+            return False  # A10.7: neither keeps phase-space area; the readings name them so
+        system = record.system
+        if record.method == "implicit-midpoint":
+            proven = krawczyk.prove_midpoint_step(system, before, record.phase, h)
+            if proven is None:  # A10.8: the step is not proven, so neither is its Jacobian
+                return False
+            jacobian = krawczyk.midpoint_jacobian(system, before, proven, h)
+        else:
+            c = system.coordinates
+            q = [Quantity(x, d) for x, d in zip(before.q, c.dimensions)]
+            p = [Quantity(x, d) for x, d in zip(before.p, c.momentum_dimensions())]
+            t, dt = Quantity(before.t, SECOND), Quantity(h, SECOND)
+            mass = integrators.separable_mass(system, q, t)  # A10.9
+
+            def step(z):
+                return integrators.stormer_verlet(system, z, dt, mass)
+
+            jacobian = integrators.step_jacobian(step, PhaseState(q, p, t))
+        return integrators.is_symplectic(integrators.symplectic_defect(jacobian))
+
+    # --- readings ------------------------------------------------------------------------
+
+    def rows(self):
+        """Each system's state, H against its start, the truncation estimate, the symplectic
+        check, and its promised quantities, as plain data."""
+        return [self._row(record) for record in self.records.values()]
+
+    def _row(self, record):
+        system, phase = record.system, record.phase
+        names = system.coordinates.names
+        order = integrators.ORDERS[record.method]
+        estimate = [abs(a - b) / (2.0**order - 1.0) for a, b in zip(phase.q, record.shadow.q)]
+        if record.twin_of is not None:  # A10.10: a twin carries its original's estimate
+            estimate = [None] * len(phase.q)
+        state = system.to_state(phase)
+        h_now, h_start = record.history[-1][2], record.history[0][2]
+        return {
+            "name": record.name,
+            "kind": record.kind,
+            "method": record.method,
+            "what_if": system.what_if,
+            "time": phase.t,
+            "coordinates": [
+                {"name": n, "q": q, "q_estimate": e, "q_dot": v, "p": p}
+                for n, q, e, v, p in zip(names, phase.q, estimate, state.q_dot, phase.p)
+            ],
+            "hamiltonian": h_now,
+            "hamiltonian_start": h_start,
+            "hamiltonian_drift": h_now - h_start,
+            "symplectic": record.symplectic,
+            "twin_of": record.twin_of,
+            "places": [_flat(x) for x in system.places(list(phase.q), phase.t)],
+            "eccentricity": _eccentricity(record),
+        }
+
+    def symmetries(self):
+        """The Noether table: for each system, each symmetry checked at its start, its verdict
+        (A10.6), its quantity at the start and now, and whether it was kept (A10.18)."""
+        rows = []
+        for record in self.records.values():
+            now = record.kept_now()
+            order = integrators.ORDERS[record.method]
+            shadow = record.kept_now(record.shadow) if record.twin_of is None else now
+            for (symmetry, verdict), start, value, half in zip(
+                record.promises, record.kept_start, now, shadow
+            ):
+                scale = max(abs(start), abs(value), _energy_scale(record), 1e-300)
+                estimate = abs(value - half) * 2.0**order / (2.0**order - 1.0)  # A10.10
+                kept = abs(value - start) <= 3.0 * estimate + KEPT_SHARE * scale  # A10.18
+                rows.append({
+                    "system": record.name,
+                    "symmetry": _symmetry_name(record.system, symmetry),
+                    "verdict": verdict,
+                    "start": start,
+                    "now": value,
+                    "estimate": estimate,
+                    "kept": kept,
+                    "broken_promise": verdict == noether.PROMISED and not kept,
+                })  # fmt: skip
+        return rows
+
+    def twin_rows(self):
+        """Each twin and its original: their separation now and its history (A10.20)."""
+        rows = []
+        for twin in self.records.values():
+            if twin.twin_of is None:
+                continue
+            original = self.records[twin.twin_of]
+            pairs = list(zip(original.history, twin.history))
+            separations = [(a[0], chaos.separation(a[1], b[1])) for a, b in pairs]
+            rows.append({
+                "twin": twin.name,
+                "of": original.name,
+                "offset": twin.offset[1],
+                "coordinate": twin.system.coordinates.names[twin.offset[0]],
+                "separation": separations[-1][1],
+                "history": separations,
+            })  # fmt: skip
+        return rows
+
+    def cloud_rows(self):
+        rows = []
+        for cloud in self.clouds.values():
+            area, estimate = cloud.loop.area()
+            start, start_estimate = cloud.start_area
+            rows.append({
+                "cloud": cloud.name,
+                "of": cloud.of,
+                "area": area,
+                "estimate": estimate,
+                "start_area": start,
+                "start_estimate": start_estimate,
+                "points": [(p.q[cloud.coordinate], p.p[cloud.coordinate]) for p in cloud.loop.points],
+            })  # fmt: skip
+        return rows
+
+    def phase(self, name, coordinate=0, cells=24):
+        """The phase plane (q_i, p_i) of one system: its path, and H on a grid about it with
+        the other coordinates and momenta held at their values now, for the contours."""
+        record = self.get(name)
+        path = [(ph.q[coordinate], ph.p[coordinate]) for _, ph, _ in record.history]
+        qs = [q for q, _ in path]
+        ps = [p for _, p in path]
+        q_lo, q_hi = _padded(min(qs), max(qs))
+        p_lo, p_hi = _padded(min(ps), max(ps))
+        grid = []
+        for i in range(cells + 1):
+            q = q_lo + (q_hi - q_lo) * i / cells
+            row = []
+            for j in range(cells + 1):
+                p = p_lo + (p_hi - p_lo) * j / cells
+                qq, pp = list(record.phase.q), list(record.phase.p)
+                qq[coordinate], pp[coordinate] = q, p
+                try:
+                    row.append(record.system.hamiltonian(qq, pp, record.phase.t))
+                except SingularMassError:  # A10.3: no H where the mass matrix fails
+                    row.append(None)
+            grid.append(row)
+        return {
+            "system": name,
+            "coordinate": record.system.coordinates.names[coordinate],
+            "path": path,
+            "q_range": (q_lo, q_hi),
+            "p_range": (p_lo, p_hi),
+            "hamiltonian": grid,
+            "clouds": [r for r in self.cloud_rows() if r["of"] == name],
+        }
+
+    def proven_hamiltonian(self, name):
+        """H at the state now, worked in quantities: the state's floats taken as exact."""
+        record = self.get(name)
+        system, phase = record.system, record.phase
+        c = system.coordinates
+        q = [Quantity(x, d) for x, d in zip(phase.q, c.dimensions)]
+        p = [Quantity(x, d) for x, d in zip(phase.p, c.momentum_dimensions())]
+        return system.hamiltonian(q, p, Quantity(phase.t, SECOND))
+
+
+# --- helpers ------------------------------------------------------------------------------
+
+
+def _start(system, q, q_dot):
+    """(q, q_dot) as floats, each quantity checked against its coordinate's dimension."""
+    c = system.coordinates
+    q = c.checked(q, "a start")
+    q_dot = c.checked(q_dot, "a start's velocity", per_second=1)
+    return [float(getattr(x, "value", x)) for x in q], [
+        float(getattr(v, "value", v)) for v in q_dot
+    ]
+
+
+def _substeps(span, dt):
+    """(n, h): the fewest equal substeps of the scene's step, each at most dt."""
+    if dt is None or dt >= span:
+        return 1, span
+    n = math.ceil(span / dt - 1e-9)
+    return n, span / n
+
+
+def _one(record, phase, h):
+    """One substep of `phase` by the record's integrator, in Hamilton's form."""
+    system, method = record.system, record.method
+    if method == "stormer-verlet":
+        return integrators.stormer_verlet(system, phase, h, record.mass)
+    if method == "implicit-midpoint":
+        return integrators.implicit_midpoint(system, phase, h)
+    step = integrators.STEPS[method]
+    return system.to_phase(step(system, system.to_state(phase), h))
+
+
+def _eccentricity(record):
+    """For a body about a centre, the eccentricity vector (e_x, e_y), its size and its angle
+    in degrees: fixed at n = 2, turning with the apse elsewhere (A10.16); else None."""
+    if record.kind != "central power":
+        return None
+    e = central.eccentricity_vector(record.system, list(record.phase.q), list(record.phase.p))
+    return {"e": (e[0], e[1]), "size": math.hypot(e[0], e[1]),
+            "angle": math.degrees(math.atan2(e[1], e[0]))}  # fmt: skip
+
+
+def _flat(place):
+    return [float(getattr(c, "value", c)) for c in place]
+
+
+def _padded(lo, hi):
+    pad = 0.25 * (hi - lo) or 0.25 * max(abs(lo), 1.0)
+    return lo - pad, hi + pad
+
+
+def _energy_scale(record):
+    return abs(record.history[0][2]) if record.history else 0.0
+
+
+def _symmetry_name(system, symmetry):
+    if isinstance(symmetry, noether.TimeShift):
+        return "a shift in time"
+    if isinstance(symmetry, noether.Shift):
+        return f"a shift of {system.coordinates.names[symmetry.coordinate]}"
+    return getattr(symmetry, "name", repr(symmetry))
+
+
+def phase_state(record):
+    """The record's state now (for tests and tools)."""
+    return PhaseState(record.phase.q, record.phase.p, record.phase.t)
