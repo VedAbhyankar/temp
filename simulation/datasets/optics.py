@@ -107,6 +107,16 @@ BREWSTER = Source(
     "here: observed '45 or 47'), from the transcription of the JSTOR scan",
     url="https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-107362/",
 )
+FIZEAU_BREGUET = Source(
+    "H. Fizeau and L. Breguet, 'Note sur l'experience relative a la vitesse comparative de la "
+    "lumiere dans l'air et dans l'eau', Comptes rendus hebdomadaires des seances de l'Academie "
+    "des sciences 30, 562-563 (seance du 6 mai 1850)",
+    where="pp. 562-563: the rotating apparatus's mirror 12 millimetres across, 'pres de 2000 "
+    "tours par seconde', 1200 and 1500 'facilement'; the tubes, 'pour l'eau une longueur de 3 "
+    "metres, pour l'air une longueur de 2,25', in the ratio 4 to 3. The note reports no result: "
+    "the weather had not allowed the observation. Read from the Internet Archive's scan",
+    url="https://archive.org/details/comptes-rendus-hebdomadaires-academie-des-sciences_1850-05-06_30_18",
+)
 DODGE = Source(
     "M. J. Dodge, 'Refractive properties of magnesium fluoride', Applied Optics 23(12), "
     "1980-1985 (1984), doi 10.1364/AO.23.001980",
@@ -419,6 +429,27 @@ def _statements():
             METRE,
             FOUCAULT,
             note="deviations over it observable to a thirtieth of their size",
+        ),
+        stated(
+            "Fizeau and Breguet's water column",
+            "3",
+            METRE,
+            FIZEAU_BREGUET,
+            note="beside 2.25 m of air, the lengths in the ratio 4 to 3; no result reported",
+        ),
+        stated(
+            "Fizeau and Breguet's air column",
+            "2.25",
+            METRE,
+            FIZEAU_BREGUET,
+            note="beside 3 m of water; no result reported",
+        ),
+        stated(
+            "Fizeau and Breguet's mirror diameter",
+            "12e-3",
+            METRE,
+            FIZEAU_BREGUET,
+            note="'12 millimetres de diametre'",
         ),
         stated(
             "Foucault's water column, at most",
