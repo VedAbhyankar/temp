@@ -36,6 +36,12 @@ def sandbox(key, steps=0, out=None):
     window.load_preset(key)
     for _ in range(int(steps)):
         window.step_once()
+    if window.scene.gases():  # Tier 12: the drawer opens on the Gas page, with its views
+        window.drawer.setCurrentWidget(window.readings_page)
+        window.readings_tabs.setCurrentWidget(window.gas_panel)
+        window.drawer.set_folded(False)
+        window.scene_split.setSizes([300, 680])
+        window.refresh()
     app.processEvents()
     out = Path(out) if out else SCRATCH / f"sandbox_{key}.png"
     window.grab().save(str(out))
