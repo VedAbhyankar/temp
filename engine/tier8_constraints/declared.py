@@ -392,8 +392,8 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
     The constraint's force acts through the step, so the step's error is half its whole change
     of velocity times the step, |v_after - v_start| dt / 2, less what the step declared,
     |a| dt^2 / 2 on each axis. Euler's step widened the place by that bound's upper end
-    (Quantity.widened_by), (|a| + a_r) dt^2 / 2, never below zero: its lower end, |a| - a_r,
-    falls below zero where a's range holds zero, and less a negative amount would add it.
+    (Quantity.widened_by), (|a| + a_r) dt^2 / 2, at least zero. Its lower end, |a| - a_r,
+    falls below zero where a's range holds zero, and subtracting it would add to the widening.
     """
     for k in moving:
         at = [index for index, d in enumerate(entries) if d[0] == k]

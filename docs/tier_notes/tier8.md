@@ -103,29 +103,75 @@ Two lessons came from the stack. A range of 1e-16 carried through the passes as 
 updates, the dependency of interval arithmetic, and reached ±1800 N s in two steps; so the passes run on nominal values
 and the ranges come from the derivative. And the spread of the rows' directions, declared whole, fed the place's range
 back into the next step's spread: the stack's ranges grew until the step refused at 0.295 s. Projected, they stay: the
-top box declares ±4.12e-5 m after one second, all of it from the first ten steps, while the passes started from zero
-have not yet converged and each carried force is known only to what they left undone (A8.10).
+top box declares ±2.876e-5 m after one second, most of it from the first ten steps, while the passes started from
+zero have not yet converged and each carried force is known only to what they left undone (A8.10).
 
-### Why the stack's range stays near 4e-5 m
+### Why the stack's range stays near 3e-5 m
 
-Decision Q2 kept the stack's nominal demand, the top box within 0.01 mm of 0.5 m for a second, and held its declared
-range to the value measured, then 4e-5 m, now 4.2e-5 m (the next section gives why it moved). The top box's range
-grows in three parts, read step by step from STACK_RESTS:
+Decision Q2 kept the stack's nominal demand, the top box within 0.01 mm of 0.5 m for a second. Its range was first held
+to caps set on measured values, 3e-5, 4e-5 and 4.2e-5 m, each raised when a run moved past the last. A limit raised
+to fit a result checks nothing. The range is now derived from its terms, step by step, and the test checks the run
+against the derived value (`engine/tier8_constraints/budget.py`, `tests/test_tier7_stacking.py`).
+
+Follow the top box's height through one step of length dt. Forward Euler moves it by v dt with the velocity of the
+step's start, so the velocity's width w_(n−1), declared by the last solve, enters the place as dt w_(n−1). Euler leaves
+out the curve of the path and declares ½ |a| dt² for it (A1.7), at the upper end of a's range, since that is how
+`widened_by` grows a range. The acceleration a_n is the pull less the carried contact force over the mass. The pull is
+known to g_r = 5.9e-8 m/s², the range of the Earth's G M and radius. The carried force is the last impulse over dt,
+and it is known to m (e_(n−1) + e_(n−2)) / dt, the residual the passes left in the last two solves (A8.10). So a_n
+carries the range g_r + ε_n / dt, with ε_n = e_(n−1) + e_(n−2). The planet's pull also varies over the region the
+step covers, by dg_n, and the step adds ½ dg_n dt² (A5.28); dg_n holds the pull's own range twice, once at each end,
+2 g_r, and the pull's gradient, at most 2 g / R = 3.1e-6 s⁻² on the Earth, over the region's reach, which the
+test checks stays under 1 cm at every step: dg_n ≤ 2 g_r + 3.1e-8 m/s². The solve then
+declares the step's whole error, half the step's change of velocity times dt, and adds what Euler did not already
+declare (A8.8). The change of velocity runs from the start's range, w_(n−1), to the solve's, w_n. Summed over N steps:
+
+R_N = R_0 + Σ_(n=1..N) [ dt w_(n−1) + ½ (|a_n| + g_r + ε_n / dt) dt² + ½ dg_n dt²
+                        + max(½ (|Δv_n| + w_n + w_(n−1)) dt − ½ (|a_n| + g_r + ε_n / dt) dt², 0) ] + N ρ,
+
+with Δv_n the step's nominal change of velocity and ρ = 16 ulp(|y| + 1), 3.6e-15 m, the roundings of a step's place,
+each at most one unit in the last place. The contact margin, the 1e-5 m a contact may open and still persist, has no
+term: it decides which contacts carry their impulse to the next step, and so where the settlings fall, and nothing in
+the range depends on it otherwise.
+
+The run gives each term at each step. Over the second, with dt = 1 ms and N = 1000:
+
+| Term | Sum over the second |
+|---|---|
+| dt w_(n−1), the velocity's width carried | 9.606e-6 m |
+| ½ \|a_n\| dt², Euler's error on the nominal acceleration | 9.124e-6 m |
+| ½ ε_n dt, the carried force's residual of two steps | 7.374e-6 m |
+| ½ g_r dt², the pull's own range | 2.98e-11 m |
+| ½ dg_n dt², the pull's variation | 7.52e-11 m |
+| the solve's widening beyond Euler's | 2.656e-6 m |
+| N ρ, the roundings | 3.6e-12 m |
+| R_1000, derived | 2.875989e-5 m |
+| the run's range | 2.875987e-5 m |
+
+The derived bound lies above the run by 1.9e-11 m, a ratio of 1.0000007: the run's range is these terms and nothing
+else, step by step (the bound holds at each of the 1000 steps).
+
+The first derivation came out below the run, 3.80e-5 m against 4.12e-5 m, and the difference lay in the steps where
+the force's range was large. There the engine was wrong. The solve subtracted what Euler had declared as the lower end
+of |a|'s range, |a| − a_r, and where a's range holds zero that lower end is below zero: at step 3, a = 0.17 ± 4.0 m/s²,
+and the subtraction added 1.9e-6 m. Euler's step widens the place by the upper end, (|a| + a_r) dt² / 2; the solve now
+subtracts exactly that (`declared._declared`, A8.8), and the run's range fell from 4.12e-5 m to 2.876e-5 m.
+
+The terms fall into three phases, read from STACK_RESTS:
 
 | Steps | What happens | Top box's range after |
 |---|---|---|
-| 1 | no impulse remembered; the pull acts alone, and Euler's ½ g dt² = 4.91 micrometres is declared | 4.91e-6 m |
-| 2 to 10 | the passes, started from zero, leave a remainder each step; the velocity's range, ±2.4e-3 m/s at step 2, halves each step or two as the memory takes hold, and dt times it adds to the place | 2.678e-5 m |
-| 11 to 186 | at rest: the rows take back every vertical part of the velocity's range, and the place gains at most 1e-10 m a step | 2.680e-5 m |
-| 187 to 200 | Box 2 has crept sideways, as every box does in a frictionless stack; the corner of Box 2 that lies on Box 1's face changes, the contact's features change, and the memory finds no impulse under the new keys (A8.6). The pair's passes start from zero for one step, a second settling | 3.688e-5 m |
-| 202 to 215 | the same for Box 3 on Box 2 | 4.086e-5 m |
-| 216 to 1000 | at rest again, the place gaining 2e-10 to 6e-10 m a step | 4.120e-5 m |
+| 1 | no impulse remembered; the pull acts alone, and Euler's ½ g dt² = 4.91 micrometres is declared | 4.910e-6 m |
+| 2 to 10 | the passes, started from zero, leave a remainder each step; the velocity's width, ±2.1e-3 m/s at step 2, halves each step or two as the memory takes hold; the carried force's residual, 2 to 4 m/s² over the mass, enters through Euler's ½ \|a\| dt² | 1.868e-5 m |
+| 11 to 186 | at rest: the rows take back every vertical part of the velocity's width, and the place gains 6.9e-9 m in all | 1.869e-5 m |
+| 187 to 200 | Box 2 has crept sideways, as every box does in a frictionless stack; the corner of Box 2 that lies on Box 1's face changes, the contact's features change, and the memory finds no impulse under the new keys (A8.6). The pair's passes start from zero for one step, a second settling | 2.580e-5 m |
+| 202 to 215 | the same for Box 3 on Box 2 | 2.860e-5 m |
+| 216 to 1000 | at rest again, the place gaining 7.9e-11 to 3.4e-10 m a step | 2.876e-5 m |
 
-So the limit holds for two reasons a reader can check: after each settling the rows hold every vertical part of the
-error, and the place grows by a few tenths of a nanometre a step, 3.3e-7 m from step 260 to step 1000; and only two
-settlings happen in the second, one for each pair of boxes of the same width, where a creep of micrometres moves which
-corner lies inside. A stack whose boxes were
-narrower toward the top, or with friction to stop the creep, would have the first settling alone.
+After each settling the rows hold every vertical part of the error, and the place grows by tenths of a nanometre a
+step, 1.55e-7 m from step 260 to step 1000. Only two settlings happen in the second, one for each pair of boxes of the
+same width, where a creep of micrometres moves which corner lies inside. A stack whose boxes were narrower toward the
+top, or with friction to stop the creep, would have the first settling alone.
 
 ### The force a step carries, and the range it needs
 
@@ -141,8 +187,8 @@ both steps, the force's range holds it.
 The solve takes the carried force's value out of the velocity before it starts (`constraint._remove_applied`), exactly,
 so the force's range has no part in the error of what is left. The solve's own input is narrowed by it
 (`constraint._without_applied`): the integrator added at least F's range times dt over m to the velocity's range, and
-that part is taken out, less dt's own range. The stack's top box then reads ±4.12e-5 m after one second, where ±3.8e-5 m
-was read with the force declared to one step.
+that part is taken out, less dt's own range. The stack's top box then read ±4.12e-5 m after one second, where ±3.8e-5 m
+was read with the force declared to one step; with the widening corrected (the section above) it reads ±2.876e-5 m.
 
 ## Friction, an empirical law
 
@@ -390,7 +436,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 
 | Result | Read from |
 |---|---|
-| The top box of the stack rests 6 micrometres below its start for a second, ±4.12e-5 m | `tests/test_tier7_stacking.py`, STACK_RESTS |
+| The top box of the stack rests 6 micrometres below its start for a second, ±2.876e-5 m, within the 2.875989e-5 m derived from its terms | `tests/test_tier7_stacking.py`, STACK_RESTS |
 | Without memory it sinks 0.506 mm in 0.2 s | STACK_WITHOUT_MEMORY |
 | A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, BLOCK_HOLDS_ON_A_SLOPE |
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
