@@ -145,3 +145,24 @@ def test_k_and_e_and_the_series_functions_hold_their_exact_values():
         assert agrees(functions.log(Quantity(x)), Quantity(math.log(x), radius=1e-14))
     for x in (-3.0, 0.2, 0.9, 40.0):
         assert agrees(functions.atan(Quantity(x)), Quantity(math.atan(x), radius=1e-15))
+
+
+def test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_range():
+    # Re-opened for the magnetic bottle: a charge's place carries the range of the steps so far
+    # (1e-7 m after a few), and the AGM, whose c never fell below its stop, refused it.
+    centre, axis, a = _m(0.0, 0.0, 0.0), _m(0.0, 0.0, 1.0), Quantity(0.5, METRE)
+    loop = magnetic.Loop(centre, a, Quantity(1.0e5, AMPERE), axis)
+    nominal = _m(0.0148, 0.0, 0.3)
+    ranged = Vector3(
+        Quantity(0.0148, METRE, radius=1e-7),
+        Quantity(0.0, METRE, radius=1e-7),
+        Quantity(0.3, METRE),
+    )
+    at_ends = [
+        loop.field_at(Vector3(Quantity(x, METRE), Quantity(0.0, METRE), Quantity(0.3, METRE)))
+        for x in (0.0148 - 1e-7, 0.0148, 0.0148 + 1e-7)
+    ]
+    found = loop.field_at(ranged)
+    assert all(agrees(found[2], end[2]) for end in at_ends)
+    assert found[2].radius < 1e-3 * abs(found[2].value)  # a tight range, not a refusal
+    assert agrees(found[2], loop.field_at(nominal)[2])
