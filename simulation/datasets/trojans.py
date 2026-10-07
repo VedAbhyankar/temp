@@ -20,6 +20,7 @@ import csv
 import math
 from pathlib import Path
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Measurement, Source
 
@@ -50,8 +51,8 @@ def leads():
 def _mean(label, values, sign, note):
     """The mean lead of one cloud, in degrees, its sigma the standard error of the mean."""
     n = len(values)
-    mean = sum(values) / n
-    spread = math.sqrt(sum((v - mean) ** 2 for v in values) / (n - 1))
+    mean = compensated_sum(values) / n
+    spread = math.sqrt(compensated_sum((v - mean) ** 2 for v in values) / (n - 1))
     return Measurement(
         label,
         decimal(f"{sign * mean:.4f}", DIMENSIONLESS),
