@@ -282,8 +282,9 @@ two rows were closed as below. Left:
 | Kepler's own periods and mean distances, Harmonices Mundi (1619), Book V, Chapter 3 | the printed table | out: the planets enter from NASA's fact sheets |
 | Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
 | Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
-| Water's density from 0 °C to 30 °C, to narrow the range 995 to 1001 kg/m³ | IAPWS-95, the table | in the code as a generous range |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
+| The mass, size and make of Allen and Allen's basketball and tennis ball, and the room's air (temperature, pressure) | M. Allen and B. Allen, arXiv:2202.03034v2, section VII names none; the first author's IB Internal Assessment (their reference [1]) | out: the drag bound takes the largest, lightest ball the rules allow (`ball_limits.py`: FIBA 2026, ITF 2026, both read) and assumes regulation balls |
+| A measured drag coefficient of a basketball and of a tennis ball over Reynolds numbers 10⁴ to 10⁵, seams and felt included, and the scatter of Schlichting's data about Morrison's correlation | a wind-tunnel or free-fall study of the balls; Morrison (2013) states no scatter in the page read | out: the bound uses the smooth sphere's correlation (`bounce_drag.py`) |
 
 ## The book, Part III (Chapters 7 to 9, Interlude B)
 

@@ -91,7 +91,8 @@ KATER = Dataset(
             "Twelve sets of experiments, the mean 39.13829 at the pendulum raised 83 feet "
             "above the sea; the largest departure of a run from it is 0.00028 inch, inside "
             "Kater's 'about 0,0003'. The uncertainty is the standard deviation of the mean of "
-            "the twelve runs, systematic errors not in it.",
+            "the twelve runs, systematic errors not in it, and Kater's reduction of the mean to "
+            "the level of the sea (39.13829 to 39.1386, 83 feet) carried as exact.",
         ),
         _length(
             "Kater's seconds pendulum, London, General Roy's scale",

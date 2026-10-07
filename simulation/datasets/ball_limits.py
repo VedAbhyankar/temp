@@ -12,8 +12,9 @@ largest size with the smallest mass gives the greatest drag, so those are the fi
   Appendix I). The largest, type 3's, is kept, as the paper does not say which type it used.
 
 That the balls Allen and Allen dropped were regulation balls is an assumption of the
-drag's bound, not a statement of their paper; a smaller size 5 or 6 basketball has nearly the
-same cross-section over mass. The figures are limits a rulebook sets, with no uncertainty: they
+drag's bound; their paper says it of neither ball. In the same table a size 6 ball (730 mm,
+510 g) has a cross-section over its mass 2.2 percent greater than size 7's, a size 5 ball 3.1
+percent, and a lightweight size 5 ball 33 percent, which the bound does not hold. The figures are limits a rulebook sets, with no uncertainty: they
 enter as statements, in the units printed, converted in code.
 
 The sphere's drag coefficient as a function of the Reynolds number is the correlation of
