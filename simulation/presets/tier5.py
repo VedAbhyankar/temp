@@ -305,7 +305,7 @@ def taxicab_orbit_by_potential(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("16", SECOND))
 
 
 def taxicab_orbit_by_force(scene):
@@ -327,7 +327,7 @@ def taxicab_orbit_by_force(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("16", SECOND))
 
 
 def euclidean_orbit_by_potential(scene):
@@ -348,7 +348,7 @@ def euclidean_orbit_by_potential(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("12.16", SECOND))
 
 
 def field_with_members(scene):
@@ -519,7 +519,7 @@ TIER5_PRESETS = [
     Preset(
         "EUCLIDEAN_ORBIT",
         "A circular orbit in Euclidean space",
-        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, keeping its energy and its angular momentum: force law and potential agree.",
+        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes half way round in 12.16 s, once round in 24.32 s, keeping its energy and its angular momentum: force law and potential agree.",
         euclidean_orbit_by_potential,
         focus="Moon",
         view="plane",
@@ -529,7 +529,7 @@ TIER5_PRESETS = [
     Preset(
         "TAXICAB_ORBIT_BY_POTENTIAL",
         "A taxicab orbit, its force a potential's gradient",
-        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings from 21.5 to 35.0 kg m^2/s.",
+        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings from 24.9 to 36.4 kg m^2/s in 16 s.",
         taxicab_orbit_by_potential,
         focus="Moon",
         view="plane",
@@ -539,7 +539,7 @@ TIER5_PRESETS = [
     Preset(
         "TAXICAB_ORBIT_BY_FORCE",
         "A taxicab orbit, its force a law",
-        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and the moon climbs out to 74 m.",
+        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and the moon climbs out past 26.6 m in 16 s.",
         taxicab_orbit_by_force,
         focus="Moon",
         view="plane",
