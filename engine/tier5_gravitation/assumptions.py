@@ -100,17 +100,41 @@ ASSUMPTIONS = (
         "any step size given time. On an ellipse of eccentricity 0.8 at 200 steps a period "
         "(0.47 rad a step at periapsis) it is 91 m from the truth with a range of 74 m after "
         "183 steps; on the 10 m circle at 50 steps a period (0.13 rad a step) it is 35 m from "
-        "the truth on y with a range of 33 m at the start of the ninth period. "
-        "Beside it the World declares how far the run its inputs' true values make can be "
-        "from its own, proven (A5.23 to A5.25).",
+        "the truth on y with a range of 33 m at the start of the ninth period. The World "
+        "checks the premise the estimate rests on: a fourth run, at an eighth of the step, "
+        "takes the table to its third column, whose difference from the second estimates the "
+        "remainder the margin is to cover. Once that remainder passes half the margin on any "
+        "body's place, the World says its ranges are no longer trustworthy from that step "
+        "until the estimate starts again, and the sandbox flags A5.6 at that moment. The "
+        "check is an estimate too: it rose before each escape above (at step 53 of the "
+        "circle's 402, 275 of 296 on e = 0.8 at 300 steps, 938 of 964 on e = 0.9 at 1000 "
+        "steps), stays down on the circle at 100 steps and e = 0.5 at 400 for a period under "
+        "each integrator, rises on some runs whose range still holds, and reads places, not "
+        "velocities. Beside it the World declares how far the run its inputs' true values "
+        "make can be from its own, proven (A5.23 to A5.25).",
         [
             f"{_WORLD}._proven_truncation",
             f"{_WORLD}._estimated_step",
             f"{_WORLD}._declared",
+            f"{_WORLD}._remainder_share",
+            f"{_WORLD}.step",
             f"{_WORLD}.restart",
             f"{_WORLD}.applied_accelerations",
+            "simulation.scene.Scene.estimate_trust",
+            "simulation.scene.Scene.step",
+            "simulation.readings.world_estimate",
         ],
         [
+            f"{_ERROR}test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses",
+            f"{_ERROR}test_the_flag_stays_down_where_the_range_holds",
+            f"{_ERROR}test_the_flag_stays_down_on_forward_eulers_circle_at_200_steps_for_two"
+            "_periods",
+            f"{_ERROR}test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no"
+            "_trust",
+            "tests/test_simulation_gravitation.py::test_the_worlds_estimate_is_read_trusted"
+            "_until_the_step_its_premise_fails",
+            "tests/test_viz_momentum_and_gravitation.py::test_the_assumptions_panel_flags_the"
+            "_step_from_which_the_worlds_estimate_is_untrusted",
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
             "_body_is",

@@ -169,3 +169,18 @@ def test_a_broken_law_is_flagged_in_the_run_bar_and_a_click_opens_the_laws(windo
     bar.flag.click()
     assert window.side_tabs.currentWidget() is window.environment_panel
     assert window.environment_panel.laws_section.expanded
+
+
+def test_the_assumptions_panel_flags_the_step_from_which_the_worlds_estimate_is_untrusted(window):
+    # A5.6: the satellite under forward Euler, 100 steps a period: the third column's
+    # remainder passes half the margin at step 179, t = 10 740 s, and A5.6 is flagged there.
+    window.load_preset("SATELLITE_EULER")
+    for _ in range(178):
+        window.scene.step()
+    window.refresh()
+    assert window.assumptions_panel.flags() == []
+    window.scene.step()
+    window.refresh()
+    [(where, reason)] = window.assumptions_panel.flags()
+    assert where.startswith("t = 10740") and where.endswith("A5.6"), where
+    assert "no longer trustworthy" in reason

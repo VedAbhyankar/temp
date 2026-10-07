@@ -251,6 +251,7 @@ def snapshot(scene):
         "frame": frame(scene),  # A2.20
         "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
+        "world_estimate": world_estimate(scene),  # A5.6
         "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
@@ -1221,6 +1222,34 @@ def law_warnings(scene):
                  "promised": expected}
             )  # fmt: skip
     return rows
+
+
+def world_estimate(scene):
+    """A5.6: whether the World's estimated truncation still holds its premise, or None where
+    the World estimates none. {"share", "worst", "limit", "steps_since", "left_step",
+    "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
+    margin meant to cover it, now and at its largest, against the limit; from the step it
+    first passed the limit the ranges are no longer trustworthy, and stay so until the
+    estimate starts again. The reading is itself an estimate."""
+    found = scene.estimate_trust()
+    if found is None:
+        return None
+    left = found["left_at"]
+    trusted = found["left_step"] is None
+    if trusted:
+        text = (
+            f"the estimate holds its premise: the remainder is {found['share']:.3g} of the "
+            f"margin (largest {found['worst']:.3g}, limit {found['limit']:g})"
+        )
+    else:
+        when = f"t = {left.value:.6g} s, " if left is not None else ""
+        text = (
+            f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
+            f"estimate on: its remainder passed {found['limit']:g} of the margin (largest "
+            f"{found['worst']:.3g}, now {found['share']:.3g}); the run has left the region "
+            "where the error's expansion in powers of the step holds"
+        )
+    return found | {"left_at": _figure_or_none(left), "trusted": trusted, "text": text}
 
 
 def environment(scene):
