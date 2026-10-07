@@ -256,8 +256,9 @@ def predictability(scene, name):
     """The share of discs whose place is proven, the meetings per disc, and why the others
     were lost (A12.5)."""
     engine = scene.gas(name).engine
+    lost = dict(engine.lost)
     return {"proven": engine.proven_fraction(), "collisions_per_disc": engine.collisions_per_disc(),
-            "lost": dict(engine.lost), "events": engine.events}  # fmt: skip
+            "lost": lost, "lost_count": sum(lost.values()), "events": engine.events}  # fmt: skip
 
 
 def drawing(scene):
@@ -290,6 +291,9 @@ def report_lines(scene):
         p = predictability(scene, gas.name)
         lines.append(f"    {p['events']} events, {p['collisions_per_disc']:.2f} meetings per disc, "
                      f"{100 * p['proven']:.1f}% of places proven")  # fmt: skip
+        if p["lost_count"]:
+            why = ", ".join(f"{n} by {reason}" for reason, n in p["lost"].items() if n)
+            lines.append(f"    {p['lost_count']} places lost (A12.5): {why}")
         found = pressure(scene, gas.name)
         if found:
             lines.append(
