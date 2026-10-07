@@ -547,7 +547,7 @@ def book_port_cases():
     rng = random.Random(20261006)
     cases = vector_cases(rng) + motion_cases(rng) + angle_cases(rng) + contact_cases(rng)
     cases += [charge_inputs(c)[0] if c["kind"] == "boris" else c for c in charge_cases(rng)]
-    return cases + field_cases(rng)
+    return cases + field_cases(rng) + count_cases(rng)
 
 
 def port_quantity(s):
@@ -718,6 +718,85 @@ def engine_field_answer(case):
     return [[port_figure(e) for e in E], [port_figure(b) for b in B], port_figure(tr)]
 
 
+def count_cases(rng):
+    # Tier 12: logarithms of whole counts, Einstein's solids, hops, urns, Kac's ring, and
+    # Einstein's relation read backwards
+    cases = [{"kind": "log_whole", "n": str(n)} for n in (1, 2, 3, 7, 462, 2**53 - 1, 2**53,
+                                                          2**53 + 1, 10**30 + 7)]  # fmt: skip
+    cases += [{"kind": "log_whole", "n": str(rng.getrandbits(rng.randint(2, 900)) + 1)}
+              for _ in range(40)]  # fmt: skip
+    cases.append({"kind": "log_whole", "n": "0"})  # a count starts at 1
+    for _ in range(20):
+        cases.append({"kind": "multiplicity", "oscillators": rng.randint(1, 400),
+                      "quanta": rng.randint(0, 300)})  # fmt: skip
+    cases.append({"kind": "multiplicity", "oscillators": 0, "quanta": 3})  # refused (A12.77)
+    cases.append({"kind": "pair_table", "first": 3, "second": 3, "quanta": 6})
+    cases.append({"kind": "pair_table", "first": 300, "second": 200, "quanta": 100})
+    for _ in range(6):
+        n = rng.randint(1, 300)
+        cases.append({"kind": "hops", "first": rng.randint(1, 30), "second": rng.randint(1, 30),
+                      "qa": rng.randint(0, 40), "qb": rng.randint(0, 40), "n": n,
+                      "uniforms": [rng.random() for _ in range(2 * n)]})  # fmt: skip
+        count = rng.randint(2, 60)
+        cases.append({"kind": "urns", "count": count, "in_first": rng.randint(0, count), "n": n,
+                      "uniforms": [rng.random() for _ in range(n)]})  # fmt: skip
+    for _ in range(6):
+        sites = rng.randint(2, 200)
+        cases.append({"kind": "kac", "colours": [rng.randint(0, 1) for _ in range(sites)],
+                      "marked": [rng.random() < 0.1 for _ in range(sites)],
+                      "n": rng.randint(1, 3 * sites), "reverse_at": rng.randint(0, sites)})  # fmt: skip
+    for _ in range(20):
+        cases.append({"kind": "brownian", "eta": rng.uniform(5e-4, 2e-2),
+                      "a": rng.uniform(1e-7, 6e-6), "T": rng.uniform(273, 320),
+                      "k": 1.380649e-23, "R": 8.31446261815324, "axes": rng.choice([1, 2, 3]),
+                      "t": rng.choice([30.0, 60.0, 0.5]), "x2": rng.uniform(1e-12, 1e-10)})  # fmt: skip
+    cases.append({"kind": "brownian", "eta": 1e-3, "a": 0.0, "T": 293.0, "k": 1.380649e-23,
+                  "R": 8.3, "axes": 2, "t": 30.0, "x2": 1e-11})  # a grain of no size (A12.85)
+    return cases
+
+
+def engine_count_answer(case):
+    from engine.tier12_thermodynamics import brownian, counting
+
+    kind = case["kind"]
+    if kind == "log_whole":
+        return port_figure(counting.entropy(int(case["n"])))
+    if kind == "multiplicity":
+        return str(counting.einstein_multiplicity(case["oscillators"], case["quanta"]))
+    if kind == "pair_table":
+        return [[q, str(w)] for q, w in counting.pair_table(case["first"], case["second"],
+                                                            case["quanta"])]  # fmt: skip
+    if kind in ("hops", "urns"):
+        draws = iter(case["uniforms"])
+        if kind == "hops":
+            model = counting.EinsteinPair(case["first"], case["second"], case["qa"], case["qb"])
+            states = []
+            for _ in range(case["n"]):
+                model.hop(lambda: next(draws))
+                states.append(model.quanta_first)
+            return [states, model.levels, str(model.multiplicity())]
+        model = counting.Urns(case["count"], case["in_first"])
+        states = []
+        for _ in range(case["n"]):
+            model.tick(lambda: next(draws))
+            states.append(model.in_first)
+        return [states, str(model.multiplicity())]
+    if kind == "kac":
+        ring = counting.KacRing(case["colours"], case["marked"])
+        out = []
+        for k in range(case["n"]):
+            if case["reverse_at"] == k:
+                ring.reverse()
+            ring.tick()
+            out.append(ring.difference().hex())
+        return [out, ring.colours, ring.ticks]
+    drag = brownian.drag_coefficient(case["eta"], case["a"])
+    d = brownian.diffusion_constant(case["T"], drag, case["k"])
+    return [drag.hex(), d.hex(), brownian.mean_square(case["axes"], d, case["t"]).hex(),
+            brownian.avogadro(case["R"], case["T"], case["eta"], case["a"], case["t"],
+                              case["x2"]).hex()]  # fmt: skip
+
+
 def engine_port_answer(case):
     from engine.tier6_rotation import shapes
     from engine.tier7_collision import impulse
@@ -745,6 +824,8 @@ def engine_port_answer(case):
         return engine_charge_answer(case)
     if kind in ("lienard_wiechert", "heaviside", "coulomb", "fsum"):
         return engine_field_answer(case)
+    if kind in ("log_whole", "multiplicity", "pair_table", "hops", "urns", "kac", "brownian"):
+        return engine_count_answer(case)
     raise ValueError(kind)
 
 
@@ -758,8 +839,8 @@ def engine_port_result(case):
 @pytest.mark.skipif(DENO is None, reason="Deno runs the book's JavaScript; it is not installed")
 def test_the_ports_of_later_tiers_give_the_engines_answers_bit_for_bit():
     # Tier 1's vectors, steps, calculator and sines, Tier 7's impulse at a point, Tier 11a's
-    # arctangent and Boris step, and Tier 11c's retarded field, as the applets run them in the
-    # browser
+    # arctangent and Boris step, Tier 11c's retarded field, and Tier 12's counts and
+    # Einstein's relation, as the applets run them in the browser
     # (docs/book/port/), against the engine's own.
     cases = book_port_cases()
     expected = [engine_port_result(case) for case in cases]
