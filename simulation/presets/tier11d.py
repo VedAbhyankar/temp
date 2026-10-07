@@ -269,10 +269,10 @@ TIER11D_PRESETS = [
     _optics(
         "NEWTONS_PRISM",
         "Newton's prism",
-        "Sunlight through a prism of N-BK7 with Newton's refracting angle of 64 degrees, aimed "
-        "so that yellow crosses it at its least deviation, 42.94 degrees: violet is turned "
-        "44.40 degrees and red 42.56, so white light spreads into a spectrum 1.83 degrees "
-        "wide. Each colour is turned by its own index, SCHOTT's Sellmeier formula.",
+        "Sunlight through a prism of N-BK7 with an apex of 64 degrees, Newton's, struck at the "
+        "least deviation of yellow light: violet leaves turned 44.40 degrees and red 42.56, so "
+        "white light spreads into a spectrum 1.83 degrees long. Each colour is turned by its "
+        "own index, SCHOTT's Sellmeier formula.",
         newtons_prism,
         "Newton's prism",
     ),
@@ -329,7 +329,7 @@ TIER11D_PRESETS = [
         "Light trapped in a glass rod",
         "Rays enter a glass rod at 20 and 45 degrees. In air the glass's critical angle is "
         "41.26 degrees and both are trapped, reflected wholly from wall to wall; in water the "
-        "critical angle is 61.5 degrees, and the steeper ray leaks out at its first wall.",
+        "critical angle is 61.53 degrees, and the 45 degree ray leaks out at its first wall.",
         fibre,
         "Fibre in air",
     ),
