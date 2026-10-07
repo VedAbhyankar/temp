@@ -1465,8 +1465,10 @@ def _last_islands(scene):
 def constraints(scene):
     """Each joint now, as plain data (A8.4, A8.5, A8.10, A8.15): its name and kind, its bodies,
     its anchors in the scene, its length and violation, and at the latest step its force on
-    the first body, its power and the bound A8.5 sets on that power, |P| |r| / dt."""
+    the first body, its power and the bound A8.5 sets on that power, |P| |r| / dt; and the
+    frame its island's error is carried in, Lohner's turned frame or a box per axis (A8.21)."""
     names = {obj.id: obj.name for obj in scene.objects()}
+    framed = {name for _, keys in scene.constraint_state().frames for name in keys}
     rows = {}
     for island in _last_islands(scene):
         for row in island.rows:
@@ -1502,6 +1504,7 @@ def constraints(scene):
             "power": None if power is None else figure(power),
             "power_bound": bound,
             "solved": bool(mine),
+            "frame": "Lohner's turned frame" if str(name) in framed else "a box per axis",
         })  # fmt: skip
     return found
 

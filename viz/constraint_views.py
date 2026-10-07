@@ -96,7 +96,8 @@ class ConstraintsPanel(QWidget):
     """Each joint and each friction point at the latest step, as readings.constraints and
     readings.friction read them (A8.1, A8.2, A8.5, A8.10, A8.12)."""
 
-    JOINT_HEADINGS = ["joint", "kind", "bodies", "length", "violation", "force", "power, bound"]
+    JOINT_HEADINGS = ["joint", "kind", "bodies", "length", "violation", "force", "power, bound",
+                      "error frame"]  # fmt: skip
     POINT_HEADINGS = ["bodies", "place", "normal force", "friction", "ceiling μ_s N", "cone",
                       "state"]  # fmt: skip
 
@@ -117,7 +118,11 @@ class ConstraintsPanel(QWidget):
         self.heading.setText(
             f"{len(joints)} joint{'s' if len(joints) != 1 else ''}. An ideal joint does no work: "
             "its power agrees with zero within |P| |r| / dt (A8.5); its force is the impulse over "
-            "the step, acting through the next (A8.10)."
+            "the step, acting through the next (A8.10). A joint island's error is carried in "
+            "Lohner's turned frame, which turns with the swing (A8.21). What remains is each "
+            "step's own error, Euler's and the pull's turn within the step, added by its size: "
+            "at 1 ms the bob from level reads ±9.5 mm at the bottom against a true error of "
+            "3.7 mm, and the bound shrinks with the step."
         )
         self.joints.setRowCount(len(joints))
         for row, joint in enumerate(joints):
@@ -129,7 +134,7 @@ class ConstraintsPanel(QWidget):
                 "" if joint["length"] is None else figure_text(joint["length"], 7),
                 "" if joint["violation"] is None else figure_text(joint["violation"], 3),
                 "" if joint["force"] is None else figure_text(joint["force"], 5),
-                power,
+                power, joint.get("frame", ""),
             ])  # fmt: skip
         pairs = " ".join(
             f"{' on '.join(p['bodies'])}: N = {figure_text(p['normal_force'], 6)}, friction "
