@@ -5,6 +5,17 @@ had before, carried through the solve; by the lag, since the contact began up to
 before it was found; by an uncertain restitution; and, with several points, by what the
 passes leave undone. Proven for one fresh point, estimated otherwise. Derivation:
 docs/tier_notes/tier7.md, "The ranges a contact carries".
+
+The symbols of the formulas below, for an island of moving bodies:
+
+- w: the island's velocities in one list, v_x, v_y and omega of each body (see dofs);
+- c: the row with which a point's closing speed is u = c . w (see row);
+- K: the inverse effective mass at the point, d = M^-1 c^T / K;
+- S = I - (1 + e) d c^T: the map from the velocities before a single point's solve to those
+  after it, the derivative of the solve at a point that pushes.
+
+The bounds are floats rounded upward (rounding.py), so each stays at or above the exact
+value it stands for.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity
@@ -30,9 +41,15 @@ def dofs(bodies, moving):
 
 
 def proven(point, entries, bodies, state, rates, dt):
-    """(widths, reaches) for one fresh point, proven (A7.9, A7.10).
+    """(widths, reaches) for one fresh point, a proven bound (A7.9, A7.10).
 
-    For each velocity: the width to declare, and the size its true change can reach.
+    For each velocity: the width to declare, and the size its true change can reach. A width
+    is the sum of four parts:
+
+    - carried: the range the velocity had before, passed through S, at least that range;
+    - lagged: the change of the state over the lag, the contact having begun up to a step ago;
+    - geometric: the spread of the impulse over the geometries the step allows;
+    - uncertain restitution: the push times d times e's radius.
     """
     n, rn_a, rn_b, k = geometry(point, bodies, rates, dt)
     c = row(point, entries, n, rn_a, rn_b)
@@ -122,9 +139,12 @@ def _point_spreads(points, entries, bodies, w_nominal, rates, dt):
 
 
 def derivative(points, pattern, entries):
-    """S, the derivative of the solve along its own run: column j is every velocity's
-    change for a unit change of velocity j before the solve, the passes replayed with
-    each clamp as it fell (A7.9)."""
+    """S, the derivative of the solve along its own run (A7.9).
+
+    Column j is every velocity's change for a unit change of velocity j before the solve. The
+    passes are replayed in the order they ran, each clamp where it fell, so S is the slope of
+    the very map the solve made. For one point that pushes it is I - (1 + e) d c^T.
+    """
     size = len(entries)
     rows = [[c.value for c in row(p, entries, p.normal, p.rn_a, p.rn_b)] for p in points]
     kicks = [
@@ -344,6 +364,7 @@ def _changes(state, bodies, entries):
 
 
 def _nominal_velocities(bodies, entries):
+    """The bodies' velocities before the solve, as plain values, in the order of `entries`."""
     return [
         nominal(bodies[k].omega) if axis == 2 else nominal(bodies[k].v[axis])
         for k, axis, _, _ in entries
@@ -385,8 +406,11 @@ def _closing_on(c, w):
 
 
 def _solve(matrix, right):
-    """x with matrix x = right, by Gaussian elimination with partial pivoting, in floats;
-    None where a pivot falls below 1e-12 of the largest entry."""
+    """x with matrix x = right, by Gaussian elimination with partial pivoting, in floats.
+
+    None where a pivot falls below 1e-12 of the largest entry: the matrix has no inverse that
+    floats can find.
+    """
     n = len(right)
     if n == 0:
         return []

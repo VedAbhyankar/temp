@@ -233,7 +233,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.15 | 11 | simulation | Charges and sources are named and changed at any moment | - |
 | A11.16 | 11 | simulation | The field layers are readings, and field lines are drawing | - |
 | A11.17 | 11 | simulation | The laws the charges promise | - |
-| A11.18 | 11 | simulation | A what if is flagged in every reading | - |
+| A11.18 | 11 | simulation | A what if is a bend, flagged in every reading | - |
 | A11.19 | 11 | engine | Flux through a ring | - |
 | A11.20 | 11 | engine | Faraday's law | - |
 | A11.21 | 11 | engine | Lenz's law | - |
@@ -287,6 +287,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.78 | 11 | simulation | A medium is a dataset's or a typed index labelled chosen | - |
 | A11.79 | 11 | simulation | Elements on a table do not overlap | - |
 | A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
+| A11.81 | 11 | engine | Like charges repel | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -335,6 +336,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
 | A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
 | A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
+| A12.85 | 12 | engine | Stokes's drag on a slow sphere | - |
+| A12.86 | 12 | engine | Einstein's relation: the kicks and the drag are one | - |
+| A12.87 | 12 | engine | The walk is the law's limit | - |
+| A12.88 | 12 | engine | Perrin's atmosphere | - |
+| A12.89 | 12 | simulation | Brownian grains on the scene's clock | - |
+| A12.90 | 12 | simulation | The liquid kicks its grains (bendable) | - |
+| A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
+| A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
+| A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
