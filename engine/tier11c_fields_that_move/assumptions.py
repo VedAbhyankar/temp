@@ -17,10 +17,17 @@ ASSUMPTIONS = (
         "The field obeys Faraday's law, curl E = -dB/dt, and Ampere-Maxwell's, curl B = mu0 J "
         "+ mu0 eps0 dE/dt, the second term forced by charge conservation. On the grid a current "
         "enters as the kick (dt / eps0) J; mu0 is CODATA 2018's, its three standard "
-        "uncertainties carried as a share of every kick, and eps0 = 1 / (mu0 c^2).",
+        "uncertainties carried as a share of every kick, and eps0 = 1 / (mu0 c^2). A scene may "
+        "bend it (A0.43): the displacement current removed, so that nothing travels and only "
+        "the instantaneous formulation holds, Faraday's law switched off, or both.",
         [f"{_PKG}.yee.YeeGrid.half_step", f"{_PKG}.yee.YeeGrid.current_kicks",
-         f"{_PKG}.grid_rounding.GridRounding.injected"],  # fmt: skip
-        [f"{_GRID}test_a_sheet_one_metre_away_feels_nothing_before_light_could_reach_it"],
+         f"{_PKG}.grid_rounding.GridRounding.injected",
+         "simulation.fields_that_move.FieldSpace.set_laws",
+         "simulation.fields_that_move.FieldSpace.set_formulation",
+         "simulation.fields_that_move._maxwell_changed"],  # fmt: skip
+        [f"{_GRID}test_a_sheet_one_metre_away_feels_nothing_before_light_could_reach_it",
+         "tests/test_tier11c_bends.py::test_without_the_displacement_current_the_watcher_feels_"
+         "the_start_at_once"],  # fmt: skip
     ),
     Assumption(
         "A11.35",

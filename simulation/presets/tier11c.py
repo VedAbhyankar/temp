@@ -17,7 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.vector import Vector
-from engine.tier11c_fields_that_move.retarded import LIGHT, Uniform
+from engine.tier11c_fields_that_move.retarded import LIGHT, Rest, Starting, Uniform
 from engine.tier11c_fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
 from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit, in_air
 from simulation.presets.preset import Preset
@@ -155,6 +155,19 @@ def third_law_fails_and_the_field_pays(scene):
     scene.stop_at_time(decimal("0.000000001", SECOND))
 
 
+def without_displacement_current(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0000000001", SECOND))
+    scene.bend("A11.33", "no displacement current")
+    one_nC = decimal("0.000000001", COULOMB)
+    scene.add_driven_charge(
+        "mover", one_nC, Starting((0.0, 0.0, 0.0), (0.0, 0.1 * LIGHT, 0.0), 1e-9)
+    )
+    scene.add_driven_charge("watcher", one_nC, Rest((1.0, 0.0, 0.0)))
+    _still(scene, "Watcher", "1", "0")
+    scene.stop_at_time(decimal("0.000000001", SECOND))
+
+
 TIER11C_PRESETS = [
     Preset(
         "SHEETS_IN_ONE_DIMENSION",
@@ -214,6 +227,16 @@ TIER11C_PRESETS = [
         "cancel, and the field's momentum changes at exactly minus their sum.",
         third_law_fails_and_the_field_pays,
         focus="Charge two",
+        view="plane",
+        tier=TIER,
+    ),
+    Preset(
+        "WITHOUT_DISPLACEMENT_CURRENT",
+        "What if Maxwell had not added his current",
+        "A what if: Ampere's law without eps0 dE/dt. A charge 1 m away starts to move, and "
+        "the watcher feels it at once, 2.3 ns before light could have told it.",
+        without_displacement_current,
+        focus="Watcher",
         view="plane",
         tier=TIER,
     ),

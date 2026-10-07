@@ -20,6 +20,7 @@ from engine.tier11c_fields_that_move.field_momentum import (
 )
 from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
+from simulation import universe as universes
 
 logger = logging.getLogger("simulation.scene")
 
@@ -94,25 +95,25 @@ class FieldSpace:
         self.speed = float(speed)
         self.rebuild()
 
-    def set_faraday(self, on):
-        self.faraday = bool(on)  # A11.51
+    def set_laws(self, rule):
+        """Maxwell's equations as the scene's universe has them (A11.33, bent by A0.43): one of
+        MAXWELL_RULES. Without Faraday's law E never makes B; without eps0 dE/dt, Ampere's law
+        fixes B by the currents at each instant, nothing travels, and the fields are the
+        instantaneous formulation's (A11.51)."""
+        self.faraday = rule in ("maxwell", "no displacement current")  # A11.33, as bent
+        self.displacement = rule in ("maxwell", "no faraday")  # A11.33, as bent
         for grid in self.grids.values():
             grid.faraday_on = self.faraday
-
-    def set_displacement(self, on):
-        """Without eps0 dE/dt, Ampere's law fixes B by the currents at each instant: nothing
-        travels, and the fields are the instantaneous formulation's (A11.51)."""
-        self.displacement = bool(on)
         if not self.displacement:
             self.formulation = "instantaneous"
 
     def set_formulation(self, kind):
         if kind not in FORMULATIONS:
             raise ValueError(f"a formulation is one of {FORMULATIONS}, not {kind!r}")
-        if kind != "instantaneous" and not self.displacement:  # A11.51
+        if kind != "instantaneous" and not self.displacement:  # A11.33 bent, A11.51
             raise ValueError(
                 "without the displacement current nothing travels: only the instantaneous "
-                "formulation holds (A11.51)"
+                "formulation holds (A11.33 bent, A11.51)"
             )
         self.formulation = kind  # A11.49
 
@@ -428,9 +429,79 @@ class MovingFieldsMixin:
         self.moving_fields.set_formulation(kind)
 
     def set_faraday(self, on):
-        """A what if: Faraday's law switched off, or back on (A11.51)."""
-        self.moving_fields.set_faraday(on)
+        """A what if: Faraday's law switched off, or back on; the bend of A11.33 (A0.43)."""
+        displacement = self.moving_fields.displacement
+        self.bend("A11.33", _maxwell_rule(bool(on), displacement))
 
     def set_displacement_current(self, on):
-        """A what if: Ampere's law without eps0 dE/dt, so nothing travels (A11.51)."""
-        self.moving_fields.set_displacement(on)
+        """A what if: Ampere's law without eps0 dE/dt, so nothing travels; the bend of A11.33
+        (A0.43)."""
+        self.bend("A11.33", _maxwell_rule(self.moving_fields.faraday, bool(on)))
+
+
+# --- the bend of A11.33: Maxwell's equations, each of the two laws that make a wave kept or not
+
+MAXWELL_RULES = ("maxwell", "no displacement current", "no faraday", "neither")
+
+
+def _maxwell_rule(faraday, displacement):
+    """The rule with Faraday's law and the displacement current each kept or not."""
+    return {
+        (True, True): "maxwell",
+        (True, False): "no displacement current",
+        (False, True): "no faraday",
+        (False, False): "neither",
+    }[(faraday, displacement)]
+
+
+def _maxwell_checked(rule):
+    if rule not in MAXWELL_RULES:  # A0.43: only these four universes are offered
+        raise ValueError(f"Maxwell's equations are one of {MAXWELL_RULES}, not {rule!r}")
+    return rule
+
+
+def _maxwell_words(rule):
+    return {
+        "maxwell": "Faraday's law and Ampere-Maxwell's, the displacement current kept: a "
+        "change of the field travels at c",
+        "no displacement current": "Ampere's law without eps0 dE/dt: B is fixed by the currents "
+        "at each instant, nothing travels, and every field acts at once",
+        "no faraday": "Faraday's law switched off: the curl of E no longer moves B, so B keeps "
+        "what it held and no wave forms",
+        "neither": "neither law that makes a wave: the fields are the charges' and currents' "
+        "at each instant",
+    }[rule]
+
+
+def _maxwell_withholds(scene, rule):
+    """Energy, where a grid or a driven charge holds a field: Poynting's theorem needs both
+    laws (A11.44), and without the displacement current charge itself need not be conserved."""
+    if rule == "maxwell" or (not scene.moving_fields.grids and not scene.moving_fields.charges):
+        return {}
+    return {"energy": f"the field's energy is not kept: {_maxwell_words(rule)}"}
+
+
+def _maxwell_changed(scene):
+    scene.moving_fields.set_laws(scene.rule("A11.33"))  # A11.33, as the universe has it
+
+
+universes.register_bend(
+    "A11.33",
+    "Maxwell's equations",
+    tier="11c",
+    ours=_maxwell_words("maxwell"),
+    parameter="the laws that make a wave",
+    kind="choice",
+    choices=MAXWELL_RULES,
+    ours_value="maxwell",
+    allowed="maxwell, no displacement current, no faraday or neither",
+    meaning="Without the displacement current Ampere's law fixes B by the currents at each "
+    "instant, as before Maxwell, and nothing travels: the far charge feels a switch at once. "
+    "Without Faraday's law the curl of E no longer moves B, and the two curls no longer pass a change "
+    "back and forth, so no wave forms.",
+    checked=_maxwell_checked,
+    rule=_maxwell_words,
+    when=universes.AT_ANY_MOMENT,
+    withholds=_maxwell_withholds,
+    changed=_maxwell_changed,
+)

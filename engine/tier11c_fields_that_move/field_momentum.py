@@ -167,7 +167,8 @@ def interaction_momentum_rate(one, two, c=LIGHT, order=(16, 24, 24), coarse=(12,
     charges, so the quadrature's error nearly cancels in the difference.
 
     Returns (rate, estimate): the rate on `order`, and the size of its change from `coarse`,
-    the quadrature's error estimated by refinement, not proven (A11.38, A11.44). Momentum's
+    the quadrature's error estimated by refinement, an estimate without a proof (A11.38,
+    A11.44). Momentum's
     conservation asks rate = -(F1 + F2): the field takes what the third law's failure leaves."""
     eps0 = 1.0 / (MU0 * c * c)
     k = 1.0 / (4.0 * math.pi * eps0)

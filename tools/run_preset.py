@@ -111,11 +111,9 @@ def report(scene, label):
         if account is not None:
 
             def mN(vector):
-                return (
-                    "("
-                    + ", ".join(f"{1e3 * float(getattr(x, 'value', x)):.5f}" for x in vector)
-                    + ")"
-                )
+                values = [1e3 * float(getattr(x, "value", x)) for x in vector]
+                shown = [f"{x:.5f}" if abs(x) >= 1e-3 or x == 0.0 else f"{x:.6g}" for x in values]
+                return "(" + ", ".join(shown) + ")"
 
             print(f"  driven charges, {fields['formulation']} field:")
             for name, force in account["forces"].items():
