@@ -242,6 +242,12 @@ Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 Scenarios (the owner, 2026-10-07). Every tier models its historical, everyday, wacky and other-universe scenarios
 thoroughly, each against the data of its time and of ours, collisions above all (rigid and deformable, elastic and
 inelastic): the catalogue is `docs/plans/scenarios.md`.
+Newton's world, predictions (`wip/newtons-world-predictions`, awaiting review): Tier 5 re-opened for a long run in
+floats (`engine/tier5_gravitation/long_run.py`, A5.29); presets HALLEYS_COMET_RETURNS, UNSEEN_PLANET_FOUND,
+CAVENDISH_WEIGHS_THE_EARTH and MERCURYS_PERIHELION with runs precomputed by `tools/long_runs.py` and re-run by slow
+tests; tides and the precession of the equinoxes named in `docs/tier_notes/tier5.md` as left for a shaped body and an
+ocean; untraced figures (Clairaut's 13 April, the 618 days, Le Verrier's mass, Clemence's error type) in
+`docs/sources/TO_READ.md`.
 
 The owner's notes (2026-10-07), read from the `main` they last pulled: the book as a physics book with collapsed "In
 the simulation" blocks, Chapter 1 and Interlude A rebuilt around pictures and worked numbers, method choices
