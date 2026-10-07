@@ -109,8 +109,8 @@ ASSUMPTIONS = (
         "check is an estimate too: it rose before each escape above (at step 53 of the "
         "circle's 402, 275 of 296 on e = 0.8 at 300 steps, 938 of 964 on e = 0.9 at 1000 "
         "steps), stays down on the circle at 100 steps and e = 0.5 at 400 for a period under "
-        "each integrator, rises on some runs whose range still holds, and reads places, not "
-        "velocities. Beside it the World declares how far the run its inputs' true values "
+        "each integrator, rises on some runs whose range still holds, and reads the places "
+        "alone. Beside it the World declares how far the run its inputs' true values "
         "make can be from its own, proven (A5.23 to A5.25).",
         [
             f"{_WORLD}._proven_truncation",

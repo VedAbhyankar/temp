@@ -369,7 +369,7 @@ class World:
             second = [first[k + 1] + (first[k + 1] - first[k]) * mid for k in (0, 1)]
             third = second[1] + (second[1] - second[0]) * high
             remainder = (second[0] - third).magnitude().value
-            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: rounding, not E h^r
+            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: the runs' rounding alone
                 continue
             margin = (first[0] - second[0]).magnitude().value
             worst = max(worst, remainder / margin if margin > 0.0 else float("inf"))
