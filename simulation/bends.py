@@ -9,6 +9,7 @@ contract: docs/UNIVERSES.md.
 from engine.tier1_vectors.metric import METRICS
 from engine.tier4_momentum import collisions
 from engine.tier5_gravitation import fields
+from engine.tier7_collision import outline
 from simulation import interactions, universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
@@ -104,21 +105,31 @@ def _reaction_rule(reaction):
     )
 
 
+def _outlined(obj):
+    """Whether a body meets others at Tier 7's contact points: a shape with an outline (A7.13)."""
+    return obj.shape is not None and outline.has_outline(obj.shape)
+
+
 def _reaction_withholds(scene, reaction):
-    """Momentum, angular momentum and energy, where two bodies can collide (A4.3 bent)."""
-    if scene.collision_kind not in ("elastic", "stick"):
+    """Momentum, angular momentum and energy, where two bodies can collide, or two moving
+    shapes touch at a contact (A4.3 bent)."""
+    if scene.collision_kind not in ("elastic", "stick", "contact"):
         return {}
-    colliding = [o for o in scene.objects() if o.mass is not None and o.radius is not None]
+    if scene.collision_kind == "contact":  # A4.3 at Tier 7's points: two moving shapes
+        colliding = [o for o in scene.objects() if not o.static and _outlined(o)]
+    else:
+        colliding = [o for o in scene.objects() if o.mass is not None and o.radius is not None]
     if len(colliding) < 2:
         return {}
+    where = "contact point" if scene.collision_kind == "contact" else "collision"
     found = (
-        f"a collision's impulses are no pair: the first body takes {reaction.value:g} times "
+        f"a {where}'s impulses are no pair: the first body takes {reaction.value:g} times "
         "the impulse it gives"
     )
     return {
         "momentum": found,
         "angular momentum": found,
-        "energy": found + ", so the energy a collision gives depends on the frame",
+        "energy": found + f", so the energy a {where} gives depends on the frame",
     }
 
 
@@ -131,9 +142,10 @@ universe.register_bend(
     kind="number",
     ours_value=collisions.PAIR,
     allowed="a plain number within 0 and 2",
-    meaning="At a collision the first body takes λ times the impulse it gives the second. The "
-    "pair's momentum changes by (1 - λ) times the second's impulse, and the kinetic energy a "
-    "collision gives depends on the frame it is watched from.",
+    meaning="At a collision, and at a contact point between two moving shapes, the first body "
+    "takes λ times the impulse it gives the second. The pair's momentum changes by (1 - λ) "
+    "times the second's impulse, and the kinetic energy a collision gives depends on the frame "
+    "it is watched from. A static body takes no impulse, so its contacts keep λ = 1.",
     checked=collisions.checked_reaction,
     rule=_reaction_rule,
     withholds=_reaction_withholds,

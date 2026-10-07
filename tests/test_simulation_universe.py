@@ -149,3 +149,37 @@ def test_the_third_law_is_a_bend_of_a2_19_and_its_scene_call_the_same():
     assert {row["id"]: row for row in readings.universe(scene)}["A2.19"]["value"] == "off"
     scene.set_third_law(True)  # the thin alias unbends it, and the reaction is made again
     assert scene.bends() == {} and "push" in scene.forces(light.id)
+
+
+def test_a4_3_bent_reaches_tier_7s_contact_points_between_moving_shapes_and_not_a_static_floor():
+    def discs(reaction):
+        scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)
+        scene.set_collisions("contact")
+        if reaction is not None:
+            scene.bend("A4.3", plain(reaction))
+        speed = METRE / SECOND
+        for name, x, v in (("Cue", "-0.5", "2"), ("Object", "0", "0")):
+            scene.add_rigid_body(name, x=Vector2(decimal(x, METRE), 0.0 * METRE),
+                                 v=Vector2(decimal(v, speed), 0.0 * speed),
+                                 mass=decimal("0.17", KILOGRAM),
+                                 shape=shapes.Disc(decimal("0.0285", METRE)))  # fmt: skip
+        scene.stop_at_time(decimal("0.5", SECOND))
+        assert scene.run()
+        return scene, {o.name: scene.reading(o.id).v for o in scene.objects()}
+
+    scene, v = discs("0.5")  # j = 4 m/s / (1/m + λ/m): the cue keeps 2 - λ j / m
+    assert v["Cue"][0].value == pytest.approx(2 / 3, 1e-9)
+    assert v["Object"][0].value == pytest.approx(8 / 3, 1e-9)
+    [contact] = scene.contacts()
+    assert contact.reaction.value == 0.5 and contact.reaction_kept
+    assert not any(contact.expected.values())
+    [momentum] = [row for row in readings.laws(scene) if row["law"] == "momentum"]
+    assert momentum["bent"] == ["A4.3"] and "contact point" in momentum["reason"]
+    ours, v = discs(None)
+    assert v["Object"][0].value == pytest.approx(2.0, 1e-9) and ours.contacts()[0].reaction is None
+    floor = bounce(e="1", bent=None)  # a static floor takes no impulse: λ stays 1 there
+    floor.bend("A4.3", plain("0.5"))
+    for _ in range(250):
+        floor.step()
+    [hit] = floor.contacts()[:1]
+    assert hit.reaction is None and all(p.reaction.value == 1.0 for p in hit.points)

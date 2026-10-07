@@ -1277,6 +1277,8 @@ class Scene(
         engaged = self._constraints.engaged(self)
         if self._collisions != "contact" and not engaged:
             return
+        if engaged:
+            self._refuse_bent_reaction()
         try:
             found = holding.resolve(self, was) if engaged else touching.resolve(self, was)
         except touching.ContactError as reason:
@@ -1285,6 +1287,16 @@ class Scene(
             self._restart_world()
             for contact in found:
                 logger.info("contact: %s", contact)
+
+    def _refuse_bent_reaction(self):
+        """Tier 8's friction and joints solve their rows as pairs: a bend of A4.3 is refused
+        there, rather than kept silently as ours (A4.3)."""
+        if self._universe.is_bent("A4.3"):  # A4.3: Tier 8's rows keep the pair
+            raise ValidationError(
+                f"at t = {self._time}: friction and joints solve their rows as pairs, and this "
+                f"universe bends A4.3: {self._universe.rule('A4.3')}; unbend it, or take the "
+                "friction and joints away (A4.3)"
+            )
 
     def _massive(self, object_id):
         obj = self._objects[object_id]
@@ -1495,7 +1507,12 @@ class Scene(
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts or self._charges.charges:
+            if (
+                self.acting_fields()
+                or self._oscillation.springs
+                or self._oscillation.contacts
+                or self._charges.charges
+            ):
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range

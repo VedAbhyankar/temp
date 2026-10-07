@@ -16,6 +16,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier3_energy import energy
 from engine.tier4_momentum import momentum
+from engine.tier4_momentum.collisions import PAIR, checked_reaction
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 from engine.tier7_collision import declared
@@ -29,7 +30,7 @@ from engine.tier7_collision.impulse import (
     lever_arm,
 )
 from engine.tier7_collision.narrow import TOUCHING
-from engine.tier7_collision.rounding import mul_up, nominal
+from engine.tier7_collision.rounding import mul_up, nominal, sum_up
 from engine.tier7_collision.static import StaticBody
 
 ITERATIONS = 10  # passes over the points a step, as in box2d-lite's sample (A7.7)
@@ -43,6 +44,8 @@ class Point:
 
     a, b: the bodies' indices. manifold, index: the point's place. e: the restitution.
     within: the range e may take (A7.6).
+    reaction: λ, the impulse body a takes as a multiple of b's, a plain number: 1 in our
+    universe, and 1 at a static body, which takes no impulse (A4.3).
     normal, r_a, r_b, rn_a, rn_b, k: the nominal geometry.
     u0, target: the closing speed before, and its target.
     impulse: the total impulse. after: the closing speed after.
@@ -50,7 +53,7 @@ class Point:
     """
 
     __slots__ = (
-        "a", "b", "manifold", "index", "e", "within", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
+        "a", "b", "manifold", "index", "e", "within", "reaction", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
         "u0", "target", "impulse", "after", "residual",
     )  # fmt: skip
 
@@ -92,7 +95,9 @@ class Resolution:
             body.orientation = body.orientation.widened_by(dtheta)
 
 
-def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=OURS, bent=""):
+def resolve(
+    bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=OURS, bent="", reaction=PAIR
+):
     """Solve every contact by sequential impulses, returning a Resolution (A7.5 to A7.10).
 
     bodies: the rigid and static bodies, by index
@@ -100,15 +105,18 @@ def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=O
     rates: (a, alpha) for each body through the step just taken, for the lag
     fresh: for each manifold, whether its pair was surely apart at the step before
     within, bent: the range e may take, and the words naming a universe's bend of it (A7.6)
+    reaction: λ, the impulse body a takes as a multiple of b's between two moving bodies; 1,
+    the pair, in our universe (A4.3)
     """
     require(dt, SECOND, "a time step dt")
+    reaction = checked_reaction(reaction)  # A4.3: λ within 0 and 2, as the universe has it
     if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1:  # A7.7
         raise ValueError("the solver makes a whole number of passes, at least one (A7.7)")
     found = Resolution()
     for island in islands(bodies, manifolds):
         _solve_island(
             found, bodies, [manifolds[k] for k in island], [fresh[k] for k in island], dt, rates,
-            iterations, (within, bent),
+            iterations, (within, bent), reaction,
         )  # fmt: skip
     return found
 
@@ -136,16 +144,17 @@ def islands(bodies, manifolds):
     return list(groups.values())
 
 
-def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
+def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule, reaction=PAIR):
     """One island: its points, the passes, the declared ranges, the record (A7.7).
 
     rule: (within, bent), the range e may take and the words naming its bend (A7.6)
+    reaction: λ, as the universe has it (A4.3)
     """
     moving = sorted(
         {k for i, j, _, _ in manifolds for k in (i, j) if not isinstance(bodies[k], StaticBody)}
     )
     state = _island_state(bodies, moving)
-    points, undecided = _points(bodies, manifolds, state, *rule)
+    points, undecided = _points(bodies, manifolds, state, *rule, reaction=reaction)
     before = _totals(bodies, moving, state)
     pattern = _passes(points, state, iterations)
     _settle(points, state)
@@ -157,6 +166,8 @@ def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
         widths, reach = declared.proven(points[0], dofs, bodies, state, rates, dt)
     else:
         widths, reach = declared.estimated(points, pattern, dofs, bodies, state, rates, dt)
+    for i, spread in enumerate(declared.reaction_spread(points, dofs, reaction)):  # A4.3
+        widths[i], reach[i] = sum_up([widths[i], spread]), sum_up([reach[i], spread])
     _record_velocities(found, bodies, moving, dofs, state, widths, reach, dt)
     found.points += points
     found.islands.append(
@@ -192,9 +203,10 @@ def _settle(points, state):
         point.residual = gap if point.impulse.value > 0.0 else _below(gap)
 
 
-def _points(bodies, manifolds, state, within=OURS, bent=""):
+def _points(bodies, manifolds, state, within=OURS, bent="", reaction=PAIR):
     """Every point of the island on the nominal geometry, with its closing speed before
-    and its target, and what the ranges leave undecided (A7.5, A7.6)."""
+    and its target, and what the ranges leave undecided (A7.5, A7.6). Between two moving
+    bodies body a takes λ times b's impulse, the universe's reaction (A4.3)."""
     points, undecided = [], []
     for i, j, manifold, e in manifolds:
         checked_restitution(e, within, bent)  # A7.6, within the universe's range
@@ -204,12 +216,16 @@ def _points(bodies, manifolds, state, within=OURS, bent=""):
             point = Point()
             point.a, point.b, point.manifold, point.index, point.e = i, j, manifold, index, e
             point.within = within
+            static = isinstance(bodies[i], StaticBody) or isinstance(bodies[j], StaticBody)
+            point.reaction = 1.0 if static else nominal(reaction).value  # A4.3, as bent
             p = contact_point.position.nominal()
             point.normal = n
             point.r_a, point.r_b = p - bodies[i].x.nominal(), p - bodies[j].x.nominal()
             point.rn_a = lever_arm(bodies[i], point.r_a, n)
             point.rn_b = lever_arm(bodies[j], point.r_b, n)
-            point.k = inverse_effective_mass(bodies[i], bodies[j], point.rn_a, point.rn_b)
+            point.k = inverse_effective_mass(
+                bodies[i], bodies[j], point.rn_a, point.rn_b, point.reaction
+            )  # A4.3: a's share λ times
             point.u0 = closing_speed(state, point)
             approaching = point.u0.value < 0.0  # A7.6: a separating point gets no impulse
             point.target = -nominal(e) * point.u0 if approaching else 0.0 * point.u0.dimension
@@ -291,9 +307,10 @@ def closing_speed(state, point):
 
 
 def apply_impulse(state, point, change):
-    """An impulse `change` along n at the point, + on b and - on a, to each body's
-    velocity and spin (A7.5, A2.18)."""
-    for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):  # A2.18
+    """An impulse `change` along n at the point, + on b and -λ times it on a, to each body's
+    velocity and spin (A7.5, A2.18); λ is 1 in our universe (A4.3)."""
+    reaction = point.reaction
+    for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -reaction, point.rn_a)):  # A4.3
         if k in state:
             v, omega, im, ii = state[k]
             state[k][0] = v + (sign * change * im) * point.normal
