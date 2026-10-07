@@ -3,6 +3,7 @@
 Each gives its moment of inertia about its centre of mass, the mass spread evenly:
 
 - a Disc of radius r: I = ½ m r²
+- a Ball of radius r, a solid sphere moving in a plane through its centre: I = 2/5 m r²
 - a Box of width w and height h: I = m (w² + h²) / 12, a thin rod when h is zero
 - a Dumbbell of length L, two equal lumps at the ends of a massless rod: I = m L² / 4
 
@@ -48,6 +49,26 @@ class Disc:
 
     def __repr__(self):
         return f"Disc(radius={self.radius})"
+
+
+class Ball(Disc):
+    """A solid ball of radius r moving in a plane through its centre, its mass spread evenly.
+
+    Its outline in the plane is a disc of radius r, so it touches as a Disc does (Tier 6
+    re-opened for the cue ball: docs/tier_notes/tier6.md, "Re-openings").
+    """
+
+    __slots__ = ()
+
+    def inertia(self, mass):
+        """Its moment of inertia about a diameter at right angles to the plane (A6.2).
+
+        I = 2/5 m r²
+        """
+        return checked_mass(mass) * self.radius * self.radius * 0.4
+
+    def __repr__(self):
+        return f"Ball(radius={self.radius})"
 
 
 class Box:
