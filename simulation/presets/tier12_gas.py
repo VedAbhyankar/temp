@@ -6,11 +6,13 @@ explainer can show the very same code.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier12_thermodynamics import distributions, kinetic
 from engine.tier12_thermodynamics import equations_of_state as states
-from engine.tier12_thermodynamics.units import KELVIN
+from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from simulation.datasets.miller_kusch import point
 from simulation.datasets.thermal import BOYLE_ROWS, boyle_row
 from simulation.presets.preset import Preset
 
@@ -59,6 +61,62 @@ def miller_kusch_beam(scene):
     scene.set_gas_hole("Thallium", "right wall", Vector(low, low), Vector(high, high))
     scene.set_gas_snapshots("Thallium", decimal("0.1e-9", SECOND))
     scene.stop_at_time(decimal("2e-9", SECOND))
+
+
+def miller_kusch_1955(scene):
+    scene.set_axes(3)
+    scene.set_step_size(decimal("50e-12", SECOND))
+    side = decimal("20.2e-9", METRE)
+    scene.add_gas(
+        "Thallium", 400, Vector(side, side, side), decimal("870", KELVIN),
+        decimal("3.3938e-25", KILOGRAM), decimal(DIAMETER, METRE), seed=7,
+        walls_kind="thermal", wall_temperature=decimal("870", KELVIN),
+        settle=decimal("0.1e-9", SECOND),
+    )  # fmt: skip
+    scene.set_gas_hole(
+        "Thallium", "right wall",
+        Vector(decimal("8.1e-9", METRE), decimal("2.1e-9", METRE)),
+        Vector(decimal("12.1e-9", METRE), decimal("18.1e-9", METRE)),
+    )  # fmt: skip
+    scene.set_gas_snapshots("Thallium", decimal("0.1e-9", SECOND))
+    scene.stop_at_time(decimal("2e-9", SECOND))
+
+
+FIGURE_MAXIMUM = 20.0  # the figure's intensity at its maximum, V = 1: its own units
+# run 99's points the evidence reads: seven of its 24, from the steep rise to the tail
+MILLER_KUSCH_ROWS = ((99, "0.484"), (99, "0.619"), (99, "0.823"), (99, "1.226"), (99, "1.411"),
+                     (99, "1.613"), (99, "1.781"))  # fmt: skip
+
+
+def miller_kusch_evidence(scene):
+    """The slit's beam, from the gas core's own density, beside run 99 of Miller and Kusch's
+    figure: with the selector's window growing as v (v^4 e^(-x)), and without it (v^3 e^(-x)).
+
+    Each curve is placed at 20 where V = 1, the figure's own scale and unit of speed (A12.36);
+    the temperature drops out of the shape, so the oven's, unread in the paper, is not needed.
+    """
+    gas = scene.gas("Thallium")
+    mass, kelvin, k = gas.mass.value, gas.wall_temperature, BOLTZMANN.value
+    volume = math.prod(s - gas.diameter.value for s in gas.size)
+    free = kinetic.mean_free_path(gas.axes, gas.count / volume, gas.diameter.value)
+    opening = max(min(h - l for l, h in zip(lows, highs)) for _, lows, highs in gas.holes)
+    distributions.knudsen(free, opening)  # A12.35: the slit narrower than the free path
+    top = point(99, "1.007")
+    if abs(top.value.value - FIGURE_MAXIMUM) > 3 * top.sigma.value:  # A12.36: scale of 20
+        raise ValueError("the figure's maximum does not read 20 at V = 1 (A12.36)")
+    theories = (
+        ("ideal slit and a selector whose window grows as v, v^4 e^(-m v^2/2kT)", True, 2),
+        ("ideal slit, no selector, v^3 e^(-m v^2/2kT)", False, 1),
+    )  # fmt: skip
+    rows = []
+    for theory, selector, extra in theories:
+        density = distributions.effusion_density(gas.axes, mass, kelvin, k, selector)
+        peak = distributions.most_probable_speed(gas.axes, mass, kelvin, k, extra)
+        for run, speed in MILLER_KUSCH_ROWS:
+            shape = density(float(speed) * peak) / density(peak)
+            rows.append((theory, decimal(repr(FIGURE_MAXIMUM * shape), DIMENSIONLESS),
+                         point(run, speed)))  # fmt: skip
+    return rows
 
 
 BOYLE_SPACES = (48, 36, 24, 16, 12)
@@ -144,5 +202,17 @@ TIER12_GAS_PRESETS = [
         focus=None,
         view="solid",
         tier=12,
+    ),
+    Preset(
+        "MILLER_KUSCH_1955",
+        "Thallium atoms through a slit, beside Miller and Kusch",
+        "400 thallium atoms in an oven at 870 K (chosen) with a slit 4 nm wide: the atoms "
+        "that leave carry the flux, v^3 e^(-m v^2/2kT), and behind a selector whose window "
+        "grows as v, v^4; the second follows Miller and Kusch's thallium beam of 1955.",
+        miller_kusch_1955,
+        focus=None,
+        view="solid",
+        tier=12,
+        evidence=miller_kusch_evidence,
     ),
 ]

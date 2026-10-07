@@ -5,6 +5,8 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _GASES = "simulation.gases"
 _READ = "simulation.gas_readings"
+_PRESETS = "simulation.presets.tier12_gas"
+_P = "tests/test_tier12_gas_presets.py::test_"
 _T = "tests/test_tier12_scene_gas.py::test_"
 
 TIER12_GAS_ASSUMPTIONS = (
@@ -44,5 +46,16 @@ TIER12_GAS_ASSUMPTIONS = (
         "on the plane of x and y, and its readings are its own.",
         [f"{_GASES}.GasesMixin.add_gas"],
         [f"{_T}a_box_too_dense_is_refused"],
+    ),
+    Assumption(
+        "A12.36",
+        "A figure of arbitrary scale is set beside a theory in its own units",
+        "A beam's intensity is printed in units of the experimenter's own, and its speed in "
+        "units of the speed of its maximum: a theory is set beside it with its maximum put "
+        "where the figure's reads, 20 at the reduced velocity 1, and the figure's maximum "
+        "must read that within three standard uncertainties; the temperature then drops "
+        "out of the comparison.",
+        [f"{_PRESETS}.miller_kusch_evidence"],
+        [f"{_P}the_selectors_factor_of_v_makes_the_beam_follow_miller_and_kusch_and_v_cubed_fails"],
     ),
 )
