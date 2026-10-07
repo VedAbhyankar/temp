@@ -102,10 +102,12 @@ from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
+from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
+from simulation.brownian import BrownianMixin
 from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
@@ -534,6 +536,7 @@ class Scene(
     InductionMixin,
     MovingFieldsMixin,
     DemonMixin,
+    BrownianMixin,
     GasesMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""

@@ -3,6 +3,7 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
@@ -24,6 +25,7 @@ from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.trojans import TROJANS
+from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import SOUND
 
 DATASETS = (
@@ -50,6 +52,8 @@ DATASETS = (
     ENGINES,
     CARBON_DIOXIDE,
     TROJANS,
+    BROWNIAN,
+    TRANSPORT,
 )
 
 

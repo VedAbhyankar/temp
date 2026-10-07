@@ -214,8 +214,8 @@ the datasets" marks a figure entered from search summaries, its page to be check
 | D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
 | D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
 | D11a.6 | The photon mass below 10⁻¹⁸ eV | D. D. Ryutov, *Plasma Phys. Control. Fusion* 49, B429 (2007); the PDG listing | out: in the lesson as a claim |
-| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | out: in the lesson as a claim |
-| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | out: no figures traced |
+| D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | traced 2026-10-07 to the English translation, *Annals of Philosophy* 16 (1820), p. 274 ("about 45°" within three-quarters of an inch; "the angle diminishes proportionally"), dated p. 276, Copenhagen, 21 July 1820 (Internet Archive `annalsofphilosop16phil`; docs/book/dossiers/17.md). Left: the Latin pamphlet |
+| D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | partly traced 2026-10-07 through Ampère's *Théorie mathématique* (2nd ed., 1883, of the 1826 text; Internet Archive `thoriemathmatiq00ampgoog`): p. 84 Biot's memoirs of 30 October and 18 December 1820; pp. 84–85 Biot's *Précis*, 2nd ed., vol. 2, pp. 122–123, quoted, the long wire's action "réciproque à la distance"; p. 88 Ampère's two conductors, September 1820. Left: Biot and Savart's note itself (the *Annales* scans carry no volume numbers; Gallica refused), Biot's *Précis*, and Ampère's null figures |
 | D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
 | D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
 | D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
@@ -308,6 +308,17 @@ Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
 - Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
 - Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
 - The dates of Galileo's folios 107v and 116v: no source read gives them, so Appendix C gives none.
+
+## The book, Interlude E (`docs/book/dossiers/inte.md`)
+
+Traced on 2026-10-07; Yee (1966), Courant, Friedrichs and Lewy (1928, the Göttingen scan), Charney, Fjörtoft and von Neumann (1950), Mur (1981, the 2007 reprint, without p. 377) and Johnson's notes (2021) read; these left untraced.
+
+- Berenger, *J. Comput. Phys.* 114, 185–200 (1994): the split-field equations and the reflection measured in the paper; read only in Crossref's record and through Johnson's notes, pp. 3–4.
+- Lam, *Finite Difference Methods for Electromagnetic Scattering Problems*, Interaction Notes 44 (1969), and Taflove and Brodwin, *IEEE Trans. Microwave Theory Tech.* 23, 623–630 (1975): who first printed the correct stability limit for Yee's scheme; read only in Wikipedia's article on the FDTD method.
+- Chew and Weedon, *Microw. Opt. Technol. Lett.* 7, 599–604 (1994): the stretched coordinates; read only in Johnson's reference list.
+- Engquist and Majda, Mur's reference 8 (p. 382 not read): the work, its year and pages, named here only as Mur names it.
+- Taflove and Hagness, *Computational Electrodynamics*, 3rd ed. (2005), ch. 4: the dispersion relation at its page.
+- Mur (1981), p. 377: the introduction, missing from the reprint read.
 
 ## The book, Appendix B (`docs/book/dossiers/appb.md`)
 
