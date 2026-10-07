@@ -102,7 +102,7 @@ Each is a preset in `simulation/presets/universes.py`, its explainer in `simulat
 
 | Preset | Bend | What breaks, and why our law is the one it is |
 |---|---|---|
-| NEGATIVE_MASS_RUNAWAY | A2.2, either sign | −10¹⁰ kg chases +10¹⁰ kg at 0.667 m/s², 6.67 m/s and 33.4 m by 10 s, 1 m apart, every law kept; antigravity is excluded by ALPHA-g at 8.5σ, and a universe with Bondi's negative mass has no lowest energy: empty space would fill with runaway pairs, which the positive energy theorem of general relativity forbids |
+| NEGATIVE_MASS_RUNAWAY | A2.2, either sign | −10¹⁰ kg chases +10¹⁰ kg at 0.667 m/s², 6.67 m/s and 33.4 m by 10 s, 1 m apart, every law kept; antigravity is excluded by ALPHA-g at 8.5σ, and a universe with Bondi's negative mass has no lowest energy: empty space would fill with runaway pairs; the positive energy theorem of general relativity keeps every total mass positive only for matter of nowhere negative energy density, the condition Bondi's mass breaks |
 | MOMENTUM_FROM_NOWHERE | A4.3, λ = 0.5 | each collision makes 0.227 kg m/s; the table sees 0.302 J gained, a frame riding at 2 m/s sees 0.151 J lost; energy conserved in every frame by Galilean relativity forces momentum conserved |
 | GLANCING_HIT_WITHOUT_THE_THIRD_LAW | A4.3, λ = 0.5, at Tier 7's contacts | a half-ball hit parts the balls at 60°, where every table shows 90°; the pair gains 0.196 kg m/s and 0.227 J on the table, and loses 0.113 J seen from a frame riding at 2 m/s; the 90° rule is momentum and energy both kept |
 | BALL_BOUNCES_HIGHER | A7.6, e = 1.2 | each contact gives 44% more kinetic energy; the ball escapes the Earth after 43 contacts; e above 1 is a bounce filmed backwards, forbidden by the second law |
