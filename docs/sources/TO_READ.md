@@ -178,6 +178,19 @@ uncertainty.
 | D11b.8 | Thomson's jumping ring (1887): the account | untraced | JUMPING_RING |
 | D11b.10 | Levin et al.: the magnets' moment or remanence, and any uncertainty on the times | arXiv blocked | MAGNET_THROUGH_A_COPPER_TUBE, which takes a remanence of 1.2 T to 1.4 T as a stated range |
 
+## Tier 11c (`docs/plans/tier11c.md`, the register D11c.1 to D11c.12)
+
+Entered in `LIGHT_SPEED` (`simulation/datasets/light_speed.py`): D11c.1 to D11c.5 as search summaries quote them, and
+D11c.7, Evenson et al.'s 299 792 456.2 (1.1) m/s, confirmed from the abstract (NIST, tf.nist.gov/general/pdf/312.pdf)
+on 2026-10-07.
+
+| Id | What is missing | Why it is unread | Where it is needed |
+|---|---|---|---|
+| D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
+| D11c.2 | Fizeau's figure in leagues, and the wheel's rates of the first eclipse, to estimate an uncertainty from their scatter | Gallica scans unreachable | FIZEAUS_WHEEL; the lesson's table, now undecided |
+| D11c.3 | Foucault (1862): whether "about 500 km/s" is a limit of error or a probable error | the same | the lesson's table, read now as a limit |
+| D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
+
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)
 
 - D11d.1: Ptolemy's table of refraction, the page in A. M. Smith's translation (1996) and the DOI in `simulation/datasets/optics.py`, both from memory.
