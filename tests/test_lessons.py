@@ -143,7 +143,11 @@ def shows_the_presets_scene(window, preset):
 def test_every_preset_a_lesson_links_to_exists_and_builds(key):
     scene = presets.load(presets.find_preset(key))
     assert (
-        scene.objects() or scene.systems() or scene.lagrangian_systems() or scene.gases()
+        scene.objects()
+        or scene.systems()
+        or scene.lagrangian_systems()
+        or scene.gases()
+        or scene.strings()  # a string alone is a scene (A9.8): PLUCKED_AT_A_FIFTH
     ) and scene.stop is not None
 
 
