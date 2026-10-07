@@ -177,6 +177,8 @@ A ray runs from A, a height a above a flat boundary, to B, a depth b below it an
 
 The derivative is zero at Snell's law, and since d²L/dx² = n₁ a²/(a² + x²)^(3/2) + n₂ b²/(b² + (d − x)²)^(3/2) > 0, the path is the least. `rays.fermat_crossing` finds the crossing by bisection on the sign of dL/dx, its range proven, with no use of Snell's law. Speeds work as well as indices, with 1/v in place of n. A lifeguard 20 m up the beach runs at 7 m/s on sand and swims at 2 m/s to a swimmer 10 m out and 30 m along: the quickest path bends at the waterline with sin θ₁/sin θ₂ = 7/2 = 3.5, and the engine's crossing gives 3.5 within its range (`tests/test_tier11d_rays.py`).
 
+[The lifeguard's quickest path: Snell's law from least time](preset:LIFEGUARD_FERMAT) lays the beach out on an optical table. The path of least time crosses the waterline at 27.6212 m along and takes 10.0112 s; the straight line takes 11.1117 s, 1.1005 s longer. On the sand sin θ₁ = 0.809964 and in the water sin θ₂ = 0.231418, and their ratio reads 3.5 ± 9 × 10⁻¹⁵, the ratio of the speeds. By hand: √(20² + 27.6212²)/7 + √(10² + 2.3788²)/2 = 4.8717 + 5.1395 = 10.0112 s.
+
 ### A ray traced exactly
 
 A ray is a point and a unit direction, each with proven ranges. It runs straight in a uniform medium, and its next surface is the nearest proven hit among flat pieces (segments in a plane, discs in space) and round ones (circles and spheres, or a lens's cap). For a sphere of radius R the hits lie at t = b ∓ √(b² − q), with b = (centre − start) · d and q = |start − centre|² − R². At the hit, with N the unit normal facing the ray, cos i = −d · N and η = n₁/n₂, Snell's law in vector form follows from the two parts of the direction. The part along the surface scales by η, since n₁ sin i = n₂ sin t, and the part along the normal becomes cos t:
@@ -260,6 +262,8 @@ The engine reaches the same light by a second road, the gap as a layer of the st
 
 The gap of 500 nm is 2.2 decay lengths, and T falls as e^(−2κd) once κd ≫ 1. This is frustrated total reflection, which Newton saw (Opticks, Book II, Part I, Observation 1) as light passing between two prisms pressed nearly together, over a spot wider than where they touched.
 
+[Light across a gap where no ray can go](preset:LIGHT_TUNNELS) sets two blocks of N-BK7 apart by an air gap and sends s-light of 500 nm at 45° inside the glass, past the critical angle of 41.1067° at that wavelength. The field in the gap falls e-fold in 200.96 nm, 1/κ with κ = (2π/λ) √(n² sin² 45° − 1), n the glass's index against the air. The closed form and the stack of layers agree to their last digit: 0.6100 of the light crosses a gap of 100 nm, 0.2356 one of 200 nm and 0.01163 one of 500 nm, and the ray model gives 0 for each.
+
 ### Light trapped in a glass rod
 
 [Light trapped in a glass rod](preset:OPTICAL_FIBRE) sends rays into the end of an N-BK7 rod 4 mm thick at 20° and 45°, once in air and once in water. In air the 20° ray refracts to 13.036° and meets each wall at 76.96°, the 45° ray to 27.797° and meets the walls at 62.20°; both exceed the critical angle 41.26°, and the readings show 7 and 16 total reflections before each leaves the far end at its starting angle. In water the glass's index against the water is 1.137532 ± 10⁻⁵ and the critical angle 61.534° ± 0.002°. The 20° ray, refracted to 17.498°, meets the walls at 72.50° and is kept, 10 reflections; the 45° ray refracts to 38.434°, meets its first wall at 51.57°, short of 61.53°, and leaves into the water at 63.0° from the wall's normal.
@@ -284,6 +288,8 @@ exact for one layer (A11.68). For many layers the engine multiplies each layer's
 
 A soap film, n = 1.33 in air: the top face flips the reflection (air to water, r₁₂ < 0) and the bottom face does not (r₂₃ > 0). A film far thinner than a wavelength reflects its two waves nearly opposite, and they cancel: at 550 nm a film 5 nm thick reflects 0.048%, the black film at the top of a draining soap bubble. At a quarter wave, d = λ/(4n) = 103 nm, the path difference 2nd = λ/2 and the flip together put the two in step: 7.71%. At a half wave, 206 nm, they cancel again: 0.0011%. Without the half-wave flip the thinnest film would reflect most and the top of the film would shine.
 
+[A soap film: bands by thickness, a black top](preset:SOAP_FILM_COLOURS) reads the film of water in air at three colours. A quarter wave, λ/4n, is 83.98 nm thick for 450 nm, 103.02 nm for 550 nm and 122.03 nm for 650 nm, and there each colour reflects most, 0.0807, 0.0788 and 0.0776: by hand, at 550 nm, ((1 − n²)/(1 + n²))² with n = 1.3343 against the air gives 0.0788. A tenth of a quarter wave reflects 0.0021, and zero thickness 1.8 × 10⁻¹⁴ ± 2 × 10⁻¹⁴, zero within its range: the black top. Its what-if, the half-wave flip removed, makes the top reflect 0.0788.
+
 ### A coating that cancels the reflection
 
 A layer of index n_c and thickness λ/(4 n_c) on glass n_s in air: at its wavelength δ = π/2, e^(2iδ) = −1, and
@@ -291,6 +297,8 @@ A layer of index n_c and thickness λ/(4 n_c) on glass n_s in air: at its wavele
     r = (r₁₂ − r₂₃)/(1 − r₁₂ r₂₃),   R = ((n₀ n_s − n_c²)/(n₀ n_s + n_c²))².
 
 It is zero when n_c = √(n₀ n_s): 1.2316 on N-BK7, where the engine's stack gives 7 × 10⁻³¹ at 550 nm, against 4.2165% for the bare glass. Magnesium fluoride, the usual coating, has an index near 1.38 whose source this tier has not traced (D11d.11, left out); at 1.38, a chosen index, a quarter-wave layer leaves 1.284%.
+
+[A quarter-wave coating on glass](preset:ANTI_REFLECTION_COATING) coats N-BK7 with two layers a quarter wave thick at 589.3 nm. The ideal one, of the chosen index 1.2316, 119.62 nm thick, reflects 9.9 × 10⁻⁹ against the bare glass's 0.042102; it is not quite zero because √(n_air n_glass) is 1.231723 at that wavelength. Away from its wavelength it reflects 0.0206 at 400 nm and 0.0026 at 700 nm. The second layer takes magnesium fluoride's index from its formula, 1.377712, an index whose source this tier has not traced (D11d.11), and leaves 0.01244 at 589.3 nm.
 
 ## Two slits
 
@@ -315,6 +323,8 @@ Slits 1.5 λ apart give bright fringes at 0° and asin(1/1.5) = 41.8103°, and d
     I/I₀ = (sin(N ψ)/(N sin ψ))² sinc²(π a sin θ/λ),   ψ = π d sin θ/λ,
 
 the sum of N phasors in a geometric series. The bright orders stay at d sin θ = m λ and sharpen as N grows, with N − 1 zeros between them, so a grating separates two wavelengths whose difference is λ/(m N) (Rayleigh's criterion).
+
+[Young's two slits: a wavelength from a screen](preset:YOUNGS_DOUBLE_SLIT) puts Young's yellow, 576.58 nm, through two slits 10 μm wide and 0.2 mm apart onto a screen 1 m away. The closed form's spacing λL/d is 2.8829 mm; the bright fringes stand at 2.8805, 5.7611, 8.6417 and 11.5225 mm. Read back from the fourth, d sin θ/4 gives 576.09 nm, 0.49 nm short. The slits' own width does it: each slit's pattern sinc²(π a sin θ/λ) falls across the fringe and pulls its peak toward the centre by (a/d)(λ/(π d))(cot β − 1/β) in sin θ, with β = π a sin θ/λ = 0.628, a shift of 8.6 × 10⁻⁴ of itself, the read-back's.
 
 ### Young's wavelengths, 1802
 
@@ -376,6 +386,8 @@ Newton measured them in the Opticks (D11d.2). He found the brightest parts of th
 
 and the dark ring's 1/89 000 inch is half a wave, the same 570.8 nm: a yellow near where white light's rings look brightest. Newton prints his figures without an uncertainty, so no verdict is drawn; the engine finds the gap under each bright ring at 1, 3, 5, 7, 9 and 11 of his units within 10⁻⁴ (`tests/test_tier11d_waves_that_add.py`). Newton explained the same sequence by "fits of easy reflection and of easy transmission" that his corpuscles took on and lost as they went, a periodicity of the light itself. Young read the period as a wavelength and the dark centre as the flip.
 
+[Newton's rings: a dark centre](preset:NEWTONS_RINGS) lays a lens of 1 m radius on a flat of N-BK7 in light of 570.95 nm. Where the glasses touch the reflection reads 2 × 10⁻³¹, dark. The bright rings stand at radii 0.534226, 0.925306, 1.194565, 1.413428, 1.602677 and 1.771826 mm, where the air's gap is 1.00001, 3.00004, 5.00007, 7.0001, 9.00012 and 11.0002 of Newton's 1/178 000 inch; the first ring by the closed form √(λR/2), λ the wavelength in air, is 0.5342258 mm. Each evidence row reads undecided, Newton's figures having no uncertainty. Its what-if without the half-wave flip makes the centre bright.
+
 ## The spot that should not be there
 
 ### Wavelets behind an obstacle
@@ -399,6 +411,10 @@ the term at infinity removed by the usual convergence factor. Against the open w
 bright at every distance, and independent of the wavelength (`diffraction.disc_on_axis`). Behind Arago's disc, a = 1 mm, at 1 m it is 0.999999; at 5 mm it is 0.9615. The full pattern off the axis comes from Fresnel's integral summed by Gauss–Legendre panels, its error estimated from a run with twice the panels and the gap of Fresnel's approximation to the exact integral bounded term by term; on the axis at 1 m and 500 nm it gives 1 ± 3.3 × 10⁻⁵, which holds the closed form. A round hole is the disc's complement: on its axis U/U₀ = 1 − (z/R_a) e^(ik(R_a − z)), swinging between nearly 0 and nearly 4 as the hole holds an even or odd number of Fresnel zones. A hole of 1 mm radius seen from 1 m at 500 nm holds two zones, a²/(λz) = 2, and its centre is dark: 2.7 × 10⁻¹².
 
 Ray optics puts the disc's shadow wholly dark. The Fresnel number of Arago's disc at 1 m in yellow light, a²/(λL) = 1.8, is far from the large values where rays hold, and the ray model's failure there is the wave theory's first spectacular success.
+
+[Poisson's refutation: the bright spot in a shadow](preset:POISSONS_SPOT) sets Arago's disc, 1 mm in radius, in light of 589.3 nm, the screen 1 m behind. Fresnel's integral on the axis reads 1 ± 3 × 10⁻⁵ of the open wave's intensity, the closed form z²/(z² + a²) 0.999999, the ray model 0. At the shadow's edge the integral gives 0.298. The Fresnel number is 1.6969.
+
+[A slit narrowed to a few wavelengths](preset:SLIT_NARROWED) reads a slit of 60, 20 and 3 wavelengths of 500 nm, 100 wavelengths behind it, where the Fresnel number (a/2)²/(λz) is 9, 1 and 0.0225. The share of the slit's power inside its geometric image is 0.94 ± 0.01, 0.87 ± 0.05 and 0.090 ± 0.0003, each error an estimate. Widened by the blur the rays declare, λz/a (0.83, 2.5 and 16.7 μm), the image holds 0.95, 0.94 and 0.90: the ray model holds where the Fresnel number is large and says how far it may be trusted where it is not (A11.60).
 
 ### An edge, and a round lens
 
@@ -548,6 +564,8 @@ Between two flat perfect conductors a distance a apart, a wave whose E lies alon
 
 k_z is real only above the cutoff f_m = m c/(2a): 1.49896 GHz for plates 10 cm apart, m = 1. Above it the wave's envelope runs at c √(1 − (f_c/f)²), 0.866 c at twice the cutoff. Below it k_z is imaginary and the wave dies along the guide, falling e-fold in c/(2π √(f_c² − f²)): 3.68 cm at half the cutoff. The perfect conductor is the limit of a metal whose conductivity grows without end; a real metal lets the field into a skin of depth √(2/(μ₀ σ ω)), which this tier leaves out with the grid.
 
+[Two metal plates: waves above a cutoff travel, below it they die](preset:WAVEGUIDE_CUTOFF) reads plates 10 cm apart: cutoffs at 1.498962 and 2.997925 GHz. At 1 GHz the wave dies e-fold in 4.2729 cm, c/(2π √(f_c² − f²)); at 2 GHz its envelope runs at 0.66203 c, √(1 − (1.498962/2)²), and at 2.5 GHz at 0.80031 c.
+
 ### Cherenkov's cone
 
 A charge moving through a medium faster than light there, v > c/n, leaves light behind it on a cone. In a time t it runs v t; the wavelet it left at the start has spread c t/n. The wavelets from every point of its path add in phase on their common tangent, Huygens's construction, at an angle to the path with
@@ -555,6 +573,8 @@ A charge moving through a medium faster than light there, v > c/n, leaves light 
     cos θ = (c t/n)/(v t) = 1/(n β):
 
 51.32° for β = 0.8 in a medium of n = 2 (`interference.cherenkov_angle`), refused where n β ≤ 1, below the medium's speed of light. It is the optical twin of a supersonic boom.
+
+[The optical sonic boom: a charge faster than light in its medium](preset:CHERENKOV_CONE) runs a charge at 0.8 c through a medium of index 2: n β = 1.6, the light leaves the path at acos(1/1.6) = 51.31781°, the cone's half angle at the charge is 38.68219°, and every wavelet touches the cone, the largest gap between a wavelet's radius and its distance to the cone 0 ± 4 × 10⁻¹⁵ m. At 0.4 c, n β = 0.8 and no cone forms.
 
 ## The blue sky and the red Sun
 
@@ -590,7 +610,7 @@ Michelson and Morley's arms carry the question this tier cannot answer. A still 
 
 ## The simulation
 
-An optical table is a system the Scene holds by name, in a plane of two axes, in air, water or vacuum (`simulation/optics.py`). Its elements are shapes of a medium: `add_slab`, `add_prism`, `add_drop`, `add_lens`, `add_mirror`, `add_screen` and `add_hot_road`. A medium is "air", "water" or "N-BK7" from the OPTICS dataset with its range, "vacuum", or a typed index labelled chosen (A11.78). Rays are added with `add_ray` (one or several wavelengths, split by Fresnel's weights on request) and `add_beam` (parallel rays across a width); `move_element`, `set_element_medium`, `move_ray`, `set_ray_direction` and `set_ray_wavelengths` change a table at any moment, and its paths are traced again. `set_optics_what_if(table, "negative index" | "colourless")` bends a law, flagged in every reading. Two elements whose circles may meet are refused, since the medium where they overlap would be ambiguous (A11.79). The readings (`simulation/optics_readings.py`) give each element's closed forms (critical and Brewster angles, a drop's bows, a prism's least deviation, a lens's focal length) and each ray's events, power, headings, optical length, travel time and front.
+A wave bench is the other system, for the wave experiments a ray cannot show (`add_wave_bench`): `add_double_slit`, `add_slit`, `add_disc`, `add_newtons_rings`, `add_film_wedge`, `add_coating`, `add_gap`, `add_plates` and `add_charge`, each read in its closed form and, where the engine has one, a second computation beside it; `add_fermat_path` sets a path of least time on an optical table. An optical table is a system the Scene holds by name, in a plane of two axes, in air, water or vacuum (`simulation/optics.py`). Its elements are shapes of a medium: `add_slab`, `add_prism`, `add_drop`, `add_lens`, `add_mirror`, `add_screen` and `add_hot_road`. A medium is "air", "water" or "N-BK7" from the OPTICS dataset with its range, "vacuum", or a typed index labelled chosen (A11.78). Rays are added with `add_ray` (one or several wavelengths, split by Fresnel's weights on request) and `add_beam` (parallel rays across a width); `move_element`, `set_element_medium`, `move_ray`, `set_ray_direction` and `set_ray_wavelengths` change a table at any moment, and its paths are traced again. `set_optics_what_if(table, "negative index" | "colourless")` bends a law, flagged in every reading. Two elements whose circles may meet are refused, since the medium where they overlap would be ambiguous (A11.79). The readings (`simulation/optics_readings.py`) give each element's closed forms (critical and Brewster angles, a drop's bows, a prism's least deviation, a lens's focal length) and each ray's events, power, headings, optical length, travel time and front.
 
 ### Every scenario, and the preset that shows it
 
@@ -608,6 +628,16 @@ An optical table is a system the Scene holds by name, in a plane of two axes, in
 | [A universe of negative index](preset:NEGATIVE_INDEX_UNIVERSE) | a slab of index −1 images a point perfectly; N-BK7 beside it spreads the rays |
 | [Foucault's water: light slower than in air](preset:LIGHT_SLOWER_IN_WATER) | the water's front 3.333 ns behind the air's after 3 m |
 | [Foucault's turning mirror: the speed of light in space](preset:FOUCAULT_SPEED_OF_LIGHT_1862) | a round trip of 40 m in 133.46 ns; Foucault's 298 million m/s 6.21σ below the exact c |
+| [The lifeguard's quickest path: Snell's law from least time](preset:LIFEGUARD_FERMAT) | the quickest path crosses at 27.62 m; sin θ₁/sin θ₂ = 3.5, the ratio of the speeds |
+| [Light across a gap where no ray can go](preset:LIGHT_TUNNELS) | 0.610, 0.236 and 0.0116 of s-light across gaps of 100, 200 and 500 nm; the rays give 0 |
+| [A soap film: bands by thickness, a black top](preset:SOAP_FILM_COLOURS) | each colour brightest at its quarter wave; zero thickness reflects nothing |
+| [A quarter-wave coating on glass](preset:ANTI_REFLECTION_COATING) | 9.9 × 10⁻⁹ reflected by the ideal layer against 0.0421 bare |
+| [Young's two slits: a wavelength from a screen](preset:YOUNGS_DOUBLE_SLIT) | fringes 2.883 mm apart; the wavelength read back 576.09 nm, the slits' width pulling the peaks in |
+| [Newton's rings: a dark centre](preset:NEWTONS_RINGS) | the bright rings' gaps at 1, 3, 5, … of Newton's 1/178 000 inch |
+| [Poisson's refutation: the bright spot in a shadow](preset:POISSONS_SPOT) | the open wave's intensity on the axis behind a disc; the rays give 0 |
+| [A slit narrowed to a few wavelengths](preset:SLIT_NARROWED) | the rays' share of the light 0.94, 0.87, 0.090 as the Fresnel number falls from 9 to 0.0225 |
+| [Two metal plates: waves above a cutoff travel, below it they die](preset:WAVEGUIDE_CUTOFF) | cutoff 1.499 GHz; 4.27 cm decay at 1 GHz, 0.662 c at 2 GHz |
+| [The optical sonic boom: a charge faster than light in its medium](preset:CHERENKOV_CONE) | the cone at 51.32° for 0.8 c in n = 2; none at 0.4 c |
 | [Michelson's arms on a moving Earth](preset:MICHELSON_ON_A_MOVING_EARTH) | the still ether's 0.4 fringe excluded by the bound of 0.02: Tier 13b's trigger |
 
 ### Read from the runs
@@ -690,7 +720,7 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 ## Left out
 
 - The grid's optics: materials painted into Tier 11c's grid, a plane wave injected across a line, the reflected fraction read from the scattered field, the skin depth and a lossy cell, the Faraday cage. Tier 11c's grid reached main after this tier was built, and it holds vacuum alone.
-- Presets the plan names and this tier has not built: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES, NEWTONS_RINGS, YOUNGS_DOUBLE_SLIT, POISSONS_SPOT, LIGHT_TUNNELS, SOAP_FILM_COLOURS, ANTI_REFLECTION_COATING, LIFEGUARD_FERMAT, FARADAY_CAGE, WAVEGUIDE_CUTOFF, CHERENKOV_CONE and SLIT_NARROWED. Their physics is in the engine and checked by the tests quoted above; the Scene has no screen of intensity or wave source yet.
+- Presets the plan names and this tier has not built: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES and FARADAY_CAGE. Their physics is in the engine and checked by the tests quoted above.
 - Magnesium fluoride's index (D11d.11), untraced; a measured rainbow radius and any measurement of the sky's colour, untraced.
 - Supernumerary bows, birefringence, nonlinear optics, dispersive media on a grid, partial coherence and the photon.
 
