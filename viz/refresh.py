@@ -16,6 +16,7 @@ from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
 from viz.graph_view import MOST_POINTS, thinned
 from viz.icons import dot
+from viz.space_view import force_arrows_of
 from viz import phase_view
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
@@ -41,6 +42,7 @@ class Refresh:
         self._show_views(axes)
         samples = self._calculator_samples()
         self._show_scene_view(snapshot, watch_rows, samples)
+        self._show_vector_views(snapshot, now)
         self._show_overlay()
         if self.graph_tabs.currentWidget() is self.spacetime:  # Tier 13b's world lines
             self.spacetime.refresh()
@@ -117,6 +119,43 @@ class Refresh:
             self.selected,
             self.preview_extents,
         )
+
+    def _show_vector_views(self, snapshot, now):
+        """The vector bar, the displacement arrows and the components' graphs, for a scene of two
+        or three axes drawn by the plane or the solid view; none for a line (Tier 0 has no
+        vectors), a lattice or a system in generalized coordinates."""
+        axes = snapshot["axes"]
+        drawn = self.scene_view() in (self.plane, self.solid)
+        bodies = [body for body in snapshot["objects"] if "static" not in body]
+        forces, seen = [], set()
+        for body in bodies:
+            for kind, name, _ in force_arrows_of(body):
+                if name not in seen:
+                    seen.add(name)
+                    forces.append((kind, name))
+        self.vector_bar.configure(axes if drawn else 1, forces)
+        for action in (self.position_action, self.displacement_action, self.components_action,
+                       self.time_graphs_action):  # fmt: skip
+            action.setEnabled(drawn and axes > 1)
+        if drawn and axes > 1:
+            found = {}
+            if (self.plane.show_displacement or self.solid.show_displacement) and not self.framed(
+                snapshot
+            ):
+                for body in bodies:
+                    found[body["id"]] = readings.displacement(
+                        self.scene, body["id"], self.displacement_start
+                    )
+            self.scene_view().show_displacements(
+                {each: shown for each, shown in found.items() if shown is not None}
+            )
+        beside = drawn and axes > 1 and self.time_graphs_action.isChecked()
+        self.component_graphs.setVisible(beside)
+        if beside:
+            tracks = [readings.track(self.scene, body["id"], MOST_POINTS) for body in bodies]
+            self.component_graphs.show_state(
+                tracks, now, max(self.horizon, now), self.selected, self.preview_extents
+            )
 
     def framed(self, snapshot=None):
         """Whether the plane or solid view draws the scene from the chosen frame: one is
