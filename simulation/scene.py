@@ -1293,8 +1293,8 @@ class Scene(
                 logger.info("contact: %s", contact)
 
     def _refuse_bent_reaction(self):
-        """Tier 8's friction and joints solve their rows as pairs: a bend of A4.3 is refused
-        there, rather than kept silently as ours (A4.3)."""
+        """Tier 8's friction and joints solve their rows as pairs, so they refuse a bend
+        of A4.3: no row keeps our pair while the universe has another (A4.3)."""
         if self._universe.is_bent("A4.3"):  # A4.3: Tier 8's rows keep the pair
             raise ValidationError(
                 f"at t = {self._time}: friction and joints solve their rows as pairs, and this "
@@ -2183,6 +2183,7 @@ class Scene(
     def lagrangian_component(self):
         """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
         return self._lagrangian
+
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
                    start=None, direction=None, mass_per_length=None):  # fmt: skip
         """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at

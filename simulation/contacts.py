@@ -313,8 +313,8 @@ def _checked(record):
     if not record.reaction_kept:  # A4.3: the impulses λ to 1, and nothing else
         raise ContactError(
             f"the contact of {', '.join(record.object_ids)} at t = {record.time} changed the "
-            f"momentum by {record.after['momentum'] - record.before['momentum']}, not by "
-            f"(1 - λ) Σ j n with λ = {record.reaction.value:g} (A4.3)"
+            f"momentum by {record.after['momentum'] - record.before['momentum']}; the bent "
+            f"rule asks for (1 - λ) Σ j n with λ = {record.reaction.value:g} (A4.3)"
         )
     for law in LAWS:
         if record.expected[law] and not record.kept[law]:  # A7.17

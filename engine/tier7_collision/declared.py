@@ -220,16 +220,13 @@ def _kick_row(point, entries):
 
 
 def reaction_spread(points, entries, reaction):
-    """For each velocity, the width an uncertain reaction λ adds (A4.3). Zero where λ is exact.
-
-    Between two moving bodies, with K_a = 1/m_a + (r_a x n)^2 / I_a and K_b the same for b,
-    one point's impulse is j = (1 + e) max(-u, 0) / (K_b + λ K_a), so for each λ' in λ's range
+    """For each velocity, the width an uncertain reaction λ adds; zero where λ is exact (A4.3).
 
         j' = j K / (K_b + λ' K_a),   b's share j',   a's share λ' j'
 
-    b's share falls as λ' grows and a's rises (its derivative is K_b j K / (K_b + λ' K_a)^2,
-    positive), so each share's range reaches farthest at λ's ends: the width is the larger of
-    the two differences there. A point with a static body keeps λ = 1 (k_a None) and adds none.
+    K_a = 1/m_a + (r_a x n)^2 / I_a, K_b the same for b. b's share falls as λ' grows and a's
+    rises, so each reaches farthest at λ's ends (docs/tier_notes/tier4.md, Re-openings, 2).
+    A point with a static body keeps λ = 1 (k_a None) and adds none.
     """
     found = [0.0] * len(entries)
     if reaction.radius == 0.0:

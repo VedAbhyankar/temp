@@ -105,3 +105,24 @@ def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_it
     assert gap.dot(gap).value == pytest.approx(1 - 0.0132726 * 0.25, abs=1e-5)  # r² = 1 - c t²
     with pytest.raises(ValueError, match="A5.3"):
         scene.bend("A5.3", 5)
+
+
+def test_a_glancing_hit_without_the_pair_parts_at_60_degrees_and_gains_1_minus_lambda_j():
+    import math
+
+    scene = presets.load(presets.find_preset("GLANCING_HIT_WITHOUT_THE_THIRD_LAW"))
+    assert scene.run()
+    v = {obj.name: obj.particle.v for obj in scene.objects()}
+    angles = [
+        math.atan2(v[name][1].value, v[name][0].value) for name in ("Cue ball", "Object ball")
+    ]
+    assert math.degrees(angles[0] - angles[1]) == pytest.approx(60.0, abs=0.2)  # ours: 90
+    for name, hand in (("Cue ball", (1.0, 0.57735)), ("Object ball", (2.0, -1.1547))):
+        for axis in (0, 1):  # by hand, θ = 30°, j = 2u m / (1 + λ); the depth tilts n 0.08°
+            assert v[name][axis].lower <= hand[axis] <= v[name][axis].upper, (name, axis)
+    [contact] = scene.contacts()
+    assert contact.reaction.value == 0.5 and contact.reaction_kept
+    [point] = contact.points
+    gained = contact.after["momentum"] - contact.before["momentum"]
+    for axis in (0, 1):  # A4.3: the momentum made is (1 - λ) j n
+        assert gained[axis].value == pytest.approx(0.5 * (point.impulse * point.normal[axis]).value)

@@ -85,7 +85,7 @@ notes log it in their re-openings.
 |---|---|---|---|---|---|
 | A1.3 | 1 | the metric | Euclidean | Euclidean, manhattan or chebyshev | a length depends on its direction; turning a scene changes it, and angular momentum or energy is lost (A5.13) |
 | A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
-| A4.3 | 4 | the reaction λ at a collision | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision, and the energy a collision gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE)) |
+| A4.3 | 4 | the reaction λ at a collision and at a contact point between two moving shapes | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision and contact point, and the energy one gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE), [GLANCING_HIT_WITHOUT_THE_THIRD_LAW](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW)); a static body's contacts keep λ = 1, and Tier 8's friction and joints refuse the bend |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
 
@@ -96,5 +96,6 @@ Each is a preset in `simulation/presets/universes.py`, its explainer in `simulat
 | Preset | Bend | What breaks, and why our law is the one it is |
 |---|---|---|
 | MOMENTUM_FROM_NOWHERE | A4.3, λ = 0.5 | each collision makes 0.227 kg m/s; the table sees 0.302 J gained, a frame riding at 2 m/s sees 0.151 J lost; energy conserved in every frame by Galilean relativity forces momentum conserved |
+| GLANCING_HIT_WITHOUT_THE_THIRD_LAW | A4.3, λ = 0.5, at Tier 7's contacts | a half-ball hit parts the balls at 60°, where every table shows 90°; the pair gains 0.196 kg m/s and 0.227 J on the table, and loses 0.113 J seen from a frame riding at 2 m/s; the 90° rule is momentum and energy both kept |
 | BALL_BOUNCES_HIGHER | A7.6, e = 1.2 | each contact gives 44% more kinetic energy; the ball escapes the Earth after 43 contacts; e above 1 is a bounce filmed backwards, forbidden by the second law |
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |

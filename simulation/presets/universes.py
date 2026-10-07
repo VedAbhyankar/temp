@@ -99,6 +99,28 @@ def inverse_cube_spiral(scene):
     scene.stop_at_time(decimal("6", SECOND))
 
 
+def glancing_hit_without_the_third_law(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.bend("A4.3", decimal("0.5", DIMENSIONLESS))
+    scene.add_rigid_body(
+        "Cue ball",
+        x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
+        v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.17", KILOGRAM),
+        shape=shapes.Disc(decimal("0.0285", METRE)),
+    )
+    scene.add_rigid_body(
+        "Object ball",
+        x=Vector2(0.0 * METRE, decimal("-0.0285", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.17", KILOGRAM),
+        shape=shapes.Disc(decimal("0.0285", METRE)),
+    )
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
 UNIVERSE_PRESETS = [
     Preset(
         "MOMENTUM_FROM_NOWHERE",
@@ -111,6 +133,19 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.05", SECOND),
         tier=4,
+    ),
+    Preset(
+        "GLANCING_HIT_WITHOUT_THE_THIRD_LAW",
+        "A glancing hit whose impulses are no pair",
+        "In a universe whose contact impulses are no pair, a cue ball at 2 m/s strikes an "
+        "object ball half a ball off centre and takes back half the impulse it gives: the two "
+        "balls part at 60 degrees, where every billiard table shows 90, and the pair "
+        "gains 0.196 kg m/s and 0.227 J.",
+        glancing_hit_without_the_third_law,
+        focus="Object ball",
+        view="plane",
+        strobe=decimal("0.05", SECOND),
+        tier=7,
     ),
     Preset(
         "BALL_BOUNCES_HIGHER",
