@@ -12,6 +12,7 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
 from simulation.datasets.induction import INDUCTION
@@ -41,6 +42,7 @@ DATASETS = (
     ELECTRON,
     INDUCTION,
     LIGHT_SPEED,
+    GRAVITY_SPEED,
     OPTICS,
     FRICTION,
     THERMAL,

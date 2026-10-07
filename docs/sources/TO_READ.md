@@ -189,6 +189,8 @@ on 2026-10-07.
 | D11c.1 | Rømer's article in the *Journal des sçavans* (7 December 1676): the 22 minutes in his words, and the eclipse timings | untraced in full | ROMERS_IO; the lesson's table, now undecided |
 | D11c.2 | Fizeau's figure in leagues, and the wheel's rates of the first eclipse, to estimate an uncertainty from their scatter | Gallica scans unreachable | FIZEAUS_WHEEL; the lesson's table, now undecided |
 | D11c.3 | Foucault (1862): whether "about 500 km/s" is a limit of error or a probable error | the same | the lesson's table, read now as a limit |
+| D11c.8 | Laplace's *Traité* IV (1805), Book X, ch. VII: the bound of 7 million times light's speed in his own words, and what it assumes | untraced; read through Carlip's paper (arXiv blocked) | GRAVITY_AT_LIGHT_SPEED, entered in `GRAVITY_SPEED` as an upper limit on c / c_g |
+| D11c.9 | Abbott et al. (2017), *Astrophys. J. Lett.* 848, L13: the sentence giving the bound (−3 × 10⁻¹⁵, +7 × 10⁻¹⁶) and the assumed emission delay | arXiv blocked | GRAVITY_AT_LIGHT_SPEED, entered in `GRAVITY_SPEED` as an upper limit on \|c_g − c\| / c |
 | D11c.6 | Hertz (1888): the wave's length in his hall and the oscillator's frequency; the speed about 2.8e8 m/s found only in a secondary summary | untraced | HERTZS_STANDING_WAVES |
 
 ## Tier 11d (`docs/plans/tier11d.md`, the register D11d.1 to D11d.11)

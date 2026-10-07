@@ -330,6 +330,21 @@ the post-Newtonian sizes (v/c)² and G M/(r c²), labelled estimates. The Earth 
 charges 1 m apart, one moving at 0.1 c, read X = 0.1 and are flagged: Coulomb's instantaneous push is outside its
 domain there, and the retarded formulation holds them.
 
+### The look-back, run
+
+Three presets run the three limits beside the models that act at once. [A push down a long rod takes
+time](preset:PUSH_A_LONG_ROD) strikes a chain of fifty masses over 5 m at c_s = 5 m/s beside a rigid rod of the same
+mass; `readings.propagation` reads the chain's crossing ratio and its bound Δv L/c_s on the far ends, and flags the
+rigid rod's assumption A7.21 (the notes above use a Δv of 0.1 m/s for their 0.1 m; the preset's centre of mass moves at
+0.001 m/s, so its bound is 0.001 m, the same ratio). [Gravitation as news at light's speed](preset:GRAVITY_AT_LIGHT_SPEED)
+reads the binary's crossing ratio, the retarded pull's 4π v/c, and sets Newton's pull, a pull to the retarded place
+and general relativity's waves beside Laplace's bound and GW170817's limit, both as search summaries give them and
+both papers still to read (`simulation/datasets/gravity_speed.py`). [The far charge hears
+late](preset:RETARDED_NEWS) reads the electromagnetic force between driven charges in the retarded formulation: nothing
+before 1 m/c = 3.33564 ns, then the pulse of the start's acceleration. The grid's fields are drawn in the sandbox as
+E and c B layers, a colour map and arrows on the plane (the Fields page and the Show menu's "Fields"), as
+[PAINT_B_WATCH_E](preset:PAINT_B_WATCH_E) plays: the share of the field held as E and as B trades as the rings spread.
+
 ## Without Maxwell's current
 
 The displacement current is the term that makes influence travel, and a scene may remove it: `scene.bend("A11.33",
