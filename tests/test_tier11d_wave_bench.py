@@ -229,6 +229,16 @@ def test_a_probe_reads_the_closed_form_and_stays_on_the_screen():
     assert "probe" not in "\n".join(system_readings.report_lines(scene))
 
 
+def test_the_plates_probe_stands_at_a_frequency_not_a_length():
+    scene = bench()
+    scene.add_plates("Bench", "Plates", m("0.1"), [hz("2e9")], hz("3.5e9"))
+    scene.move_probe("Bench", "Plates", hz("1.6e9"))
+    probe = row(scene, "Plates")["probe"]
+    assert probe["values"][0]["value"] == pytest.approx(math.sqrt(1.0 - (1.49896229 / 1.6) ** 2))
+    with pytest.raises(Exception, match="must be in"):
+        scene.move_probe("Bench", "Plates", m("1"))
+
+
 def test_a_charge_faster_than_light_in_water_leaves_a_cone_the_wavelets_touch():
     scene = bench()
     c = LIGHT_SPEED

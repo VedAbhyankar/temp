@@ -6,6 +6,7 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
+from engine.tier0_kinematics_scalar.quantity import decimal
 from simulation import inputs
 from simulation import universe as universes
 
@@ -228,7 +229,8 @@ class SceneCalls:
     def probe_bench(self, bench, experiment, x):
         """A click on a wave bench's plot: the experiment's probe moved to `x` metres from the
         axis, by move_probe (A11.85)."""
-        at = inputs.entered("position", f"{x:.9g}")
+        axis = self.scene.wave_bench(bench).experiments[experiment].axis
+        at = decimal(f"{x:.9g}", axis)
         return self._attempt(f"Probing {experiment}",
                              lambda: self.scene.move_probe(bench, experiment, at))  # fmt: skip
 

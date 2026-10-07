@@ -32,8 +32,8 @@ class Experiment:
     """One experiment on a bench: its kind, its parameters as given, the span of its screen
     along x (metres) and where its probe stands (None until placed)."""
 
-    def __init__(self, name, kind, span, **parameters):
-        self.name, self.kind, self.span = name, kind, span
+    def __init__(self, name, kind, span, axis=METRE, **parameters):
+        self.name, self.kind, self.span, self.axis = name, kind, span, axis
         self.parameters = parameters
         self.probe = None
         self.cache = {}
@@ -109,13 +109,13 @@ class WaveBenchMixin:
         found.changed()
 
     def move_probe(self, bench, experiment, x):
-        """Place an experiment's probe at `x` along its screen, in metres from the axis; None
-        takes it away. The probe reads the pattern's closed form at that place (A11.85)."""
+        """Place an experiment's probe at `x` along its screen, in metres from the axis (in hertz
+        for the plates' frequency); None takes it away. The probe reads the pattern's closed form at that place (A11.85)."""
         found = self.wave_bench(bench).experiments[experiment]
         if x is None:
             found.probe = None
             return
-        x = _metres(x, "a probe's place")
+        x = require(x, found.axis, "a probe's place")
         low, high = found.span
         if not low <= x.value <= high:  # A11.85: the probe stands on the experiment's screen
             raise ValueError(
@@ -244,7 +244,8 @@ class WaveBenchMixin:
         if highest.lower <= 0.0 or any(f.lower <= 0.0 for f in read):  # A11.83
             raise ValueError("frequencies are surely positive (A11.83)")
         return self._add_experiment(bench, Experiment(
-            name, "plates", (0.0, highest.value), separation=a, frequencies=read))  # fmt: skip
+            name, "plates", (0.0, highest.value), HERTZ, separation=a,
+            frequencies=read))  # fmt: skip
 
     def add_charge(self, bench, name, start, velocity, medium_="water"):
         """A charge from `start` moving at constant `velocity` (a vector, m/s) through a medium:

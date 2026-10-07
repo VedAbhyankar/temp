@@ -7,6 +7,7 @@ scene a stop.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from engine.tier11d_optics.guides import HERTZ
 from simulation import wave_bench_readings
 from simulation.datasets import find
 from simulation.datasets.optics import INCH
@@ -15,6 +16,14 @@ from simulation.presets.preset import Preset
 
 def m(text):
     return decimal(text, METRE)
+
+
+def d(text):
+    return decimal(text, DIMENSIONLESS)
+
+
+def hz(text):
+    return decimal(text, HERTZ)
 
 
 def _clock(scene):
@@ -62,6 +71,21 @@ def slit_narrowed(scene):
     for width in ("60", "20", "3"):
         scene.add_slit("Slit narrowed", f"Slit of {width} wavelengths", m(f"{float(width) * 0.5e-6}"),
                        m("0.5e-6"), m("50e-6"), m("100e-6"))  # fmt: skip
+
+
+def light_tunnels(scene):
+    _clock(scene)
+    scene.add_wave_bench("Frustrated reflection")
+    scene.add_gap("Frustrated reflection", "Two blocks of N-BK7", "N-BK7", "air",
+                  d("0.7853981633974483"), m("500e-9"), (m("100e-9"), m("200e-9"), m("500e-9")),
+                  m("600e-9"))  # fmt: skip
+
+
+def waveguide_cutoff(scene):
+    _clock(scene)
+    scene.add_wave_bench("Plates")
+    scene.add_plates("Plates", "Two plates 10 cm apart", m("0.1"),
+                     (hz("1e9"), hz("2e9"), hz("2.5e9")), hz("3.5e9"))  # fmt: skip
 
 
 # --- evidence -------------------------------------------------------------------------------
@@ -136,5 +160,24 @@ TIER11D_BENCH_PRESETS = [
         "to 0.87 to 0.09, and the blur the rays declare, lambda z / a, brings it to 0.90 or more.",
         slit_narrowed,
         "Slit narrowed",
+    ),
+    _bench(
+        "LIGHT_TUNNELS",
+        "Light across a gap where no ray can go",
+        "Two blocks of N-BK7 with an air gap, s-light at 45 degrees inside the glass, past the "
+        "critical angle of 41.11 degrees at 500 nm. No ray crosses, yet 0.610, 0.236 and 0.0116 "
+        "of the light pass gaps of 100, 200 and 500 nm: the field in the gap dies away over "
+        "201 nm and its tail reaches the second block.",
+        light_tunnels,
+        "Frustrated reflection",
+    ),
+    _bench(
+        "WAVEGUIDE_CUTOFF",
+        "Two metal plates: waves above a cutoff travel, below it they die",
+        "Between two perfect conductors 10 cm apart a wave with its electric field along the "
+        "plates travels only above c/2a = 1.49896 GHz. At 1 GHz it dies away in 4.27 cm; at "
+        "2 GHz it travels along the plates at 0.662 c.",
+        waveguide_cutoff,
+        "Plates",
     ),
 ]

@@ -48,6 +48,21 @@ def test_a_disc_has_a_bright_spot_where_rays_have_a_shadow():
     assert presets.find_preset("POISSONS_SPOT").evidence is None
 
 
+def test_light_tunnels_the_gap_the_rays_cannot_cross():
+    text = lines("LIGHT_TUNNELS")
+    assert "the field falls e-fold in: 200.9618 nm" in text
+    assert "s-light across a gap of 100 nm, closed form: 0.6099965" in text
+    assert "s-light across a gap of 500 nm, layer matrix: 0.01162792" in text
+    assert "the ray model across a gap of 200 nm: 0 ± 0" in text
+
+
+def test_plates_pass_a_wave_above_their_cutoff_and_stop_it_below():
+    text = lines("WAVEGUIDE_CUTOFF")
+    assert "lowest cutoff, c / 2a: 1.498962 GHz" in text
+    assert "at 1 GHz the wave dies along the plates, e-fold in: 0.04272943 m" in text
+    assert "at 2 GHz the wave travels along the plates at: 0.6620257 c" in text
+
+
 def test_a_slit_narrowed_leaves_the_sharp_shadow_and_the_blur_holds_nine_tenths():
     text = lines("SLIT_NARROWED")
     assert "Fresnel number (a/2)^2 / (lambda z): 9 ±" in text
