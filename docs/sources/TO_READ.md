@@ -153,8 +153,6 @@ Works the book cites that have not yet been read at the place cited, with what e
   pp. 423–428, DOI 10.1103/RevModPhys.29.423), but the text is behind the publisher's paywall (journals.aps.org
   returned 403; Semantic Scholar lists it closed, with no abstract), and no open copy was found. The one secondary
   account read, arXiv 1408.2451, states the direction of the runaway the wrong way round against its own equation.
-- I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
-  Chapter 4's further reading.
 - G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
   printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
 - J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
