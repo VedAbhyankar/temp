@@ -42,6 +42,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
 from simulation import presets, readings  # noqa: E402
+from viz import markdown_page  # noqa: E402
 from viz.tiers import tier_order  # noqa: E402
 
 PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
@@ -331,8 +332,8 @@ def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_tha
 
 def as_read(name):
     """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
-    holds no underscore (the heading is `## name`, set by viz.markdown_page)."""
-    return re.sub(r"(?<![\w_])([A-Za-z])_([A-Za-z0-9]{1,3})(?![\w_])", r"\1\2", name)
+    holds no underscore (the heading is `## name`, set by viz.markdown_page with this pattern)."""
+    return markdown_page._SUBSCRIPT.sub(r"\1\2", name)
 
 
 def _shard(keys):
