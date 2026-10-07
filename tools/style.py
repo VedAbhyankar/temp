@@ -9,7 +9,7 @@ The scan finds:
 - a foil, "X, never Y" or "and never";
 - honestly, genuinely, genuine, actually, truly, really, simply and merely;
 - bold in Markdown (**...** or __...__) outside a heading, a code span and a code block, tables
-  included, and <strong> or <b> in a guide page's template;
+  included, and <strong> or <b> in a guide page's template or a book applet;
 - a run-in label: a paragraph or a list item that opens on an italic phrase ending in ".", ":" or "?";
 - italics around lowercase words outside a definition: a phrase in italics that starts lowercase,
   longer than a symbol, with no definition beside it ("a *range* is", "a *kick*, the", "called *x*");
@@ -185,7 +185,7 @@ def _emphasis(name, text):
                 continue  # a term at its definition
             line = text.count("\n", 0, match.start()) + 1
             found.append((name, line, "italic emphasis", match.group(0)[:80]))
-    elif name.endswith(".html"):
+    elif name.endswith((".html", ".js")):
         for match in HTML_BOLD.finditer(text):
             found.append((name, text.count("\n", 0, match.start()) + 1, "bold", match.group(0)))
     checked = _prose(text) if name.endswith(".md") else text

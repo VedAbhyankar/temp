@@ -41,8 +41,9 @@ carries"). The title of a work is in italics (*Two New Sciences*). A symbol may 
 they read: press "Run to stop", choose View > "Track upright", the Laws table reads "kept". An explainer's moment is a
 sentence that opens on its time: "At t = 2.021 s, the step ending here takes the ball below zero." An assumption's id
 in a table is plain text, `A0.29`. `tools/style.py scan` flags bold, an italic or bold label at the head of a
-paragraph or a list item, italics around lowercase words outside a definition, and a callout word at the start of a
-line.
+paragraph or a list item, italics around lowercase words outside a definition, `<strong>` or `<b>` in a guide
+template or a book applet, and a callout word at the start of a line. Its count is 0 when no emphasis marker remains
+in the prose; math, code, list bullets and table syntax are not markers.
 
 ## Voice
 

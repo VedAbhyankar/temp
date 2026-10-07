@@ -38,3 +38,11 @@ def test_the_scan_finds_bold_run_in_labels_and_italic_emphasis():
     assert found("Galileo's *Two New Sciences* (1638), and *dt*, the step.\n") == []
     assert found("At t = 2.021 s, the ball lands; the table reads \"kept\".\n") == []
     assert found("```\nx = a**2  # *kept*\n```\n") == []
+
+
+def test_the_scan_finds_bold_in_html_and_applet_markup():
+    """<b> and <strong> are emphasis in a page's template or an applet; <em> for a title is not."""
+    found = lambda name, text: [kind for _, _, kind, _ in style()._emphasis(name, text)]  # noqa: E731
+    assert found("x.html", "<p>The ball lands <strong>here</strong>.</p>\n") == ["bold"]
+    assert found("x.js", "label.innerHTML = '<b>kept</b>';\n") == ["bold"]
+    assert found("x.html", "<p>See <em>Two New Sciences</em>.</p>\n") == []
