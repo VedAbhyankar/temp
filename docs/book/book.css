@@ -264,7 +264,7 @@ details.sim > summary:hover { color: var(--ink); }
 details.sim > :not(summary) { margin-left: 0.7rem; margin-right: 0.7rem; }
 details.sim > summary + * { margin-top: 0.1rem; }
 details.sim > :last-child { margin-bottom: 0.7rem; }
-details.sim p, details.sim ul, details.sim ol { margin: 0 0 0.55rem; }
+details.sim p, details.sim ul, details.sim ol { margin-top: 0; margin-bottom: 0.55rem; }
 details.sim pre, details.sim .session, details.sim figure.code { font-size: 0.8rem; max-width: none; }
 details.sim .aside-row { display: block; }
 .ref.planned { color: var(--ink-2); border-bottom: 1px dotted var(--ink-3); }
