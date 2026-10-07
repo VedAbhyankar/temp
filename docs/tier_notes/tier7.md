@@ -224,6 +224,7 @@ The coefficient of restitution was first measured by Newton, with balls hung as 
 - Moving overlapping bodies apart (box2d-lite's bias velocity, Baumgarte's stabilisation): it moves bodies by no law of motion (A7.11), and is a stability measure for resting contact, Tier 8's.
 - Continuous collision detection. A body is tried where each step leaves it, so one that passes wholly through another within a step is missed: a ball of radius 0.1 m would have to cross a floor 1 m deep and its own 0.2 m in one step of 0.2 ms, at 6000 m/s. No scenario comes near it.
 - Polygons besides the box, and three axes: no scenario needs them.
+- From the collisions catalogue (`docs/plans/scenarios.md`), left for later work: a Hertz contact inside Tier 7's solver (Tier 9's contact springs carry it, in [Rigid against deformable](preset:RIGID_AGAINST_DEFORMABLE) and [A cradle of steel balls](preset:STEEL_CRADLE)); Newton's pendulums on threads, since Tier 8's distance joints widen their ranges past use within 0.3 s at 1 ms steps; billiards and the break, which need Tier 8's friction; and two universes whose assumptions no bend registers, negative mass colliding and collisions that keep momentum and lose angular momentum, each a re-opening of the tier that owns the assumption (Tier 2's mass, Tier 7's contact normal).
 - A spatial grid or tree for the broad phase: no scene is slow without it.
 
 ## Departures from the spec
