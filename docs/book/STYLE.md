@@ -68,6 +68,11 @@ dv/dt = v dv/dx, and the change of variable it licenses is shown; a vector insid
 componentwise in a fixed basis, and a moving basis is differentiated; a line integral is parameterised and worked on
 numbers.
 
+Once vectors are introduced, the terms follow the vector model throughout: a vector, its magnitude, a unit vector,
+its component along a unit vector, the dot and cross products, scalar times vector. A quantity that is a vector is
+named and written as one (bold or arrowed, by the convention the chapter states), and a scalar equation stands only
+where it is the component of a vector one, said as such.
+
 Paradigms change with care. When the book moves between representations (a number line and an interval, a graph
 of x against t and a path in the x-y plane, components and a vector, one frame and another), it says what changes:
 an x-y path hides its time parameter, which an x-t graph shows on an axis; a position vector needs an origin, and a

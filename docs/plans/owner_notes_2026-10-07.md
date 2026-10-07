@@ -112,6 +112,8 @@ same structure; the coordinator runs on the strongest model at high effort (`/mo
    paths. Each with numbers.
 9. Graphics, design and layout: better figures; the layout bugs throughout the chapters found and fixed (each
    chapter rendered and checked at desktop and phone widths, every figure, table, equation and applet).
+11. Once vectors are introduced, the mathematical terms stay consistent with the vector model (`docs/book/STYLE.md`),
+    in the book, the lessons and the guide.
 10. The book reads as a book throughout; the guide is the project-specific, implementation-level companion.
 
 ### The lessons and presets (wave 2 session, after its lessons 2 to 6 row)
