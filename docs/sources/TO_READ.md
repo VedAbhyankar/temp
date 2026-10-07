@@ -243,6 +243,7 @@ scan), D11d.9 (the modified Edlén equation, NIST), D11d.10 (Foucault, *C. R.* 3
 |---|---|---|
 | Eötvös, Pekár and Fekete's limits, about 5 × 10⁻⁹ | *Ann. Phys.* 68, 11 (1922), the tables | out: read only through Will (2014) and Király's slides |
 | Newton's "3 inches": whether the error is in the chords or in the arcs, and of which descent | the Latin of the Scholium, 3rd ed. (1726) | in the datasets as 3 inches in 8 feet, the reading named in the note |
+| Kater's 39.13929 in (Tier 9's D9.7) and the inch of Shuckburgh's scale in terms of today's | *Phil. Trans.* 108 (1818), the later pages and Kater's 1819 paper; the Imperial Standard Yard's relation to Bird's yard | out: the 1818 paper's conclusion reads 39.13860, 39.13717 and 39.13842 in; the scales' spread bounds the unit in the evidence row |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
 
 ## The book, Part III (Chapters 7 to 9, Interlude B)

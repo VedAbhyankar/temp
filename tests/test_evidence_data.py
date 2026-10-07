@@ -114,3 +114,17 @@ def test_the_inverse_square_keeps_keplers_third_law_and_cavendish_agrees_with_to
 
 def test_folio_107v_refuses_a_uniform_speed_and_holds_the_law_of_squares_in_tension():
     assert [v for _, _, v in _rows("BLOCK_ON_A_FRICTIONLESS_SLOPE")] == ["in tension", "disagrees"]
+
+
+def test_katers_twelve_sets_as_printed_and_the_seconds_pendulum_inside_the_spheres_range():
+    from simulation.datasets.seconds_pendulum import READINGS
+
+    kater = find("KATER")
+    shuckburgh = kater["Kater's seconds pendulum, London, Shuckburgh's scale"]
+    assert "39,13860" in shuckburgh.source.where and "'Mean 39.13829'" in shuckburgh.source.where
+    assert abs(shuckburgh.value.value - 39.13860 * 0.0254) < 1e-12
+    assert abs(shuckburgh.sigma.value - 0.0003 / math.sqrt(3) * 0.0254) < 1e-12
+    mean = sum(float(text) for _, text in READINGS) / len(READINGS)
+    assert len(READINGS) == 12 and abs(mean - 39.13829) < 1e-4
+    assert kater["Kater's seconds pendulum, London, General Roy's scale"].sigma is None
+    assert [v for _, _, v in _rows("UNIFORM_FIELD_FROM_NEWTON")] == ["agrees"]

@@ -23,6 +23,7 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
+from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.sound import SOUND
 
@@ -33,6 +34,7 @@ DATASETS = (
     GALILEO,
     ORBITS,
     DENSITY,
+    KATER,
     PENDULUMS,
     CHAOS,
     DESCENTS,
