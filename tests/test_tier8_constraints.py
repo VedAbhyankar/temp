@@ -224,3 +224,30 @@ def test_the_readings_give_each_joint_and_each_friction_point():
     assert joint["name"] == "Rod" and joint["solved"]
     assert abs(joint["power"]["value"]) <= joint["power_bound"] + 1e-15
     assert abs(joint["violation"]["value"]) < 1e-6
+
+
+def test_a_universe_whose_friction_pushes_speeds_a_shoved_block_up_at_0_2_g():
+    """A0.43, A8.3: ours refuses mu_k = -0.2; bent to "friction that pushes" it takes it, and
+    a block shoved at 1 m/s on a flat floor slides faster at 0.2 g = 1.96404 m/s^2."""
+    import pytest
+
+    from engine.tier8_constraints.friction import INVERTED, PUSHING
+
+    with pytest.raises(ValueError, match="A8.3"):
+        checked_friction(decimal("0.3", DIMENSIONLESS), decimal("-0.2", DIMENSIONLESS))
+    checked_friction(decimal("0.3", DIMENSIONLESS), decimal("-0.2", DIMENSIONLESS), PUSHING)
+    checked_friction(decimal("0.7", DIMENSIONLESS), decimal("0.9", DIMENSIONLESS), INVERTED)
+    with pytest.raises(ValueError, match="A8.3"):
+        checked_friction(decimal("-0.1", DIMENSIONLESS), decimal("-0.2", DIMENSIONLESS), PUSHING)
+    from simulation import presets
+
+    [preset] = [p for p in presets.ALL if p.key == "FRICTION_THAT_PUSHES"]
+    scene = presets.load(preset)
+    with pytest.raises(ValueError, match="set it within first"):
+        scene.unbend("A8.3")
+    for _ in range(200):
+        scene.step()
+    block = [o for o in scene.objects() if o.name == "Block"][0]
+    v = block.particle.v[0]
+    assert v.lower <= 1.0 + 0.2 * 9.82022 * 0.2 <= v.upper
+    assert scene.constraint_state().heat.value < 0.0  # friction's work, positive: heat below 0

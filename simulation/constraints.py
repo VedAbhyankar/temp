@@ -20,11 +20,12 @@ from engine.tier7_collision.rounding import nominal, up
 from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.correction import project
-from engine.tier8_constraints.friction import SLIDES
+from engine.tier8_constraints.friction import COULOMB, INVERTED, PUSHING, RULES, SLIDES
+from engine.tier8_constraints.friction import checked_friction
 from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
 from engine.tier8_constraints.rows import FRICTION, NORMAL
 from engine.tier7_collision import broad, outline
-from simulation import contacts
+from simulation import contacts, universe
 from simulation.surfaces import Surfaces
 
 SOLVERS = ("tier 7", "tier 8")
@@ -539,3 +540,65 @@ def checked_solver(kind):
 
 
 __all__ = ["DIMENSIONLESS", "NEWTON", "NEWTON_METRE", "Vector", "require"]
+
+
+# --- Tier 8: Coulomb's coefficients (A8.3) ------------------------------------------------
+
+
+def _friction_rule_checked(value):
+    if value not in RULES:
+        raise ValueError(f"the rule of friction is one of {RULES}, not {value!r}")
+    return value
+
+
+def _friction_rule(value):
+    """This universe's rule for the coefficients, in words."""
+    if value == PUSHING:
+        return ("a kinetic coefficient may lie below zero: sliding friction pushes along the "
+                "sliding, |mu_k| N, and does positive work")  # fmt: skip
+    if value == INVERTED:
+        return ("a kinetic coefficient may lie above the static one: a point that breaks loose "
+                "meets more friction sliding than could hold it at rest")  # fmt: skip
+    return "both coefficients at least zero, the kinetic at most the static"
+
+
+def _friction_withholds(scene, value):
+    """Energy, where a pair's sliding friction pushes along the sliding (A8.3 bent)."""
+    if value != PUSHING:
+        return {}
+    for first, second, pair in scene.friction_table():
+        if pair.kinetic.value.upper < 0.0:
+            return {"energy": f"{first} on {second} slides with mu_k = "
+                              f"{pair.kinetic.value.value:g}: sliding friction pushes along the "
+                              "sliding and does positive work (A8.3 bent)"}  # fmt: skip
+    return {}
+
+
+def _friction_admits(scene, value):
+    """Every row of the scene's table holds under the new rule (A8.3)."""
+    for first, second, pair in scene.friction_table():
+        try:
+            checked_friction(pair.static.value, pair.kinetic.value, value)  # A8.3
+        except ValueError as reason:
+            raise ValueError(f"{first} on {second}: {reason}; set it within first") from reason
+
+
+universe.register_bend(
+    "A8.3",
+    "Coulomb's friction coefficients",
+    tier=8,
+    ours="both coefficients at least zero, the kinetic at most the static",
+    parameter="the rule of friction",
+    kind="choice",
+    choices=RULES,
+    ours_value=COULOMB,
+    allowed=", ".join(RULES),
+    meaning="Friction that pushes: a sliding point is pushed along its sliding, and a block "
+    "given a shove on a flat floor speeds up, its heat below zero. Static below kinetic: a "
+    "point that breaks loose meets more friction sliding than could hold it, so it stops at "
+    "once, and Coulomb's law gives it no motion it can keep.",
+    checked=_friction_rule_checked,
+    rule=_friction_rule,
+    withholds=_friction_withholds,
+    admits=_friction_admits,
+)

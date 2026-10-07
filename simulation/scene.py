@@ -1126,7 +1126,8 @@ class Scene(
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        self._constraints.surfaces.set_friction(first, second, static, kinetic)
+        self._constraints.surfaces.set_friction(first, second, static, kinetic,
+                                                self.rule("A8.3"))  # A8.3, as bent  # fmt: skip
         logger.info("set_friction: %r %r %s %s", first, second, static, kinetic)
 
     def friction_of(self, first, second):

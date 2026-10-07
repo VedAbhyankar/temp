@@ -257,6 +257,10 @@ def _update(unit, state):
             change, row.impulse, clamp = -row.impulse, 0.0 * NEWTON_SECOND, "zero"
         else:
             row.impulse = total
+    elif row.kind == FRICTION and row.mu.value < 0.0:  # A8.3 bent: friction that pushes
+        clamp = "+" if row.start.value < 0.0 else "-"  # along the sliding, |mu_k| P_n
+        new = (1.0 if clamp == "+" else -1.0) * row.mu.value * row.partner.impulse
+        change, row.impulse = new - row.impulse, new
     elif row.kind == FRICTION:
         bound = row.mu.value * row.partner.impulse  # A8.1: |P_t| <= mu P_n
         if total.value > bound.value:

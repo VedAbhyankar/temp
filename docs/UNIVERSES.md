@@ -88,13 +88,17 @@ notes log it in their re-openings.
 | A4.3 | 4 | the reaction λ at a collision | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision, and the energy a collision gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE)) |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
+| A8.3 | 8 | the rule of friction | coulomb | coulomb, friction that pushes, static below kinetic | a kinetic coefficient below zero pushes a sliding point along its sliding and does positive work ([FRICTION_THAT_PUSHES](preset:FRICTION_THAT_PUSHES)); kinetic above static leaves a block on a slope between the two angles no motion it can keep ([STATIC_BELOW_KINETIC](preset:STATIC_BELOW_KINETIC)) |
 
 ## The universes run
 
-Each is a preset in `simulation/presets/universes.py`, its explainer in `simulation/presets/explainers/`.
+Each is a preset in `simulation/presets/universes.py`, or in its tier's presets beside the scenes it bends
+(`simulation/presets/tier8.py` for A8.3), its explainer in `simulation/presets/explainers/`.
 
 | Preset | Bend | What breaks, and why our law is the one it is |
 |---|---|---|
 | MOMENTUM_FROM_NOWHERE | A4.3, λ = 0.5 | each collision makes 0.227 kg m/s; the table sees 0.302 J gained, a frame riding at 2 m/s sees 0.151 J lost; energy conserved in every frame by Galilean relativity forces momentum conserved |
 | BALL_BOUNCES_HIGHER | A7.6, e = 1.2 | each contact gives 44% more kinetic energy; the ball escapes the Earth after 43 contacts; e above 1 is a bounce filmed backwards, forbidden by the second law |
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |
+| FRICTION_THAT_PUSHES | A8.3, μ_k = −0.2 | a block shoved at 1 m/s on a flat floor speeds up at 1.96 m/s², to 2.96 m/s in a second; the floor's friction books −3.89 J of heat; friction against the sliding is what makes a rubbing contact turn motion into heat, the second law |
+| STATIC_BELOW_KINETIC | A8.3, μ_s = 0.7, μ_k = 0.9 | a block on a 40° slope can neither rest nor slide; the engine stops it each step, its friction 6.31 N above its static ceiling 5.27 N; μ_k ≤ μ_s leaves every slope an answer |
