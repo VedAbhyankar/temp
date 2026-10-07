@@ -478,38 +478,38 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="turn">
   <h2><span class="sec">§2</span>The turn of a joint's line</h2>
   <p>A distance joint pulls along the line between its anchors, <var>d</var> = <var>g</var> / |<var>g</var>|. Each anchor's place has a range, so <var>d</var> has one too, and the solve needs it. The interval quotient divides each component of <var>g</var> by the range of |<var>g</var>|, and a reach along the line, which leaves its direction alone, widens <var>d</var> as much as a reach across it. The line's turn depends on the reach across it alone. With <var>g</var>₀ the nominal gap, <var>d</var>₀ its direction and <var>t</var>₀ at a right angle to it, <var>g</var> · <var>d</var>₀ ≥ |<var>g</var>₀| − <var>R</var> and |<var>g</var> · <var>t</var>₀| ≤ <var>T</var>, <var>R</var> and <var>T</var> the reaches along and across. The line turns by an angle α with sin α ≤ tan α ≤ <var>s</var> = <var>T</var> / (|<var>g</var>₀| − <var>R</var>), and each component moves by at most <var>s</var>² |<var>d</var>₀ᵢ| + <var>s</var> |<var>t</var>₀ᵢ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">direction_range</span><span class="code-where">engine/tier8_constraints/joints.py · lines 267–298</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/joints.py" data-first="267" data-last="298"><span class="ln" data-n="267"><span class="t-k">def</span> <span class="t-f">direction_range</span>(gap):</span>
-<span class="ln" data-n="268">    <span class="t-d">"""d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the</span></span>
-<span class="ln" data-n="269"><span class="t-d">    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".</span></span>
-<span class="ln" data-n="270"></span>
-<span class="ln" data-n="271"><span class="t-d">    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D</span></span>
-<span class="ln" data-n="272"><span class="t-d">    has g . d0 &gt;= |g0| - R and |g . t0| = |D . t0| &lt;= T, where R = sum |d0_i| r_i and</span></span>
-<span class="ln" data-n="273"><span class="t-d">    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with</span></span>
-<span class="ln" data-n="274"><span class="t-d">    sin a &lt;= tan a &lt;= s = T / (|g0| - R), and |d_i - d0_i| &lt;= (1 - cos a) |d0_i| + sin a |t0_i|</span></span>
-<span class="ln" data-n="275"><span class="t-d">    &lt;= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the</span></span>
-<span class="ln" data-n="276"><span class="t-d">    interval quotient g / |g| counted it again in each component, and a place's range along</span></span>
-<span class="ln" data-n="277"><span class="t-d">    the joint, which the joint keeps, widened the direction as much as one across it.</span></span>
-<span class="ln" data-n="278"><span class="t-d">    """</span></span>
-<span class="ln" data-n="279">    centre = [c.value <span class="t-k">for</span> c <span class="t-k">in</span> gap]</span>
-<span class="ln" data-n="280">    size = math.hypot(*centre)</span>
-<span class="ln" data-n="281">    reach = [up(<span class="t-b">max</span>(c.upper - v, v - c.lower, <span class="t-n">0.0</span>)) <span class="t-k">for</span> c, v <span class="t-k">in</span> <span class="t-b">zip</span>(gap, centre)]</span>
-<span class="ln" data-n="282">    <span class="t-k">if</span> size == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-b">len</span>(centre) != <span class="t-n">2</span>:</span>
-<span class="ln" data-n="283">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
-<span class="ln" data-n="284">    d0 = [v / size <span class="t-k">for</span> v <span class="t-k">in</span> centre]</span>
-<span class="ln" data-n="285">    t0 = [-d0[<span class="t-n">1</span>], d0[<span class="t-n">0</span>]]</span>
-<span class="ln" data-n="286">    along = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, reach)])</span>
-<span class="ln" data-n="287">    across = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(t0, reach)])</span>
-<span class="ln" data-n="288">    room = (size - along) * (<span class="t-n">1.0</span> - <span class="t-n">2.0</span>**-<span class="t-n">50</span>)  <span class="t-c"># |g0| - R, rounded down</span></span>
-<span class="ln" data-n="289">    <span class="t-k">if</span> room &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: anchors that may coincide have no line between them</span></span>
-<span class="ln" data-n="290">        <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="291">            <span class="t-s">"a distance joint's anchors may coincide: no line between them to pull along"</span></span>
-<span class="ln" data-n="292">        )</span>
-<span class="ln" data-n="293">    s = up(up(across / room) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span>
-<span class="ln" data-n="294">    <span class="t-k">if</span> s &gt;= <span class="t-n">1.0</span>:  <span class="t-c"># the line may turn past a right angle: the quotient's own range</span></span>
-<span class="ln" data-n="295">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
-<span class="ln" data-n="296">    radius = [sum_up([mul_up(s, s, <span class="t-b">abs</span>(a)), mul_up(s, <span class="t-b">abs</span>(b))]) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(d0, t0)]</span>
-<span class="ln" data-n="297">    radius = [sum_up([r, <span class="t-n">4.0</span> * ROUNDING]) <span class="t-k">for</span> r <span class="t-k">in</span> radius]  <span class="t-c"># d0's own rounding, |d0_i| &lt;= 1</span></span>
-<span class="ln" data-n="298">    <span class="t-k">return</span> Vector(*(Quantity(a, DIMENSIONLESS, r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, radius)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">direction_range</span><span class="code-where">engine/tier8_constraints/joints.py · lines 266–297</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/joints.py" data-first="266" data-last="297"><span class="ln" data-n="266"><span class="t-k">def</span> <span class="t-f">direction_range</span>(gap):</span>
+<span class="ln" data-n="267">    <span class="t-d">"""d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the</span></span>
+<span class="ln" data-n="268"><span class="t-d">    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".</span></span>
+<span class="ln" data-n="269"></span>
+<span class="ln" data-n="270"><span class="t-d">    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D</span></span>
+<span class="ln" data-n="271"><span class="t-d">    has g . d0 &gt;= |g0| - R and |g . t0| = |D . t0| &lt;= T, where R = sum |d0_i| r_i and</span></span>
+<span class="ln" data-n="272"><span class="t-d">    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with</span></span>
+<span class="ln" data-n="273"><span class="t-d">    sin a &lt;= tan a &lt;= s = T / (|g0| - R), and |d_i - d0_i| &lt;= (1 - cos a) |d0_i| + sin a |t0_i|</span></span>
+<span class="ln" data-n="274"><span class="t-d">    &lt;= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the</span></span>
+<span class="ln" data-n="275"><span class="t-d">    interval quotient g / |g| counted it again in each component, and a place's range along</span></span>
+<span class="ln" data-n="276"><span class="t-d">    the joint, which the joint keeps, widened the direction as much as one across it.</span></span>
+<span class="ln" data-n="277"><span class="t-d">    """</span></span>
+<span class="ln" data-n="278">    centre = [c.value <span class="t-k">for</span> c <span class="t-k">in</span> gap]</span>
+<span class="ln" data-n="279">    size = math.hypot(*centre)</span>
+<span class="ln" data-n="280">    reach = [up(<span class="t-b">max</span>(c.upper - v, v - c.lower, <span class="t-n">0.0</span>)) <span class="t-k">for</span> c, v <span class="t-k">in</span> <span class="t-b">zip</span>(gap, centre)]</span>
+<span class="ln" data-n="281">    <span class="t-k">if</span> size == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-b">len</span>(centre) != <span class="t-n">2</span>:</span>
+<span class="ln" data-n="282">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
+<span class="ln" data-n="283">    d0 = [v / size <span class="t-k">for</span> v <span class="t-k">in</span> centre]</span>
+<span class="ln" data-n="284">    t0 = [-d0[<span class="t-n">1</span>], d0[<span class="t-n">0</span>]]</span>
+<span class="ln" data-n="285">    along = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, reach)])</span>
+<span class="ln" data-n="286">    across = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(t0, reach)])</span>
+<span class="ln" data-n="287">    room = (size - along) * (<span class="t-n">1.0</span> - <span class="t-n">2.0</span>**-<span class="t-n">50</span>)  <span class="t-c"># |g0| - R, rounded down</span></span>
+<span class="ln" data-n="288">    <span class="t-k">if</span> room &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: anchors that may coincide have no line between them</span></span>
+<span class="ln" data-n="289">        <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="290">            <span class="t-s">"a distance joint's anchors may coincide: no line between them to pull along"</span></span>
+<span class="ln" data-n="291">        )</span>
+<span class="ln" data-n="292">    s = up(up(across / room) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span>
+<span class="ln" data-n="293">    <span class="t-k">if</span> s &gt;= <span class="t-n">1.0</span>:  <span class="t-c"># the line may turn past a right angle: the quotient's own range</span></span>
+<span class="ln" data-n="294">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
+<span class="ln" data-n="295">    radius = [sum_up([mul_up(s, s, <span class="t-b">abs</span>(a)), mul_up(s, <span class="t-b">abs</span>(b))]) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(d0, t0)]</span>
+<span class="ln" data-n="296">    radius = [sum_up([r, <span class="t-n">4.0</span> * ROUNDING]) <span class="t-k">for</span> r <span class="t-k">in</span> radius]  <span class="t-c"># d0's own rounding, |d0_i| &lt;= 1</span></span>
+<span class="ln" data-n="297">    <span class="t-k">return</span> Vector(*(Quantity(a, DIMENSIONLESS, r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, radius)))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier8_constraints.joints import direction_range</span>
 <span class="in">&gt;&gt;&gt; along = Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE))</span>
@@ -583,7 +583,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="342">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
 <span class="ln" data-n="343">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
 <span class="ln" data-n="344">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
-  <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declares ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step.</p>
+  <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declared ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step. With the widening fixed to subtract what Euler declared, at the upper end of |a|, it declares ±2.876e-5 m, within the 2.875989e-5 m derived from its terms step by step.</p>
 </section>
 
 <section id="period">
