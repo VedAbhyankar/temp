@@ -58,7 +58,7 @@ By hand: ½ m r² = 0.75, m (w² + h²)/12 = 6 × 2/12 = 1 and m L²/12 = 0.5 kg
 
 ## 5. Moving and turning at once: [A spinning baton thrown up](preset:SPINNING_BATON)
 
-A 0.5 kg baton, a rod 0.8 m long, thrown up at (2, 9.8) m/s from 1.5 m, spinning at 12.566 rad/s, two turns a second, on the Earth, under *Velocity Verlet*. Turn on View > **Trace path** and the strobe: the centre's marks trace a parabola while the baton turns at each.
+A 0.5 kg baton, a rod 0.8 m long, thrown up at (2, 9.8) m/s from 1.5 m, spinning at 12.566 rad/s, two turns a second, on the Earth, under *Velocity Verlet*. Turn on View > **Trace path** and the strobe: the centre's marks trace a parabola while the baton turns at each. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0353 m/s² to a body's acceleration, 0.36% of its pull, at 10 m/s, the fastest a body moves; the ranges are the model's and leave it out.
 
 *t = 1.* The centre just past its top, `(1.99999949 ± 6.2e-13, 6.38989441 ± 3e-8) m`; by hand 1.5 + 9.8²/(2 × 9.82022) = 6.3899 m at 0.99794 s. `angle θ` `12.566 ± 2.7e-13 rad  (719.979°)`, two full turns.
 

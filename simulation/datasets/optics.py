@@ -107,6 +107,26 @@ BREWSTER = Source(
     "here: observed '45 or 47'), from the transcription of the JSTOR scan",
     url="https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-107362/",
 )
+FIZEAU_BREGUET = Source(
+    "H. Fizeau and L. Breguet, 'Note sur l'experience relative a la vitesse comparative de la "
+    "lumiere dans l'air et dans l'eau', Comptes rendus hebdomadaires des seances de l'Academie "
+    "des sciences 30, 562-563 (seance du 6 mai 1850)",
+    where="pp. 562-563: the rotating apparatus's mirror 12 millimetres across, 'pres de 2000 "
+    "tours par seconde', 1200 and 1500 'facilement'; the tubes, 'pour l'eau une longueur de 3 "
+    "metres, pour l'air une longueur de 2,25', in the ratio 4 to 3. The note reports no result: "
+    "the weather had not allowed the observation. Read from the Internet Archive's scan",
+    url="https://archive.org/details/comptes-rendus-hebdomadaires-academie-des-sciences_1850-05-06_30_18",
+)
+DODGE = Source(
+    "M. J. Dodge, 'Refractive properties of magnesium fluoride', Applied Optics 23(12), "
+    "1980-1985 (1984), doi 10.1364/AO.23.001980",
+    where="Table I, the constants of the three-term Sellmeier-type equation n^2 - 1 = sum "
+    "A_j lambda^2 / (lambda^2 - lambda_j^2) for the ordinary ray, in micrometres; the abstract: "
+    "a commercial single crystal, minimum deviation on a precision spectrometer near 19 "
+    "degrees C, selected wavelengths from 0.2026 to 7.04 micrometres. Read from the abstract "
+    "page; Table II's indices and any stated accuracy are unread",
+    url="https://opg.optica.org/abstract.cfm?URI=ao-23-12-1980",
+)
 FOUCAULT = Source(
     "L. Foucault, 'Methode generale pour mesurer la vitesse de la lumiere dans l'air et les "
     "milieux transparents. Vitesses relatives de la lumiere dans l'air et dans l'eau', Comptes "
@@ -161,6 +181,10 @@ N_BK7_INDICES = (
     ("546.1", "1.51872"), ("486.1", "1.52238"), ("480.0", "1.52283"), ("435.8", "1.52668"),
     ("404.7", "1.53024"), ("365.0", "1.53627"), ("334.1", "1.54272"), ("312.6", "1.54862"),
 )  # fmt: skip
+# D11d.11: MgF2's ordinary ray, Dodge's Table I: A_j, and lambda_j in micrometres.
+MGF2_STRENGTHS = ("0.48755108", "0.39875031", "2.3120353")
+MGF2_RESONANCES_UM = ("0.04338408", "0.09461442", "23.793604")
+MGF2_RANGE_UM = ("0.2026", "7.04")  # the abstract's span of wavelengths
 # D11d.7: IAPWS R9-97, Table 1, and the stated accuracy of Table 2.
 IAPWS_A = (
     "0.244257733", "9.74634476e-3", "-3.73234996e-3", "2.68678472e-4",
@@ -232,6 +256,16 @@ def n_bk7():
     resonances = [decimal(c, METRE * METRE) * 1e-12 for c in N_BK7_RESONANCES_UM2]
     low, high = (decimal(x, METRE) * 1e-6 for x in N_BK7_RANGE_UM)
     return Dispersion("N-BK7", sellmeier(strengths, resonances), low, high)
+
+
+def mgf2():
+    """Magnesium fluoride's ordinary-ray index against the vacuum wavelength near 19 degrees C,
+    by Dodge's Sellmeier-type equation (A11.62), Table I. Dodge's accuracy is unread, so the
+    formula carries no spread; the resonances are his wavelengths lambda_j, squared here."""
+    strengths = [decimal(a, DIMENSIONLESS) for a in MGF2_STRENGTHS]
+    resonances = [(decimal(x, METRE) * 1e-6) ** 2 for x in MGF2_RESONANCES_UM]
+    low, high = (decimal(x, METRE) * 1e-6 for x in MGF2_RANGE_UM)
+    return Dispersion("MgF2, ordinary ray", sellmeier(strengths, resonances), low, high)
 
 
 def water(celsius="20"):
@@ -395,6 +429,27 @@ def _statements():
             METRE,
             FOUCAULT,
             note="deviations over it observable to a thirtieth of their size",
+        ),
+        stated(
+            "Fizeau and Breguet's water column",
+            "3",
+            METRE,
+            FIZEAU_BREGUET,
+            note="beside 2.25 m of air, the lengths in the ratio 4 to 3; no result reported",
+        ),
+        stated(
+            "Fizeau and Breguet's air column",
+            "2.25",
+            METRE,
+            FIZEAU_BREGUET,
+            note="beside 3 m of water; no result reported",
+        ),
+        stated(
+            "Fizeau and Breguet's mirror diameter",
+            "12e-3",
+            METRE,
+            FIZEAU_BREGUET,
+            note="'12 millimetres de diametre'",
         ),
         stated(
             "Foucault's water column, at most",
