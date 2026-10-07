@@ -19,6 +19,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from simulation.datasets.galileo import GALILEO
 from simulation.presets.preset import Preset
 
 
@@ -330,6 +331,21 @@ def corner_sends_it_back(scene):
     scene.stop_at_time(decimal("1.6", SECOND))
 
 
+
+# --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
+
+
+def _slope_evidence(scene):
+    """Folio 107v: a ball let go on an inclined plane, its distances in equal times. A
+    constant acceleration down the slope, g sin theta for a sliding block (a fixed share of
+    it for a rolling ball), gives d = 1/2 a t^2, the power 2; a uniform speed gives 1."""
+    power = GALILEO["Folio 107v, the power of the time"]
+    return [
+        ("Constant acceleration down the slope: d as t^2", decimal("2", DIMENSIONLESS), power),
+        ("Uniform speed: d as t^1", decimal("1", DIMENSIONLESS), power),
+    ]
+
+
 TIER7_PRESETS = [
     Preset(
         "BALL_BOUNCES_BACK",
@@ -434,6 +450,7 @@ TIER7_PRESETS = [
         focus="Block",
         view="plane",
         tier=7,
+        evidence=_slope_evidence,
     ),
     Preset(
         "BALL_OFF_A_WALL",

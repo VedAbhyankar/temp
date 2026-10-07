@@ -110,3 +110,7 @@ def test_the_planets_and_cavendish_as_printed():
 def test_the_inverse_square_keeps_keplers_third_law_and_cavendish_agrees_with_todays_g():
     assert [v for _, _, v in _rows("MERCURY_ELLIPSE")] == ["agrees", "disagrees"]
     assert [v for _, _, v in _rows("BALLS_PULL_AS_THEY_FALL")] == ["agrees", "undecided"]
+
+
+def test_folio_107v_refuses_a_uniform_speed_and_holds_the_law_of_squares_in_tension():
+    assert [v for _, _, v in _rows("BLOCK_ON_A_FRICTIONLESS_SLOPE")] == ["in tension", "disagrees"]
