@@ -139,6 +139,11 @@ def test_a_refusal_names_its_assumption_and_the_assumptions_panel_flags_it(windo
 
 
 def test_a_watched_law_pops_up_a_warning_for_a_setting_and_pauses_the_run_that_breaks_it(window):
+    # Loading a preset runs its scene to the stop once, to size the graphs' time axis
+    # (viz.comparisons._preview): the taxicab orbit takes 14600 steps at 40 to 90 ms each, ten
+    # minutes or more. This test reads the warnings and the first step, so it skips that run, as
+    # tests/test_lessons.py does.
+    window._preview = lambda: setattr(window, "horizon", 1.0)
     window.set_law_check("momentum", True)
     window.load_preset("FIELD_WITH_MEMBERS")  # Earth's field pulls from outside
     [(title, text)] = window.law_warnings_shown
