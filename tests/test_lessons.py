@@ -103,27 +103,63 @@ def close_window(lessons):
     lessons.close()
 
 
+class SharedWindow:
+    """The one lessons window the tests that only read and click it share, built when first
+    asked for. A test that fails may leave it half-loaded (a preset's error inside a refresh),
+    and every later test would then fail on that state: discard() closes it and the next
+    get() builds a clean one."""
+
+    def __init__(self, app, book):
+        self.app, self.book, self.window = app, book, None
+
+    def get(self):
+        if self.window is None:
+            import viz.lessons
+
+            self.patch = pytest.MonkeyPatch()
+            self.patch.setattr(viz.lessons, "BOOK", self.book)
+            try:
+                lessons = self.window = open_window(self.app)
+            except BaseException:  # no window to discard, so the patch is undone here
+                self.patch.undo()
+                raise
+
+            def no_preview():
+                # The window runs each scene it loads to its stop once to size the graphs'
+                # time axis (viz.app._preview): minutes for the gravitating presets. The tests
+                # that read and click this window skip that run;
+                # test_every_linked_preset_previews_without_error below makes it for each
+                # preset, in a window of its own.
+                lessons.horizon, lessons.preview_extents = 1.0, {}
+
+            lessons._preview = no_preview
+        return self.window
+
+    def discard(self):
+        if self.window is not None:
+            lessons, self.window = self.window, None
+            try:
+                close_window(lessons)
+            except Exception:  # a window left mid-error may raise again as it closes
+                lessons.close()
+            finally:
+                self.patch.undo()
+
+
 @pytest.fixture(scope="module")
-def shared(app, tmp_path_factory):
-    """One lessons window, built once for the tests that only read and click it, with no
-    book built."""
-    import viz.lessons
+def shared_window(app, tmp_path_factory):
+    holder = SharedWindow(app, tmp_path_factory.mktemp("no_book"))
+    yield holder
+    holder.discard()
 
-    patch = pytest.MonkeyPatch()
-    patch.setattr(viz.lessons, "BOOK", tmp_path_factory.mktemp("no_book"))
-    lessons = open_window(app)
 
-    def no_preview():
-        # The window runs each scene it loads to its stop once to size the graphs' time axis
-        # (viz.app._preview): minutes for the gravitating presets. The tests that read and click
-        # this window skip that run; test_every_linked_preset_previews_without_error below
-        # makes it for each preset, in a window of its own.
-        lessons.horizon, lessons.preview_extents = 1.0, {}
-
-    lessons._preview = no_preview
-    yield lessons
-    close_window(lessons)
-    patch.undo()
+@pytest.fixture
+def shared(shared_window, request):
+    """The shared window, closed and rebuilt for the next test when this one fails."""
+    yield shared_window.get()
+    call = getattr(request.node, "rep_call", None)
+    if call is None or call.failed:
+        shared_window.discard()
 
 
 @pytest.fixture(scope="module")
