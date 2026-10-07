@@ -21,9 +21,10 @@ after it.
    `appendix-a-the-engines-arithmetic` (the file's name in `docs/book/src/`, without `.md`), `#` for a comment. The
    builder of a rework adds its document's line in the same commit that finishes the rework, and
    `tests/test_book.py::test_a_reworked_document_names_the_project_only_in_simulation_blocks` then holds it. The test
-   reads every paragraph, heading, list item, table cell, example, problem and caption outside `::: sim` blocks,
-   code, sessions and quotations (`>`), with `code` spans left out, and fails on a match of
-   `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case. A line naming a source that
+   reads every paragraph, heading, list item, table cell, example, problem, caption and written note outside
+   `::: sim` blocks, code, sessions and quotations (`>`), with `code` spans and words in quotation marks left out,
+   and fails on a match of `the engine`, `the tier(s)`, `the code(s)` or `the simulation's code`, in any case and
+   across a line break. A line naming a source that
    does not exist fails too.
 
 2. Chapter 1 and Interlude A rebuilt (rung 3, `builder`, one task each, run side by side), to the notes' list: the
@@ -90,6 +91,30 @@ after it.
     introduces vectors, every later document uses the vector terms of `docs/book/STYLE.md` consistently (position,
     displacement, velocity as vectors; components named as components; the norm as the length); a rung-1 pass per
     Part checks the terms after its rework merges.
+
+11. The nature of interactions in both views, side by side (the owner's later note), inside the Chapter 4 to 7 and 9
+    rework tasks: force as the cause of change of motion with the usual derivations; and, for conservative forces,
+    F = −∇U, the force along the steepest descent of the potential energy at the body's place, with the
+    equivalences proved (path independence, F = −∇U, zero curl in a simply connected region), a pair potential
+    U(|r₁ − r₂|) giving the third law, and momentum and angular momentum conserved from translation and rotation
+    symmetry, as the bridge to Lagrange, Hamilton and Noether (Parts VI). Stated plainly: a body under −∇U obeys
+    m d²x/dt² = −∇U, second order, and rolls through the bottom of a bowl; gradient descent, dx/dt = −∇U, is first
+    order, the overdamped limit under Stokes drag, close to Aristotle's physics. The limits of the potential view:
+    friction and drag, the magnetic force's velocity-dependent generalised potential, time-dependent potentials,
+    fields that carry energy (spec A5). History: Newton 1687, Lagrange 1773–77, Laplace 1782, Green 1828, Gauss 1840,
+    Hamilton 1834–35, Noether 1918, each traced. Chapter 9 carries the equivalences in full; Chapters 4 to 6 set the
+    two views side by side where each first appears.
+12. Snapshots of the simulation in the book (the owner's later note): `{{snapshot:PRESET@t|caption}}`, built by a
+    script (rung 2, `worker-high`, beside the sim block's build code) that loads the preset, runs it to time t,
+    renders the sandbox headless (`QT_QPA_PLATFORM=offscreen`, the path `tools/screenshot.py sandbox` already takes)
+    and stores the PNG under `docs/book/snapshots/`; the book's build only reads the stored file and the run's
+    numbers (so `tools/build_book.py` needs no Qt), checks that each snapshot file exists and is newer than its
+    preset's module, and captions it with the preset, the time and the run's numbers. Chapters choose their
+    moments in their rework tasks (a ball at the top of its arc with its vectors; the Euler orbit after one turn
+    beside the true one).
+13. Every historical example shown by a preset of that example exactly: the coordinating session's audit
+    (`docs/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
+    the book's session reports to the coordinating session each example the audit misses.
 
 Every task's brief follows `.claude/skills/delegation/SKILL.md`, "The brief: a finish line for every agent": the goal
 as checkable deliverables, done-when, a budget of about 8 commits or 90 minutes, out of scope, and the
