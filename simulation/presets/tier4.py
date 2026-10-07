@@ -435,6 +435,27 @@ def _huygens_evidence(scene):
     return rows
 
 
+def robins_pendulum(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.00001", SECOND))
+    scene.set_collisions("stick")
+    scene.add_body(
+        "Ball",
+        x=Vector2(decimal("-0.206", METRE), 0.0 * METRE),
+        v=Vector2(decimal("500", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.03", KILOGRAM),
+        radius=decimal("0.006", METRE),
+    )
+    scene.add_body(
+        "Pendulum block",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("20", KILOGRAM),
+        radius=decimal("0.15", METRE),
+    )
+    scene.stop_at_time(decimal("0.001", SECOND))
+
+
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
 
 
@@ -650,5 +671,17 @@ TIER4_PRESETS = [
         strobe=decimal("0.05", SECOND),
         tier=4,
         evidence=_huygens_evidence,
+    ),
+    Preset(
+        "ROBINS_PENDULUM",
+        "Robins's ballistic pendulum",
+        "A 30 g ball at 500 m/s buries itself in a 20 kg block: the pair moves off at "
+        "0.748877 m/s, 99.85% of the ball's energy lost, and the block's swing on a 2 m "
+        "suspension, a chord of 0.338 m, gives back the ball's speed through momentum alone.",
+        robins_pendulum,
+        focus="Pendulum block",
+        view="plane",
+        tier=4,
+        evidence=third_law_evidence("Ball", "Pendulum block", "Momentum kept in the collision"),
     ),
 ]

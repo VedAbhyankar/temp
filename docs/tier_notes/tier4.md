@@ -116,6 +116,7 @@ Every formula is the engine's arithmetic on quantities with ranges, so every vel
 | Touching bodies that are parting do not collide | A4.5 | `GLIDERS_PUSHED_APART` |
 | A collision in a field: kept in the collision, changed by the field between | A4.2, A4.3 | `THROWN_AT_EACH_OTHER` |
 | The 1668 rules of Huygens and Wren: equal bodies exchange, on the shore and on a boat; speeds inverse to the bodies rebound reversed; a body at rest three times the striker's mass is moved, against Descartes; momentum and vis viva Σ m v² kept, Descartes's Σ m \|v\| changed | the history: the Royal Society's papers of 1668 and 1669 | [Huygens and Wren's hard bodies](preset:HUYGENS_AND_WREN) |
+| A 30 g ball at 500 m/s sticks in a 20 kg block: V = m v / (m + M) = 0.748877 m/s, 99.85% of the energy lost, the swing's chord on 2 m giving v back through momentum alone | the history: Robins's New Principles of Gunnery (1742) | [Robins's ballistic pendulum](preset:ROBINS_PENDULUM) |
 
 ## Assumptions
 
