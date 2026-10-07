@@ -4,7 +4,7 @@ Newton's sound assumed that the heat of each squeeze leaves at once, so the air 
 
 ### The calculator's answer
 
-A thermal wall re-emits each disc that meets it with a velocity drawn at its own temperature (A12.17), so a gas beside it is pulled toward that temperature within a few meetings with the wall. In a channel 8 nm wide, a disc at 273.15 K crosses the width in some 42 ps at its mean speed across the channel, √(2kT/πm) = 190 m/s, while the front takes some 130 ps to cross the channel's 60 nm. Within that time a disc meets a long wall about three times, so the gas behind the front is held near 273.15 K: Newton's isothermal front, 326.43 m/s, is the limit of a narrow enough tube, and Laplace's adiabatic one, 467.90 m/s, the limit of a wide one. The books now hold heat: dU = W + Q, Q the heat the walls give (A12.97).
+A thermal wall re-emits each disc that meets it with a velocity drawn at its own temperature (A12.17), so a gas beside it is pulled toward that temperature within a few meetings with the wall. In a channel 8 nm wide, a disc at 273.15 K crosses the width in some 42 ps at its mean speed across the channel, √(2kT/πm) = 190 m/s, while the front takes some 130 ps to cross the channel's 60 nm. Within that time a disc meets a long wall about three times, so the gas behind the front is held near 273.15 K: Newton's isothermal front, 326.43 m/s, is the limit of a narrow enough tube, and Laplace's adiabatic one, 467.93 m/s, the limit of a wide one. The books now hold heat: dU = W + Q, Q the heat the walls give (A12.97).
 
 ### In the scene
 

@@ -200,7 +200,8 @@ TIER12_PISTON_PRESETS = [
         "SOUND_IN_A_NARROW_TUBE",
         "Sound in a narrow tube",
         "The same push in channels whose long walls hold 273.15 K: the walls draw off the "
-        "heat of compression, and the front slows from Laplace's speed toward Newton's.",
+        "heat of compression, Newton's condition; the front's speed, read from eight seeds, "
+        "lies between Laplace's and Newton's and cannot yet choose between them.",
         sound_in_a_narrow_tube,
         focus=None,
         view="plane",

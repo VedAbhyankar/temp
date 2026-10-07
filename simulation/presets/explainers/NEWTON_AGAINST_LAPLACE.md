@@ -12,7 +12,7 @@ c² = (kT/m) [d(ηZ)/dη + 2Z²/d],
 
 which for points, Z = 1, is (kT/m)(1 + 2/d) = γkT/m with γ = (d + 2)/d: 2 in a plane, 5/3 in space. Newton's is c_T² = (kT/m) d(ηZ)/dη. For the channels' gas, 264 discs at a packing of 0.0524 and 273.15 K, Henderson's Z = 1.114 gives c = 375.46 m/s and c_T = 265.32 m/s; points would give 337.20 and 238.44 m/s.
 
-The piston moves at u = 100 m/s, 27 percent of c, so it drives a front that runs faster than c. Across a steady front, mass, momentum and energy are kept (Rankine 1870, Hugoniot 1887): ρ₀s = ρ₁(s − u), P₁ = P₀ + ρ₀su, and the energy per mass rises by ½(P₀ + P₁)(1/ρ₀ − 1/ρ₁). Solved with Henderson's Z, the front runs at s = 467.90 m/s, Laplace's; with the temperature held fixed in place of the energy, at 326.41 m/s, Newton's (A12.96). To first order in u, s = c + βu/2 with β = 1.667 here, 458.8 m/s. The walls' thinning of the gas beside them shifts each prediction by 0.2 m/s, its range (A12.35). The front's middle reaches the far wall, 59.66 nm off, at L/s.
+The piston moves at u = 100 m/s, 27 percent of c, so it drives a front that runs faster than c. Across a steady front, mass, momentum and energy are kept (Rankine 1870, Hugoniot 1887): ρ₀s = ρ₁(s − u), P₁ = P₀ + ρ₀su, and the energy per mass rises by ½(P₀ + P₁)(1/ρ₀ − 1/ρ₁). Solved with Henderson's Z, the front runs at s = 467.93 m/s, Laplace's; with the temperature held fixed in place of the energy, at 326.43 m/s, Newton's (A12.96). To first order in u, s = c + βu/2 with β = 1.667 here, 458.8 m/s. The walls' thinning of the gas beside them shifts each prediction by 0.2 m/s, its range (A12.35). The front's middle reaches the far wall, 59.66 nm off, at L/s.
 
 ### In the scene
 
@@ -24,7 +24,7 @@ At t = 0.24 ns. The far wall's pressure, averaged, steps from 0.00230 N/m to 0.0
 
 | Theory | Front's speed | Run against it |
 |---|---|---|
-| Laplace, adiabatic | 467.90 ± 0.23 m/s | 0.9 σ beyond the range: agrees |
+| Laplace, adiabatic | 467.93 ± 0.23 m/s | 0.9 σ beyond the range: agrees |
 | Newton, isothermal | 326.43 ± 0.16 m/s | 7.6 σ beyond the range: disagrees |
 
 Take away the push's share that Rankine and Hugoniot compute, s − c = 92.4 m/s, and the run's speed of a small pulse is 360 ± 17 m/s, against c = 375.46 m/s and c_T = 265.32 m/s. Each disc took part in some 65 meetings; every channel's books of work against energy are kept to 5 × 10⁻³¹ J.

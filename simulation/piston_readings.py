@@ -67,7 +67,8 @@ def piston(scene, name):
         "packing0": states.packing_fraction(n, 0.5 * sigma, before, d),
         "packing": states.packing_fraction(n, 0.5 * sigma, now, d),
         "entropy": entropy, "entropy_range": spread, "place": wall.place(engine.now),
-        "speed": wall.speed(engine.now), "label": "proven books; the adiabat an estimate",
+        "speed": wall.speed(engine.now), "label": "the books within a bound: the rebounds' rounding proven, the "
+        "meetings' an estimate (A12.94); the adiabat an estimate",
     }  # fmt: skip
 
 
@@ -244,6 +245,6 @@ def report_lines(scene):
             lines.append(
                 f"    adiabat {found['adiabat']:.2f} K (without the walls' excess "
                 f"{found['plain']:.2f}, points {found['ideal']:.2f}); dS/k = "
-                f"{found['entropy']:.3f} ± {found['entropy_range']:.3f}"
+                f"{found['entropy']:.3f} ± {found['entropy_range']:.3f}, the walls' estimate"
             )
     return lines
