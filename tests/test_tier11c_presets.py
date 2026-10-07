@@ -56,5 +56,5 @@ def test_retarded_news_reads_the_distance_the_far_field_falls_with():
     rows = scene.moving_fields.retarded_distances(3.4e-9)  # A11.43: from the place the news left
     _, _, tr, R = next(row for row in rows if row[:2] == ("mover", "watcher"))
     assert tr.lower <= 6.4359e-11 * (1 + 1e-5) and tr.upper >= 6.4359e-11 * (1 - 1e-5)
-    assert R.lower > 1.0 and R.upper < 1.000000003  # the explainer's r, not the 1.00377 m now apart
+    assert R.lower > 1.0 and R.upper < 1.000000003  # the explainer's r; the two stand 1.00377 m apart now
     assert math.isclose(R.value, 299792458.0 * (3.4e-9 - tr.value), rel_tol=1e-12)  # R = c (t - t_r)
