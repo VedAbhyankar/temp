@@ -85,7 +85,7 @@ def test_the_sandbox_plays_a_saved_run_and_draws_its_path():
     try:
         began = time.monotonic()
         window.load_preset("TAXICAB_ORBIT_BY_POTENTIAL")
-        assert time.monotonic() - began < 30.0  # the preview read from the saved run, not run
+        assert time.monotonic() - began < 30.0  # the preview read from the saved run, nothing stepped
         assert window.horizon == 16.0  # the live run's stop
         moon = [b.id for b in window.scene.objects() if b.name == "Moon"][0]
         (low_x, high_x), _ = window.preview_extents[moon]
