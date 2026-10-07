@@ -2104,7 +2104,7 @@ class Scene(
         there = self._ends(first_id, second_id, anchor)
         here = self._objects[first_id].particle.x
         rest = (there - here).magnitude() if rest_length is None else rest_length
-        made = elements.Spring(stiffness, rest, cubic)  # A9.1
+        made = elements.Spring(stiffness, rest, cubic, self.rule("A9.1"))  # A9.1, as bent
         record = oscillation.Record(made, first_id, second_id, anchor, meets)
         self._oscillation.add(self._oscillation.springs, name, record)
         self._springs_changed(f"the spring {name} was added")
@@ -3464,9 +3464,15 @@ class Scene(
 
     def run(self, limit=None):
         """Steps until the stop is reached and returns True; or, at `limit` (a
-        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33)."""
+        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33). A stopping
+        time not after now is never reached: run() takes no step and returns False."""
         if limit is not None:
             require(limit, SECOND, "a time limit")
+        stop = self._stop
+        if stop is not None and not isinstance(stop, Watch) and stop.lower <= self._time.upper:
+            logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
+                           stop, self._time)  # fmt: skip
+            return False  # A0.33: a stop at or before now is never reached, so no step is taken
         for _ in range(RUN_STEP_LIMIT):
             self.step()
             if self._stopped:
