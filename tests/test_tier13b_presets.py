@@ -69,3 +69,20 @@ def test_a_year_at_one_g_ends_at_point_seven_two_c():
     scene = run("ONE_G_FOR_A_YEAR")
     ship = scene.objects()[0]
     assert abs((ship.particle.v[0] / C).value - 0.718733) < 1e-6
+
+
+def test_bertozzis_times_and_heat_agree_with_einstein_and_disagree_with_newton():
+    rows = readings.evidence(run("ELECTRONS_AT_THE_ULTIMATE_SPEED"),
+                             presets.find_preset("ELECTRONS_AT_THE_ULTIMATE_SPEED"))  # fmt: skip
+    timed, heat = rows[:10], rows[10:]
+    assert [r["verdict"] for r in timed] == ["agrees", "disagrees"] * 5
+    assert [r["verdict"] for r in heat] == ["agrees", "disagrees"] * 2
+    assert abs(timed[2]["separation"] - 2.5395) < 1e-3  # the 1.0 MeV run, the farthest
+
+
+def test_bertozzis_calorimeter_reads_one_point_six_and_four_point_eight_mev():
+    from simulation.datasets import relativity as r
+
+    charge = float(r.BERTOZZI_COUNTS) * float(r.BERTOZZI_COULOMBS_PER_COUNT)
+    volts = [float(d) * float(r.BERTOZZI_JOULES_PER_DIVISION) / charge for d in r.BERTOZZI_DEFLECTIONS]
+    assert [round(v / 1e6, 1) for v in volts] == [1.6, 4.8]  # as printed, p. 555

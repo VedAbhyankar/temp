@@ -233,91 +233,34 @@ speed v = u/√(1 + u²/c²) stays below c at every u. That is why
 [An electron through a megavolt stays below c](preset:ELECTRON_THROUGH_A_MEGAVOLT): it gains
 1 MeV over the metre, so γ = 2.95695 and v = 0.941079 c, at 4.74318 ns.
 [Bertozzi's electrons never pass c](preset:ELECTRONS_AT_THE_ULTIMATE_SPEED) runs his five energies
-and reads each flight over 8.4 m:
+and reads each flight over 8.4 m. Bertozzi printed the flight times in his Table I, and their
+error on p. 553: "an absolute error of less than 7 × 10⁻¹⁰ sec". A bound a error stays within
+is read as a rectangular distribution, σ = a/√3 = 0.404 ns (DATA.md).
 
-| K | Newton, (v/c)² | Einstein, (v/c)² | flight time | Bertozzi, (v/c)² |
-|---|---|---|---|---|
-| 0.5 MeV | 1.95695 | 0.744531 | 32.473 ns | 0.752 |
-| 1.0 MeV | 3.91390 | 0.885630 | 29.774 ns | 0.828 |
-| 1.5 MeV | 5.87085 | 0.935432 | 28.970 ns | 0.922 |
-| 4.5 MeV | 17.6126 | 0.989601 | 28.166 ns | 0.974 |
-| 15 MeV | 58.7085 | 0.998915 | 28.035 ns | 1.0 |
+| K | Newton, (v/c)² | Einstein, (v/c)² | Einstein's time | Newton's time | Bertozzi's time |
+|---|---|---|---|---|---|
+| 0.5 MeV | 1.95695 | 0.744531 | 32.473 ns | 20.029 ns | 32.3 ns |
+| 1.0 MeV | 3.91390 | 0.885630 | 29.774 ns | 14.163 ns | 30.8 ns |
+| 1.5 MeV | 5.87085 | 0.935432 | 28.970 ns | 11.564 ns | 29.2 ns |
+| 4.5 MeV | 17.6126 | 0.989601 | 28.166 to 28.262 ns | 6.676 to 7.259 ns | 28.4 ns |
+| 15 MeV | 58.7085 | 0.998915 | 28.03 to 28.970 ns | 3.657 to 11.564 ns | 28.0 ns |
 
-Bertozzi's error bars are drawn in a figure of his paper and are still to be read, so the
-Evidence panel gives each verdict as undecided (DATA.md). Newton's numbers lie 2.6 to 59 times
-above every reading. Einstein's lie within 0.058 of each; whether the bars at 1.0 and 4.5 MeV
-cover the gap is read from the figure before any verdict is printed.
+The last two runs did not coast, and their predictions are windows. At 4.5 MeV the first metre
+of the linear accelerator added 3 MeV to the Van de Graaff's 1.5, so the burst crossed that metre
+no slower than v(1.5) and the remaining 7.4 m at v(4.5). At 15 MeV the energy grew over most of
+the path, so the speed lay between v(1.5) and v(15). Einstein's times agree with all five runs,
+the farthest the 1.0 MeV run at 2.54σ; Newton's disagree with all five, by 30σ to 53σ.
 
-## A constant force
-
-Under a constant force F a body's proper acceleration α = F/m is constant, and its motion has a
-closed form (`closed_form.ConstantForce`). With u∥ and u⊥ the proper velocity's parts along and
-across α, and W = γ c = √(c² + u⊥ · u⊥ + u∥²):
-
-    u(t) = u₀ + α t,
-    x(t) = x₀ + (c t (u∥ + u∥₀)/((W + W₀) α)) α + τ(t) u⊥,
-    τ(t) = (c/α) asinh(D),   D = α t (W₀ − u∥₀ (u∥ + u∥₀)/(W + W₀))/(c² + u⊥ · u⊥).
-
-Along the force the path is a hyperbola in spacetime; across it a catenary, since the proper
-velocity across the force stays fixed while γ grows, so the sideways speed falls. An electron
-entering a field of 1 MV/m at 0.9 c across it slows sideways to 0.5 c once it has gained
-0.937850 MeV, with no sideways force. The forms are arranged so that no two nearly equal numbers
-are subtracted, and each step of the simulation moves a body along this closed form for the
-force held through the step, so the step adds rounding alone (A13.7).
-
-[A year at one g](preset:ONE_G_FOR_A_YEAR): a ship whose accelerometer reads 9.82022 m/s² for
-a year of the Earth's reaches 0.718733 c and 0.423960 light-years, and its crew ages 0.875495
-years. Newton reads the proper velocity u = α t = 1.03372 c as the speed.
-
-## Mass is the energy of a body at rest
-
-[Two balls that stick weigh 2.5 kg](preset:HEAVIER_WHEN_STUCK): two balls of 1 kg meeting
-head-on at 0.6 c have a total 4-momentum (2.5 kg c, 0). It is kept (A13.9), so the pair is at
-rest with energy 2.5 c² J and rest mass M = √((E/c)² − |p|²)/c = 2.5 kg (A13.8). The kinetic
-energy 0.5 c² J = 4.49378 × 10¹⁶ J is now heat in the pair, and heat weighs. Tier 4's sticking
-collision gives 2 kg and loses the energy; here the system's energy, rest energy included,
-reads 2.24689 × 10¹⁷ J before and after. The spec's assumption A9, that mass is kept apart
-from energy, is relaxed here.
-
-[A fast ball sticks to one at rest](preset:FAST_BALL_STICKS_TO_ONE_AT_REST) makes the composite
-2.12132 kg at c/3, with γ M v = 0.75 kg c before and after; Newton's m v reads 0.6 kg c before
-and 0.707 after.
-
-A body that sends out two equal flashes of light, 0.05 c² J each, in opposite directions stays
-at rest and its rest mass falls from 1 kg to 0.9 kg (`collisions.emit`): Einstein's 1905
-argument for E = m c².
-
-## No rigid bodies: a push travels at most at c
-
-Tier 7's rigid body moves its far side in the same step the near side is pushed. A rigid body is
-the limit of an elastic one whose speed of sound is infinite, and no signal outruns light: a
-rod 1 light-second long, pushed at one end, cannot move its far end within the second. A steel
-rod's push travels at its bar speed of sound, 5200 m/s for mild steel with a standard
-uncertainty of 29 m/s (the CRC Handbook's printed figure, read as a bound of 50 m/s; the SOUND
-dataset), about 57 700 times slower than light. In a
-relativistic scene the engine refuses a rigid body until its contraction, its lag and its rim
-speed are declared (A13.14). The same holds for every force that acts at once across a
-distance, a massless spring along its length (A13.15) and Newton's gravitation (A13.16):
-gravity travels at c, as GW170817 and the light of its merger showed in 2017 (they arrived
-1.74 ± 0.05 s apart after 130 million years).
-
-## Newton as the slow limit
-
-Newton's velocity after an impulse J on a mass m is J/m: relativity's proper velocity u. The two
-mechanics agree on the momentum and differ on the speed by the share
-
-    |u|/|v| − 1 = γ − 1 = (u · u/c²)/(√(1 + u · u/c²) + 1),
-
-exact at every speed (`limits.speed_error`, A13.13). It passes 10⁻³ at u = 0.044733 c. Newton's
-momentum m v leaves out 1 − 1/γ of γ m v; his kinetic energy ½ m v² leaves out
-(2γ + 1)(γ − 1)/(2γ²) of (γ − 1) m c², 0.28 at 0.6 c; his one clock runs ahead of a moving one
-by γ − 1. A Newtonian scene's readings declare each body's model error from its recorded
-velocities and the moment it passed the scene's model tolerance, 10⁻³ unless the scene sets
-another (A13.19). In [Galileo's universe](preset:GALILEOS_UNIVERSE) the electron is flagged at
-0.08 ns, at 0.0469 c, the first step past the tolerance.
-
-At everyday speeds the bound is far below every printed digit: a car at 30 m/s has
-γ − 1 = 5.0 × 10⁻¹⁵.
+The calorimeter answers a second question: is the energy the field gave the energy the burst
+carries? The burst stopped in an aluminium disc, a thermocouple read its warming, about 0.80 J
+a galvanometer division, and the disc's charge counted the electrons. At the 1.5 MeV setting
+12½ divisions over 80 counts of 7.6 × 10⁻⁸ C give 1.64 MeV an electron, printed "about 1.6";
+at 4.5 MeV, 36½ divisions give 4.80 MeV, printed 4.8, each within "the experimental error
+(about 10%)". The field's work e V agrees with both at 0.63σ. Newton's ½ m v² at the timed
+speed, 0.235 and 0.249 MeV, disagrees by 8.5σ and 9.5σ: the electrons carry six times the
+energy his formula gives their speed. The work of an electric field on an electron does not
+depend on its speed, the assumption every energy in the table rests on, and the calorimeter
+confirms it directly.
 
 ## The GPS clocks
 
@@ -347,7 +290,8 @@ clock's height in the Earth's potential, which special relativity does not hold.
 | Michelson and Morley, fringe shift on turning | 0.40 | 0 | below 0.02 (D13.2) | Galileo excluded, Einstein allowed |
 | Muons in the CERN ring, mean life | 2.19698 μs | 64.4374 μs | 64.419 ± 0.058 μs (μ⁺), 64.368 ± 0.029 μs (μ⁻) | Einstein agrees (0.3σ, 2.4σ); Newton disagrees |
 | Mount Washington, dilation factor | 1 | 10.2185 | 8.8 ± 0.8 | Einstein agrees (1.8σ); Newton disagrees (9.7σ) |
-| Bertozzi, (v/c)² at 0.5 MeV | 1.957 | 0.7445 | 0.752 | undecided until his bars are read |
+| Bertozzi, flight times over 8.4 m | 20.0 to 3.7 ns | 32.47 to 28.03 ns | 32.3 to 28.0 ± 0.40 ns | Einstein agrees (0.08σ to 2.54σ); Newton disagrees (30σ to 53σ) |
+| Bertozzi, calorimetric energy at 1.5 MeV | ½ m v² = 0.235 MeV | e V = 1.5 MeV | 1.6 ± 0.16 MeV | e V agrees (0.63σ); ½ m v² disagrees (8.5σ) |
 | GPS clock, the speed's part | 0 | −7.2131 μs a day | about −7 μs a day (Ashby) | stated without uncertainty |
 
 ## The simulation
