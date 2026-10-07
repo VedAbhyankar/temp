@@ -215,6 +215,8 @@ def _constraints(scene, state, contact_state, takers, index):
     joined = state.joined()
     found = []
     kept = []
+    # A7.6: the restitution's range is the universe's, Tier 7's and Tier 8's solvers alike
+    within, bent = contacts.restitution_rule(scene)
     for i, j, manifold, e in touching:
         a, b = takers[i], takers[j]
         key = frozenset((a.id, b.id))
@@ -225,6 +227,7 @@ def _constraints(scene, state, contact_state, takers, index):
         found.append(ContactConstraint(
             index[a.id], index[b.id], manifold, e, None if pair is None else pair.friction,
             keys, began=key in state.touching, fresh=key in contact_state.apart,
+            within=within, bent=bent,
         ))  # fmt: skip
         kept.append((i, j, manifold, e))
     for record in state.joints.values():
