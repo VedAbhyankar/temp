@@ -1,0 +1,287 @@
+"""Chapter 14's figures, "Waves, and the speed of a push": the chapter's chronology, the
+chain's dispersion relation with a short chain's normal modes on it, the speed of sound in
+air as Newton, Laplace and the kinetic theory predict it beside the measurements, the falling
+slinky's wait against the film, and the error of treating a bar as rigid.
+
+Each function returns one SVG element as text, for {{svg:ch14.NAME}}. The frequencies are
+the engine's (engine/tier9_oscillation/chain.py), the slinky's collapse time and the rigid
+limit's bands its closed forms (closed_form.py, rigid_limit.py), the predictions for air
+those of simulation/presets/tier12_piston.py, the measurements those of simulation/datasets.
+"""
+
+import math
+
+from book_figures.ch0_marks import (
+    Frame,
+    decades,
+    dots,
+    key,
+    line,
+    number,
+    segment,
+    shade,
+    svg,
+    text,
+    ticks,
+    title,
+)
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier9_oscillation import chain, closed_form, rigid_limit
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from simulation.data import compare
+from simulation.datasets import find
+
+EVENTS = (
+    (1726, "Newton, Principia, 3rd ed., II, props. 48–50: 979 ft/s, then 1142"),
+    (1747, "d'Alembert: y = Ψ(t + s) + Γ(t − s) for a string"),
+    (1748, "Euler: the string's motion from any starting shape"),
+    (1816, "Laplace: the speed times √(c_p/c_v)"),
+    (1823, "Moll and van Beek: 332.05 m/s in dry air at 0 °C"),
+    (1942, "Hardy, Telfair and Pielemeier: 331.44 m/s"),
+    (1993, "Calkin: the falling spring's collapse front"),
+    (2012, "Cross and Wheatland film two slinkies at 300 frames/s"),
+)
+
+
+def chronology():
+    """The people and the results the chapter treats, on one axis of years."""
+    frame = Frame(40, 20, 560, 10, (1700, 2020), (0, 1))
+    body = [segment(frame.x(1700), 40, frame.x(2020), 40, "ink-3", 1.2)]
+    for year in range(1700, 2021, 50):
+        body.append(segment(frame.x(year), 36, frame.x(year), 44, "ink-3", 1.0))
+        body.append(text(frame.x(year), 30, str(year), "middle", "ink-2", 10))
+    for k, (year, words) in enumerate(EVENTS):
+        y = 64 + 20 * k
+        body.append(segment(frame.x(year), 40, frame.x(year), y - 4, "ink-3", 0.8, "2 2"))
+        body.append(f'<circle cx="{frame.x(year):.1f}" cy="40" r="3" style="fill:var(--range)"/>')
+        anchor = "start" if year < 1900 else "end"
+        dx = 5 if anchor == "start" else -5
+        body.append(text(frame.x(year) + dx, y, f"{year}  {words}", anchor, "ink", 10))
+    return svg(640, 64 + 20 * len(EVENTS), "The chapter's chronology, 1726 to 2012", "".join(body))
+
+
+# --- the chain ---------------------------------------------------------------------------------
+
+BAR_SPEED = decimal("5200", METRE_PER_SECOND)  # mild steel's bar speed, CRC (simulation/datasets/sound.py)
+BAR = decimal("1", METRE)
+
+
+def bead_chain(count):
+    """A_MILLION_BEADS's chain: a 1 kg, 1 m steel bar as `count` beads, k a² / m = c²."""
+    spacing = BAR * (1.0 / count)
+    bead = decimal("1", KILOGRAM) * (1.0 / count)
+    stiffness = bead * (BAR_SPEED / spacing) * (BAR_SPEED / spacing)
+    return spacing, bead, stiffness
+
+
+def lowest_notes(counts=(6, 24)):
+    """{count: f_1 in Hz}, the lowest note of a free bar of `count` beads, from its normal
+    modes (A9.16)."""
+    found = {}
+    for count in counts:
+        spacing, bead, stiffness = bead_chain(count)
+        omega = chain.normal_modes(count, bead, stiffness, "free")[1][0]
+        found[count] = omega * (1.0 / (2.0 * math.pi))
+    return found
+
+
+def dispersion():
+    """ω(q)/ω_max against q a from 0 to π for a chain, the long-wave line c q beside it, and
+    the six-bead bar's free modes on the curve."""
+    count = 6
+    spacing, bead, stiffness = bead_chain(count)
+    top = chain.highest_frequency(bead, stiffness)
+    curve = []
+    for k in range(0, 121):
+        qa = math.pi * k / 120
+        omega = chain.dispersion(qa / spacing.value * (1.0 / METRE), spacing, bead, stiffness)
+        curve.append((qa, (omega / top).value))
+    modes = chain.normal_modes(count, bead, stiffness, "free")
+    marks = [(n * math.pi / count, (omega / top).value) for n, (omega, _) in enumerate(modes)]
+    frame = Frame(60, 30, 470, 230, (0, math.pi), (0, 1.6))
+    body = [title(60, 18, "a chain's angular frequency against its wavenumber")]
+    body.append(frame.axes(
+        [(0, "0"), (math.pi / 4, "π/4"), (math.pi / 2, "π/2"), (3 * math.pi / 4, "3π/4"), (math.pi, "π")],
+        ticks(0, 1.5, 0.5), "q a", "ω / ω_max"))  # fmt: skip
+    long_wave = [(0.0, 0.0), (math.pi, math.pi / 2)]
+    body.append(line(frame, long_wave, "truth", 1.8, "6 4"))
+    body.append(line(frame, curve, "range", 2.4))
+    body.append(dots(frame, marks, "range", 4.0))
+    for n, (x, y) in enumerate(marks):
+        body.append(text(frame.x(x) + 6, frame.y(y) + 14, f"n = {n}", "start", "ink-2", 10))
+    body.append(key(330, 60, [("truth", "the continuum, ω = c q", "dash"),
+                              ("range", "the chain, 2√(k/m) |sin(q a/2)|"),
+                              ("range", "a six-bead free bar's modes", "dot")]))  # fmt: skip
+    return svg(560, 300, "The chain's dispersion relation", "".join(body))
+
+
+# --- sound in air ------------------------------------------------------------------------------
+
+
+def air_rows():
+    """[(words, prediction or None, measurement or None)] for the figure of sound in air."""
+    from simulation.presets import tier12_piston as piston
+
+    rows = piston.air_evidence(None)
+    found = {}
+    for theory, prediction, measurement in rows:
+        found.setdefault(theory, prediction)
+        found.setdefault(measurement.label, measurement)
+    return found
+
+
+def sound_in_air():
+    """The speed of sound in dry air at 0 °C: Newton's isothermal value, Laplace's with the
+    two ratios of specific heats of his day, the kinetic theory's γ = 7/5, beside Moll and
+    van Beek's cannon of 1823 and Hardy's interferometer of 1942, each measurement with 3σ."""
+    found = air_rows()
+    predictions = [
+        ("Newton, γ = 1", found["Newton's isothermal sound, γ = 1"]),
+        ("Laplace, γ = 1.4954 (1816)", found["Laplace 1816, γ = 1.4954 of Delaroche and Bérard"]),
+        ("Laplace, γ = 1.3748, Gay-Lussac", found["Laplace with Gay-Lussac and Welter's γ = 1.3748"]),
+        ("kinetic theory, γ = 7/5", found["Kinetic theory, γ = 7/5 for a diatomic gas"]),
+    ]
+    measured = [
+        ("Moll and van Beek, 1823", found["dry air at 0 C, Moll and van Beek, 1823"]),
+        ("Hardy et al., 1942", found["dry air at 0 C, Hardy, Telfair and Pielemeier"]),
+    ]
+    rows = len(predictions) + len(measured)
+    frame = Frame(200, 34, 340, 26 * rows, (270, 350), (0, rows))
+    body = [title(20, 18, "the speed of sound in dry air at 0 °C, m/s")]
+    body.append(frame.axes(ticks(270, 350, 20), [], "m/s", ""))
+    y = rows - 0.5
+    for words, q in predictions:
+        body.append(dots(frame, [(q.value, y)], "truth", 4.0))
+        body.append(text(190, frame.y(y) + 4, words, "end", "ink", 11))
+        body.append(text(frame.x(q.value) + 8, frame.y(y) + 4, number(q.value, 5), "start", "ink-2", 10))
+        y -= 1
+    for words, m in measured:
+        value, sigma = m.value.value, m.sigma.value
+        body.append(shade(frame, value - 3 * sigma, value + 3 * sigma, y - 0.3, y + 0.3, "range", 0.25))
+        body.append(dots(frame, [(value, y)], "range", 4.0))
+        body.append(text(190, frame.y(y) + 4, words, "end", "ink", 11))
+        body.append(text(frame.x(value) - 8, frame.y(y) - 8, f"{number(value, 5)} ± {number(sigma, 2)}",
+                         "end", "ink-2", 10))  # fmt: skip
+        y -= 1
+    return svg(560, 34 + 26 * rows + 40, "The speed of sound in air, predicted and measured", "".join(body))
+
+
+def sound_verdicts():
+    """[(theory, measurement label, separation in σ, verdict)] for the text's table."""
+    from simulation.presets import tier12_piston as piston
+
+    out = []
+    for theory, prediction, measurement in piston.air_evidence(None) + piston.argon_evidence(None):
+        result = compare(theory, prediction, measurement)
+        out.append((theory, measurement.label, result.separation, result.verdict))
+    return out
+
+
+# --- the slinky --------------------------------------------------------------------------------
+
+
+def slinky_numbers():
+    """Slinky B's collapse time by the ideal model, from its period and from its stretch,
+    beside the film: {name: seconds}, with the Earth's pull at its mean radius (A5.27)."""
+    rows = find("PENDULUMS").measurements
+    mass = rows["Slinky B's mass"].value
+    period = rows["Slinky B's observed fundamental period"].value
+    measured = rows["Slinky B's collapse time"]
+    from_period = closed_form.slinky_collapse_time(mass, mass * 16.0 / (period * period))
+    pull = EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)
+    stretch = decimal("1.14", METRE) - decimal("0.066", METRE)  # Cross and Wheatland, Table I
+    from_stretch = closed_form.slinky_collapse_time(mass, mass * pull / (stretch * 2.0))
+    crossing = period * 0.25  # the linear wave's crossing, T_0 / 4
+    return {
+        "period": period,
+        "measured": measured,
+        "from_period": from_period,
+        "from_stretch": from_stretch,
+        "crossing": crossing,
+        "pull": pull,
+        "sigmas": abs(measured.value - from_period).value / measured.sigma.value,
+    }
+
+
+def slinky_verdict():
+    """The time slinky B's bottom waits: the film's 0.27 ± 0.01 s with its 3σ band, the ideal
+    model from the hanging period and from the hanging stretch, and the linear wave's
+    crossing time T_0/4 for comparison."""
+    n = slinky_numbers()
+    measured = n["measured"]
+    value, sigma = measured.value.value, measured.sigma.value
+    frame = Frame(220, 34, 320, 130, (0.20, 0.46), (0, 4))
+    body = [title(20, 18, "how long slinky B's bottom waits, s")]
+    body.append(frame.axes(ticks(0.20, 0.45, 0.05, digits=2), [], "s", ""))
+    body.append(shade(frame, value - 3 * sigma, value + 3 * sigma, 3.2, 3.8, "range", 0.22))
+    body.append(segment(frame.x(value - sigma), frame.y(3.5), frame.x(value + sigma), frame.y(3.5), "range", 2.2))
+    body.append(dots(frame, [(value, 3.5)], "range", 4.0))
+    rows = [
+        (3.5, "filmed, ± σ and 3σ", None),
+        (2.5, "ideal, T₀/√48", n["from_period"].value),
+        (1.5, "ideal, from the stretch", n["from_stretch"].value),
+        (0.5, "small waves cross, T₀/4", n["crossing"].value),
+    ]
+    for y, words, x in rows:
+        body.append(text(210, frame.y(y) + 4, words, "end", "ink", 11))
+        if x is not None:
+            ink = "truth" if y > 1 else "ink-2"
+            body.append(dots(frame, [(x, y)], ink, 4.0))
+            body.append(text(frame.x(x) + 8, frame.y(y) + 4, number(x, 4), "start", "ink-2", 10))
+    body.append(text(frame.x(value) + 10, frame.y(3.5) - 8, f"{value} ± {sigma}", "start", "ink-2", 10))
+    return svg(560, 210, "The falling slinky's wait, predicted and filmed", "".join(body))
+
+
+# --- the rigid limit ---------------------------------------------------------------------------
+
+
+def rigid_bound():
+    """The steady push's band (2/3) a τ² against a bar's length, for steel and for a soft rod
+    whose sound travels at 5 m/s, each pushed at 1 m/s², beside forward Euler's own
+    truncation ½ a dt² at dt = 1 ms."""
+    accel = decimal("1", METRE_PER_SECOND_SQUARED)
+    lengths = [10.0 ** (k / 10.0) for k in range(-30, 31)]
+    frame = Frame(80, 30, 430, 240, (1e-3, 1e3), (1e-14, 1e4), xlog=True, ylog=True)
+    body = [title(80, 18, "how far a pushed bar strays from the rigid motion, m")]
+    body.append(frame.axes(decades(-3, 3), decades(-14, 4, 3), "the bar's length L, m", ""))
+    series = (("range", "5200", "steel, c = 5200 m/s"), ("truth", "5", "a soft rod, c = 5 m/s"))
+    for ink, speed, _ in series:
+        points = []
+        for length in lengths:
+            tau = rigid_limit.crossing_time(decimal(repr(length), METRE), decimal(speed, METRE_PER_SECOND))
+            band = rigid_limit.steady_push_bound(accel, tau).value
+            if 1e-14 <= band <= 1e4:
+                points.append((length, band))
+        body.append(line(frame, points, ink, 2.2))
+    dt = decimal("0.001", SECOND)
+    euler = (accel * dt * dt * 0.5).value
+    body.append(line(frame, [(1e-3, euler), (1e3, euler)], "ink-2", 1.4, "5 3"))
+    crossing = 0.5 * math.sqrt(3.0) * 0.001 * 5200
+    body.append(segment(frame.x(crossing), frame.y(euler) - 6, frame.x(crossing), frame.y(euler) + 6, "ink", 1.4))
+    body.append(text(frame.x(crossing) + 6, frame.y(euler) + 16, f"L = {number(crossing, 3)} m", "start", "ink-2", 10))
+    body.append(key(100, 70, [("range", series[0][2]), ("truth", series[1][2]),
+                              ("ink-2", "½ a dt², dt = 1 ms", "dash")]))  # fmt: skip
+    return svg(560, 320, "The rigid body's error against a bar's length", "".join(body))
+
+
+def poisson_from_speeds():
+    """Poisson's ratio from the handbook's bulk and bar speeds of mild steel, at the ends of
+    their rounding bounds: (low, middle, high)."""
+    rows = find("SOUND").measurements
+    bulk, rod = rows["mild steel, bulk"], rows["mild steel, bar"]
+    a = math.sqrt(3.0)
+
+    def nu(ratio):
+        r = ratio * ratio
+        return (-(r - 1.0) + math.sqrt((r - 1.0) ** 2 + 8.0 * r * (r - 1.0))) / (4.0 * r)
+
+    b, s = bulk.value.value, rod.value.value
+    db, ds = bulk.sigma.value * a, rod.sigma.value * a  # the bound, σ √3
+    return nu((b - db) / (s + ds)), nu(b / s), nu((b + db) / (s - ds))
