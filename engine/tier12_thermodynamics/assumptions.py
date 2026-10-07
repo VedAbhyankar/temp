@@ -43,9 +43,13 @@ ASSUMPTIONS = (
         "Smooth hard discs and spheres",
         "Discs (spheres in space) take room, each apart from every other; two meet when their centres are "
         "the sum of their radii apart and leave by Tier 4's elastic collision along the line of "
-        "centres; a specular wall reverses the velocity's part along its normal, exactly.",
+        "centres; a specular wall reverses the velocity's part along its normal, exactly. A "
+        "scene may bend the meeting off (Scene.bend): its discs then pass through one another.",
         [
             f"{_PKG}.gas.Disc.__init__",
+            f"{_GAS}._predict",
+            "simulation.gases.GasesMixin.add_gas",
+            "simulation.thermal_bends._meet_changed",
             f"{_GAS}._check_apart",
             f"{_GAS}._proven_meeting",
             f"{_PKG}.meeting.discs_meet",
@@ -55,6 +59,7 @@ ASSUMPTIONS = (
             f"{_T}two_discs_head_on_meet_at_the_calculators_moment_within_the_proven_range",
             f"{_T}every_meeting_is_tier_4s_elastic_collision_keeping_momentum_and_energy",
             f"{_T}two_spheres_in_space_meet_obliquely_at_the_calculators_moment",
+            "tests/test_tier12_brownian.py::test_a_gas_whose_molecules_never_meet_keeps_one_speed",
         ],
     ),
     Assumption(

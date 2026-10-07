@@ -16,6 +16,8 @@ _COUNTING_TESTS = "tests/test_tier12_counting.py::"
 _FLUID_TESTS = "tests/test_tier12_fluids.py::"
 _DEMON = "simulation.demon"
 _DEMON_TESTS = "tests/test_tier12_demon.py::"
+_GRAINS = "simulation.brownian"
+_GRAIN_TESTS = "tests/test_tier12_brownian.py::"
 
 TIER12_STATISTICAL_ASSUMPTIONS = (
     Assumption(
@@ -140,9 +142,12 @@ TIER12_STATISTICAL_ASSUMPTIONS = (
         "mirrored when the molecule is on the right. The demon's memory is a second "
         "one-molecule cylinder; to wipe it, its partition is lifted and the molecule squeezed "
         "back into the left half against the same bath. Both strokes are the piston gas's "
-        "(A12.73), at the partition's steady speed.",
-        [f"{_DEMON}.SzilardSystem._turn"],
-        [f"{_DEMON_TESTS}test_szilards_work_and_landauers_cost_are_each_kt_ln_2_when_slow"],
+        "(A12.73), at the partition's steady speed. A scene may bend Landauer's price off "
+        "(Scene.bend): the memory is then wiped with no stroke, no work and no heat.",
+        [f"{_DEMON}.SzilardSystem._turn", f"{_DEMON}.SzilardSystem.set_price",
+         f"{_DEMON}.DemonMixin.add_szilard_engine", "simulation.thermal_bends._price_changed"],  # fmt: skip
+        [f"{_DEMON_TESTS}test_szilards_work_and_landauers_cost_are_each_kt_ln_2_when_slow",
+         f"{_DEMON_TESTS}test_a_demon_paid_nothing_draws_work_from_one_bath"],  # fmt: skip
     ),
     Assumption(
         "A12.84",
@@ -154,5 +159,27 @@ TIER12_STATISTICAL_ASSUMPTIONS = (
         [f"{_DEMON}.DemonMixin.add_szilard_engine", f"{_DEMON}.SzilardSystem.advance_to",
          f"{_READ}.szilard"],  # fmt: skip
         [f"{_DEMON_TESTS}test_a_demon_runs_whole_turns_and_repeats_from_its_seed"],
+    ),
+    Assumption(
+        "A12.89",
+        "Brownian grains on the scene's clock",
+        "A scene holds 1 to 10 000 grains of one radius in one, two or three axes, each place "
+        "marked every interval as Perrin marked his; each interval every grain takes one "
+        "step, the grains independent of one another. The readings set the mean square of a "
+        "projection beside 2 D t, count the displacements' lengths in rings a quarter of "
+        "the root mean square wide against Gauss's law by chi-squared, nothing fitted, and "
+        "read N_A back from the run.",
+        [f"{_GRAINS}.BrownianMixin.add_brownian_grains", f"{_READ}.grains"],
+        [f"{_GRAIN_TESTS}test_grains_walk_on_the_clock_repeat_from_their_seed_and_obey_gauss"],
+    ),
+    Assumption(
+        "A12.90",
+        "The liquid kicks its grains (bendable)",
+        "In our universe the liquid's molecules kick each grain and drag it, and the grain "
+        "walks. A scene may bend this (Scene.bend): the molecules then pass through, and "
+        "each grain keeps a velocity drawn at T, sqrt(k T / m) an axis, and flies straight.",
+        [f"{_GRAINS}.BrownianSystem._tick", f"{_GRAINS}.BrownianSystem.reset",
+         f"{_GRAINS}.BrownianMixin.add_brownian_grains", f"{_GRAINS}.kicks_changed"],  # fmt: skip
+        [f"{_GRAIN_TESTS}test_unkicked_grains_fly_straight_and_count_no_atoms"],
     ),
 )
