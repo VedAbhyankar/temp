@@ -184,6 +184,31 @@ For two bodies the motion has a closed form, and the presets check the simulatio
 
 For three or more bodies no such formula exists. That fact, the spec notes, is what makes numerical integration necessary.
 
+### Kepler's third law, derived, and its range
+
+Take two bodies, a star of mass M at x₁ and a planet of mass m at x₂, and nothing else. The second law for each, with the pull of the force law above, reads
+
+  M ẍ₁ = G M m (x₂ − x₁) / r³,  m ẍ₂ = −G M m (x₂ − x₁) / r³,
+
+r = |x₂ − x₁|. Divide each by its own mass and subtract: the separation r = x₂ − x₁ obeys
+
+  r̈ = −G (M + m) r / r³,
+
+the motion of one body about a fixed mass M + m. On a circle of radius a turned at the rate ω = 2π / T, the acceleration is ω² a toward the centre, so ω² a = G (M + m) / a², and
+
+  T² = 4π² a³ / (G (M + m)).
+
+For an ellipse the same holds with a its semi-major axis: the energy −G (M + m) μ / 2a, μ the reduced mass, fixes a, and the area swept per unit time, half the angular momentum per unit μ, fixes T (Newton, Principia, Book I, Prop. 15). Kepler's law, T² ∝ a³ with one constant for every planet, is this law with M + m read as M.
+
+The range of the law, each idealization named with its limit:
+
+- Two bodies alone. Every other planet pulls too; the largest, Jupiter, has m / M = 1.898 × 10²⁷ / 1.989 × 10³⁰ = 9.54 × 10⁻⁴ of the Sun's mass, and its pull on another planet is of that order beside the Sun's. The law with two bodies holds to about a part in a thousand of the force; the departures are the perturbations, which Tier 5's many-body sum computes and no formula gives.
+- The planet's own mass. Between two planets the ratio of distances is a₁ / a₂ = (T₁ / T₂)^(2/3) ((M + m₁) / (M + m₂))^(1/3). Read with M alone it is off by (1 + m / M)^(1/3) − 1, at most 3.18 × 10⁻⁴ for Jupiter.
+- Points, or spheres. A sphere whose density depends on the radius alone pulls outside itself as a point at its centre (Principia, Book I, Prop. 71). The Sun is round to a part in 10⁵, and its flattening's pull falls off as 1/r⁴.
+- Forces at once (A5.1), and Newton's law of gravitation in place of Einstein's: Mercury's perihelion turns by 43″ a century more than the planets' pulls give, about 10⁻⁷ of the angle it turns through in a century (415 turns), a figure the book's Epilogue sets beside its measurement.
+
+Kepler's distances, measured to a few parts in a thousand, see none of these; the next section sets them beside the law.
+
 ## The physics
 
 **Universal gravitation.** Every mass attracts every other, along the line between them, with a force in proportion to both masses and to the inverse square of their distance (Newton, *Principia*, Book III). The same law holds a satellite in orbit, keeps Mercury on its ellipse, binds two stars to each other, and pulls two lead balls together as they fall, by a seventh of a micrometre in 2 s.
@@ -239,6 +264,13 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 18. [The field turned off mid-flight](preset:FIELD_TURNED_OFF): the laws checked from the moment the environment changed
 19. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON): the uniform field beside the Newton's law it stands in for
 
+Four thought experiments (`simulation/presets/tier5_thought.py`), each explained from its run:
+
+20. [Newton's cannon](preset:NEWTONS_CANNON): shots fired level from a mountain 100 km high at 3, 6, 7.9 and 11.2 km/s land, land farther, circle and leave
+21. [A Trojan asteroid](preset:TROJAN_ASTEROID): Lagrange's equilateral triangle, kept for a Jupiter year; an asteroid set 90° ahead drifts
+22. [A gravitational slingshot](preset:GRAVITATIONAL_SLINGSHOT): a probe gains 18.7 km/s from a moving planet, its speed in the planet's frame kept
+23. [The Moon's path round the Sun](preset:MOON_AROUND_THE_SUN): the Sun pulls the Moon 2.19 times as hard as the Earth, and the path never loops
+
 ### Every scenario, and the preset that shows it
 
 | Scenario | Where it comes from | Preset |
@@ -257,6 +289,12 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 | Gravitation between ordinary bodies on the Earth's real pull | A5.3 with A5.27 | `BALLS_PULL_AS_THEY_FALL` |
 | A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
 | The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
+| Falling and orbiting as one motion: a shot lands, circles or escapes by its speed | a thought experiment: Newton's cannon | `NEWTONS_CANNON` |
+| A special solution of three bodies: the equilateral triangle turns rigidly | a thought experiment: Lagrange's L4 | `TROJAN_ASTEROID` |
+| One body's energy changes while the system's is kept | a thought experiment: the slingshot | `GRAVITATIONAL_SLINGSHOT` |
+| A path round the Sun that never loops, since the Sun pulls harder than the Earth | a thought experiment: the Moon | `MOON_AROUND_THE_SUN` |
+| Under 1/r³ no orbit near a circle is stable | an alternate universe: inverse-cube gravity | `INVERSE_CUBE_SPIRAL` |
+| Kepler's third law against Kepler's and Boulliau's distances; Cavendish's density against G and G M | measured data, A0.40 | this lesson's Measured data |
 
 ## Assumptions
 
@@ -318,7 +356,37 @@ Each figure was read from a run of its preset, or from the engine's tests.
 | Same, the eight corners of G's, the speed's and the step's ranges, 50 digits | the farthest corner at the declared F + Q + R to three digits at every step | |
 | Same with every input exact, at 0.125 s | the rounding 1.2e-13 m after 200 steps, inside a bound of 3.3e-12 m | |
 
-A run's cost on this machine: a step of two bodies under gravitation, with its half-step shadow, took about 0.75 ms before the World carried its inputs' ranges; one body's step now takes 3 to 4.5 ms, and three bodies' about 15 ms.
+A run's cost on this machine: a step of two bodies under gravitation, with its half-step shadow, took about 0.75 ms before the World carried its inputs' ranges; one body's step now takes 3 to 4.5 ms, and three bodies' about 15 ms. Five bodies, as in [Newton's cannon](preset:NEWTONS_CANNON), take about 0.19 s a step, and the Sun, Jupiter and two asteroids of [A Trojan asteroid](preset:TROJAN_ASTEROID) about 0.11 s at first, more as their ranges grow: a Jupiter year of 434 steps takes some four minutes.
+
+| Run | Measured | Exact or derived |
+|---|---|---|
+| Newton's cannon, 100 km up, dt = 0.5 s, Verlet | 3000 m/s shot lands in the window 156.25 ± 0.25 s; 6000 m/s shot in 224.75 ± 0.25 s, at 6370.7 km from the centre; 7900 m/s shot 6474.2 km from the centre at 225 s | Kepler: 467.0 km at 156.49 s; 1341.2 km at 224.69 s; circular speed 7848.3 m/s, escape 11 099.2 m/s |
+| A Trojan, dt = 10 days, one Jupiter year | 60.05° ahead of Jupiter, ± 0.06°; 778.570 × 10⁹ m from the Sun and from Jupiter, the pair 778.570 × 10⁹ m apart; the asteroid set 90° ahead at 88.04°, 784.6 × 10⁹ m out | Lagrange's equilateral triangle, turning at 1.67796 × 10⁻⁸ rad/s |
+| A slingshot, dt = 50 s, 140 000 s | the probe at (−16 497.8 ± 2.8, 21 687.8 ± 0.55) m/s, 27.25 km/s, 2.1 × 10⁹ m from the planet | the speed far from the planet 19 032 m/s before and after; 6.04 km/s in, 24.78 km/s out in the scene's frame |
+| The Moon round the Sun, dt = 1 h, one synodic month | 370.9 × 10⁶ m from the Earth at new moon, 383.6 × 10⁶ m at the next full moon; the system's laws kept | the Sun's pull 2.19 times the Earth's at the start, and larger at new moon by 0.00326 m/s² |
+
+### Measured data
+
+Kepler's third law against the planets. Newton printed the planets' periods and their mean distances from the Sun, the Earth's taken as 100 000, as Kepler and as Boulliau had found them (Principia, 3rd ed., 1726, Book III, Phenomenon IV, in I. Bruce's translation; `tools/book_figures/ch07.py`, `NEWTON_TABLE`). The third law, with the Earth's distance as the unit, gives each planet's distance from its period alone, a = (T / T_E)^(2/3). Each figure, as parts per thousand off the law:
+
+| Planet | Period (days) | Kepler's distance | Boulliau's | The law | Kepler off (‰) | Boulliau off (‰) |
+|---|---|---|---|---|---|---|
+| Mercury | 87.9692 | 38 806 | 38 585 | 38 709.9 | +2.48 | −3.23 |
+| Venus | 224.6176 | 72 400 | 72 398 | 72 315.4 | +1.17 | +1.14 |
+| the Earth | 365.2565 | 100 000 | 100 000 | 100 000 | 0, the unit | 0, the unit |
+| Mars | 686.9785 | 152 350 | 152 350 | 152 369.1 | −0.13 | −0.13 |
+| Jupiter | 4332.514 | 519 650 | 522 520 | 520 109.4 | −0.88 | +4.63 |
+| Saturn | 10 759.275 | 951 000 | 954 198 | 953 798.6 | −2.93 | +0.42 |
+
+Neither astronomer states an uncertainty. The two determinations of the same distance give one, by the scatter of repeated readings (`docs/DATA.md`, rule 2): for the four planets whose two figures differ, Mercury, Venus, Jupiter and Saturn, the differences of the logarithms, 5.71, 0.03, −5.51 and −3.36 parts per thousand, give σ = √(Σ d² / 2n) = 3.05 ‰ for one figure. Mars's two identical figures are left out of σ, since Boulliau may have taken Kepler's. With four degrees of freedom σ is itself uncertain by about a third, and it is labelled an estimate. The law's own range, the planets' masses and their pulls on one another, is under 0.4 ‰ (the section above). Against σ the figures lie at +0.81 and −1.06σ for Mercury, +0.38σ for Venus, −0.29 and +1.52σ for Jupiter, −0.96 and +0.14σ for Saturn: each within 3σ, so the law agrees with both astronomers' distances, a statistical verdict on an estimated σ. Newton's own column computed from the times, 38 710, 72 333, 152 369, 520 096 and 954 006, matches the law to 0.25 ‰ (the residual is his arithmetic and his rounding of the 2/3 power). Modern distances test the law far more finely: NASA's fact sheets give the inner planets' semimajor axes and sidereal periods, and their ratios meet the third law within 7 parts in 10⁵, Venus at 7 × 10⁻⁶ and Mars at 6.3 × 10⁻⁵ (D. R. Williams, Planetary Fact Sheets, NSSDCA, retrieved 2026-10-06). The sheets print no uncertainty; no verdict is drawn from them.
+
+In the engine, [Mercury's ellipse](preset:MERCURY_ELLIPSE) runs Mercury round a Sun of 1.989 × 10³⁰ kg from its perihelion, 46.0 × 10⁹ m, at 58.98 km/s. Its start fixes the energy, and so the semi-major axis a = G M / (2 |E|) = 5.78903 × 10¹⁰ m and the period 2π √(a³ / G M) = 7.59575 × 10⁶ s, 87.914 days. The run crosses its starting line at aphelion in the window 3.798 × 10⁶ ± 3600 s and back at perihelion in 7.596 × 10⁶ ± 7200 s, which holds the period. NASA's 57.909 × 10⁹ m and 87.969 days differ from these by 3 × 10⁻⁴ and 6 × 10⁻⁴: the start's figures are rounded to three and four digits.
+
+Cavendish weighs the Earth. In 1797 and 1798 Henry Cavendish hung two small lead balls from a torsion wire, brought two large ones near them, and timed the swing the pull set up, in an apparatus contrived by John Michell (H. Cavendish, "Experiments to determine the density of the earth", Phil. Trans. 88, 469–526, 1798). His 29 determinations of the Earth's mean density, in units of water's, are tabulated by S. M. Stigler (Ann. Statist. 5, 1055–1098, 1977) and held in the HistData package (`ch07.CAVENDISH_VALUES`). Their mean is 5.448, their standard deviation 0.221, and the mean's standard uncertainty 0.221 / √29 = 0.041, from the scatter of repeated readings (`docs/DATA.md`, rule 2). Cavendish printed 5.48: he averaged the third value, 4.88, as 5.88, and the mean of the 29 so read is 5.483 ± 0.038.
+
+Newton's law, given G from CODATA 2018 and the Earth's G M from the IERS, predicts the mean density: ρ = M / (4/3 π R³) = 3 G M / (4π G R³), with R = 6 371 008.8 m. Divided by water's 1000 kg/m³ it is 5.51339 ± 0.00037, the range G's three standard uncertainties. Beside Cavendish's 29 it lies (5.51339 − 5.448) / 0.041 = 1.6σ away: agrees (`ch07.cavendish_numbers`, `simulation.data.compare`). Turned round, Cavendish's density gives G = 6.75 × 10⁻¹¹ m³ kg⁻¹ s⁻², 1.2% above CODATA's and within 1.6σ of it: the first measurement of the constant this tier carries in every pull. The Earth's mean radius is the sphere of its volume to 8 m in 6371 km, 1.3 × 10⁻⁶ of the radius, far inside the 0.75% of Cavendish's σ. [Two balls pull as they fall](preset:BALLS_PULL_AS_THEY_FALL) runs the force Cavendish measured, between two ordinary balls.
+
+The trigger, measured. A body with a shape turns under the difference of the pulls across it, which Tier 5 cannot hold. The Moon shows it: NASA's Moon Fact Sheet gives its sidereal rotation period, 655.720 h, and its revolution period about the Earth, 27.3217 days, which is 655.721 h. The Moon turns once per orbit and keeps one face to the Earth, locked by the torque of the Earth's pull on its elongated shape (D. R. Williams, Moon Fact Sheet, NSSDCA). The sheet prints no uncertainty, and the figures enter no comparison: a point mass has no rotation period to set beside them.
 
 ## Deliberately left out
 
@@ -366,6 +434,11 @@ A run's cost on this machine: a step of two bodies under gravitation, with its h
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 11, whose recording ends with "Newton's Law of Universal Gravitation"; Lecture 14, "Escape Velocities - Bound and Unbound Orbits - Circular Orbits - Various Forms of Energy - Power"; Lecture 22, "Kepler's Laws - Elliptical Orbits - Satellites - Change of Orbits"; Lecture 23, "Doppler Effect - Binary Stars - Neutron Stars and Black Holes". The titles are quoted from the listing at archive.org/details/MIT8.01F99.
 - MIT 18.03 *Differential Equations*, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": forward Euler's first-order error.
+- MIT 18.085 Computational Science and Engineering I, Fall 2008, Gilbert Strang: the spec's source for discretization, the step and its error, which Tier 9 and Tier 13 carry to fields on a grid.
+- I. Newton, Philosophiae Naturalis Principia Mathematica, 3rd ed. (London, 1726), translated and annotated by Ian Bruce (17centurymaths.com, book3s1.pdf): Book III, Phenomenon IV, the periods and Kepler's and Boulliau's distances, read at pp. 728–729. Book I, Props. 15 and 71 (the third law for ellipses; a sphere pulls as a point) are cited from the edition's table of contents; their text was not read here (docs/sources/TO_READ.md).
+- H. Cavendish, "Experiments to determine the density of the earth", Philosophical Transactions 88 (1798), 469–526; the 29 values as tabulated by S. M. Stigler, "Do robust estimators deal with real data?", Annals of Statistics 5 (1977), 1055–1098, read through the HistData package's Cavendish data frame (Rdatasets, retrieved 2026-10-06). Cavendish's page was not read here (docs/sources/TO_READ.md).
+- D. R. Williams, Planetary Fact Sheets, NASA Space Science Data Coordinated Archive (nssdc.gsfc.nasa.gov/planetary/factsheet/, retrieved 2026-10-06): the planets' semimajor axes and periods; the Moon's rotation and revolution periods.
+- J.-L. Lagrange, "Essai sur le problème des trois corps" (1772): the equilateral solution of TROJAN_ASTEROID. I. Newton, A Treatise of the System of the World (London, 1728): the cannon on the mountain.
 - E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, 2nd ed. (Springer, 2006), Chapter I, §1: the symplectic Euler method and the Störmer–Verlet scheme, and why their energy does not drift.
 - A. Chenciner and R. Montgomery, "A remarkable periodic solution of the three-body problem in the case of equal masses", *Annals of Mathematics* 152 (2000), 881–901: the figure eight.
 - E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, "CODATA recommended values of the fundamental physical constants: 2018", *Reviews of Modern Physics* 93 (2021), 025010: G and its uncertainty.
