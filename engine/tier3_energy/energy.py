@@ -37,13 +37,20 @@ def power(force, velocity):
     return force.dot(velocity)
 
 
-def kinetic(mass, velocity):
+def kinetic(mass, velocity, norm=None):
     """The kinetic energy of a mass moving at `velocity`, in joules (A3.3).
 
-    K = ½ m v · v
+    K = ½ m |v|²
+
+    norm: the norm |v| is measured by, a Tier 1 Metric; None is Euclid's, our universe's
+    (A1.20), whose square is the dot product, |v|² = v · v, taken without a root. A scene
+    that bends A1.20 passes its own norm, and K is ½ m times that length squared.
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
-    return 0.5 * checked_mass(mass) * velocity.dot(velocity)
+    if norm is None or norm.name == "euclidean":  # A1.20: Euclid's norm, the dot product's
+        return 0.5 * checked_mass(mass) * velocity.dot(velocity)
+    size = norm.length(velocity)  # A1.20 bent: the length by the universe's norm
+    return 0.5 * checked_mass(mass) * size * size
 
 
 def potential(mass, field, position, reference):
