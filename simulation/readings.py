@@ -74,6 +74,11 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
     field_line,
 )
 from simulation.induction_assumptions import TIER11B_SIMULATION
+from simulation.induction_readings import (  # noqa: F401  Tier 11b's readings, named here
+    circuits,
+    induced_field,
+)
+from simulation import induction_readings
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
@@ -229,6 +234,7 @@ def snapshot(scene):
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
+        "induction": induction_readings.drawing(scene),  # Tier 11b: circuits, the induced E
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),

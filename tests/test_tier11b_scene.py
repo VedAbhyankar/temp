@@ -133,7 +133,7 @@ def test_a_ramped_solenoid_pushes_a_charge_round_and_the_scene_withholds_energy(
     from simulation import presets
 
     scene = presets.load(presets.find_preset("BETATRON"))
-    for _ in range(250):  # 5 us at 20 ns
+    for _ in range(125):  # 5 us at 40 ns
         scene.step()
     proton = scene.objects()[0]
     x, v = proton.particle.x, proton.particle.v

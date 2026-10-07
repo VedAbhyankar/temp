@@ -105,9 +105,10 @@ class Refresh:
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
-        if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
+        rows = system_readings.view_rows(self.scene) if self.scene.systems() else []
+        if rows:  # a scene of statistical systems shows them (Tier 12); induction draws on its own
             view = self.systems_view
-            self.systems_view.show_state(system_readings.view_rows(self.scene))
+            self.systems_view.show_state(rows)
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)
@@ -285,7 +286,8 @@ class Refresh:
                 name = f"the system of {bodies} bodies"
                 self.energy_graph.show_state(history, name, now, max(self.horizon, now))
             return
-        account = readings.work_done(self.scene, body["id"]) if massive else None
+        counted = massive and not self.scene.pulled(body["id"])  # a charge's work: the system's
+        account = readings.work_done(self.scene, body["id"]) if counted else None
         self.energy_panel.refresh(body, account, rates)
         if self.graph_tabs.currentWidget() is not self.energy_graph:
             return

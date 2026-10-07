@@ -170,7 +170,7 @@ def lc_slosh(scene):
 
 def betatron(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.00000002", SECOND))
+    scene.set_step_size(decimal("0.00000004", SECOND))
     centre = Vector2(0.0 * METRE, 0.0 * METRE)
     proton = scene.add_body(
         "Proton",

@@ -219,11 +219,11 @@ that is, when the field on the orbit is half the mean field inside it. A field u
 
 | t | Distance from the axis | Speed, run | Speed, calculator | Kinetic energy | Turns |
 |---|---|---|---|---|---|
-| 0.05 ms | 0.0750006 m | 35 920 m/s | 35 920.6 m/s | 6.735 eV | 1.91 |
-| 0.1 ms | 0.0750023 m | 71 840 m/s | 71 841.2 m/s | 26.94 eV | 7.62 |
-| 0.2 ms | 0.075009 ± 0.0009 m | 143 673 m/s | 143 682 m/s | 107.76 eV | 30.49 |
+| 0.05 ms | 0.0750022 m | 35 920.1 m/s | 35 920.6 m/s | 6.735 eV | 1.91 |
+| 0.1 ms | 0.0750092 m | 71 837 m/s | 71 841.2 m/s | 26.94 eV | 7.62 |
+| 0.2 ms | 0.07504 ± 0.0035 m | 143 647 m/s | 143 682 m/s | 107.71 eV | 30.49 |
 
-The orbit keeps its radius to within the run's ranges while the proton's energy grows sixteenfold. Energy, momentum and angular momentum are withheld in this scene: the induced field's work is paid by whatever ramps the solenoids (A11.17).
+The orbit keeps its radius within the run's ranges while the proton's energy grows sixteenfold. Boris steps it every 40 ns; the proton's place lags the calculator's by 0.047 rad of the 191.6 rad it turns, a phase error that falls with the square of the step. Energy, momentum and angular momentum are withheld in this scene: the induced field's work is paid by whatever ramps the solenoids (A11.17).
 
 Kerst's 2.3 MeV electrons on a 7.5 cm orbit need p = e B r with p c = √(T² + 2 T m c²) = 2.7642 MeV, a guide field of 0.12294 T at the orbit. Newton's p = √(2 m T) gives 1.5331 MeV/c, a field of 0.06819 T, and a speed of 3.000 c. The field Kerst used decides between the two; it is unread, so the comparison stands with no verdict. Relativity's speed for his electrons, 0.98333 c, is Tier 13b's.
 
