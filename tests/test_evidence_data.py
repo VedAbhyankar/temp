@@ -134,8 +134,12 @@ def test_katers_twelve_sets_as_printed_and_the_seconds_pendulum_inside_the_spher
     shuckburgh = kater["Kater's seconds pendulum, London, Shuckburgh's scale"]
     assert "39,13860" in shuckburgh.source.where and "'Mean 39.13829'" in shuckburgh.source.where
     assert abs(shuckburgh.value.value - 39.13860 * 0.0254) < 1e-12
-    assert abs(shuckburgh.sigma.value - 0.0003 / math.sqrt(3) * 0.0254) < 1e-12
     mean = sum(float(text) for _, text in READINGS) / len(READINGS)
+    spread = math.sqrt(sum((float(t) - mean) ** 2 for _, t in READINGS) / (len(READINGS) - 1))
+    assert abs(shuckburgh.sigma.value - spread / math.sqrt(len(READINGS)) * 0.0254) < 1e-12
+    assert shuckburgh.basis.startswith("scatter of the twelve runs")
+    assert max(abs(float(t) - 39.13829) for _, t in READINGS) < 0.0003  # Kater's bound, each run
+    assert abs(kater["Kater's latitude, degrees north"].value.value - (51 + 31 / 60 + 8.4 / 3600)) < 1e-12
     assert len(READINGS) == 12 and abs(mean - 39.13829) < 1e-4
     assert kater["Kater's seconds pendulum, London, General Roy's scale"].sigma is None
     assert [v for _, _, v in _rows("UNIFORM_FIELD_FROM_NEWTON")] == ["agrees"]

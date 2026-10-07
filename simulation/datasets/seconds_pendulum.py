@@ -6,16 +6,20 @@ the edges is then the length of the simple pendulum with that period, g / pi^2 f
 two seconds. He made twelve sets of experiments in a room in Portland Place, London, reduced
 each to a vacuum and to a temperature of 62 degrees Fahrenheit, and reduced their mean,
 39.13829 inches, to the level of the sea, 83 feet below the pendulum. The sources of error he
-examines come to "a difference of 0,30 of a vibration in 24 hours", "about 0,0003 of an inch":
-his own statement of his precision, read here as a bound the result's error stays within
-(A0.40, kind "maximum", sigma = 0.0003 / sqrt(3)). The length is in inches of Sir George
+examines come to "a difference of 0,30 of a vibration in 24 hours", "about 0,0003 of an inch";
+that bounds how far each of the twelve runs lies from their mean (the largest distance in the
+table is 0.00028 inch), and bounds no error of the mean. The mean's own uncertainty is the
+scatter of the twelve printed runs (docs/DATA.md, repeated readings): their standard
+deviation s over the square root of 12, on the reading that the runs are independent draws
+about one value. Systematic errors are not in it: the pendulum's three scales differ by
+3.7 parts in 10^5, which the preset carries into the prediction's range. The length is in inches of Sir George
 Shuckburgh's standard scale; the same pendulum measured by General Roy's scale and by Bird's
 Parliamentary standard gives two other figures, which are statements. Figures are copied as
 printed (Kater's comma is a decimal point) and converted in code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal, sqrt
+from simulation.data import Dataset, Measurement, Source, stated
 
 KATER_1818 = Source(
     "H. Kater, 'An Account of Experiments for Determining the Length of the Pendulum "
@@ -40,14 +44,38 @@ READINGS = (  # the twelve experiments' lengths in vacuo, inches, as the table p
 INCH = decimal("0.0254", METRE)  # exact, by definition (1959); Kater's inch is Shuckburgh's
 
 
-def _length(label, text, source, spread=None, note=""):
-    """A length printed in inches, as metres: with a stated bound `spread` (inches) on its
-    error, or a statement without one."""
-    if spread is None:
+def _mean_scatter():
+    """The standard uncertainty of the mean of the twelve runs, in inches: s / sqrt(n) with
+    s = sqrt(sum (x_i - mean)^2 / (n - 1)) (JCGM 100:2008, 4.2.2 and 4.2.3), the runs read as
+    independent. The runs' ranges are the decimals' exact ones."""
+    runs = [decimal(text, DIMENSIONLESS) for _, text in READINGS]
+    count = decimal(str(len(runs)), DIMENSIONLESS)
+    mean = sum(runs[1:], runs[0]) / count
+    squares = [(run - mean) * (run - mean) for run in runs]
+    variance = sum(squares[1:], squares[0]) / decimal(str(len(runs) - 1), DIMENSIONLESS)
+    return sqrt(variance / count)
+
+
+def _length(label, text, source, scatter=None, note=""):
+    """A length printed in inches, as metres: with the `scatter` (inches) of the mean as its
+    standard uncertainty, or a statement without one."""
+    if scatter is None:
         statement = stated(label, text, DIMENSIONLESS, source, note)
         return Measurement(label, statement.value * INCH, None, source, note, "unknown")
-    reading = measured(label, text, spread, DIMENSIONLESS, source, kind="maximum", note=note)
-    return Measurement(label, reading.value * INCH, reading.sigma * INCH, source, note, "maximum")
+    return Measurement(
+        label,
+        decimal(text, DIMENSIONLESS) * INCH,
+        scatter * INCH,
+        source,
+        note,
+        "scatter of the twelve runs, as a standard deviation of their mean",
+    )
+
+
+def _latitude():
+    """Kater's latitude, 51 degrees 31 minutes 8.4 seconds north, in degrees."""
+    degrees, minutes, seconds = (decimal(text, DIMENSIONLESS) for text in ("51", "31", "8.4"))
+    return degrees + minutes / decimal("60", DIMENSIONLESS) + seconds / decimal("3600", DIMENSIONLESS)
 
 
 KATER = Dataset(
@@ -59,9 +87,11 @@ KATER = Dataset(
             "Kater's seconds pendulum, London, Shuckburgh's scale",
             "39.13860",
             KATER_1818,
-            "0.0003",
+            _mean_scatter(),
             "Twelve sets of experiments, the mean 39.13829 at the pendulum raised 83 feet "
-            "above the sea; the largest departure from it is 0.00028 inch.",
+            "above the sea; the largest departure of a run from it is 0.00028 inch, inside "
+            "Kater's 'about 0,0003'. The uncertainty is the standard deviation of the mean of "
+            "the twelve runs, systematic errors not in it.",
         ),
         _length(
             "Kater's seconds pendulum, London, General Roy's scale",
@@ -77,12 +107,13 @@ KATER = Dataset(
             note="The same pendulum measured against Bird's yard of 1758, its two large dots "
             "on gold pins.",
         ),
-        stated(
+        Measurement(
             "Kater's latitude, degrees north",
-            "51.519",
-            DIMENSIONLESS,
+            _latitude(),
+            None,
             KATER_1818,
-            "Printed 51 degrees 31 minutes 8.4 seconds, converted here: 51 + 31/60 + 8.4/3600.",
+            "Printed 51 degrees 31 minutes 8.4 seconds, converted in code.",
+            "unknown",
         ),
     ],
     note="Kater's inch is the inch of the scale he names; today's inch, 0.0254 m, is the "
