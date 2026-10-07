@@ -96,3 +96,12 @@ def test_michelson_and_morleys_rigid_arm_moves_point_four_fringe_and_the_contrac
     assert abs(rows[0]["prediction"]["value"] - 0.4) < 1e-6
     rigid = scene.light_clock("Arm along, rigid").proper_length
     assert abs(rigid.value - 11.000000055) < 1e-9  # γ × 11 m, longer by 55 nm at rest
+
+
+def test_the_mount_washington_share_agrees_with_einstein_and_frisch_and_smith_and_not_newton():
+    rows = readings.evidence(run("MOUNT_WASHINGTON_MUONS"),
+                             presets.find_preset("MOUNT_WASHINGTON_MUONS"))  # fmt: skip
+    assert [r["verdict"] for r in rows] == ["agrees", "agrees", "disagrees", "agrees", "disagrees"]
+    assert abs(rows[0]["prediction"]["value"] - 0.751954) < 1e-6
+    assert abs(rows[2]["prediction"]["value"] - 0.0545121) < 1e-6
+    assert rows[0]["measured"]["value"] == 0.722

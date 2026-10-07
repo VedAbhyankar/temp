@@ -88,8 +88,27 @@ for all would leave 30.7. In the muon's frame the muon is at rest and the mounta
 0.9952 c; the muon's 0.62551 μs carries the sea level 186.62 m, so the mountain is 1907 m/γ
 tall in that frame. A length along the motion is shorter by γ; a length across it is unchanged.
 
-Frisch and Smith measured a dilation factor of 8.8 ± 0.8, 1.8σ from γ, with the muons' slowing
-in the air bringing their own prediction to 8.4 ± 2.
+Frisch and Smith's Table I gives 563 ± 10 muons an hour on the summit and 408 ± 9 at sea level;
+less the accidental coincidences, 13 ± 2 and 11 ± 2, the share that reached the sea was
+397/550 = 0.722 ± 0.021. Three predictions stand beside it:
+
+| Prediction | Share at sea level | Against 0.722 ± 0.021 |
+|---|---|---|
+| Newton, one clock: e^(−6.39176/2.19698) | 0.0545 | disagrees, 31.8σ |
+| Frisch and Smith, 1963: exp(−1907 m/(γ c τ)), γ = 8.4 ± 2, τ = 2.211 μs | 0.638 to 0.758 | agrees, 0.57σ |
+| Einstein at a constant 0.9952 c, the scene's muon | 0.751954 | agrees, 1.43σ |
+
+Their own prediction of 1963 is the theory of its day run as they made it: the mean life then
+known, 2.211 ± 0.003 μs, and an effective γ lowered from 10.2 to allow for the muons slowing from
+10.2 to 6.8 rest energies in the air. Its ± 2 they call "essentially only guessed at". The
+scene's muon keeps 0.9952 c all the way down, which is why its share lies a little above the
+measured one. The measured dilation factor, 8.8 ± 0.8, is 1.77σ from γ = 10.2185, a statistical
+error the authors call "probably an underestimate".
+
+The modern measurement holds the muons at one speed. Bailey and colleagues stored muons at
+γ = 29.33 in CERN's ring in 1977 and timed their decays: 64.419 ± 0.058 μs for μ⁺ and
+64.368 ± 0.029 μs for μ⁻, against γ τ0 = 64.4374 μs from MuLan's τ0 =
+2.1969803 μs ([Muons at γ = 29.33](preset:MUONS_AT_GAMMA_29)): 0.3σ and 2.4σ.
 
 ## Michelson and Morley
 
@@ -324,6 +343,7 @@ clock's height in the Earth's potential, which special relativity does not hold.
 | Michelson and Morley, fringe shift on turning | 0.40 (the rigid arm) | 0 ± 1.3 × 10⁻⁷ (the contracted arm) | below 0.02, probably below 0.01 (D13.2) | the ether of 1887 excluded, Einstein allowed |
 | Muons in the CERN ring, mean life | 2.19698 μs | 64.4374 μs | 64.419 ± 0.058 μs (μ⁺), 64.368 ± 0.029 μs (μ⁻) | Einstein agrees (0.3σ, 2.4σ); Newton disagrees |
 | Mount Washington, dilation factor | 1 | 10.2185 | 8.8 ± 0.8 | Einstein agrees (1.8σ); Newton disagrees (9.7σ) |
+| Mount Washington, share reaching the sea | 0.0545 | 0.752 | 0.722 ± 0.021 | Einstein agrees (1.4σ); Newton disagrees (31.8σ) |
 | Bertozzi, flight times over 8.4 m | 20.0 to 3.7 ns | 32.47 to 28.03 ns | 32.3 to 28.0 ± 0.40 ns | Einstein agrees (0.08σ to 2.54σ); Newton disagrees (30σ to 53σ) |
 | Bertozzi, calorimetric energy at 1.5 MeV | ½ m v² = 0.235 MeV | e V = 1.5 MeV | 1.6 ± 0.16 MeV | e V agrees (0.63σ); ½ m v² disagrees (8.5σ) |
 | GPS clock, the speed's part | 0 | −7.2131 μs a day | about −7 μs a day (Ashby) | stated without uncertainty |

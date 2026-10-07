@@ -42,8 +42,9 @@ BERTOZZI = Source(
 FRISCH_SMITH = Source(
     "D. H. Frisch and J. H. Smith, 'Measurement of the relativistic time dilation using "
     "mu-mesons', American Journal of Physics 31, 342-355 (1963)",
-    where="the observed and calculated time dilation factors, the summit's count and the "
-    "muons' speeds, as quoted by search summaries of the paper",
+    where="read from the printed pages (a scan at physics.gmu.edu, 2026-10-07): the abstract; "
+    "Table I and the text of p. 348 (the counts, the 6255 ft = 1907 m path, the 27 expected); "
+    "p. 351 (the speeds); p. 355 (the backgrounds, the ratio and the dilation factors)",
     url="https://doi.org/10.1119/1.1969508",
 )
 BAILEY = Source(
@@ -196,16 +197,39 @@ RELATIVITY = Dataset(
         measured(
             "time dilation factor of muons from Mount Washington", "8.8", "0.8",
             DIMENSIONLESS, FRISCH_SMITH,
-            note="Observed; the factor they calculated for their detectors' geometry and the "
-            "muons' slowing in the air is 8.4 +- 2.",
+            note="p. 355: 'an observed time dilation factor 8.8 +- 0.8 (statistical standard "
+            "deviation only)', the authors adding that the over-all error 'is probably "
+            "somewhat greater'.",
+        ),
+        measured(
+            "muons an hour at the summit", "563", "10", DIMENSIONLESS, FRISCH_SMITH,
+            note="Table I, the average of six one-hour runs (568, 554, 582, 527, 588, 559), "
+            "its statistical standard deviation; muons of 0.9950 to 0.9954 c stopping in the "
+            "scintillator.",
+        ),
+        measured(
+            "muons an hour at sea level", "408", "9", DIMENSIONLESS, FRISCH_SMITH,
+            note="Table I, the average of five one-hour runs at Cambridge (412, 403, 436, "
+            "395, 393).",
+        ),
+        measured(
+            "share of the summit's muons reaching sea level", "0.722", "0.021", DIMENSIONLESS,
+            FRISCH_SMITH,
+            note="p. 355: (408 +- 9 - 11 +- 2)/(563 +- 10 - 13 +- 2) = 397/550, the "
+            "accidental backgrounds subtracted.",
         ),
         stated(
-            "muons an hour at the summit", "563", DIMENSIONLESS, FRISCH_SMITH,
-            note="Muons of 0.9950 to 0.9954 c stopping in the detector, counted over six runs.",
+            "muons expected at sea level without time dilation", "27", DIMENSIONLESS,
+            FRISCH_SMITH,
+            note="p. 348: 568 counted in the run of Fig. 6, its chart read at 6.4 us.",
+        ),
+        measured(
+            "muon mean life at rest used by Frisch and Smith", "2.211e-6", "0.003e-6", SECOND,
+            FRISCH_SMITH, note="p. 352, 'from other experiments'.",
         ),
         stated(
             "height of the summit station above the sea-level one", "1907", METRE,
-            FRISCH_SMITH, note="From search summaries, one of which gives 1917 m: to read.",
+            FRISCH_SMITH, note="p. 348: 'a 6255-ft vertical path ... (1907 m)'.",
         ),
         stated("Lorentz factor of the stored muons", "29.33", DIMENSIONLESS, BAILEY),
         measured("positive muon's mean life in the ring", "64.419e-6", "0.058e-6", SECOND, BAILEY),

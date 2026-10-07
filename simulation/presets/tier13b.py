@@ -20,7 +20,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM
 from engine.tier11a_charge.units import ELECTRON_MASS, ELEMENTARY_CHARGE, VOLT, VOLT_PER_METRE
-from engine.tier13b_relativity import dynamics, lorentz
+from engine.tier13b_relativity import dynamics, functions, lorentz
 from engine.tier13b_relativity.spacetime import C
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.relativity import (
@@ -253,11 +253,26 @@ def mount_washington_muons(scene):
 
 
 def mount_washington_evidence(scene):
-    measured = RELATIVITY["time dilation factor of muons from Mount Washington"]
+    """The share of the summit's muons that reach the sea, and the dilation factor, beside
+    Frisch and Smith's. Einstein's share is the scene's muon's survival, e^(-τ/τ0) with τ its
+    own clock at the sea; Newton's is e^(-t/τ0) with t the ground's time; Frisch and Smith's
+    own prediction of 1963 is exp(-1907 m/(γ c τ)), their p. 355, at their effective γ = 8.4 ± 2
+    (a spread they call 'essentially only guessed at', taken as a range) and τ = 2.211 μs."""
+    share = RELATIVITY["share of the summit's muons reaching sea level"]
+    muon = scene.objects()[0]
+    height = RELATIVITY["height of the summit station above the sea-level one"].value
+    fall = height / (decimal("0.9952", DIMENSIONLESS) * C)  # the ground's time for the fall
+    their_tau = RELATIVITY["muon mean life at rest used by Frisch and Smith"].value
+    effective = between(decimal("6.4", DIMENSIONLESS), decimal("10.4", DIMENSIONLESS))
+    theirs = functions.exp(-height / (effective * C * their_tau))
+    factor = RELATIVITY["time dilation factor of muons from Mount Washington"]
     gamma = lorentz.gamma_of_speed(decimal("0.9952", DIMENSIONLESS) * C)
     return [
-        ("Einstein: γ at 0.9952 c", gamma, measured),
-        ("Newton: one clock, a factor of 1", decimal("1", DIMENSIONLESS), measured),
+        ("Einstein: e^(-τ/τ0), the muon's own clock", scene.survival(muon.id), share),
+        ("Frisch and Smith, 1963: exp(-h/(γ c τ)), γ = 8.4 ± 2", theirs, share),
+        ("Newton: e^(-t/τ0), one clock", functions.exp(-fall / MUON_LIFE), share),
+        ("Einstein: γ at 0.9952 c", gamma, factor),
+        ("Newton: one clock, a factor of 1", decimal("1", DIMENSIONLESS), factor),
     ]
 
 
