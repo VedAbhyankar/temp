@@ -161,6 +161,31 @@ def test_foucaults_plane_turns_at_the_earths_spin_times_sin_latitude_beside_blum
     assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(-1.13318e-5, 1e-5)
 
 
+def test_the_blumenau_bob_on_its_spring_has_the_oscillators_calculator_in_every_reading():
+    """A9.25: a body held by the oscillator has a closed form, so each reading that asks the
+    scene for the calculator's state of a body with a calculator reading gets one."""
+    import csv
+    import io
+
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("FOUCAULT_PENDULUM_AT_BLUMENAU"))
+    assert scene.run()
+    bob = next(o for o in scene.objects() if o.name == "Bob")
+    assert scene.reading(bob.id).calculator_x is not None
+    samples = readings.calculator_samples(scene, bob.id, count=5)
+    now = scene.reading(bob.id)
+    assert samples[-1][1][0] == pytest.approx(now.calculator_x[0].value, abs=1e-12)
+    history = readings.error_history(scene, bob.id)
+    assert len(history) == len(scene.trace(bob.id).time)
+    last = history[-1]["x_error"][0]
+    assert abs(last["value"]) <= last["radius"]  # the run agrees with the closed form
+    rows = list(csv.DictReader(io.StringIO(readings.history_csv(scene))))
+    assert {row["name"] for row in rows} == {"Floor", "Bob"}
+    with pytest.raises(ValueError, match="began after"):  # before the stretch the form covers
+        scene.calculator_state(bob.id, decimal("-1", SECOND))
+
+
 def test_an_edit_made_on_the_drawing_from_a_turning_frame_reaches_the_scene_as_it_was_read():
     """A6.13: x = X + R x', v = V + R (v' + w k x x'), a = A + R (a' - w^2 x' + 2 w k x v' +
     alpha k x x') and F = R F' undo what the drawing reads, for a ride that is itself pushed
