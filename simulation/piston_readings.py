@@ -43,6 +43,7 @@ def piston(scene, name):
     t = 2.0 * (start + change) / (d * n * k)
     sigma = gas.diameter.value
     sides = [s - sigma for s in gas.size]
+    sides[wall.axis] = _reach_along(gas, wall, 0.0)  # the reach when the piston was set
     length = _reach_along(gas, wall, engine.now)
     adiabat, plain = states.adiabat_in_box(d, t0, n, sigma, sides, wall.axis, length)
     ideal = t0 * (sides[wall.axis] / length) ** (2.0 / d)
@@ -140,10 +141,12 @@ def sound(scene, names, wall="right wall", bins=48):
         front = states.piston_front(first.axes, eta, kelvin, m, k, u, isothermal)[0]
         thinner = states.piston_front(first.axes, eta * (1.0 - share), kelvin, m, k, u,
                                       isothermal)[0]  # fmt: skip
-        spread = None if speed_error is None else math.hypot(speed_error, front - thinner)
-        verdict = "undecided" if not spread else statistics.verdict_of_separation(
-            (speed - front) / spread)  # fmt: skip
-        rows[theory] = {"prediction": front, "range": spread, "verdict": verdict}
+        radius = abs(front - thinner)  # A12.35: the model's range, a bound
+        gap = max(abs(speed - front) - radius, 0.0)  # the least separation the range allows
+        verdict = "undecided" if not speed_error else statistics.verdict_of_separation(
+            gap / speed_error)  # fmt: skip
+        rows[theory] = {"prediction": front, "range": radius, "verdict": verdict,
+                        "sigmas": None if not speed_error else gap / speed_error}  # fmt: skip
     step = 1e-6
     slope = ((eta + step) * states.z_of(first.axes, eta + step)
              - (eta - step) * states.z_of(first.axes, eta - step)) / (2.0 * step)  # fmt: skip
@@ -186,8 +189,9 @@ def report_lines(scene):
             f"{error} m/s; pressure {found['p0']:.4g} -> {found['p2']:.4g}"
         )
         for theory, row in found["predictions"].items():
-            spread = f" (range {row['range']:.1f})" if row["range"] else ""
-            lines.append(f"    {theory}: {row['prediction']:.2f} m/s{spread}: {row['verdict']}")
+            far = "" if row["sigmas"] is None else f", {row['sigmas']:.1f} σ beyond the range"
+            lines.append(f"    {theory}: {row['prediction']:.2f} ± {row['range']:.2f} m/s"
+                         f"{far}: {row['verdict']}")  # fmt: skip
     for gas in scene.gases():
         found = piston(scene, gas.name)
         if found is None:
