@@ -401,3 +401,103 @@ Beside a straight edge the intensity is ((C(v) + ½)² + (S(v) + ½)²)/2, with 
     sin θ₁ = 3.8317 λ/(π D) = 1.2197 λ/D,
 
 Rayleigh's limit of a lens's resolution. The engine finds J₁'s zero by bisection on the series's proven signs, 3.8317, and at 550 nm a lens 0.1 m across resolves 6.71 × 10⁻⁶ rad, 1.38 seconds of arc.
+
+## Newton's prism
+
+A ray crosses a prism of apex angle A in its principal section. It refracts at the first face from incidence i₁ to r₁, crosses, meets the second face at r₂ = A − r₁ and leaves at i₂. Its turning is
+
+    D = i₁ + i₂ − A,   i₂ = asin(n sin(A − asin(sin i₁/n))),
+
+refused where n sin r₂ reaches 1 and the ray reflects wholly at the second face (A11.73). D has one least value. If it were least on an unsymmetric path, the reversed path, equally possible, would be a second least; so the least lies where the ray crosses symmetrically, r₁ = r₂ = A/2 and i₁ = i₂ = (A + D)/2:
+
+    D_min = 2 asin(n sin(A/2)) − A,   n = sin((A + D_min)/2) / sin(A/2).
+
+The second form is Fraunhofer's way of measuring an index: set the prism at least deviation, read D_min, and the index follows with no other measurement. The engine inverts its own D_min = 42.93596° for a 64° prism of n = 1.516315 back to 1.51631.
+
+In 1666 Newton let sunlight through a hole into a dark room and through a prism of refracting angle 64°, set "so that the refractions at entry and exit were equal", and cast the image on a wall 18½ feet away (D11d.2, Opticks, Book I, Part I, Experiment 3). The image was about 2⅛ inches broad and 10¼ inches long, its sides straight for about 8 inches. The breadth subtends 2.125/222 = 0.0096 rad, 0.55°, the Sun's own disc: the round Sun drawn out into a spectrum. The length less the breadth spreads the colours over 8.125/222 rad = 2.10°. Near least deviation dD/dn = 2 sin(A/2)/cos((A + D)/2), 1.80 at A = 64° and D = 44°, so Newton's glass spread its index by about 2.10° × (π/180)/1.80 = 0.020 between his red and his violet ends. N-BK7 spreads by 0.0178 from 700 to 400 nm. Newton's glass is unknown and his figures are "about", with no uncertainty, so the comparison is undecided.
+
+[Newton's prism](preset:NEWTONS_PRISM) sends sunlight of seven wavelengths into a 64° prism of N-BK7, aimed at 21.47° so that yellow, 589.3 nm, crosses symmetrically: its path inside runs at 0.0009° to the base, and it leaves turned 42.9360°, the closed form's least deviation for its index 1.516315 against air. Each colour turns by its own index, from SCHOTT's Sellmeier formula:
+
+| Wavelength | n against air | Least deviation | Turned in the run |
+|---|---|---|---|
+| 400 nm | 1.530423 | 44.38764° | 44.3979° |
+| 500 nm | 1.520997 | 43.41501° | 43.4161° |
+| 589.3 nm | 1.516315 | 42.93596° | 42.9360° |
+| 700 nm | 1.512654 | 42.56335° | 42.5640° |
+
+Violet is turned 1.82° more than red at least deviation, 1.83° in the run. Every turning in the run lies at or above its colour's least deviation, by at most 0.010° for violet, which meets the prism a little off its own symmetric path. The deviation's ranges, 6 × 10⁻⁵°, come from the air's index, the glass's catalogue figures carrying none. A glass's spread is summed up by its Abbe number ν_d = (n_d − 1)/(n_F − n_C), 64.17 for N-BK7 by the formula and the catalogue alike; a thin lens's focus moves by f/ν_d from the red C line to the blue F line, 7.81 mm for the telescope's objective below (A11.72).
+
+## The bow in the drop
+
+### The least deviation
+
+A ray enters a spherical drop of index n at incidence i, refracts to r with sin i = n sin r, reflects k times inside, and leaves. Each refraction turns it by i − r and each reflection by π − 2r:
+
+    D(i) = 2(i − r) + k(π − 2r).
+
+Rays fall on the drop at every incidence, and they leave bunched where D changes least with i: at the least deviation, where dD/di = 0. Since dr/di = cos i/(n cos r),
+
+    dD/di = 2 − 2(k + 1) cos i/(n cos r) = 0   ⟹   (k + 1) cos i = n cos r.
+
+Square, and write n² cos² r = n² − sin² i = n² − 1 + cos² i:
+
+    (k + 1)² cos² i = n² − 1 + cos² i,   cos² i = (n² − 1)/(k (k + 2)).
+
+The bow's radius about the point opposite the Sun is |D_min − π| (A11.73). `deviation.least_incidence_by_bisection` finds the same incidence again by bisecting on the proven sign of dD/di, a second road with no use of the closed form, and the two agree: 59.4113° for water.
+
+With water's index against air at 589.3 nm, 1.33299 ± 1.5 × 10⁻⁵ (IAPWS), the primary bow (k = 1) lies at 42.0801° ± 0.039° and the secondary (k = 2) at 50.8871° ± 0.023°. Between them, no ray reflected once or twice inside can leave: the sky between the bows is darker, Alexander's dark band (Alexander of Aphrodisias, around 200).
+
+### Descartes's bow, 1637
+
+Descartes took water's refraction "as 187 to 250", n = 250/187 = 1.33690, and computed by hand the turning of rays entering a drop at many heights (D11d.5, Les Météores, Discourse VIII). He found the greatest angle of the primary 41°30′ and the least of the secondary 51°54′. The engine's closed form with his own index gives 41°30.87′ and 51°54.44′. His figures are computations from his index, and they agree with the formula to a minute: a check of his arithmetic. Adding 17′ for the Sun's half-width, he gave 41°47′ and 51°37′ for the bows' edges. He prints no uncertainty, so the evidence rows read undecided; with water's modern index the bow moves to 42°04.8′ ± 2.3′.
+
+### The colours, and a universe without them
+
+[The rainbow's 42 degrees](preset:RAINBOW_FROM_A_DROP) sends three rays of sunlight at 400, 589.3 and 700 nm into a water drop of 1 mm radius at heights 0.80, 0.86 and 0.92 of its radius, each split by Fresnel's weights. Each ray's once-reflected path leaves turned back, and its angle from the antisolar point is 180° less its turning:
+
+| Height of entry | Turned, 589.3 nm | Angle from the antisolar point | Share of the power |
+|---|---|---|---|
+| 0.80 R | 138.7358° | 41.264° | 3.614% |
+| 0.86 R | 137.9201° | 42.080° | 5.063% |
+| 0.92 R | 139.2748° | 40.725° | 8.235% |
+
+The ray at 0.86 R enters at sin i = 0.86, the least incidence's sine 0.8608, and leaves at the bow's 42.080°; its neighbours either side leave inside it. That bunching is the bow. Each colour has its own index: 1.343187 at 400 nm, 1.330159 at 700 nm, so the primary bow lies at 40.620° for violet and 42.493° for red, red outside; the secondary at 53.525° for violet and 50.143° for red, red inside, the order reversed. Most of the power passes straight through, 92.3% for the ray at 0.80 R, and a few percent reflects from the front.
+
+[A universe where light has no colours](preset:COLOURLESS_RAINBOW) runs the same drop with every index held at its value for 589.3 nm (A11.78, a flagged what-if). Every wavelength turns alike, and the readings give 42.0801° for the primary and 50.8871° for the secondary at 400, 589.3 and 700 nm alike: a white ring, and a prism with no spectrum. Our rainbow is coloured because a bound electron's response depends on how near the light's frequency lies to its resonance.
+
+The ray model also predicts a sharp outer edge to the bow, its intensity infinite at the least deviation. Nature adds faint supernumerary bows just inside the primary, which waves alone explain: two rays on either side of the least deviation leave in one direction with different paths, and they interfere (G. B. Airy, 1838). No ray in this tier can make them.
+
+## A road that looks wet
+
+### The ray equation
+
+Where n varies smoothly, Fermat's principle δ ∫ n |dr/ds| ds = 0 has Euler and Lagrange's equation (Tier 10) in the arc length s:
+
+    d/ds (n dr/ds) = ∇n.
+
+A ray bends toward the higher index (A11.61). Where n depends on the height y alone, the x-component reads d/ds(n dx/ds) = 0, so n cos θ = β is kept along the ray, θ its angle to the horizontal: the symmetry along x gives a conserved quantity, as Noether's link promises. Take the parameter τ with ds = n dτ. Then dr/dτ = n dr/ds and
+
+    d²r/dτ² = n d/ds (n dr/ds) = n ∇n = ∇(n²)/2,
+
+the motion of a body in a force field. Where n² = n₀² + α y the force is constant, dx/dτ = β, d²y/dτ² = α/2, and the ray is a parabola, exactly:
+
+    y(x) = y₀ + tan θ₀ x + α x²/(4 β²).
+
+Where n² is linear in height the engine traces this parabola in closed form; any other profile is stepped by Störmer–Verlet in τ, its error estimated from a run at half the step. For n² linear the Verlet ray and the parabola agree within 10⁻¹² m over 40 m, since Verlet integrates a constant force exactly (`tests/test_tier11d_bent_and_spread.py`). A downward ray turns flat where n² cos² θ = β², and its lowest point is
+
+    y_low = y₀ − n₀² sin² θ₀/α.
+
+### The mirage
+
+Air over a sunlit road is hottest, thinnest and of lowest index at the ground. [A road that looks wet](preset:MIRAGE_ON_A_HOT_ROAD) holds air at 50 °C at the road rising linearly to 30 °C at 10 cm and uniform above, in eight strata each with n² linear in height between the modified Edlén equation's indices at its edges, for dry air at 101 325 Pa and 589.3 nm (A11.80). The equation gives 1.000247 at the road and 1.000263 above: a rise of 1.63503 × 10⁻⁵ across the layer. The equation's own error, 1.9 × 10⁻⁷, is common to the two temperatures and scales their difference by at most 7 × 10⁻⁴ of itself, so the rise carries a range of 10⁻¹⁶ from the arithmetic and that scale beside it. A ray grazing the layer curves with radius n/(dn/dy) = 6117.7 m.
+
+A ray from the uniform air heading down at θ₀ turns back if its turning point n_top cos θ₀ lies above the road's index. The steepest ray turned back has cos θ₀ = n_road/n_top, θ₀ = √(2 Δn/n) to first order: 0.3276°. From an eye 1.5 m up, a ray at that angle would meet the road 1.5 m/tan 0.3276° = 262.3 m ahead. The run sends four rays from the eye:
+
+| Slope | Angle down | What the run shows | Lowest point, closed form for n² linear across the layer |
+|---|---|---|---|
+| −0.0050 | 0.2865° | turned back; at 400 m it is 0.682 m up, rising at 0.849° | 2.35 cm |
+| −0.0054 | 0.3094° | turned back; at 400 m 0.945 m up, rising at 1.004° | 1.08 cm |
+| −0.0058 | 0.3323° | meets the road at 271.35 m | the road |
+| −0.0060 | 0.3438° | meets the road at 259.20 m | the road |
+
+The two shallow rays cross no stratum boundary below 2.5 cm and 1.25 cm, the lowest the readings name, which brackets the closed form's 2.35 cm and 1.08 cm. Run backwards, each turned ray is light from the sky reaching the eye from the direction of the road beyond about 260 m: the sky lies on the road there, and a car beyond stands in it upside down. The steeper rays reach the road itself. The temperature profile is a chosen one, labelled so; air's index at each temperature is the dataset's.
