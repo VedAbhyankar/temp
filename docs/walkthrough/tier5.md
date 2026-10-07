@@ -183,7 +183,7 @@ In code: `scene.unregister("uniform field", ball.id)`, `scene.schedule_field("un
 
 ## 14. Thought experiments: [Newton's cannon](preset:NEWTONS_CANNON), [A Trojan asteroid](preset:TROJAN_ASTEROID), [A gravitational slingshot](preset:GRAVITATIONAL_SLINGSHOT), [The Moon's path round the Sun](preset:MOON_AROUND_THE_SUN)
 
-Four scenes of many bodies, each slow to run, since every step works every pull and carries every range: the cannon takes about 0.19 s a step, the Trojan about four minutes for its Jupiter year. Each explainer gives the full account; here is what to watch for.
+Four scenes of many bodies, each slow to run, since every step works every pull and carries every range: the cannon takes about 0.19 s a step, the Trojan 36 s of processor time for its Jupiter year of 434 steps, 0.07 s a step at first and 0.14 s at the end, measured on 2026-10-07. Each explainer gives the full account; here is what to watch for.
 
 [Newton's cannon](preset:NEWTONS_CANNON). Play it in the plane view, zoomed out to the Earth. Four shots leave the mountain top level. The 3000 m/s shot lands in the window 156.25 ± 0.25 s, holding Kepler's 156.49 s, 467 km round the Earth; the 6000 m/s shot lands at 224.75 ± 0.25 s, 1341 km round, and the scene stops. Select the 7900 m/s shot: 6474.2 km from the Earth's centre, it has fallen 139 km below the mountain's level and still not come down, since the ground curved away beneath it. The 11 200 m/s shot, past the 11 099 m/s of escape, climbs away.
 
