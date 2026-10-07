@@ -59,14 +59,18 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A3.5",
-        "Energy is a diagnostic of the motion",
+        "Energy is a diagnostic of the motion, and counts the field's",
         "Energy is worked out from a body's state after a step, and nothing uses it to move the "
         "body: the functions read a particle and leave it as it was, and no step calls them. In "
         "the exact motion under a uniform field alone the mechanical energy is constant; the "
         "simulated energy's range holds that constant, and its nominal value drifts by Euler's "
-        "error.",
-        [f"{_ENERGY}.total_mechanical_energy", _ENERGY],
+        "error. Since Tier 11c a field holds energy of its own and carries it away: what is kept "
+        "is the bodies' energy, plus the field's, plus what the field has radiated out of the "
+        "region, one unit for all three, the radiated part never negative (A11.44).",
+        [f"{_ENERGY}.total_mechanical_energy", f"{_ENERGY}.energy_counting_field", _ENERGY],
         [
+            f"{_TESTS}test_an_antennas_energy_is_kept_counting_the_fields_and_what_it_radiated",
+            f"{_TESTS}test_energy_radiated_is_never_negative_and_shares_the_ledgers_unit",
             f"{_TESTS}test_energy_is_a_diagnostic_it_reads_a_particle_and_never_moves_it",
             f"{_TESTS}test_a_2kg_ball_dropped_from_20m_holds_its_392J_at_every_step_kinetic_plus"
             "_potential",

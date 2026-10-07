@@ -9,6 +9,7 @@ Derivation: docs/tier_notes/tier3.md, "The formulas".
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
+    DimensionError,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -77,6 +78,29 @@ def total_mechanical_energy(particle, field, reference):
     In the exact motion under the field alone, E is constant.
     """
     return kinetic_energy(particle) + gravitational_pe(particle, field, reference)
+
+
+def energy_counting_field(bodies, field, radiated):
+    """The energy of bodies and the field between them, with what the field has carried out
+    of the region, all in one unit (A3.5):
+
+        E = E_bodies + U_field + E_radiated
+
+    For bodies that act on each other at once through a potential, U_field is zero and E is
+    Tier 3's mechanical energy. Since Tier 11c a field holds energy of its own, eps0 (E^2 +
+    c^2 B^2) / 2 in each cubic metre, and carries it away at the rate of Poynting's vector:
+    the bodies' energy alone is then not kept, this sum is. Each term may be a change since
+    a start, and then an isolated system's sum is zero. `radiated` is energy that has left
+    the region and never comes back, so it is refused where it is surely negative."""
+    for name, term in (("the field's", field), ("the radiated", radiated)):
+        if term.dimension != bodies.dimension:  # A3.5: one ledger, one unit
+            raise DimensionError(
+                f"{name} energy must be in {bodies.dimension}, as the bodies' is, not "
+                f"{term.dimension} (A3.5)"
+            )
+    if radiated.upper < 0.0:  # A3.5: energy that left the region does not return
+        raise ValueError(f"the energy radiated is surely not negative, not {radiated!r} (A3.5)")
+    return bodies + field + radiated
 
 
 def _register():

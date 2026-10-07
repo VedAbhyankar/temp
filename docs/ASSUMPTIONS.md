@@ -98,7 +98,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
 | A3.4 | 3 | engine | A uniform field's potential energy | T3.4 |
-| A3.5 | 3 | engine | Energy is a diagnostic of the motion | T3.5 |
+| A3.5 | 3 | engine | Energy is a diagnostic of the motion, and counts the field's | T3.5 |
 | A3.6 | 3 | engine | Power is force dot velocity | T3.6 |
 | A3.7 | 3 | engine | Joules and watts | T3.7 |
 | A3.8 | 3 | simulation | Potential energy is zero at the scene's origin | S3.1 |

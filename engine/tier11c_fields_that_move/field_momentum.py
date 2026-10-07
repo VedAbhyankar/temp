@@ -30,6 +30,7 @@ docs/tier_notes/tier11c.md, "Energy and momentum in empty space".
 import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
+from engine.tier3_energy.energy import energy_counting_field
 from engine.tier11c_fields_that_move import units
 from engine.tier11c_fields_that_move.grid_rounding import gamma
 from engine.tier11c_fields_that_move.yee import LIGHT, MU0, MU0_SHARE
@@ -291,6 +292,15 @@ class EnergyAccount:
             return Quantity(scale * x, dimension, _up(abs(scale * x) * MU0_SHARE * 2.0 + extra))
 
         absorbing = "absorbing" in grid.boundary
+        energy, start = joules(W, scale * W_bound), joules(self.W0, scale * self.W0_bound)
+        work = joules(self.work, scale * work_bound)
+        absorbed = joules(-residual, scale * bound) if absorbing else None
+        if absorbed is not None and absorbed.upper < 0.0:  # A3.5: a layer gives nothing back
+            total_change = None  # the account is broken; `holds` says so below
+        else:  # A3.5: the currents' share, the field's change and what the layer drank
+            total_change = energy_counting_field(
+                work, energy - start, absorbed if absorbed is not None else 0.0 * work
+            )
         if self.bent:
             holds = None  # A11.44: Faraday's law or the displacement current switched off
         elif absorbing:
@@ -298,10 +308,11 @@ class EnergyAccount:
         else:
             holds = abs(residual) <= bound  # A11.44: Poynting's theorem on the grid
         return {
-            "energy": joules(W, scale * W_bound),
-            "energy_at_start": joules(self.W0, scale * self.W0_bound),
-            "work_on_currents": joules(self.work, scale * work_bound),
-            "absorbed": joules(-residual, scale * bound) if absorbing else None,
+            "energy": energy,
+            "energy_at_start": start,
+            "work_on_currents": work,
+            "absorbed": absorbed,
+            "total_change": total_change,
             "residual": scale * residual,
             "bound": _up(scale * bound),
             "holds": holds,

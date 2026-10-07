@@ -59,6 +59,8 @@ REOPENED = {
     ("engine/tier1_vectors/vector.py", "cross"),
     # The metric of space became a choice; a Euclidean length is the root of a dot product.
     ("engine/tier1_vectors/metric.py", "dot"),
+    # Energy counts the field's and what it carried away when Tier 11c opened (A3.5).
+    ("engine/tier3_energy/energy.py", "radiated"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.

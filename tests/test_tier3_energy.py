@@ -158,3 +158,36 @@ def test_a_body_with_a_mass_reports_its_kinetic_energy():
         "mass",
         "net force",
     ]
+
+
+# --- Re-opened at Tier 11c: the field's energy, and what it radiated (A3.5) -----------------
+
+
+def test_an_antennas_energy_is_kept_counting_the_fields_and_what_it_radiated():
+    # A current at 3 GHz in a 0.6 m square with an absorbing edge, 400 steps: the driver
+    # gives the field energy, some stays and some the edge drinks; the three together change
+    # by nothing, within the ledger's proven range (A3.5, A11.44)
+    import math
+
+    from engine.tier11c_fields_that_move.field_momentum import EnergyAccount
+    from engine.tier11c_fields_that_move.yee import YeeGrid
+
+    grid = YeeGrid((60, 60), 0.01, 0.5, boundary="absorbing", polarization="across", layer=8)
+    account = EnergyAccount(grid)
+    for _ in range(400):
+        t = grid.time + 0.5 * grid.dt
+        account.step(grid.current_kicks(2, (0.3, 0.3), math.sin(2.0 * math.pi * 3e9 * t)))
+    found = account.reading()
+    total = found["total_change"]
+    assert found["absorbed"].lower > 0.0 and found["energy"].lower > 0.0
+    assert total.lower <= 0.0 <= total.upper
+    assert total.radius < 1e-3 * found["absorbed"].value  # a range far narrower than the terms
+
+
+def test_energy_radiated_is_never_negative_and_shares_the_ledgers_unit():
+    one = decimal("1", JOULE)
+    assert energy.energy_counting_field(one, one, decimal("0", JOULE)).value == 2.0
+    with pytest.raises(ValueError):
+        energy.energy_counting_field(one, one, decimal("-0.5", JOULE))  # surely negative
+    with pytest.raises(DimensionError):
+        energy.energy_counting_field(one, decimal("1", WATT), one)
