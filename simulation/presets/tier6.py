@@ -171,7 +171,7 @@ def foucault_pendulum_at_the_observatoire(scene):
         "Bob",
         x=Vector2(decimal("0.1", METRE), 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5", KILOGRAM),
+        mass=decimal("5", KILOGRAM),  # the cellar sphere's; no mass printed for the 11 m bob
     )
     pull = decimal("4.464", NEWTON / METRE)  # m g / L: 5 kg x 9.8202 m/s^2 / 11 m
     scene.add_spring("Wire's pull", bob.id, pull, anchor=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -233,7 +233,7 @@ TIER6_PRESETS = [
         "Foucault's 11 m pendulum at the Paris Observatory",
         "An 11 m pendulum at 48 deg 50 min 11 sec N, swinging in a plane fixed among the stars, "
         "read from the floor turning beneath it at the Earth's spin times sin 48.84 deg: its "
-        "plane turns clockwise at 11.34 deg an hour, below the full turn in 24 hours that "
+        "plane turns clockwise at 11.32 deg an hour, below the full turn in 24 hours that "
         "Foucault's 1851 cave showed.",
         foucault_pendulum_at_the_observatoire,
         focus="Bob",

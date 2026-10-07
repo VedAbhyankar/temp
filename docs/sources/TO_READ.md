@@ -63,6 +63,7 @@ min" is corrected to three degrees).
 | Crane | H. R. Crane, *Am. J. Phys.* 63, 33 (1995): 10.2 +- 0.2 deg/h at 42.28 deg N, as Scatena and Cammarosano quote it | the primary text unread; the kind of uncertainty unknown | FOUCAULT_BY_LATITUDE |
 | Boccherini | B. Boccherini and S. Straulino, *Physics Education* 57 (2022), doi 10.1088/1361-6552/ac7932 (the accepted manuscript, flore.unifi.it): the plane's turning m in degrees an hour is read from the linear fit of its Fig. 4 and is printed nowhere in the text; the text prints the latitude worked from it, (43.8 +- 0.1) deg, for 43.82 deg N, the period (7.84 +- 0.01) s and the 15.30 m wire | the slope is in a figure | a modern row at 43.8 deg N; the latitude is a result worked from the rate, so it enters no row |
 | Lacsny | B. Lacsny et al., *Eur. J. Phys.* 35, 065023 (2014): a measured rate | publisher | a modern row |
+| Observatoire | The Paris Observatory's latitude, 48° 50′ 11″ N, in a primary source: the Connaissance des temps (Bureau des longitudes), which prints the Observatoire's astronomical latitude, with its precision | the value is copied from French Wikipedia, a secondary source | FOUCAULT_1851's latitude row and FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE |
 
 ## The book, Part I (Chapters 1 to 3, Interlude A)
 

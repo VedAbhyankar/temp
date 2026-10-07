@@ -39,7 +39,11 @@ NO_TURN_IN_A_DAY = upper_limit(
     DEGREE_PER_HOUR.dimension,
     FOUCAULT_NOTE,
     note="The only measured statement of the rate in the note, and it bounds the rate from "
-    "above: the mean displacement 'ne fait pas un tour entier dans les vingt-quatre heures'. "
+    "above: 'La grandeur moyenne de ce mouvement, rapportée au temps qu'il emploie à se "
+    "produire, montre, conformément aux indications de la théorie, que sous nos latitudes la "
+    "trace horizontale du plan d'oscillation ne fait pas un tour entier dans les vingt-quatre "
+    "heures'. The cellar's mean rate, observed, is what bounds it; the theory it agrees with "
+    "is the sine law, which has no row. "
     "The bound is 360 degrees over 24 hours, 15 degrees an hour, worked in code. The note "
     "states no confidence. The plane's trace moved to the observer's left, clockwise seen "
     "from above.",
