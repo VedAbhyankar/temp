@@ -106,6 +106,27 @@ back into the next step's spread: the stack's ranges grew until the step refused
 top box declares ±4.12e-5 m after one second, all of it from the first ten steps, while the passes started from zero
 have not yet converged and each carried force is known only to what they left undone (A8.10).
 
+### Why the stack's range stays near 4e-5 m
+
+Decision Q2 kept the stack's nominal demand, the top box within 0.01 mm of 0.5 m for a second, and held its declared
+range to the value measured, then 4e-5 m, now 4.2e-5 m (the next section gives why it moved). The top box's range
+grows in three parts, read step by step from STACK_RESTS:
+
+| Steps | What happens | Top box's range after |
+|---|---|---|
+| 1 | no impulse remembered; the pull acts alone, and Euler's ½ g dt² = 4.91 micrometres is declared | 4.91e-6 m |
+| 2 to 10 | the passes, started from zero, leave a remainder each step; the velocity's range, ±2.4e-3 m/s at step 2, halves each step or two as the memory takes hold, and dt times it adds to the place | 2.678e-5 m |
+| 11 to 186 | at rest: the rows take back every vertical part of the velocity's range, and the place gains at most 1e-10 m a step | 2.680e-5 m |
+| 187 to 200 | Box 2 has crept sideways, as every box does in a frictionless stack; the corner of Box 2 that lies on Box 1's face changes, the contact's features change, and the memory finds no impulse under the new keys (A8.6). The pair's passes start from zero for one step, a second settling | 3.688e-5 m |
+| 202 to 215 | the same for Box 3 on Box 2 | 4.086e-5 m |
+| 216 to 1000 | at rest again, the place gaining 2e-10 to 6e-10 m a step | 4.120e-5 m |
+
+So the limit holds for two reasons a reader can check: after each settling the rows hold every vertical part of the
+error, and the place grows by a few tenths of a nanometre a step, 3.3e-7 m from step 260 to step 1000; and only two
+settlings happen in the second, one for each pair of boxes of the same width, where a creep of micrometres moves which
+corner lies inside. A stack whose boxes were
+narrower toward the top, or with friction to stop the creep, would have the first settling alone.
+
 ### The force a step carries, and the range it needs
 
 The force a constraint gives a body acts on it through the next step, F_n = P_n / dt (A8.10). At rest the exact force
