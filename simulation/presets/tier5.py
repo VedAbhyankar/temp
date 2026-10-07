@@ -429,7 +429,7 @@ TIER5_PRESETS = [
     Preset(
         "SATELLITE_EULER",
         "A satellite under forward Euler",
-        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km.",
+        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km. At 8820 s the Assumptions panel flags the World's error estimate as untrusted, its premise failed, while the ranges, by then 40 000 km wide, still hold the true circle.",
         satellite_euler,
         focus="Satellite",
         view="plane",

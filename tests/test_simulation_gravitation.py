@@ -224,23 +224,23 @@ def test_every_tier_5_simulation_assumption_names_code_that_cites_it_and_a_test_
 
 def test_the_worlds_estimate_is_read_trusted_until_the_step_its_premise_fails():
     # A5.6: the satellite under forward Euler at 60 s a step, 100 steps a period. The reading
-    # is None before a step, trusted through step 178 and untrusted from step 179 on, the
+    # is None before a step, trusted through step 146 and untrusted from step 147 on, the
     # moment kept; under a uniform field there is nothing to read.
     from simulation import presets
 
     scene = presets.load(presets.find_preset("SATELLITE_EULER"))
     assert readings.world_estimate(scene) is None
-    for _ in range(178):
+    for _ in range(146):
         scene.step()
     found = readings.world_estimate(scene)
     assert found["trusted"] and found["share"] <= found["limit"] == 0.5
     scene.step()
     found = readings.world_estimate(scene)
-    assert not found["trusted"] and found["left_step"] == 179
-    assert found["left_at"]["value"] == pytest.approx(10740.0)
-    assert "no longer trustworthy from t = 10740 s" in found["text"]
+    assert not found["trusted"] and found["left_step"] == 147
+    assert found["left_at"]["value"] == pytest.approx(8820.0)
+    assert "no longer trustworthy from t = 8820 s" in found["text"]
     scene.step()
-    assert readings.world_estimate(scene)["left_step"] == 179
+    assert readings.world_estimate(scene)["left_step"] == 147
     falling = presets.load(presets.find_preset("SYMPLECTIC_FALL"))
     falling.step()
     assert readings.world_estimate(falling) is None

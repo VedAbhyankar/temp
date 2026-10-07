@@ -8,7 +8,7 @@ each step's error in the ranges:
   a quarter of the step, Richardson's table to its second column;
 - whether that estimate can still be trusted: a run at an eighth of the step takes the table
   to its third column, and once the remainder it estimates passes half the margin meant to
-  cover it, the World says so from that step on (estimate_left);
+  cover it, on a place or a velocity, the World says so from that step on (estimate_left);
 - how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
 
 Energy is read after the steps, and no step uses it.
@@ -46,11 +46,11 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 
 # A5.6: the share of the margin |T1(h) - T2| that the remainder the third column estimates,
 # |T2 - T3|, may reach before the World's estimate is no longer trusted. Near the escapes the
-# third column reads the remainder short by up to a factor of 2.1 (docs/tier_notes/tier5.md,
-# "When the estimate fails"), and a half leaves room for most of that.
+# third column reads the remainder short by a factor of 1.8 to 2.05 (docs/tier_notes/tier5.md,
+# "When the estimate fails"); a half covers a factor of 2, and the widest sits at its edge.
 REMAINDER_SHARE = 0.5
 
-# A5.6: a third column under 2^-40 of a place's length is the runs' rounding alone
+# A5.6: a third column under 2^-40 of a place's or velocity's length is the runs' rounding alone
 # (the share below which a range rides in the rounding, A5.23).
 ROUNDING_SHARE = 2.0**-40
 
@@ -343,10 +343,10 @@ class World:
         return x_error, v_error
 
     def _remainder_share(self):
-        """The largest share, over the bodies' places, of the margin that the remainder the
-        table's third column estimates takes up (A5.6).
+        """The largest share, over the bodies' places and velocities, of the margin that the
+        remainder the table's third column estimates takes up (A5.6).
 
-        With a, b, c and d a body's place stepped at h, h/2, h/4 and h/8, and p, q and r its
+        With a, b, c and d a body's place, or velocity, stepped at h, h/2, h/4 and h/8, and p, q and r its
         EXPANSION and THIRD: T1 on each pair and T2 on each pair of T1s, as _declared takes
         them, and
 
@@ -355,16 +355,15 @@ class World:
 
         T2(h) - T3 estimates T2(h) - x, the remainder the declared margin |T1(h) - T2(h)| is to
         cover. A share above REMAINDER_SHARE says the expansion in powers of h has stopped
-        shrinking term by term, and the range may miss. A third column within ROUNDING_SHARE
-        of the place's length is rounding and is not read. Velocities are not read: their
-        share does not part the runs that hold from those that escape (the notes, "When the
-        estimate fails").
+        shrinking term by term, and the range may miss. Velocities are read by the same rule:
+        their ranges escape first on the ellipses. A third column within ROUNDING_SHARE of
+        the vector's length is rounding and is not read.
         """
         p, q = EXPANSION[self.method]
         low, mid, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1), 1.0 / (2 ** THIRD[self.method] - 1)
         worst = 0.0
-        runs = (self._main[0], self._shadow[0], self._quarter[0], self._eighth[0])
-        for a, b, c, d in zip(*runs):
+        runs = [(self._main[j], self._shadow[j], self._quarter[j], self._eighth[j]) for j in (0, 1)]
+        for a, b, c, d in [body for run in runs for body in zip(*run)]:
             first = [b + (b - a) * low, c + (c - b) * low, d + (d - c) * low]
             second = [first[k + 1] + (first[k + 1] - first[k]) * mid for k in (0, 1)]
             third = second[1] + (second[1] - second[0]) * high
