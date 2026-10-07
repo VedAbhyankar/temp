@@ -35,6 +35,9 @@ to be checked; "out" marks one left out.
 | D9.22 | Hooke's weights and extensions | R. Hooke, *De Potentia Restitutiva* (1678) | out |
 | D9.23 | A spring's own mass adding a third: the measured periods | Lord Rayleigh, *The Theory of Sound* I (1877), the section; *Am. J. Phys.* 47, 1076 (1979) | out |
 | D9.24 | The wine glass's frequency and the sound's level | W. Lewin, MIT 8.03 Fall 2004, Lecture 10 | out |
+| Ch. 13 | The −300 N s/m per walker and the critical crowd of 165: absent from Belykh et al. (2021) and from Strogatz et al. (2005) with its Supplementary Information as read on 2026-10-07 (the latter give a model N_c = 148 and a test crowd N = 160, with B = 1.10 × 10⁴ kg/s, which at −300 N s/m a walker would put the threshold near 37) | P. Dallard et al., *The Structural Engineer* 79(22), 17–33 (2001), and *J. Bridge Eng.* 6(6), 412–417 (2001): the coefficient's definition and the measured critical crowd | the chapter names both untraced (`docs/book/dossiers/13.md`) |
+| Ch. 13 | Hooke's 1678 weights and extensions: the lecture prints a description with weights 1 to 8 and no table of readings (pp. [1]–[2]) | — | read; D9.22 closed as "no readings printed" |
+| Ch. 13 | Gauss's diary, entry 98, in the Latin | C. F. Gauss, *Werke* X.1, p. 542 | read through Cox (1984), pp. 280–281 |
 
 ## Tier 10 (`docs/plans/tier10.md`, the register D10.1 to D10.26)
 
