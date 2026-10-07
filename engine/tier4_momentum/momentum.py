@@ -12,27 +12,27 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier4_momentum.units import NEWTON_SECOND
 
 
-def of(mass, velocity):
+def of(mass, velocity, signs=POSITIVE):
     """The momentum of a mass moving at `velocity`, in kg m/s (A4.1).
 
     p = m v
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
-    return velocity * checked_mass(mass)
+    return velocity * checked_mass(mass, signs)  # A2.2, as the universe has it
 
 
 def momentum(particle):
     """A body's momentum now (A4.1)."""
-    return of(particle.mass, particle.v)
+    return of(particle.mass, particle.v, getattr(particle, "signs", POSITIVE))
 
 
-def total_momentum(bodies):
+def total_momentum(bodies, signs=POSITIVE):
     """The total momentum, Σ m v, of `bodies`, an iterable of (mass, velocity) pairs.
 
     Every collision and every pair of equal and opposite forces keeps it (A4.3).
@@ -42,7 +42,7 @@ def total_momentum(bodies):
         raise ValueError("a total momentum needs at least one body")
     total = None
     for mass, velocity in bodies:
-        p = of(mass, velocity)
+        p = of(mass, velocity, signs)
         total = p if total is None else total + p
     return total
 

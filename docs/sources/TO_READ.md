@@ -80,7 +80,16 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   gives the edition (xxx+680 pp.) but its table of contents and preface did not load; SIAM's pages sit behind a bot
   check; a full scan on a university course page was found and not used.
 - R. E. Moore, *Interval Analysis* (Prentice-Hall, 1966): the dependency problem and the inclusion property
-  (Chapter 1, §1.7; Interlude A). Tried 2026-10-07: no open scan on archive.org.
+  (Chapter 1, §1.7 and §1.11; Interlude A). Tried 2026-10-07: no open scan on archive.org. Its date and its place
+  as the usual start of interval analysis are read in E. R. Hansen's bibliography (reliable-computing.org).
+- R. E. Moore, "The dawning", *Reliable Computing* 5 (1999), 423–424: Moore's own account of conceiving interval
+  arithmetic in the spring of 1958, which Chapter 1 (§1.7) gives as Hansen reports it.
+- C. Méray, "Remarques sur la nature des quantités définies par la condition de servir de limites à des variables
+  données" (1869): Chapter 1 (§1.6) gives its date and place through MacTutor.
+- The scans of *Mathematische Annalen* 5 (1872; Cantor, pp. 123–132) and of the *Journal für die reine und
+  angewandte Mathematik* 74 (1872; Heine, pp. 172–188) and 77 (1874; Cantor, pp. 258–262): read on 2026-10-07 as
+  OCR text (Chapter 1, §1.6); the URLs of the scans were not recorded and are to be recorded in
+  `docs/book/dossiers/01.md` when the pages are next opened.
 - MIT 8.01, Fall 1999, Walter Lewin, Lecture 1: the apple dropped from 3.000 m and 1.500 m (Chapter 1, §1.4). The
   course's own summary of the lecture, read, says it ("He confirms this conclusion by dropping an apple from 3.000 m
   and 1.500 m with an uncertainty in each of 3 mm. He then shows why his 'prediction' was a cheat"); the recording
@@ -140,8 +149,9 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 
 | Figure | Source | What is missing |
 |---|---|---|
-| Bertozzi's error bars, and his flight times 3.23, 3.08, 2.92, 2.84 and 2.80 × 10⁻⁸ s | W. Bertozzi, *Am. J. Phys.* 32, 551 (1964), the figure of v²/c² against kinetic energy | the bars; the times are from memory and agree with the v²/c² to the printed digits |
-| Frisch and Smith's sea-level count, 408 or 412 an hour, and the summit's height, 1907 m or 1917 m | D. H. Frisch and J. H. Smith, *Am. J. Phys.* 31, 342 (1963) | summaries disagree |
+| Bertozzi's figures | W. Bertozzi, *Am. J. Phys.* 32, 551 (1964) | read 2026-10-07 from a scan of the printed pages (M. Richmond, RIT): Table I's flight times, the timing error of p. 553 and the calorimetry of p. 555 are in `RELATIVITY`; nothing missing |
+| Frisch and Smith's figures | D. H. Frisch and J. H. Smith, *Am. J. Phys.* 31, 342 (1963) | read 2026-10-07 from the printed pages (a scan at physics.gmu.edu): Table I, 563 ± 10 and 408 ± 9 an hour, the 1907 m path, p. 355's backgrounds and ratio, all in `RELATIVITY`; nothing missing |
+| NTS-2's measured clock rate, +442.5 parts in 10¹², with its uncertainty | J. A. Buisson, R. L. Easton and T. B. McCaskill, "Initial results of the NAVSTAR GPS NTS-2 satellite", 9th PTTI Meeting (NASA GSFC, 1978), 177-200, as cited by Ashby (2003) | the paper's own uncertainty; NTRS lists no scan. The figure enters as a statement from Ashby |
 | Kennedy and Thorndike's arm difference and velocity bound | R. J. Kennedy and E. M. Thorndike, *Phys. Rev.* 42, 400 (1932) | the figures |
 | Ives and Stilwell's measured shifts per voltage | H. E. Ives and G. R. Stilwell, *J. Opt. Soc. Am.* 28, 215 (1938), their table | the table |
 | Rogers, McReynolds and Rogers's three β groups | *Phys. Rev.* 57, 379 (1940) | the figures |
@@ -190,7 +200,7 @@ apparatus in `LIGHT_SPEED_APPARATUS`); and D11c.7, Evenson et al.'s 299 792 456.
 on 2026-10-07. Entered in `GRAVITY_SPEED` (`simulation/datasets/gravity_speed.py`), read on 2026-10-07: D11c.8 in
 Laplace's *Traité* IV (1805), Livre X, no. 22, pp. 325-326, in the scan at archive.org (traitdemcaniquec04lapl), where
 7 × 10⁶ c is the speed that would make up the Moon's whole secular equation and his stated bound is 10⁸ c; D11c.9 in
-Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.org/pdf/1710.05834).
+Abbott et al. (2017), section 4.1, eq. (1), p. 6, from its arXiv copy (export.arxiv.org/pdf/1710.05834).
 
 | Id | What is missing | Why it is unread | Where it is needed |
 |---|---|---|---|
