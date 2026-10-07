@@ -18,11 +18,18 @@ are in the Environment's Contacts section (viz.environment_panel). The Frame pag
 from PySide6.QtGui import QAction
 
 from simulation import inputs, readings
+from viz.analytical_panel import AnalyticalPanel
+from viz.charge_overlay import ChargeOverlay
+from viz.charge_panel import ChargePanel
 from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
+from viz.induction_panel import InductionPanel
+from viz.oscillation_panel import OscillationPanel
 from viz.readings_panels import ContactsPanel
+from viz.spring_overlay import SpringOverlay
+from viz.string_overlay import StringOverlay
 
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "
@@ -49,6 +56,48 @@ def install(window):
         shown=lambda snapshot: bool(snapshot.get("gases")),
         read=lambda scene, snapshot, page: page.refresh(scene),
     )  # fmt: skip
+    window.oscillation_panel = window.add_readings_page(
+        "oscillation", "Springs", OscillationPanel(),
+        "Each spring's tension along the chain, and each string's modes (Tier 9)",
+        shown=lambda snapshot: any(window.springs_and_strings(snapshot)),
+        read=lambda scene, snapshot, page: page.refresh(
+            *window.springs_and_strings(snapshot), snapshot
+        ),
+    )  # fmt: skip
+    window.analytical_panel = window.add_readings_page(
+        "systems", "Systems", AnalyticalPanel(),
+        "Each system's phase portrait, Hamiltonian and symmetries (Tier 10)",
+        shown=lambda snapshot: bool(window.lagrangian_rows),
+        read=lambda scene, snapshot, page: page.refresh(scene, window.lagrangian_rows),
+    )  # fmt: skip
+    window.charge_panel = window.add_readings_page(
+        "charges", "Charges", ChargePanel(),
+        "Each charge's forces, and a charge turning in a magnetic field (Tier 11a)",
+        shown=lambda snapshot: bool(window.scene.charges()),
+        read=lambda scene, snapshot, page: page.refresh(scene, snapshot),
+    )  # fmt: skip
+    window.induction_panel = window.add_readings_page(
+        "circuits", "Circuits", InductionPanel(),
+        "Each ring's current and EMF, and the induction's energy ledger (Tier 11b)",
+        shown=lambda snapshot: window.induction_now(snapshot) is not None,
+        read=lambda scene, snapshot, page: page.refresh(
+            window.induction_now(snapshot), snapshot["time"]["value"]
+        ),
+    )  # fmt: skip
+    window.spring_overlay = SpringOverlay(lambda snapshot: window.springs_and_strings(snapshot)[0])
+    window.spring_action = window.add_overlay(
+        window.spring_overlay, "Springs: a coil between the bodies each joins", SPRING_TIP,
+        ("plane", "solid"),
+    )  # fmt: skip
+    window.string_overlay = StringOverlay(lambda snapshot: window.springs_and_strings(snapshot)[1])
+    window.string_action = window.add_overlay(
+        window.string_overlay, "Strings: the nodes of each string", STRING_TIP, ("plane", "solid")
+    )  # fmt: skip
+    window.charge_overlay = ChargeOverlay(lambda: window.scene)
+    window.charge_action = window.add_overlay(
+        window.charge_overlay, "Charges: lines of E and equipotentials", CHARGE_TIP,
+        ("plane", "solid"),
+    )  # fmt: skip
     window.gas_overlay = GasOverlay()
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
@@ -59,6 +108,19 @@ def install(window):
     )
 
 
+SPRING_TIP = (
+    "A coil between the two bodies each spring joins: red where it is stretched, blue where "
+    "it is compressed (Tier 9)"
+)
+STRING_TIP = (
+    "Each string drawn node by node over its rest line, its displacement drawn larger by the "
+    "factor written beside it (Tier 9)"
+)
+CHARGE_TIP = (
+    "The lines of the electric field, leaving each positive charge and ending on a negative one, "
+    "and the equipotentials that cross them at right angles (Tier 11a)"
+)
+HOMES = ("oscillation", "systems", "charges", "circuits", "gas")  # Tiers 9 to 12
 GAS_TIP = "Each gas's box and its discs at their true size, coloured by speed (Tier 12)"
 
 
@@ -86,6 +148,27 @@ class Additions:
         self.added_pages = []  # (key, page, shown, read)
         self.added_sections = []  # (section, shown, read)
         self.added_overlays = []  # (overlay, views, action)
+        self.lagrangian_rows = []  # readings.lagrangian_systems, read with the view (Tier 10)
+        self._read_for, self._read_rows = None, {}
+
+    def _read_once(self, snapshot, key, read):
+        """What `read` gives for this snapshot, read once however many pages ask."""
+        if self._read_for is not snapshot:
+            self._read_for, self._read_rows = snapshot, {}
+        if key not in self._read_rows:
+            self._read_rows[key] = read()
+        return self._read_rows[key]
+
+    def springs_and_strings(self, snapshot):
+        """(readings.springs, readings.strings) for the snapshot's moment (Tier 9)."""
+        return self._read_once(
+            snapshot, "oscillation",
+            lambda: (readings.springs(self.scene), readings.strings(self.scene)),
+        )  # fmt: skip
+
+    def induction_now(self, snapshot):
+        """readings.induction for the snapshot's moment: None without induction (Tier 11b)."""
+        return self._read_once(snapshot, "induction", lambda: readings.induction(self.scene))
 
     def add_readings_page(self, key, title, page, tooltip, shown, read):
         """Offer `page` in the drawer's Readings while `shown(snapshot)` holds."""
@@ -122,6 +205,15 @@ class Additions:
             elif not on and overlay in view.overlays:
                 view.overlays.remove(overlay)
             view.update()
+
+    def show_home(self):
+        """The page a later tier's scene is read on, chosen in the Readings, so the drawer opens
+        on it; the drawer stays as it was, folded or not."""
+        for key, _, _, _ in self.added_pages:
+            if key in HOMES and not self.readings_page.switch.buttons[key].isHidden():
+                self.readings_page._chosen(key)
+                self.readings_page.switch.set_current(key)
+                return
 
     def _show_additions(self, snapshot):
         """Each added page and section offered while the scene calls for it, and read while

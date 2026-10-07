@@ -53,6 +53,7 @@ class Refresh:
         self.universe_panel.refresh(universe, at_start)
         self.assumptions_panel.mark_bent(universe)
         self.show_bends(universe)
+        self.show_turning(snapshot)
         self._warn_laws(snapshot)
         self._flag_broken_laws(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
@@ -106,9 +107,18 @@ class Refresh:
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
-        if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
+        rows = system_readings.view_rows(self.scene) if self.scene.systems() else []
+        if rows:  # a scene of statistical systems shows them (Tier 12)
             view = self.systems_view
-            self.systems_view.show_state(system_readings.view_rows(self.scene))
+            self.systems_view.show_state(rows)
+        self.lagrangian_rows = (
+            readings.lagrangian_systems(self.scene)
+            if self.scene.lagrangian_component().records
+            else []
+        )
+        if self.lagrangian_rows:  # a scene of systems in generalized coordinates (Tier 10)
+            view = self.mechanism_view
+            self.mechanism_view.show_state(self.lagrangian_rows)
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)
@@ -170,7 +180,7 @@ class Refresh:
                 samples[body.id] = readings.calculator_samples(
                     self.scene, body.id, CALCULATOR_SAMPLES
                 )
-            except ValueError:  # a body on springs: its oscillator is read, not a closed form
+            except ValueError:  # a body on springs has its oscillator, no closed form
                 samples[body.id] = []
         return samples
 
@@ -181,7 +191,7 @@ class Refresh:
         the plane shows or on the plane the solid view faces; read again when the field or that
         region changes, and while playing no more often than reading it allows."""
         view = self.scene_view()
-        if view is self.systems_view:  # a system's panel has no field to sample
+        if view in (self.systems_view, self.mechanism_view):  # no field to sample
             return
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:

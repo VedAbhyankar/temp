@@ -980,10 +980,13 @@ def springs(scene):
 def strings(scene):
     """A9.8, A9.11: each string now, by name: its steps, Courant number, rounding radius,
     energy (A9.19), largest slope and whether it lies in the linear domain, the gap from
-    d'Alembert's solution where the step is exact, and its first fifteen sine modes."""
+    d'Alembert's solution where the step is exact, its first fifteen sine modes, and, in a
+    plane or in space, "rest" and "places": every node's place with the string at rest and with its
+    displacement drawn across it, in metres, for the sandbox to draw."""
     rows = []
     for name, held in scene._oscillation.strings.items():
         string = held["string"]
+        rest, places = _string_places(scene, held)
         exact = string.calculator()
         gap = None if exact is None else max(abs(a - b) for a, b in zip(string.u, exact))
         rows.append(
@@ -997,9 +1000,26 @@ def strings(scene):
                 "small_slopes": string.small_slopes(),  # A9.11
                 "gap_from_dalembert": gap,
                 "modes": string.modes(15),
+                "rest": rest,
+                "places": places,
             }
         )
     return rows
+
+
+def _string_places(scene, held):
+    """(rest, places): each node's place along the string and with its displacement across it,
+    perpendicular to the string in the plane of the first two axes; (None, None) on a line."""
+    if scene.axes < 2:
+        return None, None
+    string = held["string"]
+    origin = [c.value for c in held["origin"]]
+    along = [c.value for c in held["along"]]
+    step = string.spacing.value
+    across = [-along[1], along[0]] + [0.0] * (scene.axes - 2)
+    rest = [[o + j * step * a for o, a in zip(origin, along)] for j in range(len(string.u))]
+    places = [[r + u * c for r, c in zip(node, across)] for node, u in zip(rest, string.u)]
+    return rest, places
 
 
 def system_history(scene, nominal=True, most=2000):
@@ -1547,6 +1567,8 @@ def phase(scene, name, coordinate=0):
     """The phase view of one system: its path in (q, p), H on a grid for the contours, and
     its clouds."""
     return scene.lagrangian_component().phase(name, coordinate)
+
+
 def relativity(scene):
     """Special relativity's readings (Tier 13b): each body's β, γ, proper velocity, momentum,
     energy, clock and its lag; the system's 4-momentum and rest mass; the frame (A13.20)."""
@@ -1574,3 +1596,46 @@ def moving_frame(scene, beta):
     """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
     text), its γ and its rapidity (A13.21)."""
     return relativistic.frame_reading(scene, beta)
+
+
+# --- induction (Tier 11b) ------------------------------------------------------------------
+
+
+def induction(scene):
+    """Tier 11b's readings as plain data, for the sandbox's Circuits page: each ring's and coil's
+    current, EMF, flux and field energy with their ranges; the energy ledger (heat, the field's
+    gain, the work of the pushes and of the sources, the gap and whether it is kept, A11.31); every
+    what-if in force (A11.32); and light's crossing over the sources' shortest time (A11.26), None
+    where nothing in the scene sets one. None for a scene without induction."""
+    system = next((s for s in scene.systems() if s.kind == "induction"), None)
+    if system is None:
+        return None
+    from simulation.induction import rows as ring_rows
+
+    ledger = system.ledger()
+    found = system.quasi_static()
+    ratio = None
+    if found is not None:
+        size, shortest, value, flagged = found
+        ratio = {
+            "size": figure(size),
+            "time": figure(shortest),
+            "ratio": figure(value),
+            "flagged": bool(flagged),
+        }
+    return {
+        "rings": [
+            {key: value if key == "name" else figure(value) for key, value in row.items()}
+            for row in ring_rows(scene)
+        ],
+        "ledger": {
+            "heat": figure(ledger["heat"]),
+            "field gain": figure(ledger["field gain"]),
+            "work by pushes": figure(ledger["work by pushes"]),
+            "work by sources": figure(ledger["work by sources"]),
+            "gap": figure(ledger["gap"]),
+            "kept": bool(ledger["kept"]),
+        },
+        "what_ifs": list(ledger["what if"]),
+        "quasi_static": ratio,
+    }

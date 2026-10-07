@@ -40,8 +40,10 @@ from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
 from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
+from viz.turning_note import TurningNote, turning_line
 from viz.universe_panel import BentBadge, UniversePanel, bent_text
 from viz.error_view import ErrorGraph
+from viz.mechanism_view import MechanismView
 from viz.events_panel import EventsPanel, WatchesPanel, events_page
 from viz.evidence_panel import EvidencePanel
 from viz.formatting import figure_text, number
@@ -153,7 +155,12 @@ class SandboxWindow(
             view.remove_requested.connect(self.remove_object)
         self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views.addWidget(self.systems_view)
+        self.mechanism_view = (
+            MechanismView()
+        )  # a scene's systems in generalized coordinates (Tier 10)
+        self.views.addWidget(self.mechanism_view)
         self.bent_badge = BentBadge(self.views, self.show_universe)  # A0.41, over the view
+        self.turning_note = TurningNote(self.views, lambda: self._raise_panel("Environment"))
         self.systems_view.optics_dragged.connect(self.drag_optics)
         self.systems_view.optics_what_if.connect(self.optics_what_if)
         self.plane.region_changed.connect(self._region_changed)
@@ -368,6 +375,10 @@ class SandboxWindow(
         self.time_bar.show_bent(short, tip)
         self.bent_badge.show_bent(short, tip)
 
+    def show_turning(self, snapshot):
+        """The bound A5.27 leaves out, over the view of a scene on a planet's ground."""
+        self.turning_note.show_note(*turning_line(snapshot))
+
     def _show_drawer(self, shown):
         self.drawer.set_folded(not shown)
 
@@ -551,4 +562,5 @@ class SandboxWindow(
         self._preview()
         self._say(f"Loaded {preset.name}.")
         self.refresh()
+        self.show_home()
         return True

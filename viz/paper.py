@@ -112,6 +112,8 @@ QToolButton#SectionHeader:hover {{ background: transparent; color: {ACCENT}; }}
 QLabel#Caption, QLabel#Unit, QLabel#Summary {{ color: {QUIET}; }}
 QLabel#Heading {{ font-weight: 600; }}
 QToolButton#Flag {{ color: {BAD}; font-weight: 600; }}
+QToolButton#TurningNote {{ color: {QUIET}; background: {PAPER}; border: 1px solid {LINE};
+    border-radius: 4px; padding: 2px 8px; }}
 QToolButton#Bent {{ color: {BENT}; font-weight: 600; background: {PAPER};
     border: 1px solid {BENT}; border-radius: 4px; padding: 2px 8px; }}
 """
