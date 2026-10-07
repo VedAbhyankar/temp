@@ -58,8 +58,11 @@ def test_a_saved_run_names_whether_the_code_now_made_it():
     found["code"] = "0" * 64
     assert not saved_runs.made_by_this_code(found)
     assert "--record" in saved_runs.provenance(found)
-    found["code"] = saved_runs.code_hash()
+    found["code"] = saved_runs.code_hash(presets.find_preset("EUCLIDEAN_ORBIT"))
     assert "made by this code" in saved_runs.provenance(found)
+    files = {p.name for p in saved_runs.code_files(presets.find_preset("EUCLIDEAN_ORBIT"))}
+    assert {"scene.py", "fields.py", "tier5.py", "preset.py", "saved_runs.py"} <= files
+    assert "tier11a.py" not in files  # another tier's presets
     assert saved_runs.frame_at(found, 12.16)["t"] <= 12.16 < saved_runs.frame_at(found, 12.3)["t"]
 
 

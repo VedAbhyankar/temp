@@ -22,6 +22,7 @@ double, so a saved figure is the computed one bit for bit.
 """
 
 import hashlib
+import inspect
 import json
 import random
 from pathlib import Path
@@ -29,7 +30,8 @@ from pathlib import Path
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
 from simulation import readings
 
-SAVED = Path(__file__).resolve().parent / "saved"
+PRESETS = Path(__file__).resolve().parent
+SAVED = PRESETS / "saved"
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ("engine", "simulation")  # the code whose content the hash covers: all that computes
 FRAME_STEPS = 20  # a frame every 20 steps: every 0.1 s at the orbits' 5 ms
@@ -51,14 +53,28 @@ class SavedRun:
         return f"SavedRun(stop={self.stop!r}, moments={self.moments!r}, seed={self.seed})"
 
 
-def code_hash():
-    """The SHA-256 of every Python file under engine/ and simulation/, by path and content, in
-    path order: two runs made under the same hash were made by the same code."""
-    digest = hashlib.sha256()
+def code_files(preset):
+    """The files whose content the hash covers: every Python file under engine/ and under
+    simulation/ outside its presets, which compute; and of the presets, the preset's own module,
+    preset.py and this one. Another tier's presets build other scenes and are left out, so a
+    preset added elsewhere leaves a saved run made by the same code."""
+    found = []
     for top in CODE:
         for path in sorted((ROOT / top).rglob("*.py")):
-            digest.update(path.relative_to(ROOT).as_posix().encode("utf-8") + b"\0")
-            digest.update(path.read_bytes() + b"\0")
+            if PRESETS not in path.parents:
+                found.append(path)
+    own = Path(inspect.getsourcefile(preset.build)).resolve()
+    found += sorted({own, PRESETS / "preset.py", PRESETS / "saved_runs.py"})
+    return found
+
+
+def code_hash(preset):
+    """The SHA-256 of code_files(preset), by path and content, in that order: two runs of a
+    preset made under the same hash were made by the same code."""
+    digest = hashlib.sha256()
+    for path in code_files(preset):
+        digest.update(path.relative_to(ROOT).as_posix().encode("utf-8") + b"\0")
+        digest.update(path.read_bytes() + b"\0")
     return digest.hexdigest()
 
 
@@ -130,7 +146,7 @@ def record(preset):
     saved = preset.saved
     if saved is None:
         raise ValueError(f"{preset.key} has no saved run")
-    code = code_hash()  # the code as it is when the run begins
+    code = code_hash(preset)  # the code as it is when the run begins
     random.seed(saved.seed)
     scene = presets.load(preset)
     scene.stop_at_time(decimal(saved.stop, SECOND))
@@ -177,7 +193,9 @@ def load(key):
 
 def made_by_this_code(found):
     """Whether the saved run was made by the code as it is now (its content hash matches)."""
-    return found["code"] == code_hash()
+    from simulation import presets  # the presets import this module
+
+    return found["code"] == code_hash(presets.find_preset(found["key"]))
 
 
 def provenance(found):
