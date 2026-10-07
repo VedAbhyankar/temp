@@ -4,7 +4,7 @@ Add 1 to 10¹⁶ in binary64 and subtract 10¹⁶ again. The answer printed is 0
 
 ## The numbers, and one rounding {#sec:rounding}
 
-A binary64 number other than zero is ± m × 2^{e−52}, with an integer significand m and an exponent e. The normal numbers have 2⁵² ≤ m < 2⁵³, so the leading bit of m is always 1, and the format stores the other 52; the leading bit is implied, and the significand has 53 bits for the price of 52. David Goldberg's survey records that the idea was first published in 1967 and that Knuth attributes it to Konrad Zuse, whose relay computers of 1938 to 1941 already worked in binary floating point.[@goldberg1991; @rojas1997zuse]
+A binary64 number other than zero is ± m × 2^{e−52}, with an integer significand m and an exponent e. The normal numbers have 2⁵² ≤ m < 2⁵³, so the leading bit of m is always 1, and the format stores the other 52; the leading bit is implied, and the significand has 53 bits for the price of 52. David Goldberg's survey records that the idea was first published in 1967 and that Knuth attributes it to Konrad Zuse, whose Z1 of 1938, built of mechanical parts, and Z3 of 1941, built of relays, already worked in binary floating point, the Z1 without storing the leading bit of its normalized mantissas.[@goldberg1991; @rojas2014z1, 2–3, 5]
 
 Between 2^k and 2^{k+1} the numbers are evenly spaced, 2^{k−52} apart: this spacing is ulp(x), the *unit in the last place*, for every x in that stretch. {{ref:fig:spacing}} draws it. The spacing doubles at each power of two, and relative to x it lies between 2⁻⁵³ and 2⁻⁵², so the binary64 numbers are equally dense on a logarithmic scale.
 
@@ -41,7 +41,7 @@ The engine cannot afford the comparison of |a| with |b|, a branch at every addit
 
 s = fl(a + b),  t = fl(s − a),  e = fl((a − fl(s − t)) + fl(b − t)).  {#eq:two-sum}
 
-Its proof runs through the cases of {{ref:eq:fast-two-sum}} with the roles of a and b exchanged where needed; the algorithm has since been checked by machine, together with the conditions on overflow under which it holds.[@boldo2017robustness] The engine's `_two_sum` is equation {{ref:eq:two-sum}} line for line, and {{ref:ch:1}}'s radius of a sum, |e| + r_a + r_b, uses the exact e it returns.
+Its proof runs through the cases of {{ref:eq:fast-two-sum}} with the roles of a and b exchanged where needed; the algorithm has since been shown to return a close estimate of the error under the directed roundings as well, and to be almost immune to overflow where the addition itself does not overflow.[@boldo2017robustness] The engine's `_two_sum` is equation {{ref:eq:two-sum}} line for line, and {{ref:ch:1}}'s radius of a sum, |e| + r_a + r_b, uses the exact e it returns.
 
 The opening example works out as follows. With a = 10¹⁶ and b = 1, s = 10¹⁶, t = s − a = 0, s − t = 10¹⁶, a − (s − t) = 0 and b − t = 1, so e = 1: the 1 the sum dropped. For 0.1 + 0.2, s = 0.30000000000000004 and e = −2.78 × 10⁻¹⁷, and s + e is the exact sum of the two stored numbers. {{ref:fig:two-sum}} does the same for any two numbers and checks the identity s + e = a + b in exact rationals.
 
@@ -52,7 +52,7 @@ TwoSum recovers exactly what a sum lost, and Dekker's product exactly what a pro
 
 ## What a product lost {#sec:two-product}
 
-The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split, due to Veltkamp, uses the constant C = 2²⁷ + 1:
+The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split is Dekker's, who cites G. W. Veltkamp for a similar technique with a modified product algorithm;[@dekker1971, 225, 235] it uses the constant C = 2²⁷ + 1:
 
 c = fl(C a),  a_high = fl(c − fl(c − a)),  a_low = fl(a − a_high).  {#eq:split}
 
@@ -124,7 +124,7 @@ s = 1, z = 0, e = 2⁻⁶⁰; the sum dropped the whole of b, and TwoSum recover
 :::
 
 ::: problem split derivation
-Show that Veltkamp's split with C = 2²⁷ + 1 gives a_high + a_low = a exactly for a = 0.1, and count the bits of each part.
+Show that Dekker's split with C = 2²⁷ + 1 gives a_high + a_low = a exactly for a = 0.1, and count the bits of each part.
 ::: shows
 The three operations of equation {{ref:eq:split}} worked on the significand of 0.1, a high part of at most 26 bits and a low part of at most 26 bits (with its sign), and their exact sum.
 :::
