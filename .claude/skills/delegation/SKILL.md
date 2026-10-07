@@ -66,3 +66,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | Date | Kind of task | Rung | Verdict | Note |
 | --- | --- | --- | --- | --- |
 | 2026-10-06 | (all work so far) | 3 or 4 (Opus) | merged without a review gate | baseline: about $19 an agent-hour at API prices; defects found later by other agents: a style hit and a reserved word on main (Tier 10), a duplicated assumption id (A0.41), a test pinned to the book's sample (fixed), `cmath` in Tier 11d (caught by its own agent) |
+| 2026-10-07 | Tier 12 Brownian, transport, Ising, lesson | 3 | pass, with fixes | physics and derivations right, data traced; the reviewer fixed a factor of ten in the lesson's sigma for Perrin's series VII, labelled that sigma and the seven-series sigma as estimates in the dataset, and stated the chain's cut and the shortened Ising runs in their explainers; rung 3 was right |

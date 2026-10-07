@@ -125,6 +125,13 @@ def _ring_counts(label, table, source):
     ]
 
 
+def _estimated(measurement, basis):
+    """A measurement whose sigma the source does not print, labelled with where it comes from
+    (DATA.md, A0.40)."""
+    measurement.basis = basis
+    return measurement
+
+
 _MEAN, _ERROR = _series_mean()
 
 BROWNIAN = Dataset(
@@ -144,23 +151,30 @@ BROWNIAN = Dataset(
             "displacements, 0.152/sqrt(365) of 0.886 (brownian.ratio_error). Atoms (p. 119) "
             "prints the found and the predicted the other way round, .886 against .894.",
         ),
-        measured(
-            "Avogadro's number, the mean of Perrin's seven series",
-            _MEAN,
-            _ERROR,
-            DIMENSIONLESS,
-            PERRIN_1916,
-            note="the seven N of §75 (p. 123), 55 to 80 x 10^22; sigma the standard error of "
-            "their mean, from their scatter; the unit per mole left implicit",
+        _estimated(
+            measured(
+                "Avogadro's number, the mean of Perrin's seven series",
+                _MEAN,
+                _ERROR,
+                DIMENSIONLESS,
+                PERRIN_1916,
+                note="the seven N of §75 (p. 123), 55 to 80 x 10^22; sigma the standard error of "
+                "their mean, from their scatter; the unit per mole left implicit",
+            ),
+            "scatter of the seven series",
         ),
-        measured(
-            "Avogadro's number, series VII",
-            "68.8e22",
-            "1.8e22",
-            DIMENSIONLESS,
-            PERRIN_1916,
-            note="1500 displacements of 0.367 um grains; sigma the floor counting alone "
-            "sets, N/sqrt(1500), the radius's own error not included",
+        _estimated(
+            measured(
+                "Avogadro's number, series VII",
+                "68.8e22",
+                "1.8e22",
+                DIMENSIONLESS,
+                PERRIN_1916,
+                note="1500 displacements of 0.367 um grains; sigma the floor counting alone "
+                "sets, N/sqrt(1500), the radius's own error not included; N sqrt(2/1500) = "
+                "2.5e22 were the displacements projections on one axis",
+            ),
+            "counting floor, estimated",
         ),
         measured(
             "mean square projection in 30 s, Chaudesaigues's first series",

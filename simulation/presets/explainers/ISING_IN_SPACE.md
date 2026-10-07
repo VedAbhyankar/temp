@@ -2,7 +2,7 @@
 
 **The calculator's answer.** Monte Carlo answers where algebra cannot. Ferrenberg, Xu and Landau (2018) ran Wolff's clusters on cubes up to 1024³ spins and placed the critical coupling at K_c = J/kT_c = 0.221654626 ± 0.000000005: kT_c/J = 4.511523, 25 percent below Weiss's 6. Binder's cumulant at t_c takes the cube's own universal value, U* = 0.4655 (Hasenbusch, 2010), lower than the square's 0.6107: three axes, a different universality class. Below t_c the cube orders, U → 2/3; above, U → 0.
 
-**In the scene.** Three cubes of 16³ = 4096 spins, each with six neighbours, at kT/J = 4, 4.5115 and 5, swept by Wolff's clusters, 500 sweeps; averages over the 300 after the first 200 (A12.62, A12.64).
+**In the scene.** Three cubes of 16³ = 4096 spins, each with six neighbours, at kT/J = 4, 4.5115 and 5, swept by Wolff's clusters, 500 sweeps, the run stopped at 0.5 ns, half its first length, so that a sandbox finishes it, at the price of errors √(800/300) = 1.6 times wider; averages over the 300 after the first 200 (A12.62, A12.64).
 
 **Look.**
 

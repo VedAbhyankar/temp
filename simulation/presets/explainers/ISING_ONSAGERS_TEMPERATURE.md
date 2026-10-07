@@ -6,7 +6,7 @@
 
 is 2/3 for an ordered lattice, whose m is ±m₀ (⟨m⁴⟩ = ⟨m²⟩²), and tends to 0 for a disordered one, whose m is Gaussian (⟨m⁴⟩ = 3⟨m²⟩²). At t_c the lattice looks alike at every scale, so the distribution of m, rescaled by its spread, is the same on a lattice of any size: U takes one value, U* = 0.61069 for the square torus (Kamieniarz and Blöte's transfer matrix, 1993; Malakis and colleagues' clusters, 0.61067 ± 0.00024). Below t_c, U rises toward 2/3 with size; above, falls toward 0; the curves for different sizes cross at t_c. Kaufman's torus gives each lattice's exact energy and heat capacity at t_c: −1.491589, −1.453065 and −1.433659 J a spin, and 1.145559, 1.498704 and 1.846766 k, the heat capacity growing as ln L.
 
-**In the scene.** Lattices of 8, 16 and 32 a side at kT/J = 2.269185, each swept by Wolff's clusters (A12.64) for 1500 steps of ten sweeps; averages over the 14 800 sweeps after the first 200, their standard errors from the correlation time (A12.62).
+**In the scene.** Lattices of 8, 16 and 32 a side at kT/J = 2.269185, each swept by Wolff's clusters (A12.64) for 1500 steps of ten sweeps; the run stopped at 15 ns, half its first length, so that a sandbox finishes it; averages over the 14 800 sweeps after the first 200, their standard errors from the correlation time (A12.62).
 
 **Look.**
 
