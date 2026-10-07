@@ -311,13 +311,46 @@ c_1² = 1/4 and every c_n² ≤ 1/4, so
 
 At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings miss by 9.5 ms. At 90° it misses by 18%.
 
+## More scenes
+
+[A chain of five links on joints](preset:CHAIN_OF_JOINTS) hangs five 0.2 kg discs on 0.2 m joints from a pin. Each
+joint carries the weight below it, n m g: 9.82023, 7.85618, 5.89214, 3.92809 and 1.96405 N from the top, read from the
+second step on, its violation 0.
+
+[A ladder stands at 40°](preset:LADDER_STANDS): a 3 m, 10 kg ladder 0.05 m thick on the handbook's mild steel floor
+against a frictionless wall. Moments about the foot give the friction it needs, F / N = 1 / (2 tan θ) − w / (2h), with
+h the half-length and w the half-thickness: 0.58753 at 40°, F = 57.6980 N, and the run reads 57.6981 N. The measured
+0.74 sets the slip angle, tan θ = 1 / (2 (0.74 + w / (2h))), θ = 33.75°. [At 30° it slips](preset:LADDER_SLIPS): its
+centre starts at (1.68295, −2.96279) m/s² over the first step, against the (1.68125, −2.96973) m/s² Newton's laws give
+for a ladder whose foot keeps to the floor and top to the wall, within the step's ranges of ±0.036 and ±0.007 m/s².
+
+[A stack of ten boxes](preset:STACK_OF_TEN) shows where the memory's ranges give out. The ten boxes rest, the top one 30
+micrometres down, and the declared ranges double every few steps until the step refuses near 0.035 s with thirty passes,
+0.017 s with ten. A bound on the whole island, the plan's question 5, is what a tall stack needs.
+
+## Alternate universes
+
+A scene may bend A8.3, Coulomb's rule for the coefficients, with `scene.bend("A8.3", rule)` (A0.43,
+docs/UNIVERSES.md).
+
+[A universe whose sliding friction pushes](preset:FRICTION_THAT_PUSHES) admits μ_k = −0.2. A block shoved at 1 m/s on
+a flat floor speeds up at 0.2 g = 1.96404 m/s², to 2.96405 ± 0.0039 m/s after a second, and the ledger books
+−3.89278 J of heat, the block's gain in kinetic energy, ½ (2.96404² − 1²) = 3.89277 J, from nowhere. Friction against
+the sliding is what makes a rubbing contact a one-way door, motion into heat: the second law at a contact.
+
+[A universe whose sliding grips harder than rest](preset:STATIC_BELOW_KINETIC) admits μ_s = 0.7 below μ_k = 0.9. On a
+40° slope rest cannot hold the block (it needs 6.31232 N, rest gives 5.26591 N), and sliding would stop it at once
+(sliding friction 6.77046 N): Coulomb's law gives it no motion it can keep. The engine stops it each step, and the
+block stays with 6.31232 N of friction, above its static ceiling. With μ_k ≤ μ_s every slope has an answer: below
+atan μ_s rest, above it a slide at an acceleration of at least zero.
+
 ## Assumptions
 
 | Id | Statement | Enforced at |
 |---|---|---|
 | A8.1 | A sliding point's friction is μ_k times its push, against the sliding; a sticking point's at most μ_s times it | `constraint._update` |
 | A8.2 | A point sticks while its sliding speed's range holds zero; a sticking point still moving at its ceiling slides with μ_k from the step's start | `friction.sliding_state`, `constraint._broke_loose` |
-| A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s | `friction.checked_friction` |
+| A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s; a scene may bend it (A0.43): friction that pushes, or static below kinetic | `friction.checked_friction`, `constraint._update` |
 | A8.4 | A constraint is kept on velocities, by an impulse along Jᵀ | `constraint.solve` |
 | A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
 | A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
