@@ -168,7 +168,8 @@ def uranus_start(pullers, uranus_shift=(0.0,) * 6, unseen=None):
     """A LongRun at 1781 Jan 1.0: the Sun, `pullers` and Uranus from DE441, Uranus's place
     moved by uranus_shift[:3] (m) and its velocity by uranus_shift[3:] (m/s); `unseen`, a
     planet (G M in m^3/s^2, radius in m, longitude in rad) on a circle in the ecliptic about
-    the Sun, prograde, as Le Verrier first posed it."""
+    the Sun, prograde: Adams's first trial of 1843 (Monthly Notices 7, 149), at a radius set
+    beforehand."""
     names = ["Sun"] + list(pullers) + ["Uranus"]
     gms, places, velocities = [], [], []
     for name in names:

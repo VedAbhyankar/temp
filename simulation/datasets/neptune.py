@@ -126,26 +126,26 @@ NEPTUNE = Dataset(
     [
         stated("Le Verrier's longitude of 1 June 1846 for 1 January 1847, in degrees", "325",
                DIMENSIONLESS, AIRY_1847, "'about 325 deg', 'an error of 10 deg ... is not "
-               "probable' (Airy's summary)"),  # fmt: skip
+               "probable' (Airy's summary)"),
         stated("Le Verrier's mass of the planet, the Sun's mass unity", str(1 / 9300),
-               DIMENSIONLESS, LE_VERRIER_AUGUST, "printed 1/9300"),  # fmt: skip
+               DIMENSIONLESS, LE_VERRIER_AUGUST, "printed 1/9300"),
         stated("Le Verrier's least mass, the Sun's unity", str(1 / 14500), DIMENSIONLESS,
-               LE_VERRIER_AUGUST, "printed 1/14500, p. 436"),  # fmt: skip
+               LE_VERRIER_AUGUST, "printed 1/14500, p. 436"),
         stated("Le Verrier's greatest mass, the Sun's unity", str(1 / 4700), DIMENSIONLESS,
-               LE_VERRIER_AUGUST, "printed 1/4700, p. 436"),  # fmt: skip
+               LE_VERRIER_AUGUST, "printed 1/4700, p. 436"),
         stated("Le Verrier's least semi-major axis, in AU", "35.04", DIMENSIONLESS,
-               LE_VERRIER_AUGUST, "p. 434"),  # fmt: skip
+               LE_VERRIER_AUGUST, "p. 434"),
         stated("Le Verrier's greatest semi-major axis, in AU", "37.90", DIMENSIONLESS,
-               LE_VERRIER_AUGUST, "p. 434"),  # fmt: skip
+               LE_VERRIER_AUGUST, "p. 434"),
         stated("Le Verrier's window to search, western edge, in degrees", "321",
-               DIMENSIONLESS, LE_VERRIER_AUGUST, "p. 436"),  # fmt: skip
+               DIMENSIONLESS, LE_VERRIER_AUGUST, "p. 436"),
         stated("Le Verrier's window to search, eastern edge, in degrees", "335",
                DIMENSIONLESS, LE_VERRIER_AUGUST, "p. 436, for an eccentricity up to 1/8"),
         stated("Adams's mass of the planet, October 1845, the Sun's unity", "0.0001656",
-               DIMENSIONLESS, AIRY_1847),  # fmt: skip
+               DIMENSIONLESS, AIRY_1847),
         stated("Adams's heliocentric longitude of the planet, 4 August 1846, from Challis's "
                "places, in degrees", str(degrees("326", "39")), DIMENSIONLESS, CHALLIS_1846,
-               "326 deg 39' as printed, distance 30.05"),  # fmt: skip
+               "326 deg 39' as printed, distance 30.05"),
     ],
     "Statements: no source prints an uncertainty for a predicted element (A0.40).",
 )

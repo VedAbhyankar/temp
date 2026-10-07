@@ -324,6 +324,9 @@ Both are Newton's, and neither can be run on this tier's engine. The precession 
 | The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
 | Halley's comet returns: Newton's law with the planets against the Sun alone, beside 1759 | A5.29's long runs from Horizons' 1682 orbit | `HALLEYS_COMET_RETURNS` |
 | Uranus wanders, and an unseen planet is fitted to its strays: Neptune found | the inverse problem on A5.29's long runs | `UNSEEN_PLANET_FOUND` |
+| Le Verrier's planet run as he printed it, from 1690 with Uranus, beside Galle's place | his elements on Kepler's ellipse; A5.29's long runs | `LE_VERRIERS_PLANET` |
+| Adams's planets of October 1845 and September 1846, run as printed | his elements on Kepler's ellipse; A5.29's long runs | `ADAMS_PLANET` |
+| The inverse problem from a grid of 24 first guesses: the place fixed, the distance open | A5.29's long runs; Kepler's third law | `NEPTUNE_INVERSE_PROBLEM` |
 | Cavendish weighs the Earth: a leaden weight's pull beside the Earth's | A5.3 between ordinary masses | `CAVENDISH_WEIGHS_THE_EARTH` |
 | Mercury's perihelion: the planets' advance beside the observed, 44 arcseconds a century left over | A5.29's long runs; the trigger to Tier 15b | `MERCURYS_PERIHELION` |
 

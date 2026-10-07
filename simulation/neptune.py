@@ -27,7 +27,7 @@ END = 2395662.5  # 1847 Jan 1.0 TDB
 FIT_UNTIL = predictions.URANUS_FIT_UNTIL  # 1846 Jan 1.0: the places through 1845
 SAMPLE_DAYS = 100
 STEPS = (5.0, 2.5)  # days: h and h/2, for the reported runs
-GRID_STEP = 5.0  # days: the inverse problem's fits, at h
+GRID_STEP = 10.0  # days: the inverse problem's fits; each fit's rms is read again at h
 GRID_AXES_AU = (36.154,)  # Le Verrier's axis; the circles of 30 to 38.4 AU: predictions.py
 GRID_LONGITUDES = tuple(range(0, 360, 30))  # degrees: the first guesses of the planet's place
 GRID_ECCENTRICITIES = (0.0, 0.1)  # first guesses; 0.1 with perihelion opposite the place
@@ -239,7 +239,7 @@ def fit_uranus(sky_rows, unseen=None, pullers=("Jupiter", "Saturn"), h=STEPS[0])
         rows, _ = track(start(pullers, _shift(p), unseen), h)
         return predictions._flat(predictions.residuals(rows, sky_rows, FIT_UNTIL))
 
-    return damped_least_squares(model, [0.0] * 6, [0.01] * 6, iterations=10)
+    return damped_least_squares(model, [0.0] * 6, [0.01] * 6, iterations=6)
 
 
 def report(sky_rows, p, unseen=None, pullers=("Jupiter", "Saturn")):
@@ -300,13 +300,14 @@ def family_member(args):
     varpi0 = math.radians(lon0 + 180.0)
     guess = [0.0] * 6 + [1.0, math.radians(lon0), e0 * math.sin(varpi0), e0 * math.cos(varpi0)]
     try:
-        p, r = damped_least_squares(model, guess, [0.01] * 6 + [0.01, 0.001, 0.001, 0.001], iterations=8)
+        p, r = damped_least_squares(model, guess, [0.01] * 6 + [0.01, 0.001, 0.001, 0.001], iterations=6)
     except (ValueError, ZeroDivisionError, OverflowError):
         return {"axis_au": a_au, "guess_deg": lon0, "guess_e": e0, "failed": True}
     el = unseen(p)
+    fine, _ = _family_model(sky_rows, a, STEPS[0])
     return {
         "axis_au": a_au, "guess_deg": lon0, "guess_e": e0, "failed": False,
-        "rms_arcsec": predictions.rms(r),
+        "rms_arcsec": predictions.rms(fine(p)), "rms_at_grid_step_arcsec": predictions.rms(r),
         "gm_m3_s2": p[6] * 1e16, "e": el[1],
         "perihelion_of_date_deg": (math.degrees(el[2]) + predictions.precession_in_longitude(END)) % 360,
         "at_galle_deg": longitude_of_date(el, galle_jd())[0],
