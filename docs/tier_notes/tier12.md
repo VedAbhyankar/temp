@@ -36,6 +36,44 @@ The ratio Z = P V/(N k T) is the gas's compressibility factor. For hard discs Z 
 
 [Boyle's air halved and quartered](preset:BOYLES_J_TUBE) runs five tubes of 200 discs at 288.15 K, of 48, 36, 24, 16 and 12 spaces. The pressure at 12 spaces is 4.058 ± 0.08 times that at 48, beside the calculator's 4.072. Boyle printed no uncertainty; his 25 readings scatter about his own hypothesis by 0.36% each, one or two sixteenths of an inch, and with that scatter as their sigma each of the five rows agrees with the hard discs, their one constant fitted (docs/DATA.md).
 
+### Discs crowd the walls
+
+At η = 0.05 the walls' Z and Henderson's agree. At η = 0.46 they do not: 100 discs covering 0.400 of a box 4.76 nm across read Z = 2.886 ± 0.024 on N/V, with V the box the centres reach, 28 standard errors below Henderson's 3.572 at that η. Four causes could make the gap, and the runs below settle each.
+
+A fault in the code: a packing fraction on the wrong area, a wall's impulse counted wrong, a window too short, a lattice not relaxed. The walls' pressure and the virial theorem's agree run by run (2.886 and 2.890 here), and they are two separate counts, one from the kicks on the walls and one from the meetings; a fault in either would part them. Each run settles 20 to 50 meetings per disc before its window opens, from random sequential addition (A12.23), which starts the discs with no lattice to relax, and the readings' block averages reach their plateau (A12.6). The area is the right one for the ideal gas, where P V = N k T holds exactly on the reach (A12.33).
+
+Henderson's model error (A12.19). The virial series of hard discs is known to its tenth coefficient and estimated to its eighteenth (N. Clisby and B. M. McCoy, 2006, as tabulated by J. Tian, Y. Gui and A. Mulero, 2016, arXiv:1606.07180). Summed, with the coefficients past B₁₈ continued along their line, it gives the size of Henderson's error, an estimate: 0.001% at η 0.05, 0.003% at 0.2, 0.14% at 0.4, 0.21% at 0.43 and 0.46% at 0.5. J. Kolafa and M. Rottner simulated 4000 to 50000 discs in periodic boxes (Mol. Phys. 104, 3435, 2006); an equation of state built on the eighteen coefficients meets their Z to 1.7 × 10⁻³ % on average at reduced densities 0.4 to 0.75, η 0.31 to 0.59 (Tian, Gui and Mulero). Henderson's error is too small by a factor of 40 or more.
+
+Finite N in a box without walls. Kolafa and Rottner correct their periodic runs for the size of the system, an effect of order 1/N. The gap measured here scales otherwise: at η 0.4 of the box the share of discs missing from the middle is 0.0889 ± 0.0060 with 100 discs and 0.0424 ± 0.0031 with 400, a ratio of 2.1 ± 0.2, where 1/N gives 4 and the walls' length against the area, 1/√N, gives 2.
+
+The walls themselves. A disc at height z above the plane its centres reach has, on the wall's side, a cap of its excluded disc (radius σ) where no other centre can stand, so its neighbours strike it more often from the side away from the wall, and the density near the wall rises. To first order in the density it is ρ (1 + ρ A_out(z)), A_out(z) the cap's area; at the wall, z = 0, the cap is half the excluded disc and the density is ρ (1 + 2η), which by the contact theorem P = k T ρ(contact) (D. Henderson, L. Blum and J. L. Lebowitz, 1979) gives back Z = 1 + 2η. The excess the wall holds per metre is
+
+  Γ = ρ² ∫₀^σ A_out(z) dz = (2/3) ρ² σ³,
+
+the first moment of a half-disc of radius σ, (π/4) ρ² σ⁴ per square metre in space for a half-ball (A. Bellemans, 1962, for the expansion near a wall). Counting the discs, N = ρ_b V + Γ × (the walls' length), so the middle, the gas Henderson's Z describes, is thinner than N/V by the share
+
+  s = (2/3) ρ σ³ Σ 2/L'_k = (32 / 3π) η σ / L' in a square box,
+
+with L' the side the centres reach (A12.35). The share is of order η σ/L', and σ/L' ∝ 1/√N: the walls' length against the area. A Z read on N/V then reads (1 − s) Z(η (1 − s)), below Henderson's Z at N/V by roughly s (1 + d ln Z/d ln η).
+
+Runs at four packings and two counts settle it. Each counts the centres in the middle of the box, four diameters in from each wall, every 0.1 to 4 ps, and block-averages the count (A12.6). Columns: η on N/L'²; Z on N/V with its standard error, against Henderson's Z there; s to first order against the share the middle's count measures; the middle's packing; P/(ρ k T) at the middle's density, its error joining the pressure's and the density's through Z + η Z', against Henderson's there.
+
+| η of the box | N | η on N/L'² | Z on N/V | Henderson | gap, σ | s, first order | s, counted | η, middle | P/(ρ k T), middle | Henderson | gap, σ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.05 | 100 | 0.0526 | 1.111 ± 0.012 | 1.115 | −0.3 | 0.0046 | 0.0044 ± 0.0049 | 0.0524 ± 0.0003 | 1.115 ± 0.014 | 1.114 | +0.1 |
+| 0.05 | 400 | 0.0513 | 1.110 ± 0.018 | 1.111 | −0.1 | 0.0022 | 0.0045 ± 0.0021 | 0.0511 ± 0.0001 | 1.115 ± 0.018 | 1.111 | +0.2 |
+| 0.20 | 100 | 0.2218 | 1.589 ± 0.017 | 1.662 | −4.3 | 0.0400 | 0.0359 ± 0.0065 | 0.2139 ± 0.0014 | 1.648 ± 0.025 | 1.627 | +0.8 |
+| 0.20 | 400 | 0.2105 | 1.570 ± 0.028 | 1.613 | −1.5 | 0.0185 | 0.0197 ± 0.0034 | 0.2063 ± 0.0007 | 1.602 ± 0.030 | 1.596 | +0.2 |
+| 0.40 | 100 | 0.4638 | 2.886 ± 0.024 | 3.572 | −28.4 | 0.1210 | 0.0889 ± 0.0060 | 0.4226 ± 0.0028 | 3.168 ± 0.057 | 3.066 | +1.8 |
+| 0.40 | 400 | 0.4301 | 2.869 ± 0.041 | 3.151 | −6.8 | 0.0540 | 0.0424 ± 0.0031 | 0.4119 ± 0.0013 | 2.996 ± 0.049 | 2.953 | +0.9 |
+| 0.45 | 400 | 0.4861 | 3.469 ± 0.065 | 3.898 | −6.7 | 0.0649 | 0.0475 ± 0.0034 | 0.4630 ± 0.0016 | 3.642 ± 0.076 | 3.561 | +1.1 |
+| 0.47 | 100 | 0.5521 | 3.750 ± 0.030 | 5.175 | −46.9 | 0.1572 | 0.0959 ± 0.0081 | 0.4992 ± 0.0045 | 4.148 ± 0.118 | 4.111 | +0.3 |
+| 0.47 | 400 | 0.5086 | 3.707 ± 0.075 | 4.275 | −7.6 | 0.0695 | 0.0430 ± 0.0032 | 0.4867 ± 0.0016 | 3.874 ± 0.087 | 3.908 | −0.4 |
+
+Read on N/V, Z falls short of Henderson's by up to 47 standard errors, more with fewer discs and a denser gas. Read at the middle's density, all nine agree with Henderson's Z within 1.8 standard errors; the nine gaps sum to 5.0, 1.7 standard errors for the sum, so no offset is found at the 1% level of these runs. The counted share matches the first order at η 0.05 and 0.2 and is 0.6 to 0.8 of it at η 0.43 to 0.55, where the terms beyond the first weigh. The gap is the walls': a real effect of hard discs in a box with walls, of size s, about 4 to 10 % of the discs at η 0.4 to 0.5 with 100 to 400 of them.
+
+The readings now give both comparisons (A12.35). On N/V, Z stands beside (1 − s) Z(η (1 − s)), and since s is an estimate its whole effect on Z is joined to the standard error as the comparison's range: the 400-disc run at η 0.43 reads 2.866 ± 0.017 beside 2.744 with a range of ± 0.406. With snapshots, the middle's packing and P/(ρ k T) there stand beside Henderson's Z with a range from the run alone. [Discs crowd the walls of a dense gas](preset:CROWDED_WALLS) runs 100 and 400 discs covering 0.400 of their boxes: at 0.3 ns the middles hold 0.4303 ± 0.0036 and 0.4126 ± 0.0015, and P/(ρ k T) = 3.137 ± 0.070 and 2.986 ± 0.032 agree with Henderson's 3.152 and 2.960.
+
 ## Why Maxwell and Boltzmann
 
 Start every disc at one speed. Each meeting keeps momentum and energy, and shares the energy anew between two discs. If every arrangement of the discs with the same total energy is equally likely (A12.9), the share one disc holds is a slice of a sphere in the space of all velocities, and its speed has the cumulative
@@ -266,6 +304,7 @@ The demon must record which side it saw before it acts, and its memory is finite
 | A12.32 | Restitution in a gas (a universe bent) |
 | A12.33 | The box the centres reach |
 | A12.34 | A hole in the box lets a disc out |
+| A12.35 | Discs crowd the walls of a dense gas |
 | A12.71 | Quasi-static processes of an ideal gas: P V = N k T, U = (f/2) N k T, the first law along each leg |
 | A12.72 | A cycle closes; its efficiency is its net work over the heat taken in; a regenerator's heat is counted neither in nor out |
 | A12.73 | Molecules, a moving piston and a bath: v' = 2u − v at the piston, a velocity drawn at the bath, the books kept rebound by rebound |
@@ -318,3 +357,4 @@ The demon must record which side it saw before it acts, and its memory is finite
 - F. L. Curzon and B. Ahlborn, *American Journal of Physics* 43, 22 (1975).
 - B. J. Alder and T. E. Wainwright, *J. Chem. Phys.* 31, 459 (1959); D. Henderson, *Mol. Phys.* 30, 971 (1975); H. Flyvbjerg and H. G. Petersen, *J. Chem. Phys.* 91, 461 (1989).
 - MIT 8.333 Statistical Mechanics I (Kardar), Lec. 7 to 9: kinetic theory, the Boltzmann equation, the virial expansion.
+- A. Bellemans, Physica 28, 617 (1962): the density near a wall as a cluster expansion; D. Henderson, L. Blum and J. L. Lebowitz, J. Electroanal. Chem. 102, 315 (1979): the contact theorem; N. Clisby and B. M. McCoy, J. Stat. Phys. 122, 15 (2006); J. Kolafa and M. Rottner, Mol. Phys. 104, 3435 (2006); J. Tian, Y. Gui and A. Mulero, arXiv:1606.07180 (2016), their Tables 1 and 2.
