@@ -20,14 +20,12 @@ function the list lacks is refused with the place it was found.
 Derivation: docs/tier_notes/tier10.md, "A Lagrangian typed in the sandbox".
 """
 
-import re
-
 from engine.tier10_analytical import numbers
 from engine.tier10_analytical.lagrangian import LagrangianSystem
 
 FUNCTIONS = {"sin": numbers.sin, "cos": numbers.cos, "sqrt": numbers.sqrt,
              "exp": numbers.exp, "log": numbers.log}  # fmt: skip
-TOKEN = re.compile(r"\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(.))")
+DIGITS = "0123456789"
 MAX_POWER = 16  # the largest whole exponent "^" takes
 
 
@@ -36,22 +34,47 @@ class TypedError(ValueError):
 
 
 def tokens(text):
-    """The text as (kind, value, place) tokens: "number", "name" or "symbol"."""
-    found, place, text = [], 0, text.rstrip()
+    """The text as (kind, value, place) tokens: "number", "name" or "symbol", read one
+    character at a time."""
+    found, place = [], 0
     while place < len(text):
-        match = TOKEN.match(text, place)
-        number, name, symbol = match.groups()
-        start = match.start(match.lastindex)
-        if number is not None:
-            found.append(("number", float(number), start))
-        elif name is not None:
-            found.append(("name", name, start))
-        elif symbol in "+-*/^()":
-            found.append(("symbol", symbol, start))
+        char = text[place]
+        if char.isspace():
+            place += 1
+        elif char in DIGITS or (char == "." and text[place + 1 : place + 2].isdigit()):
+            end = _number_end(text, place)
+            found.append(("number", float(text[place:end]), place))
+            place = end
+        elif char.isalpha() or char == "_":
+            end = place
+            while end < len(text) and (text[end].isalnum() or text[end] == "_"):
+                end += 1
+            found.append(("name", text[place:end], place))
+            place = end
+        elif char in "+-*/^()":
+            found.append(("symbol", char, place))
+            place += 1
         else:
-            raise TypedError(f"{symbol!r} at {start} is no part of the grammar")
-        place = match.end()
+            raise TypedError(f"{char!r} at {place} is no part of the grammar")
     return found
+
+
+def _number_end(text, place):
+    """Where a number that starts at `place` ends: digits, a point, digits, an exponent."""
+    end = place
+    while end < len(text) and (text[end] in DIGITS or text[end] == "."):
+        end += 1
+    if end < len(text) and text[end] in "eE":
+        mark = end + 1
+        if mark < len(text) and text[mark] in "+-":
+            mark += 1
+        if mark < len(text) and text[mark] in DIGITS:
+            end = mark
+            while end < len(text) and text[end] in DIGITS:
+                end += 1
+    if text[place:end].count(".") > 1:
+        raise TypedError(f"{text[place:end]!r} at {place} is no number")
+    return end
 
 
 class _Reader:
