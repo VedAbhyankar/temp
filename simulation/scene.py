@@ -1233,7 +1233,7 @@ class Scene(
         total = Vector.zero(self._axes, NEWTON)
         for force in self._forces_on(obj, held=False):
             total = total + force
-        return dynamics.acceleration(total, obj.mass, self.rule("A2.2"))
+        return dynamics.acceleration(total, obj.mass, self.rule("A2.2"))  # A2.2
 
     def hold(self, obj, kind, acceleration=None, scale=1.0):
         """A8.19: a body whose closed form the scene knows keeps one stretch of its calculator
@@ -1246,7 +1246,7 @@ class Scene(
         t0, x0, v0 = self._time, self._held_from(obj), obj.particle.v
         forces = {**obj.forces, **dict(self._constraints.force_on(obj.id))}
         g = self._g_on(obj)
-        weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))
+        weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
         if kind == "rest":
             still = Vector.zero(self._axes, METRE_PER_SECOND)
             phase = Phase(t0, x0, still, Vector.zero(self._axes, METRE_PER_SECOND_SQUARED),
@@ -2731,7 +2731,7 @@ class Scene(
         it; else None."""
         obj = self._massive(object_id)
         g = self.gravity_on(object_id)
-        return None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))
+        return None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
 
     def forces(self, object_id):
         """The body's named forces now, besides its weight."""
@@ -2792,7 +2792,7 @@ class Scene(
         they were set. `given` replaces the numbers it names by the World's stand-ins
         (A5.26)."""
         g = stepping.stand_in(self._g_on(obj, planet), given)
-        found = [] if g is None else [dynamics.weight(obj.mass, g, self.rule("A2.2"))]
+        found = [] if g is None else [dynamics.weight(obj.mass, g, self.rule("A2.2"))]  # A2.2
         found += [stepping.stand_in(f, given) for f in obj.forces.values()]
         if held:  # A8.10: a constraint's force, its impulse of the step before over dt
             found += [f for _, f in self._constraints.force_on(obj.id)]
@@ -2829,7 +2829,8 @@ class Scene(
                     return self._charges.acceleration(self, obj)
                 return self.world().applied_accelerations()[self._world_bodies().index(obj)]
             except IndeterminateError:  # A5.17: the pulls the law defines here, alone
-                return dynamics.acceleration(self.net_force(obj.id), obj.mass, self.rule("A2.2"))
+                signs = self.rule("A2.2")  # A2.2, as the universe has it
+                return dynamics.acceleration(self.net_force(obj.id), obj.mass, signs)
         return dynamics.acceleration(self._net_force(obj), obj.mass, self.rule("A2.2"))  # A2.2
 
     def set_force(self, object_id, name, force):
@@ -3041,7 +3042,7 @@ class Scene(
         if obj.mass is None:
             return Phase(self._time, x0, v0, obj.particle.a, cause)
         g = self._g_on(obj)
-        weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))
+        weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
         a = dynamics.acceleration(
             self._net_force(obj), obj.mass, self.rule("A2.2")
         )  # A5.9: no pulls in a phase; A2.2, as the universe has it

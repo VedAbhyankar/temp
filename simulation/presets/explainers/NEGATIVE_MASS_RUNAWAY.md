@@ -33,7 +33,7 @@ At t = 5 s. The two are at 8.34287 m and 9.34288 m, each ± 0.00056 m, both at 3
 
 At t = 10 s. The negative mass is at (33.3715 ± 0.0023, 0) m and the positive mass at (34.3715 ± 0.0023, 0) m, both at 6.6743 ± 0.00045 m/s, still 1 m apart. The momentum is (0 ± 9 × 10⁶, 0) kg m/s and the energy 6.6743 × 10⁹ ± 1.2 × 10⁸ J, kept. The Laws table reads kept for all three laws. The ranges grow with G's: each body carries 6.67 × 10¹⁰ kg m/s of momentum, and the two cancel to within 9 × 10⁶ kg m/s, 1.3 parts in 10⁴.
 
-The Evidence table sets the run beside ALPHA-g's antihydrogen at CERN (2023), which fell at (0.75 ± 0.21) g. Read from the run, the negative mass falls toward the positive one at 1.0000 ± 0.00013 times the pull G m₊ / r² there: 1.21σ from ALPHA-g, agrees. Antigravity, a negative gravitational mass with a positive inertia, would fall at −1 g: 8.49σ from ALPHA-g, disagrees.
+The Evidence table sets the run beside ALPHA-g's antihydrogen at CERN (2023), which fell at (0.75 ± 0.21) g. Read from the run at 10 s, the negative mass falls toward the positive one at 1.000 ± 0.023 times the pull G m₊ / r² there, the range grown with the places' ranges (± 0.00036 at 1 s): 1.21σ from ALPHA-g, agrees. Antigravity, a negative gravitational mass with a positive inertia, would fall at −1 g: 8.49σ from ALPHA-g, disagrees.
 
 ### What it shows
 
@@ -41,7 +41,7 @@ A pair of a positive and a negative mass pushes itself along forever, with no fu
 
 The evidence table separates two kinds of negative mass. Antimatter could have been antigravitating, falling up. ALPHA-g's antihydrogen falls down, and excludes that kind at 8.5σ. Bondi's negative mass, one mass of either sign, falls down like everything else in a positive mass's pull, so a fall cannot tell it apart: on the Earth it falls at g, its weight m g pointing up and its inertia negative.
 
-Why, then, are our universe's masses positive? A universe with Bondi's negative mass has no floor to its energy. A pair of +m and −m costs zero energy and zero momentum to make, so nothing would stop empty space from filling with pairs, each running away faster and faster. Matter would have no lowest state to settle into, and no state of ours would be stable. General relativity forbids it: the positive energy theorem (Richard Schoen and Shing-Tung Yau, 1979; Edward Witten, 1981) proves that an isolated system whose matter has no negative energy density has a total mass of zero or more, and zero only for empty, flat space. Every inertial mass measured, from the electron to the Sun, is positive.
+Why, then, are our universe's masses positive? A universe with Bondi's negative mass has no floor to its energy. A pair of +m and −m costs zero energy and zero momentum to make, so nothing would stop empty space from filling with pairs, each running away faster and faster. Matter would have no lowest state to settle into, and no state of ours would be stable. General relativity rules it out only through a condition on matter: the positive energy theorem (Richard Schoen and Shing-Tung Yau, 1979; Edward Witten, 1981) proves that an isolated system whose matter nowhere has a negative energy density, the dominant energy condition, has a total mass of zero or more, and zero only for empty, flat space. Bondi's negative mass breaks that condition, so the theorem does not refute it; it shows that a universe of matter like ours keeps every total mass positive. Every inertial mass measured, from the electron to the Sun, is positive.
 
 ### Try
 
