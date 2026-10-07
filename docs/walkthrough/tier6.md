@@ -64,7 +64,15 @@ A 0.5 kg baton, a rod 0.8 m long, thrown up at (2, 9.8) m/s from 1.5 m, spinning
 
 *t = 1.996.* The centre is back at 1.5 m: the Events row reads `Baton reaches y = 1.5 m`, noticed `1.996 ± 2.6e-16 s`, window `1.995 to 1.996 s`, calculator `1.99588222 ± 4.2e-6 s`, `validated`; by hand 2 × 9.8/9.82022 = 1.99588 s. The angle reads `25.081736 ± 6.4e-13 rad` beside the calculator's `25.081736 ± 6.6e-15 rad`: just short of four turns, and the spin never changed. The engine applies the weight at the centre of mass, with no torque about it, so the throw and the spin go on separately. The centre reads `(3.99199591 ± 1.5e-12, 1.49886574 ± 1.2e-7) m`: under the Earth's pull, which varies, Verlet carries the World's estimate of its error. The system's line says the momentum *changed*, by the weight's impulse, and the energy, kinetic (both kinds) plus potential, `34.4805572 ± 1.8e-6 J`, is *kept*.
 
-## 6. Rigid bodies built by hand
+## 6. Thought experiments: [A satellite turns itself](preset:REACTION_WHEEL), [A couple and a push](preset:COUPLE_AND_PUSH), [Where the mass is](preset:WHERE_THE_MASS_IS)
+
+[A satellite turns itself](preset:REACTION_WHEEL). Play it and select the Satellite. In 56 s its angle reaches −1.568 rad, 89.84°, while the Wheel inside it reaches 56 rad/s the other way. The Inspector reads their angular momenta, −28 and +28 kg m²/s; the system's reads zero within ± 8.1 × 10⁻¹² kg m²/s, and the Laws table angular momentum kept. Reset, end the satellite's torque, and play again: the system's angular momentum climbs to 28 kg m²/s, from a torque with no reaction.
+
+[A couple and a push](preset:COUPLE_AND_PUSH). Play it. The upper plank turns in place, 4.5 rad and 3 rad/s at 3 s, its centre at (0, 2) m throughout; the lower one slides up to (0, −0.5) m at 1 m/s and does not turn. The same two 1 N thrusters give a torque of 2 N m and no net force, or a net force of 2 N and no torque.
+
+[Where the mass is](preset:WHERE_THE_MASS_IS). Play it. At 2 s the 20 kg disc and the 2.5 kg dumbbell 2 m long both read 0.8 rad/s: their moments of inertia are both 2.5 kg m². The dumbbell 1 m long reads 3.2 rad/s, its I a quarter. All three read 2 kg m²/s of angular momentum, the torque times the time.
+
+## 7. Rigid bodies built by hand
 
 1. **File > New scene > A plane, 2 axes.** Rigid bodies turn in a plane; in a scene of three axes the Objects panel's **Shape** stays at *a point*.
 2. In the Objects panel type a mass of 4 kg, choose **Shape** *a disc* and type 0.5 into the size field, then press **Add body with mass**: a wheel at the origin. Add a box: mass 2, position (2, 0), shape *a box*, size 1.2 and height 0.2. Add a dumbbell: position (−2, 0), shape *a dumbbell*, size 1.
@@ -73,7 +81,7 @@ A 0.5 kg baton, a rod 0.8 m long, thrown up at (2, 9.8) m/s from 1.5 m, spinning
 
 Mid-run, press **End torque** for the wheel: it coasts at the spin it reached, and the readout's angular momentum stops growing. Every step here is a call in code: `add_rigid_body(..., shape=Disc(...))`, `set_torque(id, "motor", ...)`, `set_omega`, `set_orientation`.
 
-## 7. The limit: boxes that strike at a corner
+## 8. The limit: boxes that strike at a corner
 
 Drop a spinning box onto another and the outcome depends on where they touch: a blow through the centre moves a box, and a blow at a corner moves and spins it. Tier 6's bodies have shapes, but nothing finds where two shapes touch, and a rigid body with a radius still collides by Tier 4's rule, along the line of centres, without turning. `tests/test_tier6_spinning_boxes.py` records the limit: it asks for the point where the boxes touch and fails, as expected. Contact points and the impulses at them are Tier 7's.
 
