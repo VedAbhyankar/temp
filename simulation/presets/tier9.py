@@ -318,6 +318,60 @@ def tacoma_evidence(scene):
     ]
 
 
+def slinky_on_the_moon(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("moon")
+    rows = find("PENDULUMS").measurements
+    mass = rows["Slinky B's mass"].value
+    period = rows["Slinky B's observed fundamental period"].value
+    ids = scene.add_slinky(
+        "Slinky",
+        mass,
+        mass * 16.0 / (period * period),
+        20,
+        Vector2(0.0 * METRE, decimal("1", METRE)),
+    )
+    scene.remove_spring("Slinky top")
+    scene.add_body(
+        "Rigid bottom",
+        x=Vector2(decimal("0.1", METRE), scene.reading(ids[-1]).x[1]),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=mass * (1.0 / 20),
+    )
+    scene.watch_arrival(ids[-1], decimal("-0.0001", METRE), axis=1)
+    scene.stop_at_time(decimal("0.3", SECOND))
+
+
+def slinky_moon_evidence(scene):
+    rows = find("PENDULUMS").measurements
+    period = rows["Slinky B's observed fundamental period"].value
+    collapse = period * (1.0 / sqrt(Quantity(48.0, DIMENSIONLESS)))
+    return [("T_0 / sqrt 48, on any planet", collapse, rows["Slinky B's collapse time"])]
+
+
+def a_million_beads(scene):
+    scene.set_axes(2)
+    scene.set_integrator("velocity verlet")
+    speed, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)
+    scene.set_step_size(bar * (1.0 / 24) / speed * 0.2)
+    for count, height in ((6, "0.1"), (24, "-0.1")):
+        spacing = bar * (1.0 / count)
+        bead = decimal("1", KILOGRAM) * (1.0 / count)
+        ids = scene.add_chain(
+            f"{count} beads",
+            count,
+            Vector2(0.0 * METRE, decimal(height, METRE)),
+            Vector2(spacing * float(count - 1), decimal(height, METRE)),
+            bead,
+            bead * (speed / spacing) * (speed / spacing),
+            ends="free",
+        )
+        scene.set_velocity(ids[0], Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND))
+    scene.stop_at_time(decimal("0.0004", SECOND))
+
+
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -432,5 +486,28 @@ TIER9_PRESETS = [
         view="plane",
         tier=9,
         evidence=tacoma_evidence,
+    ),
+    Preset(
+        "SLINKY_ON_THE_MOON",
+        "A slinky dropped on the Moon",
+        "Cross and Wheatland's plastic slinky, 48.7 g with a period of 1.77 s, let go on the "
+        "Moon: it hangs a sixth as long as on the Earth, and its bottom waits the same "
+        "T_0 / sqrt 48 = 0.2555 s, against the 0.27 +- 0.01 s they filmed on the Earth.",
+        slinky_on_the_moon,
+        focus="Slinky 20",
+        view="vertical",
+        tier=9,
+        evidence=slinky_moon_evidence,
+    ),
+    Preset(
+        "A_MILLION_BEADS",
+        "How many beads make a bar",
+        "A 1 m steel bar as 6 beads and as 24, struck at one end: the lowest mode rings at "
+        "2570.4 and 2598.1 Hz against the continuum's 2600 Hz. A million beads would miss it by "
+        "4.1e-13 of itself, and stepping them through one ring would take 1,300 years.",
+        a_million_beads,
+        focus="24 beads 24",
+        view="horizontal",
+        tier=9,
     ),
 ]
