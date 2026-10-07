@@ -207,6 +207,7 @@ Abbott et al. (2017), section 4.1, eq. (2), from its arXiv copy (export.arxiv.or
 - D11d.9: Edlén's formula for air (1966); the mirage runs on a chosen profile until it is read.
 - D11d.10: Foucault (1850) and Fizeau and Breguet (1850), light slower in water.
 - D11d.11: magnesium fluoride's index, for the coating.
+- Wave bench (`simulation/wave_bench.py`), figures its presets lack: NEWTONS_RINGS, the wavelength of Newton's light and the radius of his lens; YOUNGS_DOUBLE_SLIT, the separation and the screen distance of Young's own slits (the Bakerian Lecture of 1802 and his *Course of Lectures*, 1807); POISSONS_SPOT, Arago's wavelength, disc distance and the observed brightness of the spot (Fresnel, *Œuvres* vol. 1, Note I, and Arago's report of 1819); LIGHT_TUNNELS, Newton's two-prism observation of light crossing a gap in the *Opticks* and a modern measured share against gap width; SOAP_FILM_COLOURS, the index of a soap solution and a measured reflection spectrum of a draining film; ANTI_REFLECTION_COATING, a measured reflectance of a magnesium fluoride layer on crown glass and Dodge's accuracy; CHERENKOV_CONE, Cherenkov's angle measured in a liquid (1930s) and the Frank and Tamm intensity; WAVEGUIDE_CUTOFF, a measured cutoff of parallel plates; LIFEGUARD_FERMAT, none (a thought experiment).
 
 ## Tier 11a (`docs/plans/tier11a.md`, the register D11a.1 to D11a.15)
 
