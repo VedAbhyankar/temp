@@ -158,8 +158,9 @@ def sound(scene, names, wall="right wall", bins=48):
 
 
 def sound_groups(scene):
-    """The gases alike but for their seeds whose piston still moves at the run's end, each
-    group a list of names: the ensembles a sound reading averages."""
+    """The gases alike but for their seeds whose piston still moves at the run's end, three
+    or more to a group, each a list of names: the ensembles a sound reading averages, with
+    the jackknife's standard error."""
     groups = {}
     for gas in scene.gases():
         bodies = gas.engine.bodies
@@ -168,7 +169,7 @@ def sound_groups(scene):
         key = (gas.count, tuple(gas.size), gas.diameter.value, gas.temperature.value,
                repr(gas.pistons))  # fmt: skip
         groups.setdefault(key, []).append(gas.name)
-    return list(groups.values())
+    return [names for names in groups.values() if len(names) >= 3]
 
 
 def report_lines(scene):
