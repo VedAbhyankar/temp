@@ -20,7 +20,7 @@ from engine.tier7_collision.rounding import nominal, up
 from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.correction import project
-from engine.tier8_constraints.friction import COULOMB, INVERTED, PUSHING, RULES, SLIDES
+from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
 from engine.tier8_constraints.friction import checked_friction
 from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
 from engine.tier8_constraints.rows import FRICTION, NORMAL
@@ -591,7 +591,7 @@ universe.register_bend(
     parameter="the rule of friction",
     kind="choice",
     choices=RULES,
-    ours_value=COULOMB,
+    ours_value=OURS,
     allowed=", ".join(RULES),
     meaning="Friction that pushes: a sliding point is pushed along its sliding, and a block "
     "given a shove on a flat floor speeds up, its heat below zero. Static below kinetic: a "

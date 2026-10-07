@@ -7,7 +7,7 @@ docs/tier_notes/tier8.md, "Friction in the scene".
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, quoted, require
-from engine.tier8_constraints.friction import COULOMB, Friction
+from engine.tier8_constraints.friction import OURS, Friction
 from simulation.data import Measurement
 
 CHOSEN, MEASURED = "chosen", "measured"
@@ -50,7 +50,7 @@ class Pair:
 
     __slots__ = ("static", "kinetic", "friction")
 
-    def __init__(self, static, kinetic, rule=COULOMB):
+    def __init__(self, static, kinetic, rule=OURS):
         self.static, self.kinetic = Coefficient(static), Coefficient(kinetic)
         self.friction = Friction(self.static.value, self.kinetic.value, rule)  # A8.3
 
@@ -74,7 +74,7 @@ class Surfaces:
                 raise ValueError(f"a surface is named by a word, not {surface!r}")
             self.of[object_id] = surface
 
-    def set_friction(self, first, second, static, kinetic, rule=COULOMB):
+    def set_friction(self, first, second, static, kinetic, rule=OURS):
         """The pair's two coefficients, each a quantity (chosen) or a Measurement (measured);
         None for both takes the row away (A8.3, A8.16); rule, the scene's A8.3."""
         key = frozenset((first, second))

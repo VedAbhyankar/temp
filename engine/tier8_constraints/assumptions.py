@@ -1,0 +1,134 @@
+"""Every assumption Tier 8's engine adds, with where it is enforced and checked.
+
+The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
+the engine's run A8.1 to A8.14, the simulation's A8.12 and A8.15 to A8.20
+(simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier8_constraints"
+_T = "tests/test_tier8_constraints.py::test_"
+_SLOPE = "tests/test_tier7_block_on_a_slope.py::test_a_steel_block_on_a_steel_slope_at_30_degrees_stays_put"
+_STACK = (
+    "tests/test_tier7_stacking.py::"
+    "test_three_stacked_boxes_rest_for_a_second_within_a_hundredth_of_a_millimetre"
+)
+
+ASSUMPTIONS = (
+    Assumption(
+        "A8.1",
+        "Coulomb's friction at a point",
+        "A sliding point's friction is mu_k times its normal force, against the sliding; a "
+        "sticking point's is at most mu_s times it. In a flat scene the cone is a wedge of "
+        "half-angle atan mu_s about the normal, two clamps on one number.",
+        [f"{_PKG}.constraint._update", f"{_PKG}.contact.ContactConstraint._friction_row"],
+        [f"{_T}a_steel_block_on_a_40_degree_slope_slides_at_g_times_sin_less_mu_k_cos", _SLOPE],
+    ),
+    Assumption(
+        "A8.2",
+        "Sticking or sliding, decided by the ranges",
+        "A point sticks while its sliding speed's range holds zero at the step's start and "
+        "slides when the range excludes it; a sticking point still moving at its ceiling after "
+        "the passes slides with mu_k from the step's start, the error at most (mu_s - mu_k) P_n "
+        "declared.",
+        [f"{_PKG}.friction.sliding_state", f"{_PKG}.constraint._broke_loose",
+         f"{_PKG}.declared._broke_loose"],  # fmt: skip
+        [f"{_T}a_steel_block_on_a_40_degree_slope_slides_at_g_times_sin_less_mu_k_cos",
+         f"{_T}a_held_block_keeps_one_stretch_of_its_calculator_at_rest_and_sliding"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.3",
+        "Friction's coefficients",
+        "Both coefficients are plain numbers, at least zero, the kinetic at most the static. A "
+        "scene may bend it (A0.43): friction that pushes admits a kinetic coefficient below "
+        "zero, pushing along the sliding; static below kinetic admits the kinetic above the "
+        "static. The static coefficient is at least zero in every rule.",
+        [f"{_PKG}.friction.checked_friction", f"{_PKG}.constraint._update"],
+        [f"{_T}checked_friction_refuses_a_kinetic_coefficient_above_the_static",
+         f"{_T}a_universe_whose_friction_pushes_speeds_a_shoved_block_up_at_0_2_g"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.4",
+        "A constraint is kept on velocities",
+        "After the solve each row's rate J v equals its target, to the residual measured, by an "
+        "impulse along J^T; the solve runs on nominal values, island by island.",
+        [f"{_PKG}.constraint.solve", f"{_PKG}.constraint._passes",
+         f"{_PKG}.joints.DistanceJoint.prepare"],  # fmt: skip
+        [f"{_T}a_disc_on_a_distance_joint_keeps_its_length"],
+    ),
+    Assumption(
+        "A8.5",
+        "An ideal joint does no work",
+        "A fixed, ideal joint's impulse lies along J^T; its power, impulse times residual over "
+        "the step, agrees with zero within |P| |r| / dt.",
+        [f"{_PKG}.joints.DistanceJoint.power", f"{_PKG}.joints.RevoluteJoint.power"],
+        [f"{_T}the_readings_give_each_joint_and_each_friction_point"],
+    ),
+    Assumption(
+        "A8.6",
+        "A memory: warm starting",
+        "A constraint that persists starts each step's solve from its last accumulated impulse, "
+        "the part the step already applied taken out first; a joint persists, and a contact "
+        "persists when its features match.",
+        [f"{_PKG}.constraint._solve_island", f"{_PKG}.constraint._remove_applied",
+         f"{_PKG}.contact.ContactConstraint.warm"],  # fmt: skip
+        [_STACK],
+    ),
+    Assumption(
+        "A8.7",
+        "Position correction",
+        "A projection moves places along M^-1 J^T and leaves velocities alone; Baumgarte's "
+        "correction adds -beta C / dt to the target, a what-if; the distance moved is declared.",
+        [f"{_PKG}.correction.project", f"{_PKG}.correction.bias"],
+        [f"{_T}a_disc_on_a_distance_joint_keeps_its_length"],
+    ),
+    Assumption(
+        "A8.8",
+        "The ranges a solve declares, estimated",
+        "A velocity after the solve is widened by the ranges it had, carried by the solve's "
+        "derivative (each joint row's turned part carried as a vector), by what the passes left "
+        "undone, by the rows' spread over the geometries the ranges allow (a joint's line turned "
+        "by its reach across it alone), and by a coefficient's range.",
+        [f"{_PKG}.declared.estimated", f"{_PKG}.declared._within",
+         f"{_PKG}.joints.direction_range", f"{_PKG}.constraint._tier8_ranges"],  # fmt: skip
+        [f"{_T}a_disc_swung_from_level_holds_its_ranges_past_0_268_s",
+         f"{_T}a_joints_line_turns_within_its_proven_range"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.10",
+        "A constraint's force",
+        "A constraint's force is its impulse over the step, acting on the body through the next "
+        "step; it is known to what the passes left undone, in its own step and the step before.",
+        [f"{_PKG}.constraint.Constraint.force", f"{_PKG}.constraint._without_applied"],
+        [f"{_T}a_held_block_keeps_one_stretch_of_its_calculator_at_rest_and_sliding"],
+    ),
+    Assumption(
+        "A8.11",
+        "The pendulum's period by the AGM",
+        "A pendulum's period is 4 sqrt(L / g) K(sin(theta0 / 2)), K by Gauss's arithmetic-geometric "
+        "mean, its range the mean's bracket; the small-angle period is its limit within k^2 / 4 "
+        "to k^2 / (4 (1 - k^2)).",
+        [f"{_PKG}.elliptic.arithmetic_geometric_mean", f"{_PKG}.pendulum.small_angle_error"],
+        [f"{_T}a_pendulum_swung_to_90_degrees_takes_2_36661_s",
+         f"{_T}the_small_angle_error_at_5_degrees_lies_within_its_proven_bounds",
+         f"{_T}the_bob_from_level_reaches_the_bottom_at_the_agm_quarter_period"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.13",
+        "A rope pulls and cannot push",
+        "A rope holds its anchors at most its length apart: while slack it has no row, and taut "
+        "its impulse is at least zero, a pull.",
+        [f"{_PKG}.joints.RopeJoint", f"{_PKG}.joints.RopeJoint.prepare"],
+        [f"{_T}a_slack_rope_holds_nothing_and_the_bob_falls_freely"],
+    ),
+    Assumption(
+        "A8.14",
+        "The revolute block is never singular",
+        "A revolute joint's 2 by 2 block is solved by Cramer's rule; its determinant is at least "
+        "(1 / m_a + 1 / m_b)^2 for a moving pair, so its inverse exists, and a determinant whose "
+        "range may reach zero is refused.",
+        [f"{_PKG}.joints.block_inverse", f"{_PKG}.joints.RevoluteJoint.prepare"],
+        [f"{_T}a_bar_pinned_at_one_end_keeps_its_pin"],
+    ),
+)

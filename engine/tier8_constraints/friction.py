@@ -11,10 +11,10 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, between, require
 
 STICKS, SLIDES = "sticks", "slides"
-COULOMB = "coulomb"  # A8.3, ours: both at least zero, kinetic at most static
+OURS = "coulomb"  # A8.3, ours: both at least zero, kinetic at most static
 PUSHING = "friction that pushes"  # A8.3 bent: a kinetic coefficient below zero
 INVERTED = "static below kinetic"  # A8.3 bent: kinetic above static
-RULES = (COULOMB, PUSHING, INVERTED)
+RULES = (OURS, PUSHING, INVERTED)
 
 
 class Friction:
@@ -22,7 +22,7 @@ class Friction:
 
     __slots__ = ("static", "kinetic", "rule")
 
-    def __init__(self, static, kinetic, rule=COULOMB):
+    def __init__(self, static, kinetic, rule=OURS):
         self.static, self.kinetic = checked_friction(static, kinetic, rule)
         self.rule = rule
 
@@ -34,7 +34,7 @@ class Friction:
         return f"Friction(static={self.static}, kinetic={self.kinetic})"
 
 
-def checked_friction(static, kinetic, rule=COULOMB):
+def checked_friction(static, kinetic, rule=OURS):
     """Two coefficients, plain numbers, each surely at least zero, kinetic at most static
     (A8.3), under our universe's rule.
 

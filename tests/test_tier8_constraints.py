@@ -251,3 +251,39 @@ def test_a_universe_whose_friction_pushes_speeds_a_shoved_block_up_at_0_2_g():
     v = block.particle.v[0]
     assert v.lower <= 1.0 + 0.2 * 9.82022 * 0.2 <= v.upper
     assert scene.constraint_state().heat.value < 0.0  # friction's work, positive: heat below 0
+
+
+def test_a_slack_rope_holds_nothing_and_the_bob_falls_freely():
+    """A8.13: a 1 kg disc hung 0.5 m below a pin on a rope 1 m long falls freely until the
+    rope is taut, at sqrt(2 * 0.5 m / g) = 0.3191 s; at 0.2 s it has fallen g t^2 / 2."""
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_planet("earth")
+    start = Vector2(0.0 * METRE, decimal("-0.5", METRE))
+    disc = scene.add_rigid_body("Bob", start, ZERO_V, decimal("1", KILOGRAM),
+                                shapes.Disc(decimal("0.05", METRE)))  # fmt: skip
+    scene.add_rope("Rope", disc.id, start, anchor_second=Vector2(0.0 * METRE, 0.0 * METRE),
+                   length=decimal("1", METRE))  # fmt: skip
+    scene.stop_at_time(decimal("0.2", SECOND))
+    assert scene.run()
+    y = disc.particle.x[1]
+    fallen = -0.5 - 0.5 * 9.82022 * 0.2**2
+    assert abs(y.value - fallen) < 2e-3  # Euler's lag, v dt / 2 a step: 0.98 mm
+    assert scene.constraint_forces(disc.id) == {}  # A8.13: a slack rope gives no force
+
+
+def test_a_bar_pinned_at_one_end_keeps_its_pin():
+    """A8.14: a 1 kg bar 1 m by 0.1 m pinned at its left end and released level turns about
+    the pin, its revolute block's determinant at least (1 / m)^2 at every step, so the solve
+    never refuses; the pinned point stays at the pin within 1e-6 m."""
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_planet("earth")
+    bar = scene.add_rigid_body("Bar", Vector2(decimal("0.5", METRE), 0.0 * METRE), ZERO_V,
+                               decimal("1", KILOGRAM),
+                               shapes.Box(decimal("1", METRE), decimal("0.1", METRE)))  # fmt: skip
+    scene.add_revolute_joint("Hinge", bar.id, Vector2(0.0 * METRE, 0.0 * METRE))
+    scene.set_position_correction("projection")
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    end = bar.particle.point(scene.joint("Hinge").local_first)
+    assert all(abs(c.value) < 1e-6 for c in end)
+    assert bar.particle.omega.value < -0.5  # it turned clockwise, falling
