@@ -6,8 +6,10 @@ half-step is carried by the scheme itself, sources aside, and the errors of all 
 add. Two ways of carrying are proven, by the Courant number S on d axes:
 
 - S sqrt(d) < 1. The discrete energy W = 1/2 (|E^n|^2 + c B^(n-1/2) . c B^(n+1/2)) is kept
-  in vacuum and between walls, and only lost in an absorbing layer of electric
-  loss; it lies within (1 -+ S sqrt d) times the plain energy 1/2 (|E|^2 + |c B|^2). An
+  in vacuum and between walls. Written in one pair of values, W = 1/2 (|E^n|^2 + |c B^(n+1/2)|^2
+  + S c B^(n+1/2) . C E^n), it is only lost in an absorbing layer of electric and magnetic
+  loss (YeeGrid._absorbing_layer); it lies within (1 -+ S sqrt d) times the plain energy
+  1/2 (|E|^2 + |c B|^2). An
   error's plain norm therefore grows by at most kappa = sqrt((1 + S sqrt d)/(1 - S sqrt d))
   over any number of whole steps, and by at most 1 + 2 S sqrt(d) across a lone half-step
   (the norm of the identity plus S times a discrete curl of norm at most 2 sqrt(d)).

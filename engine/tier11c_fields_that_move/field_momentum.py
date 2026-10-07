@@ -22,7 +22,8 @@ other's transposes on a periodic grid and between walls, so
 
 the discrete form of dU/dt = -integral of J . E, with U = (eps0 / 2) ds^d W. The grid holds
 floats, so the account is kept with a proven tolerance from the grid's rounding radius
-(A11.39); an absorbing layer only takes energy away, so there the account's remainder is the
+(A11.39); an absorbing layer's electric and magnetic losses only take energy away (the same
+sum with the losses' terms, YeeGrid._absorbing_layer), so there the account's remainder is the
 energy the layer drank, the field's energy radiated out of the region. Derivation:
 docs/tier_notes/tier11c.md, "Energy and momentum in empty space".
 """

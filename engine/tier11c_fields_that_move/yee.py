@@ -55,14 +55,16 @@ class YeeGrid:
     cell: the cell's side ds, in metres (a float: the grid holds floats, A11.39)
     courant: S = c dt / ds, at most 1 / sqrt(d) (A11.36)
     boundary: "periodic", "conducting" or "absorbing", for every axis or one per axis (A11.41)
-    layer: the absorbing layer's thickness in cells; loss: its largest damping per half-step
+    layer: the absorbing layer's thickness in cells; loss: its largest damping alpha per
+    half-step; grading: the power its damping rises by with depth; matched: c B damped as E
+    is, the matched magnetic loss, or E alone, the unmatched layer that reflects (A11.41)
     polarization: "in plane", "across" or "both" on a grid of one or two axes (A11.42)
     speed: light's speed in m/s, c itself unless a what if slows it (A11.51); with mu0 kept
     as measured, eps0 = 1 / (mu0 speed^2)
     """
 
     def __init__(self, cells, cell, courant, boundary="periodic", origin=None, layer=12,
-                 loss=0.5, polarization="in plane", speed=LIGHT):  # fmt: skip
+                 loss=0.5, polarization="in plane", speed=LIGHT, grading=3, matched=True):  # fmt: skip
         cells = tuple(int(n) for n in cells)
         if not 1 <= len(cells) <= 3 or min(cells) < 2:
             raise ValueError(f"a grid has one to three axes of at least two cells, not {cells}")
@@ -89,7 +91,13 @@ class YeeGrid:
             n for n, side in zip(cells, sides) if side == "absorbing"
         ):
             raise ValueError(f"an absorbing layer of {layer} cells leaves no inside (A11.41)")
+        if not (loss >= 0.0 and grading > 0.0):  # A11.39, A11.41: a loss only takes energy
+            raise ValueError(
+                f"a layer's loss must be at least zero and its grading positive, not {loss!r} "
+                f"and {grading!r}: a negative loss would feed the field (A11.39, A11.41)"
+            )
         self.boundary, self.layer, self.loss = sides, int(layer), float(loss)
+        self.grading, self.matched = float(grading), bool(matched)
         if polarization not in POLARIZATIONS:
             raise ValueError(f"a polarization is one of {POLARIZATIONS}, not {polarization!r}")
         if self.axes == 3:
@@ -205,32 +213,43 @@ class YeeGrid:
                                   _gather(plus), _gather(minus)))  # fmt: skip
                 if terms:
                     self._updates[law].append((a, terms))
-        self._layer = self._absorbing_layer(e_axes)
+        self._layer = self._absorbing_layer(e_axes, b_axes)
+        self.layered = bool(self._layer["E"] or self._layer["B"])
 
-    def _absorbing_layer(self, e_axes):
-        """(component, index, a, b) for each E place in an absorbing layer: E' = a E + b dE.
+    def _absorbing_layer(self, e_axes, b_axes):
+        """{"E": [...], "B": [...]}: (component, index, a, b) for each place in an absorbing
+        layer, F' = a F + b dF, F the half-step's target and dF what its curl adds.
 
-        The damping alpha = loss (depth / layer)^3 grows from nothing at the layer's inner
-        edge, summed over the axes whose layers hold the place; a = (1 - alpha) / (1 + alpha)
-        and b = 1 / (1 + alpha). Electric loss alone makes the discrete energy fall by
-        alpha |E^(n+1) + E^n|^2 / 2 a step: it cannot rise (A11.39, A11.41)."""
-        found = []
+        The damping alpha = loss (depth / layer)^grading grows from nothing at the layer's
+        inner edge, summed over the axes whose layers hold the place; a = (1 - alpha) /
+        (1 + alpha) and b = 1 / (1 + alpha), the trapezoidal form of a loss rate 2 alpha / dt.
+        E and c B take the same profile, each at its own place: a magnetic loss matched to the
+        electric one, sigma* / mu0 = sigma / eps0, so the layer's impedance is free space's
+        at every frequency (A11.41); `matched` False leaves c B undamped, the electric loss
+        alone, whose impedance differs and which reflects. With any losses alpha >= 0 on E and
+        beta >= 0 on c B the discrete energy H = |E^n|^2 + |c B^(n+1/2)|^2 + S c B^(n+1/2) .
+        C E^n falls each step by (E^(n+1) + E^n) . alpha (E^(n+1) + E^n) + (c B^(n+3/2) + c
+        B^(n+1/2)) . beta (c B^(n+3/2) + c B^(n+1/2)): it cannot rise (A11.39, A11.41)."""
+        found = {"E": [], "B": []}
         if "absorbing" not in self.boundary:
             return found
-        for a in e_axes:
-            for index in range(self.size):
-                index3 = self.unflat(index)
-                if not self.live("E", a, index3):
-                    continue
-                alpha = 0.0
-                for axis in range(self.axes):
-                    if self.boundary[axis] != "absorbing":
+        fields = (("E", e_axes), ("B", b_axes) if self.matched else ("B", ()))
+        for field, axes in fields:
+            for a in axes:
+                for index in range(self.size):
+                    index3 = self.unflat(index)
+                    if not self.live(field, a, index3):
                         continue
-                    x = index3[axis] + (0.5 if a == axis else 0.0)
-                    depth = max(self.layer - x, x - (self.cells[axis] - self.layer), 0.0)
-                    alpha += self.loss * (depth / self.layer) ** 3
-                if alpha > 0.0:
-                    found.append((a, index, (1.0 - alpha) / (1.0 + alpha), 1.0 / (1.0 + alpha)))
+                    alpha = 0.0
+                    for axis in range(self.axes):
+                        if self.boundary[axis] != "absorbing":
+                            continue
+                        x = index3[axis] + (0.5 if self.half_along(field, a, axis) else 0.0)
+                        depth = max(self.layer - x, x - (self.cells[axis] - self.layer), 0.0)
+                        alpha += self.loss * (depth / self.layer) ** self.grading
+                    if alpha > 0.0:
+                        keep, scale = (1.0 - alpha) / (1.0 + alpha), 1.0 / (1.0 + alpha)
+                        found[field].append((a, index, keep, scale))
         return found
 
     def inside(self, place):
@@ -286,13 +305,13 @@ class YeeGrid:
             self.sourced = self.sourced or bool(kicks)
             for (a, index), kick in kicks.items():
                 self.E[a][index] -= kick  # A11.33: the current drains E, (dt / eps0) J
-            for a, index, keep, scale in self._layer:  # A11.41: E' = a E_old + b (E_new - E_old)
-                previous = olds[a][index] if a in olds else self.E[a][index]
-                self.E[a][index] = keep * previous + scale * (self.E[a][index] - previous)
             self.amperes += 1
         else:
             self.faradays += 1
-        self.rounding.injected(written, largest, tuple(kicks.values()), bool(self._layer))
+        for a, index, keep, scale in self._layer["E" if law == "ampere" else "B"]:  # A11.41
+            previous = olds[a][index] if a in olds else target[a][index]
+            target[a][index] = keep * previous + scale * (target[a][index] - previous)
+        self.rounding.injected(written, largest, tuple(kicks.values()), self.layered)
         self.last = law
 
     @property

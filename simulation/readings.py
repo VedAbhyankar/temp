@@ -1648,6 +1648,20 @@ def moving_fields(scene):
     }
 
 
+def layer_reflection(scene):
+    """Each absorbing grid's measured reflection (A11.41): the share of a pulse's energy its
+    layer returns to the interior, its range from rounding, the pulse's width in cells, and
+    whether it lies within the target of 1%; None for a scene without an absorbing grid. The
+    first reading of a layer runs two grids for seconds to minutes, then is kept."""
+    space = scene.moving_fields
+    rows = []
+    for name in space.grids:
+        found = space.layer_reading(name)
+        if found is not None:
+            rows.append(dict(found, grid=name))
+    return rows or None
+
+
 def momentum_account(scene):
     """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
     rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
