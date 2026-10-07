@@ -3,8 +3,11 @@ English in 1677: the data Tier 5's Romer preset sets beside the light time the E
 Jupiter's motion gives (docs/plans/scenarios.md).
 
 Read on 2026-10-07 from the Internet Archive's copy of JSTOR's Early Journal Content scan,
-pp. 893-894. The report gives light "twenty two" for the whole diameter of the Earth's orbit
-(minutes, by the figure of "3 1/2 minutes" for 210 diameters of the Earth beside it), and the
+pp. 893-894. The report gives light "twenty two" for the whole diameter of the Earth's orbit,
+no unit printed: minutes by the figure of "3 1/2 minutes" for 210 diameters of the Earth
+beside it, and minutes as Huygens read it (Traite de la lumiere, 1690, chapter I, "about 22
+minutes of time"). The report is anonymous; who found the delay, Romer, Cassini or the
+Observatory together, is disputed (Bobis and Lequeux 2008; Fabricius 2019). It gives the
 emersion of Io on 9 November 1676 seen at Paris "at 5 a Clock, 35'. 45''. at Night, 10 minutes
 later than it was to be expected, by deducing it from those that had been observed in the
 Month of August". It prints no uncertainty, and names no day in August: every comparison with
