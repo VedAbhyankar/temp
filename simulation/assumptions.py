@@ -501,10 +501,13 @@ TIER2_ASSUMPTIONS = (
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
-        "changes by the push's impulse.",
+        "changes by the push's impulse. The switch is a bend of the scene's universe (A0.43): "
+        'set_third_law(on) is bend("A2.19", on), and the Universe panel shows it.',
         [
             f"{_SCENE}.set_third_law",
             f"{_SCENE}.third_law",
+            f"{_SCENE}.remake_reactions",
+            "simulation.bends._third_law_withholds",
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.laws",
             f"{_SCENE}._apply_due_changes",
@@ -516,6 +519,8 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_with_the_third_law_off_a_push_acts_on_the_first_alone_and"
             "_momentum_is_not_promised",
             f"{_DYNAMICS}test_with_the_third_law_off_a_reaction_found_fails_the_step",
+            "tests/test_simulation_universe.py::test_the_third_law_is_a_bend_of_a2_19_and_its"
+            "_scene_call_the_same",
         ],
     ),
     Assumption(
@@ -1130,6 +1135,57 @@ TIER7_ASSUMPTIONS = (
     ),
 )
 
+_SYSTEMS = "simulation.lagrangian_systems.Systems"
+_GENERAL = "tests/test_simulation_systems.py::"
+
+TIER10_ASSUMPTIONS = (
+    Assumption(
+        "A10.17",
+        "A system lives in a scene by name, on the scene's clock",
+        "A system in generalized coordinates is added by its catalogue kind and parameters, "
+        "drawn by the places of its masses, and stepped on the scene's one clock by its own "
+        "integrator, in equal substeps no longer than its chosen dt; a shadow run at half the "
+        "substep gives Richardson's estimate of each coordinate's truncation.",
+        [f"{_SCENE}.add_lagrangian_system", f"{_SYSTEMS}.step"],
+        [f"{_GENERAL}test_a_pendulum_keeps_its_energy_in_a_band_and_the_noether_table_says_why"],
+    ),
+    Assumption(
+        "A10.18",
+        "A system's laws come from its Lagrangian's symmetries",
+        "Each symmetry of a system's L is judged promised, evidence or broken at its start "
+        "(A10.6); each Noether quantity is read against its start, and a promise not kept is "
+        "flagged in the Noether table.",
+        [f"{_SYSTEMS}.symmetries", "simulation.readings.symmetries"],
+        [f"{_GENERAL}test_a_pendulum_keeps_its_energy_in_a_band_and_the_noether_table_says_why"],
+    ),
+    Assumption(
+        "A10.19",
+        "A cloud of states is stepped together and its area read with its estimate",
+        "A phase cloud is a loop of states about a system's start, each stepped by the "
+        "system's integrator; its area is the loop integral of p dq, with Richardson's "
+        "estimate from every other point.",
+        [f"{_SCENE}.add_phase_cloud", "engine.tier10_analytical.cloud.PhaseCloud.area"],
+        [f"{_GENERAL}test_a_cloud_of_pendulum_states_keeps_its_area_under_verlet"],
+    ),
+    Assumption(
+        "A10.20",
+        "A twin starts a set offset away, and the pair's separation is read every step",
+        "A twin is a copy of a system started a set offset away in one coordinate, with the "
+        "same integrator; the separation of the two phase states is read at every step.",
+        [f"{_SCENE}.add_twin", f"{_SYSTEMS}.twin_rows"],
+        [f"{_GENERAL}test_twin_double_pendulums_start_a_billionth_apart_and_stay_close_for_a"
+         "_second"],  # fmt: skip
+    ),
+    Assumption(
+        "A10.21",
+        "A system's start is typed or dragged, and the run begins again from it",
+        "A new start for a system is checked against its coordinates' dimensions and restarts "
+        "its run, its twins moved with it.",
+        [f"{_SCENE}.set_system_start", f"{_SYSTEMS}.set_start"],
+        [f"{_GENERAL}test_verlet_is_refused_the_double_pendulum_and_a_reset_brings_every_system"
+         "_back"],  # fmt: skip
+    ),
+)
 _CHARGES = "simulation.charges.Charges"
 _CHARGED = "tests/test_simulation_charges.py::"
 
