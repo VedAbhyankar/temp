@@ -20,6 +20,12 @@ with the apse (A10.16): {e, H} is a multiple of F(r) - k / r^2, the gap between 
 and the inverse square's, zero at r = a alone. For n other than 2, k is F0 a^2, the inverse square's strength
 of equal pull at a, so e is the vector the inverse square would keep.
 
+In a universe whose metric is bent (A1.3), the pull's distance is measured by that metric:
+r |cos phi| + r |sin phi| (Manhattan's) or r max(|cos phi|, |sin phi|) (Chebyshev's). U then
+depends on phi, the shift of phi is no symmetry of L, and Noether promises no angular
+momentum: the momentum p_phi changes as the body moves, while the shift in time still
+promises the energy.
+
 Derivation: docs/tier_notes/tier10.md, "Orbits that close".
 """
 
@@ -28,7 +34,9 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
 from engine.tier10_analytical.coordinates import Coordinates
 from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.numbers import cos, is_proven, power, sin, vector
+from engine.tier10_analytical.numbers import absolute, cos, is_proven, larger, power, sin, vector
+
+METRICS = ("euclidean", "manhattan", "chebyshev")  # A1.3: the metrics a universe may bend to
 
 
 class CentralPower:
@@ -66,14 +74,24 @@ class CentralPower:
         return f"CentralPower(F0 = {self.pull} at a = {self.scale}, n = {self.exponent})"
 
 
-def orbit(force, mass, name="a body about a centre"):
-    """A body of `mass` about the fixed centre of `force`, in the coordinates (r, phi)."""
+def orbit(force, mass, name="a body about a centre", metric="euclidean"):
+    """A body of `mass` about the fixed centre of `force`, in the coordinates (r, phi); the
+    pull's distance by `metric`, Euclidean in our universe (A1.3)."""
+    if metric not in METRICS:  # A1.3: the metrics a scene may bend to
+        raise ValueError(f"a metric is one of {METRICS}, not {metric!r} (A1.3)")
 
     def places(q, t, p):
         return [q[0] * vector(cos(q[1]), sin(q[1]))]
 
     def potential(q, t, p):
-        return force.potential(q[0], p.pull, p.scale)
+        return force.potential(distance(q), p.pull, p.scale)
+
+    def distance(q):
+        """The centre's distance by the universe's metric (A1.3)."""
+        if metric == "euclidean":
+            return q[0]
+        c, s = absolute(cos(q[1])), absolute(sin(q[1]))
+        return q[0] * (c + s if metric == "manhattan" else larger(c, s))  # A1.3 bent
 
     system = LagrangianSystem(
         Coordinates(("r", METRE), ("phi", DIMENSIONLESS)),
@@ -83,7 +101,7 @@ def orbit(force, mass, name="a body about a centre"):
         masses=("mass",),
         name=name,
     )
-    system.force = force
+    system.force, system.metric = force, metric
     return system
 
 
