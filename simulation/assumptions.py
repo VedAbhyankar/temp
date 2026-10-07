@@ -1222,13 +1222,20 @@ TIER11A_ASSUMPTIONS = (
         "16 cells a side keeps each sample's range, a finer one keeps the middles alone, for "
         "drawing, and each sample says which. Field lines and equipotentials are traced from "
         "nominal samples by fixed steps, the midpoint rule along the field and marching squares "
-        "across phi: drawing, with no physics claimed of them.",
+        "across phi: drawing, with no physics claimed of them. The sandbox draws them over the "
+        "view as simulation.charge_drawing returns them, a layer's lines cut short at a time "
+        "budget and said to be, and the viz package paints and computes nothing.",
         [
             "simulation.charge_readings.field_layers",
             "simulation.charge_readings.field_line",
             "simulation.charge_readings.equipotentials",
+            "simulation.charge_drawing.drawing",
         ],
-        [f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus"],
+        [
+            f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus",
+            "tests/test_viz_charges.py::test_the_drawing_in_space_traces_closed_lines_of_b_round_"
+            "a_wire",
+        ],
     ),
     Assumption(
         "A11.17",

@@ -1823,6 +1823,16 @@ class Scene(
         self._charges.between = bool(on)
         self._fields_changed()
 
+    @property
+    def electrostatics(self):
+        """A11.3: whether the charged bodies push one another by Coulomb's law now."""
+        return self._charges.interacting
+
+    @property
+    def magnetism_between_charges(self):
+        """A11.13: whether each moving charge's slow-speed field acts on the others now."""
+        return self._charges.between
+
     def _source(self, name, made, table):
         self._charges.add_source(name, made, table)  # A11.15: named, at any moment
         self._fields_changed()
@@ -2168,6 +2178,7 @@ class Scene(
     def lagrangian_component(self):
         """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
         return self._lagrangian
+
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
                    start=None, direction=None, mass_per_length=None):  # fmt: skip
         """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at
