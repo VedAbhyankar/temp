@@ -31,9 +31,9 @@ Every number in that computer was held as though it were exact, and none carried
 
 ## The number line, its ticks and its scales {#sec:line}
 
-A real number is drawn as a point on a line. Choose a point for 0 and a point for 1; every other number then has its place, at a distance from 0 in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. A measured or computed number is seldom known as a point. What is known is a stretch of the line that holds it: a closed interval [a, b], all the reals x with a ≤ x ≤ b. This book calls such a stretch, proven to hold the number it stands for, a {{define:range}}, and writes it either by its ends or by its midpoint and half-width, the {{define:radius}}:
+A real number is drawn as a point on a line. Choose a point for 0 and a point for 1; every other number then has its place, at a distance from 0 in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. A measured or computed number is seldom known as a point. What is known is a stretch of the line that holds it: a closed interval [a, b], all the reals x with a ≤ x ≤ b. This book calls such a stretch, proven to hold the number it stands for, a {{define:range}}, and writes it either by its ends or by its midpoint v = (a + b)/2 and its half-width r = (b − a)/2, the {{define:radius}}:
 
-[a, b] = [v − r, v + r],  v = (a + b)/2,  r = (b − a)/2.  {#eq:range}
+[a, b] = [v − r, v + r].  {#eq:range}
 
 {{ref:fig:line}} draws one. The numeral 1.4, read as the stretch of every number whose decimal expansion begins 1.4, is the interval [1.4, 1.5], with midpoint 1.45 and radius 0.05; the square root of 2, 1.41421…, lies inside it. Magnified a thousand times, the rounded numeral 1.414 reads as [1.4135, 1.4145], every number that rounds to it, with radius 0.0005; √2 lies inside that too. The two readings of a written decimal differ: a truncated numeral claims the stretch to its right, a rounded one the stretch centred on it. A number on a page carries one reading or the other, and the page seldom says which.
 
@@ -59,14 +59,14 @@ On a logarithmic scale a number's place is its common logarithm, so equal length
 ::: example log-read Reading a logarithmic scale
 A number sits at 0.9915 of the way across the decade from 1 to 10 of {{ref:fig:log}}. The task is to read it, and to say how precisely a reading can be made.
 
-The strategy is to undo the logarithm. A place p of the way across the decade from 10ᵏ to 10ᵏ⁺¹ stands for 10ᵏ⁺ᵖ. Here k = 0 and p = 0.9915, so the number is 10^{0.9915} = 9.806. A reading off a printed scale is good to about a tenth of a millimetre, a fixed length, and on a decade 100 mm long that is 0.001 of the decade, which stands for a factor 10^{0.001} = 1.0023. The reading is then 9.806 with a relative uncertainty of about 0.23 %, the range [9.78, 9.83] in round figures, which holds g = 9.80665.
+The strategy is to undo the logarithm. A place p of the way across the decade from 10ᵏ to 10ᵏ⁺¹ stands for 10ᵏ⁺ᵖ. Here k = 0 and p = 0.9915, so the number is $10^{0.9915}$ = 9.806. A reading off a printed scale is good to about a tenth of a millimetre, a fixed length, and on a decade 100 mm long that is 0.001 of the decade, which stands for a factor $10^{0.001}$ = 1.0023. The reading is then 9.806 with a relative uncertainty of about 0.23 %, the range [9.78, 9.83] in round figures, which holds g = 9.80665.
 
 What this signifies is that a logarithmic scale gives every number the same relative precision. A fixed length on it is a fixed ratio, so the scale reads 10⁻¹¹ and 10 to the same number of significant figures. The binary numbers of {{ref:sec:base-two}} have the same property: their relative spacing is nearly constant, while their absolute spacing grows with their size.
 :::
 
 ## Base two {#sec:base-two}
 
-A computer counts in base two. Its ruler is the one whose ticks halve ({{ref:fig:ruler}}): the half, then the quarters between, then the eighths, each level of ticks drawn half as tall as the one before. A number written with k binary places after the point, 0.b₁b₂…b_k₂, is a tick of the ruler of spacing 2⁻ᵏ, and its value is the sum of the places that hold a 1, b₁/2 + b₂/4 + … + b_k/2ᵏ. The fractions on these rulers are those whose denominator, in lowest terms, is a power of two: 3/8 = 0.011₂ is one, and 1/10 = 1/(2 × 5) is not on any of them, since no power of two is divisible by 5.
+A computer counts in base two. Its ruler is the one whose ticks halve ({{ref:fig:ruler}}): the half, then the quarters between, then the eighths, each level of ticks drawn half as tall as the one before. A number written with k binary places after the point, $0.b_1 b_2 … b_k$ in base two, is a tick of the ruler of spacing 2⁻ᵏ, and its value is the sum of the places that hold a 1, $b_1/2 + b_2/4 + … + b_k/2^k$. The fractions on these rulers are those whose denominator, in lowest terms, is a power of two: 3/8 = 0.011₂ is one, and 1/10 = 1/(2 × 5) is not on any of them, since no power of two is divisible by 5.
 
 ::: figure ruler
 {{svg:ch01.binary_ruler}}
@@ -79,7 +79,7 @@ A binary *floating-point* number moves the binary point. It is written
 
 x = ± (1.b₁b₂…b_{p−1})₂ × 2ᵉ,  {#eq:float-form}
 
-a *significand* of p significant bits, the first of them 1, times a power of two with an integer *exponent* e. The numbers with the same exponent fill one *binade*, the stretch from 2ᵉ to 2ᵉ⁺¹, and they are evenly spaced in it, 2^{e−p+1} apart, since the last of the p bits counts that much. From one binade to the next the spacing doubles. {{ref:fig:binades}} draws a toy format with p = 3, four numbers to a binade: from 1 to 2 they are 1, 1.25, 1.5 and 1.75, a quarter apart; from 2 to 4, half apart. Relative to their size the spacing is nearly constant, between 2^{−p} and 2^{−p+1}, which is the logarithmic scale's equal relative precision drawn in binary.
+a *significand* of p significant bits, the first of them 1, times a power of two with an integer *exponent* e. The numbers with the same exponent fill one *binade*, the stretch from 2ᵉ to 2ᵉ⁺¹, and they are evenly spaced in it, $2^{e−p+1}$ apart, since the last of the p bits counts that much. From one binade to the next the spacing doubles. {{ref:fig:binades}} draws a toy format with p = 3, four numbers to a binade: from 1 to 2 they are 1, 1.25, 1.5 and 1.75, a quarter apart; from 2 to 4, half apart. Relative to their size the spacing is nearly constant, between $2^{−p}$ and $2^{−p+1}$, which is the logarithmic scale's equal relative precision drawn in binary.
 
 Below the smallest binade the format has a choice. If the leading bit must be 1, the numbers stop at the smallest normal number, 1/4 in the toy format, and a gap opens between it and 0 four times as wide as the spacing just above it. The alternative fills the gap: with the exponent held at its least value and the leading bit allowed to be 0, the numbers 0.b₁b₂₂ × 2⁻² continue down to 0 at the spacing of the binade above them. These are the *subnormal* numbers,{{index:subnormal numbers}} drawn in amber.
 
@@ -96,11 +96,11 @@ The *exact real number* is the ratio 980665/100000, which in lowest terms is 196
 
 The *written decimal* is the string of digits 9.80665: a name for that real number in base ten, with five places after the point. It is exact as written, because the decimal ruler of spacing 10⁻⁵ has a tick at it. The same number has other names, 9.806650 and 196133/20000; the string is the name, and the real is what it names.
 
-The *binary64 float* is the number of the computer's format nearest to it. Since 196133/20000 has the factor 5 in its denominator, no binary fraction equals it, and the format holds the tick just below it, 5520653160719109 × 2⁻⁴⁹, which in decimal is
+The *binary64 float* is the number of the computer's format nearest to it. Since 196133/20000 has the factor 5 in its denominator, no binary fraction equals it, and the format holds the tick just below it,
 
-fl(9.80665) = 9.8066499999999994230392985627986490726470947265625,  {#eq:g-float}
+fl(9.80665) = 5520653160719109 × 2⁻⁴⁹,  {#eq:g-float}
 
-below the real by 5.77 × 10⁻¹⁶. {{ref:fig:bits}} draws its 64 bits as the machine holds them: one bit for the sign, eleven for the exponent and fifty-two for the significand.
+which in decimal, its digits grouped in threes, is 9.806 649 999 999 999 423 039 298 562 798 649 072 647 094 726 562 5, below the real by 5.77 × 10⁻¹⁶. {{ref:fig:bits}} draws its 64 bits as the machine holds them: one bit for the sign, eleven for the exponent and fifty-two for the significand.
 
 ::: figure bits
 {{svg:ch01.g_bits}}
@@ -124,9 +124,9 @@ ulp(x) = 2^{e−52}.  {#eq:ulp}
 
 The number 9.80665 lies between 2³ and 2⁴, so ulp(9.80665) = 2⁻⁴⁹ = 1.78 × 10⁻¹⁵: the neighbours of the stored value are 1.78 × 10⁻¹⁵ below and above it. The *rounded value* fl(x) of a real number x is the float nearest to it. fl(9.80665) is equation {{num:eq:g-float}}, and its distance from the real, 5.77 × 10⁻¹⁶, is 0.32 ulp, within the half ulp that rounding to nearest allows. Relative to x the half ulp is at most 2⁻⁵³, which gives the *standard model* of rounding,
 
-fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³ ≈ 1.11 × 10⁻¹⁶,  {#eq:standard-model}
+fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³,  {#eq:standard-model}
 
-for every x in the normal range; u is the *unit roundoff*.{{index:unit roundoff}} For g the relative error is δ = −5.77 × 10⁻¹⁶/9.80665 = −5.88 × 10⁻¹⁷, about half of u. The radius of the quantity, equation {{num:eq:g-quantity}}, is half an ulp: the largest gap rounding can have left.
+for every x in the normal range; u ≈ 1.11 × 10⁻¹⁶ is the *unit roundoff*.{{index:unit roundoff}} For g the relative error is δ = −5.77 × 10⁻¹⁶/9.80665 = −5.88 × 10⁻¹⁷, about half of u. The radius of the quantity, equation {{num:eq:g-quantity}}, is half an ulp: the largest gap rounding can have left.
 
 The four forms answer four questions. The real number is what the definition fixes. The decimal is how the definition is written. The float is what the machine stores and computes with. The quantity is what the machine knows about the real number after storing it: a stretch that holds it, with its unit.
 
@@ -187,9 +187,9 @@ Book V of Euclid's *Elements* defines when two ratios of magnitudes are the same
 
 In modern notation, with a, b, c and d the four magnitudes and m and n any positive whole numbers, the ratios a : b and c : d are the same when
 
-m a > n b ⇔ m c > n d,  m a = n b ⇔ m c = n d,  m a < n b ⇔ m c < n d.  {#eq:eudoxus}
+m a > n b ⇔ m c > n d,  {#eq:eudoxus}
 
-Read on the number line, m a > n b says that the ratio a/b exceeds the fraction n/m. The definition therefore compares a ratio with every fraction at once: two ratios are the same when every fraction falls on the same side of both. Each fraction n/m is a tick, and a ratio is fixed by which ticks lie below it and which above. The mapping keeps the comparison with all fractions and the whole numbers it is stated in. It reinterprets what is compared: Euclid compares magnitudes of one kind, two lengths or two areas, and nowhere calls a ratio a number. What the modern form adds is the ratio as a point of a line of numbers, a real number a/b on which arithmetic can be done. Heath, in his note on the definition, sets it beside Dedekind's theory below and finds "an exact correspondence, almost coincidence".[@euclid1908elements, 124]
+and likewise with = and with < in place of >. Read on the number line, m a > n b says that the ratio a/b exceeds the fraction n/m. The definition therefore compares a ratio with every fraction at once: two ratios are the same when every fraction falls on the same side of both. Each fraction n/m is a tick, and a ratio is fixed by which ticks lie below it and which above. The mapping keeps the comparison with all fractions and the whole numbers it is stated in. It reinterprets what is compared: Euclid compares magnitudes of one kind, two lengths or two areas, and nowhere calls a ratio a number. What the modern form adds is the ratio as a point of a line of numbers, a real number a/b on which arithmetic can be done. Heath, in his note on the definition, sets it beside Dedekind's theory below and finds "an exact correspondence, almost coincidence".[@euclid1908elements, 124]
 
 Archimedes{{index:Archimedes}} applied the bracketing to the circle, in Proposition 3 of *Measurement of a Circle*. In Heath's translation:
 
@@ -206,7 +206,7 @@ Archimedes{{index:Archimedes}} applied the bracketing to the circle, in Proposit
 | 265/153 and 1351/780 for √3, each on its safe side | rounding outward | carried over unchanged |
 | two statements, "less than" and "greater than" | one range [223/71, 22/7], midpoint 3.141851, radius 0.001006 | added: the range as one object |
 
-The range has width 1/497 = 0.002012 and holds π = 3.141593. The proposition is a computation with a proven error bound, two thousand years before the standard model.
+The range has width 1/497 = 0.002012 and holds π = 3.141593. The proposition is a computation with a proven error bound, more than two thousand years before the standard model.
 
 ::: figure archimedes
 {{svg:ch01.archimedes_bounds}}
@@ -219,7 +219,7 @@ y = x(x² + 3D)/(3x² + D)  {#eq:dedekind}
 
 is larger than x and still has its square below D.[@dedekind1901essays, 13–15] With D = 2 and x = 7/5 = 1.4, whose square 1.96 is below 2, equation {{num:eq:dedekind}} gives y = 1393/985 = 1.4142132, whose square falls short of 2 by 1.03 × 10⁻⁶; applied again it gives a fraction within 10⁻¹⁹ of √2 from below. Dedekind's step is then a definition: "Whenever, then, we have to do with a cut (A₁, A₂) produced by no rational number, we create a new, an irrational number α, which we regard as completely defined by this cut".[@dedekind1901essays, 15] The real number √2 is the cut: the set of fractions below it and the set above. Every range of rationals [a, b] with a in A₁ and b in A₂ holds it, and the cut is what all of them share.
 
-Two other constructions appeared in the same year. Georg Cantor{{index:Cantor, Georg}} built a real number from a sequence of rationals a₁, a₂, … whose terms come closer together than any positive rational ε from some index on, |a_{n+m} − a_n| < ε for every m: of such a sequence he wrote "Die Reihe (1) hat eine bestimmte Grenze b" ("the sequence (1) has a definite limit b"), the words to mean no more than that property, with a sign b attached to it.[@cantor1872ausdehnung, 123–124] Such sequences are now called Cauchy sequences.{{chronology:cantor-1872}} Eduard Heine{{index:Heine, Eduard}}{{chronology:heine-1872}} published a full account of numbers built this way in the same year, and his preface says who did what. The principles of Karl Weierstrass{{index:Weierstrass, Karl}} had spread through his lectures and copied lecture notes and had not been published by Weierstrass in an authentic form; Heine's paper set out mainly ideas he had received by word of mouth from others, Weierstrass above all; and he took from Cantor the idea of introducing the general numbers by these sequences, which he found a fortunate development of the original manner, in which the numbers are determined by the multiples of certain magnitudes contained in them, infinitely many (our translation).[@heine1872elemente, 172–173] Dedekind, reading Heine's and Cantor's papers as he finished his own, judged that Cantor's axiom agreed with what he called the essence of continuity.[@dedekind1901essays, 3] In 1888 he set his own theory beside "the two theories, different from it and from each other, which have been proposed by Weierstrass and G. Cantor, and which likewise are perfectly rigorous".[@dedekind1901essays, 36]
+Two other constructions appeared in the same year. Georg Cantor{{index:Cantor, Georg}} built a real number from a sequence of rationals a₁, a₂, … whose terms come closer together than any positive rational ε from some index on, $|a_{n+m} − a_n| < ε$ for every m: of such a sequence he wrote "Die Reihe (1) hat eine bestimmte Grenze b" ("the sequence (1) has a definite limit b"), the words to mean no more than that property, with a sign b attached to it.[@cantor1872ausdehnung, 123–124] Such sequences are now called Cauchy sequences.{{chronology:cantor-1872}} Eduard Heine{{index:Heine, Eduard}}{{chronology:heine-1872}} published a full account of numbers built this way in the same year, and his preface says who did what. The principles of Karl Weierstrass{{index:Weierstrass, Karl}} had spread through his lectures and copied lecture notes and had not been published by Weierstrass in an authentic form; Heine's paper set out mainly ideas he had received by word of mouth from others, Weierstrass above all; and he took from Cantor the idea of introducing the general numbers by these sequences, which he found a fortunate development of the original manner, in which the numbers are determined by the multiples of certain magnitudes contained in them, infinitely many (our translation).[@heine1872elemente, 172–173] Dedekind, reading Heine's and Cantor's papers as he finished his own, judged that Cantor's axiom agreed with what he called the essence of continuity.[@dedekind1901essays, 3] In 1888 he set his own theory beside "the two theories, different from it and from each other, which have been proposed by Weierstrass and G. Cantor, and which likewise are perfectly rigorous".[@dedekind1901essays, 36]
 
 Nested intervals came into the argument through Cantor in 1874.{{chronology:cantor-1874}} To prove that any given sequence of real numbers misses some number in every interval, he took the first two terms of the sequence inside an interval (α … β), then the first two inside the interval they bound, and so on, producing intervals each of which encloses all those that follow it (in our translation); the lower ends increase and the upper ends decrease, each toward a limit, and a number between the limits lies in every interval and is no term of the sequence.[@cantor1874eigenschaft, 260–261] The principle he used, that a sequence of closed intervals each inside the one before has a point in all of them, is the property of the real line the decimal expansions of {{ref:fig:nested}} rest on: √2 lies in [1, 2], in [1.4, 1.5], in [1.41, 1.42], and in every interval of the sequence, and it is the one number that does.
 
@@ -252,7 +252,9 @@ r_{ab} = |e| + |v_a| r_b + |v_b| r_a + r_a r_b.  {#eq:product-radius}
 
 {{ref:fig:rectangle}} draws equation {{num:eq:product-radius}} as an area. A quotient and a square root follow the same pattern, the operation's own rounding first and the spread of the operands after it:
 
-r_{a÷b} = ρ + (|v_b| r_a + |v_a| r_b)/(|v_b|(|v_b| − r_b)),  r_{√a} = ρ + r_a/√v_a,  {#eq:quotient-root}
+r_{a÷b} = ρ + (|v_b| r_a + |v_a| r_b)/(|v_b|(|v_b| − r_b)),  {#eq:quotient}
+
+r_{√a} = ρ + r_a/√v_a,  {#eq:quotient-root}
 
 where ρ is zero when the result is exact and half an ulp of the result when it is not. The quotient's rule holds only when $|v_b| > r_b$; a divisor whose range reaches zero leaves the quotient unbounded, and it is refused.
 
@@ -468,7 +470,7 @@ The arithmetic series summed exactly; half an ulp of n/10 bounded by u n/10; and
 ::: problem log-estimate estimate
 On a logarithmic scale with decades 50 mm long, how far apart are the marks for the Earth's mean radius, 6.371 × 10⁶ m, and the Moon's mean distance, 3.844 × 10⁸ m? Read the distance back as a ratio.
 ::: shows
-log₁₀(3.844 × 10⁸/6.371 × 10⁶) = log₁₀ 60.34 = 1.781 decades, 89 mm; and 10^{1.781} = 60.4, the Moon at about sixty Earth radii.
+log₁₀(3.844 × 10⁸/6.371 × 10⁶) = log₁₀ 60.34 = 1.781 decades, 89 mm; and $10^{1.781}$ = 60.4, the Moon at about sixty Earth radii.
 :::
 
 ::: problem drift-estimate estimate

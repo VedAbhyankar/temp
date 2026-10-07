@@ -651,7 +651,11 @@ def interval_growth():
         for i, q in enumerate(chain):
             r = q.radius if q.radius > 0 else floor
             body.append(segment(frame.x(i + dx), frame.y(floor), frame.x(i + dx), frame.y(r), ink, 9, opacity=0.65))
+            if i == 1 and ink == "refuse":
+                continue  # g is the same quantity in both chains; its radius is labelled once
             words = number(q.radius, 2) if q.radius > 0 else "0"
-            body.append(text(frame.x(i + dx), frame.y(r) - 5, words, "middle", ink, 9))
-    body.append(key(96, 54, [("range", "h = 20 m exactly"), ("refuse", "h = 20 m ± 5 mm")]))
-    return svg(560, 256, "A range growing through a computation, step by step", "".join(body))
+            x = frame.x(i) if i == 1 else frame.x(i + dx)
+            body.append(text(x, frame.y(r) - 5, words, "middle", "ink-2" if i == 1 else ink, 9))
+    body.append(key(96, 262, [("range", "h = 20 m exactly")]))
+    body.append(key(300, 262, [("refuse", "h = 20 m ± 5 mm")]))
+    return svg(560, 276, "A range growing through a computation, step by step", "".join(body))
