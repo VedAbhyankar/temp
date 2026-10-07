@@ -18,11 +18,10 @@ from engine.tier6_rotation.body import turned
 from engine.tier7_collision.narrow import length
 from engine.tier7_collision.rounding import mul_up, nominal, sum_up, up
 from engine.tier8_constraints.constraint import Constraint
-
-ROUNDING = 2.0**-53
 from engine.tier8_constraints.rows import JOINT, ROPE, Row, apply, arm, coupling, rate
 from engine.tier8_constraints.rows import inverse_effective_mass
 
+ROUNDING = 2.0**-53
 ALONG_X = Vector2(Quantity(1.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS))
 ALONG_Y = Vector2(Quantity(0.0, DIMENSIONLESS), Quantity(1.0, DIMENSIONLESS))
 
