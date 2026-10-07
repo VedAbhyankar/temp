@@ -139,11 +139,11 @@ figure.figure:target { outline: 2px solid var(--wash); outline-offset: 6px; }
 svg.guide-figure, .panel svg, .applet svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* A drawing is laid out in its own units (--vb wide, set by the build) and shrinks with the column:
    a 560-unit drawing in a 358 px column would set its 11-unit labels at 7 px. On a phone the labels
-   grow by up to 1.3 times, and a drawing is not shown narrower than 0.6 of its width; one wider than the
+   grow by up to 1.3 times, and a drawing is not shown narrower than 0.65 of its width; one wider than the
    column then scrolls sideways inside its own panel, never the page. */
 @media (max-width: 560px) {
   .figure-body > .panel { overflow-x: auto; scrollbar-width: thin; }
-  .panel > svg { min-width: calc(var(--vb, 0) * 0.6px); }
+  .panel > svg { min-width: calc(var(--vb, 0) * 0.65px); }
   .panel > svg text { font-size: calc(11px * max(1, min(1.3, var(--vb, 0) / 400))); }
   .panel > svg text.serif { font-size: calc(13px * max(1, min(1.3, var(--vb, 0) / 400))); }
 }
@@ -305,7 +305,7 @@ ol.chapters li.planned span { display: block; color: var(--ink-3); padding: 0.22
 
 /* footnotes, chapter turns, the index */
 .footnote { font-size: 0.9rem; color: var(--ink-2); }
-sup.fn a { text-decoration: none; font-family: var(--font-mono); font-size: 0.75em; }
+sup.fn a { text-decoration: none; font-family: var(--font-mono); font-size: 0.82em; }
 nav.turn { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 4rem; padding-top: 1rem; border-top: 2px solid var(--ink); font-family: var(--font-display); }
 nav.turn a { text-decoration: none; }
 nav.turn .next { margin-left: auto; text-align: right; }
@@ -387,6 +387,8 @@ figure.code .code-scroll { --fade: var(--code-bg); }
 .panel, .figure-body > .applet { scrollbar-width: thin; }
 /* the least sizes: text under 11.5 px is hard to read, and a control under 40 px hard to touch */
 .preset-kicker, .fig-tag, .problem-kind, .in-preparation { font-size: max(0.72rem, 11.5px); }
+pre code, pre samp, pre kbd { font-size: 1em; } /* code in a block is already set at the block's size */
+ol.entries ol.sections .secno { font-size: 0.82em; }
 @media (max-width: 560px) {
   .applet button, .applet select, .applet input[type="number"] { min-height: 2.6rem; }
   .applet input[type="range"] { min-height: 1.8rem; }
