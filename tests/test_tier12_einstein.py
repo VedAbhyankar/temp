@@ -61,6 +61,17 @@ def test_a_pushed_disc_chooses_its_next_meeting_again():
     assert list(b.nominal_place(gas.now)) == [6.0, 5.0]
 
 
+def test_a_push_counts_its_work_so_the_gas_energy_books_close():
+    """A12.101: the gas's energy after pushes is its start plus the work the pushes did."""
+    gas, disc = _lone("binary64")
+    impulse = Vector(Quantity(0.03, NEWTON_SECOND), Quantity(0.01, NEWTON_SECOND))
+    for k in range(1, 11):
+        gas.advance_to((k - 0.5) * 0.1)
+        gas.push(disc, impulse)
+    change = gas.energy().value - gas.start_energy.value
+    assert change == pytest.approx(gas.pushed, rel=1e-12) and gas.pushed > 0.0
+
+
 def _quadrature_drag(speed, s=1.0, n=4000):
     """A plane's specular drag per 2 m n a by quadrature over the rim: ∮ cos θ I(V cos θ) dθ,
     I(μ) = ∫ over u < μ of (u − μ)² φ(u) du, a Gaussian of spread s."""

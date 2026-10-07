@@ -412,7 +412,8 @@ ASSUMPTIONS = (
         "A steady force on one disc of the gas, as a train of impulses",
         "A force F on one disc is given as an impulse F dt at the middle of each step dt, its "
         "velocity changed by J / m at once and its place kept; between impulses it flies "
-        "straight, so the gas stays event by event. For a free flight the train gives "
+        "straight, so the gas stays event by event, and the work of each push is counted in the "
+        "gas's books. For a free flight the train gives "
         "x = F t^2 / (2m) at every whole step exactly; among collisions the train and the "
         "steady force differ by the midpoint rule's error, of order (dt / tau)^2 / 24 of the "
         "drift, tau the disc's memory, and a step is a tenth of tau or less.",
@@ -420,7 +421,8 @@ ASSUMPTIONS = (
          "simulation.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
         [f"{_EINSTEIN_TESTS}test_a_train_of_impulses_at_the_steps_middles_is_a_steady_force_"
          "at_every_step",
-         f"{_EINSTEIN_TESTS}test_a_pushed_disc_chooses_its_next_meeting_again"],  # fmt: skip
+         f"{_EINSTEIN_TESTS}test_a_pushed_disc_chooses_its_next_meeting_again",
+         f"{_EINSTEIN_TESTS}test_a_push_counts_its_work_so_the_gas_energy_books_close"],  # fmt: skip
     ),
     Assumption(
         "A12.102",

@@ -367,19 +367,23 @@ Switch on a small force F along x at t = 0. To first order in F the change in an
 
 The mean drift under the force is the mean squared wandering without it, times F/(2kT), at every moment, in a box with walls as well as in an open gas. Once t is long beside the disc's memory, C has died away, ⟨Δx²⟩ grows as 2 D t with D = ∫₀^∞ C(s) ds, and ⟨Δx⟩_F as μ F t with μ = D/kT. The run reads both as slopes over one window, so their ratio is k T over any window; the window from 20 ps to 60 ps lies past the disc's memory, so the slopes are D and μ themselves (A12.102). The relation is exact for a small force; the force's own share is of second order, and the drag's rise below gives its size here.
 
-**A steady force in an event-driven gas.** Between events every disc flies straight; a steady force would bend the heavy disc's path into a parabola, and the meeting times would need a quartic's roots. The scene gives the force instead as an impulse F Δ at the middle of each step Δ, a velocity change F Δ/M at once (A12.101). For a free flight from rest the train gives, after k steps, the impulses at (j − ½) Δ for j = 1 … k,
+#### A steady force in an event-driven gas
+
+Between events every disc flies straight; a steady force would bend the heavy disc's path into a parabola, and the meeting times would need a quartic's roots. The scene gives the force instead as an impulse F Δ at the middle of each step Δ, a velocity change F Δ/M at once (A12.101). For a free flight from rest the train gives, after k steps, the impulses at (j − ½) Δ for j = 1 … k,
 
   x(kΔ) = Σⱼ (F Δ/M)(k − j + ½) Δ = (F Δ²/M)(k²/2) = F t²/(2M),  t = kΔ,
 
 the steady force's displacement exactly at every whole step (the test checks it to 10⁻¹², in ranges and in binary64). Among collisions the train is the midpoint rule applied to the response ∫ χ(t − s) F ds, whose error is of order (Δ/τ)²/24 of the drift, τ the disc's memory: with Δ = 1 ps and τ ≈ 7 ps, below 10⁻³.
 
-**Epstein's drag in a plane.** In a dilute gas each light molecule meets the slow heavy disc once and leaves as from a mirror. In the disc's frame the gas streams past at −V, its velocities a Maxwellian of spread s = √(kT/m) along each axis. A molecule arriving at the rim, where the outward normal is n̂, with normal speed w = u·n̂ < 0, gives the disc 2 m w n̂, and such molecules arrive at n |w| g(w) dw per unit of rim, g the Maxwellian along n̂ shifted by −V·n̂. The force on the disc of contact radius a = R + r is
+#### Epstein's drag in a plane
 
-  F = −2 m n ∮ n̂ I(V·n̂) a dθ,  I(μ) = ∫ over w < 0 of w² g(w; −μ) dw.
+In a dilute gas each light molecule meets the slow heavy disc once and leaves as from a mirror. In the disc's frame the gas streams past at −V, its velocities a Maxwellian of spread s = √(kT/m) along each axis. A molecule arriving at the rim, where the outward normal is n̂, with normal speed w = u·n̂ < 0, gives the disc 2 m w n̂, and such molecules arrive at n |w| g(w) dw per unit of rim, g the Maxwellian along n̂ shifted by −V·n̂. The force on the disc of contact radius a = R + r is
 
-With u = w + μ a standard Gaussian (s = 1), I(μ) = ∫ over u < μ of (u − μ)² φ(u) du, so I′ = 2φ(μ) + 2μΦ(μ), I″ = 2Φ(μ), I‴ = 2φ(μ), and at μ = 0
+  F = −2 m n ∮ n̂ I(V·n̂) a dθ,  I(c) = ∫ over w < 0 of w² g(w; −c) dw.
 
-  I(μ) = ½ + 2φ(0) μ + ½ μ² + ⅓ φ(0) μ³ − (1/60) φ(0) μ⁵ + …,  φ(0) = 1/√(2π).
+With u = w + c a standard Gaussian (s = 1), I(c) = ∫ over u < c of (u − c)² φ(u) du, so I′ = 2φ(c) + 2cΦ(c), I″ = 2Φ(c), I‴ = 2φ(c), and at c = 0
+
+  I(c) = ½ + 2φ(0) c + ½ c² + ⅓ φ(0) c³ − (1/60) φ(0) c⁵ + …,  φ(0) = 1/√(2π).
 
 The even terms give a force even in n̂, which the rim's integral cancels. The linear term, 2φ(0) s V·n̂ in units of s, with ∮ n̂ (V·n̂) dθ = π V, gives F = −2 m n a · 2φ(0) s · π V = −2√(2π) m n a s V, that is
 
@@ -387,11 +391,13 @@ The even terms give a force even in n̂, which the rim's integral cancels. The l
 
 In space the same count gives Epstein's (4π/3) n m ⟨v⟩ a² (Epstein 1924). The cubic term, with ∮ cos⁴θ dθ = 3π/4, adds a share V²/(8 s²) to the drag at speed V, and the next −V⁴/(192 s⁴): the mobility read at a drift V is low by that share (`kinetic.drag_rise`, checked against the rim's integral by quadrature). The formula assumes each meeting is the molecule's first with the disc, uncorrelated with the gas's other molecules: a free path long beside a (the Knudsen number λ/a large), a thin gas, and a disc much heavier than a molecule. None holds exactly here, so Epstein's ζ is an estimate, and the run reads how far off it is.
 
-**In the run.** [Einstein's relation: the wandering and the drift](preset:EINSTEINS_RELATION) puts a disc of ten argon masses and radius 0.85 nm among 521 argon-like discs of radius 0.17 nm in a box 24 nm by 19.7 nm (packing 0.100) at 273.15 K, k T = 3.7712 × 10⁻²¹ J. By hand, with a = 1.02 nm and n = 1.10195 × 10¹⁸ m⁻², Epstein's ζ = 8.912 × 10⁻¹⁴ kg/s, D = 4.231 × 10⁻⁸ m²/s and a memory M/ζ = 7.44 ps; at 6 pN the drift is 67.3 m/s, and the drag's rise there V²/(8s²) = 0.0099. In 120 pairs of runs, each sampled every picosecond for 60 ps after 10 ps of settling, the run reads D = 5.189 ± 0.39 × 10⁻⁸ m²/s and μ = 1.2997 ± 0.078 × 10¹³ s/kg over the window from 20 ps to 60 ps, so
+#### In the run
+
+[Einstein's relation: the wandering and the drift](preset:EINSTEINS_RELATION) puts a disc of ten argon masses and radius 0.85 nm among 521 argon-like discs of radius 0.17 nm in a box 24 nm by 19.7 nm (packing 0.100) at 273.15 K, k T = 3.7712 × 10⁻²¹ J. By hand, with a = 1.02 nm and n = 1.10195 × 10¹⁸ m⁻², Epstein's ζ = 8.912 × 10⁻¹⁴ kg/s, D = 4.231 × 10⁻⁸ m²/s and a memory M/ζ = 7.44 ps; at 6 pN the drift is 67.3 m/s, and the drag's rise there V²/(8s²) = 0.0099. In 120 pairs of runs, each sampled every picosecond for 60 ps after 10 ps of settling, the run reads D = 5.189 ± 0.39 × 10⁻⁸ m²/s and μ = 1.2997 ± 0.078 × 10¹³ s/kg over the window from 20 ps to 60 ps, so
 
   D/(μ k T) = 1.059 ± 0.099,
 
-0.59 standard errors from 1: agrees. The sigma is statistical, the jackknife over the pairs. The drag, 1/μ = 7.69 ± 0.46 × 10⁻¹⁴ kg/s, is 0.863 of Epstein's, 2.6 standard errors below it: the light discs' free path, 0.944 nm, is no longer than a, a light disc that has met the heavy one meets it again, and the heavy disc is ten masses, so the estimate misses by about 14 percent, while the relation holds within its 10 percent. The heavy disc started about 3.6 of its 60 ps spreads from every wall, and met none in any run (A12.102). Einstein's own comparison, with Stokes's drag in water, is the subject of the presets above, against Perrin's measurements; here the relation is tested by itself, with nothing put in but Newton's laws and the meetings of hard discs.
+0.59 standard errors from 1: agrees. The sigma is statistical, the jackknife over the pairs. The drag, 1/μ = 7.69 ± 0.46 × 10⁻¹⁴ kg/s, is 0.863 of Epstein's, 2.6 standard errors below it: the light discs' free path, 0.944 nm, is no longer than a, a light disc that has met the heavy one meets it again, and the heavy disc is ten masses, so the estimate misses by about 14 percent, while the relation holds within its 10 percent. Of the three, the mass ratio alone has a closed form: in the first Chapman–Enskog approximation the reduced mass mM/(m + M) takes the place of m, which lowers ζ by √(M/(M + m)) = 0.953; the rest, a measured drag 0.905 of that, 1.7 standard errors below it, is left to the recollisions and the gas's density, an open finding (A12.104). The heavy disc started about 3.6 of its 60 ps spreads from every wall, and met none in any run (A12.102). Einstein's own comparison, with Stokes's drag in water, is the subject of the presets above, against Perrin's measurements; here the relation is tested by itself, with nothing put in but Newton's laws and the meetings of hard discs.
 
 ## Transport: what molecules carry
 
