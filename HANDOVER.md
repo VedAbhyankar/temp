@@ -199,9 +199,9 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Universes | `wip/universes`, `wip/saved/universes-s` | the third-law switch through `scene.bend`; negative mass, four axes, direction-dependent inertia, growing G, Aristotle's universe |
 | Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | passed review with fixes; merged (079906f); left: the Tier 6 walkthrough's count of presets (eight) and a section for FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE; an added body at rest in a frame view |
 | Sandbox | `wip/sandbox-redesign`, `wip/saved/sandbox-u` | resolve the saved merge; the Universe section; the turning label; homes for Tiers 9 to 13b |
-| Emphasis markers | `wip/no-emphasis`, `wip/saved/no-emphasis-r` | finish the sweep; the style check that enforces it |
-| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final`, `wip/saved/lessons-2-6-r` (main merged, one tier6.md conflict resolved) | failed review, back to rung 3: drop the EQUIVALENCE dataset and use FALLING's upper limit (tier2_thought.py:129, book_figures/tier2.py:174-190, tier2.md:123 and 127, the HAMMER_AND_FEATHER explainer, test_tier2_presets.py:791-792); REACTION_WHEEL.md:13 (braking keeps it turning, to 180 degrees); tier5.md:381 ("under 0.4 per mille" does not follow); the Trojan's "some four minutes" (33 s of CPU) |
-| Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
+| Emphasis markers | `wip/no-emphasis-final` | failed twice on merges (content lost, then 14 conflicts); round 3 at rung 2 resolving; the branch also fixes the book's lost assumption tooltips (tools/build_book.py) |
+| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | the four fixes made (EQUIVALENCE gone; REACTION_WHEEL to 179.68 degrees; tier5.md about 1 per mille; Trojan 35.8 s); in re-review |
+| Evidence rows | `wip/evidence-2` | passed review (A7.22, the regulation-ball assumption behind the drag bound); merged (05f89db7); left: Tiers 3, 4 and 6 have no new rows |
 | QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
 | Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 12 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
 | Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
@@ -221,7 +221,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Row | Branch | State |
 | --- | --- | --- |
 | Tier 11d lesson | `wip/tier11d-lesson`, `wip/saved/tier11d-lesson-r` | review stopped mid-way; the saved branch holds its fixes; left: link FOUCAULT_SPEED_OF_LIGHT_1862, remove main's strict xfail for the 13 presets |
-| Tier 11d Scene | `wip/tier11d-scene`, `wip/saved/tier11d-scene-s` | wave bench, Airy's sum, two descriptions fixed; unfinished, unreviewed |
+| Tier 11d Scene | `wip/tier11d-scene` | passed review; merged: the wave bench, eleven presets (Newton's rings, Young, Poisson's spot, the narrowed slit, tunnelling, the waveguide, soap film, coating, Cherenkov, the lifeguard), A11.82 to A11.87; left for the grid: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES, FARADAY_CAGE, BREWSTER_TWO_WAYS; the lesson to link the new presets |
 | Tier 12 Miller and Kusch | `wip/tier12-miller-kusch` | passed review (ids A12.39, A12.40; both scales from the figure, the oven temperature untested; hand-picked rows labelled); merged |
 | Tier 12 piston and sound | `wip/tier12-piston-sound` | passed review; merged; left: trace Newton's 968 ft/s (1687) against 979 (1713/1726); the measured sound front biased low by about 7 m/s (under 0.5 sigma), unaccounted; Derham 1708 untraced |
 | Tier 12 views | `wip/tier12-views` | passed review (the pressure σ's method shown); merged |
