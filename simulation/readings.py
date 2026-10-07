@@ -17,6 +17,7 @@ is one body's motion seen from another.
 import csv
 import io
 import linecache
+from bisect import bisect_left
 import re
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
@@ -451,6 +452,47 @@ def history_csv(scene):
                     row += [repr(component.value), repr(component.radius)]
             writer.writerow(row)
     return out.getvalue()
+
+
+def displacement(scene, object_id, since=0.0):
+    """A body's displacement since a chosen start, for the vector views: the change of its
+    place from the sample at `since` seconds (the first sample at or after it) to now,
+    Δr = r - r_start, by the engine's vector subtraction (A1.1), so its ranges add. It needs
+    no origin: it is the same from any. {"since": the moment of the start sample, "start":
+    the place then, "vector": Δr}, each a figure. None on a line, where Tier 0 has no vector."""
+    trace = scene.trace(object_id)
+    if trace.axes == 1 or not trace.time:
+        return None
+    first = bisect_left(trace.time, since - 1e-12)
+    i = min(first, len(trace.time) - 1)
+    start = _recorded(trace, "x", METRE, i)
+    return {
+        "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
+        "start": figure(start),
+        "vector": figure(scene.reading(object_id).x - start),
+    }
+
+
+def track(scene, object_id, most=1500):
+    """A body's recorded track as plain data, for the graphs beside the path: {"id",
+    "name", "color", "axes", "time": [s], "places": [[m per sample] per axis], "radii":
+    [[m per sample] per axis]}, every sample or, past `most` of them, an even selection that
+    keeps the first and the last. The same samples the path is drawn from (A1.18)."""
+    obj, trace = scene.get_object(object_id), scene.trace(object_id)
+    count = len(trace.time)
+    stride = max(1, -(-count // most))
+    kept = list(range(0, count, stride))
+    if count and kept[-1] != count - 1:
+        kept.append(count - 1)
+    return {
+        "id": obj.id,
+        "name": obj.name,
+        "color": obj.color,
+        "axes": trace.axes,
+        "time": [trace.time[i] for i in kept],
+        "places": [[trace.column("x", axis)[i] for i in kept] for axis in range(trace.axes)],
+        "radii": [[trace.radii("x", axis)[i] for i in kept] for axis in range(trace.axes)],
+    }
 
 
 def relative(scene, of, seen_from):
