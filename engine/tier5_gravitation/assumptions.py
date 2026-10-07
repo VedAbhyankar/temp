@@ -104,13 +104,17 @@ ASSUMPTIONS = (
         "checks the premise the estimate rests on: a fourth run, at an eighth of the step, "
         "takes the table to its third column, whose difference from the second estimates the "
         "remainder the margin is to cover. Once that remainder passes half the margin on any "
-        "body's place, the World says its ranges are no longer trustworthy from that step "
-        "until the estimate starts again, and the sandbox flags A5.6 at that moment. The "
-        "check is an estimate too: it rose before each escape above (at step 53 of the "
-        "circle's 402, 275 of 296 on e = 0.8 at 300 steps, 938 of 964 on e = 0.9 at 1000 "
-        "steps), stays down on the circle at 100 steps and e = 0.5 at 400 for a period under "
-        "each integrator, rises on some runs whose range still holds, and reads the places "
-        "alone. Beside it the World declares how far the run its inputs' true values "
+        "body's place or velocity, the World says its ranges are no longer trustworthy from "
+        "that step until the estimate starts again, and the sandbox flags A5.6 at that "
+        "moment. The check is an estimate too: it rose before each escape above, on the "
+        "velocity, whose range escapes first (at step 40 of the circle's 402, 189 before the "
+        "velocity's miss at 226 on e = 0.8 at 300 steps, 585 before 698 on e = 0.9 at 1000 "
+        "steps); it stays down on the circle at 100 steps under each integrator and on e = "
+        "0.5 at 400 under symplectic Euler and Verlet; it rises on forward-Euler runs whose "
+        "range holds (e = 0.5 at 400 steps at step 372, the circle at 200 steps at 389, the "
+        "satellite of SATELLITE_EULER at 8820 s); and a limit of a half covers the third "
+        "column falling short by a factor of 2, where the escapes reach 2.07. Beside it the "
+        "World declares how far the run its inputs' true values "
         "make can be from its own, proven (A5.23 to A5.25).",
         [
             f"{_WORLD}._proven_truncation",
@@ -126,9 +130,10 @@ ASSUMPTIONS = (
         ],
         [
             f"{_ERROR}test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses",
-            f"{_ERROR}test_the_flag_stays_down_where_the_range_holds",
-            f"{_ERROR}test_the_flag_stays_down_on_forward_eulers_circle_at_200_steps_for_two"
-            "_periods",
+            f"{_ERROR}test_the_flag_stays_down_on_the_circle_where_the_range_holds",
+            f"{_ERROR}test_the_flag_stays_down_on_the_ellipse_of_eccentricity_half_where_the"
+            "_range_holds",
+            f"{_ERROR}test_the_flag_rises_falsely_on_two_forward_euler_runs_whose_range_holds",
             f"{_ERROR}test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no"
             "_trust",
             "tests/test_simulation_gravitation.py::test_the_worlds_estimate_is_read_trusted"

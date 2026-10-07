@@ -301,9 +301,21 @@ def test_every_integrators_declared_place_holds_the_ellipse_at_every_step(method
     assert steps_outside(method, 0.5, 400) == []
 
 
+def kepler_velocity(semi_major, eccentricity, turned):
+    """The closed-form velocity on kepler_place's ellipse after the mean anomaly `turned`, G
+    at its middle: sqrt(G M / a) / (1 - e cos E) (-sin E, sqrt(1 - e^2) cos E), each with
+    1e-12 m/s for the float sines."""
+    e, anomaly = eccentricity, turned
+    for _ in range(60):
+        anomaly -= (anomaly - e * math.sin(anomaly) - turned) / (1.0 - e * math.cos(anomaly))
+    rate = math.sqrt(G.value * CENTRE_MASS.value / semi_major) / (1.0 - e * math.cos(anomaly))
+    vx, vy = -rate * math.sin(anomaly), rate * math.sqrt(1.0 - e * e) * math.cos(anomaly)
+    return Vector2(Quantity(vx, MS, 1e-12), Quantity(vy, MS, 1e-12))
+
+
 def miss_and_flag(method, eccentricity, steps, periods=1):
-    """(the first step whose declared place misses the closed-form ellipse, the step the
-    World's estimate_left names), each None where it does not come within `periods`.
+    """(the first step whose declared place or velocity misses the closed-form ellipse, the
+    step the World's estimate_left names), each None where it does not come within `periods`.
 
     The body and its start are steps_outside's. The run stops at the first miss.
     """
@@ -316,40 +328,60 @@ def miss_and_flag(method, eccentricity, steps, periods=1):
     dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
     for k in range(1, periods * steps + 1):
         world.step(dt)
-        truth = kepler_place(semi_major.value, eccentricity, 2.0 * math.pi * k / steps)
-        if not vectors_agree(moon.x, truth):
+        turned = 2.0 * math.pi * k / steps
+        place = kepler_place(semi_major.value, eccentricity, turned)
+        velocity = kepler_velocity(semi_major.value, eccentricity, turned)
+        if not (vectors_agree(moon.x, place) and vectors_agree(moon.v, velocity)):
             return k, world.estimate_left
     return None, world.estimate_left
 
 
 @pytest.mark.parametrize(
-    "eccentricity, steps, periods",
-    [(0.0, 50, 9), (0.8, 300, 2), (0.9, 1000, 1)],
-    ids=["circle at 50 steps, ninth period", "e 0.8 at 300 steps", "e 0.9 at 1000 steps"],
+    "eccentricity, steps, periods, missed",
+    [(0.0, 50, 9, 402), (0.8, 300, 2, 226), (0.8, 200, 1, 130), (0.9, 1000, 1, 698)],
+    ids=["circle at 50 steps", "e 0.8 at 300 steps", "e 0.8 at 200 steps", "e 0.9 at 1000 steps"],
 )
 def test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses(
-    eccentricity, steps, periods
+    eccentricity, steps, periods, missed
 ):
-    # A5.6: forward Euler's run leaves the orbit and its declared place misses the truth:
-    # at step 402 on the circle, 296 on e = 0.8, 964 on e = 0.9. The third column's
-    # remainder passes half the margin first: at step 53, 275 and 938.
-    missed, left = miss_and_flag("explicit euler", eccentricity, steps, periods)
-    assert missed is not None, "the escape this case names"
+    # A5.6: forward Euler's run leaves the orbit and its declared range misses the truth:
+    # the place at step 402 on the circle at 50 steps a period, the velocity at 226 on
+    # e = 0.8 at 300 steps (the place at 296), at 130 on e = 0.8 at 200 (the place at 183)
+    # and at 698 on e = 0.9 at 1000 (the place at 964). The third column's remainder passes
+    # half the margin first: at steps 40, 189, 99 and 585, each on the velocity.
+    found, left = miss_and_flag("explicit euler", eccentricity, steps, periods)
+    assert found == missed
     assert left is not None and left < missed, (left, missed)
 
 
 @pytest.mark.parametrize("method", sorted(integrators.METHODS))
-@pytest.mark.parametrize("eccentricity, steps", [(0.0, 100), (0.5, 400)], ids=["circle", "e 0.5"])
-def test_the_flag_stays_down_where_the_range_holds(method, eccentricity, steps):
-    # A5.6: on the runs whose range holds the closed form at every step of a period the
-    # remainder stays under half the margin: forward Euler's largest share is 0.30 on the
-    # circle and 0.45 on e = 0.5, the other integrators' under 0.08.
-    assert miss_and_flag(method, eccentricity, steps) == (None, None)
+def test_the_flag_stays_down_on_the_circle_where_the_range_holds(method):
+    # A5.6: at 100 steps a period the range holds the circle's place and velocity through a
+    # period, and the remainder stays under half the margin: forward Euler's largest share
+    # is 0.30 on the place and 0.38 on the velocity, the others' under 0.08.
+    assert miss_and_flag(method, 0.0, 100) == (None, None)
 
 
-def test_the_flag_stays_down_on_forward_eulers_circle_at_200_steps_for_two_periods():
-    # A5.6: its largest share is 0.44, against 0.5.
-    assert miss_and_flag("explicit euler", 0.0, 200, 2) == (None, None)
+@pytest.mark.parametrize("method", ["symplectic euler", "velocity verlet"])
+def test_the_flag_stays_down_on_the_ellipse_of_eccentricity_half_where_the_range_holds(method):
+    # A5.6: at 400 steps a period the largest share is 0.028 under symplectic Euler and
+    # 0.005 under Verlet.
+    assert miss_and_flag(method, 0.5, 400) == (None, None)
+
+
+@pytest.mark.parametrize(
+    "eccentricity, steps, periods, rises",
+    [(0.5, 400, 1, 372), (0.0, 200, 2, 389)],
+    ids=["e 0.5 at 400 steps", "circle at 200 steps for two periods"],
+)
+def test_the_flag_rises_falsely_on_two_forward_euler_runs_whose_range_holds(
+    eccentricity, steps, periods, rises
+):
+    # A5.6: the velocity's share passes half the margin (0.82 at its largest on e = 0.5 and
+    # 0.53 on the circle) while the place's stays under it (0.45, 0.44), and the declared
+    # place and velocity hold the closed form at every step. The flag says the premise
+    # failed; these ranges hold by the width of their margins.
+    assert miss_and_flag("explicit euler", eccentricity, steps, periods) == (None, rises)
 
 
 def test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no_trust():
