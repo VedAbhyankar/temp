@@ -52,7 +52,7 @@ TwoSum recovers exactly what a sum lost, and Dekker's product exactly what a pro
 
 ## What a product lost {#sec:two-product}
 
-The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split is Dekker's, who cites G. W. Veltkamp for a similar technique with a modified product algorithm;[@dekker1971, 225, 235] it uses the constant C = 2²⁷ + 1:
+The exact product of two 53-bit significands has up to 106 bits, so its rounding error p − ab is also a binary64 number, and it too can be found exactly. Dekker's method splits each operand into two halves of 26 bits or fewer, whose products are exact.[@dekker1971; @goldberg1991, Theorem 6] The split is the one Dekker publishes, naming no one for it, and Goldberg gives it to him; Dekker writes that G. W. Veltkamp had developed a similar technique in 1968, with a slightly modified algorithm for the product.[@dekker1971, 225, 234; @goldberg1991, Theorem 6] The split uses the constant C = 2²⁷ + 1:
 
 c = fl(C a),  a_high = fl(c − fl(c − a)),  a_low = fl(a − a_high).  {#eq:split}
 
@@ -124,7 +124,7 @@ s = 1, z = 0, e = 2⁻⁶⁰; the sum dropped the whole of b, and TwoSum recover
 :::
 
 ::: problem split derivation
-Show that Dekker's split with C = 2²⁷ + 1 gives a_high + a_low = a exactly for a = 0.1, and count the bits of each part.
+Show that the split of equation {{ref:eq:split}} with C = 2²⁷ + 1 gives a_high + a_low = a exactly for a = 0.1, and count the bits of each part.
 ::: shows
 The three operations of equation {{ref:eq:split}} worked on the significand of 0.1, a high part of at most 26 bits and a low part of at most 26 bits (with its sign), and their exact sum.
 :::

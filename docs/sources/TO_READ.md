@@ -84,8 +84,8 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   (archive.org/details/MIT8.01F99, 01.mp4) has no transcript and has not been watched.
 - Stillman Drake, "The Role of Music in Galileo's Experiments", *Scientific American* 232, no. 6 (1975), 98–104,
   and *Galileo at Work* (University of Chicago Press, 1978), pp. 86–91: the reading of folio 107v. The first distance
-  33 is read in Drake's words as quoted by Pisano and Cioci (1975, pp. 100–101), and the 60-part ruler and the punto
-  as quoted by Vergara Caffarelli (1975, p. 101), and in Drake's *Galileo: Pioneer Scientist* (1990), p. 10 (read);
+  33 is read in Drake's words as Pisano and Cioci (2018) quote the article (pp. 100–101), and the 60-part ruler and the punto
+  as Vergara Caffarelli (2005) quotes it (p. 101), and in Drake's *Galileo: Pioneer Scientist* (1990), p. 10 (read);
   the article (paywalled; the standfirst only) and the book (a loan on archive.org) are unread (Chapter 2).
 - Stillman Drake and James MacLachlan, "Galileo's Discovery of the Parabolic Trajectory", *Scientific American* 232,
   no. 3 (1975), 102–110: the reconstruction of folio 116v's apparatus (Chapter 3). Tried 2026-10-07: no readable page.
@@ -98,7 +98,7 @@ entry leaves this list when the passage is read and recorded in the chapter's re
   reproduced (Chapter 2). Tried 2026-10-07: science.org (bot check) and secondary pages; what Settle found, and at what
   precision, is unconfirmed, and the chapter's sentence on it stands unverified.
 - Stevin's report of the two lead balls (Chapter 2, §2.4): the Latin of 1605 is read (*Hypomnemata Mathematica*,
-  Tomus IV, Appendix, p. 152, and Cooper's print of it), and the chapter now dates the report 1605. Still to read:
+  Tomus IV, Appendix, pp. 151–152, and Cooper's print of it), and the chapter now dates the report 1605. Still to read:
   the Dutch *Anhang der Weeghconst* in the *Wisconstige Gedachtenissen* (Leiden, 1605, pp. 170–171, as Cooper gives
   it), and whether any copy of *De Beghinselen der Weeghconst* of 1586 carries the passage, as Wikipedia and
   Dijksterhuis's *Principal Works*, vol. 1 (1955), pp. 509 and 511, imply. The Early European Books scan of 1586 on
