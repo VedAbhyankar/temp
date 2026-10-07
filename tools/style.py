@@ -14,6 +14,7 @@ The scan finds:
 - italics around lowercase words outside a definition: a phrase in italics that starts lowercase,
   longer than a symbol, with no definition beside it ("a *range* is", "a *kick*, the", "called *x*");
 - a callout word at the start of a line: "Note:", "Important:", "Key point", "Warning:", "Tip:".
+- staged framing: "for exactly this reason", "answers this question", "one and only one", "this is exactly why".
 
 A never that is itself the fact (a rule, a refusal, a conserved quantity) stays, listed in
 ALLOW with its reason, and so does a quotation. Line breaks are folded, so a phrase split
@@ -29,7 +30,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RULE = re.compile(
     r"\b(honestly|genuinely|genuine|actually|truly|really|simply|merely)\b"
     r"|, not [a-z]+[ ,.;:)]|\bnot [a-z]+, but\b|\brather than\b|\binstead of\b"
-    r"|\bnot (?:just|only|merely)\b|\bno [a-z]+ but\b|(?:,|;|—| -) never\b|\band never\b",
+    r"|\bnot (?:just|only|merely)\b|\bno [a-z]+ but\b|(?:,|;|—| -) never\b|\band never\b"
+    r"|\bfor (?:exactly|precisely) (?:this|that) reason\b|\banswers (?:exactly )?(?:this|that|one|the) question\b"
+    r"|\bexactly one question\b|\bone and only one\b|\b(?:this|that) is (?:exactly|precisely) (?:why|what|how)\b"
+    r"|\bis exactly what\b",
     re.IGNORECASE,
 )
 TEXT = (".py", ".md", ".txt", ".toml")
@@ -83,6 +87,8 @@ ALLOW = [
         "the rule naming what it bans",
     ),
     ('"X, never Y", "its A, never B", "A and never B"', "the rule naming what it bans"),
+    ('"it is for exactly this reason", "for precisely this reason", "it has one and only one purpose"', "the rule naming what it bans"),
+    ('"this answers this question", "this answers exactly this question", "the range answers exactly one question", "this is exactly why"', "the rule naming what it bans"),
     ('"Estimated, not proven" becomes', "the style sheet's example of a rewrite"),
     ('"A force, not a field" becomes', "the style sheet's example of a rewrite"),
     ('"Rather than accumulate, it computes" becomes', "the style sheet's example of a rewrite"),

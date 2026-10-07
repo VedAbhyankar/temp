@@ -34,11 +34,39 @@ Andrews's isotherm at 31.1 °C. Each abstraction is followed by its example, wor
 Sentences vary in length; most are of moderate length, with active verbs and concrete subjects. A paragraph has one
 job and ends when the job is done.
 
+A physics book. The book teaches physics, its mathematics and its history; the simulation is one of its instruments,
+the way a laboratory is. The main text never narrates the project: no "the engine", "the project", "the tier", "the
+code" in the body. Where a passage is implemented in the simulation, the implementation goes in a collapsed block
+beside the passage ({{sim:...}}, rendered as a closed `<details>` titled "In the simulation"): the module and
+function, the assumption ids it enforces, the preset that shows it, and the numbers a run gives. A reader who never
+opens one reads a complete physics book.
+
+Every choice of method or standard is justified where it is first used: why IEEE 754 binary64 and what it fixes that
+"floating-point numbers in binary" leaves open (the width of the significand and exponent, rounding to nearest with
+ties to even, subnormals, the same result on every conforming machine); why outward rounding; why this integrator
+over its rivals; why this grid. The reason comes with a worked numerical example.
+
+Every representation is distinguished by worked numbers before it is used: the exact real number, the decimal
+written on the page, the binary64 float the machine stores (with its bits for one example), and the quantity (a
+float range with a unit, the true value proven inside it). A notation (ulp, fl(x)) is introduced with a number it
+acts on, and every later use can be traced to that example. Where scalars meet vectors (a scalar times a vector,
+the length of a vector) the same distinctions carry over and are shown.
+
+History is shown in its own form and mapped to the modern one. A law quoted in its author's words (Kepler's
+proportion, Galileo's odd numbers, Newton's Proposition, Huygens's rule) is displayed as it was written, beside a
+figure in the author's own geometry, and then mapped term by term to the modern equation, saying what carries over
+unchanged, what was reinterpreted, and what the modern form adds.
+
+Paradigms change with care. When the book moves between representations (a number line and an interval, a graph
+of x against t and a path in the x-y plane, components and a vector, one frame and another), it says what changes:
+an x-y path hides its time parameter, which an x-t graph shows on an axis; a position vector needs an origin, and a
+displacement does not; velocities add as vectors in Newton's world and do not in Einstein's. Frame changes are
+drawn, in three dimensions where the perspective helps.
+
 ## Structure
 
-The throughline (`OUTLINE.md`, its five threads) is present in every chapter. Each chapter states early what
-question it answers and why it matters to the whole, and closes by stating what it has established and the question
-it leaves for the next.
+The throughline (`OUTLINE.md`, its five threads) is present in every chapter. Each chapter opens on its
+problem and why it matters to the whole, and closes on what it has established and the problem it leaves for the next.
 
 A chapter opens with an experiment, a measurement, a problem or a failure the record shows, posed so that the reader
 wants the answer; then the necessary background, no more; then the body in numbered sections with titles that say

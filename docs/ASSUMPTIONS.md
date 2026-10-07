@@ -145,6 +145,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
+| A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -208,7 +209,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A10.9 | 10 | engine | Stormer-Verlet only for a separable H | - |
 | A10.10 | 10 | engine | Truncation is estimated, and proven for a linear system | - |
 | A10.11 | 10 | engine | Twins and the horizon are read from runs | - |
+| A10.12 | 10 | engine | Turning coordinates are a choice of coordinates | - |
 | A10.13 | 10 | engine | A bracket that holds zero is evidence at the state | - |
+| A10.14 | 10 | engine | A section's crossing lies within its window | - |
 | A10.15 | 10 | engine | Interactions in a Lagrangian act at once | - |
 | A10.16 | 10 | engine | A pull as r^-n with n other than 2 is a what-if | - |
 | A10.17 | 10 | simulation | A system lives in a scene by name, on the scene's clock | - |
@@ -336,6 +339,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
 | A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
 | A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
+| A12.85 | 12 | engine | Stokes's drag on a slow sphere | - |
+| A12.86 | 12 | engine | Einstein's relation: the kicks and the drag are one | - |
+| A12.87 | 12 | engine | The walk is the law's limit | - |
+| A12.88 | 12 | engine | Perrin's atmosphere | - |
+| A12.89 | 12 | simulation | Brownian grains on the scene's clock | - |
+| A12.90 | 12 | simulation | The liquid kicks its grains (bendable) | - |
+| A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
+| A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
+| A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
@@ -358,3 +370,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
 | A13.25 | 13 | simulation | A what-if speed of light | - |
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
+| A13.28 | 13 | engine | A light clock's mirrors lie across its motion | - |
