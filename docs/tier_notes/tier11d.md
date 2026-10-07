@@ -133,7 +133,7 @@ For p-light, E in the plane of incidence, H lies along y and is wholly tangentia
 
 `fresnel.Coefficients` holds the general form with the permeabilities μ₁ and μ₂, which reduces to these at μ = 1 (A11.57). The power reflected is R = |r|². The power transmitted per unit area of surface carries the second medium's impedance and the beam's change of width: T = (n₂ c₂/(n₁ c₁)) |t|². For s, with a = n₁c₁ and b = n₂c₂, R + T = ((a − b)² + 4ab)/(a + b)² = 1: no power is lost at a boundary between two lossless media. The engine computes T as 1 − R, refuses it for an absorbing medium, and checks R + T against 1 within 10⁻¹⁴ at five angles for both polarizations.
 
-At normal incidence c₁ = c₂ = 1 and both coefficients become
+At normal incidence c₁ = c₂ = 1, r_s becomes (n₁ − n₂)/(n₁ + n₂) and r_p its negative, a sign of the convention that takes p-light's E in the plane of incidence; both give
 
     r = (n₁ − n₂)/(n₁ + n₂),   R = ((n₁ − n₂)/(n₁ + n₂))²:
 
@@ -191,7 +191,7 @@ The reflected wave is radiated by the electrons of the glass, shaken by the tran
 
 For N-BK7 at n_d, θ_B = 56.6038°, where R_p falls below 10⁻²⁷ within its range and R_s is 15.53%; for water against air at 589.3 nm, 53.1229° ± 0.0003°. The s-light reflects at every angle. Unpolarized light reflected at θ_B is wholly s-polarized: a sheet of glass at that angle is a polarizer.
 
-[Brewster's angle at water](preset:BREWSTERS_ANGLE) sends unpolarized light into a pool at 40°, 53.12° and 70°, each ray split by Fresnel's weights. At 53.12° the refracted ray runs at 36.880° from the normal, and 53.12° + 36.88° = 90.00°: reflected and refracted stand at right angles. The reflected share is 3.913% of the power, half of R_s = sin²(θ₁ − θ₂) = sin² 16.24° = 7.83%, since half the unpolarized light is p and none of that reflects. At 40° the reflection is 2.450% and at 70°, 13.35%.
+[Brewster's angle at water](preset:BREWSTERS_ANGLE) sends unpolarized light into a pool at 40°, 53.12° and 70°, each ray split by Fresnel's weights. At 53.12° the refracted ray runs at 36.8754° from the normal, and 53.12° + 36.8754° = 89.995°: reflected and refracted stand at right angles, within the 0.003° by which 53.12° falls short of 53.1229°. The reflected share is 3.913% of the power, half of R_s = sin²(θ₁ − θ₂)/sin²(θ₁ + θ₂) = sin² 16.245° = 7.83%, since half the unpolarized light is p and none of that reflects. At 40° the reflection is 2.450% and at 70°, 13.35%.
 
 ### Brewster's table, 1815
 
@@ -324,7 +324,7 @@ Young passed sunlight through two slits and saw the fringes; in his Bakerian Lec
 | violet | 0.0000174 | 442.0 |
 | extreme violet | 0.0000167 | 424.2 |
 
-Fifteen entries in all. His yellow lies within 1.0% of four times the air's thickness at the brightest part of Newton's first ring, 570.8 nm (below), the source he drew it from. Colour names have no defined wavelengths and Young prints no uncertainty, so a comparison with a modern figure is undecided: the table stands as the first measurement of a wavelength. Turned around, it predicts a fringe spacing. With his yellow through slits 0.2 mm apart onto a screen 1 m away, y_m = L tan(asin(m λ/d)) puts the first bright fringe 2.883 mm from the centre; the small-angle form m λ L/d agrees within 4 × 10⁻⁶ of itself, since tan(asin x) = x (1 + x²/2 + …) and x = 2.9 × 10⁻³.
+Fifteen entries in all. His yellow lies 1.0% above four times the air's thickness at the brightest part of Newton's first ring, 570.8 nm (below), the source he drew it from. Colour names have no defined wavelengths and Young prints no uncertainty, so a comparison with a modern figure is undecided: the table stands as the first measurement of a wavelength. Turned around, it predicts a fringe spacing. With his yellow through slits 0.2 mm apart onto a screen 1 m away, y_m = L tan(asin(m λ/d)) puts the first bright fringe 2.883 mm from the centre; the small-angle form m λ L/d agrees within 4 × 10⁻⁶ of itself, since tan(asin x) = x (1 + x²/2 + …) and x = 2.9 × 10⁻³.
 
 ### Michelson's interferometer, and the moving Earth
 
@@ -612,7 +612,7 @@ Every figure is read with `python tools/run_preset.py KEY --at …`, which print
 | LIGHT_SLOWER_IN_WATER | 5 ns | air front at x = −0.20145 m, water front at −0.52583 m | 1.49896 m/1.000272 from −1.7 m; 0.2 m of air, then (1.49896 − 0.20005) m/1.333349 |
 | LIGHT_SLOWER_IN_WATER | 15 ns | travel times 13.005 ns and 16.338 ns | 3 m × (1.333349 − 1.000272)/c = 3.333 ns apart |
 | PTOLEMY_AGAINST_SNELL | 0.5 ns | refracted at 7.4852° … 47.6291° | asin(sin i/1.33299) |
-| BREWSTERS_ANGLE | 0.6 ns | at 53.12°: refracted 36.880°, reflected 3.913% | θ₁ + θ₂ = 90°; sin²(16.24°)/2 = 3.91% |
+| BREWSTERS_ANGLE | 0.6 ns | at 53.12°: refracted 36.8754°, reflected 3.913% | θ₁ + θ₂ = 90°; sin²(16.245°)/2 = 3.91% |
 | OPTICAL_FIBRE | 1.4 ns | in water the 45° ray refracts out at its first wall | wall at 51.57°, critical angle 61.53° |
 | NEWTONS_PRISM | 0.6 ns | 589.3 nm turned 42.9360° | D_min = 2 asin(1.516315 sin 32°) − 64° = 42.93596° |
 | RAINBOW_FROM_A_DROP | 30 ps | the ray at 0.86 R leaves at 42.080° | bow radius 42.0801° ± 0.039° |
@@ -658,7 +658,7 @@ The idealizations under them, each with its limit:
 - A medium the same in every direction: birefringent crystals such as Iceland spar, in Brewster's table, are treated by one index.
 - Rays carry power and no phase: the bow's sharp edge and a lens's perfect focus are the ray model's, and waves soften both.
 
-The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of a reflected fraction, wait for Tier 11c's grid and are unregistered (below).
+The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of a reflected fraction, wait for materials in Tier 11c's grid and are unregistered (below).
 
 ## Measured results and their verdicts
 
@@ -680,17 +680,17 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 
 ## Left out
 
-- The grid's optics: materials painted into Tier 11c's grid, a plane wave injected across a line, the reflected fraction read from the scattered field, the skin depth and a lossy cell, the Faraday cage. Tier 11c's grid is not on main.
+- The grid's optics: materials painted into Tier 11c's grid, a plane wave injected across a line, the reflected fraction read from the scattered field, the skin depth and a lossy cell, the Faraday cage. Tier 11c's grid reached main after this tier was built, and it holds vacuum alone.
 - Presets the plan names and this tier has not built: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES, NEWTONS_RINGS, YOUNGS_DOUBLE_SLIT, POISSONS_SPOT, LIGHT_TUNNELS, SOAP_FILM_COLOURS, ANTI_REFLECTION_COATING, LIFEGUARD_FERMAT, FARADAY_CAGE, WAVEGUIDE_CUTOFF, CHERENKOV_CONE and SLIT_NARROWED. Their physics is in the engine and checked by the tests quoted above; the Scene has no screen of intensity or wave source yet.
 - Magnesium fluoride's index (D11d.11), untraced; a measured rainbow radius and any measurement of the sky's colour, untraced.
 - Supernumerary bows, birefringence, nonlinear optics, dispersive media on a grid, partial coherence and the photon.
 
 ## Departures from the plan
 
-1. The plan built 11d on Tier 11c's grid. Tier 11c is not on main, so the trigger is met in closed form (`fresnel.reflectance`), and the grid's assumptions A11.54 to A11.56 and A11.63 are unregistered. The plan's simulation ids A11.64 to A11.66 are taken by the engine's later additions; the Scene's optical tables use A11.77 to A11.80.
+1. The plan built 11d on Tier 11c's grid. Tier 11c was not on main when this tier was built, and its grid still has no materials, so the trigger is met in closed form (`fresnel.reflectance`), and the grid's assumptions A11.54 to A11.56 and A11.63 are unregistered. The plan's simulation ids A11.64 to A11.66 are taken by the engine's later additions; the Scene's optical tables use A11.77 to A11.80.
 2. The tier holds more than the plan named: polarization by Jones's vectors, guides, scattering, paraxial instruments, the prism and the negative index (A11.67 to A11.76), and its presets are optical tables of rays.
 3. The index fitted to Ptolemy's water table, least squares in the logarithmic residuals DATA.md uses, is 1.3057; the plan's 1.3116 came from another fit. The gaps against Snell's law here use 1.33299 from the IAPWS formula, where the plan used the rounded 1.3330, and differ from the plan's by at most 0.01°.
-4. Two presets' descriptions disagree with their builds, and the lesson reads the builds. NEWTONS_PRISM's description gives violet 39.85° and red 38.28° for an equilateral prism, the least deviations of a 60° prism (39.8516° at 400 nm by the closed form); the build uses Newton's 64°, which turns violet 44.39° and red 42.56°. OPTICAL_FIBRE's description names rays at 20° and 50°; the build sends 20° and 45°.
+4. Two presets' descriptions disagreed with their builds, and were set to the builds at review. NEWTONS_PRISM's gave violet 39.85° and red 38.28° for an equilateral prism, the least deviations of a 60° prism (39.8516° at 400 nm by the closed form); the build uses Newton's 64°, which turns violet 44.40° and red 42.56° in the run. OPTICAL_FIBRE's named rays at 20° and 50°; the build sends 20° and 45°.
 
 ## Concept to code
 
@@ -715,7 +715,7 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 
 ## Literature
 
-The spec's Literature Map gives Tier 11 MIT 8.02 Spring 2002 (W. Lewin) and Susskind's Theoretical Minimum (Special Relativity and Electrodynamics, Classical Field Theory). For this tier:
+The spec names no sub-tier 11d. Its Tier 11 section gives MIT 8.02 Spring 2002 (W. Lewin) as the primary reference, and its Literature Map lists Susskind's Theoretical Minimum (Special Relativity and EM, Classical Field Theory) for Tiers 10 to 13. For this tier:
 
 - MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 28 (the index of refraction and the Poynting vector), Lecture 29 (Snell's law, refraction and total internal reflection), Lecture 30 (polarizers and Malus's law), Lecture 31 (rainbows), Lecture 33 (double-slit interference and interferometers), Lecture 34 (gratings and resolving power). Each was confirmed when the Tier 11d plan was written.
 - MIT 8.03, Vibrations and Waves, Walter Lewin, Fall 2004: Lectures 18 (boundary conditions, Snell, Fresnel, Brewster), 20 (Huygens, interference, thin films), 21 (diffraction) and 22 (rainbows), as the Tier 11 plan's overview lists them; unconfirmed here.

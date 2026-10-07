@@ -37,7 +37,7 @@ Watch the powers too. The 10° ray keeps 0.9597 of its power through the two fac
 
 Load BREWSTERS_ANGLE. Three unpolarized rays meet a pool at 40°, 53.12° and 70°, each split by Fresnel's weights. Find the 53.12° ray's transmitted path. Its pieces read −36.8800°, −53.1246° and −36.8800° from the x axis: in the air at 90° − 36.88° = 53.12° from the vertical normal, in the water at 90° − 53.1246° = 36.8754°, and out of the pool's parallel bottom at 53.12° again. By hand, sin 53.12° = 0.799894, and 0.799894/1.332986 = 0.600076, whose asin is 36.8754°. The sum 53.12° + 36.8754° = 89.995°: reflected and refracted at right angles, within the 0.003° by which 53.12° falls short of Brewster's 53.1229°.
 
-The reflected path's power reads 0.03913. By hand, R_s = sin²(53.12° − 36.88°) = sin² 16.24° = 0.07826, R_p = 0, and the unpolarized mean is 0.03913. At 40° the reflected power is 0.0245 and at 70° 0.1335: the reflection is least near Brewster's angle and grows toward grazing.
+The reflected path's power reads 0.03913. By hand, R_s = sin²(53.12° − 36.8754°) = sin² 16.245° = 0.07826, R_p = 0, and the unpolarized mean is 0.03913. At 40° the reflected power is 0.0245 and at 70° 0.1335: the reflection is least near Brewster's angle and grows toward grazing.
 
 The table's facts read Brewster's angle 53.12294° ± 0.0003°, and the evidence row 3187.38′ against Brewster's 52°45′ = 3165′ ± 16.2′: 1.38σ, agrees, on a σ estimated from his table's scatter.
 
