@@ -1,10 +1,14 @@
 """The impulse at one contact point, and what it does to the two bodies (A7.5, A7.6).
 
 An impulse j n on body b and -j n on body a, at the point p, changes each body's
-velocity and spin. The closing speed u changes by j K, so j = -(1 + e) u / K turns u
-into -e u. The range e may take is a parameter: 0 to 1 in our universe, the range a
+velocity and spin. The closing speed u is the speed of b's point relative to a's along the
+normal n, below zero while the points approach. It changes by j K, so j = -(1 + e) u / K
+turns u into -e u. The range e may take is a parameter: 0 to 1 in our universe, the range a
 scene's universe bends it to otherwise (docs/UNIVERSES.md). Derivation:
 docs/tier_notes/tier7.md, "The impulse at a point".
+
+Here e is the coefficient of restitution, the ratio of the speed of separation to the speed
+of approach, and K is the inverse effective mass at the point (inverse_effective_mass).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
@@ -69,7 +73,11 @@ def impulse(closing, k, e, within=OURS):
 
 
 def push(u):
-    """max(-u, 0): how fast a point closes; for a range across zero, zero to its most (A7.6)."""
+    """max(-u, 0), how fast a point closes, as a range (A7.6).
+
+    A range across zero gives the whole stretch from 0 to -u.lower, so the impulse it makes
+    holds the impulse of every closing speed the range allows.
+    """
     if u.upper <= 0.0:
         return -u
     if u.lower >= 0.0:
@@ -79,7 +87,10 @@ def push(u):
 
 
 def square(q):
-    """q^2, its range never below zero."""
+    """q^2, its range never below zero.
+
+    The product q * q of a range across zero would reach below zero, which no square does.
+    """
     if q.radius == 0.0:
         return q * q
     low, high = q.lower, q.upper

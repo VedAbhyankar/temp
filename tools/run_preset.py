@@ -89,6 +89,8 @@ def report(scene, label):
                 f"{grid['rounding_V_per_m']:.2g} V/m, largest {grid['largest_V_per_m']:.6g} V/m, "
                 f"Gauss residual {grid['gauss_residual_V_per_m']:.2g} V/m"
             )
+            if grid.get("rounding_growth") is not None:  # A11.39: wide near the Courant limit
+                print(f"    an error may grow by kappa = {grid['rounding_growth']:.3g}")
             if "cells_per_wavelength" in grid:
                 error = grid.get("phase_error", (float("nan"), 0.0))
                 print(

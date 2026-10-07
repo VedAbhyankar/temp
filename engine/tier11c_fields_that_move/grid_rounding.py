@@ -9,8 +9,8 @@ add. Two ways of carrying are proven, by the Courant number S on d axes:
   in vacuum and between walls, and only lost in an absorbing layer of electric
   loss; it lies within (1 -+ S sqrt d) times the plain energy 1/2 (|E|^2 + |c B|^2). An
   error's plain norm therefore grows by at most kappa = sqrt((1 + S sqrt d)/(1 - S sqrt d))
-  over any number of whole steps, and by at most 1 + 2 S sqrt(d) across a lone half-step
-  (the norm of the identity plus S times a discrete curl of norm at most 2 sqrt(d)).
+  = (1 + S sqrt d)/sqrt(1 - S^2 d) over any number of whole steps, and by at most
+  1 + 2 S sqrt(d) across a lone half-step (the norm of the identity plus S times a discrete curl of norm at most 2 sqrt(d)).
 - S sqrt(d) = 1, which only a line at S = 1 reaches exactly. The scheme is then the discrete
   d'Alembert solution: a unit error in one value spreads to values of size at most 1, and a
   value after m whole steps gathers the errors of at most 2 (2 m + 3) places.
@@ -33,6 +33,21 @@ def courant_against_limit(courant, axes):
     n, m = float(courant).as_integer_ratio()
     left, right = n * n * int(axes), m * m
     return (left > right) - (left < right)
+
+
+def courant_bounds(courant, axes):
+    """(S sqrt(d) rounded up, 1 - S^2 d rounded down), each from the exact value of the float
+    S = n / m (A11.36, A11.39). S^2 d = n^2 d / m^2 and 1 - S^2 d = (m^2 - n^2 d) / m^2 are
+    ratios of integers; Python divides two integers to the nearest float, and a float
+    rounded to nearest lies within one unit of its last place of the exact value, so one
+    step outward bounds it. The gap is exact in sign: it is positive for every float S below
+    the limit, however close, where 1 - S sqrt(d) computed in floats may round to zero or
+    below it."""
+    n, m = float(courant).as_integer_ratio()
+    square = math.nextafter(n * n * int(axes) / (m * m), math.inf)  # S^2 d, rounded up
+    root = math.nextafter(math.sqrt(square), math.inf)  # S sqrt(d), rounded up
+    gap = math.nextafter((m * m - n * n * int(axes)) / (m * m), -math.inf)  # 1 - S^2 d, down
+    return root, gap
 
 
 def gamma(n):
@@ -60,12 +75,18 @@ class GridRounding:
 
     def __init__(self, courant, axes, kick_share=0.0):
         self.courant, self.axes, self.kick_share = float(courant), int(axes), float(kick_share)
-        self.at_limit = courant_against_limit(courant, axes) == 0  # S sqrt(d) = 1 exactly
-        root = math.nextafter(math.sqrt(courant * courant * axes), math.inf)
-        root = math.nextafter(root, math.inf)  # S sqrt(d), rounded up
+        against = courant_against_limit(courant, axes)
+        if against > 0:  # A11.36: past the limit no energy bounds the rounding
+            raise ValueError(f"S = {courant} on {axes} axes is past 1/sqrt({axes}) (A11.36)")
+        self.at_limit = against == 0  # S sqrt(d) = 1 exactly
+        root, gap = courant_bounds(courant, axes)  # S sqrt(d) up, 1 - S^2 d down, exact sign
         self.half = _up(1.0 + 2.0 * root)  # a lone half-step's norm, at most 1 + 2 S sqrt(d)
+        # A11.39: kappa = sqrt((1 + r)/(1 - r)) = (1 + r)/sqrt(1 - r^2), r = S sqrt(d); its
+        # divisor comes from the exact gap 1 - S^2 d, positive for every S below the limit.
         self.kappa = (
-            None if self.at_limit else _up(math.sqrt(_up((1.0 + root) / _down(1.0 - root))))
+            None
+            if self.at_limit
+            else _up((1.0 + root) / math.nextafter(math.sqrt(gap), 0.0))  # two roundings, up
         )
         self.norms = 0.0  # S sqrt(d) < 1: the sum of each half-step's error, its 2-norm
         self.each = 0.0  # S sqrt(d) = 1: the sum of each half-step's error, its largest value

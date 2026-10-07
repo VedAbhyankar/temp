@@ -3,6 +3,7 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
@@ -12,6 +13,7 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
 from simulation.datasets.induction import INDUCTION
@@ -23,6 +25,7 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.thermal import THERMAL
+from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import SOUND
 
 DATASETS = (
@@ -42,12 +45,15 @@ DATASETS = (
     INDUCTION,
     LIGHT_SPEED,
     LIGHT_SPEED_APPARATUS,
+    GRAVITY_SPEED,
     OPTICS,
     FRICTION,
     THERMAL,
     ISING,
     ENGINES,
     CARBON_DIOXIDE,
+    BROWNIAN,
+    TRANSPORT,
 )
 
 
