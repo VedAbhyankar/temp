@@ -1,0 +1,340 @@
+# Charges at rest and in motion
+
+In the volume of the Paris Academy for 1785 Charles-Augustin Coulomb printed three readings. He had hung a light needle from a silver wire 28 pouces long, so fine that a foot of it weighed 1/16 of a grain, with a ball of elder pith at one end of the needle, and set a second pith ball beside the first. He touched both with a charged pin and watched them fly apart. With the wire untwisted the balls stood 36 degrees apart. He turned the top of the wire through 126 degrees, pushing them together, and they stopped 18 degrees apart. He turned it through 567 degrees, and they stopped 8½ degrees apart.[@coulomb1785, 573–574] {{experiment:coulomb1785-trials}}{{chronology:coulomb1785}} The twist of the wire at each reading is the micrometer's turn plus the separation: 36, 144 and 575½ degrees. At half the distance the push was four times as great; at half again, four times again, within a degree or so. From these three numbers Coulomb concluded that "the repulsive action that the two balls electrified with the same kind of electricity exert on each other follows the inverse ratio of the square of the distances".[@coulomb1785, 574]
+
+The law he stated is the electric twin of Newton's gravitation, and it opens the last arc of classical physics. This chapter asks what Coulomb's three numbers can establish and what established the law in their place; what it means to say that a charge makes a *field* at every place around it; and what happens when the charges move. A moving charge feels a force that depends on its velocity, at right angles to it, which does no work and has no potential of the places alone. Its simplest consequence is a circle traced at a frequency that does not depend on the speed, the principle of the cyclotron, and following that circle on a computer asks for an integrator built for it, with an error the engine can prove.
+
+Two threads of the book run through the chapter. Thread 5, the history, runs from Coulomb's balance to the null experiments of Cavendish and Maxwell that tested his law a hundred thousand times more finely, and on to Thomson's and Millikan's electrons. Thread 3, action at a distance, reaches a turning point. Every field here is the field of the sources where they are now, carried across space in no time (A11.8), exactly as Tier 5's gravitation was; the field is a new name for the same action at a distance, until {{ref:ch:18}} and {{ref:ch:19}} give it a life of its own. The order is historical for the law of force, where the dispute over the evidence carries the argument, and logical from the field onward.
+
+## Coulomb's balance and his three trials {#sec:balance}
+
+A *torsion balance*{{define:torsion balance}} measures a force by the twist it puts into a wire. In a memoir of 1784 Coulomb had found that the torque a twisted metal wire exerts is proportional to the angle of twist, to the fourth power of its diameter and to the inverse of its length.[@coulomb1785, 569] Hang a horizontal needle from such a wire, push its end sideways with a force F at the arm ℓ, and it turns until the wire's torque balances F ℓ. With κ the wire's torque per radian of twist,
+
+κ ψ = F ℓ,  {#eq:torsion}
+
+where ψ is the total twist, the turn of the micrometer at the top plus the angle the needle has turned at the bottom. The force is read as an angle. Coulomb calibrated his wire by the same formulas: to twist it through 360 degrees took a force of 1/340 of a grain acting at the needle's ball, 4 pouces from the wire, so the 36 degrees of the first trial meant a force of 1/3400 of a grain.[@coulomb1785, 573]
+
+The balls do not stand on a straight scale. Each sits at the arm ℓ from the wire, and when the needle has turned through θ the distance between their centres is the chord 2ℓ sin(θ/2). The push between them acts along that chord, and its part at right angles to the needle is F cos(θ/2). For a force that falls as the n-th power of the distance, F = C/r^n with C fixed while the charges are, equation {{ref:eq:torsion}} becomes
+
+κ ψ = ℓ cos(θ/2) C / (2ℓ sin(θ/2))^n,  {#eq:balance}
+
+and for two trials a and b with the charges unchanged the constants cancel,
+
+ψ_a / ψ_b = (cos(θ_a/2) / cos(θ_b/2)) (sin(θ_b/2) / sin(θ_a/2))^n.  {#eq:balance-ratio}
+
+Coulomb read the separation angle itself as the distance and the arm as ℓ, which turns equation {{ref:eq:balance-ratio}} into ψ_a/ψ_b = (θ_b/θ_a)^n. He knew the difference. His third remark says that the distance is the chord of the arc and the arm is ℓ cos(θ/2); the first is shorter than the arc and the second shorter than ℓ, the two "compensate in some fashion", and below 25 to 30 degrees of separation the simple reading is "without sensible error".[@coulomb1785, 575–576] We can check the claim. With x = θ/2, the shape of equation {{ref:eq:balance}} at n = 2 is cos x / sin² x. Expanding, cos x ≈ 1 − x²/2 and 1/sin² x ≈ (1 + x²/3)/x², so
+
+cos x / sin² x ≈ (1 − x²/6) / x²,  {#eq:compensation}
+
+the angle-as-distance law times 1 − x²/6. At 30 degrees of separation, x = 0.2618 rad and the factor is 0.9886: the two corrections leave 1.1 per cent between the readings, and at 18 degrees 0.4 per cent. Coulomb's "without sensible error" holds to about a per cent below 30 degrees. His first trial, at 36 degrees, lies past his own limit, and that is where the two readings part most.
+
+{{ref:fig:trials}} sets the three trials beside both readings of the inverse square, each scaled to pass through the first trial. Read through the angles, the law gives 144 degrees at 18 degrees, exactly Coulomb's second reading, and 645.76 degrees at 8½; read through the chord and the arm, 145.89 and 656.34. The third trial falls 10.9 per cent below the first reading and 12.3 per cent below the second. Coulomb printed the third total as 576 degrees, four times the second, and noted that the distance was only half a degree short of halving: under the angle reading, 576 degrees belongs at 9 degrees, and he had 8½.[@coulomb1785, 574] The sum of his own readings, 567 and 8½, is 575½; he printed 576. {{ref:ex:coulomb-force}} turns the first trial into newtons.
+
+::: figure trials
+{{svg:ch17.coulomb_trials}}
+Coulomb's three trials lie close to the inverse square, the third below it by about a tenth. Left: the twist of the wire against the separation of the balls, on logarithmic scales, from the memoir's readings (dots: 36, 144 and 575½ degrees at 36, 18 and 8½ degrees); the pink line is the inverse square through the balance's chord and arm, equation {{ref:eq:balance}}, the dashed line the inverse square with the angles read as distances, each through the first trial. The bars are the dataset's σ estimated from the trials' own scatter about the chord-and-arm law, 7.24 per cent; the memoir prints no uncertainty. Right: each torsion over each law's prediction; the third trial reads 0.891 of the angle law and 0.877 of the chord-and-arm law.
+:::
+
+Three readings and a law with one free scale leave two numbers to test the exponent. Solving equation {{ref:eq:balance-ratio}} for n,
+
+n = ln[(ψ_a/ψ_b)(cos(θ_b/2)/cos(θ_a/2))] / ln[sin(θ_b/2)/sin(θ_a/2)],  {#eq:exponent}
+
+the first and second trials give n = 1.981 and the second and third n = 1.841, as Alberto Martínez computed them in 2006.[@martinez2006, 525] Under the angle reading the first pair gives exactly 2, which is how Coulomb chose to present it, and the second 1.846. The memoir states no uncertainty for any reading. Its first remark gives one: in the calmest air the needle's position at zero twist can be fixed only to "2 or 3 degrees", which is why Coulomb began each series with 30 to 40 degrees of twist on the wire.[@coulomb1785, 574] An uncertainty of 2 or 3 degrees on a twist of 36 degrees is 6 to 8 per cent, and on the twist of the third trial half a per cent.
+
+Coulomb's second remark measures the leak. On the day of the trials the balls, 30 degrees apart under 50 degrees of twist, closed by a degree in three minutes, and he took two minutes over the three trials.[@coulomb1785, 575] Through equation {{ref:eq:balance}} at n = 2 the square of the charge is proportional to ψ sin²(θ/2)/cos(θ/2); from 80 degrees at 30 to 79 degrees at 29 it falls by the factor 0.9220 in three minutes, 0.9733 a minute, and 0.947 over two. The leak Coulomb measured accounts for about 5 of the 12 per cent by which the third trial falls short. The rest, about 7 per cent, is the size of the trials' scatter, and three readings do not say what it is.
+
+## A contested experiment {#sec:contested}
+
+Whether Coulomb obtained his three readings as he described them is disputed, and the dispute turns on what his balance can do. {{ref:fig:dispute}} maps it.
+
+In 1992 Peter Heering, at the University of Oldenburg, built a balance to Coulomb's description, every dimension within 10 per cent, and after six months of calibration could obtain no series that fitted the inverse square. His needle, charged, wandered by 2 or 3 degrees every ten seconds or so; his exponents ran from 1 to 3 and changed within a series. Only when he surrounded the balance with a wire-mesh cage, which shields it from the charge on the experimenter's body, did his series approach the inverse square, with exponents of 1.6 to 1.7 as Martínez works them from Heering's readings. He argued that Coulomb's own remarks, the needle uncertain by 2 or 3 degrees and a thicker wire that must never be twisted past 300 degrees, showed that "Coulomb did not get the data he published in his memoir by measurement".[@heering1992, 991; @martinez2006, 529–533] {{experiment:heering1992-replica}}{{chronology:heering1992}} John Heilbron judged that Coulomb "either faked his numbers altogether or obtained them under experimental conditions materially different from those he reported".[as quoted in @martinez2006, 533]
+
+In 2006 Martínez reported a replica at the California Institute of Technology with a clamped silver wire and bare, polished pith balls. Over eighteen runs in four days, every run of that arrangement reported, the mean exponent was 2.055, and 1.948 after setting aside the runs that followed the largest twists. His needle did not wander, his body did not disturb it at 10 cm, an initial separation of 36 degrees came up in three runs of eighteen, the micrometer at 126 degrees gave 19.5, 19.3 and 18.3 degrees, and one run produced Coulomb's pair, 567 and 8½, exactly. He concluded that Coulomb "obtained his reported numbers from experiment" and probably chose a typical set that displayed the quadrupling well.[@martinez2006, 546–547] {{experiment:martinez2006-replica}}{{chronology:martinez2006}} The memoir itself bears on one point of Heering's case: the limit of 300 degrees is stated for the thicker wire Coulomb adopted later, and the trials were made with the fine one, which breaks "at the slightest shock".[@coulomb1785, 574–575]
+
+::: figure dispute
+{{svg:ch17.contested_map}}
+The dispute over Coulomb's three trials runs from the claim to an objection from one replica and a reply from another, and ends on what three trials can decide. The exponents 1.981 and 1.841 are worked from the memoir's readings by equation {{ref:eq:exponent}}; the replicas' numbers are as Martínez reports them, his own and Heering's.
+:::
+
+The book takes a position, with its reasons. The numbers are obtainable: a replica built to the memoir has produced them. They are also few, they carry no stated uncertainty, and the leak Coulomb measured shifts the third by about 5 per cent. Three trials of this quality place the exponent near 2, within about a tenth; they cannot test it to a per cent. The verdict the engine draws reflects this: the dataset holds each trial as printed, a statement with no verdict, and once more with a σ estimated from the three trials' scatter about the chord-and-arm law, its scale fitted to all three, which puts the third trial 1.15σ below the fitted law. That σ says how well three readings share one scale, and the dataset draws no verdict on the law from it (`docs/DATA.md`, rule 3). The inverse square was established by another kind of experiment, one that measures nothing at all.
+
+## The null test: nothing inside a shell {#sec:shell}
+
+Charge a hollow conducting sphere and look for charge inside it. If the force falls exactly as 1/r², a uniformly charged shell pulls nothing inside it at all, and the inner surface stays bare; under any other power it does not. Henry Cavendish made the test in 1772–73, with a globe enclosed in two hemispheres that he charged and removed, and concluded that the exponent could not differ from 2 by more than about 1/50. He never published it. James Clerk Maxwell found the papers in 1874, and with his student Donald MacAlister repeated the experiment with a sensitivity of 1/21600, printing both in his edition of Cavendish's researches in 1879.[@falconer2017, 2, 16] {{experiment:cavendish1773-shell}}{{chronology:cavendish1773}} Maxwell called such a null result "a far more accurate verification of the law of force" than Coulomb's.[as quoted in @falconer2017, 2]
+
+We can see why the inverse square leaves nothing inside, and how large a field another power would leave. Let the force fall as 1/r^(2+δ), so that a point charge's potential is k q r^(−(1+δ))/(1 + δ), with k = 1/(4π ε₀) the constant of {{ref:sec:field}}. Cut a shell of charge Q and radius R into rings about the line through the centre and a point at the distance r < R from it; the ring at the polar angle α holds the charge Q sin α dα/2 and lies at the distance s, s² = R² + r² − 2Rr cos α, so that s ds = Rr sin α dα. Summing the rings,
+
+φ(r) = k Q [(R + r)^(1−δ) − (R − r)^(1−δ)] / (2Rr (1 + δ)(1 − δ)).  {#eq:shell-potential}
+
+At δ = 0 the bracket is 2r and φ = k Q/R everywhere inside: the potential is flat and the field zero. For a small δ, expand (R ± r)^(1−δ) = (R ± r)(1 − δ ln(R ± r)) to first order. With x = r/R and g(x) = (1 + x) ln(1 + x) − (1 − x) ln(1 − x), the part of φ that changes with r is −(kQ/R) δ g(x)/(2x), and the field is
+
+E_r = −dφ/dr = (k Q/R²) δ f′(x),  f(x) = g(x)/(2x),  f′(x) = (x g′(x) − g(x))/(2x²),  {#eq:shell-field}
+
+with g′(x) = 2 + ln(1 − x²). At x = ½, g = 0.954771, g′ = 1.712318 and f′(½) = −0.197225: the field at R/2 points inward for δ > 0, of size 0.197225 δ k Q/R². Each bound on δ is a bound on that field.
+
+| Experiment | Bound on the exponent's departure δ | Field at R/2, in k Q/R² |
+|---|---|---|
+| Cavendish, 1772–73 | 1/50 | 3.956 × 10⁻³ |
+| Maxwell and MacAlister, 1877 | 1/21600 | 9.131 × 10⁻⁶ |
+| Plimpton and Lawton, 1936 | 2 × 10⁻⁹ | 3.94 × 10⁻¹⁰ |
+| Williams, Faller and Hill, 1971 | δ = (2.7 ± 3.1) × 10⁻¹⁶ | agrees with δ = 0 at 0.87σ |
+
+The later rows come from concentric shells, the outer driven by an alternating voltage and the inner watched by a detector for any voltage between them.[@plimpton1936; @williams1971] {{experiment:williams1971-shell}} {{ref:fig:shell}} draws the field inside for two departures and the bounds by year.
+
+::: figure shell
+{{svg:ch17.shell_null}}
+A charged shell holds a field inside it only if the force departs from the inverse square, and the bound on the departure has fallen by fourteen orders of magnitude since Cavendish. Left: the field inside a shell of +1 μC and radius 0.1 m against r/R, per unit δ, from the engine's Shell under the law 1/r^(2+δ), its closed form {{ref:eq:shell-potential}} differentiated by dual numbers; at δ = 1/21600 (pink) and δ = 1/50 (blue, dashed) the shapes nearly coincide, −0.1972 at R/2. Right: the bound on |δ| by year, from the dataset INVERSE_SQUARE; the open dot is Williams, Faller and Hill's value plus one standard uncertainty.
+:::
+
+[No field inside a charged shell](preset:CAVENDISHS_SHELL) sets a test charge of +1 nC at R/2 inside a shell of +1 μC and radius 0.1 m. It reads a force of (0, 0) N and stays at (0.05, 0) m for the whole second of the run, and its evidence rows set δ = 0 beside the three bounds, each "allowed". [A universe where the force falls as 1/r^2.02](preset:COULOMB_EXPONENT_BENT) bends the exponent to Cavendish's bound (A11.18). The scene's law is k q (r₀/r)^δ/r² with r₀ = 1 m, so the field at R/2 is 3.956 × 10⁻³ k Q/R² (r₀/R)^δ = 3722.9 V/m, and the probe is pushed inward by 3.72295 μN; at 1 s it has moved from 5 cm to 4.81544 ± 1.5 × 10⁻⁷ cm from the centre. Its evidence rows read "allowed" by Cavendish's bound, which it sits on, and "excluded" by Maxwell and MacAlister's, 432 times past it, and by Plimpton and Lawton's, 10⁷ times. In that universe Cavendish's inner globe would have come away charged.
+
+## The field {#sec:field}
+
+Coulomb's law for two point charges q₁ at x₁ and q₂ at x₂, in the vector form the engine uses (A11.3), is
+
+F₁₂ = k q₁ q₂ (x₁ − x₂)/|x₁ − x₂|³,  k = 1/(4π ε₀),  {#eq:coulomb}
+
+the force on the first, equal and opposite to the force on the second and along the line between them. A *charge*{{define:electric charge|charge}} is a property of a body like its mass, a number of coulombs of either sign (A11.1); two pieces of rubbed amber repel, a piece of amber and a piece of rubbed glass attract, and so like charges repel. The coulomb is an ampere second, the ampere a base unit beside the metre, the second and the kilogram. The constants are fixed once (A11.2): since 2019 the speed of light c and the elementary charge e are exact, and the magnetic constant μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² is measured.[@tiesinga2021codata] The engine derives k = (μ₀/4π) c² = 8.98755 × 10⁹ N m²/C², with a range of 4.1 N m²/C² from μ₀'s, and ε₀ = 1/(μ₀ c²).
+
+Equation {{ref:eq:coulomb}} is {{define:Coulomb's law}}, and it has the form of Newton's gravitation with two changes: charges come in two signs, and like charges repel. Gauss's law of {{ref:ch:9}} applies to it unchanged: the flux of the field through a closed surface is the charge inside over ε₀, and the inverse square is what makes the flux through a sphere the same at every radius. Between two protons the electric force is k e²/(G m_p²) = 1.2356 × 10³⁶ times the gravitational one; matter holds together electrically, and gravitation rules the heavens only because matter in bulk is neutral.
+
+The *electric field*{{define:electric field}} at a place is the force a small test charge at rest there would feel, per coulomb,
+
+E(x) = F/q₀ = Σ_i k q_i (x − x_i)/|x − x_i|³,  {#eq:field}
+
+in newtons per coulomb, equal to volts per metre. Once E is known everywhere, the force on any charge q anywhere is q E, and the sources need not be named again. The field is to charge what Tier 5's g is to mass. It is a function of place, and in this chapter only that: it is the field of the sources where they are now, and when a source moves its field changes everywhere at the same instant (A11.8). A field so defined is a bookkeeping of action at a distance. It earns a state of its own when it changes, makes other fields, carries energy and momentum and arrives late: {{ref:ch:18}} and {{ref:ch:19}}.
+
+[Like charges push apart](preset:LIKE_AND_UNLIKE) holds two bodies of 1 kg and +1 μC each, 1 m apart. Each feels k q²/r² = 8.98755 mN, with a range of 4.1 × 10⁻¹² N from μ₀'s, the two pushes opposite. Released, they part: at 10 s they are 1.728492 m apart, each moving at 6.1546 cm/s, and the pair's momentum is (0 ± 1.3 × 10⁻⁸) kg m/s, kept. Their kinetic energy, 3.7879 mJ, and their Coulomb energy at that distance, k q²/r = 5.19965 mJ by the engine's coulomb_potential_energy, sum to the 8.98755 mJ they began with. [A universe where like charges attract](preset:LIKE_CHARGES_ATTRACT) turns the sign (A11.18): the same pair falls together and would meet at 8.284 s. In such a universe charge would clump without limit, as mass does in ours.
+
+::: example coulomb-force The force in Coulomb's first trial
+Coulomb's first trial held the balls 36 degrees apart with no twist at the micrometer, a force he gave as 1/3400 of a grain. The question is the force in newtons and the charge on each ball.
+
+The strategy is to convert the grain, then undo the balance's geometry with equation {{ref:eq:balance}}, then solve Coulomb's law for equal charges. A Paris grain is 53.115 mg,[@martinez2006, 535] so 1/3400 of one is 15.622 μg, whose weight at the pull of 9.81 m/s² at Paris is 1.532 × 10⁻⁷ N; three figures are all Coulomb's fraction carries. This is the force at right angles to the needle, at the arm ℓ = 4 pouces = 10.83 cm (a Paris pouce is 2.707 cm).[@martinez2006, 519]
+
+The push along the chord is 1.532 × 10⁻⁷ N / cos 18° = 1.611 × 10⁻⁷ N, and the chord is 2 × 10.83 cm × sin 18° = 6.692 cm. For two equal point charges at that distance, q = d √(F/k) = 0.06692 m × √(1.611 × 10⁻⁷/8.988 × 10⁹) = 2.83 × 10⁻¹⁰ C, a little under 0.3 nC each, or 1.8 × 10⁹ elementary charges.
+
+The result signifies how delicate the balance is. The push that held the balls apart was the weight of 16 micrograms, and Coulomb's first remark puts the needle's rest uncertain by 2 or 3 degrees of a wire that takes 1/24000 of a grain to twist by 5 degrees,[@coulomb1785, 574] 4.3 × 10⁻⁹ N per degree, as the first trial's 1.532 × 10⁻⁷ N over 36 degrees also gives: a stray charge of a few picocoulombs on a sleeve a few centimetres away pushes as hard. Heering's cage answers to exactly that.
+:::
+
+## Superposition and the potential {#sec:superposition}
+
+The sum in equation {{ref:eq:field}} states a law: the field of several charges is the vector sum of their fields, each computed as if the others were absent (A11.4). This is *superposition*.{{define:superposition}} It holds because the equations of the field in empty space are linear, and it has a domain. Near the field m_e² c³/(e ħ) = 1.32 × 10¹⁸ V/m quantum electrodynamics makes the vacuum respond, and fields stop adding; the strongest laboratory fields are far below it.
+
+A static E has no curl. Its circulation round a closed loop is the work done carrying a unit charge round the loop, and a fixed arrangement of charges cannot supply energy for nothing. So E is the negative gradient of a potential, as Tier 5's g was:
+
+E = −∇φ,  φ(x) = Σ_i k q_i / |x − x_i|,  {#eq:potential}
+
+the *electric potential*{{define:electric potential}} φ in volts, joules per coulomb. The engine takes the gradient by the dual numbers of {{ref:ch:9}}, exactly within its range (A11.5). [Lines that leave + and end on −](preset:DIPOLE_FIELD_LINES) sets +1 nC and −1 nC 0.2 m apart. At the midpoint the two fields point the same way, from + toward −, and add: 2 k q/(0.1 m)² = 1797.51 V/m. {{ref:fig:dipole}} draws the lines of E and the curves of equal φ.
+
+::: figure dipole
+{{svg:ch17.dipole_map}}
+The lines of the field leave the positive charge and end on the negative one, and cross the curves of equal potential at right angles. Charges of +1 nC (blue) and −1 nC (pink) 0.2 m apart, from DIPOLE_FIELD_LINES; the lines are traced from the + charge by fixed steps along E, the midpoint rule, and the equipotentials at ±10, ±20, ±40 and ±80 V by marching squares across the engine's φ on a 36-cell grid. Both are drawing (A11.16); the number is the engine's: E at the midpoint, 1797.51 ± 8.2 × 10⁻⁷ V/m along +x.
+:::
+
+In empty space the divergence of E is zero, so the potential there obeys Laplace's equation,
+
+∇²φ = φ_xx + φ_yy + φ_zz = 0.  {#eq:laplace}
+
+A function whose Laplacian is zero has no minimum in empty space: if the potential curved upward along every axis, the three second derivatives would all be positive and could not sum to zero. So a charge among fixed charges has no place of stable rest. This is Earnshaw's theorem of 1842.[@earnshaw1842] At the centre of a square of four equal charges the square's symmetry makes φ_xx = φ_yy, and then equation {{ref:eq:laplace}} gives φ_zz = −2φ_xx: a positive probe is held in the plane, equally in every direction of it to second order, and pushed out across the plane twice as hard.
+
+[No stable trap of charges](preset:EARNSHAWS_SADDLE) puts four fixed charges of +1 μC at (±0.1, ±0.1, 0) m and two probes of 1 g and +1 nC near the centre. The probe moved 1 mm along x feels 6.35413 μN back toward the centre; the probe moved 1 mm along z feels 12.7094 μN away from the plane, twice as much. At 0.6 s the first has swung back to 0.0583 mm, against the calculator's 1 mm × cos(2.5207 s⁻¹ × 0.6 s) = 0.0583 mm, and the second has left to 4.304 mm, against 1 mm × cosh(3.5650 s⁻¹ × 0.6 s) = 4.304 mm. {{ref:fig:saddle}} draws the probe's energy along three lines through the centre. Matter is stable for reasons this chapter lacks: charges in motion and quantum mechanics.
+
+::: figure saddle
+{{svg:ch17.earnshaw_saddle}}
+A charge at the centre of a square of like charges sits at a saddle: held in the plane, pushed out across it. The probe's potential energy q φ, less its value at the centre, along x (blue), along the diagonal (green, dashed) and along z (pink), for +1 nC among four +1 μC charges at (±0.1, ±0.1, 0) m, from the engine's potentials summed (A11.4). In the plane the curves along x and along the diagonal nearly coincide near the centre, as the square's symmetry requires; at 1 cm the energy has risen 0.315 μJ in the plane and fallen 0.633 μJ across it.
+:::
+
+## Currents and the magnetic field {#sec:currents}
+
+In 1820 Hans Christian Ørsted reported that a wire carrying a current turns a compass needle held near it,[@oersted1820] and within months Jean-Baptiste Biot and Félix Savart and André-Marie Ampère had put numbers to the effect. Their result, in modern form, is the *Biot–Savart law*:{{define:Biot–Savart law}} a short piece dl of a wire carrying the current I makes, at the offset r̂ r from it, the field
+
+dB = (μ₀/4π) I dl × r̂ / r²,  {#eq:biot-savart}
+
+an inverse square again, at right angles to both the wire and the line to the place. The *magnetic field*{{define:magnetic field}} B is measured in teslas. Summed along a straight wire of length 2L, at the distance d from its middle, the pieces give B = (μ₀ I/(2π d)) L/√(L² + d²), which tends to μ₀ I/(2π d) when the wire is long beside d: the field circles the wire and falls as 1/d. The engine holds a straight segment in this closed form, a circular loop by elliptic integrals computed with proven ranges, and a magnet as a point dipole (A11.9 to A11.11). {{ref:fig:wire}} sets a 2 m wire beside the long wire's law.
+
+::: figure wire
+{{svg:ch17.wire_field}}
+The field of a straight wire falls as 1/d near it and as 1/d² far from it, where the wire looks like a short element. A 2 m wire carrying 1 A, from the engine's WireSegment by Biot and Savart's law (blue), beside μ₀ I/(2π d) (pink, dashed), against the distance from the wire's middle; at 1 cm the wire gives 1.9999 × 10⁻⁵ T against 2.0000 × 10⁻⁵ T, and at 10 m 0.0995 of the long wire's value.
+:::
+
+The lines of B round a current element are circles, and circles close. So the flux of B through any closed surface is zero, div B = 0, and B is the curl of a vector potential A, as E is the gradient of φ. [A universe with a magnetic pole](preset:MONOPOLE_CONE) adds what ours lacks, a point source of B, g = 1000 A m, giving 1 T at 1 cm (A11.18). A proton started across the line to the pole runs on a cone with its apex at the pole, its distance growing as r² = r₀² + v² t²: at 104.397 ns it is 1.4456 cm from the pole, the calculator's √(1 + 1.04397²) cm. No vector potential gives this field everywhere, and the sandbox refuses to draw A. No pole has been found.
+
+## The Lorentz force {#sec:lorentz}
+
+Two protons leave one place at the same moment, one moving right at 10⁶ m/s, the other left, across a magnetic field of 1 T. Every law of {{ref:ch:15}}, L = T − U(q), gives both the same force at that place, −∇U, so their paths bend the same way. In [Tier 10's trigger: opposite curves](preset:OPPOSITE_CURVES) they bend to opposite sides. {{ref:fig:opposite}} draws the run.
+
+::: figure opposite
+{{svg:ch17.opposite_curves}}
+Two protons that leave one place with opposite velocities across one magnetic field bend to opposite sides: the force depends on the velocity. OPPOSITE_CURVES at Ω dt = 0.01, 315 steps of 0.104397 ns, from the scene's traces; after half a turn the proton going right is at y = −2.08793 cm and the one going left at +2.08793 cm, each ± 2.6 × 10⁻⁵ cm, a diameter 2 m v/(q B) = 2.08794 cm from where they began.
+:::
+
+A charge q moving at v through the fields E and B feels the *Lorentz force*{{define:Lorentz force}} (A11.6),
+
+F = q (E + v × B).  {#eq:lorentz}
+
+The magnetic part is at right angles to the velocity, so its power is
+
+P = q (v × B) · v = 0  {#eq:no-work}
+
+for every v, since a triple product with a repeated vector is zero. A magnetic field turns a charge and leaves its speed as it was. Tier 5's promise of energy, kept where every force is the negative gradient of an energy, extends to a force at right angles to the velocity (A11.17). [A magnetic force with a part along v](preset:MAGNETIC_FORCE_DOES_WORK) bends that rule (A11.18): a proton at 10⁶ m/s across 1 T is given 1 per cent of its magnetic force along its velocity, so that dv/dt = 0.01 Ω v and the speed grows as e^(0.01 Ω t). After two turns it moves at 1.13404 × 10⁶ m/s, the calculator's e^0.125799 = 1.13405 times its start, and its energy has grown from 8.36311 × 10⁻¹⁶ J to 1.07554 × 10⁻¹⁵ J, made from nothing.
+
+A force that depends on the velocity has no potential U(q) of the places alone. It has one that depends on the velocity as well. With A the vector potential, B = ∇ × A, take
+
+L = ½ m v · v − q φ + q v · A.  {#eq:lagrangian}
+
+The momentum conjugate to x is ∂L/∂v = m v + q A. For a static A, its time derivative along the path is m a + q (v · ∇)A, and ∂L/∂x = −q ∇φ + q ∇(v · A). The Euler–Lagrange equation sets the two equal, and with the identity ∇(v · A) − (v · ∇)A = v × (∇ × A),
+
+m a = q (−∇φ + v × (∇ × A)) = q (E + v × B),  {#eq:euler-lagrange}
+
+the Lorentz force. Tier 10's trigger failed for want of A; the engine's lagrangian module puts q v · A into the kinetic function and q φ into U, and Tier 10's equations, each derivative by nested dual numbers, return equation {{ref:eq:lorentz}} within its range. Why nature should have a force of this shape is relativity's question: what one observer calls a magnetic force, another moving past calls electric ({{ref:ch:23}}).
+
+Two moving charges push each other in a way that breaks the third law. Let q₂ = 1 μC sit at the origin moving along y at 10⁶ m/s, and q₁ = 1 μC at (−1, 0) m moving along x at 10⁶ m/s, toward q₂. A slowly moving charge makes the field (μ₀/4π) q v × r̂/r² (A11.9). At q₂, q₁'s field is zero, since v₁ points along the line between them; at q₁, q₂'s field crosses the plane, and q₁ feels k q₁ q₂ β₁ β₂/d² = 1.0001 × 10⁻⁷ N along −y, with β = v/c. The two magnetic forces are neither equal, nor opposite, nor along the line, and the pair's momentum changes with no outside force on it (A11.13). The engine withholds its promise of momentum for such a pair and names the cause. The missing momentum is in the field, which {{ref:ch:19}} finds.
+
+## Cyclotron motion and Boris's step {#sec:cyclotron}
+
+A charge moving at right angles to a uniform B feels a force of constant size q v B, always at right angles to its velocity. That is the force of uniform circular motion, m v²/r, so the charge runs a circle with
+
+r = m v/(q B),  Ω = v/r = q B/m,  T = 2π m/(q B),  {#eq:cyclotron}
+
+the *cyclotron frequency*{{define:cyclotron frequency}} Ω and its period T. The radius grows with the speed and the period does not depend on it: a faster charge runs a larger circle in the same time. Ernest Lawrence and Stanley Livingston built an accelerator on that fact, kicking ions across a gap between two hollow electrodes at a fixed frequency, each kick on a larger circle, in step at every speed.[@lawrence1932] {{chronology:lawrence1932}} A velocity with a part along B keeps that part, so the general path is a helix.
+
+[A proton turned by one tesla](preset:CYCLOTRON_ORBIT) runs a proton at 10⁶ m/s across 1 T: r = 1.04397 cm, Ω = 9.57883 × 10⁷ rad/s and T = 65.5945 ns. {{ref:ex:cyclotron}} works the run.
+
+The scene cannot be stepped by velocity Verlet. Verlet's second half-kick needs the force at the new place and the new velocity, and the magnetic force at the new velocity is unknown until the new velocity is. In 1970 Jay Boris split the step into a half kick by E, a pure turn by B and a second half kick by E (A11.12).[@boris1970] {{chronology:boris1970}} With t = (q B/m)(dt/2), a vector along B,
+
+v⁻ = v_(n−½) + (q E/m)(dt/2),  v′ = v⁻ + v⁻ × t,  v⁺ = v⁻ + v′ × 2t/(1 + t²),  v_(n+½) = v⁺ + (q E/m)(dt/2),  {#eq:boris}
+
+and x_(n+1) = x_n + v_(n+½) dt. This is the *Boris step*.{{define:Boris step}} The map from v⁻ to v⁺ is a rotation about B: in exact arithmetic it keeps the speed, and it turns the velocity through the angle φ with tan(φ/2) = |t| = Ω dt/2,
+
+φ = 2 atan(Ω dt/2),  {#eq:boris-angle}
+
+where the exact motion turns through Ω dt. In a uniform B with no E the places form a regular polygon, and we can find its circle. Each step moves the charge by the chord v dt, and consecutive chords turn by φ, so the vertices lie on a circle of radius ρ with v dt = 2ρ sin(φ/2). Since sin(atan u) = u/√(1 + u²),
+
+ρ = v dt/(2 sin(φ/2)) = (v/Ω) √(1 + (Ω dt/2)²),  {#eq:boris-radius}
+
+larger than the true radius by the factor √(1 + (Ω dt/2)²). The phase falls behind by Ω dt − 2 atan(Ω dt/2) ≈ (Ω dt)³/12 a step, and by about (Ω dt)²π/6 a turn. Both errors are known in closed form, so the engine proves them (lorentz.boris_orbit), and the speed is kept within its range at every step.
+
+| Ω dt | Radius too large by | Phase lag a step | Phase lag a turn |
+|---|---|---|---|
+| 0.01 | 1.2500 × 10⁻⁵ | 8.3332 × 10⁻⁸ rad | 5.2359 × 10⁻⁵ rad |
+| 0.1 | 1.2492 × 10⁻³ | 8.3209 × 10⁻⁵ rad | 5.228 × 10⁻³ rad |
+| 0.5 | 3.078 × 10⁻² | 1.0043 × 10⁻² rad | 0.1262 rad |
+| 1 | 0.1180 | 7.270 × 10⁻² rad | 0.4568 rad |
+
+::: figure boris
+{{svg:ch17.boris_polygon}}
+Boris's step draws a regular polygon on a circle a little larger than the true one, and falls behind it in phase; both errors fall as the square of the step. Left: nine steps at Ω dt = 0.8 (blue) against the exact circle (pink), and the circle through Boris's vertices (blue, dashed), 1.0770 times the true radius, equation {{ref:eq:boris-radius}}. Right: the lag a turn (blue) and the radius excess (pink) against Ω dt, from the engine's closed forms; the dots mark Ω dt = 0.01, the step of CYCLOTRON_ORBIT, and the dashed amber line is the phase Newton's mechanics itself leaves out at 10⁶ m/s, 2π(1 − 1/γ) = 3.50 × 10⁻⁵ rad a turn.
+:::
+
+{{ref:fig:boris-applet}} steps the charge in the browser on the port of the engine's step.
+
+::: figure boris-applet
+{{applet:ch17.boris}}
+Boris's polygon grows toward the true circle as the step shrinks, and with an electric field across B it drifts at E/B; choose the step Ω dt, the electric field as E/(v₀ B), and the number of turns. The run is drawn in the units of the motion: lengths in r = m v₀/(q B), speeds in v₀, times in 1/Ω. The readout gives Boris's turn a step, its lag a step and a turn, the radius factor of equation {{ref:eq:boris-radius}}, the speed after the steps and the distance from the exact place, each with its range. Try Ω dt = 2.5: the polygon is a triangle on a circle 1.60 times too large, and the speed is still 1 within its range; set E/(v₀ B) = 1 and the charge moves straight at the drift.
+:::
+
+::: example cyclotron A proton for one turn
+[A proton turned by one tesla](preset:CYCLOTRON_ORBIT) steps a proton at 10⁶ m/s across 1 T at dt = 0.104397 ns, Ω dt = 0.0100000, for 629 steps, a little more than one turn. The question is where Boris's velocity ends, where the exact circle's ends, and whether the run's declared error holds the difference.
+
+The strategy is to count the turns each makes. Boris turns 2 atan(0.005) a step, and 629 steps turn it 6.28996 rad, so its velocity ends at 10⁶ m/s × (cos 6.28996, −sin 6.28996) = (999977, −6771.3) m/s: the run reads (999977 ± 0.36, −6771.31 ± 52) m/s, its value Boris's closed form to the last figure. The exact motion turns Ω t = 629 × 0.0100000 = 6.29001 rad, which leaves v_y = −10⁶ m/s × sin(6.29001 − 2π) = −6823.7 m/s.
+
+The two differ by 52.4 m/s, the lag of 629 × 8.333 × 10⁻⁸ rad = 5.24 × 10⁻⁵ rad times the speed. The run's range on v_y, ±52 m/s, is its declared error, estimated by a shadow run at half the step (A5.6); it is the size of the lag, and the exact value lies at its edge. Through the turn the energy stays 8.36311 × 10⁻¹⁶ J within its range, as equation {{ref:eq:no-work}} requires.
+
+The result signifies how the step is chosen. The proton moves at β = 0.00333564, where Newton's mechanics leaves out 2π(1 − 1/γ) = 3.4955 × 10⁻⁵ rad a turn, since relativity lengthens the period by γ (A11.14). At Ω dt = 0.01 Boris's lag, 5.24 × 10⁻⁵ rad a turn, is 1.5 times what the model itself leaves out; halving the step brings it to 0.37 of it. A step is small enough when the integrator's error sits below the model's.
+:::
+
+## Fields that sort and weigh {#sec:balances}
+
+Three experiments that found the electron and weighed its charge rest on the motions of this chapter.
+
+In crossed fields, E across B, a frame moving at u = E × B/B² sees the electric field E + u × B = 0, as Galileo's change of frame gives it while u ≪ c, and in that frame every charge circles. So every charge drifts with the frame, whatever its sign and mass. [E across B: a drift blind to charge and mass](preset:DRIFT_IN_CROSSED_FIELDS) releases an electron from rest in 1000 V/m across 0.01 T. It runs cycloids 2 m E/(|q| B²) = 0.1137 mm high, 3.5724 ns apart, and after three it is at 1.07194 mm, at rest within its range at the cusp, against u t = 10⁵ m/s × 10.7174 ns = 1.07174 mm; the 0.2 μm between them is Boris's phase lag at Ω dt = 0.05.
+
+The balance of the two forces measures a speed. With E and B across the beam and q E = q v B, a charge goes straight only at v = E/B. [Thomson's balance of E and B](preset:THOMSONS_TUBE) sets plates of 10⁴ V/m and coils of 1 mT across an electron at 10⁷ m/s: the two forces read 1.60218 × 10⁻¹⁵ N each way, and the electron runs 5 cm straight. J. J. Thomson used the balance in 1897 to find the speed of the cathode rays, and the deflection by E alone to find their e/m, the same for every gas and every metal of the cathode;[@thomson1897] his tables are to be read in the source, and the scene sets CODATA's e/m_e = 1.75882001076 × 10¹¹ C/kg in their place. The sandbox flags the electron: at β = 0.0334 it is past the scene's Newtonian limit of 0.01, and the bound 1 − 1/γ = 5.56 × 10⁻⁴ is printed beside it (A11.14).
+
+The radius of equation {{ref:eq:cyclotron}} measures a mass. [Neon's two isotopes, sorted by a magnet](preset:MASS_SPECTROMETER) sends ions of 20 u and 22 u at 10⁵ m/s into 0.1 T. They run half circles of 20.729 cm and 22.802 cm, and neon 22 lands at 45.6031 cm from where it entered, a diameter away.
+
+A balance of the electric force against the weight weighs a charge. [Millikan's drop held still](preset:MILLIKANS_DROP) holds an oil drop of 3.7699 × 10⁻¹⁵ kg carrying three elementary charges in the Earth's pull, 9.82022 m/s² at the origin, by plates of m g/(3e) = 7.70226 × 10⁴ V/m. The electric force reads 3.70213 × 10⁻¹⁴ N and the drop stays at the origin, its velocity (0 ± 5.3 × 10⁻⁹) m/s. Robert Millikan's value of 1913, (4.774 ± 0.009) × 10⁻¹⁰ esu,[@millikan1913] {{experiment:millikan1913-drops}}{{chronology:millikan1913}} converted at 1 C = 2 997 924 580 esu, is (1.592435 ± 0.003002) × 10⁻¹⁹ C. Against the SI's exact e it lies 0.61 per cent low, 3.245σ, in tension ({{ref:fig:millikan}}). His drops fell at Stokes's terminal speed, and the viscosity of air he used was too low; the X-ray measurements of the 1930s raised e. The viscosity he took is to be read in the source.
+
+::: figure millikan
+{{svg:ch17.millikan_verdict}}
+Millikan's e of 1913 lies 3.245 standard uncertainties below the SI's exact value: in tension, short of a disagreement at 5σ. His (1.592435 ± 0.003002) × 10⁻¹⁹ C with its one-σ bar, the 3σ band in blue and the 5σ band in amber, beside e = 1.602176634 × 10⁻¹⁹ C (pink), by simulation.data.compare on the dataset ELECTRON.
+:::
+
+## What charges establish {#sec:charges-conclusion}
+
+Two charges push along the line between them with a force that falls as the inverse square, like charges apart and unlike together. Coulomb's balance placed the exponent near 2 with three readings whose standing is disputed; the null test of the shell, from Cavendish's 1/50 to a departure below 10⁻¹⁵, established it. The force on a charge can be written as the charge times a field at its place, the fields of many sources add, and a static field is the gradient of a potential that obeys Laplace's equation, so no arrangement of fixed charges traps a charge. Currents make a magnetic field whose lines close. A charge moving through it feels q v × B, at right angles to its velocity, which turns it without changing its speed and has a potential only with the velocity in it; across a uniform field it circles at q B/m whatever its speed. Boris's step follows that circle with a radius and a phase lag known in closed form, so the error of the run is proven, and at a hundredth of a radian a step it lies at the size of what Newton's mechanics leaves out at 10⁶ m/s.
+
+Every field of the chapter is the field of its sources where they are now. Push a magnet into a ring of wire, and the engine of this chapter predicts nothing in the ring: its fields are static, and no charge in the ring moves. Michael Faraday found in 1831 that a current flows. What drives it, and what a field that changes in time does to the charges it meets, is the question of {{ref:ch:18}}.
+
+## Problems
+
+::: problem chord-arm conceptual
+Explain why reading the separation angle as the distance and the arm as ℓ makes a smaller error than either reading alone, and say in which direction each correction moves the predicted twist.
+::: shows
+The chord 2ℓ sin(θ/2) is shorter than the arc ℓθ, which raises the force; the arm ℓ cos(θ/2) is shorter than ℓ, which lowers the torque; the product cos x/sin² x against 1/x² is 1 − x²/6, a smaller departure than either factor's x²/3 or x²/2.
+:::
+
+::: problem shell-why conceptual
+A test charge sits at R/2 inside a uniformly charged shell. Explain, without integrating, why the near side of the shell and the far side pull it equally when the force falls as the inverse square, and why a force falling faster leaves a net push toward the near side.
+::: shows
+The cone from the charge through a small patch of the shell cuts patches whose areas grow as the square of their distance and whose pull falls as the square, so opposite patches cancel; with 1/r^(2+δ), δ > 0, the nearer patch wins by the factor (r_far/r_near)^δ.
+:::
+
+::: problem lorentz-work conceptual
+A proton circles in a uniform B. An electric field along B is switched on. Say what happens to the speed, the radius and the period, and why the magnetic field still does no work.
+::: shows
+E along B accelerates the motion along B, so the speed grows while the speed across B, the radius and the period q B/m stay; the magnetic force stays at right angles to the velocity, so q (v × B) · v = 0 at every moment.
+:::
+
+::: problem exponent-derive derivation
+Derive equation {{ref:eq:exponent}} from the balance of torques, and compute n from Coulomb's first and third trials directly. Explain why it differs from the mean of the two pairs.
+::: shows
+κ(θ_m + θ) = ℓ cos(θ/2) C/(2ℓ sin(θ/2))^n for each trial, the ratio and the logarithm; trials 1 and 3 give n = 1.908, a weighted mean of 1.981 and 1.841 with weights the logarithms of the sine ratios.
+:::
+
+::: problem shell-derive derivation
+Derive equation {{ref:eq:shell-potential}} by summing rings, and from it the field {{ref:eq:shell-field}}. Check that f′(x) is zero at x = 0 and find its value at x = 0.9.
+::: shows
+The ring's charge Q sin α dα/2, the substitution s ds = R r sin α dα, the integral of s^(−(1+δ)) s ds; g′(x) = 2 + ln(1 − x²) and the limit of (x g′ − g)/(2x²) as x → 0; f′(0.9) from g(0.9) = 1.9 ln 1.9 − 0.1 ln 0.1 and g′(0.9) = 2 + ln 0.19.
+:::
+
+::: problem boris-radius derivation
+Show that Boris's turn keeps the speed, |v⁺| = |v⁻|, and that it turns by 2 atan(|t|). Then derive equation {{ref:eq:boris-radius}}, and show that forward Euler, v_(n+1) = v_n + (q/m) v_n × B dt, multiplies the speed by √(1 + (Ω dt)²) a step.
+::: shows
+v′ · v⁻ components, the identity v⁺ = v⁻ + 2(v⁻ × t + (v⁻ × t) × t)/(1 + t²) for v⁻ ⊥ t, its length and its angle with tan(φ/2) = t; the chord v dt = 2ρ sin(φ/2); for Euler, v × B ⊥ v adds a part of size Ω dt |v| at right angles.
+:::
+
+::: problem coulomb-charge estimate
+Estimate the charge on each ball in Coulomb's third trial, assuming no charge was lost, and compare it with the first trial's 0.28 nC. What does the comparison say about the leak?
+::: shows
+F cos(θ/2) = 1.532 × 10⁻⁷ N × 575.5/36 at the arm, the chord 2 × 10.83 cm × sin 4.25°, q = d √(F/k), about 0.26 nC; the ratio to 0.283 nC, about 0.94, is the square root of the shortfall: a loss of 6 per cent of the charge, more than twice the 2.7 per cent the measured leak gives over two minutes.
+:::
+
+::: problem cyclotron-estimate estimate
+A cyclotron of radius 0.5 m with a field of 1.5 T accelerates protons. Estimate the final kinetic energy, the frequency of the kicks, and the factor 1 − 1/γ at the edge. At what radius would the period have grown by 1 per cent?
+::: shows
+The speed at the edge, q B r/m = 7.2 × 10⁷ m/s, and its energy, about 27 MeV; the frequency q B/(2π m) = 22.9 MHz; at the edge β = 0.24 and 1 − 1/γ = 0.029; the period is 1 per cent longer where γ = 1.01, at β = 0.14 and a radius of 0.29 m.
+:::
+
+::: problem saddle-run computational
+Load [No stable trap of charges](preset:EARNSHAWS_SADDLE) and read the two probes at 0.6 s with `python tools/run_preset.py EARNSHAWS_SADDLE --at 0.6`. Derive the two rates 2.5207 s⁻¹ and 3.5650 s⁻¹ from the curvature of the potential at the centre, and check that their squares stand as 1 : 2.
+::: shows
+Places 5.82886 × 10⁻⁵ m and 4.30376 × 10⁻³ m against 1 mm × cos(2.5207 × 0.6) and 1 mm × cosh(3.5650 × 0.6); q φ_xx/m and −q φ_zz/m from the four charges, 6.3541 and 12.709 s⁻², ratio 2 from Laplace's equation.
+:::
+
+::: problem boris-run computational
+Run [A proton turned by one tesla](preset:CYCLOTRON_ORBIT) at half its step, and check that the run's v_y after the same time moves toward the exact circle's −6823.7 m/s by three quarters of the gap, and that its declared error shrinks with it.
+::: shows
+The lag a turn scales as (Ω dt)², so at Ω dt = 0.005 it is 1.31 × 10⁻⁵ rad a turn and v_y lies 13 m/s from −6823.7 m/s; the range estimated by the shadow run shrinks by about four.
+:::
+
+## Further reading
+
+- C.-A. Coulomb, "Premier mémoire sur l'électricité et le magnétisme", *Mémoires de l'Académie Royale des Sciences*, année 1785 (Paris, 1788), pp. 569–577: the balance, the three trials and the four remarks, in six pages.
+- A. A. Martínez, "Replication of Coulomb's Torsion Balance Experiment", *Archive for History of Exact Sciences* 60 (2006): the replica, the exponents and the history of the dispute; and P. Heering, "On Coulomb's Inverse Square Law", *American Journal of Physics* 60 (1992), the replica that began it.
+- I. Falconer, "No actual measurement … was required: Maxwell and Cavendish's null method for the inverse square law of electrostatics", *Studies in History and Philosophy of Science* (2017): why a null result tests a law better than a measurement.
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, vol. 2, chapters 4 and 5 (electrostatics, no stable equilibrium), 13 and 14 (magnetostatics), 26 (the forces between moving charges) and 29 (charges in fields).
+- D. J. Griffiths, *Introduction to Electrodynamics*, 4th ed. (2017), chapters 2 and 5; J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (1999), chapter 1 and §12.1, the Lagrangian of a charge.
+- H. Qin, S. Zhang, J. Xiao, J. Liu, Y. Sun and W. M. Tang, "Why Is Boris Algorithm So Good?", *Physics of Plasmas* 20 (2013): Boris's step keeps volume in phase space.
+- MIT 8.02 *Electricity and Magnetism*, Spring 2002, Walter Lewin, Lecture 1 (charge, Coulomb's law), Lecture 3 (Gauss's law), Lecture 11 (the Lorentz force) and Lecture 13 (cyclotrons and mass spectrometers).
+- The engine's own account: Tier 11a's notes, `docs/tier_notes/tier11a.md`.

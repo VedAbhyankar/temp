@@ -254,8 +254,8 @@ def earnshaw_saddle():
                               ("truth", "along z, across the plane")], size=10))  # fmt: skip
     small = saddle_rows((1, 0, 0), [0.01])[0][1]
     small_z = saddle_rows((0, 0, 1), [0.01])[0][1]
-    body.append(text(450, 130, f"at 1 cm: {small:+.3f} μJ in the plane,", "start", "ink-2", 10))
-    body.append(text(450, 144, f"{small_z:+.3f} μJ across it", "start", "ink-2", 10))
+    body.append(text(450, 130, f"at 1 cm: {small:+.3f} μJ in the plane,".replace("-", "−"), "start", "ink-2", 10))
+    body.append(text(450, 144, f"{small_z:+.3f} μJ across it".replace("-", "−"), "start", "ink-2", 10))
     return svg(640, 320, "Earnshaw's saddle at the centre of a square of like charges", "".join(body))
 
 
@@ -433,38 +433,37 @@ def contested_map():
     """The dispute over Coulomb's three trials: the claim, the objection from a replica, the
     reply from another replica, and what three trials can decide."""
     n12, n23 = coulomb_exponents()
-    body = []
-    claim, h1 = _box(20, 14, 290, [
+    left, right, width = 10, 340, 290
+    claim, h1 = _box(left, 14, width, [
         "Coulomb, 1785: the inverse square",
-        "three trials, 36°, 18°, 8½° apart;",
-        "torsions 36°, 144°, 575½° (printed 576°)",
+        "trials 36°, 18°, 8½° apart; twists",
+        "36°, 144°, 575½° (printed 576°)",
         f"implied n = {n12:.3f} and {n23:.3f}"], "truth")  # fmt: skip
-    body.append(claim)
-    objection, h2 = _box(330, 14, 290, [
+    objection, h2 = _box(right, 14, width, [
         "Heering, 1992: not by measurement",
-        "a replica wanders 2 to 3°, and agrees",
-        "only inside a Faraday cage; 567° is past",
-        "the 300° the memoir allows a wire"], "refuse")  # fmt: skip
-    body.append(objection)
-    reply, h3 = _box(330, 30 + max(h1, h2), 290, [
+        "his replica wanders 2 to 3°, and nears",
+        "the law only inside a cage; 567° is",
+        "past the 300° the memoir allows"], "refuse")  # fmt: skip
+    row = 14 + max(h1, h2) + 30
+    reply, h3 = _box(right, row, width, [
         "Martínez, 2006: obtainable",
-        "silver wire, bare polished pith: mean n of",
-        "18 runs 2.055; the pair 567°, 8½° recurs;",
-        "the 300° limit is the thicker wire's"], "pass")  # fmt: skip
-    body.append(reply)
-    status, h4 = _box(20, 30 + max(h1, h2), 290, [
+        "silver wire, bare polished pith:",
+        "mean n of 18 runs 2.055; the pair",
+        "567°, 8½° recurs; 300° is the limit",
+        "of the thicker wire"], "pass")  # fmt: skip
+    status, h4 = _box(left, row, width, [
         "What three trials can decide",
-        "no σ printed; the trials' own scatter",
-        "is 7%: they fix n near 2, not to 1%.",
-        "The null test of the shell does (§17.3)"], "range")  # fmt: skip
-    body.append(status)
-    mid = 14 + h1 / 2
-    body.append(arrow(312, mid, 14, 0, "refuse", 1.6, 6))
-    body.append(arrow(475, 14 + h2 + 2, 0, 12, "pass", 1.6, 6))
-    body.append(arrow(328, 30 + max(h1, h2) + h3 / 2, -14, 0, "range", 1.6, 6))
-    body.append(text(318, mid - 6, "objects", "middle", "refuse", 9))
-    body.append(text(482, 14 + h2 + 12, "replies", "start", "pass", 9))
-    height = 30 + max(h1, h2) + max(h3, h4) + 14
+        "no σ printed; the trials' scatter is",
+        "7%: they place n near 2, within 0.1;",
+        "the null test of the shell decides",
+        "it (§17.3)"], "range")  # fmt: skip
+    body = [claim, objection, reply, status]
+    body.append(arrow(left + width + 6, 14 + h1 / 2, right - left - width - 12, 0, "refuse", 1.6, 6))
+    body.append(text((left + width + right) / 2, 14 + h1 / 2 - 7, "objects", "middle", "refuse", 9))
+    body.append(arrow(right + width / 2, 14 + h2 + 4, 0, 22, "pass", 1.6, 6))
+    body.append(text(right + width / 2 + 8, 14 + h2 + 19, "replies", "start", "pass", 9))
+    body.append(arrow(right - 6, row + h3 / 2, -(right - left - width - 12), 0, "range", 1.6, 6))
+    height = row + max(h3, h4) + 14
     return svg(640, height, "The dispute over Coulomb's three trials, as an argument map", "".join(body))
 
 

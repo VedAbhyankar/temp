@@ -39,13 +39,19 @@
       if (!drawn) return;
       const { places, epsilon, span } = drawn;
       const c = 1 - epsilon;
-      const xs = places.map(([x]) => x);
-      const ys = places.map(([, y]) => y);
-      const left = Math.min(-1.3, ...xs) - 0.1;
-      const right = Math.max(1.3, ...xs) + 0.1;
-      const low = Math.min(-2.3, ...ys) - 0.1;
-      const high = Math.max(0.3, ...ys) + 0.1;
-      const chart = kit.chart(picture, { xs: [left, right], ys: [low, high], height: 300, xlabel: "x / r", ylabel: "y / r" });
+      const px = places.map(([x]) => x);
+      const py = places.map(([, y]) => y);
+      const left = Math.min(-1.3, ...px) - 0.1;
+      const right = Math.max(1.3, ...px) + 0.1;
+      const low = Math.min(-2.3, ...py) - 0.1;
+      const high = Math.max(0.3, ...py) + 0.1;
+      // equal scales on both axes, so that a circle is drawn round (the chart's box is its width less 72 px by 240 px)
+      const boxWidth = Math.max(picture.clientWidth || 520, 260) - 72;
+      const per = Math.max((right - left) / boxWidth, (high - low) / 240);
+      const [mx, my] = [(left + right) / 2, (low + high) / 2];
+      const xs = [mx - (per * boxWidth) / 2, mx + (per * boxWidth) / 2];
+      const ys = [my - per * 120, my + per * 120];
+      const chart = kit.chart(picture, { xs, ys, height: 300, xlabel: "x / r", ylabel: "y / r" });
       // the exact motion, drawing: x = ε τ + c sin τ, y = c cos τ − c, τ = Ω t
       const exact = [];
       for (let i = 0; i <= 600; i += 1) {
