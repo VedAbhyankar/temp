@@ -117,7 +117,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A4.10 | 4 | simulation | Every contact is checked | S4.3 |
 | A4.11 | 4 | simulation | A collision's velocity is no motion for a watch | S4.4 |
 | A4.12 | 4 | simulation | A scene that does not collide lets bodies pass | S4.5 |
-| A5.1 | 5 | engine | Forces act instantly at a distance (spec A5) | A5 |
+| A5.1 | 5 | engine | Gravitation acts instantly at a distance (spec A5) | A5 |
 | A5.2 | 5 | engine | G is a measured constant | T5.1 |
 | A5.3 | 5 | engine | Gravitation is G m1 m2 over r squared | T5.2 |
 | A5.4 | 5 | engine | A force is the negative gradient of its potential | T5.3 |
@@ -248,6 +248,25 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.30 | 11 | simulation | Induction in a scene | - |
 | A11.31 | 11 | simulation | The induction's energy account | - |
 | A11.32 | 11 | simulation | What ifs are flagged | - |
+| A11.33 | 11c | engine | Maxwell's equations with the displacement current | - |
+| A11.34 | 11c | engine | Electromagnetic influence travels at c | - |
+| A11.35 | 11c | engine | E and B on staggered places and times | - |
+| A11.36 | 11c | engine | The Courant condition | - |
+| A11.37 | 11c | engine | A line at S = 1 is exact on its nodes | - |
+| A11.38 | 11c | engine | What the dispersion relation proves | - |
+| A11.39 | 11c | engine | The grid's rounding, bounded through its energy | - |
+| A11.41 | 11c | engine | Boundaries: periodic, conducting or absorbing | - |
+| A11.42 | 11c | engine | A flat grid holds one polarization | - |
+| A11.43 | 11c | engine | A retarded field from the charge's own past | - |
+| A11.44 | 11c | engine | The field holds energy and momentum | - |
+| A11.45 | 11c | simulation | Momentum is promised counting the field's | - |
+| A11.46 | 11c | engine | No radiation reaction | - |
+| A11.48 | 11c | engine | The instantaneous field is a limit | - |
+| A11.49 | 11c | simulation | The field's formulation, chosen at any moment | - |
+| A11.50 | 11c | simulation | A painted disturbance keeps Gauss's law | - |
+| A11.51 | 11c | simulation | A what if is flagged in every reading | - |
+| A11.52 | 11c | simulation | Every interaction acting at once declares its crossing ratio | - |
+| A11.53 | 11c | simulation | A driven charge's driver is outside | - |
 | A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
 | A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
 | A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |
