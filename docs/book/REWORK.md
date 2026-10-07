@@ -49,8 +49,47 @@ after it.
    progress on `wip/book-ch22` and `wip/book-ch19-b`, are brought to it before review; Chapter 17's AURORA rewrite on
    `wip/saved/book-ch17-aurora` likewise).
 
+7. Work and energy reworked (the owner's note 6), inside the step-3 tasks for Chapters 4 to 7 and 9, one rung-3 task
+   per chapter: the general law first and its instances after, or the history first and its organised account after,
+   each chapter saying which it follows. Chapter 5 carries work as the line integral ∫ F · dr along a path (a curved
+   path; a force at an angle to the motion); the work–energy theorem derived from Newton's second law for any force;
+   conservative forces by path independence, shown equivalent to F = −∇U and, in a simply connected region, to zero
+   curl; U defined from that work, so that K + U conserved is a theorem with stated conditions; non-conservative
+   forces (friction, drag) and where their work goes. Weight is one instance among springs, gravitation between
+   bodies and the electric force, with Chapter 9's fields and potentials as the general frame (Chapter 5 states what
+   it needs of them; Chapter 9 gives the whole). The history of momentum and of vis viva across Chapters 4 to 6:
+   Descartes's quantity of motion, Huygens, Wallis and Wren (1668), Newton, Leibniz's vis viva and the controversy,
+   's Gravesande's and du Châtelet's experiments, Coriolis's "travail" (1829), Helmholtz (1847), each in its own form
+   mapped to the modern one. The presets that go past weight are the wave 2 session's (its lessons row); the chapters
+   link them as they land.
+8. The calculus with rigour (the owner's note 8), in the chapters where each idea is first used, since a new
+   interlude would reletter Interludes B to E and every label in them: Chapter 2 the derivative as a
+   limit, the definite integral as a limit of sums, the antiderivative, the fundamental theorem joining them, and
+   each passage between definite and indefinite said where the text makes it; Chapter 3 vectors inside derivatives
+   and integrals (componentwise in a fixed basis; a moving basis differentiated, which the curvilinear sections need);
+   Chapter 5 the chain rule dv/dt = v dv/dx and the change of variable it licenses, and the line integral
+   parameterised and worked along two paths with numbers. Each inside that chapter's step-3 task.
+9. Graphics, design and layout (the owner's note 9), run beside the rework because it touches other files
+   (`docs/book/book.css`, the page templates in `tools/build_book.py`, `tools/book_figures/_draw.py`,
+   `docs/book/applets/kit.js`): every page rendered in Chromium at desktop (1280 px) and phone (390 px) widths, each
+   figure, table, display equation and applet checked; the layout defects listed with screenshots, then fixed in
+   tasks of the brief's size (rung 2 for CSS and templates; a figure redrawn inside its chapter's task, or at rung 2
+   where only the drawing changes). A chapter's own figures are improved in its step-3 task.
+10. The book reads as a book; the guide is the implementation-level companion (notes 10 and 11): once Chapter 3
+    introduces vectors, every later document uses the vector terms of `docs/book/STYLE.md` consistently (position,
+    displacement, velocity as vectors; components named as components; the norm as the length); a rung-1 pass per
+    Part checks the terms after its rework merges.
+
+Every task's brief follows `.claude/skills/delegation/SKILL.md`, "The brief: a finish line for every agent": the goal
+as checkable deliverables, done-when, a budget of about 8 commits or 90 minutes, out of scope, and the
+stop-and-report conditions. A chapter whose rework is larger than one budget is split into successive tasks resumed in
+the same agent.
+
 ## Checks every reworked document passes
 
 The style sheet in full, with the new Voice rules; `tools/style.py scan` 0 hits (it now scans for staged framing);
 the main text free of the project's narration; every quotation, date and figure resting on a source in the dossier;
-derivations correct; figures and applets built by the build; `tests/test_book.py` and `tests/test_style.py`.
+derivations correct; the calculus explicit where used (limits, definite and indefinite integrals told apart);
+forward references few, each naming the chapter that carries a result this one uses; vector terms consistent with
+the vector model; figures and applets built by the build and looked at at desktop and phone widths;
+`tests/test_book.py` and `tests/test_style.py`.

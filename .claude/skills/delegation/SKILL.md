@@ -41,6 +41,23 @@ the defaults until the record below shows otherwise.
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
 
+## The brief: a finish line for every agent
+
+Every brief states, before any work:
+
+- the goal, as the deliverables a reviewer can check: named files, presets, functions, numbers;
+- done when: the concrete condition that ends the task (tests named, figures traced or labelled, style scan 0 hits,
+  branch pushed), so an agent never runs on in search of more;
+- the budget: about 8 commits or 90 minutes of work, whichever comes first; at the budget the agent commits, pushes,
+  and reports what is done and what is left, even when the goal is not reached;
+- out of scope: what the agent leaves alone, and which session or agent owns it;
+- the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
+  not finish in 5 minutes.
+
+A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
+successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
+An agent resumed after a stop gets its remaining goal and budget restated.
+
 ## The review gate
 
 Sub-agents push their `wip/` branch; only the reviewer pushes to `main`. When a sub-agent reports, the coordinator launches a `reviewer`
@@ -118,4 +135,5 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Sandbox panels (Tier 12 histogram and gauges) | 2 | pass, with a fix | viz draws only; the curve's normalisation and the Poisson band right; reviewer named the pressure σ's method on the board; rung 2 right |
 | 2026-10-07 | Dataset traced (Miller and Kusch 1955) | 2 | pass, with fixes | ids renumbered off a collision; wording said the temperature drops out where the peaks fix it; hand-picked rows labelled; physics right; rung 2 right |
 | 2026-10-07 | Review of another session's book passage (Chapter 17, AURORA) | judge | pass, merged (0225cdc4) | physics re-derived and rerun; reviewer fixed a coefficient (1.597), gave the derivation, cut a staged sentence, marked Jackson unread |
+| 2026-10-07 | QA fixes (main failures: Ising lesson test, Blumenau calculator_state) | 2 | fail | as_read sound once it uses the renderer's pattern (reviewer's 7be5e01); the held body's latest-stretch refusal crashes calculator_samples, error_history and history_csv after any change during a run; history_csv raises for a body with no closed form; sent back at 2 |
 | 2026-10-07 | Tier 9 registry, presets, lesson | 3 | pass, with fixes | physics and data sound; the reviewer fixed A9.24 (reported registered, but absent: now registered and cited on the cubic-spring check, with a test), `run()` stepping 2 × 10⁶ steps on a stop at or before now (A0.33), the 80° period's last digit (2.28070 s), and rebuilt the stale guides (the build runs; the `Decimal` error was the agent's own script); no bell, left with its reason; rung right |
