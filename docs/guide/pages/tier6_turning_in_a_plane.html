@@ -102,7 +102,7 @@
   <p>where <var>r</var><sup>⊥</sup> = (−<var>r</var><sub><var>y</var></sub>, <var>r</var><sub><var>x</var></sub>) is <var>r</var> turned a quarter turn counterclockwise, the direction a point at <var>r</var> moves as the body turns about its centre. The quarter turn swaps two components and negates one, so it adds no rounding. The engine writes the turn in vector notation, a vector times a number plus a vector times a number:</p>
   {{code:engine/tier6_rotation/body.py:perpendicular}}
   {{code:engine/tier6_rotation/body.py:turned}}
-  <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times:</p>
+  <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times, by Tier 1's <code>reduced</code>, which Tier 6 wrote for an orientation and Tier 1 took over when a spring's phase passed 8 rad:</p>
   {{code:engine/tier1_vectors/angles.py:reduced}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from engine.tier6_rotation.body import perpendicular, turned, reduced
