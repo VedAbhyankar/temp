@@ -92,7 +92,7 @@ def miller_kusch_evidence(scene):
     """The slit's beam, from the gas core's own density, beside run 99 of Miller and Kusch's
     figure: with the selector's window growing as v (v^4 e^(-x)), and without it (v^3 e^(-x)).
 
-    Each curve is placed at 20 where V = 1, the figure's own scale and unit of speed (A12.36);
+    Each curve is placed at 20 where V = 1, the figure's own scale and unit of speed (A12.40);
     the temperature drops out of the shape, so the oven's, unread in the paper, is not needed.
     """
     gas = scene.gas("Thallium")
@@ -100,10 +100,10 @@ def miller_kusch_evidence(scene):
     volume = math.prod(s - gas.diameter.value for s in gas.size)
     free = kinetic.mean_free_path(gas.axes, gas.count / volume, gas.diameter.value)
     opening = max(min(h - l for l, h in zip(lows, highs)) for _, lows, highs in gas.holes)
-    distributions.knudsen(free, opening)  # A12.35: the slit narrower than the free path
+    distributions.knudsen(free, opening)  # A12.39: the slit narrower than the free path
     top = point(99, "1.007")
-    if abs(top.value.value - FIGURE_MAXIMUM) > 3 * top.sigma.value:  # A12.36: scale of 20
-        raise ValueError("the figure's maximum does not read 20 at V = 1 (A12.36)")
+    if abs(top.value.value - FIGURE_MAXIMUM) > 3 * top.sigma.value:  # A12.40: scale of 20
+        raise ValueError("the figure's maximum does not read 20 at V = 1 (A12.40)")
     theories = (
         ("ideal slit and a selector whose window grows as v, v^4 e^(-m v^2/2kT)", True, 2),
         ("ideal slit, no selector, v^3 e^(-m v^2/2kT)", False, 1),

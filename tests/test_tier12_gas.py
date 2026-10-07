@@ -349,5 +349,5 @@ def test_an_opening_as_wide_as_the_free_path_is_no_effusion():
 
     assert math.isclose(distributions.knudsen(40e-9, 8e-9), 5.0)
     for opening in (40e-9, 80e-9):
-        with pytest.raises(ValueError, match="A12.35"):
+        with pytest.raises(ValueError, match="A12.39"):
             distributions.knudsen(40e-9, opening)

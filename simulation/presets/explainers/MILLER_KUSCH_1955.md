@@ -8,15 +8,15 @@ Inside the oven, in space, the share of atoms with speeds near v goes as v² e^(
 
   f(v) ∝ v³ e^(−m v²/2kT),  peak √(3kT/m).
 
-The selector's window of speeds widens in proportion to the speed it selects (A12.35, an assumption of constant fractional resolution). Its counts then carry one further factor of v:
+The selector's window of speeds widens in proportion to the speed it selects (A12.39, an assumption of constant fractional resolution). Its counts then carry one further factor of v:
 
   I(v) ∝ v⁴ e^(−m v²/2kT),  peak √(4kT/m).
 
-The figure plots intensity against the reduced velocity V, the speed in units of the speed of the intensity maximum, with the intensity scaled to 20 at V = 1 (A12.36). Writing v = V v_peak, the oven's temperature drops out and the curve reads
+The figure plots intensity against the reduced velocity V, the speed in units of the speed of the intensity maximum, with the intensity scaled to 20 at V = 1 (A12.40). Writing v = V v_peak, the oven's temperature drops out and the curve reads
 
   I(V) = 20 V⁴ e^(2(1 − V²)),
 
-against 20 V³ e^(3(1 − V²)/2) for the beam with no selector. For thallium, m = 3.3938 × 10⁻²⁵ kg (204.38 u), at 870 K (chosen: the oven's temperature in the paper is unread), the peaks are 266.1 m/s inside, 325.9 m/s through the slit and 376.3 m/s behind the selector. The slit must be narrower than the free path, so that an atom crosses it without meeting another: here the path is 38.1 nm and the slit 4 nm, a ratio of 9.5 (A12.35).
+against 20 V³ e^(3(1 − V²)/2) for the beam with no selector. For thallium, m = 3.3938 × 10⁻²⁵ kg (204.38 u), at 870 K (chosen: the oven's temperature in the paper is unread), the peaks are 266.1 m/s inside, 325.9 m/s through the slit and 376.3 m/s behind the selector. The slit must be narrower than the free path, so that an atom crosses it without meeting another: here the path is 38.1 nm and the slit 4 nm, a ratio of 9.5 (A12.39).
 
 ### In the scene
 
@@ -42,7 +42,7 @@ The copy read has no error bars, so each sigma, 0.21 to 0.32 in the figure's uni
 
 ### Try
 
-Put the same 400 atoms in a box 9.4 nm on a side, with a slit 4 nm by 8 nm: the free path falls to 3.62 nm, below the slit, and the evidence refuses, since the atoms have met on the way out (A12.35). Raise the oven's temperature: the peaks move as √T, and the curves in V stay where they are, since the temperature drops out of the reduced velocity.
+Put the same 400 atoms in a box 9.4 nm on a side, with a slit 4 nm by 8 nm: the free path falls to 3.62 nm, below the slit, and the evidence refuses, since the atoms have met on the way out (A12.39). Raise the oven's temperature: the peaks move as √T, and the curves in V stay where they are, since the temperature drops out of the reduced velocity.
 
 ### Build it yourself
 

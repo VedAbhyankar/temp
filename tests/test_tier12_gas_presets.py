@@ -98,5 +98,5 @@ def test_the_temperature_drops_out_and_a_slit_past_the_free_path_is_refused():
         Vector(decimal("2.7e-9", quantity.METRE), decimal("0.7e-9", quantity.METRE)),
         Vector(decimal("6.7e-9", quantity.METRE), decimal("8.7e-9", quantity.METRE)),
     )  # fmt: skip
-    with pytest.raises(ValueError, match="A12.35"):  # a slit 4 nm wide, past 3.62 nm
+    with pytest.raises(ValueError, match="A12.39"):  # a slit 4 nm wide, past 3.62 nm
         preset.evidence(small)

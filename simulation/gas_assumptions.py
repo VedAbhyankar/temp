@@ -48,7 +48,7 @@ TIER12_GAS_ASSUMPTIONS = (
         [f"{_T}a_box_too_dense_is_refused"],
     ),
     Assumption(
-        "A12.36",
+        "A12.40",
         "A figure of arbitrary scale is set beside a theory in its own units",
         "A beam's intensity is printed in units of the experimenter's own, and its speed in "
         "units of the speed of its maximum: a theory is set beside it with its maximum put "

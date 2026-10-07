@@ -202,7 +202,7 @@ ASSUMPTIONS = (
         [f"{_T}a_disc_through_a_hole_in_the_box_leaves_the_gas_counted_with_its_speed"],
     ),
     Assumption(
-        "A12.35",
+        "A12.39",
         "An opening narrower than the free path samples the flux",
         "Atoms leaving an oven through an opening narrower than their free path carry the "
         "flux, the density of speeds weighted by v: v^N e^(-m v^2/2kT) in N axes; behind a "
