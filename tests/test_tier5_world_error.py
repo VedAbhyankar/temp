@@ -216,16 +216,14 @@ def test_where_the_pull_has_no_slope_in_the_box_the_remainder_is_counted_an_esti
     assert world.sensitivity.estimated == 0  # the circle's box keeps clear of the mass
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="A5.6: the half-step comparison estimates Verlet's truncation on the circle 4 parts "
-    "in 10^4 short; a proven truncation is the open step",
-)
-def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
-    # G taken as its middle, exact; the speed and the step exact floats. Nothing is
-    # seeded, and the declared range is the truncation's estimate and the rounding. At
-    # 100 steps an orbit the estimate is 0.08253 m on y where the run is 0.08256 m from
-    # the circle; at 200 steps 0.020661 m of 0.020663 m. The circle lies outside.
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+def test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every_step(method):
+    # A5.6: G taken as its middle, exact; the speed and the step exact floats. Nothing is
+    # seeded, and the declared range is the truncation's estimate and the rounding. The
+    # half-step comparison alone fell short: for Verlet at 100 steps an orbit it gave
+    # 0.08253 m on y where the run is 0.08256 m from the circle, and for forward Euler 0
+    # on y at the first step where the run is 4.1e-4 m from it. Richardson's table to
+    # its second column, with that column as the margin, holds the circle at every step.
     constant = Quantity(G.value, G.dimension)
 
     def accelerations(masses, positions, given=None):
@@ -240,12 +238,63 @@ def test_with_every_input_exact_the_half_step_estimate_alone_holds_the_circle():
             v=Vector2(0.0 * MS, Quantity(speed, MS, math.ulp(speed))),
             mass=decimal("1", KILOGRAM),
         )
-        world = integrators.World([moon], law, "velocity verlet")
+        world = integrators.World([moon], law, method)
         h = Quantity(period / steps, SECOND)
-        for _ in range(steps):
+        for k in range(1, steps + 1):
             world.step(h)
-        turned = math.sqrt(gm / 1000.0) * steps * h.value
-        circle = Vector2(Quantity(10.0 * math.cos(turned), METRE, 1e-12),
-                         Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
+            turned = math.sqrt(gm / 1000.0) * k * h.value
+            circle = Vector2(Quantity(10.0 * math.cos(turned), METRE, 1e-12),
+                             Quantity(10.0 * math.sin(turned), METRE, 1e-12))  # fmt: skip
+            assert vectors_agree(moon.x, circle), (steps, k)
         assert world.sensitivity.inputs == []
-        assert vectors_agree(moon.x, circle)
+
+
+def kepler_place(semi_major, eccentricity, turned):
+    """The closed-form place on an ellipse about the origin, periapsis on +x, after the mean
+    anomaly `turned`: Kepler's equation E - e sin E = M by Newton's method, then
+    (a (cos E - e), a sqrt(1 - e^2) sin E), each with 1e-12 m for the float sines."""
+    e, anomaly = eccentricity, turned
+    for _ in range(60):
+        anomaly -= (anomaly - e * math.sin(anomaly) - turned) / (1.0 - e * math.cos(anomaly))
+    x = semi_major * (math.cos(anomaly) - e)
+    y = semi_major * math.sqrt(1.0 - e * e) * math.sin(anomaly)
+    return Vector2(Quantity(x, METRE, 1e-12), Quantity(y, METRE, 1e-12))
+
+
+def steps_outside(method, eccentricity, steps, periods=1):
+    """The steps at which the World's declared place misses the closed-form ellipse.
+
+    A 1 kg body starts at periapsis, 10 (1 - e) m from 1e12 kg, at sqrt(G M (1 + e) / r),
+    and is stepped `steps` times a period, each a period's share: the start's speed, the
+    step and the period all carry G's range. For every G in it, the true body has turned
+    a mean anomaly of 2 pi k / steps after k steps, so the closed form holds for each.
+    """
+    semi_major = decimal("10", METRE)
+    periapsis = semi_major * (1.0 - eccentricity)
+    speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
+    moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                    mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
+    dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
+    missed = []
+    for k in range(1, periods * steps + 1):
+        world.step(dt)
+        truth = kepler_place(semi_major.value, eccentricity, 2.0 * math.pi * k / steps)
+        if not vectors_agree(moon.x, truth):
+            missed.append(k)
+    return missed
+
+
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+def test_every_integrators_declared_place_holds_the_circle_at_every_step(method):
+    # A5.6: on the 10 m circle at 100 steps a period, forward Euler's first step leaves
+    # y = v h for the full step and for two half steps alike, so their gap across the
+    # track is zero while the true place is r (theta - sin theta) = 4.1e-4 m short of it.
+    # The declared place holds the circle at every step, for each integrator.
+    assert steps_outside(method, 0.0, 100) == []
+
+
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+def test_every_integrators_declared_place_holds_the_ellipse_at_every_step(method):
+    # A5.6: an ellipse of eccentricity 0.5, periapsis 5 m, at 400 steps a period.
+    assert steps_outside(method, 0.5, 400) == []

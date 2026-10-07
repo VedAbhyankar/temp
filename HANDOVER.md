@@ -87,7 +87,7 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
   by hand or a field turned on or off starts a new phase. Under gravitation between bodies there is no closed form:
   the system's momentum, energy and angular momentum are checked instead (A5.9, A5.10).
 - **The World.** Bodies whose force depends on where they are (gravitation, a taxicab potential) are stepped by
-  Tier 5's `World` under the scene's integrator, with an estimate of its error from a run at half the step (A5.6).
+  Tier 5's `World` under the scene's integrator, with an estimate of its error by Richardson's table from runs at half and a quarter of the step (A5.6).
 - **The environment.** The uniform field, a planet's pull and gravitation are fields of the environment, each with
   the set of bodies registered to it, turned on or off at any moment or at a scheduled one, each written as a force
   (the cause) or as a potential φ whose negative gradient is the field, g = −∇φ, F = m g = −∇U. The metric of space
@@ -203,7 +203,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Lessons, Tiers 2 to 6 | `wip/lessons-tiers-0-6` | finish and merge |
 | Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
 | QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
-| Euler's estimate | none | the book's Chapter 8 found the true position outside forward Euler's declared range on the 10 m circle from the first step: a declared limit (A5.6) or a bug; decide with a test |
+| Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 12 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
 | Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
 | Book | `wip/book-ch19` (written, awaiting review), `wip/book-ch22` (started, nothing written) | On main (2026-10-07): Chapter 17 (updated to completed Tier 11a), Interlude E, Appendices B and C, the Part I to IV sources traced and corrected (untraced items stay in `docs/sources/TO_READ.md`), the index of people. Next: review Chapter 19 (its builder flags `tools/run_preset.py:103` printing the absorbing-edge remainder as a contradiction, `docs/tier_notes/tier11c.md` ~l.300 and l.314, and a doubled "equation equation" in the built Chapter 7 and figures pages); write Chapter 22; update Interlude E when the Tier 11c Courant and layer fixes land; Chapter 21 after Tier 12's gas core; 12 and Interlude C after Tier 8; 13, 14 after 9; 15, 16, Interlude D after 10; 18 after 11b; 20 after 11d; 23, 24 after 13b; link the historical-scenario presets (`docs/plans/scenarios.md`) as they land; epilogue; Appendices D and E. Session session_014Z4Ea87WCGPedjh4JR8MVP |
 | Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |
@@ -230,7 +230,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Emphasis markers | `wip/no-emphasis-final`, `wip/saved/no-emphasis-final-s` | failed review: five tiers' explainer tests still parse bold labels; the saved branch is a merge of main with 18 files unresolved |
 | Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | review stopped before its verdict; check test_tier2_notes (A2.18) and the Moon's 655.720 h (from memory) |
 | Evidence rows | `wip/evidence-2`, `wip/saved/evidence-2-s` | failed review; second round three of five fixes in (Apollo 17's site, Tanaka's water, Newton's fractions); left: Kater's σ, drag's bound on the bounces |
-| Readability | `wip/readability-5-7`, `wip/saved/readability-5-7-r` | review stopped; the saved branch corrects five docstring claims |
+| Readability | `wip/readability-5-7` | passed review with five docstring corrections; merged (ddfeac0) |
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
