@@ -581,3 +581,145 @@ Every natural medium has n > 0 (A11.71). In 1968 Veselago asked what a medium wi
 ## The trigger to leave
 
 Michelson and Morley's arms carry the question this tier cannot answer. A still ether and Galileo's rule for adding speeds predict 0.400 fringe; the experiment bounds the shift below 0.02, "certainly". Maxwell's equations fix the speed of light at c with no reference to any frame, and Galileo's change of frame gives c − v and c + v. One of them must give way. `simulation/presets/tier11d.py`'s evidence row reads "excluded", and Tier 13b takes it up: Einstein's two postulates, the Lorentz transformation, and clocks and rods that depend on the frame. Beyond the planned tiers, the light this tier holds is a classical wave: the photoelectric effect and the spectrum of a hot body wait for the quantum tiers.
+
+## The simulation
+
+An optical table is a system the Scene holds by name, in a plane of two axes, in air, water or vacuum (`simulation/optics.py`). Its elements are shapes of a medium: `add_slab`, `add_prism`, `add_drop`, `add_lens`, `add_mirror`, `add_screen` and `add_hot_road`. A medium is "air", "water" or "N-BK7" from the OPTICS dataset with its range, "vacuum", or a typed index labelled chosen (A11.78). Rays are added with `add_ray` (one or several wavelengths, split by Fresnel's weights on request) and `add_beam` (parallel rays across a width); `move_element`, `set_element_medium`, `move_ray`, `set_ray_direction` and `set_ray_wavelengths` change a table at any moment, and its paths are traced again. `set_optics_what_if(table, "negative index" | "colourless")` bends a law, flagged in every reading. Two elements whose circles may meet are refused, since the medium where they overlap would be ambiguous (A11.79). The readings (`simulation/optics_readings.py`) give each element's closed forms (critical and Brewster angles, a drop's bows, a prism's least deviation, a lens's focal length) and each ray's events, power, headings, optical length, travel time and front.
+
+### Every scenario, and the preset that shows it
+
+| Preset | What it shows |
+|---|---|
+| [Newton's prism](preset:NEWTONS_PRISM) | dispersion: violet turned 1.82° more than red by a 64° prism of N-BK7 at least deviation |
+| [The rainbow's 42 degrees](preset:RAINBOW_FROM_A_DROP) | the least deviation in a drop: 42.08° and 50.89°, colours reversed between them; Descartes's index beside |
+| [A universe where light has no colours](preset:COLOURLESS_RAINBOW) | the same drop with one index for every colour: a white bow |
+| [A road that looks wet](preset:MIRAGE_ON_A_HOT_ROAD) | the ray equation in hot air: rays shallower than 0.3276° turned back, the sky on the road from about 260 m |
+| [Kepler's telescope](preset:KEPLERS_TELESCOPE) | an afocal pair, magnifying angles 9.9 times; the exact trace against the paraxial matrix |
+| [The compound microscope](preset:COMPOUND_MICROSCOPE) | a real image six times larger, looked at through an eyepiece: M = −57.6 |
+| [Light trapped in a glass rod](preset:OPTICAL_FIBRE) | total reflection in air; in water the critical angle rises to 61.53° and the steeper ray leaks |
+| [Brewster's angle at water](preset:BREWSTERS_ANGLE) | reflected and refracted at right angles at 53.12°, p-light not reflected; Brewster's 52°45′ beside |
+| [Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL) | the sine law against Ptolemy's eight pairs: agrees to 70°, disagrees at 80° |
+| [A universe of negative index](preset:NEGATIVE_INDEX_UNIVERSE) | a slab of index −1 images a point perfectly; N-BK7 beside it spreads the rays |
+| [Foucault's water: light slower than in air](preset:LIGHT_SLOWER_IN_WATER) | the water's front 3.333 ns behind the air's after 3 m |
+| [Michelson's arms on a moving Earth](preset:MICHELSON_ON_A_MOVING_EARTH) | the still ether's 0.4 fringe excluded by the bound of 0.02: Tier 13b's trigger |
+
+### Read from the runs
+
+Every figure is read with `python tools/run_preset.py KEY --at …`, which prints what the sandbox shows.
+
+| Preset | At | Reading | The closed form |
+|---|---|---|---|
+| LIGHT_SLOWER_IN_WATER | 5 ns | air front at x = −0.20145 m, water front at −0.52583 m | 1.49896 m/1.000272 from −1.7 m; 0.2 m of air, then (1.49896 − 0.20005) m/1.333349 |
+| LIGHT_SLOWER_IN_WATER | 15 ns | travel times 13.005 ns and 16.338 ns | 3 m × (1.333349 − 1.000272)/c = 3.333 ns apart |
+| PTOLEMY_AGAINST_SNELL | 0.5 ns | refracted at 7.4852° … 47.6291° | asin(sin i/1.33299) |
+| BREWSTERS_ANGLE | 0.6 ns | at 53.12°: refracted 36.880°, reflected 3.913% | θ₁ + θ₂ = 90°; sin²(16.24°)/2 = 3.91% |
+| OPTICAL_FIBRE | 1.4 ns | in water the 45° ray refracts out at its first wall | wall at 51.57°, critical angle 61.53° |
+| NEWTONS_PRISM | 0.6 ns | 589.3 nm turned 42.9360° | D_min = 2 asin(1.516315 sin 32°) − 64° = 42.93596° |
+| RAINBOW_FROM_A_DROP | 30 ps | the ray at 0.86 R leaves at 42.080° | bow radius 42.0801° ± 0.039° |
+| COLOURLESS_RAINBOW | 30 ps | primary 42.0801° at 400, 589.3 and 700 nm | one index, one bow |
+| MIRAGE_ON_A_HOT_ROAD | 1.4 μs | slopes −0.0058 and −0.0060 meet the road at 271.35 m and 259.20 m | steeper than 0.3276° |
+| KEPLERS_TELESCOPE | 2.6 ns | out at 4.9431° to 4.9697° for 0.5° in | −f_o/f_e = −9.8153, paraxial |
+| COMPOUND_MICROSCOPE | 1 ns | out at 2.339° to 2.874° | an image at infinity, paraxial |
+| NEGATIVE_INDEX_UNIVERSE | 16 ns | each what-if ray crosses the axis at x = 2 m, power 1 | θ₂ = −θ₁, matched impedance |
+| MICHELSON_ON_A_MOVING_EARTH | 80 ns | both arms 33.50915 m of optical length, 111.77 ns | 33.5 m of path each, at air's 1.000273 for 550 nm: equal |
+
+## Assumptions
+
+The engine's (`engine/tier11d_optics/assumptions.py`) and the simulation's (`simulation/optics_assumptions.py`), each enforced in the code that cites its id on the line of the check and named with the tests that check it:
+
+| Id | Assumption | Its limit |
+|---|---|---|
+| A11.57 | Light at a flat boundary is a closed form: Snell, Fresnel, the critical and Brewster angles, the evanescent depth, the frustrated transmission | a flat, sharp boundary between lossless media; a surface rough on the scale of λ scatters |
+| A11.58 | Complex numbers carry a range on each part | a square root across the cut is refused |
+| A11.59 | Rays run straight, refract by Snell's law and split by Fresnel's weights | hits at an edge, a graze or the critical angle within the ranges are refused |
+| A11.60 | The ray model holds where the Fresnel number is large; each ray carries the blur λ L/a | the blur is an estimate; near a²/(λL) = 1 the rays fail (Arago's disc at 1 m: 1.8) |
+| A11.61 | Rays in graded air follow d/ds(n dr/ds) = ∇n | exact for n² linear in height; stepped elsewhere, its error estimated at half the step |
+| A11.62 | An index follows its material's dispersion formula within its fitted range | N-BK7 from 312.6 to 2325.4 nm; water from 400 to 700 nm; air from 300 to 1700 nm |
+| A11.67 | Inverse functions are enclosed through the forward ones | J₀ and J₁ summed for arguments up to 25 |
+| A11.68 | A stack of layers is exact for one plane wave | parallel faces, one wavelength, coherent bounces |
+| A11.69 | Light that interferes is coherent and monochromatic | fringes last over a path difference near λ²/Δλ, about 1 μm for white sunlight (an estimate) |
+| A11.70 | Diffraction is computed by the scalar theory | polarization set aside; apertures many wavelengths across |
+| A11.71 | Matter's index is positive; a negative index is a what-if | a surface must allow it |
+| A11.72 | Lenses and mirrors in the paraxial limit | sin θ = θ within θ³/6; the telescope's trace departs by 1.0% to 1.5% |
+| A11.73 | A drop and a prism turn rays by Snell's law at each face | a sphere exactly; a real drop flattens as it falls |
+| A11.74 | Air scatters as independent dipoles far smaller than the wavelength | molecules, far below λ; dust and droplets scatter otherwise |
+| A11.75 | Polarization is Jones's vector | ideal elements; partial polarization as an incoherent mix |
+| A11.76 | Guides keep light by total reflection or by conducting walls | perfect conductors; a real metal has a skin depth |
+| A11.77 | Light leaves at time zero; its paths stand and its front moves at c/n | a steady state; an element moved by hand is re-traced at once, 3.336 ns per metre of air |
+| A11.78 | A medium is a dataset's or a typed index labelled chosen | two what-ifs flagged in every reading |
+| A11.79 | Elements on a table do not overlap | overlapping media are ambiguous |
+| A11.80 | Air over a hot road is layered, linear in temperature, dry | dry air at 101 325 Pa; the Edlén error common to the strata |
+
+The idealizations under them, each with its limit:
+
+- Forces act at a distance at once (spec A5). In this tier light itself is the signal, and its front moves at c/n (A11.77); what stands at once is each path, the steady state of a table whose elements move slowly beside 3.336 ns per metre.
+- A rigid element: a lens or a prism keeps its shape exactly, an infinite speed of sound in the glass, as for Tier 6's bodies.
+- A linear medium: n is independent of the light's strength while its field is small beside the atoms' own, about 10¹¹ V/m.
+- A medium the same in every direction: birefringent crystals such as Iceland spar, in Brewster's table, are treated by one index.
+- Rays carry power and no phase: the bow's sharp edge and a lens's perfect focus are the ray model's, and waves soften both.
+
+The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of a reflected fraction, wait for Tier 11c's grid and are unregistered (below).
+
+## Measured results and their verdicts
+
+| Measurement, with its source | Its uncertainty | Prediction | Verdict |
+|---|---|---|---|
+| Ptolemy's refraction into water, 10° to 70° (Smith 1996, D11d.1) | "to within around half a degree", read as a bound: σ = 0.289° | Snell, n = 1.33299 ± 1.5 × 10⁻⁵ | agrees, 0.06σ to 2.34σ |
+| Ptolemy's refraction into water at 80° | the same | 47.6291° | disagrees, 8.21σ |
+| Brewster's polarizing angle of water, 52°45′ (Phil. Trans. 105, 125, 1815; D11d.8) | 16.2′, estimated from his table's scatter (0.51%), labelled | 53°7.38′ | agrees, 1.38σ, on an estimated σ |
+| Michelson and Morley's fringe shift (Am. J. Sci. 34, 333, 1887) | an upper limit, 0.02 "certainly", 0.01 "probably" | a still ether: 0.400 | excluded, 20 times the bound |
+| Fresnel's drag in water, 0.434 (Michelson and Morley 1886) | ± 0.02, "possible error", its kind unstated | (n² − 1)/n² = 0.437 | undecided |
+| Descartes's bows, 41°30′ and 51°54′ (Les Météores 1637; D11d.5) | none printed | 41°30.87′ and 51°54.44′ with his index 250/187 | undecided; a computation from his index |
+| Newton's rings, 1, 3, 5, … × 1/178 000 inch (Opticks; D11d.2) | none printed | odd quarter waves; λ = 570.8 nm | undecided |
+| Newton's spectrum, 10¼ by 2⅛ inches at 18½ feet (Opticks; D11d.2) | "about"; none printed | the spread of an unknown glass | undecided |
+| Young's undulations, 15 colours (Phil. Trans. 92, 12, 1802; D11d.3) | none printed | colour names have no defined wavelength | undecided; the table stands as history |
+| Arago's spot behind a 2 mm disc (Fresnel's Œuvres, vol. 1, p. 369; D11d.4) | an observation | bright, I/I₀ = 0.999999 at 1 m; rays: dark | the wave theory's sign; no figure to compare |
+| Foucault's water (C. R. 30, 551, 1850; D11d.10) | a thirtieth of a deviation, his resolution | waves: slower by c/n; corpuscles: faster | the sign decided for the wave theory; the size undecided |
+| N-BK7's catalogue indices (SCHOTT 2022; D11d.6) | a melt's tolerance unstated | Sellmeier's formula reproduces all twenty within 1.5 × 10⁻⁵ | no verdict: the formula is fitted to them |
+| Water's index (IAPWS R9-97; D11d.7), air's (modified Edlén; D11d.9) | 1.5 × 10⁻⁵ and 1.9 × 10⁻⁷, carried as ranges | used as inputs | none: they are the inputs |
+
+## Left out
+
+- The grid's optics: materials painted into Tier 11c's grid, a plane wave injected across a line, the reflected fraction read from the scattered field, the skin depth and a lossy cell, the Faraday cage. Tier 11c's grid is not on main.
+- Presets the plan names and this tier has not built: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES, NEWTONS_RINGS, YOUNGS_DOUBLE_SLIT, POISSONS_SPOT, LIGHT_TUNNELS, SOAP_FILM_COLOURS, ANTI_REFLECTION_COATING, LIFEGUARD_FERMAT, FARADAY_CAGE, WAVEGUIDE_CUTOFF, CHERENKOV_CONE and SLIT_NARROWED. Their physics is in the engine and checked by the tests quoted above; the Scene has no screen of intensity or wave source yet.
+- Magnesium fluoride's index (D11d.11), untraced; a measured rainbow radius and any measurement of the sky's colour, untraced.
+- Supernumerary bows, birefringence, nonlinear optics, dispersive media on a grid, partial coherence and the photon.
+
+## Departures from the plan
+
+1. The plan built 11d on Tier 11c's grid. Tier 11c is not on main, so the trigger is met in closed form (`fresnel.reflectance`), and the grid's assumptions A11.54 to A11.56 and A11.63 are unregistered. The plan's simulation ids A11.64 to A11.66 are taken by the engine's later additions; the Scene's optical tables use A11.77 to A11.80.
+2. The tier holds more than the plan named: polarization by Jones's vectors, guides, scattering, paraxial instruments, the prism and the negative index (A11.67 to A11.76), and its presets are optical tables of rays.
+3. The index fitted to Ptolemy's water table, least squares in the logarithmic residuals DATA.md uses, is 1.3057; the plan's 1.3116 came from another fit. The gaps against Snell's law here use 1.33299 from the IAPWS formula, where the plan used the rounded 1.3330, and differ from the plan's by at most 0.01°.
+4. Two presets' descriptions disagree with their builds, and the lesson reads the builds. NEWTONS_PRISM's description gives violet 39.85° and red 38.28° for an equilateral prism, the least deviations of a 60° prism (39.8516° at 400 nm by the closed form); the build uses Newton's 64°, which turns violet 44.39° and red 42.56°. OPTICAL_FIBRE's description names rays at 20° and 50°; the build sends 20° and 45°.
+
+## Concept to code
+
+| Concept | Code |
+|---|---|
+| inverse functions, exp, Bessel's J₀ and J₁ | `engine/tier11d_optics/functions.py` |
+| phasors | `complex_numbers.Complex`, `expi`, `sqrt` |
+| Snell, Fresnel, Brewster, the critical angle, the evanescent depth, tunnelling | `fresnel.snell`, `Coefficients`, `reflectance`, `brewster_angle`, `critical_angle`, `evanescent_depth`, `frustrated_transmission` |
+| thin films and stacks | `layers.stack`, `layers.airy_sum`, `layers.quarter_wave` |
+| two slits, gratings, Michelson, Newton's rings, Cherenkov | `interference.double_slit`, `grating`, `orders`, `fringe_positions`, `michelson`, `ether_fringe_shift`, `newtons_ring`, `cherenkov_angle` |
+| scalar diffraction | `diffraction.disc_on_axis`, `hole_on_axis`, `round_obstacle`, `edge`, `slit`, `airy_pattern`, `first_dark_ring`, `fresnel_number` |
+| rays | `rays.trace`, `Flat`, `Round`, `Surface`, `reflected_share`, `fermat_crossing`, `blur` |
+| graded media | `graded.trace_strata`, `parabola`, `lowest_point`, `verlet_ray` |
+| the drop and the prism | `deviation.deviation`, `least_incidence`, `bow_radius`, `least_incidence_by_bisection`, `prism_least_deviation`, `index_from_prism` |
+| dispersion | `indices.Dispersion`, `sellmeier`, `cauchy`, `abbe_number`, `group_index` |
+| paraxial optics | `paraxial.thin_lens_image`, `lensmaker`, `System`, `telescope`, `microscope_magnification`, `chromatic_spread` |
+| polarization | `polarization.Jones`, `polarizer`, `wave_plate`, `through`, `malus` |
+| guides | `guides.numerical_aperture`, `acceptance_angle`, `v_number`, `single_mode`, `least_bend_radius`, `plate_cutoff`, `guided_speed`, `decay_length` |
+| scattering | `scattering.cross_section`, `colour_ratio`, `air_mass`, `scattered_pattern` |
+| the measured data | `simulation/datasets/optics.py` (OPTICS, `water`, `air`, `n_bk7`); the RELATIVITY dataset for Michelson and Morley |
+| optical tables in the Scene | `simulation/optics.py`, `simulation/optics_readings.py`, `simulation/presets/tier11d.py` |
+
+## Literature
+
+The spec's Literature Map gives Tier 11 MIT 8.02 Spring 2002 (W. Lewin) and Susskind's Theoretical Minimum (Special Relativity and Electrodynamics, Classical Field Theory). For this tier:
+
+- MIT 8.02, Electricity and Magnetism, Walter Lewin, Spring 2002: Lecture 28 (the index of refraction and the Poynting vector), Lecture 29 (Snell's law, refraction and total internal reflection), Lecture 30 (polarizers and Malus's law), Lecture 31 (rainbows), Lecture 33 (double-slit interference and interferometers), Lecture 34 (gratings and resolving power). Each was confirmed when the Tier 11d plan was written.
+- MIT 8.03, Vibrations and Waves, Walter Lewin, Fall 2004: Lectures 18 (boundary conditions, Snell, Fresnel, Brewster), 20 (Huygens, interference, thin films), 21 (diffraction) and 22 (rainbows), as the Tier 11 plan's overview lists them; unconfirmed here.
+- L. Susskind and A. Friedman, The Theoretical Minimum: Special Relativity and Classical Field Theory (Stanford lectures), for Maxwell's waves and the frame question Michelson's null opens.
+- R. P. Feynman, R. B. Leighton and M. Sands, The Feynman Lectures on Physics, Vol. I: ch. 26 (the principle of least time), 27 (geometrical optics), 29 (interference), 30 (diffraction), 31 (the origin of the refractive index), 32 (light scattering), 33 (polarization); Vol. II: ch. 24 (waveguides), 32 (the refractive index of dense materials), 33 (reflection from surfaces). R. P. Feynman, QED (1985), ch. 2.
+- D. J. Griffiths, Introduction to Electrodynamics, 4th ed. (2017), ch. 9. J. D. Jackson, Classical Electrodynamics, 3rd ed. (1999), ch. 7 (Fresnel's equations), 8 (waveguides), 10 (scattering and diffraction). M. Born and E. Wolf, Principles of Optics, 7th ed. (1999), ch. 1 (the characteristic matrix), 3 (geometrical optics), 8 (diffraction). NIST DLMF, §7.12 (Fresnel's integrals).
+- The history and its data: Ptolemy, Optics, Book V, tr. A. M. Smith, Trans. Am. Phil. Soc. 86(2) (1996); R. Descartes, Les Météores (1637), Discourse VIII, Adam and Tannery vol. 6; I. Newton, Opticks, 4th ed. (1730); T. Young, Phil. Trans. 92, 12 (1802); D. Brewster, Phil. Trans. 105, 125 (1815); A. Fresnel, Mémoire couronné (1819), Œuvres vol. 1 (1866), with Arago's report, Ann. chim. phys. 11, 5 (1819); G. B. Airy, Trans. Camb. Phil. Soc. 6, 379 (1838); L. Foucault, C. R. 30, 551 (1850); A. A. Michelson and E. W. Morley, Am. J. Sci. 31, 377 (1886) and 34, 333 (1887); V. G. Veselago, Sov. Phys. Usp. 10, 509 (1968); SCHOTT, Optical Glass Datasheet Collection (2022); IAPWS R9-97 (1997); J. A. Stone and J. H. Zimmerman, NIST, the modified Edlén equation.
