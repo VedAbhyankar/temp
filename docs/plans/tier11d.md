@@ -48,7 +48,7 @@ was fetched and read on the source's own page or table (`simulation/datasets/opt
 | D11d.7 | Water's index, Eq. (1) with Table 1; 1.33335 at 589.3 nm and 20 °C against vacuum, 1.33299 against air (the tabulated 1.3330) | IAPWS R9-97 (1997); density by IAPWS-95, NIST WebBook | 1.5 × 10⁻⁵, Table 2 | the release | RAINBOW_FROM_A_DROP, PTOLEMY_AGAINST_SNELL |
 | D11d.8 | "The index of refraction is the tangent of the angle of polarisation"; seventeen bodies' calculated and observed angles, water 53°11′ and 52°45′ | D. Brewster, *Phil. Trans.* 105, 125 (1815) | σ from the scatter about his calculated angles, 0.51% (16′ for water) | the transcription of the scan | BREWSTER_TWO_WAYS |
 | D11d.9 | Air's index, the modified Edlén equation (A42)–(A49) | Stone and Zimmerman, NIST; Birch and Downs, *Metrologia* 30, 155 (1993), 31, 315 (1994) | 1.9 × 10⁻⁷: Edlén against Ciddor 1.6 × 10⁻⁷, plus 3 × 10⁻⁸ | the NIST page | MIRAGE_ON_A_HOT_ROAD |
-| D11d.10 | Light slower in water: the deviation after 3 m of water larger than after air, nearly in proportion to the indices; deviations observable to 1/30 | L. Foucault, *C. R.* 30, 551 (6 May 1850) | 1/30 of a deviation | pp. 555–557 | LIGHT_SLOWER_IN_WATER, whose evidence row sets c over n_air beside Foucault's 298 × 10⁶ m/s of 1862 (`LIGHT_SPEED`; his 500 000 m/s bound as a maximum): 5.93σ, disagrees |
+| D11d.10 | Light slower in water: the deviation after 3 m of water larger than after air, nearly in proportion to the indices; deviations observable to 1/30 | L. Foucault, *C. R.* 30, 551 (6 May 1850) | 1/30 of a deviation | pp. 555–557 | LIGHT_SLOWER_IN_WATER, which has no evidence row until a measured ratio of the speed in air to the speed in water is read (Michelson's of 1884, for carbon disulphide, 1 to 1.75 beside his index 1.65, prints no uncertainty: undecided; `LIGHT_SPEED`). Foucault's 298 × 10⁶ m/s of 1862 is the speed in space, with his 500 000 m/s bound as a maximum; FOUCAULT_SPEED_OF_LIGHT_1862 sets it beside the exact c: 6.21σ, disagrees |
 | D11d.11 | The index of magnesium fluoride for a quarter-wave coating: 1.37771 at 589.3 nm, from Dodge's three-term equation | M. J. Dodge, *Appl. Opt.* 23, 1980 (1984), Table I | accuracy unread, so no spread | the publisher's abstract page | ANTI_REFLECTION_COATING (`mgf2()`) |
 
 ### What each model predicts beside the data
@@ -107,7 +107,8 @@ supernumerary bows inside the primary, which waves alone explain (G. B. Airy, 18
 
 **Light in water.** Newton's emission theory explained refraction by a pull of the denser medium on light's corpuscles,
 and so predicted light faster in water, by n; the wave theory predicts it slower, c/n. Foucault's mirror found it
-slower (D11d.10, to read): LIGHT_SLOWER_IN_WATER.
+slower (D11d.10, to read): LIGHT_SLOWER_IN_WATER. His turning mirror of 1862 measured the speed of light in space,
+298 million m/s, 0.60 percent below c: FOUCAULT_SPEED_OF_LIGHT_1862.
 
 ### How the figures enter
 
@@ -355,6 +356,7 @@ meant to hold (RAYS_AGREE_WITH_WAVES, the rainbow, the mirage), near 1 or below 
 | ANTI_REFLECTION_COATING | A quarter-wave layer on N-BK7: the ideal index 1.2316 cancels the reflection at its wavelength; magnesium fluoride (its index to source, D11d.11) leaves about 1.3% at n = 1.38; colours at other wavelengths. |
 | LIFEGUARD_FERMAT | A lifeguard runs at 7 m/s on sand and swims at 2 m/s: the quickest path to a swimmer bends at the waterline with sin θ₁/sin θ₂ = 3.5, Snell's law from least time. |
 | LIGHT_SLOWER_IN_WATER | Foucault's 1850 question (D11d.10): a pulse through a tube of water and one through air; the water pulse arrives later by (n − 1) L/c, as the wave theory says and Newton's corpuscles deny. |
+| FOUCAULT_SPEED_OF_LIGHT_1862 | Foucault's 1862 figure for the speed of light in space (`LIGHT_SPEED`): a ray out and back along 20 m, 133.5 ns, beside the exact c and his 298 × 10⁶ m/s with its 500 000 m/s bound read as a maximum: 6.21σ, disagrees. |
 | OPTICAL_FIBRE | Light trapped in a glass strip by total reflection, bent round a curve; tightened past the critical angle, it leaks. |
 | FARADAY_CAGE | A wave outside a closed conducting box: inside, the field agrees with zero. |
 | WAVEGUIDE_CUTOFF | Two conducting plates 10 cm apart: waves above 1.49896 GHz travel along them, below it they die within a width. |
