@@ -69,3 +69,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | QA fixes | 2 | fail | the preview stub hid STACK_WITHOUT_MEMORY's crash; Tacoma's phase misstated; rung 2 right for QA, sent back at 2 with notes |
 | 2026-10-07 | a lesson written inside a QA pass | 2 | fail | thin, no uncertainties, derivations missing: lessons start at rung 3 |
 | 2026-10-07 | A book appendix (Appendix C, data and uncertainty) | 3 | pass, merged (3454a05) | reviewer added the missing conclusion, reworded a Bessel sentence resting on an unread source, and listed the untraced items in TO_READ.md; substance and numbers sound |
+| 2026-10-07 | Sources traced for a book part (Part II) | 2 | pass, merged (0d55cc5) | four corrections all confirmed against the sources; reviewer fixed one dossier word (talc for Talg) and carried the IERS table fix into the Tier 5 and 6 notes and a preset |
