@@ -370,6 +370,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.96 | 12 | engine | A front driven by a piston is steady, and crosses by Rankine and Hugoniot | - |
 | A12.97 | 12 | engine | A piston's readings: the books with the heat, the adiabat at rest, a front's arrival | - |
 | A12.98 | 12 | engine | Newton's and Laplace's sound, run from the figures of their time and of ours | - |
+| A12.101 | 12 | engine | A steady force on one disc of the gas, as a train of impulses | - |
+| A12.102 | 12 | engine | Einstein's relation read from the slopes of one window | - |
+| A12.103 | 12 | engine | A heavy disc among light ones, from a canonical start | - |
+| A12.104 | 12 | engine | Epstein's drag, an estimate | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
