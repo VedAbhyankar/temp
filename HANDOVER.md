@@ -201,7 +201,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Sandbox | `wip/sandbox-redesign`, `wip/saved/sandbox-u` | resolve the saved merge; the Universe section; the turning label; homes for Tiers 9 to 13b |
 | Emphasis markers | `wip/no-emphasis`, `wip/saved/no-emphasis-r` | finish the sweep; the style check that enforces it |
 | Lessons, Tiers 2 to 6 | `wip/lessons-tiers-0-6` | finish and merge |
-| Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
+| Evidence rows | `wip/evidence-2` (from `wip/evidence`, merged with main) | Tier 2 to 7 rows done: Kater's seconds pendulum (UNIFORM_FIELD_FROM_NEWTON), Apollo 17's gravimeter (CRATE_ON_THE_MOON), Newton's moon test (FALL_FROM_THE_MOONS_DISTANCE, undecided), real balls' restitution (the three BALL_BOUNCES presets); Huygens and Wren, Atwood and the fractions of Newton's lines are in `docs/sources/TO_READ.md`; presets with no measurement traced remain (Tiers 3, 4 and 6 mostly) |
 | QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
 | Euler's estimate | none | the book's Chapter 8 found the true position outside forward Euler's declared range on the 10 m circle from the first step: a declared limit (A5.6) or a bug; decide with a test |
 | Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
