@@ -59,6 +59,10 @@ class SpringOverlay:
             if row["first"] in places and there is not None:
                 self.joined.append((places[row["first"]], there, row["stretch"]["value"]))
 
+    def points(self):
+        """The far end of every spring, so that a view fits a wall the springs are fixed to."""
+        return [tuple(second) for _, second, _ in self.joined]
+
     def paint(self, painter, projection, view):
         ink = view.palette().text().color()
         for first, second, stretch in self.joined:

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QSizePolicy,
     QToolButton,
 )
 
@@ -28,6 +29,7 @@ SPEEDS = (
     ("10×", 10.0), ("100×", 100.0), ("as fast as it can", None),
 )  # fmt: skip
 NORMAL_SPEED = 3  # 1×, the speed first chosen
+BENT_WIDTH = 300  # pixels the flag naming a bend may take; the tooltip has it whole
 
 
 def _button(name, text, tooltip):
@@ -54,6 +56,10 @@ def _label(text):
 
 class Flag(QToolButton):
     """A few words in red at the end of the bar; it gives up its room before any control."""
+
+    def __init__(self):
+        super().__init__()  # Preferred: the flag shrinks before the controls do
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
     def minimumSizeHint(self):
         return QSize(0, super().minimumSizeHint().height())
@@ -198,7 +204,9 @@ class RunBar(QFrame):
 
     def show_bent(self, short, tip):
         """What the scene's universe bends (viz.universe_panel.bent_text); hidden in ours."""
-        self.bent.setText(short)
+        self.bent.setText(
+            self.bent.fontMetrics().elidedText(short, Qt.TextElideMode.ElideRight, BENT_WIDTH)
+        )
         self.bent.setToolTip(f"{tip}\n\nClick to open the Universe panel." if tip else "")
         self.bent.setVisible(bool(short))
 

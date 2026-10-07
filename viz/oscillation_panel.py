@@ -46,13 +46,19 @@ class OscillationPanel(QWidget):
     def refresh(self, springs, strings, snapshot):
         """springs: readings.springs; strings: readings.strings; snapshot: for the names."""
         names = {body["id"]: body["name"] for body in snapshot["objects"]}
-        count = f"{len(springs)} spring{'s' if len(springs) != 1 else ''}"
+        said = []
+        if springs:
+            said.append(
+                f"{len(springs)} spring{'s' if len(springs) != 1 else ''}. A bar above the line is a "
+                "spring stretched, pulling its ends together; below, one compressed, pushing them "
+                "apart. Each spring's number carries its range."
+            )
         if strings:
-            count += f" and {len(strings)} string{'s' if len(strings) != 1 else ''}"
-        self.heading.setText(
-            f"{count}. A bar above the line is a spring stretched, pulling its ends together; below, one "
-            "compressed, pushing them apart. Each spring's number carries its range."
-        )
+            said.append(
+                f"{len(strings)} string{'s' if len(strings) != 1 else ''}. Each bar is a sine mode "
+                "of the string, in metres; a pluck at a node silences its harmonics."
+            )
+        self.heading.setText(" ".join(said))
         self.tensions.show_values(
             [row["tension"]["value"] for row in springs],
             [f"{row['name']}, stretch {figure_text(row['stretch'], 4)}" for row in springs],

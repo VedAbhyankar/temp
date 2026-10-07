@@ -153,6 +153,7 @@ def test_the_universe_section_resets_to_ours_and_the_view_names_every_bend(windo
     assert window.bend("A7.6", "-1 to 2") is not False
     assert not window.time_bar.bent.isHidden() and "A7.6" in window.time_bar.bent.text()
     assert not window.bent_badge.isHidden() and "A7.6" in window.bent_badge.text()
+    assert window.time_bar.minimumSizeHint().width() < 1000  # a bend does not widen the bar
     assert window.universe_panel.ours_button.isEnabled()
     tab = window.side_tabs.tabBar().tabTextColor(window.side_titles.index("Universe"))
     assert tab.name() == BENT

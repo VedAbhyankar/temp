@@ -52,15 +52,16 @@ class SpacetimeCanvas(QWidget):
         x0, x1, t0, t1 = self._bounds()
         w, h, m = self.width(), self.height(), 36
         size = min(w, h) - 2 * m
+        left = (w - size) / 2  # the square sits in the middle of the room it has
 
         def at(ct, x):
-            return QPointF(m + (x - x0) / (x1 - x0) * size, h - m - (ct - t0) / (t1 - t0) * size)
+            return QPointF(left + (x - x0) / (x1 - x0) * size, h - m - (ct - t0) / (t1 - t0) * size)
 
         painter.setPen(QPen(FAINT, 1))
-        painter.drawRect(int(m), int(h - m - size), int(size), int(size))
+        painter.drawRect(int(left), int(h - m - size), int(size), int(size))
         painter.setPen(INK)
-        painter.drawText(int(m), int(h - m + 16), f"x (m), frame at {self.beta:+.2f} c")
-        painter.drawText(4, int(h - m - size - 6), "ct (m)")
+        painter.drawText(int(left), int(h - m + 16), f"x (m), frame at {self.beta:+.2f} c")
+        painter.drawText(int(left), int(h - m - size - 6), "ct (m)")
         for line in self.lines.values():
             points = line["points"]
             colour = LIGHT if line["flash"] else QColor(line["color"])

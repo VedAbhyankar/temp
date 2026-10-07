@@ -13,6 +13,15 @@ Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact m
 contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
 are in the Environment's Contacts section (viz.environment_panel). The Frame page
 (viz.frame_panel, A2.20, A6.13) is offered once a body has a mass in a plane or in space.
+
+Tiers 9 to 12 join the Readings the same way, each page offered only while the scene holds what
+it shows, and the drawer opens on it after a preset loads (show_home): Oscillation (springs and
+strings, viz.oscillation_panel), Systems (viz.analytical_panel, Tier 10), Charges
+(viz.charge_panel, Tier 11a), Circuits (viz.induction_panel, Tier 11b) and Gas (Tier 12). Their
+overlays are the springs and strings (viz.spring_overlay, viz.string_overlay), the lines of E
+(viz.charge_overlay) and the gases. Tier 13b's spacetime diagram is a page of the Graphs and Tier
+11d's rays are drawn by the systems view; Tier 10's systems have a view of their own
+(viz.mechanism_view).
 """
 
 from PySide6.QtGui import QAction
@@ -57,7 +66,7 @@ def install(window):
         read=lambda scene, snapshot, page: page.refresh(scene),
     )  # fmt: skip
     window.oscillation_panel = window.add_readings_page(
-        "oscillation", "Springs", OscillationPanel(),
+        "oscillation", "Oscillation", OscillationPanel(),
         "Each spring's tension along the chain, and each string's modes (Tier 9)",
         shown=lambda snapshot: any(window.springs_and_strings(snapshot)),
         read=lambda scene, snapshot, page: page.refresh(
