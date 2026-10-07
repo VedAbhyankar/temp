@@ -1990,7 +1990,7 @@ class Scene(
         there = self._ends(first_id, second_id, anchor)
         here = self._objects[first_id].particle.x
         rest = (there - here).magnitude() if rest_length is None else rest_length
-        made = elements.Spring(stiffness, rest, cubic)  # A9.1
+        made = elements.Spring(stiffness, rest, cubic, self.rule("A9.1"))  # A9.1, as bent
         record = oscillation.Record(made, first_id, second_id, anchor, meets)
         self._oscillation.add(self._oscillation.springs, name, record)
         self._springs_changed(f"the spring {name} was added")

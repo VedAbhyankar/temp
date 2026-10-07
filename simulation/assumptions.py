@@ -1421,4 +1421,17 @@ TIER9_ASSUMPTIONS = (
         [f"{_OSC}.Oscillation.check", f"{_SCENE}.reading"],
         [f"{_SPRUNG}test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form"],
     ),
+    Assumption(
+        "A9.26",
+        "A speed of sound below the speed of light",
+        "A chain's speed of sound, a sqrt(k/m), is surely below the speed of light, "
+        "c = 299792458 m/s exactly, or the chain is refused: in our universe no push crosses "
+        "a body faster than light (special relativity, Tier 13b). A scene may bend it (A0.43) "
+        "to allow any speed, and a push then outruns light.",
+        [f"{_OSC}.add_chain", f"{_OSC}._sound_admit"],
+        [
+            "tests/test_tier9_universes.py::test_a_chain_whose_sound_outruns_light_is_refused"
+            "_in_our_universe_and_runs_in_one_that_bends_a9_26"
+        ],
+    ),
 )

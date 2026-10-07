@@ -185,7 +185,7 @@ def _calculator(scene, component, obj, made, x, v):
                 anchors.append(p)
         else:
             damping = r.element.damping if damping is None else damping + r.element.damping
-    if stiffness is None:
+    if stiffness is None or stiffness.lower <= 0.0:  # A9.1 bent: no swing, so no harmonic form
         return None
     if pulled:
         balance, centre, stiffness, planet = _balance_in_pull(scene, mass, stiffness, pull)
