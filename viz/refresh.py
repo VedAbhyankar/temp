@@ -153,8 +153,9 @@ class Refresh:
         self.component_graphs.setVisible(beside)
         if beside:
             tracks = [readings.track(self.scene, body["id"], MOST_POINTS) for body in bodies]
+            horizon = max(self.horizon, now, readings.stop_moment(self.scene) or 0.0)
             self.component_graphs.show_state(
-                tracks, now, max(self.horizon, now), self.selected, self.preview_extents
+                tracks, now, horizon, self.selected, self.preview_extents
             )
 
     def framed(self, snapshot=None):

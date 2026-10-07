@@ -296,6 +296,8 @@ Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the s
 
 **The readings** (`simulation/readings.py`) give a vector component by component, each with its own range, and its length (A1.18): `{"unit", "axes", "components", "magnitude"}`. A snapshot carries the scene's number of axes and each body's telemetry, every quantity the tiers so far compute about it (A1.12): position, velocity, acceleration and speed. `relative()` reads one body's motion seen from another. The engine's Galilean subtraction (A1.13) works it out, and the simulation only reads it out (A1.19). A run writes out as CSV with a column per axis: `x_m`, `y_m`, `v_x_m_per_s`, `calculator_y_m`, each beside its radius. Every assumption held is listed with its layer and the tier that first makes it.
 
+The vector views (`viz/vector_bar.py`, `viz/component_graphs.py`, `viz/vector_arrows.py`) draw what the simulation read out. A scene of two or three axes offers a button for each vector: the place r from the origin, the displacement from a chosen start (`readings.displacement`, Δr = r − r_start by the engine's vector subtraction, so the ranges add; it is the same from any origin), the velocity, the acceleration, and, where a body has a mass, each force by name and the net force. Components draws each arrow resolved along the axes from its tail, with dotted lines to the arrow's tip. x-t, y-t puts x(t) and y(t) (`readings.track`) beside the path, which hides the time it was walked in. A scene of one axis has no vectors: it shows its track and x-t alone. A preset asks for views through `Preset.shows`; the settings are the sandbox's, kept across scenes.
+
 **The presets** (`simulation/presets/tier1.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
 
 1. [Ball launched at 45 degrees](preset:LAUNCH_45): the spec's first scenario
@@ -319,6 +321,7 @@ Every acceleration at Tier 1 is given. The ball falls at 9.8 m/s² because the s
 19. [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN): Galileo's ship, a steady train
 20. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN): velocities add, to zero
 21. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS): a speeding train, the edge of the principle of relativity
+22. [A projectile, vector and components](preset:PROJECTILE_IN_COMPONENTS): v, a and Δr as arrows, their components along the axes, and x(t), y(t) beside the path
 
 Between them they use every kind of watch: positions on all three axes, velocities on two, and a meeting along an axis. They have several bodies, scheduled changes of a vector acceleration, a stop at a time, step sizes compared, and both two and three axes. Some bodies move with constant velocity in two axes and in three. One starts from rest with an acceleration along no axis; another has an acceleration along no axis that lies across its velocity. Pairs of bodies have velocities to subtract in two axes and in three. The test computes this coverage from the loaded scenes themselves; their names play no part (`tests/test_tier1_presets.py`).
 
@@ -338,6 +341,7 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Independence of the axes | Along any direction: an acceleration along no axis | [Acceleration at a slant](preset:SLANTED_ACCELERATION) |
 | Directed acceleration | From rest along a slant: a straight line; equal times down chords | [Galileo's chords](preset:GALILEOS_CHORDS) |
 | Directed acceleration | An acceleration along no axis, across the velocity: a tilted parabola that comes back | [Acceleration at a slant](preset:SLANTED_ACCELERATION) |
+| Directed position | The place, the displacement from a start and the velocity as arrows; their components against time | [A projectile, vector and components](preset:PROJECTILE_IN_COMPONENTS) |
 | Directed acceleration | A change of acceleration mid-flight | [A sideways burn](preset:SIDEWAYS_BURN) |
 | Directed velocity | Constant velocity in two axes and in three | [Crossing a river](preset:RIVER_CROSSING), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Ships passing](preset:PASSING_SHIPS), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Directed position | Three axes: a turned launch, a climb | [A kick turned to the side](preset:KICK_TO_THE_SIDE), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |

@@ -74,3 +74,10 @@ def test_a_long_track_is_thinned_evenly_keeping_both_ends():
     found = readings.track(scene, ball, most=100)
     assert len(found["time"]) <= 101
     assert found["time"][0] == 0.0 and found["time"][-1] == pytest.approx(1.0)
+
+
+def test_the_stop_moment_is_the_time_a_scene_stops_at_or_none():
+    orbit = presets.load(presets.find_preset("ORBIT_IN_COMPONENTS"))
+    assert readings.stop_moment(orbit) == 6000.0
+    scene, _ = launched(0)  # stops when the ball lands: a watch has no moment yet
+    assert readings.stop_moment(scene) is None

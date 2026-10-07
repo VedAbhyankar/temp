@@ -183,7 +183,8 @@ def test_components_are_drawn_along_the_axes_from_the_tail(window, app):
             1
             for x in range(0, picture.width(), 2)
             for y in range(0, picture.height(), 2)
-            if picture.pixelColor(x, y).alpha() and picture.pixelColor(x, y).blue() > 180
+            if picture.pixelColor(x, y).alpha()
+            and picture.pixelColor(x, y).blue() > 180
             and picture.pixelColor(x, y).red() < 140
         )
 

@@ -134,6 +134,15 @@ def watch_label(scene, watch):
     return f"{first} reaches {symbol} = {watch.target.value:g} {watch.target.dimension}"
 
 
+def stop_moment(scene):
+    """The moment in seconds the scene is set to stop at, for a time axis that spans the run;
+    None when it stops at a watch or has no stop."""
+    stop = scene.stop
+    if stop is None or isinstance(stop, Watch):
+        return None
+    return stop.value
+
+
 def stop_label(scene):
     """What the scene stops at, in words."""
     stop = scene.stop
