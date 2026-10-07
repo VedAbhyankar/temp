@@ -133,6 +133,12 @@ def report(scene, label):
             print(f"  driven charges, {fields['formulation']} field:")
             for name, force in account["forces"].items():
                 print(f"    force on {name}: {mN(force)} mN")
+            for row in readings.retarded_distances(scene) or []:
+                print(
+                    f"    news on {row['at']} left {row['source']} at t_r = "
+                    f"{row['t_r_s'].value:.6g} ± {row['t_r_s'].radius:.2g} s, R = "
+                    f"{row['R_m'].value:.10g} ± {row['R_m'].radius:.2g} m from there"
+                )
             print(
                 f"    the forces' sum: {mN(account['sum'])} mN; the drivers': {mN(account['drivers'])} mN"
             )

@@ -1779,6 +1779,20 @@ def grid_layers(scene, name=None, arrows=16):
     return space.layers(names[0], arrows) if names else None
 
 
+def retarded_distances(scene):
+    """[{source, at, t_r_s, R_m}] at the scene's time: for each ordered pair of driven charges,
+    when the news now reaching `at` left `source`, and the distance from the source's place
+    then, the R the retarded field falls with (A11.43); each a quantity with its proven range.
+    None in the instantaneous formulation or with fewer than two driven charges."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    rows = space.retarded_distances(scene.time.value)
+    if rows is None:
+        return None
+    return [{"source": s, "at": a, "t_r_s": tr, "R_m": R} for s, a, tr, R in rows]
+
+
 def momentum_account(scene):
     """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
     rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
