@@ -100,3 +100,20 @@ def test_the_temperature_drops_out_and_a_slit_past_the_free_path_is_refused():
     )  # fmt: skip
     with pytest.raises(ValueError, match="A12.39"):  # a slit 4 nm wide, past 3.62 nm
         preset.evidence(small)
+
+
+def test_all_51_points_lie_within_3_sigma_of_v_to_the_fourth_and_35_beyond_it_of_v_cubed():
+    from simulation.datasets.miller_kusch import POINTS, point
+
+    curves = (
+        lambda v: 20 * v**4 * math.exp(2 * (1 - v * v)),  # A12.40: peak 20 at V = 1
+        lambda v: 20 * v**3 * math.exp(1.5 * (1 - v * v)),
+    )
+    found = []
+    for curve in curves:
+        gaps = [(point(r, v).value.value - curve(float(v)), point(r, v).sigma.value)
+                for r, v, _ in POINTS]  # fmt: skip
+        beyond = sum(abs(d) > 3 * s for d, s in gaps)
+        rms = math.sqrt(math.fsum(d * d for d, _ in gaps) / len(gaps))
+        found.append((beyond, round(rms, 2)))
+    assert found == [(0, 0.30), (35, 1.52)]

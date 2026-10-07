@@ -51,11 +51,14 @@ TIER12_GAS_ASSUMPTIONS = (
         "A12.40",
         "A figure of arbitrary scale is set beside a theory in its own units",
         "A beam's intensity is printed in units of the experimenter's own, and its speed in "
-        "units of the speed of its maximum: a theory is set beside it with its maximum put "
+        "units of the speed of its maximum, as read here: a theory is set beside it with its maximum put "
         "where the figure's reads, 20 at the reduced velocity 1, and the figure's maximum "
-        "must read that within three standard uncertainties; the temperature then drops "
-        "out of the comparison.",
+        "must read that within three standard uncertainties. The two scales are read "
+        "from the figure: each theory's peak is put at V = 1, which fixes "
+        "its oven temperature from the data, so the comparison tests the curve's shape and "
+        "leaves the oven's temperature untested.",
         [f"{_PRESETS}.miller_kusch_evidence"],
-        [f"{_P}the_selectors_factor_of_v_makes_the_beam_follow_miller_and_kusch_and_v_cubed_fails"],
+        [f"{_P}the_selectors_factor_of_v_makes_the_beam_follow_miller_and_kusch_and_v_cubed_fails",
+         f"{_P}all_51_points_lie_within_3_sigma_of_v_to_the_fourth_and_35_beyond_it_of_v_cubed"],  # fmt: skip
     ),
 )

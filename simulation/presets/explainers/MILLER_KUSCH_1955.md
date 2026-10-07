@@ -12,17 +12,17 @@ The selector's window of speeds widens in proportion to the speed it selects (A1
 
   I(v) ∝ v⁴ e^(−m v²/2kT),  peak √(4kT/m).
 
-The figure plots intensity against the reduced velocity V, the speed in units of the speed of the intensity maximum, with the intensity scaled to 20 at V = 1 (A12.40). Writing v = V v_peak, the oven's temperature drops out and the curve reads
+The figure plots intensity against a reduced velocity V whose maximum sits at 1.0, with the intensity scaled to 20 there. The paper's definition of V is unread (docs/sources/TO_READ.md); V is read here as the speed in units of the speed of the intensity maximum (A12.40). Writing v = V v_peak, the temperature leaves the formula and the curve reads
 
   I(V) = 20 V⁴ e^(2(1 − V²)),
 
-against 20 V³ e^(3(1 − V²)/2) for the beam with no selector. For thallium, m = 3.3938 × 10⁻²⁵ kg (204.38 u), at 870 K (chosen: the oven's temperature in the paper is unread), the peaks are 266.1 m/s inside, 325.9 m/s through the slit and 376.3 m/s behind the selector. The slit must be narrower than the free path, so that an atom crosses it without meeting another: here the path is 38.1 nm and the slit 4 nm, a ratio of 9.5 (A12.39).
+against 20 V³ e^(3(1 − V²)/2) for the beam with no selector. Both scales, the 20 and the unit of V, are read from the figure. Putting each curve's peak at V = 1 fixes its oven temperature from the data, and the v³ curve's at 4/3 of the v⁴ curve's, so the comparison tests the shape alone and leaves the oven's temperature untested. For thallium, m = 3.3938 × 10⁻²⁵ kg (204.38 u), at 870 K (chosen: the oven's temperature in the paper is unread), the peaks are 266.1 m/s inside, 325.9 m/s through the slit and 376.3 m/s behind the selector. The slit must be narrower than the free path, so that an atom crosses it without meeting another: here the path is 38.1 nm and the slit 4 nm, a ratio of 9.5 (A12.39).
 
 ### In the scene
 
 Space. The gas Thallium: 400 spheres 0.34 nm across, chosen, in a box 20.2 nm on a side, drawn from seed 7 with a Maxwellian spread at 870 K (A12.23). Every wall is thermal at 870 K (A12.17). The right wall has a slit 4 nm by 16 nm: an atom whose centre reaches the wall there leaves the gas, counted with its speed (A12.34). The sandbox draws the gas on the plane of x and y (A12.30).
 
-The evidence rows read the gas's own mass and temperature and set the engine's density of the beam's speeds beside seven of the 24 points of run 99 in Miller and Kusch's figure.
+The evidence rows read the gas's own mass and temperature and set the engine's density of the beam's speeds beside seven of the 24 points of run 99 in Miller and Kusch's figure, chosen by hand to span the steep rise to the tail. All 51 points are summarised under What it shows.
 
 ### Look
 
@@ -34,7 +34,7 @@ The evidence panel sets two curves beside run 99. With the selector's factor v, 
 
 ### What it shows
 
-A beam is a biased sample of its oven, and the selector biases it once more. The gas core's atoms that leave follow v³ e^(−m v²/2kT); the figure of 1955 follows v⁴ e^(−m v²/2kT) because its instrument adds a factor of v. Over all 51 digitised points, none lies beyond 3 standard uncertainties of the v⁴ curve and the rms difference is 0.30, 1.5% of the maximum. Against v³, 35 points lie beyond 3 standard uncertainties and the rms difference is 1.52.
+A beam is a biased sample of its oven, and the selector biases it once more. The gas core's atoms that leave follow v³ e^(−m v²/2kT); the figure of 1955 follows v⁴ e^(−m v²/2kT) because its instrument adds a factor of v. Over all 51 digitised points, none lies beyond 3 standard uncertainties of the v⁴ curve and the rms difference is 0.30, 1.5% of the maximum. Against v³, 35 points lie beyond 3 standard uncertainties and the rms difference is 1.52. The counts hold for a smooth curve of degree 5, 7 or 8 in place of 6: none and 35.
 
 The agreement is not exact. Averaged over the 20 points below V = 0.9 the data lie 0.26 under the curve, and over the 21 above V = 1.2 they lie 0.27 over it, while the 10 between agree to 0.001. Miller and Kusch remark the same on their figure, as the secondary source quotes them: "the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve. The intensities at the maximum velocity would no longer coincide and the experimental distribution would then appear to be deficient of atoms on the low velocity side." Here both curves are matched at the maximum, and the pattern is that deficiency below it and excess above. The paper's cause for it, and any account of collisions near the slit, are unread (docs/sources/TO_READ.md), and this scene gives none: its slit is ideal.
 
@@ -42,7 +42,7 @@ The copy read has no error bars, so each sigma, 0.21 to 0.32 in the figure's uni
 
 ### Try
 
-Put the same 400 atoms in a box 9.4 nm on a side, with a slit 4 nm by 8 nm: the free path falls to 3.62 nm, below the slit, and the evidence refuses, since the atoms have met on the way out (A12.39). Raise the oven's temperature: the peaks move as √T, and the curves in V stay where they are, since the temperature drops out of the reduced velocity.
+Put the same 400 atoms in a box 9.4 nm on a side, with a slit 4 nm by 8 nm: the free path falls to 3.62 nm, below the slit, and the evidence refuses, since the atoms have met on the way out (A12.39). Raise the oven's temperature: the peaks move as √T, and the curves in V stay where they are, since V takes the peak's speed as its unit.
 
 ### Build it yourself
 

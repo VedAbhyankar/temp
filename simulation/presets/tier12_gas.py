@@ -99,7 +99,8 @@ def miller_kusch_1955(scene):
 
 
 FIGURE_MAXIMUM = 20.0  # the figure's intensity at its maximum, V = 1: its own units
-# run 99's points the evidence reads: seven of its 24, from the steep rise to the tail
+# run 99's points the evidence reads: seven of its 24, chosen by hand to span the steep rise to
+# the tail; all 51 are checked in tests/test_tier12_gas_presets.py
 MILLER_KUSCH_ROWS = ((99, "0.484"), (99, "0.619"), (99, "0.823"), (99, "1.226"), (99, "1.411"),
                      (99, "1.613"), (99, "1.781"))  # fmt: skip
 
@@ -109,7 +110,8 @@ def miller_kusch_evidence(scene):
     figure: with the selector's window growing as v (v^4 e^(-x)), and without it (v^3 e^(-x)).
 
     Each curve is placed at 20 where V = 1, the figure's own scale and unit of speed (A12.40);
-    the temperature drops out of the shape, so the oven's, unread in the paper, is not needed.
+    the temperature leaves the formula, and the oven's, unread in the paper, is not needed;
+    the two scales come from the figure, so the shape alone is tested.
     """
     gas = scene.gas("Thallium")
     mass, kelvin, k = gas.mass.value, gas.wall_temperature, BOLTZMANN.value
