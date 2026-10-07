@@ -20,6 +20,7 @@ from simulation.datasets.foucault_1851 import FOUCAULT_1851
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
+from simulation.datasets.miller_kusch import MILLER_KUSCH
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
@@ -52,6 +53,7 @@ DATASETS = (
     OPTICS,
     FRICTION,
     THERMAL,
+    MILLER_KUSCH,
     ISING,
     ENGINES,
     CARBON_DIOXIDE,
