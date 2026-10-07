@@ -355,4 +355,29 @@ ASSUMPTIONS = (
             "_the_rounding",
         ],
     ),
+    Assumption(
+        "A5.29",
+        "A long run is one nominal run in floats, its truncation estimated by halving the step",
+        "Where a run spans decades and a World would take hours, a LongRun steps the same law "
+        "by velocity Verlet in binary64 floats, from the middles of its inputs alone. Each body "
+        "is given by its G M, zero or above, in three axes; it steps forward, a whole number of "
+        "steps; two bodies at one place have no pull. Its truncation is estimated by the same run "
+        "at half the step, |r_h - r_(h/2)| / 3; its inputs' ranges by runs from other inputs; "
+        "its rounding, far below the truncation, is not counted. Every figure is an estimate.",
+        [
+            "engine.tier5_gravitation.long_run.LongRun.__init__",
+            "engine.tier5_gravitation.long_run.LongRun.accelerations",
+            "engine.tier5_gravitation.long_run.LongRun.step",
+            "engine.tier5_gravitation.long_run.LongRun.run",
+            "engine.tier5_gravitation.long_run.closest_approaches",
+            "engine.tier5_gravitation.long_run.richardson",
+        ],
+        [
+            "tests/test_tier5_long_run.py::test_the_float_pull_is_gravity_accelerations_law_axis"
+            "_by_axis",
+            "tests/test_tier5_long_run.py::test_a_circle_returns_after_keplers_period_its_miss"
+            "_falling_as_h_squared",
+            "tests/test_tier5_long_run.py::test_a_long_run_refuses_what_a5_29_rules_out",
+        ],
+    ),
 )
