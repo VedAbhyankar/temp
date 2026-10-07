@@ -1,6 +1,6 @@
 # Numbers that know their own error
 
-On 25 February 1991 a Patriot missile battery at Dhahran, in Saudi Arabia, failed to track an incoming Iraqi Scud and did not fire at it. The missile struck a barracks and killed twenty-eight American soldiers. A year later the United States General Accounting Office traced the failure to a number that every computation in the battery had trusted: the time since the system was switched on. The battery had been running for about a hundred hours, and its clock was a third of a second wrong.[@gao1992patriot, 1, 9, 15]
+On 25 February 1991 a Patriot missile battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} in Saudi Arabia, failed to track an incoming Iraqi Scud{{index:Patriot missile}} and did not fire at it. The missile struck a barracks and killed twenty-eight American soldiers. A year later the United States General Accounting Office traced the failure to a number that every computation in the battery had trusted: the time since the system was switched on. The battery had been running for about a hundred hours, and its clock was a third of a second wrong.[@gao1992patriot, 1, 9, 15]
 
 Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other. This chapter asks what a number computed by a machine must carry so that whoever uses it knows how far to trust it, and it builds the engine's answer: a number that holds, beside its value, a proven bound on its error. Everything that follows in the book rests on that answer. The engine that runs beside the book computes with such numbers and nothing else, and every figure is drawn from them.
 
@@ -31,17 +31,17 @@ Every number in that computer was held as though it were exact. None carried a s
 
 ## The numbers a computer holds {#sec:binary64}
 
-A computer holds a finite set of numbers. The engine uses IEEE 754 binary64, the format of Python's `float` and of almost every scientific program written since the standard was adopted in 1985.[@ieee754-2019] A binary64 number is a sign, an integer significand m and an exponent e,
+A computer holds a finite set of numbers. The engine uses IEEE 754 binary64,{{index:binary64}} the format of Python's `float` and of almost every scientific program written since the standard was adopted in 1985{{chronology:ieee754-1985}}.[@ieee754-2019] A binary64 number is a sign, an integer significand m and an exponent e,
 
 x = ± m × 2^{e−52},  2⁵² ≤ m < 2⁵³,  {#eq:binary64}
 
 for the normal numbers, with e from −1022 to 1023. Below 2⁻¹⁰²² the significand may be smaller and the spacing stays at 2⁻¹⁰⁷⁴: these are the *subnormal* numbers. Every binary64 number is therefore a fraction whose denominator is a power of two, and a fraction in lowest terms whose denominator has any other prime factor has no binary64 form at all. Neither 1/10 = 1/(2 × 5) nor 1/3 nor 9.8 can be held.
 
-Between 2^k and 2^{k+1} the binary64 numbers are evenly spaced, 2^{k−52} apart. That spacing is the *unit in the last place*, ulp(x), of a number x in that stretch: 2.2 × 10⁻¹⁶ at 1, 1.4 × 10⁻¹⁷ at 0.1, and 5.8 × 10⁻¹¹ at 360 000. Relative to their size the numbers are equally dense everywhere; in absolute terms they thin out as they grow. A result that is not itself a binary64 number is rounded to the nearest one, and a tie goes to the one whose last bit is even. The rounded result fl(x) lies at most half a spacing from x, and relative to x that bound reads
+Between 2^k and 2^{k+1} the binary64 numbers are evenly spaced, 2^{k−52} apart. That spacing is the *unit in the last place*,{{index:ulp}} ulp(x), of a number x in that stretch: 2.2 × 10⁻¹⁶ at 1, 1.4 × 10⁻¹⁷ at 0.1, and 5.8 × 10⁻¹¹ at 360 000. Relative to their size the numbers are equally dense everywhere; in absolute terms they thin out as they grow. A result that is not itself a binary64 number is rounded to the nearest one, and a tie goes to the one whose last bit is even. The rounded result fl(x) lies at most half a spacing from x, and relative to x that bound reads
 
 fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³ ≈ 1.11 × 10⁻¹⁶,  {#eq:standard-model}
 
-for every x in the normal range. The number u is the *unit roundoff*. Equation {{ref:eq:standard-model}}, the standard model of floating-point arithmetic, is the whole of what the hardware promises about one operation: it forms the exact sum, difference, product, quotient or square root of two binary64 numbers and rounds it once.[@higham2002accuracy, chap. 2] {{ref:ch:IA}} proves the bound and builds on it.
+for every x in the normal range. The number u is the *unit roundoff*.{{index:unit roundoff}} Equation {{ref:eq:standard-model}}, the standard model of floating-point arithmetic, is the whole of what the hardware promises about one operation: it forms the exact sum, difference, product, quotient or square root of two binary64 numbers and rounds it once.[@higham2002accuracy, chap. 2] {{ref:ch:IA}} proves the bound and builds on it.
 
 The number stored for 0.1 is 3602879701896397/2⁵⁵, which in decimal is 0.1000000000000000055511151231257827021181583404541015625, larger than a tenth by 5.55 × 10⁻¹⁸ ({{ref:fig:tenth}}). Rounding is as small as equation {{ref:eq:standard-model}} says, and it does not go away. Adding 0.1 to 0.2 gives 0.30000000000000004; adding 0.1 to a running total ten times gives 0.9999999999999999. Neither result is a fault of the hardware. Each addition rounds once, and the roundings accumulate.
 
@@ -72,11 +72,11 @@ A clock stepping by dt keeps exact time only when dt is a binary fraction; choos
 
 ## A range, and how it passes through arithmetic {#sec:ranges}
 
-The engine's answer to the Patriot's clock is a number that carries its own error bound. A `Quantity` holds a binary64 value v, a dimension and a radius r ≥ 0, and it stands for every real number in the interval
+The engine's answer to the Patriot's clock is a number that carries its own error bound. A `Quantity` holds a binary64 value v, a dimension and a radius{{index:radius}} r ≥ 0, and it stands for every real number in the interval
 
 [v − r, v + r],  {#eq:range}
 
-which the book calls its *range*. The engine's promise, assumption A0.8, is that the exact value a quantity stands for lies in its range after every operation, every rounding counted. A quantity typed as a whole number or a binary fraction, 20 m or 0.5 s, has radius zero. A decimal that binary cannot hold enters through `decimal("0.1", SECOND)`, with half the spacing at 0.1 as its radius, 6.94 × 10⁻¹⁸ s, which covers the gap of 5.55 × 10⁻¹⁸ s to the exact tenth (A0.10).
+which the book calls its *range*.{{index:range}} The engine's promise, assumption A0.8, is that the exact value a quantity stands for lies in its range after every operation, every rounding counted. A quantity typed as a whole number or a binary fraction, 20 m or 0.5 s, has radius zero. A decimal that binary cannot hold enters through `decimal("0.1", SECOND)`, with half the spacing at 0.1 as its radius, 6.94 × 10⁻¹⁸ s, which covers the gap of 5.55 × 10⁻¹⁸ s to the exact tenth (A0.10).
 
 Each operation must then give its result a range that holds every exact result its operands allow. We begin with a sum. Let the operands stand for $v_a + α$ and $v_b + β$, where $|α| ≤ r_a$ and $|β| ≤ r_b$. The machine computes $s = fl(v_a + v_b)$, and a short sequence of further additions, Knuth's TwoSum, recovers the exact rounding error $e = (v_a + v_b) − s$ as a binary64 number ({{ref:ch:IA}} proves that it does). The exact result is then
 
@@ -119,7 +119,7 @@ the range running from 2.0203050891044207 s to 2.0203050891044225 s.
 The computation is good to fifteen significant figures, and the range certifies it. Every one of those figures is a statement about the computation and none is a statement about a falling ball: a ball dropped in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. The range answers exactly one question, how far rounding has moved the computed number from the exact consequence of its inputs. How well the inputs themselves are known is the separate question of {{ref:sec:measured}}.
 :::
 
-Two quantities *agree* when their ranges overlap, that is, when
+Two quantities {{define:agrees|agree}} when their ranges overlap, that is, when
 
 |v_a − v_b| ≤ r_a + r_b,  {#eq:agree}
 
@@ -167,7 +167,7 @@ A *definition* is exact by agreement. The standard acceleration of gravity is th
 
 A *computed* number is the engine's own, and its range is proven, by {{ref:sec:binary64}} and {{ref:sec:ranges}}.
 
-A *measured* number is a statement about a distribution. A length measured many times gives results that scatter, and a careful experimenter reports a best estimate and a *standard uncertainty* σ, the standard deviation of the distribution from which the estimate is drawn, by the conventions of the *Guide to the Expression of Uncertainty in Measurement*.[@jcgm2008gum, §2.3.1] The Newtonian constant of gravitation, as CODATA recommended it in 2018, is
+A *measured* number is a statement about a distribution. A length measured many times gives results that scatter, and a careful experimenter reports a best estimate and a *standard uncertainty*{{index:standard uncertainty}} σ, the standard deviation of the distribution from which the estimate is drawn, by the conventions of the *Guide to the Expression of Uncertainty in Measurement*{{chronology:gum1993}}.[@jcgm2008gum, §2.3.1] The Newtonian constant of gravitation, as CODATA recommended it in 2018, is
 
 G = 6.674 30(15) × 10⁻¹¹ m³ kg⁻¹ s⁻²,  {#eq:G}
 

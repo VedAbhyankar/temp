@@ -1,6 +1,6 @@
 # Falling
 
-Among Galileo's working papers on motion, bound today as manuscript 72 of the Biblioteca Nazionale Centrale in Florence, is a sheet whose reverse side, folio 107v, carries a small table of three columns. The middle column counts from 1 to 8. The left column holds the squares of those counts, 1, 4, 9 and so on to 64. The right column holds eight distances, in the small unit Galileo called the *punto*: 33 (or 32; the ink allows both readings), 130, 298, 526, 824, 1192, 1620 and 2104.[@galileo-ms72, fol. 107v, C01] The page states no apparatus, no date and no uncertainty. Historians agree that the distances are those covered in equal times by a ball rolling from rest down a gently inclined plane, and that the left column is Galileo's own comparison of them with the squares of the times.[@drake1978galileo, 86–91; @naylor1980projectile, 555–557]
+Among Galileo's working papers on motion, bound today as manuscript 72 of the Biblioteca Nazionale Centrale in Florence, is a sheet whose reverse side, folio 107v,{{index:Galileo!folio 107v}} carries a small table of three columns. The middle column counts from 1 to 8. The left column holds the squares of those counts, 1, 4, 9 and so on to 64. The right column holds eight distances, in the small unit Galileo called the *punto*: 33 (or 32; the ink allows both readings), 130, 298, 526, 824, 1192, 1620 and 2104.[@galileo-ms72, fol. 107v, C01] The page states no apparatus, no date and no uncertainty. Historians agree that the distances are those covered in equal times by a ball rolling from rest down a gently inclined plane, and that the left column is Galileo's own comparison of them with the squares of the times.[@drake1978galileo, 86–91; @naylor1980projectile, 555–557]
 
 The table poses the two questions this chapter answers. The first is what law a falling body obeys, and how well eight numbers written four hundred years ago, without a stated error, can establish it. The second is the question {{ref:ch:1}} left open: how a computer, which can only take steps of finite length, can follow a motion whose speed changes at every instant, and prove how far its steps have strayed. The answer to the first is the law of uniformly accelerated motion; the answer to the second is the engine's first integrator, forward Euler, with its error declared at every step and checked against the law in closed form. The chapter treats the law in the order of its history, from the folio to Galileo's published proof, and the method in the order of its logic, from one step to the limit of infinitely many.
 
@@ -52,7 +52,7 @@ The comparison {{ref:sec:1/measured}} called for is complete: a proven predictio
 
 ## Equal increments of speed in equal times {#sec:uniform-acceleration}
 
-Galileo published the law in 1638, in the Third Day of his *Two New Sciences*, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] In modern terms the definition concerns two rates. A body on a line has a position x(t). Its *velocity* v is the rate at which the position changes, and its *acceleration* a the rate at which the velocity changes:
+Galileo published the law in 1638, in the Third Day of his *Two New Sciences*,{{index:Galileo!Two New Sciences}} as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] In modern terms the definition concerns two rates. A body on a line has a position x(t). Its *velocity* v is the rate at which the position changes, and its *acceleration* a the rate at which the velocity changes:
 
 v = dx/dt,  a = dv/dt.  {#eq:rates}
 
@@ -113,7 +113,7 @@ t = 2.020305089104421 ± 9.2 × 10⁻¹⁶ s,  v = −19.79899 m/s.  {#eq:landin
 
 ## Forward Euler and the error it declares {#sec:euler}
 
-A simulation cannot evaluate equation {{ref:eq:position}} for a motion whose acceleration it does not know in advance; it must build the motion from the rates, a step at a time. The simplest rule, which the engine uses at this tier, is *forward Euler*: over a step of length dt, move the body at the velocity it has at the start of the step, then change the velocity at the acceleration it has:
+A simulation cannot evaluate equation {{ref:eq:position}} for a motion whose acceleration it does not know in advance; it must build the motion from the rates, a step at a time. The simplest rule, which the engine uses at this tier, is *forward Euler*:{{index:forward Euler}} over a step of length dt, move the body at the velocity it has at the start of the step, then change the velocity at the acceleration it has:
 
 x ← x + v dt,  v ← v + a dt.  {#eq:euler}
 
@@ -138,7 +138,7 @@ Without the declaration a run would still print numbers, each wrong by up to ½ 
 
 ## Halving the step, and the landing's window {#sec:halving}
 
-Equation {{ref:eq:euler-lag}} says that the error at a fixed time is in proportion to dt: halve the step and the error halves. A method whose error at a fixed time shrinks as the first power of the step is of the *first order*. [Car accelerating from rest](preset:CAR_FROM_REST) runs a car from rest at 2 m/s² for 10 s, and its Euler place falls short of the calculator's 100 m by ½ × 2 × 10 × dt = 10 dt metres: 1 m at dt = 0.1 s, 0.1 m at 0.01 s, and 0.010 m at the preset's 0.001 s, where the sandbox reads 99.990 ± 0.010 m. {{ref:fig:first-order}} draws seven step sizes; [Euler's error, step by step](preset:EULER_ERROR_GROWS) draws the error step by step in the sandbox.
+Equation {{ref:eq:euler-lag}} says that the error at a fixed time is in proportion to dt: halve the step and the error halves. A method whose error at a fixed time shrinks as the first power of the step is of the *first order*.{{index:order of a method}} [Car accelerating from rest](preset:CAR_FROM_REST) runs a car from rest at 2 m/s² for 10 s, and its Euler place falls short of the calculator's 100 m by ½ × 2 × 10 × dt = 10 dt metres: 1 m at dt = 0.1 s, 0.1 m at 0.01 s, and 0.010 m at the preset's 0.001 s, where the sandbox reads 99.990 ± 0.010 m. {{ref:fig:first-order}} draws seven step sizes; [Euler's error, step by step](preset:EULER_ERROR_GROWS) draws the error step by step in the sandbox.
 
 ::: figure first-order
 {{svg:ch02.first_order}}
@@ -167,7 +167,7 @@ The landing is noticed at the end of the step that contains t*, and its proven w
 
 ## Zeno's race and the limit of the steps {#sec:zeno}
 
-Equation {{ref:eq:euler-lag}} says that the simulated motion approaches the true one as dt approaches zero, and the definition of velocity in equation {{ref:eq:rates}} is itself such a limit. The oldest objection to both is Zeno's, as Aristotle reports it. Achilles, ten times as fast as a tortoise given a head start, must first reach the place the tortoise started from; by then it has moved on, and he must reach its new place, and so without end. Infinitely many tasks, the argument runs, cannot be completed, so he never draws level.[@aristotle-physics, 6.9, 239b14–29]
+Equation {{ref:eq:euler-lag}} says that the simulated motion approaches the true one as dt approaches zero, and the definition of velocity in equation {{ref:eq:rates}} is itself such a limit. The oldest objection to both is Zeno's,{{index:Zeno's paradox}} as Aristotle reports it. Achilles, ten times as fast as a tortoise given a head start, must first reach the place the tortoise started from; by then it has moved on, and he must reach its new place, and so without end. Infinitely many tasks, the argument runs, cannot be completed, so he never draws level.[@aristotle-physics, 6.9, 239b14–29]
 
 The argument fails on one fact: infinitely many steps can take a finite time. In [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), Achilles runs at 10 m/s and the tortoise at 1 m/s with 100 m of start. Achilles reaches the tortoise's successive places at 10, 11, 11.1 and 11.11 s, each stage a tenth as long as the last, and the stages sum to the geometric series
 
