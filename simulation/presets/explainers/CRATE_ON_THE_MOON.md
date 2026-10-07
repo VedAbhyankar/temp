@@ -18,6 +18,8 @@
 
 **Try.** Stand the scene on the Earth (`set_planet("earth")`): the crate now weighs 98.2021 N and both land at 1.00911 s, the pushed one 2.546 m along, and still it reaches 5 m/s along at 1 s.
 
+Measured. The Evidence panel sets the Moon's pull in this scene beside Apollo 17's gravimeter. A gravimeter carried on the lunar rover read the change of gravity from station to station across the Taurus-Littrow valley, and tied to a known value on the Earth it gave 162 694.6 milligals at the lunar module's site, 1.626946 m/s², with "an uncertainty of ±5 mgal" ascribed to it, 5 × 10⁻⁵ m/s², read here as a standard uncertainty (Talwani and others, chapter 13 of the Apollo 17 Preliminary Science Report, NASA SP-330, 1973). The scene's pull is G M/r² for the Moon's measured G M and mean radius, 1.62421 m/s², which stands 54.5σ below the measurement at the nominal values. The Moon is not the sphere the scene gives it: its surface runs about 9.2 km below to 10.8 km above the mean sphere, and the valley's own mass adds to the pull. With the pull's range widened to hold the pull at both ends of that span, 1.60420 to 1.64422 m/s², the measurement lies inside and the row reads agrees. It says that the sphere and the gravimeter cannot be told apart at the sphere's width; the 0.17 percent between them is smaller than the relief's. The weight in the first paragraph, 16.24 N for 10 kg, is this pull; the measured pull would make it 16.27 N.
+
 **Build it yourself.**
 
 ```python

@@ -144,3 +144,13 @@ def test_allens_balls_as_printed_and_the_scenes_restitution_beside_them():
     lower = [v for _, _, v in _rows("BALL_BOUNCES_LOWER")]
     assert lower == ["disagrees", "disagrees", "agrees", "disagrees"]
     assert [v for _, _, v in _rows("BALL_BOUNCES_ON_THE_MOON")] == lower
+
+
+def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_inside_the_reliefs_range():
+    gravity = find("LUNAR_GRAVITY")
+    site = gravity["Apollo 17 gravimeter, the pull at the lunar module's site"]
+    assert "162 694.6" in site.source.where and "+-5 mgal" in site.source.where
+    assert abs(site.value.value - 1.626946) < 1e-9 and abs(site.sigma.value - 5e-5) < 1e-12
+    second = gravity["Apollo 17 gravimeter, the second value after the third moonwalk"]
+    assert abs(second.value.value - 1.627015) < 1e-9 and second.sigma is None
+    assert [v for _, _, v in _rows("CRATE_ON_THE_MOON")] == ["agrees"]

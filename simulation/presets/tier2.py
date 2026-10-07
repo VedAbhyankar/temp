@@ -15,7 +15,9 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import MOON_GM, MOON_RADIUS
 from simulation.datasets.falling import FALLING
+from simulation.datasets.moon_gravity import LUNAR_GRAVITY
 from simulation.presets.evidence import named, third_law_evidence
 from simulation.presets.preset import Preset
 
@@ -414,7 +416,6 @@ def hover(scene):
     scene.stop_at_time(decimal("6", SECOND))
 
 
-
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
 
 TWO = decimal("2", DIMENSIONLESS)
@@ -444,7 +445,10 @@ def _falling_evidence(scene):
     ratios = [_weight_per_mass(scene, body) for body in (marble, ball)]
     newton = Quantity(2 * abs(ratios[0] - ratios[1]) / (ratios[0] + ratios[1]), DIMENSIONLESS,
                       radius=2 * ROUNDING)  # fmt: skip
-    platinum, titanium = FALLING["MICROSCOPE's platinum mass"], FALLING["MICROSCOPE's titanium mass"]
+    platinum, titanium = (
+        FALLING["MICROSCOPE's platinum mass"],
+        FALLING["MICROSCOPE's titanium mass"],
+    )
     pendulums, microscope = FALLING["Newton's pendulums, eta"], FALLING["MICROSCOPE, eta(Ti, Pt)"]
     equal = decimal("0", DIMENSIONLESS)  # equal weights: Aristotle's speeds are equal
     aristotle = "Aristotle, read as a fall in proportion to weight"
@@ -456,6 +460,38 @@ def _falling_evidence(scene):
     ]
 
 
+# The Moon's surface lies between 9.2 km below and 10.8 km above its mean sphere: an estimate,
+# the figures as quoted for the Lunar Orbiter Laser Altimeter's elevations (Smith et al.,
+# Geophys. Res. Lett. 37, L18204, 2010), whose table is unread (docs/sources/TO_READ.md). The
+# pull of a sphere of the mean radius leaves out the relief and the mass anomalies it stands
+# for, so the pull's range holds the pull at both ends of that span.
+RELIEF_BELOW = decimal("9200", METRE)
+RELIEF_ABOVE = decimal("10800", METRE)
+
+
+def moon_pull_range(scene):
+    """The Moon's pull at its surface as the sphere of the scene gives it, the range widened
+    by the relief just named and by the turning left out (A5.27, decisions 9)."""
+    drop = named(scene, "Dropped crate")
+    pull = scene.gravity_on(drop.id).magnitude()
+    low = MOON_GM / (MOON_RADIUS + RELIEF_ABOVE) / (MOON_RADIUS + RELIEF_ABOVE)
+    high = MOON_GM / (MOON_RADIUS - RELIEF_BELOW) / (MOON_RADIUS - RELIEF_BELOW)
+    reach = (
+        max(high.upper - pull.value, pull.value - low.lower) + scene.turning_left_out(drop.id).upper
+    )
+    return pull.widened_by(Quantity(reach, pull.dimension))
+
+
+def _moon_evidence(scene):
+    """The Moon's pull from its mass and radius, beside Apollo 17's gravimeter."""
+    theory = "Newton's law, the Moon's G M and mean radius, its relief and turning in the range"
+    return [
+        (
+            theory,
+            moon_pull_range(scene),
+            LUNAR_GRAVITY["Apollo 17 gravimeter, the pull at the lunar module's site"],
+        )
+    ]
 
 
 TIER2_PRESETS = [
@@ -607,6 +643,7 @@ TIER2_PRESETS = [
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=2,
+        evidence=_moon_evidence,
     ),
     Preset(
         "MASSES_ON_ONE_PATH",
