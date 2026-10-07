@@ -1,8 +1,7 @@
 """Tier 10's engine assumptions, the ones analytical mechanics brings, in Tier 0's form.
 
-The ids follow the plan's register (docs/plans/tier10.md, "Assumptions to register"). A10.12
-(turning coordinates) and A10.14 (a section's crossing) wait for the code that enforces
-them; A10.17 onward are the simulation's.
+The ids follow the plan's register (docs/plans/tier10.md, "Assumptions to register"). A10.17
+onward are the simulation's.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -119,6 +118,16 @@ ASSUMPTIONS = (
         [f"{_PKG}.chaos.benettin", f"{_PKG}.chaos.horizon"],
         ["tests/test_tier10_twins.py::test_a_twin_with_no_offset_never_parts_and_benettin"
          "_refuses_it"],  # fmt: skip
+    ),
+    Assumption(
+        "A10.12",
+        "Turning coordinates are a choice of coordinates",
+        "A system may name its places in axes that turn, a turntable's or a turning planet's "
+        "ground; the scene's frame stays inertial (A2.10), the places are read into it, and the "
+        "Coriolis and centrifugal terms come from L with no force typed.",
+        [f"{_PKG}.frames.turning", f"{_PKG}.frames.on_turning_planet"],
+        ["tests/test_tier10_frames.py::test_foucaults_plane_turns_at_the_sine_law_with_the"
+         "_plumb_line_and_airys_ellipse_counted"],  # fmt: skip
     ),
     Assumption(
         "A10.13",
