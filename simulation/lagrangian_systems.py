@@ -31,6 +31,7 @@ from engine.tier10_analytical.lagrangian import LagrangianSystem
 from engine.tier10_analytical.linear import SingularMassError
 from engine.tier10_analytical.section import PoincareSection
 
+ON_TURNING_GROUND = ("foucault pendulum", "eastward fall")  # A5.30: their places turn
 METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
 SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
 KEPT_SHARE = 1e-9  # a kept quantity's drift from rounding, as a share of its scale (A10.18)

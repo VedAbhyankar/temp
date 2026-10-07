@@ -88,7 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
-from engine.tier5_gravitation.units import SIDEREAL_RATES
+from engine.tier5_gravitation.units import PLANETS, SIDEREAL_RATES
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -138,6 +138,7 @@ AXES = (1, 2, 3)  # a line, a flat scene, a solid one
 COLLISIONS = (None, "elastic", "stick", "contact")  # what touching bodies do (A4.8, A7.13)
 STATIC_COLOR = "#8c8c8c"  # a static body's colour unless chosen: a floor reads as grey
 LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
+QUARTER_TURN = 1.5707963267948966  # a pole's latitude, pi/2 rad (A5.30)
 
 
 class ValidationError(Exception):
@@ -573,6 +574,7 @@ class Scene(
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
+        self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
@@ -1499,7 +1501,12 @@ class Scene(
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
-            if self.acting_fields() or self._oscillation.springs or self._oscillation.contacts or self._charges.charges:
+            if (
+                self.acting_fields()
+                or self._oscillation.springs
+                or self._oscillation.contacts
+                or self._charges.charges
+            ):
                 total = total + self.potential_energy(masses, xs)
             found["energy"] = total
         except IndeterminateError:  # a distance that may be zero within its range
@@ -2129,6 +2136,18 @@ class Scene(
         """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
         `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
         one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
+        parameters = dict(parameters or {})
+        if kind in generalized.ON_TURNING_GROUND:
+            turning = self.planet_turning
+            if turning is None:  # A5.30: these systems stand on a turning planet's ground
+                raise ValueError(
+                    f"a {kind} stands on a turning planet: set_planet(planet, turning=True, "
+                    "latitude=...) first (A5.30)"
+                )
+            gm, radius = PLANETS[self.planet]
+            for key, value in (("spin", turning[0]), ("latitude", turning[1]), ("gm", gm),
+                               ("radius", radius)):  # fmt: skip
+                parameters.setdefault(key, value)  # A5.30: the scene's planet and its turning
         record = self._lagrangian.add(name, kind, parameters, *start)
         logger.info("add_lagrangian_system: %s, %s, by %s", name, kind, record.method)
         return record
@@ -2172,6 +2191,7 @@ class Scene(
     def lagrangian_component(self):
         """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
         return self._lagrangian
+
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
                    start=None, direction=None, mass_per_length=None):  # fmt: skip
         """A9.8 to A9.10: a string named `name`, `length` long on `cells` cells, its waves at
@@ -2536,13 +2556,37 @@ class Scene(
         found = self._fields.get("planet")
         return found.planet if found is not None and self._on["planet"] else None
 
-    def set_planet(self, planet):
+    @property
+    def planet_turning(self):
+        """A5.30: (the planet's sidereal rate, the latitude of the origin) while the scene's
+        planet turns; else None."""
+        if self.planet is None or self._planet_latitude is None:
+            return None
+        return SIDEREAL_RATES[self.planet], self._planet_latitude
+
+    def set_planet(self, planet, turning=False, latitude=None):
         """A5.27: the scene stands on a planet, "earth" or "moon", or on none (None):
         its real pull, G M / r^2 toward its centre, the planet the scene's fixed
         background, its centre straight below the origin, so that y is the height
         above its surface. A field of the environment (A5.15), every body with a mass
         registered to it; set or taken away at any moment. A closed form follows its
-        members, its error bounded by the pull's variation (A5.28)."""
+        members, its error bounded by the pull's variation (A5.28).
+
+        A5.30: `turning=True` turns the planet at its sidereal rate, the origin at `latitude`
+        (an angle in radians, from -pi/2 to pi/2). The scene's frame stays inertial (A2.10):
+        the turning reaches the systems named in its ground's turning coordinates (Tier 10's
+        "foucault pendulum" and "eastward fall"), whose Coriolis and centrifugal terms come
+        from L (A10.12); a body of the World under a turning planet's pull is refused at the
+        step, since its step holds neither term."""
+        if turning:
+            if planet is None or latitude is None:  # A5.30: a turning planet, at a latitude
+                raise ValueError(
+                    "a turning planet needs a planet and the origin's latitude (A5.30)"
+                )
+            require(latitude, DIMENSIONLESS, "a latitude")
+            if abs(latitude.value) + latitude.radius > QUARTER_TURN:  # A5.30: pole to pole
+                raise ValueError(f"a latitude lies from -pi/2 to pi/2, not {latitude!r} (A5.30)")
+        self._planet_latitude = latitude if turning else None  # A5.30: still unless asked
         if self._axes == 1:  # A2.17
             raise ValueError("a planet's pull needs a scene of two or three axes")
         if planet is not None and self._universe.is_bent("A5.3"):  # A5.3: a planet pulls by 1/r^2
@@ -3313,6 +3357,12 @@ class Scene(
         if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
             self._laws_start, self._law_breaks = self._system_totals(), {}
         planet_bodies = [o for o in self._world_bodies() if self._acts_on("planet", o)]
+        if planet_bodies and self.planet_turning is not None:  # A5.30: no Coriolis in the World
+            raise ValueError(
+                f"{planet_bodies[0].id} feels a turning planet's pull, and the World's step holds "
+                "no Coriolis or centrifugal term: on a turning planet, use a system in its "
+                "ground's coordinates (A5.30, A10.12), or stop the planet turning"
+            )
         was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
         if self._constraints.engaged(self):  # A8.2: the velocities the step begins from
             holding.capture(self, self._at_start())

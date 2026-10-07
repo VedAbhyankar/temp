@@ -988,6 +988,23 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "_within_its_bound",
         ],
     ),
+    Assumption(
+        "A5.30",
+        "A planet may turn, when the scene says so",
+        "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
+        "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude. The scene's frame "
+        "stays inertial (A2.10): the turning reaches the systems named in the ground's turning "
+        "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
+        "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "
+        "of the World under a turning planet's pull is refused at the step, since its step holds "
+        "neither term; on a still planet every ground preset names the turning's largest effects "
+        "as its limit (A5.27).",
+        [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
+        [
+            "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
+            "refuses_a_body_of_the_world",
+        ],
+    ),
 )
 
 _CONTACT = "simulation.contacts"

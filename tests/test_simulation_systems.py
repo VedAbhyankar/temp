@@ -113,3 +113,41 @@ def test_a_section_of_a_double_pendulum_gathers_points_each_with_its_window():
         assert abs(point["energy"] - energy) < 1e-6 * abs(energy)
     scene.reset()
     assert readings.section(scene, "Cut")["points"] == []
+
+
+def test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world():
+    """A5.30: the Earth turns only when the scene asks, at the Pantheon's latitude here. A
+    Foucault pendulum takes the scene's planet, rate and latitude; released 3 m east, after
+    one swing of 16.41 s it comes back south of its line, by 3 m times the plane's turn,
+    Omega sin phi_a t (1 - 3/8 (a/L)^2) = 9.02e-4 rad, within 2% (the turning point's own
+    shift in that step). A body of the World under the turning pull is refused at the step."""
+    from engine.tier0_kinematics_scalar.quantity import METRE
+    from engine.tier1_vectors.vector import Vector2
+    from engine.tier2_dynamics.units import KILOGRAM
+
+    scene = scene_with("0.02")
+    zero = Quantity(0.0, METRE / SECOND)
+    start = ([Quantity(3.0, METRE), Quantity(0.0, METRE)], [zero, zero])
+    with pytest.raises(ValueError, match="A5.30"):
+        scene.add_lagrangian_system("F", "foucault pendulum", start)
+    scene.set_axes(3)
+    scene.set_planet("earth", turning=True, latitude=decimal("0.8525270170876542", DIMENSIONLESS))
+    scene.add_lagrangian_system("F", "foucault pendulum", start)
+    scene.set_system_integrator("F", "rk4")
+    period = 2.0 * math.pi * math.sqrt(67.0 * 6371008.8**2 / 3.986004418e14)
+    best = None
+    for _ in range(int(round(period / 0.02)) + 25):
+        scene.step()
+        [row] = readings.lagrangian_systems(scene)
+        x, z = (c["q"] for c in row["coordinates"])
+        if row["time"] > period - 0.5 and (best is None or x > best[0]):
+            best = (x, z)
+    turn = 5.494640e-5 * period
+    assert best[1] < 0.0 and abs(-best[1] / best[0] / turn - 1.0) < 0.02
+    world = scene_with()
+    world.set_axes(2)
+    world.set_planet("earth", turning=True, latitude=decimal("0.5", DIMENSIONLESS))
+    world.add_body("Ball", x=Vector2(Quantity(0.0, METRE), Quantity(5.0, METRE)),
+                   v=Vector2(zero, zero), mass=Quantity(1.0, KILOGRAM))  # fmt: skip
+    with pytest.raises(ValueError, match="A5.30"):
+        world.step()
