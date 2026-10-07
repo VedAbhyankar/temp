@@ -356,6 +356,7 @@ def record(arguments):
         presets = dict(sorted((old | presets).items()))
     document = {
         "format": FORMAT,
+        "commit": _commit(),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "step_limit": STEP_LIMIT,
@@ -509,6 +510,10 @@ def time_group(name, files):
 def timings(arguments):
     results = {"python": platform.python_version(), "platform": platform.platform(), "presets": {}}
     results["commit"] = _commit()
+    results["cpus"], results["load_average"] = (
+        os.cpu_count(),
+        os.getloadavg(),
+    )  # timings read with these
     before = {}
     if arguments.compare:
         before = read_json(arguments.compare)
@@ -545,7 +550,13 @@ def timings(arguments):
                 flush=True,
             )
     if arguments.json:
-        write_json(arguments.json, results, indent=1)
+        saved = Path(arguments.json)
+        if saved.exists():  # a partial run (the groups alone) adds to the file it names
+            old = read_json(saved)
+            results = old | {k: v for k, v in results.items() if v or k not in old}
+            for part in ("presets", "groups"):
+                results[part] = old.get(part, {}) | (results.get(part) or {})
+        write_json(saved, results, indent=1)
         print(f"saved {arguments.json}")
     return 0 if all(g["returncode"] == 0 for g in results.get("groups", {}).values()) else 1
 
