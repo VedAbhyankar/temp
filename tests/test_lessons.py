@@ -118,7 +118,11 @@ class SharedWindow:
 
             self.patch = pytest.MonkeyPatch()
             self.patch.setattr(viz.lessons, "BOOK", self.book)
-            lessons = self.window = open_window(self.app)
+            try:
+                lessons = self.window = open_window(self.app)
+            except BaseException:  # no window to discard, so the patch is undone here
+                self.patch.undo()
+                raise
 
             def no_preview():
                 # The window runs each scene it loads to its stop once to size the graphs'
