@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
+    decimal,
     require,
 )
 from engine.tier11d_optics.guides import HERTZ
@@ -108,9 +109,16 @@ class WaveBenchMixin:
         (found.what_ifs.add if on else found.what_ifs.discard)(what)
         found.changed()
 
+    def probe_place(self, bench, experiment, text):
+        """The place typed or dragged to, `text`, as a quantity on the experiment's screen:
+        metres from its axis, hertz for the plates (A11.85)."""
+        found = self.wave_bench(bench).experiments[experiment]
+        return decimal(text, found.axis)
+
     def move_probe(self, bench, experiment, x):
         """Place an experiment's probe at `x` along its screen, in metres from the axis (in hertz
-        for the plates' frequency); None takes it away. The probe reads the pattern's closed form at that place (A11.85)."""
+        for the plates' frequency); None takes it away. The probe reads the pattern's closed form at
+        that place (A11.85)."""
         found = self.wave_bench(bench).experiments[experiment]
         if x is None:
             found.probe = None

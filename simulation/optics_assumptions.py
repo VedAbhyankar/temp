@@ -9,6 +9,7 @@ _BENCH = "simulation.wave_bench"
 _SHEETS = "simulation.wave_bench_sheets"
 _TESTS = "tests/test_tier11d_scene.py::"
 _BENCH_TESTS = "tests/test_tier11d_wave_bench.py::"
+_TESTS7 = _BENCH_TESTS
 
 TIER11D_SCENE_ASSUMPTIONS = (
     Assumption(
@@ -99,6 +100,18 @@ TIER11D_SCENE_ASSUMPTIONS = (
         "experiment is a Quantity from the engine.",
         [f"{_BENCH}.WaveBenchMixin.move_probe", f"{_SHEETS}._golden"],
         [f"{_BENCH_TESTS}test_a_probe_reads_the_closed_form_and_stays_on_the_screen"],
+    ),
+    Assumption(
+        "A11.86",
+        "A path of least time crosses a straight boundary at two typed speeds",
+        "A path of least time runs straight in each of two regions on either side of a straight "
+        "boundary, at a typed speed in each, labelled chosen: a lifeguard's on sand and in "
+        "water. It crosses where the optical length with slowness 1/speed for the index is "
+        "stationary, found by the engine's bisection with a proven range. Its ends must lie "
+        "surely on opposite sides of the boundary; a move that breaks this is refused and "
+        "leaves the path where it was.",
+        [f"{_OPTICS}.OpticsMixin.add_fermat_path", f"{_OPTICS}.OpticsMixin.move_fermat_point"],
+        [f"{_TESTS7}test_a_path_of_least_time_bends_by_snells_law_with_the_speeds_for_indices"],
     ),
     Assumption(
         "A11.87",

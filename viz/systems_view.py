@@ -100,9 +100,14 @@ class SystemsView(QWidget):
         if near and min(near)[0] < 14:
             _, kind, name = min(near)
             grabbed = optics_view.table_point(row, box, event.position())
-            items = row["rays"] if kind == "ray" else row["elements"]
-            at = next(item for item in items if item["name"] == name)
-            place = at["start"] if kind == "ray" else at["centre"]
+            if kind.startswith("fermat"):
+                which = kind.split()[1]
+                at = next(item for item in row["fermat"] if item["name"] == name)
+                place = at[which]
+            else:
+                items = row["rays"] if kind == "ray" else row["elements"]
+                at = next(item for item in items if item["name"] == name)
+                place = at["start"] if kind == "ray" else at["centre"]
             self._dragging = (row["name"], kind, name, grabbed, place, box)
 
     def mouseMoveEvent(self, event):

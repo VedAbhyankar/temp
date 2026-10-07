@@ -6,7 +6,6 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
-from engine.tier0_kinematics_scalar.quantity import decimal
 from simulation import inputs
 from simulation import universe as universes
 
@@ -222,6 +221,8 @@ class SceneCalls:
             at = inputs.entered_vector("position", [f"{v:.9g}" for v in (x, y)])
             if kind == "ray":
                 return self.scene.move_ray(table, name, at)
+            if kind.startswith("fermat"):
+                return self.scene.move_fermat_point(table, name, kind.split()[1], at)
             return self.scene.move_element(table, name, at)
 
         return self._attempt(f"Moving {name}", move)
@@ -229,8 +230,7 @@ class SceneCalls:
     def probe_bench(self, bench, experiment, x):
         """A click on a wave bench's plot: the experiment's probe moved to `x` metres from the
         axis, by move_probe (A11.85)."""
-        axis = self.scene.wave_bench(bench).experiments[experiment].axis
-        at = decimal(f"{x:.9g}", axis)
+        at = self.scene.probe_place(bench, experiment, f"{x:.9g}")
         return self._attempt(f"Probing {experiment}",
                              lambda: self.scene.move_probe(bench, experiment, at))  # fmt: skip
 

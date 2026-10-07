@@ -15,7 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2
 from engine.tier11d_optics import diffraction, interference, layers
 from engine.tier11d_optics.guides import HERTZ
-from simulation import system_readings, wave_bench_readings
+from simulation import optics_readings, system_readings, wave_bench_readings
 from simulation.optics import LIGHT_SPEED, medium
 from simulation.scene import Scene
 
@@ -237,6 +237,32 @@ def test_the_plates_probe_stands_at_a_frequency_not_a_length():
     assert probe["values"][0]["value"] == pytest.approx(math.sqrt(1.0 - (1.49896229 / 1.6) ** 2))
     with pytest.raises(Exception, match="must be in"):
         scene.move_probe("Bench", "Plates", m("1"))
+
+
+def test_a_path_of_least_time_bends_by_snells_law_with_the_speeds_for_indices():
+    scene = Scene()
+    scene.add_optical_table("Beach", ambient="vacuum", size=m("60"))
+    along = Vector2(d("1"), d("0"))
+    speed = decimal("7", METRE / SECOND), decimal("2", METRE / SECOND)
+    scene.add_fermat_path("Beach", "Run", Vector2(m("0"), m("20")), Vector2(m("30"), m("-10")),
+                          Vector2(m("0"), m("0")), along, *speed)  # fmt: skip
+    [path] = optics_readings.table_row(scene, "Beach")["fermat"]
+    facts = {f["label"]: f for f in path["facts"]}
+    ratio = facts["sin(theta1) / sin(theta2)"]
+    assert abs(ratio["value"] - 3.5) <= ratio["radius"] + 1e-12  # the speeds' ratio
+    assert facts["time the straight line loses"]["value"] > 1.0
+    assert abs(path["crossing"][0] - 27.6212) < 1e-4 and path["crossing"][1] == 0.0
+    with pytest.raises(ValueError, match="A11.86"):
+        scene.add_fermat_path("Beach", "Slow", Vector2(m("0"), m("20")), Vector2(m("30"), m("-10")),
+                              Vector2(m("0"), m("0")), along, decimal("0", METRE / SECOND),
+                              speed[1])  # fmt: skip
+    with pytest.raises(ValueError, match="opposite"):  # both ends on one side
+        scene.move_fermat_point("Beach", "Run", "end", Vector2(m("30"), m("10")))
+    assert scene.optical_table("Beach").fermat["Run"]["end"][1].value == -10.0
+    scene.move_fermat_point("Beach", "Run", "end", Vector2(m("30"), m("-20")))
+    [moved] = optics_readings.table_row(scene, "Beach")["fermat"]
+    again = {f["label"]: f for f in moved["facts"]}["sin(theta1) / sin(theta2)"]
+    assert abs(again["value"] - 3.5) <= again["radius"] + 1e-12
 
 
 def test_a_charge_faster_than_light_in_water_leaves_a_cone_the_wavelets_touch():

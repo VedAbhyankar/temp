@@ -6,7 +6,13 @@ show the very same code. The patterns are steady (A11.82): the clock below only 
 scene a stop.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from engine.tier1_vectors.vector import Vector2
 from engine.tier11d_optics.guides import HERTZ
 from simulation import wave_bench_readings
@@ -26,6 +32,10 @@ def d(text):
 
 def hz(text):
     return decimal(text, HERTZ)
+
+
+def at(x, y):
+    return Vector2(m(x), m(y))
 
 
 def _clock(scene):
@@ -114,6 +124,14 @@ def cherenkov_cone(scene):
     along = Vector2(d("1"), d("0"))
     scene.add_charge("Cherenkov", "Charge at 0.8 c", start, 0.8 * LIGHT_SPEED * along, d("2"))
     scene.add_charge("Cherenkov", "Charge at 0.4 c", start, 0.4 * LIGHT_SPEED * along, d("2"))
+
+
+def lifeguard_fermat(scene):
+    _clock(scene)
+    scene.add_optical_table("Beach", ambient="vacuum", size=m("60"))
+    scene.add_fermat_path("Beach", "Lifeguard to swimmer", at("0", "20"), at("30", "-10"),
+                          at("0", "0"), Vector2(d("1"), d("0")), decimal("7", METRE / SECOND),
+                          decimal("2", METRE / SECOND))  # fmt: skip
 
 
 # --- evidence -------------------------------------------------------------------------------
@@ -238,5 +256,17 @@ TIER11D_BENCH_PRESETS = [
         "wavelets nest and no cone forms.",
         cherenkov_cone,
         "Cherenkov",
+    ),
+    Preset(
+        "LIFEGUARD_FERMAT",
+        "The lifeguard's quickest path: Snell's law from least time",
+        "A lifeguard 20 m from the waterline runs at 7 m/s on sand and swims at 2 m/s. The "
+        "quickest path to a swimmer 10 m out and 30 m along crosses the waterline at 27.62 m "
+        "and takes 10.01 s, 1.10 s less than the straight line; sin(theta1) / sin(theta2) "
+        "equals the ratio of the speeds, 3.5: the same law that bends light.",
+        lifeguard_fermat,
+        focus="Beach",
+        view="systems",
+        tier="11d",
     ),
 ]

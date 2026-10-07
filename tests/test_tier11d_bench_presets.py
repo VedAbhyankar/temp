@@ -90,6 +90,14 @@ def test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none
     assert text.count("no cone: the charge is slower than light in the medium") == 1
 
 
+def test_the_lifeguards_quickest_path_bends_so_that_the_sines_keep_the_speeds_ratio():
+    text = lines("LIFEGUARD_FERMAT")
+    assert "crosses at (27.6212, 0) m" in text
+    assert "time of the path of least time: 10.0112 s" in text
+    assert "time of the straight line: 11.11168 s" in text
+    assert "sin(theta1) / sin(theta2): 3.5 ±" in text
+
+
 def test_a_slit_narrowed_leaves_the_sharp_shadow_and_the_blur_holds_nine_tenths():
     text = lines("SLIT_NARROWED")
     assert "Fresnel number (a/2)^2 / (lambda z): 9 ±" in text
