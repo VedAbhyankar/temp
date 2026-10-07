@@ -212,7 +212,7 @@ the datasets" marks a figure entered from search summaries, its page to be check
 
 | Register | Figure | Source to read | State |
 |---|---|---|---|
-| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Histoire de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577; the page of the trials and the words on the leak | in the datasets (`INVERSE_SQUARE`), as printed and scatter-estimated |
+| D11a.1 | Coulomb's three trials, 36°, 144° and 575½° of torsion at 36°, 18° and 8½°, and the micrometer's 126° and 567° | C.-A. Coulomb, *Mémoires de l'Académie Royale des Sciences*, année 1785 (1788), pp. 569–577 | traced 2026-10-07 to the scan (Internet Archive `histoiredelacad85hist`, leaves 762–768; Gallica refused the fetch): pp. 573–574 the trials, Coulomb's printed total 576° for 567 + 8½; p. 574 the rest uncertain by 2 or 3°; p. 575 the leak (docs/book/dossiers/17.md). Left: the same page on Gallica |
 | D11a.2, D11a.3 | Cavendish's 1/50 and Maxwell and MacAlister's 1/21600 | J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (1879), the pages | in the datasets, read from Falconer, arXiv:1608.01520 |
 | D11a.4 | Plimpton and Lawton's 2 × 10⁻⁹, and whether a confidence is stated | *Phys. Rev.* 50, 1066 (1936) | in the datasets, no confidence |
 | D11a.5 | Williams, Faller and Hill's (2.7 ± 3.1) × 10⁻¹⁶: is the ± one standard deviation? | *Phys. Rev. Lett.* 26, 721 (1971) | in the datasets, read as one standard uncertainty |
