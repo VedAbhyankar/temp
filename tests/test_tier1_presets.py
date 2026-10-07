@@ -52,7 +52,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors import angles, vector
+from engine.tier1_vectors import angles, curvilinear, vector
 from engine.tier1_vectors.angles import cos, degrees, polar
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
@@ -138,6 +138,15 @@ EXPECTED_EVENTS = {
         ("Ball fired forwards reaches y = 0 m", decimal("2", SECOND)),
     ],
     "ONE_BALL_TWO_TRAINS": [("Ball reaches y = 0 m", decimal("1", SECOND))],
+    # Re-opening 9: prescribed paths, read at the scene's clock, ask no watch of their own.
+    "UNIFORM_CIRCLE": [],
+    "WHEEL_SPUN_UP": [],
+    "CAR_THROUGH_A_BEND": [],
+    "PROJECTILE_DECOMPOSED": [],
+    "CYCLOID_CUSP": [],
+    "MOON_CENTRIPETAL": [],
+    "HUYGENS_CENTRIFUGA": [("Stone let fall reaches y = 0 m", quoted("0.319438", SECOND))],
+    "S_BEND": [],
 }
 
 # The watched body's position at an event, axis by axis.
@@ -187,6 +196,7 @@ EXPECTED_POSITIONS = {
     ("FIRED_BACKWARDS_FROM_A_TRAIN", "Ball fired backwards reaches y = 0 m"): at("0", "0"),
     ("FIRED_BACKWARDS_FROM_A_TRAIN", "Ball fired forwards reaches y = 0 m"): at("100", "0"),
     ("ONE_BALL_TWO_TRAINS", "Ball reaches y = 0 m"): at("10", "0"),
+    ("HUYGENS_CENTRIFUGA", "Stone let fall reaches y = 0 m"): at("2", "0"),
 }
 
 SECTIONS = (
@@ -604,6 +614,8 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(quantity, name) for name in quantity.__all__},
         **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
+        "PI": angles.PI,
+        "curvilinear": curvilinear,
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)
