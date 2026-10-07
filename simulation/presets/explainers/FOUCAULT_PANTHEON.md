@@ -1,6 +1,6 @@
 ### The question
 
-In 1851 Léon Foucault hung a 28 kg bob on a 67 m wire from the dome of the Panthéon in Paris, at 48.8462° N, and let it swing. The floor turned beneath the swing. How fast does its plane turn, and where does the turning come from in a theory with no Coriolis force written in it?
+On 31 March 1851 Léon Foucault hung a bob from the dome of the Panthéon in Paris and let it swing. The scene takes the figures usually given for it, 28 kg on a 67 m wire, and the Panthéon's stated latitude, 48.8462° N, as its inputs: none is printed in Foucault's note, and none is yet traced to a primary source (`docs/sources/TO_READ.md`, D10.1), so no measured rate stands beside the run. The floor turned beneath the swing. How fast does its plane turn, and where does the turning come from in a theory with no Coriolis force written in it?
 
 ### The calculator's answer
 
@@ -44,4 +44,4 @@ scene.stop_at_time(decimal("70", SECOND))
 
 ### Sources
 
-L. Foucault, "Démonstration physique du mouvement de rotation de la Terre au moyen du pendule", Comptes rendus 32, 135 (1851); G. B. Airy, "On the vibration of a free pendulum in an oval differing little from a straight line", Mem. R. Astron. Soc. 20, 121 (1851); MIT 8.09 (Fall 2014), lecture 7, rotating frames; L. D. Landau and E. M. Lifshitz, Mechanics, section 39; the Earth's flattening, G. Petit and B. Luzum (eds.), IERS Conventions (2010), IERS Technical Note 36, table 1.1. The measured turning of a modern Foucault pendulum, at Blumenau, is set beside its prediction in [Foucault's pendulum at Blumenau](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).
+L. Foucault, "Démonstration physique du mouvement de rotation de la Terre au moyen du pendule", Comptes rendus 32, 135 (1851), the sine law and the cellar and Observatoire pendulums, with no Panthéon pendulum, no latitude and no rate; G. B. Airy, "On the vibration of a free pendulum in an oval differing little from a straight line", Mem. R. Astron. Soc. 20, 121 (1851); MIT 8.09 (Fall 2014), lecture 7, rotating frames; L. D. Landau and E. M. Lifshitz, Mechanics, section 39; the Earth's flattening, G. Petit and B. Luzum (eds.), IERS Conventions (2010), IERS Technical Note 36, table 1.1. The measured turning of a modern Foucault pendulum, at Blumenau, is set beside its prediction in [Foucault's pendulum at Blumenau](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).

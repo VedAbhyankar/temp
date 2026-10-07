@@ -128,6 +128,8 @@ limit and is refused. A Courant number worked out as a range, c dt / ds from mea
 whole range lies at or below the limit; a range that reaches across the limit is refused, since the true S may be
 past it.
 
+[The Yee grid and its step](../guide/tier11c_yee_grid.html), a guide page, derives this relation and works the scheme in code. In [a pulse crosses the grid at c](preset:PULSE_CROSSES_THE_GRID) a pulse of E released on a ring of 200 cells splits into two halves of 0.5 V/m that pass a probe 0.5 m away at 1.66782 ns and 1.5 m round at 5.00346 ns, light's times; the grid's dispersion at S = 0.5 makes the second peak 27.4 ps late, at about 0.9945 c, and 1.4% low (estimates from the probe's readings).
+
 **Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
 computes it as a proven range:
 
@@ -232,12 +234,14 @@ strongest across the dipole and zero along it. A dipole of 1 nC m at 100 MHz rad
 flux is 20.685 mW/m². Two driven charges ±0.1 μC swinging ±5 mm at 100 MHz make that dipole, and the Poynting flux of
 their Liénard–Wiechert fields, averaged over 16 moments of a period at 10 m, agrees with 20.685 mW/m² within 2%. The
 ω⁴ is why the sky is blue: air's molecules, driven by sunlight, radiate (700/450)⁴ = 5.855 times more at 450 nm than
-at 700 nm.
+at 700 nm. In [a dipole radiates at 100 MHz](preset:DIPOLE_RADIATES) the push on a 1 nC watcher at 10 m broadside has amplitude 3.9431 nN, 0.12% below the far zone's 3.948 nN: the near field's share at ωR / c = 20.96, 3.9434 nN by the full dipole field.
 
 On a plane the antenna is a line of current, and its wave falls as 1/√r ([A line antenna radiates at 100 MHz](preset:RADIO_ANTENNA_RADIATES)).
 For 1 A at 100 MHz the field 2 m away is μ₀ ω I/4 times the Hankel function's size at k r = 4.1917, 76.67 V/m; the
 grid's run reads an amplitude of 73.2 V/m over its last period, 4.5% low, an estimate's gap from a source a cell wide
 and an absorbing edge 1.5 m beyond the probe.
+
+Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and c = 2 × 0.06125 m × 2.447285 GHz.
 
 **Radiation reaction is left out, with its size.** An accelerated charge radiates energy its own field should take
 from it. The engine does not take it (A11.46). The share lost per radian of a motion at angular frequency ω is τ₀ ω,
@@ -318,8 +322,32 @@ where radiation rules.
 **Gravity, at the speed of light.** Laplace (1805) asked what a pull of finite speed c_g would do to an orbit
 (D11c.8). A pull toward the source's retarded place pulls each star of a binary toward where the other was, a little
 behind it in their turning: the pull gains a part along the motion, and the orbit spreads by about 4π v/c_g of its
-size each turn. Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if
-(`propagation.delayed_binary`, A11.51):
+size each turn, for two equal masses each moving at v.
+
+The spread, derived. Take masses m₁ and m₂, M = m₁ + m₂, on a circle of separation r with relative speed V, so that
+V² = G M/r, and let the pull travel at c_g in the frame of their centre of mass, where they move at m₂V/M and m₁V/M.
+While the news crosses r, in r/c_g, m₂ moves on by m₁V r/(M c_g) across the line, so the pull on m₁, of size
+F = G m₁m₂/r², turns by m₁V/(M c_g) and gains a part F m₁V/(M c_g) along m₁'s motion. Its power on m₁ is that part
+times m₁'s speed m₂V/M, and the power on m₂ is the same, so the orbit's energy E = −G m₁m₂/(2r) grows at
+dE/dt = 2 F m₁m₂V²/(M² c_g). With dE/dt = (G m₁m₂/(2r²)) dr/dt this is dr/dt = 4 m₁m₂V²/(M² c_g), and over one
+period 2π r/V the separation grows by
+
+  Δr/r = 8π m₁m₂ V/(M² c_g),
+
+first order in V/c_g, an estimate. For equal masses, each at v = V/2, it is 4π v/c_g, 12.6% at c_g = 100 v, which the
+run below confirms. For a light body round a heavy one it is 2 m₁/M of 4π V/c_g, since the heavy one barely moves:
+6 × 10⁻⁶ of it for the Earth and the Sun. `readings.propagation` prints this estimate for any two gravitating bodies.
+
+Laplace's own model was another. He took gravitation to be the impulse of a fluid streaming toward the attracting
+body at c_g; seen from a body moving through it at v, the stream is aberrated, as starlight is, and its impulse gains
+a part against the motion, of size F v/c_g. The same balance for a light body gives dr/dt = −2v²/c_g, a shrinking by
+4π v/c_g a turn: the same size as the retarded pull's and the opposite sign. On the Moon it would show as a secular
+equation, and Laplace found (*Traité de mécanique céleste* IV, Livre X, no. 22, pp. 325-326) that it would make up
+the Moon's whole observed secular equation at c_g of about 7 × 10⁶ c, so that c_g is at least that; since he had
+traced that equation almost wholly to the change in the Earth's eccentricity, he wrote that c_g is at least 10⁸ c,
+and that geometers may take it to be infinite.
+
+Two equal masses on a circular orbit, pulled at c_g = 100 v, a what if (`propagation.delayed_binary`, A11.51):
 
 | Pull | Separation after one orbit, from 1 | With half the step |
 |---|---|---|
@@ -347,6 +375,22 @@ the post-Newtonian sizes (v/c)² and G M/(r c²), labelled estimates. The Earth 
 [BINARY_STARS](preset:BINARY_STARS) read X = 1.41 × 10⁻⁴, (v/c)² = 4.94 × 10⁻⁹ and G M/(r c²) = 1.97 × 10⁻⁸; two
 charges 1 m apart, one moving at 0.1 c, read X = 0.1 and are flagged: Coulomb's instantaneous push is outside its
 domain there, and the retarded formulation holds them.
+
+### The look-back, run
+
+Three presets run the three limits beside the models that act at once. [A push down a long rod takes
+time](preset:PUSH_A_LONG_ROD) strikes a chain of fifty masses over 5 m at c_s = 5 m/s beside a rigid rod of the same
+mass; `readings.propagation` reads the chain's crossing ratio and its bound Δv L/c_s on the far ends, and flags the
+rigid rod's assumption A7.21 (the notes above use a Δv of 0.1 m/s for their 0.1 m; the preset's centre of mass moves at
+0.001 m/s, so its bound is 0.001 m, the same ratio). [Gravitation as news at light's speed](preset:GRAVITY_AT_LIGHT_SPEED)
+reads the binary's crossing ratio, the retarded pull's 4π v/c, and sets Newton's pull, a pull to the retarded place
+and general relativity's waves beside Laplace's bound of 7 × 10⁶ c, read in his *Traité*, and GW170817's limit,
+read in its paper (`simulation/datasets/gravity_speed.py`); the retarded pull meets Laplace's bound by analogy, his
+model being the fluid's. [The far charge hears
+late](preset:RETARDED_NEWS) reads the electromagnetic force between driven charges in the retarded formulation: nothing
+before 1 m/c = 3.33564 ns, then the pulse of the start's acceleration. The grid's fields are drawn in the sandbox as
+E and c B layers, a colour map and arrows on the plane (the Fields page and the Show menu's "Fields"), as
+[PAINT_B_WATCH_E](preset:PAINT_B_WATCH_E) plays: the share of the field held as E and as B trades as the rings spread.
 
 ## Without Maxwell's current
 
