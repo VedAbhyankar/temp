@@ -45,7 +45,7 @@ Neither Wren nor Huygens printed measured figures with his rules in the 1669 Phi
 
 ### What it shows
 
-Two conserved quantities fix a head-on collision of hard bodies: the momentum, Σ m v, and the vis viva, Σ m v². Descartes had a third candidate, the quantity of motion Σ m |v| with no sign, and no collision keeps it: in the inverse pair it goes from 6 to 6, but in the heavy-at-rest pair from 4 kg m/s to 8 kg m/s. Momentum keeps its sign, and the vector is the conserved quantity. Huygens's boat makes the rules frame-free: any collision is an equal or an inverse pair seen from some boat, the frame of the centre of mass.
+Two conserved quantities fix a head-on collision of hard bodies: the momentum, Σ m v, and the vis viva, Σ m v². Descartes had a third candidate, the quantity of motion Σ m |v| with no sign, and collisions do not keep it in general: the equal, boat and inverse pairs keep it, 2, 4 and 6 kg m/s, but the heavy-at-rest pair takes it from 4 kg m/s to 8 kg m/s. Momentum keeps its sign, and the vector is the conserved quantity. Huygens's boat makes the rules frame-free: any collision is an equal or an inverse pair seen from some boat, the frame of the centre of mass.
 
 ### Try
 

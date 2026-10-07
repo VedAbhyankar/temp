@@ -1,6 +1,6 @@
 ### The question
 
-In our universe a contact gives back at most the speed it met: the coefficient of restitution lies within 0 and 1 (A7.6). This universe bends A7.6 so that e may run up to 2, and every pair of discs meets with e = 1.1. Five 1 kg discs stand in a row 2 mm apart, as in [A Newton's cradle of discs](preset:NEWTONS_CRADLE), and the first strikes at 1 m/s. What leaves the far end, and what is kept?
+In our universe a contact gives back at most the speed it met: the coefficient of restitution lies within 0 and 1 (A7.6). This universe bends A7.6 so that e may run up to 2, and every pair of discs meets with e = 1.1. Five 1 kg discs stand in a row, the four at rest 2 mm apart and the striker 0.1 m short of them, as in [A Newton's cradle of discs](preset:NEWTONS_CRADLE), and the first strikes at 1 m/s. What leaves the far end, and what is kept?
 
 ### The calculator's answer
 

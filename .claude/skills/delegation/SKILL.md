@@ -41,6 +41,23 @@ the defaults until the record below shows otherwise.
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
 
+## The brief: a finish line for every agent
+
+Every brief states, before any work:
+
+- the goal, as the deliverables a reviewer can check: named files, presets, functions, numbers;
+- done when: the concrete condition that ends the task (tests named, figures traced or labelled, style scan 0 hits,
+  branch pushed), so an agent never runs on in search of more;
+- the budget: about 8 commits or 90 minutes of work, whichever comes first; at the budget the agent commits, pushes,
+  and reports what is done and what is left, even when the goal is not reached;
+- out of scope: what the agent leaves alone, and which session or agent owns it;
+- the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
+  not finish in 5 minutes.
+
+A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
+successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
+An agent resumed after a stop gets its remaining goal and budget restated.
+
 ## The review gate
 
 Sub-agents push their `wip/` branch; only the reviewer pushes to `main`. When a sub-agent reports, the coordinator launches a `reviewer`
@@ -114,3 +131,17 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Mechanical fixes after review (Tier 13b batch 1) | 1 | merged | the four fixes checked by computation; the coordinator compared the diff with the reviewer's list |
 | 2026-10-07 | Bug fix: a viz panel and test recovery (DIPOLE_FIELD_LINES lesson) | 2 | pass, with fixes | cause right (a Quantity in an == redraw key); (value, radius) loses nothing, the dimension always the coulomb (A11.1) and positions in the other half of the key; reviewer made the window build undo its patch when it fails and cited A0.9, A11.1; ISING_CRITICAL_SLOWING_DOWN explainer case fails on main as well; rung 2 right |
 | 2026-10-07 | Test fix (a watched-law viz test that ran for minutes) | 2 | pass, merged | cause right: loading TAXICAB_ORBIT_BY_POTENTIAL previews 14600 steps (reviewer timed 90 ms a step); the stub skips only the horizon run, no assertion reads it; reviewer widened the comment's step time; rung 2 right, rung 1 would likely do |
+| 2026-10-07 | Tier 10 fixes, second pass | 3 | pass, merged | the plumb line's latitude right: the sphere at the geocentric 48.748068° whose plumb line points to 48.8462°; 11.3166°/h and 1.2923 mm follow the plumb line's latitude, as on the real Earth, whose IERS-ellipsoid geocentric 48.655422° (0.190778° below) the sphere leaves out and names; reviewer added a CI job for the four slow sandbox presets (main's sandbox job skips them), renumbered the A5.30 re-opening to 13 in tier5.md after main's 12, labelled the Panthéon's 28 kg, 67 m and 48.8462° as untraced inputs (main's D10.1 found no Panthéon pendulum in the cited note), rebuilt guide and book; rung 3 right |
+| 2026-10-07 | Sandbox panels (Tier 12 histogram and gauges) | 2 | pass, with a fix | viz draws only; the curve's normalisation and the Poisson band right; reviewer named the pressure σ's method on the board; rung 2 right |
+| 2026-10-07 | Dataset traced (Miller and Kusch 1955) | 2 | pass, with fixes | ids renumbered off a collision; wording said the temperature drops out where the peaks fix it; hand-picked rows labelled; physics right; rung 2 right |
+| 2026-10-07 | Review of another session's book passage (Chapter 17, AURORA) | judge | pass, merged (0225cdc4) | physics re-derived and rerun; reviewer fixed a coefficient (1.597), gave the derivation, cut a staged sentence, marked Jackson unread |
+| 2026-10-07 | QA fixes (main failures: Ising lesson test, Blumenau calculator_state) | 2 | fail | as_read sound once it uses the renderer's pattern (reviewer's 7be5e01); the held body's latest-stretch refusal crashes calculator_samples, error_history and history_csv after any change during a run; history_csv raises for a body with no closed form; sent back at 2 |
+| 2026-10-07 | QA fixes, second round (Blumenau: stretches of the held body's closed form) | 2 | pass, merged, with fixes | stretches kept and read by phase, sound; reviewer made set_force on a held body begin a new stretch (Blumenau with a 1 N push mid-run was refused by the A9.25 check two steps later), let the error history and samples read the stretch before a form ends, and moved history_csv's "#" line out (DictReader took it for the headings); rung 2 right |
+| 2026-10-07 | A book chapter addition (Chapter 19, the look-back at finite speed) | 3 | pass, merged (59775154) | physics, reruns, GW170817 and Laplace confirmed in the sources; reviewer fixed a page, removed a narration link, corrected a sentence on Laplace's braking fluid; sim blocks wait in the dossier |
+| 2026-10-07 | Tier 9 registry, presets, lesson | 3 | pass, with fixes | physics and data sound; the reviewer fixed A9.24 (reported registered, but absent: now registered and cited on the cubic-spring check, with a test), `run()` stepping 2 × 10⁶ steps on a stop at or before now (A0.33), the 80° period's last digit (2.28070 s), and rebuilt the stale guides (the build runs; the `Decimal` error was the agent's own script); no bell, left with its reason; rung right |
+| 2026-10-07 | Book build code (the "In the simulation" block) | 2 | pass, merged (ba96ba8d) | reviewer made the narration check match across line breaks and in notes, skip quoted words, and fixed a CSS indent |
+| 2026-10-07 | Newton's world: predictions (Halley, Neptune, Mercury, Cavendish, tides; Tier 5 long run A5.29) | 3 | fail | Halley run from an orbit fitted through the 1759 return; Le Verrier's and Adams's elements never run; Mercury's sigma omits the precession's 0.50; Cavendish's 4.88 read for 5.88; tides runnable on Tier 5; A5.29's estimate sound, a check against the World required; sent back at 3, Neptune and the tides split into their own builders |
+| 2026-10-07 | Newton's world: Kepler (third law, inverse cube, Galilean moons, Rømer, Mars, Earth's shape) | 3 | fail | Mars: the equant 1.5' to 8.55' off at the oppositions, Tycho's residuals a sine in mean anomaly (systematic) undiscussed, chi-squared with sigma from the same residuals (F(12,12) p = 0.06); Rømer's 22 min unsourced and called agreeing; two descriptions off their scenes; the moons' range not falling as dt^2 unexplained; history-and-statistics judgement needs rung 4: relaunched there |
+| 2026-10-07 | Engine physics (Tier 12 piston and sound) | 3 | pass, with fixes | the agent repaired four defects of the saved work; reviewer relabelled an estimate called proven and matched four figures to their runs; rung 3 right |
+| 2026-10-07 | A book chapter (Chapter 22, entropy) | 3 | pass, merged (5b941fc4) | eight factual fixes by the reviewer (Perrin's series VII dated to Atoms, his excess 6 to 33%, a 2D share given as 3D, a combinatorial count, a mean, two numbers); Szilard and Landauer traced; a chapter heavy in history needed more checking than Chapters 17 and 19 |
+| 2026-10-07 | Presets and explainers (the collisions catalogue: nine presets, Tiers 4, 7, 9 and a universe) | 3 | pass, with fixes | every checked figure matches its run (Hertz t_c, F_max, cradle shares, stack peaks, crumple g, Robins chord); untraced figures out of every comparison; A7.6 bent through scene.bend; test change keeps the checks; reviewer fixed a drop read as the chord (2h/R), a false "no collision keeps" Σ m\|v\|, the cradle striker's gap, a TO_READ merge conflict; billiards and two universes left, named; rung 3 right, rung 2 worth a trial |

@@ -8,7 +8,7 @@ Newton's measuring rod is the pendulum itself. A bob let fall from rest through 
 
 v = c √(g / L).
 
-The speed at the bottom is proportional to the chord, for any angle. A chord after the blow measures the speed after it on the same scale, and Newton could compare motions by comparing chords. The formula assumes a uniform pull over the drop. On the Earth's 1/r potential the pull changes by 2h/R over a height h; for the 2.4 m drop here that is 7.7 × 10⁻⁷ of g, and it changes v by half that share, 3.8 × 10⁻⁷, below every range in the run.
+The speed at the bottom is proportional to the chord, for any angle. A chord after the blow measures the speed after it on the same scale, and Newton could compare motions by comparing chords. The formula assumes a uniform pull over the drop. On the Earth's 1/r potential the pull changes by 2h/R over a height h. The drop here is h = c² / (2 L) = 0.9754 m, the chord being 2.4384 m: the pull changes by 3.1 × 10⁻⁷ of g over it, v² by h/R = 1.5 × 10⁻⁷ of itself, and v by h/(2R) = 7.7 × 10⁻⁸, below every range in the run.
 
 At the bottom the thread pulls straight up and the planet straight down, and the blow is level: the collision is a contact between two discs along the line of their centres, solved as Tier 7 solves every contact. With equal masses m, a ball A at speed u striking B at rest with restitution e gives A and B
 

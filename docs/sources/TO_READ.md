@@ -355,6 +355,16 @@ search summary, and each stays out of the datasets and out of every comparison u
 | The crumple zone | Measured barrier-test decelerations and crush distances; the test protocols' speeds | NHTSA NCAP and Euro NCAP frontal test protocols and published test reports | out |
 | Robins's ballistic pendulum | His balls' and pendulum's masses, the chords, and the speeds he found (about 1700 ft/s in a search summary) | B. Robins, *New Principles of Gunnery* (London, 1742), the propositions on the pendulum | out: the preset's figures are chosen |
 
+## Tier 12, Miller and Kusch's atomic beams (D12.14, `simulation/datasets/miller_kusch.py`)
+
+The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99, 1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to this tool, and no open copy was found. The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the paper is read:
+
+- The oven temperature of each run (runs 97 and 99) and its uncertainty. The plan's 870 K and 944 K for thallium came from secondary summaries and are unverified; the arXiv paper says only "an oven to 900 Celsius" for the potassium and thallium experiments, which no primary reading confirms. The comparison in MILLER_KUSCH_1955 needs no temperature, since the reduced velocity V takes the speed of the intensity maximum as its unit; it leaves the temperature untested.
+- The slit's dimensions (the "oven slits designed to closely approximate the ideal aperture"), the rotor's length, radius, slot width and pitch, and its rates (the secondary says "up to 4000 rpm"); the detector.
+- The paper's own table of intensities, its error bars or its statement of precision, and the figure's number in the paper. The dataset's sigma is the scatter of the digitised points about a smooth curve, with the reading errors added.
+- What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
+- The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read says so, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
+
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
 Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
@@ -376,3 +386,15 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - The compression speed of steel, 5900 m/s (D11c.10): a primary table (Kaye and Laby).
 - Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
   the further reading as Tier 11c's notes cite them; their sections unread in this session.
+
+## The book, Chapter 22 (`docs/book/dossiers/22.md`)
+
+- J. Loschmidt, Wiener Berichte 73 (1876) 128–142 (the second Abtheilung; the Internet Archive's `sitzungsberichte73kais` is the first): the reversal passage of p. 139, quoted in Uffink's translation.
+- L. Boltzmann, Wiener Berichte 75 (1877) 62–100 and 76 (1877) 373–435, and Nature 51 (1895) 413: quoted through Uffink's SEP entry.
+- E. Zermelo, Annalen der Physik 57 (1896) 485: read through Uffink.
+- R. Clausius, Annalen der Physik 125 (1865) 353–400: read in Hirst's translation of 1867.
+- J. C. Maxwell, *Theory of Heat*, first edition (London, 1871): the 1872 New York printing read; the first edition's date is untraced.
+- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German unread. R. Landauer, IBM J. Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
+- P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
+- A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
+- L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
