@@ -86,7 +86,7 @@ class PathOverlay:
         ink = view.palette().text().color()
         for row in self.rows:
             if len(values(row["r"])) != 2:
-                continue  # the plane draws two axes; a solid scene's paths are read, not drawn
+                continue  # the plane draws two axes; a solid scene's paths are read out only
             getattr(self, f"_draw_{self.part}")(painter, projection, view, row, ink)
 
     def _draw_path(self, painter, projection, view, row, ink):
