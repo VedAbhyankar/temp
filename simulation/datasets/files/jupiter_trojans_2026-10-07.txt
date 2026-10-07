@@ -1,0 +1,19 @@
+jupiter_trojans_2026-10-07.csv
+
+Retrieved 2026-10-07 from the JPL Small-Body Database Query API:
+https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=pdes,a,e,i,om,w,ma,epoch&sb-class=TJN&sb-ns=n
+(every numbered asteroid of the class TJN, Jupiter Trojans: 10633 rows, each with osculating
+heliocentric elements referred to the ecliptic and mean equinox of J2000 at the epoch
+JD 2461200.5 TDB, 2026 June 9). Kept: the designation, the semi-major axis in au, the longitude
+of the ascending node, the argument of perihelion and the mean anomaly, in degrees, as the API
+printed them (to 0.01 degree, 0.001 au); the eccentricity, inclination and epoch columns
+are left out (every epoch was 2461200.5).
+
+Jupiter at the same epoch, from JPL Horizons (https://ssd.jpl.nasa.gov/api/horizons.api,
+COMMAND='599', EPHEM_TYPE='ELEMENTS', CENTER='500@10', the ecliptic of J2000, retrieved the same
+day, Horizons' source jup365_merged):
+  OM = 1.005154861704070E+02 deg, W = 2.736746433399965E+02 deg, MA = 1.024675747387010E+02 deg,
+  A = 7.783697496707921E+08 km.
+
+The mean longitude of each body is lambda = OM + W + MA, its lead over Jupiter lambda - lambda_J
+reduced to (-180, 180] degrees (simulation/datasets/trojans.py).
