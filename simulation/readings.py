@@ -1590,6 +1590,7 @@ def relativity(scene):
         "frame": scene.inertial_frame(),
         "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
         "system": relativistic.system_row(scene) if scene.relativistic else None,
+        "light_clocks": relativistic.light_clock_rows(scene) if scene.relativistic else [],
     }
 
 
@@ -1602,6 +1603,18 @@ def spacetime(scene, frame=None):
     """Each world line, light's included, in the chosen frame, for the spacetime diagram;
     nominal values (A13.23)."""
     return relativistic.world_lines(scene, frame)
+
+
+def simultaneous_reading(scene, observer_id, other_id, t):
+    """What a body at rest reads on its clock at the event the observer's momentary rest frame
+    calls simultaneous with the observer's own at the moment t (A13.21)."""
+    return relativistic.simultaneous_reading(scene, observer_id, other_id, t)
+
+
+def signals(scene, sender_id, receiver_id, every):
+    """Flashes sent each `every` of the sender's own clock, and when each reached the receiver,
+    by the scene's clock and by the receiver's (A13.1, A13.20)."""
+    return relativistic.signals(scene, sender_id, receiver_id, every)
 
 
 def moving_frame(scene, beta):
@@ -1646,6 +1659,21 @@ def moving_fields(scene):
         "probes": probes,
         "charges": sorted(space.charges),
     }
+
+
+def grid_names(scene):
+    """The names of the scene's grids of two axes, the ones grid_layers draws."""
+    return [n for n, g in scene.moving_fields.grids.items() if g.axes == 2]
+
+
+def grid_layers(scene, name=None, arrows=16):
+    """The first grid of two axes (or `name`), drawn as layers: E and c B in V/m, each with
+    the component across the plane as a map and the components in it as arrows, and the shares
+    of the field held as E and as B (plain sums of squares, an estimate of the exchange
+    outside the discrete energy of A11.39). None where the scene has no such grid. Only read."""
+    space = scene.moving_fields
+    names = [n for n, g in space.grids.items() if g.axes == 2 and (name is None or n == name)]
+    return space.layers(names[0], arrows) if names else None
 
 
 def momentum_account(scene):

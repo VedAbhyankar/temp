@@ -1293,9 +1293,11 @@ TIER13B_ASSUMPTIONS = (
         "No rigid body in a relativistic scene yet",
         "A rigid body moves its far side in the step it is pushed, faster than light; a "
         "relativistic scene refuses it until its contraction, lag and rim speed are declared.",
-        [f"{_REL}.Relativity.refusals"],
-        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
-    ),
+        [f"{_REL}.Relativity.refusals", f"{_SCENE}.add_rigid_body"],
+        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull",
+         "tests/test_tier13b_barn_and_pole.py::test_a_rigid_pole_is_refused_and_its_rear_cannot"
+         "_learn_of_the_stop_before_light_could_tell_it"],
+    ),  # fmt: skip
     Assumption(
         "A13.15",
         "No force at a distance in a relativistic scene yet",
@@ -1332,9 +1334,11 @@ TIER13B_ASSUMPTIONS = (
     Assumption(
         "A13.21",
         "An event is read in any inertial frame",
-        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation.",
-        [f"{_SCENE}.events", f"{_REL}.Relativity.event"],
-        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame"],
+        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation; a "
+        "body at rest is read on an observer's line of simultaneity, refused when it moves.",
+        [f"{_SCENE}.events", f"{_REL}.Relativity.event", f"{_REL}.simultaneous_reading"],
+        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame",
+         "tests/test_tier13b_twins.py::test_each_twin_reads_the_other_and_a_moving_clock_is_refused"],
     ),  # fmt: skip
     Assumption(
         "A13.22",
