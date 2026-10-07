@@ -83,6 +83,13 @@ def test_a_quarter_wave_of_the_ideal_index_cancels_and_magnesium_fluoride_leaves
     assert "bare glass reflects at 589.3 nm: 0.04210164" in text
 
 
+def test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none():
+    text = lines("CHERENKOV_CONE")
+    assert "cone's half angle, acos(1 / n beta): 51.31781°" in text
+    assert "largest gap between a wavelet's radius and its distance to the cone: 0 m" in text
+    assert text.count("no cone: the charge is slower than light in the medium") == 1
+
+
 def test_a_slit_narrowed_leaves_the_sharp_shadow_and_the_blur_holds_nine_tenths():
     text = lines("SLIT_NARROWED")
     assert "Fresnel number (a/2)^2 / (lambda z): 9 ±" in text
