@@ -203,11 +203,12 @@ class EnergyAccount:
     """Poynting's theorem kept on a Yee grid, step by step (A11.44).
 
     W is the staggered energy sum (V/m)^2 and `work` the sum of k . (E^(n+1) + E^n) over the
-    steps taken through the account; in exact arithmetic W - W0 + work = 0 on a periodic grid
-    or between walls, and in an absorbing layer it is the energy drunk, at most zero. The
+    steps taken through the account; in exact arithmetic W - W0 + work + drunk = 0, where
+    `drunk` is what an absorbing layer's losses took, the sum of alpha (F' + F)^2 over its
+    places and half-steps (YeeGrid.drunk), zero on a periodic grid or between walls. The
     floats differ from exact arithmetic by the grid's rounding radius r on the 2-norm of the
-    state (A11.39), so each W and each k . E is in error by a bound worked from r; the account
-    holds when its residual lies within their sum."""
+    state (A11.39), so each W, each k . E and the drunk sum is in error by a bound worked from
+    r; the account holds when its remainder lies within their sum, on either side."""
 
     def __init__(self, grid):
         if grid.last == "faraday":  # A11.44: W is defined after a whole step
@@ -219,6 +220,7 @@ class EnergyAccount:
         self.work_rounding = 0.0  # each product's own rounding, summed
         self.steps = 0
         self.bent = False  # a what if switched a law off: the theorem no longer applies
+        self.drunk0 = grid.drunk.value  # what the layer took before the account began
 
     def _delta(self):
         """The rounding radius as a bound on the 2-norm of the state's error (A11.39): the
@@ -274,16 +276,20 @@ class EnergyAccount:
     def reading(self):
         """The account in joules (per metre across a plane, per square metre across a line):
         the field's energy now and at the start, the work the field did on the currents, the
-        remainder W - W0 + work and the proven bound on its size from rounding; `holds` when
-        the remainder is within the bound, or, in an absorbing layer, at most the bound,
-        the layer drinking what is left (A11.44)."""
+        energy an absorbing layer drank, counted by the layer itself, the remainder W - W0 +
+        work + drunk and the proven bound on its size from rounding; `holds` when the
+        remainder's size is within the bound (A11.44, A11.41)."""
         grid = self.grid
         W, W_bound = self._staggered()
         delta = self._delta()
         work_bound = _up(_up(2.0 * delta * self.kicks_norm) + self.work_rounding)
         bound = _up(W_bound + self.W0_bound + work_bound)
-        bound = _up(bound + 4.0 * gamma(1) * (abs(W) + abs(self.W0) + abs(self.work)))
-        residual = W - self.W0 + self.work
+        drunk = grid.drunk.value - self.drunk0
+        drunk_bound = _up(2.0 * grid.drunk.bound(grid.rounding.radius()))
+        bound = _up(bound + drunk_bound)
+        sizes = abs(W) + abs(self.W0) + abs(self.work) + abs(drunk)
+        bound = _up(bound + 5.0 * gamma(1) * sizes)
+        residual = W - self.W0 + self.work + drunk
         scale = 0.5 * grid.eps0 * grid.cell**grid.axes  # J per (V/m)^2
 
         dimension = units.JOULE / units.METRE ** (3 - grid.axes)
@@ -294,15 +300,15 @@ class EnergyAccount:
         absorbing = "absorbing" in grid.boundary
         if self.bent:
             holds = None  # A11.44: Faraday's law or the displacement current switched off
-        elif absorbing:
-            holds = residual <= bound  # A11.44, A11.41: a layer only drinks energy
         else:
-            holds = abs(residual) <= bound  # A11.44: Poynting's theorem on the grid
+            holds = (
+                abs(residual) <= bound
+            )  # A11.44, A11.41: Poynting's theorem, the layer's drink in
         return {
             "energy": joules(W, scale * W_bound),
             "energy_at_start": joules(self.W0, scale * self.W0_bound),
             "work_on_currents": joules(self.work, scale * work_bound),
-            "absorbed": joules(-residual, scale * bound) if absorbing else None,
+            "absorbed": joules(drunk, scale * drunk_bound) if absorbing else None,
             "residual": scale * residual,
             "bound": _up(scale * bound),
             "holds": holds,

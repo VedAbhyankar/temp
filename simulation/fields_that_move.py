@@ -372,7 +372,7 @@ class FieldSpace:
         return dict(
             found,
             target=layer_reflection.TARGET,
-            holds=layer_reflection.within_target(found),  # A11.41: measured, not assumed
+            holds=layer_reflection.within_target(found),  # A11.41: the reflection as measured
             estimate=grid.axes == 3,
         )
 

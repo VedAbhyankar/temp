@@ -23,7 +23,7 @@ def test_an_electric_loss_alone_returns_a_third_of_a_short_pulse():
     # conductor reflects the slow part of a pulse whole
     found = measure_reflection(1, 0.5, 12, 0.5, 4.0, matched=False, check=True)
     low, high = found["returned"]
-    assert 0.335 < low <= high < 0.345
+    assert 0.353 < low <= high < 0.354  # the plain sum of squares reads 35.20%
     assert found["at_once"] == pytest.approx(low, rel=1e-6)  # on a line it all comes back at once
     assert not within_target(found)  # A11.41: shown failing
 
@@ -79,3 +79,21 @@ def test_the_scene_reads_its_layers_reflection_with_a_pulse_of_its_own_width():
                          matched_layer=False)  # fmt: skip
     rows = {row["grid"]: row for row in readings.layer_reflection(scene)}
     assert rows["bare"]["holds"] is False  # the unmatched layer, shown failing (A11.41)
+
+
+def test_poyntings_account_closes_with_the_energy_the_layer_counts_it_drank():
+    # A11.44, A11.41: W - W0 + work + drunk = 0, both sides held within the proven bound
+    from engine.tier11c_fields_that_move.field_momentum import EnergyAccount
+
+    for matched in (True, False):
+        grid = YeeGrid((40, 40), 0.01, 0.5, boundary="absorbing", layer=8,
+                       polarization="across", matched=matched)  # fmt: skip
+        account = EnergyAccount(grid)
+        for n in range(200):
+            account.step(grid.current_kicks(2, (0.2, 0.2), math.sin(0.3 * n)))
+        found = account.reading()
+        assert found["holds"] and abs(found["residual"]) <= found["bound"]
+        assert found["absorbed"].value > 1e6 * found["bound"] > 0.0
+        assert found["absorbed"].value == pytest.approx(
+            -found["work_on_currents"].value - found["energy"].value, rel=1e-9
+        )

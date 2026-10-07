@@ -38,7 +38,7 @@ TARGET = 0.01  # the share a layer may return and still be called absorbing (A11
 
 def within_target(found, target=TARGET):
     """Whether a measured reflection's upper end lies within `target` (A11.41)."""
-    return found["returned"][1] <= target  # A11.41: the reflection measured, never assumed
+    return found["returned"][1] <= target  # A11.41: the reflection as measured
 
 
 def _up(x):
@@ -50,16 +50,25 @@ def _down(x):
 
 
 def pulse_grids(axes, courant, layer, loss, width, polarization="in plane", grading=3.0,
-               matched=True):  # fmt: skip
+                matched=True, lasting=1.0, interior=None):  # fmt: skip
     """(test grid, reference grid, margin, steps) for a pulse of `width` cells (its standard
-    deviation) sent at the layer. The interior holds the pulse to 4 widths from its centre
-    each way; the run lasts until the deepest corner of the layer has had time to send back
-    to the interior's centre, 2 sqrt(d) (interior / 2 + layer) + 4 width cells at S cells a
-    step; the reference's walls lie M = steps / 2 cells beyond the test grid (A11.41)."""
-    interior = 2 * math.ceil(4.0 * width)
+    deviation) sent at the layer.
+
+    The interior holds the pulse to 4 widths from its centre each way; on a line it is
+    widened to 4 layer + 16 width cells, so that nothing returned can cross it and leave
+    before the run ends (its front, back at the face after interior / 2 - 4 width cells,
+    leaves the far face after 3 interior / 2 - 4 width, beyond the run's length). The run
+    lasts `lasting` times the time the deepest corner of the layer needs to send back to the
+    interior's centre, 2 sqrt(d) (interior / 2 + layer) + 4 width cells at S cells a step;
+    the reference's walls lie M = (steps - 2 layer) / 2 + 2 cells beyond the test grid, so
+    that 2 (layer + M) > steps (A11.41). `interior`, in cells, sets the interior's width."""
+    if not interior:
+        interior = 2 * math.ceil(4.0 * width)
+        if axes == 1:
+            interior = 2 * math.ceil(2.0 * layer + 8.0 * width)
     n = interior + 2 * int(layer)
     path = 2.0 * math.sqrt(axes) * (interior / 2.0 + layer) + 4.0 * width
-    steps = math.ceil(path / courant)
+    steps = math.ceil(lasting * path / courant)
     margin = max((steps - 2 * int(layer)) // 2 + 2, 2)  # 2 (layer + margin) > steps (A11.41)
     test = YeeGrid((n,) * axes, 1.0, courant, boundary="absorbing", layer=layer, loss=loss,
                    polarization=polarization, grading=grading, matched=matched)  # fmt: skip
@@ -129,22 +138,22 @@ def _to_reference(test, reference, margin):
 
 
 def measure_reflection(axes, courant, layer, loss, width, polarization="in plane",
-                       grading=3.0, matched=True, check=False):  # fmt: skip
+                       grading=3.0, matched=True, check=False, lasting=1.0, interior=None):  # fmt: skip
     """The share of a pulse's energy that the absorbing layer returns to the interior (A11.41).
 
     axes, courant, layer, loss, grading, matched, polarization: the layer's grid, as YeeGrid
     takes them; width: the pulse's standard deviation in cells. The reflection depends on the
-    cells and S alone, not on the cell's size or light's speed.
+    cells and S alone; the cell's size and light's speed drop out.
 
     Returns a dict: "returned", (lower, upper), the share flowed back into the interior,
     its range from rounding (the method an estimate); "at_once", the largest share the
     interior held at one step (in floats); "left", the share the test grid still holds at the
     end; "steps", "interior", "width"; with `check`, "worst_gap", the largest difference
     between a step's summed face flux and the interior energy's change, each step."""
-    if not width >= 1.0:  # A11.41: a pulse narrower than a cell is the grid's noise, not a wave
+    if not width >= 1.0:  # A11.41: a pulse narrower than a cell lies past the grid's band
         raise ValueError(f"a test pulse is at least a cell wide, not {width!r} (A11.41)")
     test, reference, margin, steps = pulse_grids(
-        axes, courant, layer, loss, width, polarization, grading, matched
+        axes, courant, layer, loss, width, polarization, grading, matched, lasting, interior
     )
     mapped = _to_reference(test, reference, margin)
     pairs = [(a, j, mapped(j), f, i, mapped(i), sign, side, face)

@@ -215,6 +215,11 @@ class YeeGrid:
                     self._updates[law].append((a, terms))
         self._layer = self._absorbing_layer(e_axes, b_axes)
         self.layered = bool(self._layer["E"] or self._layer["B"])
+        self.alphas = {
+            law: math.fsum(entry[4] for entry in self._layer[field])
+            for law, field in (("ampere", "E"), ("faraday", "B"))
+        }
+        self.drunk = Drunk()
 
     def _absorbing_layer(self, e_axes, b_axes):
         """{"E": [...], "B": [...]}: (component, index, a, b) for each place in an absorbing
@@ -249,7 +254,7 @@ class YeeGrid:
                         alpha += self.loss * (depth / self.layer) ** self.grading
                     if alpha > 0.0:
                         keep, scale = (1.0 - alpha) / (1.0 + alpha), 1.0 / (1.0 + alpha)
-                        found[field].append((a, index, keep, scale))
+                        found[field].append((a, index, keep, scale, alpha))
         return found
 
     def inside(self, place):
@@ -308,9 +313,15 @@ class YeeGrid:
             self.amperes += 1
         else:
             self.faradays += 1
-        for a, index, keep, scale in self._layer["E" if law == "ampere" else "B"]:  # A11.41
+        drunk, sizes = [], []
+        for a, index, keep, scale, alpha in self._layer["E" if law == "ampere" else "B"]:  # A11.41
             previous = olds[a][index] if a in olds else target[a][index]
-            target[a][index] = keep * previous + scale * (target[a][index] - previous)
+            target[a][index] = now = keep * previous + scale * (target[a][index] - previous)
+            both = now + previous
+            drunk.append(alpha * both * both)  # A11.39: the loss's fall of the energy
+            sizes.append(alpha * abs(both))
+        if drunk:
+            self.drunk.append(math.fsum(drunk), math.fsum(sizes), self.alphas[law], drunk)
         self.rounding.injected(written, largest, tuple(kicks.values()), self.layered)
         self.last = law
 
@@ -535,6 +546,45 @@ class YeeGrid:
                 back = self._shift(index3, a, -1)
                 found[index] += self.E[a][index] - self.E[a][back]
         return found
+
+
+class Drunk:
+    """The energy an absorbing layer has taken, (V/m)^2 summed as the discrete energy is:
+    the sum over the half-steps and the layer's places of alpha (F' + F)^2, F and F' a value
+    before and after the half-step, and alpha its damping (A11.39, A11.41). The discrete
+    energy falls by exactly this sum in exact arithmetic, so Poynting's account in a layer
+    closes with it on both sides (A11.44).
+
+    The floats differ from exact arithmetic by the grid's rounding radius r on every value;
+    `bound(r)` holds the sum's error, r being the largest radius over the half-steps."""
+
+    def __init__(self):
+        self.parts = []  # each half-step's sum, fsum'd at the end
+        self.sizes = 0.0  # sum of alpha |F' + F|
+        self.alphas = 0.0  # sum of alpha over the places, once a half-step
+        self.terms = 0.0  # sum of the terms' sizes, for their own rounding
+        self.count = 0  # terms summed
+
+    def append(self, total, sizes, alphas, terms):
+        self.parts.append(total)
+        self.sizes = _up(self.sizes + sizes)
+        self.alphas = _up(self.alphas + alphas)
+        self.terms = _up(self.terms + total)  # every term is at least zero
+        self.count += len(terms)
+
+    @property
+    def value(self):
+        return math.fsum(self.parts)
+
+    def bound(self, r):
+        """The error of `value` against exact arithmetic, (V/m)^2, for a radius r (V/m).
+
+        Each F' + F is within e = 2 r + u |F' + F| of its exact value, so each alpha (F' +
+        F)^2 within alpha (2 |F' + F| e + e^2); the product's and the sums' own rounding add
+        gamma_4 times the terms' sizes."""
+        e_sizes = _up(4.0 * r * self.sizes + 2.0 * UNIT * self.terms)  # alpha 2 |s| e
+        squares = _up(_up(8.0 * r * r * self.alphas) + 2.0 * _up(4.0 * UNIT * UNIT * self.terms))
+        return _up(e_sizes + squares + gamma(4) * self.terms)
 
 
 def _gather(indices):
