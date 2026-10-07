@@ -99,5 +99,20 @@
   12.5341796875,
   11.8046875,
   11.49755859375
- ]
+ ],
+ "groups": {
+  "engine": {
+   "seconds": 1555.5,
+   "returncode": 1,
+   "summary": "3 failed, 1076 passed, 17 xfailed in 1555.09s (0:25:55)",
+   "files": 115
+  },
+  "simulation": {
+   "seconds": 406.5,
+   "returncode": 0,
+   "summary": "275 passed in 406.16s (0:06:46)",
+   "files": 19
+  }
+ },
+ "groups_note": "engine and simulation read from the console of one `benchmark.py time` run (its save was lost to a usage-limit stop); sandbox and docs were not timed to the end"
 }
