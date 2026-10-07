@@ -9,6 +9,7 @@
     python tools/run_preset.py KEY --simultaneous 1 2  what each body reads of a resting one's clock
     python tools/run_preset.py --list                  every preset's key, tier and title
     python tools/run_preset.py KEY --pypy              the same run under PyPy (env PYPY=path names it)
+    python tools/run_preset.py KEY --layer             also measure each absorbing layer's reflection
 
 Every number an explainer, a note or a walkthrough quotes is read this way. Each report
 gives:
@@ -105,13 +106,18 @@ def report(scene, label):
             if account is not None:
                 absorbed = account["absorbed"]
                 drunk = "" if absorbed is None else f", drunk by the edge {absorbed}"
-                verdict = {True: "holds", False: "FAILS", None: "bent by a what if"}
+                residual, bound = account["residual"], account["bound"]
+                inside = abs(residual) <= bound  # the verdict follows from this comparison
+                compared = "within" if inside else "outside"
+                if account["holds"] is None:
+                    verdict = "bent by a what if"
+                else:
+                    verdict = "holds" if inside else "FAILS"
                 print(
                     f"    Poynting's account: field energy {account['energy']}, at the start "
                     f"{account['energy_at_start']}, given to the currents "
                     f"{account['work_on_currents']}{drunk}; remainder "
-                    f"{account['residual']:.2g} within {account['bound']:.2g}: "
-                    f"{verdict[account['holds']]}"
+                    f"{residual:.2g} {compared} ± {bound:.2g}: {verdict}"
                 )
         for probe in fields["probes"]:
             if probe["E_V_per_m"] is None:
@@ -153,6 +159,19 @@ def report(scene, label):
         print(line)
     frame_report(snapshot["frame"])
     lagrangian_report(scene)
+
+
+def layer_report(scene):
+    """Each absorbing layer's reflection, measured with a pulse of the grid's own width (A11.41)."""
+    for row in readings.layer_reflection(scene) or ():
+        low, high = row["returned"]
+        verdict = "within" if high <= row["target"] else "ABOVE"
+        print(
+            f"  layer of grid {row['grid']}: returns {100 * low:.6g}% to {100 * high:.6g}% of a "
+            f"pulse {row['width']:.4g} cells wide ({row['steps']} steps, interior "
+            f"{row['interior']} cells{', on a plane, an estimate' if row['estimate'] else ''}); "
+            f"{verdict} the target of {100 * row['target']:.3g}%"
+        )
 
 
 def events_report(scene, frame_body=None):
@@ -373,6 +392,7 @@ def main(argv=None):
     parser.add_argument("--signals", type=float, help="seconds of a sender's clock per signal")
     parser.add_argument("--simultaneous", nargs="*", type=float, default=[], help="moments, s")
     parser.add_argument("--pypy", action="store_true", help="run under PyPy (env PYPY=path)")
+    parser.add_argument("--layer", action="store_true", help="measure each absorbing layer")
     arguments = parser.parse_args(argv)
     if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
         run_under_pypy(sys.argv[1:] if argv is None else list(argv))
@@ -405,6 +425,8 @@ def main(argv=None):
     if arguments.signals:
         signals_report(scene, arguments.signals)
     simultaneous_report(scene, arguments.simultaneous)
+    if arguments.layer:
+        layer_report(scene)
     for row in readings.evidence(scene, presets.find_preset(arguments.key)):
         sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
         apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
