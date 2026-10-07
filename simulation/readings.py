@@ -1609,7 +1609,8 @@ def evidence(scene, preset):
     which is statistical. "basis" says where sigma comes from: "stated", "probable",
     "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
     verdict "undecided"), or "upper limit" (the measured figure a bound, the separation
-    |prediction| over it, the verdict "allowed" or "excluded"). [] for a preset with no
+    |prediction| over it, the verdict "allowed" or "excluded"; "confidence" is the text its source
+    states for it, "" where it states none, and None for any other basis). [] for a preset with no
     evidence.
     """
     if getattr(preset, "evidence", None) is None:
@@ -1628,6 +1629,7 @@ def evidence(scene, preset):
                 "measured": figure(measurement.value),
                 "sigma": None if measurement.sigma is None else figure(measurement.sigma),
                 "basis": measurement.basis,
+                "confidence": getattr(measurement, "confidence", None),  # upper limits only
                 "separation": found.separation,
                 "least": found.least,
                 "verdict": found.verdict,
@@ -1803,6 +1805,20 @@ def grid_layers(scene, name=None, arrows=16):
     space = scene.moving_fields
     names = [n for n, g in space.grids.items() if g.axes == 2 and (name is None or n == name)]
     return space.layers(names[0], arrows) if names else None
+
+
+def retarded_distances(scene):
+    """[{source, at, t_r_s, R_m}] at the scene's time: for each ordered pair of driven charges,
+    when the news now reaching `at` left `source`, and the distance from the source's place
+    then, the R the retarded field falls with (A11.43); each a quantity with its proven range.
+    None in the instantaneous formulation or with fewer than two driven charges."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    rows = space.retarded_distances(scene.time.value)
+    if rows is None:
+        return None
+    return [{"source": s, "at": a, "t_r_s": tr, "R_m": R} for s, a, tr, R in rows]
 
 
 def momentum_account(scene):
