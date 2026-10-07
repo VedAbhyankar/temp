@@ -19,7 +19,7 @@ def counts_in_half_a_box(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("20e-12", SECOND))
     for name, side, corner in (("Dilute, packing 0.02", "42.6e-9", "0"),
-                               ("Crowded, packing 0.25", "12.05e-9", "50e-9")):  # fmt: skip
+                               ("Crowded, packing 0.15", "15.56e-9", "50e-9")):  # fmt: skip
         size = decimal(side, METRE)
         scene.add_gas(
             name, 400, Vector(size, size), decimal("273.15", KELVIN), decimal(ARGON, KILOGRAM),
@@ -27,20 +27,20 @@ def counts_in_half_a_box(scene):
             settle=decimal("0.2e-9", SECOND),
         )  # fmt: skip
         scene.set_gas_snapshots(name, decimal("20e-12", SECOND))
-    scene.stop_at_time(decimal("4e-9", SECOND))
+    scene.stop_at_time(decimal("3e-9", SECOND))
 
 
 def counts_in_space(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("20e-12", SECOND))
-    side = decimal("4.4e-9", METRE)
+    side = decimal("5.48e-9", METRE)
     scene.add_gas(
-        "Spheres, packing 0.1", 400, Vector(side, side, side), decimal("273.15", KELVIN),
+        "Spheres, packing 0.05", 400, Vector(side, side, side), decimal("273.15", KELVIN),
         decimal(ARGON, KILOGRAM), decimal(DIAMETER, METRE), seed=5,
         settle=decimal("0.2e-9", SECOND),
     )  # fmt: skip
-    scene.set_gas_snapshots("Spheres, packing 0.1", decimal("20e-12", SECOND))
-    scene.stop_at_time(decimal("4e-9", SECOND))
+    scene.set_gas_snapshots("Spheres, packing 0.05", decimal("20e-12", SECOND))
+    scene.stop_at_time(decimal("3e-9", SECOND))
 
 
 TIER12_FLUCTUATION_PRESETS = [
@@ -49,7 +49,7 @@ TIER12_FLUCTUATION_PRESETS = [
         "Molecules in half a box",
         "400 argon discs in a dilute box and in a crowded one: the count in the left half "
         "wanders about 200 with a variance of N/4 times S(0), the gas's compressibility, "
-        "0.92 when dilute and 0.33 when crowded. Molecules that take room crowd each other "
+        "0.92 when dilute and 0.53 when crowded. Molecules that take room crowd each other "
         "out of the fluctuations.",
         counts_in_half_a_box,
         focus="Dilute, packing 0.02",
@@ -59,11 +59,11 @@ TIER12_FLUCTUATION_PRESETS = [
     Preset(
         "COUNTS_IN_SPACE",
         "Molecules in half a box, in space",
-        "400 argon spheres at a packing of 0.1: the count in half the box wanders with a "
-        "variance of N/4 times Carnahan and Starling's S(0) = 0.46, less than half of what "
+        "400 argon spheres at a packing of 0.05: the count in half the box wanders with a "
+        "variance of N/4 times Carnahan and Starling's S(0) = 0.67, two thirds of what "
         "independent points would give.",
         counts_in_space,
-        focus="Spheres, packing 0.1",
+        focus="Spheres, packing 0.05",
         view="solid",
         tier=12,
     ),

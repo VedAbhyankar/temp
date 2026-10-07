@@ -80,7 +80,10 @@ def test_the_count_in_half_a_box_wanders_by_the_compressibility():
         scene.step()
     row = gas_readings.half_count(scene, "g")
     assert row["snapshots"] == 44 and 150 < row["mean"] < 250  # every 20 ps after the settling
-    assert row["predicted"] == pytest.approx(100 * row["structure factor"], rel=1e-12)
+    # A12.93: the prediction spans the whole box's packing, 0.0200, and the reachable box's,
+    # 0.0203: S(0) = 0.9226 and 0.9213, so 100 S(0) lies within 92.13 to 92.26, plus 3 percent
+    assert row["predicted"] == pytest.approx(92.195, abs=0.01)
+    assert 0.0013 * 100 / 2 + 0.03 * 92.26 == pytest.approx(row["radius"], abs=0.01)
 
 
 def test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold():

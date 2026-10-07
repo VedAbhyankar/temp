@@ -43,7 +43,7 @@ def onsagers_temperature(scene):
     for side, seed in ((8, 6), (16, 7), (32, 8)):
         scene.add_spin_lattice(f"{side} x {side} at t_c", side, _reduced("2.269185"),
                                algorithm="wolff", seed=seed, sweep_time=SWEEP)  # fmt: skip
-    scene.stop_at_time(decimal("3e-8", SECOND))
+    scene.stop_at_time(decimal("1.5e-8", SECOND))
 
 
 def spontaneous_magnetization(scene):
@@ -83,7 +83,7 @@ def lattice_in_space(scene):
     ):
         scene.add_spin_lattice(name, 16, _reduced(t), axes=3, algorithm="wolff", seed=seed,
                                sweep_time=SWEEP)  # fmt: skip
-    scene.stop_at_time(decimal("1e-9", SECOND))
+    scene.stop_at_time(decimal("5e-10", SECOND))
 
 
 def four_axes(scene):

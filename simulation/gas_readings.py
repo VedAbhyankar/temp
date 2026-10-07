@@ -228,10 +228,14 @@ def half_count(scene, name):
         return None
     squares = [c * c for c in counts]
     found = montecarlo.jackknife([counts, squares], lambda m1, m2: m2 - m1 * m1)
-    eta = states.packing_fraction(gas.count, 0.5 * gas.diameter.value, gas.engine.volume(),
-                                  gas.axes)  # fmt: skip
-    predicted = fluctuations.part_variance(gas.count, 0.5, gas.axes, eta)
-    radius = fluctuations.MODEL_ERROR * predicted  # A12.93: the formula's model range
+    # A12.93: the bulk's packing lies between the whole box's and the box the centres reach
+    radius_of_one = 0.5 * gas.diameter.value
+    whole = states.packing_fraction(gas.count, radius_of_one, math.prod(gas.size), gas.axes)
+    reach = states.packing_fraction(gas.count, radius_of_one, gas.engine.volume(), gas.axes)
+    ends = [fluctuations.part_variance(gas.count, 0.5, gas.axes, e) for e in (whole, reach)]
+    predicted = 0.5 * (ends[0] + ends[1])
+    radius = 0.5 * abs(ends[0] - ends[1]) + fluctuations.MODEL_ERROR * max(ends)  # A12.93
+    eta = 0.5 * (whole + reach)
     gap = max(abs(found.mean - predicted) - radius, 0.0)
     return {
         "mean": statistics.mean(counts), "variance": found.mean, "error": found.error,
