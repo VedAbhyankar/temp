@@ -57,6 +57,10 @@ The sum is 5.21485 × 10⁻¹⁸/600 − 2.6185 × 10⁻¹⁸/300 = 8.691 × 10�
 The result signifies where the efficiency goes. On the hot isotherm each atom loses 2 m u v at every rebound from the receding piston, so the gas expands a little below 600 K; on the cold isotherm it is compressed a little above 300 K. The heat crosses a temperature difference, and that crossing is the entropy the sum shows. Averaged over four turns the efficiency is 0.477 ± 0.009, 2.55 standard errors from Carnot's 0.5, and it approaches 0.5 as the piston slows.
 :::
 
+::: sim
+`PistonGas` in `engine/tier12_thermodynamics/piston.py` moves each atom as from a moving mirror, v′ = 2u − v, and books each rebound's energy as work or heat (A12.73); `Scene.add_heat_engine` in `simulation/engines.py` runs the cycle on the scene's clock (A12.75), and `cycles.carnot` gives the quasi-static efficiency 0.5 ± 6 × 10⁻¹⁵. [An engine made of molecules](preset:CARNOT_ENGINE), read with `python tools/run_preset.py CARNOT_ENGINE`, prints the four turns quoted in the example: Q_h, Q_c and W for each, the mean efficiency 0.47696 ± 0.009, and the first law kept to 1.1 × 10⁻²⁹ J over some 10⁶ rebounds.
+:::
+
 ## Counting arrangements {#sec:counting}
 
 Boltzmann's{{index:Boltzmann, Ludwig}} answer, in a paper of 1877, was that entropy counts. He set out, in Jos Uffink's{{index:Uffink, Jos}} translation, to show that "we can identify that quantity which is usually called entropy, with the probability of the state in question", so that the second law "states nothing else but that the probability of the total state of a composite system always increases".[Boltzmann (1877), as quoted in @uffink2024boltzmann, §4] {{chronology:boltzmann1877}} His "probability" of a state is the number of molecular arrangements that make it up, compared with the number for other states. The modern form, engraved on Boltzmann's tombstone though he never wrote it down,[@uffink2024boltzmann, preamble] is
@@ -90,6 +94,10 @@ Two Einstein solids of 300 and 200 oscillators share 100 quanta, and the share d
 
 Nothing in the run pushes quanta from the first solid to the second. Each hop and its reverse are offered with the same chance, so every arrangement of the pair is visited equally often in the long run. The macrostate wanders, and spends its time where the arrangements are: by tick 50 the first solid holds 63 quanta, ln W = 264.28, within 0.14 of the peak. Over the second half of a run of 2000 ticks q_A averages 60.96 ± 1.0, 0.96 standard errors from the exact mean of 60.
 
+::: sim
+`counting.einstein_multiplicity` and `counting.pair_table` in `engine/tier12_thermodynamics/counting.py` hold every count as an exact integer, and `counting.entropy` takes its logarithm with a proven range through `exponential.log_of_whole` (A12.61, A12.77). `EinsteinPair.hop` offers a hop and its reverse with the same chance (A12.77), on the scene's clock (A12.79). [Two solids share their energy](preset:TWO_EINSTEIN_SOLIDS) gives the run of {{ref:fig:solids}}: q_A = 63 and ln W = 264.28 at tick 50, and 60.961 ± 1.0 over ticks 1000 to 2000. [Every arrangement counted](preset:SMALL_SOLIDS_COUNTED) runs the solids of three and three: 2.987 ± 0.12 quanta on average over 20 000 ticks, beside the exact 3. The applet below runs on `docs/book/port/tier12.js`, which `tests/test_book.py` holds to the engine bit for bit.
+:::
+
 ### Temperature from the count
 
 Two solids exchanging energy settle where W_A W_B is greatest. With U_A + U_B fixed, the condition is d ln W_A/dU_A = d ln W_B/dU_B: the two solids agree on the slope of ln W against energy. That slope is the quantity thermometers compare, and to agree with {{ref:eq:entropy-heat}} it must be
@@ -101,6 +109,10 @@ For Einstein's solid one more quantum multiplies Ω by (q + N)/(q + 1), so k T/�
 ### Counting every state of a magnet
 
 The same counting decides averages where a system sits at a fixed temperature. Sixteen spins on a 4 × 4 square lattice with periodic edges, each up or down, have 2¹⁶ = 65 536 states. Weighting each by e^(−E/kT), with E = −J Σ s_i s_j over neighbouring pairs, and summing over all of them gives the heat capacity at kT/J = 2.5 exactly: 0.812515 k a spin. A random walk among the states that visits each in proportion to its weight, Metropolis's method, gives 0.815 ± 0.010 k from the energy's fluctuations, ⟨E²⟩ − ⟨E⟩² = k T² C. Counting is the definition; sampling is how the count is estimated when the states are too many to list, as they are for any lattice larger than a few dozen spins.
+
+::: sim
+[Every state counted](preset:ISING_EVERY_STATE_COUNTED) sets Metropolis's walk on the 4 × 4 torus at kT/J = 2.5 beside the sum over all 65 536 states (`engine/tier12_thermodynamics/ising_exact.py`): heat capacity 0.814877 ± 0.01 against 0.8125152, 0.24 standard errors; energy −1.36968 ± 0.0089 against −1.379116 J a spin (A12.62, A12.64).
+:::
 
 {{ref:fig:solids-applet}} counts other pairs of solids in the browser.
 
@@ -123,6 +135,10 @@ Once there, the count wanders. In the long run each ball is in either urn with c
 
 Runs of 20 000 ticks with 10, 100 and 1000 balls give spreads of the share of 15.6, 4.9 and 1.7 per cent over their second halves, beside 15.8, 5.0 and 1.6 from {{ref:eq:urn-spread}}. For a mole of molecules, N = 6 × 10²³, the spread is 6 × 10⁻¹³. Thermodynamics is the limit in which fluctuations are too small to see, and the second law, ΔS ≥ 0, is the statement that in that limit the macrostate does what its mean does.
 
+::: sim
+`counting.Urns` moves one ball a tick from the simulation's seeded stream (A12.18, A12.77). [Ehrenfest's urns empty one into the other](preset:EHRENFEST_URNS) relaxes 100 balls as {{ref:eq:urn-relaxation}}; [Fluctuations shrink as one over root N](preset:FLUCTUATIONS_SHRINK) gives the three spreads of the share quoted here, 1.5608, 4.8522 and 17.030 balls over ticks 10 000 to 20 000.
+:::
+
 Perrin{{index:Perrin, Jean}} stated the consequence for the law in 1909, from what a microscope shows. A grain denser than water, watched in water at rest, is seen "at certain moments [to] rise spontaneously, absorbing, necessarily, work at the expense of the heat of the surrounding medium", so one must say: "On the scale of size which interests us practically, perpetual motion of the second sort is in general so insignificant that it would be absurd to take it into account."[@perrin1910brownian, 6] The equilibrium of a fluid, he wrote, "only exists as an average and for large masses; it is a statistical equilibrium".[@perrin1910brownian, 5] He credited the point to Gouy{{index:Gouy}}, who had observed it in 1888.[@perrin1910brownian, 4–5]
 
 ### Every state returns
@@ -134,6 +150,10 @@ The urns show both sides at once. In the long run a state is visited a share of 
 τ_rec = 2^N / C(N, n) = 2^N ticks for n = N.  {#eq:recurrence}
 
 With 10 balls the start recurs every 1024 ticks on average, and a run of 20 000 ticks found all ten back 25 times, beside the 19.5 expected; the counts of returns are themselves nearly Poisson, with a spread of about 4.4, so 25 lies 1.2 spreads above. With 100 balls the wait is 2¹⁰⁰ = 1.27 × 10³⁰ ticks. At a tick a nanosecond, that is 4 × 10¹³ years, some three thousand times the age of the universe. Zermelo was right that the state returns, and Boltzmann was right that the second law holds for all but a vanishing share of the time.
+
+::: sim
+`counting.mean_recurrence` gives 2^N/C(N, n). [Every state returns](preset:EHRENFEST_RECURRENCE) runs 10 balls for 20 000 ticks and counts 25 returns of all ten to the first urn, beside 20 000/1024 = 19.5.
+:::
 
 {{ref:fig:wander}} sets the measured spreads beside {{ref:eq:urn-spread}}, and beside them a model whose exact motion runs backwards.
 
@@ -154,6 +174,10 @@ a decay to zero for ever: an H-theorem for the ring. The exact motion disagrees 
 
 On a ring of 2000 sites with 200 marks, μ = 0.1, the difference is −0.800 at tick 1, as {{ref:eq:kac-count}} gives, and −0.550 at tick 3 beside the count's −0.512; from tick 20 it wanders within a few hundredths of zero, where ln C(2000, n_black) reaches 1382.07 of its largest possible 1382.27. Turned round at tick 100, the ring is all white again at tick 200: δ = −1 exactly. The count failed because it forgot. After a few ticks a ball's colour depends on the marks it has crossed, and the marks it is about to cross are the marks the balls ahead of it crossed a tick before; colour and mark are correlated, and {{ref:eq:kac-count}} throws the correlations away. The exact motion keeps them, and they carry the ring back. Burbury{{index:Burbury}} and Bryan{{index:Bryan}} saw in 1894 that the same assumption in Boltzmann's gas is itself the part that is not symmetric in time.[@uffink2024boltzmann, §5.3] {{ref:fig:dispute}} maps the exchange.
 
+::: sim
+`counting.KacRing` ticks in whole numbers and `KacRing.reverse` turns every ball round (A12.78); `counting.kac_prediction` is {{ref:eq:kac-count}}. [Kac's ring: an arrow, and its return](preset:KAC_RING) reads −0.8 at tick 1, −0.55 at tick 3 and −1 at tick 2000; [Kac's ring run backwards](preset:KAC_RING_BACKWARDS) turns the ring at tick 100 and reads −1 at tick 200.
+:::
+
 ::: figure dispute
 {{svg:ch22.reversibility_map}}
 The dispute over the second law and reversible mechanics, from Boltzmann's H-theorem of 1872 to this chapter's computation, each objection followed by its reply. The dates and the content of each step are as Uffink reports them; Poincaré's theorem is read in his memoir of 1890.
@@ -169,6 +193,10 @@ A gas of 100 hard discs turned round after a few collisions returns to its start
 :::
 
 The misses grow by many orders of magnitude, then stop. Turned round after 0.2 collisions per disc, the gas returns to within 1.8 × 10⁻¹⁴ diameters; after 1.06, within 1.8 × 10⁻¹¹; after 3.02, within 1.1 × 10⁻⁵; after 4.18, within 5.8 × 10⁻³. After 4.82 collisions it misses by 4.9 diameters, and after 9.46 by 32.6, near the 36.2 diameters that separate two places drawn at random in the box: the reversed gas has forgotten where it began. The least-squares line through the returns short of a hundredth of a diameter has a slope of 6.985 in the natural logarithm, a factor of e^6.985 = 1081 a collision.
+
+::: sim
+`HardDiscGas` in `engine/tier12_thermodynamics/gas.py` steps the discs from event to event (A12.3, A12.4), each meeting's moment the root t = c/(−b + √D) that keeps its digits, and `HardDiscGas.reverse` turns every velocity at the gas's present moment. No preset turns a gas round: `tools/book_figures/ch22.py`, `reversal`, builds the gas as `Scene.add_gas` does (100 discs, seed 1, A12.23), with `arithmetic="binary64"` (A12.27), and its function `growth` fits the line. The run of the figure takes some five seconds.
+:::
 
 ## The horizon of proof {#sec:horizon}
 
@@ -189,6 +217,10 @@ c_h = ln(σ/(ε L)) / ln Λ.  {#eq:horizon}
 With σ/(εL) = e^32.60 and ln Λ = 6.985, c_h = 4.67 collisions per disc, which the measurements bracket between 4.18 and 4.82. Call c_h the gas's {{define:horizon of proof|horizon}}: before it a computation in binary64 can follow the gas forward and back; past it, nothing in the numbers remembers the start.
 
 Interval arithmetic makes the horizon visible directly. Carry each place as a range that holds the true place for every rounding, and widen it at each collision by the factor the collision allows. A collision whose moment the ranges cannot decide, because the two discs' ranges admit both a meeting and a miss, ends the proof of both discs' places, and a disc that meets an unproven disc is unproven in turn. Turned round after 0.58 collisions per disc, all 100 places are proven at the turn and 93 at the return, and each of the 93 holds its starting place inside its range, the widest 8.4 × 10⁻¹² m. After 1.06 collisions, 59 are proven at the return, each holding its start; after 2.4 collisions, 52 are proven at the turn and 17 at the return; by 7.6 collisions no place is proven. A range covers every value its inputs allow, so it grows faster than the error of one computed path, and the proven horizon comes sooner than the binary64 one; what it gives in exchange is a guarantee for every place it still holds.
+
+::: sim
+The same function with `arithmetic="ranges"` carries Tier 0's ranges; a disc is lost at its first undecided meeting or by meeting a lost disc (A12.5), and `HardDiscGas.proven_fraction` gives the shares of {{ref:fig:reversed}}. In a forward run the discs lost by 2.4 collisions per disc are 32 to undecided meetings and 16 to lost partners. A defect found here: in the ranges runs the lost discs return worse than the same discs in binary64 (an rms miss of 0.77 diameters at 1.06 collisions, against 1.8 × 10⁻¹¹), which points at the hand-over from ranges to binary64 in `HardDiscGas._lose` and `reverse` (`engine/tier12_thermodynamics/gas.py`, lines 403 and 625); the proven discs are unaffected.
+:::
 
 More digits move the horizon, slowly. By {{ref:eq:horizon}}, each sixteen more decimal digits of ε buy ln(10¹⁶)/ln Λ = 36.84/6.985 = 5.3 more collisions. The gas collides once every 16 ps on average, so to run it back after one nanosecond, 62 collisions per disc, a computation would need ε below (σ/L) Λ^(−62) = 10^(−189.9), 190 decimal digits, and after a second some three billion. A gas in a laboratory is no better placed than the computation: its molecules are disturbed by the walls, by radiation, by the gravitation of the experimenter, each disturbance a rounding error of nature's own, and each multiplied by Λ at every collision.
 
@@ -223,9 +255,13 @@ Leo Szilard{{index:Szilard, Leo}} reduced the demon in 1929 to one molecule and 
 
 W = ∫_(L/2)^(L) k T/x dx = k T ln 2,  {#eq:szilard}
 
-taken as heat from the bath at constant temperature. At 300 K that is 2.871 × 10⁻²¹ J. Turn after turn, the engine turns the heat of one bath into work, Kelvin's form of the second law broken, if the demon's look is free.
+taken as heat from the bath at constant temperature. At 300 K that is 2.871 × 10⁻²¹ J. Turn after turn, Szilard's engine turns the heat of one bath into work, Kelvin's form of the second law broken, if the demon's look is free.
 
-A computation of the engine, an argon atom bouncing between walls that re-emit it at the bath's temperature and a partition moving at 0.5 m/s, its work booked rebound by rebound, gives 0.994 ± 0.005 k T ln 2 a turn over 1000 turns, 1.16 standard errors from {{ref:eq:szilard}}.
+A computation of Szilard's engine, an argon atom bouncing between walls that re-emit it at the bath's temperature and a partition moving at 0.5 m/s, its work booked rebound by rebound, gives 0.994 ± 0.005 k T ln 2 a turn over 1000 turns, 1.16 standard errors from {{ref:eq:szilard}}.
+
+::: sim
+`simulation/demon.py`, `Scene.add_szilard_engine`, runs both strokes as the piston gas's, rebound by rebound (A12.73, A12.83), on the scene's clock (A12.84). [Szilard's engine and the price of a bit](preset:SZILARD_ENGINE): work 0.994 ± 0.0052, erasure 1.0129 ± 0.0048 and net −0.0189 ± 0.007 k T ln 2 over 1000 turns, with k T ln 2 = 2.87098 × 10⁻²¹ J at 300 K.
+:::
 
 ### Landauer's cost of forgetting
 
@@ -245,6 +281,10 @@ The work Szilard's engine draws from its bath (blue), the heat its memory gives 
 Faster strokes move further from the bound in both directions. At 2.5 m/s the work falls to 0.884 ± 0.020 and the erasure rises to 1.026 ± 0.015 k T ln 2; at 25 m/s they are 0.602 ± 0.011 and 1.335 ± 0.012. Landauer's bound, like Carnot's, is reached in the limit of a slow process, and a net loss of 0.73 k T ln 2 a turn at 25 m/s is the second law obeyed with entropy to spare.
 
 A demon who never resets its memory draws 0.996 ± 0.005 k T ln 2 a turn for 1000 turns from a single bath, and on the books of heat and work the second law fails. The entropy has gone into the memory. The bath lost 1000 k ln 2; the memory now holds a record of 1000 bits with 2¹⁰⁰⁰ possible contents, an entropy of 1000 k ln 2. A finite memory must eventually be reset, and the reset pays back the work. Antoine Bérut{{index:Bérut, Antoine}} and colleagues measured the heat of erasing one bit in 2012, the bit a colloidal bead in a double-well trap, and found that "the mean dissipated heat saturates at the Landauer bound in the limit of long erasure cycles".[@berut2012, 187] {{experiment:berut2012-erasure}}{{chronology:berut2012}}
+
+::: sim
+[Szilard's engine in a hurry](preset:SZILARD_IN_A_HURRY) runs the partitions at 2.5 and 25 m/s, and [A demon who never forgets](preset:DEMON_WHO_NEVER_FORGETS) keeps every record: 0.99556 ± 0.0051 k T ln 2 a turn. [A demon paid nothing](preset:DEMON_PAID_NOTHING) bends A12.83, wiping the memory with no stroke: its net 0.99397 ± 0.0053 lies 187 standard errors from the second law's zero.
+:::
 
 ## Brownian motion and the count of atoms {#sec:brownian}
 
@@ -336,11 +376,19 @@ Perrin's 500 displacements of 30 s (Atoms, 1916, p. 119), counted in rings a qua
 
 Perrin's count did what the kinetic theory had not done before: it made the number of molecules a measured quantity, with an error a microscope could see. Since 2019 N_A = 6.02214076 × 10²³ per mole exactly, by the definition of the mole.[@bipm2019si]
 
+::: sim
+`engine/tier12_thermodynamics/brownian.py` holds Stokes's drag (A12.85), Einstein's relation and the count read back (A12.86), and refuses an interval whose walk departs from Newton's law for the grain by more than 10⁻³ (A12.87); `Scene.add_brownian_grains` draws each interval's Gaussian step by Box and Muller's transformation from the seeded stream (A12.18, A12.89). [Perrin's grains, marked every 30 s](preset:PERRINS_RINGS) gives the green point of {{ref:fig:perrin}}, ⟨x²⟩ = 35.63 ± 0.52 μm² beside 2Dt = 35.10 μm² and N_A = 5.934 ± 0.086 × 10²³, and its evidence rows set Perrin's series VII (4.77σ, in tension) and the mean of the seven (2.95σ, agrees) from the dataset BROWNIAN, `simulation/datasets/brownian.py`. [Chaudesaigues's grains on one axis](preset:CHAUDESAIGUES_ON_A_LINE) sets Einstein's 54.68 μm² beside Chaudesaigues's 50.2 μm² at 30 s: 0.93σ. [Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90: grains that keep their thermal velocity fly 12 cm an axis in 30 s, and the same reading counts 1.3 × 10¹⁵ atoms in a mole.
+:::
+
 ## What entropy establishes {#sec:conclusion}
 
 Carnot's bound on engines needs a function of state, and Clausius named it entropy: dS = dQ/T along a reversible path, and ΔS ≥ 0 for an isolated system. Boltzmann identified it with a count, S = k ln W, and the identification is exact where the count can be made: two Einstein solids drift to the share of quanta with the most arrangements, and the temperature defined by 1/T = dS/dU is the one that becomes equal. The second law is a tendency of the count, with fluctuations of relative size 1/√N, visible for ten balls and for a grain in water, invisible for a mole. Every state of a bounded system returns, after a time that for a hundred balls is three thousand ages of the universe. The laws of motion run backwards, and a model whose arithmetic is exact, Kac's ring, runs back to its start; a gas of discs runs back only while its arithmetic holds its places, a horizon of about five collisions in binary64, each collision multiplying the miss by about a thousand. Maxwell's demon is defeated by the cost of forgetting, k T ln 2 a bit. And the wandering of a grain, which the second law in Clausius's form forbids and in Boltzmann's requires, counted the molecules to within the errors of Perrin's radii and viscosities.
 
 The chapter leaves Newton's mechanics intact. Its molecules move as Newton's laws say, at any speed the distribution of Maxwell and Boltzmann gives them; a gas of electrons at 10⁹ K holds 5 per cent of them faster than light. How mechanics must change so that no body passes the speed of light, and what that does to energy, momentum and the distribution of speeds, is the question of {{ref:part:IX}}.
+
+::: sim
+[Electrons faster than light](preset:HOT_ELECTRON_GAS) draws 10 000 electrons at 10⁹ K: 520 move faster than light, beside 515.6 ± 22.1 expected, the fastest at 1.732 c; `tests/test_tier12_hot_electron_gas.py` asks that none do, and fails, Tier 12's trigger to leave.
+:::
 
 ## Problems
 
