@@ -35,6 +35,7 @@ from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
+from simulation.presets.tier9_collisions import TIER9_COLLISION_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.scene import Scene
@@ -54,6 +55,7 @@ ALL = (
     + TIER8_PRESETS
     + TIER11A_PRESETS
     + TIER9_PRESETS
+    + TIER9_COLLISION_PRESETS
     + TIER11C_PRESETS
     + TIER11D_PRESETS
     + TIER10_PRESETS
