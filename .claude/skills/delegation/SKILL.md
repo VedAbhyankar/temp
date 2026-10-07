@@ -66,3 +66,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | Date | Kind of task | Rung | Verdict | Note |
 | --- | --- | --- | --- | --- |
 | 2026-10-06 | (all work so far) | 3 or 4 (Opus) | merged without a review gate | baseline: about $19 an agent-hour at API prices; defects found later by other agents: a style hit and a reserved word on main (Tier 10), a duplicated assumption id (A0.41), a test pinned to the book's sample (fixed), `cmath` in Tier 11d (caught by its own agent) |
+| 2026-10-07 | Tier 11c engine and grid | 4 | pass, merged | physics, ranges and data sound; reviewer fixed a lower bound rounded up (5.88 to 5.87 sigma), a preset line saying "exactly" of an estimated rate, a stale note; walkthrough, guide page, field layers, presets and the plan's re-openings of Tiers 3, 4, 7, 11a, 11b left open |

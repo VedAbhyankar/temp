@@ -224,7 +224,8 @@ TIER11C_PRESETS = [
         "THIRD_LAW_FAILS_AND_THE_FIELD_PAYS",
         "The third law fails and the field pays",
         "Two 1 uC charges driven at c/2 at right angles, 1 m apart: the forces on them do not "
-        "cancel, and the field's momentum changes at exactly minus their sum.",
+        "cancel, and the field's momentum changes at minus their sum, its rate estimated by "
+        "refinement with no proven range.",
         third_law_fails_and_the_field_pays,
         focus="Charge two",
         view="plane",

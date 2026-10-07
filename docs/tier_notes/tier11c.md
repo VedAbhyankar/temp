@@ -22,7 +22,7 @@ exactly that light must be an electromagnetic disturbance (D11c.5).
 | Fizeau, 1849 (D11c.2) | 315 300 km/s in air | none | c / n, 299 696.5 to 299 792.458 km/s | undecided (+5.2%) |
 | Fizeau, as Maxwell quoted it (D11c.5) | 314 858 km/s | none | 299 792.458 km/s | undecided (+5.0%) |
 | Weber and Kohlrausch, 1856 (D11c.4) | 310 740 km/s, a ratio of units | none | 299 792.458 km/s | undecided (+3.65%) |
-| Foucault, 1862 (D11c.3) | 298 000 km/s in air, accurate to about 500 km/s | a limit of error, σ = 500/√3 = 288.7 km/s | c / n, 299 696.5 to 299 792.458 km/s | disagrees: 6.04σ, at least 5.88σ |
+| Foucault, 1862 (D11c.3) | 298 000 km/s in air, accurate to about 500 km/s | a limit of error, σ = 500/√3 = 288.7 km/s | c / n, 299 696.5 to 299 792.458 km/s | disagrees: 6.04σ, at least 5.87σ |
 | Evenson et al., 1972 (D11c.7) | 299 792 456.2 ± 1.1 m/s | one standard deviation | 299 792 458 m/s | agrees: 1.64σ |
 
 The verdicts are the evidence rows of [the sheets' preset](preset:SHEETS_IN_ONE_DIMENSION), read from
@@ -379,7 +379,7 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 
 - One `YeeGrid` class for one, two and three axes, where the plan named `YeeLine` and `YeePlane`: the stencil is the
   same curl on each, and two classes would repeat it.
-- The trigger is posed in this tier's words: Tiers 11a and 11b are not on main, so 11b's ring is not there to switch.
+- The trigger is posed in this tier's words, written while Tiers 11a and 11b were not yet on main; 11b's ring, on main since, is not yet switched to the grid.
 - The absorbing layer is a graded electric loss; its reflection is measured, and a matched layer with magnetic loss
   is open work.
 - The field momentum's integral is estimated by refinement where the plan asked for an enclosure with ranges; the
