@@ -154,7 +154,7 @@ class UniformField(Field):
         return total
 
     def forces(self, masses, positions, metric):
-        """m g on each member: the law itself, or -grad U of m g . x, the same vector (A5.4)."""
+        """m g on each member: the law itself, or -grad U with U = -m g . x, the same (A5.4)."""
         if self.formulation == "force":
             return [self.g * m for m in masses]
         origin = Vector.zero(positions[0].axes, METRE)
@@ -271,7 +271,7 @@ class PlanetField(Field):
         return self.formulation == "potential" or metric.name == "euclidean"
 
     def central(self, metric):
-        """Always false: the planet is no member, so the pull turns the members about the origin."""
+        """Always false: the pull comes from the planet, which is no member, so from outside."""
         return False  # it pulls toward the planet's centre, from outside the bodies
 
 

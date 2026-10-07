@@ -215,8 +215,9 @@ def separations(p, q):
 
         s_i = min over q's corners w of n_i . (w - v_i)
 
-    s_i is the signed distance of q's nearest corner from face i's line, positive where q lies
-    outside it. A positive s_i means that line separates the polygons (A7.3).
+    s_i is the signed distance from face i's line of q's deepest corner, the one farthest
+    behind it; positive where all of q lies outside the line, which then separates the
+    polygons (A7.3).
     """
     return [least(n.dot(w - v) for w in q.corners) for v, n in zip(p.corners, p.normals)]
 

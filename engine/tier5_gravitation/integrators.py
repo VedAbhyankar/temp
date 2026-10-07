@@ -26,7 +26,8 @@ from engine.tier3_energy import energy
 from engine.tier5_gravitation import gravity, sensitivity
 from engine.tier5_gravitation.units import G
 
-# name: order p, the power of dt in which one step's error shrinks (a half step cuts it 2^p times)
+# name: order p, the power of dt in which the error at a fixed time shrinks (halving dt cuts
+# it 2^p times; one step's own error goes as dt^(p + 1))
 METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}
 
 
@@ -71,8 +72,8 @@ def uniform_field(field):
 def fixed_masses(sources):
     """The Law of fixed masses that pull the bodies and are pulled by none: [(mass, position)].
 
-    a = sum over the sources of -G M d / |d|^3 (A5.3). The bodies pull no one, so the sources
-    feel no reaction.
+    a = sum over the sources of -G M d / |d|^3, d = x - the source's place (A5.3). The bodies
+    pull no one, so the sources feel no reaction.
     """
 
     def accelerations(masses, positions, given=None):
@@ -98,8 +99,8 @@ def fixed_masses(sources):
 def mutual_gravitation():
     """The Law of bodies that pull one another, each pair equal and opposite (A5.3).
 
-    The acceleration of body i is the sum over the others of -G m_j d / |d|^3, each taken from
-    where the others are at that moment (A5.1). The potential energy sums -G m_i m_j / r over
+    The acceleration of body i is the sum over the others of -G m_j d / |d|^3, d = x_i - x_j,
+    each taken from where the others are at that moment (A5.1). The potential energy sums -G m_i m_j / r over
     every pair once.
     """
 
