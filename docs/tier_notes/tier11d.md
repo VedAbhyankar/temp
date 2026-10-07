@@ -501,3 +501,83 @@ A ray from the uniform air heading down at θ₀ turns back if its turning point
 | −0.0060 | 0.3438° | meets the road at 259.20 m | the road |
 
 The two shallow rays cross no stratum boundary below 2.5 cm and 1.25 cm, the lowest the readings name, which brackets the closed form's 2.35 cm and 1.08 cm. Run backwards, each turned ray is light from the sky reaching the eye from the direction of the road beyond about 260 m: the sky lies on the road there, and a car beyond stands in it upside down. The steeper rays reach the road itself. The temperature profile is a chosen one, labelled so; air's index at each temperature is the dataset's.
+
+## Lenses, mirrors and instruments
+
+### The paraxial limit
+
+Near the axis sin θ = θ within θ³/6, a relative error of θ²/6: 0.13% at 5°, 0.0013% at 0.5°. In that limit every surface acts on a ray's height h and slope u linearly (A11.72). At a spherical surface of radius R between indices n₁ and n₂, Snell's law n₁ (u + h/R) = n₂ (u' + h/R), the angles measured from the surface's normal at height h, gives
+
+    n₂ u' = n₁ u − (n₂ − n₁) h/R,
+
+and for an object at distance s imaged at s', with u = h/s and u' = −h/s',
+
+    n₁/s + n₂/s' = (n₂ − n₁)/R.
+
+Two surfaces with no gap between them, glass of index n in air, add their powers: the thin lens, 1/s + 1/s' = 1/f with
+
+    1/f = (n − 1)(1/R₁ − 1/R₂),
+
+R positive for a surface whose centre lies behind it. A thickness d between the surfaces adds a term: 1/f = (n − 1)(1/R₁ − 1/R₂ + (n − 1) d/(n R₁ R₂)), the lensmaker's formula `paraxial.lensmaker` computes. In matrix form a gap of length d is [[1, d], [0, 1]] and a thin lens [[1, 0], [−1/f, 1]]; a system is their product, and its focal length is −1/C, refused where C may be zero, an afocal system (A11.72). A spherical mirror focuses at R/2; the engine's traced rays near the axis of a concave mirror of R = 1 m cross it at 0.5 m within 10⁻⁶ m (`tests/test_tier11d_rays.py`).
+
+### Kepler's telescope
+
+[Kepler's telescope](preset:KEPLERS_TELESCOPE) holds two biconvex lenses of N-BK7. The objective has radii 0.5168 m, thickness 4 mm and aperture 30 mm: the lensmaker's formula gives 0.50113 m, beside 0.50047 m for the same lens taken thin. The eyepiece, radii 51.68 mm and 6 mm thick, gives 0.0510562 m. They stand 0.5522 m apart, the sum of the focal lengths, so the system is afocal: parallel light in, parallel light out, its angles magnified by the matrix's
+
+    D = −f_o/f_e = −9.8153.
+
+Five rays of starlight 30 mm wide at 0.5° to the axis are traced exactly through the four surfaces. They leave between 4.9431° and 4.9697° on the other side of the axis, turned over, within 0.027° of one another: the system is afocal to that width. Their magnification, tan θ_out/tan θ_in, runs from 9.911 to 9.964: the exact trace exceeds the paraxial matrix's 9.815 by 1.0% to 1.5%. That gap is the paraxial limit's error, made visible: the third-order terms (Seidel's aberrations) the limit leaves out, chiefly the eyepiece's, where the rays cross at near 5°. The paraxial formula holds within the gap the trace measures, an estimate for this system. Each ray keeps 84.19% of its power through four surfaces, Fresnel's losses at near-normal incidence, (1 − 0.042)⁴ = 0.842.
+
+### The compound microscope
+
+[The compound microscope](preset:COMPOUND_MICROSCOPE) holds an objective of radii 10.336 mm and 4 mm thick, 10.715 mm focal length by the lensmaker's formula, and an eyepiece of radii 25.84 mm, 26.053 mm focal length, 101.1 mm apart. A specimen 12.5 mm before the objective images at 1/(1/10.715 − 1/12.5) mm = 75.0 mm, enlarged 6.00 times and inverted, at the eyepiece's focus. The eyepiece adds N/f_e = 250/26.053 = 9.60 for an eye whose nearest distinct vision is N = 0.25 m (a convention), and the magnification is M = −57.6. Four rays leave one point of the specimen, 0.2 mm above the axis, at −2°, −1°, 1° and 2°; they leave the eyepiece between 2.339° and 2.874°, within 0.53° of one another: nearly parallel, an image at infinity for a relaxed eye. Their spread is the system's aberrations, which the paraxial matrix leaves out, for rays leaving the specimen at up to 2°.
+
+## Metal, cages and guides
+
+### Plates that cut a wave off
+
+Between two flat perfect conductors a distance a apart, a wave whose E lies along the plates must vanish at both (A11.76). Across the gap it is a standing wave sin(m π y/a), so its wavenumber across is m π/a, and along the guide
+
+    k_z² = (ω/c)² − (m π/a)².
+
+k_z is real only above the cutoff f_m = m c/(2a): 1.49896 GHz for plates 10 cm apart, m = 1. Above it the wave's envelope runs at c √(1 − (f_c/f)²), 0.866 c at twice the cutoff. Below it k_z is imaginary and the wave dies along the guide, falling e-fold in c/(2π √(f_c² − f²)): 3.68 cm at half the cutoff. The perfect conductor is the limit of a metal whose conductivity grows without end; a real metal lets the field into a skin of depth √(2/(μ₀ σ ω)), which this tier leaves out with the grid.
+
+### Cherenkov's cone
+
+A charge moving through a medium faster than light there, v > c/n, leaves light behind it on a cone. In a time t it runs v t; the wavelet it left at the start has spread c t/n. The wavelets from every point of its path add in phase on their common tangent, Huygens's construction, at an angle to the path with
+
+    cos θ = (c t/n)/(v t) = 1/(n β):
+
+51.32° for β = 0.8 in a medium of n = 2 (`interference.cherenkov_angle`), refused where n β ≤ 1, below the medium's speed of light. It is the optical twin of a supersonic boom.
+
+## The blue sky and the red Sun
+
+A molecule of air is far smaller than the wavelength, and the passing field shakes it as a dipole whose acceleration is −ω² times its displacement. A dipole radiates in proportion to the square of its acceleration, so the scattered power rises as ω⁴, as 1/λ⁴ (Rayleigh, 1871). Blue at 450 nm scatters (650/450)⁴ = 4.353 times as strongly as red at 650 nm, and the sky is blue. The cross-section of one molecule follows from the gas's index measured at a number density N (A11.74):
+
+    σ = (24 π³/(λ⁴ N²)) ((n² − 1)/(n² + 2))² F,
+
+F King's factor for molecules that are not spheres. Unpolarized sunlight scattered at θ from its beam has intensity in proportion to (1 + cos² θ)/2 and is polarized by the share sin² θ/(1 + cos² θ): wholly at 90°, the band of sky a polarizer darkens.
+
+Sunlight crossing an air mass m keeps e^(−τ m) of each colour. For a uniform shell of thickness H on a sphere of radius R, a ray at zenith angle z travels s through it, with (R + H)² = R² + s² + 2 R s cos z:
+
+    m = s/H = √((R cos z/H)² + 2R/H + 1) − R cos z/H,
+
+1 overhead and, for H = 8 km and R = 6371 km, 39.92 at the horizon. At sunset the blue has been scattered out of the beam forty times over, and the Sun is red. No measurement of the sky is traced in this tier's datasets, so these figures stand without a comparison.
+
+## A universe of negative index
+
+Every natural medium has n > 0 (A11.71). In 1968 Veselago asked what a medium with ε and μ both negative would do: its index is −√(εμ), and Snell's law n₁ sin θ₁ = n₂ sin θ₂ with n₂ = −1 sends the refracted ray to the same side of the normal as the incident one, θ₂ = −θ₁. Its impedance √(μ/ε) equals vacuum's, so nothing reflects.
+
+[A universe of negative index](preset:NEGATIVE_INDEX_UNIVERSE) sets two slabs 2 m thick in vacuum, one of N-BK7 and one of index −1, a flagged what-if that the surface itself must allow (A11.71, A11.78). Rays leave a point 1 m before each at 10°, 25° and 40°. Through N-BK7 they bend toward the normal, to 6.574° and 16.179°, and spread on; the 40° ray refracts to 25.075°, meets the slab's top at 64.9°, past the critical angle, and reflects wholly. Through the what-if slab each ray bends back across the normal, crosses the axis at the slab's middle and again 1 m beyond it: the readings put every crossing at x = 2 m, and every ray keeps all its power. The optical length inside is negative, n L with n = −1, and it cancels the path outside: every ray reaches the image with the same phase, a perfect image of a point. No natural matter does this. Its absence is a fact about matter, whose electrons respond with a positive ε below their resonances and whose magnetism at light's frequencies is negligible: μ = 1.
+
+## What breaks without each law
+
+- Light made of rays alone: no fringes, no bright spot behind a disc, no light across a gap, no supernumerary bows, and a slit's shadow sharp at any width. Poisson's spot and the tunnelling table are the measure of what rays miss.
+- An index the same for every colour: a white rainbow and a prism with no spectrum ([A universe where light has no colours](preset:COLOURLESS_RAINBOW)).
+- No half-wave flip at a denser medium: a soap film's top bright, and Newton's centre bright.
+- A negative index: perfect lenses from flat slabs, and refraction to the wrong side ([A universe of negative index](preset:NEGATIVE_INDEX_UNIVERSE)).
+- Galileo's addition of velocities for light: a fringe shift of 0.4 that Michelson and Morley did not see ([Michelson's arms on a moving Earth](preset:MICHELSON_ON_A_MOVING_EARTH)).
+
+## The trigger to leave
+
+Michelson and Morley's arms carry the question this tier cannot answer. A still ether and Galileo's rule for adding speeds predict 0.400 fringe; the experiment bounds the shift below 0.02, "certainly". Maxwell's equations fix the speed of light at c with no reference to any frame, and Galileo's change of frame gives c − v and c + v. One of them must give way. `simulation/presets/tier11d.py`'s evidence row reads "excluded", and Tier 13b takes it up: Einstein's two postulates, the Lorentz transformation, and clocks and rods that depend on the frame. Beyond the planned tiers, the light this tier holds is a classical wave: the photoelectric effect and the spectrum of a hot body wait for the quantum tiers.
