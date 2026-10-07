@@ -30,7 +30,7 @@ the defaults until the record below shows otherwise.
 | Kind of task | Start |
 | --- | --- |
 | Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
-| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 1 |
+| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
 | Tests for existing behaviour; walkthrough text from a written lesson | 1 |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
@@ -105,3 +105,9 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Tier 11c re-openings of Tiers 3, 4, 7, 11a, 11b | 3 | fail | A11.26 bound proven for a charge only (a magnet errs 1.5 beta^2); the energy check zero by construction; proven bounds start at 4; escalated |
 | 2026-10-07 | Lessons of Tiers 2 to 6 | 3 | fail | a bound read as a standard deviation in a new dataset where main holds it as an upper limit; a reaction wheel braked wrongly; two claims beyond their figures; Cavendish, Kepler and the runs checked sound; back to 3 |
 | 2026-10-07 | Tier 11c field layers and look-back presets | 2 | pass, merged | viz, presets and explainers sound; reviewer traced both GRAVITY_SPEED figures in their sources (Laplace's 7e6 c is the speed that would make up the Moon's whole secular equation, his stated bound 1e8 c, his model a fluid's impulse, which a retarded pull meets by analogy), made the 4 pi v/c row 8 pi m1 m2 V/(M^2 c) for unequal masses and derived it in the lesson, labelled the share bar an estimate; the rod preset is slow in the sandbox (82 s), no marker on main yet |
+| 2026-10-07 | Tier 11c walkthrough, guide page, simple presets | 1 | pass, with fixes | presets, links and numbers as run; reviewer fixed three misreadings: the pulse's probe value at light's time taken for its height (peak 9.7 and 27.4 ps late), a plane-wave 20.64 mW/m² called the dipole's flux, the cavity's cold spots zero at one clean moment only (up to 380 V/m at others); and the guide's "no wave grows" at the Courant limit; rung 1 too low for explainers that read physics from runs, start them at 2 |
+| 2026-10-07 | A book chapter (Chapter 19, Maxwell and light) | 3 | pass, merged (e29f775) | Weber-Kohlrausch 2.50 sigma and six derivations confirmed; reviewer fixed two book-wide markup defects (doubled "equation" in 226 places, doubled defined terms in 38) with a guarding test, and one attribution of 310 740 km/s |
+| 2026-10-07 | Sandbox panels (plane views drawn in a frame) | 2 | pass, with fixes | the inverse transformation right; reviewer kept a charge overlay out of a frame view's bounds and fixed a stale comment; rung 2 right |
+| 2026-10-07 | Walkthrough text (Newton's laws presets) | 1 | pass, with a fix | seven numbers matched runs; one drift given as measured; rung 1 right |
+| 2026-10-07 | Dataset traced (Foucault 1851) | 2 | pass, with fixes | the brief's premise wrong (no hourly rate printed); the one bound an observed mean, set as an upper limit; a description matched to the run; rung 2 right |
+| 2026-10-07 | Mechanical fixes after review (Tier 13b batch 1) | 1 | merged | the four fixes checked by computation; the coordinator compared the diff with the reviewer's list |

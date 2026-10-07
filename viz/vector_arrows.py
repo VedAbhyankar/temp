@@ -18,6 +18,7 @@ from viz.formatting import figure_text, number, values_of
 
 ARROW = 64  # pixels: the length of an arrow for the reference speed or acceleration
 SOLID, DASH, DASH_DOT = Qt.PenStyle.SolidLine, Qt.PenStyle.DashLine, Qt.PenStyle.DashDotLine
+DOT = Qt.PenStyle.DotLine
 # Each kind of arrow in a colour of its own, the four hues validated as a set for paper
 # (every pair told apart under protanopia and deuteranopia), and a pen style besides, so
 # that the kind is never told by colour alone; the net force a wide band of ink beneath.
@@ -28,9 +29,13 @@ KINDS = {  # kind: (colour, pen style, width, what the legend calls it)
     "weight": ("#4a3aa7", DASH_DOT, 2.0, "its weight m g, a field's force"),
     "pull": ("#4a3aa7", DASH, 2.0, "a pull of gravitation, a field's force"),
     "net": ("#1c1c1c", SOLID, 8.0, "the net force"),
+    # A frame's own force (A2.20, A6.13) takes a named force's hue and is told from it by
+    # its dotted pen, so the four validated hues stay four.
+    "frame": ("#eb6834", DOT, 2.2, "a force of the frame, counted there"),
 }
 NET_ALPHA = 60  # the net force's band of ink, faint, so the forces it sums read over it
-FORCE_ORDER = ("net", "weight", "pull", "force")  # drawn in this order: the net force beneath
+# drawn in this order: the net force beneath
+FORCE_ORDER = ("net", "weight", "pull", "force", "frame")
 FORCE_KINDS = set(FORCE_ORDER)
 QUANTITIES = {
     "velocity": "velocity",
@@ -154,7 +159,7 @@ class VectorArrows:
         tip = QPointF(point.x() + offset[0], point.y() + offset[1])
         if kind != "net":
             self._draw_range(painter, projection, tip, figure, per_unit, KINDS[kind][0])
-        what = name if kind in ("force", "pull") else HOVER_NAMES[kind]
+        what = name if kind in ("force", "pull", "frame") else HOVER_NAMES[kind]
         size_text = figure_text(figure["magnitude"], 6)
         self._arrows.append(
             (QPointF(point), tip, f"{owner}: {what} {figure_text(figure, 6)}; size {size_text}")
