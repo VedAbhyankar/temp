@@ -1156,6 +1156,25 @@ TIER7_ASSUMPTIONS = (
             "_with_no_material_is_flagged",
         ],
     ),
+    Assumption(
+        "A7.22",
+        "The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball",
+        "Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. "
+        "The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as "
+        "a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF "
+        "type 3; BALL_LIMITS), with the greatest drag coefficient of Morrison's smooth-sphere "
+        "correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball "
+        "outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a "
+        "lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag "
+        "coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's "
+        "data, spin and wind are not held. A greater drag lowers the bound and the separations "
+        "it gives; the rows' verdicts are statistical and rest on this assumption.",
+        ["simulation.presets.bounce_drag._ball", "simulation.presets.bounce_drag.drag_terms"],
+        [
+            "tests/test_evidence_data.py::test_the_drag_bound_takes_the_largest_lightest_regula"
+            "tion_ball_and_more_drag_lowers_it",
+        ],
+    ),
 )
 
 _SYSTEMS = "simulation.lagrangian_systems.Systems"
