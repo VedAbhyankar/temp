@@ -38,3 +38,29 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m pytest -p no:cacheprovider -q ${{ matrix.group.files }}
+
+  # The headless groups again under PyPy (tools/README.md, "PyPy"): engine/ and simulation/ are standard
+  # library Python and need no Qt, so the job installs pytest alone. Several times faster than CPython.
+  pypy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: engine under PyPy
+            files: tests/test_tier*.py
+          - name: simulation under PyPy
+            files: tests/test_simulation_*.py
+    name: ${{ matrix.group.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "pypy3.11"
+      - name: Packages
+        run: python -m pip install -q "pytest==9.1.1"
+      - name: Tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest -p no:cacheprovider -q ${{ matrix.group.files }}
