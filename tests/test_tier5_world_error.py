@@ -18,6 +18,7 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
     SECOND,
     Quantity,
     decimal,
@@ -298,3 +299,81 @@ def test_every_integrators_declared_place_holds_the_circle_at_every_step(method)
 def test_every_integrators_declared_place_holds_the_ellipse_at_every_step(method):
     # A5.6: an ellipse of eccentricity 0.5, periapsis 5 m, at 400 steps a period.
     assert steps_outside(method, 0.5, 400) == []
+
+
+def miss_and_flag(method, eccentricity, steps, periods=1):
+    """(the first step whose declared place misses the closed-form ellipse, the step the
+    World's estimate_left names), each None where it does not come within `periods`.
+
+    The body and its start are steps_outside's. The run stops at the first miss.
+    """
+    semi_major = decimal("10", METRE)
+    periapsis = semi_major * (1.0 - eccentricity)
+    speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
+    moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                    mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
+    dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
+    for k in range(1, periods * steps + 1):
+        world.step(dt)
+        truth = kepler_place(semi_major.value, eccentricity, 2.0 * math.pi * k / steps)
+        if not vectors_agree(moon.x, truth):
+            return k, world.estimate_left
+    return None, world.estimate_left
+
+
+@pytest.mark.parametrize(
+    "eccentricity, steps, periods",
+    [(0.0, 50, 9), (0.8, 300, 2), (0.9, 1000, 1)],
+    ids=["circle at 50 steps, ninth period", "e 0.8 at 300 steps", "e 0.9 at 1000 steps"],
+)
+def test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses(
+    eccentricity, steps, periods
+):
+    # A5.6: forward Euler's run leaves the orbit and its declared place misses the truth:
+    # at step 402 on the circle, 296 on e = 0.8, 964 on e = 0.9. The third column's
+    # remainder passes half the margin first: at step 53, 275 and 938.
+    missed, left = miss_and_flag("explicit euler", eccentricity, steps, periods)
+    assert missed is not None, "the escape this case names"
+    assert left is not None and left < missed, (left, missed)
+
+
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+@pytest.mark.parametrize("eccentricity, steps", [(0.0, 100), (0.5, 400)], ids=["circle", "e 0.5"])
+def test_the_flag_stays_down_where_the_range_holds(method, eccentricity, steps):
+    # A5.6: on the runs whose range holds the closed form at every step of a period the
+    # remainder stays under half the margin: forward Euler's largest share is 0.30 on the
+    # circle and 0.45 on e = 0.5, the other integrators' under 0.08.
+    assert miss_and_flag(method, eccentricity, steps) == (None, None)
+
+
+def test_the_flag_stays_down_on_forward_eulers_circle_at_200_steps_for_two_periods():
+    # A5.6: its largest share is 0.44, against 0.5.
+    assert miss_and_flag("explicit euler", 0.0, 200, 2) == (None, None)
+
+
+def test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no_trust():
+    # A5.6: the flag names the step it rose at and holds from then until the World starts
+    # its estimate again; under a uniform field the truncation is proven and nothing is read.
+    radius = decimal("10", METRE)
+    moon = Particle(x=Vector2(radius, 0.0 * METRE),
+                    v=Vector2(0.0 * MS, gravity.circular_speed(CENTRE_MASS, radius)),
+                    mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+                              "explicit euler")  # fmt: skip
+    dt = gravity.period(CENTRE_MASS, radius) * (1.0 / 25)
+    for _ in range(30):
+        world.step(dt)
+    risen = world.estimate_left
+    assert risen is not None and world.worst_remainder_share > integrators.REMAINDER_SHARE
+    world.step(dt)
+    assert world.estimate_left == risen
+    world.restart()
+    assert world.estimate_left is None and world.steps == 0
+    falling = Particle(x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * MS, 0.0 * MS),
+                       mass=decimal("1", KILOGRAM))  # fmt: skip
+    field = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    ground = integrators.World([falling], integrators.uniform_field(field), "explicit euler")
+    for _ in range(10):
+        ground.step(decimal("0.1", SECOND))
+    assert ground.remainder_share is None and ground.estimate_left is None

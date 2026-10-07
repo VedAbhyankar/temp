@@ -6,12 +6,15 @@ each step's error in the ranges:
 
 - the truncation, proven under a uniform field and estimated elsewhere from runs at half and
   a quarter of the step, Richardson's table to its second column;
+- whether that estimate can still be trusted: a run at an eighth of the step takes the table
+  to its third column, and once the remainder it estimates passes half the margin meant to
+  cover it, the World says so from that step on (estimate_left);
 - how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
 
 Energy is read after the steps, and no step uses it.
 
-Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out" and
-"The World's error, derived".
+Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out",
+"When the estimate fails" and "The World's error, derived".
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -36,6 +39,20 @@ METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}
 # (Hairer, Norsett and Wanner, Solving ODEs I, II.8): q = p + 1 for either Euler; velocity
 # Verlet is symmetric, its expansion in even powers alone, so q = p + 2.
 EXPANSION = {"explicit euler": (1, 2), "symplectic euler": (1, 2), "velocity verlet": (2, 4)}
+
+# The third power, r in x_h - x = C h^p + D h^q + E h^r + ...: p + 2 for either Euler, p + 4
+# for Verlet's even expansion. It takes the table to its third column (A5.6).
+THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
+
+# A5.6: the share of the margin |T1(h) - T2| that the remainder the third column estimates,
+# |T2 - T3|, may reach before the World's estimate is no longer trusted. Near the escapes the
+# third column reads the remainder short by up to a factor of 2.1 (docs/tier_notes/tier5.md,
+# "When the estimate fails"), and a half leaves room for most of that.
+REMAINDER_SHARE = 0.5
+
+# A5.6: a third column under 2^-40 of a place's length is the runs' rounding, not a remainder
+# (the share below which a range rides in the rounding, A5.23).
+ROUNDING_SHARE = 2.0**-40
 
 
 class Law:
@@ -164,11 +181,17 @@ class World:
     def restart(self):
         """Begin the error again from the bodies as they are now (A5.6, A5.23).
 
-        The nominal run and its shadows at half and a quarter of the step start from the
-        middles, and the ranges become the sensitivity's start.
+        The nominal run and its shadows at half, a quarter and an eighth of the step start
+        from the middles, and the ranges become the sensitivity's start. The estimate is
+        trusted again: steps counts from here; remainder_share is the latest step's reading
+        and worst_remainder_share the largest since (None under a uniform field, where the
+        truncation is proven); estimate_left is the step at which the reading first passed
+        REMAINDER_SHARE, or None.
         """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
-        self._shadow = self._quarter = self._main
+        self._shadow = self._quarter = self._eighth = self._main
+        self.steps, self.remainder_share, self.worst_remainder_share = 0, None, None
+        self.estimate_left = None
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
         self.sensitivity = sensitivity.Sensitivity(starts)
 
@@ -216,6 +239,10 @@ class World:
             x_error, v_error = self._proven_truncation(x0, dt)
         else:
             x1, v1, x_error, v_error = self._estimated_step(dt)
+        self.steps += 1
+        if self.estimate_left is None and self.remainder_share is not None:
+            if self.remainder_share > REMAINDER_SHARE:  # A5.6: the expansion stopped shrinking
+                self.estimate_left = self.steps
         for body, x, v, ex, ev in zip(self.bodies, x1, v1, x_error, v_error):
             body.x = x.widened_by(ex)
             body.v = v.widened_by(ev)
@@ -236,8 +263,9 @@ class World:
         """(places, velocities, place errors, velocity errors) after a step whose forces
         depend on position (A5.6, A5.23 to A5.25).
 
-        The nominal run takes one step, its shadows two half steps and four quarter
-        steps, seeded inputs at their middles.
+        The nominal run takes one step, its shadows two half steps, four quarter steps
+        and eight eighth steps, seeded inputs at their middles. The eighth's run is read by
+        the trust check alone (_remainder_share, A5.6).
         """
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
@@ -246,6 +274,9 @@ class World:
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)
         self._shadow = self._substeps(self._shadow, h, 2, middles)
         self._quarter = self._substeps(self._quarter, h, 4, middles)
+        self._eighth = self._substeps(self._eighth, h, 8, middles)
+        self.remainder_share = self._remainder_share()
+        self.worst_remainder_share = max(self.worst_remainder_share or 0.0, self.remainder_share)
         x1, v1 = self._main
         return x1, v1, *self._declared(self._main, self._shadow, self._quarter)
 
@@ -311,6 +342,39 @@ class World:
                 errors.append((a - second).axis_sizes() + every_axis * margin + beside)
         return x_error, v_error
 
+    def _remainder_share(self):
+        """The largest share, over the bodies' places, of the margin that the remainder the
+        table's third column estimates takes up (A5.6).
+
+        With a, b, c and d a body's place stepped at h, h/2, h/4 and h/8, and p, q and r its
+        EXPANSION and THIRD: T1 on each pair and T2 on each pair of T1s, as _declared takes
+        them, and
+
+            T3 = T2(h/2) + (T2(h/2) - T2(h)) / (2^r - 1)      E h^r taken out
+            share = |T2(h) - T3| / |T1(h) - T2(h)|
+
+        T2(h) - T3 estimates T2(h) - x, the remainder the declared margin |T1(h) - T2(h)| is to
+        cover. A share above REMAINDER_SHARE says the expansion in powers of h has stopped
+        shrinking term by term, and the range may miss. A third column within ROUNDING_SHARE
+        of the place's length is rounding and is not read. Velocities are not read: their
+        share does not part the runs that hold from those that escape (the notes, "When the
+        estimate fails").
+        """
+        p, q = EXPANSION[self.method]
+        low, mid, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1), 1.0 / (2 ** THIRD[self.method] - 1)
+        worst = 0.0
+        runs = (self._main[0], self._shadow[0], self._quarter[0], self._eighth[0])
+        for a, b, c, d in zip(*runs):
+            first = [b + (b - a) * low, c + (c - b) * low, d + (d - c) * low]
+            second = [first[k + 1] + (first[k + 1] - first[k]) * mid for k in (0, 1)]
+            third = second[1] + (second[1] - second[0]) * high
+            remainder = (second[0] - third).magnitude().value
+            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: rounding, not E h^r
+                continue
+            margin = (first[0] - second[0]).magnitude().value
+            worst = max(worst, remainder / margin if margin > 0.0 else float("inf"))
+        return worst
+
     def _advance(self, x, v, dt, given=None, a=None):
         """(places, velocities, accelerations) after one step of the integrator (A5.5).
 
@@ -353,4 +417,4 @@ def _sum(terms):
     return total
 
 
-__all__ = ["World", "Law", "METHODS", "EXPANSION", "checked_vector"]
+__all__ = ["World", "Law", "METHODS", "EXPANSION", "THIRD", "REMAINDER_SHARE", "checked_vector"]
