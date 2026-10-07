@@ -508,7 +508,9 @@ class SandboxWindow(
             view.fit()
 
     def _add_here(self, place, with_mass):
-        """A right click's "Add a body at ...": the place typed as the view read it."""
+        """A right click's "Add a body at ...": the place typed as the view read it, in the
+        frame it is drawn from while one is (place_drawn)."""
+        place = self.place_drawn(place)
         if with_mass:
             return self.add_body(x=place)
         return self.add_object(x=place)
