@@ -39,28 +39,46 @@ class Crossing:
 
 
 class PoincareSection:
-    """The surface q_[coordinate] = value, crossed with q_dot of the sign `upward` asks."""
+    """The surface q_[coordinate] = value, crossed with q_dot of the sign `upward` asks. An
+    angle that winds is cut at every value + k `period` (2 pi for an angle): the section is
+    then a surface of the angle on its circle."""
 
-    def __init__(self, coordinate, value=0.0, upward=True):
+    def __init__(self, coordinate, value=0.0, upward=True, period=None):
         self.coordinate, self.value, self.upward = coordinate, float(value), upward
+        self.period = None if period is None else float(period)
 
-    def side(self, state):
+    def side(self, state, target=None):
         """q_i - c, signed so that a crossing in the asked sense goes from below zero to above."""
-        gap = state.q[self.coordinate] - self.value
+        gap = state.q[self.coordinate] - (self.value if target is None else target)
         return gap if self.upward else -gap
+
+    def _target(self, before, after):
+        """The copy of the surface, c + k period, the step crosses in the asked sense, or
+        None: the one nearest the step's start and its two neighbours are tried."""
+        if self.period is None:
+            nearest, tried = self.value, (0,)
+        else:
+            turns = round((before.q[self.coordinate] - self.value) / self.period)
+            nearest, tried = self.value + turns * self.period, (0, 1, -1)
+        for k in tried:
+            target = nearest + k * (self.period or 0.0)
+            if self.side(before, target) < 0.0 <= self.side(after, target):
+                return target
+        return None
 
     def crossing(self, system, before, after):
         """The crossing between two states h apart (floats), or None where the run does not
         cross in the asked sense within the step (A10.14)."""
-        if not (self.side(before) < 0.0 <= self.side(after)):
+        target = self._target(before, after)
+        if target is None:
             return None
         h = after.t - before.t
         a0 = system.accelerations(list(before.q), list(before.q_dot), before.t)
         a1 = system.accelerations(list(after.q), list(after.q_dot), after.t)
         i = self.coordinate
         ends = (before.q[i], before.q_dot[i], a0[i], after.q[i], after.q_dot[i], a1[i])
-        fine = _root(lambda s: _quintic(ends, h, s) - self.value)
-        coarse = _root(lambda s: _cubic(ends, h, s) - self.value)
+        fine = _root(lambda s: _quintic(ends, h, s) - target)
+        coarse = _root(lambda s: _cubic(ends, h, s) - target)
         window = abs(fine - coarse) * h  # A10.14: the cubic's distance from the quintic's root
         q, q_dot = [], []
         for k in range(len(before.q)):

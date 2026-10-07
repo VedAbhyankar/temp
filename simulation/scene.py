@@ -627,7 +627,7 @@ class Scene(
         found.admits(self, value)  # A0.43: nothing the scene holds is left outside the rule
         self._universe.choose(assumption_id, value)
         found.changed(self)
-        self._lagrangian.universe_changed(self.rule("A1.3"))  # A1.3: systems' pulls measure by it
+        self._lagrangian.universe_changed(self._central_universe())  # A1.3, A5.3, as bent
         self._world = None
         logger.info("bend: %s = %s", assumption_id, found.shown(value))
 
@@ -2138,8 +2138,6 @@ class Scene(
         `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
         one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
         parameters = dict(parameters or {})
-        if kind in generalized.READS_METRIC:
-            parameters.setdefault("metric", self.rule("A1.3"))  # A1.3: the universe's metric
         if kind in generalized.ON_TURNING_GROUND:
             turning = self.planet_turning
             if turning is None:  # A5.30: these systems stand on a turning planet's ground
@@ -2151,9 +2149,14 @@ class Scene(
             for key, value in (("spin", turning[0]), ("latitude", turning[1]), ("gm", gm),
                                ("radius", radius)):  # fmt: skip
                 parameters.setdefault(key, value)  # A5.30: the scene's planet and its turning
-        record = self._lagrangian.add(name, kind, parameters, *start)
+        record = self._lagrangian.add(name, kind, parameters, *start, self._central_universe())
         logger.info("add_lagrangian_system: %s, %s, by %s", name, kind, record.method)
         return record
+
+    def _central_universe(self):
+        """A1.3, A5.3: the metric and the power of distance a central pull reads, as this
+        scene's universe bends them."""
+        return {"metric": self.rule("A1.3"), "exponent": float(self.rule("A5.3"))}
 
     def set_system_start(self, name, q, q_dot):
         """A10.21: a new start for a system, typed or dragged; its twins move with it."""
@@ -2178,11 +2181,12 @@ class Scene(
         half-axes spread_q and spread_p in the plane of its coordinate `coordinate`."""
         return self._lagrangian.add_cloud(name, of, spread_q, spread_p, count, coordinate)
 
-    def add_section(self, name, system, coordinate, value=0.0, upward=True):
+    def add_section(self, name, system, coordinate, value=0.0, upward=True, period=None):
         """A10.14: a Poincare section of `system`, the surface where its coordinate number
         `coordinate` equals `value` (a plain number in its SI unit), crossed upward (q_dot
-        above zero) or downward. Each crossing from then on is a point (q, p) with its window."""
-        return self._lagrangian.add_section(name, system, coordinate, value, upward)
+        above zero) or downward. Each crossing from then on is a point (q, p) with its window.
+        `period`: 2 pi for an angle that winds, cut then at every turn."""
+        return self._lagrangian.add_section(name, system, coordinate, value, upward, period)
 
     def remove_lagrangian_system(self, name):
         self._lagrangian.remove(name)

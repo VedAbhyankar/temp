@@ -16,6 +16,7 @@ from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
 from viz.graph_view import thinned
 from viz.icons import dot
+from viz import phase_view
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
@@ -108,6 +109,10 @@ class Refresh:
         if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
             view = self.systems_view
             self.systems_view.show_state(system_readings.view_rows(self.scene))
+        elif self.scene.lagrangian_systems():  # systems in generalized coordinates (Tier 10)
+            view = self.phase_view
+            focus = None if self.preset is None else self.preset.focus
+            self.phase_view.show_state(phase_view.model(self.scene, focus))
         if self.views.currentWidget() is not view:
             self.views.setCurrentWidget(view)
         self.vertical_action.setEnabled(axes == 1)
@@ -175,7 +180,7 @@ class Refresh:
         the plane shows or on the plane the solid view faces; read again when the field or that
         region changes, and while playing no more often than reading it allows."""
         view = self.scene_view()
-        if view is self.systems_view:  # a system's panel has no field to sample
+        if view is self.systems_view or view is self.phase_view:  # no field to sample
             return
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:

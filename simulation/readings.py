@@ -1544,6 +1544,12 @@ def clouds(scene):
     return scene.lagrangian_component().cloud_rows()
 
 
+def trajectory(scene, name):
+    """One system's run, step by step: its coordinates, momenta and H, for the 3D phase view
+    (A10.17)."""
+    return scene.lagrangian_component().trajectory(name)
+
+
 def section(scene, name):
     """The section view: a Poincare section's points, each (q, p) with the window its crossing
     lies within and the run's energy then (A10.14)."""
