@@ -11,6 +11,9 @@ Derivation: docs/tier_notes/tier13b.md, "The simulation".
 """
 
 from array import array
+import functools
+import math
+from bisect import bisect_right
 
 from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import (
@@ -18,6 +21,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    IndeterminateError,
     Quantity,
     between,
     decimal,
@@ -123,12 +127,13 @@ class Relativity:
     life at rest, the scene's named events, and each body's clock at every recorded step."""
 
     __slots__ = ("on", "c", "frame", "tolerance", "lifetimes", "events", "clocks",
-                 "start_masses", "flashes")  # fmt: skip
+                 "start_masses", "flashes", "light_clocks")  # fmt: skip
 
     def __init__(self):
         self.on, self.c, self.frame, self.tolerance = False, C, None, TOLERANCE
         self.lifetimes, self.events, self.clocks = {}, {}, {}
         self.start_masses, self.flashes = {}, {}  # flashes: id -> (direction, energy)
+        self.light_clocks = {}  # name -> (first mirror's id, second's)
 
     # --- choices ---------------------------------------------------------------------------
 
@@ -370,6 +375,103 @@ def newtonian_domain(scene, tolerance=None):
     return rows
 
 
+# --- world lines at any moment: simultaneity and signals -----------------------------------
+
+
+def _over(obj, t, read):
+    """read(stretch, moment) over the whole of t's range. Where the range crosses the start of a
+    stretch, each stretch is read on its own part of the range and the parts are joined: a
+    body's place and clock are continuous across a start, so the join holds the true value,
+    where one stretch read past its end would not (A13.10)."""
+    starts = [p.t0.value for p in obj.phases]
+    first = max(bisect_right(starts, t.lower) - 1, 0)
+    last = max(bisect_right(starts, t.upper) - 1, 0)
+    if first == last:
+        return read(obj.phases[first], t)
+    parts = []
+    for k in range(first, last + 1):
+        lo = t.lower if k == first else starts[k]
+        hi = t.upper if k == last else starts[k + 1]
+        parts.append(read(obj.phases[k], between(Quantity(lo, SECOND), Quantity(hi, SECOND))))
+    return _join(parts)
+
+
+def _join(parts):
+    """The smallest range holding every part: a quantity, or a vector axis by axis."""
+    if isinstance(parts[0], Quantity):
+        return functools.reduce(between, parts)
+    axes = zip(*(p.components for p in parts))
+    return type(parts[0])(*(functools.reduce(between, axis) for axis in axes))
+
+
+def state_at(scene, object_id, t):
+    """The body's place, velocity and own clock at the moment t, from its calculator."""
+    obj = scene.get_object(object_id)
+    return (
+        _over(obj, t, lambda p, m: p.position(m)),
+        _over(obj, t, lambda p, m: p.velocity(m)),
+        _over(obj, t, lambda p, m: p.proper_time(m)),
+    )
+
+
+def _resting(obj):
+    """Whether every stretch of the body's calculator holds it still."""
+    return all(q.value == 0.0 for p in obj.phases for q in (*p.v0.components, *p.a.components))
+
+
+def simultaneous_reading(scene, observer_id, other_id, t):
+    """What the other body's clock reads at the event its world line shares with the line of
+    simultaneity of the observer's momentary rest frame at the moment t (A13.21).
+
+    The other rests at x_o in the scene's frame, its clock the scene's. The observer at x moving
+    at v has c t' = γ (c t - (v/c) · x); the other's events of one t' satisfy
+        t_o - (v · x_o)/c^2 = t - (v · x)/c^2,  so  t_o = t - (v · (x - x_o))/c^2."""
+    other = scene.get_object(other_id)
+    if not _resting(other):  # A13.21: the other's clock is the scene's for a body at rest in it
+        raise ValueError(f"{other.name} moves; its clock is read here when it rests (A13.21)")
+    x, v, _ = state_at(scene, observer_id, t)
+    x_o = other.phases[0].position(t)
+    c = scene.speed_of_light
+    return t - v.dot(x - x_o) / (c * c)
+
+
+def _place(phase, t):
+    return phase.position(t)
+
+
+def _clock(phase, t):
+    return phase.proper_time(t)
+
+
+def signals(scene, sender_id, receiver_id, every):
+    """Flashes the sender sends each `every` of its own clock, from its start to now, and when
+    each reaches the receiver: [{"sent": τ_k, "at": t_e, "received": t_r or None,
+    "receiver_clock": τ_r or None}], each moment a proven range (A13.1, A13.20).
+
+    Emission: the sender's clock rises with t, so τ(t) = k every has one root, bisected.
+    Reception: a flash from (t_e, x_e) meets the receiver at x_r(t) where c (t - t_e) =
+    |x_r(t) - x_e|; the difference rises with t, the receiver slower than light, so it has one
+    root, bisected; a flash still on its way is received None."""
+    require(every, SECOND, "a time between signals")
+    sender, receiver = scene.get_object(sender_id), scene.get_object(receiver_id)
+    c, now, rows = scene.speed_of_light, scene.time, []
+    surely_sent = math.ceil(sender.particle.proper_time.lower / every.upper)  # τ_k below now
+    for k in range(1, surely_sent):
+        target = k * every
+        sent = _crossing(lambda t: _over(sender, t, _clock) - target, 0.0, now.value)
+        if sent is None:
+            break
+        x_e = _over(sender, sent, _place)
+
+        def gap(t, sent=sent, x_e=x_e):
+            return c * (t - sent) - (_over(receiver, t, _place) - x_e).magnitude()
+
+        received = _crossing(gap, sent.upper, now.value)
+        clock = None if received is None else _over(receiver, received, _clock)
+        rows.append({"sent": target, "at": sent, "received": received, "receiver_clock": clock})
+    return rows
+
+
 def checked_speed_of_light(c):
     """A speed of light for a "what if" universe: metres per second, surely above zero (A13.25)."""
     require(c, METRE_PER_SECOND, "a speed of light")
@@ -406,6 +508,28 @@ def body_rows(scene):
             if obj.id in rel.lifetimes:
                 row["survival"] = rel.survival(obj)
         rows.append(row)
+    return rows
+
+
+def light_clock_rows(scene):
+    """Each light clock now: its tick, γ 2L/c, the round trips completed (None while the
+    ranges leave the count undecided), and its flash's place and velocity; a clock its mirrors
+    no longer make is a row with its refusal (A13.28)."""
+    rows = []
+    for name, mirrors in scene.light_clocks().items():
+        try:
+            clock = scene.light_clock(name)
+        except ValueError as refused:  # A13.28: a clock its mirrors no longer make is shown refused
+            rows.append({"name": name, "mirrors": mirrors, "refused": str(refused)})
+            continue
+        try:
+            ticks = clock.ticks(scene.time)
+        except IndeterminateError:
+            ticks = None
+        rows.append({"name": name, "length": clock.length, "gamma": clock.gamma,
+                     "tick": clock.tick, "ticks": ticks, "flash": clock.flash(scene.time),
+                     "flash_velocity": clock.flash_velocity(scene.time),
+                     "mirrors": mirrors, "refused": None})  # fmt: skip
     return rows
 
 
@@ -450,6 +574,12 @@ def world_lines(scene, frame=None):
         times, taus = scene.clock(obj.id)
         lines[obj.id] = {"name": obj.name, "color": obj.color, "points": points,
                          "clock": list(zip(times, taus)), "flash": obj.id in rel.flashes}  # fmt: skip
+    for name, (t, place) in rel.events.items():  # A13.21: each named event, in the frame
+        t_seen, place_seen = rel.event(t, place, frame)
+        lines[f"event: {name}"] = {"name": name, "color": "#000000", "clock": [],
+                                   "points": [(c * t_seen.value,
+                                               *(q.value for q in place_seen.components))],
+                                   "flash": False, "event": True}  # fmt: skip
     return lines
 
 
