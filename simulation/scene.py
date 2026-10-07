@@ -2158,6 +2158,16 @@ class Scene(
         scene's universe bends them."""
         return {"metric": self.rule("A1.3"), "exponent": float(self.rule("A5.3"))}
 
+    def add_typed_system(self, name, coordinates, parameters, kinetic, potential, start):
+        """A10.17, A10.1: a system typed as text. `coordinates`: (name, dimension) pairs;
+        `parameters`: {name: quantity}; `kinetic`: T of the coordinates, their rates (name_dot),
+        the parameters and t; `potential`: U of the coordinates, the parameters and t alone
+        (A10.15). Read by a parser of arithmetic and sin, cos, sqrt, exp and log, with no eval."""
+        record = self._lagrangian.add_typed(name, coordinates, parameters, kinetic, potential,
+                                            *start)  # fmt: skip
+        logger.info("add_typed_system: %s, by %s", name, record.method)
+        return record
+
     def set_system_start(self, name, q, q_dot):
         """A10.21: a new start for a system, typed or dragged; its twins move with it."""
         self._lagrangian.set_start(name, q, q_dot)

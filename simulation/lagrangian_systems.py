@@ -26,7 +26,8 @@ import math
 from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
 from engine.tier10_analytical import catalog, central, chaos, integrators, krawczyk, noether
 from engine.tier10_analytical.cloud import PhaseCloud
-from engine.tier10_analytical.coordinates import PhaseState, State
+from engine.tier10_analytical import typed
+from engine.tier10_analytical.coordinates import Coordinates, PhaseState, State
 from engine.tier10_analytical.lagrangian import LagrangianSystem
 from engine.tier10_analytical.linear import SingularMassError
 from engine.tier10_analytical.section import PoincareSection
@@ -150,6 +151,17 @@ class Systems:
         start = _start(system, q, q_dot)
         self.records[name] = Record(name, kind, parameters, system, start)
         self.records[name].universe = taken
+        return self.records[name]
+
+    def add_typed(self, name, coordinates, parameters, kinetic, potential, q, q_dot):
+        """A10.17, A10.1: a system whose T and U are typed as text, read by a parser of
+        arithmetic with no eval (engine.tier10_analytical.typed), started at (q, q_dot)."""
+        if name in self.records:
+            raise ValueError(f"a system named {name!r} is already in the scene")
+        system = typed.typed_system(Coordinates(*coordinates), dict(parameters), kinetic,
+                                    potential, name=name)  # fmt: skip
+        start = _start(system, q, q_dot)
+        self.records[name] = Record(name, "typed", dict(parameters), system, start)
         return self.records[name]
 
     def set_start(self, name, q, q_dot):
