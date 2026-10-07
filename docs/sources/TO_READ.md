@@ -22,7 +22,7 @@ to be checked; "out" marks one left out.
 | D9.13 | The Millennium Bridge's lateral frequencies, 0.49, 0.77 and 1.05 Hz | "Stabilising the London Millennium Bridge", *Ingenia* (authors and issue to read); P. Dallard et al., *The Structural Engineer* 79(22) (2001) | in the datasets, statements |
 | D9.13 | The spans' modal masses and damping ratios | P. Dallard et al. (2001) | out: the preset's are chosen |
 | — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), as cited by I. Belykh et al., *Nature Communications* 12, 7223 (2021) | in the datasets, a statement |
-| D9.14 | The critical crowd, about 165 walkers | S. H. Strogatz et al., *Nature* 438, 43–44 (2005) | in the datasets, a statement |
+| D9.14 | The critical crowd, about 165 walkers (the plan's register gave 160 to 180 from a later paper's summary: unverified, and left out of the lesson) | S. H. Strogatz et al., *Nature* 438, 43–44 (2005); P. Dallard et al. (2001) for Arup's tests | in the datasets, a statement with no uncertainty printed in the summary; the print is to be read |
 | D9.15 | Speeds of sound in metals; the handbook's edition and page | CRC Handbook of Chemistry and Physics, "Speed of sound in various media" | in the datasets, precision as printed; edition unread |
 | D9.16 | Wong's 331.29 m/s, 200 ppm at most | G. S. K. Wong, *J. Acoust. Soc. Am.* 79(5), 1359–1366 (1986) | in the datasets |
 | — | Hardy, Telfair and Pielemeier's 331.44 ± 0.05 m/s: is the ± a standard uncertainty, a probable error or a bound? | *J. Acoust. Soc. Am.* 13(3), 226–233 (1942) | in the datasets, read as a standard uncertainty until checked |
