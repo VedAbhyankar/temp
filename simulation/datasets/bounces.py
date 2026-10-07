@@ -5,11 +5,17 @@ bounce with a phone, and read the rebound height from the frames with a vernier 
 three drops at each of fifteen internal pressures. The same release height served a tennis
 ball heated and cooled to seven temperatures. The coefficient of restitution is the
 square root of the rebound height over the release height, both from the ground to the
-ball's bottom. The authors give each figure's estimated uncertainty; they do not say of what
-kind, and it is read as a standard uncertainty (A0.40). Figures are copied as printed.
+ball's bottom. The authors give each figure's estimated uncertainty, Delta epsilon, and do not
+say of what kind. They fit their model to each table by minimising chi^2, the sum of the squared
+differences between model and data "weighted by the uncertainty in the measurements" (their
+Eq. 15, the squares over Delta epsilon_i^2), and find chi^2 = 13.4 for the fifteen basketball
+points and 3.3 for the seven tennis points. That statistic is the sum of squared residuals in
+units of a standard deviation, so the authors treat each Delta epsilon as one: the reason for
+reading it so here (A0.40). The paper names no mass or size for either ball: the limits that
+bound them are in BALL_LIMITS. Figures are copied as printed.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
 from simulation.data import Dataset, Source, measured
 
 ALLEN_2024 = Source(
@@ -23,6 +29,8 @@ ALLEN_2024 = Source(
     "different internal pressures', and 'estimate its uncertainty'",
     url="https://arxiv.org/abs/2202.03034",
 )
+
+DROP_HEIGHT = decimal("2.05", METRE)  # h_b, to the ball's bottom: section VII, as printed
 
 BASKETBALL = (  # (internal pressure in psi, epsilon, its uncertainty), Table I
     ("14.7", "0.407", "0.009"), ("15.7", "0.582", "0.012"), ("16.7", "0.674", "0.014"),
@@ -41,6 +49,11 @@ TENNIS = (  # (temperature in kelvin, epsilon, its uncertainty), Table II
 def basketball(psi):
     """The label of the basketball's figure at this internal pressure, in psi (a text)."""
     return f"Basketball at {psi} psi, restitution"
+
+
+def is_basketball(label):
+    """Whether a label of this dataset is a basketball's figure."""
+    return label.startswith("Basketball")
 
 
 def tennis(kelvin):
@@ -77,5 +90,6 @@ BOUNCES = Dataset(
         for t, e, d in TENNIS
     ],
     note="The coefficient is the one for a ball striking a floor, a collision with a body that "
-    "does not move. The kind of uncertainty is not stated; it is read as a standard one.",
+    "does not move. The kind of uncertainty is not stated; the authors' chi^2 (Eq. 15) treats it "
+    "as a standard deviation, and it is read so.",
 )

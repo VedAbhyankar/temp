@@ -155,7 +155,7 @@ def test_allens_balls_as_printed_and_the_scenes_restitution_beside_them():
     assert "Table I" in best.source.where and "2.05 m" in best.source.where
     cold = bounces["Tennis ball at 251 K, restitution"]
     assert cold.value.value == 0.447 and cold.sigma.value == 0.023
-    assert [v for _, _, v in _rows("BALL_BOUNCES_BACK")] == ["disagrees", "disagrees"]
+    assert [v for _, _, v in _rows("BALL_BOUNCES_BACK")] == ["in tension", "disagrees"]
     lower = [v for _, _, v in _rows("BALL_BOUNCES_LOWER")]
     assert lower == ["disagrees", "disagrees", "agrees", "disagrees"]
     assert [v for _, _, v in _rows("BALL_BOUNCES_ON_THE_MOON")] == lower
@@ -190,3 +190,65 @@ def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     assert moon["Newton's moon test, the Moon's distance in the Earth's semi-diameters"].value.value == 60
     rows = _rows("FALL_FROM_THE_MOONS_DISTANCE")
     assert [v for _, _, v in rows] == ["undecided"]
+
+
+def test_the_drag_bound_is_the_closed_form_of_the_ball_dropped_through_air():
+    """Integrate the fall and the rise under the bound's own drag, a step at a time, and read
+    sqrt(h_a / h_b) off the heights: it is the formula's value."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from simulation.datasets.bounces import DROP_HEIGHT
+    from simulation.presets import bounce_drag
+    from simulation.presets.tier5_surface import surface_pull_range
+
+    pull = surface_pull_range()
+    terms = bounce_drag.drag_terms("basketball", pull)
+    e, g, a0 = 0.8, pull.value, terms.excess_over_g * pull.lower
+    height, step = DROP_HEIGHT.value, 1e-6
+
+    def slow(v):
+        return g + a0 + terms.kappa * v * v
+
+    z, v = height, 0.0
+    while z > 0.0:  # the fall, to the floor
+        v += (g - a0 - terms.kappa * v * v) * step
+        z -= v * step
+    v *= e
+    top = 0.0
+    while v > 0.0:  # the rise, to the top
+        v -= slow(v) * step
+        top += v * step
+    got = math.sqrt(top / height)
+    # the closed form has pull.lower in a0 / g: use its own g so the two compare
+    own = bounce_drag.DragTerms("basketball", terms.kappa, a0 / g, 0, 0, 0, 0)
+    assert abs(got - bounce_drag.height_ratio_root(e, own)) < 1e-4
+    least = bounce_drag.rebound_range(decimal("0.8", DIMENSIONLESS), terms)
+    assert least.lower - 1e-5 < got < least.upper < 0.8 + 1e-9  # the Euler steps err by 1e-6
+    assert 0.04 < terms.kappa * height < 0.05  # 4 to 5 percent of the drop's energy, a ball's size
+
+
+def test_the_correlations_force_rises_with_the_reynolds_number_where_the_bound_needs_it():
+    from simulation.presets import bounce_drag
+    from simulation.presets.tier5_surface import surface_pull_range
+
+    drag = bounce_drag.sphere_drag_coefficient
+    res = [1e-3 * 10 ** (i * 8.3 / 20000) for i in range(20001)]  # 1e-3 to 2e5
+    forces = [re * drag(re) for re in res]
+    assert all(later >= earlier for earlier, later in zip(forces, forces[1:]))
+    for ball in ("basketball", "tennis"):
+        terms = bounce_drag.drag_terms(ball, surface_pull_range())
+        assert terms.top < bounce_drag.REYNOLDS_CEILING
+        assert 0.39 < terms.coefficient < 0.44 and terms.force < 1e-4
+    assert abs(drag(1e3) - 0.4838) < 1e-4 and abs(drag(1e5) - 0.4257) < 1e-4
+
+
+def test_the_balls_limits_as_the_rulebooks_print_them():
+    limits = find("BALL_LIMITS")
+    basketball = limits["FIBA size 7 basketball, the greatest circumference"]
+    assert "Circumference 750 - 770 mm" in basketball.source.where
+    assert abs(basketball.value.value - 0.770) < 1e-12
+    mass = limits["FIBA size 7 basketball, the least mass"]
+    assert "Weight 580 - 620 g" in mass.source.where and abs(mass.value.value - 0.580) < 1e-12
+    tennis = limits["ITF tennis ball, the greatest size (type 3)"]
+    assert "7.00-7.30 cm" in tennis.source.where and abs(tennis.value.value - 0.0730) < 1e-12
+    assert abs(limits["ITF tennis ball, the least mass"].value.value - 0.056) < 1e-12
+    assert basketball.sigma is None and tennis.sigma is None

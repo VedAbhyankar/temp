@@ -19,9 +19,11 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
-from simulation.datasets.bounces import BOUNCES, basketball, tennis
+from simulation.datasets.bounces import BOUNCES, basketball, is_basketball, tennis
 from simulation.datasets.galileo import GALILEO
+from simulation.presets.bounce_drag import drag_terms, rebound_range
 from simulation.presets.preset import Preset
+from simulation.presets.tier5_surface import surface_pull_range
 
 
 def ball_bounces_back(scene):
@@ -349,14 +351,27 @@ def _slope_evidence(scene):
 def _bounce_evidence(*labels):
     """The scene's coefficient of restitution beside real balls dropped on a floor: each bounce
     keeps e of the speed and e^2 of the height, which a ball's own bounce reads as the square
-    root of its rebound height over its release height (Allen and Allen, 2024)."""
+    root of its rebound height over its release height (Allen and Allen, 2024). The balls fell
+    through air from 2.05 m, so the epsilon they read lies below the e of a vacuum by up to the
+    drag's bound (`bounce_drag`, decisions 9): the prediction is that range, from the bound up to
+    e, and each ball's own limits give its bound."""
 
     def evidence(scene):
         e = scene.restitution
-        theory = (
-            f"The scene's floor, e = {e.value:g}: each bounce keeps {e.value**2:g} of its height"
-        )
-        return [(theory, e, BOUNCES[label]) for label in labels]
+        pull = surface_pull_range()
+        terms = {ball: drag_terms(ball, pull) for ball in ("basketball", "tennis")}
+        rows = []
+        for label in labels:
+            ball = "basketball" if is_basketball(label) else "tennis"
+            range_ = rebound_range(e, terms[ball])
+            ball = ball if ball == "basketball" else "tennis ball"
+            theory = (
+                f"The scene's floor, e = {e.value:g}: each bounce keeps {e.value**2:g} of its "
+                f"height; read from a drop through air, a {ball} reads {range_.lower:.4f} to "
+                f"{range_.upper:.4f}"
+            )
+            rows.append((theory, range_, BOUNCES[label]))
+        return rows
 
     return evidence
 
