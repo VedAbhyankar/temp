@@ -285,3 +285,119 @@ A layer of index n_c and thickness λ/(4 n_c) on glass n_s in air: at its wavele
     r = (r₁₂ − r₂₃)/(1 − r₁₂ r₂₃),   R = ((n₀ n_s − n_c²)/(n₀ n_s + n_c²))².
 
 It is zero when n_c = √(n₀ n_s): 1.2316 on N-BK7, where the engine's stack gives 7 × 10⁻³¹ at 550 nm, against 4.2165% for the bare glass. Magnesium fluoride, the usual coating, has an index near 1.38 whose source this tier has not traced (D11d.11, left out); at 1.38, a chosen index, a quarter-wave layer leaves 1.284%.
+
+## Two slits
+
+### Waves that add
+
+Light that interferes comes from one source and is coherent: its parts keep a fixed phase to one another, and the field at a point is the sum of their phasors (A11.69). Two slits a distance d apart, lit by one plane wave, send waves of equal amplitude to a point at distances r₁ and r₂. Their sum is e^(ikr₁) + e^(ikr₂), of squared size
+
+    |e^(ikr₁) + e^(ikr₂)|² = 2 + 2 cos(k Δ) = 4 cos²(k Δ/2),   Δ = r₂ − r₁,
+
+four times one slit's intensity where Δ is a whole number of wavelengths, zero where it is a half number. Far away, Δ = d sin θ and
+
+    I/I₀ = cos²(π d sin θ/λ),   bright at d sin θ = m λ.
+
+The far-field form agrees with the exact path difference within a bound found in two lines. For slits at (0, ±d/2) and a point at distance ρ from their midpoint, r₂² − r₁² = 2 y d, so Δ = 2 y d/(r₁ + r₂). A triangle's median is at most half the sum of its two sides, and the sides' squares sum to 2ρ² + d²/2, so 2ρ ≤ r₁ + r₂ ≤ √(4ρ² + d²). With sin θ = y/ρ,
+
+    d sin θ / √(1 + d²/(4ρ²)) ≤ Δ ≤ d sin θ:
+
+the far-field Δ is high by at most d²/(8ρ²) of itself, 5 × 10⁻⁹ for slits 0.2 mm apart seen from 1 m.
+
+Slits 1.5 λ apart give bright fringes at 0° and asin(1/1.5) = 41.8103°, and dark ones at asin(1/3) = 19.4712° and at 90°. The engine's phasor sum of two sources 10⁶ wavelengths away agrees with the closed form within 10⁻⁵ at five angles (`tests/test_tier11d_waves_that_add.py`). Slits of width a multiply the pattern by one slit's sinc²(π a sin θ/λ), the sum of Huygens's wavelets across the opening. N slits give
+
+    I/I₀ = (sin(N ψ)/(N sin ψ))² sinc²(π a sin θ/λ),   ψ = π d sin θ/λ,
+
+the sum of N phasors in a geometric series. The bright orders stay at d sin θ = m λ and sharpen as N grows, with N − 1 zeros between them, so a grating separates two wavelengths whose difference is λ/(m N) (Rayleigh's criterion).
+
+### Young's wavelengths, 1802
+
+Young passed sunlight through two slits and saw the fringes; in his Bakerian Lecture he gave the first table of the length of an undulation (D11d.3, Phil. Trans. 92, 12), drawn from Newton's rings. Converted at the exact 25.4 mm to the inch:
+
+| Young's colour | Inch, as printed | nm |
+|---|---|---|
+| extreme red | 0.0000266 | 675.6 |
+| red | 0.0000256 | 650.2 |
+| yellow | 0.0000227 | 576.6 |
+| green | 0.0000211 | 535.9 |
+| blue | 0.0000196 | 497.8 |
+| violet | 0.0000174 | 442.0 |
+| extreme violet | 0.0000167 | 424.2 |
+
+Fifteen entries in all. His yellow lies within 1.0% of four times the air's thickness at the brightest part of Newton's first ring, 570.8 nm (below), the source he drew it from. Colour names have no defined wavelengths and Young prints no uncertainty, so a comparison with a modern figure is undecided: the table stands as the first measurement of a wavelength. Turned around, it predicts a fringe spacing. With his yellow through slits 0.2 mm apart onto a screen 1 m away, y_m = L tan(asin(m λ/d)) puts the first bright fringe 2.883 mm from the centre; the small-angle form m λ L/d agrees within 4 × 10⁻⁶ of itself, since tan(asin x) = x (1 + x²/2 + …) and x = 2.9 × 10⁻³.
+
+### Michelson's interferometer, and the moving Earth
+
+A half-silvered mirror splits a beam into two arms at right angles; mirrors return each, and the halves meet again. With equal beams whose round trips differ by δ, the light toward the detector is
+
+    I/I_max = (1 + cos(2π δ/λ))/2 = cos²(π δ/λ).
+
+Moving one mirror by a quarter wave turns bright to dark; each fringe that passes is half a wavelength of mirror travel.
+
+In 1887 light was a wave, and every wave known moved through something: the ether. If the ether stood still while the Earth ran through it at v, light along an arm of length L would go out at c − v and back at c + v:
+
+    T_along = L/(c − v) + L/(c + v) = (2L/c) / (1 − β²),   β = v/c.
+
+Across the motion, light must aim upstream, and its speed across is c√(1 − β²):
+
+    T_across = (2L/c) / √(1 − β²).
+
+Turning the instrument through a right angle swaps the arms, so the fringes move by twice c (T_along − T_across)/λ:
+
+    ΔN = (4L/λ) (1/(1 − β²) − 1/√(1 − β²)) ≈ (4L/λ)(β²/2) = 2 L β²/λ,
+
+the next term of order β⁴, smaller by a factor near β², 10⁻⁸. Michelson and Morley's arms were folded to a light path of about 11 m, 2 × 10⁷ wavelengths of yellow light, and the Earth's orbital speed gives β = 10⁻⁴: ΔN = 0.400 fringe, their own figure (`interference.ether_fringe_shift`, its range 3 × 10⁻⁸ fringe).
+
+They found "the actual displacement was certainly less than the twentieth part of this, and probably less than the fortieth part" (Am. J. Sci. 34, 333 (1887), the RELATIVITY dataset). Each is an upper limit with its confidence in the source's words: below 0.02 fringe "certainly", below 0.01 "probably". An upper limit is no standard uncertainty, and the comparison follows DATA.md's rule for bounds: the still ether's 0.400 fringe lies 20 times above the certain bound, every value it allows above it: excluded.
+
+[Michelson's arms on a moving Earth](preset:MICHELSON_ON_A_MOVING_EARTH) sets two arms of 11 m in air on a still table, a mirror at the end of each, and a ray of 550 nm along each. At 80 ns each has returned: optical length 33.50915 m and 111.77 ns for both, equal to the last digit. On the table light runs at c/n in every direction, and turning it changes nothing. The evidence row reads the still ether's 0.4 fringe beside the bound of 0.02, excluded. The same team measured Fresnel's drag in moving water as 0.434 "with a possible error of ±.02" (1886), beside Fresnel's (n² − 1)/n² = 0.437; the kind of error a "possible error" is, the paper leaves unstated, so that comparison is undecided.
+
+## Newton's rings
+
+A convex lens of radius of curvature R rests on a flat glass. At a distance r from the point of contact the air between them is
+
+    t = R − √(R² − r²) = r²/(2R) + r⁴/(8R³) + …,
+
+and the first term holds within t/(2R) of itself, 7 × 10⁻⁸ for the first ring under a lens of R = 1 m. Light reflects from the bottom of the lens (glass to air, no flip) and from the top of the flat (air to glass, a half-wave flip). The two waves meet with a path difference 2t, and the flip adds half a wave:
+
+    bright where 2t = (m − ½) λ,   dark where 2t = m λ,   m = 1, 2, 3, … ;
+
+and the centre, t = 0, is dark. The brightest parts sit where the air is 1, 3, 5, 7, … quarter wavelengths thick, at radii r_m = √((m − ½) λ R).
+
+Newton measured them in the Opticks (D11d.2). He found the brightest parts of the first six rings where the air was 1, 3, 5, 7, 9 and 11 parts of 1/178 000 of an inch thick, and the first dark ring at 1/88 739 and 1/88 850 of an inch with two object glasses, rays about 4° from the perpendicular, which he reduced to 1/89 000 for perpendicular rays. The odd sequence is the flip's. The first bright thickness is a quarter wave, so
+
+    λ = 4 × (1/178 000) inch = 570.8 nm,
+
+and the dark ring's 1/89 000 inch is half a wave, the same 570.8 nm: a yellow near where white light's rings look brightest. Newton prints his figures without an uncertainty, so no verdict is drawn; the engine finds the gap under each bright ring at 1, 3, 5, 7, 9 and 11 of his units within 10⁻⁴ (`tests/test_tier11d_waves_that_add.py`). Newton explained the same sequence by "fits of easy reflection and of easy transmission" that his corpuscles took on and lost as they went, a periodicity of the light itself. Young read the period as a wavelength and the dark centre as the flip.
+
+## The spot that should not be there
+
+### Wavelets behind an obstacle
+
+Every point of a wavefront is a source of wavelets (Huygens), and the field beyond an aperture is the sum of the wavelets from its open parts with their phases (Fresnel). Light is treated as one scalar wave, its polarization set aside (A11.70). In 1818 Fresnel sent the theory to the Academy's prize competition. Poisson, a judge, drew from it a consequence he took for an absurdity: in the shadow of an opaque disc, at its very centre, the theory gives a bright spot. Arago looked, with a disc 2 mm across stuck to a glass plate with soft wax, and saw it (D11d.4; Fresnel, Mémoire couronné, Note I §7, Œuvres vol. 1, p. 369). The figure is an observation with no number beyond the disc's size, so it enters as a statement, and the comparison it makes is between a bright spot and darkness.
+
+### The disc's axis, exactly
+
+On the axis a distance z behind a disc of radius a lit by a plane wave of amplitude U₀, the Rayleigh–Sommerfeld integral sums the wavelets from the open plane outside the disc:
+
+    U = −(U₀/2π) ∫ ∂/∂z (e^(ikR)/R) dA,   R = √(z² + ρ²).
+
+Take the plane in rings, dA = 2π ρ dρ, and since ρ dρ = R dR and ∂R/∂z = z/R,
+
+    U = −U₀ z ∫ from R_a to ∞ of d/dR (e^(ikR)/R) dR = U₀ z e^(ikR_a)/R_a,
+
+the term at infinity removed by the usual convergence factor. Against the open wave U₀ e^(ikz),
+
+    I/I₀ = z²/(z² + a²),
+
+bright at every distance, and independent of the wavelength (`diffraction.disc_on_axis`). Behind Arago's disc, a = 1 mm, at 1 m it is 0.999999; at 5 mm it is 0.9615. The full pattern off the axis comes from Fresnel's integral summed by Gauss–Legendre panels, its error estimated from a run with twice the panels and the gap of Fresnel's approximation to the exact integral bounded term by term; on the axis at 1 m and 500 nm it gives 1 ± 3.3 × 10⁻⁵, which holds the closed form. A round hole is the disc's complement: on its axis U/U₀ = 1 − (z/R_a) e^(ik(R_a − z)), swinging between nearly 0 and nearly 4 as the hole holds an even or odd number of Fresnel zones. A hole of 1 mm radius seen from 1 m at 500 nm holds two zones, a²/(λz) = 2, and its centre is dark: 2.7 × 10⁻¹².
+
+Ray optics puts the disc's shadow wholly dark. The Fresnel number of Arago's disc at 1 m in yellow light, a²/(λL) = 1.8, is far from the large values where rays hold, and the ray model's failure there is the wave theory's first spectacular success.
+
+### An edge, and a round lens
+
+Beside a straight edge the intensity is ((C(v) + ½)² + (S(v) + ½)²)/2, with C and S Fresnel's integrals and v = x √(2/(λz)) the distance from the geometric shadow in Fresnel's units. On the shadow's line v = 0 and C = S = 0: a quarter of the open intensity reaches it. Deep in the shadow the light falls as 1/(2π² v²), and on the lit side it rings with fringes. A round lens of diameter D in the far field gives Airy's pattern (2 J₁(x)/x)², x = k a sin θ, whose first dark ring sits where J₁ has its first zero, 3.8317:
+
+    sin θ₁ = 3.8317 λ/(π D) = 1.2197 λ/D,
+
+Rayleigh's limit of a lens's resolution. The engine finds J₁'s zero by bisection on the series's proven signs, 3.8317, and at 550 nm a lens 0.1 m across resolves 6.71 × 10⁻⁶ rad, 1.38 seconds of arc.
