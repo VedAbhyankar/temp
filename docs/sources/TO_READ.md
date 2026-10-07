@@ -148,23 +148,14 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 
 Works the book cites that have not yet been read at the place cited, with what each is cited for.
 
-- IERS Conventions (2010), IERS Technical Note No. 36, Table 1.1: the Earth's mean angular velocity, 7.292 115 × 10⁻⁵
-  rad/s (Chapter 4, §4.1).
-- R. von Eötvös, D. Pekár and E. Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität",
-  *Annalen der Physik* 68 (1922), 11–66 (real.mtak.hu/94133/): their limits, taken from Király's slides (Chapter 4,
-  §4.3).
-- A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
-  Radioaktivität und Elektronik* 4 (1907), 411–462, §17: the principle of equivalence (Chapter 4, §4.4).
 - H. Bondi, "Negative Mass in General Relativity", *Reviews of Modern Physics* 29 (1957), 423–428: the runaway pair
-  (Chapter 4, §4.5, uncited).
-- I. B. Cohen and A. Whitman, *The Principia* (University of California Press, 1999): the modern translation named in
-  Chapter 4's further reading.
-- G. W. Leibniz, "Brevis demonstratio erroris memorabilis Cartesii", *Acta Eruditorum* (March 1686), 161–163: the
-  printed form of the argument quoted from the *Discourse* (Chapter 5, opening).
-- J. le Rond d'Alembert, *Traité de dynamique* (Paris, 1743), preface; C. Iltis, "Leibniz and the Vis Viva
-  Controversy", *Isis* 62 (1971), 21–35: the dispute's resolution (Chapter 5, §5.1, note).
-- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
-  Math.-Phys. Klasse* (1918), 235–257 (Chapter 5, §5.4; Chapter 16).
+  (Chapter 4, §4.5, uncited). Untraced, 2026-10-07: the record is confirmed (Crossref: vol. 29, no. 3, 1 July 1957,
+  pp. 423–428, DOI 10.1103/RevModPhys.29.423), but the text is behind the publisher's paywall (journals.aps.org
+  returned 403; Semantic Scholar lists it closed, with no abstract), and no open copy was found. The one secondary
+  account read, arXiv 1408.2451, states the direction of the runaway the wrong way round against its own equation.
+- C. Iltis, "Leibniz and the Vis Viva Controversy", *Isis* 62 (1971), 21–35: a historian's account of the dispute's
+  resolution (Chapter 5, §5.1, note). Untraced, 2026-10-07: the record is confirmed (Crossref: Carolyn Iltis, *Isis*
+  62, no. 1, April 1971, DOI 10.1086/350705), but journals.uchicago.edu returned 403 and no open copy was found.
 
 ## Tier 11b (`docs/plans/tier11b.md`, the register D11b.1 to D11b.9, and D11b.10 added)
 
@@ -307,3 +298,13 @@ Traced on 2026-10-06 by web search, or held from Tier 7's notes; each source's h
 - Boyd and Vandenberghe, *Convex Optimization* (2004), §2.5.1: the page of the separating hyperplane theorem.
 - Gottschalk, Lin and Manocha, SIGGRAPH 96, 171–180: the separating axis test for oriented boxes, as they state it.
 - Herrmann and Seitz, *Am. J. Phys.* 50, 977 (1982): the drift of the end balls, with numbers.
+
+## The book, Appendix C (`docs/book/dossiers/appc.md`)
+
+Traced on 2026-10-07; the GUM and the VIM read in full, these left untraced.
+
+- Stigler, *The History of Statistics* (Harvard University Press, 1986), p. 242: Bessel's naming of the probable error in 1815, read only in Verduin's chronology that cites it; and Bessel's own paper that first uses "wahrscheinliche Fehler".
+- Birge, "The Calculation of Errors by the Method of Least Squares", *Phys. Rev.* 40, 207–227 (1932): the ratio as Birge defines it and his wording; read only in Crossref's record and in Bodnar and Eriksson's attribution.
+- Birge, "Probable Values of the General Physical Constants", *Rev. Mod. Phys.* 1, 1–73 (1929): content, read only in Crossref's record.
+- Legendre, *Nouvelles méthodes* (Paris, 1805), pp. 72–75, in the French original: read only in Ruger and Walker's translation.
+- The dates of Galileo's folios 107v and 116v: no source read gives them, so Appendix C gives none.
