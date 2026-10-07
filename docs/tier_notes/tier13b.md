@@ -52,7 +52,26 @@ below), so a clock whose mirrors lie across its motion keeps its length; the eng
 moving](preset:LIGHT_CLOCK) runs a 1 m clock at rest beside one at 0.6 c: 6.67128 ns a tick
 against 8.33910 ns. In 55 ns the first ticks 8 times and the second 6, and the moving
 clock's sixth tick, at 50.0346 ns, is the event at which its own mirror's clock has aged six
-ticks of the resting clock, 40.0277 ns.
+ticks of the resting clock, 40.0277 ns. The ticks are 6.6712819 ns and 8.3391024 ns with ranges
+of 4 × 10⁻²⁵ s and 1 × 10⁻²³ s, and the moving flash's speed is 2.9979246 × 10⁸ m/s within
+6 × 10⁻⁷ m/s, c (`python tools/run_preset.py LIGHT_CLOCK`).
+
+`scene.add_light_clock(name, at, across, velocity)` makes the two mirrors bodies of the scene,
+and `scene.light_clock(name)` builds the clock from their starts and the scene's speed of light
+each time it is read. Drag a mirror, or choose another c (A13.25), and the clock follows; give
+the two mirrors different velocities, or push one, and the clock is refused, its row in
+`readings.relativity` naming A13.28, since two mirrors that part are no clock.
+
+A clock whose mirrors lie along its motion keeps time at the same rate, and the refusal is the
+code's limit, not nature's. In the ground's frame its length is L₀/γ, by the contraction derived
+below; the pulse runs out at c against mirrors receding at v and back toward mirrors
+approaching, so a tick lasts
+
+    (L₀/γ)/(c − v) + (L₀/γ)/(c + v) = (L₀/γ) 2c/(c² − v²) = γ (2L₀/c),
+
+the same γ. The engine's `LightClock` takes the length as given in the scene's frame, and that
+length is the rest length only across the motion; a clock along it would need its rest length
+declared, so it waits (A13.28).
 
 [Muons at γ = 29.33 live 29 times longer](preset:MUONS_AT_GAMMA_29): a muon's clock reaches its
 mean life at rest, 2.1969803 μs (MuLan, 2013), when the lab's reads 64.4374 μs. Bailey and
@@ -80,6 +99,46 @@ away from it: the rear is lit at 0.250173 μs and the front at 1.000692 μs. Two
 frame calls simultaneous are 0.750519 μs apart in another. The Lorentz transformation below
 gives these numbers, and `tests/test_tier13b_spacetime.py` checks them.
 
+## The pole in the barn
+
+A rod's length is the distance between its two ends at one moment of the frame that measures
+it. The Lorentz transformation along x, for a frame moving at v,
+
+    t′ = γ (t − v x/c²),    x′ = γ (x − v t),
+
+sends two events at one moment t and Δx apart to Δt′ = −γ v Δx/c² and Δx′ = γ Δx: the moments
+differ, and the rod's rest length is γ times its length in the frame where it moves. A rod of
+rest length L₀ is L₀/γ long in a frame where it moves along its length.
+
+[A 20 m pole inside a 10 m barn](preset:BARN_AND_POLE) carries a pole of rest length 20 m at
+γ = 2, v = 0.8660254 c, into a barn 10 m long. The pole is two bodies, its ends, 10 m apart in
+the barn's frame. Its front reaches the far door, 10 m in, at 10 m/v = 38.516664 ns, the moment
+its rear reaches the near door; both watches fire within the step 38.0 to 39.0 ns, each
+validated. Two named events, the doors shutting at that moment, are read in the pole's frame by
+`scene.events(v)`: the near door shuts at t′ = 77.033328 ns at x′ = −20 m, the far door at
+19.258332 ns at x′ = 0. They are γ v (10 m)/c² = 57.775 ns apart, at the pole's two ends, 20 m
+apart, each range below 2 × 10⁻²¹ s and 5 × 10⁻¹³ m (`python tools/run_preset.py BARN_AND_POLE
+--frame "Pole's front"`). The barn's frame has the doors shut together on a 10 m pole; the
+pole's frame has the far door shut on its front first, and the barn, 5 m long, run 15 m along
+the pole before the near door shuts behind the rear. The interval between the two shuttings is
+spacelike, and `scene.order` marks their order "depends on the frame" (A13.22). Each frame
+is right about its own simultaneity, and the paradox is the assumption that both share one.
+
+If the far door stays shut, the front stops there at 38.516664 ns. The rear can hear of it no
+sooner than by light run back along the pole, which meets the rear, still running at v, after
+
+    10 m/(c + v) = 17.874560 ns,
+
+at 56.39231 ns and 4.6410162 m: the preset's third event, "Rear first hears". Until then the rear
+runs on as if nothing had happened, so the pole, 10 m long in the barn's frame, is squeezed to
+10 m − 4.6410162 m = 5.3589838 m at the least before any force can reach its rear. In the
+pole's frame the same event comes at 85.971151 ns, 20 m/c after the far door shut, and after
+the near door. The event lies on the light cone of the far door's shutting, and their order is
+"undecided": their interval is zero within its range. A rigid pole would stop its rear in the
+instant its front stops, a signal through it faster than light; seen from a frame moving fast
+enough, such a signal arrives before it is sent. The scene refuses one: `add_rigid_body` in a
+relativistic scene raises, naming A13.14, and the pole is built from pieces.
+
 ## The twins
 
 A twin flies 4 light-years out at 0.8 c and back while the other waits. The two are in
@@ -94,7 +153,11 @@ advances by
     ∫ dt/γ = ∫ du/(α √(1 + u²/c²)) = 2 (c/α) asinh(4/3) = 0.75 T ln 3 = 0.0823959 year.
 
 With 5.94 years of coasting on board, the traveller ages 6.02240 years against the home twin's
-10; an instant turnaround is the limit T → 0, 6 years.
+10; an instant turnaround is the limit T → 0, 6 years. The run reads 1.90052 × 10⁸ s within
+5 × 10⁻⁶ s for the traveller and 3.15576 × 10⁸ s for home, and the twins meet within 1.5 km
+(`python tools/run_preset.py TWIN_PARADOX --signals 31557600`). The turnaround is declared:
+α = (8/3) c/T = 253.3 m/s², 25.8 times standard gravity, 9.80665 m/s², for 0.0824 year of the
+traveller's clock, and the traveller's accelerometer reads it (A13.27).
 
 The traveller's account of the home clock uses the line of simultaneity of the traveller's
 momentary rest frame. From c t′ = γ (c t − (v/c) · x), the home clock at x_h is read at
@@ -229,7 +292,9 @@ argument for E = m c².
 Tier 7's rigid body moves its far side in the same step the near side is pushed. A rigid body is
 the limit of an elastic one whose speed of sound is infinite, and no signal outruns light: a
 rod 1 light-second long, pushed at one end, cannot move its far end within the second. A steel
-rod's push travels at its sound speed, some 5 km/s, five orders of magnitude below c. In a
+rod's push travels at its bar speed of sound, 5200 m/s for mild steel with a standard
+uncertainty of 29 m/s (the CRC Handbook's printed figure, read as a bound of 50 m/s; the SOUND
+dataset), about 57 700 times slower than light. In a
 relativistic scene the engine refuses a rigid body until its contraction, its lag and its rim
 speed are declared (A13.14). The same holds for every force that acts at once across a
 distance, a massless spring along its length (A13.15) and Newton's gravitation (A13.16):
@@ -317,7 +382,7 @@ order in every frame (A13.21, A13.22). `readings.relativity`, `readings.newtonia
 | A13.10 | Each body carries a proper time | `ConstantForce.proper_time`, `RelativisticParticle.step` |
 | A13.11 | Velocities compose by Lorentz's rule | `lorentz.relative_velocity`, `add_proper_velocities` |
 | A13.13 | Newton's mechanics is the slow limit | `limits.speed_error` |
-| A13.14 | No rigid body in a relativistic scene yet | `Relativity.refusals` |
+| A13.14 | No rigid body in a relativistic scene yet | `Relativity.refusals`, `Scene.add_rigid_body` |
 | A13.15 | No force at a distance in a relativistic scene yet | `Relativity.refusals` |
 | A13.16 | Gravitation stays Newton's, outside a relativistic scene | `Relativity.refusals` |
 | A13.18 | A flash of light moves at c | `dynamics.Flash` |
@@ -327,13 +392,14 @@ order in every frame (A13.21, A13.22). `readings.relativity`, `readings.newtonia
 | A13.22 | A pair's order is kept when it is surely timelike | `Scene.order` |
 | A13.25 | A what-if speed of light | `Scene.set_speed_of_light` |
 | A13.27 | A body without a mass keeps a given proper acceleration | `Scene.add_object` |
+| A13.28 | A light clock's mirrors lie across its motion | `LightClock`, `Scene.light_clock` |
 
 ### Left out
 
 Electric and magnetic fields seen from a moving frame (A13.12) wait for Tier 11c; Jüttner's
 distribution and the hot electron gas (A13.17) wait for Tier 12. The spacetime diagram's view,
-the view as seen by an observer (Terrell's rotation, A13.24), the twin paradox, the light clock
-and the barn and pole are planned presets and views. Bertozzi's error bars, Frisch and Smith's
+the view as seen by an observer (Terrell's rotation, A13.24), the animated light clock and the
+crushed pole simulated as pieces joined at their speed of sound are planned. Bertozzi's error bars, Frisch and Smith's
 sea-level count and Kennedy and Thorndike's arms are still to be read from the papers
 (`docs/sources/TO_READ.md`).
 
@@ -365,6 +431,8 @@ expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets,
 | A body at any speed, a flash | `engine/tier13b_relativity/dynamics.py` |
 | Sticking, bouncing, emitting | `engine/tier13b_relativity/collisions.py` |
 | Newton's model error | `engine/tier13b_relativity/limits.py` |
+| The light clock | `engine/tier13b_relativity/light_clock.py`, `Scene.add_light_clock` |
+| Lines of simultaneity, signals between world lines | `simulation/relativity.py`: `simultaneous_reading`, `signals` |
 | The scene's support | `simulation/relativity.py` |
 | The data | `simulation/datasets/relativity.py`, `simulation/datasets/particles.py` |
 
