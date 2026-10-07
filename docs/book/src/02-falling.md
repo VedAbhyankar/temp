@@ -52,7 +52,7 @@ The comparison {{ref:sec:1/measured}} called for is complete: a proven predictio
 
 ## Equal increments of speed in equal times {#sec:uniform-acceleration}
 
-Galileo{{index:Galilei, Galileo!inclined plane experiment}} published the law in 1638, in the Third Day of his *Two New Sciences*{{index:Galilei, Galileo!Two New Sciences}}, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] In modern terms the definition concerns two rates. A body on a line has a position x(t). Its *velocity* v is the rate at which the position changes, and its *acceleration* a the rate at which the velocity changes:
+Galileo{{index:Galilei, Galileo!inclined plane experiment}} published the law in 1638, in the Third Day of his *Two New Sciences*{{index:Galilei, Galileo!Two New Sciences}}{{chronology:galileo1638-discorsi}}, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] In modern terms the definition concerns two rates. A body on a line has a position x(t). Its *velocity* v is the rate at which the position changes, and its *acceleration* a the rate at which the velocity changes:
 
 v = dx/dt,  a = dv/dt.  {#eq:rates}
 
