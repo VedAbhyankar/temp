@@ -141,6 +141,15 @@ def test_every_preset_link_names_a_preset_with_its_card_on_the_page(built, plan)
             assert f"python -m viz --preset {key}" in page, key
 
 
+def test_a_reference_or_a_definition_writes_its_word_once():
+    # {{ref:eq:…}} writes "equation 7.1" and {{define:…}} writes its term, so the text before
+    # them must not: "equation {{num:eq:…}}" and "{{define:term|words}}" are the forms.
+    doubled = re.compile(r"[Ee]quations?,? \(?\{\{ref:eq|\*[^*\n]+\*[.,:;]?\{\{define:")
+    for source in SOURCES:
+        found = doubled.findall(source.read_text(encoding="utf-8"))
+        assert not found, f"{source.name}: {found[:3]}"
+
+
 def test_every_reference_names_a_label_and_every_number_runs_in_order(built, build, plan):
     numbers = json.loads(built[build.NUMBERS])
     keys = {entry.key for entry in plan.entries()}
