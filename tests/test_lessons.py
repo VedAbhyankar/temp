@@ -323,10 +323,16 @@ def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_tha
     ) and built.stop is not None  # builds a scene with something in it and a stop
     assert window.scene is not before and shows_the_presets_scene(window, preset, built)
     assert window.lesson_presets.currentItem().text() == preset.name
-    assert window.explainer.browser.toPlainText().startswith(preset.name)
+    assert window.explainer.browser.toPlainText().startswith(as_read(preset.name))
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
     assert window.lesson_text.toPlainText() == lesson
     assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
+
+
+def as_read(name):
+    """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
+    holds no underscore (the heading is `## name`, set by viz.markdown_page)."""
+    return re.sub(r"(?<![\w_])([A-Za-z])_([A-Za-z0-9]{1,3})(?![\w_])", r"\1\2", name)
 
 
 def _shard(keys):
