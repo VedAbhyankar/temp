@@ -89,6 +89,7 @@ notes log it in their re-openings.
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
 | A8.3 | 8 | the rule of friction | coulomb | coulomb, friction that pushes, static below kinetic | a kinetic coefficient below zero pushes a sliding point along its sliding and does positive work ([FRICTION_THAT_PUSHES](preset:FRICTION_THAT_PUSHES)); kinetic above static leaves a block on a slope between the two angles no motion it can keep ([STATIC_BELOW_KINETIC](preset:STATIC_BELOW_KINETIC)) |
+| A11.33 | 11c | the laws that make a wave | maxwell | maxwell, no displacement current, no faraday or neither | without the displacement current nothing travels and every field acts at once, the far charge feeling a start before light could tell it ([WITHOUT_DISPLACEMENT_CURRENT](preset:WITHOUT_DISPLACEMENT_CURRENT)); without Faraday's law no wave forms; Poynting's theorem, and with it the field's energy, is withdrawn; `scene.set_faraday(on)` and `scene.set_displacement_current(on)` are the same call |
 
 ## The universes run
 
