@@ -78,7 +78,11 @@ SPRINGS_TIP = (
 
 
 def _has_springs(scene):
-    return bool(scene.springs() or scene.contact_springs() or scene.strings())
+    """The page is offered where a spring, a string, or two point bodies a spring may join are."""
+    if scene.springs() or scene.contact_springs() or scene.strings():
+        return True
+    points = [o for o in scene.objects() if o.mass is not None and o.shape is None]
+    return scene.axes > 1 and len(points) > 1
 
 
 def _spring_calls(window):
