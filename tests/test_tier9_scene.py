@@ -5,11 +5,18 @@ one line carries the oscillator's closed form, checked every step (A9.25); the s
 energy, the dashpots' heat and the drives' work keep the energy account (A9.18).
 """
 
+import math
+
+import pytest
+from registry_checks import missing_tests, numbered, uncited_enforcers
+
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
+from engine.tier6_rotation import shapes
 from simulation import readings
+from simulation.assumptions import TIER9_ASSUMPTIONS
 from simulation.scene import Scene
 
 
@@ -35,8 +42,9 @@ def _block(damping=None, drive=None, planet=True, until="0.2"):
     if drive is not None:
         amplitude = Vector2(0.0 * NEWTON, decimal("1", NEWTON))
         scene.set_driving_force(block.id, "Drive", amplitude, decimal(drive, PER_SECOND))
-    scene.stop_at_time(decimal(until, SECOND))
-    scene.run()
+    if until is not None:
+        scene.stop_at_time(decimal(until, SECOND))
+        scene.run()
     return scene, block
 
 
@@ -66,3 +74,51 @@ def test_the_springs_reading_gives_stretch_tension_and_energy():
     assert row["name"] == "Spring" and row["provenance"] == "chosen"
     stretch = row["stretch"]
     assert 0.19 < abs(stretch["value"]) < 0.21
+
+
+def test_a_spring_on_a_body_with_a_shape_is_refused_and_says_why():
+    scene = Scene()
+    scene.set_axes(2)
+    disc = scene.add_rigid_body(
+        "Disc",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Disc(decimal("0.1", METRE)),
+    )
+    with pytest.raises(ValueError, match=r"A9\.17"):
+        scene.add_spring("Spring", disc.id, decimal("100", STIFFNESS),
+                         anchor=Vector2(0.0 * METRE, decimal("1", METRE)))  # fmt: skip
+
+
+def test_a_waves_arrival_is_found_within_the_step_it_falls_in():
+    # The block rises from 0.1 m below its balance as -0.1 cos 10t m: it has risen 0.05 m
+    # when cos 10t = 1/2, at t = pi/30 = 0.104720 s.
+    scene, block = _block(until=None)
+    scene.watch_arrival(block.id, decimal("0.05", METRE), axis=1)
+    scene.stop_at_time(decimal("0.2", SECOND))
+    scene.run()
+    (row,) = readings.event_rows(scene)
+    window = row["window"]
+    assert abs(window["value"] - math.pi / 30.0) <= window["radius"] <= 0.001
+
+
+def test_a_strings_reading_gives_its_energy_and_its_gap_from_dalembert():
+    scene = Scene()
+    scene.set_axes(2)
+    length, speed = decimal("1", METRE), decimal("1", METRE_PER_SECOND)
+    scene.set_step_size(decimal("0.05", SECOND))
+    scene.add_string("String", length, 20, speed)
+    scene.pluck("String", decimal("0.5", METRE), decimal("0.25", METRE), decimal("0.01", METRE))
+    scene.stop_at_time(decimal("0.5", SECOND))
+    scene.run()
+    (row,) = readings.strings(scene)
+    assert row["energy"] > 0.0 and row["gap_from_dalembert"] <= row["radius"]
+    assert row["small_slopes"] is True
+
+
+def test_every_tier_9_simulation_assumption_names_code_that_cites_it_and_a_test_that_exists():
+    ids = [a.id for a in TIER9_ASSUMPTIONS]
+    assert numbered(ids, 9) and ids[0] == "A9.17"
+    assert uncited_enforcers(TIER9_ASSUMPTIONS) == []
+    assert missing_tests(TIER9_ASSUMPTIONS) == []
