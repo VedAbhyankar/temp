@@ -144,6 +144,86 @@ def speeds(scene, name, bins=21):
             "label": "statistical"}  # fmt: skip
 
 
+def speed_histogram(scene, name, bins=20, points=80):
+    """The speeds of the gas's discs now, in `bins` equal bins, beside Maxwell and Boltzmann's
+    curve at the gas's temperature, as plain numbers for the sandbox to draw (A12.8, A12.9).
+
+    In a plane the curve is Rayleigh's f(v) = (m v / k T) exp(-m v² / 2 k T), in space Maxwell's
+    4π (m / 2π k T)^(3/2) v² exp(-m v² / 2 k T); here it is the derivative of the engine's
+    cumulative share, so it is the same law the chi-squared test uses. Each bin's counting
+    error is √n on its count; the curve's band is the √ of its expected count in a bin (A12.8:
+    counts in a bin are Poisson). The top of the axis is 3.5 root-mean-square speeds, or the
+    fastest disc if faster."""
+    gas = scene.gas(name)
+    found = [math.sqrt(sum(c * c for c in v)) for v in gas.engine.velocities_inside()]
+    m, k = gas.mass.value, BOLTZMANN.value
+    reading = temperature(scene, name)
+    kelvin = reading["value"].value
+    cumulative = distributions.maxwell_boltzmann(gas.axes, m, kelvin, k)
+    top = 3.5 * math.sqrt(gas.axes * k * kelvin / m)  # 3.5 root-mean-square speeds
+    top = max(top, max(found, default=0.0) * 1.0000001)
+    width = top / bins
+    counts = [0] * bins
+    for speed in found:
+        counts[min(int(speed / width), bins - 1)] += 1
+    edges = [width * i for i in range(bins + 1)]
+    expected = [len(found) * share for share in distributions.bin_probabilities(cumulative, edges)]
+    half = 0.5 * width / 50.0  # a short step for the derivative of the cumulative share
+
+    def density(v):  # per unit speed, from the cumulative share's central difference
+        low = max(0.0, v - half)
+        return (cumulative(v + half) - cumulative(low)) / (v + half - low)
+
+    curve = []
+    for i in range(points + 1):
+        v = top * i / points
+        n = len(found) * width * density(v)  # the expected count in a bin of width `width`
+        curve.append({"speed": v, "count": n, "low": max(0.0, n - math.sqrt(n)),
+                      "high": n + math.sqrt(n)})  # fmt: skip
+    return {
+        "axes": gas.axes, "form": "Rayleigh" if gas.axes == 2 else "Maxwell",
+        "count": len(found), "temperature": kelvin, "temperature_label": reading["label"],
+        "edges": edges, "counts": counts, "errors": [math.sqrt(n) for n in counts],
+        "expected": expected, "curve": curve, "top": top, "label": "an instant",
+        "peak": distributions.most_probable_speed(gas.axes, m, kelvin, k),
+    }  # fmt: skip
+
+
+def gauges(scene, name):
+    """The gas's gauges as plain numbers with their labels: the pressure on each wall with its
+    block-average standard error, the temperature (and the one the kinetic energy gives now),
+    and the compressibility factor Z = P V / (N k T) beside the equation of state's, read at
+    the middle's density where the snapshots give it (A12.2, A12.35). The pressures are None
+    until the settling time has passed, and while the walls leak (A12.34)."""
+    gas = scene.gas(name)
+    unit = "N/m" if gas.axes == 2 else "Pa"
+    t = temperature(scene, name)
+    inside = gas.engine.velocities_inside()  # A12.34: the discs that passed out hold no share
+    now = diagnostics.mean_temperature([inside], gas.axes, [gas.mass.value] * len(inside),
+                                       blocks=False)  # T = m Σ v² / (d N k), over the discs inside
+    found = {"axes": gas.axes, "unit": unit, "temperature": t["value"].value,
+             "temperature_error": t["error"], "temperature_label": t["label"],
+             "temperature_now": now, "walls": [], "mean": None, "z": None,
+             "leaks": any(p.holes for p in gas.engine.planes)}  # fmt: skip
+    p = pressure(scene, name)
+    if p is None:
+        return found
+    found["walls"] = [{"name": key, "value": w.value, "error": w.error}
+                      for key, w in p["walls"].items()]  # fmt: skip
+    found.update(mean=p["mean"], mean_error=p["error"], window=p["window"])
+    middle = p["middle"]
+    if middle:  # A12.35: the middle's density is the one the gas's pressure answers to
+        z = {"where": "the middle", "packing": middle["packing"], "value": middle["z"],
+             "error": middle["z_error"], "model_value": middle["z_predicted"],
+             "verdict": middle["verdict"]}  # fmt: skip
+    else:  # A12.35: with no middle, the reach's Z against the walls' excess allowed
+        z = {"where": "the whole box", "packing": p["packing"], "value": p["z"],
+             "error": p["z_range"], "model_value": p["z_predicted"], "verdict": p["verdict"]}  # fmt: skip
+    z.update(model=p["model"], ideal_verdict=p["ideal_verdict"])
+    found["z"] = z
+    return found
+
+
 def _masses(gas):
     """Each disc's mass, as many as the gas has discs; a snapshot of fewer zips with its own."""
     return [gas.mass.value] * gas.count

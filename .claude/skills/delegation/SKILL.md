@@ -30,7 +30,7 @@ the defaults until the record below shows otherwise.
 | Kind of task | Start |
 | --- | --- |
 | Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
-| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 1 |
+| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
 | Tests for existing behaviour; walkthrough text from a written lesson | 1 |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
@@ -40,6 +40,23 @@ the defaults until the record below shows otherwise.
 | A book chapter (`docs/book/STYLE.md`) | 3 |
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
+
+## The brief: a finish line for every agent
+
+Every brief states, before any work:
+
+- the goal, as the deliverables a reviewer can check: named files, presets, functions, numbers;
+- done when: the concrete condition that ends the task (tests named, figures traced or labelled, style scan 0 hits,
+  branch pushed), so an agent never runs on in search of more;
+- the budget: about 8 commits or 90 minutes of work, whichever comes first; at the budget the agent commits, pushes,
+  and reports what is done and what is left, even when the goal is not reached;
+- out of scope: what the agent leaves alone, and which session or agent owns it;
+- the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
+  not finish in 5 minutes.
+
+A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
+successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
+An agent resumed after a stop gets its remaining goal and budget restated.
 
 ## The review gate
 
@@ -105,3 +122,17 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Tier 11c re-openings of Tiers 3, 4, 7, 11a, 11b | 3 | fail | A11.26 bound proven for a charge only (a magnet errs 1.5 beta^2); the energy check zero by construction; proven bounds start at 4; escalated |
 | 2026-10-07 | Lessons of Tiers 2 to 6 | 3 | fail | a bound read as a standard deviation in a new dataset where main holds it as an upper limit; a reaction wheel braked wrongly; two claims beyond their figures; Cavendish, Kepler and the runs checked sound; back to 3 |
 | 2026-10-07 | Tier 11c field layers and look-back presets | 2 | pass, merged | viz, presets and explainers sound; reviewer traced both GRAVITY_SPEED figures in their sources (Laplace's 7e6 c is the speed that would make up the Moon's whole secular equation, his stated bound 1e8 c, his model a fluid's impulse, which a retarded pull meets by analogy), made the 4 pi v/c row 8 pi m1 m2 V/(M^2 c) for unequal masses and derived it in the lesson, labelled the share bar an estimate; the rod preset is slow in the sandbox (82 s), no marker on main yet |
+| 2026-10-07 | Tier 11c walkthrough, guide page, simple presets | 1 | pass, with fixes | presets, links and numbers as run; reviewer fixed three misreadings: the pulse's probe value at light's time taken for its height (peak 9.7 and 27.4 ps late), a plane-wave 20.64 mW/m² called the dipole's flux, the cavity's cold spots zero at one clean moment only (up to 380 V/m at others); and the guide's "no wave grows" at the Courant limit; rung 1 too low for explainers that read physics from runs, start them at 2 |
+| 2026-10-07 | AURORA's gap explained | 3 | pass, with fixes | the finite gyroradius, by the curvature drift's shift of the guiding centre's pitch angle; integral, drift, 36.94 deg and the far-side sign rederived; float Boris reproduced 16x field (0.153%), far side (-2.36%), dt/2; reviewer set the coefficient to 1.597 (not 1.598) and the line's tilt at the mirror to 14.69 deg; the chapter 17 rewrite (more than a number) left to the book session; rung 3 right |
+| 2026-10-07 | A book chapter (Chapter 19, Maxwell and light) | 3 | pass, merged (e29f775) | Weber-Kohlrausch 2.50 sigma and six derivations confirmed; reviewer fixed two book-wide markup defects (doubled "equation" in 226 places, doubled defined terms in 38) with a guarding test, and one attribution of 310 740 km/s |
+| 2026-10-07 | Sandbox panels (plane views drawn in a frame) | 2 | pass, with fixes | the inverse transformation right; reviewer kept a charge overlay out of a frame view's bounds and fixed a stale comment; rung 2 right |
+| 2026-10-07 | Walkthrough text (Newton's laws presets) | 1 | pass, with a fix | seven numbers matched runs; one drift given as measured; rung 1 right |
+| 2026-10-07 | Dataset traced (Foucault 1851) | 2 | pass, with fixes | the brief's premise wrong (no hourly rate printed); the one bound an observed mean, set as an upper limit; a description matched to the run; rung 2 right |
+| 2026-10-07 | Mechanical fixes after review (Tier 13b batch 1) | 1 | merged | the four fixes checked by computation; the coordinator compared the diff with the reviewer's list |
+| 2026-10-07 | Bug fix: a viz panel and test recovery (DIPOLE_FIELD_LINES lesson) | 2 | pass, with fixes | cause right (a Quantity in an == redraw key); (value, radius) loses nothing, the dimension always the coulomb (A11.1) and positions in the other half of the key; reviewer made the window build undo its patch when it fails and cited A0.9, A11.1; ISING_CRITICAL_SLOWING_DOWN explainer case fails on main as well; rung 2 right |
+| 2026-10-07 | Test fix (a watched-law viz test that ran for minutes) | 2 | pass, merged | cause right: loading TAXICAB_ORBIT_BY_POTENTIAL previews 14600 steps (reviewer timed 90 ms a step); the stub skips only the horizon run, no assertion reads it; reviewer widened the comment's step time; rung 2 right, rung 1 would likely do |
+| 2026-10-07 | Tier 10 fixes, second pass | 3 | pass, merged | the plumb line's latitude right: the sphere at the geocentric 48.748068° whose plumb line points to 48.8462°; 11.3166°/h and 1.2923 mm follow the plumb line's latitude, as on the real Earth, whose IERS-ellipsoid geocentric 48.655422° (0.190778° below) the sphere leaves out and names; reviewer added a CI job for the four slow sandbox presets (main's sandbox job skips them), renumbered the A5.30 re-opening to 13 in tier5.md after main's 12, labelled the Panthéon's 28 kg, 67 m and 48.8462° as untraced inputs (main's D10.1 found no Panthéon pendulum in the cited note), rebuilt guide and book; rung 3 right |
+| 2026-10-07 | Sandbox panels (Tier 12 histogram and gauges) | 2 | pass, with a fix | viz draws only; the curve's normalisation and the Poisson band right; reviewer named the pressure σ's method on the board; rung 2 right |
+| 2026-10-07 | Dataset traced (Miller and Kusch 1955) | 2 | pass, with fixes | ids renumbered off a collision; wording said the temperature drops out where the peaks fix it; hand-picked rows labelled; physics right; rung 2 right |
+| 2026-10-07 | Review of another session's book passage (Chapter 17, AURORA) | judge | pass, merged (0225cdc4) | physics re-derived and rerun; reviewer fixed a coefficient (1.597), gave the derivation, cut a staged sentence, marked Jackson unread |
+| 2026-10-07 | QA fixes (main failures: Ising lesson test, Blumenau calculator_state) | 2 | fail | as_read sound once it uses the renderer's pattern (reviewer's 7be5e01); the held body's latest-stretch refusal crashes calculator_samples, error_history and history_csv after any change during a run; history_csv raises for a body with no closed form; sent back at 2 |
