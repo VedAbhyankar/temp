@@ -2601,11 +2601,12 @@ class Scene(
         members, its error bounded by the pull's variation (A5.28).
 
         A5.30: `turning=True` turns the planet at its sidereal rate, the origin at `latitude`
-        (an angle in radians, from -pi/2 to pi/2). The scene's frame stays inertial (A2.10):
-        the turning reaches the systems named in its ground's turning coordinates (Tier 10's
-        "foucault pendulum" and "eastward fall"), whose Coriolis and centrifugal terms come
-        from L (A10.12); a body of the World under a turning planet's pull is refused at the
-        step, since its step holds neither term."""
+        (an angle in radians, from -pi/2 to pi/2, the plumb line's latitude, as a place is
+        stated; the sphere's origin stands where its plumb line points there, A10.12). The
+        scene's frame stays inertial (A2.10): the turning reaches the systems named in its
+        ground's turning coordinates (Tier 10's "foucault pendulum" and "eastward fall"),
+        whose Coriolis and centrifugal terms come from L (A10.12); a body of the World under a
+        turning planet's pull is refused at the step, since its step holds neither term."""
         if turning:
             if planet is None or latitude is None:  # A5.30: a turning planet, at a latitude
                 raise ValueError(

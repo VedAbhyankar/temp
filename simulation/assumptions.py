@@ -992,7 +992,8 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "A5.30",
         "A planet may turn, when the scene says so",
         "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
-        "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude. The scene's frame "
+        "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude, the plumb line's, "
+        "as a place is stated (A10.12). The scene's frame "
         "stays inertial (A2.10): the turning reaches the systems named in the ground's turning "
         "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
         "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "

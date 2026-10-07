@@ -243,8 +243,10 @@ def thrown_ball(**given):
 
 def foucault_pendulum(**given):
     """Foucault's pendulum as it hung in the Pantheon in 1851: a `mass` bob on a rod of
-    `length` from a pivot `length` above the ground at `latitude` (the Pantheon's,
-    48.8462 degrees north, in radians), on the Earth turning at `spin` (A5.30). Its coordinates are the bob's place east and north of the point below the
+    `length` from a pivot `length` above the ground at `latitude`, the plumb line's (the
+    Pantheon's geodetic 48.8462 degrees north, in radians), on the Earth turning at `spin`
+    (A5.30); the sphere's origin stands at the geocentric latitude whose plumb line points
+    there (A10.12). Its coordinates are the bob's place east and north of the point below the
     pivot, smooth through the bottom; its height follows from the rod (A10.4)."""
     p = _merged(
         {"length": decimal("67", METRE), "mass": decimal("28", KILOGRAM),
@@ -269,9 +271,9 @@ def foucault_pendulum(**given):
 
 
 def eastward_fall(**given):
-    """A body of `mass` free over the ground at `latitude` of the Earth turning at `spin`:
-    its place east, up and north (A5.30, A10.12). The default latitude is the Pantheon's,
-    48.8462 degrees north, in radians."""
+    """A body of `mass` free over the ground at `latitude`, the plumb line's, of the Earth
+    turning at `spin`: its place east, up and north (A5.30, A10.12). The default latitude is
+    the Pantheon's geodetic 48.8462 degrees north, in radians."""
     p = _merged(
         {"mass": decimal("1", KILOGRAM), "latitude": decimal("0.8525270170876542", DIMENSIONLESS),
          **TURNING_EARTH},  # fmt: skip

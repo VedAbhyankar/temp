@@ -26,9 +26,30 @@ the stars with Z along the pole and the ground's meridian at angle alpha = Omega
 and a place y = (e, u, n) of the ground is (R + u) up + e east + n north from the centre.
 U is the planet's pull at |x|, which no turning changes, so it is read from y directly
 (A5.27, A5.30).
+
+The latitude a place is stated at is geodetic, the angle of the ellipsoid's normal with the
+equator's plane, which the plumb line follows to within the local deflection of the vertical,
+a few seconds of arc, left out here: the scene reads it as the plumb line's latitude. The phi
+above is the geocentric latitude of the origin on the sphere, the angle of its radius. They
+differ because the plumb line hangs along the pull less the centrifugal share. In the
+meridian plane, with s outward from the axis and z along it, the pull at the ground is
+-g (cos phi, sin phi), g = G M / R^2, and the centrifugal pull is Omega^2 R cos phi (1, 0),
+so the plumb line points along -((g - Omega^2 R) cos phi, g sin phi):
+
+    tan phi_plumb = tan phi / (1 - q),   q = Omega^2 R / g = Omega^2 R^3 / (G M).
+
+On the Earth q = 0.00344980, and at the Pantheon's 48.8462 degrees N the sphere's origin lies
+at 48.748068 degrees, 0.098132 degrees nearer the equator. The real Earth's flattening is left
+out of the sphere: on the IERS 2010 ellipsoid, 1/f = 298.25642 +/- 0.00001 (IERS Conventions
+2010, table 1.1; simulation/datasets/constants.py), tan phi = (1 - f)^2 tan phi_plumb puts the
+geocentric latitude there 0.190778 degrees below the plumb's, 1.94 times the sphere's gap: the
+rest is the equatorial bulge's own pull, which the sphere has not. Every effect of the turning
+on a swing or a fall near the ground goes, to first order, by Omega's share along the vertical
+and across it, so the sphere is placed where its vertical matches the stated one (A10.12).
+Derivation: docs/tier_notes/tier10.md, "The plumb line's latitude".
 """
 
-from engine.tier10_analytical.numbers import cos, sin, vector
+from engine.tier10_analytical.numbers import cos, sin, sqrt, vector
 
 
 def turning(places, rate):
@@ -44,19 +65,23 @@ def turning(places, rate):
     return inertial
 
 
-def on_turning_planet(places, rate="spin", latitude="latitude", radius="radius"):
+def on_turning_planet(places, rate="spin", latitude="latitude", radius="radius", gm="gm"):
     """Places given in the ground's axes (east, up, north) of a planet turning at the
-    parameter `rate`, at the parameter `latitude`, as places from its centre in the frame
-    fixed to the stars (A10.12, A5.30)."""
+    parameter `rate`, at the plumb line's latitude, the parameter `latitude`, as places from
+    its centre in the frame fixed to the stars (A10.12, A5.30). The origin sits at the
+    geocentric latitude whose plumb line points there: tan phi = (1 - q) tan phi_plumb."""
 
     def inertial(q, t, p):
-        alpha, phi = getattr(p, rate) * t, getattr(p, latitude)
-        ca, sa, cp, sp = cos(alpha), sin(alpha), cos(phi), sin(phi)
+        alpha, plumb, r = getattr(p, rate) * t, getattr(p, latitude), getattr(p, radius)
+        spin = getattr(p, rate)
+        level = 1.0 - spin * spin * r * r * r / getattr(p, gm)  # A10.12: 1 - q, plumb to radius
+        cpl, spl = cos(plumb), level * sin(plumb)
+        across = sqrt(cpl * cpl + spl * spl)  # A10.12: tan phi = (1 - q) tan phi_plumb
+        ca, sa, cp, sp = cos(alpha), sin(alpha), cpl / across, spl / across
         zero = 0.0 * ca
         up = vector(cp * ca, cp * sa, sp)  # A10.12: the ground's axes, as the stars see them
         east = vector(-sa, ca, zero)
         north = vector(-(sp * ca), -(sp * sa), cp)
-        r = getattr(p, radius)
         return [(r + y[1]) * up + y[0] * east + y[2] * north for y in places(q, t, p)]
 
     return inertial
