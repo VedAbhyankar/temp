@@ -16,11 +16,11 @@ the subscript marking base two, and the register kept its first 23 places after 
 
 Δt = n × 0.1 × 2⁻²⁰ s.  {#eq:patriot}
 
-In one hour the clock counts 36 000 tenths, and equation {{ref:eq:patriot}} gives a loss of 3.43 ms; in a hundred hours it gives 0.3433 s. Appendix II of the GAO's report tabulates the inaccuracy after 1, 8, 20, 48, 72 and 100 hours of running, and every figure in it agrees with equation {{ref:eq:patriot}} to the last digit printed ({{ref:fig:patriot}}).[@gao1992patriot, 15]
+In one hour the clock counts 36 000 tenths, and equation {{num:eq:patriot}} gives a loss of 3.43 ms; in a hundred hours it gives 0.3433 s. Appendix II of the GAO's report tabulates the inaccuracy after 1, 8, 20, 48, 72 and 100 hours of running, and every figure in it agrees with equation {{num:eq:patriot}} to the last digit printed ({{ref:fig:patriot}}).[@gao1992patriot, 15]
 
 ::: figure patriot
 {{svg:ch01.patriot_clock}}
-The time lost by the Patriot's clock grew in proportion to the hours it had run, exactly as the chopped tenth predicts. The blue dots are the inaccuracies printed in Appendix II of the GAO's report, each labelled with the shift of the radar's range gate the report gives for it, from 7 m after one hour to 687 m after a hundred. The pink line is the loss of equation {{ref:eq:patriot}}, n tenths times 0.1 × 2⁻²⁰ s, worked in exact fractions. In the shaded stretch, past about 20 hours, the shift exceeds half the gate and, by the report, the battery no longer tracks a Scud; the battery at Dhahran had run for about 100 hours.
+The time lost by the Patriot's clock grew in proportion to the hours it had run, exactly as the chopped tenth predicts. The blue dots are the inaccuracies printed in Appendix II of the GAO's report, each labelled with the shift of the radar's range gate the report gives for it, from 7 m after one hour to 687 m after a hundred. The pink line is the loss of equation {{num:eq:patriot}}, n tenths times 0.1 × 2⁻²⁰ s, worked in exact fractions. In the shaded stretch, past about 20 hours, the shift exceeds half the gate and, by the report, the battery no longer tracks a Scud; the battery at Dhahran had run for about 100 hours.
 :::
 
 A third of a second appears small. A Scud flew at about Mach 5, 3750 miles an hour by the report's figure, and the radar looked for it where its last detected position and its velocity said it would next be.[@gao1992patriot, 5–6] The report gives the shift of that predicted place, the range gate, as 687 m after 100 hours. Analysis of data from Israeli batteries had shown a shift of 20 % after 8 hours, and the Patriot Project Office stated that the system does not track a Scud when the shift reaches 50 %: past about 20 hours of continuous running, the radar looked in the wrong place.[@gao1992patriot, 7–8]
@@ -41,9 +41,9 @@ Between 2^k and 2^{k+1} the binary64 numbers are evenly spaced, 2^{k−52} apart
 
 fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³ ≈ 1.11 × 10⁻¹⁶,  {#eq:standard-model}
 
-for every x in the normal range. The number u is the *unit roundoff*.{{index:unit roundoff}} Equation {{ref:eq:standard-model}}, the standard model of floating-point arithmetic, is the whole of what the hardware promises about one operation: it forms the exact sum, difference, product, quotient or square root of two binary64 numbers and rounds it once.[@higham2002accuracy, chap. 2] {{ref:ch:IA}} proves the bound and builds on it.
+for every x in the normal range. The number u is the *unit roundoff*.{{index:unit roundoff}} Equation {{num:eq:standard-model}}, the standard model of floating-point arithmetic, is the whole of what the hardware promises about one operation: it forms the exact sum, difference, product, quotient or square root of two binary64 numbers and rounds it once.[@higham2002accuracy, chap. 2] {{ref:ch:IA}} proves the bound and builds on it.
 
-The number stored for 0.1 is 3602879701896397/2⁵⁵, which in decimal is 0.1000000000000000055511151231257827021181583404541015625, larger than a tenth by 5.55 × 10⁻¹⁸ ({{ref:fig:tenth}}). Rounding is as small as equation {{ref:eq:standard-model}} says, and it does not go away. Adding 0.1 to 0.2 gives 0.30000000000000004; adding 0.1 to a running total ten times gives 0.9999999999999999. Neither result is a fault of the hardware. Each addition rounds once, and the roundings accumulate.
+The number stored for 0.1 is 3602879701896397/2⁵⁵, which in decimal is 0.1000000000000000055511151231257827021181583404541015625, larger than a tenth by 5.55 × 10⁻¹⁸ ({{ref:fig:tenth}}). Rounding is as small as equation {{num:eq:standard-model}} says, and it does not go away. Adding 0.1 to 0.2 gives 0.30000000000000004; adding 0.1 to a running total ten times gives 0.9999999999999999. Neither result is a fault of the hardware. Each addition rounds once, and the roundings accumulate.
 
 ::: figure tenth
 {{svg:ch01.near_one_tenth}}
@@ -58,7 +58,7 @@ The bound grows as the square of the number of steps. At n = 3.6 × 10⁶, a hun
 
 ::: figure clocks
 {{svg:ch01.three_clocks}}
-Three clocks counting tenths of a second accumulate their errors at three different rates. The errors are drawn on logarithmic scales, each worked against the exact count n/10 in fractions. The amber line is the Patriot's register, n × 0.1 × (1 − 2⁻²⁰), which loses 9.5 × 10⁻⁸ s at every tick, in proportion to n. The pink line is binary64 with 0.1 added to a running total n times; its error grows faster than n, as equation {{ref:eq:sum-bound}} allows, and reaches 1.2 × 10⁻⁵ s at 3.6 million tenths. The blue band is the range of the engine's clock, n × decimal("0.1"): its value is exact at every checkpoint, and its declared radius grows as n times the radius of 0.1, to ± 4.5 × 10⁻¹¹ s at 3.6 million.
+Three clocks counting tenths of a second accumulate their errors at three different rates. The errors are drawn on logarithmic scales, each worked against the exact count n/10 in fractions. The amber line is the Patriot's register, n × 0.1 × (1 − 2⁻²⁰), which loses 9.5 × 10⁻⁸ s at every tick, in proportion to n. The pink line is binary64 with 0.1 added to a running total n times; its error grows faster than n, as equation {{num:eq:sum-bound}} allows, and reaches 1.2 × 10⁻⁵ s at 3.6 million tenths. The blue band is the range of the engine's clock, n × decimal("0.1"): its value is exact at every checkpoint, and its declared radius grows as n times the radius of 0.1, to ± 4.5 × 10⁻¹¹ s at 3.6 million.
 :::
 
 The Patriot's register differs from binary64 in a second way, and the figure shows its effect. The register chopped, discarding every bit past its last place, so every conversion erred in one direction and the errors added without cancellation. Binary64 rounds to the nearest number, so its roundings fall on either side and partly cancel. A world in which every computer chopped would be one in which every long sum drifted at the full rate of its worst case. The IEEE standard makes rounding to nearest, ties to even, the default; William Kahan{{index:Kahan, William}} remarks in his lecture notes on the standard that rounding toward zero "resembles the way many old machines now long gone used to round".[@kahan1997status, 18]
@@ -94,7 +94,7 @@ and the last three terms are largest, over every α and β the ranges allow, at 
 
 r_{ab} = |e| + |v_a| r_b + |v_b| r_a + r_a r_b.  {#eq:product-radius}
 
-{{ref:fig:rectangle}} draws equation {{ref:eq:product-radius}} as an area. A quotient and a square root follow the same pattern, the operation's own rounding first and the spread of the operands after it:
+{{ref:fig:rectangle}} draws equation {{num:eq:product-radius}} as an area. A quotient and a square root follow the same pattern, the operation's own rounding first and the spread of the operands after it:
 
 r_{a÷b} = ρ + (|v_b| r_a + |v_a| r_b)/(|v_b|(|v_b| − r_b)),  r_{√a} = ρ + r_a/√v_a,  {#eq:quotient-root}
 
@@ -104,19 +104,19 @@ The radius formulas are themselves evaluated in binary64, and rounding could mak
 
 ::: figure rectangle
 {{svg:ch01.product_rectangle}}
-The radius of a product is the area of three strips around the product of the values. The operands are a = 3 ± 0.4 and b = 2 ± 0.3. The largest exact product their ranges allow, 3.4 × 2.3 = 7.82, exceeds ab = 6 by the strips |b| r_a = 0.8, |a| r_b = 0.9 and r_a r_b = 0.12, the terms of equation {{ref:eq:product-radius}}. The engine's product prints the same 1.82, raised in its last digits by the upward rounding of the radius.
+The radius of a product is the area of three strips around the product of the values. The operands are a = 3 ± 0.4 and b = 2 ± 0.3. The largest exact product their ranges allow, 3.4 × 2.3 = 7.82, exceeds ab = 6 by the strips |b| r_a = 0.8, |a| r_b = 0.9 and r_a r_b = 0.12, the terms of equation {{num:eq:product-radius}}. The engine's product prints the same 1.82, raised in its last digits by the upward rounding of the radius.
 :::
 
 ::: example fall-time The time to fall 20 m
 A ball falls from rest through h = 20 m under a constant acceleration g = 9.8 m/s². {{ref:ch:2}} derives that the fall takes t = √(2h/g). The question here is how far rounding can have moved the computed value from the exact consequence of these inputs.
 
-The strategy is to enter each number as what it is and let the engine carry the ranges. The height of 20 m is exact. The acceleration of 9.8 m/s² is a decimal that binary cannot hold: the binary64 number nearest 9.8 exceeds it by 7.1 × 10⁻¹⁶, and `decimal("9.8", METRE_PER_SECOND_SQUARED)` gives it the radius 8.9 × 10⁻¹⁶ m/s², half the spacing there. The product 2h = 40 m is exact. The quotient 40/9.8 = 4.0816… s² is rounded once and spreads the range of g by equation {{ref:eq:quotient-root}}, and the square root spreads it again. The engine prints
+The strategy is to enter each number as what it is and let the engine carry the ranges. The height of 20 m is exact. The acceleration of 9.8 m/s² is a decimal that binary cannot hold: the binary64 number nearest 9.8 exceeds it by 7.1 × 10⁻¹⁶, and `decimal("9.8", METRE_PER_SECOND_SQUARED)` gives it the radius 8.9 × 10⁻¹⁶ m/s², half the spacing there. The product 2h = 40 m is exact. The quotient 40/9.8 = 4.0816… s² is rounded once and spreads the range of g by equation {{num:eq:quotient-root}}, and the square root spreads it again. The engine prints
 
 t = 2.0203050891044216 ± 6.2 × 10⁻¹⁶ s,  {#eq:fall-time}
 
 the range running from 2.0203050891044207 s to 2.0203050891044225 s.
 
-The computation is good to fifteen significant figures, and the range certifies it. Every one of those figures is a statement about the computation and none is a statement about a falling ball: a ball dropped in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. The range answers exactly one question, how far rounding has moved the computed number from the exact consequence of its inputs. How well the inputs themselves are known is the separate question of {{ref:sec:measured}}.
+The computation is good to fifteen significant figures, and the range certifies it. Every one of those figures is a statement about the computation and none is a statement about a falling ball: a ball dropped in a laboratory is timed to perhaps a millisecond, and the acceleration of falling bodies varies by about half a percent over the Earth's surface. The range bounds how far rounding has moved the computed number from the exact consequence of its inputs. How well the inputs themselves are known is the separate question of {{ref:sec:measured}}.
 :::
 
 Two quantities {{define:agrees|agree}} when their ranges overlap, that is, when
@@ -148,7 +148,7 @@ Matching the powers of T gives β = −½, and matching the powers of L gives α
 
 t = C √(h/g).  {#eq:fall-scaling}
 
-Without solving any equation of motion, equation {{ref:eq:fall-scaling}} says that a fall four times as high takes twice as long, that the mass of the body cannot enter (no other quantity could cancel its kilograms), and that a fall on the Moon, where g is six times smaller, takes √6 times as long from the same height. Walter Lewin{{index:Lewin, Walter}} opens MIT's introductory mechanics course with this argument and tests it by dropping an apple from 3.000 m and from 1.500 m.[@lewin1999lecture1] What dimensions cannot supply is the number C. {{ref:ch:2}} finds it from the law of fall: C = √2.
+Without solving any equation of motion, equation {{num:eq:fall-scaling}} says that a fall four times as high takes twice as long, that the mass of the body cannot enter (no other quantity could cancel its kilograms), and that a fall on the Moon, where g is six times smaller, takes √6 times as long from the same height. Walter Lewin{{index:Lewin, Walter}} opens MIT's introductory mechanics course with this argument and tests it by dropping an apple from 3.000 m and from 1.500 m.[@lewin1999lecture1] What dimensions cannot supply is the number C. {{ref:ch:2}} finds it from the law of fall: C = √2.
 
 A dimension check catches one kind of error and only that kind. On 23 September 1999 NASA's Mars Climate Orbiter fired its engine to enter orbit around Mars and was not heard from again. The Mishap Investigation Board found that a ground program, "Small Forces", had written the impulses of the craft's thruster firings into a file in pound-force seconds where the interface specification required newton seconds, so that the navigation software underestimated each impulse by a factor of 4.45.[@mco1999phase1, 6, 14, 16] The orbit determined from the undersized impulses placed the craft higher than it was. The estimates made afterwards put its closest approach to Mars at 57 km, against 80 km as the lowest it could survive ({{ref:fig:mco}}).[@mco1999phase1, 13–14]
 
@@ -202,7 +202,7 @@ A range can also hold the truth and be too wide to use. The engine sums the sine
 
 ## What the arithmetic establishes {#sec:conclusion}
 
-The chapter set out to say what a computed number must carry, and the answer is now in place. A computer holds a finite set of binary fractions and rounds every result to the nearest of them, with a relative error of at most 2⁻⁵³ in each operation. A number can carry a range, value ± radius, and the radius formulas of equations {{ref:eq:sum-radius}} to {{ref:eq:quotient-root}}, rounded upward, keep the exact value inside the range through every operation. Dimensions keep metres from seconds, and one unit per dimension keeps pounds from newtons. Measured numbers stand apart: their uncertainty is statistical, and a prediction is judged against them in standard uncertainties. The Patriot's clock, recomputed this way, would have carried a range of 4.5 × 10⁻¹¹ s after a hundred hours, holding the exact time; and its difference of two readings, converted two different ways, would have carried its whole error in its radius.
+The chapter set out to say what a computed number must carry, and the answer is now in place. A computer holds a finite set of binary fractions and rounds every result to the nearest of them, with a relative error of at most 2⁻⁵³ in each operation. A number can carry a range, value ± radius, and the radius formulas of equations {{num:eq:sum-radius}} to {{num:eq:quotient-root}}, rounded upward, keep the exact value inside the range through every operation. Dimensions keep metres from seconds, and one unit per dimension keeps pounds from newtons. Measured numbers stand apart: their uncertainty is statistical, and a prediction is judged against them in standard uncertainties. The Patriot's clock, recomputed this way, would have carried a range of 4.5 × 10⁻¹¹ s after a hundred hours, holding the exact time; and its difference of two readings, converted two different ways, would have carried its whole error in its radius.
 
 None of this says anything yet about motion. {{ref:ch:2}} opens on a page of Galileo's{{index:Galilei, Galileo}} working notes, eight distances measured four hundred years ago without a single digit of stated error, and asks two questions of them: what law a falling body obeys, and how a computer that can only take steps can follow a motion that changes at every instant, with a proof of how far its steps have strayed.
 
@@ -217,7 +217,7 @@ That a fraction in lowest terms is a binary64 number (within range and precision
 ::: problem overlap conceptual
 Two ranges overlap. Does it follow that the numbers they stand for are equal? Two ranges are disjoint. Does it follow that the numbers differ?
 ::: shows
-The asymmetry of the agreement condition, equation {{ref:eq:agree}}: disjoint ranges prove a difference, since each holds its exact value; overlapping ranges prove nothing either way, and show only that the computation found no difference at its precision.
+The asymmetry of the agreement condition, equation {{num:eq:agree}}: disjoint ranges prove a difference, since each holds its exact value; overlapping ranges prove nothing either way, and show only that the computation found no difference at its precision.
 :::
 
 ::: problem units conceptual
@@ -233,25 +233,25 @@ That both readings lost the same fraction 2⁻²⁰ of their value, so their dif
 :::
 
 ::: problem difference-radius derivation
-Derive the radius of a difference, $r_{a−b}$, from equation {{ref:eq:sum-spread}}, and show that it equals the radius of a sum. Then show that the exact spread of (a + α)(b + β) − ab over the ranges is reached at a corner of the ranges, so that equation {{ref:eq:product-radius}} is the least radius a product with no rounding could have.
+Derive the radius of a difference, $r_{a−b}$, from equation {{num:eq:sum-spread}}, and show that it equals the radius of a sum. Then show that the exact spread of (a + α)(b + β) − ab over the ranges is reached at a corner of the ranges, so that equation {{num:eq:product-radius}} is the least radius a product with no rounding could have.
 ::: shows
 The difference written as the sum of a and −b, whose range is a's mirrored; and for the product, that a function linear in each of α and β separately takes its extreme values at the ends of each range, where |aβ + bα + αβ| reaches $|a| r_b + |b| r_a + r_a r_b$ when the signs of α and β match those of b and a.
 :::
 
 ::: problem pendulum-dimensions derivation
-Suppose that the period T of a pendulum depends on its length L, the acceleration g of falling bodies and the mass m of its bob. Show by matching dimensions, as in equation {{ref:eq:dimension-match}}, that T = C √(L/g) and that the mass cannot enter. What does the argument leave undetermined, and why can the amplitude of the swing enter without changing the dimensions?
+Suppose that the period T of a pendulum depends on its length L, the acceleration g of falling bodies and the mass m of its bob. Show by matching dimensions, as in equation {{num:eq:dimension-match}}, that T = C √(L/g) and that the mass cannot enter. What does the argument leave undetermined, and why can the amplitude of the swing enter without changing the dimensions?
 ::: shows
 The exponents of L, T and M matched separately, with the mass's exponent forced to zero because no other quantity carries kilograms; the undetermined dimensionless C; and that an amplitude given as an angle is dimensionless, so C may depend on it (as {{ref:ch:13}} shows it does).
 :::
 
 ::: problem sum-clock derivation
-Show that the bound of equation {{ref:eq:sum-bound}} on a summed clock is u n(n + 1)/20, and that it exceeds the product clock's worst rounding, half an ulp of n/10, by a factor that grows in proportion to n.
+Show that the bound of equation {{num:eq:sum-bound}} on a summed clock is u n(n + 1)/20, and that it exceeds the product clock's worst rounding, half an ulp of n/10, by a factor that grows in proportion to n.
 ::: shows
 The arithmetic series summed exactly; half an ulp of n/10 bounded by u n/10; and the ratio (n + 1)/2.
 :::
 
 ::: problem drift-estimate estimate
-A simulation steps a clock by 0.01 s with t ← t + dt in binary64. Estimate from equation {{ref:eq:sum-bound}} after how many steps its accumulated rounding could reach 1 ms, and how long a run that is; then compare with the clock of {{ref:fig:clock-applet}}.
+A simulation steps a clock by 0.01 s with t ← t + dt in binary64. Estimate from equation {{num:eq:sum-bound}} after how many steps its accumulated rounding could reach 1 ms, and how long a run that is; then compare with the clock of {{ref:fig:clock-applet}}.
 ::: shows
 A step count of order 10⁶ from u n²/200 = 10⁻³ s (n ≈ 4 × 10⁶, about eleven hours of simulated time), and the observation that the applet's error is smaller, because roundings of opposite sign cancel.
 :::
@@ -265,7 +265,7 @@ A closing speed of 687/0.3433 = 2.0 km/s, set beside 3750 miles an hour = 1.68 k
 ::: problem drop-ranges computational
 Load [Ball dropped from 20 m](preset:BALL_DROP) in the sandbox and read the ball's position and its radius at 1 s and 2 s. Then evaluate `sqrt(2 * decimal("20", METRE) / decimal("9.8", METRE_PER_SECOND_SQUARED))` in Python, and explain why the calculator's radius is so much smaller than the simulation's.
 ::: shows
-The simulation's radii, 0.0049 m at 1 s and 0.0098 m at 2 s, which are the declared truncation of the stepping method; the calculator's radii, of order 10⁻¹⁵ m, which are rounding alone; and the fall time of equation {{ref:eq:fall-time}} reproduced with its range.
+The simulation's radii, 0.0049 m at 1 s and 0.0098 m at 2 s, which are the declared truncation of the stepping method; the calculator's radii, of order 10⁻¹⁵ m, which are rounding alone; and the fall time of equation {{num:eq:fall-time}} reproduced with its range.
 :::
 
 ::: problem dependency computational
@@ -277,7 +277,7 @@ Zero exactly for the first (A0.20, one number less itself), 0.2 m for the second
 ::: problem summed-decimals computational
 Add `decimal("0.1", SECOND)` to a running total 10⁵ times, and compare the result's radius with that of `100000 * decimal("0.1", SECOND)`. Which is wider, by roughly how much, and why do both hold the exact 10⁴ s?
 ::: shows
-The sum's radius, of order 10⁻¹⁰ s, against the product's, about 7 × 10⁻¹³ s; the explanation that every addition in the loop adds its own rounding, by equation {{ref:eq:sum-radius}}, on a growing total while the product rounds once; and that both are proven ranges, so both hold 10⁴ s.
+The sum's radius, of order 10⁻¹⁰ s, against the product's, about 7 × 10⁻¹³ s; the explanation that every addition in the loop adds its own rounding, by equation {{num:eq:sum-radius}}, on a growing total while the product rounds once; and that both are proven ranges, so both hold 10⁴ s.
 :::
 
 ## Further reading

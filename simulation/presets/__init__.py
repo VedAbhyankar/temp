@@ -29,6 +29,7 @@ from simulation.presets.tier12_fluctuations import TIER12_FLUCTUATION_PRESETS
 from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
 from simulation.presets.tier11c import TIER11C_PRESETS
+from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
@@ -57,6 +58,7 @@ ALL = (
     + TIER11A_PRESETS
     + TIER9_PRESETS
     + TIER11C_PRESETS
+    + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS
     + TIER10_PRESETS
     + TIER12_GAS_PRESETS

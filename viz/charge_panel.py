@@ -190,9 +190,11 @@ class ChargePanel(QWidget):
             for body in snapshot["objects"]
             for part in (body["x"]["components"] if "components" in body["x"] else [body["x"]])
         )
+        # A Quantity is never compared with == (A0.9), so a charge enters the key as its
+        # numbers; its dimension is always the coulomb (A11.1), so the numbers say it all
         edits = (tuple(self._scene.sources()), tuple(self._scene.charges()),
-                 tuple(self._scene.charges().values()), self.chosen(), self.half.text(),
-                 self.lines.value(), tuple(self._scene.what_ifs()))  # fmt: skip
+                 tuple((q.value, q.radius) for q in self._scene.charges().values()),
+                 self.chosen(), self.half.text(), self.lines.value(), tuple(self._scene.what_ifs()))  # fmt: skip
         return places, edits
 
     def _options_changed(self, *_, force=False):
