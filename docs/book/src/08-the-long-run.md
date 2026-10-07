@@ -101,9 +101,9 @@ and solving for C hᵖ gives the error of the first run in terms of the two runs
 
 x_h − x ≈ (x_h − x_{h/2}) 2ᵖ / (2ᵖ − 1).  {#eq:richardson}
 
-This is *Richardson's estimate*,{{define:Richardson's estimate}} after Lewis Fry Richardson{{index:Richardson, Lewis Fry}}, who used the cancellation in 1911[@richardson1911approximate, 310–311] and set it out with J. Arthur Gaunt{{index:Gaunt, J. Arthur}} as "the deferred approach to the limit" in 1927.{{chronology:richardson1927}}[@richardson1927deferred] The World carries a shadow of the bodies stepped from the same start at half the step, and after each step it declares the gap between the run and its shadow, times 2ᵖ/(2ᵖ − 1), as the run's truncation (A5.6). For Verlet the factor is 4/3; for either Euler it is 2.
+This is *Richardson's estimate*,{{define:Richardson's estimate}} after Lewis Fry Richardson{{index:Richardson, Lewis Fry}}, who used the cancellation in 1911[@richardson1911approximate, 310–311] and set it out with J. Arthur Gaunt{{index:Gaunt, J. Arthur}} as "the deferred approach to the limit" in 1927.{{chronology:richardson1927}}[@richardson1927deferred] It needs two runs: the run itself, and a shadow of the bodies stepped from the same start at half the step. For Verlet the factor is 4/3; for either Euler it is 2.
 
-On the 10 m circle with 200 Verlet steps per period, the estimate after one period is 0.020661 m across the track, and the nominal run lies 0.020663 m from the circle. At 100 steps it is 0.08253 m of a miss of 0.08256 m. The estimate is short by 4 parts in 10⁴, the size of the O(h^{p+1}) term equation {{ref:eq:richardson}} discards. It is an estimate, and the engine says so (A5.6).
+On the 10 m circle with 200 Verlet steps per period, equation {{ref:eq:richardson}} gives 0.020661 m across the track after one period, and the nominal run lies 0.020663 m from the circle. At 100 steps it gives 0.08253 m of a miss of 0.08256 m, short by 4 parts in 10⁴. That shortfall is the next term of the expansion, which the equation discards. For Verlet the next term is of order h⁴: a method that retraces its step when the step is reversed, as Verlet does, has an error expansion in even powers of h alone.[@hairer1993solving, sec. II.8] A range built from an estimate that is short by any amount leaves the truth outside it, and the World therefore carries the extrapolation one column further, as the end of this section derives.
 
 ### The proven part
 
@@ -114,25 +114,41 @@ Beside the estimate the World declares what it can prove: how far the run would 
 | first order in the inputs | 0.0254 m | proven (A5.23) |
 | second order | 9.0 × 10⁻⁶ m | proven (A5.24) |
 | the rest, with rounding | 5.5 × 10⁻⁵ m | proven (A5.24, A5.25) |
-| truncation | 0.0207 m | estimated, equation {{ref:eq:richardson}} (A5.6) |
+| truncation | 0.0207 m | estimated, equation {{ref:eq:richardson-table}} (A5.6) |
 | the declared range | 0.046 m | |
 
-The first order is the shift along the track that G's range allows: a body under a slightly stronger pull goes round slightly faster. Run from each of the eight corners of the three inputs' ranges in 50-digit arithmetic, the farthest corner lies at the declared first, second and remaining orders to three digits. With every input made exact, the proven part shrinks to the rounding, 1.2 × 10⁻¹³ m after 200 steps against a bound of 3.3 × 10⁻¹² m, and the circle then lies outside the declared range at 100 and at 200 steps, because the estimate is short. The engine's own tests record that as a known failure.
+The first order is the shift along the track that G's range allows: a body under a slightly stronger pull goes round slightly faster. Run from each of the eight corners of the three inputs' ranges in 50-digit arithmetic, the farthest corner lies at the declared first, second and remaining orders to three digits. With every input made exact, the proven part shrinks to the rounding, 1.2 × 10⁻¹³ m after 200 steps against a bound of 3.3 × 10⁻¹² m, and the range is the truncation's estimate and that rounding. The circle then lies inside the range at every step at 100 and at 200 steps, for each of the three integrators; under equation {{ref:eq:richardson}} alone it lay outside at both.
 
 ### Where the estimate falls short
 
-{{ref:fig:declared}} draws the declared radius and the nominal run's distance from the circle, step by step, for Verlet and for forward Euler at 100 steps per period. Verlet's distance stays below its radius. Forward Euler's runs above its radius from the first step: the estimate of equation {{ref:eq:richardson}} assumes that the leading term C hᵖ dominates, and for forward Euler on a circle the first step's error across the track is of third order, r θ³/6 with θ = ω h, which a first-order estimate cannot see, while along the track the spiral's growth makes C itself change with h. After one period the run is 22.56 m from the circle, and the declared radius is 20.77 m.
+Equation {{ref:eq:richardson}}, applied axis by axis, fails forward Euler from its first step. On the 10 m circle at 100 steps per period, the pull at the start points along −x. Across the track, on y, one step of h reaches y = v h, and two steps of h/2 reach the same y = v h, since the first half step's pull has no y part. The gap on y is zero, so the estimate on y is zero, while the circle lies r (θ − sin θ) ≈ r θ³/6 = 4.13 × 10⁻⁴ m short of the run, θ = ω h = 2π/100. The error on y is of third order in h, and a first-order estimate cannot see it. Along the track the error vector's length is estimated well, 1.13 times short at half a period and 1.0016 times at 10 000 steps; its direction is not, and an axis where the leading term C hᵖ is small gets a range too small for the error it carries. Every one of the 100 steps fell outside the range. Symplectic Euler fell outside at 90.
+
+The repair is the second column of Richardson's table. The error's expansion has a second term,
+
+x_h − x = C hᵖ + D h^q + O(hʳ),  {#eq:two-terms}
+
+with q = 2 and r = 3 for either Euler, and q = 4 and r = 6 for Verlet. A third run, at h/4, gives three equations for x, C and D. Write a, b and c for the runs at h, h/2 and h/4. Equation {{ref:eq:richardson}}'s cancellation, applied to each pair, takes C hᵖ out:
+
+T₁(h) = b + (b − a)/(2ᵖ − 1),  T₁(h/2) = c + (c − b)/(2ᵖ − 1),
+
+each equal to x plus a multiple of D h^q, the multiple at h/2 smaller by 2^q. The same cancellation applied to the two takes D h^q out:
+
+T₂ = T₁(h/2) + (T₁(h/2) − T₁(h))/(2^q − 1) = x + O(hʳ).  {#eq:richardson-table}
+
+The World declares on each axis the size of a − T₂, the run's error to order hʳ, and adds, on every axis, the length of T₁(h) − T₂. That length is the error of the two-run estimate a − T₁(h), the D h^q term. The term T₂ − x that remains is smaller by a factor of order h^(r−q), and its direction is unknown, so it is bounded by a length on every axis.
+
+On Euler's first step the table is exact on y. Stepped n times at h/n, Euler reaches y = v h − ω² v h³ (n − 1)(n − 2)/(6 n²) to order h³, an error of v ω² h³ (s/2 − s²/3) with s = 1/n: a first and a second power of the step and nothing more. Its values at n = 1, 2 and 4 are 1/6, 1/6 and 5/48 of v ω² h³, and the table returns the first whole, a − T₂ = r θ³/6 = 4.13 × 10⁻⁴ m on y. The margin adds as much again, and the declared truncation on y is 8.3 × 10⁻⁴ m. The circle lies inside it, and inside every later step's range, for each integrator at 25 to 200 steps per period. After one period at 100 steps forward Euler's run is 22.56 m from the circle, and the declared radius is 36.89 m.
 
 ::: figure declared
 {{svg:ch08.declared_error}}
-The radius the World declares on the 10 m circle at 100 steps per period, as a band, and the nominal run's distance from the circle, dashed, on a log scale. For velocity Verlet the distance runs below the radius throughout, ending at 0.0826 m inside a radius of 0.108 m. For forward Euler the distance runs just above the radius from the first step and ends at 22.56 m against 20.77 m: the estimate falls short, and the range fails to hold the motion it was meant to hold.
+The radius the World declares on the 10 m circle at 100 steps per period, as a band, and the nominal run's distance from the circle, dashed, on a log scale. For velocity Verlet the distance runs below the radius throughout, ending at 0.0826 m inside a radius of 0.108 m. For forward Euler it ends at 22.56 m inside 36.89 m. Under equation {{ref:eq:richardson}} alone, forward Euler's distance ran above its radius from the first step and ended above it, 22.56 m against 20.77 m.
 :::
 
-The failure is the engine's, and the book reports it as the engine does: the truncation is an estimate (A5.6), and a proven truncation, each step's error bounded by the remainder of Taylor's theorem over the box the World already carries, is the open step in Tier 5's notes. The estimate is sound where its assumption holds, for Verlet on a smooth orbit at a step small enough that hᵖ dominates; it fails where the integrator's error is of another kind. Interlude B returns to the conditions.
+The table is an estimate still, and the engine labels it so (A5.6). It holds where the expansion {{ref:eq:two-terms}} holds, which requires a step that turns the body through a small angle and a run whose error is small beside the orbit. On an ellipse of eccentricity 0.8 at 200 steps per period, a step turns the body 0.47 rad at the near end; forward Euler's run is flung out there, and 183 steps in it is 92 m from the centre of an orbit whose far end is 18 m out, 91 m from the truth, with a range of 74 m. At 400 steps per period, 0.24 rad a step, the range holds the truth at every step. A small step does not save forward Euler for long: its spiral grows the error at any step, and on the circle at 50 steps per period, 0.13 rad a step, the run is 40 m from the centre at the start of the ninth period and 35 m from the truth on y, outside a range of 33 m. A proven truncation, each step's error bounded by the remainder of Taylor's theorem over the box the World already carries, is the open step in Tier 5's notes, and Interlude B returns to the conditions.
 
 ::: figure integrators-applet
 {{applet:ch08.integrators}}
-Interactive. A body on the 10 m circle about 10¹² kg, stepped by the chosen integrator with the engine's arithmetic ported, beside a shadow at half the step. The upper chart draws the run with the circle; the lower the relative change of its energy. Try forward Euler at 100 steps: the estimate over the miss is 0.92. Velocity Verlet at 200 steps for 10 periods gives 0.9999. Symplectic Euler at 25 steps for 3 periods gives 1.51, an overestimate by the factor 2 / (4/3) = 1.5 that Interlude B derives, because its miss falls as h² while the estimate assumes h.
+Interactive. A body on the 10 m circle about 10¹² kg, stepped by the chosen integrator with the engine's arithmetic ported, beside a shadow at half the step. The upper chart draws the run with the circle; the lower the relative change of its energy. The applet draws equation {{ref:eq:richardson}}'s two-run estimate. Try forward Euler at 100 steps: the estimate over the miss is 0.92. Velocity Verlet at 200 steps for 10 periods gives 0.9999. Symplectic Euler at 25 steps for 3 periods gives 1.51, an overestimate by the factor 2 / (4/3) = 1.5 that Interlude B derives, because its miss falls as h² while the estimate assumes h.
 :::
 
 ## Three bodies, and no closed form {#sec:three}

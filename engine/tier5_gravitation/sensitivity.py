@@ -8,6 +8,12 @@ from the nominal run to the true inputs' run is held in four parts:
 - the third-order remainder, bounded over every place the true run can be in (A5.24);
 - the rounding, carried with the remainder in a box that turns with the motion (A5.25).
 
+Every integrator is written as a program of two shears (PROGRAMS): a kick, v += c h a(x),
+and a drift, x += c h v. A shear moves each column of the bound exactly, so the bound is
+carried through a step by the same steps the run takes. The kick needs the slopes and
+curvatures of the pull at the step's places (_Pull). The sums that bound each part are
+floats made safe by a margin (UP, gamma).
+
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
@@ -36,14 +42,17 @@ def significant(number):
 
 
 def _dot(a, b):
+    """The dot product of two lists of floats."""
     return sum(x * y for x, y in zip(a, b))
 
 
 def _mv(matrix, vector):
+    """The matrix (a list of rows) times the vector."""
     return [_dot(row, vector) for row in matrix]
 
 
 def _add(*vectors):
+    """The sum of lists of floats, entry by entry."""
     return [sum(parts) for parts in zip(*vectors)]
 
 
@@ -68,6 +77,7 @@ class Input:
     __slots__ = ("number", "kind", "radius")
 
     def __init__(self, number, kind):
+        """The input `number` of the given kind, with the radius its range had at the start."""
         self.number, self.kind, self.radius = number, kind, number.radius
 
 
@@ -84,6 +94,7 @@ class Nominal:
     __slots__ = ("h", "dt", "places", "accelerations", "drift", "rounding")
 
     def __init__(self, h, dt, places, accelerations, drift, rounding):
+        """The step's facts, held as the attributes the class names."""
         self.h, self.dt, self.places = h, dt, places
         self.accelerations, self.drift, self.rounding = accelerations, drift, rounding
 
@@ -162,6 +173,10 @@ class _Step:
     """
 
     def __init__(self, carried, law, masses, nominal):
+        """Copy the columns of `carried`, a Sensitivity, to work on during one step.
+
+        `law` and `masses` are the World's, and `nominal` is what its nominal step did.
+        """
         nd = carried.nd
         self.carried, self.law, self.masses, self.nominal = carried, law, masses, nominal
         self.inputs = [made for _, made in carried.inputs]
@@ -398,6 +413,10 @@ class _Pull:
     """
 
     def __init__(self, stepping, places, directions, box, rho):
+        """The derivatives at `places` for the step `stepping`, over `box` and within `rho`.
+
+        directions: each input's first-order column, its change of the places.
+        """
         law, masses, nd = stepping.law, stepping.masses, stepping.carried.nd
         point = slopes(law, masses, places, rho, stepping.parameters, stepping.middles)
         wide = slopes(law, masses, places, box)

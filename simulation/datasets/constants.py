@@ -50,5 +50,5 @@ GRAVITATION = Dataset(
             "at the Pantheon (A10.12).",
         ),
     ],
-    note="Both uncertainties are standard uncertainties, one standard deviation.",
+    note="Each uncertainty is a standard uncertainty, one standard deviation.",
 )
