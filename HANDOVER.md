@@ -230,7 +230,7 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | done; one review stopped before its verdict |
 | Emphasis markers | `wip/no-emphasis-final`, `wip/saved/no-emphasis-final-s` | failed review: five tiers' explainer tests still parse bold labels; the saved branch is a merge of main with 18 files unresolved |
 | Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | review stopped before its verdict; check test_tier2_notes (A2.18) and the Moon's 655.720 h (from memory) |
-| Evidence rows | `wip/evidence-2`, `wip/saved/evidence-2-s` | failed review; second round three of five fixes in (Apollo 17's site, Tanaka's water, Newton's fractions); left: Kater's σ, drag's bound on the bounces |
+| Evidence rows | `wip/evidence-2` | second round, all five fixes in and awaiting review: Apollo 17's site, Tanaka's water, Newton's fractions, Kater's σ (the scatter of the twelve runs, as their mean's), the bounce rows' prediction widened by air drag over the 2.05 m drop (`simulation/presets/bounce_drag.py`, the BALL_LIMITS dataset); left: the balls' own size and measured drag (`docs/sources/TO_READ.md`) |
 | Readability | `wip/readability-5-7` | passed review with five docstring corrections; merged (ddfeac0) |
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
