@@ -197,7 +197,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 | Tier 12 in full | `wip/tier12-full`, `wip/saved/tier12-full-s` | Brownian motion against Perrin; transport; Ising explainers; lesson; guide; trigger to 13b |
 | Tier 13b | `wip/tier13b`, `wip/saved/tier13b-s` | light clock; twins; barn and pole; Bertozzi, Michelson-Morley, the muons with data; refusals of rigid bodies, springs, gravity |
 | Universes | `wip/universes`, `wip/saved/universes-s` | the third-law switch through `scene.bend`; negative mass, four axes, direction-dependent inertia, growing G, Aristotle's universe |
-| Newton's laws | `wip/newton-laws`, `wip/saved/newton-s` | plane views drawn in the frame; walkthroughs; Foucault's 1851 figure |
+| Newton's laws | `wip/newton-laws`, `wip/newton-views` | plane views drawn in the frame, drag read back through `simulation.frames.in_scene` (done on `wip/newton-views`); the solid view's frame screenshot; walkthroughs; Foucault's 1851 figure |
 | Sandbox | `wip/sandbox-redesign`, `wip/saved/sandbox-u` | resolve the saved merge; the Universe section; the turning label; homes for Tiers 9 to 13b |
 | Emphasis markers | `wip/no-emphasis`, `wip/saved/no-emphasis-r` | finish the sweep; the style check that enforces it |
 | Lessons, Tiers 2 to 6 | `wip/lessons-tiers-0-6` | finish and merge |
