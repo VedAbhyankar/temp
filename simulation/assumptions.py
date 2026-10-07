@@ -938,12 +938,13 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice. The planet does not turn. Its turning, at its "
-        "sidereal rate Omega, 7.292115e-5 rad/s for the Earth (IERS 2010) and 2.6617e-6 rad/s "
-        "for the Moon, would add to a body's acceleration at most Omega^2 r, the centrifugal "
-        "pull at its distance r from the centre, 0.0339 m/s^2 at the Earth's ground, and "
-        "2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s of its speed. That bound is "
-        "named beside every run on a planet and kept out of the ranges, which are the model's.",
+        "sphere is a model, exact by choice. The planet does not turn unless A5.30 turns it. "
+        "Still, its turning, at its sidereal rate Omega, 7.292115e-5 rad/s for the Earth "
+        "(IERS 2010) and 2.6617e-6 rad/s for the Moon, would add to a body's acceleration at "
+        "most Omega^2 r, the centrifugal pull at its distance r from the centre, 0.0339 m/s^2 "
+        "at the Earth's ground, and 2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s "
+        "of its speed. That bound is named beside every run on a still planet and kept out of "
+        "the ranges, which are the model's.",
         [
             "engine.tier5_gravitation.fields.PlanetField",
             "engine.tier5_gravitation.fields.PlanetField.potential_at",

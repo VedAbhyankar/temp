@@ -2639,9 +2639,9 @@ class Scene(
         logger.info("set_planet: %s", planet)
 
     def turning_left_out(self, object_id):
-        """A5.27: the planet does not turn. What its turning would add to the body's
-        acceleration, which the scene leaves out, is at most Omega^2 r, the centrifugal
-        pull at the body's distance r from the planet's centre, plus 2 Omega |v|, the
+        """A5.27: the planet does not turn unless A5.30 turns it. What its turning would add
+        to the body's acceleration, which the scene leaves out, is at most Omega^2 r, the
+        centrifugal pull at the body's distance r from the planet's centre, plus 2 Omega |v|, the
         Coriolis pull at its speed, Omega the planet's sidereal rate: the upper end of
         that sum, in m/s^2, named beside the run and kept out of its ranges, which are
         the model's (decisions, 9). None for a body the planet's pull does not act on."""
