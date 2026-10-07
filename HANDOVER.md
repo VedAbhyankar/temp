@@ -82,27 +82,27 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 ## 5. Ideas a newcomer must hold
 
-- **The calculator.** For every body with a closed form, the Scene keeps phases, stretches of constant
+- The calculator. For every body with a closed form, the Scene keeps phases, stretches of constant
   acceleration in closed form, and checks the simulated body against them every step. A change of force, an edit
   by hand or a field turned on or off starts a new phase. Under gravitation between bodies there is no closed form:
   the system's momentum, energy and angular momentum are checked instead (A5.9, A5.10).
-- **The World.** Bodies whose force depends on where they are (gravitation, a taxicab potential) are stepped by
+- The World. Bodies whose force depends on where they are (gravitation, a taxicab potential) are stepped by
   Tier 5's `World` under the scene's integrator, with an estimate of its error by Richardson's table from runs at half and a quarter of the step (A5.6).
-- **The environment.** The uniform field, a planet's pull and gravitation are fields of the environment, each with
+- The environment. The uniform field, a planet's pull and gravitation are fields of the environment, each with
   the set of bodies registered to it, turned on or off at any moment or at a scheduled one, each written as a force
   (the cause) or as a potential φ whose negative gradient is the field, g = −∇φ, F = m g = −∇U. The metric of space
   (Euclidean, Manhattan, Chebyshev) is the scene's choice. In taxicab space the potential keeps energy and loses
   angular momentum, the force law the reverse; the Laws table shows which, and a force law's computed curl decides
   whether it has a potential (A5.11–A5.19).
-- **No uniform gravity.** `scene.set_planet("earth")` is the Earth's real pull, G M / r² toward its centre straight
+- No uniform gravity. `scene.set_planet("earth")` is the Earth's real pull, G M / r² toward its centre straight
   below the origin, 9.82022 m/s² at the ground. A calculator still follows each body, with a model error bounded each
   step by the pull's variation (A5.27, A5.28). The uniform field remains as an idealisation typed by hand, and
   `docs/guide/tier5_earth.html` shows for which flights it is within the run's tolerance.
-- **The laws.** Energy, momentum and angular momentum are checked at every step against their totals when the
+- The laws. Energy, momentum and angular momentum are checked at every step against their totals when the
   present stretch began (the start, or the last change of environment or edit by hand). A law the environment
   promises and the run breaks is BROKEN, in red. A watched law (Run menu or the Environment panel) pops up a warning
   for a setting that does not promise it, and pauses a run at the step that breaks it (A5.16, A5.22).
-- **Refusals name their assumption.** A refused call or a failed check names the assumption cited where it was
+- Refusals name their assumption. A refused call or a failed check names the assumption cited where it was
   raised, and the Assumptions panel flags it with the moment (A0.39, `readings.assumptions_behind`).
 
 ## 6. How the user works, and what they expect
@@ -110,27 +110,27 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 These are the owner's standing directives, gathered over the sessions that built Tiers 0–7. They hold for every
 tier.
 
-- **Rigour first.** Strict error ranges on every calculation; a phenomenon is validated only within its derived
+- Rigour first. Strict error ranges on every calculation; a phenomenon is validated only within its derived
   range. Use the exact mathematical and physical terms, and correct the owner when they slip (they asked for it).
   Derive every simplified formula from the general law and show, within the ranges, that the two agree.
-- **Every assumption** is documented, enforced in code that cites its id, and tested; failing conditions are shown
+- Every assumption is documented, enforced in code that cites its id, and tested; failing conditions are shown
   in the simulation (flags, the Laws table, warnings), and in tests.
-- **Vector notation** once vectors exist: a scalar times a vector, and each vector operation written as one; a vector is built from components only inside the vector operations' own definitions.
-- **The simulation is first class**, modelled on the sister project `~/Desktop/UniverseBuilder` (not in this repo):
+- Vector notation once vectors exist: a scalar times a vector, and each vector operation written as one; a vector is built from components only inside the vector operations' own definitions.
+- The simulation is first class, modelled on the sister project `~/Desktop/UniverseBuilder` (not in this repo):
   every choice is available both as a Python call on the Scene and as a control in the sandbox; presets cover every
   scenario a tier names; per-object properties are editable; objects can be dragged in the views; dark text on a
   white background.
-- **Substance over tests.** Physics, simulation, presets, explanations first; tests come later and are not the
+- Substance over tests. Physics, simulation, presets, explanations first; tests come later and are not the
   measure of progress. Do not run the full suite after every change.
-- **Explanations.** Each tier has notes (a lesson), a granular walkthrough committed with the tier, explainers for
+- Explanations. Each tier has notes (a lesson), a granular walkthrough committed with the tier, explainers for
   every preset with numbers read from runs, and a guide page for its hardest parts. Write in the style of
   `docs/STYLE.md`.
-- **Assets are local files.** HTML pages and other assets are saved in the repo (`docs/guide/`, built by a
+- Assets are local files. HTML pages and other assets are saved in the repo (`docs/guide/`, built by a
   script), for the owner to open directly.
-- **Keep dt small** enough that the integrator's error does not affect the results a preset shows.
-- **Delegate and parallelise** large work to agents in separate worktrees, each with a complete brief, and merge
+- Keep dt small enough that the integrator's error does not affect the results a preset shows.
+- Delegate and parallelise large work to agents in separate worktrees, each with a complete brief, and merge
   their branches; keep commits granular.
-- **Commits** follow CLAUDE.md's format: `tier<N>: <capability>`, then Failure, Adds, Excludes, Ref, and the
+- Commits follow CLAUDE.md's format: `tier<N>: <capability>`, then Failure, Adds, Excludes, Ref, and the
   co-author line. A change to a closed tier is a logged re-opening in that tier's notes.
 
 ## 7. Conventions in practice

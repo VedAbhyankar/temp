@@ -56,7 +56,9 @@ is the one form of Ampère's law consistent with both (A11.33). Between a capaci
 term ε₀ ∂E/∂t, Maxwell's displacement current, carries the circuit's current across the gap: the loop integral of B
 round the wire gives one answer whichever surface it bounds.
 
-**What breaks without it.** Ampère's law alone fixes B by the currents at each instant: an equation with no time in
+### What breaks without it
+
+Ampère's law alone fixes B by the currents at each instant: an equation with no time in
 it. A changing E then makes no B, and no wave can form. The scene's `set_displacement_current(False)` makes this
 world: the grids stop, and the only field left is the instantaneous one (A11.51).
 
@@ -71,7 +73,9 @@ A wave, at the speed 1/√(μ₀ ε₀). With μ₀ = 1.25663706212(19) × 10⁻
 c exactly, as the SI now defines ε₀ through it; in 1865 both constants were measured on a bench, and their speed came
 out within 4% of light's.
 
-**The Yee grid.** Kane Yee (1966) placed E on the edges of each cell and B on its faces, B half a step apart from E in
+### The Yee grid
+
+Kane Yee (1966) placed E on the edges of each cell and B on its faces, B half a step apart from E in
 time (A11.35). On a line, E_y sits on the nodes and B_z half-way between them. Each step is two half-steps. With the
 Courant number S = c dt / ds:
 
@@ -89,7 +93,9 @@ so is its curl. Ampère–Maxwell's half-step makes a ring of E round the bump, 
 centre, where c B falls fastest. The next Faraday half-step lowers c B at the centre from 0.972604 to 0.921465 V/m
 and raises it outside. Run, and the rings spread at c.
 
-**Gauss's law is kept by the grid's geometry.** On the staggered grid each face's c B enters the divergence of E at a
+### Gauss's law is kept by the grid's geometry
+
+On the staggered grid each face's c B enters the divergence of E at a
 node twice, with opposite signs, so the discrete divergence of the discrete curl is zero term by term. A field painted
 as a curl, and stepped by curls, keeps div E at zero to rounding: 2.2 × 10⁻¹⁶ V/m inside the plane after 59 steps of
 the lesson's scene. A bump of E along the grid's own axes would hold a divergence, a charge no one placed, and the
@@ -115,7 +121,9 @@ formula.
 
 ## The grid's honest limits
 
-**Stability.** A plane wave e^(i(k·x − ωt)) on the grid obeys
+### Stability
+
+A plane wave e^(i(k·x − ωt)) on the grid obeys
 
     sin(ω dt / 2) = S σ,    σ² = Σᵢ sin²(kᵢ ds / 2),
 
@@ -130,7 +138,9 @@ past it.
 
 [The Yee grid and its step](../guide/tier11c_yee_grid.html), a guide page, derives this relation and works the scheme in code. In [a pulse crosses the grid at c](preset:PULSE_CROSSES_THE_GRID) a pulse of E released on a ring of 200 cells splits into two halves of 0.5 V/m that pass a probe 0.5 m away at 1.66782 ns and 1.5 m round at 5.00346 ns, light's times; the grid's dispersion at S = 0.5 makes the second peak 27.4 ps late, at about 0.9945 c, and 1.4% low (estimates from the probe's readings).
 
-**Dispersion, exactly.** The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
+### Dispersion, exactly
+
+The relation gives the grid's phase speed for each wave, and `dispersion.phase_error`
 computes it as a proven range:
 
 | Cells a wavelength | S | Along an axis | Along a diagonal |
@@ -141,7 +151,9 @@ computes it as a proven range:
 | 20 | 1/√2 | −0.207% | exact |
 | any | 1, on a line | exact | |
 
-**What can be proven.** For a Gaussian pulse released from rest on a periodic grid, each of its waves reads
+### What can be proven
+
+For a Gaussian pulse released from rest on a periodic grid, each of its waves reads
 cos(ω n dt) of its first value at step n, where nature's reads cos(c|k| n dt). The field's error at every node is
 then at most
 
@@ -153,13 +165,17 @@ largest error 0.0258 against a proven bound of 0.0587; on a plane of 32 × 32 ce
 (A11.38). The pulse must start from rest: the grid's B lives half a step before E, and `start_at_rest` sets it to
 S/2 times the curl of E, so that each wave is symmetric about t = 0.
 
-**What cannot be proven, practically.** A source switched on, a conducting wall, an absorbing layer or matter couple
+### What cannot be proven, practically
+
+A source switched on, a conducting wall, an absorbing layer or matter couple
 the waves at every boundary, and no mode-by-mode bound survives. There the truncation is an estimate by refinement:
 a run at half the cell and half the step at the same S, the gap times 4/3 (Richardson's rule for a second-order
 scheme), and a third run at a quarter to check that the observed order is near 2. A sheet's Gaussian pulse read 0.5 m
 away shows the order 2.24 from runs of 40, 80 and 160 cells a metre (A11.38).
 
-**Rounding.** The grid holds floats. Each half-step's rounding is at most γ₇ (1 + 4S) times the largest value it
+### Rounding
+
+The grid holds floats. Each half-step's rounding is at most γ₇ (1 + 4S) times the largest value it
 reads, per value. The scheme then carries each error without growth beyond a fixed factor: the discrete energy
 W = ½ (|Eⁿ|² + c Bⁿ⁻½ · c Bⁿ⁺½) is kept exactly in vacuum and between walls, and lies within (1 ∓ S√d) times the
 plain energy, so an error's size grows at most by κ = √((1 + S√d)/(1 − S√d)) over any number of steps, and by
@@ -214,7 +230,9 @@ A charge at rest at the origin that starts moving at t = 0 sets a test charge 1 
 nanosecond later the kink has arrived. The instantaneous field, Coulomb's from the charge's present place, has moved
 from the first step.
 
-**Where a moving charge's field points.** For a charge in uniform motion the retarded field, written from the
+### Where a moving charge's field points
+
+For a charge in uniform motion the retarded field, written from the
 charge's present place, is Heaviside's (1888):
 
     E = k q (1 − β²) R_p / (R_p³ (1 − β² sin² ψ)^(3/2)),
@@ -243,7 +261,9 @@ and an absorbing edge 1.5 m beyond the probe.
 
 Between conducting walls the same waves stand still. In [a cavity's standing wave at 2.447 GHz](preset:CAVITY_STANDING_WAVE) a sheet driven at the resonance of a 245 mm line makes four hot spots of E 61.25 mm apart, alternating in sign, with zero at the cold spots between and c B largest there, and c = 2 × 0.06125 m × 2.447285 GHz.
 
-**Radiation reaction is left out, with its size.** An accelerated charge radiates energy its own field should take
+### Radiation reaction is left out, with its size
+
+An accelerated charge radiates energy its own field should take
 from it. The engine does not take it (A11.46). The share lost per radian of a motion at angular frequency ω is τ₀ ω,
 τ₀ = q²/(6π ε₀ m c³) = 6.2664 × 10⁻²⁴ s for an electron.
 
@@ -307,19 +327,25 @@ Every interaction before this tier acts at once. Each is the limit of a deeper l
 stays in the engine as that limit, its error set by one ratio: the time a signal takes to cross the scene over the
 time in which the sources change.
 
-**Contact, at the speed of sound.** Tier 7's impulse moves every point of a rigid body at once. A real body carries
+### Contact, at the speed of sound
+
+Tier 7's impulse moves every point of a rigid body at once. A real body carries
 the push as a compression wave, and Tier 9's chain of masses and springs is the engine's model of it: pushed at one
 end with a velocity jump Δv, the far end waits L/c_s for the news, so the two models' places differ by at most
 Δv L/c_s. For Tier 9's chain, 5 m long at c_s = 5 m/s, given 0.1 m/s, that is 0.1 m; for a 25 mm steel ball given
 1 m/s, with c_s about 5900 m/s (D11c.10, unverified in a primary table), it is 4.24 μm. Tier 9's readings already
 give each body with a material its crossing time and this band (A7.21).
 
-**The electromagnetic force, by retarded fields.** For a charge in uniform motion Heaviside's field lies between
+### The electromagnetic force, by retarded fields
+
+For a charge in uniform motion Heaviside's field lies between
 1 − β² and γ times Coulomb's, so Coulomb's field from the present place errs by at most β²/(1 − β²) of itself: a third
 at 0.5 c, a hundredth at 0.1 c (A11.48). With acceleration the error grows past any such bound beyond about λ/2π,
 where radiation rules.
 
-**Gravity, at the speed of light.** Laplace (1805) asked what a pull of finite speed c_g would do to an orbit
+### Gravity, at the speed of light
+
+Laplace (1805) asked what a pull of finite speed c_g would do to an orbit
 (D11c.8). A pull toward the source's retarded place pulls each star of a binary toward where the other was, a little
 behind it in their turning: the pull gains a part along the motion, and the orbit spreads by about 4π v/c_g of its
 size each turn, for two equal masses each moving at v.
@@ -454,7 +480,7 @@ A11.40 and A11.47 (current deposited to keep Gauss's law, and free charges on th
 
 Tier 11c is closed. Each change made to it since is logged here.
 
-1. **Foucault's speed in space, and the speeds apart from the apparatus (2026-10-07, for Tier 11d's data).** `LIGHT_SPEED` now holds the speeds read from Fizeau's and Foucault's pages in
+1. Foucault's speed in space, and the speeds apart from the apparatus (2026-10-07, for Tier 11d's data). `LIGHT_SPEED` now holds the speeds read from Fizeau's and Foucault's pages in
    place of the summaries' figures, and speeds alone; the apparatus is `LIGHT_SPEED_APPARATUS`. Foucault 1862 is a speed
    in space and meets c (6.21σ, was 6.04σ against c / n); the sheets' preset lost its c / n branch, which no row used.
    Made in the merge of main into the Tier 11d data branch (cc9a9d1), where the two datasets met.
@@ -479,9 +505,9 @@ Tier 11c is closed. Each change made to it since is logged here.
 
 ### The triggers to leave
 
-- **To 11d.** A plane wave at normal incidence on glass of refractive index 1.5 should reflect (n − 1)²/(n + 1)² = 4%
+- To 11d. A plane wave at normal incidence on glass of refractive index 1.5 should reflect (n − 1)²/(n + 1)² = 4%
   of its energy. The grid holds vacuum alone: it has no permittivity to set.
-- **To 13b.** A plane wave E_y = E₀ f(x − ct), carried to a frame moving at v along x by Galileo's rules, satisfies
+- To 13b. A plane wave E_y = E₀ f(x − ct), carried to a frame moving at v along x by Galileo's rules, satisfies
   Faraday's law and fails Ampère–Maxwell's by (c² − (c − v)²) ∂B′/∂x′, 0.75 c² ∂B′/∂x′ at v = c/2.
 
 ### Concept to code

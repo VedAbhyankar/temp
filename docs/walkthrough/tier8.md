@@ -6,18 +6,22 @@ grip. This walkthrough takes the two slope scenes that frame Coulomb's law, the 
 then history, the everyday and a world that grips twice, and ends with what Tier 8 cannot do: a block that will not
 bounce on a joint. At each moment it sets the number the sandbox prints beside the number worked by hand.
 
-**Terms.** The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there. Tier 8
+## Terms
+
+The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there. Tier 8
 adds these. *A constraint* is a condition on the bodies' velocities, J w = target, kept by an impulse along Jᵀ; *its
-row* J holds the coefficients. *A surface* is a name given to a body ("mild steel"); *the friction table* gives each
+row* J holds the coefficients. *A surface* is a name given to a body ("mild steel"); the friction table gives each
 pair of surfaces a static coefficient μ_s, the most friction can give at rest per newton of push, and a kinetic one
 μ_k, the friction while sliding per newton of push. *The angle of slip* is atan μ_s, the steepest slope a block stays
 on. *Warm starting* starts each step's solve from the impulses of the step before.
 
-**Where it is shown.** Each preset's scene names its surfaces and its friction table; Tier 8's solver is chosen by
+## Where it is shown
+
+Each preset's scene names its surfaces and its friction table; Tier 8's solver is chosen by
 choosing friction, a joint or warm starting. The Laws table reads energy `changes` once friction slides, its work
 turned to heat (A8.17).
 
-**The path.**
+## The path
 
 1. Coulomb's ceiling not reached: [A steel block holds on a 30° steel slope](preset:BLOCK_HOLDS_ON_A_SLOPE)
 2. Past the angle of slip: [A steel block slides down a 40° steel slope](preset:BLOCK_SLIDES_DOWN_A_SLOPE)
