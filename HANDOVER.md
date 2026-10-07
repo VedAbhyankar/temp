@@ -212,7 +212,7 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 
 Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
 
-Wave 2 status (2026-10-07, 19:50 UTC). The limit was lifted at 19:45 UTC and the stopped agents resumed.
+Wave 2 status (2026-10-07, 21:10 UTC). The limit was lifted at 19:45 UTC and struck again at about 20:50 UTC; every agent stopped. Each one's latest work is on `wip/saved/<branch>-u` (pushed at the stop); resume each agent by SendMessage, or a fresh agent from that branch.
 Merged into main after review: the Tier 12 packing check (A12.35, CROWDED_WALLS), the Tier 11d light-speed data
 (Foucault 1862 against c, FOUCAULT_SPEED_OF_LIGHT_1862, a Tier 11c re-opening), the leftovers (walkthrough sentences,
 Part I marks). The coordinator merges a passed branch; the permissions refuse a reviewer's push to main. Left, by
@@ -232,6 +232,10 @@ branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume fr
 | Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | review stopped before its verdict; check test_tier2_notes (A2.18) and the Moon's 655.720 h (from memory) |
 | Evidence rows | `wip/evidence-2`, `wip/saved/evidence-2-s` | failed review; second round three of five fixes in (Apollo 17's site, Tanaka's water, Newton's fractions); left: Kater's σ, drag's bound on the bounces |
 | Readability | `wip/readability-5-7` | passed review with five docstring corrections; merged (ddfeac0) |
+| Tier 13b batch 2 | `wip/saved/tier13b-batch2-u` | Bertozzi, Michelson and Morley, the muons, GPS: begun (Bertozzi's explainer next) |
+| Vector views (new, 2026-10-07) | none | toggles for each vector (position from the origin, displacement, velocity, acceleration, force); a vector view beside a Cartesian-component view of one motion; x-t and y-t graphs beside the x-y path; presets that use them (rung 2) |
+| 3D frame views (new) | none | a 3D view for frame changes where it helps (Tier 3 frames, Tier 6 and 7 turning frames), beside the Newton's laws frame views (rung 2) |
+| The norm of a vector (new) | none | Euclidean, Manhattan or max norm for vector lengths as a live Scene choice, apart from the metric between bodies; registered, cited on its check, bent through `scene.bend` in a logged re-opening; the universe with Euclidean distances and Manhattan lengths run, shown live, explained (a turn changes a speed; kinetic energy depends on direction); every metric control in the sandbox (rung 3) |
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
