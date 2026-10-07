@@ -629,6 +629,17 @@ class HardDiscGas:
         for d in self.discs:
             self._predict(d)
 
+    def add_moving_wall(self, wall):
+        """A wall that moves on a path known in advance (moving_wall.MovingWall), from now:
+        checked against the gas, then every disc chooses again (A12.36)."""
+        wall.check_in(self)
+        self.bodies.append(wall)
+        for d in self.discs:
+            d.count += 1
+        self.heap.clear()
+        for d in self.discs:
+            self._predict(d)
+
     def lift(self, name):
         """Take a wall away now: discs fly through where it stood."""
         plane = self.plane(name)

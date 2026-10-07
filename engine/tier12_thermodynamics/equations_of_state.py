@@ -99,3 +99,81 @@ def reach_z(axes, eta, diameter, sides):
     P V / (N k T) = (1 - s) Z(η (1 - s))."""
     share = wall_excess_share(axes, eta, diameter, sides)
     return (1.0 - share) * z_of(axes, eta * (1.0 - share))
+
+
+# The adiabat of hard bodies (A12.37). Their energy is all kinetic, E = (d/2) N k T, and the
+# partition function splits into a part from the momenta, ∝ T^(dN/2), and a configuration
+# integral that does not hold T, as the bodies' potential is 0 or ∞. So the entropy is
+#     S = (d/2) N k ln T + k ln Q(V) + constant,
+# and a compression with no heat, dE = -P dV with P = N k T Z / V, keeps it when
+#     (d/2) d ln T = -Z d ln V = Z d ln η.
+# For Z = 1, T V^(2/d) is constant: the adiabat of γ = (d + 2)/d. Beyond, integrated,
+#     ln(T₁/T₀) = (2/d) [ln(η₁/η₀) + F(η₁) - F(η₀)],   F(η) = ∫₀^η (Z - 1)/η' dη'.
+# Henderson's (Z - 1)/η = (2 - 7η/8)/(1 - η)² = (9/8)/(1 - η)² + (7/8)/(1 - η) gives
+# F = 9/(8(1 - η)) - (7/8) ln(1 - η) - 9/8; Carnahan and Starling's F = (4η - 3η²)/(1 - η)².
+# Docs: tier12.md, "A piston in the gas of discs".
+
+
+def excess_integral(axes, eta):
+    """F(η) = ∫₀^η (Z - 1)/η' dη', in closed form for Henderson's discs and Carnahan and
+    Starling's spheres (A12.19, A12.37)."""
+    if axes == 2:
+        return 9.0 / (8.0 * (1.0 - eta)) - 7.0 / 8.0 * math.log(1.0 - eta) - 9.0 / 8.0
+    if axes == 3:
+        return (4.0 * eta - 3.0 * eta * eta) / (1.0 - eta) ** 2
+    raise ValueError(f"F is given for two or three axes, not {axes}")
+
+
+def adiabat_temperature(axes, temperature, eta0, eta1, ideal=False):
+    """The temperature after a compression with no heat from packing η₀ to η₁, the gas with no
+    walls (A12.37): T₁ = T₀ (η₁/η₀)^(2/d) exp((2/d)(F(η₁) - F(η₀))); ideal: Z = 1, F = 0."""
+    gain = 0.0 if ideal else excess_integral(axes, eta1) - excess_integral(axes, eta0)
+    return temperature * math.exp(2.0 / axes * (math.log(eta1 / eta0) + gain))
+
+
+def adiabat_in_box(axes, temperature, count, diameter, sides, axis, length, steps=2000):
+    """The adiabat of a gas in a box whose side `axis` moves from sides[axis] to `length`,
+    every side a reach of the centres (A12.33), the walls' excess allowed for to first order
+    (A12.35, A12.37): ln(T₁/T₀) = -(2/d) ∫ (1 - s) Z(η (1 - s)) d ln V, by Simpson's rule in
+    ln V over `steps` (even) intervals. Returns (T₁ with the walls' excess, T₁ without it):
+    the walls' share is an estimate, and the gap between the two is the range it carries."""
+    one = math.pi * diameter**2 / 4.0 if axes == 2 else math.pi * diameter**3 / 6.0
+    start, total = math.log(sides[axis]), math.log(length)
+    width = (total - start) / steps
+
+    def integrand(log_length, walls):
+        box = list(sides)
+        box[axis] = math.exp(log_length)
+        eta = count * one / math.prod(box)
+        return reach_z(axes, eta, diameter, box) if walls else z_of(axes, eta)
+
+    found = []
+    for walls in (True, False):
+        weights = [1 if j in (0, steps) else (4 if j % 2 else 2) for j in range(steps + 1)]
+        integral = width / 3.0 * math.fsum(
+            w * integrand(start + j * width, walls) for j, w in enumerate(weights)
+        )  # fmt: skip
+        found.append(temperature * math.exp(-2.0 / axes * integral))
+    return found[0], found[1]
+
+
+def hard_body_entropy_change(axes, count, t_found, t_adiabat):
+    """ΔS/k produced by a compression that ends at t_found where the adiabat to the same volume
+    ends at t_adiabat: (d/2) N ln(T/T_ad), as S = (d/2) N k ln T + k ln Q(V) (A12.37)."""
+    return 0.5 * axes * count * math.log(t_found / t_adiabat)
+
+
+def shock_speed(axes, eta, temperature, mass, boltzmann, piston_speed):
+    """The speed of the front a piston drives at `piston_speed` into the gas at rest, to first
+    order in it (A12.38): s = c + β u / 2, the mean of the characteristic speeds ahead, c, and
+    behind, u + c + (β - 1) u, with β = 1 + (ρ/c)(∂c/∂ρ) along the adiabat, here a central
+    difference of step 10⁻⁴ in ln ρ. For Z = 1, β = (γ + 1)/2: 3/2 in a plane, 4/3 in space."""
+    step = 1e-4
+    c = sound_speed(axes, eta, temperature, mass, boltzmann)
+    speeds = []
+    for sign in (1.0, -1.0):
+        packed = eta * math.exp(sign * step)
+        warmed = adiabat_temperature(axes, temperature, eta, packed)
+        speeds.append(sound_speed(axes, packed, warmed, mass, boltzmann))
+    beta = 1.0 + (speeds[0] - speeds[1]) / (2.0 * step * c)
+    return c + 0.5 * beta * piston_speed, beta

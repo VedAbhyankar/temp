@@ -12,6 +12,7 @@ _STATS = f"{_PKG}.statistics"
 _DIST = f"{_PKG}.distributions"
 _WALLS = f"{_PKG}.walls"
 _T = "tests/test_tier12_gas.py::test_"
+_P = "tests/test_tier12_piston_gas.py::test_"
 _THERMAL = f"{_T}a_gas_between_thermal_walls_at_300_k_started_at_200_k_warms_to_300_k"
 _PRESSURE = f"{_T}the_walls_pressure_gives_hendersons_z_and_the_virial_agrees"
 _SHELL = f"{_T}one_speed_becomes_the_shell_of_fixed_energy_by_the_chi_squared_test"
@@ -216,5 +217,53 @@ ASSUMPTIONS = (
             f"{_T}a_crowded_box_thins_its_middle_and_the_middle_reads_hendersons_z",
             f"{_T}the_walls_excess_is_the_first_moment_of_a_half_disc_or_half_ball",
         ],
+    ),
+    Assumption(
+        "A12.36",
+        "A piston: a wall that moves along its normal on a path known in advance",
+        "The wall's face moves through stretches of steady speed and then rests; it stays inside "
+        "the box, every disc starts on the gas's side, and it never packs the gas past the "
+        "fluid's end (0.69 for discs, 0.49 for spheres). A disc rebounds from it as from a "
+        "mirror moving at its speed u, v' = v + 2 (u - v.n) n, and the change of kinetic energy "
+        "is booked as the wall's work, so dU = W within the rebounds' rounding, proven, and the "
+        "meetings' rounding, an estimate of 16 units on each meeting's energy. The meeting "
+        "times are taken in binary64, so only a gas run in binary64 takes a moving wall.",
+        [f"{_PKG}.moving_wall.MovingWall.__init__", f"{_PKG}.moving_wall.MovingWall.check_in",
+         f"{_PKG}.moving_wall.MovingWall.time", f"{_PKG}.moving_wall.MovingWall.hit",
+         f"{_PKG}.moving_wall.MovingWall.books", f"{_GAS}.add_moving_wall"],  # fmt: skip
+        [
+            f"{_P}the_work_a_moving_wall_does_is_the_gas_change_of_energy",
+            f"{_P}a_wall_outside_the_box_behind_a_disc_or_past_the_fluid_is_refused",
+        ],
+    ),
+    Assumption(
+        "A12.37",
+        "The adiabat of hard bodies",
+        "Hard bodies hold no potential energy, so S = (d/2) N k ln T + k ln Q(V) and a "
+        "compression with no heat keeps (d/2) d ln T = -Z d ln V: T V^(2/d) constant for points "
+        "(gamma = (d + 2)/d), and with Henderson's or Carnahan and Starling's Z, "
+        "ln(T1/T0) = (2/d)[ln(eta1/eta0) + F(eta1) - F(eta0)], F the integral of (Z - 1)/eta in "
+        "closed form. In a box the walls' excess (A12.35) enters through (1 - s) Z(eta (1 - s)), "
+        "integrated by Simpson's rule; the adiabat with and without it bound the estimate. A "
+        "compression that ends at T where the adiabat ends at T_ad has produced the entropy "
+        "(d/2) N k ln(T/T_ad).",
+        [f"{_PKG}.equations_of_state.excess_integral",
+         f"{_PKG}.equations_of_state.adiabat_temperature",
+         f"{_PKG}.equations_of_state.adiabat_in_box",
+         f"{_PKG}.equations_of_state.hard_body_entropy_change"],  # fmt: skip
+        [
+            f"{_P}the_adiabat_of_hard_bodies_and_its_closed_forms",
+            f"{_P}a_slow_compression_of_a_dilute_gas_follows_the_adiabat",
+        ],
+    ),
+    Assumption(
+        "A12.38",
+        "A front driven by a piston, to first order in its speed",
+        "A piston moved at u into a gas at rest drives a front at s = c + beta u / 2, the mean of "
+        "the characteristic speeds ahead and behind, with beta = 1 + (rho/c)(dc/drho) along the "
+        "adiabat: (gamma + 1)/2 for points. The terms of order u^2 are left out, an estimate of "
+        "size (u/c)^2 c.",
+        [f"{_PKG}.equations_of_state.shock_speed"],
+        [f"{_P}a_front_driven_into_points_runs_at_c_plus_three_quarters_of_the_piston"],
     ),
 )
