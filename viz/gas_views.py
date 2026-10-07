@@ -30,6 +30,12 @@ def _unread(d):
     return "pressures and Z: after the settling time"
 
 
+def _blocks(d):
+    """Where each σ comes from: the block average over the pressures' window (A12.6)."""
+    start, end = d["window"]
+    return f"σ: block-averaged standard error over t = {number(start, 3)} to {number(end, 3)} s (A12.6)"
+
+
 def _frame(painter, rect, x_ticks, y_ticks, map_x, map_y):
     quiet = QColor(INK)
     quiet.setAlpha(45)
@@ -164,6 +170,7 @@ class GaugeBoard(QWidget):
             return found + [_unread(d)]
         found += [f"{w['name']}: {number(w['value'], 5)} ± {number(w['error'], 2)} {d['unit']}"
                   for w in d["walls"]]  # fmt: skip
+        found.append(_blocks(d))
         z = d["z"]
         found.append(f"Z at {z['where']}, packing {number(z['packing'], 4)}: "
                      f"{number(z['value'], 4)} ± {number(z['error'], 2)}; {z['model']} "
@@ -238,6 +245,9 @@ class GaugeBoard(QWidget):
                          f"dashed: the mean {number(d['mean'], 5)} ± {number(d['mean_error'], 2)} "
                          f"{d['unit']}, impulse per {'length' if d['axes'] == 2 else 'area'} "
                          "and time")  # fmt: skip
+        y += 20
+        line = QRectF(8, y, self.width() - 16, 18)
+        painter.drawText(line, Qt.AlignmentFlag.AlignLeft, _blocks(d))
         return y + 22
 
     def _z(self, painter, z, y, bold):

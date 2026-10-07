@@ -80,6 +80,7 @@ def test_the_gauge_board_gives_each_wall_the_temperature_and_z(app, scene):
     assert "temperature 273.15" in lines[0] and "proven" in lines[0]
     assert sum("wall:" in line for line in lines) == 4 and "N/m" in lines[1]
     assert lines[-1].startswith("Z at ") and "Henderson" in lines[-1]
+    assert lines[-2].startswith("σ: block-averaged standard error over t = ")
     assert colours(board)["bar"] > 100
     board.show_state("argon", {**reading, "walls": [], "z": None})
     assert board.lines()[-1] == "pressures and Z: after the settling time"
