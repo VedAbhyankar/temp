@@ -285,7 +285,10 @@ class Refresh:
                 name = f"the system of {bodies} bodies"
                 self.energy_graph.show_state(history, name, now, max(self.horizon, now))
             return
-        account = readings.work_done(self.scene, body["id"]) if massive else None
+        # a spring's or a string's pull depends on where the bodies are, and the work it does
+        # is not counted stretch by stretch (readings.work_done refuses): no account is shown
+        counted = massive and not self.scene.pulled(body["id"])
+        account = readings.work_done(self.scene, body["id"]) if counted else None
         self.energy_panel.refresh(body, account, rates)
         if self.graph_tabs.currentWidget() is not self.energy_graph:
             return
