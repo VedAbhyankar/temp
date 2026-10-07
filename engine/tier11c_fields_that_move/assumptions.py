@@ -9,6 +9,7 @@ _GRID = "tests/test_tier11c_fields_that_move.py::"
 _RETARDED = "tests/test_tier11c_retarded.py::"
 _DISPERSION = "tests/test_tier11c_dispersion.py::"
 _POYNTING = "tests/test_tier11c_poynting.py::"
+_LAYER = "tests/test_tier11c_layer.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -91,21 +92,37 @@ ASSUMPTIONS = (
         "The grid holds floats. Each half-step's rounding is bounded from the largest value "
         "it reads, and carried without growth beyond kappa = sqrt((1 + S sqrt d)/(1 - S sqrt "
         "d)) by the discrete energy, which the scheme keeps in vacuum and between walls and "
-        "an electric loss only lowers; one radius holds every value's accumulated rounding.",
+        "an absorbing layer's electric and magnetic losses only lower; one radius holds every "
+        "value's accumulated rounding.",
         [f"{_PKG}.grid_rounding.GridRounding.injected", f"{_PKG}.grid_rounding.gamma",
          f"{_PKG}.yee.YeeGrid._absorbing_layer"],  # fmt: skip
         [f"{_GRID}test_the_rounding_radius_holds_every_value_against_exact_arithmetic",
-         f"{_GRID}test_the_discrete_energy_is_kept_on_a_plane_and_in_space"],  # fmt: skip
+         f"{_GRID}test_the_discrete_energy_is_kept_on_a_plane_and_in_space",
+         f"{_LAYER}test_the_matched_layer_never_raises_the_discrete_energy"],  # fmt: skip
     ),
     Assumption(
         "A11.41",
         "Boundaries: periodic, conducting or absorbing",
         "Each axis wraps, ends on a conducting wall where tangential E is zero, or ends in an "
-        "absorbing layer of graded electric loss whose reflection is measured and declared, "
-        "never assumed.",
+        "absorbing layer whose reflection is measured and declared, never assumed. The layer "
+        "damps E and c B alike, graded as (depth / layer)^3, a magnetic loss matched to the "
+        "electric one so that its impedance is free space's. Measured by sending a Gaussian "
+        "pulse at it and counting the energy that flows back into the interior: the default "
+        "layer (12 cells, loss 0.5, S = 0.5) returns 4.054e-10 of a 4-cell pulse's energy on "
+        "a line, and on a plane 0.3385% of a 3-cell pulse's and 0.7640% of an 8-cell "
+        "pulse's (E across), each to within 1e-8 of the share from rounding; the method "
+        "counts each face's net inflow a step, an estimate. A layer returning more than 1% is "
+        "shown failing. The electric loss alone, the layer before, returned 34.03% on a line "
+        "and 32.90% on a plane.",
         [f"{_PKG}.yee.YeeGrid.live", f"{_PKG}.yee.YeeGrid._absorbing_layer",
-         f"{_PKG}.yee.YeeGrid.__init__"],  # fmt: skip
-        [f"{_GRID}test_a_pulse_between_conducting_walls_comes_back_inverted"],
+         f"{_PKG}.yee.YeeGrid.__init__", f"{_PKG}.layer_reflection.within_target",
+         f"{_PKG}.layer_reflection.measure_reflection",
+         "simulation.fields_that_move.FieldSpace.layer_reading"],  # fmt: skip
+        [f"{_GRID}test_a_pulse_between_conducting_walls_comes_back_inverted",
+         f"{_LAYER}test_an_electric_loss_alone_returns_a_third_of_a_short_pulse",
+         f"{_LAYER}test_the_matched_layer_returns_almost_nothing_on_a_line",
+         f"{_LAYER}test_on_a_plane_the_matched_layer_returns_below_one_percent",
+         f"{_LAYER}test_the_scene_reads_its_layers_reflection_with_a_pulse_of_its_own_width"],  # fmt: skip
     ),
     Assumption(
         "A11.42",
