@@ -131,7 +131,7 @@ def three_clocks():
     body.append(key(84, 44, [
         ("refuse", "24-bit register: n x chopped 0.1"),
         ("truth", "binary64, 0.1 added n times", "dot"),
-        ("range", "engine: n x decimal(\"0.1\"), its range", "band"),
+        ("range", "n x 0.1 as a quantity, its range", "band"),
     ]))  # fmt: skip
     return svg(540, 316, "The errors of three clocks counting tenths of a second", "".join(body))
 
@@ -202,7 +202,7 @@ def product_rectangle():
     parts.append(text(ox - 8, oy - h / 2, "b = 2", "end", "ink-2", 11))
     parts.append(text(ox - 8, oy - h - rb / 2 + 4, "r_b", "end", "range", 11))
     lines = [
-        f"the engine: a × b = {p.value:g} ± {p.radius:.6g}",
+        f"computed as quantities: a × b = {p.value:g} ± {p.radius:.6g}",
         "the widest exact product: 3.4 × 2.3 = 7.82, and 7.82 − 6 = 0.8 + 0.9 + 0.12",
         f"the radius's own rounding, moved up, adds {number(p.radius - 1.82, 2)} more",
     ]
@@ -482,9 +482,9 @@ def binary_ruler():
     body.append(segment(frame.x(0.1), base + 4, frame.x(0.1), base - 96, "truth", 1.6, "4 3"))
     body.append(text(frame.x(0.1) + 4, base - 98, "1/10 falls between ticks at every level", "start", "truth", 10))
     for i, places in enumerate((4, 5, 8, 23)):
-        cut = Fraction(math.floor(Fraction(1, 10) * 2**places), 2**places)
-        bits = format(cut.numerator, f"0{places}b")
-        words = f"{places} places: 0.{bits}₂ = {cut.numerator}/{cut.denominator} = {float(cut):.10g}"
+        count = math.floor(Fraction(1, 10) * 2**places)  # whole ticks of 2^-places below 1/10
+        bits = format(count, f"0{places}b")
+        words = f"{places} places: 0.{bits}₂ = {count}/2{superscript(places)} = {count / 2**places:.10g}"
         body.append(text(30, base + 40 + 15 * i, words, "start", "ink-2", 10))
     return svg(560, 248, "The binary ruler: ticks that halve, and one tenth on it", "".join(body))
 
