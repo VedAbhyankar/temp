@@ -8,7 +8,7 @@ Where it is shown. Each preset opens on the systems view: one panel per optical 
 
 The path.
 
-1. Two theories: [Foucault's water: light slower than in air](preset:LIGHT_SLOWER_IN_WATER)
+1. Two theories, and light's speed: [Foucault's water: light slower than in air](preset:LIGHT_SLOWER_IN_WATER), [Foucault's turning mirror: the speed of light in space](preset:FOUCAULT_SPEED_OF_LIGHT_1862)
 2. The sine law: [Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL)
 3. No reflection: [Brewster's angle at water](preset:BREWSTERS_ANGLE)
 4. Trapped light: [Light trapped in a glass rod](preset:OPTICAL_FIBRE)
@@ -17,13 +17,15 @@ The path.
 7. Instruments: [Kepler's telescope](preset:KEPLERS_TELESCOPE), [The compound microscope](preset:COMPOUND_MICROSCOPE)
 8. The limits: [A universe of negative index](preset:NEGATIVE_INDEX_UNIVERSE), [Michelson's arms on a moving Earth](preset:MICHELSON_ON_A_MOVING_EARTH)
 
-## 1. Light slower in water
+## 1. Light's speed, in water and in space
 
 Load the first preset. Two rays of 589.3 nm leave x = −1.7 m: the lower runs through a tank of water from x = −1.5 m to 1.5 m, the upper through air beside it. The water's reading is n = 1.333349 against vacuum, from the IAPWS formula, and its index against the air 1.332986 ± 2 × 10⁻⁵.
 
 Run to 5 ns. Light in vacuum would cover c × 5 ns = 1.49896 m. The air front reads x = −0.20145 m: 1.49896 m/1.000272 = 1.49855 m from its start. The water front reads −0.52583 m. Work it by hand: 0.2 m of air costs 0.2 × 1.000272 = 0.20005 m of optical length, and the rest, 1.29891 m, carries 1.29891/1.333349 = 0.97417 m into the water, to x = −1.5 + 0.97417 = −0.52583 m. At 10 ns the two fronts stand at 0.59838 m and 1.2971 m, 0.699 m apart.
 
 At the stop, 15 ns, the air ray's travel time reads 13.005 ns and the water ray's 16.338 ns: 3 m × (1.333349 − 1.000272)/c = 3.333 ns apart. Foucault saw the water's light arrive later in 1850. Newton's corpuscles, sped up by the water, would have put it 2.50 ns ahead.
+
+Load FOUCAULT_SPEED_OF_LIGHT_1862. One ray of 589.3 nm leaves x = 0 for a mirror 20 m away in air, n = 1.000272, and comes back. Run to 40 ns: the front reads x = 11.988 m, and by hand c × 40 ns/1.000272 = 11.9917 m/1.000272 = 11.988 m. At 80 ns it has turned at the mirror and reads 16.023 m: 23.977 m travelled, 20 out and 3.977 back. At 130 ns it reads 1.0376 m, short of home. The round trip takes 40 m × 1.000272/c = 133.46 ns. The evidence row sets the exact c beside Foucault's 1862 figure for light's speed in space, 2.98 × 10⁸ ± 2.89 × 10⁵ m/s: 6.21σ, disagrees.
 
 ## 2. Ptolemy's basin
 
