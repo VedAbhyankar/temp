@@ -30,9 +30,12 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER10, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
+    # each section a bold label or, after the emphasis sweep, a "### " heading
+    headings = [f"### {section[2:-3]}\n" for section in SECTIONS]
+    positions = [max(text.find(bold), text.find(heading))
+                 for bold, heading in zip(SECTIONS, headings)]  # fmt: skip
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    assert re.search(r"^(\*t|At t) = [0-9.]+", text, re.MULTILINE)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {"scene": by_hand, "math": math,

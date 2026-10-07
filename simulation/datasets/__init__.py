@@ -16,7 +16,7 @@ from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
-from simulation.datasets.light_speed import LIGHT_SPEED
+from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
@@ -42,6 +42,7 @@ DATASETS = (
     ELECTRON,
     INDUCTION,
     LIGHT_SPEED,
+    LIGHT_SPEED_APPARATUS,
     OPTICS,
     FRICTION,
     THERMAL,
