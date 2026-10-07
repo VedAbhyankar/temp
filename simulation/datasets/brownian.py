@@ -162,6 +162,25 @@ BROWNIAN = Dataset(
             note="1500 displacements of 0.367 um grains; sigma the floor counting alone "
             "sets, N/sqrt(1500), the radius's own error not included",
         ),
+        measured(
+            "mean square projection in 30 s, Chaudesaigues's first series",
+            "50.2e-12",
+            "4.8e-12",
+            METRE**2,
+            PERRIN_1909,
+            note="xi^2 = 50.2 x 10^-8 cm^2 (p. 60), gamboge grains of radius 0.212 um in water "
+            "at 17 C, viscosity 0.011 poise; sigma = xi^2 sqrt(2/221), the spread of a mean "
+            "square of 221 Gaussian projections, the count of p. 65's table",
+        ),
+        measured(
+            "mean square projection in 30 s, Chaudesaigues's second series",
+            "45.0e-12",
+            "4.4e-12",
+            METRE**2,
+            PERRIN_1909,
+            note="xi^2 = 45 x 10^-8 cm^2 (p. 61), the same grains, viscosity 0.012 poise, the "
+            "temperature not printed; sigma = xi^2 sqrt(2/205), p. 65's count",
+        ),
         stated("root mean square displacement, 1909 Fig. 7", "7.16e-6", METRE, PERRIN_1909),
         stated("root mean square displacement, Atoms Fig. 10", "7.84e-6", METRE, PERRIN_1916),
     ],

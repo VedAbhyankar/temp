@@ -39,6 +39,7 @@ class SceneGas:
         self.seed, self.start, self.arithmetic = seed, start, arithmetic
         self.walls_kind, self.wall_temperature = walls_kind, wall_temperature
         self.settle, self.origin = settle, origin
+        self.meet = True  # A12.3: the discs meet, unless the universe bends it
         self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
         self.holes = []  # (wall name, low, high): openings in the box's walls (A12.34)
         self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
@@ -74,7 +75,7 @@ class SceneGas:
         stream = random.Random(f"{self.seed} walls").random  # A12.18: the walls' own numbers
         self.engine = HardDiscGas(
             discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
-            uniform=stream,
+            uniform=stream, meet=self.meet,
         )  # fmt: skip
         self.snapshots = []
 
@@ -212,6 +213,8 @@ class GasesMixin:
         settle_s = 0.0 if settle is None else require(settle, SECOND, "a settling time").value
         gas = SceneGas(name, count, corner, lengths, temperature, mass, diameter, seed, start,
                        arithmetic, walls_kind, wall_kelvin, settle_s, self.time.value)  # fmt: skip
+        gas.meet = self.rule("A12.3")  # A12.3: the discs meet, as the universe has it
+        gas.build()
         self._gas_table()[name] = gas
         return gas
 

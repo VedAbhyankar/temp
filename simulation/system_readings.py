@@ -583,6 +583,7 @@ def szilard(scene, name):
         "name": name,
         "kind": system.kind,
         "erase": system.erase,
+        "price": system.price,
         "seed": system.seed,
         "ticks": len(work),
         "state now": found["work"][0] / unit if "work" in found else 0.0,
@@ -605,6 +606,8 @@ def szilard(scene, name):
         if key in found:
             mean, error = found[key]
             row["averages"][key] = (mean / unit, error / unit)
+            if error == 0.0:  # A12.83 bent: every erasure free, a figure exact with no spread
+                continue
             estimate = montecarlo.Estimate(mean / unit, error / unit, 0.5, len(work))
             prediction = Quantity(expected[key] / unit, DIMENSIONLESS)
             row["predictions"].append(verdict_row(labels[key], prediction, estimate, key, where))
@@ -624,7 +627,7 @@ def _szilard_lines(scene, name):
     unit = row["found"]["kT ln 2"]
     lines = [
         f"  {name}: Szilard's engine, {row['ticks']} turns, memory "
-        f"{'wiped' if row['erase'] else 'kept'}, seed {row['seed']}; kT ln 2 = {unit:.6g} J"
+        f"{('wiped' if row['price'] else 'wiped for nothing') if row['erase'] else 'kept'}, seed {row['seed']}; kT ln 2 = {unit:.6g} J"
     ]
     for key, (mean, error) in row["averages"].items():
         lines.append(f"    mean {key}: {mean:.5g} ± {error:.2g} kT ln 2")

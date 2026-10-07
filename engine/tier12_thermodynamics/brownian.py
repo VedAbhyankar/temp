@@ -54,6 +54,8 @@ def diffusion_constant(temperature, drag, boltzmann):
 
 def velocity_memory(mass, drag):
     """τ = m / ζ: the time over which the grain forgets its velocity (A12.87)."""
+    if mass <= 0.0 or drag <= 0.0:  # A12.87: a grain of mass, dragged
+        raise ValueError(f"a mass and a drag above zero, not {mass}, {drag}")
     return mass / drag
 
 
@@ -71,16 +73,16 @@ def mean_square(axes, diffusion, time, memory=0.0):
     return 2.0 * axes * diffusion * (time - memory * -math.expm1(-time / memory))
 
 
-def walk_departure(time, memory, fluid_memory=0.0):
+def walk_departure(time, memory, backflow=0.0):
     """The walk's model error over an interval `time`, relative to 2 d D t: τ / t from the
     grain's inertia, and 2 √(τ_f / (π t)) from the liquid's memory (A12.87)."""
-    return memory / time + 2.0 * math.sqrt(fluid_memory / (math.pi * time))
+    return memory / time + 2.0 * math.sqrt(backflow / (math.pi * time))
 
 
-def check_walk(time, memory, fluid_memory=0.0, most=1e-3):
+def check_walk(time, memory, backflow=0.0, most=1e-3):
     """Refuse an interval too short for the walk: its departure from 2 d D t above `most`
     (A12.87)."""
-    departure = walk_departure(time, memory, fluid_memory)
+    departure = walk_departure(time, memory, backflow)
     if departure > most:  # A12.87: the walk is the law's limit only for t many times τ
         raise ValueError(
             f"an interval of {time:g} s departs from the walk by {departure:.2g}, above "
@@ -187,10 +189,17 @@ def ratio_error(axes, count):
 def avogadro(gas_constant, temperature, viscosity, radius, time, axis_mean_square):
     """N_A = R T t / (3π η a ⟨x²⟩): Einstein's relation solved for the count of atoms, ⟨x²⟩
     the mean square of the displacement along one axis in the time t (A12.86)."""
-    return gas_constant * temperature * time / (3.0 * math.pi * viscosity * radius * axis_mean_square)
+    if axis_mean_square <= 0.0:  # A12.86: a grain that moved
+        raise ValueError(f"a mean square above zero, not {axis_mean_square}")
+    return (
+        gas_constant * temperature * time / (3.0 * math.pi * viscosity * radius * axis_mean_square)
+    )
 
 
 def scale_height(temperature, buoyant_mass, gravity, boltzmann):
     """k T / (m' g): the height over which the grains' count falls by e at equilibrium, m' the
     grain's mass less the liquid it displaces (A12.88)."""
+    if temperature <= 0.0 or buoyant_mass <= 0.0 or gravity <= 0.0:  # A12.88: grains that sink
+        raise ValueError(f"a temperature, a buoyant mass and a pull above zero, not "
+                         f"{temperature}, {buoyant_mass}, {gravity}")  # fmt: skip
     return boltzmann * temperature / (buoyant_mass * gravity)

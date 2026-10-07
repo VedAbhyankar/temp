@@ -92,11 +92,12 @@ class HardDiscGas:
     by default; arithmetic: "ranges" (proven) or "binary64"; cell_width: at least the
     widest pair's sum of radii, twice it by default; uniform: the simulation's stream of
     numbers in [0, 1), for thermal walls (A12.18); restitution: None for Tier 4's elastic
-    collision, a plain number e for a bent universe (A12.32).
+    collision, a plain number e for a bent universe (A12.32); meet: False for a universe
+    whose discs pass through one another (A12.3 bent).
     """
 
     def __init__(self, discs, low, high, arithmetic="ranges", planes=None, cell_width=None,
-                 uniform=None, restitution=None):  # fmt: skip
+                 uniform=None, restitution=None, meet=True):  # fmt: skip
         checked_vector(low, METRE, "a box's corner")
         checked_vector(high, METRE, "a box's corner")
         self.axes = low.axes
@@ -105,7 +106,7 @@ class HardDiscGas:
         if not self.discs:
             raise ValueError("a gas holds at least one disc")
         self.planes = walls.box(list(low), list(high)) if planes is None else list(planes)
-        self.uniform, self.restitution = uniform, restitution
+        self.uniform, self.restitution, self.meet = uniform, restitution, meet
         self.arithmetic = arithmetic
         if arithmetic not in ("ranges", "binary64"):  # A12.27
             raise ValueError(f"a gas runs in ranges or binary64, not {arithmetic!r} (A12.27)")
@@ -218,7 +219,7 @@ class HardDiscGas:
             cells = self.grid.block(disc.cell)
         else:
             found = [f for f in disc.choices if f[1] != PAIR or self.discs[f[2]].count == f[3]]
-        for j in self._neighbours(disc, cells):
+        for j in self._neighbours(disc, cells) if self.meet else ():  # A12.3: discs meet
             other = self.discs[j]
             met = self._pair_time(disc, other)
             if met is not None:

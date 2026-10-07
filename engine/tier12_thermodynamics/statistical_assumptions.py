@@ -19,6 +19,8 @@ _COUNTING = f"{_PKG}.counting"
 _COUNTING_TESTS = "tests/test_tier12_counting.py::"
 _VDW = f"{_PKG}.van_der_waals"
 _VAPOUR_TESTS = "tests/test_tier12_fluids.py::"
+_WALK = f"{_PKG}.brownian"
+_WALK_TESTS = "tests/test_tier12_brownian.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -227,5 +229,46 @@ ASSUMPTIONS = (
         "Inside the region the shares follow the lever rule.",
         [f"{_VDW}._bisect", f"{_VDW}.spinodal", f"{_VDW}.coexistence"],
         [f"{_VAPOUR_TESTS}test_maxwells_line_has_equal_areas_and_the_tables_vapour_pressure"],
+    ),
+    Assumption(
+        "A12.85",
+        "Stokes's drag on a slow sphere",
+        "A grain is a sphere of radius a moving slowly through a liquid of viscosity eta at "
+        "rest, far from every wall: the liquid's mean pull is -zeta v with zeta = 6 pi eta a, "
+        "valid while the grain's Reynolds number rho_f v a / eta stays below 0.01. For "
+        "Perrin's grains at their thermal speed it is below 10^-5.",
+        [f"{_WALK}.drag_coefficient"],
+        [f"{_WALK_TESTS}test_einsteins_relation_counts_the_atoms_from_stokess_drag"],
+    ),
+    Assumption(
+        "A12.86",
+        "Einstein's relation: the kicks and the drag are one",
+        "The grain's kicks and the liquid's drag come from the same molecules: in equilibrium "
+        "the drift in a field balances the spreading, so D = k T / zeta. With Stokes's drag "
+        "the mean square of a projection in a time t is 2 D t = k T t / (3 pi eta a), and "
+        "Avogadro's number is R T t / (3 pi eta a <x^2>).",
+        [f"{_WALK}.diffusion_constant", f"{_WALK}.avogadro"],
+        [f"{_WALK_TESTS}test_einsteins_relation_counts_the_atoms_from_stokess_drag"],
+    ),
+    Assumption(
+        "A12.87",
+        "The walk is the law's limit",
+        "Solved, Newton's law for a grain kicked and dragged gives <x^2> = 2 D [t - tau (1 - "
+        "e^(-t/tau))], tau = m / zeta, which departs from 2 D t by at most tau / t; the "
+        "liquid's own memory adds at most 2 sqrt(tau_f / (pi t)), tau_f = rho_f a^2 / eta. An "
+        "interval whose departure exceeds the bound asked (10^-3 in the scene) is refused; "
+        "above it each interval is one independent Gaussian step of spread sqrt(2 D t) an "
+        "axis, drawn by Box and Muller's transformation from the seeded stream (A12.18).",
+        [f"{_WALK}.check_walk", f"{_WALK}.velocity_memory"],
+        [f"{_WALK_TESTS}test_an_interval_shorter_than_the_grains_memory_is_refused"],
+    ),
+    Assumption(
+        "A12.88",
+        "Perrin's atmosphere",
+        "Grains heavier than the liquid they displace settle until the walk upward balances "
+        "the fall: their number falls by e over the height k T / (m' g), m' the grain's mass "
+        "less the liquid's, as a gas's does in a field (Boltzmann's factor).",
+        [f"{_WALK}.scale_height"],
+        [f"{_WALK_TESTS}test_perrins_atmosphere_has_boltzmanns_scale_height"],
     ),
 )
