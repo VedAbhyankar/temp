@@ -16,18 +16,29 @@ electrodynamic unit). The ratio of the two units is a speed. They found 310 740 
 Clerk Maxwell set that number beside the speeds of light measured by Fizeau and Foucault and wrote that they agree so
 exactly that light must be an electromagnetic disturbance (D11c.5).
 
-| Measurement | Figure | Uncertainty stated | Maxwell's prediction | Gap |
+| Measurement | Figure | Uncertainty stated | Maxwell's prediction | Verdict, from the run |
 |---|---|---|---|---|
-| Rømer, 1676 (D11c.1) | 22 min across the Earth's orbit | none | 2 AU / c = 998.01 s = 16.633 min | +32% |
-| Fizeau, 1849 (D11c.2) | 315 300 km/s in air | none | 299 704.6 km/s in air | +5.2% |
-| Weber and Kohlrausch, 1856 (D11c.4) | 310 740 km/s, a ratio of units | none | 299 792.458 km/s | +3.65% |
-| Foucault, 1862 (D11c.3) | 298 000 ± 500 km/s in air | ± 500 km/s | 299 704.6 km/s | −3.41 σ if the 500 is one standard deviation |
-| Evenson et al., 1972 (D11c.7) | 299 792 456.2 ± 1.1 m/s | ± 1.1 m/s | 299 792 458 m/s | −1.64 σ: agrees |
+| Rømer, 1676 (D11c.1) | 22 min across the Earth's orbit | none | 2 au / c = 998.01 s = 16.634 min | undecided (+32%) |
+| Fizeau, 1849 (D11c.2) | 315 300 km/s in air | none | c / n, 299 696.5 to 299 792.458 km/s | undecided (+5.2%) |
+| Fizeau, as Maxwell quoted it (D11c.5) | 314 858 km/s | none | 299 792.458 km/s | undecided (+5.0%) |
+| Weber and Kohlrausch, 1856 (D11c.4) | 310 740 km/s, a ratio of units | none | 299 792.458 km/s | undecided (+3.65%) |
+| Foucault, 1862 (D11c.3) | 298 000 km/s in air, accurate to about 500 km/s | a limit of error, σ = 500/√3 = 288.7 km/s | c / n, 299 696.5 to 299 792.458 km/s | disagrees: 6.04σ, at least 5.88σ |
+| Evenson et al., 1972 (D11c.7) | 299 792 456.2 ± 1.1 m/s | one standard deviation | 299 792 458 m/s | agrees: 1.64σ |
 
-The rows with no stated uncertainty carry no verdict (`docs/DATA.md`): the sources print none, and their individual
-readings, from which a scatter could be estimated, are still to be read. The prediction in air is c/n with
-n = 1.000293 for yellow light. Since 1983 the metre is defined so that c is exactly 299 792 458 m/s, and Evenson's
-measurement, the last before the definition, is the reason for the number.
+The verdicts are the evidence rows of [the sheets' preset](preset:SHEETS_IN_ONE_DIMENSION), read from
+`simulation/datasets/light_speed.py` with the scene's c (`tests/test_tier11c_data.py`). The rows with no stated
+uncertainty carry no verdict (`docs/DATA.md`): the sources print none, and their separate readings, from which a
+scatter could be estimated, are still to be read (`docs/sources/TO_READ.md`). Fizeau's one experiment appears twice,
+in a modern summary's conversion and in Maxwell's, and the two differ by 0.14%: a reminder that the digits printed
+are not the precision.
+
+The prediction in air is c / n. The old reports printed neither the air's state nor the light's colour, so n spans
+the whole range of a laboratory's air for visible light and vacuum besides, 1 to 1.00032 (the modified Edlén equation
+gives 1.00025 to 1.00031 from 400 to 700 nm, 0 to 30 °C and 95 to 105 kPa, D11d.9). Foucault's "accurate to about 500 km/s" is read
+as a limit of error, a rectangular spread of σ = a/√3; read as one standard deviation instead it would stand 3.4σ
+off, in tension. Either way his figure lies low by at least 1700 km/s, more than he allowed; where the error lay is a
+question his own memoir must settle. Since 1983 the metre is defined so that c is exactly 299 792 458 m/s, and Evenson's measurement, the
+last before the definition, is the reason for the number. Slow light to 10 m/s and every row that can disagree does.
 
 ## The current that charge conservation demands
 

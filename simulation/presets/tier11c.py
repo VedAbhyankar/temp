@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector
 from engine.tier11c_fields_that_move.units import AMPERE, VOLT_PER_METRE
+from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit, in_air
 from simulation.presets.preset import Preset
 
 TIER = "11c"
@@ -49,6 +50,23 @@ def sheets_in_one_dimension(scene):
     scene.add_probe("far sheet", "line", (1.0,))
     _still(scene, "Far sheet", "1")
     scene.stop_at_time(decimal("0.000000005", SECOND))
+
+
+def speed_of_light_evidence(scene):
+    """Maxwell's 1/sqrt(mu0 eps0), the scene's c (exact in our universe, a what if's when
+    bent), beside every measurement of light's speed and the bench's ratio of units: in vacuum
+    c, in a laboratory's air c / n for n from 1 to 1.00032, across the Earth's orbit 2 au / c
+    (D11c.1 to D11c.5, D11c.7; docs/DATA.md)."""
+    c = scene.speed_of_light
+    rows = []
+    for measurement in LIGHT_SPEED.measurements.values():
+        if measurement.label.startswith("Rømer"):
+            rows.append(("Maxwell: 2 au / c", across_the_orbit(c), measurement))
+        elif "in air" in measurement.label:
+            rows.append(("Maxwell: c / n in air", in_air(c), measurement))
+        else:
+            rows.append(("Maxwell: 1 / sqrt(mu0 eps0)", c, measurement))
+    return rows
 
 
 def paint_b_watch_e(scene):
@@ -118,6 +136,7 @@ TIER11C_PRESETS = [
         focus="Far sheet",
         view="horizontal",
         tier=TIER,
+        evidence=speed_of_light_evidence,
     ),
     Preset(
         "PAINT_B_WATCH_E",
