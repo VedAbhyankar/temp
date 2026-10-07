@@ -13,7 +13,10 @@ Kepler prints no uncertainty beside the table. Each sigma is estimated from the 
 scatter about the ellipse of JPL's mean elements (Table 2a, 3000 BC to 3000 AD), carried to
 the equinox of each date by the general precession, no parameter fitted: it measures Tycho's
 errors, Kepler's reductions and the mean elements' own, and cannot test the ellipse, only the
-circles beside it (A0.40, DATA.md rule 3). Conventions: docs/DATA.md.
+circles beside it (A0.40, DATA.md rule 3). The pattern of those residuals, a sine in the Earth's
+anomaly, is Tycho's solar theory carried into the places; `solar_error` estimates it and
+`shape_test` sets the ellipse against the equant by the residuals' pattern
+(simulation/presets/explainers/MARS_ELLIPSE_AND_EQUANT.md). Conventions: docs/DATA.md.
 """
 
 import math
@@ -189,3 +192,116 @@ TYCHO_MARS = Dataset(
     note="Longitudes in radians from the equinox of date; one sigma for all twelve, the root "
     "mean square of their residuals about the ellipse.",
 )
+
+
+# Tycho's solar theory, the apparent Sun Kepler reduced the oppositions to (chapter 15): an
+# eccentric circle, the Sun uniform about its centre, eccentricity 3584 parts of 100 000
+# (Astronomia nova, chapter 5, Donahue's translation p. 147; chapter 23 halves it to 1792).
+TYCHO_SUN_ECCENTRICITY = 0.03584
+# JPL's Table 2a, the Earth-Moon barycentre, as printed (files/jpl_approx_pos.txt).
+EARTH_2A = (
+    ("1.00000018", "0.01673163", "-0.00054346", "100.46691572", "102.93005885", "-5.11260389"),
+    ("-0.00000003", "-0.00003661", "-0.01337178", "35999.37306329", "0.31795260", "-0.24123856"),
+)
+
+
+def _kepler(e, mean):
+    """The true anomaly and r / a on an ellipse of eccentricity e at mean anomaly `mean`."""
+    eccentric = mean
+    for _ in range(60):  # Newton's method on Kepler's equation, E - e sin E = M
+        eccentric -= (eccentric - e * math.sin(eccentric) - mean) / (1 - e * math.cos(eccentric))
+    true = 2.0 * math.atan2(math.sqrt(1 + e) * math.sin(eccentric / 2),
+                            math.sqrt(1 - e) * math.cos(eccentric / 2))  # fmt: skip
+    return true, 1.0 - e * math.cos(eccentric)
+
+
+def solar_error(row):
+    """The error Tycho's solar theory puts into the row's place, radians, estimated.
+
+        error = (nu_Tycho - nu_Earth) R / r
+
+    nu_Tycho = atan2(sin M, cos M - e_Tycho), an eccentric circle; nu_Earth, the ellipse of
+    JPL's Earth at the same mean anomaly M. A Sun off by d makes the opposition's moment off,
+    and the place read then off by d R / r: R the Earth's, r Mars's distance from the Sun.
+    Tycho's own apogee and mean Sun are left out: an estimate.
+    """
+    t = moment(row)
+    a, e, _, mean_longitude, perihelion, _ = [float(v) + float(r) * t for v, r in zip(*EARTH_2A)]
+    mean = math.radians(mean_longitude - perihelion)
+    true, earth_r = _kepler(e, mean)
+    tycho = math.atan2(math.sin(mean), math.cos(mean) - TYCHO_SUN_ECCENTRICITY)
+    mars_a, mars_e = _elements(t)[:2]
+    mars_true = _anomalies(t)[2]
+    mars_r = mars_a * (1 - mars_e**2) / (1 + mars_e * math.cos(mars_true))
+    return math.remainder(tycho - true, 2.0 * math.pi) * a * earth_r / mars_r
+
+
+def residuals(model, corrected=False):
+    """Each printed place less the model's, radians; `corrected` takes the solar error out."""
+    return [
+        longitude(row).value - predicted(row, model).value - (solar_error(row) if corrected else 0.0)
+        for row in OPPOSITIONS
+    ]
+
+
+def _t_two_sided(t, dof):
+    """P(|T| > t) for Student's t with `dof` degrees of freedom, by Simpson's rule: below 1
+    from the middle, 1 - 2 * integral over [0, t]; above, the tail, x = t / s for s in (0, 1],
+    so a small p keeps its digits."""
+    norm = math.exp(math.lgamma((dof + 1) / 2) - math.lgamma(dof / 2)) / math.sqrt(dof * math.pi)
+    t, n = abs(t), 4000
+
+    def density(x):
+        return (1 + x * x / dof) ** (-(dof + 1) / 2)
+
+    def tail(s):
+        return 0.0 if s == 0.0 else density(t / s) * t / (s * s)
+
+    weights = [1 if k in (0, n) else 4 if k % 2 else 2 for k in range(n + 1)]
+    if t < 1.0:
+        middle = sum(w * density(t * k / n) for w, k in zip(weights, range(n + 1))) * t / (3 * n)
+        return 1.0 - 2.0 * norm * middle
+    return 2.0 * norm * sum(w * tail(k / n) for w, k in zip(weights, range(n + 1))) / (3 * n)
+
+
+def _f_upper(f, d1, d2):
+    """P(F > f) for Snedecor's F(d1, d2), d1 and d2 even: a finite binomial sum.
+
+        P = I_x(d2/2, d1/2), x = d2 / (d2 + d1 f), I the regularized incomplete beta
+    """
+    x, a, b = d2 / (d2 + d1 * f), d2 // 2, d1 // 2
+    n = a + b - 1
+    return sum(math.comb(n, j) * x**j * (1 - x) ** (n - j) for j in range(a, n + 1))
+
+
+def shape_test(corrected=False):
+    """The ellipse against the equant, judged by the twelve residuals' pattern (DATA.md rule 3).
+
+    The places are fitted as r = lambda d + noise, d the equant's place less the ellipse's:
+    lambda 0 is the ellipse, 1 the equant. sigma comes from the 11 degrees of freedom left, so
+    each t is Student's. F is the ratio of the two sums of squares, read against F(12, 12).
+    """
+    r = residuals("ellipse", corrected)
+    d = [q.value - p.value for q, p in zip(
+        (predicted(row, "equant") for row in OPPOSITIONS),
+        (predicted(row, "ellipse") for row in OPPOSITIONS))]  # fmt: skip
+    dd = sum(x * x for x in d)
+    scale = sum(x * y for x, y in zip(r, d)) / dd
+    dof = len(r) - 1
+    sigma = math.sqrt(sum((x - scale * y) ** 2 for x, y in zip(r, d)) / dof)
+    error = sigma / math.sqrt(dd)
+    equant = sum((x - y) ** 2 for x, y in zip(r, d))
+    ratio = equant / sum(x * x for x in r)
+    return {
+        "rms ellipse": math.sqrt(sum(x * x for x in r) / len(r)),
+        "rms equant": math.sqrt(equant / len(r)),
+        "lambda": scale,
+        "lambda error": error,
+        "sigma": sigma,
+        "t ellipse": scale / error,
+        "p ellipse": _t_two_sided(scale / error, dof),
+        "t equant": (1.0 - scale) / error,
+        "p equant": _t_two_sided((1.0 - scale) / error, dof),
+        "F": ratio,
+        "p F": _f_upper(ratio, len(r), len(r)),
+    }

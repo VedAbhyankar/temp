@@ -449,9 +449,9 @@ TIER5_NEWTON_PRESETS = [
         "MARS_ELLIPSE_AND_EQUANT",
         "Kepler's Mars: the ellipse against the equant",
         "Mars from Tycho's opposition of November 1580 runs one Martian year on Newton's "
-        "ellipse. Ptolemy's circle with an equant matches every one of Tycho's twelve "
-        "oppositions within their 3.2-arcminute scatter, and misses the ellipse by 9 "
-        "arcminutes at the octants, between them: Kepler's 8 minutes.",
+        "ellipse. Ptolemy's equant lies 1.5 to 8.6 arcminutes off it at Tycho's twelve "
+        "oppositions: one at a time they cannot tell the two apart, and together, with "
+        "Tycho's own solar error taken out, they put the equant 12 standard errors away.",
         mars_ellipse_and_equant,
         focus="Mars",
         view="plane",
