@@ -6,22 +6,24 @@ description: How the coordinating session assigns sub-agent work for this projec
 # Delegation: the ladder, the review gate, the record
 
 The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
-sub-agents use Haiku, Sonnet and Opus at the efforts the ladder sets, Sonnet at medium effort the default; each task goes to the cheapest configuration that does it to the project's
+sub-agents use Haiku and Opus at the efforts the ladder sets, Haiku the default and Sonnet a fallback only (2026-10-08); each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
 ## The ladder
 
-The owner's rule (2026-10-08): three models, each at the efforts that suit the work, to raise throughput; the judge
-stays Opus at high effort.
+The owner's rules (2026-10-08): three models at the efforts that suit the work, to raise throughput; Haiku replaces
+Sonnet wherever an effort level of Haiku does the work; Opus does the heavy work (corrections a lower rung failed,
+engine upgrades, the book, the hardest physics) and the orchestration; the judge stays Opus at high effort.
 
 | Rung | Agent type (`.claude/agents/`) | Model, effort | For |
 | --- | --- | --- | --- |
 | 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
 | 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
 | 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
-| 1 | `worker` (the default) | Sonnet, medium | bounded, well-specified work with some judgement |
-| 2 | `worker-high` | Sonnet, high | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 1 | `worker` (the default) | Haiku, high | bounded, well-specified work with some judgement |
+| 2 | `worker-high` | Haiku, max | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 2s | `worker-sonnet` | Sonnet, high | fallback only: a task a Haiku rung failed twice, below Opus's rungs |
 | 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
 | 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
@@ -74,6 +76,11 @@ Every brief states, before any work:
 A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
+
+## Escalation from the Haiku rungs
+
+A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s
+(Sonnet) for small, specific notes, or to rung 3 (Opus) where the notes call for physics, derivation or judgement.
 
 ## The review gate
 
