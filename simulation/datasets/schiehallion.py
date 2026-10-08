@@ -17,7 +17,9 @@ Earth: the Earth's pull is to the sum of the hill's "as 9933 to 1 very nearly". 
 9933, "almost as 9 to 5", which he judged good "probably to within the fiftieth part": his own
 statement of the computation's precision, read as a maximum (sigma 1/50 / sqrt 3 of the
 ratio). The hill's rock he took as "common stone", 2 1/2 times water, with no uncertainty, and
-so found the Earth 4 1/2 times water.
+so found the Earth 4 1/2 times water. The stone's 2 1/2 is a figure for rock in general,
+taken from no measurement of the hill, and its sigma is unknown, so the 4 1/2 is held as a
+statement (A0.40): the ratio 17 804 / 9933 is the measured result, with a sigma.
 
 Newton, in the System of the World, wrote that a hemispherical mountain "three miles high and
 six broad" will not "draw the plumb-line two minutes out of the perpendicular": an upper
@@ -119,21 +121,21 @@ def deflection():
     )
 
 
-def hutton_density():
-    """Hutton's 4 1/2, its sigma from the deflection's share and his own fiftieth part, in
-    quadrature: the ratio 17 804 / 9933 carries the deflection's relative sigma and his
-    computation's. The common stone's 2 1/2 is taken as he gives it, with no sigma."""
+def hutton_ratio():
+    """The Earth's mean density over the hill's, 17 804 / 9933, Hutton's measured result. Its
+    sigma, in quadrature: the deflection's relative sigma, which 17 804 carries, and his
+    computation's fiftieth part, read as a maximum (sigma 1/50 / sqrt 3)."""
     found = deflection()
     relative = math.hypot(found.sigma.value / found.value.value,
                           HUTTON_PRECISION / math.sqrt(3.0))  # fmt: skip
-    value = float(HUTTON_DENSITY)
+    ratio = decimal(HUTTON_OBSERVED, DIMENSIONLESS) / decimal(HUTTON_EQUAL_DENSITY, DIMENSIONLESS)
     return Measurement(
-        "Hutton 1778: the Earth's mean density over water's",
-        decimal(HUTTON_DENSITY, DIMENSIONLESS),
-        decimal(repr(value * relative), DIMENSIONLESS),
+        "Hutton 1778: the Earth's mean density over the hill's",
+        ratio,
+        decimal(repr(ratio.value * relative), DIMENSIONLESS),
         HUTTON_1778,
-        note="Printed '4 1/2'; the hill's rock taken as common stone, 2 1/2, with no uncertainty",
-        basis="the deflection's scatter and Hutton's 'fiftieth part', with the stone exact",
+        note="Printed '17804 to 9933, or 1434 to 800 nearly, or almost as 9 to 5'",
+        basis="the deflection's scatter and Hutton's 'fiftieth part'",
     )
 
 
@@ -143,7 +145,10 @@ SCHIEHALLION = Dataset(
     MASKELYNE_1775,
     [
         deflection(),
-        hutton_density(),
+        hutton_ratio(),
+        stated("Hutton 1778: the Earth's mean density over water's", HUTTON_DENSITY,
+               DIMENSIONLESS, HUTTON_1778, "printed '4 1/2': the ratio 17 804 / 9933 times "
+               "common stone's 2 1/2, a figure printed without an uncertainty"),
         stated("Hutton 1778: the Earth's pull over the hill's at one density", HUTTON_EQUAL_DENSITY,
                DIMENSIONLESS, HUTTON_1778, "the sum of the pulls at the two stations"),
         stated("Hutton 1778: the density of common stone over water's", COMMON_STONE,
@@ -153,6 +158,6 @@ SCHIEHALLION = Dataset(
         upper_limit("Newton: the hemisphere's deflection, seconds", "120", "", DIMENSIONLESS,
                     SYSTEM_OF_THE_WORLD, note="'will not ... draw the pendulum two minutes'"),
     ],
-    note="Maskelyne's deflection and Hutton's density carry sigmas from the papers' own "
-    "readings and statement; the rest are statements, and Newton's a bound.",
+    note="Maskelyne's deflection and Hutton's ratio of densities carry sigmas from the papers' "
+    "own readings and statement; the rest are statements, and Newton's a bound.",
 )

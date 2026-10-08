@@ -346,9 +346,10 @@ TIER5_NEWTON_2_PRESETS = [
         "SCHIEHALLION",
         "Schiehallion weighs the Earth, 1774",
         "Maskelyne's twenty star results put the hill's two pulls on the plumb line at "
-        "11.62 ± 0.29 seconds; Hutton's hill of common stone with today's Earth gives "
-        "9.38, and his density of the Earth, 4 1/2 ± 0.12 times water, lies 8.4σ below "
-        "today's 5.535 ± 0.022: the rock was denser than he took it.",
+        "11.62 ± 0.29 seconds; Hutton's hill of common stone with today's Earth, "
+        "5513 kg/m^3, gives 9.38 ± 0.23, at least 7.0σ short: his hill of common stone "
+        "fails. His density of the Earth, 4 1/2 times water, rests on that stone, a figure "
+        "with no uncertainty.",
         schiehallion,
         focus="South bob",
         view="plane",
