@@ -1,6 +1,6 @@
 /*
  * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js,
- * tier7.js, tier11a.js, tier11c.js and tier12.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
+ * tier7.js, tier9.js, tier11a.js, tier11c.js and tier12.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
  * and writes each result as JSON, every float as Python's float.hex() would write it.
  * tests/test_book.py makes the cases, works out the engine's own answers in Python,
  * runs this under Deno and compares the two bit for bit:
@@ -10,6 +10,7 @@
 import "../docs/guide/quantity.js";
 import "../docs/book/port/tier1.js";
 import "../docs/book/port/tier7.js";
+import "../docs/book/port/tier9.js";
 import "../docs/book/port/tier11a.js";
 import "../docs/book/port/tier11c.js";
 import "../docs/book/port/tier12.js";
@@ -17,6 +18,7 @@ import "../docs/book/port/tier12.js";
 const Q = globalThis.PhysicsQuantity;
 const V = globalThis.PhysicsTier1;
 const C = globalThis.PhysicsTier7;
+const N = globalThis.PhysicsTier9;
 const M = globalThis.PhysicsTier11a;
 const T = globalThis.PhysicsTier12;
 const F = globalThis.PhysicsTier11c;
@@ -158,6 +160,12 @@ function run(c) {
         relative: arrow(V.relativeVelocity(v0, V.velocityAt(v0, a, t))),
       };
     }
+    case "agm":
+      return figure(N.arithmeticGeometricMean(quantity(c.a), quantity(c.b)));
+    case "elliptic_k":
+      return figure(N.completeEllipticK(quantity(c.k)));
+    case "pendulum_ratio":
+      return figure(N.pendulumPeriodRatio(quantity(c.a)));
     case "angle": {
       const angle = quantity(c.a);
       return { sin: figure(V.sin(angle)), cos: figure(V.cos(angle)) };

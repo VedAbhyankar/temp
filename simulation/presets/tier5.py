@@ -87,6 +87,27 @@ def satellite_verlet(scene):
     scene.stop_at_time(decimal("18000", SECOND))
 
 
+def orbit_in_components(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("6000", SECOND))
+
+
 def satellite_symplectic(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("60", SECOND))
@@ -499,6 +520,17 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+    ),
+    Preset(
+        "ORBIT_IN_COMPONENTS",
+        "A circular orbit in components",
+        "A 1000 kg satellite 765 km up on a circle round the Earth: its position, velocity and acceleration turn once every 6000 s while x(t) and y(t) oscillate as a cosine and a sine, at a constant speed of 7473.4 m/s and a pull of 7.826 m/s^2.",
+        orbit_in_components,
+        focus="Satellite",
+        view="plane",
+        strobe=decimal("500", SECOND),
+        tier=5,
+        shows=("position", "velocity", "acceleration", "components", "time graphs"),
     ),
     Preset(
         "SATELLITE_SYMPLECTIC",

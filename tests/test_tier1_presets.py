@@ -77,6 +77,10 @@ EXPECTED_EVENTS = {
         ("Ball reaches v_y = 0 m/s", quoted("1.443075", SECOND)),
         ("Ball reaches y = 0 m", quoted("2.886150", SECOND)),
     ],
+    "PROJECTILE_IN_COMPONENTS": [
+        ("Ball reaches v_y = 0 m/s", quoted("2.0408", SECOND)),
+        ("Ball reaches y = 0 m", quoted("4.0816", SECOND)),
+    ],
     "SAME_UPWARD_SPEED": [
         ("Slow ball reaches y = 0 m", decimal("3", SECOND)),
         ("Fast ball reaches y = 0 m", decimal("3", SECOND)),
@@ -144,6 +148,8 @@ EXPECTED_EVENTS = {
 EXPECTED_POSITIONS = {
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),
+    ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.612", "~20.408"),
+    ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.224", "0"),
     ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("15", "0"),
     ("SAME_UPWARD_SPEED", "Fast ball reaches y = 0 m"): at("75", "0"),
     ("COMPLEMENTARY_ANGLES", "15 degrees reaches y = 0 m"): at("~20.408", "0"),
@@ -591,10 +597,13 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER1, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
+    # An explainer's sections are bold labels, or "### " headings as the newer explainers have.
+    headed = tuple("### " + section.strip("*.") for section in SECTIONS)
+    sections = headed if headed[0] in text else SECTIONS
+    positions = [text.find(section) for section in sections]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(\*t = |At t = )[0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 

@@ -11,6 +11,7 @@
     python tools/run_preset.py KEY --pypy              the same run under PyPy (env PYPY=path names it)
     python tools/run_preset.py KEY --saved             print the preset's saved run (decision 6)
     python tools/run_preset.py KEY --record            run the saved run again and save it
+    python tools/run_preset.py KEY --layer             also measure each absorbing layer's reflection
 
 Every number an explainer, a note or a walkthrough quotes is read this way. Each report
 gives:
@@ -108,13 +109,18 @@ def report(scene, label):
             if account is not None:
                 absorbed = account["absorbed"]
                 drunk = "" if absorbed is None else f", drunk by the edge {absorbed}"
-                verdict = {True: "holds", False: "FAILS", None: "bent by a what if"}
+                residual, bound = account["residual"], account["bound"]
+                inside = abs(residual) <= bound  # the verdict follows from this comparison
+                compared = "within" if inside else "outside"
+                if account["holds"] is None:
+                    verdict = "bent by a what if"
+                else:
+                    verdict = "holds" if inside else "FAILS"
                 print(
                     f"    Poynting's account: field energy {account['energy']}, at the start "
                     f"{account['energy_at_start']}, given to the currents "
                     f"{account['work_on_currents']}{drunk}; remainder "
-                    f"{account['residual']:.2g} within {account['bound']:.2g}: "
-                    f"{verdict[account['holds']]}"
+                    f"{residual:.2g} {compared} ± {bound:.2g}: {verdict}"
                 )
         for probe in fields["probes"]:
             if probe["E_V_per_m"] is None:
@@ -188,6 +194,19 @@ def saved_report(preset):
             print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
     print(f"stopped {found['stopped']}, after {found['steps']} steps")
     return 0
+
+
+def layer_report(scene):
+    """Each absorbing layer's reflection, measured with a pulse of the grid's own width (A11.41)."""
+    for row in readings.layer_reflection(scene) or ():
+        low, high = row["returned"]
+        verdict = "within" if high <= row["target"] else "ABOVE"
+        print(
+            f"  layer of grid {row['grid']}: returns {100 * low:.6g}% to {100 * high:.6g}% of a "
+            f"pulse {row['width']:.4g} cells wide ({row['steps']} steps, interior "
+            f"{row['interior']} cells{', an estimate' if row['estimate'] else ''}); "
+            f"{verdict} the target of {100 * row['target']:.3g}%"
+        )
 
 
 def events_report(scene, frame_body=None):
@@ -420,6 +439,7 @@ def main(argv=None):
     parser.add_argument("--pypy", action="store_true", help="run under PyPy (env PYPY=path)")
     parser.add_argument("--saved", action="store_true", help="print the preset's saved run")
     parser.add_argument("--record", action="store_true", help="run its saved run and save it")
+    parser.add_argument("--layer", action="store_true", help="measure each absorbing layer")
     arguments = parser.parse_args(argv)
     if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
         run_under_pypy(sys.argv[1:] if argv is None else list(argv))
@@ -459,6 +479,8 @@ def main(argv=None):
     if arguments.signals:
         signals_report(scene, arguments.signals)
     simultaneous_report(scene, arguments.simultaneous)
+    if arguments.layer:
+        layer_report(scene)
     for row in readings.evidence(scene, presets.find_preset(arguments.key)):
         if row["basis"] == "upper limit":  # A0.40: a bound has no standard uncertainty, so no sigma
             stated = row["confidence"] or "no confidence stated"
