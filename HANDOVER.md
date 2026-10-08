@@ -181,8 +181,8 @@ Tier 12's lost-disc fix and REVERSED_GAS; the main failures (Ising test, Blumena
 hang; DIPOLE_FIELD_LINES; the audit of historical examples (`docs/plans/historical_presets.md`); the owner's notes and
 the style rules (no staged framing; a physics book; the code follows the theory's abstractions).
 
-The coordinator's open rows (claimed by session_01VY74ta6zghaePx228pSmQu while it runs; free once it says so or the
-owner says so), in merge order (resume each from the branch named; the reviewer's notes are in the
+The coordinator's open rows (claimed 2026-10-08, 10:15 UTC, by session_01YRRJ5iJAMbo9JD1TUk77Rt on the owner's second
+account, the owner freeing them from session_01VY74ta6zghaePx228pSmQu), in merge order (resume each from the branch named; the reviewer's notes are in the
 delegation record, `.claude/skills/delegation/SKILL.md`, and in the transcript-free summaries below):
 
 | # | Tier | Branch (newest save) | State | Next |
@@ -226,7 +226,10 @@ Rows other sessions own (they may resume at their check-ins of 2026-10-11 09:10 
 
 Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc until 2026-10-08; free since (the table below).
 
-Wave 2 status (2026-10-08, 09:10 UTC). Every row below is free: the owner moves to a fresh session on another
+Wave 2 rows claimed (2026-10-08, 10:15 UTC) by session_01YRRJ5iJAMbo9JD1TUk77Rt: every row of the table below is that
+session's until it frees them here.
+
+Wave 2 status (2026-10-08, 09:10 UTC). Every row below was free: the owner moves to a fresh session on another
 account, and session_01FJHgC4uHzZd1Ef3ni2vaCc resumes only at its 2026-10-11 09:10 UTC check-in if no other session has
 taken a row (a session that takes one writes its id on the row). The usage limit stopped every agent at about 23:10
 UTC on 2026-10-07 and again at 08:20 UTC on 2026-10-08.
