@@ -19,7 +19,7 @@ from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier12_thermodynamics import diagnostics, walls
-from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from engine.tier12_thermodynamics.gas import NO_GAS, Disc, HardDiscGas
 from engine.tier12_thermodynamics.moving_wall import MovingWall
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
@@ -289,7 +289,7 @@ class GasesMixin:
         require(temperature, KELVIN, "a gas's temperature")
         if temperature.lower <= 0.0:  # A12.1: a temperature is surely above zero kelvin
             raise ValueError(f"a gas's temperature is surely above zero, not {temperature!r}")
-        checked_mass(mass)
+        checked_mass(mass, self.rule("A2.2"), NO_GAS)  # A2.2, as the universe has it
         require(diameter, METRE, "a disc's diameter")
         if diameter.lower <= 0.0:  # A12.3: a hard disc takes room
             raise ValueError(f"a disc's diameter is surely above zero, not {diameter!r}")

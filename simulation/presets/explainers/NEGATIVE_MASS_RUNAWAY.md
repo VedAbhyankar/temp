@@ -45,7 +45,7 @@ Why, then, are our universe's masses positive? A universe with Bondi's negative 
 
 ### Try
 
-Set both masses to −10¹⁰ kg in the Inspector: the two fly apart, each at 0.491 m/s along its own direction after 1 s, since each is pulled toward the other and moves against the pull. Set the positive mass to 2 × 10¹⁰ kg: after 1 s the negative mass moves at 1.83 m/s and the positive one at 0.913 m/s, both along +x, the gap closing from 1 m to 0.615 m, the momentum still 0. Add the Earth (`scene.set_planet("earth")`): a −1 kg body dropped from 10 m falls at g, 4.910 m/s after 0.5 s, the work-energy theorem checked. A negative mass with a radius or a shape is refused: collisions and inertia keep masses positive (A2.2).
+Set both masses to −10¹⁰ kg in the Inspector: the two fly apart, each at 0.491 m/s along its own direction after 1 s, since each is pulled toward the other and moves against the pull. Set the positive mass to 2 × 10¹⁰ kg: after 1 s the negative mass moves at 1.83 m/s and the positive one at 0.913 m/s, both along +x, the gap closing from 1 m to 0.615 m, the momentum still 0. Add the Earth (`scene.set_planet("earth")`): a −1 kg body dropped from 10 m falls at g, 4.910 m/s after 0.5 s, the work-energy theorem checked. Give both a radius of 0.1 m and the elastic collisions of Tier 4: they never touch, since the gap stays 1 m; [A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION) has one that does. A negative mass with a shape is refused: a rigid body's contacts divide by an effective mass a negative one may bring to zero (A2.2). [Forward's negative-matter drive](preset:FORWARD_DRIVE) runs the pair with its masses unequal.
 
 ### Build it yourself
 

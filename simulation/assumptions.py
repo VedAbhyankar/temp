@@ -257,6 +257,41 @@ ASSUMPTIONS = (
             "_names_the_bend",
         ],
     ),
+    Assumption(
+        "A0.46",
+        "A clock register counts whole ticks",
+        "A scene may keep its time as an embedded computer did: a count of ticks times the tick "
+        "as a register holds it (A0.44). The scene's clock stays exact; the register's time and "
+        "its lag behind the clock, n times the tick less its cut, are readings. The count is "
+        "the time over the tick, and a time that is no whole number of ticks is refused.",
+        [
+            "simulation.history.HistoryMixin.register_ticks",
+            "simulation.history.HistoryMixin.register_time",
+            "simulation.history.HistoryMixin.register_lag",
+        ],
+        [
+            "tests/test_tier0_history.py::test_the_patriot_clock_after_100_hours_lags_0_3433_seconds",
+            "tests/test_tier0_history.py::test_a_register_refuses_a_time_that_is_no_whole_number"
+            "_of_ticks",
+        ],
+    ),
+    Assumption(
+        "A0.47",
+        "A body on a rate law moves by its law alone",
+        "A body whose velocity is k x lives on a line and is stepped with the rest, on the one "
+        "clock, and checked each step against x0 e^(k t). It takes no given velocity or "
+        "acceleration, scheduled or set, and no watch: its law gives both, and its calculator "
+        "has no closed-form roots.",
+        [
+            "simulation.history.HistoryMixin.add_rate_object",
+            "simulation.history.HistoryMixin._refuse_rate_body",
+            f"{_SCENE}._phase",
+        ],
+        [
+            "tests/test_tier0_history.py::test_a_scene_runs_sagredos_rule_and_checks_it_against"
+            "_the_exponential",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"
@@ -360,6 +395,35 @@ TIER1_ASSUMPTIONS = (
             "tests/test_simulation_paths.py::test_a_path_is_read_at_the_scenes_clock_and_split",
             "tests/test_simulation_paths.py::test_a_path_needs_a_plane_or_a_solid_scene_of_its"
             "_own_axes",
+        ],
+    ),
+    Assumption(
+        "A1.26",
+        "A vector's length is Euclid's norm",
+        "Every length the scene reads of a vector, a speed, a force's size, the kinetic energy "
+        "½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one "
+        "a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of "
+        "its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any "
+        "moment (A0.43); the dot product and the cross product, and with them every force, "
+        "every motion and the bound on a planet's turning left out, stay Euclid's, so the "
+        "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
+        "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
+        "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
+        [
+            f"{_SCENE}.set_norm",
+            f"{_SCENE}._norm_refuses",
+            "simulation.bends._norm_admits",
+            "simulation.bends._norm_withholds",
+            f"{_READINGS}.figure",
+            f"{_READINGS}.snapshot",
+            "engine.tier3_energy.energy.kinetic",
+        ],
+        [
+            "tests/test_simulation_norm.py::test_the_norm_is_a_scene_choice_apart_from_the_metric",
+            "tests/test_simulation_norm.py::test_a_turning_body_keeps_its_euclidean_speed_and"
+            "_changes_its_manhattan_speed",
+            "tests/test_simulation_norm.py::test_a_bent_norm_is_refused_where_a_part_reads"
+            "_euclids_alone",
         ],
     ),
 )
